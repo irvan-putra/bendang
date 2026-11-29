@@ -6,10 +6,11 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 **Live map: https://vanipy.com/peta/**
 
-## Status (v0.1, 29 Nov 2026)
+## Status (v0.2, 30 Nov 2026)
 
 - 38 provinces, four lenses: population (mid-2025 estimate), land area, density, gold yield (PDRB 2025).
-- No hex grid, no game mechanics yet. See the roadmap on the site.
+- Two map views: province polygons (default) and a 25 km hex grid (4,505 land cells, switchable on the page). A hex shows its whole province's value, assigned by center point; the grid changes display resolution, not data resolution.
+- No game mechanics yet. See the roadmap on the site.
 - All 38 provinces covered; none skipped.
 
 ## Data sources
@@ -17,6 +18,7 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 Facts carry their check dates; sources change without notice.
 
 - Province boundaries: Badan Informasi Geospasial (geoservice.big.go.id), via the MIT-licensed [GeoJson-Indonesia-38-Provinsi](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi) dataset, simplified for the web (Douglas-Peucker, ~1 km tolerance) on 29 Nov 2026.
+- Hex grid: generated from the same boundary dataset on 30 Nov 2026 (center-point assignment, ~1 km coastline simplification; cells 25 km corner to corner, 406 km² each).
 - Population, land area, density: [Wikipedia's Provinces of Indonesia table](https://en.wikipedia.org/wiki/Provinces_of_Indonesia), which cites BPS mid-2025 estimates; read 29 Nov 2026.
 - Gold yield (gross regional domestic product, PDRB, 2025, in billion Rp): [Wikipedia's List of Indonesian provinces by GDP](https://en.wikipedia.org/wiki/List_of_Indonesian_provinces_by_GDP), which cites BPS; read 29 Nov 2026. Province values sum to 23,636,029 billion Rp, about 0.8% below the published national GDP of 23,821,104 (statistical discrepancy).
 
