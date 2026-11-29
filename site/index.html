@@ -93,7 +93,7 @@ function colorFor(key, v) {
 
 function paint() {
   for (const [name, el] of Object.entries(byName)) {
-    el.setAttribute("fill", colorFor(lens, DATA[name][lens]));
+    el.style.fill = colorFor(lens, DATA[name][lens]);
   }
   const L = LENSES[lens];
   const b = BREAKS[lens];
