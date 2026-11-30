@@ -19,7 +19,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: https://vanipy.com/peta/
+      url: https://vanipy.com/bendang/
     runs-on: ubuntu-latest
     permissions:
       contents: read
