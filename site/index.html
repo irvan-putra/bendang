@@ -125,6 +125,8 @@ for (const rings of HEXOUTLINES) {
   const p = document.createElementNS(svgNS, "path");
   p.setAttribute("d", rings.map(r => "M" + r.map(pt => pt[0] + "," + pt[1]).join("L") + "Z").join(""));
   p.setAttribute("fill", "none");
+  p.style.fill = "none";
+  p.style.transition = "none";
   p.setAttribute("stroke", "#202b29");
   p.setAttribute("stroke-opacity", "0.25");
   p.setAttribute("stroke-width", "0.6");
