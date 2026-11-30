@@ -1,10 +1,10 @@
-# peta
+# bendang
 
 Indonesia as a Civilization-style strategy-game map, built from public data.
 
 Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Claude Code to populate a Civilization-style game map with real United States data, and seven hours and about 45,000 lines of code later it had reconciled 31 public datasets onto a 25-kilometer hexagonal grid, translated into game language (gold yield is GDP). Write-ups: [kaji note](https://vanipy.com/kaji/usaciv/) · [The New Stack](https://thenewstack.io/karpathy-claude-code-map/) (28 Nov 2026).
 
-**Live map: https://vanipy.com/peta/**
+**Live map: https://vanipy.com/bendang/**
 
 ## Status (v0.2, 30 Nov 2026)
 
