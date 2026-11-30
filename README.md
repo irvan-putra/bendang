@@ -6,7 +6,13 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 **Live map: https://vanipy.com/bendang/**
 
-## Status (v0.2, 30 Nov 2026)
+## Status (v0.3, 1 Dec 2026)
+
+- New Terrain view: each of the 4,505 hexes classed as mountain, hills, tree cover, scrub, grassland, cropland, urban, bare, wetland, mangrove or coast, from sampled elevation and land cover. Rule-based classes; rice paddy is not separated from other cropland yet.
+- Terrain data: elevation from Mapzen terrain tiles on AWS (SRTM-derived), land cover from ESA WorldCover 2021 (CC BY 4.0). Scripts and per-hex samples are in tools/.
+- (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
+
+## Earlier status (v0.2, 30 Nov 2026)
 
 - 38 provinces, four lenses: population (mid-2025 estimate), land area, density, gold yield (PDRB 2025).
 - Two map views: province polygons (default) and a 25 km hex grid (4,505 land cells, switchable on the page). A hex shows its whole province's value, assigned by center point; the grid changes display resolution, not data resolution.
