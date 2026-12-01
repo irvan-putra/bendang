@@ -8,7 +8,7 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 ## Status (v0.3, 1 Dec 2026)
 
-- New Terrain view: each of the 4,505 hexes classed as mountain, hills, tree cover, scrub, grassland, cropland, urban, bare, wetland, mangrove or coast, from sampled elevation and land cover. Rule-based classes; rice paddy is not separated from other cropland yet.
+- New Terrain view: each of the 4,505 hexes classed as mountain, hills, tree cover, scrub, grassland, cropland, urban, bare, wetland, mangrove or coast, from sampled elevation and land cover. Rule-based classes; rice paddy is split from cropland by a simple rule (cropland below 100 m mean elevation, unverified).
 - Terrain data: elevation from Mapzen terrain tiles on AWS (SRTM-derived), land cover from ESA WorldCover 2021 (CC BY 4.0). Scripts and per-hex samples are in tools/.
 - (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
 
