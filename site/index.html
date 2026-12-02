@@ -449,7 +449,7 @@ function startGame(i) {
   G.on = true; G.k = i; G.settler = KINGDOMS[i].hex; G.turn = 1; G.pop = 1;
   const sel = document.getElementById("viewsel");
   sel.value = "terrain"; view = "terrain"; applyView();
-  vw = Math.min(vw, 150); cx = HEXES[G.settler][0]; cy = HEXES[G.settler][1]; applyVB();
+  vw = Math.min(vw, 90); cx = HEXES[G.settler][0]; cy = HEXES[G.settler][1]; applyVB();
   drawGame(); gameBar();
 }
 function foundCapital() {
