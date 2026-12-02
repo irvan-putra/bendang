@@ -836,25 +836,25 @@ const DIPLO_CARDS = {
      yes: "Encourage the conference", result: "Bandung hosts the conference; the nation's standing among nations rises.", happy: 3, tech: 4},
     {id: "lapan1963", y: dateT(1963, 11, 27), text: "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
      yes: "Encourage the new institute", result: "The institute opens its doors; the nation begins to study the sky.", happy: 1, tech: 3,
-     no: "Keep the funds for the granaries", noResult: "The funds stay in the granaries (+2 money); the sky must wait (-2 happy)."},
+     no: "Keep the funds for the granaries", noFx: {food: 6, tech: -2}, noResult: "The funds stay in the granaries (+6 food); the sky must wait (-2 tech)."},
     {id: "kartika1964", y: dateT(1964, 8, 14), text: "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
      yes: "Encourage the rocket workshops", result: "The workshops at Bandung and Pameungpeuk keep building; the nation sends its own rocket up.", happy: 1, tech: 3,
-     no: "Keep the workshops to the air force", noResult: "The air force keeps the workshops (+2 money); the schools lose the project (-2 happy)."},
+     no: "Keep the workshops to the air force", noFx: {str: 3, tech: -2}, noResult: "The air force keeps the workshops (+3 strength); the schools lose the project (-2 tech)."},
     {id: "palapa1976", y: dateT(1976, 7, 9), text: "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
      yes: "Encourage the satellite crews", result: "The crews learn the new craft; the islands are tied together by a signal from above.", happy: 2, tech: 3,
-     no: "Keep the lines to the telegraph", noResult: "The old telegraph lines keep the trade (+2 money); the far islands stay quiet (-2 happy)."},
+     no: "Keep the lines to the telegraph", noFx: {gold: 4, tech: -2}, noResult: "The old telegraph lines keep the trade (+4 money); the far islands stay quiet (-2 tech)."},
     {id: "fil1967", y: dateT(1967, 1, 10), text: "10 January 1967: the Foreign Investment Law, Law No. 1 of 1967, is enacted, opening the economy to foreign capital. Later that year, creditor and donor governments, the Netherlands, Japan and the United States among them, form the Inter-Governmental Group on Indonesia to coordinate aid.",
      yes: "Encourage the foreign investors", result: "The investors arrive and the donors pledge aid (+3 money, +2 tech); some feel the fields are no longer their own (-1 happy).", gold: 3, tech: 2, happy: -1,
      no: "Keep the mines and plantations at home", noResult: "The mines and plantations stay at home (+2 happy); the Treasury goes without the foreign capital (-2 money).", noGold: -2, noHappy: 2},
     {id: "cn235_1983", y: dateT(1983, 11, 11), text: "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
      yes: "Encourage the joint workshops", result: "The workshops at Bandung keep building; the nation's aircraft take to the air beside a partner's.", happy: 1, tech: 3,
-     no: "Keep the hangars to imported aircraft", noResult: "Imported aircraft fill the hangars (+2 money); the workshops lose the work (-2 happy)."},
+     no: "Keep the hangars to imported aircraft", noFx: {gold: 4, tech: -2}, noResult: "Imported aircraft fill the hangars (+4 money); the workshops lose the work (-2 tech)."},
     {id: "n250_1995", y: dateT(1995, 8, 10), text: "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
      yes: "Encourage the aircraft workshops", result: "The N-250 climbs out over Bandung; the nation's own airliner is in the air.", happy: 1, tech: 3,
-     no: "Keep the airfields to the old fleet", noResult: "The old fleet keeps the airfields (+2 money); the workshops lose heart (-2 happy)."},
+     no: "Keep the airfields to the old fleet", noFx: {gold: 3, tech: -3}, noResult: "The old fleet keeps the airfields (+3 money); the workshops lose heart (-3 tech)."},
     {id: "tubsat2007", y: dateT(2007, 1, 10), text: "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
      yes: "Encourage the satellite workshops", result: "The satellite circles the Earth; the nation has a craft of its own in orbit.", happy: 1, tech: 3,
-     no: "Keep the satellite funds for the ministries", noResult: "The ministries keep the funds (+2 money); the workshops wait (-2 happy)."},
+     no: "Keep the satellite funds for the ministries", noFx: {gold: 3, tech: -2}, noResult: "The ministries keep the funds (+3 money); the workshops wait (-2 tech)."},
     {id: "b2p1990", y: dateT(1990, 12, 5), text: "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
      yes: "Encourage the satellite lease crews", result: "The lease is signed and the satellite pays its way (+3 money, +1 tech).", gold: 3, tech: 1,
      no: "Keep the capacity for home lines", noResult: "The capacity stays for home lines (+1 happy); the lease money goes elsewhere (-2 money).", noGold: -2, noHappy: 1},
@@ -863,10 +863,10 @@ const DIPLO_CARDS = {
      no: "Keep the satellite funds for the ministries", noResult: "The ministries keep the funds (+1 happy); the satellites earn less (-2 money).", noGold: -2, noHappy: 1},
     {id: "vote2004", y: dateT(2004, 7, 5), text: "5 July and 20 September 2004: Indonesians elect their president directly for the first time. No pair wins a majority in the first round; in the runoff Susilo Bambang Yudhoyono defeats President Megawati Sukarnoputri.",
      yes: "Encourage the new voters' rolls", result: "The rolls are drawn up; for the first time the whole nation votes for its president.", happy: 3, tech: 2,
-     no: "Keep the old assembly vote", noResult: "The old assembly keeps the choice (+2 money); many feel shut out of it (-2 happy)."},
+     no: "Keep the old assembly vote", noFx: {gold: 3, happy: -3}, noResult: "The old assembly keeps the choice (+3 money); many feel shut out of it (-3 happy)."},
     {id: "vote2014", y: dateT(2014, 7, 9), text: "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
      yes: "Encourage the voters' turnout", result: "The polling stations fill; the nation votes again.", happy: 2, tech: 2,
-     no: "Keep the budget for the ministries", noResult: "The ministries keep the funds (+2 money); the polling stations stand thin (-2 happy)."},
+     no: "Keep the budget for the ministries", noFx: {gold: 2, happy: -4}, noResult: "The ministries keep the funds (+2 money); the polling stations stand thin (-4 happy)."},
     {id: "nam1961", y: dateT(1961, 9, 1), text: "1 September 1961: the first Non-Aligned Movement summit opens in Belgrade; twenty-five states attend, Indonesia's President Sukarno among them, to stand outside the two blocs of the Cold War.",
      yes: "Encourage the non-aligned path", result: "The envoys sign on; the nation takes its place among the states that stand between the two blocs.", happy: 3, tech: 3},
     {id: "un1965", y: dateT(1965, 1, 20), text: "20 January 1965: Indonesia announces its withdrawal from the United Nations, after Malaysia is elected to the Security Council.",
@@ -874,7 +874,7 @@ const DIPLO_CARDS = {
      no: "Keep the seat at the assembly", noResult: "The seat stays filled; the dues are paid (-2 money) and the envoys keep their voice (+1 happy).", noGold: -2, noHappy: 1},
     {id: "un1966", y: dateT(1966, 9, 19), text: "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
      yes: "Encourage the return", result: "The telegram goes out; the nation takes its seat in the assembly again.", happy: 2, tech: 2,
-     no: "Keep away from the assembly", noResult: "The seat stays empty (+2 money saved in dues); the nation stays outside the hall (-2 happy)."},
+     no: "Keep away from the assembly", noFx: {gold: 3, happy: -3}, noResult: "The seat stays empty (+3 money saved in dues); the nation stays outside the hall (-3 happy)."},
     {id: "asean1967", y: 1967.6, text: "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
      yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10}
   ]
@@ -1078,7 +1078,7 @@ function rollEvent() {
       text: dip.text, kind: "diplomacy", hist: 0,
       opts: [
         [dip.yes + (short ? " (costs " + sf.c + " money more: " + STAT_NAME[sf.k] + " below " + statLim(sf.k, sf.n) + ")" : ""), () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); if (short) { G.gold -= sf.c; return dip.result + " The extra cost is paid (-" + sf.c + " money)."; } return dip.result; }, dg.strict],
-        dip.no ? [dip.no, () => { G.gold = Math.max(0, G.gold + (dip.noGold === undefined ? 2 : dip.noGold)); G.happy = Math.min(100, Math.max(0, G.happy + (dip.noHappy === undefined ? -2 : dip.noHappy))); return dip.noResult; }] :
+        dip.no ? [dip.no, () => { const fx = dip.noFx || {gold: dip.noGold === undefined ? 2 : dip.noGold, happy: dip.noHappy === undefined ? -2 : dip.noHappy}; for (const k in fx) { G[k] = Math.max(0, (k === "happy" || k === "tech" || k === "str") ? Math.min(100, (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } return dip.noResult; }] :
         ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
       ]
     }};
