@@ -1263,7 +1263,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.157";
+const VERSION = "v0.9.158";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1551,7 +1551,7 @@ function openSlots(mode) {
     const info = slotInfo(n);
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = "Slot " + n + " - " + (info ? describeState(info.state) + ", " + info.when : "empty");
+    b.textContent = "Slot " + n + " - " + (info ? describeState(info.state) + ", " + info.when : "empty" + (mode === "load" ? ", nothing to load" : ""));
     if (mode === "load" && !info) b.disabled = true;
     b.addEventListener("click", () => {
       if (mode === "save") {
