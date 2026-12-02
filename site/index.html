@@ -1581,7 +1581,7 @@ function rollEvent() {
       return {note: "History records " + dv.name + ". The ship sails; expected back " + whenText(dv.days / 365.25) + "."};
     }
   }
-  if (G.era !== "war" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= 6 && Math.random() < 0.25) {
+  if (G.era !== "war" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= (G.era === "early" ? 14 : 6) && Math.random() < (G.era === "early" ? 0.2 : 0.25)) {
     const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
     const voy = VOYAGES[K.name] || [];
     const opts = [];
@@ -1624,7 +1624,7 @@ function rollEvent() {
       }};
     }
   }
-  if (Math.random() > 0.05) return null;
+  if (G.era === "early" || Math.random() > 0.05) return null;
   G.lastEv = G.turn;
   const pool = [
     () => { G.gold += 12; return "A merchant ship docks: +12 money."; },
