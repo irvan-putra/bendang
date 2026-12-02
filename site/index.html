@@ -380,7 +380,7 @@ const KINGDOMS = [
    succ: [{y: 1343, name: "Gelgel", mid: true, text: "1343: Majapahit's forces take Bali; the fallen Bedahulu line gives way to a new dynasty under Majapahit's suzerainty - seated at Samprangan first, later at Gelgel (chronicle tradition). The line carries on as Gelgel."}],
    cities: ["Bedulu", "Tampaksiring", "Sembiran", "Julah"],
    sites: {"Bedulu": 2268, "Tampaksiring": 2305, "Sembiran": 2267, "Julah": 2230}},
-  {name: "Selaparang", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "nusa-tenggara", year: 1300, hex: 2543, cap: "Selaparang", color: "#8e4a6b", lab: [0, 3.2],
+  {name: "Selaparang", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "nusa-tenggara", year: 1300, hex: 2543, cap: "Selaparang", color: "#8e4a6b", lab: [0, 5.0],
    note: "the Sasak kingdom of Lombok, known from the lontar chronicles and VOC letters",
    succ: [{y: 1740, name: "Karangasem-Lombok", mid: true, text: "1740: Karangasem's Balinese forces take Selaparang; the Sasak kingdom falls, and the line carries on under Balinese rule as Karangasem-Lombok."}],
    end: {y: 1894, text: "1894: the Dutch Lombok expedition breaks Mataram's resistance at Cakranegara; the island passes under Dutch colonial rule, and the Balinese rajas remain as self-ruling territories until the young republic."},
@@ -1233,7 +1233,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.133";
+const VERSION = "v0.9.134";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
