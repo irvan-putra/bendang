@@ -654,6 +654,18 @@ function yearsAhead(t) {
   const n = Math.round(t * per / 5) * 5;
   return n < 5 ? "in a few years" : "in c. " + n + " years";
 }
+function fitStrip(a, b) {
+  const el = document.getElementById("statstrip");
+  const mk = (x, y) => "<div style='white-space:nowrap;overflow:hidden'>" + x + "</div><div style='white-space:nowrap;overflow:hidden'>" + y + "</div>";
+  const over = () => [...el.children].some(c => c.scrollWidth > c.clientWidth + 1);
+  el.style.fontSize = "";
+  el.innerHTML = mk(a[0], b[0]);
+  const base = parseFloat(getComputedStyle(el).fontSize) || 12.5;
+  let f = base;
+  while (over() && f > base * 0.8) { f -= 0.5; el.style.fontSize = f + "px"; }
+  if (over()) { el.innerHTML = mk(a[1], b[1]); }
+  while (over() && f > 8) { f -= 0.5; el.style.fontSize = f + "px"; }
+}
 function gameBar() {
   const bar = document.getElementById("gamebar");
   if (!G.on) {
@@ -678,9 +690,13 @@ function gameBar() {
     : G.era === "colonial" ? " · colonial age · pressure " + Math.round(G.pressure)
     : G.era === "war" ? " · independence war" : " · modern era";
   const rname = G.era === "modern" ? "Indonesia" : K.name;
-  const tag1 = G.era === "colonial" ? " · colonial " + Math.round(G.pressure) : G.era === "war" ? " · independence war" : "";
-  const tag2 = (G.unrest > 0 && (G.era === "colonial" || G.era === "war") ? " · unrest " + Math.round(G.unrest) : "") + (G.alt ? " · alt. timeline" : "");
-  document.getElementById("statstrip").innerHTML = "<strong>" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + tag1 + "<br>happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech) + tag2;
+  const col = G.era === "colonial", war = G.era === "war";
+  const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
+  const L1 = [["<strong>" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial " + Math.round(G.pressure) : war ? " · independence war" : ""),
+               "<strong>" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · col. " + Math.round(G.pressure) : war ? " · war" : "")]];
+  const m = "happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech);
+  const ms = "hap " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech);
+  fitStrip(L1[0], [m + (unrest ? " · unrest " + unrest : "") + (G.alt ? " · alt. timeline" : ""), ms + (unrest ? " · unr " + unrest : "") + (G.alt ? " · alt" : "")]);
   let html = "<span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
