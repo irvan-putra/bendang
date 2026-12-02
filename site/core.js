@@ -1094,6 +1094,12 @@ const MODERN_CARDS = [
     {label: "Make the autonomy real (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); return "The autonomy is funded and worked (-4 money); government sits nearer to its peoples (+5 happy)."; }},
     {label: "Hold the powers at the centre (+4 money)", run: () => { G.gold += 4; G.happy = Math.max(0, G.happy - 3); return "The centre keeps the powers and the revenues close (+4 money); the promised say at home rings hollow (-3 happy). A fictional story, not real history."; }}
    ]},
+  {id: "ppu2022", era: "modern", realms: ["Raja Ampat"], y: 2022.55, w: 3.0,
+   text: "2022: Acts 14, 15, 16 and 29 of 2022, Acts of Parliament, form four new provinces in Papua - Central Papua, Highland Papua, South Papua and Southwest Papua - so that government sits closer to its peoples.",
+   opts: [
+    {label: "Fund the new provinces (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 4); return "Offices, staff and services are built up in the new provinces (-6 money); administration moves within reach (+4 happy)."; }},
+    {label: "Keep the old map (+3 money)", run: () => { G.gold += 3; G.happy = Math.max(0, G.happy - 2); return "The realm keeps the old wide map and its lower costs (+3 money); distance keeps doing its slow work (-2 happy). A fictional story, not real history."; }}
+   ]},
   {id: "raja2023", era: "modern", realms: ["Raja Ampat"], y: 2023.7, w: 3.0, text: "2023: UNESCO names Raja Ampat a Global Geopark, for its reefs and karst islands.",
    opts: [
     {label: "Protect the reefs and karst (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.happy = Math.min(100, G.happy + 5); G.food += 3; return "Wardens guard the reefs and the karst (-4 production); the fish and the people thrive (+5 happy, +3 food)."; }},
