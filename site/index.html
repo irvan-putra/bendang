@@ -1,13 +1,9 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bendang: Indonesia as a strategy game</title><style>*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin:65px 0 35px}a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;max-width:900px;margin:0 0 30px}h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}.ptable{overflow-x:auto}table{border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid #e0e0e0;padding:6px 10px;text-align:left;vertical-align:top;white-space:nowrap}thead th{position:sticky;top:0;background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#455a64;font-weight:600;z-index:2}td:first-child{position:sticky;left:0;background:#fff;font-weight:500;z-index:1}thead th:first-child{z-index:3}.nums th:nth-child(n+2),.nums td:nth-child(n+2){text-align:right}.tsplit{margin:18px 0 8px;font-weight:600;font-size:15px;color:#455a64}ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;margin-top:50px;padding-top:20px;font-size:14px}@media(max-width:650px){main{padding:26px 18px 70px}body{font-size:16px}h2{font-size:28px;margin-top:48px}.mapbox #map{margin:0 -18px;border-radius:0}body.playing .mapbox #map{aspect-ratio:auto;height:34vh}.ptable{max-height:none;overflow:visible}table{font-size:9px;line-height:1.3;-webkit-text-size-adjust:100%;text-size-adjust:100%}th,td{padding:2px 6px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;border:1px solid transparent;border-radius:5px;background:none;color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer;vertical-align:middle}h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{margin:0}.moredetails{margin-top:10px}.moredetails summary{display:inline-block;padding:6px 14px;border:1px solid #156c60;border-radius:999px;color:#156c60;font-size:14px;cursor:pointer;list-style:none}.moredetails summary::-webkit-details-marker{display:none}.ctlrow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}#endgamebtn{display:none;font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}body.playing #endgamebtn{display:inline-block}.ctlrow .moredetails{margin-top:0}.ctlrow .viewsel{margin-top:0}.ctlrow .viewsel,.ctlrow .moredetails summary,.ctlrow .morelink{font-size:13px;padding:5px 10px}.morelink{display:inline-block;border:1px solid #156c60;border-radius:999px;color:#156c60;text-decoration:none}.ctlrow{gap:8px}.ctlrow details[open]{flex-basis:100%}.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{outline:3px solid #156c60;outline-offset:2px}.viewsel{margin-top:12px;font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#156c60;color:#fffdf8;cursor:pointer}.viewsel:focus-visible{outline:3px solid #156c60;outline-offset:2px}#map{position:relative;aspect-ratio:1670/890;touch-action:none;overflow:hidden;border-radius:10px;background:#fffdf8}#map svg{display:block;width:100%;height:100%;cursor:grab}#map svg:active{cursor:grabbing}.zoomctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoomctl button{width:34px;height:34px;border-radius:50%;border:1px solid #156c60;background:#fffdf8;color:#156c60;font:600 17px/1 system-ui,sans-serif;cursor:pointer;padding:0}.zoomctl button:focus-visible{outline:3px solid #156c60;outline-offset:2px}.maphint{font-size:12.5px;color:#7d877f;margin-top:8px}#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#597269}.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}.panel{margin-top:16px;padding:18px 20px;background:#e9eee8;border-radius:12px;font-size:15px}.panel h3{margin:0 0 10px;font-size:20px}.panel table.kv{background:#fff;font-size:14px;margin:0;width:100%}.panel table.kv th,.panel table.kv td{border:1px solid #e0e0e0;padding:5px 10px;text-align:left}.panel table.kv th{font-weight:600;color:#455a64;white-space:nowrap}.panel table.kv td{white-space:normal}.panel .civ{margin:10px 0 0;font-style:italic;color:#40514a;font-size:13.5px}#statstrip{display:none}body.playing #statstrip{display:block;position:absolute;top:6px;left:6px;right:56px;z-index:5;background:rgba(255,253,248,.88);border-radius:8px;padding:3px 10px;font-size:12px;line-height:1.5;color:#202b29;pointer-events:none}body.playing .gamebar{font-size:12.5px;padding:8px 10px;gap:6px}.gamebar{margin:0 0 12px;padding:10px 12px;background:#fffdf8;border:1px solid #bbc8c0;border-radius:12px;font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.gamebar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.gamebar button.primary{background:#156c60;color:#fffdf8}.gamebar .gstat{font-weight:600;color:#40514a}.gamebar button:disabled{opacity:.55;background:#e3e1da;border-color:#b9b5aa;color:#8a8a80}</style><main>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bendang: Indonesia as a strategy game</title><style>*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin:65px 0 35px}a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;max-width:900px;margin:0 0 30px}h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}.ptable{overflow-x:auto}table{border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid #e0e0e0;padding:6px 10px;text-align:left;vertical-align:top;white-space:nowrap}thead th{position:sticky;top:0;background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#455a64;font-weight:600;z-index:2}td:first-child{position:sticky;left:0;background:#fff;font-weight:500;z-index:1}thead th:first-child{z-index:3}.nums th:nth-child(n+2),.nums td:nth-child(n+2){text-align:right}.tsplit{margin:18px 0 8px;font-weight:600;font-size:15px;color:#455a64}ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;margin-top:50px;padding-top:20px;font-size:14px}@media(max-width:650px){main{padding:26px 18px 70px}body{font-size:16px}h2{font-size:28px;margin-top:48px}.mapbox #map{margin:0 -18px;border-radius:0}body.playing .mapbox #map{aspect-ratio:auto;height:34vh}.ptable{max-height:none;overflow:visible}table{font-size:9px;line-height:1.3;-webkit-text-size-adjust:100%;text-size-adjust:100%}th,td{padding:2px 6px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;border:1px solid transparent;border-radius:5px;background:none;color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer;vertical-align:middle}h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{margin:0}#maptop{position:absolute;top:6px;left:6px;right:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;z-index:6;pointer-events:none}#maptitle{font:11px/1.3 system-ui,sans-serif;background:rgba(255,253,248,.88);border-radius:8px;padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#maptop nav{pointer-events:auto;display:flex;align-items:center;gap:4px}#maptop a.morelink{font:11px/1 system-ui,sans-serif;color:#156c60;background:rgba(255,253,248,.92);border:1px solid #156c60;border-radius:999px;padding:6px 9px;text-decoration:none;white-space:nowrap}.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{outline:3px solid #156c60;outline-offset:2px}#map{position:relative;aspect-ratio:1670/890;touch-action:none;overflow:hidden;border-radius:10px;background:#fffdf8}#map svg{display:block;width:100%;height:100%;cursor:grab}#map svg:active{cursor:grabbing}.zoomctl{display:flex;flex-direction:row;gap:3px;pointer-events:auto}.zoomctl button{width:24px;height:24px;border-radius:50%;border:1px solid #156c60;background:rgba(255,253,248,.92);color:#156c60;font:600 12px/1 system-ui,sans-serif;cursor:pointer;padding:0}.zoomctl button:focus-visible{outline:3px solid #156c60;outline-offset:2px}body:not(.playing) .zoomctl .gameonly{display:none}.maphint{font-size:12.5px;color:#7d877f;margin-top:8px}#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#597269}.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}.panel{margin-top:16px;padding:18px 20px;background:#e9eee8;border-radius:12px;font-size:15px}.panel h3{margin:0 0 10px;font-size:20px}.panel table.kv{background:#fff;font-size:14px;margin:0;width:100%}.panel table.kv th,.panel table.kv td{border:1px solid #e0e0e0;padding:5px 10px;text-align:left}.panel table.kv th{font-weight:600;color:#455a64;white-space:nowrap}.panel table.kv td{white-space:normal}.panel .civ{margin:10px 0 0;font-style:italic;color:#40514a;font-size:13.5px}#statstrip{display:none}body.playing #statstrip{display:block;position:absolute;top:38px;left:6px;right:6px;z-index:5;background:rgba(255,253,248,.88);border-radius:8px;padding:3px 10px;font-size:12px;line-height:1.5;color:#202b29;pointer-events:none}body.playing .gamebar{font-size:12.5px;padding:8px 10px;gap:6px}.gamebar{margin:0 0 12px;padding:10px 12px;background:#fffdf8;border:1px solid #bbc8c0;border-radius:12px;font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.gamebar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.gamebar button.primary{background:#156c60;color:#fffdf8}.gamebar .gstat{font-weight:600;color:#40514a}.gamebar button:disabled{opacity:.55;background:#e3e1da;border-color:#b9b5aa;color:#8a8a80}</style><main>
 <div class="mapbox">
 <div class="lenses" role="group" aria-label="Map view">
 </div>
-<div id="map"><div id="statstrip"></div></div>
+<div id="map"><div id="maptop"><span id="maptitle"><strong>bendang</strong> · Indonesia as a strategy game</span><nav><a class="morelink" href="details/">Details</a></nav></div><div id="statstrip"></div></div>
 <div class="gamebar" id="gamebar"></div>
-<div class="ctlrow">
-<button id="endgamebtn" type="button" class="ctlbtn">End game</button>
-<a class="morelink" href="details/">More details</a>
-</div>
 </div>
 <p style="font:11px/1.4 system-ui,sans-serif;color:#7d877f;margin:14px 0 0">Built with AI assistance. Not everything has been reviewed by Irvan.</p>
 </main>
@@ -161,8 +157,8 @@ document.getElementById("map").appendChild(svg);
 const mapBox = document.getElementById("map");
 const zoomCtl = document.createElement("div");
 zoomCtl.className = "zoomctl";
-zoomCtl.innerHTML = "<button type='button' aria-label='Zoom in'>+</button><button type='button' aria-label='Zoom out'>&minus;</button><button type='button' aria-label='Reset zoom'>&#10226;</button>";
-mapBox.appendChild(zoomCtl);
+zoomCtl.innerHTML = "<button type='button' class='gameonly' id='zsave' aria-label='Save game' title='Save game: download a save file (the game also auto-saves in this browser)'>&#8681;</button><button type='button' class='gameonly' id='zload' aria-label='Load game' title='Load a saved game from a save file'>&#8679;</button><button type='button' class='gameonly' id='zend' aria-label='End game' title='End game'>&#10005;</button><button type='button' aria-label='Zoom in'>+</button><button type='button' aria-label='Zoom out'>&minus;</button><button type='button' aria-label='Reset zoom'>&#10226;</button>";
+document.querySelector("#maptop nav").appendChild(zoomCtl);
 const VB0 = {x: -170, y: -330, w: 1670, h: 890};
 let vw = VB0.w, cx = VB0.x + VB0.w / 2, cy = VB0.y + VB0.h / 2;
 function applyVB() {
@@ -217,7 +213,9 @@ function zoomAt(px, py, f) {
   applyVB();
 }
 svg.addEventListener("wheel", e => { e.preventDefault(); const r = mapBox.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY > 0 ? 1.2 : 1 / 1.2); }, {passive: false});
-const [zin, zout, zreset] = zoomCtl.querySelectorAll("button");
+const zin = zoomCtl.querySelector("[aria-label='Zoom in']");
+const zout = zoomCtl.querySelector("[aria-label='Zoom out']");
+const zreset = zoomCtl.querySelector("[aria-label='Reset zoom']");
 zin.addEventListener("click", () => { vw /= 1.5; applyVB(); });
 zout.addEventListener("click", () => { vw *= 1.5; applyVB(); });
 zreset.addEventListener("click", () => { defaultView(); applyVB(); });
@@ -623,7 +621,42 @@ function gameBar() {
   }
   saveGame();
 }
-document.getElementById("endgamebtn").addEventListener("click", endGame);
+document.getElementById("zend").addEventListener("click", endGame);
+document.getElementById("zsave").addEventListener("click", () => {
+  saveGame();
+  const blob = new Blob([JSON.stringify(G)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "bendang-save-" + KINGDOMS[G.k].name.toLowerCase().replace(/\s+/g, "-") + "-turn-" + G.turn + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  G.note = "Game saved: a save file downloaded, and this browser keeps its own copy.";
+  gameBar();
+});
+const loadInput = document.createElement("input");
+loadInput.type = "file"; loadInput.accept = "application/json,.json"; loadInput.style.display = "none";
+document.body.appendChild(loadInput);
+document.getElementById("zload").addEventListener("click", () => loadInput.click());
+loadInput.addEventListener("change", () => {
+  const f = loadInput.files && loadInput.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const s = JSON.parse(r.result);
+      if (s && s.on && KINGDOMS[s.k] && Array.isArray(s.cities) && s.cities.length) {
+        Object.assign(G, s);
+        view = "terrain"; applyView();
+        document.body.classList.add("playing");
+        vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
+        G.note = "Save file loaded: " + KINGDOMS[G.k].name + ", turn " + G.turn + ".";
+        saveGame(); drawGame(); gameBar();
+      } else { G.note = "That file is not a bendang save."; gameBar(); }
+    } catch (_) { G.note = "That file is not a bendang save."; gameBar(); }
+    loadInput.value = "";
+  };
+  r.readAsText(f);
+});
 document.querySelectorAll(".moredetails").forEach(d => {
   const sum = d.querySelector("summary");
   const closed = sum.textContent;
