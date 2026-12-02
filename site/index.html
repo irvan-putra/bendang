@@ -755,7 +755,7 @@ function fillLegend() {
   el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" + ICON[x[0]] + " " + x[1] + "</span>").join(" ") + "<div style=\"margin-top:6px\">You are the unknown factor: you nudge, you do not command.</div>";
   el.style.display = "block"; el.dataset.ok = "1";
 }
-let focusOn = false;
+let focusOn = false, lastLook = null;
 function focusEffects() {
   const m = document.getElementById("map"), dc = document.getElementById("datecard");
   if (!m || !dc) return;
@@ -823,8 +823,21 @@ function gameBar() {
     const p = document.createElement("span"); p.textContent = G.pending.text; bar.appendChild(p);
     // Order and colors are random per card (kept stable while the card is open). Colors carry no meaning; the words do.
     if (!G.pending.look) {
-      const cols = ["#156c60", "#3949ab", "#8e3b6e", "#8a5a00", "#455a64", "#6a4c93"].sort(() => Math.random() - 0.5);
-      G.pending.look = G.pending.opts.map((o, i) => i).sort(() => Math.random() - 0.5).map((i, k) => [i, cols[k]]);
+      // Semi-random: reroll until no option keeps its old color, no slot keeps its old color, and the order differs from last time.
+      const PAL = ["#156c60", "#3949ab", "#8e3b6e", "#8a5a00", "#455a64", "#6a4c93"], n = G.pending.opts.length;
+      const shuf = a => a.slice().sort(() => Math.random() - 0.5);
+      let look = null;
+      for (let t = 0; t < 60; t++) {
+        const cols = shuf(PAL), order = shuf(G.pending.opts.map((o, i) => i));
+        look = order.map((i, k) => [i, cols[k]]);
+        const L = lastLook;
+        if (!L || L.length !== n) break;
+        const okOpt = look.every(([i, c]) => { const q = L.find(x => x[0] === i); return !q || q[1] !== c; });
+        const okSlot = look.every(([i, c], k) => L[k][1] !== c);
+        const okOrder = look.some(([i], k) => L[k][0] !== i) && look[0][0] !== L[0][0];
+        if (okOpt && okSlot && okOrder) break;
+      }
+      G.pending.look = look; lastLook = look;
     }
     G.pending.look.forEach(([i, col]) => {
       const o = G.pending.opts[i];
