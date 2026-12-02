@@ -418,6 +418,7 @@ function normalizeG() {
   if (!G.hid) G.hid = {grievance: 10, attn: 0};
   if (!Array.isArray(G.seen)) G.seen = [];
   if (!Array.isArray(G.seenCards)) G.seenCards = [];
+  if (!Array.isArray(G.dipDone)) G.dipDone = [];
   if (!G.builds) G.builds = {granary: 0, market: 0, fort: 0};
   if (typeof G.pressure !== "number") G.pressure = 0;
   if (typeof G.unrest !== "number") G.unrest = 0;
@@ -1367,7 +1368,7 @@ function startGame(i) {
   const capHex = Array.isArray(capSite) || capSite == null ? KINGDOMS[i].hex : capSite;
   G.cities = [{hex: capHex, name: KINGDOMS[i].cap, pop: 1}]; G.units = [];
   G.food = 0; G.prod = 0; G.gold = 0;
-  G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.pending = null; G.note = "";
+  G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
   G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
@@ -1527,8 +1528,35 @@ function resistCard() {
     ]
   }};
 }
+const DIPLO_CARDS = {
+  war: [
+    {id: "linggadjati", y: 1947.23, text: "25 March 1947: the Linggadjati talks close with an agreement; the Netherlands recognizes the Republic's authority over Java, Madura and Sumatra on paper, while its forces hold much of the ground.",
+     yes: "Encourage the talks", result: "The agreement is signed; for a season the struggle shifts to the conference table.", happy: 2},
+    {id: "renville", y: 1948.04, text: "17 January 1948: the Renville agreement is signed aboard the USS Renville; the ceasefire line leaves the Republic a narrow hold, and the struggle goes on.",
+     yes: "Encourage the ceasefire talks", result: "The ceasefire holds for now; the struggle goes on around it.", happy: 2}
+  ],
+  modern: [
+    {id: "un1950", y: 1950.74, text: "28 September 1950: Indonesia takes its seat at the United Nations, the sixtieth member, less than a year into recognized independence.",
+     yes: "Encourage the envoys", result: "The envoys take the seat; the nation speaks for itself in the world's assembly.", happy: 3, tech: 3},
+    {id: "bandung1955", y: 1955.29, text: "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
+     yes: "Encourage the conference", result: "Bandung hosts the conference; the nation's standing among nations rises.", happy: 3, tech: 4},
+    {id: "asean1967", y: 1967.6, text: "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
+     yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10}
+  ]
+};
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
+  const dip = (DIPLO_CARDS[G.era] || []).find(d => G.t >= d.y && !(G.dipDone || []).includes(d.id));
+  if (dip) {
+    G.dipDone = (G.dipDone || []).concat(dip.id); G.lastEv = G.turn;
+    return {choice: {
+      text: dip.text, kind: "diplomacy", hist: 0,
+      opts: [
+        [dip.yes, () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); return dip.result; }],
+        ["Let it pass", () => "The moment passes."]
+      ]
+    }};
+  }
   const rc = resistCard();
   if (rc) { G.lastEv = G.turn; return rc; }
   const K = KINGDOMS[G.k];
@@ -1571,7 +1599,7 @@ function rollEvent() {
       ]
     }};
   }
-  if (G.era !== "war" && G.exp == null && !G.units.length) {
+  if (G.era !== "war" && G.era !== "modern" && G.exp == null && !G.units.length) {
     const dv = (VOYAGES[K.name] || []).find(v => v.doc && !(G.docDone || []).includes(v.name));
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
@@ -1581,7 +1609,7 @@ function rollEvent() {
       return {note: "History records " + dv.name + ". The ship sails; expected back " + whenText(dv.days / 365.25) + "."};
     }
   }
-  if (G.era !== "war" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= (G.era === "early" ? 14 : 6) && Math.random() < (G.era === "early" ? 0.2 : 0.25)) {
+  if (G.era !== "war" && G.era !== "modern" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= (G.era === "early" ? 14 : 6) && Math.random() < (G.era === "early" ? 0.2 : 0.25)) {
     const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
     const voy = VOYAGES[K.name] || [];
     const opts = [];
