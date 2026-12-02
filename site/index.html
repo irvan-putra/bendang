@@ -1261,7 +1261,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.153";
+const VERSION = "v0.9.154";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1875,9 +1875,11 @@ const DIPLO_CARDS = {
     {id: "nam1961", y: dateT(1961, 9, 1), text: "1 September 1961: the first Non-Aligned Movement summit opens in Belgrade; twenty-five states attend, Indonesia's President Sukarno among them, to stand outside the two blocs of the Cold War.",
      yes: "Encourage the non-aligned path", result: "The envoys sign on; the nation takes its place among the states that stand between the two blocs.", happy: 3, tech: 3},
     {id: "un1965", y: dateT(1965, 1, 20), text: "20 January 1965: Indonesia announces its withdrawal from the United Nations, after Malaysia is elected to the Security Council.",
-     yes: "Encourage the withdrawal", result: "The letter goes to the Secretary-General; the nation steps out of the assembly.", happy: 2, gold: -4},
+     yes: "Encourage the withdrawal", result: "The letter goes to the Secretary-General; the nation steps out of the assembly.", happy: 2, gold: -4,
+     no: "Keep the seat at the assembly", noResult: "The seat stays filled; the dues are paid (-2 money) and the envoys keep their voice (+1 happy).", noGold: -2, noHappy: 1},
     {id: "un1966", y: dateT(1966, 9, 19), text: "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
-     yes: "Encourage the return", result: "The telegram goes out; the nation takes its seat in the assembly again.", happy: 2, tech: 2},
+     yes: "Encourage the return", result: "The telegram goes out; the nation takes its seat in the assembly again.", happy: 2, tech: 2,
+     no: "Keep away from the assembly", noResult: "The seat stays empty (+2 money saved in dues); the nation stays outside the hall (-2 happy)."},
     {id: "asean1967", y: 1967.6, text: "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
      yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10}
   ]
@@ -1911,7 +1913,7 @@ function rollEvent() {
       text: dip.text, kind: "diplomacy", hist: 0,
       opts: [
         [dip.yes, () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); return dip.result; }],
-        dip.no ? [dip.no, () => { G.gold += 2; G.happy = Math.max(0, G.happy - 2); return dip.noResult; }] :
+        dip.no ? [dip.no, () => { G.gold = Math.max(0, G.gold + (dip.noGold === undefined ? 2 : dip.noGold)); G.happy = Math.min(100, Math.max(0, G.happy + (dip.noHappy === undefined ? -2 : dip.noHappy))); return dip.noResult; }] :
         ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
       ]
     }};
