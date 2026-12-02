@@ -123,6 +123,8 @@ const KINGDOMS = [
    cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
    sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495},
    notes: [
+    [1526, "~1526: the Portuguese captain Jorge de Menezes may be the first to record the islands; a modern paper reads the sources this way, and the date is approximate."],
+    [1660, "1660: a contract between the Company and Tidore lists Papua's islands as under the sultan's authority; a modern paper, citing Swadling, says that authority was largely symbolic."],
     [dateT(1828, 8, 24), "24 Aug 1828: the Dutch hoist their flag at Fort Du Bus on Triton Bay and claim western New Guinea; local chiefs, the sendawan of Namatota among them, proclaim loyalty to the Netherlands. The lonely post is abandoned by 1835."],
     [1878, "1878: war splits the Onin coast kingdoms - Rumbati against Fatagar and Atiati; the two beaten courts move their seats, Fatagar's to Merapi, east of today's Fakfak town."],
     [dateT(1898, 2, 5), "5 Feb 1898: by decree the Dutch form two New Guinea divisions, with the first government posts at Manokwari and Fakfak; in these years the smaller Onin kingdoms - Sekar, Patipi, Wertuar, Arguni - win recognition as kingdoms of their own, out from under Rumbati."],
