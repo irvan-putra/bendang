@@ -386,13 +386,15 @@ const KINGDOMS = [
     [dateT(1605, 1, 1), "~1605: the rulers of Gowa and Talloq take Islam - Gowa's karaeng becomes Sultan Alauddin; Makassar becomes a sultanate."]],
    cities: ["Gowa", "Tallo", "Maros", "Bone"],
    sites: {"Gowa": 2822, "Tallo": 2821, "Maros": 2847, "Bone": 2970}},
-  {name: "Ternate", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "maluku", year: 1257, hex: 3380, cap: "Ternate", color: "#6a3d9a", note: "clove sultanate, Maluku, medieval era",
-   end: {y: 1683, text: "1683: Ternate signs a treaty with the Company and becomes its vassal; the sultanate's independent clove trade ends."},
+  {name: "Ternate & Tidore", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "maluku", year: 1257, hex: 3380, cap: "Ternate", color: "#6a3d9a", note: "two rival clove sultanates sharing the Moluccan spice islands, medieval era",
+   end: {y: 1683, text: "1663: the Company draws Tidore into its sphere; 1683: Ternate signs a treaty and becomes its vassal. The independent clove trade of the twin sultanates ends."},
    notes: [
     [dateT(1521, 11, 8), "November 1521: the survivors of the Magellan expedition anchor at Tidore and load cloves; Pigafetta's account brings the clove islands into Europe's record."],
-    [dateT(1575, 1, 1), "1575: Sultan Babullah's men take the Portuguese fortress on Ternate; the Portuguese withdraw to Tidore and Ambon."]],
-   cities: ["Ternate", "Tidore", "Jailolo", "Bacan"],
-   sites: {"Ternate": 3380, "Tidore": 3387, "Jailolo": 3379, "Bacan": 3389}},
+    [dateT(1575, 1, 1), "1575: Sultan Babullah's men take the Portuguese fortress on Ternate; the Portuguese withdraw to Tidore and Ambon."],
+    [dateT(1824, 5, 27), "27 May 1824: the Netherlands and Tidore sign a treaty binding the sultanate's outer tributaries to colonial consent."],
+    [dateT(1901, 1, 1), "1901: the sultan cedes South New Guinea to the Netherlands; Tidore's old eastern sphere slips away."]],
+   cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Waigeo"],
+   sites: {"Ternate": 3380, "Tidore": 3387, "Jailolo": 3379, "Bacan": 3389, "Waigeo": 3500}},
   {name: "Pasai", region: "sumatra", year: 1267, hex: 84, cap: "Pasai", color: "#2e5e4e", lab: [2.0, 1.6],
    end: {y: 1524, text: "1524: Aceh takes Pasai; the first sultanate's port passes under Acehnese rule."},
    succ: [{y: 1524, name: "Aceh", text: "The line carries on under Aceh, the rising power of the northern strait."}],
@@ -442,14 +444,6 @@ const KINGDOMS = [
     [dateT(1527, 6, 22), "1527: Demak's forces take Sunda Kelapa from Sunda; the port is renamed Jayakarta."]],
    cities: ["Demak", "Jepara", "Semarang", "Tuban"],
    sites: {"Demak": 1468, "Jepara": 1466, "Semarang": [110.42, -6.97], "Tuban": 1696}},
-  {name: "Tidore", region: "maluku", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", year: 1495, hex: 3380, cap: "Soa Siu", color: "#546e7a", note: "clove sultanate, Ternate's rival and partner in Maluku",
-   end: {y: 1909, text: "Tidore's subordination comes by stages: the 1824 treaty binds the sultanate, the 1901 cession surrenders South New Guinea, and by the early 1900s the sultan's authority gives way to direct colonial administration."},
-   notes: [
-    [dateT(1521, 11, 8), "November 1521: the survivors of Magellan's expedition anchor at Tidore; the sultan welcomes Spanish trade in cloves."],
-    [dateT(1824, 5, 27), "27 May 1824: the Netherlands and Tidore sign a treaty binding the sultanate's outer tributaries to colonial consent."],
-    [dateT(1901, 1, 1), "1901: the sultan cedes South New Guinea to the Netherlands; Tidore's old eastern sphere slips away."]],
-   cities: ["Soa Siu", "Mareku", "Toloa", "Waigeo"],
-   sites: {"Soa Siu": 3380, "Mareku": [127.42, 0.75], "Toloa": [127.45, 0.62], "Waigeo": 3500}}
 ];
 function worldInfo(K, settleT, offT, voy) {
   const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
@@ -622,7 +616,7 @@ const VOYAGES = {
     {name: "a trepang voyage to Marege', the northern Australian coast", to: ["Marege'", 134.0, -12.5], routes: [{n: "To Marege'", col: "#b3261e", pts: [[null],[124,-9],[130,-11.5],[134,-12.5]]}], days: 240, pay: [25, 45]},
     {name: "a Makassar trading run to Malacca", to: ["Malacca", 102.25, 2.19], days: 270, routes: [{n: "To Malacca", col: "#1d4e89", pts: [[null],[115,-3.5],[106,-3.5],[103.5,1.5],[102.25,2.19]]}], pay: [20, 40]}
   ],
-  "Ternate": [{name: "a clove run to Gresik, along the Java route", to: ["Gresik", 112.65, -7.16], routes: TERNATE_ROUTES, days: 365, pay: [25, 50]}],
+  "Ternate & Tidore": [{name: "a clove run to Gresik, along the Java route", to: ["Gresik", 112.65, -7.16], routes: TERNATE_ROUTES, days: 365, pay: [25, 50]}],
   "Pasai": [{name: "a trading run to Malacca, in the strait traffic", to: ["Malacca", 102.25, 2.19], days: 240, routes: [{n: "To Malacca", col: "#a0522d", pts: [[null],[99.5,4],[102.25,2.19]]}], pay: [20, 40]}]
 };
 const worldLabels = document.createElementNS(svgNS, "g");
@@ -991,7 +985,7 @@ const BUDGET_HIST = {
   "Majapahit": {pros: 30, mil: 35, sci: 10, keep: 25},
   "Bali": {pros: 50, mil: 10, sci: 15, keep: 25},
   "Gowa": {pros: 30, mil: 35, sci: 10, keep: 25},
-  "Ternate": {pros: 30, mil: 25, sci: 5, keep: 40},
+  "Ternate & Tidore": {pros: 30, mil: 25, sci: 5, keep: 40},
   "Kutai": {pros: 35, mil: 15, sci: 20, keep: 30},
   "Raja Ampat": {pros: 40, mil: 15, sci: 5, keep: 40},
   "Pasai": {pros: 35, mil: 20, sci: 25, keep: 20},
@@ -1263,7 +1257,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "The best-documented early realms, west to east - each line starts at its earliest realm, and later realms join it by documented succession: Kediri, Singhasari, Majapahit and Demak carry on the Medang line, Aceh carries on Pasai's, Banten carries on Pajajaran's. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| and |Medang| are the great early empires, |Bali|'s Warmadewa line is Medang's contemporary, |Pasai| was the first Islamic sultanate, |Gowa|, |Ternate| and |Tidore| are the spice kingdoms, |Pajajaran| holds West Java, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "The best-documented early realms, west to east - each line starts at its earliest realm, and later realms join it by documented succession: Kediri, Singhasari, Majapahit and Demak carry on the Medang line, Aceh carries on Pasai's, Banten carries on Pajajaran's. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| and |Medang| are the great early empires, |Bali|'s Warmadewa line is Medang's contemporary, |Pasai| was the first Islamic sultanate, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
