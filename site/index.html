@@ -295,33 +295,33 @@ applyView();
 
 // --- Game layer: v0.4 minimal loop ---
 const KINGDOMS = [
-  {name: "Srivijaya", hex: 978, cap: "Palembang", color: "#7d5b06", note: "maritime kingdom, Sumatra",
+  {name: "Srivijaya", year: 671, hex: 978, cap: "Palembang", color: "#7d5b06", note: "maritime kingdom, Sumatra",
    cities: ["Palembang", "Melayu", "Kedah", "Chaiya", "Tambralinga", "Barus", "Muara Takus", "Kota Cina", "Bangka"],
    sites: {"Palembang": 978, "Melayu": 825, "Barus": 212, "Muara Takus": 381, "Kota Cina": 179, "Bangka": 1106, Kedah: [100.45, 6.12], Chaiya: [99.18, 9.39], Tambralinga: [99.97, 8.43]}},
-  {name: "Medang", hex: 1445, cap: "Medang", color: "#8a3b12", note: "Mataram-era kingdom, Java",
+  {name: "Medang", year: 732, hex: 1445, cap: "Medang", color: "#8a3b12", note: "Mataram-era kingdom, Java",
    cities: ["Medang", "Tamwlang", "Watugaluh", "Wwatan", "Hujung Galuh", "Poh Pitu"],
    sites: {"Medang": 1445, "Tamwlang": 1444, "Watugaluh": 1730, "Wwatan": 1395, "Hujung Galuh": 1823, "Poh Pitu": 1701}},
-  {name: "Kutai", hex: 2566, cap: "Muara Kaman", color: "#1d4e89", note: "oldest known kingdom, Kalimantan",
+  {name: "Kutai", year: 400, hex: 2566, cap: "Muara Kaman", color: "#1d4e89", note: "oldest known kingdom, Kalimantan",
    cities: ["Muara Kaman", "Kutai Lama", "Pemarangan", "Tepian Pandan", "Samarenda", "Muara Badak"],
    sites: {"Muara Kaman": 2566, "Kutai Lama": 2658, "Samarenda": 2687, "Muara Badak": 2686}},
-  {name: "Majapahit", hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
+  {name: "Majapahit", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
    note: "the great East Java empire, cap Wilwatikta (Trowulan), 13th-16th century",
    cities: ["Wilwatikta", "Daha", "Singhasari", "Tuban", "Gresik", "Blambangan"],
    sites: {"Wilwatikta": 1761, "Daha": 1701, "Singhasari": 1796, "Tuban": 1696, "Gresik": 1792, "Blambangan": 2077}},
-  {name: "Bali", hex: 2268, cap: "Bedulu", color: "#a61e4d", lab: [3.0, 0.6], note: "Warmadewa-era kingdom, Bali, contemporary with Medang",
+  {name: "Bali", year: 914, hex: 2268, cap: "Bedulu", color: "#a61e4d", lab: [3.0, 0.6], note: "Warmadewa-era kingdom, Bali, contemporary with Medang",
    cities: ["Bedulu", "Tampaksiring", "Sembiran", "Julah"],
    sites: {"Bedulu": 2268, "Tampaksiring": 2305, "Sembiran": 2267, "Julah": 2230}},
-  {name: "Gowa", hex: 2822, cap: "Gowa", color: "#0f7b6c", lab: [0, -2.2], note: "Makassar twin kingdom of Gowa-Tallo, Sulawesi, medieval era",
+  {name: "Gowa", year: 1300, hex: 2822, cap: "Gowa", color: "#0f7b6c", lab: [0, -2.2], note: "Makassar twin kingdom of Gowa-Tallo, Sulawesi, medieval era",
    cities: ["Gowa", "Tallo", "Maros", "Bone"],
    sites: {"Gowa": 2822, "Tallo": 2821, "Maros": 2847, "Bone": 2970}},
-  {name: "Ternate", hex: 3380, cap: "Ternate", color: "#6a3d9a", note: "clove sultanate, Maluku, medieval era",
+  {name: "Ternate", year: 1257, hex: 3380, cap: "Ternate", color: "#6a3d9a", note: "clove sultanate, Maluku, medieval era",
    cities: ["Ternate", "Tidore", "Jailolo", "Bacan"],
    sites: {"Ternate": 3380, "Tidore": 3387, "Jailolo": 3379, "Bacan": 3389}},
-  {name: "Pasai", hex: 84, cap: "Pasai", color: "#2e5e4e", lab: [2.0, 1.6],
+  {name: "Pasai", year: 1267, hex: 84, cap: "Pasai", color: "#2e5e4e", lab: [2.0, 1.6],
    note: "Samudera Pasai, the first Islamic sultanate of the archipelago (13th century), on the Aceh coast",
    cities: ["Pasai", "Perlak", "Lamuri", "Pedir"],
    sites: {"Pasai": 84, "Perlak": 98, "Lamuri": 0, "Pedir": 20}},
-  {name: "Raja Ampat", hex: 3500, cap: "Waigeo", color: "#647d1e", lab: [0, 3.4],
+  {name: "Raja Ampat", year: 1500, hex: 3500, cap: "Waigeo", color: "#647d1e", lab: [0, 3.4],
    note: "the Four Kings of Waigeo, Misool, Salawati and Batanta - coastal rajas in Tidore's spice network; Papua has no large documented kingdom, so they stand in honestly",
    cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
    sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495}}
@@ -358,6 +358,7 @@ function normalizeG() {
   if (G.exp === undefined) G.exp = null;
   if (typeof G.expCd !== "number") G.expCd = 0;
   if (!G.era) G.era = "early";
+  if (G.indT === undefined) G.indT = G.era === "modern" ? G.turn : null;
   if (G.alt === undefined) G.alt = false;
   if (!G.builds) G.builds = {granary: 0, market: 0, fort: 0};
   if (typeof G.pressure !== "number") G.pressure = 0;
@@ -636,6 +637,23 @@ function budgetBar() {
   wrap.appendChild(track); wrap.appendChild(leg);
   return wrap;
 }
+function gameYear(turn) {
+  const S = KINGDOMS[G.k].year;
+  if (G.era === "colonial") return 1602 + 298 * Math.min(1, G.pressure / 70);
+  if (G.era === "war") return 1900 + 45 * Math.min(1, G.warTurns / 24);
+  if (G.era === "modern") return 1945 + Math.max(0, turn - (G.indT == null ? turn : G.indT));
+  return S + (1602 - S) * Math.min(1, (turn - 1) / 119);
+}
+function yearBand(y) {
+  const w = y < 1300 ? 50 : y < 1600 ? 25 : y < 1900 ? 10 : 5;
+  const lo = Math.floor(y / w) * w;
+  return "c. " + lo + "-" + (lo + w);
+}
+function yearsAhead(t) {
+  const per = G.era === "early" ? (1602 - KINGDOMS[G.k].year) / 119 : G.era === "colonial" ? 4 : 2;
+  const n = Math.round(t * per / 5) * 5;
+  return n < 5 ? "in a few years" : "in c. " + n + " years";
+}
 function gameBar() {
   const bar = document.getElementById("gamebar");
   if (!G.on) {
@@ -656,12 +674,14 @@ function gameBar() {
   }
   const K = KINGDOMS[G.k];
   const y = yields();
-  const phase = G.era === "early" ? Math.max(0, 250 - G.turn) + " to the modern era"
-    : G.era === "colonial" ? "colonial age · pressure " + Math.round(G.pressure)
-    : G.era === "war" ? "independence war" : "modern era";
+  const phase = G.era === "early" ? ""
+    : G.era === "colonial" ? " · colonial age · pressure " + Math.round(G.pressure)
+    : G.era === "war" ? " · independence war" : " · modern era";
   const rname = G.era === "modern" ? "Indonesia" : K.name;
-  document.getElementById("statstrip").innerHTML = "<strong>" + rname + "</strong> · turn " + G.turn + " · " + phase + (G.alt ? " · alternative timeline" : "") + " · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech) + (G.unrest > 0 && (G.era === "colonial" || G.era === "war") ? " · unrest " + Math.round(G.unrest) : "");
-  let html = "";
+  const tag1 = G.era === "colonial" ? " · colonial " + Math.round(G.pressure) : G.era === "war" ? " · independence war" : "";
+  const tag2 = (G.unrest > 0 && (G.era === "colonial" || G.era === "war") ? " · unrest " + Math.round(G.unrest) : "") + (G.alt ? " · alt. timeline" : "");
+  document.getElementById("statstrip").innerHTML = "<strong>" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + tag1 + "<br>happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech) + tag2;
+  let html = "<span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
     let best = null;
@@ -670,9 +690,9 @@ function gameBar() {
       const t = Math.max(1, Math.ceil((need - G.food) / y[0]));
       if (!best || t < best.t) best = {name: K.cities.includes(c.name) ? c.name : "holdings abroad", t: t};
     }
-    etas.push("growth: " + best.name + " in " + best.t + " turn" + (best.t > 1 ? "s" : ""));
+    etas.push("growth: " + best.name + " " + yearsAhead(best.t));
   }
-  if (G.exp) etas.push("expedition back in " + Math.max(0, G.exp.due - G.turn) + " turn" + (G.exp.due - G.turn === 1 ? "" : "s"));
+  if (G.exp) etas.push("expedition back " + yearsAhead(Math.max(0, G.exp.due - G.turn)));
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = html;
@@ -800,7 +820,7 @@ loadInput.addEventListener("change", () => {
         view = "terrain"; applyView();
         document.body.classList.add("playing");
         vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
-        G.note = "Save file loaded: " + KINGDOMS[G.k].name + ", turn " + G.turn + ".";
+        G.note = "Save file loaded: " + KINGDOMS[G.k].name + ", " + yearBand(gameYear(G.turn)) + ".";
         saveGame(); drawGame(); gameBar();
       } else { G.note = "That file is not a bendang save."; gameBar(); }
     } catch (_) { G.note = "That file is not a bendang save."; gameBar(); }
@@ -822,7 +842,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
-  G.alt = false; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
+  G.alt = false; G.indT = null; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
@@ -847,6 +867,7 @@ function foundCity(u) {
   G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
 }
 function endTurn() {
+  if (G.era === "modern" && G.indT == null) G.indT = G.turn;
   const y = yields();
   G.food += y[0]; G.prod += y[1];
   const m = y[2], B = G.budget;
@@ -964,14 +985,14 @@ function rollEvent() {
       const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
       G.exp = {type: "trade", name: v.name, due: G.turn + v.turns, pay: pay, hypo: !!v.hypo};
       if (v.hypo) G.alt = true;
-      return "The expedition sails: " + v.name + "" + ". Expected back in about " + v.turns + " turns.";
+      return "The expedition sails: " + v.name + "" + ". Expected back " + yearsAhead(v.turns) + ".";
     }]);
     if (opts.length) {
       G.lastEv = G.turn;
       opts.push(["Not now", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
       const hypoNote = "";
       return {choice: {
-        text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some turns." + hypoNote : ""),
+        text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some years." + hypoNote : ""),
         opts: opts
       }};
     }
@@ -1045,7 +1066,7 @@ function skipAhead() {
     }
   }
   const parts = [...grew].map(([name, pop]) => name + " grew to pop " + pop + ".");
-  G.note = parts.concat(notes).join(" ") || "Turn " + G.turn + ". Time passes quietly.";
+  G.note = parts.concat(notes).join(" ") || "Time passes quietly.";
   drawGame(); gameBar();
 }
 
