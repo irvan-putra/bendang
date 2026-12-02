@@ -338,6 +338,9 @@ function nextOffmap() {
   for (const nm of K.cities) if (!used.includes(nm) && (K.sites[nm] == null || Array.isArray(K.sites[nm]))) return nm;
   return null;
 }
+function settlerOk() {
+  return G.cities.length > 0 && (nextTarget() != null || nextOffmap() != null);
+}
 function nextCityName(hex) {
   const K = KINGDOMS[G.k];
   const used = G.cities.map(c => c.name);
@@ -516,7 +519,7 @@ const BUILDS = [
   {key: "granary", name: "Granary", cost: 8, desc: "+2 food every turn"},
   {key: "market", name: "Market", cost: 8, desc: "+2 money every turn"},
   {key: "fort", name: "Fort", cost: 8, desc: "your soldiers see raiders off"},
-  {key: "settler", name: "Settler", cost: 12, desc: "sets out for the next historical settlement on its own"}
+  {key: "settler", name: "Settler", cost: 12, desc: "sets out for the next historical settlement on its own; disabled once every real site is founded"}
 ];
 function gameBar() {
   const bar = document.getElementById("gamebar");
@@ -551,11 +554,11 @@ function gameBar() {
     etas.push("growth: " + best.name + " in " + best.t + " turn" + (best.t > 1 ? "s" : ""));
   }
   if (y[1] > 0) {
-    const nextB = BUILDS.find(bd => G.prod < bd.cost);
+    const nextB = BUILDS.find(bd => G.prod < bd.cost && (bd.key !== "settler" || settlerOk()));
     if (nextB) {
       const t = Math.ceil((nextB.cost - G.prod) / y[1]);
       etas.push("builds: " + nextB.name + " in " + t + " turn" + (t > 1 ? "s" : ""));
-    } else etas.push("builds: all ready now");
+    } else if (BUILDS.some(bd => G.prod >= bd.cost && (bd.key !== "settler" || settlerOk()))) etas.push("builds: all ready now");
   }
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";
@@ -581,14 +584,18 @@ function gameBar() {
     wk.textContent = "Settlers on the way: " + G.units.map(u => u.target).join(", ") + ".";
     bar.appendChild(wk);
   }
-  const anyBuild = BUILDS.some(bd => G.prod >= bd.cost && (bd.key !== "settler" || G.cities.length));
+  const anyBuild = BUILDS.some(bd => G.prod >= bd.cost && (bd.key !== "settler" || settlerOk()));
   const bl = document.createElement("span");
   bl.textContent = anyBuild ? "Build:" : "No build action available yet - keep skipping to stockpile production.";
   bar.appendChild(bl);
   for (const bd of BUILDS) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = bd.name + " (" + bd.cost + ")"; b.title = bd.desc;
-    if (G.prod >= bd.cost) b.className = "primary";
+    if (bd.key === "settler" && G.prod >= bd.cost && !settlerOk()) {
+      b.disabled = true;
+      b.title = "No historical settlement site left to found - expansion to other realms returns in the modern era";
+    }
+    else if (G.prod >= bd.cost) b.className = "primary";
     else {
       b.disabled = true;
       const t = Math.ceil((bd.cost - G.prod) / Math.max(1, y[1]));
@@ -740,18 +747,23 @@ function foundCity(u) {
   G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
 }
 function build(bd) {
-  G.prod -= bd.cost;
   if (bd.key === "settler") {
     const t = nextTarget();
+    const nm = t == null ? nextOffmap() : null;
+    if (t == null && nm == null) {
+      G.note = "No historical settlement site left to found. Expansion to other realms returns in the modern era.";
+      gameBar(); return;
+    }
+    G.prod -= bd.cost;
     if (t != null) {
       G.units.push({hex: G.cities[0].hex, target: t});
       G.note = "A settler set out from " + G.cities[0].name + " for " + t + ".";
     } else {
-      const nm = nextOffmap() || (KINGDOMS[G.k].cap + " " + (G.cities.length + 1));
       G.cities.push({hex: null, name: nm, pop: 1});
       G.note = "Settlers sailed beyond the map: " + nm + " is now a holding abroad.";
     }
   } else {
+    G.prod -= bd.cost;
     G.builds[bd.key]++;
     G.note = bd.name + " built: " + bd.desc + ".";
   }
