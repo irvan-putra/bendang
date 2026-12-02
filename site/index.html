@@ -160,7 +160,6 @@ const pts = new Map();
 let moved = 0, pinchD = 0;
 function pinchDist() { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); }
 svg.addEventListener("pointerdown", e => {
-  svg.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, [e.clientX, e.clientY]);
   moved = 0;
   pinchD = pts.size === 2 ? pinchDist() : 0;
@@ -181,11 +180,12 @@ svg.addEventListener("pointermove", e => {
     pinchD = d;
   }
   moved += Math.abs(e.clientX - prev[0]) + Math.abs(e.clientY - prev[1]);
+  if (moved > 6) { try { svg.setPointerCapture(e.pointerId); } catch (_) {} }
 });
 const endPt = e => { pts.delete(e.pointerId); if (pts.size < 2) pinchD = 0; };
 svg.addEventListener("pointerup", endPt);
 svg.addEventListener("pointercancel", endPt);
-mapBox.addEventListener("click", e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } }, true);
+mapBox.addEventListener("click", e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } moved = 0; }, true);
 function zoomAt(px, py, f) {
   const r = mapBox.getBoundingClientRect();
   const h = vw * r.height / r.width;
