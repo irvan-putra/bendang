@@ -33,6 +33,8 @@ function play(realm, seed, policy, until, trace) {
       const opts = G.pending.opts, open = [];
       opts.forEach((o, i) => {
         const dis = !!run("gateReason(G.pending.opts[" + i + "])");
+        const lab = opts[i][0], soft = /costs \d+ more money/.test(lab);
+        if (opts[i][2] || soft) { const key = lab.replace(/\s*\(.*$/, ""), g = out.gates[key] = out.gates[key] || {offered: 0, disabled: 0, soft: 0}; g.offered++; if (dis) g.disabled++; if (soft) g.soft++; }
         if (!dis) open.push(i);
       });
       if (!open.length) { out.stuck = snapOf(G); break; }
@@ -60,11 +62,12 @@ if (require.main === module) {
     console.log(JSON.stringify(r));
   } else if (cmd === "run") {
     const get = (k, d) => { const i = rest.indexOf("--" + k); return i < 0 ? d : rest[i + 1]; };
-    const games = +get("games", 4), until = +get("until", 1650), outp = get("out", "/tmp/core.json");
-    const ctx = load(1), realms = vm.runInContext("KINGDOMS.filter(k => !k.nostart).map(k => k.name)", ctx);
+    const games = +get("games", 4), until = +get("until", 1650), outp = get("out", "/tmp/core.json"), seed0 = +get("seed0", 1000);
+    const only = get("realm", null), pols = get("policy", "random,first,last").split(",");
+    const ctx = load(1), realms = vm.runInContext("KINGDOMS.filter(k => !k.nostart).map(k => k.name)", ctx).filter(r => !only || only.split(",").includes(r));
     const res = [], t0 = Date.now();
-    for (const realm of realms) for (const policy of ["random", "first", "last"]) for (let s = 1; s <= games; s++) res.push(play(realm, s, policy, until, false));
-    fs.writeFileSync(outp, JSON.stringify(res.map(r => { delete r.steps; delete r.hash; return r; })));
+    for (const realm of realms) for (const policy of pols) for (let s = 0; s < games; s++) { const r = play(realm, seed0 + s, policy, until, false); delete r.steps; delete r.hash; res.push(r); }
+    fs.writeFileSync(outp, JSON.stringify(res));
     console.log(res.length + " games in " + ((Date.now() - t0) / 1000).toFixed(1) + " s -> " + outp);
   }
 }
