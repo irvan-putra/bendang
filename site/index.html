@@ -1546,7 +1546,7 @@ function endTurn() {
   if (G.era === "modern" && t0 < 1970 && G.t >= 1970 && !G.famPlanOffered) { G.famPlanOffered = true; G.policyCard = {
     text: "29 Jun 1970: by presidential decree the government forms the National Family Planning Coordinating Board. Through the 1970s its program spreads across the islands, urging smaller families.",
     opts: [["Encourage the program", () => { G.famPlan = true; G.happy = Math.min(100, G.happy + 2); return "The program takes root: families grow smaller and mothers stay healthier. Towns grow more slowly." }],
-           ["Let it pass", () => "The program goes on without the court's push."]]
+           ["Let it pass", () => { G.happy = Math.max(0, G.happy - 3); return "The program goes on without the court's push: the towns crowd and food strains (-3 happy)."; }]]
   }; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
@@ -1861,22 +1861,22 @@ function rollEvent() {
   if (G.prod >= 8 && !G.boons.includes("Terraced fields")) pool.push({choice: {
     text: "Farmers ask to terrace the high fields - work now, food forever.",
     opts: [["Back them (-8 production)", () => { G.prod -= 8; G.boons.push("Terraced fields"); return "Terraced fields cut into the slopes: +2 food every turn, a lasting boon."; }],
-           ["Let it pass", () => "The terraces wait."]]
+           ["Let it pass", () => { G.happy = Math.max(0, G.happy - 1); return "The farmers are turned away; some grumble (-1 happy)."; }]]
   }});
   if (!G.boons.includes("Harbor dues")) pool.push({choice: {
     text: "Harbor masters propose formal dues on every cargo.",
     opts: [["Enact the dues", () => { G.boons.push("Harbor dues"); G.happy = Math.max(0, G.happy - 3); return "Harbor dues enacted: +2 money every turn; some grumble (-3 happy)."; }],
-           ["Let it pass", () => "The dues are dropped."]]
+           ["Let it pass", () => { G.happy = Math.max(0, G.happy - 1); return "The dues are dropped; the harbor masters grumble at the disorder (-1 happy)."; }]]
   }});
   pool.push({choice: {
     text: "Veterans offer to train village guards.",
     opts: [["Muster them", () => { G.str = Math.min(100, G.str + 12); return "Village guards mustered: +12 strength."; }],
-           ["Let it pass", () => "The veterans stand down."]]
+           ["Let it pass", () => { G.str = Math.max(0, G.str - 1); return "The veterans stand down and some drift to other courts (-1 strength)."; }]]
   }});
   if (G.gold >= 10) pool.push({choice: {
     text: "A wandering scholar offers to teach at the court.",
     opts: [["Patronize (-10 money)", () => { G.gold -= 10; G.tech += 10; G.happy = Math.min(100, G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; }],
-           ["Let it pass", () => "The scholar moves on."]]
+           ["Let it pass", () => { G.tech = Math.max(0, G.tech - 1); return "The scholar moves on; the court's name for learning dims (-1 tech)."; }]]
   }});
   if (G.era === "colonial") {
     pool.push({choice: {
