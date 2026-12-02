@@ -120,7 +120,10 @@ const KINGDOMS = [
    end: {y: 1579, text: "1579: after years of Banten campaigns, Pakuan falls. The Sunda kingdom ends; its ports and people pass under Banten."},
    succ: [{y: 1579, name: "Banten", text: "The line carries on under Banten, the sultanate that took Pakuan and the western ports."}],
    notes: [
-    [dateT(1522, 8, 21), "~1522: Sunda's envoys make a treaty with the Portuguese, hoping for a fortress at the Ciliwung's mouth; the padrao is raised, but the fortress is never built."]],
+    [dateT(1522, 8, 21), "~1522: Sunda's envoys make a treaty with the Portuguese, hoping for a fortress at the Ciliwung's mouth; the padrao is raised, but the fortress is never built."],
+    [dateT(1619, 1, 1), "1619: Governor-General Jan Pieterszoon Coen takes Jayakarta for the Dutch; the port is renamed Batavia."],
+    [dateT(1961, 12, 31), "1961: Presidential Decree 2 of 1961 makes Jakarta a special capital region."],
+    [dateT(2007, 12, 31), "2007: Act 29 of 2007, an Act of Parliament, sets out Jakarta as the capital of the Republic."]],
    cities: ["Pakuan", "Sunda Kelapa", "Banten Girang", "Cirebon"],
    sites: {"Pakuan": 1153, "Sunda Kelapa": 1151, "Banten Girang": [106.15, -6.03], "Cirebon": [108.56, -6.73]}},
   {name: "Raja Ampat", region: "papua", joinT: 1963.33, joinNote: "1 May 1963: administration passes from the United Nations temporary authority to Indonesia under the New York Agreement. The modern era begins; the Act of Free Choice of 1969 later confirms integration, a process historians note as contested.", year: 1500, hex: 3500, cap: "Waigeo", color: "#647d1e", lab: [0, 3.4],
