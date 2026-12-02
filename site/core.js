@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "ra1500", realm: "Raja Ampat", y: 1500, w: 50, kind: "economy",
+   text: "The rajas send tribute to the sultan of Tidore. Some chiefs see it as a way to open exchange rather than as a mark of rank.",
+   opts: [
+    {label: "Send the tribute (-5 food)", run: () => { G.food = Math.max(0, G.food - 5); G.gold += 8; return "The tribute goes to Tidore: -5 food, +8 money."; }, gate: {food: 5}},
+    {label: "Hold it back for the feasts", run: () => { G.happy = Math.min(100, G.happy + 3); return "The tribute stays for the feasts: +3 happy, no money."; }}
+   ]},
+
   {id: "me842", realm: "Medang", y: 842, w: 48, kind: "economy",
    text: "An inscription of 842 records tax-free land granted to pay for a sanctuary and keep it in repair. Great temples are rising across Central Java.",
    opts: [
