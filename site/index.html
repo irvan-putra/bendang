@@ -13,7 +13,7 @@
 <div class="maphint">Drag to pan. Pinch, scroll, or use the + / &minus; buttons to zoom.</div>
 <div class="legend" id="legend"></div>
 </div>
-<nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.5.33 · 2 Dec 2026</nav><h1>bendang: Indonesia as a strategy game</h1>
+<nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.5.34 · 2 Dec 2026</nav><h1>bendang: Indonesia as a strategy game</h1>
 <h2 id="from-usaciv">From usaciv to bendang<button class="permalink" type="button" data-section="from-usaciv" aria-label="Copy link to this section" title="Copy link to this section">#</button></h2>
 <p>Karpathy asked Claude Code to populate a Civilization-style game map with real United States data. Seven hours and about 45,000 lines of code later it had reconciled 31 public data sources, from the Census Bureau to the Energy Information Administration, onto a 25-kilometer hexagonal grid, and translated them into game language: gold yield is GDP, San Jose gets a Campus district because one in four of its workers are engineers, Detroit is Motor City. His own summary: <q>I don't exactly know where I was going with this, but it's really fun to browse and play with.</q></p>
 <p>bendang is the same idea for Indonesia. The honest scope is smaller: four lenses from three public sources instead of 31 datasets. Since v0.2 the map has its 25 km hex grid too, with the Terrain view as the default since v0.3.6. The skipped-states lesson from usaciv applies here too, so every number below names its source and its check date, and coverage is all 38 provinces with none skipped.</p>
@@ -38,7 +38,7 @@
 <p class="tsplit">Names and places</p>
 <div class="ptable" id="ptnames"></div>
 </div>
-<p class="scope"><strong>Status:</strong> v0.5.33, 2 Dec 2026. Thirty-eight provinces, four data lenses and a Terrain view, all drawn on a 25 km hex grid of 4,505 land cells. Terrain classes each hex from mountain to mangrove, with likely rice paddy split from other cropland by a simple elevation rule (unverified). On a phone the map fills the screen edge to edge, pans and zooms (drag, pinch or scroll), and the numbers keep their table layout. v0.4 adds the first playable loop: pick a realm (nine starters, Srivijaya to Raja Ampat), move a settler across the terrain and found a capital that collects food, production and gold each turn. Skip ahead runs time until something happens: monsoons, raiders and merchants change the stockpiles, and production builds granaries, markets, forts and settlers that found more cities. The yields are game rules over the terrain classes, and the terrain itself is modern (2021) land cover, not period data; a historical layer from the HYDE 3.3 database is on the roadmap. The yields are game rules over the terrain classes, not new data. Inspired by Andrej Karpathy's <a href="https://karpathy.ai/usaciv/">usaciv</a>, a Civilization-style map of the United States that Claude Code assembled from 31 public datasets in one seven-hour session. Write-up: <a href="https://vanipy.com/kaji/usaciv/">kaji note</a>.</p>
+<p class="scope"><strong>Status:</strong> v0.5.34, 2 Dec 2026. Thirty-eight provinces, four data lenses and a Terrain view, all drawn on a 25 km hex grid of 4,505 land cells. Terrain classes each hex from mountain to mangrove, with likely rice paddy split from other cropland by a simple elevation rule (unverified). On a phone the map fills the screen edge to edge, pans and zooms (drag, pinch or scroll), and the numbers keep their table layout. v0.4 adds the first playable loop: pick a realm (nine starters, Srivijaya to Raja Ampat), move a settler across the terrain and found a capital that collects food, production and gold each turn. Skip ahead runs time until something happens: monsoons, raiders and merchants change the stockpiles, and production builds granaries, markets, forts and settlers that found more cities. The yields are game rules over the terrain classes, and the terrain itself is modern (2021) land cover, not period data; a historical layer from the HYDE 3.3 database is on the roadmap. The yields are game rules over the terrain classes, not new data. Inspired by Andrej Karpathy's <a href="https://karpathy.ai/usaciv/">usaciv</a>, a Civilization-style map of the United States that Claude Code assembled from 31 public datasets in one seven-hour session. Write-up: <a href="https://vanipy.com/kaji/usaciv/">kaji note</a>.</p>
 <footer><a href="https://github.com/irvan-putra/bendang">bendang</a> · Facts carry their check dates; sources change without notice. Terrain view: (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0); elevation from Mapzen terrain tiles on AWS (SRTM-derived).</footer></main><p class="ai-disclosure" style="font:12px/1.5 system-ui,sans-serif;text-align:center;padding:12px 16px;margin:20px auto;max-width:70ch">Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.</p>
 <script>
 document.addEventListener("click", async (event) => {
@@ -340,6 +340,18 @@ const KINGDOMS = [
    cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
    sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495}}
 ];
+function nextTarget() {
+  const K = KINGDOMS[G.k];
+  const used = G.cities.map(c => c.name).concat(G.units.map(u => u.target));
+  for (const nm of K.cities) if (!used.includes(nm) && K.sites[nm] != null && !Array.isArray(K.sites[nm])) return nm;
+  return null;
+}
+function nextOffmap() {
+  const K = KINGDOMS[G.k];
+  const used = G.cities.map(c => c.name).concat(G.units.map(u => u.target));
+  for (const nm of K.cities) if (!used.includes(nm) && (K.sites[nm] == null || Array.isArray(K.sites[nm]))) return nm;
+  return null;
+}
 function nextCityName(hex) {
   const K = KINGDOMS[G.k];
   const used = G.cities.map(c => c.name);
@@ -453,6 +465,7 @@ function drawGame() {
   if (!G.on) return;
   const cr = vw * 0.045, ss = vw * 0.058, fs = vw * 0.05;
   for (const c of G.cities) {
+    if (c.hex == null) continue;
     const x = HEXES[c.hex][0], y = HEXES[c.hex][1];
     const dot = hexDot(x, y, cr, KINGDOMS[G.k].color);
     dot.setAttribute("stroke", "#202b29"); dot.setAttribute("stroke-width", vw * 0.008);
@@ -489,15 +502,12 @@ function drawGame() {
     let x = HEXES[u.hex][0], y = HEXES[u.hex][1];
     if (G.cities.some(c => c.hex === u.hex)) { x += vw * 0.07; y -= vw * 0.04; }
     gameLayer.appendChild(hexFlag(x, y, "#ffffff", fs));
-    if (!u.moved) {
-      moveOpts = hexNeighbors(u.hex);
-      for (const j of moveOpts) { gameLayer.appendChild(hexRing(HEXES[j][0], HEXES[j][1], "#202b29", 2)); gameLayer.appendChild(hexRing(HEXES[j][0], HEXES[j][1], "#ffffff", 0.9)); }
-    }
   }
 }
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
+    if (c.hex == null) { y[2] += 2; continue; }
     const b = TYIELD[TERRAIN.charCodeAt(c.hex) - 97];
     y[0] += b[0] + 1; y[1] += b[1] + 1; y[2] += b[2] + 1;
   }
@@ -508,7 +518,7 @@ const BUILDS = [
   {key: "granary", name: "Granary", cost: 8, desc: "+2 food every turn"},
   {key: "market", name: "Market", cost: 8, desc: "+2 gold every turn"},
   {key: "fort", name: "Fort", cost: 8, desc: "your soldiers see raiders off"},
-  {key: "settler", name: "Settler", cost: 12, desc: "a unit to found the next city"}
+  {key: "settler", name: "Settler", cost: 12, desc: "sets out for the next historical city on its own"}
 ];
 function gameBar() {
   const bar = document.getElementById("gamebar");
@@ -560,20 +570,16 @@ function gameBar() {
     });
     return;
   }
-  const u = G.units.find(u => !u.moved);
-  if (u) {
-    const hint = document.createElement("span");
-    const onCity = G.cities.some(c => c.hex === u.hex);
-    hint.textContent = onCity
-      ? "Your settler (the flag) stands in a city - each city needs its own hex, so tap a glowing neighbor to walk it out:"
-      : "Your settler is the flag on the map. Tap a glowing hex beside it to walk one step, or settle where it stands:";
-    bar.appendChild(hint);
-    const fb = document.createElement("button");
-    fb.type = "button"; fb.className = "primary";
-    fb.textContent = "Settle here: found " + nextCityName(u.hex);
-    fb.title = "Drops a city on this hex; its terrain feeds the stockpile every turn";
-    if (onCity) fb.disabled = true; else fb.addEventListener("click", () => foundCity(u));
-    bar.appendChild(fb);
+  const abroad = G.cities.filter(c => c.hex == null);
+  if (abroad.length) {
+    const ab = document.createElement("span");
+    ab.textContent = "Holdings abroad: " + abroad.map(c => c.name).join(", ") + " (off the map, +2 gold each).";
+    bar.appendChild(ab);
+  }
+  if (G.units.length) {
+    const wk = document.createElement("span");
+    wk.textContent = "Settlers on the way: " + G.units.map(u => u.target).join(", ") + ".";
+    bar.appendChild(wk);
   }
   const anyBuild = BUILDS.some(bd => G.prod >= bd.cost && (bd.key !== "settler" || G.cities.length));
   const bl = document.createElement("span");
@@ -614,12 +620,14 @@ function gameBar() {
 const viewsel = document.getElementById("viewsel");
 function startGame(i) {
   G.on = true; G.k = i; G.turn = 1;
-  G.cities = []; G.units = [{hex: KINGDOMS[i].hex, moved: false}];
+  const capSite = KINGDOMS[i].sites[KINGDOMS[i].cap];
+  const capHex = Array.isArray(capSite) || capSite == null ? KINGDOMS[i].hex : capSite;
+  G.cities = [{hex: capHex, name: KINGDOMS[i].cap, pop: 1}]; G.units = [];
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
   viewsel.value = "terrain"; view = "terrain"; applyView();
   document.body.classList.add("playing");
-  vw = 45; cx = HEXES[G.units[0].hex][0]; cy = HEXES[G.units[0].hex][1]; applyVB();
+  vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
   drawGame(); gameBar();
 }
 function endGame() {
@@ -629,22 +637,22 @@ function endGame() {
   drawGame(); gameBar();
 }
 function foundCity(u) {
-  if (G.cities.some(c => c.hex === u.hex)) {
-    G.note = "A city already stands on this hex - each city needs its own hex. Tap a glowing neighbor to walk the settler out.";
-    drawGame(); gameBar();
-    return;
-  }
-  const name = nextCityName(u.hex);
-  G.cities.push({hex: u.hex, name: name, pop: 1});
+  G.cities.push({hex: u.hex, name: u.target, pop: 1});
   G.units.splice(G.units.indexOf(u), 1);
-  G.note = name + " founded. Its terrain feeds the stockpile every turn.";
-  drawGame(); gameBar();
+  G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
 }
 function build(bd) {
   G.prod -= bd.cost;
   if (bd.key === "settler") {
-    G.units.push({hex: G.cities[0].hex, moved: false});
-    G.note = "Settler ready in " + G.cities[0].name + " - the flag on the map. Tap a glowing hex beside it to walk it out, one step per turn.";
+    const t = nextTarget();
+    if (t != null) {
+      G.units.push({hex: G.cities[0].hex, target: t});
+      G.note = "A settler set out from " + G.cities[0].name + " for " + t + ".";
+    } else {
+      const nm = nextOffmap() || (KINGDOMS[G.k].cap + " " + (G.cities.length + 1));
+      G.cities.push({hex: null, name: nm, pop: 1});
+      G.note = "Settlers sailed beyond the map: " + nm + " is now a holding abroad.";
+    }
   } else {
     G.builds[bd.key]++;
     G.note = bd.name + " built: " + bd.desc + ".";
@@ -655,7 +663,19 @@ function endTurn() {
   const y = yields();
   G.food += y[0]; G.prod += y[1]; G.gold += y[2];
   G.turn++;
-  for (const u of G.units) u.moved = false;
+  const founded = [];
+  for (const u of [...G.units]) {
+    const th = KINGDOMS[G.k].sites[u.target];
+    if (u.hex === th) { founded.push(u.target); foundCity(u); continue; }
+    const tx = HEXES[th][0], ty = HEXES[th][1];
+    let best = u.hex, bd = Infinity;
+    for (const j of hexNeighbors(u.hex)) {
+      const d = (HEXES[j][0] - tx) ** 2 + (HEXES[j][1] - ty) ** 2;
+      if (d < bd) { bd = d; best = j; }
+    }
+    u.hex = best;
+    if (u.hex === th) { founded.push(u.target); foundCity(u); }
+  }
   for (const c of G.cities) {
     const need = 6 + 4 * c.pop;
     if (G.food >= need) { G.food -= need; c.pop++; return c; }
@@ -700,16 +720,6 @@ function skipAhead() {
   G.note = parts.concat(notes).join(" ") || "Turn " + G.turn + ". Time passes quietly.";
   drawGame(); gameBar();
 }
-hexEls.forEach((el, j) => el.addEventListener("click", () => {
-  if (!G.on) return;
-  const u = G.units.find(u => !u.moved);
-  if (!u) return;
-  if (moveOpts.includes(j)) {
-    u.hex = j; u.moved = true; G.note = "";
-    if (!G.cities.length) { for (const u2 of G.units) u2.moved = false; G.turn++; }
-    drawGame(); gameBar();
-  }
-}));
 
 paint();
 drawStart();
