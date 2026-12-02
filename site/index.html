@@ -805,9 +805,15 @@ function gameBar() {
   bar.innerHTML = html;
   if (G.pending) {
     const p = document.createElement("span"); p.textContent = G.pending.text; bar.appendChild(p);
-    G.pending.opts.forEach(o => {
+    // Order and colors are random per card (kept stable while the card is open). Colors carry no meaning; the words do.
+    if (!G.pending.look) {
+      const cols = ["#156c60", "#3949ab", "#8e3b6e", "#8a5a00", "#455a64", "#6a4c93"].sort(() => Math.random() - 0.5);
+      G.pending.look = G.pending.opts.map((o, i) => i).sort(() => Math.random() - 0.5).map((i, k) => [i, cols[k]]);
+    }
+    G.pending.look.forEach(([i, col]) => {
+      const o = G.pending.opts[i];
       const b = document.createElement("button");
-      b.type = "button"; b.className = "primary"; b.textContent = o[0];
+      b.type = "button"; b.className = "primary"; b.textContent = o[0]; b.style.background = col; b.style.borderColor = col;
       b.addEventListener("click", () => { G.note = o[1](); G.pending = null; gameBar(); });
       bar.appendChild(b);
     });
