@@ -1286,16 +1286,16 @@ const RESIST = [
   {id: "padri", y0: 1803, y1: 1837, name: "Padri War", where: "the Minangkabau highlands",
    text: "Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The movement clashes with the Adat leaders. At first this is a conflict inside Minangkabau, not yet a war against outside rule.",
    outcome: "Documented: in 1821 some Adat leaders asked the Dutch for help, and the conflict became a war against Dutch rule. The stronghold at Bonjol fell on 16 August 1837 after a long siege, and Imam Bonjol was exiled (Cianjur, Ambon, Manado)."},
-  {id: "pattimura", y0: 1817, y1: 1817, name: "Pattimura and the Saparua rising", where: "Saparua and the Ambon islands",
+  {id: "pattimura", hist: 0, y0: 1817, y1: 1817, name: "Pattimura and the Saparua rising", where: "Saparua and the Ambon islands",
    text: "Maluku, 1817: forced labour, land taxes and the destruction of spice trees weigh on Ambon and the Lease islands, and former British-service soldiers were pressed into the colonial army. Thomas Matulessy, called Pattimura, is chosen war leader on 9 May.",
    outcome: "Documented: the attack on Fort Duurstede on Saparua came on 15 May 1817. Matulessy was arrested on 12 November 1817 and hanged with four others at Fort Nieuw Victoria, Ambon, on 16 December 1817. He was named a national hero in 1973, a later official recognition."},
-  {id: "bu", y0: 1908, y1: 1908, name: "Budi Utomo", where: "the new society",
+  {id: "bu", hist: 1, y0: 1908, y1: 1908, name: "Budi Utomo", where: "the new society",
    text: "Java, 20 May 1908: Budi Utomo, an early native nationalist society, is founded in the Dutch East Indies.",
    outcome: "Documented: it was dissolved on 25 December 1935 and succeeded by Parindra."},
-  {id: "ip", y0: 1912, y1: 1912, name: "Indische Partij", where: "the new party",
+  {id: "ip", hist: 1, y0: 1912, y1: 1912, name: "Indische Partij", where: "the new party",
    text: "25 December 1912: Ernest Douwes Dekker, Tjipto Mangoenkoesoemo and Soewardi Soerjaningrat found the Indische Partij, a political party for the Indies.",
    outcome: "Documented: it was dissolved in 1913."},
-  {id: "yp", y0: 1928, y1: 1928, name: "Youth Pledge", where: "the youth congress",
+  {id: "yp", hist: 0, y0: 1928, y1: 1928, name: "Youth Pledge", where: "the youth congress",
    text: "28 October 1928: the Second Youth Congress ends with the Youth Pledge, which defined the identity of Indonesians.",
    outcome: "Documented: it is remembered as a main milestone of the independence movement."},
   {id: "java", y0: 1825, y1: 1830, name: "Java War", where: "Central and East Java",
@@ -1325,7 +1325,7 @@ function resistCard() {
     return c.outcome + (extra || "");
   };
   return {choice: {
-    text: c.name + ". " + c.text, subject: c.where,
+    text: c.name + ". " + c.text, subject: c.where, hist: c.hist != null ? c.hist : -1,
     opts: [
       ["Encourage support for " + c.where, () => fx("help", G.gold >= 0 ? " You send supplies and shelter for the people affected (-" + RESIST_FX.help.cost + " money)." : "")],
       ["Encourage talks and petitions", () => fx("talk")],
