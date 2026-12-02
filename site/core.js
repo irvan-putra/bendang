@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "me842", realm: "Medang", y: 842, w: 48, kind: "economy",
+   text: "An inscription of 842 records tax-free land granted to pay for a sanctuary and keep it in repair. Great temples are rising across Central Java.",
+   opts: [
+    {label: "Grant the land (-6 production)", run: () => { G.prod -= 6; G.happy = Math.min(100, G.happy + 4); return "The land is granted: -6 production, +4 happy."; }, gate: {prod: 6}},
+    {label: "Give a smaller grant (-2 production)", run: () => { G.prod = Math.max(0, G.prod - 2); G.happy = Math.min(100, G.happy + 1); return "A smaller grant: -2 production, +1 happy."; }}
+   ]},
+
   {id: "ba1072", realm: "Bali", y: 1072, w: 60, kind: "economy",
    text: "The word subak is first named in the Pandak Bandung inscription of 1072: the farmers' own association that shares the irrigation water.",
    opts: [
