@@ -576,6 +576,65 @@ function yields() {
   }
   return y;
 }
+function budgetBar() {
+  const KEYS = [["pros", "Prosperity", "#1b6e34"], ["mil", "Military", "#b3261e"], ["sci", "Science", "#1f4fc4"], ["keep", "Kept", "#7a4f00"]];
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "width:100%;margin:4px 0";
+  const cap = document.createElement("div");
+  cap.className = "gstat"; cap.textContent = "Budget split (drag the dividers)";
+  wrap.appendChild(cap);
+  const track = document.createElement("div");
+  track.style.cssText = "position:relative;display:flex;height:56px;border-radius:10px;overflow:hidden;margin-top:6px;touch-action:none;user-select:none;-webkit-user-select:none";
+  const segs = KEYS.map(k => {
+    const d = document.createElement("div");
+    d.style.cssText = "background:" + k[2] + ";color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-size:13px;line-height:1.2;font-weight:600;min-width:0";
+    track.appendChild(d); return d;
+  });
+  const knobs = [0, 1, 2].map(() => {
+    const h = document.createElement("div");
+    h.style.cssText = "position:absolute;top:0;bottom:0;width:36px;margin-left:-18px;cursor:ew-resize;touch-action:none;display:flex;align-items:center;justify-content:center";
+    const g = document.createElement("div");
+    g.style.cssText = "width:6px;height:34px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #1d1d1d";
+    h.appendChild(g); track.appendChild(h); return h;
+  });
+  const B = G.budget;
+  const pos = () => { const a = B.pros, b = a + B.mil, c = b + B.sci; return [a, b, c]; };
+  function paint() {
+    KEYS.forEach((k, i) => {
+      const v = B[k[0]];
+      segs[i].style.width = v + "%";
+      segs[i].innerHTML = v >= 14 ? "<span>" + k[1] + "</span><span>" + v + "%</span>" : (v > 0 ? "<span>" + v + "%</span>" : "");
+    });
+    const p = pos();
+    knobs.forEach((h, i) => { h.style.left = p[i] + "%"; });
+    leg.innerHTML = KEYS.map(k => '<span style="color:' + k[2] + ';font-weight:600">\u25A0 ' + k[1] + " " + B[k[0]] + "%</span>").join(" &nbsp; ");
+  }
+  const leg = document.createElement("div");
+  leg.style.cssText = "margin-top:6px;font-size:13px";
+  knobs.forEach((h, i) => {
+    h.addEventListener("pointerdown", e => {
+      e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {}
+      const move = ev => {
+        const r = track.getBoundingClientRect();
+        let v = Math.round(((ev.clientX - r.left) / r.width) * 20) * 5;
+        const p = pos();
+        const lo = i > 0 ? p[i - 1] : 0, hi = i < 2 ? p[i + 1] : 100;
+        v = Math.max(lo, Math.min(hi, v));
+        p[i] = v;
+        B.pros = p[0]; B.mil = p[1] - p[0]; B.sci = p[2] - p[1]; B.keep = 100 - p[2];
+        paint();
+      };
+      const up = () => {
+        h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+        gameBar();
+      };
+      h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+    });
+  });
+  paint();
+  wrap.appendChild(track); wrap.appendChild(leg);
+  return wrap;
+}
 function gameBar() {
   const bar = document.getElementById("gamebar");
   if (!G.on) {
@@ -648,27 +707,7 @@ function gameBar() {
     bn.textContent = "Boons: " + G.boons.join(", ") + ".";
     bar.appendChild(bn);
   }
-  const bg = document.createElement("span");
-  bg.style.cssText = "display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;width:100%";
-  const bgl = document.createElement("span");
-  bgl.className = "gstat"; bgl.textContent = "Budget:";
-  bg.appendChild(bgl);
-  const BKEYS = [["pros", "prosperity"], ["mil", "military"], ["sci", "science"], ["keep", "kept"]];
-  for (const bk of BKEYS) {
-    const w = document.createElement("span");
-    w.style.cssText = "display:inline-flex;align-items:center;gap:3px";
-    const minus = document.createElement("button");
-    minus.type = "button"; minus.textContent = "\u2212"; minus.title = "Less " + bk[1];
-    minus.addEventListener("click", () => { adjustBudget(bk[0], -1); gameBar(); });
-    const val = document.createElement("span");
-    val.textContent = bk[1] + " " + G.budget[bk[0]] + "%";
-    const plus = document.createElement("button");
-    plus.type = "button"; plus.textContent = "+"; plus.title = "More " + bk[1];
-    plus.addEventListener("click", () => { adjustBudget(bk[0], 1); gameBar(); });
-    w.appendChild(minus); w.appendChild(val); w.appendChild(plus);
-    bg.appendChild(w);
-  }
-  bar.appendChild(bg);
+  bar.appendChild(budgetBar());
   if (G.cities.length) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "primary"; b.textContent = "Skip ahead";
