@@ -845,6 +845,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "ku_trib", realm: "Kutai", y: 400, w: 40, kind: "economy",
+   text: "The Yupa stones, from the later 4th century, say that Mulawarman, grandson of Kudungga, defeated other kings in battle and made them tributaries. Their gifts begin to arrive.",
+   opts: [
+    {label: "Send the war-boats upriver to collect (-6 production)", run: () => { G.prod -= 6; G.gold += 12; G.happy = Math.max(0, G.happy - 2); return "The boats bring back the tribute: +12 money; the crews are long away (-2 happy)."; }, gate: {prod: 6}},
+    {label: "Accept what each chief offers in kind", run: () => { G.food += 6; G.happy = Math.min(100, G.happy + 1); return "The chiefs send what they have: +6 food, +1 happy, no money."; }}
+   ]},
+
   {id: "ba955", realm: "Bali", y: 955, w: 40, kind: "economy",
    text: "955: a copper-plate charter from the north coast names the merchant guild banigrama in a port village with an international market. The guild's ships ask for a landing place and a share of the harbour.",
    opts: [
