@@ -819,8 +819,11 @@ const REGIONAL_CARDS = [
    no: "Press the claim by mobilising", noFx: {gold: -4, str: 4, happy: -2}, noResult: "The realm presses its claim by mobilising, on the lines of the People's Triple Command proclaimed on 19 December 1961 (-4 money, +4 strength); the long stand-off wears on the people (-2 happy). What the region will ask for, once inside the Republic, is a real say at home. A fictional story, not real history."},
   {id: "unty1963", y: 1963.33, w: 20, only: "papua", // wide window: the diplo queue is near-continuous in the modern era, so this note lands late, on the accepted pattern
    note: () => "1 May 1963: the UN Temporary Executive Authority hands administration to Indonesia, as the New York Agreement provides." + ((G.picks || {}).nya1962 === 1 ? " The claim pressed by mobilising is remembered in the region: what its peoples ask is a real say at home, inside the Republic." : "")},
-  {id: "afc1969", y: 1969.55, only: "papua", text: "July-August 1969: the Act of Free Choice is held; about a thousand representatives, chosen for the process, vote for integration with Indonesia, and the UN takes note of the result. Historians note the process as contested.",
-   yes: "Encourage the process", result: "Integration is confirmed; historians continue to note the process as contested.", happy: 1,
+  {id: "afc1969", y: 1969.55, only: "papua",
+   text: () => ((G.picks || {}).nya1962 === 1 ? "In documented history, July" : "July") + "-August 1969: the Act of Free Choice is held; about a thousand representatives, chosen for the process, vote for integration with Indonesia, and the UN takes note of the result. Historians note the process as contested." + ((G.picks || {}).nya1962 === 1 ? " The claim pressed in 1962 stays open, as a call for a real say at home." : ""),
+   yes: "Encourage the process",
+   result: () => "Integration is confirmed; historians continue to note the process as contested." + ((G.picks || {}).nya1962 === 1 ? " The call for a real say at home waits for a later answer." : ""),
+   happy: 1,
    no: "Ask for a wider vote", noFx: {gold: -3, happy: 3}, noResult: "The realm asks that every village be asked, not a chosen few (-3 money); the request heartens the people (+3 happy). A fictional story, not real history."},
   {id: "konfrontasi", y: 1963.04, regions: ["kalimantan"], text: "January 1963: Indonesia declares Konfrontasi, confrontation, against the new federation of Malaysia, and Borneo becomes the front line. Raids and clashes run along the border until the Bangkok talks end the confrontation in August 1966.",
    yes: "Encourage support for the borderlands", result: "The borderlands endure; the confrontation runs to August 1966.", happy: -2,
@@ -1192,9 +1195,9 @@ function rollEvent() {
         if (nt || rel === "news") return {note: (rel === "news" ? "News arrives from afar - " : "") + (nt || (typeof rg.text === "function" ? rg.text() : rg.text))};
         return {choice: {
           cid: rg.id,
-          text: rg.text, kind: "diplomacy", hist: 0,
+          text: typeof rg.text === "function" ? rg.text() : rg.text, kind: "diplomacy", hist: 0,
           opts: [
-            [rg.yes, () => { G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0))); return rg.result; }],
+            [rg.yes, () => { G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0))); return typeof rg.result === "function" ? rg.result() : rg.result; }],
             rg.no ? [rg.no, () => { const fx = rg.noFx || {gold: 2, happy: -1}; for (const k in fx) { G[k] = Math.max(0, (k === "happy" || k === "tech" || k === "str") ? Math.min(100, (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } return rg.noResult; }] :
             ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
           ]
