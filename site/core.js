@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "ba1072", realm: "Bali", y: 1072, w: 60, kind: "economy",
+   text: "The word subak is first named in the Pandak Bandung inscription of 1072: the farmers' own association that shares the irrigation water.",
+   opts: [
+    {label: "Back the farmers' associations (-4 production)", run: () => { G.prod -= 4; G.food += 8; return "The associations share the water: -4 production, +8 food."; }, gate: {prod: 4}},
+    {label: "Leave the water to each village", run: () => { G.prod += 4; return "Each village keeps its own water: +4 production, no food."; }}
+   ]},
+
   {id: "ga1593", realm: "Gowa", y: 1593, w: 47, kind: "economy",
    text: "Karaeng Matoaya, first minister of Gowa from 1593 to 1637, develops the kingdom's rice production for export.",
    opts: [
