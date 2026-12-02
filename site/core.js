@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "ra1600", realm: "Raja Ampat", y: 1600, w: 150, kind: "economy",
+   text: "Traders from Gorom and Seram Laut cruise the islands for ambergris, birds of paradise and spices.",
+   opts: [
+    {label: "Welcome them to the harbours (-1 happy)", run: () => { G.gold += 10; G.happy = Math.max(0, G.happy - 1); return "The traders are welcomed: +10 money; the harbours are crowded (-1 happy)."; }},
+    {label: "Keep the harbours to the chiefs' own boats", run: () => { G.happy = Math.min(100, G.happy + 3); return "The harbours stay with the chiefs: +3 happy, no money."; }}
+   ]},
+
   {id: "ra1500", realm: "Raja Ampat", y: 1500, w: 50, kind: "economy",
    text: "The rajas send tribute to the sultan of Tidore. Some chiefs see it as a way to open exchange rather than as a mark of rank.",
    opts: [
