@@ -549,7 +549,7 @@ function gameBar() {
     for (const c of G.cities) {
       const need = 6 + 4 * c.pop;
       const t = Math.max(1, Math.ceil((need - G.food) / y[0]));
-      if (!best || t < best.t) best = {name: c.name, t: t};
+      if (!best || t < best.t) best = {name: K.cities.includes(c.name) ? c.name : "holdings abroad", t: t};
     }
     etas.push("growth: " + best.name + " in " + best.t + " turn" + (best.t > 1 ? "s" : ""));
   }
@@ -575,8 +575,14 @@ function gameBar() {
   }
   const abroad = G.cities.filter(c => c.hex == null);
   if (abroad.length) {
+    const real = abroad.filter(c => K.cities.includes(c.name)).map(c => c.name);
+    const minor = abroad.length - real.length;
+    let txt = "Holdings abroad: ";
+    if (real.length) txt += real.join(", ");
+    if (minor) txt += (real.length ? " and " : "") + minor + " minor holding" + (minor > 1 ? "s" : "");
+    txt += " (off the map, +2 money each).";
     const ab = document.createElement("span");
-    ab.textContent = "Holdings abroad: " + abroad.map(c => c.name).join(", ") + " (off the map, +2 money each).";
+    ab.textContent = txt;
     bar.appendChild(ab);
   }
   if (G.units.length) {
