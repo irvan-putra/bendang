@@ -918,7 +918,7 @@ function gameBar() {
   bar.appendChild(budgetBar());
   if (G.cities.length) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : "Skip ahead"; }
+    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : "Approve Budget"; }
     b.title = "Time runs until something happens";
     b.addEventListener("click", skipAhead);
     bar.appendChild(b);
