@@ -16,7 +16,7 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 ## The game
 
-- Nine playable realms, west to east: Srivijaya, Medang, Kutai, Majapahit, Bali, Gowa, Ternate, Pasai and Raja Ampat. The capital starts at its documented historical site.
+- Fourteen playable realms, west to east: Srivijaya, Medang, Kutai, Majapahit, Bali, Gowa, Ternate, Pasai, Pajajaran, Raja Ampat, Aceh, Singhasari, Demak and Tidore. The capital starts at its documented historical site.
 - No build buttons. The standing control is the budget split - prosperity, military, science, and what stays kept - which drives the happiness, strength and tech meters in the status strip.
 - Decisions at historical crossroads grant lasting boons (terraced fields, harbor dues and the like). Fate pushes back with monsoons, floods and raiders; a stronger military share keeps raiders off.
 - Expeditions are decisions too, and sail only to documented destinations: real settlements to found, or trade and tribute voyages that return with money after some turns. Hypothesized voyages are labeled honestly as unverified.

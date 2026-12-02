@@ -365,7 +365,7 @@ const KINGDOMS = [
    cities: ["Muara Kaman", "Kutai Lama", "Pemarangan", "Tepian Pandan", "Samarenda", "Muara Badak"],
    sites: {"Muara Kaman": 2566, "Kutai Lama": 2658, "Pemarangan": 2628, "Tepian Pandan": 2627, "Samarenda": 2687, "Muara Badak": 2686}},
   {name: "Majapahit", region: "java", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
-   end: {y: 1527, text: "Decades of succession wars drain Majapahit, and the coastal ports go over to Demak; by about 1527 the last court leaves Wilwatikta. The old empire's line passes to the inland Mataram courts."},
+   end: {y: 1527, text: "Decades of succession wars drain Majapahit, and the coastal ports go over to Demak; by about 1527 the last court leaves Wilwatikta. The old empire's line passes to the coast, where Demak rises."},
    succ: [{y: 1527, name: "Demak", text: "The coastal ports carry the Javanese line on as Demak, the rising power of the north coast."}],
    notes: [
     [dateT(1393, 4, 2), "2 Apr 1393: an embassy from Java reaches the Ming court; the Ming Veritable Records record Javanese missions from 1369 onward."],
@@ -423,7 +423,33 @@ const KINGDOMS = [
     [dateT(1524, 1, 1), "1524: Sultan Ali Mughayat Syah takes Pasai; Aceh holds the northern strait."],
     [dateT(1607, 1, 1), "1607: Iskandar Muda takes the throne; under him Aceh's power reaches its height across the strait."]],
    cities: ["Kutaraja", "Pedir", "Daya", "Pasai", "Lamuri"],
-   sites: {"Kutaraja": 0, "Pedir": [95.96, 5.38], "Daya": [95.42, 4.87], "Pasai": [97.15, 5.18], "Lamuri": [95.42, 5.60]}}
+   sites: {"Kutaraja": 0, "Pedir": [95.96, 5.38], "Daya": [95.42, 4.87], "Pasai": [97.15, 5.18], "Lamuri": [95.42, 5.60]}},
+  {name: "Singhasari", region: "java", year: 1222, hex: 1826, cap: "Singhasari", color: "#3f51b5", note: "Ken Arok's kingdom at Tumapel, East Java, 13th century",
+   end: {y: 1292, text: "1292: Jayakatwang of Kediri strikes; Kertanegara falls and Singhasari collapses. A prince of the line, Raden Wijaya, survives in the east."},
+   succ: [{y: 1293, name: "Majapahit", text: "1293: Raden Wijaya turns the Mongol landing against Jayakatwang and founds Majapahit; the line carries on as Majapahit."}],
+   notes: [
+    [dateT(1275, 1, 1), "1275: Kertanegara sends the Pamalayu expedition across the strait toward Melayu in Sumatra."],
+    [dateT(1284, 1, 1), "1284: Singhasari's reach extends to Bali."],
+    [dateT(1293, 3, 1), "1293: a Yuan fleet lands at Tuban to punish Kertanegara, and finds Singhasari already fallen."]],
+   cities: ["Singhasari", "Tumapel", "Ganter", "Tuban"],
+   sites: {"Singhasari": 1826, "Tumapel": 1826, "Ganter": [112.75, -8.0], "Tuban": 1696}},
+  {name: "Demak", region: "java", year: 1478, hex: 1468, cap: "Demak", color: "#455a64", note: "first sultanate of Java, on the north coast",
+   end: {y: 1546, text: "1546: Sultan Trenggana dies on campaign in the east. Succession strife follows; within a generation the court's center shifts inland to Pajang."},
+   succ: [{y: 1568, name: "Pajang", text: "The line carries on at Pajang, where Jaka Tingkir rules as Sultan Hadiwijaya."}],
+   notes: [
+    [dateT(1511, 8, 24), "1511: the Portuguese take Malacca; the Muslim trade of the strait looks to the Javanese and Acehnese ports."],
+    [dateT(1521, 1, 1), "1521: Pati Unus, Sabrang Lor, leads Demak's fleet against the Portuguese in Malacca and falls."],
+    [dateT(1527, 6, 22), "1527: Demak's forces take Sunda Kelapa from Sunda; the port is renamed Jayakarta."]],
+   cities: ["Demak", "Jepara", "Semarang", "Tuban"],
+   sites: {"Demak": 1468, "Jepara": 1466, "Semarang": [110.42, -6.97], "Tuban": 1696}},
+  {name: "Tidore", region: "maluku", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", year: 1495, hex: 3380, cap: "Soa Siu", color: "#546e7a", note: "clove sultanate, Ternate's rival and partner in Maluku",
+   end: {y: 1909, text: "Tidore's subordination comes by stages: the 1824 treaty binds the sultanate, the 1901 cession surrenders South New Guinea, and by the early 1900s the sultan's authority gives way to direct colonial administration."},
+   notes: [
+    [dateT(1521, 11, 8), "November 1521: the survivors of Magellan's expedition anchor at Tidore; the sultan welcomes Spanish trade in cloves."],
+    [dateT(1824, 5, 27), "27 May 1824: the Netherlands and Tidore sign a treaty binding the sultanate's outer tributaries to colonial consent."],
+    [dateT(1901, 1, 1), "1901: the sultan cedes South New Guinea to the Netherlands; Tidore's old eastern sphere slips away."]],
+   cities: ["Soa Siu", "Mareku", "Toloa", "Waigeo"],
+   sites: {"Soa Siu": 3380, "Mareku": [127.42, 0.75], "Toloa": [127.45, 0.62], "Waigeo": 3500}}
 ];
 function worldInfo(K, settleT, offT, voy) {
   const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
@@ -1228,7 +1254,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "The best-documented early realms, west to east. |Pasai| was the first Islamic sultanate, |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya|, |Medang| and |Majapahit| are the great empires, |Bali|'s Warmadewa line is Medang's contemporary, |Gowa| and |Ternate| are the medieval spice kingdoms, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "The best-documented early realms, west to east. |Pasai| was the first Islamic sultanate, |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya|, |Medang| and |Majapahit| are the great empires, |Bali|'s Warmadewa line is Medang's contemporary, |Gowa|, |Ternate| and |Tidore| are the spice kingdoms, |Singhasari|, |Pajajaran|, |Demak| and |Aceh| fill out the later centuries, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
@@ -1428,7 +1454,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
-  G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0;
+  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
