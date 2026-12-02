@@ -6,6 +6,7 @@
 <div id="map"><div id="datecard" style="display:none"></div><div id="statstrip"></div></div>
 <div class="gamebar" id="gamebar"></div>
 </div>
+<div id="realmpanel" style="display:none;font:13px/1.55 system-ui,sans-serif;color:#26332e;margin:14px 0 0"></div>
 <p id="glegend" style="display:none;font:11px/1.9 system-ui,sans-serif;color:#4d5a55;margin:12px 0 0"></p>
 <p style="font:11px/1.4 system-ui,sans-serif;color:#7d877f;margin:14px 0 0">Built with AI assistance. Not everything by Irvan.</p>
 </main>
@@ -1108,7 +1109,7 @@ function settlementPanel(y) {
     return "<div>" + c.name + " \u00b7 pop " + fmtPop(c.pop) + " \u00b7 " + ic("food", "Food", "+" + fmtFood(b[0] + 1, true)) + " " + ic("prod", "Production", "+" + fmtProd(b[1] + 1, true)) + " " + ic("money", "Treasury", "+" + fmtMoney(b[2] + 1, true)) + "</div>";
   }).join("");
   const tot = G.cities.reduce((a, c) => a + c.pop, 0);
-  return "<span style=\"display:block;width:100%;flex:0 0 100%\">" + rows + "<div style=\"margin-top:3px\"><strong>Realm</strong> \u00b7 " + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + " \u00b7 pop " + fmtPop(tot) + " \u00b7 stock: " + fmtFood(G.food) + ", " + fmtProd(G.prod) + ", treasury " + fmtMoney(Math.round(G.gold)) + " (" + "food +" + fmtFood(y[0], true) + ", production +" + fmtProd(y[1], true) + ", treasury +" + fmtMoney(y[2], true) + " a turn)</div></span>";
+  return "<span style=\"display:block\">" + rows + "<div style=\"margin-top:3px\"><strong>Realm</strong> \u00b7 " + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + " \u00b7 pop " + fmtPop(tot) + " \u00b7 stock: " + fmtFood(G.food) + ", " + fmtProd(G.prod) + ", treasury " + fmtMoney(Math.round(G.gold)) + " (" + "food +" + fmtFood(y[0], true) + ", production +" + fmtProd(y[1], true) + ", treasury +" + fmtMoney(y[2], true) + " a turn)</div></span>";
 }
 function gameBar() {
   focusEffects();
@@ -1144,7 +1145,8 @@ function gameBar() {
   fitStrip(l2 + sep + l1, l2);
   headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age" : war ? " · independence struggle" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
-  let html = "<span>" + headLine + "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + fateBar() + "</span>" + frontBars().map(x => "<span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + x + "</span>").join("") + settlementPanel(y);
+  let html = "<span>" + headLine + "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + fateBar() + "</span>" + frontBars().map(x => "<span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + x + "</span>").join("");
+  { const rp = document.getElementById("realmpanel"); if (rp) { rp.innerHTML = settlementPanel(y); rp.style.display = "block"; } }
   const etas = [];
   if (G.cities.length && y[0] > 0) {
     let best = null;
@@ -1331,7 +1333,7 @@ function endGame() {
   G.on = false; G.pending = null;
   try { localStorage.removeItem("bendang-save"); } catch (_) {}
   document.getElementById("statstrip").innerHTML = "";
-  { const lg = document.getElementById("glegend"); if (lg) { lg.style.display = "none"; delete lg.dataset.ok; } }
+  { const lg = document.getElementById("glegend"); if (lg) { lg.style.display = "none"; delete lg.dataset.ok; } const rp = document.getElementById("realmpanel"); if (rp) { rp.style.display = "none"; rp.innerHTML = ""; } }
   document.body.classList.remove("playing");
   vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2; applyVB();
   applyView();
