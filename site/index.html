@@ -1123,11 +1123,7 @@ function gameBar() {
       bar.appendChild(b);
     });
     if (G.pending.world && G.pending.world.dests.length) {
-      const t = document.createElement("button"); t.type = "button"; t.textContent = "World map";
-      t.style.cssText = "background:none;border:0;color:#1d4e89;text-decoration:underline;padding:6px 2px;font-size:0.9em;flex:0 0 100%;text-align:left";
-      let box = null;
-      t.addEventListener("click", () => { if (box) { box.remove(); box = null; return; } box = worldMapEl(G.pending.world); bar.appendChild(box); });
-      bar.appendChild(t);
+      bar.appendChild(worldMapEl(G.pending.world));
     }
     return;
   }
