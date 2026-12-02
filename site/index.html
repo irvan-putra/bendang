@@ -364,7 +364,7 @@ const KINGDOMS = [
    succ: [{y: 1635, name: "Kutai Kartanegara", text: "The conquerors' line carries on as Kutai Kartanegara, the new Kutai nearer the river's mouth."}],
    cities: ["Muara Kaman", "Kutai Lama", "Pemarangan", "Tepian Pandan", "Samarenda", "Muara Badak"],
    sites: {"Muara Kaman": 2566, "Kutai Lama": 2658, "Pemarangan": 2628, "Tepian Pandan": 2627, "Samarenda": 2687, "Muara Badak": 2686}},
-  {name: "Majapahit", region: "java", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
+  {name: "Majapahit", nostart: true, region: "java", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
    end: {y: 1527, text: "Decades of succession wars drain Majapahit, and the coastal ports go over to Demak; by about 1527 the last court leaves Wilwatikta. The old empire's line passes to the coast, where Demak rises."},
    succ: [{y: 1527, name: "Demak", text: "The coastal ports carry the Javanese line on as Demak, the rising power of the north coast."}],
    notes: [
@@ -417,14 +417,14 @@ const KINGDOMS = [
    end: {y: 1911, text: "There is no single end date for the Four Kings' islands: Tidore's old suzerainty lapses by stages. The Dutch bind Tidore by treaty from 1824, the sultan cedes South New Guinea in 1901, and in 1911 the Raja Ampat Islands pass to the Residency of the Moluccas at Ambon. The line passes under colonial rule."},
    cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
    sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495}},
-  {name: "Aceh", region: "sumatra", year: 1514, hex: 0, cap: "Kutaraja", color: "#1b5e20", note: "pepper sultanate of the northern strait, Sumatra",
+  {name: "Aceh", nostart: true, region: "sumatra", year: 1514, hex: 0, cap: "Kutaraja", color: "#1b5e20", note: "pepper sultanate of the northern strait, Sumatra",
    end: {y: 1904, text: "1903-1904: Sultan Muhammad Daud Syah submits to the Dutch after three decades of war. The sultanate's authority breaks, though resistance carries on in the hills to 1914."},
    notes: [
     [dateT(1524, 1, 1), "1524: Sultan Ali Mughayat Syah takes Pasai; Aceh holds the northern strait."],
     [dateT(1607, 1, 1), "1607: Iskandar Muda takes the throne; under him Aceh's power reaches its height across the strait."]],
    cities: ["Kutaraja", "Pedir", "Daya", "Pasai", "Lamuri"],
    sites: {"Kutaraja": 0, "Pedir": [95.96, 5.38], "Daya": [95.42, 4.87], "Pasai": [97.15, 5.18], "Lamuri": [95.42, 5.60]}},
-  {name: "Singhasari", region: "java", year: 1222, hex: 1826, cap: "Singhasari", color: "#3f51b5", note: "Ken Arok's kingdom at Tumapel, East Java, 13th century",
+  {name: "Singhasari", nostart: true, region: "java", year: 1222, hex: 1826, cap: "Singhasari", color: "#3f51b5", note: "Ken Arok's kingdom at Tumapel, East Java, 13th century",
    end: {y: 1292, text: "1292: Jayakatwang of Kediri strikes; Kertanegara falls and Singhasari collapses. A prince of the line, Raden Wijaya, survives in the east."},
    succ: [{y: 1293, name: "Majapahit", text: "1293: Raden Wijaya turns the Mongol landing against Jayakatwang and founds Majapahit; the line carries on as Majapahit."}],
    notes: [
@@ -433,7 +433,7 @@ const KINGDOMS = [
     [dateT(1293, 3, 1), "1293: a Yuan fleet lands at Tuban to punish Kertanegara, and finds Singhasari already fallen."]],
    cities: ["Singhasari", "Tumapel", "Ganter", "Tuban"],
    sites: {"Singhasari": 1826, "Tumapel": 1826, "Ganter": [112.75, -8.0], "Tuban": 1696}},
-  {name: "Demak", region: "java", year: 1478, hex: 1468, cap: "Demak", color: "#455a64", note: "first sultanate of Java, on the north coast",
+  {name: "Demak", nostart: true, region: "java", year: 1478, hex: 1468, cap: "Demak", color: "#455a64", note: "first sultanate of Java, on the north coast",
    end: {y: 1546, text: "1546: Sultan Trenggana dies on campaign in the east. Succession strife follows; within a generation the court's center shifts inland to Pajang."},
    succ: [{y: 1568, name: "Pajang", text: "The line carries on at Pajang, where Jaka Tingkir rules as Sultan Hadiwijaya."}],
    notes: [
@@ -817,6 +817,7 @@ function drawStart() {
   if (G.on || EMBED) return;
   const mw = Math.min(vw, 1200), r = mw * 0.02, fs = mw * 0.032, hw = mw * 0.006;
   KINGDOMS.forEach((k, i) => {
+    if (k.nostart) return;
     const x = HEXES[k.hex][0], y = HEXES[k.hex][1];
     const hit = document.createElementNS(svgNS, "circle");
     hit.setAttribute("cx", x); hit.setAttribute("cy", y); hit.setAttribute("r", r * 1.3);
@@ -1254,7 +1255,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "The best-documented early realms, west to east. |Pasai| was the first Islamic sultanate, |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya|, |Medang| and |Majapahit| are the great empires, |Bali|'s Warmadewa line is Medang's contemporary, |Gowa|, |Ternate| and |Tidore| are the spice kingdoms, |Singhasari|, |Pajajaran|, |Demak| and |Aceh| fill out the later centuries, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "The best-documented early realms, west to east - each line starts at its earliest realm, and later realms join it by documented succession: Kediri, Singhasari, Majapahit and Demak carry on the Medang line, Aceh carries on Pasai's, Banten carries on Pajajaran's. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| and |Medang| are the great early empires, |Bali|'s Warmadewa line is Medang's contemporary, |Pasai| was the first Islamic sultanate, |Gowa|, |Ternate| and |Tidore| are the spice kingdoms, |Pajajaran| holds West Java, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
