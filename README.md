@@ -11,7 +11,7 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 ## The map
 
 - All 38 provinces with four data lenses: population (mid-2025 estimate), land area, density, and gold yield (PDRB 2025).
-- A Terrain view classes each of the 4,505 land hexes (25 km corner to corner) as mountain, hills, tree cover, scrub, grassland, cropland, urban, bare, wetland, mangrove or coast, from sampled elevation and land cover. Rule-based classes; likely rice paddy is split from other cropland by a simple elevation rule (unverified).
+- A Terrain view classes each of the 4,505 land hexes (25 km corner to corner) as mountain, hills, tree cover, scrub, grassland, cropland, urban, bare, wetland, mangrove or coast, from sampled elevation and land cover. Rule-based classes; likely rice field (sawah) is split from other cropland by a simple elevation rule (unverified).
 - Phone-first: the map fills the screen edge to edge, pans and zooms (drag, pinch, scroll wheel), and the province tables keep a real table layout on small screens.
 
 ## The game
