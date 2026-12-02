@@ -243,7 +243,7 @@ function fitCities() {
   const r = mapBox.getBoundingClientRect(); if (!r.width) return;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const h of a) { x0 = Math.min(x0, h[0]); x1 = Math.max(x1, h[0]); y0 = Math.min(y0, h[1]); y1 = Math.max(y1, h[1]); }
-  y0 -= Math.max(8, (y1 - y0) * 0.12);
+  y0 -= Math.max(14, (y1 - y0) * 0.2);
   vw = Math.max(80, (x1 - x0) * 1.6 + 20, ((y1 - y0) * 1.6 + 20) * r.width / r.height);
   cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; applyVB();
 }
@@ -795,7 +795,7 @@ function drawGame() {
     gameLayer.appendChild(vehicleIcon(G.pending.pv, o[0] + 16 * uw, o[1] - 9 * uw, fs));
   }
   if (ANIMS.length) runAnims(uw, fs);
-  if (!ANIMS.length && G.arr && HEXES[G.arr.hex]) gameLayer.appendChild(vehicleIcon(G.arr.veh, HEXES[G.arr.hex][0] + 16 * uw, HEXES[G.arr.hex][1] - 9 * uw, fs));
+  { const ap = G.arr && (G.arr.xy || HEXES[G.arr.hex]); if (!ANIMS.length && ap) gameLayer.appendChild(vehicleIcon(G.arr.veh, ap[0] + 16 * uw, ap[1] - 9 * uw, fs)); }
   for (const u of G.units) {
     if (!u.path) planUnit(u);
     unitPlace(u);
@@ -1535,6 +1535,12 @@ function rollEvent() {
     else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
       if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
       G.cities.push({hex: null, name: offT, pop: 1});
+      { const st = KINGDOMS[G.k].sites[offT], o0 = HEXES[G.cities[0].hex];
+        if (Array.isArray(st) && o0) {
+          const tg = ll2xy(st[0], st[1]), km = Math.hypot(tg[0] - o0[0], tg[1] - o0[1]) * 5 * 1.25, tot = km / SPEED.ship;
+          ANIMS.push({pts: [[o0[0], o0[1]], tg], vehs: ["ship"], cum: [tot], total: tot});
+          G.arr = {xy: tg, veh: "ship", ttl: 3, until: G.t + 1.5};
+        } }
       try { fitCities(); } catch (_) {}
       if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
@@ -1617,6 +1623,7 @@ function skipAhead() {
     const c = endTurn(); n++;
     if (G.exNote) notes.push(G.exNote);
     if (c) grew.set(c.name, c.pop);
+    if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
     const ev = rollEvent();
     if (ev) {
       if (ev.note) notes.push(ev.note);
@@ -1627,6 +1634,7 @@ function skipAhead() {
   }
   const parts = [...grew].map(([name, pop]) => name + " grew to a population of about " + fmtPop(pop) + ".");
   G.note = parts.concat(notes).join(" ") || "Time passes quietly.";
+  try { ensureVisible(); } catch (_) {}
   drawGame(); gameBar();
 }
 
@@ -1637,6 +1645,7 @@ if (!EMBED) try {
     view = "terrain"; applyView();
     document.body.classList.add("playing");
     vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
+    try { fitCities(); } catch (_) {}
   }
 } catch (_) {}
 applyView();
