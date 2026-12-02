@@ -411,6 +411,7 @@ const KINGDOMS = [
    end: {y: 1683, text: "1663: the Company draws Tidore into its sphere; 1683: Ternate signs a treaty and becomes its vassal. The independent clove trade of the twin sultanates ends."},
    notes: [
     [1325, "Tradition holds that in the 1320s the kings of Maluku meet on Moti Island and bind their realms into one brotherhood, the Jazirat al-Muluk, with Jailolo named first among them."],
+    [dateT(1495, 1, 1), "~1490s: Tidore's ninth king, Sultan Jamaluddin, makes Islam the state religion; by tradition his reach extends to Gebe and the forest products of the Raja Ampat islands."],
     [dateT(1512, 1, 1), "1512: the Portuguese, newly arrived in the Moluccas, are taken in by Sultan Bayan Sirrullah of Ternate, who sees in them a powerful friend; work on their Ternate fortress begins in 1522."],
     [dateT(1521, 11, 8), "November 1521: the survivors of the Magellan expedition anchor at Tidore and load cloves; Pigafetta's account brings the clove islands into Europe's record. Tidore looks to Spain, as Ternate has to Portugal since 1512: the old rivalry now has European backers on both sides."],
     [1570, "1570: the Portuguese murder Sultan Hairun of Ternate; his son Baabullah swears to drive them from the clove islands."],
@@ -1261,7 +1262,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.155";
+const VERSION = "v0.9.156";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
