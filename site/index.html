@@ -460,8 +460,31 @@ function worldMapEl(w) {
   for (const [p, col, home] of pts) {
     const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", W(p.ll[0])); c.setAttribute("cy", H(p.ll[1])); c.setAttribute("r", home ? 3.2 : 2.6); c.style.cssText = "fill:" + col + ";stroke:#fff;stroke-width:0.8";
     svg.appendChild(c);
-    const t = document.createElementNS(ns, "text"); const x = W(p.ll[0]); t.setAttribute("x", Math.min(x + 5, 330)); t.setAttribute("y", H(p.ll[1]) - 4); t.textContent = p.n;
+  }
+  // label placement: try several spots around each point, keep the first that hits no placed label or point
+  const boxes = pts.map(([p]) => ({x0: W(p.ll[0]) - 4, x1: W(p.ll[0]) + 4, y0: H(p.ll[1]) - 4, y1: H(p.ll[1]) + 4}));
+  const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  const order = pts.map((_, k) => k).sort((a, b) => (pts[b][2] ? 1 : 0) - (pts[a][2] ? 1 : 0));
+  for (const k of order) {
+    const [p, col, home] = pts[k], px = W(p.ll[0]), py = H(p.ll[1]), tw = p.n.length * 5.4 + 2, th = 10;
+    const cand = home ? [[1, 1], [-1, 1], [1, -1], [-1, -1], [0, 1], [0, -1]] : [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
+    let best = null;
+    for (const dist of [6, 13, 22, 32]) {
+      for (const [sx, sy] of cand) {
+        let x0 = sx > 0 ? px + dist * 0.8 : sx < 0 ? px - dist * 0.8 - tw : px - tw / 2;
+        let y1 = sy > 0 ? py + dist * 0.7 + th : sy < 0 ? py - dist * 0.7 : py + th / 2 - 1;
+        if (x0 < 2) x0 = 2; if (x0 + tw > 398) x0 = 398 - tw;
+        const b = {x0, x1: x0 + tw, y0: y1 - th, y1};
+        if (b.y0 < 2 || b.y1 > 208) continue;
+        if (!boxes.some((o, m) => m !== k && hit(b, o) && (m >= pts.length || true)) && !boxes.slice(0, pts.length).some((o, m) => m !== k && hit(b, o))) { best = {b, dist}; break; }
+      }
+      if (best) break;
+    }
+    if (!best) best = {b: {x0: Math.min(px + 6, 398 - tw), x1: 0, y0: py - 14, y1: py - 4}, dist: 6};
+    const b = best.b; boxes.push(b);
+    const t = document.createElementNS(ns, "text"); t.setAttribute("x", b.x0); t.setAttribute("y", b.y1 - 1.5); t.textContent = p.n;
     t.style.cssText = "font-size:9px;font-weight:700;fill:#202b29;paint-order:stroke;stroke:#f4f1eb;stroke-width:2.4px"; svg.appendChild(t);
+    if (best.dist > 13) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", px); ln.setAttribute("y1", py); ln.setAttribute("x2", Math.max(b.x0, Math.min(b.x1, px))); ln.setAttribute("y2", b.y1 - 4); ln.style.cssText = "stroke:#202b29;stroke-width:0.5"; svg.appendChild(ln); }
   }
   d.appendChild(svg); return d;
 }
