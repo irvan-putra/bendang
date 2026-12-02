@@ -248,6 +248,11 @@ function fitCities() {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const h of a) { x0 = Math.min(x0, h[0]); x1 = Math.max(x1, h[0]); y0 = Math.min(y0, h[1]); y1 = Math.max(y1, h[1]); }
   y0 -= Math.max(6, (y1 - y0) * 0.06);
+  if (G.on && G.era && G.era !== "early") {
+    const w = G.era === "colonial" ? Math.min(1, Math.max(0, (G.t - 1602) / (1945.62 - 1602))) : 1;
+    x0 += (VB0.x - x0) * w; x1 += (VB0.x + VB0.w - x1) * w;
+    y0 += (VB0.y - y0) * w; y1 += (VB0.y + VB0.h - y1) * w;
+  }
   vw = Math.max(80, (x1 - x0) * 1.6 + 20, ((y1 - y0) * 1.6 + 20) * r.width / r.height);
   cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; applyVB();
 }
@@ -1763,7 +1768,7 @@ function skipAhead() {
   if (nz.length) lines.push("The court's needs shifted the budget over these years: net " + nz.map(([k, v]) => BUDGET_NAMES[k] + " " + (v > 0 ? "+" + v : v) + "%").join(", ") + ".");
   else if ((G.shifts || []).length) lines.push("The court's needs shifted the budget back and forth, with no net change.");
   G.note = lines.join(" ") || "Time passes quietly.";
-  try { ensureVisible(); } catch (_) {}
+  try { (G.era && G.era !== "early") ? fitCities() : ensureVisible(); } catch (_) {}
   drawGame(); gameBar();
 }
 
