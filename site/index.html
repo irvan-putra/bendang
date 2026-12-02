@@ -1099,6 +1099,14 @@ const EXT_NOTES = [
   [dateT(1949, 5, 7), "7 May 1949: the Roem-Van Roijen Agreement is reached in Jakarta, preparing the way for the transfer of sovereignty."],
   [dateT(1949, 11, 2), "2 Nov 1949: the Round Table Conference in The Hague (23 Aug to 2 Nov 1949) ends with the agreement to transfer sovereignty."]
 ];
+// Dated shocks (sources on Details; the effects are design settings, unverified).
+const SHOCKS = [
+  [1257, "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.", g => { g.food = Math.floor(g.food / 2); g.happy = Math.max(0, g.happy - 8); }],
+  [dateT(1815, 4, 10), "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.", g => { g.food = Math.floor(g.food * 0.4); g.happy = Math.max(0, g.happy - 10); }],
+  [dateT(1883, 8, 27), "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.", g => { g.food = Math.floor(g.food * 0.8); g.happy = Math.max(0, g.happy - 6); }],
+  [1918, "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.", g => { g.happy = Math.max(0, g.happy - 8); }],
+  [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll; a later United Nations report puts the dead of the occupation years at about four million.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); }]
+];
 const SOVEREIGNTY = dateT(1949, 12, 27);
 function baseStep() {
   if (G.era === "colonial") return 2.64;
@@ -1527,6 +1535,7 @@ function endTurn() {
   const sn = stepNow(), t0 = G.t;
   G.t += sn.step; G.zoom = sn.zoom;
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
+  for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   { const SC = KINGDOMS[G.k].succ || []; const ni = (G.succN == null ? -1 : G.succN) + 1; const nxt = SC[ni]; if (nxt && G.t >= nxt.y && (G.succN != null || nxt.mid)) { G.succN = ni; G.exNote = (G.exNote ? G.exNote + " " : "") + nxt.text; } }
