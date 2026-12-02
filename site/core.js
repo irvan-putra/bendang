@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "ku550", realm: "Kutai", y: 550, w: 150, kind: "economy",
+   text: "Along the Mahakam come resin, rattan, aloeswood and gold from the uplands.",
+   opts: [
+    {label: "Open the river landing to the upland traders (-1 happy)", run: () => { G.gold += 8; G.happy = Math.max(0, G.happy - 1); return "The landing is opened: +8 money; the strangers crowd the bank (-1 happy)."; }},
+    {label: "Keep the landing for the villages' own boats", run: () => { G.food += 4; return "The landing stays with the villages: +4 food, no money."; }}
+   ]},
+
   {id: "ra1600", realm: "Raja Ampat", y: 1600, w: 150, kind: "economy",
    text: "Traders from Gorom and Seram Laut cruise the islands for ambergris, birds of paradise and spices.",
    opts: [
