@@ -845,7 +845,14 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
-  {id: "ku_trib", realm: "Kutai", y: 400, w: 40, kind: "economy",
+  {id: "ku_cattle", realm: "Kutai", y: 500, w: 400, kind: "economy",
+   text: "A Yupa stone records that Mulawarman gave 20,000 cattle to the brahmins at the sacred ground of Waprakeswara, and the pillar was set up to mark the gift.",
+   opts: [
+    {label: "Give the cattle (-10 food)", run: () => { G.food -= 10; G.happy = Math.min(100, G.happy + 3); return "The herds go to the brahmins: -10 food, +3 happy."; }, gate: {food: 10}},
+    {label: "Give a tenth of the herd (-2 food)", run: () => { G.food = Math.max(0, G.food - 2); G.happy = Math.min(100, G.happy + 1); return "A tenth of the herd goes: -2 food, +1 happy."; }}
+   ]},
+
+  {id: "ku_trib", realm: "Kutai", y: 400, w: 120, kind: "economy",
    text: "The Yupa stones, from the later 4th century, say that Mulawarman, grandson of Kudungga, defeated other kings in battle and made them tributaries. Their gifts begin to arrive.",
    opts: [
     {label: "Send the war-boats upriver to collect (-6 production)", run: () => { G.prod -= 6; G.gold += 12; G.happy = Math.max(0, G.happy - 2); return "The boats bring back the tribute: +12 money; the crews are long away (-2 happy)."; }, gate: {prod: 6}},
