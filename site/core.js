@@ -1088,6 +1088,12 @@ const MODERN_CARDS = [
     {label: "Support the excavations (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.tech = Math.min(100, G.tech + 5); G.happy = Math.min(100, G.happy + 2); return "The spades work the old mounds (-4 money); the realm reads its own name in the finds (+5 tech, +2 happy)."; }},
     {label: "Leave the ground to the villages (-2 tech)", run: () => { G.tech = Math.max(0, G.tech - 2); G.food += 4; return "The mounds stay village ground, planted and grazed (-2 tech, +4 food); the past sleeps on. A fictional story, not real history."; }}
    ]},
+  {id: "ppu2001", era: "modern", realms: ["Raja Ampat"], y: 2001.85, w: 3.0,
+   text: K => "2001: Act 21 of 2001, an Act of Parliament, grants special autonomy to Papua: a larger share of revenues from its own resources, and wider powers of self-government for the province." + ((G.picks || {}).nya1962 === 1 ? " The call for a real say at home finds its documented answer here: not a separate state, but a wide autonomy inside the Republic." : ""),
+   opts: [
+    {label: "Make the autonomy real (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); return "The autonomy is funded and worked (-4 money); government sits nearer to its peoples (+5 happy)."; }},
+    {label: "Hold the powers at the centre (+4 money)", run: () => { G.gold += 4; G.happy = Math.max(0, G.happy - 3); return "The centre keeps the powers and the revenues close (+4 money); the promised say at home rings hollow (-3 happy). A fictional story, not real history."; }}
+   ]},
   {id: "raja2023", era: "modern", realms: ["Raja Ampat"], y: 2023.7, w: 3.0, text: "2023: UNESCO names Raja Ampat a Global Geopark, for its reefs and karst islands.",
    opts: [
     {label: "Protect the reefs and karst (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.happy = Math.min(100, G.happy + 5); G.food += 3; return "Wardens guard the reefs and the karst (-4 production); the fish and the people thrive (+5 happy, +3 food)."; }},
