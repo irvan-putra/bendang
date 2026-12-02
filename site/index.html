@@ -234,6 +234,7 @@ svg.addEventListener("wheel", e => { e.preventDefault(); const r = mapBox.getBou
 function cityHexes() {
   const a = [];
   if (G.cities) for (const c of G.cities) if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
+  if (G.cities && G.k != null) for (const c of G.cities) if (c.hex == null) { const st = KINGDOMS[G.k].sites[c.name]; if (Array.isArray(st)) a.push(ll2xy(st[0], st[1])); }
   if (G.units) for (const u of G.units) if (u.hex != null && HEXES[u.hex]) a.push(HEXES[u.hex]);
   return a;
 }
