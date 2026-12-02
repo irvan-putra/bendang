@@ -157,7 +157,7 @@ document.getElementById("map").appendChild(svg);
 const mapBox = document.getElementById("map");
 const zoomCtl = document.createElement("div");
 zoomCtl.className = "zoomctl";
-zoomCtl.innerHTML = "<button type='button' class='gameonly' id='zsave' aria-label='Save game' title='Save game: download a save file (the game also auto-saves in this browser)'>&#8681;</button><button type='button' class='gameonly' id='zload' aria-label='Load game' title='Load a saved game from a save file'>&#8679;</button><button type='button' class='gameonly' id='zend' aria-label='End game' title='End game'>&#10005;</button><button type='button' aria-label='Zoom in'>+</button><button type='button' aria-label='Zoom out'>&minus;</button><button type='button' aria-label='Reset zoom'>&#10226;</button>";
+zoomCtl.innerHTML = "<button type='button' class='gameonly' id='zsave' aria-label='Save game' title='Save game: download a save file (the game also auto-saves in this browser)'>&#8681;</button><button type='button' class='gameonly' id='zload' aria-label='Load game' title='Load a saved game from a save file'>&#8679;</button><button type='button' class='gameonly' id='zend' aria-label='End game' title='End game'>&#10005;</button>";
 document.querySelector("#maptop nav").appendChild(zoomCtl);
 const VB0 = {x: -170, y: -330, w: 1670, h: 890};
 let vw = VB0.w, cx = VB0.x + VB0.w / 2, cy = VB0.y + VB0.h / 2;
@@ -213,12 +213,6 @@ function zoomAt(px, py, f) {
   applyVB();
 }
 svg.addEventListener("wheel", e => { e.preventDefault(); const r = mapBox.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY > 0 ? 1.2 : 1 / 1.2); }, {passive: false});
-const zin = zoomCtl.querySelector("[aria-label='Zoom in']");
-const zout = zoomCtl.querySelector("[aria-label='Zoom out']");
-const zreset = zoomCtl.querySelector("[aria-label='Reset zoom']");
-zin.addEventListener("click", () => { vw /= 1.5; applyVB(); });
-zout.addEventListener("click", () => { vw *= 1.5; applyVB(); });
-zreset.addEventListener("click", () => { defaultView(); applyVB(); });
 let wasNarrow = null;
 function onResize() {
   const narrow = matchMedia("(max-width: 650px)").matches;
