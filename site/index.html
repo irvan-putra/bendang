@@ -439,6 +439,20 @@ const KINGDOMS = [
     [1620, "1620: the ruler of Bima takes Islam and reigns as Sultan Abdul Kahir; the kingdom becomes a sultanate."]],
    cities: ["Bima", "Dompu", "Sanggar"],
    sites: {"Bima": 2773, "Dompu": 2768, "Sanggar": 2762}},
+  {name: "Larantuka", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "nusa-tenggara", year: 1515, hex: 3231, cap: "Larantuka", color: "#00838f",
+   note: "traders and friars on eastern Flores - the black Portuguese and their rosary queen",
+   end: {y: 1859, text: "1859: Portugal sells its rights over Larantuka to the Netherlands, and the realm passes under Dutch colonial rule; the treaty keeps the towns Catholic, and as a self-ruling territory the kingdom lasts until the young republic makes it a district in 1962."},
+   cities: ["Larantuka", "Wureh"],
+   sites: {"Larantuka": 3231, "Wureh": 3252},
+   notes: [
+    [1541, "1541: Makassarese from Gowa take Larantuka, reaching for the sandalwood trade."],
+    [1561, "1561: Dominican friars begin their mission on Solor; the Portuguese presence in these waters takes root."],
+    [1613, "1613: the Dutch seize the Solor fortress; the friars and the Portuguese traders cross to Larantuka, and the town becomes the Portuguese centre of the southeast islands."],
+    [1640, "1640: the Larantuqueiros settle at Lifau on Timor's coast, reaching for the island's sandalwood."],
+    [1641, "1641: Gowa's fleet burns Larantuka over the sandalwood trade; and when Malacca falls to the Dutch the same year, Portuguese families sail east - the newcomers settle Wureh and Konga, and the three towns grow into one federation."],
+    [1665, "~1665: Raja Ola Adobala is baptized as Dom Francisco; the crown's gold-headed staff is yielded to the statue of the rosary queen, and Larantuka stands as a Catholic kingdom."],
+    [1749, "1749: at Penfui near Kupang the Topasses' power on Timor breaks against the Dutch, and the Larantuqueiros' reach over the island ebbs."]
+   ]},
   {name: "Aceh", nostart: true, region: "sumatra", year: 1514, hex: 0, cap: "Kutaraja", color: "#1b5e20", note: "pepper sultanate of the northern strait, Sumatra",
    end: {y: 1904, text: "1903-1904: Sultan Muhammad Daud Syah submits to the Dutch after three decades of war. The sultanate's authority breaks, though resistance carries on in the hills to 1914."},
    notes: [
@@ -907,6 +921,17 @@ function drawGame() {
     placed.push([x - cr * 1.6, y - cr * 1.6, x + cr * 1.6, y + cr * 1.6]);
     if (c.hex == null) { const lb = hexText(x, y + cr * 2.4, c.name, fs, "#202b29"); lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb"; lb.style.strokeWidth = (2.6 * uw) + "px"; lb.style.fontWeight = "700"; gameLayer.appendChild(lb); }
   }
+  for (const m of MARKS) {
+    if (G.t < m[2]) continue;
+    const [x, y] = ll2xy(m[1][0], m[1][1]);
+    const d = hexDot(x, y, cr * 0.7, "none");
+    d.setAttribute("stroke", "#202b29"); d.setAttribute("stroke-width", 1.2 * uw);
+    gameLayer.appendChild(d);
+    const lb = hexText(x, y + cr * 2.4, m[0], fs, "#202b29");
+    lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb";
+    lb.style.strokeWidth = (2.6 * uw) + "px"; lb.style.fontWeight = "700";
+    gameLayer.appendChild(lb);
+  }
   {
     const K = KINGDOMS[G.k];
     const r = 5 * uw;
@@ -1135,6 +1160,10 @@ const SHOCKS = [
   [1918, "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.", g => { g.happy = Math.max(0, g.happy - 8); }],
   [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); }]
 ];
+// Documented places marked on the map once their date passes; no realm of their own.
+const MARKS = [
+  ["Merauke", [140.4, -8.5], dateT(1902, 2, 12)]
+];
 const SOVEREIGNTY = dateT(1949, 12, 27);
 function baseStep() {
   if (G.era === "colonial") return 2.64;
@@ -1303,7 +1332,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "The best-documented early realms: each line starts at its earliest realm, and later realms join it by documented succession. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, its line carrying on as Banten, |Bima| trades its horses from eastern Sumbawa, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "The best-documented early realms: each line starts at its earliest realm, and later realms join it by documented succession. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, its line carrying on as Banten, |Bima| trades its horses from eastern Sumbawa, |Larantuka| keeps the Portuguese centuries on eastern Flores, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
