@@ -755,6 +755,16 @@ function fillLegend() {
   el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" + ICON[x[0]] + " " + x[1] + "</span>").join(" ") + "<div style=\"margin-top:6px\">You are the unknown factor: you nudge, you do not command.</div>";
   el.style.display = "block"; el.dataset.ok = "1";
 }
+const KIND_COLOR = {military: "#a3281f", diplomacy: "#2b50b0", economy: "#8a5a00", people: "#1f6b3a", learning: "#6a4c93", rest: "#455a64"};
+function kindOf(pend, label) {
+  if (/^(Let it (pass|wait)|Pass)\b/.test(label)) return "rest";
+  if (pend.kind) return pend.kind;
+  if (/talks|petition|^Sign|^Refuse|envoy/i.test(label)) return "diplomacy";
+  if (/Muster|Tear it up|guard|army/i.test(label)) return "military";
+  if (/Buy|Back them|dues|Allow it|money|spice|trade/i.test(label)) return "economy";
+  if (/Patronize|scholar/i.test(label)) return "learning";
+  return "people";
+}
 let focusOn = false, lastLook = null;
 try { lastLook = JSON.parse(localStorage.getItem("bendang-look") || "null"); } catch (_) {}
 function focusEffects() {
@@ -822,23 +832,13 @@ function gameBar() {
   bar.innerHTML = html;
   if (G.pending) {
     const p = document.createElement("span"); p.textContent = G.pending.text; bar.appendChild(p);
-    // Order and colors are random per card (kept stable while the card is open). Colors carry no meaning; the words do.
+    // Order is shuffled per card (never starting with the same option as last time). Color shows the type of decision.
     if (!G.pending.look) {
-      // Semi-random: reroll until no option keeps its old color, no slot keeps its old color, and the order differs from last time.
-      const PAL = ["#156c60", "#3949ab", "#8e3b6e", "#8a5a00", "#455a64", "#6a4c93"], n = G.pending.opts.length;
-      const shuf = a => a.slice().sort(() => Math.random() - 0.5);
-      let look = null;
-      for (let t = 0; t < 60; t++) {
-        const cols = shuf(PAL), order = shuf(G.pending.opts.map((o, i) => i));
-        look = order.map((i, k) => [i, cols[k]]);
-        const L = lastLook;
-        if (!L || L.length !== n) break;
-        const okOpt = look.every(([i, c]) => { const q = L.find(x => x[0] === i); return !q || q[1] !== c; });
-        const okSlot = look.every(([i, c], k) => L[k][1] !== c);
-        const okOrder = look.some(([i], k) => L[k][0] !== i) && look[0][0] !== L[0][0];
-        if (okOpt && okSlot && okOrder) break;
-      }
-      G.pending.look = look; lastLook = look; try { localStorage.setItem("bendang-look", JSON.stringify(look)); } catch (_) {}
+      const n = G.pending.opts.length, ids = G.pending.opts.map((o, i) => i);
+      let order = ids;
+      for (let t = 0; t < 40; t++) { order = ids.slice().sort(() => Math.random() - 0.5); if (!lastLook || n < 2 || order[0] !== lastLook[0]) break; }
+      G.pending.look = order.map(i => [i, KIND_COLOR[kindOf(G.pending, G.pending.opts[i][0])]]); lastLook = order;
+      try { localStorage.setItem("bendang-look", JSON.stringify(order)); } catch (_) {}
     }
     G.pending.look.forEach(([i, col]) => {
       const o = G.pending.opts[i];
@@ -1172,6 +1172,7 @@ function rollEvent() {
     };
     return {choice: {
       text: "Independence war, " + st.front + " front: " + st.text,
+      kind: st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people",
       opts: [
         [st.yes, () => { const win = Math.random() * 100 < st.odds; G.war.score += win ? 1 : -1; G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
         [st.no, () => { G.war.score -= 0.5; G.war.step++; return "The front holds back." + finish(); }]
