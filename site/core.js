@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "pa1297", realm: "Pasai", y: 1297, w: 48, kind: "economy",
+   text: "The sultan, Muhammad Malik al-Zahir (1297 to 1326), has gold dirhams struck in his name. They are regarded as the oldest gold coins of an Islamic kingdom in Southeast Asia.",
+   opts: [
+    {label: "Strike the gold coins (-4 production)", run: () => { G.prod -= 4; G.gold += 10; return "The gold dirhams are struck: +10 money."; }, gate: {prod: 4}},
+    {label: "Keep trading with ingots and barter", run: () => { G.prod += 4; return "Trade goes on by ingot and barter: +4 production, no money."; }}
+   ]},
+
   {id: "pa1345", realm: "Pasai", y: 1345, w: 60, kind: "economy",
    text: "In 1345 the Moroccan traveller Ibn Battuta stays about two weeks in Samudera as the guest of the sultan, al-Malik al-Zahir, and writes of his piety.",
    opts: [
