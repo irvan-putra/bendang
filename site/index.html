@@ -1216,7 +1216,7 @@ function rollEvent() {
     const st = steps[G.war.step % steps.length];
     const finish = () => {
       if (G.war.step < 3) return "";
-      const roundWon = G.war.score >= 2;
+      const roundWon = G.war.score >= 1;
       if (roundWon) G.war.won = (G.war.won || 0) + 1; else G.war.lost = (G.war.lost || 0) + 1;
       if (roundWon && G.war.sov) { resolveWar(true); return " The round is won: independence at last. The realm stands as Indonesia, and the modern era begins."; }
       G.war.step = 0; G.war.score = 0;
@@ -1226,7 +1226,7 @@ function rollEvent() {
       text: "Independence struggle, " + st.front + " front: " + st.text,
       kind: st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people",
       opts: [
-        [st.yes, () => { const win = Math.random() * 100 < st.odds; G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
+        [st.yes, () => { const win = Math.random() * 100 < Math.min(92, 50 + st.odds * 0.4); G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
         [st.no, () => { G.war.score -= 0.5; frontMove(st.front, -0.5); G.war.step++; return "The front holds back." + finish(); }]
       ]
     }};
