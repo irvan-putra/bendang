@@ -821,6 +821,8 @@ const DIPLO_CARDS = {
      yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10}
   ]
 };
+// Pajajaran lake card (design-setting sizes, labeled on Details).
+const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
@@ -905,6 +907,17 @@ function rollEvent() {
       opts: [
         [st.yes, () => { const win = Math.random() * 100 < Math.min(92, 50 + st.odds * 0.4); G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
         [st.no, () => { G.war.score -= 0.5; frontMove(st.front, -0.5); G.war.step++; return "The front holds back." + finish(); }]
+      ]
+    }};
+  }
+  if (K.name === "Pajajaran" && G.era === "early" && G.t >= 1485 && !(G.dipDone || []).includes("paj1485")) {
+    G.dipDone = (G.dipDone || []).concat("paj1485"); G.lastEv = G.turn;
+    return {choice: {
+      text: "The king orders a dam and a lake dug beside Pakuan. The Batutulis stone, set up in 1533, lists them among his works.",
+      kind: "economy", hist: 0,
+      opts: [
+        ["Dig the lake (-" + PAJ_LAKE.prod + " production)", () => { G.prod -= PAJ_LAKE.prod; G.food += PAJ_LAKE.food; G.builds.granary += PAJ_LAKE.granary; return "The dam holds and the lake fills: +" + PAJ_LAKE.food + " food now, and the stores swell for good (+" + 2 * PAJ_LAKE.granary + " food every turn)."; }, {prod: PAJ_LAKE.prod}],
+        ["Raise the wall and moat first (-" + PAJ_WALL.prod + " production)", () => { G.prod = Math.max(0, G.prod - PAJ_WALL.prod); G.str = Math.min(100, G.str + PAJ_WALL.str); return "The wall and moat go up around Pakuan (+" + PAJ_WALL.str + " strength). The harvest stays as thin as before."; }]
       ]
     }};
   }
