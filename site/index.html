@@ -677,7 +677,7 @@ const DAY = 1 / 365.25;
 function dateT(y, m, d) { return y + (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000 / 365.25; }
 const FOCUS = [{a: dateT(1945, 8, 15), b: dateT(1945, 8, 17), step: DAY,
   notes: [[dateT(1945, 8, 15), "15 Aug 1945: Japan's emperor announces the surrender by radio, at noon Tokyo time."],
-          [dateT(1945, 8, 17), "17 Aug 1945: Sukarno and Hatta read the proclamation of independence in Jakarta, at about 10:00 in the morning. This is a documented fact, not a choice."]]}];
+          [dateT(1945, 8, 17), "17 Aug 1945: Sukarno and Hatta read the proclamation of independence in Jakarta, at about 10:00 in the morning."]]}];
 // Documented dated events from outside the realm. Facts only; sources on the Details page.
 const EXT_NOTES = [
   [dateT(1942, 3, 8), "8 Mar 1942: the Dutch East Indies government surrenders to Japan at Kalijati; the Japanese occupation begins (the campaign ran from 11 Jan to 9 Mar 1942)."],
