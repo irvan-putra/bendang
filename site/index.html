@@ -755,6 +755,20 @@ function fillLegend() {
   el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" + ICON[x[0]] + " " + x[1] + "</span>").join(" ") + "<div style=\"margin-top:6px\">You are the unknown factor: you nudge, you do not command.</div>";
   el.style.display = "block"; el.dataset.ok = "1";
 }
+function subjectOf(pend) {
+  if (pend.subject) return pend.subject;
+  const t = pend.text || "";
+  const T = [[/spice merchant/i, "The spice merchant"], [/Farmers/, "The farmers"], [/Harbor masters/, "The harbor masters"], [/Veterans/, "The veterans"], [/scholar/i, "The scholar"], [/chartered company/i, "The company"], [/treaty/i, "The court's people"], [/proclaim the struggle/i, "The islands"], [/front/i, "The people at the front"], [/expedition/i, "The sailors and settlers"]];
+  for (const [re, name] of T) if (re.test(t)) return name;
+  return "The people";
+}
+function memoryCue(pend) {
+  let S = subjectOf(pend); S = S.charAt(0).toUpperCase() + S.slice(1);
+  const lower = S.charAt(0).toLowerCase() + S.slice(1);
+  const forms = [S + " will remember this.", "This will not be forgotten by " + lower + ".", S + " took note.", S + " will carry this memory."];
+  G.cueN = (G.cueN || 0) + 1;
+  return forms[G.cueN % forms.length];
+}
 const KIND_COLOR = {military: "#a3281f", diplomacy: "#2b50b0", economy: "#8a5a00", people: "#1f6b3a", learning: "#6a4c93", rest: "#455a64"};
 function kindOf(pend, label) {
   if (/^(Let it (pass|wait)|Pass)\b/.test(label)) return "rest";
@@ -831,7 +845,7 @@ function gameBar() {
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = html;
   if (G.pending) {
-    const p = document.createElement("span"); p.textContent = G.pending.text; bar.appendChild(p);
+    const p = document.createElement("span"); p.textContent = G.pending.text; p.style.display = "block"; bar.appendChild(p);
     // Order is shuffled per card (never starting with the same option as last time). Color shows the type of decision.
     if (!G.pending.look) {
       const n = G.pending.opts.length, ids = G.pending.opts.map((o, i) => i);
@@ -844,7 +858,7 @@ function gameBar() {
       const o = G.pending.opts[i];
       const b = document.createElement("button");
       b.type = "button"; b.className = "primary"; b.textContent = o[0]; b.style.background = col; b.style.borderColor = col;
-      b.addEventListener("click", () => { G.note = o[1](); G.pending = null; gameBar(); });
+      b.addEventListener("click", () => { const pend = G.pending; G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null; gameBar(); });
       bar.appendChild(b);
     });
     return;
@@ -1029,7 +1043,7 @@ function endTurn() {
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   G.turn++;
   const H = G.hid;
-  H.grievance = Math.min(100, Math.max(0, H.grievance + (G.happy < 40 ? 0.4 : 0) + (G.era === "colonial" ? G.pressure / 300 : 0) - (G.happy > 60 ? 0.2 : 0)));
+  H.grievance = Math.min(100, Math.max(0, H.grievance + (G.happy < 40 ? 0.4 : 0) + (G.era === "colonial" ? G.pressure / 300 : 0) + 0.05 * (G.hid.passed || 0) - (G.happy > 60 ? 0.2 : 0)));
   H.attn = Math.min(100, Math.max(0, H.attn + G.tech / 400 + (G.exp ? 0.05 : 0) + (G.era === "colonial" ? 0.1 : 0) - 0.05));
   if (H.grievance > 60) G.unrest = Math.min(100, G.unrest + 1.5);
   if (G.era === "colonial" && G.pressure > 85 && H.grievance > 30) G.unrest = Math.min(100, G.unrest + 1.5);
@@ -1123,11 +1137,12 @@ function resistCard() {
     const f = RESIST_FX[k], H = G.hid;
     G.gold = Math.max(0, G.gold - f.cost); G.support = Math.max(0, Math.min(100, G.support + f.support));
     H.grievance = Math.max(0, Math.min(100, H.grievance + f.grievance)); H.attn = Math.min(100, H.attn + f.attn);
+    if (k === "pass") G.hid.passed = Math.min(6, (G.hid.passed || 0) + 1);
     G.pressure = Math.max(0, Math.min(100, G.pressure + f.pressure)); if (f.happy) G.happy = Math.min(100, G.happy + f.happy);
     return c.outcome + (extra || "");
   };
   return {choice: {
-    text: c.name + ". " + c.text,
+    text: c.name + ". " + c.text, subject: c.where,
     opts: [
       ["Encourage support for " + c.where, () => fx("help", G.gold >= 0 ? " You send supplies and shelter for the people affected (-" + RESIST_FX.help.cost + " money)." : "")],
       ["Encourage talks and petitions", () => fx("talk")],
