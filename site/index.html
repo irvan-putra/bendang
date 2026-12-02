@@ -717,7 +717,7 @@ function fillLegend() {
   const el = document.getElementById("glegend");
   if (!el || el.dataset.ok || !G.on) return;
   const it = [["happy", "happiness"], ["str", "strength"], ["tech", "tech"], ["unrest", "unrest"], ["food", "food"], ["prod", "production"], ["money", "money"], ["alt", "alternative timeline"]];
-  el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" + ICON[x[0]] + " " + x[1] + "</span>").join(" ");
+  el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" + ICON[x[0]] + " " + x[1] + "</span>").join(" ") + "<div style=\"margin-top:6px\">You are the unknown factor: you nudge, you do not command.</div>";
   el.style.display = "block"; el.dataset.ok = "1";
 }
 function gameBar() {
@@ -770,7 +770,6 @@ function gameBar() {
   bar.innerHTML = html;
   if (G.pending) {
     const p = document.createElement("span"); p.textContent = G.pending.text; bar.appendChild(p);
-    const uf = document.createElement("span"); uf.textContent = "You are the unknown factor: you nudge, you do not command."; bar.appendChild(uf);
     G.pending.opts.forEach(o => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "primary"; b.textContent = o[0];
