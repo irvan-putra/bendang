@@ -928,11 +928,14 @@ function drawGame() {
     d.setAttribute("stroke", "#202b29"); d.setAttribute("stroke-width", 1.2 * uw);
     gameLayer.appendChild(d);
     placed.push([x - cr, y - cr, x + cr, y + cr]);
-    let yy = 0;
-    if (labelFits(x, y + cr * 2.4, m[0], fs)) yy = y + cr * 2.4;
-    else if (labelFits(x, y - cr * 2.4, m[0], fs)) yy = y - cr * 2.4;
-    if (!yy) continue;
-    const lb = hexText(x, yy, m[0], fs, "#202b29");
+    const wEst = m[0].length * fs * 0.62;
+    let lx = x, ly = 0;
+    if (labelFits(x, y + cr * 2.4, m[0], fs)) ly = y + cr * 2.4;
+    else if (labelFits(x, y - cr * 2.4, m[0], fs)) ly = y - cr * 2.4;
+    else if (labelFits(x + cr * 1.5 + wEst / 2, y, m[0], fs)) { lx = x + cr * 1.5 + wEst / 2; ly = y; }
+    else if (labelFits(x - cr * 1.5 - wEst / 2, y, m[0], fs)) { lx = x - cr * 1.5 - wEst / 2; ly = y; }
+    if (!ly) continue;
+    const lb = hexText(lx, ly, m[0], fs, "#202b29");
     lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb";
     lb.style.strokeWidth = (2.6 * uw) + "px"; lb.style.fontWeight = "700";
     gameLayer.appendChild(lb);
