@@ -2071,7 +2071,12 @@ function selfTest() {
   const re = /^~?(?:(\d{1,2}) ([A-Z][a-z]{2}) |[A-Z][a-z]+ )?(\d{3,4})\b/;
   for (const st of sets) {
     const mm = st[2].match(re);
-    if (!mm) { out.static.push({src: st[0], issue: "no leading year", text: st[2].slice(0, 80)}); continue; }
+    if (!mm) {
+      const dec = st[2].match(/\b(\d{3,4})0s\b/);
+      if (dec && Math.abs(+dec[1] + 5 - st[1]) <= 6) continue;
+      out.static.push({src: st[0], issue: "no leading year", text: st[2].slice(0, 80)});
+      continue;
+    }
     const yr = +mm[3];
     if (Math.abs(yr - st[1]) > 1) { out.static.push({src: st[0], issue: "year mismatch", stated: yr, dateT: +st[1].toFixed(2), text: st[2].slice(0, 80)}); continue; }
     if (mm[1]) {
