@@ -9,7 +9,7 @@ body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;border
 </div>
 <div id="realmpanel" style="display:none;font:13px/1.55 system-ui,sans-serif;color:#26332e;margin:14px 0 0"></div>
 <p id="glegend" style="display:none;font:11px/1.9 system-ui,sans-serif;color:#4d5a55;margin:12px 0 0"></p>
-<p style="font:11px/1.4 system-ui,sans-serif;color:#7d877f;margin:14px 0 0">Built with AI assistance. Not everything by Irvan.</p>
+<p style="font:11px/1.4 system-ui,sans-serif;color:#7d877f;margin:14px 0 0">Built with AI assistance. Not everything by Irvan. <button id="diagbtn" style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px">Download diagnostics</button></p>
 </main>
 <script>
 document.addEventListener("click", async (event) => {
@@ -1221,6 +1221,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
+const VERSION = "v0.9.127";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1229,10 +1230,7 @@ function yearBand(y, s) {
     const yy = Math.floor(y), dt = new Date(Date.UTC(yy, 0, 1) + (y - yy) * 365.25 * 86400000);
     return (s < 0.01 ? dt.getUTCDate() + " " : "") + MON[dt.getUTCMonth()] + " " + yy + " common era";
   }
-  if (s < 0.4) return "~" + eraYear(Math.floor(y));
-  const w = y < 1300 ? 50 : y < 1600 ? 25 : y < 1900 ? 10 : 5;
-  const lo = Math.floor(y / w) * w;
-  return "~" + (lo < 1 ? (1 - lo) + "-" + Math.abs(1 - lo - w) + " before common era" : lo + "-" + (lo + w) + " common era");
+  return "~" + eraYear(Math.floor(y));
 }
 function fateLine() {
   const d = G.drift;
@@ -1262,8 +1260,7 @@ function whenText(y) {
 function yearsAhead(t) {
   const per = baseStep();
   const n = Math.round(t * per / 5) * 5;
-  const target = Math.round((G.t + t * per) / (per < 1 ? 1 : 5)) * (per < 1 ? 1 : 5);
-  return n < 5 ? "within a few years (around " + target + " common era)" : "in " + n + " more years (around " + target + " common era)";
+  return n < 5 ? "within a few years" : "in " + n + " more years";
 }
 const ICON = {"happy": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5 9.5c.8 1.4 2 2 3 2s2.2-.6 3-2\"/><circle cx=\"5.8\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/><circle cx=\"10.2\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/></svg>", "str": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 1.5 13.5 3.5v4c0 3.2-2.3 5.7-5.5 7-3.2-1.3-5.5-3.8-5.5-7v-4z\"/></svg>", "tech": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M5.2 10.3A4.5 4.5 0 1 1 10.8 10.3c-.6.5-.8 1-.8 1.7H6c0-.7-.2-1.2-.8-1.7z\"/><path d=\"M6.2 14h3.6\"/></svg>", "unrest": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 1.8 14.5 13.5h-13z\"/><path d=\"M8 6.5v3.2\"/><circle cx=\"8\" cy=\"11.6\" r=\".6\" fill=\"currentColor\"/></svg>", "alt": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M2 8h4l3-4.5h4.5M6 8l3 4.5h4.5\"/><path d=\"M12 2l1.8 1.5L12 5M12 11l1.8 1.5L12 14\"/></svg>", "food": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 14V6\"/><path d=\"M8 6c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 6c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2zM8 10c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 10c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2z\"/></svg>", "prod": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M2.5 13.5h11M4 13.5V8l4-3 4 3v5.5\"/><path d=\"M7 13.5v-3h2v3\"/></svg>", "money": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 4.5v7M6.2 6.2c0-.9.8-1.4 1.8-1.4s1.8.5 1.8 1.4c0 2-3.6 1-3.6 3 0 .9.8 1.4 1.8 1.4s1.8-.5 1.8-1.4\"/></svg>"};
 function ic(k, label, n) { return '<span role="img" aria-label="' + label + (n === undefined ? '' : ' ' + n) + '" title="' + label + '">' + ICON[k] + (n === undefined ? '' : ' ' + n) + '</span>'; }
@@ -2038,6 +2035,93 @@ if (!EMBED) try {
     try { fitCities(); } catch (_) {}
   }
 } catch (_) {}
+function diagnostics() {
+  let save = false;
+  try { save = !!localStorage.getItem("bendang-save"); } catch (_) {}
+  return {
+    version: VERSION,
+    generatedAt: new Date().toISOString(),
+    clock: G.on ? {t: G.t, display: yearBand(G.t), turn: G.turn, era: G.era} : null,
+    realm: G.on && G.k != null ? KINGDOMS[G.k].name : null,
+    drift: G.drift, alt: G.alt,
+    savePresent: save,
+    eventLog: (G.seen || []).slice(-40),
+    userAgent: navigator.userAgent
+  };
+}
+function downloadJSON(obj, name) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function noteSets() {
+  const sets = [];
+  for (const n of EXT_NOTES) sets.push(["ext", n[0], n[1]]);
+  for (const s of SHOCKS) sets.push(["shock", s[0], s[1]]);
+  for (const w of FOCUS) for (const n of w.notes) sets.push(["focus:" + w.title, n[0], n[1]]);
+  for (const k of KINGDOMS) for (const n of (k.notes || [])) sets.push(["realm:" + k.name, n[0], n[1]]);
+  return sets;
+}
+function selfTest() {
+  const out = {version: VERSION, generatedAt: new Date().toISOString(), static: [], dynamic: [], ok: true};
+  const sets = noteSets();
+  const re = /^~?(?:(\d{1,2}) ([A-Z][a-z]{2}) |[A-Z][a-z]+ )?(\d{3,4})\b/;
+  for (const st of sets) {
+    const mm = st[2].match(re);
+    if (!mm) { out.static.push({src: st[0], issue: "no leading year", text: st[2].slice(0, 80)}); continue; }
+    const yr = +mm[3];
+    if (Math.abs(yr - st[1]) > 1) { out.static.push({src: st[0], issue: "year mismatch", stated: yr, dateT: +st[1].toFixed(2), text: st[2].slice(0, 80)}); continue; }
+    if (mm[1]) {
+      const mi = MON.indexOf(mm[2]);
+      if (mi >= 0) {
+        const tt = dateT(yr, mi + 1, +mm[1]);
+        if (Math.abs(tt - st[1]) > 0.01) out.static.push({src: st[0], issue: "date mismatch", stated: mm[1] + " " + mm[2] + " " + yr, dateT: +st[1].toFixed(3), text: st[2].slice(0, 80)});
+      }
+    }
+  }
+  for (const mk of MARKS) {
+    const my = mk[0].match(/(\d{3,4})$/);
+    if (my && Math.abs(+my[1] - mk[2]) > 1) out.static.push({src: "mark:" + mk[0], issue: "year mismatch", stated: +my[1], dateT: +mk[2].toFixed(2), text: mk[0]});
+  }
+  for (let i = 0; i < KINGDOMS.length; i++) {
+    const k = KINGDOMS[i];
+    if (k.nostart) continue;
+    const rec = {realm: k.name, start: k.year, ok: true, issues: []};
+    try {
+      startGame(i);
+      const seenBefore = {};
+      let n = 0, guard = 0;
+      while (G.on && !G.realmEnded && G.t < 2027 && n < 3000) {
+        const t0 = G.t;
+        endTurn();
+        n++;
+        if (G.t < t0) { rec.ok = false; rec.issues.push("clock moved backward: " + t0.toFixed(4) + " -> " + G.t.toFixed(4)); break; }
+        if (G.t === t0) { guard++; if (guard > 5) { rec.ok = false; rec.issues.push("clock stalled at " + G.t.toFixed(4)); break; } } else guard = 0;
+        for (const s of (G.seen || [])) {
+          if (seenBefore[s]) continue;
+          seenBefore[s] = 1;
+          for (const st of sets) {
+            if (st[2] === s && G.t < st[1] - 0.001) { rec.ok = false; rec.issues.push("note fired early at " + G.t.toFixed(3) + " < " + st[1].toFixed(3) + ": " + s.slice(0, 60)); }
+          }
+        }
+        if (G.policyCard) { G.policyCard = null; G.pending = null; }
+      }
+      rec.turns = n; rec.endT = +G.t.toFixed(2);
+      if (G.on && !G.realmEnded && !(G.t >= 2026)) { rec.ok = false; rec.issues.push("stopped at " + G.t.toFixed(2) + " after " + n + " turns"); }
+    } catch (e) {
+      rec.ok = false; rec.issues.push("exception: " + (e && e.message));
+    }
+    out.dynamic.push(rec);
+  }
+  try { endGame(); } catch (_) {}
+  out.ok = out.static.length === 0 && out.dynamic.every(r => r.ok);
+  return out;
+}
+{ const db = document.getElementById("diagbtn"); if (db) db.addEventListener("click", () => downloadJSON(diagnostics(), "bendang-diagnostics.json")); }
+if (location.search.indexOf("selftest") >= 0) downloadJSON(selfTest(), "bendang-selftest.json");
 applyView();
 drawGame();
 gameBar();
