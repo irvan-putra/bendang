@@ -1046,6 +1046,13 @@ function colonialCard(kind) {
       ["Encourage the schools and irrigation", () => { G.tech += 6; G.happy = Math.min(100, G.happy + 2); G.gold = Math.max(0, G.gold - 8); return "Schools and canals are built (+6 tech, +2 happy); the cost falls on the treasury (-8 money)."; }],
       ["Leave it to the colonial office", () => { G.gold += 4; G.happy = Math.max(0, G.happy - 1); return "The colonial office decides (+4 money); the towns feel left out (-1 happy)."; }]]};
 }
+// Modern budget moments: the split is set only at these regime boundaries, then fixed until the next (design setting, labeled on Details).
+const BMOMENTS = [
+  [dateT(1950, 8, 17), "b1950", "17 August 1950: the federal states dissolve into the unitary Republic. The young state must decide what to put first."],
+  [dateT(1959, 7, 5), "b1959", "5 July 1959: President Sukarno issues a decree returning to the 1945 constitution and begins what he calls Guided Democracy. The state sets its priorities again."],
+  [dateT(1966, 3, 11), "b1966", "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. The state sets its priorities again."],
+  [dateT(1998, 5, 21), "b1998", "21 May 1998: President Suharto resigns after weeks of student protests and an economic crisis. The Reformasi era begins, and the state sets its priorities again."]
+];
 const FIXED_BUDGET = {pros: 30, mil: 20, sci: 20, keep: 30};
 function budgetNow() {
   if (G.era !== "modern") return FIXED_BUDGET;
@@ -1061,6 +1068,7 @@ function randomBudget() {
 }
 // Every 12 to 20 turns the court's needs move 10 points from one share to another. The change is always announced.
 function budgetShift() {
+  return "";
   if (!G.on || G.zoom || G.era !== "modern") return "";
   G.budgetIn = (G.budgetIn === undefined ? 12 + Math.floor(Math.random() * 9) : G.budgetIn) - 1;
   if (G.budgetIn > 0) return "";
@@ -1251,7 +1259,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.147";
+const VERSION = "v0.9.148";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1489,16 +1497,16 @@ function gameBar() {
     bn.textContent = "Boons: " + G.boons.join(", ") + ".";
     bar.appendChild(bn);
   }
-  if (!stepNow().zoom && G.era === "modern") bar.appendChild(budgetBar());
+  if (!stepNow().zoom && G.era === "modern" && G.bOpen) bar.appendChild(budgetBar());
   else if (!stepNow().zoom) {
-    const gl = document.createElement("div"), mm = yields()[2], B0 = FIXED_BUDGET, f1 = x => (Math.round(x * 10) / 10).toFixed(1), sk0 = sinksNow();
+    const gl = document.createElement("div"), mm = yields()[2], B0 = budgetNow(), f1 = x => (Math.round(x * 10) / 10).toFixed(1), sk0 = sinksNow();
     gl.style.cssText = "margin-top:6px;font-size:13px";
     gl.innerHTML = "Gains per turn: " + [["happy", "Happiness", mm * B0.pros / 100 * 0.3], ["str", "Strength", mm * B0.mil / 100 * 0.3], ["tech", "Tech", mm * B0.sci / 100 * 0.3], ["money", "Treasury", mm * B0.keep / 100 - sk0.up - sk0.tribute]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0], r[1], (r[0] === "money" ? (r[2] >= 0 ? "+" : "-") + fmtMoney(Math.abs(r[2]), true) : "+" + f1(r[2]))) + "</span>").join(" &nbsp;");
     bar.appendChild(gl);
   }
   if (G.cities.length) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : (G.era === "modern" ? "Approve Budget" : "Advance"); }
+    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : (G.era === "modern" && G.bOpen ? "Approve Budget" : "Advance"); }
     b.title = "Time runs until something happens";
     b.addEventListener("click", skipAhead);
     bar.appendChild(b);
@@ -1678,6 +1686,13 @@ function endTurn() {
       if (c[2] === "deliver") G.ccFood = true;
       G.policyCard = card;
     } else if (G.ccFood) { G.ccFood = false; G.policyCard = colonialCard("food"); }
+  }
+  if (G.era === "modern" && !G.policyCard) {
+    const due = BMOMENTS.filter(b => G.t >= b[0] && !(G.bmDone || []).includes(b[1]));
+    if (due.length) {
+      const b = due[due.length - 1]; G.bmDone = (G.bmDone || []).concat(due.map(x => x[1]));
+      G.policyCard = {text: b[2], opts: [["Set the priorities", () => { G.bOpen = true; return "The ministers lay out the choices: set the split below, then advance."; }]]};
+    }
   }
   if (G.era === "modern" && t0 < 1970 && G.t >= 1970 && !G.famPlanOffered) { G.famPlanOffered = true; G.policyCard = {
     text: "29 Jun 1970: by presidential decree the government forms the National Family Planning Coordinating Board. Through the 1970s its program spreads across the islands, urging smaller families.",
@@ -2037,6 +2052,7 @@ function rollEvent() {
   return typeof pick === "function" ? {note: pick()} : pick;
 }
 function skipAhead() {
+  G.bOpen = false;
   const grew = new Map(); let notes = []; G.shifts = [];
   let n = 0;
   while (n < 200) {
