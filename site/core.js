@@ -1087,6 +1087,18 @@ const MODERN_CARDS = [
     {label: "Protect the reefs and karst (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.happy = Math.min(100, G.happy + 5); G.food += 3; return "Wardens guard the reefs and the karst (-4 production); the fish and the people thrive (+5 happy, +3 food)."; }},
     {label: "Open the islands to more visitors (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.gold += 6; return "More visitors land on the islands, and their money stays (+6 money); the quiet coves crowd (-3 happy). A fictional story, not real history."; }}
    ]},
+  {id: "conv1945", era: "war", y: 1945.62, w: 3.0, cond: () => G.alt && !G.convDone,
+   text: "17 Aug 1945: in Jakarta, Sukarno proclaims Indonesia's independence, and the documented timeline calls the realm back.",
+   opts: [
+    {label: "Return to the documented timeline (-15 money, -15 production)", gate: {gold: 15, prod: 15}, run: () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false; G.convDone = true; return "The realm returns to the documented timeline: -15 money, -15 production. What was written comes back into reach."; }},
+    {label: "Keep the realm's own course", run: () => { G.str = Math.min(100, G.str + 4); G.happy = Math.max(0, G.happy - 2); G.convDone = true; return "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real history."; }}
+   ]},
+  {id: "conv2022", era: "modern", y: 2022.0, w: 3.0, cond: () => G.alt && !G.convDone,
+   text: "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, and the documented timeline calls the realm back.",
+   opts: [
+    {label: "Return to the documented timeline (-15 money, -15 production)", gate: {gold: 15, prod: 15}, run: () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false; G.convDone = true; return "The realm returns to the documented timeline: -15 money, -15 production. What was written comes back into reach."; }},
+    {label: "Keep the realm's own course", run: () => { G.str = Math.min(100, G.str + 4); G.happy = Math.max(0, G.happy - 2); G.convDone = true; return "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real history."; }}
+   ]},
   {id: "jg1946", era: "war", realms: ["Medang"], y: 1946.0, w: 1.5, text: "4 Jan 1946: Jakarta is no longer safe for the Republic's leaders. The Sultan of Yogyakarta offers his city as the capital.",
    opts: [
     {label: "Move the capital to Yogyakarta (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 6); G.prod += 4; return "The leaders arrive by special train and the Sultan's court shelters the government: -6 money, +6 happy, +4 production."; }},
@@ -1107,7 +1119,7 @@ const MODERN_CARDS = [
 function modernCard(jt0) {
   if (G.era !== "war" && G.era !== "modern") return null;
   const K = KINGDOMS[G.k];
-  const c = MODERN_CARDS.find(c => c.era === G.era && (!c.realms || c.realms.includes(K.name)) && G.t >= c.y && G.t < c.y + (c.w || 1) && G.t >= jt0 && !(G.dipDone || []).includes(c.id));
+  const c = MODERN_CARDS.find(c => c.era === G.era && (!c.realms || c.realms.includes(K.name)) && G.t >= c.y && G.t < c.y + (c.w || 1) && G.t >= jt0 && !(G.dipDone || []).includes(c.id) && (!c.cond || c.cond()));
   if (!c) return null;
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
   const ol = typeof c.opts === "function" ? c.opts(K) : c.opts;
