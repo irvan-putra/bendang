@@ -1215,6 +1215,7 @@ const EXT_NOTES = [
   [dateT(1998, 9, 1), "~1998: after the 1997 financial crisis, the aircraft maker IPTN is restructured and its proposed N2130 airliner is cancelled."],
   [dateT(1989, 7, 1), "1989: the Palapa B1 and B2P satellites carry 24 transponders each, and half of that capacity, 12 transponders, is rented to other countries."],
   [dateT(2023, 7, 18), "2023: the world's space economy reaches US$570 billion, with commercial revenues above US$445 billion."],
+  [dateT(2023, 12, 6), "6 December 2023: Forbes reports that the combined wealth of Indonesia's 50 richest people has risen 40% to a record US$252 billion, helped by new stock listings of energy and mining firms."],
   [dateT(1958, 2, 15), "1958: regional commanders in Sumatra and North Sulawesi rise against the government in Jakarta. The CIA backs them with aircraft and supplies, as the US State Department later acknowledged."],
   [dateT(1965, 2, 23), "23 February 1965: a US interagency memo sets out a covert program to weaken the Communist Party's influence in Indonesia and back non-communist groups."]
 ];
@@ -1266,7 +1267,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.161";
+const VERSION = "v0.9.162";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
