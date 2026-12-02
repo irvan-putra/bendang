@@ -1221,7 +1221,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.127";
+const VERSION = "v0.9.131";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -2072,7 +2072,7 @@ function selfTest() {
   for (const st of sets) {
     const mm = st[2].match(re);
     if (!mm) {
-      const dec = st[2].match(/\b(\d{3,4})0s\b/);
+      const dec = st[2].match(/(?<!\d)(\d{4})s\b/);
       if (dec && Math.abs(+dec[1] + 5 - st[1]) <= 6) continue;
       out.static.push({src: st[0], issue: "no leading year", text: st[2].slice(0, 80)});
       continue;
