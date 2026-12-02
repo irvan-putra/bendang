@@ -514,7 +514,7 @@ function planUnit(u) {
 }
 function vehicleIcon(veh, x, y, s) {
   const g = document.createElementNS(svgNS, "g");
-  g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + (s * 0.9) + ")");
+  g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + (s * 1.1) + ")");
   const P = {
     horse: "M-1,0 L0.7,0 L0.9,-0.5 L1.3,-1 L1.7,-0.8 L1.4,-0.4 L1.1,0 L1.1,0.9 M0.5,0 L0.5,0.9 M-0.8,0 L-0.8,0.9 M-0.3,0 L-0.3,0.9 M-1,0 L-1.4,-0.4",
     ship: "M-1.2,0.3 L1.2,0.3 L0.7,0.9 L-0.7,0.9 Z M0,0.3 L0,-1.2 M0,-1.1 L0.9,0.1 L0,0.1 Z",
@@ -529,11 +529,12 @@ function vehicleIcon(veh, x, y, s) {
   path.setAttribute("fill", fillable ? "#ffffff" : "none");
   path.setAttribute("stroke", "#202b29"); path.setAttribute("stroke-width", "0.3");
   path.setAttribute("stroke-linejoin", "round"); path.setAttribute("stroke-linecap", "round");
-  const halo = path.cloneNode(); halo.setAttribute("stroke", "#ffffff"); halo.setAttribute("stroke-width", "0.8"); halo.setAttribute("fill", "none");
+  path.style.cssText = "fill:" + (fillable ? "#ffffff" : "none") + ";stroke:#202b29;stroke-width:0.26;stroke-linejoin:round;stroke-linecap:round;opacity:1";
+  const halo = path.cloneNode(); halo.style.cssText = "fill:none;stroke:#ffffff;stroke-width:0.7;stroke-linejoin:round;stroke-linecap:round;opacity:1";
   g.appendChild(halo); g.appendChild(path);
   if (veh === "train" || veh === "car") for (const cx of veh === "car" ? [-0.7, 0.7] : [-0.8, 0.6]) {
     const w = document.createElementNS(svgNS, "circle");
-    w.setAttribute("cx", cx); w.setAttribute("cy", 0.5); w.setAttribute("r", 0.25); w.setAttribute("fill", "#202b29");
+    w.setAttribute("cx", cx); w.setAttribute("cy", 0.5); w.setAttribute("r", 0.27); w.style.cssText = "fill:#202b29;stroke:#ffffff;stroke-width:0.1;opacity:1";
     g.appendChild(w);
   }
   return g;
