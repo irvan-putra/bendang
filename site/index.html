@@ -1117,7 +1117,9 @@ const EXT_NOTES = [
   [dateT(1946, 11, 15), "15 Nov 1946: the Linggadjati Agreement: the Dutch recognise the Republic as holding de facto authority in Java, Madura and Sumatra."],
   [dateT(1948, 1, 17), "17 Jan 1948: the Renville Agreement, a ceasefire brokered by the United Nations, is signed on the USS Renville in Jakarta Bay."],
   [dateT(1949, 5, 7), "7 May 1949: the Roem-Van Roijen Agreement is reached in Jakarta, preparing the way for the transfer of sovereignty."],
-  [dateT(1949, 11, 2), "2 Nov 1949: the Round Table Conference in The Hague (23 Aug to 2 Nov 1949) ends with the agreement to transfer sovereignty."]
+  [dateT(1949, 11, 2), "2 Nov 1949: the Round Table Conference in The Hague (23 Aug to 2 Nov 1949) ends with the agreement to transfer sovereignty."],
+  [dateT(1965, 9, 30), "30 Sep 1965: a coup attempt in Jakarta is put down; over the following months power passes from Sukarno to Suharto."],
+  [dateT(1998, 5, 21), "21 May 1998: amid economic crisis and unrest, Suharto steps down after 32 years; the Reformasi era begins."]
 ];
 // Dated shocks (sources on Details; the effects are design settings, unverified).
 const SHOCKS = [
@@ -1612,16 +1614,23 @@ function endTurn() {
     unitPlace(u);
   }
   if (fed && G.happy >= 25 && G.unrest < 70) {
-    // Realms with twin seats (caps) grow the smaller town first, so neither seat comes before the other.
+    // Realms with twin seats (caps) grow the smaller town first; when the stores also cover the
+    // next town's need and it would not pass the town that just grew, both grow in the same turn,
+    // so neither seat visibly comes before the other.
     const cs = KINGDOMS[G.k].caps ? [...G.cities].sort((a, b) => a.pop - b.pop || G.cities.indexOf(a) - G.cities.indexOf(b)) : G.cities;
+    const grown = [];
     for (const c of cs) {
       const cap = capOf(c);
       if (c.pop >= cap) continue;
       let need = (6 + 4 * c.pop) * (1 + c.pop / cap);
       if (G.famPlan) need *= 1.6;
       if (G.happy > 60) need = Math.max(4, need - 2);
-      if (G.food >= need) { G.food -= need; c.pop++; return c; }
+      if (G.food < need) { if (KINGDOMS[G.k].caps) break; else continue; }
+      if (grown.length && c.pop + 1 > grown[0].pop) break;
+      G.food -= need; c.pop++; grown.push(c);
+      if (!KINGDOMS[G.k].caps) return c;
     }
+    if (grown.length) return grown;
   }
   return null;
 }
@@ -1914,7 +1923,7 @@ function skipAhead() {
     const c = endTurn(); n++;
     if (G.exNote) notes.push(G.exNote);
     if (G.policyCard) { const pc = G.policyCard; G.policyCard = null; G.pending = pc; break; }
-    if (c) grew.set(c.name, c.pop);
+    if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
     if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
     const ev = rollEvent();
     if (ev) {
