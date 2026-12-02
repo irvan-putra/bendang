@@ -1087,7 +1087,7 @@ function bigNum(v, compact) {
 }
 function fmtMoney(n, compact) {
   const k = eraKey(), v = n * MONEYK[k], b = bigNum(v, compact);
-  if (k === "early") return compact ? b : b + " units";
+  if (k === "early") return compact ? b : b + " treasury units";
   if (k === "colonial") return "\u0192" + b;
   if (k === "modern") return "Rp " + b;
   return compact ? b : b + (k === "japan" ? " Japanese money" : " ORI");
@@ -1109,7 +1109,7 @@ function settlementPanel(y) {
     return "<div>" + c.name + " \u00b7 pop " + fmtPop(c.pop) + " \u00b7 " + ic("food", "Food", "+" + fmtFood(b[0] + 1, true)) + " " + ic("prod", "Production", "+" + fmtProd(b[1] + 1, true)) + " " + ic("money", "Treasury", "+" + fmtMoney(b[2] + 1, true)) + "</div>";
   }).join("");
   const tot = G.cities.reduce((a, c) => a + c.pop, 0);
-  return "<span style=\"display:block\">" + rows + "<div style=\"margin-top:3px\"><strong>Realm</strong> \u00b7 " + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + " \u00b7 pop " + fmtPop(tot) + " \u00b7 stock: " + fmtFood(G.food) + ", " + fmtProd(G.prod) + ", treasury " + fmtMoney(Math.round(G.gold)) + " (" + "food +" + fmtFood(y[0], true) + ", production +" + fmtProd(y[1], true) + ", treasury +" + fmtMoney(y[2], true) + " a turn)</div></span>";
+  return "<span style=\"display:block\">" + rows + "<div style=\"margin-top:3px\"><strong>Realm</strong> \u00b7 " + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + " \u00b7 pop " + fmtPop(tot) + " \u00b7 stock: " + fmtFood(G.food) + ", " + fmtProd(G.prod) + ", treasury " + fmtMoney(Math.round(G.gold)).replace(" treasury units", " units") + " (" + "food +" + fmtFood(y[0], true) + ", production +" + fmtProd(y[1], true) + ", treasury +" + fmtMoney(y[2], true) + " a turn)</div></span>";
 }
 function gameBar() {
   focusEffects();
@@ -1634,7 +1634,7 @@ function skipAhead() {
     }
     if (G.zoom) break;
   }
-  const parts = [...grew].map(([name, pop]) => name + " grew to a population of about " + fmtPop(pop) + ".");
+  const parts = [...grew].map(([name, pop]) => name + " grew to about " + fmtPop(pop) + " people.");
   G.note = parts.concat(notes).join(" ") || "Time passes quietly.";
   try { ensureVisible(); } catch (_) {}
   drawGame(); gameBar();
