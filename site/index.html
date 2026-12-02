@@ -57,8 +57,8 @@ svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
 {
   const wd = WORLD.map(p => "M" + Array.from({length: p.length / 2}, (_, i) => p[2 * i] + "," + p[2 * i + 1]).join("L") + "Z").join("");
   const sea = document.createElementNS(svgNS, "rect");
-  sea.setAttribute("x", -170); sea.setAttribute("y", -330);
-  sea.setAttribute("width", 1670); sea.setAttribute("height", 890);
+  sea.setAttribute("x", -2170); sea.setAttribute("y", -2330);
+  sea.setAttribute("width", 5670); sea.setAttribute("height", 4890);
   sea.style.fill = "#7ec8ec";
   svg.appendChild(sea);
   const seaGrid = document.createElementNS(svgNS, "rect");
@@ -593,7 +593,7 @@ function gameBar() {
     b.type = "button"; b.textContent = bd.name + " (" + bd.cost + ")"; b.title = bd.desc;
     if (bd.key === "settler" && G.prod >= bd.cost && !settlerOk()) {
       b.disabled = true;
-      b.title = "No historical settlement site left to found - expansion to other realms returns in the modern era";
+      b.title = "No historical settlement site left to found - reaching other realms returns in the modern era";
     }
     else if (G.prod >= bd.cost) b.className = "primary";
     else {
@@ -751,7 +751,7 @@ function build(bd) {
     const t = nextTarget();
     const nm = t == null ? nextOffmap() : null;
     if (t == null && nm == null) {
-      G.note = "No historical settlement site left to found. Expansion to other realms returns in the modern era.";
+      G.note = "No historical settlement site left to found. Reaching other realms returns in the modern era.";
       gameBar(); return;
     }
     G.prod -= bd.cost;
