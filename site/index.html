@@ -851,6 +851,7 @@ function frontBars() {
   return rows.map(r => { const pct = Math.round((((F[r[0]] || 0) + 5) / 10) * 100);
     return "<strong style=\"width:88px;font-weight:600;white-space:nowrap\">" + r[1] + "</strong><span role=\"img\" aria-label=\"" + r[1] + " front\" style=\"display:block;position:relative;flex:1;height:10px;background:#e4ddd2;border-radius:5px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + pct + "%;background:" + r[2] + ";transition:width .4s\"></span><span style=\"position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span>"; });
 }
+function fateFull() { return Math.max(G.drift, G.alt ? 60 : 0) < 25; }
 function fateBar() {
   const d = Math.max(G.drift, G.alt ? 60 : 0), hp = Math.max(0, Math.min(100, 100 - d));
   const col = d >= 60 ? "#b3261e" : d >= 25 ? "#d98a00" : "#1f7a3d";
@@ -1028,7 +1029,7 @@ function gameBar() {
     G.pending.look.forEach(([i, col]) => {
       const o = G.pending.opts[i];
       const b = document.createElement("button");
-      b.type = "button"; b.className = "primary"; b.textContent = realText(o[0]); b.style.background = col; b.style.borderColor = col;
+      b.type = "button"; b.className = "primary"; b.textContent = realText(o[0]); b.style.background = col; b.style.borderColor = col; if (G.pending.hist === i && fateFull()) { b.style.border = "3px solid #d4a017"; b.style.boxShadow = "0 0 0 2px #f3d675"; }
       b.addEventListener("click", () => { const pend = G.pending; G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null; gameBar(); });
       bar.appendChild(b);
     });
@@ -1313,7 +1314,7 @@ function resistCard() {
     return c.outcome + (extra || "");
   };
   return {choice: {
-    text: c.name + ". " + c.text, subject: c.where,
+    text: c.name + ". " + c.text, subject: c.where, hist: 2,
     opts: [
       ["Encourage support for " + c.where, () => fx("help", G.gold >= 0 ? " You send supplies and shelter for the people affected (-" + RESIST_FX.help.cost + " money)." : "")],
       ["Encourage talks and petitions", () => fx("talk")],
@@ -1329,7 +1330,7 @@ function rollEvent() {
   if (G.era === "colonial" && G.pressure >= 70 && !G.war && G.t >= 1942) {
     G.lastEv = G.turn;
     return {choice: {
-      text: "Colonial pressure is at breaking point. Across the islands the will to resist is alive. Unify and proclaim the struggle?",
+      text: "Colonial pressure is at breaking point. Across the islands the will to resist is alive. Unify and proclaim the struggle?", hist: 0,
       opts: [
         ["Back the proclamation of the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence struggle begins. Three struggle fronts decide it: military (the army), diplomatic (envoys and recognition) and home (food and morale)."; }],
         ["Let it wait", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. The pressure outside eases for now, but the people grow restless."; }]
@@ -1358,7 +1359,7 @@ function rollEvent() {
     };
     return {choice: {
       text: "Independence struggle, " + st.front + " front: " + st.text,
-      kind: st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people",
+      kind: st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people", hist: 0,
       opts: [
         [st.yes, () => { const win = Math.random() * 100 < Math.min(92, 50 + st.odds * 0.4); G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
         [st.no, () => { G.war.score -= 0.5; frontMove(st.front, -0.5); G.war.step++; return "The front holds back." + finish(); }]
@@ -1439,12 +1440,12 @@ function rollEvent() {
   }});
   if (G.era === "colonial") {
     pool.push({choice: {
-      text: "A chartered company asks for a trading post on the coast.",
+      text: "A chartered company asks for a trading post on the coast.", hist: 0,
       opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now. The company's hold on the coast grows."; }],
              ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused."; }]]
     }});
     pool.push({choice: {
-      text: "A one-sided treaty is pressed on the court.",
+      text: "A one-sided treaty is pressed on the court.", hist: 0,
       opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); return "Signed under pressure: -10 money."; }],
              ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and unrest rises (+6). The company will remember."; }]]
     }});
