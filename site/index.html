@@ -423,17 +423,17 @@ function adjustBudget(key, d) {
 }
 const VOYAGES = {
   "Srivijaya": [
-    {name: "a tribute-trade mission to China", turns: 12, pay: [30, 60]},
-    {name: "a voyage to India, renewing the Nalanda ties", turns: 14, pay: [25, 50]},
-    {name: "a long voyage west toward Madagascar", turns: 20, pay: [40, 90], hypo: true}
+    {name: "a tribute-trade mission to China", turns: 1, pay: [30, 60]},
+    {name: "a voyage to India, renewing the Nalanda ties", turns: 1, pay: [25, 50]},
+    {name: "a long voyage west toward Madagascar", turns: 2, pay: [40, 90], hypo: true}
   ],
-  "Majapahit": [{name: "a tribute mission to Ming China", turns: 12, pay: [30, 60]}],
+  "Majapahit": [{name: "a tribute mission to Ming China", turns: 1, pay: [30, 60]}],
   "Gowa": [
-    {name: "a trepang voyage to Marege', the northern Australian coast", turns: 10, pay: [25, 45]},
-    {name: "a Makassar trading run to Malacca", turns: 8, pay: [20, 40]}
+    {name: "a trepang voyage to Marege', the northern Australian coast", turns: 1, pay: [25, 45]},
+    {name: "a Makassar trading run to Malacca", turns: 1, pay: [20, 40]}
   ],
-  "Ternate": [{name: "a clove mission into the spice trade", turns: 8, pay: [25, 50]}],
-  "Pasai": [{name: "a trading run into the Malacca strait traffic", turns: 8, pay: [20, 40]}]
+  "Ternate": [{name: "a clove mission into the spice trade", turns: 1, pay: [25, 50]}],
+  "Pasai": [{name: "a trading run into the Malacca strait traffic", turns: 1, pay: [20, 40]}]
 };
 const worldLabels = document.createElementNS(svgNS, "g");
 worldLabels.setAttribute("pointer-events", "none");
@@ -1110,7 +1110,9 @@ function endTurn() {
     }
   }
   const founded = [];
-  for (const u of [...G.units]) {
+  // A turn before 1950 spans years, but a real expedition takes weeks: units cover up to 8 hexes per turn when a turn is half a year or longer (design setting, unverified), one hex per turn at finer steps.
+  const MOVES = sn.step >= 0.5 ? 8 : 1;
+  for (const u of [...G.units]) for (let m = 0; m < MOVES && G.units.includes(u); m++) {
     const th = KINGDOMS[G.k].sites[u.target];
     if (u.hex === th) { founded.push(u.target); foundCity(u); continue; }
     const tx = HEXES[th][0], ty = HEXES[th][1];
