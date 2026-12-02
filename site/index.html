@@ -1195,7 +1195,7 @@ function rollEvent() {
     return {choice: {
       text: "Colonial pressure is at breaking point. Across the islands the will to resist is alive. Unify and proclaim the struggle?",
       opts: [
-        ["Back the proclamation of the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence struggle begins. Three fronts decide it: military (the army), diplomatic (envoys and recognition) and home (food and morale)."; }],
+        ["Back the proclamation of the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence struggle begins. Three struggle fronts decide it: military (the army), diplomatic (envoys and recognition) and home (food and morale)."; }],
         ["Let it wait", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. The pressure outside eases for now, but the people grow restless."; }]
       ]
     }};
