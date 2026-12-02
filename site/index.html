@@ -641,6 +641,26 @@ function planUnit(u) {
   u.total = tot;
 }
 function HRIVERLEG(a, b) { const dx = HEXES[b][0] - HEXES[a][0], dy = HEXES[b][1] - HEXES[a][1]; return dx * dx + dy * dy < 30 && HRIVER[a] && HRIVER[b]; }
+function dottedLine(pts, uw, col) {
+  if (!pts || pts.length < 2) return;
+  const pl = document.createElementNS(svgNS, "polyline");
+  pl.setAttribute("points", pts.map(q => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" "));
+  pl.style.cssText = "fill:none;stroke:" + (col || "#7a1f1f") + ";stroke-width:" + (1.5 * uw) + "px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 " + (3.6 * uw) + "px;pointer-events:none;opacity:0.95";
+  gameLayer.appendChild(pl);
+}
+function voyagePts(e) {
+  if (!e || !e.route || !G.cities.length || G.cities[0].hex == null) return null;
+  const o = HEXES[G.cities[0].hex];
+  return e.route.map(q => q[0] === null ? [o[0], o[1]] : ll2xy(q[0], q[1]));
+}
+function alongPts(P, f) {
+  let tot = 0; const L = [];
+  for (let i = 0; i < P.length - 1; i++) { const d = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); L.push(d); tot += d; }
+  let r = Math.min(1, Math.max(0, f)) * tot, i = 0;
+  while (i < L.length - 1 && r > L[i]) { r -= L[i]; i++; }
+  const g = L[i] > 0 ? Math.min(1, r / L[i]) : 0;
+  return [P[i][0] + (P[i + 1][0] - P[i][0]) * g, P[i][1] + (P[i + 1][1] - P[i][1]) * g];
+}
 function vehicleIcon(veh, x, y, s) {
   const g = document.createElementNS(svgNS, "g");
   g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + (s * 1.1) + ")");
@@ -795,6 +815,14 @@ function drawGame() {
     if (!G.pending.pv) G.pending.pv = pick(G.pending.expLand ? landMix(G.t) : seaMix(G.t));
     gameLayer.appendChild(vehicleIcon(G.pending.pv, o[0] + 16 * uw, o[1] - 9 * uw, fs));
   }
+  for (const u of G.units) { if (!u.path) planUnit(u); dottedLine(u.path.map(h => [HEXES[h][0], HEXES[h][1]]), uw); }
+  if (G.arr && G.arr.pts) dottedLine(G.arr.pts, uw);
+  { const vp = voyagePts(G.exp);
+    if (vp) {
+      dottedLine(vp, uw);
+      const f = Math.min(1, Math.max(0, (G.t - G.exp.t0) / Math.max(1e-6, G.exp.dueT - G.exp.t0))), g = f < 0.5 ? f * 2 : (1 - f) * 2, q = alongPts(vp, g);
+      gameLayer.appendChild(vehicleIcon("ship", q[0] + 16 * uw, q[1] - 9 * uw, fs));
+    } }
   if (ANIMS.length) runAnims(uw, fs);
   { const ap = G.arr && (G.arr.xy || HEXES[G.arr.hex]); if (!ANIMS.length && ap) gameLayer.appendChild(vehicleIcon(G.arr.veh, ap[0] + 16 * uw, ap[1] - 9 * uw, fs)); }
   for (const u of G.units) {
@@ -1351,7 +1379,7 @@ function foundCity(u) {
   if (u.path && u.path.length > 1 && u.cum) ANIMS.push({pts: u.path.map(h => [HEXES[h][0], HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(), total: u.total});
   G.cities.push({hex: u.hex, name: u.target, pop: 1});
   G.units.splice(G.units.indexOf(u), 1);
-  G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"), ttl: 2, until: G.t + 1.5};
+  G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"), pts: (u.path && u.path.length > 1) ? u.path.map(h => [HEXES[h][0], HEXES[h][1]]) : null, ttl: 2, until: G.t + 1.5};
   try { ensureVisible(); } catch (_) {}
   G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
 }
@@ -1541,7 +1569,7 @@ function rollEvent() {
         if (Array.isArray(st) && o0) {
           const tg = ll2xy(st[0], st[1]), km = Math.hypot(tg[0] - o0[0], tg[1] - o0[1]) * 5 * 1.25, tot = km / SPEED.ship;
           ANIMS.push({pts: [[o0[0], o0[1]], tg], vehs: ["ship"], cum: [tot], total: tot});
-          G.arr = {xy: tg, veh: "ship", ttl: 3, until: G.t + 1.5};
+          G.arr = {xy: tg, pts: [[o0[0], o0[1]], tg], veh: "ship", ttl: 3, until: G.t + 1.5};
         } }
       try { fitCities(); } catch (_) {}
       if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
@@ -1549,7 +1577,7 @@ function rollEvent() {
     }]);
     for (const v of voy) opts.push(["Encourage " + v.name + "", () => {
       const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
-      G.exp = {type: "trade", name: v.name, dueT: G.t + v.days / 365.25, pay: pay, hypo: !!v.hypo};
+      G.exp = {type: "trade", name: v.name, t0: G.t, dueT: G.t + v.days / 365.25, pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
       if (v.hypo) { G.drift = Math.min(100, G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
       return "The expedition sails: " + v.name + ". Expected back " + whenText(v.days / 365.25) + ".";
     }]);
