@@ -988,7 +988,24 @@ function realmCard(K) {
 function voyagePay(v) { return Math.round((v.pay[0] + v.pay[1]) / 2 * 0.925); }
 // Dated cards for the war and modern eras with real options (design-setting sizes, labeled on Details). The first option is the documented course.
 // Each fires once, in its window, on the listed realm lines (or on all when "realms" is left out).
+const CAP_LINE = {
+  "Srivijaya": "Srivijaya's heartland lay on the Musi river in South Sumatra, far from the new capital.",
+  "Medang": "Medang lay in central Java, on the island the move is meant to relieve.",
+  "Pajajaran": "Pajajaran lay in West Java, close to Jakarta, the city the capital leaves.",
+  "Bali": "Bali lay east of Java.",
+  "Gowa": "Gowa lay in South Sulawesi, across the Makassar Strait, which borders the capital zone to the east.",
+  "Ternate & Tidore": "Ternate and Tidore lay in northern Maluku, in the eastern region the government says the move is meant to develop.",
+  "Pasai": "Pasai lay on the north coast of Sumatra, in today's Aceh.",
+  "Raja Ampat": "The Raja Ampat islands lie off Papua's west tip, in the same eastern region the government says the move is meant to develop.",
+  "Kutai": "The old realm of Kutai lay in the same province, and partly in the same regency: the capital zone lies in Kutai Kartanegara and North Penajam Paser, while the Yupa stones stand further up the Mahakam at Muara Kaman, outside it."
+};
 const MODERN_CARDS = [
+  {id: "cap2022", era: "modern", y: 2022.0, w: 3.0,
+   text: K => "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, in East Kalimantan. The government's stated reasons are Jakarta's flood and land-subsidence risk and spreading development beyond Java. " + (CAP_LINE[K.name] || ""),
+   opts: [
+    {label: "Back the move (-8 production)", gate: {prod: 8}, run: K => { const g = K.name === "Kutai" ? 10 : 8, h = K.region === "java" ? -1 : 4; G.prod -= 8; G.gold += g; G.happy = Math.max(0, Math.min(100, G.happy + h)); return "The realm backs the new capital: -8 production, +" + g + " money, " + (h > 0 ? "+" : "") + h + " happy."; }},
+    {label: "Reject the move (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.food += 6; G.happy = Math.max(0, G.happy - 3); return "The realm keeps its resources at home and its own course: -6 money, +6 food, -3 happy."; }}
+   ]},
   {id: "jg1946", era: "war", realms: ["Medang"], y: 1946.0, w: 1.5, text: "4 Jan 1946: Jakarta is no longer safe for the Republic's leaders. The Sultan of Yogyakarta offers his city as the capital.",
    opts: [
     {label: "Move the capital to Yogyakarta (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 6); G.prod += 4; return "The leaders arrive by special train and the Sultan's court shelters the government: -6 money, +6 happy, +4 production."; }},
