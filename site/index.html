@@ -368,8 +368,9 @@ function worldInfo(K, settleT, offT, voy) {
   if (!o) return null;
   const dests = [], stLL = nm => { const st = K.sites[nm]; return Array.isArray(st) ? st : (st != null ? hexLL(st) : null); };
   for (const nm of [settleT, offT]) if (nm) { const ll = stLL(nm); if (ll) dests.push({n: nm, ll}); }
-  for (const v of voy) if (v.to) dests.push({n: v.to[0], ll: [v.to[1], v.to[2]]});
-  return {from: {n: G.cities[0].name, ll: o}, dests};
+  for (const v of voy) if (v.to) dests.push({n: v.to[0], ll: [v.to[1], v.to[2]], noLine: !!v.routes});
+  const routes = voy.flatMap(v => v.routes || []);
+  return {from: {n: G.cities[0].name, ll: o}, dests, routes};
 }
 function nextTarget() {
   const K = KINGDOMS[G.k];
@@ -453,21 +454,28 @@ function worldMapEl(w) {
   const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 400 210"); svg.style.cssText = "width:100%;height:auto;background:#cfe6f2;border-radius:6px;display:block";
   const land = document.createElementNS(ns, "path"); land.setAttribute("d", WORLD_D); land.style.cssText = "fill:#e7e2cf;stroke:#9b9578;stroke-width:0.4";
   svg.appendChild(land);
-  const pts = [[w.from, "#202b29", true]].concat(w.dests.map(x => [x, "#1d4e89", false]));
-  for (const [p, col, home] of pts) {
-    if (!home) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", W(w.from.ll[0])); ln.setAttribute("y1", H(w.from.ll[1])); ln.setAttribute("x2", W(p.ll[0])); ln.setAttribute("y2", H(p.ll[1])); ln.style.cssText = "stroke:#1d4e89;stroke-width:0.8;stroke-dasharray:3 2"; svg.appendChild(ln); }
+  const pts = [[w.from, "#202b29", true]].concat(w.dests.map(x => [x, "#1d4e89", x.noLine ? "nl" : false]));
+  for (const r of (w.routes || [])) {
+    const pl = document.createElementNS(ns, "polyline");
+    pl.setAttribute("points", r.pts.map(q => W(q[0]) + "," + H(q[1])).join(" "));
+    pl.style.cssText = "fill:none;stroke:" + r.col + ";stroke-width:1;stroke-dasharray:4 2";
+    svg.appendChild(pl);
+    for (const q of r.pts) if (q[2]) pts.push([{n: q[2], ll: [q[0], q[1]]}, r.col, "wp"]);
   }
   for (const [p, col, home] of pts) {
-    const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", W(p.ll[0])); c.setAttribute("cy", H(p.ll[1])); c.setAttribute("r", home ? 3.2 : 2.6); c.style.cssText = "fill:" + col + ";stroke:#fff;stroke-width:0.8";
+    if (home === false) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", W(w.from.ll[0])); ln.setAttribute("y1", H(w.from.ll[1])); ln.setAttribute("x2", W(p.ll[0])); ln.setAttribute("y2", H(p.ll[1])); ln.style.cssText = "stroke:#1d4e89;stroke-width:0.8;stroke-dasharray:3 2"; svg.appendChild(ln); }
+  }
+  for (const [p, col, home] of pts) {
+    const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", W(p.ll[0])); c.setAttribute("cy", H(p.ll[1])); c.setAttribute("r", home === true ? 3.2 : 2.6); c.style.cssText = "fill:" + col + ";stroke:#fff;stroke-width:0.8";
     svg.appendChild(c);
   }
   // label placement: try several spots around each point, keep the first that hits no placed label or point
   const boxes = pts.map(([p]) => ({x0: W(p.ll[0]) - 4, x1: W(p.ll[0]) + 4, y0: H(p.ll[1]) - 4, y1: H(p.ll[1]) + 4}));
   const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
-  const order = pts.map((_, k) => k).sort((a, b) => (pts[b][2] ? 1 : 0) - (pts[a][2] ? 1 : 0));
+  const order = pts.map((_, k) => k).sort((a, b) => (pts[b][2] === true ? 1 : 0) - (pts[a][2] === true ? 1 : 0));
   for (const k of order) {
     const [p, col, home] = pts[k], px = W(p.ll[0]), py = H(p.ll[1]), tw = p.n.length * 5.4 + 2, th = 10;
-    const cand = home ? [[1, 1], [-1, 1], [1, -1], [-1, -1], [0, 1], [0, -1]] : [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
+    const cand = home === true ? [[1, 1], [-1, 1], [1, -1], [-1, -1], [0, 1], [0, -1]] : [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
     let best = null;
     for (const dist of [6, 13, 22, 32]) {
       for (const [sx, sy] of cand) {
@@ -486,11 +494,19 @@ function worldMapEl(w) {
     t.style.cssText = "font-size:9px;font-weight:700;fill:#202b29;paint-order:stroke;stroke:#f4f1eb;stroke-width:2.4px"; svg.appendChild(t);
     if (best.dist > 13) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", px); ln.setAttribute("y1", py); ln.setAttribute("x2", Math.max(b.x0, Math.min(b.x1, px))); ln.setAttribute("y2", b.y1 - 4); ln.style.cssText = "stroke:#202b29;stroke-width:0.5"; svg.appendChild(ln); }
   }
-  d.appendChild(svg); return d;
+  d.appendChild(svg);
+  if (w.routes && w.routes.length) { const lg = document.createElement("div"); lg.style.cssText = "font-size:12px;margin-top:4px"; lg.innerHTML = w.routes.map(r => '<span style="color:' + r.col + ';font-weight:600">\u2504 ' + r.n + "</span>").join(" &nbsp; "); d.appendChild(lg); }
+  return d;
 }
 // design settings (unverified): how decisions and settlements move Fate drift
 const FATE_FX = {deviate: 5, follow: -0.5, holdingNoTie: 5, lossPerSettlement: 4, foundOffPeriod: 4};
 function fateNudge(d, why) { G.drift = Math.max(0, Math.min(100, G.drift + d)); if (why && d > 0) G.dlog.push(why); }
+// Routes to the North Moluccas in Ptak, Archipel 1992: the Java route, the Borneo route, and the northern route via the Sulu Sea. Waypoints are approximate.
+const TERNATE_ROUTES = [
+  {n: "Java route", col: "#1d4e89", pts: [[127.4, 0.8], [129.9, -4.5, "Banda"], [112.65, -7.16]]},
+  {n: "Borneo route", col: "#a0522d", pts: [[127.4, 0.8], [119.5, 7.5], [114.9, 4.9, "Brunei"], [109.2, 12.2]]},
+  {n: "Northern route", col: "#6a3d9a", pts: [[127.4, 0.8], [121.0, 6.0, "Sulu Sea"], [121.0, 13.0, "Mindoro"], [113.26, 23.13]]}
+];
 const VOYAGES = {
   "Srivijaya": [
     {name: "a tribute-trade mission to Guangzhou, China", to: ["Guangzhou", 113.26, 23.13], doc: true, days: 365, pay: [30, 60]},
@@ -502,7 +518,7 @@ const VOYAGES = {
     {name: "a trepang voyage to Marege', the northern Australian coast", to: ["Marege'", 134.0, -12.5], days: 240, pay: [25, 45]},
     {name: "a Makassar trading run to Malacca", to: ["Malacca", 102.25, 2.19], days: 270, pay: [20, 40]}
   ],
-  "Ternate": [{name: "a clove run to Gresik, along the Java route", to: ["Gresik", 112.65, -7.16], days: 365, pay: [25, 50]}],
+  "Ternate": [{name: "a clove run to Gresik, along the Java route", to: ["Gresik", 112.65, -7.16], routes: TERNATE_ROUTES, days: 365, pay: [25, 50]}],
   "Pasai": [{name: "a trading run to Malacca, in the strait traffic", to: ["Malacca", 102.25, 2.19], days: 240, pay: [20, 40]}]
 };
 const worldLabels = document.createElementNS(svgNS, "g");
