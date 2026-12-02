@@ -1024,6 +1024,13 @@ function sinksNow() {
   const tribute = G.era === "colonial" ? yields()[2] * 0.2 * (G.pressure || 0) / 100 : 0;
   return {up: up, tribute: tribute};
 }
+// Before the modern era the budget is fixed (a design setting, labeled on Details): no document gives early realms a spending split.
+const FIXED_BUDGET = {pros: 30, mil: 20, sci: 20, keep: 30};
+function budgetNow() {
+  if (G.era !== "modern") return FIXED_BUDGET;
+  if (!G.budgetM) { G.budget = Object.assign({}, FIXED_BUDGET); G.budgetM = true; }
+  return G.budget;
+}
 const BUDGET_NAMES = {pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept"};
 function randomBudget() {
   // Random start: 20 steps of 5% spread over four shares, none below 10%.
@@ -1033,7 +1040,7 @@ function randomBudget() {
 }
 // Every 12 to 20 turns the court's needs move 10 points from one share to another. The change is always announced.
 function budgetShift() {
-  if (!G.on || G.zoom) return "";
+  if (!G.on || G.zoom || G.era !== "modern") return "";
   G.budgetIn = (G.budgetIn === undefined ? 12 + Math.floor(Math.random() * 9) : G.budgetIn) - 1;
   if (G.budgetIn > 0) return "";
   G.budgetIn = 12 + Math.floor(Math.random() * 9);
@@ -1223,7 +1230,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.144";
+const VERSION = "v0.9.145";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1360,7 +1367,7 @@ function settlementPanel(y) {
     return "<div>" + c.name + " \u00b7 pop " + fmtPop(c.pop) + " \u00b7 " + ic("food", "Food", "+" + fmtFood(b[0] + 1, true)) + " " + ic("prod", "Production", "+" + fmtProd(b[1] + 1, true)) + " " + ic("money", "Treasury", "+" + fmtMoney(b[2] + 1, true)) + "</div>";
   }).join("");
   const tot = G.cities.reduce((a, c) => a + c.pop, 0);
-  const skR = sinksNow(), netR = y[2] * G.budget.keep / 100 - skR.up - skR.tribute;
+  const skR = sinksNow(), netR = y[2] * budgetNow().keep / 100 - skR.up - skR.tribute;
   return "<span style=\"display:block\">" + rows + "<div style=\"margin-top:3px\"><strong>Realm</strong> \u00b7 " + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + " \u00b7 pop " + fmtPop(tot) + " \u00b7 stock: " + fmtFood(G.food) + ", " + fmtProd(G.prod) + ", treasury " + fmtMoney(Math.round(G.gold)).replace(" treasury units", " units") + " (" + "food +" + fmtFood(y[0], true) + ", production +" + fmtProd(y[1], true) + ", treasury " + (netR >= 0 ? "+" : "-") + fmtMoney(Math.abs(netR), true) + " a turn after upkeep and drains)</div></span>";
 }
 function gameBar() {
@@ -1371,7 +1378,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "|Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, its notes taking in Lombok's Sasak kingdom, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| is the Makassar trading power of south Sulawesi, its notes taking in Bima's sultanate on Sumbawa and Larantuka's Portuguese centuries on Flores, |Ternate & Tidore| are two rival clove sultanates of the Moluccas, |Pajajaran| holds West Java, its line carrying on as Banten, and |Raja Ampat|'s Four Kings stand in for Papua's coastal rajas.".split(/\|/);
+    const parts = "|Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, its notes taking in Lombok's Sasak kingdom, |Gowa| is the Makassar trading power of south Sulawesi, its notes taking in Bima's sultanate on Sumbawa and Larantuka's Portuguese centuries on Flores, |Ternate & Tidore| are two rival clove sultanates of the Moluccas, |Pajajaran| holds West Java, its line carrying on as Banten, and |Raja Ampat|'s Four Kings stand in for Papua's coastal rajas.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
@@ -1461,10 +1468,16 @@ function gameBar() {
     bn.textContent = "Boons: " + G.boons.join(", ") + ".";
     bar.appendChild(bn);
   }
-  if (!stepNow().zoom) bar.appendChild(budgetBar());
+  if (!stepNow().zoom && G.era === "modern") bar.appendChild(budgetBar());
+  else if (!stepNow().zoom) {
+    const gl = document.createElement("div"), mm = yields()[2], B0 = FIXED_BUDGET, f1 = x => (Math.round(x * 10) / 10).toFixed(1), sk0 = sinksNow();
+    gl.style.cssText = "margin-top:6px;font-size:13px";
+    gl.innerHTML = "Gains per turn: " + [["happy", "Happiness", mm * B0.pros / 100 * 0.3], ["str", "Strength", mm * B0.mil / 100 * 0.3], ["tech", "Tech", mm * B0.sci / 100 * 0.3], ["money", "Treasury", mm * B0.keep / 100 - sk0.up - sk0.tribute]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0], r[1], (r[0] === "money" ? (r[2] >= 0 ? "+" : "-") + fmtMoney(Math.abs(r[2]), true) : "+" + f1(r[2]))) + "</span>").join(" &nbsp;");
+    bar.appendChild(gl);
+  }
   if (G.cities.length) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : "Approve Budget"; }
+    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : (G.era === "modern" ? "Approve Budget" : "Advance"); }
     b.title = "Time runs until something happens";
     b.addEventListener("click", skipAhead);
     bar.appendChild(b);
@@ -1617,7 +1630,7 @@ function endTurn() {
   G.food += y[0]; G.prod += y[1];
   const eat = eatNow(), fed = G.food >= eat;
   if (fed) G.food -= eat; else G.food = 0;
-  const m = y[2], B = G.budget;
+  const m = y[2], B = budgetNow();
   const sk = sinksNow();
   G.gold += m * B.keep / 100 - sk.up - sk.tribute;
   if (G.gold < 0) { G.happy = Math.max(0, G.happy - Math.min(3, -G.gold * 0.5)); G.gold = 0; }
@@ -1636,7 +1649,7 @@ function endTurn() {
   if (G.era === "modern" && t0 < 1970 && G.t >= 1970 && !G.famPlanOffered) { G.famPlanOffered = true; G.policyCard = {
     text: "29 Jun 1970: by presidential decree the government forms the National Family Planning Coordinating Board. Through the 1970s its program spreads across the islands, urging smaller families.",
     opts: [["Encourage the program", () => { G.famPlan = true; G.happy = Math.min(100, G.happy + 2); return "The program takes root: families grow smaller and mothers stay healthier. Towns grow more slowly." }],
-           ["Let it pass", () => { G.happy = Math.max(0, G.happy - 3); return "The program goes on without the court's push: the towns crowd and food strains (-3 happy)."; }]]
+           ["Leave families to decide", () => { G.happy = Math.max(0, G.happy - 3); G.food += 3; return "The program goes on without the court's push: the towns keep growing and the stores swell (+3 food), but they crowd (-3 happy)."; }]]
   }; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
@@ -1778,7 +1791,7 @@ function resistCard() {
     opts: [
       ["Encourage support for " + c.where, () => fx("help", G.gold >= 0 ? " You send supplies and shelter for the people affected (-" + RESIST_FX.help.cost + " money)." : "")],
       ["Encourage talks and petitions", () => fx("talk")],
-      ["Let it pass", () => fx("pass")]
+      ["Keep the supplies for your own granaries", () => fx("pass")]
     ]
   }};
 }
@@ -1815,7 +1828,7 @@ function rollEvent() {
           text: rg.text, kind: "diplomacy", hist: 0,
           opts: [
             [rg.yes, () => { G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0))); return rg.result; }],
-            ["Let it pass", () => "The moment passes."]
+            ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
           ]
         }};
       }
@@ -1827,7 +1840,7 @@ function rollEvent() {
       text: dip.text, kind: "diplomacy", hist: 0,
       opts: [
         [dip.yes, () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); return dip.result; }],
-        ["Let it pass", () => "The moment passes."]
+        ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
       ]
     }};
   }
@@ -1840,7 +1853,7 @@ function rollEvent() {
       text: K.end.text, kind: "people", hist: 1,
       opts: [
         ["Encourage the realm to hold on", () => { G.dlog.push("The realm held together past its documented end: " + K.name); return "The realm holds together past its documented time." ; }],
-        ["Let it pass", () => { G.realmEnded = true; const ni = (G.succN == null ? 0 : G.succN + 1); if (K.succ && K.succ[ni]) { G.succN = ni; return K.succ[ni].text; } G.succN = -2; return "The realm's chapter closes; the people's line carries on."; }]
+        ["Let the realm's chapter close", () => { G.realmEnded = true; const ni = (G.succN == null ? 0 : G.succN + 1); if (K.succ && K.succ[ni]) { G.succN = ni; return K.succ[ni].text; } G.succN = -2; return "The realm's chapter closes; the people's line carries on."; }]
       ]
     }};
   }
@@ -1928,7 +1941,7 @@ function rollEvent() {
     }]);
     if (opts.length) {
       G.lastEv = G.turn;
-      opts.push(["Let it pass", () => { G.expCd = 10; return "The expedition is called off for now."; }]);
+      opts.push(["Put the crews to work on the harbor", () => { G.expCd = 10; G.happy = Math.min(100, G.happy + 1); return "The crews repair the harbor instead of sailing: no voyage and no trade for a while, but the town is pleased (+1 happy)."; }]);
       const hypoNote = "";
       return {choice: {
         exp: true, hist: (settleT || offT) ? 0 : voy.findIndex(v => v.doc), expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
@@ -1953,27 +1966,27 @@ function rollEvent() {
   if (G.gold >= 10) pool.push({choice: {
     text: "A spice merchant offers his cargo: 10 money for 20 food.",
     opts: [["Buy the spices", () => { G.gold -= 10; G.food += 20; return "Bought the spices: -10 money, +20 food."; }],
-           ["Pass", () => { G.gold = Math.max(0, G.gold - 2); return "The merchant sails on to another port; his trade and its duties go with him (-2 money)."; }]]
+           ["Turn the merchant away", () => { G.gold = Math.max(0, G.gold - 2); G.happy = Math.min(100, G.happy + 1); return "The merchant sails on to another port; his trade and its duties go with him (-2 money), and the town keeps its quiet (+1 happy)."; }]]
   }});
   if (G.prod >= 8 && !G.boons.includes("Terraced fields")) pool.push({choice: {
     text: "Farmers ask to terrace the high fields - work now, food forever.",
     opts: [["Back them (-8 production)", () => { G.prod -= 8; G.boons.push("Terraced fields"); return "Terraced fields cut into the slopes: +2 food every turn, a lasting boon."; }],
-           ["Let it pass", () => { G.happy = Math.max(0, G.happy - 1); return "The farmers are turned away; some grumble (-1 happy)."; }]]
+           ["Keep the labor for the court", () => { G.happy = Math.max(0, G.happy - 1); G.prod += 4; return "The work crews stay on court projects (+4 production); the farmers grumble (-1 happy)."; }]]
   }});
   if (!G.boons.includes("Harbor dues")) pool.push({choice: {
     text: "Harbor masters propose formal dues on every cargo.",
     opts: [["Enact the dues", () => { G.boons.push("Harbor dues"); G.happy = Math.max(0, G.happy - 3); return "Harbor dues enacted: +2 money every turn; some grumble (-3 happy)."; }],
-           ["Let it pass", () => { G.happy = Math.max(0, G.happy - 1); return "The dues are dropped; the harbor masters grumble at the disorder (-1 happy)."; }]]
+           ["Keep the harbor free", () => { G.happy = Math.min(100, G.happy + 1); G.gold = Math.max(0, G.gold - 2); return "The harbor stays free; more ships call (+1 happy) but the harbor masters take less (-2 money)."; }]]
   }});
   pool.push({choice: {
     text: "Veterans offer to train village guards.",
     opts: [["Muster them", () => { G.str = Math.min(100, G.str + 12); return "Village guards mustered: +12 strength."; }],
-           ["Let it pass", () => { G.str = Math.max(0, G.str - 1); return "The veterans stand down and some drift to other courts (-1 strength)."; }]]
+           ["Send the veterans home", () => { G.str = Math.max(0, G.str - 1); G.gold += 2; return "The veterans go home and the pay stays in the treasury (+2 money); some drift to other courts (-1 strength)."; }]]
   }});
   if (G.gold >= 10) pool.push({choice: {
     text: "A wandering scholar offers to teach at the court.",
     opts: [["Patronize (-10 money)", () => { G.gold -= 10; G.tech += 10; G.happy = Math.min(100, G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; }],
-           ["Let it pass", () => { G.tech = Math.max(0, G.tech - 1); return "The scholar moves on; the court's name for learning dims (-1 tech)."; }]]
+           ["Send the scholar on", () => { G.tech = Math.max(0, G.tech - 1); G.gold += 3; return "The scholar moves on and the fee stays in the treasury (+3 money); the court's name for learning dims (-1 tech)."; }]]
   }});
   if (G.era === "colonial") {
     pool.push({choice: {
