@@ -337,41 +337,41 @@ applyView();
 
 // --- Game layer: v0.4 minimal loop ---
 const KINGDOMS = [
-  {name: "Srivijaya", year: 671, hex: 978, cap: "Palembang", color: "#7d5b06", note: "maritime kingdom, Sumatra",
+  {name: "Srivijaya", region: "sumatra", year: 671, hex: 978, cap: "Palembang", color: "#7d5b06", note: "maritime kingdom, Sumatra",
    end: {y: 1377, text: "Srivijaya's long decline closes. Since the Chola raid of 1025 the thalassocracy faded as Melayu and the Javanese ports rose; in 1377 Majapahit sacks Palembang, and the strait trade passes to new harbours."},
    cities: ["Palembang", "Melayu", "Bangka", "Kedah", "Chaiya", "Tambralinga", "Barus", "Muara Takus", "Kota Cina"],
    sites: {"Palembang": 978, "Melayu": 825, "Barus": 212, "Muara Takus": 381, "Kota Cina": 179, "Bangka": 1106, Kedah: [100.45, 6.12], Chaiya: [99.18, 9.39], Tambralinga: [99.97, 8.43]}},
-  {name: "Medang", year: 732, hex: 1445, cap: "Medang", color: "#8a3b12", note: "Mataram-era kingdom, Java",
+  {name: "Medang", region: "java", year: 732, hex: 1445, cap: "Medang", color: "#8a3b12", note: "Mataram-era kingdom, Java",
    end: {y: 1042, text: "1042: Airlangga divides the realm between his heirs into Janggala and Panjalu (Kediri). The single Medang kingdom ends; the Javanese line carries on through Kediri."},
    cities: ["Medang", "Tamwlang", "Watugaluh", "Wwatan", "Hujung Galuh", "Poh Pitu"],
    sites: {"Medang": 1445, "Tamwlang": 1444, "Watugaluh": 1730, "Wwatan": 1395, "Hujung Galuh": 1823, "Poh Pitu": 1701}},
-  {name: "Kutai", year: 400, hex: 2566, cap: "Muara Kaman", color: "#1d4e89", note: "oldest known kingdom, Kalimantan",
+  {name: "Kutai", region: "kalimantan", year: 400, hex: 2566, cap: "Muara Kaman", color: "#1d4e89", note: "oldest known kingdom, Kalimantan",
    end: {y: 500, text: "The yupa inscriptions stop. By about 500 common era, Kutai Martadipura passes from the record at Muara Kaman; later centuries know a new Kutai nearer the river's mouth."},
    cities: ["Muara Kaman", "Kutai Lama", "Pemarangan", "Tepian Pandan", "Samarenda", "Muara Badak"],
    sites: {"Muara Kaman": 2566, "Kutai Lama": 2658, "Pemarangan": 2628, "Tepian Pandan": 2627, "Samarenda": 2687, "Muara Badak": 2686}},
-  {name: "Majapahit", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
+  {name: "Majapahit", region: "java", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
    end: {y: 1527, text: "Decades of succession wars drain Majapahit, and the coastal ports go over to Demak; by about 1527 the last court leaves Wilwatikta. The old empire's line passes to the inland Mataram courts."},
    note: "the great East Java empire, cap Wilwatikta (Trowulan), 13th-16th century",
    cities: ["Wilwatikta", "Daha", "Singhasari", "Tuban", "Gresik", "Blambangan"],
    sites: {"Wilwatikta": 1761, "Daha": 1701, "Singhasari": 1796, "Tuban": 1696, "Gresik": 1792, "Blambangan": 2077}},
-  {name: "Bali", year: 914, hex: 2268, cap: "Bedulu", color: "#a61e4d", lab: [3.0, 0.6], note: "Warmadewa-era kingdom, Bali, contemporary with Medang",
+  {name: "Bali", region: "bali", year: 914, hex: 2268, cap: "Bedulu", color: "#a61e4d", lab: [3.0, 0.6], note: "Warmadewa-era kingdom, Bali, contemporary with Medang",
    end: {y: 1908, text: "1908: Dutch columns reach Klungkung, and the raja and his court walk out in the puputan. The old Balinese kingdoms end; the island passes under colonial rule."},
    cities: ["Bedulu", "Tampaksiring", "Sembiran", "Julah"],
    sites: {"Bedulu": 2268, "Tampaksiring": 2305, "Sembiran": 2267, "Julah": 2230}},
-  {name: "Gowa", year: 1300, hex: 2822, cap: "Gowa", color: "#0f7b6c", lab: [0, -2.2], note: "Makassar twin kingdom of Gowa-Tallo, Sulawesi, medieval era",
+  {name: "Gowa", region: "sulawesi", year: 1300, hex: 2822, cap: "Gowa", color: "#0f7b6c", lab: [0, -2.2], note: "Makassar twin kingdom of Gowa-Tallo, Sulawesi, medieval era",
    end: {y: 1669, text: "1669: the Makassar War closes. Sultan Hasanuddin abdicates under the Bungaya settlement, and the Company holds Makassar's trade."},
    cities: ["Gowa", "Tallo", "Maros", "Bone"],
    sites: {"Gowa": 2822, "Tallo": 2821, "Maros": 2847, "Bone": 2970}},
-  {name: "Ternate", year: 1257, hex: 3380, cap: "Ternate", color: "#6a3d9a", note: "clove sultanate, Maluku, medieval era",
+  {name: "Ternate", region: "maluku", year: 1257, hex: 3380, cap: "Ternate", color: "#6a3d9a", note: "clove sultanate, Maluku, medieval era",
    end: {y: 1683, text: "1683: Ternate signs a treaty with the Company and becomes its vassal; the sultanate's independent clove trade ends."},
    cities: ["Ternate", "Tidore", "Jailolo", "Bacan"],
    sites: {"Ternate": 3380, "Tidore": 3387, "Jailolo": 3379, "Bacan": 3389}},
-  {name: "Pasai", year: 1267, hex: 84, cap: "Pasai", color: "#2e5e4e", lab: [2.0, 1.6],
+  {name: "Pasai", region: "sumatra", year: 1267, hex: 84, cap: "Pasai", color: "#2e5e4e", lab: [2.0, 1.6],
    end: {y: 1524, text: "1524: Aceh takes Pasai; the first sultanate's port passes under Acehnese rule."},
    note: "Samudera Pasai, the first Islamic sultanate of the archipelago (13th century), on the Aceh coast",
    cities: ["Pasai", "Perlak", "Lamuri", "Pedir"],
    sites: {"Pasai": 84, "Perlak": 98, "Lamuri": 0, "Pedir": 20}},
-  {name: "Raja Ampat", year: 1500, hex: 3500, cap: "Waigeo", color: "#647d1e", lab: [0, 3.4],
+  {name: "Raja Ampat", region: "papua", lateNation: true, year: 1500, hex: 3500, cap: "Waigeo", color: "#647d1e", lab: [0, 3.4],
    note: "the Four Kings of Waigeo, Misool, Salawati and Batanta - coastal rajas in Tidore's spice network; Papua has no large documented kingdom, so they stand in honestly",
    end: {y: 1900, text: "Dutch administration reaches the Four Kings' islands; Tidore's old suzerainty lapses, and the Raja Ampat line passes under colonial rule."},
    cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
@@ -1197,7 +1197,8 @@ function gameBar() {
   const phase = G.era === "early" ? ""
     : G.era === "colonial" ? " · colonial age"
     : G.era === "war" ? " · independence struggle" : " · modern era";
-  const rname = (G.era === "modern" || gameYear(G.turn) >= 1928.82) ? "Indonesia" : (G.realmEnded ? "Pre-Indonesia" : K.name);
+  const indT = K.lateNation ? 1945.62 : 1928.82;
+  const rname = (G.era === "modern" || G.t >= indT) ? "Indonesia" : (G.realmEnded ? "Pre-Indonesia" : K.name);
   const col = G.era === "colonial", war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
   const sep = " &nbsp;";
@@ -1488,25 +1489,25 @@ function endTurn() {
 }
 // Colonial resistance cards. Facts are from the sources listed on the Details page; the effects (FX) are design settings, unverified.
 const RESIST = [
-  {id: "padri", hist: 1, y0: 1803, y1: 1837, name: "Padri War", where: "the Minangkabau highlands",
+  {id: "padri", region: "sumatra", hist: 1, y0: 1803, y1: 1837, name: "Padri War", where: "the Minangkabau highlands",
    text: "Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The pilgrims' movement clashes with the Adat leaders. At first the Padri conflict is inside Minangkabau, not yet a war against outside rule.",
    outcome: "Documented: in 1821 some Adat leaders asked the Dutch for help, and the conflict became a war against Dutch rule. The stronghold at Bonjol fell on 16 August 1837 after a long siege, and Imam Bonjol was exiled (Cianjur, Ambon, Manado)."},
-  {id: "pattimura", hist: 0, y0: 1817, y1: 1817, name: "Pattimura and the Saparua rising", where: "Saparua and the Ambon islands",
+  {id: "pattimura", region: "maluku", hist: 0, y0: 1817, y1: 1817, name: "Pattimura and the Saparua rising", where: "Saparua and the Ambon islands",
    text: "Maluku, 1817: forced labour, land taxes and the destruction of spice trees weigh on Ambon and the Lease islands, and former British-service soldiers were pressed into the colonial army. Thomas Matulessy, called Pattimura, is chosen war leader on 9 May.",
    outcome: "Documented: the attack on Fort Duurstede on Saparua came on 15 May 1817. Matulessy was arrested on 12 November 1817 and hanged with four others at Fort Nieuw Victoria, Ambon, on 16 December 1817. He was named a national hero in 1973, a later official recognition."},
-  {id: "bu", hist: 1, y0: 1908, y1: 1908, name: "Budi Utomo", where: "the new society",
+  {id: "bu", region: "java", hist: 1, y0: 1908, y1: 1908, name: "Budi Utomo", where: "the new society",
    text: "Java, 20 May 1908: Budi Utomo, an early native nationalist society, is founded in the Dutch East Indies.",
    outcome: "Documented: Budi Utomo was dissolved on 25 December 1935 and succeeded by Parindra."},
-  {id: "ip", hist: 1, y0: 1912, y1: 1912, name: "Indische Partij", where: "the new party",
+  {id: "ip", region: "java", hist: 1, y0: 1912, y1: 1912, name: "Indische Partij", where: "the new party",
    text: "25 December 1912: Ernest Douwes Dekker, Tjipto Mangoenkoesoemo and Soewardi Soerjaningrat found the Indische Partij, a political party for the Indies.",
    outcome: "Documented: the Indische Partij was dissolved in 1913."},
-  {id: "yp", hist: 0, y0: 1928, y1: 1928, name: "Youth Pledge", where: "the youth congress",
+  {id: "yp", region: "java", hist: 0, y0: 1928, y1: 1928, name: "Youth Pledge", where: "the youth congress",
    text: "28 October 1928: the Second Youth Congress ends with the Youth Pledge, which defined the identity of Indonesians.",
    outcome: "Documented: the Youth Pledge is remembered as a main milestone of the independence movement. From here the line carries the name Indonesia."},
-  {id: "java", hist: 0, y0: 1825, y1: 1830, name: "Java War", where: "Central and East Java",
+  {id: "java", region: "java", hist: 0, y0: 1825, y1: 1830, name: "Java War", where: "Central and East Java",
    text: "Central Java, July 1825: Prince Diponegoro leads a rising across Central and East Java against Dutch rule and the court's ties to it.",
    outcome: "Documented: the Java War ran from 20 July 1825 to 28 March 1830. Diponegoro was arrested at Magelang during talks under a flag of truce, and exiled to Sulawesi. Losses were very heavy, and sources give widely different figures."},
-  {id: "aceh", hist: 0, y0: 1873, y1: 1904, name: "Aceh War", where: "Aceh",
+  {id: "aceh", region: "sumatra", hist: 0, y0: 1873, y1: 1904, name: "Aceh War", where: "Aceh",
    text: "Northern Sumatra, 1873: after talks between Aceh and the United States in Singapore, the Netherlands sends two expeditions against the Sultanate of Aceh.",
    outcome: "Documented: the palace was seized in 1873 and the war ran until 1904. The main resistance leaders capitulated in 1903, and Aceh was annexed into the Dutch East Indies. Casualties were heavy on both sides, civilians among them."}
 ];
@@ -1516,11 +1517,15 @@ const RESIST_FX = {
   talk: {cost: 0, support: 0, grievance: -1, attn: 0, pressure: -2, happy: 1},
   pass: {cost: 0, support: -2, grievance: 4, attn: 0, pressure: 2}
 };
+const REGION_LINKS = {sumatra: ["java", "kalimantan"], java: ["sumatra", "kalimantan", "bali", "sulawesi", "maluku"], kalimantan: ["sumatra", "java", "sulawesi"], bali: ["java"], sulawesi: ["java", "kalimantan", "maluku"], maluku: ["sulawesi", "papua", "java"], papua: ["maluku"]};
 function resistCard() {
   if (G.era !== "colonial" || G.war) return null;
   const c = RESIST.find(r => G.t >= r.y0 && G.t <= r.y1 + 30 && !G.seenCards.includes(r.id));
   if (!c) return null;
   G.seenCards.push(c.id);
+  const reg = KINGDOMS[G.k].region;
+  const far = c.region && c.region !== reg && !(REGION_LINKS[reg] || []).includes(c.region);
+  if (far) return {note: "News arrives from afar - " + c.name + ": " + c.text + " " + c.outcome};
   const fx = (k, extra) => {
     const f = RESIST_FX[k], H = G.hid;
     G.gold = Math.max(0, G.gold - f.cost); G.support = Math.max(0, Math.min(100, G.support + f.support));
