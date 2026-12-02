@@ -112,7 +112,11 @@ const KINGDOMS = [
     [dateT(1292, 1, 1), "1292: Marco Polo calls at the Perlak and Samudra coast on his homeward voyage, the first European account of these ports."],
     [dateT(1402, 10, 3), "3 Oct 1402: the Ming Veritable Records begin a run of Samudra tribute entries that continues past 1486."],
     [dateT(1297, 1, 1), "1297: Sultan Malik al-Saleh dies; his tombstone at Samudra is among the oldest dated Muslim royal epitaphs in the islands."],
-    [dateT(1345, 6, 1), "~1345: Ibn Battuta visits Samudra under Sultan al-Malik az-Zahir and describes its court, scholars and ships."]],
+    [dateT(1345, 6, 1), "~1345: Ibn Battuta visits Samudra under Sultan al-Malik az-Zahir and describes its court, scholars and ships."],
+    [dateT(1950, 1, 1), "1 Jan 1950: Aceh is set up as a province of the Republic."],
+    [dateT(1999, 12, 31), "1999: Act 44 of 1999, an Act of Parliament, gives Aceh special status."],
+    [dateT(2001, 12, 31), "2001: Act 18 of 2001, an Act of Parliament, gives Aceh special autonomy."],
+    [dateT(2006, 12, 31), "2006: Act 11 of 2006, an Act of Parliament, sets out the Governing of Aceh."]],
    note: "Samudera Pasai, the first Islamic sultanate of the archipelago (13th century), on the Aceh coast",
    cities: ["Pasai", "Perlak", "Lamuri", "Pedir"],
    sites: {"Pasai": 84, "Perlak": 98, "Lamuri": 0, "Pedir": 20}},
@@ -1003,6 +1007,11 @@ const CAP_LINE = {
   "Kutai": "The old realm of Kutai lay in the same province, and partly in the same regency: the capital zone lies in Kutai Kartanegara and North Penajam Paser, while the Yupa stones stand further up the Mahakam at Muara Kaman, outside it."
 };
 const MODERN_CARDS = [
+  {id: "hel2005", era: "modern", realms: ["Pasai"], y: 2005.6, w: 3.0, text: "15 Aug 2005: the Government and the Free Aceh Movement sign a memorandum of understanding in Helsinki. The memorandum ends the armed conflict in Aceh.",
+   opts: [
+    {label: "Sign and keep the peace (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 6); return "The memorandum is signed and kept: -4 money, +6 happy."; }},
+    {label: "Hold out for a better settlement (-4 happy)", run: () => { G.happy = Math.max(0, G.happy - 4); G.gold += 6; return "The court holds out for better terms: -4 happy, +6 money."; }}
+   ]},
   {id: "cap2022", era: "modern", y: 2022.0, w: 3.0,
    text: K => "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, in East Kalimantan. The government's stated reasons are Jakarta's flood and land-subsidence risk and spreading development beyond Java. " + (CAP_LINE[K.name] || ""),
    opts: [
@@ -1029,9 +1038,9 @@ function modernCard(jt0) {
   return {choice: {text: typeof c.text === "function" ? c.text(K) : c.text, kind: "diplomacy", hist: 0, opts: c.opts.map(o => [o.label, () => o.run(K), o.gate])}};
 }
 function rollEvent() {
+  if (G.turn >= 6 && G.turn - G.lastEv >= 1) { const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82); if (mc) return mc; }
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
-  { const mc = modernCard(jt0); if (mc) return mc; }
   const dip = (DIPLO_CARDS[G.era] || []).find(d => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
   for (const d of (DIPLO_CARDS[G.era] || [])) if (G.t >= d.y && (G.t >= d.y + 6 || G.t < jt0) && !(G.dipDone || []).includes(d.id)) G.dipDone = (G.dipDone || []).concat(d.id);
   if (!dip) {
