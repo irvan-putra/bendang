@@ -253,6 +253,18 @@ const TERNATE_ROUTES = [
   {n: "Borneo route", col: "#a0522d", pts: [[127.4, 0.8], [119.5, 7.5], [114.9, 4.9, "Brunei"], [109.2, 12.2]]},
   {n: "Northern route", col: "#6a3d9a", pts: [[127.4, 0.8], [121.0, 6.0, "Sulu Sea"], [121.0, 13.0, "Mindoro"], [113.26, 23.13]]}
 ];
+// One-line realm traits for the picker (the "why" for each line is on Details). Money and food words come from the balance sweep.
+const TRAITS = {
+  "Bali": "Island farm kingdom: no documented voyages, good food, little spare money.",
+  "Gowa": "Sea trader with good food: two documented voyages.",
+  "Kutai": "River kingdom: no documented voyages, thin records, quiet money and food.",
+  "Medang": "Rice and temples: no documented voyages, almost no spare money.",
+  "Pajajaran": "Highland kingdom: no documented voyages, steady money, but its towns can outgrow the food.",
+  "Pasai": "Port town: one documented trading voyage, little food, a small army.",
+  "Raja Ampat": "Island chiefs under a larger lord: no documented voyages, very thin records.",
+  "Srivijaya": "Strait trader: three documented voyages bring the money, the home fields are thin.",
+  "Ternate & Tidore": "Spice islands: one clove voyage, and two starting towns to pay for."
+};
 const VOYAGES = {
   "Srivijaya": [
     {name: "a tribute-trade mission to Guangzhou, China", to: ["Guangzhou", 113.26, 23.13], doc: true, routes: [{n: "To Guangzhou", col: "#1d4e89", pts: [[null],[108,3,""],[109.3,12],[111,19],[113.26,23.13]]}], days: 365, pay: [30, 60]},
