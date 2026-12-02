@@ -606,6 +606,25 @@ function yields() {
   }
   return y;
 }
+const BUDGET_NAMES = {pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept"};
+function randomBudget() {
+  // Random start: 20 steps of 5% spread over four shares, none below 10%.
+  const b = {pros: 10, mil: 10, sci: 10, keep: 10}, keys = Object.keys(b);
+  for (let i = 0; i < 12; i++) b[keys[Math.floor(Math.random() * 4)]] += 5;
+  return b;
+}
+// Every 12 to 20 turns the court's needs move 10 points from one share to another. The change is always announced.
+function budgetShift() {
+  if (!G.on) return "";
+  G.budgetIn = (G.budgetIn === undefined ? 12 + Math.floor(Math.random() * 9) : G.budgetIn) - 1;
+  if (G.budgetIn > 0) return "";
+  G.budgetIn = 12 + Math.floor(Math.random() * 9);
+  const B = G.budget, keys = Object.keys(B), from = keys.filter(k => B[k] >= 10);
+  if (!from.length) return "";
+  const a = from[Math.floor(Math.random() * from.length)], rest = keys.filter(k => k !== a), b = rest[Math.floor(Math.random() * rest.length)];
+  B[a] -= 10; B[b] += 10;
+  return "The court's needs shift the budget: " + BUDGET_NAMES[b] + " +10%, " + BUDGET_NAMES[a] + " -10%.";
+}
 function budgetBar() {
   const KEYS = [["pros", "Prosperity", "#1b6e34"], ["mil", "Military", "#b3261e"], ["sci", "Science", "#1f4fc4"], ["keep", "Kept", "#7a4f00"]];
   const wrap = document.createElement("div");
@@ -1010,7 +1029,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
-  G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
+  G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
@@ -1053,6 +1072,7 @@ function endTurn() {
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   G.turn++;
+  { const bs = budgetShift(); if (bs) G.exNote = (G.exNote ? G.exNote + " " : "") + bs; }
   const H = G.hid;
   H.grievance = Math.min(100, Math.max(0, H.grievance + (G.happy < 40 ? 0.4 : 0) + (G.era === "colonial" ? G.pressure / 300 : 0) + 0.05 * (G.hid.passed || 0) - (G.happy > 60 ? 0.2 : 0)));
   H.attn = Math.min(100, Math.max(0, H.attn + G.tech / 400 + (G.exp ? 0.05 : 0) + (G.era === "colonial" ? 0.1 : 0) - 0.05));
