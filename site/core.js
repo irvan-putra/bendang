@@ -254,6 +254,17 @@ const TERNATE_ROUTES = [
   {n: "Northern route", col: "#6a3d9a", pts: [[127.4, 0.8], [121.0, 6.0, "Sulu Sea"], [121.0, 13.0, "Mindoro"], [113.26, 23.13]]}
 ];
 // One-line realm traits for the picker (the "why" for each line is on Details). Money and food words come from the balance sweep.
+const INTROS = {
+  "Bali": "Warmadewa line, Medang's contemporary, carrying on as Gelgel; its notes take in Lombok's Sasak kingdom.",
+  "Gowa": "The Makassar trading power of south Sulawesi; its notes take in Bima's sultanate on Sumbawa and Larantuka's Portuguese centuries on Flores.",
+  "Kutai": "Its Yupa stones are Indonesia's oldest inscriptions (4th century).",
+  "Medang": "Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak.",
+  "Pajajaran": "Holds West Java, its line carrying on as Banten.",
+  "Pasai": "The first Islamic sultanate, its line carrying on as Aceh.",
+  "Raja Ampat": "The Four Kings stand in for Papua's coastal rajas.",
+  "Srivijaya": "The great early sea empire.",
+  "Ternate & Tidore": "Two rival clove sultanates of the Moluccas."
+};
 const TRAITS = {
   "Bali": "Island farm kingdom: no documented voyages, good food, little spare money.",
   "Gowa": "Sea trader with good food: two documented voyages.",
