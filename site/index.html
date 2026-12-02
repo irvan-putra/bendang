@@ -159,7 +159,7 @@ document.getElementById("map").appendChild(svg);
 const mapBox = document.getElementById("map");
 const zoomCtl = document.createElement("div");
 zoomCtl.className = "zoomctl";
-zoomCtl.innerHTML = "<button type='button' class='gameonly' id='zsave' title='Save game: download a save file (the game also auto-saves in this browser)'>Save</button><button type='button' class='gameonly' id='zload' title='Load a saved game from a save file'>Load</button><button type='button' class='gameonly' id='zend' title='End game'>End game</button>";
+zoomCtl.innerHTML = "<button type='button' class='gameonly' id='zsave' title='Save game: download a save file (the game also auto-saves in this browser)'>Save</button><button type='button' id='zload' title='Load a saved game from a save file'>Load</button><button type='button' class='gameonly' id='zend' title='End game'>End game</button>";
 document.querySelector("#maptop nav").appendChild(zoomCtl);
 const VB0 = {x: -170, y: -330, w: 1670, h: 890};
 let vw = VB0.w, cx = VB0.x + VB0.w / 2, cy = VB0.y + VB0.h / 2;
