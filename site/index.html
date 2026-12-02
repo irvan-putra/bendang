@@ -1201,7 +1201,7 @@ function rollEvent() {
     }};
   }
   if (G.era === "war" && G.war) {
-    if (G.t - (G.lastEvT || 0) < 0.75) return null;
+    if (G.t - (G.lastEvT || 0) < (G.zoom ? 0.06 : 0.75)) return null;
     G.lastEvT = G.t; G.lastEv = G.turn;
     const steps = [
       {front: "military", text: "Campaign season: commit the army to a decisive battle?", odds: G.str,
@@ -1323,7 +1323,6 @@ function skipAhead() {
     G.exNote = "";
     const c = endTurn(); n++;
     if (G.exNote) notes.push(G.exNote);
-    if (G.zoom) { if (c) grew.set(c.name, c.pop); break; }
     if (c) grew.set(c.name, c.pop);
     const ev = rollEvent();
     if (ev) {
@@ -1331,6 +1330,7 @@ function skipAhead() {
       else G.pending = ev.choice;
       break;
     }
+    if (G.zoom) break;
   }
   const parts = [...grew].map(([name, pop]) => name + " grew to pop " + pop + ".");
   G.note = parts.concat(notes).join(" ") || "Time passes quietly.";
