@@ -776,7 +776,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.176";
+const VERSION = "v0.9.177";
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
 Object.assign(UI, {
   version: VERSION,
@@ -963,7 +963,7 @@ function gameBar() {
     if (best) etas.push("growth: " + best.name + " grows " + yearsAhead(best.t));
     else if (!anyRoom) etas.push("growth: the land supports no more people here");
   }
-  if (G.exp) etas.push("expedition returns " + whenText(Math.max(0, (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t)));
+  if (G.exp) etas.push("expedition returns " + whenText(Math.max(0, (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t)) + ", +" + G.exp.pay + " money");
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = realText(html);

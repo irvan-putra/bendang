@@ -672,13 +672,8 @@ function endTurn() {
   if (G.exp && G.exp.dueT == null) G.exp.dueT = G.t + Math.max(0, (G.exp.due || G.turn) - G.turn) * baseStep();
   if (G.exp && G.t >= G.exp.dueT) {
     const e = G.exp; G.exp = null; G.expCd = 8;
-    if (Math.random() < 0.15) {
-      G.gold += Math.round(e.pay / 2);
-      G.exNote = (G.exNote ? G.exNote + " " : "") + "The expedition met storms and came home early with half the goods: +" + Math.round(e.pay / 2) + " money.";
-    } else {
-      G.gold += e.pay; G.happy = Math.min(100, G.happy + 2);
-      G.exNote = (G.exNote ? G.exNote + " " : "") + "The expedition returned: +" + e.pay + " money" + "" + ".";
-    }
+    G.gold += e.pay; G.happy = Math.min(100, G.happy + 2);
+    G.exNote = (G.exNote ? G.exNote + " " : "") + "The expedition returned as expected: +" + e.pay + " money.";
   }
   const founded = [];
   for (const u of [...G.units]) {
@@ -884,6 +879,8 @@ function realmCard(K) {
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
   return {choice: {text: c.text, kind: c.kind || "economy", hist: 0, opts: c.opts.map(o => [o.label, () => o.run(), o.gate])}};
 }
+// Voyage pay is a fixed figure per voyage (design setting): 0.925 x the middle of the old range, so the average is unchanged and the 15% storm roll is gone.
+function voyagePay(v) { return Math.round((v.pay[0] + v.pay[1]) / 2 * 0.925); }
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
@@ -987,10 +984,10 @@ function rollEvent() {
     const dv = (VOYAGES[K.name] || []).find(v => v.doc && !(G.docDone || []).includes(v.name));
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
-      const pay = dv.pay[0] + Math.floor(Math.random() * (dv.pay[1] - dv.pay[0] + 1));
+      const pay = voyagePay(dv);
       G.exp = {type: "trade", name: dv.name, t0: G.t, dueT: G.t + dv.days / 365.25, pay: pay, hypo: false, route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null};
       G.lastEv = G.turn;
-      return {note: "History records " + dv.name + ". The ship sails; expected back " + whenText(dv.days / 365.25) + "."};
+      return {note: "History records " + dv.name + ". The ship sails; expected back " + whenText(dv.days / 365.25) + ", +" + pay + " money."};
     }
   }
   if (G.era !== "war" && G.era !== "modern" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= (G.era === "early" ? 14 : 6) && Math.random() < (G.era === "early" ? 0.2 : 0.25)) {
@@ -1021,10 +1018,10 @@ function rollEvent() {
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
     }, {prod: 12}]);
     for (const v of voy.filter(v => !v.doc)) opts.push(["Encourage " + v.name + "", () => {
-      const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
+      const pay = voyagePay(v);
       G.exp = {type: "trade", name: v.name, t0: G.t, dueT: G.t + v.days / 365.25, pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
       if (v.hypo) { G.drift = Math.min(100, G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
-      return "The expedition sails: " + v.name + ". Expected back " + whenText(v.days / 365.25) + ".";
+      return "The expedition sails: " + v.name + ". Expected back " + whenText(v.days / 365.25) + ", +" + pay + " money.";
     }]);
     if (opts.length) {
       G.lastEv = G.turn;
