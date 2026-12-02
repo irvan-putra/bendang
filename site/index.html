@@ -5,12 +5,6 @@
 <div id="map"><div id="statstrip"></div></div>
 <div class="gamebar" id="gamebar"></div>
 <div class="ctlrow">
-<select id="viewsel" class="viewsel" aria-label="Map view">
-<option value="terrain" selected>Terrain</option>
-<option value="pop">Population</option>
-<option value="area">Land area</option>
-<option value="density">Density</option> <option value="gold">Money</option>
-</select>
 <button id="endgamebtn" type="button" class="ctlbtn">End game</button>
 <a class="morelink" href="details/">More details</a>
 </div>
@@ -292,12 +286,12 @@ function applyView() {
   outlineLayer.style.display = view !== "prov" ? "" : "none";
   paint();
 }
-document.getElementById("viewsel").addEventListener("change", e => {
-  const v = e.target.value;
+function applySavedView() {
+  const v = localStorage.getItem("bendang-view") || "terrain";
   if (v === "terrain") { view = "terrain"; }
-  else { view = "hex"; lens = v; }
+  else if (LENSES[v]) { view = "hex"; lens = v; }
   applyView();
-});
+}
 applyView();
 
 
@@ -636,7 +630,6 @@ document.querySelectorAll(".moredetails").forEach(d => {
   const opened = closed.replace("More details", "Hide details").replace("Map legend", "Hide legend");
   d.addEventListener("toggle", () => { sum.textContent = d.open ? opened : closed; });
 });
-const viewsel = document.getElementById("viewsel");
 function startGame(i) {
   G.on = true; G.k = i; G.turn = 1;
   const capSite = KINGDOMS[i].sites[KINGDOMS[i].cap];
@@ -644,7 +637,7 @@ function startGame(i) {
   G.cities = [{hex: capHex, name: KINGDOMS[i].cap, pop: 1}]; G.units = [];
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
-  viewsel.value = "terrain"; view = "terrain"; applyView();
+  view = "terrain"; applyView();
   document.body.classList.add("playing");
   vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
   drawGame(); gameBar();
@@ -658,6 +651,7 @@ function endGame() {
   document.getElementById("statstrip").innerHTML = "";
   document.body.classList.remove("playing");
   vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2; applyVB();
+  applySavedView();
   drawGame(); gameBar();
 }
 function foundCity(u) {
@@ -749,12 +743,12 @@ try {
   const sv = JSON.parse(localStorage.getItem("bendang-save") || "null");
   if (sv && sv.on && KINGDOMS[sv.k]) {
     Object.assign(G, sv);
-    viewsel.value = "terrain"; view = "terrain"; applyView();
+    view = "terrain"; applyView();
     document.body.classList.add("playing");
     vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
   }
 } catch (_) {}
-paint();
+applySavedView();
 drawGame();
 gameBar();
 </script>
