@@ -287,24 +287,7 @@ function applySavedView() {
 applyView();
 
 
-(function buildTable() {
-  const nums = TABLE.map(r =>
-    "<tr><td data-label='Province'>" + r.id + "</td>" +
-    "<td data-label='Area (km²)'>" + Math.round(r.area).toLocaleString("en-US") + "</td>" +
-    "<td data-label='Population'>" + r.pop.toLocaleString("en-US") + "</td>" +
-    "<td data-label='Density'>" + Math.round(r.density).toLocaleString("en-US") + "</td>" +
-    "<td data-label='PDRB 2025'>Rp " + (r.gold / 1000).toLocaleString("en-US", {maximumFractionDigits: 1}) + " T</td></tr>").join("") +
-    "<tr style='font-weight:600'><td>Indonesia</td><td>1,890,200</td><td>284,438,600</td><td>150</td><td>Rp 23,821.0 T</td></tr>";
-  document.getElementById("ptnums").innerHTML =
-    "<table class='nums'><thead><tr><th>Province</th><th>Area (km²)</th><th>Population</th><th>Density</th><th>PDRB 2025</th></tr></thead><tbody>" + nums + "</tbody></table>";
-  const names = TABLE.map(r =>
-    "<tr><td data-label='Province'>" + r.id + "</td>" +
-    "<td data-label='English'>" + r.en + "</td>" +
-    "<td data-label='Capital'>" + r.capital + "</td>" +
-    "<td data-label='Region'>" + r.region + "</td></tr>").join("");
-  document.getElementById("ptnames").innerHTML =
-    "<table><thead><tr><th>Province</th><th>English</th><th>Capital</th><th>Region</th></tr></thead><tbody>" + names + "</tbody></table>";
-})();
+
 
 // --- Game layer: v0.4 minimal loop ---
 const KINGDOMS = [
