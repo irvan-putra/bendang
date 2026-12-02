@@ -837,6 +837,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "me909", realm: "Medang", y: 905, w: 40, kind: "economy",
+   text: "909: a copper-plate charter of King Balitung names the roads from the inner villages down to the river ports as the king's care, so that merchants from far shores can trade without robbers on the way.",
+   opts: [
+    {label: "Guard the trade roads (-6 production)", run: () => { G.prod -= 6; G.gold += 12; return "Guards and rest-houses line the roads: +12 money from the merchants' dues."; }, gate: {prod: 6}},
+    {label: "Leave the roads to the villages", run: () => { G.prod += 4; G.happy = Math.max(0, G.happy - 1); return "The villages keep their own roads: +4 production, but the merchants thin out (-1 happy), no money."; }}
+   ]},
+
   {id: "ra1705", realm: "Raja Ampat", y: 1705, w: 40, kind: "economy",
    text: "1705: the king of Salawati, one of the strongest of the Four Kings, is noted leading a tribute-gathering expedition for the sultan of Tidore along the Papuan coast, as far as Cenderawasih Bay.",
    opts: [
