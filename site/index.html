@@ -1285,7 +1285,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.165";
+const VERSION = "v0.9.166";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -2120,7 +2120,7 @@ function rollEvent() {
     }});
     pool.push({choice: {
       text: "A one-sided treaty is pressed on the court.", hist: 0,
-      opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); let e = ""; if (G.happy < 40) { G.gold = Math.max(0, G.gold - 3); e = " The people are slow to give, and the levy falls short (-3 money)."; } return "Signed under pressure: -10 money." + e; }],
+      opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); return "Signed under pressure: -10 money."; }],
              ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and unrest rises (+6). The company will remember."; }, {str: 15}]]
     }});
   }
