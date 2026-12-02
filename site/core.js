@@ -526,11 +526,21 @@ const EXT_NOTES = [
 ];
 // Dated shocks (sources on Details; the effects are design settings, unverified).
 const SHOCKS = [
-  [1257, "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.", g => { g.food = Math.floor(g.food / 2); g.happy = Math.max(0, g.happy - 8); }],
-  [dateT(1815, 4, 10), "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.", g => { g.food = Math.floor(g.food * 0.4); g.happy = Math.max(0, g.happy - 10); }],
-  [dateT(1883, 8, 27), "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.", g => { g.food = Math.floor(g.food * 0.8); g.happy = Math.max(0, g.happy - 6); }],
-  [1918, "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.", g => { g.happy = Math.max(0, g.happy - 8); }],
-  [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); }]
+  [1257, "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.", g => { g.food = Math.floor(g.food / 2); g.happy = Math.max(0, g.happy - 8); },
+   [["Share the stored grain (-5 food)", {food: 5}, g => { g.food = Math.max(0, g.food - 5); g.happy = Math.min(100, g.happy + 3); return "The stored grain is shared (-5 food); the villages eat and hold together (+3 happy)."; }],
+    ["Send foragers to the hills (-4 production)", {prod: 4}, g => { g.prod = Math.max(0, g.prod - 4); g.food += 6; return "Foragers comb the hills for roots and game (-4 production); the pots fill again (+6 food)."; }]]],
+  [dateT(1815, 4, 10), "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.", g => { g.food = Math.floor(g.food * 0.4); g.happy = Math.max(0, g.happy - 10); },
+   [["Open the barns to the coast (-6 food)", {food: 6}, g => { g.food = Math.max(0, g.food - 6); g.happy = Math.min(100, g.happy + 4); return "The barns open for the coast (-6 food); the hungry are fed (+4 happy)."; }],
+    ["Move the villages inland (-5 production)", {prod: 5}, g => { g.prod = Math.max(0, g.prod - 5); g.food += 5; return "The villages move inland to safer ground (-5 production); new fields are cleared (+5 food)."; }]]],
+  [dateT(1883, 8, 27), "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.", g => { g.food = Math.floor(g.food * 0.8); g.happy = Math.max(0, g.happy - 6); },
+   [["Build warning drums on the coast (-4 production)", {prod: 4}, g => { g.prod = Math.max(0, g.prod - 4); g.happy = Math.min(100, g.happy + 3); return "Warning drums rise along the coast (-4 production); the people feel watched over (+3 happy)."; }],
+    ["Move the harbours upriver (-5 money)", {gold: 5}, g => { g.gold = Math.max(0, g.gold - 5); g.food += 4; return "The harbours move upriver, out of the strait's reach (-5 money); the river trade grows (+4 food)."; }]]],
+  [1918, "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.", g => { g.happy = Math.max(0, g.happy - 8); },
+   [["Close the markets for a season (-4 money)", {gold: 4}, g => { g.gold = Math.max(0, g.gold - 4); g.happy = Math.min(100, g.happy + 4); return "The markets close for a season (-4 money); the sickness is kept from the crowds (+4 happy)."; }],
+    ["Keep the markets open (-3 happy)", null, g => { g.happy = Math.max(0, g.happy - 3); g.gold += 4; return "The markets stay open and the trade goes on (+4 money); the sickness spreads wider (-3 happy)."; }]]],
+  [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); },
+   [["Share the stores with the villages (-6 food)", {food: 6}, g => { g.food = Math.max(0, g.food - 6); g.happy = Math.min(100, g.happy + 3); return "The stores are shared with the villages (-6 food); the weakest are carried through (+3 happy)."; }],
+    ["Hold the stores for the towns (-3 happy)", null, g => { g.happy = Math.max(0, g.happy - 3); g.prod += 4; return "The stores are held for the towns and the work gangs (-3 happy); the work goes on (+4 production)."; }]]]
 ];
 // Documented places marked on the map once their date passes; no realm of their own.
 const MARKS = [
@@ -652,7 +662,7 @@ function endTurn() {
   G.t += sn.step; G.zoom = sn.zoom;
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const L of (KINGDOMS[G.k].late || [])) if (t0 < L.y && G.t >= L.y && !G.cities.some(c => c.name === L.name)) { const st = KINGDOMS[G.k].sites[L.name]; G.cities.push({hex: (Array.isArray(st) || st == null ? KINGDOMS[G.k].hex : st), name: L.name, pop: 1}); G.exNote = (G.exNote ? G.exNote + " " : "") + L.text; }
-  for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; }
+  for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; if (s[3]) G.shockCard = {text: s[1], kind: "people", hist: -1, opts: s[3].map(o => [o[0], () => o[2](G), o[1] || undefined])}; }
   if (G.era === "colonial" && !G.policyCard) {
     const rgn = KINGDOMS[G.k].region;
     const dueC = CCARDS.filter(c => G.t >= c[0] && !(G.ccDone || []).includes(c[1]));
@@ -1272,6 +1282,7 @@ function skipAhead() {
     const c = endTurn(); n++;
     if (G.exNote) notes.push(G.exNote);
     if (G.policyCard) { const pc = G.policyCard; G.policyCard = null; G.pending = pc; break; }
+    if (G.shockCard) { const sc = G.shockCard; G.shockCard = null; G.pending = sc; break; }
     if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
     if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
     const ev = rollEvent();
