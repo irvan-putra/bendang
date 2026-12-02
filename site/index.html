@@ -1125,7 +1125,7 @@ const SHOCKS = [
   [dateT(1815, 4, 10), "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.", g => { g.food = Math.floor(g.food * 0.4); g.happy = Math.max(0, g.happy - 10); }],
   [dateT(1883, 8, 27), "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.", g => { g.food = Math.floor(g.food * 0.8); g.happy = Math.max(0, g.happy - 6); }],
   [1918, "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.", g => { g.happy = Math.max(0, g.happy - 8); }],
-  [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll; a later United Nations report puts the dead of the occupation years at about four million.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); }]
+  [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); }]
 ];
 const SOVEREIGNTY = dateT(1949, 12, 27);
 function baseStep() {
