@@ -387,7 +387,7 @@ const KINGDOMS = [
     [dateT(1605, 1, 1), "~1605: the rulers of Gowa and Talloq take Islam - Gowa's karaeng becomes Sultan Alauddin; Makassar becomes a sultanate."]],
    cities: ["Gowa", "Tallo", "Maros", "Bone"],
    sites: {"Gowa": 2822, "Tallo": 2821, "Maros": 2847, "Bone": 2970}},
-  {name: "Ternate & Tidore", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "maluku", year: 1257, hex: 3380, cap: "Ternate", color: "#6a3d9a", note: "two rival clove sultanates sharing the Moluccan spice islands, medieval era",
+  {name: "Ternate & Tidore", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "maluku", year: 1257, hex: 3380, cap: "Ternate", caps: ["Ternate", "Tidore"], color: "#6a3d9a", note: "two rival clove sultanates sharing the Moluccan spice islands, medieval era",
    end: {y: 1683, text: "1663: the Company draws Tidore into its sphere; 1683: Ternate signs a treaty and becomes its vassal. The independent clove trade of the twin sultanates ends."},
    notes: [
     [dateT(1521, 11, 8), "November 1521: the survivors of the Magellan expedition anchor at Tidore and load cloves; Pigafetta's account brings the clove islands into Europe's record."],
@@ -453,7 +453,14 @@ function worldInfo(K, settleT, offT, voy) {
   for (const nm of [settleT, offT]) if (nm) { const ll = stLL(nm); if (ll) dests.push({n: nm, ll}); }
   for (const v of voy) if (v.to) dests.push({n: v.to[0], ll: [v.to[1], v.to[2]], noLine: !!v.routes});
   const routes = voy.flatMap(v => v.routes || []).map(r => ({n: r.n, col: r.col, pts: r.pts.map(q => q[0] === null ? [o[0], o[1]] : q)}));
-  return {from: {n: G.cities[0].name, ll: o}, dests, routes};
+  return {from: {n: K.caps ? K.name : G.cities[0].name, ll: o}, dests, routes};
+}
+// Twin-seat realms (caps): expeditions leave from each seat in turn, so neither harbor comes first.
+function nextSeat() {
+  const cs = G.cities.filter(c => c.hex != null);
+  if (!cs.length) return G.cities[0];
+  G.seatN = ((G.seatN == null ? -1 : G.seatN) + 1) % cs.length;
+  return cs[G.seatN];
 }
 function nextTarget() {
   const K = KINGDOMS[G.k];
@@ -1473,9 +1480,9 @@ document.querySelectorAll(".moredetails").forEach(d => {
 });
 function startGame(i) {
   G.on = true; G.arr = null; G.k = i; G.turn = 1;
-  const capSite = KINGDOMS[i].sites[KINGDOMS[i].cap];
-  const capHex = Array.isArray(capSite) || capSite == null ? KINGDOMS[i].hex : capSite;
-  G.cities = [{hex: capHex, name: KINGDOMS[i].cap, pop: 1}]; G.units = [];
+  const KI = KINGDOMS[i], caps = KI.caps || [KI.cap];
+  G.cities = caps.map(nm => { const st = KI.sites[nm]; return {hex: (Array.isArray(st) || st == null ? KI.hex : st), name: nm, pop: 1}; });
+  G.units = []; G.seatN = null;
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
@@ -1591,13 +1598,17 @@ function endTurn() {
     if (el >= u.total) { u.hex = u.path[u.path.length - 1]; founded.push(u.target); foundCity(u); continue; }
     unitPlace(u);
   }
-  if (fed && G.happy >= 25 && G.unrest < 70) for (const c of G.cities) {
-    const cap = capOf(c);
-    if (c.pop >= cap) continue;
-    let need = (6 + 4 * c.pop) * (1 + c.pop / cap);
-    if (G.famPlan) need *= 1.6;
-    if (G.happy > 60) need = Math.max(4, need - 2);
-    if (G.food >= need) { G.food -= need; c.pop++; return c; }
+  if (fed && G.happy >= 25 && G.unrest < 70) {
+    // Realms with twin seats (caps) grow the smaller town first, so neither seat comes before the other.
+    const cs = KINGDOMS[G.k].caps ? [...G.cities].sort((a, b) => a.pop - b.pop || G.cities.indexOf(a) - G.cities.indexOf(b)) : G.cities;
+    for (const c of cs) {
+      const cap = capOf(c);
+      if (c.pop >= cap) continue;
+      let need = (6 + 4 * c.pop) * (1 + c.pop / cap);
+      if (G.famPlan) need *= 1.6;
+      if (G.happy > 60) need = Math.max(4, need - 2);
+      if (G.food >= need) { G.food -= need; c.pop++; return c; }
+    }
   }
   return null;
 }
@@ -1795,8 +1806,9 @@ function rollEvent() {
     };
     if (settleT) opts.push(["Encourage settlers toward " + settleT, () => {
       if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
-      G.units.push({hex: G.cities[0].hex, target: settleT});
-      return "An expedition set out from " + G.cities[0].name + " for " + settleT + ", a documented historical site.";
+      const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
+      G.units.push({hex: org.hex, target: settleT});
+      return "An expedition set out from " + org.name + " for " + settleT + ", a documented historical site.";
     }]);
     else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
       if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
