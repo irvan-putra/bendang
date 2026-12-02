@@ -849,7 +849,7 @@ function gameBar() {
   const y = yields();
   const phase = G.era === "early" ? ""
     : G.era === "colonial" ? " · colonial age"
-    : G.era === "war" ? " · independence war" : " · modern era";
+    : G.era === "war" ? " · independence struggle" : " · modern era";
   const rname = G.era === "modern" ? "Indonesia" : K.name;
   const col = G.era === "colonial", war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
@@ -857,7 +857,7 @@ function gameBar() {
   const l1 = ic("food", "Food", G.food) + sep + ic("prod", "Production", G.prod) + sep + ic("money", "Money", Math.round(G.gold));
   const l2 = ic("happy", "Happiness", Math.round(G.happy)) + sep + ic("str", "Strength", Math.round(G.str)) + sep + ic("tech", "Tech", Math.round(G.tech)) + (unrest ? sep + ic("unrest", "Unrest", unrest) : "");
   fitStrip(l2 + sep + l1, l2);
-  headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age" : war ? " · independence war" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
+  headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age" : war ? " · independence struggle" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
   let html = "<span>" + headLine + "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + fateBar() + "</span>" + frontBars().map(x => "<span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + x + "</span>").join("") + "<span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
   const etas = [];
@@ -1096,7 +1096,7 @@ function endTurn() {
     G.war.sov = true;
     const won = (G.war.won || 0), lost = (G.war.lost || 0);
     if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the realm: it stands as Indonesia, and the modern era begins."; G.era = "modern"; }
-    else { G.drift = Math.min(100, G.drift + 60); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: in documented history the Netherlands transfers sovereignty today. Here the struggle has not carried the realm, so the war goes on in another timeline."; }
+    else { G.drift = Math.min(100, G.drift + 60); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: in documented history the Netherlands transfers sovereignty today. Here the struggle has not carried the realm, so the struggle goes on in another timeline."; }
   }
   if (G.era === "colonial" && G.t >= 1950) { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
   if (G.exp && G.turn >= G.exp.due) {
@@ -1114,10 +1114,14 @@ function endTurn() {
     const th = KINGDOMS[G.k].sites[u.target];
     if (u.hex === th) { founded.push(u.target); foundCity(u); continue; }
     const tx = HEXES[th][0], ty = HEXES[th][1];
-    let best = u.hex, bd = Infinity;
-    for (const j of hexNeighbors(u.hex)) {
-      const d = (HEXES[j][0] - tx) ** 2 + (HEXES[j][1] - ty) ** 2;
-      if (d < bd) { bd = d; best = j; }
+    // Walk to the neighbouring hex nearest the target; when that does not get closer (a strait in the way), sail across to the nearest hex that does.
+    const dist = j => (HEXES[j][0] - tx) ** 2 + (HEXES[j][1] - ty) ** 2;
+    let best = u.hex, bd = dist(u.hex);
+    for (const j of hexNeighbors(u.hex)) { const d = dist(j); if (d < bd) { bd = d; best = j; } }
+    for (const R2 of [400, 1600, 10000]) {
+      if (best !== u.hex) break;
+      const x0 = HEXES[u.hex][0], y0 = HEXES[u.hex][1];
+      for (let j = 0; j < HEXES.length; j++) { const dx = HEXES[j][0] - x0, dy = HEXES[j][1] - y0; if (dx * dx + dy * dy < R2) { const d = dist(j); if (d < bd) { bd = d; best = j; } } }
     }
     u.hex = best;
     if (u.hex === th) { founded.push(u.target); foundCity(u); }
@@ -1191,7 +1195,7 @@ function rollEvent() {
     return {choice: {
       text: "Colonial pressure is at breaking point. Across the islands the will to resist is alive. Unify and proclaim the struggle?",
       opts: [
-        ["Back the proclamation of the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence war begins. Three fronts decide it: military (the army), diplomatic (envoys and recognition) and home (food and morale)."; }],
+        ["Back the proclamation of the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence struggle begins. Three fronts decide it: military (the army), diplomatic (envoys and recognition) and home (food and morale)."; }],
         ["Let it wait", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. The pressure outside eases for now, but the people grow restless."; }]
       ]
     }};
@@ -1214,10 +1218,10 @@ function rollEvent() {
       if (roundWon) G.war.won = (G.war.won || 0) + 1; else G.war.lost = (G.war.lost || 0) + 1;
       if (roundWon && G.war.sov) { resolveWar(true); return " The round is won: independence at last. The realm stands as Indonesia, and the modern era begins."; }
       G.war.step = 0; G.war.score = 0;
-      return " The round closes; the war goes on.";
+      return " The round closes; the struggle goes on.";
     };
     return {choice: {
-      text: "Independence war, " + st.front + " front: " + st.text,
+      text: "Independence struggle, " + st.front + " front: " + st.text,
       kind: st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people",
       opts: [
         [st.yes, () => { const win = Math.random() * 100 < st.odds; G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
