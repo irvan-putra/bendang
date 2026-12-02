@@ -369,7 +369,7 @@ function worldInfo(K, settleT, offT, voy) {
   const dests = [], stLL = nm => { const st = K.sites[nm]; return Array.isArray(st) ? st : (st != null ? hexLL(st) : null); };
   for (const nm of [settleT, offT]) if (nm) { const ll = stLL(nm); if (ll) dests.push({n: nm, ll}); }
   for (const v of voy) if (v.to) dests.push({n: v.to[0], ll: [v.to[1], v.to[2]], noLine: !!v.routes});
-  const routes = voy.flatMap(v => v.routes || []);
+  const routes = voy.flatMap(v => v.routes || []).map(r => ({n: r.n, col: r.col, pts: r.pts.map(q => q[0] === null ? [o[0], o[1]] : q)}));
   return {from: {n: G.cities[0].name, ll: o}, dests, routes};
 }
 function nextTarget() {
@@ -523,17 +523,17 @@ const TERNATE_ROUTES = [
 ];
 const VOYAGES = {
   "Srivijaya": [
-    {name: "a tribute-trade mission to Guangzhou, China", to: ["Guangzhou", 113.26, 23.13], doc: true, days: 365, pay: [30, 60]},
-    {name: "a voyage to Nagapattinam, India, renewing the Nalanda ties", to: ["Nagapattinam", 79.84, 10.77], days: 365, pay: [25, 50]},
-    {name: "a long voyage west toward Madagascar", to: ["Madagascar", 47.0, -19.0], days: 540, pay: [40, 90], hypo: true}
+    {name: "a tribute-trade mission to Guangzhou, China", to: ["Guangzhou", 113.26, 23.13], doc: true, routes: [{n: "To Guangzhou", col: "#1d4e89", pts: [[null],[108,3,""],[109.3,12],[111,19],[113.26,23.13]]}], days: 365, pay: [30, 60]},
+    {name: "a voyage to Nagapattinam, India, renewing the Nalanda ties", to: ["Nagapattinam", 79.84, 10.77], routes: [{n: "To Nagapattinam", col: "#a0522d", pts: [[null],[101,3],[95.5,6],[88,8.5],[79.84,10.77]]}], days: 365, pay: [25, 50]},
+    {name: "a long voyage west toward Madagascar", to: ["Madagascar", 47.0, -19.0], routes: [{n: "To Madagascar", col: "#6a3d9a", pts: [[null],[105.8,-6.5],[95,-12],[70,-15],[47,-19]]}], days: 540, pay: [40, 90], hypo: true}
   ],
-  "Majapahit": [{name: "a tribute mission to Nanjing, the Ming capital", to: ["Nanjing", 118.8, 32.06], doc: true, days: 730, pay: [30, 60]}],
+  "Majapahit": [{name: "a tribute mission to Nanjing, the Ming capital", to: ["Nanjing", 118.8, 32.06], doc: true, routes: [{n: "To Nanjing", col: "#2e7d32", pts: [[null],[110,-4],[109,6],[114,16],[118,24],[118.8,32.06]]}], days: 730, pay: [30, 60]}],
   "Gowa": [
-    {name: "a trepang voyage to Marege', the northern Australian coast", to: ["Marege'", 134.0, -12.5], days: 240, pay: [25, 45]},
-    {name: "a Makassar trading run to Malacca", to: ["Malacca", 102.25, 2.19], days: 270, pay: [20, 40]}
+    {name: "a trepang voyage to Marege', the northern Australian coast", to: ["Marege'", 134.0, -12.5], routes: [{n: "To Marege'", col: "#b3261e", pts: [[null],[124,-9],[130,-11.5],[134,-12.5]]}], days: 240, pay: [25, 45]},
+    {name: "a Makassar trading run to Malacca", to: ["Malacca", 102.25, 2.19], days: 270, routes: [{n: "To Malacca", col: "#1d4e89", pts: [[null],[115,-3.5],[106,-3.5],[103.5,1.5],[102.25,2.19]]}], pay: [20, 40]}
   ],
   "Ternate": [{name: "a clove run to Gresik, along the Java route", to: ["Gresik", 112.65, -7.16], routes: TERNATE_ROUTES, days: 365, pay: [25, 50]}],
-  "Pasai": [{name: "a trading run to Malacca, in the strait traffic", to: ["Malacca", 102.25, 2.19], days: 240, pay: [20, 40]}]
+  "Pasai": [{name: "a trading run to Malacca, in the strait traffic", to: ["Malacca", 102.25, 2.19], days: 240, routes: [{n: "To Malacca", col: "#a0522d", pts: [[null],[99.5,4],[102.25,2.19]]}], pay: [20, 40]}]
 };
 const worldLabels = document.createElementNS(svgNS, "g");
 worldLabels.setAttribute("pointer-events", "none");
