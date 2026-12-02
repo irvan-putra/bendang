@@ -1301,7 +1301,7 @@ function rollEvent() {
     pool.push({choice: {
       text: "A chartered company asks for a trading post on the coast.",
       opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now. The company's hold on the coast grows."; }],
-             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused. The company takes note."; }]]
+             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused."; }]]
     }});
     pool.push({choice: {
       text: "A one-sided treaty is pressed on the court.",
