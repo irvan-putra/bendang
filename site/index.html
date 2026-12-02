@@ -761,8 +761,8 @@ function kindOf(pend, label) {
   if (pend.kind) return pend.kind;
   if (/talks|petition|^Sign|^Refuse|envoy/i.test(label)) return "diplomacy";
   if (/Muster|Tear it up|guard|army/i.test(label)) return "military";
-  if (/Buy|Back them|dues|Allow it|money|spice|trade/i.test(label)) return "economy";
   if (/Patronize|scholar/i.test(label)) return "learning";
+  if (/Buy|Back them|dues|Allow it|spice|trade/i.test(label)) return "economy";
   return "people";
 }
 let focusOn = false, lastLook = null;
