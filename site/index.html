@@ -450,49 +450,63 @@ const WORLD_D = "M0,210L0,210L0,210L0,210L0,210L0,210L0,210L0,210L0,210L0,210L0,
 function hexLL(h) { return [(HEXES[h][0] - WLON[1]) / WLON[0], (HEXES[h][1] - WLON[3]) / WLON[2]]; }
 function worldMapEl(w) {
   const ns = svgNS, W = v => (v + 20) * 2, H = v => (60 - v) * 2;
+  // zoom to the region the card needs (all places and route points), never past the full world view
+  const xs = [W(w.from.ll[0])], ys = [H(w.from.ll[1])];
+  for (const q of w.dests) { xs.push(W(q.ll[0])); ys.push(H(q.ll[1])); }
+  for (const r of (w.routes || [])) for (const q of r.pts) { xs.push(W(q[0])); ys.push(H(q[1])); }
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  let vw = Math.max((x1 - x0) * 1.35 + 60, 90), vh = Math.max((y1 - y0) * 1.35 + 40, 90);
+  const asp = 400 / 210;
+  if (vw / vh < asp) vw = vh * asp; else vh = vw / asp;
+  if (vw >= 400) { vw = 400; vh = 210; }
+  let vx = (x0 + x1) / 2 - vw / 2, vy = (y0 + y1) / 2 - vh / 2;
+  vx = Math.max(0, Math.min(400 - vw, vx)); vy = Math.max(0, Math.min(210 - vh, vy));
+  const K = vw / 400;
   const d = document.createElement("div"); d.style.cssText = "margin-top:8px;width:100%;flex:0 0 100%";
-  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 400 210"); svg.style.cssText = "width:100%;height:auto;background:#cfe6f2;border-radius:6px;display:block";
-  const land = document.createElementNS(ns, "path"); land.setAttribute("d", WORLD_D); land.style.cssText = "fill:#e7e2cf;stroke:#9b9578;stroke-width:0.4";
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", vx + " " + vy + " " + vw + " " + vh); svg.style.cssText = "width:100%;height:auto;background:#cfe6f2;border-radius:6px;display:block";
+  const land = document.createElementNS(ns, "path"); land.setAttribute("d", WORLD_D); land.style.cssText = "fill:#e7e2cf;stroke:#9b9578;stroke-width:" + 0.4 * K;
   svg.appendChild(land);
   const pts = [[w.from, "#202b29", true]].concat(w.dests.map(x => [x, "#1d4e89", x.noLine ? "nl" : false]));
   for (const r of (w.routes || [])) {
     const pl = document.createElementNS(ns, "polyline");
     pl.setAttribute("points", r.pts.map(q => W(q[0]) + "," + H(q[1])).join(" "));
-    pl.style.cssText = "fill:none;stroke:" + r.col + ";stroke-width:1;stroke-dasharray:4 2";
+    pl.style.cssText = "fill:none;stroke:" + r.col + ";stroke-width:" + 1 * K + ";stroke-dasharray:" + 4 * K + " " + 2 * K;
     svg.appendChild(pl);
     for (const q of r.pts) if (q[2]) pts.push([{n: q[2], ll: [q[0], q[1]]}, r.col, "wp"]);
   }
   for (const [p, col, home] of pts) {
-    if (home === false) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", W(w.from.ll[0])); ln.setAttribute("y1", H(w.from.ll[1])); ln.setAttribute("x2", W(p.ll[0])); ln.setAttribute("y2", H(p.ll[1])); ln.style.cssText = "stroke:#1d4e89;stroke-width:0.8;stroke-dasharray:3 2"; svg.appendChild(ln); }
+    if (home === false) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", W(w.from.ll[0])); ln.setAttribute("y1", H(w.from.ll[1])); ln.setAttribute("x2", W(p.ll[0])); ln.setAttribute("y2", H(p.ll[1])); ln.style.cssText = "stroke:#1d4e89;stroke-width:" + 0.8 * K + ";stroke-dasharray:" + 3 * K + " " + 2 * K; svg.appendChild(ln); }
   }
   for (const [p, col, home] of pts) {
-    const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", W(p.ll[0])); c.setAttribute("cy", H(p.ll[1])); c.setAttribute("r", home === true ? 3.2 : 2.6); c.style.cssText = "fill:" + col + ";stroke:#fff;stroke-width:0.8";
+    const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", W(p.ll[0])); c.setAttribute("cy", H(p.ll[1])); c.setAttribute("r", (home === true ? 3.2 : 2.6) * K); c.style.cssText = "fill:" + col + ";stroke:#fff;stroke-width:" + 0.8 * K;
     svg.appendChild(c);
   }
   // label placement: try several spots around each point, keep the first that hits no placed label or point
-  const boxes = pts.map(([p]) => ({x0: W(p.ll[0]) - 4, x1: W(p.ll[0]) + 4, y0: H(p.ll[1]) - 4, y1: H(p.ll[1]) + 4}));
+  const boxes = pts.map(([p]) => ({x0: W(p.ll[0]) - 4 * K, x1: W(p.ll[0]) + 4 * K, y0: H(p.ll[1]) - 4 * K, y1: H(p.ll[1]) + 4 * K}));
   const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const order = pts.map((_, k) => k).sort((a, b) => (pts[b][2] === true ? 1 : 0) - (pts[a][2] === true ? 1 : 0));
+  const lx0 = vx + 2 * K, lx1 = vx + vw - 2 * K, ly0 = vy + 2 * K, ly1 = vy + vh - 2 * K;
   for (const k of order) {
-    const [p, col, home] = pts[k], px = W(p.ll[0]), py = H(p.ll[1]), tw = p.n.length * 5.4 + 2, th = 10;
+    const [p, col, home] = pts[k], px = W(p.ll[0]), py = H(p.ll[1]), tw = (p.n.length * 5.4 + 2) * K, th = 10 * K;
     const cand = home === true ? [[1, 1], [-1, 1], [1, -1], [-1, -1], [0, 1], [0, -1]] : [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
     let best = null;
-    for (const dist of [6, 13, 22, 32]) {
+    for (const dd of [6, 13, 22, 32]) {
+      const dist = dd * K;
       for (const [sx, sy] of cand) {
-        let x0 = sx > 0 ? px + dist * 0.8 : sx < 0 ? px - dist * 0.8 - tw : px - tw / 2;
-        let y1 = sy > 0 ? py + dist * 0.7 + th : sy < 0 ? py - dist * 0.7 : py + th / 2 - 1;
-        if (x0 < 2) x0 = 2; if (x0 + tw > 398) x0 = 398 - tw;
-        const b = {x0, x1: x0 + tw, y0: y1 - th, y1};
-        if (b.y0 < 2 || b.y1 > 208) continue;
-        if (!boxes.some((o, m) => m !== k && hit(b, o) && (m >= pts.length || true)) && !boxes.slice(0, pts.length).some((o, m) => m !== k && hit(b, o))) { best = {b, dist}; break; }
+        let bx = sx > 0 ? px + dist * 0.8 : sx < 0 ? px - dist * 0.8 - tw : px - tw / 2;
+        const by = sy > 0 ? py + dist * 0.7 + th : sy < 0 ? py - dist * 0.7 : py + th / 2 - K;
+        if (bx < lx0) bx = lx0; if (bx + tw > lx1) bx = lx1 - tw;
+        const b = {x0: bx, x1: bx + tw, y0: by - th, y1: by};
+        if (b.y0 < ly0 || b.y1 > ly1) continue;
+        if (!boxes.some((o, m) => m !== k && hit(b, o))) { best = {b, dist: dd}; break; }
       }
       if (best) break;
     }
-    if (!best) best = {b: {x0: Math.min(px + 6, 398 - tw), x1: 0, y0: py - 14, y1: py - 4}, dist: 6};
+    if (!best) best = {b: {x0: Math.min(px + 6 * K, lx1 - tw), x1: px + 6 * K + tw, y0: py - 14 * K, y1: py - 4 * K}, dist: 6};
     const b = best.b; boxes.push(b);
-    const t = document.createElementNS(ns, "text"); t.setAttribute("x", b.x0); t.setAttribute("y", b.y1 - 1.5); t.textContent = p.n;
-    t.style.cssText = "font-size:9px;font-weight:700;fill:#202b29;paint-order:stroke;stroke:#f4f1eb;stroke-width:2.4px"; svg.appendChild(t);
-    if (best.dist > 13) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", px); ln.setAttribute("y1", py); ln.setAttribute("x2", Math.max(b.x0, Math.min(b.x1, px))); ln.setAttribute("y2", b.y1 - 4); ln.style.cssText = "stroke:#202b29;stroke-width:0.5"; svg.appendChild(ln); }
+    const t = document.createElementNS(ns, "text"); t.setAttribute("x", b.x0); t.setAttribute("y", b.y1 - 1.5 * K); t.textContent = p.n;
+    t.style.cssText = "font-size:" + 9 * K + "px;font-weight:700;fill:#202b29;paint-order:stroke;stroke:#f4f1eb;stroke-width:" + 2.4 * K + "px"; svg.appendChild(t);
+    if (best.dist > 13) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", px); ln.setAttribute("y1", py); ln.setAttribute("x2", Math.max(b.x0, Math.min(b.x1, px))); ln.setAttribute("y2", b.y1 - 4 * K); ln.style.cssText = "stroke:#202b29;stroke-width:" + 0.5 * K; svg.appendChild(ln); }
   }
   d.appendChild(svg);
   if (w.routes && w.routes.length) { const lg = document.createElement("div"); lg.style.cssText = "font-size:12px;margin-top:4px"; lg.innerHTML = w.routes.map(r => '<span style="color:' + r.col + ';font-weight:600">\u2504 ' + r.n + "</span>").join(" &nbsp; "); d.appendChild(lg); }
