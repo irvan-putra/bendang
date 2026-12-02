@@ -384,6 +384,14 @@ function hexNeighbors(i) {
   }
   return out;
 }
+function hexDot(x, y, r, fill) {
+  const c = document.createElementNS(svgNS, "circle");
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", r);
+  c.setAttribute("fill", fill);
+  c.setAttribute("stroke", "#ffffff");
+  c.setAttribute("stroke-width", "0.5");
+  return c;
+}
 let moveOpts = [];
 function drawGame() {
   gameLayer.innerHTML = "";
@@ -391,15 +399,16 @@ function drawGame() {
   if (!G.on) return;
   if (G.capital >= 0) {
     const x = HEXES[G.capital][0], y = HEXES[G.capital][1];
-    gameLayer.appendChild(hexRing(x, y, "#202b29", 1.4));
-    gameLayer.appendChild(hexRing(x, y, "#ffffff", 0.6));
-    gameLayer.appendChild(hexText(x, y, "★", 8, KINGDOMS[G.k].color));
+    gameLayer.appendChild(hexRing(x, y, "#202b29", 2));
+    gameLayer.appendChild(hexDot(x, y, 2.2, KINGDOMS[G.k].color));
+    gameLayer.appendChild(hexText(x, y, "★", 5.5, "#ffffff"));
   } else if (G.settler >= 0) {
     const x = HEXES[G.settler][0], y = HEXES[G.settler][1];
-    gameLayer.appendChild(hexRing(x, y, "#202b29", 1.4));
-    gameLayer.appendChild(hexText(x, y, "⚑", 8, KINGDOMS[G.k].color));
+    gameLayer.appendChild(hexRing(x, y, "#202b29", 2));
+    gameLayer.appendChild(hexDot(x, y, 2.2, KINGDOMS[G.k].color));
+    gameLayer.appendChild(hexText(x, y, "⚑", 5, "#ffffff"));
     moveOpts = hexNeighbors(G.settler);
-    for (const j of moveOpts) { gameLayer.appendChild(hexRing(HEXES[j][0], HEXES[j][1], "#202b29", 1.6)); gameLayer.appendChild(hexRing(HEXES[j][0], HEXES[j][1], "#ffffff", 0.7)); }
+    for (const j of moveOpts) { gameLayer.appendChild(hexRing(HEXES[j][0], HEXES[j][1], "#202b29", 2)); gameLayer.appendChild(hexRing(HEXES[j][0], HEXES[j][1], "#ffffff", 0.9)); }
   }
 }
 function cityYield() {
