@@ -1363,7 +1363,7 @@ function startGame(i) {
   const capHex = Array.isArray(capSite) || capSite == null ? KINGDOMS[i].hex : capSite;
   G.cities = [{hex: capHex, name: KINGDOMS[i].cap, pop: 1}]; G.units = [];
   G.food = 0; G.prod = 0; G.gold = 0;
-  G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
+  G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
   G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
@@ -1567,6 +1567,16 @@ function rollEvent() {
       ]
     }};
   }
+  if (G.era !== "war" && G.exp == null && !G.units.length) {
+    const dv = (VOYAGES[K.name] || []).find(v => v.doc && !(G.docDone || []).includes(v.name));
+    if (dv) {
+      G.docDone = (G.docDone || []).concat(dv.name);
+      const pay = dv.pay[0] + Math.floor(Math.random() * (dv.pay[1] - dv.pay[0] + 1));
+      G.exp = {type: "trade", name: dv.name, t0: G.t, dueT: G.t + dv.days / 365.25, pay: pay, hypo: false, route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null};
+      G.lastEv = G.turn;
+      return {note: "History records " + dv.name + ". The ship sails; expected back " + whenText(dv.days / 365.25) + "."};
+    }
+  }
   if (G.era !== "war" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= 6 && Math.random() < 0.25) {
     const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
     const voy = VOYAGES[K.name] || [];
@@ -1593,7 +1603,7 @@ function rollEvent() {
       if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
     }]);
-    for (const v of voy) opts.push(["Encourage " + v.name + "", () => {
+    for (const v of voy.filter(v => !v.doc)) opts.push(["Encourage " + v.name + "", () => {
       const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
       G.exp = {type: "trade", name: v.name, t0: G.t, dueT: G.t + v.days / 365.25, pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
       if (v.hypo) { G.drift = Math.min(100, G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
