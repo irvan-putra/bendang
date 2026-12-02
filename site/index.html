@@ -1039,7 +1039,7 @@ function eatNow() { return 0.35 * G.cities.reduce((a, c) => a + c.pop, 0); }
 // Economy sinks (design settings, unverified): settlement upkeep, expedition provisions, war costs, colonial tribute.
 function sinksNow() {
   const pop = G.cities.reduce((a, c) => a + c.pop, 0);
-  const up = 0.2 * pop + (G.exp ? 0.5 : 0) + (G.era === "war" ? 2 + 0.5 * G.cities.length : 0);
+  const up = (G.era === "early" ? 0.15 : 0.2) * pop + (G.exp ? 0.5 : 0) + (G.era === "war" ? 2 + 0.5 * G.cities.length : 0);
   const tribute = G.era === "colonial" ? yields()[2] * 0.2 * (G.pressure || 0) / 100 : 0;
   return {up: up, tribute: tribute};
 }
@@ -1285,7 +1285,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.163";
+const VERSION = "v0.9.164";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -2107,7 +2107,7 @@ function rollEvent() {
   if (G.era === "colonial") {
     pool.push({choice: {
       text: "A chartered company asks for a trading post on the coast.", hist: 0,
-      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); let e = ""; if (G.tech >= 10) { G.gold += 2; e = " The realm's own craftsmen are already known to the company (+2 money)."; } return "The post opens: +15 money now. The company's hold on the coast grows." + e; }],
+      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now. The company's hold on the coast grows."; }],
              ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused."; }, {str: 10}]]
     }});
     pool.push({choice: {
