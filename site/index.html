@@ -338,9 +338,6 @@ function nextOffmap() {
   for (const nm of K.cities) if (!used.includes(nm) && (K.sites[nm] == null || Array.isArray(K.sites[nm]))) return nm;
   return null;
 }
-function settlerOk() {
-  return G.cities.length > 0 && (nextTarget() != null || nextOffmap() != null);
-}
 function nextCityName(hex) {
   const K = KINGDOMS[G.k];
   const used = G.cities.map(c => c.name);
@@ -349,7 +346,47 @@ function nextCityName(hex) {
   return K.cap + " " + (G.cities.length + 1);
 }
 const TYIELD = [[0,1,0],[1,2,0],[1,2,0],[1,1,0],[2,1,0],[2,1,1],[1,1,2],[0,1,1],[1,0,1],[1,0,1],[1,0,2],[3,0,1]];
-const G = {on: false, k: null, turn: 1, cities: [], units: [], food: 0, prod: 0, gold: 0, builds: {granary: 0, market: 0, fort: 0}, lastEv: 0, pending: null, note: ""};
+const G = {on: false, k: null, turn: 1, era: "early", cities: [], units: [], food: 0, prod: 0, gold: 0,
+  happy: 60, str: 0, tech: 0, budget: {pros: 40, mil: 20, sci: 20, keep: 20}, boons: [], exp: null, expCd: 0,
+  builds: {granary: 0, market: 0, fort: 0}, lastEv: 0, pending: null, note: "", exNote: ""};
+function normalizeG() {
+  if (typeof G.happy !== "number") G.happy = 60;
+  if (typeof G.str !== "number") G.str = (G.builds && G.builds.fort) ? 20 : 0;
+  if (typeof G.tech !== "number") G.tech = 0;
+  if (!G.budget) G.budget = {pros: 40, mil: 20, sci: 20, keep: 20};
+  if (!Array.isArray(G.boons)) G.boons = [];
+  if (G.exp === undefined) G.exp = null;
+  if (typeof G.expCd !== "number") G.expCd = 0;
+  if (!G.era) G.era = "early";
+  if (!G.builds) G.builds = {granary: 0, market: 0, fort: 0};
+}
+function adjustBudget(key, d) {
+  const B = G.budget;
+  if (d > 0) {
+    let src = null;
+    for (const k in B) if (k !== key && B[k] >= 10 && (src == null || B[k] > B[src])) src = k;
+    if (src == null) return;
+    B[src] -= 10; B[key] += 10;
+  } else {
+    if (key === "keep" || B[key] < 10) return;
+    B[key] -= 10; B.keep += 10;
+  }
+  saveGame();
+}
+const VOYAGES = {
+  "Srivijaya": [
+    {name: "a tribute-trade mission to China", turns: 12, pay: [30, 60]},
+    {name: "a voyage to India, renewing the Nalanda ties", turns: 14, pay: [25, 50]},
+    {name: "a long voyage west toward Madagascar", turns: 20, pay: [40, 90], hypo: true}
+  ],
+  "Majapahit": [{name: "a tribute mission to Ming China", turns: 12, pay: [30, 60]}],
+  "Gowa": [
+    {name: "a trepang voyage to Marege', the northern Australian coast", turns: 10, pay: [25, 45]},
+    {name: "a Makassar trading run to Malacca", turns: 8, pay: [20, 40]}
+  ],
+  "Ternate": [{name: "a clove mission into the spice trade", turns: 8, pay: [25, 50]}],
+  "Pasai": [{name: "a trading run into the Malacca strait traffic", turns: 8, pay: [20, 40]}]
+};
 const worldLabels = document.createElementNS(svgNS, "g");
 worldLabels.setAttribute("pointer-events", "none");
 for (const [nm, lon, lat] of [["Malaysia", 101.8, 4.0], ["Thailand", 100.6, 14.2], ["Vietnam", 106.3, 15.8], ["Philippines", 122.5, 12.5], ["Papua New Guinea", 146.8, -6.6], ["Australia", 124.0, -15.2], ["Timor-Leste", 126.3, -8.6]]) {
@@ -513,14 +550,13 @@ function yields() {
     y[0] += b[0] + 1; y[1] += b[1] + 1; y[2] += b[2] + 1;
   }
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
+  for (const bo of G.boons) {
+    if (bo === "Terraced fields") y[0] += 2;
+    else if (bo === "Irrigated paddy") { y[0] += 1; y[1] += 1; }
+    else if (bo === "Harbor dues") y[2] += 2;
+  }
   return y;
 }
-const BUILDS = [
-  {key: "granary", name: "Granary", cost: 8, desc: "+2 food every turn"},
-  {key: "market", name: "Market", cost: 8, desc: "+2 money every turn"},
-  {key: "fort", name: "Fort", cost: 8, desc: "your soldiers see raiders off"},
-  {key: "settler", name: "Expedition", cost: 12, desc: "sets out for the next historical settlement on its own; disabled once every real site is founded"}
-];
 function gameBar() {
   const bar = document.getElementById("gamebar");
   if (!G.on) {
@@ -541,7 +577,7 @@ function gameBar() {
   }
   const K = KINGDOMS[G.k];
   const y = yields();
-  document.getElementById("statstrip").innerHTML = "<strong>" + K.name + "</strong> · turn " + G.turn + " · " + Math.max(0, 250 - G.turn) + " to the modern era · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + G.gold + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ")";
+  document.getElementById("statstrip").innerHTML = "<strong>" + K.name + "</strong> · turn " + G.turn + " · " + Math.max(0, 250 - G.turn) + " to the modern era · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · strength " + Math.round(G.str) + " · tech " + Math.round(G.tech);
   let html = "";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
@@ -553,13 +589,7 @@ function gameBar() {
     }
     etas.push("growth: " + best.name + " in " + best.t + " turn" + (best.t > 1 ? "s" : ""));
   }
-  if (y[1] > 0) {
-    const nextB = BUILDS.find(bd => G.prod < bd.cost && (bd.key !== "settler" || settlerOk()));
-    if (nextB) {
-      const t = Math.ceil((nextB.cost - G.prod) / y[1]);
-      etas.push("builds: " + nextB.name + " in " + t + " turn" + (t > 1 ? "s" : ""));
-    } else if (BUILDS.some(bd => G.prod >= bd.cost && (bd.key !== "settler" || settlerOk()))) etas.push("builds: all ready now");
-  }
+  if (G.exp) etas.push("expedition back in " + Math.max(0, G.exp.due - G.turn) + " turn" + (G.exp.due - G.turn === 1 ? "" : "s"));
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = html;
@@ -590,34 +620,32 @@ function gameBar() {
     wk.textContent = "Expeditions on the way: " + G.units.map(u => u.target).join(", ") + ".";
     bar.appendChild(wk);
   }
-  const anyBuild = BUILDS.some(bd => G.prod >= bd.cost && (bd.key !== "settler" || settlerOk()));
-  const bl = document.createElement("span");
-  bl.textContent = anyBuild ? "Build:" : "No build action available yet - keep skipping to stockpile production.";
-  bar.appendChild(bl);
-  for (const bd of BUILDS) {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = bd.name + " (" + bd.cost + ")"; b.title = bd.desc;
-    if (bd.key === "settler" && G.prod >= bd.cost && !settlerOk()) {
-      b.disabled = true;
-      b.title = "No historical settlement site left to found - reaching other realms returns in the modern era";
-    }
-    else if (G.prod >= bd.cost) b.className = "primary";
-    else {
-      b.disabled = true;
-      const t = Math.ceil((bd.cost - G.prod) / Math.max(1, y[1]));
-      b.textContent = bd.name + " (" + bd.cost + ", ~" + t + " turn" + (t > 1 ? "s" : "") + ")";
-    }
-    b.addEventListener("click", () => {
-      if (bd.key === "settler" && !G.cities.length) { G.note = "Found your capital first."; gameBar(); return; }
-      if (G.prod < bd.cost) {
-        const short = bd.cost - G.prod, t = Math.ceil(short / Math.max(1, yields()[1]));
-        G.note = bd.name + " needs " + short + " more production, about " + t + " turn" + (t > 1 ? "s" : "") + " away.";
-        gameBar(); return;
-      }
-      build(bd);
-    });
-    bar.appendChild(b);
+  if (G.boons.length) {
+    const bn = document.createElement("span");
+    bn.textContent = "Boons: " + G.boons.join(", ") + ".";
+    bar.appendChild(bn);
   }
+  const bg = document.createElement("span");
+  bg.style.cssText = "display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;width:100%";
+  const bgl = document.createElement("span");
+  bgl.className = "gstat"; bgl.textContent = "Budget:";
+  bg.appendChild(bgl);
+  const BKEYS = [["pros", "prosperity"], ["mil", "military"], ["sci", "science"], ["keep", "kept"]];
+  for (const bk of BKEYS) {
+    const w = document.createElement("span");
+    w.style.cssText = "display:inline-flex;align-items:center;gap:3px";
+    const minus = document.createElement("button");
+    minus.type = "button"; minus.textContent = "\u2212"; minus.title = "Less " + bk[1];
+    minus.addEventListener("click", () => { adjustBudget(bk[0], -1); gameBar(); });
+    const val = document.createElement("span");
+    val.textContent = bk[1] + " " + G.budget[bk[0]] + "%";
+    const plus = document.createElement("button");
+    plus.type = "button"; plus.textContent = "+"; plus.title = "More " + bk[1];
+    plus.addEventListener("click", () => { adjustBudget(bk[0], 1); gameBar(); });
+    w.appendChild(minus); w.appendChild(val); w.appendChild(plus);
+    bg.appendChild(w);
+  }
+  bar.appendChild(bg);
   if (G.cities.length) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "primary"; b.textContent = "Skip ahead";
@@ -670,7 +698,7 @@ function openSlots(mode) {
           G.note = "Saved to slot " + n + ".";
         } catch (_) { G.note = "Could not save: browser storage is full or blocked."; }
       } else {
-        Object.assign(G, info.state);
+        Object.assign(G, info.state); normalizeG();
         view = "terrain"; applyView();
         document.body.classList.add("playing");
         vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
@@ -705,7 +733,7 @@ loadInput.addEventListener("change", () => {
     try {
       const s = JSON.parse(r.result);
       if (s && s.on && KINGDOMS[s.k] && Array.isArray(s.cities) && s.cities.length) {
-        Object.assign(G, s);
+        Object.assign(G, s); normalizeG();
         view = "terrain"; applyView();
         document.body.classList.add("playing");
         vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
@@ -730,6 +758,8 @@ function startGame(i) {
   G.cities = [{hex: capHex, name: KINGDOMS[i].cap, pop: 1}]; G.units = [];
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
+  G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
+  G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
   vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
@@ -752,33 +782,28 @@ function foundCity(u) {
   G.units.splice(G.units.indexOf(u), 1);
   G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
 }
-function build(bd) {
-  if (bd.key === "settler") {
-    const t = nextTarget();
-    const nm = t == null ? nextOffmap() : null;
-    if (t == null && nm == null) {
-      G.note = "No historical settlement site left to found. Reaching other realms returns in the modern era.";
-      gameBar(); return;
-    }
-    G.prod -= bd.cost;
-    if (t != null) {
-      G.units.push({hex: G.cities[0].hex, target: t});
-      G.note = "An expedition set out from " + G.cities[0].name + " for " + t + ".";
-    } else {
-      G.cities.push({hex: null, name: nm, pop: 1});
-      G.note = "An expedition sailed beyond the map: " + nm + " is now a holding abroad.";
-    }
-  } else {
-    G.prod -= bd.cost;
-    G.builds[bd.key]++;
-    G.note = bd.name + " built: " + bd.desc + ".";
-  }
-  drawGame(); gameBar();
-}
 function endTurn() {
   const y = yields();
-  G.food += y[0]; G.prod += y[1]; G.gold += y[2];
+  G.food += y[0]; G.prod += y[1];
+  const m = y[2], B = G.budget;
+  G.gold += m * B.keep / 100;
+  G.str = Math.min(100, Math.max(0, G.str + m * B.mil / 100 * 0.3 - G.str * 0.02));
+  G.tech += m * B.sci / 100 * 0.3;
+  let dh = m * B.pros / 100 * 0.3 - G.str * 0.01;
+  dh += G.food > 0 ? 0.5 : -3;
+  G.happy = Math.min(100, Math.max(0, G.happy + dh));
+  if (G.expCd > 0) G.expCd--;
   G.turn++;
+  if (G.exp && G.turn >= G.exp.due) {
+    const e = G.exp; G.exp = null; G.expCd = 6;
+    if (Math.random() < 0.15) {
+      G.gold += Math.round(e.pay / 2);
+      G.exNote = "The expedition met storms and came home early with half the goods: +" + Math.round(e.pay / 2) + " money.";
+    } else {
+      G.gold += e.pay; G.happy = Math.min(100, G.happy + 2);
+      G.exNote = "The expedition returned: +" + e.pay + " money" + (e.hypo ? " (a hypothesized voyage - unverified)" : "") + ".";
+    }
+  }
   const founded = [];
   for (const u of [...G.units]) {
     const th = KINGDOMS[G.k].sites[u.target];
@@ -792,29 +817,86 @@ function endTurn() {
     u.hex = best;
     if (u.hex === th) { founded.push(u.target); foundCity(u); }
   }
-  for (const c of G.cities) {
-    const need = 6 + 4 * c.pop;
+  if (G.happy >= 25) for (const c of G.cities) {
+    let need = 6 + 4 * c.pop;
+    if (G.happy > 60) need = Math.max(4, need - 2);
     if (G.food >= need) { G.food -= need; c.pop++; return c; }
   }
   return null;
 }
 function rollEvent() {
-  if (G.turn < 8 || G.turn - G.lastEv < 4 || Math.random() > 0.10) return null;
+  if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
+  const K = KINGDOMS[G.k];
+  if (G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= 4 && Math.random() < 0.45) {
+    const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
+    const voy = VOYAGES[K.name] || [];
+    const opts = [];
+    const needProd = () => {
+      if (G.prod >= 12) { G.prod -= 12; return true; }
+      G.expCd = 2; return false;
+    };
+    if (settleT) opts.push(["Settle " + settleT, () => {
+      if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
+      G.units.push({hex: G.cities[0].hex, target: settleT});
+      return "An expedition set out from " + G.cities[0].name + " for " + settleT + ", a documented historical site.";
+    }]);
+    else if (offT) opts.push(["Settle " + offT + " overseas", () => {
+      if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
+      G.cities.push({hex: null, name: offT, pop: 1});
+      return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
+    }]);
+    for (const v of voy) opts.push(["Send " + v.name, () => {
+      const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
+      G.exp = {type: "trade", name: v.name, due: G.turn + v.turns, pay: pay, hypo: !!v.hypo};
+      return "The expedition sails: " + v.name + (v.hypo ? " (hypothesized, unverified)" : "") + ". Expected back in about " + v.turns + " turns.";
+    }]);
+    if (opts.length) {
+      G.lastEv = G.turn;
+      opts.push(["Not now", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
+      const hypoNote = voy.some(v => v.hypo) ? " One voyage is hypothesized, not documented, and is labeled as such." : "";
+      return {choice: {
+        text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some turns." + hypoNote : ""),
+        opts: opts
+      }};
+    }
+  }
+  if (Math.random() > 0.10) return null;
   G.lastEv = G.turn;
   const pool = [
     () => { G.gold += 12; return "A merchant ship docks: +12 money."; },
-    () => { G.food += 12; return "A kind monsoon: +12 food."; },
+    () => { G.food += 12; G.happy = Math.min(100, G.happy + 2); return "A kind monsoon: +12 food, and spirits lift."; },
     () => {
-      if (G.builds.fort) return "Raiders probe the coast; your soldiers see them off. Nothing lost.";
-      const loss = Math.min(G.gold, 12); G.gold -= loss;
-      return loss ? "Raiders strike: -" + loss + " money. A fort would have kept them off." : "Raiders find the coffers empty and leave.";
+      if (G.str >= 15) return "Raiders probe the coast; your soldiers see them off. Nothing lost.";
+      const loss = Math.min(Math.round(G.gold), 12); G.gold -= loss;
+      G.happy = Math.max(0, G.happy - 4);
+      return loss ? "Raiders strike: -" + loss + " money, and the people are shaken. A larger military share would keep them off." : "Raiders find the coffers empty and leave, but the people are shaken.";
     },
-    () => { const loss = Math.min(G.food, 10); G.food -= loss; return loss ? "Floods spoil the harvest: -" + loss + " food." : "Floods pass; the stores were already empty."; }
+    () => { const loss = Math.min(G.food, 10); G.food -= loss; G.happy = Math.max(0, G.happy - 3); return loss ? "Floods spoil the harvest: -" + loss + " food." : "Floods pass; the stores were already empty."; }
   ];
   if (G.gold >= 10) pool.push({choice: {
     text: "A spice merchant offers his cargo: 10 money for 20 food.",
-    opts: [["Buy the spices", () => { G.gold -= 10; G.food += 20; return "Bought the spices: -10 gold, +20 food."; }],
+    opts: [["Buy the spices", () => { G.gold -= 10; G.food += 20; return "Bought the spices: -10 money, +20 food."; }],
            ["Pass", () => "Passed on the spices."]]
+  }});
+  if (G.prod >= 8 && !G.boons.includes("Terraced fields")) pool.push({choice: {
+    text: "Farmers ask to terrace the high fields - work now, food forever.",
+    opts: [["Back them (-8 production)", () => { G.prod -= 8; G.boons.push("Terraced fields"); return "Terraced fields cut into the slopes: +2 food every turn, a lasting boon."; }],
+           ["Not now", () => "The terraces wait."]]
+  }});
+  if (!G.boons.includes("Harbor dues")) pool.push({choice: {
+    text: "Harbor masters propose formal dues on every cargo.",
+    opts: [["Enact the dues", () => { G.boons.push("Harbor dues"); G.happy = Math.max(0, G.happy - 3); return "Harbor dues enacted: +2 money every turn; some grumble (-3 happy)."; }],
+           ["Not now", () => "The dues are dropped."]]
+  }});
+  pool.push({choice: {
+    text: "Veterans offer to train village guards.",
+    opts: [["Muster them", () => { G.str = Math.min(100, G.str + 12); return "Village guards mustered: +12 strength."; }],
+           ["Not now", () => "The veterans stand down."]]
+  }});
+  if (G.gold >= 10) pool.push({choice: {
+    text: "A wandering scholar offers to teach at the court.",
+    opts: [["Patronize (-10 money)", () => { G.gold -= 10; G.tech += 10; G.happy = Math.min(100, G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; }],
+           ["Not now", () => "The scholar moves on."]]
   }});
   const pick = pool[Math.floor(Math.random() * pool.length)];
   return typeof pick === "function" ? {note: pick()} : pick;
@@ -823,7 +905,9 @@ function skipAhead() {
   const grew = new Map(), notes = [];
   let n = 0;
   while (n < 200) {
+    G.exNote = "";
     const c = endTurn(); n++;
+    if (G.exNote) notes.push(G.exNote);
     if (c) grew.set(c.name, c.pop);
     const ev = rollEvent();
     if (ev) {
@@ -840,7 +924,7 @@ function skipAhead() {
 if (!EMBED) try {
   const sv = JSON.parse(localStorage.getItem("bendang-save") || "null");
   if (sv && sv.on && KINGDOMS[sv.k]) {
-    Object.assign(G, sv);
+    Object.assign(G, sv); normalizeG();
     view = "terrain"; applyView();
     document.body.classList.add("playing");
     vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
