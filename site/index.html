@@ -941,7 +941,7 @@ function budgetBar() {
     const p = pos();
     knobs.forEach((h, i) => { h.style.left = p[i] + "%"; });
     const m = yields()[2], f1 = x => (Math.round(x * 10) / 10).toFixed(1);
-    fb.innerHTML = "Gains per turn at this split: " + [["happy", "Happiness", m * B.pros / 100 * 0.3], ["str", "Strength", m * B.mil / 100 * 0.3], ["tech", "Tech", m * B.sci / 100 * 0.3], ["money", "Treasury", m * B.keep / 100]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0], r[1], "+" + (r[0] === "money" ? fmtMoney(r[2], true) : f1(r[2]))) + "</span>").join(" &nbsp;");
+    fb.innerHTML = "Gains per turn: " + [["happy", "Happiness", m * B.pros / 100 * 0.3], ["str", "Strength", m * B.mil / 100 * 0.3], ["tech", "Tech", m * B.sci / 100 * 0.3], ["money", "Treasury", m * B.keep / 100]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0], r[1], "+" + (r[0] === "money" ? fmtMoney(r[2], true) : f1(r[2]))) + "</span>").join(" &nbsp;");
     leg.innerHTML = KEYS.map(k => '<span style="color:' + k[2] + ';font-weight:600">\u25A0 ' + k[1] + " " + B[k[0]] + "%</span>").join(" &nbsp; ");
   }
   const leg = document.createElement("div");
@@ -1446,7 +1446,7 @@ function endTurn() {
   if (G.era === "war" && G.war && !G.war.sov && t0 < SOVEREIGNTY && G.t >= SOVEREIGNTY) {
     G.war.sov = true;
     const won = (G.war.won || 0), lost = (G.war.lost || 0);
-    if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the realm: it stands as Indonesia, and the modern era begins."; G.era = "modern"; }
+    if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the realm: the realm stands as Indonesia, and the modern era begins."; G.era = "modern"; }
     else { G.drift = Math.min(100, G.drift + 60); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: in documented history the Netherlands transfers sovereignty today. Here the struggle has not carried the realm, so the struggle goes on in another timeline."; }
   }
   if (G.era === "colonial" && G.t >= 1950) { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
@@ -1478,23 +1478,23 @@ function endTurn() {
 // Colonial resistance cards. Facts are from the sources listed on the Details page; the effects (FX) are design settings, unverified.
 const RESIST = [
   {id: "padri", hist: 1, y0: 1803, y1: 1837, name: "Padri War", where: "the Minangkabau highlands",
-   text: "Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The movement clashes with the Adat leaders. At first this is a conflict inside Minangkabau, not yet a war against outside rule.",
+   text: "Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The pilgrims' movement clashes with the Adat leaders. At first the Padri conflict is inside Minangkabau, not yet a war against outside rule.",
    outcome: "Documented: in 1821 some Adat leaders asked the Dutch for help, and the conflict became a war against Dutch rule. The stronghold at Bonjol fell on 16 August 1837 after a long siege, and Imam Bonjol was exiled (Cianjur, Ambon, Manado)."},
   {id: "pattimura", hist: 0, y0: 1817, y1: 1817, name: "Pattimura and the Saparua rising", where: "Saparua and the Ambon islands",
    text: "Maluku, 1817: forced labour, land taxes and the destruction of spice trees weigh on Ambon and the Lease islands, and former British-service soldiers were pressed into the colonial army. Thomas Matulessy, called Pattimura, is chosen war leader on 9 May.",
    outcome: "Documented: the attack on Fort Duurstede on Saparua came on 15 May 1817. Matulessy was arrested on 12 November 1817 and hanged with four others at Fort Nieuw Victoria, Ambon, on 16 December 1817. He was named a national hero in 1973, a later official recognition."},
   {id: "bu", hist: 1, y0: 1908, y1: 1908, name: "Budi Utomo", where: "the new society",
    text: "Java, 20 May 1908: Budi Utomo, an early native nationalist society, is founded in the Dutch East Indies.",
-   outcome: "Documented: it was dissolved on 25 December 1935 and succeeded by Parindra."},
+   outcome: "Documented: Budi Utomo was dissolved on 25 December 1935 and succeeded by Parindra."},
   {id: "ip", hist: 1, y0: 1912, y1: 1912, name: "Indische Partij", where: "the new party",
    text: "25 December 1912: Ernest Douwes Dekker, Tjipto Mangoenkoesoemo and Soewardi Soerjaningrat found the Indische Partij, a political party for the Indies.",
-   outcome: "Documented: it was dissolved in 1913."},
+   outcome: "Documented: the Indische Partij was dissolved in 1913."},
   {id: "yp", hist: 0, y0: 1928, y1: 1928, name: "Youth Pledge", where: "the youth congress",
    text: "28 October 1928: the Second Youth Congress ends with the Youth Pledge, which defined the identity of Indonesians.",
-   outcome: "Documented: it is remembered as a main milestone of the independence movement."},
+   outcome: "Documented: the Youth Pledge is remembered as a main milestone of the independence movement."},
   {id: "java", hist: 0, y0: 1825, y1: 1830, name: "Java War", where: "Central and East Java",
    text: "Central Java, July 1825: Prince Diponegoro leads a rising across Central and East Java against Dutch rule and the court's ties to it.",
-   outcome: "Documented: it ran from 20 July 1825 to 28 March 1830. Diponegoro was arrested at Magelang during talks under a flag of truce, and exiled to Sulawesi. Losses were very heavy, and sources give widely different figures."},
+   outcome: "Documented: the Java War ran from 20 July 1825 to 28 March 1830. Diponegoro was arrested at Magelang during talks under a flag of truce, and exiled to Sulawesi. Losses were very heavy, and sources give widely different figures."},
   {id: "aceh", hist: 0, y0: 1873, y1: 1904, name: "Aceh War", where: "Aceh",
    text: "Northern Sumatra, 1873: after talks between Aceh and the United States in Singapore, the Netherlands sends two expeditions against the Sultanate of Aceh.",
    outcome: "Documented: the palace was seized in 1873 and the war ran until 1904. The main resistance leaders capitulated in 1903, and Aceh was annexed into the Dutch East Indies. Casualties were heavy on both sides, civilians among them."}
