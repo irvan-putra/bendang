@@ -656,7 +656,7 @@ function openSlots(mode) {
   });
   const fb = document.createElement("button");
   fb.type = "button";
-  fb.textContent = mode === "save" ? "Download save data" : "Upload save data";
+  fb.textContent = mode === "save" ? "Save file" : "Load file";
   fb.addEventListener("click", () => { dlg.close(); if (mode === "save") downloadSave(); else loadInput.click(); });
   dlg.appendChild(fb);
   const cb = document.createElement("button");
