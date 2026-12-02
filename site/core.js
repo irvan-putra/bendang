@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "ga1593", realm: "Gowa", y: 1593, w: 47, kind: "economy",
+   text: "Karaeng Matoaya, first minister of Gowa from 1593 to 1637, develops the kingdom's rice production for export.",
+   opts: [
+    {label: "Send the rice to market (-6 food)", run: () => { G.food = Math.max(0, G.food - 6); G.gold += 10; return "The rice goes to market: -6 food, +10 money."; }, gate: {food: 6}},
+    {label: "Keep the harvest in the barns", run: () => { G.food += 6; return "The harvest stays home: +6 food, no money."; }}
+   ]},
+
   {id: "ga1613", realm: "Gowa", y: 1613, w: 56, kind: "economy",
    text: "Makassar is kept as a free and secure port for foreign merchants, and ships from many shores come to trade.",
    opts: [
