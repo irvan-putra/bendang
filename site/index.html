@@ -377,6 +377,7 @@ const KINGDOMS = [
    sites: {"Wilwatikta": 1761, "Daha": 1701, "Singhasari": 1796, "Tuban": 1696, "Gresik": 1792, "Blambangan": 2077}},
   {name: "Bali", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "bali", year: 914, hex: 2268, cap: "Bedulu", color: "#a61e4d", lab: [3.0, 0.6], note: "Warmadewa-era kingdom, Bali, contemporary with Medang",
    end: {y: 1908, text: "1908: Dutch columns reach Klungkung, and the raja and his court walk out in the puputan. The old Balinese kingdoms end; the island passes under colonial rule."},
+   succ: [{y: 1343, name: "Gelgel", mid: true, text: "1343: Majapahit's forces take Bali; the fallen Bedahulu line gives way to a new dynasty under Majapahit's suzerainty - seated at Samprangan first, later at Gelgel (chronicle tradition). The line carries on as Gelgel."}],
    cities: ["Bedulu", "Tampaksiring", "Sembiran", "Julah"],
    sites: {"Bedulu": 2268, "Tampaksiring": 2305, "Sembiran": 2267, "Julah": 2230}},
   {name: "Gowa", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "sulawesi", year: 1300, hex: 2822, cap: "Gowa", color: "#0f7b6c", lab: [0, -2.2], note: "Makassar twin kingdom of Gowa-Tallo, Sulawesi, medieval era",
@@ -1274,7 +1275,7 @@ function gameBar() {
   const phase = G.era === "early" ? ""
     : G.era === "colonial" ? " · colonial age"
     : G.era === "war" ? " · independence struggle" : " · modern era";
-  const rname = (G.era === "modern" || G.t >= (K.joinT || 1928.82)) ? "Indonesia" : (G.realmEnded ? ((K.succ && G.succN != null && K.succ[G.succN]) ? K.succ[G.succN].name : "Pre-Indonesia") : K.name);
+  const rname = (G.era === "modern" || G.t >= (K.joinT || 1928.82)) ? "Indonesia" : ((K.succ && G.succN != null && G.succN >= 0 && K.succ[G.succN]) ? K.succ[G.succN].name : (G.realmEnded ? "Pre-Indonesia" : K.name));
   const col = G.era === "colonial", war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
   const sep = " &nbsp;";
@@ -1517,7 +1518,7 @@ function endTurn() {
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
-  if (G.succN != null) { const SC = KINGDOMS[G.k].succ || []; if (SC[G.succN + 1] && G.t >= SC[G.succN + 1].y) { G.succN++; G.exNote = (G.exNote ? G.exNote + " " : "") + SC[G.succN].text; } }
+  { const SC = KINGDOMS[G.k].succ || []; const ni = (G.succN == null ? -1 : G.succN) + 1; const nxt = SC[ni]; if (nxt && G.t >= nxt.y && (G.succN != null || nxt.mid)) { G.succN = ni; G.exNote = (G.exNote ? G.exNote + " " : "") + nxt.text; } }
   G.turn++;
   { const bs = budgetShift(); if (bs) (G.shifts = G.shifts || []).push(bs); }
   const H = G.hid;
@@ -1706,7 +1707,7 @@ function rollEvent() {
       text: K.end.text, kind: "people", hist: 1,
       opts: [
         ["Encourage the realm to hold on", () => { G.dlog.push("The realm held together past its documented end: " + K.name); return "The realm holds together past its documented time." ; }],
-        ["Let it pass", () => { G.realmEnded = true; if (K.succ && K.succ.length) { G.succN = 0; return K.succ[0].text; } return "The realm's chapter closes; the people's line carries on."; }]
+        ["Let it pass", () => { G.realmEnded = true; const ni = (G.succN == null ? 0 : G.succN + 1); if (K.succ && K.succ[ni]) { G.succN = ni; return K.succ[ni].text; } G.succN = -2; return "The realm's chapter closes; the people's line carries on."; }]
       ]
     }};
   }
