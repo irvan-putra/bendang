@@ -377,21 +377,17 @@ const KINGDOMS = [
    sites: {"Wilwatikta": 1761, "Daha": 1701, "Singhasari": 1796, "Tuban": 1696, "Gresik": 1792, "Blambangan": 2077}},
   {name: "Bali", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "bali", year: 914, hex: 2268, cap: "Bedulu", color: "#a61e4d", lab: [0, -2.2], note: "Warmadewa-era kingdom, Bali, contemporary with Medang",
    end: {y: 1908, text: "1908: Dutch columns reach Klungkung, and the raja and his court walk out in the puputan. The old Balinese kingdoms end; the island passes under colonial rule."},
+   notes: [
+    [1365, "1365: the Nagarakrtagama lists Lombok's chief realms, Lombok Mirah and Sasak Adhi, within Majapahit's sphere, as it lists Bali."],
+    [1616, "1616 and 1624: Gelgel's forces cross the Lombok Strait to strike at the Sasak kingdom of Selaparang; Lombok fights them off."],
+    [dateT(1645, 5, 22), "22 May 1645: Gelgel retakes Selaparang and Langko on Lombok after their rebellion; a VOC letter of 18 January 1646 reports Sasak prisoners taken to Bali."],
+    [1667, "1667-1686: Bali's internal wars free the Sasak kingdom of Selaparang from Gelgel, and its navy turns VOC ships away from its roads."],
+    [1740, "1740: Karangasem's Balinese forces take Selaparang; the Sasak kingdom falls, and Lombok comes under a Balinese line."],
+    [1838, "1838-1839: civil war on Lombok between the Karangasem dynasties of Mataram and Singasari; Mataram wins and rules the whole island."],
+    [1894, "1894: the Dutch Lombok expedition breaks Mataram's resistance at Cakranegara; Lombok passes under Dutch colonial rule."]],
    succ: [{y: 1343, name: "Gelgel", mid: true, text: "1343: Majapahit's forces take Bali; the fallen Bedahulu line gives way to a new dynasty under Majapahit's suzerainty - seated at Samprangan first, later at Gelgel (chronicle tradition). The line carries on as Gelgel."}],
    cities: ["Bedulu", "Tampaksiring", "Sembiran", "Julah"],
    sites: {"Bedulu": 2268, "Tampaksiring": 2305, "Sembiran": 2267, "Julah": 2230}},
-  {name: "Selaparang", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "nusa-tenggara", year: 1300, hex: 2543, cap: "Selaparang", color: "#8e4a6b", lab: [0, 5.0],
-   note: "the Sasak kingdom of Lombok, known from the lontar chronicles and VOC letters",
-   succ: [{y: 1740, name: "Karangasem-Lombok", mid: true, text: "1740: Karangasem's Balinese forces take Selaparang; the Sasak kingdom falls, and the line carries on under Balinese rule as Karangasem-Lombok."}],
-   end: {y: 1894, text: "1894: the Dutch Lombok expedition breaks Mataram's resistance at Cakranegara; the island passes under Dutch colonial rule, and the Balinese rajas remain as self-ruling territories until the young republic."},
-   notes: [
-    [1365, "1365: the Nagarakrtagama names Lombok Mirah and Sasak Adhi as the island's chief realms, within Majapahit's sphere."],
-    [1616, "1616 and 1624: Gelgel's forces cross from Bali to strike at Selaparang; the kingdom fights them off."],
-    [dateT(1645, 5, 22), "22 May 1645: Gelgel retakes Selaparang and Langko after their rebellion; a VOC letter of 18 January 1646 reports Sasak prisoners taken to Bali."],
-    [1667, "1667-1686: Bali's internal wars free Selaparang from Gelgel, and its navy turns VOC ships away from its roads."],
-    [1838, "1838-1839: civil war between the Karangasem dynasties of Mataram and Singasari; Mataram wins, rules the whole island and takes the old name Selaparang for its own."]],
-   cities: ["Selaparang", "Praya", "Labuhan Lombok"],
-   sites: {"Selaparang": 2543, "Praya": 2507, "Labuhan Lombok": 2573}},
   {name: "Gowa", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "sulawesi", year: 1300, hex: 2822, cap: "Gowa", color: "#0f7b6c", lab: [0, -2.2], note: "Makassar twin kingdom of Gowa-Tallo, Sulawesi, medieval era",
    end: {y: 1669, text: "1669: the Makassar War closes. Sultan Hasanuddin abdicates under the Bungaya settlement, and the Company holds Makassar's trade."},
    notes: [
@@ -1237,7 +1233,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.137";
+const VERSION = "v0.9.138";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1385,7 +1381,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "|Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, |Selaparang| holds Lombok for the Sasak, its line carrying on as Karangasem-Lombok, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, its line carrying on as Banten, |Bima| trades its horses from eastern Sumbawa, |Larantuka| keeps the Portuguese centuries on eastern Flores, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "|Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, its notes taking in Lombok's Sasak kingdom, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| is the Makassar trading power of south Sulawesi, |Ternate & Tidore| are two rival clove sultanates of the Moluccas, |Pajajaran| holds West Java, its line carrying on as Banten, |Bima| trades its horses from eastern Sumbawa, |Larantuka| keeps the Portuguese centuries on eastern Flores, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
