@@ -544,6 +544,23 @@ function normalizeG() {
   if (typeof G.warTurns !== "number") G.warTurns = 0;
   if (typeof G.support !== "number") G.support = 40;
 }
+const STAT_NAME = {gold: "Treasury", prod: "production", food: "food", tech: "tech", str: "strength"};
+// A button can carry a third item, {stat: minimum}. Below the minimum it is disabled and shows the reason. Minimums are design settings (Details).
+function gateReason(o) {
+  const g = o && o[2]; if (!g) return null;
+  for (const k in g) if (Math.round(G[k] || 0) < g[k]) return "Not available: " + STAT_NAME[k] + " below " + g[k];
+  return null;
+}
+// What the realm brings into a new age: the numbers are shown; food and tech convert into a small start bonus (design setting, Details).
+function inherit(kind) {
+  G.inh = G.inh || {};
+  if (G.inh[kind]) return "";
+  G.inh[kind] = 1;
+  const g = Math.round(G.gold), f = Math.round(G.food), t = Math.round(G.tech), st = Math.round(G.str);
+  const hb = Math.min(3, Math.floor(f / 10)), mb = Math.min(3, Math.floor(t / 10));
+  G.happy = Math.min(100, G.happy + hb); G.gold += mb;
+  return "Inheritance: Treasury " + g + ", food " + f + ", tech " + t + ", strength " + st + " carry on. Food gives +" + hb + " happy and tech gives +" + mb + " money at the start of this age.";
+}
 function resolveWar(win) {
   G.era = win ? "modern" : "colonial";
   G.war = null; G.warTurns = 0;
@@ -551,6 +568,7 @@ function resolveWar(win) {
     G.pressure = 0; G.unrest = 0;
     if (!G.boons.includes("Merdeka")) G.boons.push("Merdeka");
     G.happy = Math.min(100, G.happy + 20);
+    G.inhNow = inherit("modern");
   } else {
     G.pressure = 40; G.unrest = Math.min(100, G.unrest + 20);
     G.str = Math.round(G.str / 2);
@@ -1267,7 +1285,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.162";
+const VERSION = "v0.9.163";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1474,8 +1492,8 @@ function gameBar() {
     G.pending.look.forEach(([i, col]) => {
       const o = G.pending.opts[i];
       const b = document.createElement("button");
-      b.type = "button"; b.className = "primary"; b.textContent = realText(o[0]); b.style.background = col; b.style.borderColor = col; if (G.pending.hist === i && fateFull()) { b.style.border = "3px solid #d4a017"; b.style.boxShadow = "0 0 0 2px #f3d675"; }
-      b.addEventListener("click", () => { const pend = G.pending; if (pend && !pend.exp && pend.hist != null && pend.hist >= 0) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course"); G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null; gameBar(); });
+      b.type = "button"; b.className = "primary"; const gr = gateReason(o); if (gr) { b.disabled = true; b.style.opacity = "0.55"; b.textContent = realText(o[0]) + " (" + gr + ")"; } else b.textContent = realText(o[0]); b.style.background = col; b.style.borderColor = col; if (G.pending.hist === i && fateFull()) { b.style.border = "3px solid #d4a017"; b.style.boxShadow = "0 0 0 2px #f3d675"; }
+      b.addEventListener("click", () => { if (gateReason(o)) return; const pend = G.pending; if (pend && !pend.exp && pend.hist != null && pend.hist >= 0) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course"); G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null; gameBar(); });
       bar.appendChild(b);
     });
     if (G.pending.world && G.pending.world.dests.length) {
@@ -1624,7 +1642,7 @@ function startGame(i) {
   G.units = []; G.seatN = null;
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
-  G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
+  G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0; G.inh = {}; G.inhNow = "";
   G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
@@ -1722,7 +1740,7 @@ function endTurn() {
   else if (G.drift > 0) G.drift = Math.max(0, G.drift - 0.15);
   if (G.era === "early" && G.t >= 1602) {
     G.era = "colonial";
-    G.exNote = (G.exNote ? G.exNote + " " : "") + "The colonial age reaches the islands: chartered companies, envoys and treaties. Pressure will rise until the realm answers it.";
+    G.exNote = (G.exNote ? G.exNote + " " : "") + "The colonial age reaches the islands: chartered companies, envoys and treaties. Pressure will rise until the realm answers it. " + inherit("colonial");
   }
   if (G.era === "colonial") G.pressure = Math.min(100, G.pressure + 1 + (G.hid.attn > 50 ? 0.5 : 0));
   if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
@@ -1733,12 +1751,12 @@ function endTurn() {
   if (G.era === "war" && G.war && !G.war.sov && t0 < SOVEREIGNTY && G.t >= SOVEREIGNTY) {
     G.war.sov = true;
     const won = (G.war.won || 0), lost = (G.war.lost || 0);
-    if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the nation: independent Indonesia is recognized, and the modern era begins."; G.era = "modern"; }
+    if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the nation: independent Indonesia is recognized, and the modern era begins. " + (G.inhNow || ""); G.era = "modern"; }
     else { G.drift = Math.min(100, G.drift + 60); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: in documented history the Netherlands transfers sovereignty today. Here the struggle has not carried the realm, so the struggle goes on in another timeline."; }
   }
   { const K0 = KINGDOMS[G.k], jt = K0.joinT;
-    if (G.era === "colonial" && jt && G.t >= jt) { G.era = "modern"; if (G.indT == null) G.indT = G.turn; G.exNote = (G.exNote ? G.exNote + " " : "") + K0.joinNote; }
-    else if (G.era === "colonial" && G.t >= 1950 && (!jt || jt <= 1950)) { G.era = "modern"; G.exNote = (G.exNote ? G.exNote + " " : "") + "The modern era begins; independence has come through the long struggle of the islands."; } }
+    if (G.era === "colonial" && jt && G.t >= jt) { G.era = "modern"; if (G.indT == null) G.indT = G.turn; G.exNote = (G.exNote ? G.exNote + " " : "") + K0.joinNote + " " + inherit("modern"); }
+    else if (G.era === "colonial" && G.t >= 1950 && (!jt || jt <= 1950)) { G.era = "modern"; G.exNote = (G.exNote ? G.exNote + " " : "") + "The modern era begins; independence has come through the long struggle of the islands. " + inherit("modern"); } }
   if (G.exp && G.exp.dueT == null) G.exp.dueT = G.t + Math.max(0, (G.exp.due || G.turn) - G.turn) * baseStep();
   if (G.exp && G.t >= G.exp.dueT) {
     const e = G.exp; G.exp = null; G.expCd = 8;
@@ -1950,7 +1968,7 @@ function rollEvent() {
     return {choice: {
       text: K.end.text, kind: "people", hist: 1,
       opts: [
-        ["Encourage the realm to hold on", () => { G.dlog.push("The realm held together past its documented end: " + K.name); return "The realm holds together past its documented time." ; }],
+        ["Encourage the realm to hold on", () => { G.dlog.push("The realm held together past its documented end: " + K.name); return "The realm holds together past its documented time." ; }, {str: 10}],
         ["Let the realm's chapter close", () => { G.realmEnded = true; const ni = (G.succN == null ? 0 : G.succN + 1); if (K.succ && K.succ[ni]) { G.succN = ni; return K.succ[ni].text; } G.succN = -2; return "The realm's chapter closes; the people's line carries on."; }]
       ]
     }};
@@ -1981,7 +1999,7 @@ function rollEvent() {
       if (G.war.step < 3) return "";
       const roundWon = G.war.score >= 1;
       if (roundWon) G.war.won = (G.war.won || 0) + 1; else G.war.lost = (G.war.lost || 0) + 1;
-      if (roundWon && G.war.sov) { resolveWar(true); return " The round is won: independence at last. The nation stands recognized as Indonesia, and the modern era begins."; }
+      if (roundWon && G.war.sov) { resolveWar(true); return " The round is won: independence at last. The nation stands recognized as Indonesia, and the modern era begins. " + (G.inhNow || ""); }
       G.war.step = 0; G.war.score = 0;
       return " The round closes; the struggle goes on.";
     };
@@ -2017,7 +2035,7 @@ function rollEvent() {
       const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
       G.units.push({hex: org.hex, target: settleT});
       return "An expedition set out from " + org.name + " for " + settleT + ", a documented historical site.";
-    }]);
+    }, {prod: 12}]);
     else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
       if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
       G.cities.push({hex: null, name: offT, pop: 1});
@@ -2030,7 +2048,7 @@ function rollEvent() {
       try { fitCities(); } catch (_) {}
       if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
-    }]);
+    }, {prod: 12}]);
     for (const v of voy.filter(v => !v.doc)) opts.push(["Encourage " + v.name + "", () => {
       const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
       G.exp = {type: "trade", name: v.name, t0: G.t, dueT: G.t + v.days / 365.25, pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
@@ -2048,7 +2066,7 @@ function rollEvent() {
       }};
     }
   }
-  if (G.era === "early" || Math.random() > 0.05) return null;
+  if (Math.random() > (G.era === "early" ? 0.07 : 0.05)) return null;
   G.lastEv = G.turn;
   const pool = [
     () => { G.gold += 12; return "A merchant ship docks: +12 money."; },
@@ -2061,14 +2079,14 @@ function rollEvent() {
     },
     () => { const loss = Math.min(G.food, 10); G.food -= loss; G.happy = Math.max(0, G.happy - 3); return loss ? "Floods spoil the harvest: -" + loss + " food." : "Floods pass; the stores were already empty."; }
   ];
-  if (G.gold >= 10) pool.push({choice: {
+  pool.push({choice: {
     text: "A spice merchant offers his cargo: 10 money for 20 food.",
-    opts: [["Buy the spices", () => { G.gold -= 10; G.food += 20; return "Bought the spices: -10 money, +20 food."; }],
+    opts: [["Buy the spices (-10 money)", () => { G.gold = Math.max(0, G.gold - 10); G.food += 20; return "Bought the spices: -10 money, +20 food."; }, {gold: 10}],
            ["Turn the merchant away", () => { G.gold = Math.max(0, G.gold - 2); G.happy = Math.min(100, G.happy + 1); return "The merchant sails on to another port; his trade and its duties go with him (-2 money), and the town keeps its quiet (+1 happy)."; }]]
   }});
-  if (G.prod >= 8 && !G.boons.includes("Terraced fields")) pool.push({choice: {
+  if (!G.boons.includes("Terraced fields")) pool.push({choice: {
     text: "Farmers ask to terrace the high fields - work now, food forever.",
-    opts: [["Back them (-8 production)", () => { G.prod -= 8; G.boons.push("Terraced fields"); return "Terraced fields cut into the slopes: +2 food every turn, a lasting boon."; }],
+    opts: [["Back them (-8 production)", () => { G.prod = Math.max(0, G.prod - 8); G.boons.push("Terraced fields"); return "Terraced fields cut into the slopes: +2 food every turn, a lasting boon."; }, {prod: 8}],
            ["Keep the labor for the court", () => { G.happy = Math.max(0, G.happy - 1); G.prod += 4; return "The work crews stay on court projects (+4 production); the farmers grumble (-1 happy)."; }]]
   }});
   if (!G.boons.includes("Harbor dues")) pool.push({choice: {
@@ -2078,24 +2096,24 @@ function rollEvent() {
   }});
   pool.push({choice: {
     text: "Veterans offer to train village guards.",
-    opts: [["Muster them", () => { G.str = Math.min(100, G.str + 12); return "Village guards mustered: +12 strength."; }],
+    opts: [["Muster them (-8 money)", () => { G.gold = Math.max(0, G.gold - 8); G.str = Math.min(100, G.str + 12); return "Village guards mustered: -8 money, +12 strength."; }, {gold: 8}],
            ["Send the veterans home", () => { G.str = Math.max(0, G.str - 1); G.gold += 2; return "The veterans go home and the pay stays in the treasury (+2 money); some drift to other courts (-1 strength)."; }]]
   }});
-  if (G.gold >= 10) pool.push({choice: {
+  pool.push({choice: {
     text: "A wandering scholar offers to teach at the court.",
-    opts: [["Patronize (-10 money)", () => { G.gold -= 10; G.tech += 10; G.happy = Math.min(100, G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; }],
+    opts: [["Patronize (-10 money)", () => { G.gold = Math.max(0, G.gold - 10); G.tech += 10; G.happy = Math.min(100, G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; }, {gold: 10}],
            ["Send the scholar on", () => { G.tech = Math.max(0, G.tech - 1); G.gold += 3; return "The scholar moves on and the fee stays in the treasury (+3 money); the court's name for learning dims (-1 tech)."; }]]
   }});
   if (G.era === "colonial") {
     pool.push({choice: {
       text: "A chartered company asks for a trading post on the coast.", hist: 0,
-      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now. The company's hold on the coast grows."; }],
-             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused."; }]]
+      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); let e = ""; if (G.tech >= 10) { G.gold += 2; e = " The realm's own craftsmen are already known to the company (+2 money)."; } return "The post opens: +15 money now. The company's hold on the coast grows." + e; }],
+             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused."; }, {str: 10}]]
     }});
     pool.push({choice: {
       text: "A one-sided treaty is pressed on the court.", hist: 0,
-      opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); return "Signed under pressure: -10 money."; }],
-             ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and unrest rises (+6). The company will remember."; }]]
+      opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); let e = ""; if (G.happy < 40) { G.gold = Math.max(0, G.gold - 3); e = " The people are slow to give, and the levy falls short (-3 money)."; } return "Signed under pressure: -10 money." + e; }],
+             ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and unrest rises (+6). The company will remember."; }, {str: 15}]]
     }});
   }
   const pick = pool[Math.floor(Math.random() * pool.length)];
