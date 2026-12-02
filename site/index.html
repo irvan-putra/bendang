@@ -1212,6 +1212,7 @@ const EXT_NOTES = [
   [dateT(1999, 10, 20), "20 Oct 1999: the People's Consultative Assembly elects Abdurrahman Wahid - Gus Dur, Nahdlatul Ulama's longtime leader and a champion of democracy and pluralism - as the fourth president, the first time the presidency changes hands through a contested vote in the assembly."],
   [dateT(2002, 5, 20), "20 May 2002: East Timor becomes independent Timor-Leste, the first new state of the new century."],
   [dateT(2021, 3, 10), "March 2021: reports say Indonesia has offered Biak island as a launch site to the rocket company SpaceX. A government spokesman says this is not true. Whether any offer was made is not confirmed."],
+  [dateT(1998, 9, 1), "~1998: after the 1997 financial crisis, the aircraft maker IPTN is restructured and its proposed N2130 airliner is cancelled."],
   [dateT(1958, 2, 15), "1958: regional commanders in Sumatra and North Sulawesi rise against the government in Jakarta. The CIA backs them with aircraft and supplies, as the US State Department later acknowledged."],
   [dateT(1965, 2, 23), "23 February 1965: a US interagency memo sets out a covert program to weaken the Communist Party's influence in Indonesia and back non-communist groups."]
 ];
@@ -1263,7 +1264,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.158";
+const VERSION = "v0.9.159";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1871,6 +1872,15 @@ const DIPLO_CARDS = {
     {id: "fil1967", y: dateT(1967, 1, 10), text: "10 January 1967: the Foreign Investment Law, Law No. 1 of 1967, is enacted, opening the economy to foreign capital. Later that year, creditor and donor governments, the Netherlands, Japan and the United States among them, form the Inter-Governmental Group on Indonesia to coordinate aid.",
      yes: "Encourage the foreign investors", result: "The investors arrive and the donors pledge aid (+3 money, +2 tech); some feel the fields are no longer their own (-1 happy).", gold: 3, tech: 2, happy: -1,
      no: "Keep the mines and plantations at home", noResult: "The mines and plantations stay at home (+2 happy); the Treasury goes without the foreign capital (-2 money).", noGold: -2, noHappy: 2},
+    {id: "cn235_1983", y: dateT(1983, 11, 11), text: "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
+     yes: "Encourage the joint workshops", result: "The workshops at Bandung keep building; the nation's aircraft take to the air beside a partner's.", happy: 1, tech: 3,
+     no: "Keep the hangars to imported aircraft", noResult: "Imported aircraft fill the hangars (+2 money); the workshops lose the work (-2 happy)."},
+    {id: "n250_1995", y: dateT(1995, 8, 10), text: "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
+     yes: "Encourage the aircraft workshops", result: "The N-250 climbs out over Bandung; the nation's own airliner is in the air.", happy: 1, tech: 3,
+     no: "Keep the airfields to the old fleet", noResult: "The old fleet keeps the airfields (+2 money); the workshops lose heart (-2 happy)."},
+    {id: "tubsat2007", y: dateT(2007, 1, 10), text: "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
+     yes: "Encourage the satellite workshops", result: "The satellite circles the Earth; the nation has a craft of its own in orbit.", happy: 1, tech: 3,
+     no: "Keep the satellite funds for the ministries", noResult: "The ministries keep the funds (+2 money); the workshops wait (-2 happy)."},
     {id: "vote2004", y: dateT(2004, 7, 5), text: "5 July and 20 September 2004: Indonesians elect their president directly for the first time. No pair wins a majority in the first round; in the runoff Susilo Bambang Yudhoyono defeats President Megawati Sukarnoputri.",
      yes: "Encourage the new voters' rolls", result: "The rolls are drawn up; for the first time the whole nation votes for its president.", happy: 3, tech: 2,
      no: "Keep the old assembly vote", noResult: "The old assembly keeps the choice (+2 money); many feel shut out of it (-2 happy)."},
