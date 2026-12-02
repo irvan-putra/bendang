@@ -470,11 +470,11 @@ const FATE_FX = {deviate: 5, follow: -0.5, holdingNoTie: 5, lossPerSettlement: 4
 function fateNudge(d, why) { G.drift = Math.max(0, Math.min(100, G.drift + d)); if (why && d > 0) G.dlog.push(why); }
 const VOYAGES = {
   "Srivijaya": [
-    {name: "a tribute-trade mission to Guangzhou, China", to: ["Guangzhou", 113.26, 23.13], days: 365, pay: [30, 60]},
+    {name: "a tribute-trade mission to Guangzhou, China", to: ["Guangzhou", 113.26, 23.13], doc: true, days: 365, pay: [30, 60]},
     {name: "a voyage to Nagapattinam, India, renewing the Nalanda ties", to: ["Nagapattinam", 79.84, 10.77], days: 365, pay: [25, 50]},
     {name: "a long voyage west toward Madagascar", to: ["Madagascar", 47.0, -19.0], days: 540, pay: [40, 90], hypo: true}
   ],
-  "Majapahit": [{name: "a tribute mission to Nanjing, the Ming capital", to: ["Nanjing", 118.8, 32.06], days: 730, pay: [30, 60]}],
+  "Majapahit": [{name: "a tribute mission to Nanjing, the Ming capital", to: ["Nanjing", 118.8, 32.06], doc: true, days: 730, pay: [30, 60]}],
   "Gowa": [
     {name: "a trepang voyage to Marege', the northern Australian coast", to: ["Marege'", 134.0, -12.5], days: 240, pay: [25, 45]},
     {name: "a Makassar trading run to Malacca", to: ["Malacca", 102.25, 2.19], days: 270, pay: [20, 40]}
@@ -1233,7 +1233,7 @@ document.querySelectorAll(".moredetails").forEach(d => {
   d.addEventListener("toggle", () => { sum.textContent = d.open ? opened : closed; });
 });
 function startGame(i) {
-  G.on = true; G.k = i; G.turn = 1;
+  G.on = true; G.arr = null; G.k = i; G.turn = 1;
   const capSite = KINGDOMS[i].sites[KINGDOMS[i].cap];
   const capHex = Array.isArray(capSite) || capSite == null ? KINGDOMS[i].hex : capSite;
   G.cities = [{hex: capHex, name: KINGDOMS[i].cap, pop: 1}]; G.units = [];
@@ -1472,7 +1472,7 @@ function rollEvent() {
       opts.push(["Let it pass", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
       const hypoNote = "";
       return {choice: {
-        exp: true, hist: (settleT || offT) ? 0 : -1, expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
+        exp: true, hist: (settleT || offT) ? 0 : voy.findIndex(v => v.doc), expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
         text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some years." + hypoNote : ""),
         opts: opts
       }};
