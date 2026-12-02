@@ -243,9 +243,14 @@ function normalizeG() {
 }
 const STAT_NAME = {happy: "happy", gold: "Treasury", prod: "production", food: "food", tech: "tech", str: "strength"};
 // A button can carry a third item, {stat: minimum}. Below the minimum it is disabled and shows the reason. Minimums are design settings (Details).
+// Same unit as the buttons: money, food and production limits read in the era's real unit (display layer in index.html); other stats stay plain numbers.
+function statLim(k, n) {
+  if (typeof fmtMoney !== "function") return n;
+  return k === "gold" ? fmtMoney(n) : k === "food" ? fmtFood(n) : k === "prod" ? fmtProd(n) : n;
+}
 function gateReason(o) {
   const g = o && o[2]; if (!g) return null;
-  for (const k in g) if (Math.round(G[k] || 0) < g[k]) return "Not available: " + STAT_NAME[k] + " below " + g[k];
+  for (const k in g) if (Math.round(G[k] || 0) < g[k]) return "Not available: " + STAT_NAME[k] + " below " + statLim(k, g[k]);
   return null;
 }
 // What the realm brings into a new age: the numbers are shown; food and tech convert into a small start bonus (design setting, Details).
@@ -1072,7 +1077,7 @@ function rollEvent() {
     return {choice: {
       text: dip.text, kind: "diplomacy", hist: 0,
       opts: [
-        [dip.yes + (short ? " (costs " + sf.c + " more money: " + STAT_NAME[sf.k] + " below " + sf.n + ")" : ""), () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); if (short) { G.gold -= sf.c; return dip.result + " The extra cost is paid (-" + sf.c + " money)."; } return dip.result; }, dg.strict],
+        [dip.yes + (short ? " (costs " + sf.c + " money more: " + STAT_NAME[sf.k] + " below " + statLim(sf.k, sf.n) + ")" : ""), () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); if (short) { G.gold -= sf.c; return dip.result + " The extra cost is paid (-" + sf.c + " money)."; } return dip.result; }, dg.strict],
         dip.no ? [dip.no, () => { G.gold = Math.max(0, G.gold + (dip.noGold === undefined ? 2 : dip.noGold)); G.happy = Math.min(100, Math.max(0, G.happy + (dip.noHappy === undefined ? -2 : dip.noHappy))); return dip.noResult; }] :
         ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
       ]
