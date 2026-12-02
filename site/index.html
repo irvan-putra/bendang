@@ -425,6 +425,14 @@ const KINGDOMS = [
    end: {y: 1911, text: "There is no single end date for the Four Kings' islands: Tidore's old suzerainty lapses by stages. The Dutch bind Tidore by treaty from 1824, the sultan cedes South New Guinea in 1901, and in 1911 the Raja Ampat Islands pass to the Residency of the Moluccas at Ambon. The line passes under colonial rule."},
    cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
    sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495}},
+  {name: "Bima", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "nusa-tenggara", year: 1515, hex: 2773, cap: "Bima", color: "#b15928",
+   note: "the horse-trading realm of eastern Sumbawa, known from Tomé Pires's record",
+   end: {y: 1908, text: "1908: Bima passes under Dutch colonial rule; the sultanate remains a self-ruling territory until the young republic dissolves it in 1958."},
+   notes: [
+    [1515, "~1515: Tomé Pires's Suma Oriental describes Bima: a land of fine horses, trading cloth, sappanwood and slaves."],
+    [1620, "1620: the ruler of Bima takes Islam and reigns as Sultan Abdul Kahir; the kingdom becomes a sultanate."]],
+   cities: ["Bima", "Dompu", "Sanggar"],
+   sites: {"Bima": 2773, "Dompu": 2768, "Sanggar": 2762}},
   {name: "Aceh", nostart: true, region: "sumatra", year: 1514, hex: 0, cap: "Kutaraja", color: "#1b5e20", note: "pepper sultanate of the northern strait, Sumatra",
    end: {y: 1904, text: "1903-1904: Sultan Muhammad Daud Syah submits to the Dutch after three decades of war. The sultanate's authority breaks, though resistance carries on in the hills to 1914."},
    notes: [
@@ -1287,7 +1295,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "The best-documented early realms: each line starts at its earliest realm, and later realms join it by documented succession. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, its line carrying on as Banten, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "The best-documented early realms: each line starts at its earliest realm, and later realms join it by documented succession. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, its line carrying on as Banten, |Bima| trades its horses from eastern Sumbawa, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
@@ -1647,7 +1655,7 @@ const RESIST_FX = {
   talk: {cost: 0, support: 0, grievance: -1, attn: 0, pressure: -2, happy: 1},
   pass: {cost: 0, support: -2, grievance: 4, attn: 0, pressure: 2}
 };
-const REGION_LINKS = {sumatra: ["java", "kalimantan"], java: ["sumatra", "kalimantan", "bali", "sulawesi", "maluku"], kalimantan: ["sumatra", "java", "sulawesi"], bali: ["java"], sulawesi: ["java", "kalimantan", "maluku"], maluku: ["sulawesi", "papua", "java"], papua: ["maluku"]};
+const REGION_LINKS = {sumatra: ["java", "kalimantan"], java: ["sumatra", "kalimantan", "bali", "sulawesi", "maluku"], kalimantan: ["sumatra", "java", "sulawesi"], bali: ["java", "nusa-tenggara"], sulawesi: ["java", "kalimantan", "maluku", "nusa-tenggara"], maluku: ["sulawesi", "papua", "java", "nusa-tenggara"], papua: ["maluku"], "nusa-tenggara": ["bali", "sulawesi", "maluku"]};
 function reachOf(c) {
   const reg = KINGDOMS[G.k].region, own = c.only ? [c.only] : (c.regions || []);
   if (!own.length) return "own";
