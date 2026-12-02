@@ -577,7 +577,7 @@ function gameBar() {
   }
   const K = KINGDOMS[G.k];
   const y = yields();
-  document.getElementById("statstrip").innerHTML = "<strong>" + K.name + "</strong> · turn " + G.turn + " · " + Math.max(0, 250 - G.turn) + " to the modern era · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · strength " + Math.round(G.str) + " · tech " + Math.round(G.tech);
+  document.getElementById("statstrip").innerHTML = "<strong>" + K.name + "</strong> · turn " + G.turn + " · " + Math.max(0, 250 - G.turn) + " to the modern era · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech);
   let html = "";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
@@ -845,7 +845,7 @@ function rollEvent() {
       G.cities.push({hex: null, name: offT, pop: 1});
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
     }]);
-    for (const v of voy) opts.push(["Send " + v.name, () => {
+    for (const v of voy) opts.push(["Send " + v.name + (v.hypo ? " (hypothesized, unverified)" : ""), () => {
       const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
       G.exp = {type: "trade", name: v.name, due: G.turn + v.turns, pay: pay, hypo: !!v.hypo};
       return "The expedition sails: " + v.name + (v.hypo ? " (hypothesized, unverified)" : "") + ". Expected back in about " + v.turns + " turns.";
