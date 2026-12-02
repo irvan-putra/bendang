@@ -787,9 +787,11 @@ const REGIONAL_CARDS = [
   {id: "nya1962", y: 1962.62, only: "papua", text: "15 August 1962: the Netherlands and Indonesia sign the New York Agreement at the United Nations; a UN Temporary Executive Authority will administer the territory until administration passes to Indonesia on 1 May 1963.",
    yes: "Encourage the transfer", result: "The agreement holds; the transfer of administration is set for 1 May 1963.", happy: 1},
   {id: "afc1969", y: 1969.55, only: "papua", text: "July-August 1969: the Act of Free Choice is held; about a thousand representatives, chosen for the process, vote for integration with Indonesia, and the UN takes note of the result. Historians note the process as contested.",
-   yes: "Encourage the process", result: "Integration is confirmed; historians continue to note the process as contested.", happy: 1},
+   yes: "Encourage the process", result: "Integration is confirmed; historians continue to note the process as contested.", happy: 1,
+   no: "Ask for a wider vote", noFx: {gold: -3, happy: 3}, noResult: "The realm asks that every village be asked, not a chosen few (-3 money); the request heartens the people (+3 happy). A fictional story, not real history."},
   {id: "konfrontasi", y: 1963.04, regions: ["kalimantan"], text: "January 1963: Indonesia declares Konfrontasi, confrontation, against the new federation of Malaysia, and Borneo becomes the front line. Raids and clashes run along the border until the Bangkok talks end the confrontation in August 1966.",
-   yes: "Encourage support for the borderlands", result: "The borderlands endure; the confrontation runs to August 1966.", happy: -2}
+   yes: "Encourage support for the borderlands", result: "The borderlands endure; the confrontation runs to August 1966.", happy: -2,
+   no: "Seek talks early", noFx: {gold: -2, happy: 3, prod: -1}, noResult: "The realm seeks talks with the federation early (-2 money, -1 production); the borderlands breathe (+3 happy). A fictional story, not real history."}
 ];
 function resistCard() {
   if (G.era !== "colonial" || G.war) return null;
@@ -825,15 +827,19 @@ const DIPLO_GATES = {
 const DIPLO_CARDS = {
   war: [
     {id: "linggadjati", y: 1947.23, text: "25 March 1947: the Linggadjati talks close with an agreement; the Netherlands recognizes the Republic's authority over Java, Madura and Sumatra on paper, while its forces hold much of the ground.",
-     yes: "Encourage the talks", result: "The agreement is signed; for a season the struggle shifts to the conference table.", happy: 2},
+     yes: "Encourage the talks", result: "The agreement is signed; for a season the struggle shifts to the conference table.", happy: 2,
+     no: "Hold the army ready instead", noFx: {gold: -3, str: 4, happy: -2}, noResult: "The talks go without the realm; the army holds ready (-3 money, +4 strength); some feel the chance was lost (-2 happy). A fictional story, not real history."},
     {id: "renville", y: 1948.04, text: "17 January 1948: the Renville agreement is signed aboard the USS Renville; the ceasefire line leaves the Republic a narrow hold, and the struggle goes on.",
-     yes: "Encourage the ceasefire talks", result: "The ceasefire holds for now; the struggle goes on around it.", happy: 2}
+     yes: "Encourage the ceasefire talks", result: "The ceasefire holds for now; the struggle goes on around it.", happy: 2,
+     no: "Keep the units behind the lines", noFx: {food: -4, str: 3, happy: 2}, noResult: "The units stay behind the lines, fed from the stores (-4 food, +3 strength); the ranks hold firm (+2 happy). A fictional story, not real history."}
   ],
   modern: [
     {id: "un1950", y: 1950.74, text: "28 September 1950: Indonesia takes its seat at the United Nations, the sixtieth member, less than a year into recognized independence.",
-     yes: "Encourage the envoys", result: "The envoys take the seat; the nation speaks for itself in the world's assembly.", happy: 3, tech: 3},
+     yes: "Encourage the envoys", result: "The envoys take the seat; the nation speaks for itself in the world's assembly.", happy: 3, tech: 3,
+     no: "Build the regional case first", noFx: {gold: -2, tech: 3, happy: 2}, noResult: "The seat waits; the envoys build the case among the neighbours first (-2 money, +3 tech); the region listens (+2 happy). A fictional story, not real history."},
     {id: "bandung1955", y: 1955.29, text: "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
-     yes: "Encourage the conference", result: "Bandung hosts the conference; the nation's standing among nations rises.", happy: 3, tech: 4},
+     yes: "Encourage the conference", result: "Bandung hosts the conference; the nation's standing among nations rises.", happy: 3, tech: 4,
+     no: "Host a small meeting of the sponsors at home", noFx: {gold: -2, happy: 2, tech: 2}, noResult: "A small meeting of the sponsors gathers at home instead (-2 money, +2 happy); the planning teaches the envoys much (+2 tech). A fictional story, not real history."},
     {id: "lapan1963", y: dateT(1963, 11, 27), text: "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
      yes: "Encourage the new institute", result: "The institute opens its doors; the nation begins to study the sky.", happy: 1, tech: 3,
      no: "Keep the funds for the granaries", noFx: {food: 6, tech: -2}, noResult: "The funds stay in the granaries (+6 food); the sky must wait (-2 tech)."},
@@ -868,7 +874,8 @@ const DIPLO_CARDS = {
      yes: "Encourage the voters' turnout", result: "The polling stations fill; the nation votes again.", happy: 2, tech: 2,
      no: "Keep the budget for the ministries", noFx: {gold: 2, happy: -4}, noResult: "The ministries keep the funds (+2 money); the polling stations stand thin (-4 happy)."},
     {id: "nam1961", y: dateT(1961, 9, 1), text: "1 September 1961: the first Non-Aligned Movement summit opens in Belgrade; twenty-five states attend, Indonesia's President Sukarno among them, to stand outside the two blocs of the Cold War.",
-     yes: "Encourage the non-aligned path", result: "The envoys sign on; the nation takes its place among the states that stand between the two blocs.", happy: 3, tech: 3},
+     yes: "Encourage the non-aligned path", result: "The envoys sign on; the nation takes its place among the states that stand between the two blocs.", happy: 3, tech: 3,
+     no: "Court both blocs for aid", noFx: {happy: -3, gold: 6}, noResult: "The envoys court both blocs at once, and aid arrives from each (+6 money); many find the game unworthy (-3 happy). A fictional story, not real history."},
     {id: "un1965", y: dateT(1965, 1, 20), text: "20 January 1965: Indonesia announces its withdrawal from the United Nations, after Malaysia is elected to the Security Council.",
      yes: "Encourage the withdrawal", result: "The letter goes to the Secretary-General; the nation steps out of the assembly.", happy: 2, gold: -4,
      no: "Keep the seat at the assembly", noResult: "The seat stays filled; the dues are paid (-2 money) and the envoys keep their voice (+1 happy).", noGold: -2, noHappy: 1},
@@ -876,7 +883,8 @@ const DIPLO_CARDS = {
      yes: "Encourage the return", result: "The telegram goes out; the nation takes its seat in the assembly again.", happy: 2, tech: 2,
      no: "Keep away from the assembly", noFx: {gold: 3, happy: -3}, noResult: "The seat stays empty (+3 money saved in dues); the nation stays outside the hall (-3 happy)."},
     {id: "asean1967", y: 1967.6, text: "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
-     yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10}
+     yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10,
+     no: "Open talks with the neighbours' rivals first", noFx: {happy: -2, gold: 4}, noResult: "The realm talks with the neighbours' rivals first, and trade follows (+4 money); the neighbours cool (-2 happy). A fictional story, not real history."}
   ]
 };
 // Pajajaran lake card (design-setting sizes, labeled on Details).
@@ -1065,6 +1073,7 @@ function rollEvent() {
           text: rg.text, kind: "diplomacy", hist: 0,
           opts: [
             [rg.yes, () => { G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0))); return rg.result; }],
+            rg.no ? [rg.no, () => { const fx = rg.noFx || {gold: 2, happy: -1}; for (const k in fx) { G[k] = Math.max(0, (k === "happy" || k === "tech" || k === "str") ? Math.min(100, (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } return rg.noResult; }] :
             ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
           ]
         }};
