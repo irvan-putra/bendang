@@ -756,6 +756,7 @@ function fillLegend() {
   el.style.display = "block"; el.dataset.ok = "1";
 }
 let focusOn = false, lastLook = null;
+try { lastLook = JSON.parse(localStorage.getItem("bendang-look") || "null"); } catch (_) {}
 function focusEffects() {
   const m = document.getElementById("map"), dc = document.getElementById("datecard");
   if (!m || !dc) return;
@@ -837,7 +838,7 @@ function gameBar() {
         const okOrder = look.some(([i], k) => L[k][0] !== i) && look[0][0] !== L[0][0];
         if (okOpt && okSlot && okOrder) break;
       }
-      G.pending.look = look; lastLook = look;
+      G.pending.look = look; lastLook = look; try { localStorage.setItem("bendang-look", JSON.stringify(look)); } catch (_) {}
     }
     G.pending.look.forEach(([i, col]) => {
       const o = G.pending.opts[i];
