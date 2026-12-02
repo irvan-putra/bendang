@@ -1186,7 +1186,7 @@ const EXT_NOTES = [
   [dateT(1976, 7, 17), "17 Jul 1976: East Timor becomes Indonesia's 27th province. Indonesia holds it as integration asked for by East Timorese representatives; the United Nations never recognises the act, and the resistance fights on."],
   [dateT(1998, 5, 21), "21 May 1998: amid economic crisis and unrest, Suharto steps down after 32 years; the Reformasi era begins."],
   [dateT(1999, 8, 30), "30 Aug 1999: under a United Nations agreement between Indonesia and Portugal, the people of East Timor vote, and most choose separation over autonomy within Indonesia. Pro-integration militias answer with violence; an international force restores order, and administration passes to the United Nations."],
-  [dateT(1999, 10, 20), "20 Oct 1999: the People's Consultative Assembly elects Abdurrahman Wahid - Gus Dur, Nahdlatul Ulama's longtime leader and a champion of democracy and pluralism - as the fourth president, the first time the presidency changes hands through a contested vote in the assembly."]
+  [dateT(1999, 10, 20), "20 Oct 1999: the People's Consultative Assembly elects Abdurrahman Wahid - Gus Dur, Nahdlatul Ulama's longtime leader and a champion of democracy and pluralism - as the fourth president, the first time the presidency changes hands through a contested vote in the assembly."],
   [dateT(2002, 5, 20), "20 May 2002: East Timor becomes independent Timor-Leste, the first new state of the new century."]
 ];
 // Dated shocks (sources on Details; the effects are design settings, unverified).
@@ -1237,7 +1237,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.136";
+const VERSION = "v0.9.137";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
