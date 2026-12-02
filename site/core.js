@@ -1046,6 +1046,26 @@ const MODERN_CARDS = [
     {label: "Back the move (-8 production)", gate: {prod: 8}, run: K => { const g = K.name === "Kutai" ? 10 : 8, h = K.region === "java" ? -1 : 4; G.prod -= 8; G.gold += g; G.happy = Math.max(0, Math.min(100, G.happy + h)); return "The realm backs the new capital: -8 production, +" + g + " money, " + (h > 0 ? "+" : "") + h + " happy."; }},
     {label: "Reject the move (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.food += 6; G.happy = Math.max(0, G.happy - 3); return "The realm keeps its resources at home and its own course: -6 money, +6 food, -3 happy."; }}
    ]},
+  {id: "med1991", era: "modern", realms: ["Medang"], y: 1991.95, w: 3.0, text: "1991: UNESCO inscribes Borobudur, the great temple of the realm's own age, on the World Heritage List.",
+   opts: [
+    {label: "Fund the temple's care (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The temple's stones are studied and cared for (-4 money); the realm walks proud in its own past (+5 happy, +4 tech)."; }},
+    {label: "Keep it closed to outsiders (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.prod += 4; return "The temple stays closed to outsiders (-3 happy); the hands that would guide visitors work the fields instead (+4 production). A fictional story, not real history."; }}
+   ]},
+  {id: "bal2012", era: "modern", realms: ["Bali"], y: 2012.5, w: 3.0, text: "2012: UNESCO inscribes the subak water-temple landscape of Bali, the realm's own work, on the World Heritage List.",
+   opts: [
+    {label: "Back the farmers' associations (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.happy = Math.min(100, G.happy + 4); G.food += 4; return "The water temples and their associations are kept strong (-4 production); the terraces share the water as always (+4 happy, +4 food)."; }},
+    {label: "Keep the water to each village (-2 food)", run: () => { G.food = Math.max(0, G.food - 2); G.gold += 3; return "Each village keeps its own water and sells the surplus (-2 food, +3 money); the shared temples quiet. A fictional story, not real history."; }}
+   ]},
+  {id: "sri2009", era: "modern", realms: ["Srivijaya"], y: 2009.76, w: 3.0, text: "6 Oct 2009: Indonesia puts the Muarajambi temple compounds on UNESCO's tentative list, a site some scholars suggest as an early centre of Srivijaya.",
+   opts: [
+    {label: "Support the excavations (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.tech = Math.min(100, G.tech + 5); G.happy = Math.min(100, G.happy + 2); return "The spades work the old mounds (-4 money); the realm reads its own name in the finds (+5 tech, +2 happy)."; }},
+    {label: "Leave the ground to the villages (-2 tech)", run: () => { G.tech = Math.max(0, G.tech - 2); G.food += 4; return "The mounds stay village ground, planted and grazed (-2 tech, +4 food); the past sleeps on. A fictional story, not real history."; }}
+   ]},
+  {id: "raja2023", era: "modern", realms: ["Raja Ampat"], y: 2023.7, w: 3.0, text: "2023: UNESCO names Raja Ampat a Global Geopark, for its reefs and karst islands.",
+   opts: [
+    {label: "Protect the reefs and karst (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.happy = Math.min(100, G.happy + 5); G.food += 3; return "Wardens guard the reefs and the karst (-4 production); the fish and the people thrive (+5 happy, +3 food)."; }},
+    {label: "Open the islands to more visitors (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.gold += 6; return "More visitors land on the islands, and their money stays (+6 money); the quiet coves crowd (-3 happy). A fictional story, not real history."; }}
+   ]},
   {id: "jg1946", era: "war", realms: ["Medang"], y: 1946.0, w: 1.5, text: "4 Jan 1946: Jakarta is no longer safe for the Republic's leaders. The Sultan of Yogyakarta offers his city as the capital.",
    opts: [
     {label: "Move the capital to Yogyakarta (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 6); G.prod += 4; return "The leaders arrive by special train and the Sultan's court shelters the government: -6 money, +6 happy, +4 production."; }},
