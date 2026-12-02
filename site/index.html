@@ -470,17 +470,17 @@ const FATE_FX = {deviate: 5, follow: -0.5, holdingNoTie: 5, lossPerSettlement: 4
 function fateNudge(d, why) { G.drift = Math.max(0, Math.min(100, G.drift + d)); if (why && d > 0) G.dlog.push(why); }
 const VOYAGES = {
   "Srivijaya": [
-    {name: "a tribute-trade mission to China", to: ["Guangzhou", 113.26, 23.13], days: 365, pay: [30, 60]},
-    {name: "a voyage to India, renewing the Nalanda ties", to: ["Nagapattinam", 79.84, 10.77], days: 365, pay: [25, 50]},
+    {name: "a tribute-trade mission to Guangzhou, China", to: ["Guangzhou", 113.26, 23.13], days: 365, pay: [30, 60]},
+    {name: "a voyage to Nagapattinam, India, renewing the Nalanda ties", to: ["Nagapattinam", 79.84, 10.77], days: 365, pay: [25, 50]},
     {name: "a long voyage west toward Madagascar", to: ["Madagascar", 47.0, -19.0], days: 540, pay: [40, 90], hypo: true}
   ],
-  "Majapahit": [{name: "a tribute mission to Ming China", to: ["Nanjing", 118.8, 32.06], days: 730, pay: [30, 60]}],
+  "Majapahit": [{name: "a tribute mission to Nanjing, the Ming capital", to: ["Nanjing", 118.8, 32.06], days: 730, pay: [30, 60]}],
   "Gowa": [
     {name: "a trepang voyage to Marege', the northern Australian coast", to: ["Marege'", 134.0, -12.5], days: 240, pay: [25, 45]},
     {name: "a Makassar trading run to Malacca", to: ["Malacca", 102.25, 2.19], days: 270, pay: [20, 40]}
   ],
-  "Ternate": [{name: "a clove mission into the spice trade", days: 365, pay: [25, 50]}],
-  "Pasai": [{name: "a trading run into the Malacca strait traffic", to: ["Malacca", 102.25, 2.19], days: 240, pay: [20, 40]}]
+  "Ternate": [{name: "a clove mission to the spice-trade ports", days: 365, pay: [25, 50]}],
+  "Pasai": [{name: "a trading run to Malacca, in the strait traffic", to: ["Malacca", 102.25, 2.19], days: 240, pay: [20, 40]}]
 };
 const worldLabels = document.createElementNS(svgNS, "g");
 worldLabels.setAttribute("pointer-events", "none");
@@ -743,6 +743,8 @@ function drawGame() {
   if (ANIMS.length) runAnims(uw, fs);
   if (!ANIMS.length && G.arr && HEXES[G.arr.hex]) gameLayer.appendChild(vehicleIcon(G.arr.veh, HEXES[G.arr.hex][0] + 16 * uw, HEXES[G.arr.hex][1] - 9 * uw, fs));
   for (const u of G.units) {
+    if (!u.path) planUnit(u);
+    unitPlace(u);
     let x = u.x != null ? u.x : HEXES[u.hex][0], y = u.y != null ? u.y : HEXES[u.hex][1];
     if (G.cities.some(c => c.hex === u.hex && Math.hypot(HEXES[c.hex][0] - x, HEXES[c.hex][1] - y) < 1)) { x += 16 * uw; y -= 9 * uw; }
     gameLayer.appendChild(vehicleIcon(u.veh || "horse", x, y, fs));
@@ -1258,6 +1260,14 @@ function endGame() {
   applyView();
   drawGame(); gameBar();
 }
+function unitPlace(u) {
+  const el = Math.min(u.total, Math.max(0, (G.t - u.t0) * 365.25));
+  let k = 0; while (k < u.cum.length - 1 && u.cum[k] <= el) k++;
+  const t1 = u.cum[k], t0 = k ? u.cum[k - 1] : 0, f = t1 > t0 ? Math.min(1, (el - t0) / (t1 - t0)) : 0;
+  const A = HEXES[u.path[k]], B = HEXES[u.path[k + 1]];
+  u.x = A[0] + (B[0] - A[0]) * f; u.y = A[1] + (B[1] - A[1]) * f;
+  u.hex = f < 0.5 ? u.path[k] : u.path[k + 1]; u.veh = u.vehs[Math.min(k, u.vehs.length - 1)];
+}
 function foundCity(u) {
   if (u.path && u.path.length > 1 && u.cum) ANIMS.push({pts: u.path.map(h => [HEXES[h][0], HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(), total: u.total});
   G.cities.push({hex: u.hex, name: u.target, pop: 1});
@@ -1327,11 +1337,7 @@ function endTurn() {
     if (!u.path) planUnit(u);
     const el = (G.t - u.t0) * 365.25;
     if (el >= u.total) { u.hex = u.path[u.path.length - 1]; founded.push(u.target); foundCity(u); continue; }
-    let k = 0; while (k < u.cum.length && u.cum[k] <= el) k++;
-    const t1 = u.cum[k], t0 = k ? u.cum[k - 1] : 0, f = t1 > t0 ? (el - t0) / (t1 - t0) : 0;
-    const A = HEXES[u.path[k]], B = HEXES[u.path[k + 1]];
-    u.x = A[0] + (B[0] - A[0]) * f; u.y = A[1] + (B[1] - A[1]) * f;
-    u.hex = f < 0.5 ? u.path[k] : u.path[k + 1]; u.veh = u.vehs[Math.min(k, u.vehs.length - 1)];
+    unitPlace(u);
   }
   if (G.happy >= 25 && G.unrest < 70) for (const c of G.cities) {
     let need = 6 + 4 * c.pop;
