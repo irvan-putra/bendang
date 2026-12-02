@@ -243,13 +243,14 @@ function fitCities() {
   const r = mapBox.getBoundingClientRect(); if (!r.width) return;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const h of a) { x0 = Math.min(x0, h[0]); x1 = Math.max(x1, h[0]); y0 = Math.min(y0, h[1]); y1 = Math.max(y1, h[1]); }
+  y0 -= Math.max(8, (y1 - y0) * 0.12);
   vw = Math.max(80, (x1 - x0) * 1.6 + 20, ((y1 - y0) * 1.6 + 20) * r.width / r.height);
   cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; applyVB();
 }
 function ensureVisible() {
   const a = cityHexes(); const r = mapBox.getBoundingClientRect(); if (!a.length || !r.width) return;
   const h = vw * r.height / r.width, m = vw * 0.06;
-  const out = a.some(p => p[0] < cx - vw / 2 + m || p[0] > cx + vw / 2 - m || p[1] < cy - h / 2 + m || p[1] > cy + h / 2 - m);
+  const out = a.some(p => p[0] < cx - vw / 2 + m || p[0] > cx + vw / 2 - m || p[1] < cy - h / 2 + m + vw * 0.08 || p[1] > cy + h / 2 - m);
   if (out) fitCities();
 }
 let wasNarrow = null;
@@ -724,7 +725,7 @@ function labelFits(lx, ly, nm, fs) {
 }
 let ANIMS = [], animTok = 0;
 function runAnims(uw, fs) {
-  const list = ANIMS, tok = ++animTok, t0 = performance.now(), dur = 1800;
+  const list = ANIMS, tok = ++animTok, t0 = performance.now(), dur = 3500;
   const grp = document.createElementNS(svgNS, "g"); gameLayer.appendChild(grp);
   const at = (a, f) => {
     const el = f * a.total; let k = 0; while (k < a.cum.length - 1 && a.cum[k] <= el) k++;
@@ -1348,7 +1349,7 @@ function foundCity(u) {
   if (u.path && u.path.length > 1 && u.cum) ANIMS.push({pts: u.path.map(h => [HEXES[h][0], HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(), total: u.total});
   G.cities.push({hex: u.hex, name: u.target, pop: 1});
   G.units.splice(G.units.indexOf(u), 1);
-  G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse")};
+  G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"), ttl: 2, until: G.t + 1.5};
   try { ensureVisible(); } catch (_) {}
   G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
 }
@@ -1364,7 +1365,7 @@ function endTurn() {
   dh += G.food > 0 ? 0.5 : -3;
   G.happy = Math.min(100, Math.max(0, G.happy + dh));
   if (G.expCd > 0) G.expCd--;
-  G.arr = null;
+  if (G.arr) { G.arr.ttl = (G.arr.ttl == null ? 2 : G.arr.ttl) - 1; if (G.arr.ttl <= 0 && G.t >= (G.arr.until || 0)) G.arr = null; }
   const sn = stepNow(), t0 = G.t;
   G.t += sn.step; G.zoom = sn.zoom;
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
@@ -1534,6 +1535,7 @@ function rollEvent() {
     else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
       if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
       G.cities.push({hex: null, name: offT, pop: 1});
+      try { fitCities(); } catch (_) {}
       if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
     }]);
