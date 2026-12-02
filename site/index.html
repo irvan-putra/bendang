@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bendang: Indonesia as a strategy game</title><style>*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin:65px 0 35px}a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;max-width:900px;margin:0 0 30px}h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}.ptable{overflow-x:auto}table{border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid #e0e0e0;padding:6px 10px;text-align:left;vertical-align:top;white-space:nowrap}thead th{position:sticky;top:0;background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#455a64;font-weight:600;z-index:2}td:first-child{position:sticky;left:0;background:#fff;font-weight:500;z-index:1}thead th:first-child{z-index:3}.nums th:nth-child(n+2),.nums td:nth-child(n+2){text-align:right}.tsplit{margin:18px 0 8px;font-weight:600;font-size:15px;color:#455a64}ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;margin-top:50px;padding-top:20px;font-size:14px}@media(max-width:650px){main{padding:26px 18px 70px}body{font-size:16px}h2{font-size:28px;margin-top:48px}.mapbox #map{margin:0 -18px;border-radius:0}body.playing .mapbox #map{aspect-ratio:auto;height:34vh}.ptable{max-height:none;overflow:visible}table{font-size:9px;line-height:1.3;-webkit-text-size-adjust:100%;text-size-adjust:100%}th,td{padding:2px 6px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;border:1px solid transparent;border-radius:5px;background:none;color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer;vertical-align:middle}h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{margin:0}#maptop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 8px}#maptitle{font:12px/1.3 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#maptop nav{display:flex;align-items:center;gap:4px;flex-shrink:0}#maptop a.morelink{font:11px/1 system-ui,sans-serif;color:#156c60;background:rgba(255,253,248,.92);border:1px solid #156c60;border-radius:999px;padding:6px 9px;text-decoration:none;white-space:nowrap}.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{outline:3px solid #156c60;outline-offset:2px}#map{position:relative;aspect-ratio:1670/890;touch-action:none;overflow:hidden;border-radius:10px;background:#fffdf8}#map svg{display:block;width:100%;height:100%;cursor:grab}#map svg:active{cursor:grabbing}.zoomctl{display:flex;flex-direction:row;gap:4px;pointer-events:auto}.zoomctl button{border:1px solid #156c60;border-radius:999px;background:#fffdf8;color:#156c60;font:11px/1 system-ui,sans-serif;cursor:pointer;padding:6px 9px;white-space:nowrap}.zoomctl button:focus-visible{outline:3px solid #156c60;outline-offset:2px}body:not(.playing) .zoomctl .gameonly{display:none}.maphint{font-size:12.5px;color:#7d877f;margin-top:8px}#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#597269}.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}.panel{margin-top:16px;padding:18px 20px;background:#e9eee8;border-radius:12px;font-size:15px}.panel h3{margin:0 0 10px;font-size:20px}.panel table.kv{background:#fff;font-size:14px;margin:0;width:100%}.panel table.kv th,.panel table.kv td{border:1px solid #e0e0e0;padding:5px 10px;text-align:left}.panel table.kv th{font-weight:600;color:#455a64;white-space:nowrap}.panel table.kv td{white-space:normal}.panel .civ{margin:10px 0 0;font-style:italic;color:#40514a;font-size:13.5px}#statstrip{display:none}body.playing #statstrip{display:block;position:absolute;top:6px;left:6px;right:6px;z-index:5;background:rgba(255,253,248,.88);border-radius:8px;padding:3px 10px;font-size:12px;line-height:1.5;color:#202b29;pointer-events:none}body.playing .gamebar{font-size:12.5px;padding:8px 10px;gap:6px}.gamebar{margin:0 0 12px;padding:10px 12px;background:#fffdf8;border:1px solid #bbc8c0;border-radius:12px;font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.gamebar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.gamebar button.primary{background:#156c60;color:#fffdf8}.gamebar .gstat{font-weight:600;color:#40514a}.gamebar button:disabled{opacity:.55;background:#e3e1da;border-color:#b9b5aa;color:#8a8a80}body.embed main{padding:0}body.embed .gamebar,body.embed #maptop,body.embed .panel,body.embed .lenses,body.embed .maphint,body.embed main>p{display:none}body.embed .mapbox #map{margin:0;border-radius:0}</style><main>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bendang: Indonesia as a strategy game</title><style>*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin:65px 0 35px}a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;max-width:900px;margin:0 0 30px}h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}.ptable{overflow-x:auto}table{border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid #e0e0e0;padding:6px 10px;text-align:left;vertical-align:top;white-space:nowrap}thead th{position:sticky;top:0;background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#455a64;font-weight:600;z-index:2}td:first-child{position:sticky;left:0;background:#fff;font-weight:500;z-index:1}thead th:first-child{z-index:3}.nums th:nth-child(n+2),.nums td:nth-child(n+2){text-align:right}.tsplit{margin:18px 0 8px;font-weight:600;font-size:15px;color:#455a64}ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;margin-top:50px;padding-top:20px;font-size:14px}@media(max-width:650px){main{padding:26px 18px 70px}body{font-size:16px}h2{font-size:28px;margin-top:48px}.mapbox #map{margin:0 -18px;border-radius:0}body.playing .mapbox #map{aspect-ratio:auto;height:34vh}.ptable{max-height:none;overflow:visible}table{font-size:9px;line-height:1.3;-webkit-text-size-adjust:100%;text-size-adjust:100%}th,td{padding:2px 6px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;border:1px solid transparent;border-radius:5px;background:none;color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer;vertical-align:middle}h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{margin:0}#maptop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 8px}#maptitle{font:12px/1.3 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#maptop nav{display:flex;align-items:center;gap:4px;flex-shrink:0}#maptop a.morelink{font:11px/1 system-ui,sans-serif;color:#156c60;background:rgba(255,253,248,.92);border:1px solid #156c60;border-radius:999px;padding:6px 9px;text-decoration:none;white-space:nowrap}.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{outline:3px solid #156c60;outline-offset:2px}#map{position:relative;aspect-ratio:1670/890;touch-action:none;overflow:hidden;border-radius:10px;background:#fffdf8}#map svg{display:block;width:100%;height:100%;cursor:grab}#map svg:active{cursor:grabbing}.zoomctl{display:flex;flex-direction:row;gap:4px;pointer-events:auto}.zoomctl button{border:1px solid #156c60;border-radius:999px;background:#fffdf8;color:#156c60;font:11px/1 system-ui,sans-serif;cursor:pointer;padding:6px 9px;white-space:nowrap}.zoomctl button:focus-visible{outline:3px solid #156c60;outline-offset:2px}body:not(.playing) .zoomctl .gameonly{display:none}.maphint{font-size:12.5px;color:#7d877f;margin-top:8px}#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#597269}.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}.panel{margin-top:16px;padding:18px 20px;background:#e9eee8;border-radius:12px;font-size:15px}.panel h3{margin:0 0 10px;font-size:20px}.panel table.kv{background:#fff;font-size:14px;margin:0;width:100%}.panel table.kv th,.panel table.kv td{border:1px solid #e0e0e0;padding:5px 10px;text-align:left}.panel table.kv th{font-weight:600;color:#455a64;white-space:nowrap}.panel table.kv td{white-space:normal}.panel .civ{margin:10px 0 0;font-style:italic;color:#40514a;font-size:13.5px}#statstrip{display:none}body.playing #statstrip{display:block;position:absolute;top:6px;left:6px;right:6px;z-index:5;background:rgba(255,253,248,.88);border-radius:8px;padding:3px 10px;font-size:12px;line-height:1.5;color:#202b29;pointer-events:none}body.playing .gamebar{font-size:12.5px;padding:8px 10px;gap:6px}.gamebar{margin:0 0 12px;padding:10px 12px;background:#fffdf8;border:1px solid #bbc8c0;border-radius:12px;font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.gamebar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.gamebar button.primary{background:#156c60;color:#fffdf8}.gamebar .gstat{font-weight:600;color:#40514a}.gamebar button:disabled{opacity:.55;background:#e3e1da;border-color:#b9b5aa;color:#8a8a80}dialog#savedlg{border:1px solid #156c60;border-radius:12px;background:#fffdf8;padding:16px;max-width:320px;color:#202b29}dialog#savedlg p{margin:0 0 10px;font-size:14px;font-weight:600}dialog#savedlg button{display:block;width:100%;margin:6px 0;font:inherit;font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer;text-align:left}dialog#savedlg button:disabled{opacity:.5}dialog#savedlg::backdrop{background:rgba(32,43,41,.35)}body.embed main{padding:0}body.embed .gamebar,body.embed #maptop,body.embed .panel,body.embed .lenses,body.embed .maphint,body.embed main>p{display:none}body.embed .mapbox #map{margin:0;border-radius:0}</style><main>
 <div class="mapbox">
 <div class="lenses" role="group" aria-label="Map view">
 </div>
@@ -601,7 +601,7 @@ function gameBar() {
   saveGame();
 }
 document.getElementById("zend").addEventListener("click", endGame);
-document.getElementById("zsave").addEventListener("click", () => {
+function downloadSave() {
   saveGame();
   const blob = new Blob([JSON.stringify(G)], {type: "application/json"});
   const a = document.createElement("a");
@@ -609,13 +609,67 @@ document.getElementById("zsave").addEventListener("click", () => {
   a.download = "bendang-save-" + KINGDOMS[G.k].name.toLowerCase().replace(/\s+/g, "-") + "-turn-" + G.turn + ".json";
   a.click();
   URL.revokeObjectURL(a.href);
-  G.note = "Game saved: a save file downloaded, and this browser keeps its own copy.";
+  G.note = "Save data downloaded; this browser still keeps its own copy.";
   gameBar();
-});
+}
+const SLOTS = [1, 2, 3];
+const slotKey = n => "bendang-slot-" + n;
+function slotInfo(n) {
+  try {
+    const s = JSON.parse(localStorage.getItem(slotKey(n)) || "null");
+    if (s && s.state && KINGDOMS[s.state.k] && Array.isArray(s.state.cities) && s.state.cities.length) return s;
+  } catch (_) {}
+  return null;
+}
+const describeState = st => KINGDOMS[st.k].name + ", turn " + st.turn;
+const dlg = document.createElement("dialog");
+dlg.id = "savedlg";
+document.body.appendChild(dlg);
+function openSlots(mode) {
+  dlg.innerHTML = "";
+  const h = document.createElement("p");
+  h.textContent = mode === "save" ? "Save to a browser slot:" : "Load from a browser slot:";
+  dlg.appendChild(h);
+  SLOTS.forEach(n => {
+    const info = slotInfo(n);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Slot " + n + " - " + (info ? describeState(info.state) + ", " + info.when : "empty");
+    if (mode === "load" && !info) b.disabled = true;
+    b.addEventListener("click", () => {
+      if (mode === "save") {
+        try {
+          localStorage.setItem(slotKey(n), JSON.stringify({when: new Date().toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}), state: G}));
+          G.note = "Saved to slot " + n + ".";
+        } catch (_) { G.note = "Could not save: browser storage is full or blocked."; }
+      } else {
+        Object.assign(G, info.state);
+        view = "terrain"; applyView();
+        document.body.classList.add("playing");
+        vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
+        G.note = "Loaded slot " + n + ": " + describeState(G) + ".";
+        saveGame();
+      }
+      dlg.close(); drawGame(); gameBar();
+    });
+    dlg.appendChild(b);
+  });
+  const fb = document.createElement("button");
+  fb.type = "button";
+  fb.textContent = mode === "save" ? "Download save data" : "Upload save data";
+  fb.addEventListener("click", () => { dlg.close(); if (mode === "save") downloadSave(); else loadInput.click(); });
+  dlg.appendChild(fb);
+  const cb = document.createElement("button");
+  cb.type = "button"; cb.textContent = "Cancel";
+  cb.addEventListener("click", () => dlg.close());
+  dlg.appendChild(cb);
+  dlg.showModal();
+}
+document.getElementById("zsave").addEventListener("click", () => openSlots("save"));
 const loadInput = document.createElement("input");
 loadInput.type = "file"; loadInput.accept = "application/json,.json"; loadInput.style.display = "none";
 document.body.appendChild(loadInput);
-document.getElementById("zload").addEventListener("click", () => loadInput.click());
+document.getElementById("zload").addEventListener("click", () => openSlots("load"));
 loadInput.addEventListener("change", () => {
   const f = loadInput.files && loadInput.files[0];
   if (!f) return;
