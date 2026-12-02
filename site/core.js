@@ -817,6 +817,8 @@ const REGIONAL_CARDS = [
   {id: "nya1962", y: 1962.62, w: 12, only: "papua", text: "15 August 1962: the Netherlands and Indonesia sign the New York Agreement at the United Nations; a UN Temporary Executive Authority will administer the territory until administration passes to Indonesia on 1 May 1963.",
    yes: "Encourage the transfer", result: "The agreement holds; the transfer of administration is set for 1 May 1963.", happy: 1,
    no: "Press the claim by mobilising", noFx: {gold: -4, str: 4, happy: -2}, noResult: "The realm presses its claim by mobilising, on the lines of the People's Triple Command proclaimed on 19 December 1961 (-4 money, +4 strength); the long stand-off wears on the people (-2 happy). What the region will ask for, once inside the Republic, is a real say at home. A fictional story, not real history."},
+  {id: "unty1963", y: 1963.33, w: 20, only: "papua", // wide window: the diplo queue is near-continuous in the modern era, so this note lands late, on the accepted pattern
+   note: () => "1 May 1963: the UN Temporary Executive Authority hands administration to Indonesia, as the New York Agreement provides." + ((G.picks || {}).nya1962 === 1 ? " The claim pressed by mobilising is remembered in the region: what its peoples ask is a real say at home, inside the Republic." : "")},
   {id: "afc1969", y: 1969.55, only: "papua", text: "July-August 1969: the Act of Free Choice is held; about a thousand representatives, chosen for the process, vote for integration with Indonesia, and the UN takes note of the result. Historians note the process as contested.",
    yes: "Encourage the process", result: "Integration is confirmed; historians continue to note the process as contested.", happy: 1,
    no: "Ask for a wider vote", noFx: {gold: -3, happy: 3}, noResult: "The realm asks that every village be asked, not a chosen few (-3 money); the request heartens the people (+3 happy). A fictional story, not real history."},
@@ -1178,14 +1180,16 @@ function rollEvent() {
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
   const dip = (DIPLO_CARDS[G.era] || []).find(d => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
   for (const d of (DIPLO_CARDS[G.era] || [])) if (G.t >= d.y && (G.t >= d.y + 6 || G.t < jt0) && !(G.dipDone || []).includes(d.id)) G.dipDone = (G.dipDone || []).concat(d.id);
-  if (!dip) {
-    const rg = REGIONAL_CARDS.find(c => G.t >= c.y && G.t < c.y + (c.w || 8) && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
+  const rgU = REGIONAL_CARDS.find(c => G.t >= c.y + (c.w || 8) - 1 && G.t < c.y + (c.w || 8) && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
+  if (!dip || rgU) {
+    const rg = rgU || REGIONAL_CARDS.find(c => G.t >= c.y && G.t < c.y + (c.w || 8) && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
     if (rg) {
       G.dipDone = (G.dipDone || []).concat(rg.id);
       const rel = rg.lateJoiners ? "own" : reachOf(rg);
       if (rel !== "skip") {
         G.lastEv = G.turn;
-        if (rg.note || rel === "news") return {note: (rel === "news" ? "News arrives from afar - " : "") + (rg.note || rg.text)};
+        const nt = typeof rg.note === "function" ? rg.note() : rg.note;
+        if (nt || rel === "news") return {note: (rel === "news" ? "News arrives from afar - " : "") + (nt || (typeof rg.text === "function" ? rg.text() : rg.text))};
         return {choice: {
           cid: rg.id,
           text: rg.text, kind: "diplomacy", hist: 0,
