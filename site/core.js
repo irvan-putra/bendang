@@ -44,6 +44,7 @@ const KINGDOMS = [
   {name: "Kutai", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "kalimantan", year: 400, hex: 2566, cap: "Muara Kaman", color: "#1d4e89", note: "oldest known kingdom, Kalimantan",
    end: {y: 1635, text: "The yupa inscriptions fall silent after Mulawarman's century, and the middle centuries leave no record. The chronicle tradition, the Salasilah Kutai written in 1849, tells that in 1635 Kutai Kartanegara under Aji Pangeran Sinum Panji Mendapa conquers the Martapura kingdom at Muara Kaman; the old line ends."},
    succ: [{y: 1635, name: "Kutai Kartanegara", text: "The conquerors' line carries on as Kutai Kartanegara, the new Kutai nearer the river's mouth."}],
+   notes: [[dateT(2024, 8, 1), "2024: the new capital's zone opens to the government."]],
    cities: ["Muara Kaman", "Kutai Lama", "Pemarangan", "Tepian Pandan", "Samarenda", "Muara Badak"],
    sites: {"Muara Kaman": 2566, "Kutai Lama": 2658, "Pemarangan": 2628, "Tepian Pandan": 2627, "Samarenda": 2687, "Muara Badak": 2686}},
   {name: "Majapahit", nostart: true, region: "java", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
@@ -612,7 +613,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = START_STOCK_PER_TOWN * G.cities.length;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0; G.inh = {}; G.inhNow = "";
-  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
+  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.picks = {}; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   UI.started();
 }
@@ -639,6 +640,20 @@ function foundCity(u) {
   G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"), pts: (u.path && u.path.length > 1) ? u.path.map(h => [HEXES[h][0], HEXES[h][1]]) : null, ttl: 2, until: G.t + 1.5};
   try { UI.ensure(); } catch (_) {}
   G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
+}
+// Consistency with chosen options (Details): later notes and cards adapt to the option the player picked, keyed by G.picks (card id to option number).
+function noteVariant(t) {
+  const P = G.picks || {};
+  if (t === "27 Dec 1949: sovereignty is transferred, and Yogyakarta's years as the Republic's capital end." && P.jg1946 === 1)
+    return "In documented history Yogyakarta is the capital until 27 Dec 1949. Here the government stayed in Jakarta.";
+  if (t === "2024: the new capital's zone opens to the government." && P.cap2022 === 1)
+    return "In documented history the new capital's zone opens to the government in 2024. Here the new capital is not built; the zone stays forest.";
+  return t;
+}
+function noteSkip(t) {
+  const P = G.picks || {};
+  if (t === "2024: the new capital's zone opens to the government." && P.cap2022 === undefined) return true;
+  return false;
 }
 function endTurn() {
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
@@ -688,7 +703,7 @@ function endTurn() {
            ["Leave families to decide", () => { G.happy = Math.max(0, G.happy - 3); G.food += 3; return "The program goes on without the court's push: the towns keep growing and the stores swell (+3 food), but they crowd (-3 happy)."; }]]
   }; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
-  for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
+  for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1]) && !noteSkip(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + noteVariant(n[1]); }
   { const SC = KINGDOMS[G.k].succ || []; const ni = (G.succN == null ? -1 : G.succN) + 1; const nxt = SC[ni]; if (nxt && G.t >= nxt.y && (G.succN != null || nxt.mid)) { G.succN = ni; G.exNote = (G.exNote ? G.exNote + " " : "") + nxt.text; } }
   G.turn++;
   { const bs = budgetShift(); if (bs) (G.shifts = G.shifts || []).push(bs); }
@@ -1012,7 +1027,7 @@ function realmCard(K) {
   const c = REALM_CARDS.find(c => c.realm === K.name && G.t >= c.y && G.t < c.y + (c.w || 40) && !(G.dipDone || []).includes(c.id));
   if (!c) return null;
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
-  return {choice: {text: c.text, kind: c.kind || "economy", hist: 0, opts: c.opts.map(o => [o.label, () => o.run(), o.gate])}};
+  return {choice: {cid: c.id, text: c.text, kind: c.kind || "economy", hist: 0, opts: c.opts.map(o => [o.label, () => o.run(), o.gate])}};
 }
 // Voyage pay is a fixed figure per voyage (design setting): 0.925 x the middle of the old range, so the average is unchanged and the 15% storm roll is gone.
 function voyagePay(v) { return Math.round((v.pay[0] + v.pay[1]) / 2 * 0.925); }
@@ -1035,7 +1050,8 @@ const MODERN_CARDS = [
     {label: "Open the coast to foreign relief (-3 money)", gate: {gold: 3}, run: () => { G.food = Math.floor(G.food * 0.8); G.happy = Math.max(0, G.happy - 6); G.gold -= 3; G.food += 10; G.happy = Math.min(100, G.happy + 3); return "The coast takes the blow (food x0.8, -6 happy), and the President opens Aceh to international relief: -3 money, +10 food, +3 happy."; }},
     {label: "Rebuild with the realm's own means (-8 production)", gate: {prod: 8}, run: () => { G.food = Math.floor(G.food * 0.8); G.happy = Math.max(0, G.happy - 6); G.prod -= 8; G.happy = Math.min(100, G.happy + 4); G.food += 4; return "The coast takes the blow (food x0.8, -6 happy), and the realm rebuilds alone: -8 production, +4 happy, +4 food."; }}
    ]},
-  {id: "hel2005", era: "modern", realms: ["Pasai"], y: 2005.6, w: 3.0, text: "15 Aug 2005: the Government and the Free Aceh Movement sign a memorandum of understanding in Helsinki. The memorandum ends the armed conflict in Aceh.",
+  {id: "hel2005", era: "modern", realms: ["Pasai"], y: 2005.6, w: 3.0,
+   text: K => { const p = (G.picks || {}).tsu2004; return "15 Aug 2005: the Government and the Free Aceh Movement sign a memorandum of understanding in Helsinki" + (p === 0 ? ", after a recovery with foreign help" : p === 1 ? ", after a recovery the realm carried by itself" : "") + ". The memorandum ends the armed conflict in Aceh."; },
    opts: [
     {label: "Sign and keep the peace (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 6); return "The memorandum is signed and kept: -4 money, +6 happy."; }},
     {label: "Hold out for a better settlement (-4 happy)", run: () => { G.happy = Math.max(0, G.happy - 4); G.gold += 6; return "The court holds out for better terms: -4 happy, +6 money."; }}
@@ -1071,8 +1087,14 @@ const MODERN_CARDS = [
     {label: "Move the capital to Yogyakarta (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 6); G.prod += 4; return "The leaders arrive by special train and the Sultan's court shelters the government: -6 money, +6 happy, +4 production."; }},
     {label: "Stay in Jakarta under guard (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.gold += 6; G.happy = Math.max(0, G.happy - 3); return "The government stays in Jakarta under guard: -4 production, +6 money, -3 happy."; }}
    ]},
-  {id: "jg1948", era: "war", realms: ["Medang"], y: 1948.9, w: 1.0, text: "19 Dec 1948: the Dutch launch a military offensive and take Yogyakarta the next day. The Sultan stays in the city.",
-   opts: [
+  {id: "jg1948", era: "war", realms: ["Medang"], y: 1948.9, w: 1.0,
+   text: K => (G.picks || {}).jg1946 === 1
+     ? "19 Dec 1948: the Dutch launch a military offensive and take Yogyakarta the next day, while the government sits in Jakarta. The Sultan stays in the city."
+     : "19 Dec 1948: the Dutch launch a military offensive and take Yogyakarta the next day. The Sultan stays in the city.",
+   opts: K => (G.picks || {}).jg1946 === 1 ? [
+    {label: "Send help to the Sultan (-5 money)", gate: {gold: 5}, run: () => { G.gold -= 5; G.happy = Math.min(100, G.happy + 4); return "Help reaches the Sultan's city from Jakarta: -5 money; the realm honours its ally (+4 happy)."; }},
+    {label: "Keep the government's guard", run: () => { G.str = Math.min(100, G.str + 2); G.happy = Math.max(0, G.happy - 2); return "The guard stays with the government in Jakarta: +2 strength; the Sultan's city faces the Dutch alone (-2 happy)."; }}
+   ] : [
     {label: "Hold the city's government under the Sultan (-5 happy)", run: () => { G.happy = Math.max(0, G.happy - 5); G.gold += 6; return "The court's treasury funds an emergency government under the Sultan: -5 happy, +6 money."; }},
     {label: "Leave with the army to the hills (-6 food)", gate: {food: 6}, run: () => { G.food -= 6; G.happy = Math.min(100, G.happy + 4); G.prod += 3; return "The army and the officials leave for the hills: -6 food, +4 happy, +3 production."; }}
    ]}
@@ -1083,7 +1105,8 @@ function modernCard(jt0) {
   const c = MODERN_CARDS.find(c => c.era === G.era && (!c.realms || c.realms.includes(K.name)) && G.t >= c.y && G.t < c.y + (c.w || 1) && G.t >= jt0 && !(G.dipDone || []).includes(c.id));
   if (!c) return null;
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
-  return {choice: {text: typeof c.text === "function" ? c.text(K) : c.text, kind: "diplomacy", hist: 0, opts: c.opts.map(o => [o.label, () => o.run(K), o.gate])}};
+  const ol = typeof c.opts === "function" ? c.opts(K) : c.opts;
+  return {choice: {cid: c.id, text: typeof c.text === "function" ? c.text(K) : c.text, kind: "diplomacy", hist: 0, opts: ol.map(o => [o.label, () => o.run(K), o.gate])}};
 }
 function rollEvent() {
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) { const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82); if (mc) return mc; }
@@ -1100,6 +1123,7 @@ function rollEvent() {
         G.lastEv = G.turn;
         if (rg.note || rel === "news") return {note: (rel === "news" ? "News arrives from afar - " : "") + (rg.note || rg.text)};
         return {choice: {
+          cid: rg.id,
           text: rg.text, kind: "diplomacy", hist: 0,
           opts: [
             [rg.yes, () => { G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0))); return rg.result; }],
@@ -1114,6 +1138,7 @@ function rollEvent() {
     G.dipDone = (G.dipDone || []).concat(dip.id); G.lastEv = G.turn;
     const dg = DIPLO_GATES[dip.id] || {}, sf = dg.soft, short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
     return {choice: {
+      cid: dip.id,
       text: dip.text, kind: "diplomacy", hist: 0,
       opts: [
         [dip.yes + (short ? " (costs " + sf.c + " money more: " + STAT_NAME[sf.k] + " below " + statLim(sf.k, sf.n) + ")" : ""), () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); if (short) { G.gold -= sf.c; return dip.result + " The extra cost is paid (-" + sf.c + " money)."; } return dip.result; }, dg.strict],
@@ -1417,6 +1442,7 @@ function memoryCue(pend) {
 function choose(i) {
   const pend = G.pending, o = pend && pend.opts[i];
   if (!o || gateReason(o)) return false;
+  if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
   if (pend && !pend.exp && pend.hist != null && pend.hist >= 0) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course");
   G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null;
   return true;
