@@ -927,7 +927,12 @@ function drawGame() {
     const d = hexDot(x, y, cr * 0.7, "none");
     d.setAttribute("stroke", "#202b29"); d.setAttribute("stroke-width", 1.2 * uw);
     gameLayer.appendChild(d);
-    const lb = hexText(x, y + cr * 2.4, m[0], fs, "#202b29");
+    placed.push([x - cr, y - cr, x + cr, y + cr]);
+    let yy = 0;
+    if (labelFits(x, y + cr * 2.4, m[0], fs)) yy = y + cr * 2.4;
+    else if (labelFits(x, y - cr * 2.4, m[0], fs)) yy = y - cr * 2.4;
+    if (!yy) continue;
+    const lb = hexText(x, yy, m[0], fs, "#202b29");
     lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb";
     lb.style.strokeWidth = (2.6 * uw) + "px"; lb.style.fontWeight = "700";
     gameLayer.appendChild(lb);
@@ -1162,7 +1167,26 @@ const SHOCKS = [
 ];
 // Documented places marked on the map once their date passes; no realm of their own.
 const MARKS = [
-  ["Merauke", [140.4, -8.5], dateT(1902, 2, 12)]
+  ["Malacca 1512", [102.25, 2.19], dateT(1512, 1, 1)],
+  ["Ternate 1522", [127.38, 0.79], dateT(1522, 1, 1)],
+  ["Solor 1566", [123.0, -8.49], dateT(1566, 1, 1)],
+  ["Ambon 1605", [128.18, -3.65], dateT(1605, 1, 1)],
+  ["Banda 1611", [129.9, -4.52], dateT(1611, 1, 1)],
+  ["Batavia 1619", [106.81, -6.13], dateT(1619, 5, 30)],
+  ["Lifau 1640", [124.35, -9.23], dateT(1640, 1, 1)],
+  ["Kupang 1653", [123.6, -10.18], dateT(1653, 1, 1)],
+  ["Manado 1658", [124.84, 1.49], dateT(1658, 1, 1)],
+  ["Padang 1663", [100.35, -0.95], dateT(1663, 1, 1)],
+  ["Makassar 1667", [119.41, -5.13], dateT(1667, 1, 1)],
+  ["Banten 1681", [106.15, -6.03], dateT(1681, 1, 1)],
+  ["Bengkulu 1714", [102.26, -3.80], dateT(1714, 1, 1)],
+  ["Yogyakarta 1760", [110.37, -7.80], dateT(1760, 1, 1)],
+  ["Banjarmasin 1787", [114.59, -3.32], dateT(1787, 1, 1)],
+  ["Triton Bay 1828", [133.7, -3.64], dateT(1828, 8, 24)],
+  ["Manokwari 1898", [134.06, -0.86], dateT(1898, 11, 8)],
+  ["Fakfak 1898", [132.3, -2.93], dateT(1898, 12, 1)],
+  ["Merauke 1902", [140.4, -8.5], dateT(1902, 2, 12)],
+  ["Hollandia 1910", [140.7, -2.53], dateT(1910, 3, 7)]
 ];
 const SOVEREIGNTY = dateT(1949, 12, 27);
 function baseStep() {
