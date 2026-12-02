@@ -785,6 +785,23 @@ function budgetShift() {
   B[a] -= 10; B[b] += 10;
   return "The court's needs shift the budget: " + BUDGET_NAMES[b] + " +10%, " + BUDGET_NAMES[a] + " -10%.";
 }
+// Gold target band for the budget: design judgment from each realm's documented emphasis, sources on Details.
+const BUDGET_HIST = {
+  "Srivijaya": {pros: 30, mil: 30, sci: 20, keep: 20},
+  "Medang": {pros: 45, mil: 15, sci: 15, keep: 25},
+  "Majapahit": {pros: 30, mil: 35, sci: 10, keep: 25},
+  "Bali": {pros: 50, mil: 10, sci: 15, keep: 25},
+  "Gowa": {pros: 30, mil: 35, sci: 10, keep: 25},
+  "Ternate": {pros: 30, mil: 25, sci: 5, keep: 40},
+  "Pasai": {pros: 35, mil: 20, sci: 25, keep: 20},
+  colonial: {pros: 40, mil: 10, sci: 20, keep: 30}
+};
+function budgetTarget() {
+  if (!fateFull()) return null;
+  if (G.era === "early") return BUDGET_HIST[KINGDOMS[G.k].name] || null;
+  if (G.era === "colonial") return BUDGET_HIST.colonial;
+  return null;
+}
 function budgetBar() {
   const KEYS = [["pros", "Prosperity", "#1b6e34"], ["mil", "Military", "#b3261e"], ["sci", "Science", "#1f4fc4"], ["keep", "Kept", "#7a4f00"]];
   const wrap = document.createElement("div");
@@ -845,7 +862,15 @@ function budgetBar() {
     });
   });
   paint();
-  wrap.appendChild(track); wrap.appendChild(leg); wrap.appendChild(fb);
+  wrap.appendChild(track);
+  const tg = budgetTarget();
+  if (tg) {
+    const band = document.createElement("div");
+    band.style.cssText = "display:flex;height:12px;margin-top:4px;border:3px solid #d4a017;border-radius:8px;overflow:hidden;box-sizing:content-box";
+    KEYS.forEach((k, i) => { const d = document.createElement("div"); d.style.cssText = "background:" + k[2] + ";opacity:.55;width:" + tg[k[0]] + "%" + (i ? ";border-left:2px solid #d4a017" : ""); band.appendChild(d); });
+    wrap.appendChild(band);
+  }
+  wrap.appendChild(leg); wrap.appendChild(fb);
   return wrap;
 }
 function legacyYear(turn) {
