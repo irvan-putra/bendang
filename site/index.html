@@ -1025,6 +1025,27 @@ function sinksNow() {
   return {up: up, tribute: tribute};
 }
 // Before the modern era the budget is fixed (a design setting, labeled on Details): no document gives early realms a spending split.
+// Colonial resource cards, once per colonial phase (design-setting numbers, labeled on Details; policies from the sources on Details).
+const CCARDS = [
+  [1602, "c1602", "deliver", "1602: the Dutch East India Company is chartered and claims the right to buy the realm's produce on its own terms. The court must decide how much goes to the company's ships.", ["java", "maluku", "sumatra", "sulawesi"]],
+  [1830, "c1830", "deliver", "1830: the Cultivation System asks the villages to grow export crops or give labor for the colonial treasury. The court must decide how much of the harvest goes to the colonial order.", ["java"]],
+  [1901, "c1901", "schools", "1901: the Dutch queen's speech names irrigation, education and emigration as the colony's duties. The court must decide whether to press for them."]
+];
+function colonialCard(kind) {
+  const K = KINGDOMS[G.k], clove = K.name === "Ternate & Tidore";
+  if (kind === "deliver") return {
+    text: null, opts: [
+      ["Encourage the deliveries", () => { G.gold += 8; G.unrest = Math.min(100, (G.unrest || 0) + 2); return "The deliveries go out (+8 money); unrest rises (+2)."; }],
+      ["Hold back part of the harvest", () => { G.food += 4; G.gold = Math.max(0, G.gold - 3); return "Part of the harvest stays home (+4 food); the court's income falls (-3 money)."; }]]};
+  if (kind === "food") return {
+    text: "The villages ask whether the fields should feed the villages or the ships.", opts: [
+      ["Encourage the village fields", () => { G.food += 6; G.gold = Math.max(0, G.gold - 4); return "The village fields come first (+6 food); the court's income falls (-4 money)."; }],
+      ["Favor the export fields", () => { G.gold += 6; G.food = Math.max(0, G.food - 3); return "The export fields come first (+6 money); the stores run thinner (-3 food)."; }]]};
+  return {
+    text: null, opts: [
+      ["Encourage the schools and irrigation", () => { G.tech += 6; G.happy = Math.min(100, G.happy + 2); G.gold = Math.max(0, G.gold - 8); return "Schools and canals are built (+6 tech, +2 happy); the cost falls on the treasury (-8 money)."; }],
+      ["Leave it to the colonial office", () => { G.gold += 4; G.happy = Math.max(0, G.happy - 1); return "The colonial office decides (+4 money); the towns feel left out (-1 happy)."; }]]};
+}
 const FIXED_BUDGET = {pros: 30, mil: 20, sci: 20, keep: 30};
 function budgetNow() {
   if (G.era !== "modern") return FIXED_BUDGET;
@@ -1230,7 +1251,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.146";
+const VERSION = "v0.9.147";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1646,6 +1667,18 @@ function endTurn() {
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const L of (KINGDOMS[G.k].late || [])) if (t0 < L.y && G.t >= L.y && !G.cities.some(c => c.name === L.name)) { const st = KINGDOMS[G.k].sites[L.name]; G.cities.push({hex: (Array.isArray(st) || st == null ? KINGDOMS[G.k].hex : st), name: L.name, pop: 1}); G.exNote = (G.exNote ? G.exNote + " " : "") + L.text; }
   for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; }
+  if (G.era === "colonial" && !G.policyCard) {
+    const rgn = KINGDOMS[G.k].region;
+    const dueC = CCARDS.filter(c => G.t >= c[0] && !(G.ccDone || []).includes(c[1]));
+    G.ccDone = (G.ccDone || []).concat(dueC.map(x => x[1]));
+    const c = dueC.filter(x => !x[4] || x[4].includes(rgn)).pop();
+    if (c) {
+      const cl = KINGDOMS[G.k].name === "Ternate & Tidore", card = colonialCard(c[2]);
+      card.text = cl && c[2] === "deliver" ? c[3].replace("the realm's produce", "the clove harvest").replace("how much goes to the company's ships", "how many cloves go to the company's ships") : c[3];
+      if (c[2] === "deliver") G.ccFood = true;
+      G.policyCard = card;
+    } else if (G.ccFood) { G.ccFood = false; G.policyCard = colonialCard("food"); }
+  }
   if (G.era === "modern" && t0 < 1970 && G.t >= 1970 && !G.famPlanOffered) { G.famPlanOffered = true; G.policyCard = {
     text: "29 Jun 1970: by presidential decree the government forms the National Family Planning Coordinating Board. Through the 1970s its program spreads across the islands, urging smaller families.",
     opts: [["Encourage the program", () => { G.famPlan = true; G.happy = Math.min(100, G.happy + 2); return "The program takes root: families grow smaller and mothers stay healthier. Towns grow more slowly." }],
