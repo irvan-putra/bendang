@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "pa1345", realm: "Pasai", y: 1345, w: 60, kind: "economy",
+   text: "In 1345 the Moroccan traveller Ibn Battuta stays about two weeks in Samudera as the guest of the sultan, al-Malik al-Zahir, and writes of his piety.",
+   opts: [
+    {label: "Host him at court (-5 food)", run: () => { G.food = Math.max(0, G.food - 5); G.happy = Math.min(100, G.happy + 3); return "The guest is feasted at court: -5 food, +3 happy."; }, gate: {food: 5}},
+    {label: "Give him a short stay (-2 food)", run: () => { G.food = Math.max(0, G.food - 2); G.happy = Math.min(100, G.happy + 1); return "A short stay: -2 food, +1 happy."; }}
+   ]},
+
   {id: "ku_cattle", realm: "Kutai", y: 500, w: 400, kind: "economy",
    text: "A Yupa stone records that Mulawarman gave 20,000 cattle to the brahmins at the sacred ground of Waprakeswara, and the pillar was set up to mark the gift.",
    opts: [
