@@ -678,6 +678,16 @@ function dateT(y, m, d) { return y + (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1))
 const FOCUS = [{a: dateT(1945, 8, 15), b: dateT(1945, 8, 17), step: DAY,
   notes: [[dateT(1945, 8, 15), "15 Aug 1945: Japan's emperor announces the surrender by radio, at noon Tokyo time."],
           [dateT(1945, 8, 17), "17 Aug 1945: Sukarno and Hatta read the proclamation of independence in Jakarta, at about 10:00 in the morning. This is a documented fact, not a choice."]]}];
+// Documented dated events from outside the realm. Facts only; sources on the Details page.
+const EXT_NOTES = [
+  [dateT(1942, 3, 8), "8 Mar 1942: the Dutch East Indies government surrenders to Japan at Kalijati; the Japanese occupation begins (the campaign ran from 11 Jan to 9 Mar 1942)."],
+  [dateT(1945, 11, 10), "10 Nov 1945: the Battle of Surabaya, between Indonesian fighters and British forces, reaches its famous day (it ran 27 Oct to 2 Dec 1945). Remembered as Heroes Day."],
+  [dateT(1946, 11, 15), "15 Nov 1946: the Linggadjati Agreement: the Dutch recognise the Republic as holding de facto authority in Java, Madura and Sumatra."],
+  [dateT(1948, 1, 17), "17 Jan 1948: the Renville Agreement, a ceasefire brokered by the United Nations, is signed on the USS Renville in Jakarta Bay."],
+  [dateT(1949, 5, 7), "7 May 1949: the Roem-Van Roijen Agreement is reached in Jakarta, preparing the way for the transfer of sovereignty."],
+  [dateT(1949, 11, 2), "2 Nov 1949: the Round Table Conference in The Hague (23 Aug to 2 Nov 1949) ends with the agreement to transfer sovereignty."]
+];
+const SOVEREIGNTY = dateT(1949, 12, 27);
 function baseStep() {
   if (G.era === "colonial") return 2.64;
   if (G.era === "war") return 0.25;
@@ -974,6 +984,7 @@ function endTurn() {
   if (G.expCd > 0) G.expCd--;
   const sn = stepNow(), t0 = G.t;
   G.t += sn.step; G.zoom = sn.zoom;
+  for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   G.turn++;
   const H = G.hid;
@@ -994,12 +1005,14 @@ function endTurn() {
     G.gold = Math.max(0, G.gold - 2);
     G.happy = Math.max(0, G.happy - 0.5);
     G.warTurns += sn.step / 0.25;
-    if (G.warTurns > 24) { resolveWar(false); G.exNote = "The war drags on too long and collapses. Pressure will build again."; }
   }
-  if (G.t >= 1950 && G.era !== "modern") {
-    if (G.era === "war") { const w = G.str + G.happy >= 90; resolveWar(w); G.exNote = w ? "Independence is won. The realm stands as Indonesia - the modern era begins." : "The struggle fails as the world changes around it. The modern era begins regardless."; G.era = "modern"; }
-    else { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
+  if (G.era === "war" && G.war && !G.war.sov && t0 < SOVEREIGNTY && G.t >= SOVEREIGNTY) {
+    G.war.sov = true;
+    const won = (G.war.won || 0), lost = (G.war.lost || 0);
+    if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the realm: it stands as Indonesia, and the modern era begins."; G.era = "modern"; }
+    else { G.drift = Math.min(100, G.drift + 60); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: in documented history the Netherlands transfers sovereignty today. Here the struggle has not carried the realm, so the war goes on in another timeline."; }
   }
+  if (G.era === "colonial" && G.t >= 1950) { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
   if (G.exp && G.turn >= G.exp.due) {
     const e = G.exp; G.exp = null; G.expCd = 6;
     if (Math.random() < 0.15) {
@@ -1038,6 +1051,15 @@ const RESIST = [
   {id: "pattimura", y0: 1817, y1: 1817, name: "Pattimura and the Saparua rising", where: "Saparua and the Ambon islands",
    text: "Maluku, 1817: forced labour, land taxes and the destruction of spice trees weigh on Ambon and the Lease islands, and former British-service soldiers were pressed into the colonial army. Thomas Matulessy, called Pattimura, is chosen war leader on 9 May.",
    outcome: "Documented: the attack on Fort Duurstede on Saparua came on 15 May 1817. Matulessy was arrested on 12 November 1817 and hanged with four others at Fort Nieuw Victoria, Ambon, on 16 December 1817. He was named a national hero in 1973, a later official recognition."},
+  {id: "bu", y0: 1908, y1: 1908, name: "Budi Utomo", where: "the new society",
+   text: "Java, 20 May 1908: Budi Utomo, an early native nationalist society, is founded in the Dutch East Indies.",
+   outcome: "Documented: it was dissolved on 25 December 1935 and succeeded by Parindra."},
+  {id: "ip", y0: 1912, y1: 1912, name: "Indische Partij", where: "the new party",
+   text: "25 December 1912: Ernest Douwes Dekker, Tjipto Mangoenkoesoemo and Soewardi Soerjaningrat found the Indische Partij, a political party for the Indies.",
+   outcome: "Documented: it was dissolved in 1913."},
+  {id: "yp", y0: 1928, y1: 1928, name: "Youth Pledge", where: "the youth congress",
+   text: "28 October 1928: the Second Youth Congress ends with the Youth Pledge, which defined the identity of Indonesians.",
+   outcome: "Documented: it is remembered as a main milestone of the independence movement."},
   {id: "java", y0: 1825, y1: 1830, name: "Java War", where: "Central and East Java",
    text: "Central Java, July 1825: Prince Diponegoro leads a rising across Central and East Java against Dutch rule and the court's ties to it.",
    outcome: "Documented: it ran from 20 July 1825 to 28 March 1830. Diponegoro was arrested at Magelang during talks under a flag of truce, and exiled to Sulawesi. Losses were very heavy, and sources give widely different figures."},
@@ -1053,7 +1075,7 @@ const RESIST_FX = {
 };
 function resistCard() {
   if (G.era !== "colonial" || G.war) return null;
-  const c = RESIST.find(r => G.t >= r.y0 && G.t <= r.y1 + 15 && !G.seenCards.includes(r.id));
+  const c = RESIST.find(r => G.t >= r.y0 && G.t <= r.y1 + 30 && !G.seenCards.includes(r.id));
   if (!c) return null;
   G.seenCards.push(c.id);
   const fx = (k, extra) => {
@@ -1101,9 +1123,11 @@ function rollEvent() {
     const st = steps[G.war.step % steps.length];
     const finish = () => {
       if (G.war.step < 3) return "";
-      const win = G.war.score >= 2;
-      resolveWar(win);
-      return win ? " Independence is won - the realm stands as Indonesia, and the modern era begins." : " The rising is put down - this time.";
+      const roundWon = G.war.score >= 2;
+      if (roundWon) G.war.won = (G.war.won || 0) + 1; else G.war.lost = (G.war.lost || 0) + 1;
+      if (roundWon && G.war.sov) { resolveWar(true); return " The round is won: independence at last. The realm stands as Indonesia, and the modern era begins."; }
+      G.war.step = 0; G.war.score = 0;
+      return " The round closes; the war goes on.";
     };
     return {choice: {
       text: "Independence war, " + st.front + " front: " + st.text,
