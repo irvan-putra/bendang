@@ -1445,7 +1445,7 @@ function rollEvent() {
       opts.push(["Let it pass", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
       const hypoNote = "";
       return {choice: {
-        exp: true, expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
+        exp: true, hist: (settleT || offT) ? 0 : -1, expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
         text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some years." + hypoNote : ""),
         opts: opts
       }};
