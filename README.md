@@ -6,7 +6,7 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 **Play: https://vanipy.com/bendang/** · Details and roadmap: https://vanipy.com/bendang/details/
 
-![The realm picker: nine realm lines at their historical sites](docs/realm-picker.png)
+![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
 
 ## License
 
