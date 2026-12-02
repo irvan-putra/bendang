@@ -511,7 +511,7 @@ function worldMapEl(w) {
     if (best.dist > 13) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", px); ln.setAttribute("y1", py); ln.setAttribute("x2", Math.max(b.x0, Math.min(b.x1, px))); ln.setAttribute("y2", b.y1 - 4 * K); ln.style.cssText = "stroke:#202b29;stroke-width:" + 0.5 * K; svg.appendChild(ln); }
   }
   d.appendChild(svg);
-  if (w.routes && w.routes.length) { const lg = document.createElement("div"); lg.style.cssText = "font-size:12px;margin-top:4px"; lg.innerHTML = w.routes.map(r => '<span style="color:' + r.col + ';font-weight:600">\u2504 ' + r.n + "</span>").join(" &nbsp; "); d.appendChild(lg); }
+  if (w.routes && w.routes.length) { const lg = document.createElement("div"); lg.style.cssText = "font-size:12px;margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 14px"; lg.innerHTML = w.routes.map(r => '<span style="color:' + r.col + ';font-weight:600;white-space:nowrap">\u2504\u00a0' + r.n.replace(/ /g, "\u00a0") + "</span>").join(" "); d.appendChild(lg); }
   return d;
 }
 // design settings (unverified): how decisions and settlements move Fate drift
