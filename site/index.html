@@ -776,7 +776,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.180";
+const VERSION = "v0.9.181";
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
 Object.assign(UI, {
   version: VERSION,
@@ -930,6 +930,7 @@ function gameBar() {
       const tr = document.createElement("div"); tr.style.cssText = "color:#555;font-size:12.5px"; tr.textContent = TRAITS[k.name]; row.appendChild(tr);
       tl.appendChild(row);
     });
+    const fs = document.createElement("div"); fs.style.cssText = "width:100%;flex:0 0 100%;margin-top:6px;font-size:12.5px;color:#555"; fs.textContent = "Every realm starts with a small treasury: 20 for each starting settlement."; tl.appendChild(fs);
     bar.appendChild(tl);
     return;
   }

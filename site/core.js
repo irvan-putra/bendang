@@ -556,12 +556,14 @@ function fmtPop(pop) {
   if (G.t < 1800) return "~" + (Math.round(v / 500) * 500).toLocaleString("en-US");
   return (v >= 100000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100).toLocaleString("en-US");
 }
+// Fair start (design setting, Details): every realm starts with the same treasury per starting settlement.
+const START_STOCK_PER_TOWN = 20;
 function startGame(i) {
   G.on = true; G.arr = null; G.k = i; G.turn = 1;
   const KI = KINGDOMS[i], caps = KI.caps || [KI.cap];
   G.cities = caps.map(nm => { const st = KI.sites[nm]; return {hex: (Array.isArray(st) || st == null ? KI.hex : st), name: nm, pop: 1}; });
   G.units = []; G.seatN = null;
-  G.food = 0; G.prod = 0; G.gold = 0;
+  G.food = 0; G.prod = 0; G.gold = START_STOCK_PER_TOWN * G.cities.length;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0; G.inh = {}; G.inhNow = "";
   G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
