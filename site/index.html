@@ -524,7 +524,7 @@ function gameBar() {
   }
   const K = KINGDOMS[G.k];
   const y = yields();
-  document.getElementById("statstrip").innerHTML = "<strong>" + K.name + "</strong> · turn " + G.turn + " · " + Math.max(0, 250 - G.turn) + " to the modern era · " + G.cities.map(c => c.name + " " + c.pop).join(", ") + "<br>" + G.food + " food · " + G.prod + " prod · " + G.gold + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ")";
+  document.getElementById("statstrip").innerHTML = "<strong>" + K.name + "</strong> · turn " + G.turn + " · " + Math.max(0, 250 - G.turn) + " to the modern era · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + G.gold + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ")";
   let html = "";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
