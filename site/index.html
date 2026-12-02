@@ -889,7 +889,7 @@ function budgetShift() {
   if (!from.length) return "";
   const a = from[Math.floor(Math.random() * from.length)], rest = keys.filter(k => k !== a), b = rest[Math.floor(Math.random() * rest.length)];
   B[a] -= 10; B[b] += 10;
-  return "The court's needs shift the budget: " + BUDGET_NAMES[b] + " +10%, " + BUDGET_NAMES[a] + " -10%.";
+  return {up: b, down: a};
 }
 // Gold target band for the budget: design judgment from each realm's documented emphasis, sources on Details.
 const BUDGET_HIST = {
@@ -1139,7 +1139,7 @@ function bigNum(v, compact) {
 function fmtMoney(n, compact) {
   const k = eraKey(), v = n * MONEYK[k], b = bigNum(v, compact);
   if (k === "early") return compact ? b : b + " treasury units";
-  if (k === "colonial") return "\u0192" + b;
+  if (k === "colonial") return compact ? "fl " + b : b + " guilders";
   if (k === "modern") return "Rp " + b;
   return compact ? b : b + (k === "japan" ? " Japanese money" : " ORI");
 }
@@ -1424,7 +1424,7 @@ function endTurn() {
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   G.turn++;
-  { const bs = budgetShift(); if (bs) G.exNote = (G.exNote ? G.exNote + " " : "") + bs; }
+  { const bs = budgetShift(); if (bs) (G.shifts = G.shifts || []).push(bs); }
   const H = G.hid;
   H.grievance = Math.min(100, Math.max(0, H.grievance + (G.happy < 40 ? 0.4 : 0) + (G.era === "colonial" ? G.pressure / 300 : 0) + 0.05 * (G.hid.passed || 0) - (G.happy > 60 ? 0.2 : 0)));
   H.attn = Math.min(100, Math.max(0, H.attn + G.tech / 400 + (G.exp ? 0.05 : 0) + (G.era === "colonial" ? 0.1 : 0) - 0.05));
@@ -1706,7 +1706,7 @@ function rollEvent() {
   return typeof pick === "function" ? {note: pick()} : pick;
 }
 function skipAhead() {
-  const grew = new Map(), notes = [];
+  const grew = new Map(); let notes = []; G.shifts = [];
   let n = 0;
   while (n < 200) {
     G.exNote = "";
@@ -1722,8 +1722,22 @@ function skipAhead() {
     }
     if (G.zoom) break;
   }
-  const parts = [...grew].map(([name, pop]) => name + " grew to about " + fmtPop(pop) + " people.");
-  G.note = parts.concat(notes).join(" ") || "Time passes quietly.";
+  const stripT = p => fmtPop(p).replace(/^~/, "");
+  const lines = [];
+  if (grew.size === 1) { const [nm, pp] = [...grew.entries()][0]; lines.push(nm + " grew to about " + stripT(pp) + " people."); }
+  else if (grew.size > 1) {
+    const ents = [...grew.entries()], names = ents.map(e => e[0]), nums = ents.map(e => +stripT(e[1]).replace(/[^0-9]/g, ""));
+    const lo = Math.min(...nums).toLocaleString("en-US"), hi = Math.max(...nums).toLocaleString("en-US");
+    lines.push(names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + " grew to about " + (lo === hi ? lo : lo + " to " + hi) + " people.");
+  }
+  if (notes.length > 6) notes = notes.slice(notes.length - 6);
+  for (const t of notes) lines.push(t);
+  const net = {};
+  for (const s of (G.shifts || [])) { net[s.up] = (net[s.up] || 0) + 10; net[s.down] = (net[s.down] || 0) - 10; }
+  const nz = Object.entries(net).filter(([k, v]) => v);
+  if (nz.length) lines.push("The court's needs shifted the budget over these years: net " + nz.map(([k, v]) => BUDGET_NAMES[k] + " " + (v > 0 ? "+" + v : v) + "%").join(", ") + ".");
+  else if ((G.shifts || []).length) lines.push("The court's needs shifted the budget back and forth, with no net change.");
+  G.note = lines.join(" ") || "Time passes quietly.";
   try { ensureVisible(); } catch (_) {}
   drawGame(); gameBar();
 }
