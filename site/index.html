@@ -205,6 +205,7 @@ function onResize() {
   if (narrow !== wasNarrow) { wasNarrow = narrow; defaultView(); }
   applyVB();
 }
+if (window.ResizeObserver) new ResizeObserver(onResize).observe(mapBox);
 window.addEventListener("resize", onResize);
 window.addEventListener("load", onResize);
 onResize();
