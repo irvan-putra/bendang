@@ -1275,7 +1275,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "The best-documented early realms: each line starts at its earliest realm, and later realms join it by documented succession: Kediri, Singhasari, Majapahit and Demak carry on the Medang line, Aceh carries on Pasai's, Banten carries on Pajajaran's. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| and |Medang| are the great early empires, |Bali|'s Warmadewa line is Medang's contemporary, |Pasai| was the first Islamic sultanate, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "The best-documented early realms: each line starts at its earliest realm, and later realms join it by documented succession. |Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| and |Ternate & Tidore| are the spice kingdoms - two rival sultanates sharing the clove islands - |Pajajaran| holds West Java, its line carrying on as Banten, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
