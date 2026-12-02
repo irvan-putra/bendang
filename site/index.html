@@ -1215,7 +1215,7 @@ function gameBar() {
       const o = G.pending.opts[i];
       const b = document.createElement("button");
       b.type = "button"; b.className = "primary"; b.textContent = realText(o[0]); b.style.background = col; b.style.borderColor = col; if (G.pending.hist === i && fateFull()) { b.style.border = "3px solid #d4a017"; b.style.boxShadow = "0 0 0 2px #f3d675"; }
-      b.addEventListener("click", () => { const pend = G.pending; if (pend && pend.hist != null && pend.hist >= 0) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course"); G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null; gameBar(); });
+      b.addEventListener("click", () => { const pend = G.pending; if (pend && !pend.exp && pend.hist != null && pend.hist >= 0) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course"); G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null; gameBar(); });
       bar.appendChild(b);
     });
     if (G.pending.world && G.pending.world.dests.length) {
@@ -1442,7 +1442,7 @@ function endTurn() {
   if (G.era === "colonial" && G.t >= 1950) { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
   if (G.exp && G.exp.dueT == null) G.exp.dueT = G.t + Math.max(0, (G.exp.due || G.turn) - G.turn) * baseStep();
   if (G.exp && G.t >= G.exp.dueT) {
-    const e = G.exp; G.exp = null; G.expCd = 6;
+    const e = G.exp; G.exp = null; G.expCd = 8;
     if (Math.random() < 0.15) {
       G.gold += Math.round(e.pay / 2);
       G.exNote = "The expedition met storms and came home early with half the goods: +" + Math.round(e.pay / 2) + " money.";
@@ -1561,7 +1561,7 @@ function rollEvent() {
       ]
     }};
   }
-  if (G.era !== "war" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= 4 && Math.random() < 0.45) {
+  if (G.era !== "war" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= 6 && Math.random() < 0.25) {
     const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
     const voy = VOYAGES[K.name] || [];
     const opts = [];
@@ -1595,7 +1595,7 @@ function rollEvent() {
     }]);
     if (opts.length) {
       G.lastEv = G.turn;
-      opts.push(["Let it pass", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
+      opts.push(["Let it pass", () => { G.expCd = 10; return "The expedition is called off for now."; }]);
       const hypoNote = "";
       return {choice: {
         exp: true, hist: (settleT || offT) ? 0 : voy.findIndex(v => v.doc), expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
@@ -1604,7 +1604,7 @@ function rollEvent() {
       }};
     }
   }
-  if (Math.random() > 0.10) return null;
+  if (Math.random() > 0.05) return null;
   G.lastEv = G.turn;
   const pool = [
     () => { G.gold += 12; return "A merchant ship docks: +12 money."; },
