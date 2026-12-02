@@ -6,6 +6,7 @@
 <div id="map"><div id="statstrip"></div></div>
 <div class="gamebar" id="gamebar"></div>
 </div>
+<p id="glegend" style="display:none;font:11px/1.9 system-ui,sans-serif;color:#4d5a55;margin:12px 0 0"></p>
 <p style="font:11px/1.4 system-ui,sans-serif;color:#7d877f;margin:14px 0 0">Built with AI assistance. Not everything by Irvan.</p>
 </main>
 <script>
@@ -669,7 +670,15 @@ function fitStrip(full, core) {
   if (over()) { el.style.fontSize = ""; f = base; el.innerHTML = mk(core); while (over() && f > base * 0.7) { f -= 0.5; el.style.fontSize = f + "px"; } }
 }
 let headLine = "";
+function fillLegend() {
+  const el = document.getElementById("glegend");
+  if (!el || el.dataset.ok) return;
+  const it = [["happy", "happiness"], ["str", "strength"], ["tech", "tech"], ["unrest", "unrest"], ["food", "food"], ["prod", "production"], ["money", "money"], ["alt", "alternative timeline"]];
+  el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" + ICON[x[0]] + " " + x[1] + "</span>").join(" ");
+  el.style.display = "block"; el.dataset.ok = "1";
+}
 function gameBar() {
+  fillLegend();
   const bar = document.getElementById("gamebar");
   if (!G.on) {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
@@ -875,6 +884,7 @@ function endGame() {
   G.on = false; G.pending = null;
   try { localStorage.removeItem("bendang-save"); } catch (_) {}
   document.getElementById("statstrip").innerHTML = "";
+  { const lg = document.getElementById("glegend"); if (lg) { lg.style.display = "none"; delete lg.dataset.ok; } }
   document.body.classList.remove("playing");
   vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2; applyVB();
   applyView();
