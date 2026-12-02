@@ -358,6 +358,7 @@ function normalizeG() {
   if (G.exp === undefined) G.exp = null;
   if (typeof G.expCd !== "number") G.expCd = 0;
   if (!G.era) G.era = "early";
+  if (G.alt === undefined) G.alt = false;
   if (!G.builds) G.builds = {granary: 0, market: 0, fort: 0};
   if (typeof G.pressure !== "number") G.pressure = 0;
   if (typeof G.unrest !== "number") G.unrest = 0;
@@ -659,7 +660,7 @@ function gameBar() {
     : G.era === "colonial" ? "colonial age · pressure " + Math.round(G.pressure)
     : G.era === "war" ? "independence war" : "modern era";
   const rname = G.era === "modern" ? "Indonesia" : K.name;
-  document.getElementById("statstrip").innerHTML = "<strong>" + rname + "</strong> · turn " + G.turn + " · " + phase + " · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech) + (G.unrest > 0 && (G.era === "colonial" || G.era === "war") ? " · unrest " + Math.round(G.unrest) : "");
+  document.getElementById("statstrip").innerHTML = "<strong>" + rname + "</strong> · turn " + G.turn + " · " + phase + (G.alt ? " · alternative timeline" : "") + " · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech) + (G.unrest > 0 && (G.era === "colonial" || G.era === "war") ? " · unrest " + Math.round(G.unrest) : "");
   let html = "";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
@@ -821,7 +822,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
-  G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
+  G.alt = false; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
@@ -880,7 +881,7 @@ function endTurn() {
       G.exNote = "The expedition met storms and came home early with half the goods: +" + Math.round(e.pay / 2) + " money.";
     } else {
       G.gold += e.pay; G.happy = Math.min(100, G.happy + 2);
-      G.exNote = "The expedition returned: +" + e.pay + " money" + (e.hypo ? " (a hypothesized voyage - unverified)" : "") + ".";
+      G.exNote = "The expedition returned: +" + e.pay + " money" + "" + ".";
     }
   }
   const founded = [];
@@ -959,15 +960,16 @@ function rollEvent() {
       G.cities.push({hex: null, name: offT, pop: 1});
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
     }]);
-    for (const v of voy) opts.push(["Send " + v.name + (v.hypo ? " (hypothesized, unverified)" : ""), () => {
+    for (const v of voy) opts.push(["Send " + v.name + "", () => {
       const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
       G.exp = {type: "trade", name: v.name, due: G.turn + v.turns, pay: pay, hypo: !!v.hypo};
-      return "The expedition sails: " + v.name + (v.hypo ? " (hypothesized, unverified)" : "") + ". Expected back in about " + v.turns + " turns.";
+      if (v.hypo) G.alt = true;
+      return "The expedition sails: " + v.name + "" + ". Expected back in about " + v.turns + " turns.";
     }]);
     if (opts.length) {
       G.lastEv = G.turn;
       opts.push(["Not now", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
-      const hypoNote = voy.some(v => v.hypo) ? " One voyage is hypothesized, not documented, and is labeled as such." : "";
+      const hypoNote = "";
       return {choice: {
         text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some turns." + hypoNote : ""),
         opts: opts
