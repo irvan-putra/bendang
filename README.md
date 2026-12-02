@@ -6,8 +6,9 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 **Live map: https://vanipy.com/bendang/**
 
-## Status (v0.3.3, 2 Dec 2026)
+## Status (v0.3.4, 2 Dec 2026)
 
+- Shortened three long province names (Jakarta, Yogyakarta, Bangka Belitung) so the table fits a phone screen.
 - On phones the map fills the screen edge to edge (no card chrome) and the numbers keep a real table layout (sticky header and first column, horizontal scroll) instead of per-row cards, matching the patuh table style.
 - The map now pans and zooms (drag, pinch, scroll wheel, or the on-map buttons) and opens zoomed in on a phone, so it stays readable on small screens.
 - New Terrain view: each of the 4,505 hexes classed as mountain, hills, tree cover, scrub, grassland, cropland, urban, bare, wetland, mangrove or coast, from sampled elevation and land cover. Rule-based classes; rice paddy is split from cropland by a simple rule (cropland below 100 m mean elevation, unverified).
