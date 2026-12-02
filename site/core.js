@@ -251,6 +251,11 @@ function statLim(k, n) {
 }
 function gateReason(o) {
   const g = o && o[2]; if (!g) return null;
+  if (g.any) {
+    let ok = false; for (const k in g.any) if (Math.round(G[k] || 0) >= g.any[k]) ok = true;
+    if (!ok) return "Not available: needs " + Object.keys(g.any).map(k => statLim(k, g.any[k])).join(" or ");
+    return null;
+  }
   for (const k in g) if (Math.round(G[k] || 0) < g[k]) return "Not available: " + STAT_NAME[k] + " below " + statLim(k, g[k]);
   return null;
 }
@@ -703,7 +708,7 @@ function endTurn() {
            ["Leave families to decide", () => { G.happy = Math.max(0, G.happy - 3); G.food += 3; return "The program goes on without the court's push: the towns keep growing and the stores swell (+3 food), but they crowd (-3 happy)."; }]]
   }; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
-  for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1]) && !noteSkip(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + noteVariant(n[1]); }
+  for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1]) && !noteSkip(n[1])) { if (!G.fateCard && fateDue()) { G.fateCard = fateStirs(n); continue; } (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + noteVariant(n[1]); }
   { const SC = KINGDOMS[G.k].succ || []; const ni = (G.succN == null ? -1 : G.succN) + 1; const nxt = SC[ni]; if (nxt && G.t >= nxt.y && (G.succN != null || nxt.mid)) { G.succN = ni; G.exNote = (G.exNote ? G.exNote + " " : "") + nxt.text; } }
   G.turn++;
   { const bs = budgetShift(); if (bs) (G.shifts = G.shifts || []).push(bs); }
@@ -1108,6 +1113,27 @@ function modernCard(jt0) {
   const ol = typeof c.opts === "function" ? c.opts(K) : c.opts;
   return {choice: {cid: c.id, text: typeof c.text === "function" ? c.text(K) : c.text, kind: "diplomacy", hist: 0, opts: ol.map(o => [o.label, () => o.run(K), o.gate])}};
 }
+// Fate recovery (approved design settings, Details): 1a player-driven return, 1b Fate-driven return.
+function withReturn(ch) {
+  if (!ch || ch.hist !== 0) return ch;
+  if (G.drift < 15 || G.drift >= 60) return ch;
+  if (G.turn - (G.lastReturn === undefined ? -99 : G.lastReturn) < 5) return ch;
+  ch.opts.push(["Return to the documented course (-6 money or -6 production)", () => {
+    if (G.gold >= 6) G.gold -= 6; else G.prod = Math.max(0, G.prod - 6);
+    G.drift = Math.max(0, G.drift - 10); G.lastReturn = G.turn;
+    return "The realm turns back toward the documented course, and pays for the turn.";
+  }, {any: {gold: 6, prod: 6}}, {noFate: true}]);
+  return ch;
+}
+function fateDue() { return G.drift >= 25 && G.drift < 60 && G.turn - (G.lastFate === undefined ? -99 : G.lastFate) >= 4; }
+function fateStirs(kn) {
+  (G.seen = G.seen || []).push(kn[1]); G.lastFate = G.turn;
+  const tx = noteVariant(kn[1]);
+  return {kind: "people", hist: -1, text: tx, opts: [
+    ["Let it happen", () => { G.drift = Math.max(0, G.drift - 8); return "It comes to pass as the chronicles say."; }, undefined, {noFate: true}],
+    ["Resist it (+3 strength, -3 happy)", () => { G.str = Math.min(100, G.str + 3); G.happy = Math.max(0, G.happy - 3); return "The realm turns it aside and stands alone: +3 strength, -3 happy. A fictional story, not real history."; }, undefined, {noFate: true}]
+  ]};
+}
 function rollEvent() {
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) { const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82); if (mc) return mc; }
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
@@ -1328,12 +1354,13 @@ function skipAhead() {
     if (G.exNote) notes.push(G.exNote);
     if (G.policyCard) { const pc = G.policyCard; G.policyCard = null; G.pending = pc; break; }
     if (G.shockCard) { const sc = G.shockCard; G.shockCard = null; G.pending = sc; break; }
+    if (G.fateCard) { const fc = G.fateCard; G.fateCard = null; G.pending = fc; break; }
     if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
     if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
     const ev = rollEvent();
     if (ev) {
       if (ev.note) notes.push(ev.note);
-      else G.pending = ev.choice;
+      else G.pending = withReturn(ev.choice);
       break;
     }
     if (G.zoom) break;
@@ -1443,7 +1470,7 @@ function choose(i) {
   const pend = G.pending, o = pend && pend.opts[i];
   if (!o || gateReason(o)) return false;
   if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
-  if (pend && !pend.exp && pend.hist != null && pend.hist >= 0) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course");
+  if (pend && !pend.exp && pend.hist != null && pend.hist >= 0 && !(o[3] && o[3].noFate)) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course");
   G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null;
   return true;
 }
