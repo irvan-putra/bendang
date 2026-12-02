@@ -359,6 +359,24 @@ function normalizeG() {
   if (typeof G.expCd !== "number") G.expCd = 0;
   if (!G.era) G.era = "early";
   if (!G.builds) G.builds = {granary: 0, market: 0, fort: 0};
+  if (typeof G.pressure !== "number") G.pressure = 0;
+  if (typeof G.unrest !== "number") G.unrest = 0;
+  if (G.war === undefined) G.war = null;
+  if (typeof G.warTurns !== "number") G.warTurns = 0;
+  if (typeof G.support !== "number") G.support = 40;
+}
+function resolveWar(win) {
+  G.era = win ? "modern" : "colonial";
+  G.war = null; G.warTurns = 0;
+  if (win) {
+    G.pressure = 0; G.unrest = 0;
+    if (!G.boons.includes("Merdeka")) G.boons.push("Merdeka");
+    G.happy = Math.min(100, G.happy + 20);
+  } else {
+    G.pressure = 40; G.unrest = Math.min(100, G.unrest + 20);
+    G.str = Math.round(G.str / 2);
+  }
+  saveGame();
 }
 function adjustBudget(key, d) {
   const B = G.budget;
@@ -554,6 +572,7 @@ function yields() {
     if (bo === "Terraced fields") y[0] += 2;
     else if (bo === "Irrigated paddy") { y[0] += 1; y[1] += 1; }
     else if (bo === "Harbor dues") y[2] += 2;
+    else if (bo === "Merdeka") { y[0] += 1; y[2] += 2; }
   }
   return y;
 }
@@ -577,7 +596,11 @@ function gameBar() {
   }
   const K = KINGDOMS[G.k];
   const y = yields();
-  document.getElementById("statstrip").innerHTML = "<strong>" + K.name + "</strong> · turn " + G.turn + " · " + Math.max(0, 250 - G.turn) + " to the modern era · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech);
+  const phase = G.era === "early" ? Math.max(0, 250 - G.turn) + " to the modern era"
+    : G.era === "colonial" ? "colonial age · pressure " + Math.round(G.pressure)
+    : G.era === "war" ? "independence war" : "modern era";
+  const rname = G.era === "modern" ? "Indonesia" : K.name;
+  document.getElementById("statstrip").innerHTML = "<strong>" + rname + "</strong> · turn " + G.turn + " · " + phase + " · " + (G.cities.length > 1 ? G.cities.length + " settlements · pop " : "pop ") + G.cities.reduce((a, c) => a + c.pop, 0) + "<br>" + G.food + " food · " + G.prod + " prod · " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + ") · happy " + Math.round(G.happy) + " · str " + Math.round(G.str) + " · tech " + Math.round(G.tech) + (G.unrest > 0 && (G.era === "colonial" || G.era === "war") ? " · unrest " + Math.round(G.unrest) : "");
   let html = "";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
@@ -760,6 +783,7 @@ function startGame(i) {
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
   G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
+  G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
   vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
@@ -794,6 +818,22 @@ function endTurn() {
   G.happy = Math.min(100, Math.max(0, G.happy + dh));
   if (G.expCd > 0) G.expCd--;
   G.turn++;
+  if (G.era === "early" && G.turn >= 120) {
+    G.era = "colonial";
+    G.exNote = "The colonial age reaches the islands: chartered companies, envoys and treaties. Pressure will rise until the realm answers it.";
+  }
+  if (G.era === "colonial") G.pressure = Math.min(100, G.pressure + 1);
+  if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
+  if (G.era === "war") {
+    G.gold = Math.max(0, G.gold - 2);
+    G.happy = Math.max(0, G.happy - 0.5);
+    G.warTurns++;
+    if (G.warTurns > 24) { resolveWar(false); G.exNote = "The war drags on too long and collapses. Pressure will build again."; }
+  }
+  if (G.turn >= 250 && G.era !== "modern") {
+    if (G.era === "war") { const w = G.str + G.happy >= 90; resolveWar(w); G.exNote = w ? "Independence is won. The realm stands as Indonesia - the modern era begins." : "The struggle fails as the world changes around it. The modern era begins regardless."; G.era = "modern"; }
+    else { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
+  }
   if (G.exp && G.turn >= G.exp.due) {
     const e = G.exp; G.exp = null; G.expCd = 6;
     if (Math.random() < 0.15) {
@@ -817,7 +857,7 @@ function endTurn() {
     u.hex = best;
     if (u.hex === th) { founded.push(u.target); foundCity(u); }
   }
-  if (G.happy >= 25) for (const c of G.cities) {
+  if (G.happy >= 25 && G.unrest < 70) for (const c of G.cities) {
     let need = 6 + 4 * c.pop;
     if (G.happy > 60) need = Math.max(4, need - 2);
     if (G.food >= need) { G.food -= need; c.pop++; return c; }
@@ -827,7 +867,42 @@ function endTurn() {
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const K = KINGDOMS[G.k];
-  if (G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= 4 && Math.random() < 0.45) {
+  if (G.era === "colonial" && G.pressure >= 70 && !G.war) {
+    G.lastEv = G.turn;
+    return {choice: {
+      text: "Colonial pressure is at breaking point. Across the islands the will to resist is alive. Unify and proclaim the struggle?",
+      opts: [
+        ["Proclaim the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence war begins - three fronts will decide it."; }],
+        ["Not yet", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. Pressure eases for now, but the people grow restless."; }]
+      ]
+    }};
+  }
+  if (G.era === "war" && G.war) {
+    G.lastEv = G.turn;
+    const steps = [
+      {text: "Campaign season: commit the army to a decisive front?", odds: G.str,
+       yes: "Commit the army", no: "Hold back"},
+      {text: "Envoys seek foreign recognition and supplies.", odds: G.tech + 20,
+       yes: "Back the envoys", no: "Go it alone"},
+      {text: "The home front strains: keep the people fed and believing?", odds: G.happy,
+       yes: "Share the stockpiles", no: "Hoard for the army"}
+    ];
+    const st = steps[G.war.step % steps.length];
+    const finish = () => {
+      if (G.war.step < 3) return "";
+      const win = G.war.score >= 2;
+      resolveWar(win);
+      return win ? " Independence is won - the realm stands as Indonesia, and the modern era begins." : " The rising is put down - this time.";
+    };
+    return {choice: {
+      text: "Independence war, front " + (G.war.step + 1) + " of 3: " + st.text,
+      opts: [
+        [st.yes, () => { const win = Math.random() * 100 < st.odds; G.war.score += win ? 1 : -1; G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
+        [st.no, () => { G.war.score -= 0.5; G.war.step++; return "The front holds back." + finish(); }]
+      ]
+    }};
+  }
+  if (G.era !== "war" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= 4 && Math.random() < 0.45) {
     const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
     const voy = VOYAGES[K.name] || [];
     const opts = [];
@@ -898,6 +973,18 @@ function rollEvent() {
     opts: [["Patronize (-10 money)", () => { G.gold -= 10; G.tech += 10; G.happy = Math.min(100, G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; }],
            ["Not now", () => "The scholar moves on."]]
   }});
+  if (G.era === "colonial") {
+    pool.push({choice: {
+      text: "A chartered company asks for a trading post on the coast.",
+      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now, and pressure rises (+8)."; }],
+             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused. The company takes note, and pressure still rises (+3)."; }]]
+    }});
+    pool.push({choice: {
+      text: "A one-sided treaty is pressed on the court.",
+      opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); return "Signed under pressure: -10 money, pressure +4."; }],
+             ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy), pressure +10, unrest +6."; }]]
+    }});
+  }
   const pick = pool[Math.floor(Math.random() * pool.length)];
   return typeof pick === "function" ? {note: pick()} : pick;
 }
