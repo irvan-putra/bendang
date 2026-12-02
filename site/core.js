@@ -814,8 +814,9 @@ function reachOf(c) {
 const REGIONAL_CARDS = [
   {id: "proc1945", y: 1945.62, w: 3, lateJoiners: true, note: "News arrives from afar - 17 August 1945: independence is proclaimed in Jakarta. The struggle runs four more years; its reach into these islands comes later, on their own documented path."},
   {id: "ng1949", y: 1949.99, only: "papua", note: "27 December 1949: the Netherlands transfers sovereignty over the Indies, but Netherlands New Guinea stays separate, its status left to later talks; these islands remain under Dutch administration."},
-  {id: "nya1962", y: 1962.62, only: "papua", text: "15 August 1962: the Netherlands and Indonesia sign the New York Agreement at the United Nations; a UN Temporary Executive Authority will administer the territory until administration passes to Indonesia on 1 May 1963.",
-   yes: "Encourage the transfer", result: "The agreement holds; the transfer of administration is set for 1 May 1963.", happy: 1},
+  {id: "nya1962", y: 1962.62, w: 12, only: "papua", text: "15 August 1962: the Netherlands and Indonesia sign the New York Agreement at the United Nations; a UN Temporary Executive Authority will administer the territory until administration passes to Indonesia on 1 May 1963.",
+   yes: "Encourage the transfer", result: "The agreement holds; the transfer of administration is set for 1 May 1963.", happy: 1,
+   no: "Press the claim by mobilising", noFx: {gold: -4, str: 4, happy: -2}, noResult: "The realm presses its claim by mobilising, on the lines of the People's Triple Command proclaimed on 19 December 1961 (-4 money, +4 strength); the long stand-off wears on the people (-2 happy). A fictional story, not real history."},
   {id: "afc1969", y: 1969.55, only: "papua", text: "July-August 1969: the Act of Free Choice is held; about a thousand representatives, chosen for the process, vote for integration with Indonesia, and the UN takes note of the result. Historians note the process as contested.",
    yes: "Encourage the process", result: "Integration is confirmed; historians continue to note the process as contested.", happy: 1,
    no: "Ask for a wider vote", noFx: {gold: -3, happy: 3}, noResult: "The realm asks that every village be asked, not a chosen few (-3 money); the request heartens the people (+3 happy). A fictional story, not real history."},
