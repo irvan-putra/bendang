@@ -1186,7 +1186,7 @@ function gameBar() {
   const phase = G.era === "early" ? ""
     : G.era === "colonial" ? " · colonial age"
     : G.era === "war" ? " · independence struggle" : " · modern era";
-  const rname = G.era === "modern" ? "Indonesia" : K.name;
+  const rname = (G.era === "modern" || gameYear(G.turn) >= 1928.82) ? "Indonesia" : K.name;
   const col = G.era === "colonial", war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
   const sep = " &nbsp;";
@@ -1446,7 +1446,7 @@ function endTurn() {
   if (G.era === "war" && G.war && !G.war.sov && t0 < SOVEREIGNTY && G.t >= SOVEREIGNTY) {
     G.war.sov = true;
     const won = (G.war.won || 0), lost = (G.war.lost || 0);
-    if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the realm: the realm stands as Indonesia, and the modern era begins."; G.era = "modern"; }
+    if (won >= lost) { resolveWar(true); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: the Netherlands transfers sovereignty. Here too the struggle has carried the nation: independent Indonesia is recognized, and the modern era begins."; G.era = "modern"; }
     else { G.drift = Math.min(100, G.drift + 60); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: in documented history the Netherlands transfers sovereignty today. Here the struggle has not carried the realm, so the struggle goes on in another timeline."; }
   }
   if (G.era === "colonial" && G.t >= 1950) { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
@@ -1491,7 +1491,7 @@ const RESIST = [
    outcome: "Documented: the Indische Partij was dissolved in 1913."},
   {id: "yp", hist: 0, y0: 1928, y1: 1928, name: "Youth Pledge", where: "the youth congress",
    text: "28 October 1928: the Second Youth Congress ends with the Youth Pledge, which defined the identity of Indonesians.",
-   outcome: "Documented: the Youth Pledge is remembered as a main milestone of the independence movement."},
+   outcome: "Documented: the Youth Pledge is remembered as a main milestone of the independence movement. From here the line carries the name Indonesia."},
   {id: "java", hist: 0, y0: 1825, y1: 1830, name: "Java War", where: "Central and East Java",
    text: "Central Java, July 1825: Prince Diponegoro leads a rising across Central and East Java against Dutch rule and the court's ties to it.",
    outcome: "Documented: the Java War ran from 20 July 1825 to 28 March 1830. Diponegoro was arrested at Magelang during talks under a flag of truce, and exiled to Sulawesi. Losses were very heavy, and sources give widely different figures."},
@@ -1558,7 +1558,7 @@ function rollEvent() {
       if (G.war.step < 3) return "";
       const roundWon = G.war.score >= 1;
       if (roundWon) G.war.won = (G.war.won || 0) + 1; else G.war.lost = (G.war.lost || 0) + 1;
-      if (roundWon && G.war.sov) { resolveWar(true); return " The round is won: independence at last. The realm stands as Indonesia, and the modern era begins."; }
+      if (roundWon && G.war.sov) { resolveWar(true); return " The round is won: independence at last. The nation stands recognized as Indonesia, and the modern era begins."; }
       G.war.step = 0; G.war.score = 0;
       return " The round closes; the struggle goes on.";
     };
