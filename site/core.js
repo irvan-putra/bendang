@@ -376,7 +376,7 @@ function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
     if (c.hex == null) { y[2] += 2; continue; }
-    const b = TYIELD[TERRAIN.charCodeAt(c.hex) - 97];
+    const b = TYIELD[cityCls(c)];
     y[0] += b[0] + 1; y[1] += b[1] + 1; y[2] += b[2] + 1;
   }
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
@@ -391,7 +391,7 @@ function yields() {
 const CAPT = [2, 4, 6, 4, 6, 10, 14, 2, 3, 2, 4, 16];
 function capOf(c) {
   if (c.hex == null) return 6;
-  let cap = CAPT[TERRAIN.charCodeAt(c.hex) - 97] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
+  let cap = CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
   for (const bo of G.boons) { if (bo === "Terraced fields") cap += 4; else if (bo === "Irrigated rice fields") cap += 6; }
   return cap;
 }
@@ -399,7 +399,7 @@ function eatNow() { const pop = G.cities.reduce((a, c) => a + c.pop, 0); return 
 // Economy sinks (design settings, unverified): settlement upkeep, expedition provisions, war costs, colonial tribute.
 function sinksNow() {
   const pop = G.cities.reduce((a, c) => a + c.pop, 0);
-  const up = (G.era === "early" ? 0.15 : 0.2) * pop + (G.exp ? 0.5 : 0) + (G.era === "war" ? 2 + 0.5 * G.cities.length : 0);
+  const up = (G.era === "early" ? UPKEEP_EARLY : 0.2) * pop + (G.exp ? 0.5 : 0) + (G.era === "war" ? 2 + 0.5 * G.cities.length : 0);
   const tribute = G.era === "colonial" ? yields()[2] * 0.2 * (G.pressure || 0) / 100 : 0;
   return {up: up, tribute: tribute};
 }
@@ -571,10 +571,15 @@ function fmtPop(pop) {
 }
 // Fair start (design setting, Details): every realm starts with the same treasury per starting settlement.
 const START_STOCK_PER_TOWN = 20;
+// Early-era upkeep per head (design setting, Details).
+let UPKEEP_EARLY = 0.15;
+// Start terrain (design setting, Details): the starting towns take the class of their documented setting instead of the modern land-cover map.
+const START_CLASS = {"Pasai": "k", "Kutai": "i", "Srivijaya": "k", "Pajajaran": "b", "Medang": "f", "Bali": "f", "Gowa": "k", "Ternate & Tidore": "c", "Raja Ampat": "k"};
+function cityCls(c) { return (c.cls ? c.cls : TERRAIN[c.hex]).charCodeAt(0) - 97; }
 function startGame(i) {
   G.on = true; G.arr = null; G.k = i; G.turn = 1;
   const KI = KINGDOMS[i], caps = KI.caps || [KI.cap];
-  G.cities = caps.map(nm => { const st = KI.sites[nm]; return {hex: (Array.isArray(st) || st == null ? KI.hex : st), name: nm, pop: 1}; });
+  G.cities = caps.map(nm => { const st = KI.sites[nm]; return {hex: (Array.isArray(st) || st == null ? KI.hex : st), name: nm, pop: 1, cls: START_CLASS[KI.name]}; });
   G.units = []; G.seatN = null;
   G.food = 0; G.prod = 0; G.gold = START_STOCK_PER_TOWN * G.cities.length;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
