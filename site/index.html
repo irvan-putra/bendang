@@ -1106,7 +1106,7 @@ function rollEvent() {
       return win ? " Independence is won - the realm stands as Indonesia, and the modern era begins." : " The rising is put down - this time.";
     };
     return {choice: {
-      text: "Independence war, " + st.front + " front (" + (G.war.step + 1) + " of 3): " + st.text,
+      text: "Independence war, " + st.front + " front: " + st.text,
       opts: [
         [st.yes, () => { const win = Math.random() * 100 < st.odds; G.war.score += win ? 1 : -1; G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
         [st.no, () => { G.war.score -= 0.5; G.war.step++; return "The front holds back." + finish(); }]
