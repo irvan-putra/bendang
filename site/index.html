@@ -361,6 +361,12 @@ function normalizeG() {
   if (!G.era) G.era = "early";
   if (G.indT === undefined) G.indT = G.era === "modern" ? G.turn : null;
   if (G.alt === undefined) G.alt = false;
+  if (typeof G.t !== "number") G.t = Math.max(KINGDOMS[G.k].year, legacyYear(G.turn));
+  if (typeof G.drift !== "number") G.drift = G.alt ? 60 : 0;
+  if (typeof G.dpeak !== "number") G.dpeak = G.drift;
+  if (!Array.isArray(G.dlog)) G.dlog = [];
+  if (!G.hid) G.hid = {grievance: 10, attn: 0};
+  if (!Array.isArray(G.seen)) G.seen = [];
   if (!G.builds) G.builds = {granary: 0, market: 0, fort: 0};
   if (typeof G.pressure !== "number") G.pressure = 0;
   if (typeof G.unrest !== "number") G.unrest = 0;
@@ -638,23 +644,59 @@ function budgetBar() {
   wrap.appendChild(track); wrap.appendChild(leg);
   return wrap;
 }
-function gameYear(turn) {
+function legacyYear(turn) {
   const S = KINGDOMS[G.k].year;
   if (G.era === "colonial") return 1602 + 298 * Math.min(1, G.pressure / 70);
   if (G.era === "war") return 1900 + 45 * Math.min(1, G.warTurns / 24);
   if (G.era === "modern") return 1945 + Math.max(0, turn - (G.indT == null ? turn : G.indT));
   return S + (1602 - S) * Math.min(1, (turn - 1) / 119);
 }
-function yearBand(y) {
+function gameYear(turn) { return G.t; }
+const DAY = 1 / 365.25;
+function dateT(y, m, d) { return y + (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000 / 365.25; }
+const FOCUS = [{a: dateT(1945, 8, 15), b: dateT(1945, 8, 17), step: DAY,
+  notes: [[dateT(1945, 8, 15), "15 Aug 1945: Japan's emperor announces the surrender by radio, at noon Tokyo time."],
+          [dateT(1945, 8, 17), "17 Aug 1945: Sukarno and Hatta read the proclamation of independence in Jakarta, at about 10:00 in the morning. This is a documented fact, not a choice."]]}];
+function baseStep() {
+  if (G.era === "colonial") return 2.64;
+  if (G.era === "war") return 0.25;
+  if (G.era === "modern") return 1;
+  const S = KINGDOMS[G.k].year;
+  return (1602 - S) / 119;
+}
+function stepNow() {
+  const base = baseStep();
+  let step = base, zoom = false;
+  for (const w of FOCUS) {
+    const d = G.t < w.a ? w.a - G.t : G.t > w.b ? G.t - w.b : 0;
+    if (d < 1) { zoom = true; step = Math.min(step, d === 0 ? w.step : d < 0.01 ? w.step : Math.max(w.step, d / 2)); }
+  }
+  return {base: base, step: step, zoom: zoom && step < base};
+}
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
+function yearBand(y, s) {
+  if (s === undefined) s = stepNow().step;
+  if (s < 0.08 && y >= 1) {
+    const yy = Math.floor(y), dt = new Date(Date.UTC(yy, 0, 1) + (y - yy) * 365.25 * 86400000);
+    return (s < 0.01 ? dt.getUTCDate() + " " : "") + MON[dt.getUTCMonth()] + " " + yy + " common era";
+  }
+  if (s < 0.4) return "~" + eraYear(Math.floor(y));
   const w = y < 1300 ? 50 : y < 1600 ? 25 : y < 1900 ? 10 : 5;
   const lo = Math.floor(y / w) * w;
-  return "~" + lo + "-" + (lo + w) + " CE";
+  return "~" + (lo < 1 ? (1 - lo) + "-" + Math.abs(1 - lo - w) + " before common era" : lo + "-" + (lo + w) + " common era");
+}
+function fateLine() {
+  const d = G.drift;
+  if (d >= 60 || G.alt) return "Fate: diverged";
+  if (d >= 25) return "Fate: drifting" + (G.dpeak > d + 0.5 ? ", history pulling back" : "");
+  return "Fate: history holds";
 }
 function yearsAhead(t) {
-  const per = G.era === "early" ? (1602 - KINGDOMS[G.k].year) / 119 : G.era === "colonial" ? 4 : 2;
+  const per = baseStep();
   const n = Math.round(t * per / 5) * 5;
-  const target = Math.round((gameYear(G.turn) + t * per) / 5) * 5;
-  return n < 5 ? "within a few years (around " + target + " CE)" : "in " + n + " more years (around " + target + " CE)";
+  const target = Math.round((G.t + t * per) / (per < 1 ? 1 : 5)) * (per < 1 ? 1 : 5);
+  return n < 5 ? "within a few years (around " + target + " common era)" : "in " + n + " more years (around " + target + " common era)";
 }
 const ICON = {"happy": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5 9.5c.8 1.4 2 2 3 2s2.2-.6 3-2\"/><circle cx=\"5.8\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/><circle cx=\"10.2\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/></svg>", "str": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 1.5 13.5 3.5v4c0 3.2-2.3 5.7-5.5 7-3.2-1.3-5.5-3.8-5.5-7v-4z\"/></svg>", "tech": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M5.2 10.3A4.5 4.5 0 1 1 10.8 10.3c-.6.5-.8 1-.8 1.7H6c0-.7-.2-1.2-.8-1.7z\"/><path d=\"M6.2 14h3.6\"/></svg>", "unrest": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 1.8 14.5 13.5h-13z\"/><path d=\"M8 6.5v3.2\"/><circle cx=\"8\" cy=\"11.6\" r=\".6\" fill=\"currentColor\"/></svg>", "alt": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M2 8h4l3-4.5h4.5M6 8l3 4.5h4.5\"/><path d=\"M12 2l1.8 1.5L12 5M12 11l1.8 1.5L12 14\"/></svg>", "food": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 14V6\"/><path d=\"M8 6c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 6c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2zM8 10c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 10c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2z\"/></svg>", "prod": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M2.5 13.5h11M4 13.5V8l4-3 4 3v5.5\"/><path d=\"M7 13.5v-3h2v3\"/></svg>", "money": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 4.5v7M6.2 6.2c0-.9.8-1.4 1.8-1.4s1.8.5 1.8 1.4c0 2-3.6 1-3.6 3 0 .9.8 1.4 1.8 1.4s1.8-.5 1.8-1.4\"/></svg>"};
 function ic(k, label, n) { return '<span role="img" aria-label="' + label + (n === undefined ? '' : ' ' + n) + '" title="' + label + '">' + ICON[k] + (n === undefined ? '' : ' ' + n) + '</span>'; }
@@ -709,7 +751,8 @@ function gameBar() {
   const l2 = ic("happy", "Happiness", Math.round(G.happy)) + sep + ic("str", "Strength", Math.round(G.str)) + sep + ic("tech", "Tech", Math.round(G.tech)) + (unrest ? sep + ic("unrest", "Unrest", unrest) : "");
   fitStrip(l2 + sep + l1, l2);
   headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age, pressure " + Math.round(G.pressure) : war ? " · independence war" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
-  let html = "<span>" + headLine + "</span><span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
+  const fate = fateLine();
+  let html = "<span>" + headLine + "</span><span>" + fate + "</span><span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
     let best = null;
@@ -726,6 +769,7 @@ function gameBar() {
   bar.innerHTML = html;
   if (G.pending) {
     const p = document.createElement("span"); p.textContent = G.pending.text; bar.appendChild(p);
+    const uf = document.createElement("span"); uf.textContent = "You are the unknown factor: you nudge, you do not command."; bar.appendChild(uf);
     G.pending.opts.forEach(o => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "primary"; b.textContent = o[0];
@@ -759,7 +803,7 @@ function gameBar() {
   bar.appendChild(budgetBar());
   if (G.cities.length) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "primary"; b.textContent = "Skip ahead";
+    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : "Skip ahead"; }
     b.title = "Time runs until something happens";
     b.addEventListener("click", skipAhead);
     bar.appendChild(b);
@@ -870,7 +914,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
-  G.alt = false; G.indT = null; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
+  G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.indT = null; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
@@ -907,20 +951,30 @@ function endTurn() {
   dh += G.food > 0 ? 0.5 : -3;
   G.happy = Math.min(100, Math.max(0, G.happy + dh));
   if (G.expCd > 0) G.expCd--;
+  const sn = stepNow(), t0 = G.t;
+  G.t += sn.step; G.zoom = sn.zoom;
+  for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   G.turn++;
-  if (G.era === "early" && G.turn >= 120) {
+  const H = G.hid;
+  H.grievance = Math.min(100, Math.max(0, H.grievance + (G.happy < 40 ? 0.4 : 0) + (G.era === "colonial" ? G.pressure / 300 : 0) - (G.happy > 60 ? 0.2 : 0)));
+  H.attn = Math.min(100, Math.max(0, H.attn + G.tech / 400 + (G.exp ? 0.05 : 0) + (G.era === "colonial" ? 0.1 : 0) - 0.05));
+  if (H.grievance > 60) G.unrest = Math.min(100, G.unrest + 1.5);
+  G.dpeak = Math.max(G.dpeak || 0, G.drift);
+  if (G.drift >= 60) G.alt = true;
+  else if (G.drift > 0) G.drift = Math.max(0, G.drift - 0.15);
+  if (G.era === "early" && G.t >= 1602) {
     G.era = "colonial";
     G.exNote = "The colonial age reaches the islands: chartered companies, envoys and treaties. Pressure will rise until the realm answers it.";
   }
-  if (G.era === "colonial") G.pressure = Math.min(100, G.pressure + 1);
+  if (G.era === "colonial") G.pressure = Math.min(100, G.pressure + 1 + (G.hid.attn > 50 ? 0.5 : 0));
   if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
   if (G.era === "war") {
     G.gold = Math.max(0, G.gold - 2);
     G.happy = Math.max(0, G.happy - 0.5);
-    G.warTurns++;
+    G.warTurns += sn.step / 0.25;
     if (G.warTurns > 24) { resolveWar(false); G.exNote = "The war drags on too long and collapses. Pressure will build again."; }
   }
-  if (G.turn >= 250 && G.era !== "modern") {
+  if (G.t >= 1950 && G.era !== "modern") {
     if (G.era === "war") { const w = G.str + G.happy >= 90; resolveWar(w); G.exNote = w ? "Independence is won. The realm stands as Indonesia - the modern era begins." : "The struggle fails as the world changes around it. The modern era begins regardless."; G.era = "modern"; }
     else { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; }
   }
@@ -957,25 +1011,26 @@ function endTurn() {
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const K = KINGDOMS[G.k];
-  if (G.era === "colonial" && G.pressure >= 70 && !G.war) {
+  if (G.era === "colonial" && G.pressure >= 70 && !G.war && G.t >= 1942) {
     G.lastEv = G.turn;
     return {choice: {
       text: "Colonial pressure is at breaking point. Across the islands the will to resist is alive. Unify and proclaim the struggle?",
       opts: [
-        ["Proclaim the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence war begins - three fronts will decide it."; }],
-        ["Not yet", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. Pressure eases for now, but the people grow restless."; }]
+        ["Back the proclamation of the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence war begins - three fronts will decide it."; }],
+        ["Let it wait", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. Pressure eases for now, but the people grow restless."; }]
       ]
     }};
   }
   if (G.era === "war" && G.war) {
-    G.lastEv = G.turn;
+    if (G.t - (G.lastEvT || 0) < 0.75) return null;
+    G.lastEvT = G.t; G.lastEv = G.turn;
     const steps = [
       {text: "Campaign season: commit the army to a decisive front?", odds: G.str,
-       yes: "Commit the army", no: "Hold back"},
+       yes: "Back a decisive campaign", no: "Counsel patience"},
       {text: "Envoys seek foreign recognition and supplies.", odds: G.tech + 20,
-       yes: "Back the envoys", no: "Go it alone"},
+       yes: "Back the envoys", no: "Counsel self-reliance"},
       {text: "The home front strains: keep the people fed and believing?", odds: G.happy,
-       yes: "Share the stockpiles", no: "Hoard for the army"}
+       yes: "Encourage sharing the stockpiles", no: "Encourage keeping stocks for the army"}
     ];
     const st = steps[G.war.step % steps.length];
     const finish = () => {
@@ -1000,25 +1055,25 @@ function rollEvent() {
       if (G.prod >= 12) { G.prod -= 12; return true; }
       G.expCd = 2; return false;
     };
-    if (settleT) opts.push(["Settle " + settleT, () => {
+    if (settleT) opts.push(["Encourage settlers toward " + settleT, () => {
       if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
       G.units.push({hex: G.cities[0].hex, target: settleT});
       return "An expedition set out from " + G.cities[0].name + " for " + settleT + ", a documented historical site.";
     }]);
-    else if (offT) opts.push(["Settle " + offT + " overseas", () => {
+    else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
       if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
       G.cities.push({hex: null, name: offT, pop: 1});
       return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
     }]);
-    for (const v of voy) opts.push(["Send " + v.name + "", () => {
+    for (const v of voy) opts.push(["Encourage " + v.name + "", () => {
       const pay = v.pay[0] + Math.floor(Math.random() * (v.pay[1] - v.pay[0] + 1));
       G.exp = {type: "trade", name: v.name, due: G.turn + v.turns, pay: pay, hypo: !!v.hypo};
-      if (v.hypo) G.alt = true;
+      if (v.hypo) { G.drift = Math.min(100, G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
       return "The expedition sails: " + v.name + "" + ". Expected back " + yearsAhead(v.turns) + ".";
     }]);
     if (opts.length) {
       G.lastEv = G.turn;
-      opts.push(["Not now", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
+      opts.push(["Let it pass", () => { G.expCd = 4; return "The expedition is called off for now."; }]);
       const hypoNote = "";
       return {choice: {
         text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some years." + hypoNote : ""),
@@ -1047,22 +1102,22 @@ function rollEvent() {
   if (G.prod >= 8 && !G.boons.includes("Terraced fields")) pool.push({choice: {
     text: "Farmers ask to terrace the high fields - work now, food forever.",
     opts: [["Back them (-8 production)", () => { G.prod -= 8; G.boons.push("Terraced fields"); return "Terraced fields cut into the slopes: +2 food every turn, a lasting boon."; }],
-           ["Not now", () => "The terraces wait."]]
+           ["Let it pass", () => "The terraces wait."]]
   }});
   if (!G.boons.includes("Harbor dues")) pool.push({choice: {
     text: "Harbor masters propose formal dues on every cargo.",
     opts: [["Enact the dues", () => { G.boons.push("Harbor dues"); G.happy = Math.max(0, G.happy - 3); return "Harbor dues enacted: +2 money every turn; some grumble (-3 happy)."; }],
-           ["Not now", () => "The dues are dropped."]]
+           ["Let it pass", () => "The dues are dropped."]]
   }});
   pool.push({choice: {
     text: "Veterans offer to train village guards.",
     opts: [["Muster them", () => { G.str = Math.min(100, G.str + 12); return "Village guards mustered: +12 strength."; }],
-           ["Not now", () => "The veterans stand down."]]
+           ["Let it pass", () => "The veterans stand down."]]
   }});
   if (G.gold >= 10) pool.push({choice: {
     text: "A wandering scholar offers to teach at the court.",
     opts: [["Patronize (-10 money)", () => { G.gold -= 10; G.tech += 10; G.happy = Math.min(100, G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; }],
-           ["Not now", () => "The scholar moves on."]]
+           ["Let it pass", () => "The scholar moves on."]]
   }});
   if (G.era === "colonial") {
     pool.push({choice: {
@@ -1086,6 +1141,7 @@ function skipAhead() {
     G.exNote = "";
     const c = endTurn(); n++;
     if (G.exNote) notes.push(G.exNote);
+    if (G.zoom) { if (c) grew.set(c.name, c.pop); break; }
     if (c) grew.set(c.name, c.pop);
     const ev = rollEvent();
     if (ev) {
