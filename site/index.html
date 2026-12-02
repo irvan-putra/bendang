@@ -367,6 +367,7 @@ function normalizeG() {
   if (!Array.isArray(G.dlog)) G.dlog = [];
   if (!G.hid) G.hid = {grievance: 10, attn: 0};
   if (!Array.isArray(G.seen)) G.seen = [];
+  if (!Array.isArray(G.seenCards)) G.seenCards = [];
   if (!G.builds) G.builds = {granary: 0, market: 0, fort: 0};
   if (typeof G.pressure !== "number") G.pressure = 0;
   if (typeof G.unrest !== "number") G.unrest = 0;
@@ -741,7 +742,7 @@ function gameBar() {
   const K = KINGDOMS[G.k];
   const y = yields();
   const phase = G.era === "early" ? ""
-    : G.era === "colonial" ? " · colonial age · pressure " + Math.round(G.pressure)
+    : G.era === "colonial" ? " · colonial age"
     : G.era === "war" ? " · independence war" : " · modern era";
   const rname = G.era === "modern" ? "Indonesia" : K.name;
   const col = G.era === "colonial", war = G.era === "war";
@@ -750,7 +751,7 @@ function gameBar() {
   const l1 = ic("food", "Food", G.food) + sep + ic("prod", "Production", G.prod) + sep + ic("money", "Money", Math.round(G.gold));
   const l2 = ic("happy", "Happiness", Math.round(G.happy)) + sep + ic("str", "Strength", Math.round(G.str)) + sep + ic("tech", "Tech", Math.round(G.tech)) + (unrest ? sep + ic("unrest", "Unrest", unrest) : "");
   fitStrip(l2 + sep + l1, l2);
-  headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age, pressure " + Math.round(G.pressure) : war ? " · independence war" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
+  headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age" : war ? " · independence war" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
   let html = "<span>" + headLine + "</span><span>" + fate + "</span><span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
   const etas = [];
@@ -914,7 +915,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
-  G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.indT = null; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
+  G.alt = false; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = {pros: 40, mil: 20, sci: 20, keep: 20}; G.boons = []; G.exp = null; G.expCd = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
@@ -959,6 +960,7 @@ function endTurn() {
   H.grievance = Math.min(100, Math.max(0, H.grievance + (G.happy < 40 ? 0.4 : 0) + (G.era === "colonial" ? G.pressure / 300 : 0) - (G.happy > 60 ? 0.2 : 0)));
   H.attn = Math.min(100, Math.max(0, H.attn + G.tech / 400 + (G.exp ? 0.05 : 0) + (G.era === "colonial" ? 0.1 : 0) - 0.05));
   if (H.grievance > 60) G.unrest = Math.min(100, G.unrest + 1.5);
+  if (G.era === "colonial" && G.pressure > 85 && H.grievance > 30) G.unrest = Math.min(100, G.unrest + 1.5);
   G.dpeak = Math.max(G.dpeak || 0, G.drift);
   if (G.drift >= 60) G.alt = true;
   else if (G.drift > 0) G.drift = Math.max(0, G.drift - 0.15);
@@ -1008,8 +1010,52 @@ function endTurn() {
   }
   return null;
 }
+// Colonial resistance cards. Facts are from the sources listed on the Details page; the effects (FX) are design settings, unverified.
+const RESIST = [
+  {id: "padri", y0: 1803, y1: 1837, name: "Padri War", where: "the Minangkabau highlands",
+   text: "Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The movement clashes with the Adat leaders. At first this is a conflict inside Minangkabau, not yet a war against outside rule.",
+   outcome: "Documented: in 1821 some Adat leaders asked the Dutch for help, and the conflict became a war against Dutch rule. The stronghold at Bonjol fell on 16 August 1837 after a long siege, and Imam Bonjol was exiled (Cianjur, Ambon, Manado)."},
+  {id: "pattimura", y0: 1817, y1: 1817, name: "Pattimura and the Saparua rising", where: "Saparua and the Ambon islands",
+   text: "Maluku, 1817: forced labour, land taxes and the destruction of spice trees weigh on Ambon and the Lease islands, and former British-service soldiers were pressed into the colonial army. Thomas Matulessy, called Pattimura, is chosen war leader on 9 May.",
+   outcome: "Documented: the attack on Fort Duurstede on Saparua came on 15 May 1817. Matulessy was arrested on 12 November 1817 and hanged with four others at Fort Nieuw Victoria, Ambon, on 16 December 1817. He was named a national hero in 1973, a later official recognition."},
+  {id: "java", y0: 1825, y1: 1830, name: "Java War", where: "Central and East Java",
+   text: "Central Java, July 1825: Prince Diponegoro leads a rising across Central and East Java against Dutch rule and the court's ties to it.",
+   outcome: "Documented: it ran from 20 July 1825 to 28 March 1830. Diponegoro was arrested at Magelang during talks under a flag of truce, and exiled to Sulawesi. Losses were very heavy, and sources give widely different figures."},
+  {id: "aceh", y0: 1873, y1: 1904, name: "Aceh War", where: "Aceh",
+   text: "Northern Sumatra, 1873: after talks between Aceh and the United States in Singapore, the Netherlands sends two expeditions against the Sultanate of Aceh.",
+   outcome: "Documented: the palace was seized in 1873 and the war ran until 1904. The main resistance leaders capitulated in 1903, and Aceh was annexed into the Dutch East Indies. Casualties were heavy on both sides, civilians among them."}
+];
+// design settings (unverified): effect of each nudge on hidden factors
+const RESIST_FX = {
+  help: {cost: 8, support: 4, grievance: -3, attn: 3, pressure: 0},
+  talk: {cost: 0, support: 0, grievance: -1, attn: 0, pressure: -2, happy: 1},
+  pass: {cost: 0, support: -2, grievance: 4, attn: 0, pressure: 2}
+};
+function resistCard() {
+  if (G.era !== "colonial" || G.war) return null;
+  const c = RESIST.find(r => G.t >= r.y0 && G.t <= r.y1 + 15 && !G.seenCards.includes(r.id));
+  if (!c) return null;
+  G.seenCards.push(c.id);
+  const fx = (k, extra) => {
+    const f = RESIST_FX[k], H = G.hid;
+    G.gold = Math.max(0, G.gold - f.cost); G.support = Math.max(0, Math.min(100, G.support + f.support));
+    H.grievance = Math.max(0, Math.min(100, H.grievance + f.grievance)); H.attn = Math.min(100, H.attn + f.attn);
+    G.pressure = Math.max(0, Math.min(100, G.pressure + f.pressure)); if (f.happy) G.happy = Math.min(100, G.happy + f.happy);
+    return c.outcome + (extra || "");
+  };
+  return {choice: {
+    text: c.name + ". " + c.text,
+    opts: [
+      ["Encourage support for " + c.where, () => fx("help", G.gold >= 0 ? " You send supplies and shelter for the people affected (-" + RESIST_FX.help.cost + " money)." : "")],
+      ["Encourage talks and petitions", () => fx("talk")],
+      ["Let it pass", () => fx("pass")]
+    ]
+  }};
+}
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
+  const rc = resistCard();
+  if (rc) { G.lastEv = G.turn; return rc; }
   const K = KINGDOMS[G.k];
   if (G.era === "colonial" && G.pressure >= 70 && !G.war && G.t >= 1942) {
     G.lastEv = G.turn;
@@ -1017,7 +1063,7 @@ function rollEvent() {
       text: "Colonial pressure is at breaking point. Across the islands the will to resist is alive. Unify and proclaim the struggle?",
       opts: [
         ["Back the proclamation of the struggle", () => { G.era = "war"; G.war = {score: 0, step: 0}; G.warTurns = 0; return "The proclamation rings out. The independence war begins - three fronts will decide it."; }],
-        ["Let it wait", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. Pressure eases for now, but the people grow restless."; }]
+        ["Let it wait", () => { G.pressure = Math.max(0, G.pressure - 10); G.unrest = Math.min(100, G.unrest + 8); return "The court waits. The pressure outside eases for now, but the people grow restless."; }]
       ]
     }};
   }
@@ -1122,13 +1168,13 @@ function rollEvent() {
   if (G.era === "colonial") {
     pool.push({choice: {
       text: "A chartered company asks for a trading post on the coast.",
-      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now, and pressure rises (+8)."; }],
-             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused. The company takes note, and pressure still rises (+3)."; }]]
+      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now. The company's hold on the coast grows."; }],
+             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused. The company takes note."; }]]
     }});
     pool.push({choice: {
       text: "A one-sided treaty is pressed on the court.",
-      opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); return "Signed under pressure: -10 money, pressure +4."; }],
-             ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy), pressure +10, unrest +6."; }]]
+      opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); return "Signed under pressure: -10 money."; }],
+             ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and unrest rises (+6). The company will remember."; }]]
     }});
   }
   const pick = pool[Math.floor(Math.random() * pool.length)];
