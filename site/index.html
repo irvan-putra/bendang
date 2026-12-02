@@ -1261,7 +1261,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.152";
+const VERSION = "v0.9.153";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1857,6 +1857,15 @@ const DIPLO_CARDS = {
      yes: "Encourage the envoys", result: "The envoys take the seat; the nation speaks for itself in the world's assembly.", happy: 3, tech: 3},
     {id: "bandung1955", y: 1955.29, text: "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
      yes: "Encourage the conference", result: "Bandung hosts the conference; the nation's standing among nations rises.", happy: 3, tech: 4},
+    {id: "lapan1963", y: dateT(1963, 11, 27), text: "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
+     yes: "Encourage the new institute", result: "The institute opens its doors; the nation begins to study the sky.", happy: 1, tech: 3,
+     no: "Keep the funds for the granaries", noResult: "The funds stay in the granaries (+2 money); the sky must wait (-2 happy)."},
+    {id: "kartika1964", y: dateT(1964, 8, 14), text: "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
+     yes: "Encourage the rocket workshops", result: "The workshops at Bandung and Pameungpeuk keep building; the nation sends its own rocket up.", happy: 1, tech: 3,
+     no: "Keep the workshops to the air force", noResult: "The air force keeps the workshops (+2 money); the schools lose the project (-2 happy)."},
+    {id: "palapa1976", y: dateT(1976, 7, 9), text: "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
+     yes: "Encourage the satellite crews", result: "The crews learn the new craft; the islands are tied together by a signal from above.", happy: 2, tech: 3,
+     no: "Keep the lines to the telegraph", noResult: "The old telegraph lines keep the trade (+2 money); the far islands stay quiet (-2 happy)."},
     {id: "vote2004", y: dateT(2004, 7, 5), text: "5 July and 20 September 2004: Indonesians elect their president directly for the first time. No pair wins a majority in the first round; in the runoff Susilo Bambang Yudhoyono defeats President Megawati Sukarnoputri.",
      yes: "Encourage the new voters' rolls", result: "The rolls are drawn up; for the first time the whole nation votes for its president.", happy: 3, tech: 2,
      no: "Keep the old assembly vote", noResult: "The old assembly keeps the choice (+2 money); many feel shut out of it (-2 happy)."},
