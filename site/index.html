@@ -735,10 +735,10 @@ function runAnims(uw, fs) {
   };
   const step = now => {
     if (tok !== animTok || !G.on) return;
-    const f = Math.min(1, (now - t0) / dur);
+    const raw = (now - t0) / dur, loop = !!G.arr && !G.pending, f = loop ? raw % 1 : Math.min(1, raw);
     grp.innerHTML = "";
     for (const a of list) { const [x, y, v] = at(a, f); grp.appendChild(vehicleIcon(v, x, y, fs)); }
-    if (f < 1) requestAnimationFrame(step); else { ANIMS = []; drawGame(); }
+    if (loop || raw < 1) requestAnimationFrame(step); else { ANIMS = []; drawGame(); }
   };
   requestAnimationFrame(step);
 }
