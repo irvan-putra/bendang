@@ -603,7 +603,7 @@ function budgetBar() {
     KEYS.forEach((k, i) => {
       const v = B[k[0]];
       segs[i].style.width = v + "%";
-      segs[i].innerHTML = v >= 14 ? "<span>" + k[1] + "</span><span>" + v + "%</span>" : (v > 0 ? "<span>" + v + "%</span>" : "");
+      segs[i].innerHTML = v >= 24 ? "<span>" + k[1] + "</span><span>" + v + "%</span>" : (v > 0 ? "<span>" + v + "%</span>" : "");
     });
     const p = pos();
     knobs.forEach((h, i) => { h.style.left = p[i] + "%"; });
