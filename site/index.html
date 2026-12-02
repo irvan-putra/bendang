@@ -1261,7 +1261,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.154";
+const VERSION = "v0.9.155";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1866,6 +1866,9 @@ const DIPLO_CARDS = {
     {id: "palapa1976", y: dateT(1976, 7, 9), text: "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
      yes: "Encourage the satellite crews", result: "The crews learn the new craft; the islands are tied together by a signal from above.", happy: 2, tech: 3,
      no: "Keep the lines to the telegraph", noResult: "The old telegraph lines keep the trade (+2 money); the far islands stay quiet (-2 happy)."},
+    {id: "fil1967", y: dateT(1967, 1, 10), text: "10 January 1967: the Foreign Investment Law, Law No. 1 of 1967, is enacted, opening the economy to foreign capital. Later that year, creditor and donor governments, the Netherlands, Japan and the United States among them, form the Inter-Governmental Group on Indonesia to coordinate aid.",
+     yes: "Encourage the foreign investors", result: "The investors arrive and the donors pledge aid (+3 money, +2 tech); some feel the fields are no longer their own (-1 happy).", gold: 3, tech: 2, happy: -1,
+     no: "Keep the mines and plantations at home", noResult: "The mines and plantations stay at home (+2 happy); the Treasury goes without the foreign capital (-2 money).", noGold: -2, noHappy: 2},
     {id: "vote2004", y: dateT(2004, 7, 5), text: "5 July and 20 September 2004: Indonesians elect their president directly for the first time. No pair wins a majority in the first round; in the runoff Susilo Bambang Yudhoyono defeats President Megawati Sukarnoputri.",
      yes: "Encourage the new voters' rolls", result: "The rolls are drawn up; for the first time the whole nation votes for its president.", happy: 3, tech: 2,
      no: "Keep the old assembly vote", noResult: "The old assembly keeps the choice (+2 money); many feel shut out of it (-2 happy)."},
