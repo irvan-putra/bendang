@@ -54,7 +54,7 @@ svg.setAttribute("viewBox", "-170 -330 1670 890");
 svg.setAttribute("role", "img");
 svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
 {
-  const wd = WORLD.map(p => "M" + p.join("L") + "Z").join("");
+  const wd = WORLD.map(p => "M" + Array.from({length: p.length / 2}, (_, i) => p[2 * i] + "," + p[2 * i + 1]).join("L") + "Z").join("");
   const sea = document.createElementNS(svgNS, "rect");
   sea.setAttribute("x", -170); sea.setAttribute("y", -330);
   sea.setAttribute("width", 1670); sea.setAttribute("height", 890);
