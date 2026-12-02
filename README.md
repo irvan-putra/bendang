@@ -2,7 +2,7 @@
 
 Indonesia as a Civilization-style strategy game, built from public data.
 
-Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Claude Code to populate a Civilization-style game map with real United States data, and seven hours and about 45,000 lines of code later it had reconciled 31 public datasets onto a 25-kilometer hexagonal grid, translated into game language (gold yield is GDP). Write-ups: [kaji note](https://vanipy.com/kaji/usaciv/) · [The New Stack](https://thenewstack.io/karpathy-claude-code-map/) (28 Nov 2026).
+Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Claude Code to populate a Civilization-style game map with real United States data, translated into game language (gold yield is GDP). Write-ups: [kaji note](https://vanipy.com/kaji/usaciv/) · [The New Stack](https://thenewstack.io/karpathy-claude-code-map/) (28 Nov 2026).
 
 **Play: https://vanipy.com/bendang/** · Details and roadmap: https://vanipy.com/bendang/details/
 
