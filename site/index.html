@@ -1637,7 +1637,7 @@ function endTurn() {
   else if (G.drift > 0) G.drift = Math.max(0, G.drift - 0.15);
   if (G.era === "early" && G.t >= 1602) {
     G.era = "colonial";
-    G.exNote = "The colonial age reaches the islands: chartered companies, envoys and treaties. Pressure will rise until the realm answers it.";
+    G.exNote = (G.exNote ? G.exNote + " " : "") + "The colonial age reaches the islands: chartered companies, envoys and treaties. Pressure will rise until the realm answers it.";
   }
   if (G.era === "colonial") G.pressure = Math.min(100, G.pressure + 1 + (G.hid.attn > 50 ? 0.5 : 0));
   if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
@@ -1652,17 +1652,17 @@ function endTurn() {
     else { G.drift = Math.min(100, G.drift + 60); G.exNote = (G.exNote ? G.exNote + " " : "") + "27 Dec 1949: in documented history the Netherlands transfers sovereignty today. Here the struggle has not carried the realm, so the struggle goes on in another timeline."; }
   }
   { const K0 = KINGDOMS[G.k], jt = K0.joinT;
-    if (G.era === "colonial" && jt && G.t >= jt) { G.era = "modern"; if (G.indT == null) G.indT = G.turn; G.exNote = K0.joinNote; }
-    else if (G.era === "colonial" && G.t >= 1950 && (!jt || jt <= 1950)) { G.era = "modern"; G.exNote = "The modern era begins; independence has come through the long struggle of the islands."; } }
+    if (G.era === "colonial" && jt && G.t >= jt) { G.era = "modern"; if (G.indT == null) G.indT = G.turn; G.exNote = (G.exNote ? G.exNote + " " : "") + K0.joinNote; }
+    else if (G.era === "colonial" && G.t >= 1950 && (!jt || jt <= 1950)) { G.era = "modern"; G.exNote = (G.exNote ? G.exNote + " " : "") + "The modern era begins; independence has come through the long struggle of the islands."; } }
   if (G.exp && G.exp.dueT == null) G.exp.dueT = G.t + Math.max(0, (G.exp.due || G.turn) - G.turn) * baseStep();
   if (G.exp && G.t >= G.exp.dueT) {
     const e = G.exp; G.exp = null; G.expCd = 8;
     if (Math.random() < 0.15) {
       G.gold += Math.round(e.pay / 2);
-      G.exNote = "The expedition met storms and came home early with half the goods: +" + Math.round(e.pay / 2) + " money.";
+      G.exNote = (G.exNote ? G.exNote + " " : "") + "The expedition met storms and came home early with half the goods: +" + Math.round(e.pay / 2) + " money.";
     } else {
       G.gold += e.pay; G.happy = Math.min(100, G.happy + 2);
-      G.exNote = "The expedition returned: +" + e.pay + " money" + "" + ".";
+      G.exNote = (G.exNote ? G.exNote + " " : "") + "The expedition returned: +" + e.pay + " money" + "" + ".";
     }
   }
   const founded = [];
