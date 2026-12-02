@@ -726,7 +726,7 @@ function fateLine() {
 function fateBar() {
   const d = Math.max(G.drift, G.alt ? 60 : 0), hp = Math.max(0, Math.min(100, 100 - d));
   const col = d >= 60 ? "#b3261e" : d >= 25 ? "#d98a00" : "#1f7a3d";
-  return "<span role=\"img\" aria-label=\"" + fateLine() + "\" style=\"display:flex;align-items:center;gap:8px\"><strong>Fate</strong><span style=\"position:relative;flex:1;height:12px;background:#e4ddd2;border-radius:6px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + hp + "%;background:" + col + ";transition:width .4s\"></span><span style=\"position:absolute;left:40%;top:0;bottom:0;width:1px;background:#fffdf8\"></span><span style=\"position:absolute;left:75%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span></span>";
+  return "<strong>Fate</strong><span role=\"img\" aria-label=\"" + fateLine() + "\" style=\"display:block;position:relative;flex:1;height:12px;background:#e4ddd2;border-radius:6px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + hp + "%;background:" + col + ";transition:width .4s\"></span><span style=\"position:absolute;left:40%;top:0;bottom:0;width:1px;background:#fffdf8\"></span><span style=\"position:absolute;left:75%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span>";
 }
 function yearsAhead(t) {
   const per = baseStep();
@@ -788,7 +788,7 @@ function gameBar() {
   fitStrip(l2 + sep + l1, l2);
   headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age" : war ? " · independence war" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
-  let html = "<span>" + headLine + "</span><span>" + fateBar() + "</span><span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
+  let html = "<span>" + headLine + "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + fateBar() + "</span><span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
     let best = null;
