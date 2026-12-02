@@ -200,9 +200,15 @@ const [zin, zout, zreset] = zoomCtl.querySelectorAll("button");
 zin.addEventListener("click", () => { vw /= 1.5; applyVB(); });
 zout.addEventListener("click", () => { vw *= 1.5; applyVB(); });
 zreset.addEventListener("click", () => { defaultView(); applyVB(); });
-window.addEventListener("resize", applyVB);
-defaultView();
-applyVB();
+let wasNarrow = null;
+function onResize() {
+  const narrow = mapBox.getBoundingClientRect().width < 650;
+  if (narrow !== wasNarrow) { wasNarrow = narrow; defaultView(); }
+  applyVB();
+}
+window.addEventListener("resize", onResize);
+window.addEventListener("load", onResize);
+onResize();
 
 let lens = "pop";
 let selected = null;
