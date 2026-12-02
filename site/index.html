@@ -637,10 +637,14 @@ function budgetBar() {
     });
     const p = pos();
     knobs.forEach((h, i) => { h.style.left = p[i] + "%"; });
+    const m = yields()[2], f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+    fb.innerHTML = "Gains per turn at this split: " + ic("happy", "Happiness", "+" + f1(m * B.pros / 100 * 0.3)) + " &nbsp;" + ic("str", "Strength", "+" + f1(m * B.mil / 100 * 0.3)) + " &nbsp;" + ic("tech", "Tech", "+" + f1(m * B.sci / 100 * 0.3)) + " &nbsp;" + ic("money", "Money", "+" + f1(m * B.keep / 100));
     leg.innerHTML = KEYS.map(k => '<span style="color:' + k[2] + ';font-weight:600">\u25A0 ' + k[1] + " " + B[k[0]] + "%</span>").join(" &nbsp; ");
   }
   const leg = document.createElement("div");
   leg.style.cssText = "margin-top:6px;font-size:13px";
+  const fb = document.createElement("div");
+  fb.style.cssText = "margin-top:4px;font-size:13px";
   knobs.forEach((h, i) => {
     h.addEventListener("pointerdown", e => {
       e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {}
@@ -662,7 +666,7 @@ function budgetBar() {
     });
   });
   paint();
-  wrap.appendChild(track); wrap.appendChild(leg);
+  wrap.appendChild(track); wrap.appendChild(leg); wrap.appendChild(fb);
   return wrap;
 }
 function legacyYear(turn) {
@@ -722,6 +726,13 @@ function fateLine() {
   if (d >= 60 || G.alt) return "Fate: diverged";
   if (d >= 25) return "Fate: drifting" + (G.dpeak > d + 0.5 ? ", history pulling back" : "");
   return "Fate: history holds";
+}
+function frontMove(front, d) { const W = G.war; W.f = W.f || {military: 0, diplomatic: 0, home: 0}; W.f[front] = Math.max(-5, Math.min(5, (W.f[front] || 0) + d)); }
+function frontBars() {
+  if (G.era !== "war" || !G.war) return [];
+  const F = G.war.f || {}, rows = [["military", "Military", KIND_COLOR.military], ["diplomatic", "Diplomatic", KIND_COLOR.diplomacy], ["home", "Home", KIND_COLOR.people]];
+  return rows.map(r => { const pct = Math.round((((F[r[0]] || 0) + 5) / 10) * 100);
+    return "<strong style=\"width:74px;font-weight:600\">" + r[1] + "</strong><span role=\"img\" aria-label=\"" + r[1] + " front\" style=\"display:block;position:relative;flex:1;height:10px;background:#e4ddd2;border-radius:5px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + pct + "%;background:" + r[2] + ";transition:width .4s\"></span><span style=\"position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span>"; });
 }
 function fateBar() {
   const d = Math.max(G.drift, G.alt ? 60 : 0), hp = Math.max(0, Math.min(100, 100 - d));
@@ -829,7 +840,7 @@ function gameBar() {
   fitStrip(l2 + sep + l1, l2);
   headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age" : war ? " · independence war" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
-  let html = "<span>" + headLine + "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + fateBar() + "</span><span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
+  let html = "<span>" + headLine + "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + fateBar() + "</span>" + frontBars().map(x => "<span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + x + "</span>").join("") + "<span>" + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + ", pop " + G.cities.reduce((a, c) => a + c.pop, 0) + " · " + G.food + " food, " + G.prod + " prod, " + Math.round(G.gold) + " money (+" + y[0] + "/+" + y[1] + "/+" + y[2] + " a turn)</span>";
   const etas = [];
   if (G.cities.length && y[0] > 0) {
     let best = null;
@@ -1189,8 +1200,8 @@ function rollEvent() {
       text: "Independence war, " + st.front + " front: " + st.text,
       kind: st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people",
       opts: [
-        [st.yes, () => { const win = Math.random() * 100 < st.odds; G.war.score += win ? 1 : -1; G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
-        [st.no, () => { G.war.score -= 0.5; G.war.step++; return "The front holds back." + finish(); }]
+        [st.yes, () => { const win = Math.random() * 100 < st.odds; G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
+        [st.no, () => { G.war.score -= 0.5; frontMove(st.front, -0.5); G.war.step++; return "The front holds back." + finish(); }]
       ]
     }};
   }
