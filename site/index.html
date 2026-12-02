@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bendang: Indonesia as a strategy-game map</title><style>*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin-bottom:35px}a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;max-width:900px;margin:0 0 30px}h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;background:#fffdf8}th,td{overflow-wrap:anywhere;min-width:0;text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid #d9dfda}th{background:#dfece6;font-size:13px;text-transform:uppercase;letter-spacing:.04em}ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;margin-top:50px;padding-top:20px;font-size:14px}@media(max-width:650px){main{padding:26px 18px 70px}body{font-size:16px}h2{font-size:28px;margin-top:48px}table,tbody,tr,td{display:block;width:100%!important}thead{display:none}table{background:transparent}tr{background:#fffdf8;border:1px solid #d9dfda;border-radius:12px;margin:0 0 18px;padding:8px 16px}td{border:0;padding:10px 0;font-size:15px}td:before{content:attr(data-label);display:block;color:#597269;font:600 11px/1.5 system-ui;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}td:first-child{font-size:21px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;border:1px solid transparent;border-radius:5px;background:none;color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer;vertical-align:middle}h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{background:#fffdf8;border:1px solid #d9dfda;border-radius:16px;padding:20px}.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{outline:3px solid #156c60;outline-offset:2px}#map svg{display:block;width:100%;height:auto}#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#597269}.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}.panel{margin-top:16px;padding:18px 20px;background:#e9eee8;border-radius:12px;font-size:15px}.panel h3{margin:0 0 8px;font-size:20px}.panel dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 20px;margin:0}.panel dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#597269}.panel dd{margin:0 0 8px;font-weight:600}.panel .civ{grid-column:1/-1;font-weight:400;font-style:italic;color:#40514a}</style><main><nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.3.1 · 2 Dec 2026</nav><h1>bendang: Indonesia as a strategy-game map</h1>
-<p class="scope"><strong>Status:</strong> v0.3.1, 2 Dec 2026. Thirty-eight provinces, four data lenses, a hex-grid view of 4,505 land cells of 25 km, and a Terrain view classing each hex from mountain to mangrove, with likely rice paddy split from other cropland by a simple elevation rule (unverified). No game mechanics yet. Inspired by Andrej Karpathy's <a href="https://karpathy.ai/usaciv/">usaciv</a>, a Civilization-style map of the United States that Claude Code assembled from 31 public datasets in one seven-hour session. Write-up: <a href="https://vanipy.com/kaji/usaciv/">kaji note</a>.</p>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bendang: Indonesia as a strategy-game map</title><style>*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin-bottom:35px}a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;max-width:900px;margin:0 0 30px}h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;background:#fffdf8}th,td{overflow-wrap:anywhere;min-width:0;text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid #d9dfda}th{background:#dfece6;font-size:13px;text-transform:uppercase;letter-spacing:.04em}ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;margin-top:50px;padding-top:20px;font-size:14px}@media(max-width:650px){main{padding:26px 18px 70px}body{font-size:16px}h2{font-size:28px;margin-top:48px}.mapbox{padding:10px}#map{aspect-ratio:auto;height:56vh}table,tbody,tr,td{display:block;width:100%!important}thead{display:none}table{background:transparent}tr{background:#fffdf8;border:1px solid #d9dfda;border-radius:12px;margin:0 0 18px;padding:8px 16px}td{border:0;padding:10px 0;font-size:15px}td:before{content:attr(data-label);display:block;color:#597269;font:600 11px/1.5 system-ui;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}td:first-child{font-size:21px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;border:1px solid transparent;border-radius:5px;background:none;color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer;vertical-align:middle}h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{background:#fffdf8;border:1px solid #d9dfda;border-radius:16px;padding:20px}.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{outline:3px solid #156c60;outline-offset:2px}#map{position:relative;aspect-ratio:1200/441;touch-action:none;overflow:hidden;border-radius:10px}#map svg{display:block;width:100%;height:100%;cursor:grab}#map svg:active{cursor:grabbing}.zoomctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoomctl button{width:34px;height:34px;border-radius:50%;border:1px solid #156c60;background:#fffdf8;color:#156c60;font:600 17px/1 system-ui,sans-serif;cursor:pointer;padding:0}.zoomctl button:focus-visible{outline:3px solid #156c60;outline-offset:2px}.maphint{font-size:12.5px;color:#7d877f;margin-top:8px}#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#597269}.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}.panel{margin-top:16px;padding:18px 20px;background:#e9eee8;border-radius:12px;font-size:15px}.panel h3{margin:0 0 8px;font-size:20px}.panel dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 20px;margin:0}.panel dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#597269}.panel dd{margin:0 0 8px;font-weight:600}.panel .civ{grid-column:1/-1;font-weight:400;font-style:italic;color:#40514a}</style><main><nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.3.2 · 2 Dec 2026</nav><h1>bendang: Indonesia as a strategy-game map</h1>
+<p class="scope"><strong>Status:</strong> v0.3.1, 2 Dec 2026. Thirty-eight provinces, four data lenses, a hex-grid view of 4,505 land cells of 25 km, and a Terrain view classing each hex from mountain to mangrove, with likely rice paddy split from other cropland by a simple elevation rule (unverified). The map pans and zooms (drag, pinch or scroll), so it stays readable on a phone. No game mechanics yet. Inspired by Andrej Karpathy's <a href="https://karpathy.ai/usaciv/">usaciv</a>, a Civilization-style map of the United States that Claude Code assembled from 31 public datasets in one seven-hour session. Write-up: <a href="https://vanipy.com/kaji/usaciv/">kaji note</a>.</p>
 <h2 id="the-map">The map<button class="permalink" type="button" data-section="the-map" aria-label="Copy link to this section" title="Copy link to this section">#</button></h2>
 <div class="mapbox">
 <div class="lenses" role="group" aria-label="Data lens">
@@ -13,6 +13,7 @@
 <button class="lens" type="button" data-view="hex" aria-pressed="false">Hex grid</button> <button class="lens" type="button" data-view="terrain" aria-pressed="false">Terrain</button>
 </div>
 <div id="map"></div>
+<div class="maphint">Drag to pan. Pinch, scroll, or use the + / &minus; buttons to zoom.</div>
 <div class="legend" id="legend"></div>
 <div class="panel" id="panel"></div>
 </div>
@@ -135,6 +136,73 @@ for (const rings of HEXOUTLINES) {
 outlineLayer.style.display = "none";
 svg.appendChild(outlineLayer);
 document.getElementById("map").appendChild(svg);
+const mapBox = document.getElementById("map");
+const zoomCtl = document.createElement("div");
+zoomCtl.className = "zoomctl";
+zoomCtl.innerHTML = "<button type='button' aria-label='Zoom in'>+</button><button type='button' aria-label='Zoom out'>&minus;</button><button type='button' aria-label='Reset zoom'>&#10226;</button>";
+mapBox.appendChild(zoomCtl);
+const VB0 = {w: 1200, h: 441};
+let vw = VB0.w, cx = VB0.w / 2, cy = VB0.h / 2;
+function applyVB() {
+  const r = mapBox.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  vw = Math.min(VB0.w, Math.max(80, vw));
+  const h = vw * r.height / r.width, hw = vw / 2, hh = h / 2;
+  cx = vw >= VB0.w ? VB0.w / 2 : Math.min(VB0.w - hw, Math.max(hw, cx));
+  cy = h >= VB0.h ? VB0.h / 2 : Math.min(VB0.h - hh, Math.max(hh, cy));
+  svg.setAttribute("viewBox", (cx - hw).toFixed(1) + " " + (cy - hh).toFixed(1) + " " + vw.toFixed(1) + " " + h.toFixed(1));
+}
+function defaultView() {
+  const r = mapBox.getBoundingClientRect();
+  if (r.width < 650) { vw = Math.max(340, VB0.h * r.width / r.height); cx = 330; cy = 240; }
+  else { vw = VB0.w; cx = VB0.w / 2; cy = VB0.h / 2; }
+}
+const pts = new Map();
+let moved = 0, pinchD = 0;
+function pinchDist() { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); }
+svg.addEventListener("pointerdown", e => {
+  svg.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  moved = 0;
+  pinchD = pts.size === 2 ? pinchDist() : 0;
+});
+svg.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId);
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  const r = mapBox.getBoundingClientRect();
+  if (pts.size === 1) {
+    const h = vw * r.height / r.width;
+    cx -= (e.clientX - prev[0]) / r.width * vw;
+    cy -= (e.clientY - prev[1]) / r.height * h;
+    applyVB();
+  } else if (pts.size === 2) {
+    const d = pinchDist();
+    if (pinchD > 0 && d > 0) { vw *= pinchD / d; applyVB(); }
+    pinchD = d;
+  }
+  moved += Math.abs(e.clientX - prev[0]) + Math.abs(e.clientY - prev[1]);
+});
+const endPt = e => { pts.delete(e.pointerId); if (pts.size < 2) pinchD = 0; };
+svg.addEventListener("pointerup", endPt);
+svg.addEventListener("pointercancel", endPt);
+mapBox.addEventListener("click", e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } }, true);
+function zoomAt(px, py, f) {
+  const r = mapBox.getBoundingClientRect();
+  const h = vw * r.height / r.width;
+  const sx = cx - vw / 2 + px / r.width * vw, sy = cy - h / 2 + py / r.height * h;
+  vw *= f;
+  cx = sx + (cx - sx) * f; cy = sy + (cy - sy) * f;
+  applyVB();
+}
+svg.addEventListener("wheel", e => { e.preventDefault(); const r = mapBox.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY > 0 ? 1.2 : 1 / 1.2); }, {passive: false});
+const [zin, zout, zreset] = zoomCtl.querySelectorAll("button");
+zin.addEventListener("click", () => { vw /= 1.5; applyVB(); });
+zout.addEventListener("click", () => { vw *= 1.5; applyVB(); });
+zreset.addEventListener("click", () => { defaultView(); applyVB(); });
+window.addEventListener("resize", applyVB);
+defaultView();
+applyVB();
 
 let lens = "pop";
 let selected = null;
