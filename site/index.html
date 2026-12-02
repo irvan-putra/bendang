@@ -646,13 +646,15 @@ function drawGame() {
   const cr = 7 * uw, ss = 9 * uw, fs = 11 * uw;
   placed = [];
   for (const c of G.cities) {
-    if (c.hex == null) continue;
-    const x = HEXES[c.hex][0], y = HEXES[c.hex][1];
+    const aSite = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
+    if (c.hex == null && !Array.isArray(aSite)) continue;
+    const [x, y] = c.hex == null ? ll2xy(aSite[0], aSite[1]) : [HEXES[c.hex][0], HEXES[c.hex][1]];
     const dot = hexDot(x, y, cr, KINGDOMS[G.k].color);
     dot.setAttribute("stroke", "#202b29"); dot.setAttribute("stroke-width", 1.6 * uw);
     gameLayer.appendChild(dot);
     gameLayer.appendChild(hexText(x, y, "\u2605", ss, "#ffffff"));
     placed.push([x - cr * 1.6, y - cr * 1.6, x + cr * 1.6, y + cr * 1.6]);
+    if (c.hex == null) { const lb = hexText(x, y + cr * 2.4, c.name, fs, "#202b29"); lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb"; lb.style.strokeWidth = (2.6 * uw) + "px"; lb.style.fontWeight = "700"; gameLayer.appendChild(lb); }
   }
   {
     const K = KINGDOMS[G.k];
