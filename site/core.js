@@ -32,7 +32,13 @@ const KINGDOMS = [
    succ: [{y: 1042, name: "Kediri", text: "The line carries on as Kediri, the southern half of Airlangga's divided realm."}, {y: 1222, name: "Singhasari", text: "1222: Ken Arok of Singhasari takes Kediri; the line carries on as Singhasari."}, {y: 1293, name: "Majapahit", text: "1293: Raden Wijaya, a prince of the Singhasari line, founds Majapahit after the Mongol landing; the line carries on as Majapahit."}, {y: 1527, name: "Demak", text: "The coastal ports carry the Javanese line on as Demak, the rising power of the north coast."}, {y: 1568, name: "Pajang", text: "The line carries on at Pajang, where Jaka Tingkir rules as Sultan Hadiwijaya."}, {y: 1586, name: "Mataram Sultanate", text: "The line carries on as the Mataram Sultanate, which rises from Pajang's former vassal."}, {y: 1755, name: "Surakarta and Yogyakarta", text: "The line carries on as Surakarta and Yogyakarta."}],
    notes: [
     [dateT(929, 1, 1), "~929: Mpu Sindok moves the royal centre from Central to East Java; his line's copper-plate charters follow from the east."],
-    [dateT(1016, 1, 1), "1016-1017: the court is destroyed, the pralaya that Airlangga's Pucangan inscription later recalls; Airlangga escapes and will rebuild the realm."]],
+    [dateT(1016, 1, 1), "1016-1017: the court is destroyed, the pralaya that Airlangga's Pucangan inscription later recalls; Airlangga escapes and will rebuild the realm."],
+    [dateT(1945, 8, 19), "19 Aug 1945: the President confirms the Sultan of Yogyakarta and Paku Alam VIII in their seats."],
+    [dateT(1945, 9, 5), "5 Sep 1945: the Sultan and Paku Alam VIII declare their lands special regions of the Republic."],
+    [dateT(1949, 6, 30), "1949: Dutch troops withdraw from Yogyakarta by mid-year."],
+    [dateT(1949, 12, 27), "27 Dec 1949: sovereignty is transferred, and Yogyakarta's years as the Republic's capital end."],
+    [dateT(1950, 3, 31), "March 1950: Act 3 of 1950 of the Republic of Indonesia forms the Special Region of Yogyakarta as a province."],
+    [dateT(2012, 12, 31), "2012: Act 13 of 2012, an Act of Parliament, sets out Yogyakarta's special status, resting on the Sultanate's and Pakualaman's part in the Republic's founding."]],
    cities: ["Medang", "Tamwlang", "Watugaluh", "Wwatan", "Hujung Galuh", "Poh Pitu"],
    sites: {"Medang": 1445, "Tamwlang": 1444, "Watugaluh": 1730, "Wwatan": 1395, "Hujung Galuh": 1823, "Poh Pitu": 1701}},
   {name: "Kutai", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "kalimantan", year: 400, hex: 2566, cap: "Muara Kaman", color: "#1d4e89", note: "oldest known kingdom, Kalimantan",
@@ -980,9 +986,32 @@ function realmCard(K) {
 }
 // Voyage pay is a fixed figure per voyage (design setting): 0.925 x the middle of the old range, so the average is unchanged and the 15% storm roll is gone.
 function voyagePay(v) { return Math.round((v.pay[0] + v.pay[1]) / 2 * 0.925); }
+// Dated cards for the war and modern eras with real options (design-setting sizes, labeled on Details). The first option is the documented course.
+// Each fires once, in its window, on the listed realm lines (or on all when "realms" is left out).
+const MODERN_CARDS = [
+  {id: "jg1946", era: "war", realms: ["Medang"], y: 1946.0, w: 1.5, text: "4 Jan 1946: Jakarta is no longer safe for the Republic's leaders. The Sultan of Yogyakarta offers his city as the capital.",
+   opts: [
+    {label: "Move the capital to Yogyakarta (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 6); G.prod += 4; return "The leaders arrive by special train and the Sultan's court shelters the government: -6 money, +6 happy, +4 production."; }},
+    {label: "Stay in Jakarta under guard (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.gold += 6; G.happy = Math.max(0, G.happy - 3); return "The government stays in Jakarta under guard: -4 production, +6 money, -3 happy."; }}
+   ]},
+  {id: "jg1948", era: "war", realms: ["Medang"], y: 1948.9, w: 1.0, text: "19 Dec 1948: the Dutch launch a military offensive and take Yogyakarta the next day. The Sultan stays in the city.",
+   opts: [
+    {label: "Hold the city's government under the Sultan (-5 happy)", run: () => { G.happy = Math.max(0, G.happy - 5); G.gold += 6; return "The court's treasury funds an emergency government under the Sultan: -5 happy, +6 money."; }},
+    {label: "Leave with the army to the hills (-6 food)", gate: {food: 6}, run: () => { G.food -= 6; G.happy = Math.min(100, G.happy + 4); G.prod += 3; return "The army and the officials leave for the hills: -6 food, +4 happy, +3 production."; }}
+   ]}
+];
+function modernCard(jt0) {
+  if (G.era !== "war" && G.era !== "modern") return null;
+  const K = KINGDOMS[G.k];
+  const c = MODERN_CARDS.find(c => c.era === G.era && (!c.realms || c.realms.includes(K.name)) && G.t >= c.y && G.t < c.y + (c.w || 1) && G.t >= jt0 && !(G.dipDone || []).includes(c.id));
+  if (!c) return null;
+  G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
+  return {choice: {text: typeof c.text === "function" ? c.text(K) : c.text, kind: "diplomacy", hist: 0, opts: c.opts.map(o => [o.label, () => o.run(K), o.gate])}};
+}
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
+  { const mc = modernCard(jt0); if (mc) return mc; }
   const dip = (DIPLO_CARDS[G.era] || []).find(d => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
   for (const d of (DIPLO_CARDS[G.era] || [])) if (G.t >= d.y && (G.t >= d.y + 6 || G.t < jt0) && !(G.dipDone || []).includes(d.id)) G.dipDone = (G.dipDone || []).concat(d.id);
   if (!dip) {
