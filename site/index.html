@@ -1050,7 +1050,7 @@ function colonialCard(kind) {
 const BMOMENTS = [
   [dateT(1950, 8, 17), "b1950", "17 August 1950: the federal states dissolve into the unitary Republic. The young state must decide what to put first."],
   [dateT(1959, 7, 5), "b1959", "5 July 1959: President Sukarno issues a decree returning to the 1945 constitution and begins what he calls Guided Democracy. The state sets its priorities again."],
-  [dateT(1966, 3, 11), "b1966", "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. The state sets its priorities again."],
+  [dateT(1966, 3, 11), "b1966", "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again."],
   [dateT(1998, 5, 21), "b1998", "21 May 1998: President Suharto resigns after weeks of student protests and an economic crisis. The Reformasi era begins, and the state sets its priorities again."]
 ];
 const FIXED_BUDGET = {pros: 30, mil: 20, sci: 20, keep: 30};
@@ -1209,7 +1209,9 @@ const EXT_NOTES = [
   [dateT(1998, 5, 21), "21 May 1998: amid economic crisis and unrest, Suharto steps down after 32 years; the Reformasi era begins."],
   [dateT(1999, 8, 30), "30 Aug 1999: under a United Nations agreement between Indonesia and Portugal, the people of East Timor vote, and most choose separation over autonomy within Indonesia. Pro-integration militias answer with violence; an international force restores order, and administration passes to the United Nations."],
   [dateT(1999, 10, 20), "20 Oct 1999: the People's Consultative Assembly elects Abdurrahman Wahid - Gus Dur, Nahdlatul Ulama's longtime leader and a champion of democracy and pluralism - as the fourth president, the first time the presidency changes hands through a contested vote in the assembly."],
-  [dateT(2002, 5, 20), "20 May 2002: East Timor becomes independent Timor-Leste, the first new state of the new century."]
+  [dateT(2002, 5, 20), "20 May 2002: East Timor becomes independent Timor-Leste, the first new state of the new century."],
+  [dateT(1958, 2, 15), "1958: regional commanders in Sumatra and North Sulawesi rise against the government in Jakarta. The CIA backs them with aircraft and supplies, as the US State Department later acknowledged."],
+  [dateT(1965, 2, 23), "23 February 1965: a US interagency memo sets out a covert program to weaken the Communist Party's influence in Indonesia and back non-communist groups."]
 ];
 // Dated shocks (sources on Details; the effects are design settings, unverified).
 const SHOCKS = [
@@ -1259,7 +1261,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.149";
+const VERSION = "v0.9.150";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -2139,7 +2141,7 @@ function noteSets() {
 function selfTest() {
   const out = {version: VERSION, generatedAt: new Date().toISOString(), static: [], dynamic: [], ok: true};
   const sets = noteSets();
-  const re = /^~?(?:(\d{1,2}) ([A-Z][a-z]{2}) |[A-Z][a-z]+ )?(\d{3,4})\b/;
+  const re = /^~?(?:(\d{1,2}) ([A-Z][a-z]{2,8}) |[A-Z][a-z]+ )?(\d{3,4})\b/;
   for (const st of sets) {
     const mm = st[2].match(re);
     if (!mm) {
