@@ -835,6 +835,23 @@ const DIPLO_CARDS = {
 };
 // Pajajaran lake card (design-setting sizes, labeled on Details).
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
+// Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
+const REALM_CARDS = [
+  {id: "ra1515", realm: "Raja Ampat", y: 1512, w: 40,
+   text: "Plumes of the birds of paradise from the Papuan coast reach the traders of Melaka; the Portuguese writer Tomé Pires notes the trade in his Suma Oriental (written 1512 to 1515). The chiefs can send a cargo through Tidore's network.",
+   opts: [
+    {label: "Send the plumes (-1 happy)", run: () => { G.gold += 10; G.happy = Math.max(0, G.happy - 1); return "The cargo goes out through Tidore's network: +10 money; the chiefs' feasts go without (-1 happy)."; }},
+    {label: "Keep them for the chiefs' feasts", run: () => { G.happy = Math.min(100, G.happy + 3); return "The plumes stay for the chiefs' feasts: +3 happy, no money."; }}
+   ]},
+
+];
+function realmCard(K) {
+  if (G.era !== "early") return null;
+  const c = REALM_CARDS.find(c => c.realm === K.name && G.t >= c.y && G.t < c.y + (c.w || 40) && !(G.dipDone || []).includes(c.id));
+  if (!c) return null;
+  G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
+  return {choice: {text: c.text, kind: c.kind || "economy", hist: 0, opts: c.opts.map(o => [o.label, () => o.run(), o.gate])}};
+}
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
@@ -922,6 +939,7 @@ function rollEvent() {
       ]
     }};
   }
+  { const rc = realmCard(K); if (rc) return rc; }
   if (K.name === "Pajajaran" && G.era === "early" && G.t >= 1485 && !(G.dipDone || []).includes("paj1485")) {
     G.dipDone = (G.dipDone || []).concat("paj1485"); G.lastEv = G.turn;
     return {choice: {
