@@ -1861,7 +1861,7 @@ function rollEvent() {
   if (G.gold >= 10) pool.push({choice: {
     text: "A spice merchant offers his cargo: 10 money for 20 food.",
     opts: [["Buy the spices", () => { G.gold -= 10; G.food += 20; return "Bought the spices: -10 money, +20 food."; }],
-           ["Pass", () => "Passed on the spices."]]
+           ["Pass", () => { G.gold = Math.max(0, G.gold - 2); return "The merchant sails on to another port; his trade and its duties go with him (-2 money)."; }]]
   }});
   if (G.prod >= 8 && !G.boons.includes("Terraced fields")) pool.push({choice: {
     text: "Farmers ask to terrace the high fields - work now, food forever.",
