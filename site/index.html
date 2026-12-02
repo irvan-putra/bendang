@@ -544,7 +544,7 @@ function normalizeG() {
   if (typeof G.warTurns !== "number") G.warTurns = 0;
   if (typeof G.support !== "number") G.support = 40;
 }
-const STAT_NAME = {gold: "Treasury", prod: "production", food: "food", tech: "tech", str: "strength"};
+const STAT_NAME = {happy: "happy", gold: "Treasury", prod: "production", food: "food", tech: "tech", str: "strength"};
 // A button can carry a third item, {stat: minimum}. Below the minimum it is disabled and shows the reason. Minimums are design settings (Details).
 function gateReason(o) {
   const g = o && o[2]; if (!g) return null;
@@ -1035,7 +1035,7 @@ function capOf(c) {
   for (const bo of G.boons) { if (bo === "Terraced fields") cap += 4; else if (bo === "Irrigated rice fields") cap += 6; }
   return cap;
 }
-function eatNow() { return 0.35 * G.cities.reduce((a, c) => a + c.pop, 0); }
+function eatNow() { const pop = G.cities.reduce((a, c) => a + c.pop, 0); return 0.35 * pop + (G.era === "early" ? 0.1 * pop : 0); }
 // Economy sinks (design settings, unverified): settlement upkeep, expedition provisions, war costs, colonial tribute.
 function sinksNow() {
   const pop = G.cities.reduce((a, c) => a + c.pop, 0);
@@ -1285,7 +1285,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.164";
+const VERSION = "v0.9.165";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1691,6 +1691,7 @@ function endTurn() {
   if (G.gold < 0) { G.happy = Math.max(0, G.happy - Math.min(3, -G.gold * 0.5)); G.gold = 0; }
   G.str = Math.min(100, Math.max(0, G.str + m * B.mil / 100 * 0.3 - G.str * 0.02));
   G.tech += m * B.sci / 100 * 0.3;
+  G.tech = Math.max(Math.min(G.tech, 20), G.tech * 0.99);
   let dh = m * B.pros / 100 * 0.3 - G.str * 0.01;
   dh += fed ? 0.5 : -3;
   G.happy = Math.min(100, Math.max(0, G.happy + dh));
@@ -1869,6 +1870,12 @@ function resistCard() {
     ]
   }};
 }
+// Modern gates (design settings, Details). strict: the button is disabled below the minimum. soft: the button works, and says it costs c more money below the minimum (money comes out of the Treasury and can run into debt, which lowers happy next turn).
+const DIPLO_GATES = {
+  lapan1963: {strict: {gold: 8}}, kartika1964: {strict: {gold: 10}}, palapa1976: {strict: {gold: 12}}, cn235_1983: {strict: {gold: 10}}, n250_1995: {strict: {gold: 12}}, tubsat2007: {strict: {gold: 10}}, vote2004: {strict: {happy: 40}},
+  un1950: {soft: {k: "gold", n: 5, c: 2}}, bandung1955: {soft: {k: "gold", n: 5, c: 2}}, nam1961: {soft: {k: "happy", n: 40, c: 2}}, fil1967: {soft: {k: "happy", n: 40, c: 2}}, un1966: {soft: {k: "gold", n: 5, c: 3}}, asean1967: {soft: {k: "gold", n: 5, c: 2}},
+  b2p1990: {soft: {k: "gold", n: 8, c: 3}}, telkom2020: {soft: {k: "gold", n: 8, c: 3}}, vote2014: {soft: {k: "gold", n: 8, c: 3}}
+};
 const DIPLO_CARDS = {
   war: [
     {id: "linggadjati", y: 1947.23, text: "25 March 1947: the Linggadjati talks close with an agreement; the Netherlands recognizes the Republic's authority over Java, Madura and Sumatra on paper, while its forces hold much of the ground.",
@@ -1951,10 +1958,11 @@ function rollEvent() {
   }
   if (dip) {
     G.dipDone = (G.dipDone || []).concat(dip.id); G.lastEv = G.turn;
+    const dg = DIPLO_GATES[dip.id] || {}, sf = dg.soft, short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
     return {choice: {
       text: dip.text, kind: "diplomacy", hist: 0,
       opts: [
-        [dip.yes, () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); return dip.result; }],
+        [dip.yes + (short ? " (costs " + sf.c + " more money: " + STAT_NAME[sf.k] + " below " + sf.n + ")" : ""), () => { G.happy = Math.min(100, G.happy + (dip.happy || 0)); G.tech = Math.min(100, G.tech + (dip.tech || 0)); G.gold = Math.max(0, G.gold + (dip.gold || 0)); if (short) { G.gold -= sf.c; return dip.result + " The extra cost is paid (-" + sf.c + " money)."; } return dip.result; }, dg.strict],
         dip.no ? [dip.no, () => { G.gold = Math.max(0, G.gold + (dip.noGold === undefined ? 2 : dip.noGold)); G.happy = Math.min(100, Math.max(0, G.happy + (dip.noHappy === undefined ? -2 : dip.noHappy))); return dip.noResult; }] :
         ["Keep the envoys' purse at home", () => { G.gold += 2; G.happy = Math.max(0, G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some feel the chance was lost (-1 happy)."; }]
       ]
