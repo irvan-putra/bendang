@@ -1007,6 +1007,11 @@ const CAP_LINE = {
   "Kutai": "The old realm of Kutai lay in the same province, and partly in the same regency: the capital zone lies in Kutai Kartanegara and North Penajam Paser, while the Yupa stones stand further up the Mahakam at Muara Kaman, outside it."
 };
 const MODERN_CARDS = [
+  {id: "tsu2004", era: "modern", realms: ["Pasai"], y: 2004.98, w: 3.0, text: "26 Dec 2004: a magnitude 9.1 earthquake off the coast of northern Sumatra sends a tsunami across the Indian Ocean, reaching Aceh's coast.",
+   opts: [
+    {label: "Open the coast to foreign relief (-3 money)", gate: {gold: 3}, run: () => { G.food = Math.floor(G.food * 0.8); G.happy = Math.max(0, G.happy - 6); G.gold -= 3; G.food += 10; G.happy = Math.min(100, G.happy + 3); return "The coast takes the blow (food x0.8, -6 happy), and the President opens Aceh to international relief: -3 money, +10 food, +3 happy."; }},
+    {label: "Rebuild with the realm's own means (-8 production)", gate: {prod: 8}, run: () => { G.food = Math.floor(G.food * 0.8); G.happy = Math.max(0, G.happy - 6); G.prod -= 8; G.happy = Math.min(100, G.happy + 4); G.food += 4; return "The coast takes the blow (food x0.8, -6 happy), and the realm rebuilds alone: -8 production, +4 happy, +4 food."; }}
+   ]},
   {id: "hel2005", era: "modern", realms: ["Pasai"], y: 2005.6, w: 3.0, text: "15 Aug 2005: the Government and the Free Aceh Movement sign a memorandum of understanding in Helsinki. The memorandum ends the armed conflict in Aceh.",
    opts: [
     {label: "Sign and keep the peace (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 6); return "The memorandum is signed and kept: -4 money, +6 happy."; }},
