@@ -29,7 +29,7 @@ const KINGDOMS = [
    sites: {"Palembang": 978, "Melayu": 825, "Barus": 212, "Muara Takus": 381, "Kota Cina": 179, "Bangka": 1106, Kedah: [100.45, 6.12], Chaiya: [99.18, 9.39], Tambralinga: [99.97, 8.43]}},
   {name: "Medang", region: "java", year: 732, hex: 1445, cap: "Medang", color: "#8a3b12", lab: [0, 3.4], note: "Mataram-era kingdom, Java",
    end: {y: 1042, text: "1042: Airlangga divides the realm between his heirs into Janggala and Panjalu (Kediri). The single Medang kingdom ends; the Javanese line carries on through Kediri."},
-   succ: [{y: 1042, name: "Kediri", text: "The line carries on as Kediri, the southern half of Airlangga's divided realm."}, {y: 1222, name: "Singhasari", text: "1222: Ken Arok of Singhasari takes Kediri; the line carries on as Singhasari."}, {y: 1293, name: "Majapahit", text: "1293: Raden Wijaya, a prince of the Singhasari line, founds Majapahit after the Mongol landing; the line carries on as Majapahit."}],
+   succ: [{y: 1042, name: "Kediri", text: "The line carries on as Kediri, the southern half of Airlangga's divided realm."}, {y: 1222, name: "Singhasari", text: "1222: Ken Arok of Singhasari takes Kediri; the line carries on as Singhasari."}, {y: 1293, name: "Majapahit", text: "1293: Raden Wijaya, a prince of the Singhasari line, founds Majapahit after the Mongol landing; the line carries on as Majapahit."}, {y: 1527, name: "Demak", text: "The coastal ports carry the Javanese line on as Demak, the rising power of the north coast."}, {y: 1568, name: "Pajang", text: "The line carries on at Pajang, where Jaka Tingkir rules as Sultan Hadiwijaya."}, {y: 1586, name: "Mataram", text: "The line carries on as Mataram, the sultanate that rises from Pajang's former vassal."}, {y: 1755, name: "Surakarta and Yogyakarta", text: "The line carries on as Surakarta and Yogyakarta."}],
    notes: [
     [dateT(929, 1, 1), "~929: Mpu Sindok moves the royal centre from Central to East Java; his line's copper-plate charters follow from the east."],
     [dateT(1016, 1, 1), "1016-1017: the court is destroyed, the pralaya that Airlangga's Pucangan inscription later recalls; Airlangga escapes and will rebuild the realm."]],
@@ -155,6 +155,19 @@ const KINGDOMS = [
     [dateT(1527, 6, 22), "1527: Demak's forces take Sunda Kelapa from Sunda; the port is renamed Jayakarta."]],
    cities: ["Demak", "Jepara", "Semarang", "Tuban"],
    sites: {"Demak": 1468, "Jepara": 1466, "Semarang": [110.42, -6.97], "Tuban": 1696}},
+  {name: "Pajang", nostart: true, region: "java", year: 1568, hex: 1500, cap: "Pajang", color: "#6d4c41", note: "inland sultanate of Java, carrying Demak's line",
+   end: {y: 1586, text: "1586: Mataram, once Pajang's vassal, takes over under Panembahan Senapati; Pajang's kingdom ends."},
+   succ: [{y: 1586, name: "Mataram", text: "The line carries on as Mataram, the sultanate that rises from Pajang's former vassal."}],
+   notes: [],
+   cities: ["Pajang"],
+   sites: {"Pajang": 1500}},
+  {name: "Mataram", nostart: true, region: "java", year: 1586, hex: 1422, cap: "Kota Gede", color: "#7b1fa2", note: "the Islamic Mataram Sultanate (1584 to 1755), not the older Mataram of Medang",
+   end: {y: 1755, text: "13 Feb 1755: the Treaty of Giyanti divides Mataram into the Surakarta Sunanate and the Yogyakarta Sultanate, with Pangeran Mangkubumi recognized as the Sultan of Yogyakarta."},
+   succ: [{y: 1755, name: "Surakarta and Yogyakarta", text: "The line carries on as Surakarta and Yogyakarta."}],
+   notes: [
+    [dateT(1613, 1, 1), "1613 to 1645: the reign of Sultan Agung, when Mataram reaches its greatest extent."]],
+   cities: ["Kota Gede"],
+   sites: {"Kota Gede": 1422}},
 ];
 function worldInfo(K, settleT, offT, voy) {
   const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
