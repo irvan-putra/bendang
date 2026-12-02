@@ -1532,7 +1532,7 @@ function reachOf(c) {
   return "skip";
 }
 const REGIONAL_CARDS = [
-  {id: "proc1945", y: 1945.62, lateJoiners: true, note: "News arrives from afar - 17 August 1945: independence is proclaimed in Jakarta. The struggle runs four more years; its reach into these islands comes later, on their own documented path."},
+  {id: "proc1945", y: 1945.62, w: 3, lateJoiners: true, note: "News arrives from afar - 17 August 1945: independence is proclaimed in Jakarta. The struggle runs four more years; its reach into these islands comes later, on their own documented path."},
   {id: "ng1949", y: 1949.99, only: "papua", note: "27 December 1949: the Netherlands transfers sovereignty over the Indies, but Netherlands New Guinea stays separate, its status left to later talks; these islands remain under Dutch administration."},
   {id: "nya1962", y: 1962.62, only: "papua", text: "15 August 1962: the Netherlands and Indonesia sign the New York Agreement at the United Nations; a UN Temporary Executive Authority will administer the territory until administration passes to Indonesia on 1 May 1963.",
    yes: "Encourage the transfer", result: "The agreement holds; the transfer of administration is set for 1 May 1963.", happy: 1},
@@ -1585,9 +1585,10 @@ const DIPLO_CARDS = {
 function rollEvent() {
   if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
-  const dip = (DIPLO_CARDS[G.era] || []).find(d => G.t >= d.y && !(G.dipDone || []).includes(d.id) && (G.era !== "modern" || G.t >= jt0));
+  const dip = (DIPLO_CARDS[G.era] || []).find(d => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
+  for (const d of (DIPLO_CARDS[G.era] || [])) if (G.t >= d.y && (G.t >= d.y + 6 || G.t < jt0) && !(G.dipDone || []).includes(d.id)) G.dipDone = (G.dipDone || []).concat(d.id);
   if (!dip) {
-    const rg = REGIONAL_CARDS.find(c => G.t >= c.y && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
+    const rg = REGIONAL_CARDS.find(c => G.t >= c.y && G.t < c.y + (c.w || 8) && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
     if (rg) {
       G.dipDone = (G.dipDone || []).concat(rg.id);
       const rel = rg.lateJoiners ? "own" : reachOf(rg);
