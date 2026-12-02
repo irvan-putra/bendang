@@ -1233,7 +1233,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.138";
+const VERSION = "v0.9.139";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1381,7 +1381,7 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const why = document.createElement("span");
     why.textContent = "";
-    const parts = "|Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, its notes taking in Lombok's Sasak kingdom, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| is the Makassar trading power of south Sulawesi, |Ternate & Tidore| are two rival clove sultanates of the Moluccas, |Pajajaran| holds West Java, its line carrying on as Banten, |Bima| trades its horses from eastern Sumbawa, |Larantuka| keeps the Portuguese centuries on eastern Flores, and |Raja Ampat|'s Four Kings stand in for Papua.".split(/\|/);
+    const parts = "|Kutai|'s Yupa stones are Indonesia's oldest inscriptions (4th century), |Srivijaya| is the great early sea empire, |Medang| is Java's great early realm, its line carrying on through Kediri, Singhasari, Majapahit and Demak, |Bali|'s Warmadewa line is Medang's contemporary and carries on as Gelgel, its notes taking in Lombok's Sasak kingdom, |Pasai| was the first Islamic sultanate, its line carrying on as Aceh, |Gowa| is the Makassar trading power of south Sulawesi, |Ternate & Tidore| are two rival clove sultanates of the Moluccas, |Pajajaran| holds West Java, its line carrying on as Banten, |Bima| trades its horses from eastern Sumbawa, |Larantuka| keeps the Portuguese centuries on eastern Flores, and |Raja Ampat|'s Four Kings stand in for Papua's coastal rajas.".split(/\|/);
     parts.forEach(p => {
       const i = KINGDOMS.findIndex(k => k.name === p);
       if (i < 0) { why.appendChild(document.createTextNode(p)); return; }
