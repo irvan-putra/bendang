@@ -395,10 +395,9 @@ const KINGDOMS = [
     [dateT(1605, 1, 1), "~1605: the rulers of Gowa and Talloq take Islam - Gowa's karaeng becomes Sultan Alauddin; Makassar becomes a sultanate."]],
    cities: ["Gowa", "Tallo", "Maros", "Bone"],
    sites: {"Gowa": 2822, "Tallo": 2821, "Maros": 2847, "Bone": 2970}},
-  {name: "Ternate & Tidore", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "maluku", year: 1257, hex: 3380, cap: "Ternate", caps: ["Ternate", "Tidore"], color: "#6a3d9a", note: "two rival clove sultanates sharing the Moluccan spice islands, medieval era",
+  {name: "Ternate & Tidore", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "maluku", year: 1257, hex: 3380, cap: "Ternate", caps: ["Ternate"], late: [{name: "Tidore", y: 1325, text: "Tradition holds that in the 1320s the kings of Maluku meet on Moti Island and bind their realms into one brotherhood, the Jazirat al-Muluk, with Jailolo named first among them. Tidore now stands beside Ternate as a second seat, and the old rivalry begins."}], color: "#6a3d9a", note: "two rival clove sultanates sharing the Moluccan spice islands, medieval era",
    end: {y: 1683, text: "1663: the Company draws Tidore into its sphere; 1683: Ternate signs a treaty and becomes its vassal. The independent clove trade of the twin sultanates ends."},
    notes: [
-    [1325, "Tradition holds that in the 1320s the kings of Maluku meet on Moti Island and bind their realms into one brotherhood, the Jazirat al-Muluk, with Jailolo named first among them."],
     [dateT(1512, 1, 1), "1512: the Portuguese, newly arrived in the Moluccas, are taken in by Sultan Bayan Sirrullah of Ternate, who sees in them a powerful friend; work on their Ternate fortress begins in 1522."],
     [dateT(1521, 11, 8), "November 1521: the survivors of the Magellan expedition anchor at Tidore and load cloves; Pigafetta's account brings the clove islands into Europe's record. Tidore looks to Spain, as Ternate has to Portugal since 1512: the old rivalry now has European backers on both sides."],
     [1570, "1570: the Portuguese murder Sultan Hairun of Ternate; his son Baabullah swears to drive them from the clove islands."],
@@ -494,7 +493,7 @@ function worldInfo(K, settleT, offT, voy) {
   for (const nm of [settleT, offT]) if (nm) { const ll = stLL(nm); if (ll) dests.push({n: nm, ll}); }
   for (const v of voy) if (v.to) dests.push({n: v.to[0], ll: [v.to[1], v.to[2]], noLine: !!v.routes});
   const routes = voy.flatMap(v => v.routes || []).map(r => ({n: r.n, col: r.col, pts: r.pts.map(q => q[0] === null ? [o[0], o[1]] : q)}));
-  return {from: {n: K.caps ? K.name : G.cities[0].name, ll: o}, dests, routes};
+  return {from: {n: (K.caps && G.cities.length > 1) ? K.name : G.cities[0].name, ll: o}, dests, routes};
 }
 // Twin-seat realms (caps): expeditions leave from each seat in turn, so neither harbor comes first.
 function nextSeat() {
@@ -1233,7 +1232,7 @@ function stepNow() {
   }
   return {base: base, step: step, zoom: zoom && step < base};
 }
-const VERSION = "v0.9.140";
+const VERSION = "v0.9.141";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
@@ -1398,7 +1397,7 @@ function gameBar() {
   const phase = G.era === "early" ? ""
     : G.era === "colonial" ? " · colonial age"
     : G.era === "war" ? " · independence struggle" : " · modern era";
-  const rname = (G.era === "modern" || G.t >= (K.joinT || 1928.82)) ? "Indonesia" : ((K.succ && G.succN != null && G.succN >= 0 && K.succ[G.succN]) ? K.succ[G.succN].name : (G.realmEnded ? "Pre-Indonesia" : K.name));
+  const rname = (G.era === "modern" || G.t >= (K.joinT || 1928.82)) ? "Indonesia" : ((K.succ && G.succN != null && G.succN >= 0 && K.succ[G.succN]) ? K.succ[G.succN].name : (G.realmEnded ? "Pre-Indonesia" : ((K.late && !K.late.every(L => G.cities.some(c => c.name === L.name))) ? K.cap : K.name)));
   const col = G.era === "colonial", war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
   const sep = " &nbsp;";
@@ -1641,6 +1640,7 @@ function endTurn() {
   const sn = stepNow(), t0 = G.t;
   G.t += sn.step; G.zoom = sn.zoom;
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
+  for (const L of (KINGDOMS[G.k].late || [])) if (t0 < L.y && G.t >= L.y && !G.cities.some(c => c.name === L.name)) { const st = KINGDOMS[G.k].sites[L.name]; G.cities.push({hex: (Array.isArray(st) || st == null ? KINGDOMS[G.k].hex : st), name: L.name, pop: 1}); G.exNote = (G.exNote ? G.exNote + " " : "") + L.text; }
   for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; }
   if (G.era === "modern" && t0 < 1970 && G.t >= 1970 && !G.famPlanOffered) { G.famPlanOffered = true; G.policyCard = {
     text: "29 Jun 1970: by presidential decree the government forms the National Family Planning Coordinating Board. Through the 1970s its program spreads across the islands, urging smaller families.",
