@@ -1479,7 +1479,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = 0;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0;
-  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0;
+  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   view = "terrain"; applyView();
   document.body.classList.add("playing");
@@ -1536,6 +1536,11 @@ function endTurn() {
   G.t += sn.step; G.zoom = sn.zoom;
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; }
+  if (G.era === "modern" && t0 < 1970 && G.t >= 1970 && !G.famPlanOffered) { G.famPlanOffered = true; G.policyCard = {
+    text: "29 Jun 1970: by presidential decree the government forms the National Family Planning Coordinating Board. Through the 1970s its program spreads across the islands, urging smaller families.",
+    opts: [["Encourage the program", () => { G.famPlan = true; G.happy = Math.min(100, G.happy + 2); return "The program takes root: families grow smaller and mothers stay healthier. Towns grow more slowly." }],
+           ["Let it pass", () => "The program goes on without the court's push."]]
+  }; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   { const SC = KINGDOMS[G.k].succ || []; const ni = (G.succN == null ? -1 : G.succN) + 1; const nxt = SC[ni]; if (nxt && G.t >= nxt.y && (G.succN != null || nxt.mid)) { G.succN = ni; G.exNote = (G.exNote ? G.exNote + " " : "") + nxt.text; } }
@@ -1590,6 +1595,7 @@ function endTurn() {
     const cap = capOf(c);
     if (c.pop >= cap) continue;
     let need = (6 + 4 * c.pop) * (1 + c.pop / cap);
+    if (G.famPlan) need *= 1.6;
     if (G.happy > 60) need = Math.max(4, need - 2);
     if (G.food >= need) { G.food -= need; c.pop++; return c; }
   }
@@ -1882,6 +1888,7 @@ function skipAhead() {
     G.exNote = "";
     const c = endTurn(); n++;
     if (G.exNote) notes.push(G.exNote);
+    if (G.policyCard) { const pc = G.policyCard; G.policyCard = null; G.pending = pc; break; }
     if (c) grew.set(c.name, c.pop);
     if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
     const ev = rollEvent();
