@@ -342,6 +342,7 @@ applyView();
 const KINGDOMS = [
   {name: "Srivijaya", region: "sumatra", year: 671, hex: 978, cap: "Palembang", color: "#7d5b06", note: "maritime kingdom, Sumatra",
    end: {y: 1377, text: "Srivijaya's long decline closes. Since the Chola raid of 1025 the thalassocracy faded as Melayu and the Javanese ports rose; in 1377 Majapahit sacks Palembang, and the strait trade passes to new harbours."},
+   succ: [{y: 1377, name: "Majapahit", text: "Palembang passes under Majapahit; the line carries on under Majapahit's name."}],
    notes: [
     [dateT(960, 9, 29), "29 Sep 960: a Srivijayan embassy brings tribute to the new Song court, the first of a run of missions the Chinese records list down to 1095."],
     [dateT(1003, 10, 1), "1 Oct 1003: King Chulamanivarmadeva's embassy at the Song court asks a name and bells for the temple the realm built for the emperor's long life."],
@@ -352,6 +353,7 @@ const KINGDOMS = [
    sites: {"Palembang": 978, "Melayu": 825, "Barus": 212, "Muara Takus": 381, "Kota Cina": 179, "Bangka": 1106, Kedah: [100.45, 6.12], Chaiya: [99.18, 9.39], Tambralinga: [99.97, 8.43]}},
   {name: "Medang", region: "java", year: 732, hex: 1445, cap: "Medang", color: "#8a3b12", note: "Mataram-era kingdom, Java",
    end: {y: 1042, text: "1042: Airlangga divides the realm between his heirs into Janggala and Panjalu (Kediri). The single Medang kingdom ends; the Javanese line carries on through Kediri."},
+   succ: [{y: 1042, name: "Kediri", text: "The line carries on as Kediri, the southern half of Airlangga's divided realm."}, {y: 1222, name: "Singhasari", text: "1222: Ken Arok of Singhasari takes Kediri; the line carries on as Singhasari."}, {y: 1293, name: "Majapahit", text: "1293: Raden Wijaya, a prince of the Singhasari line, founds Majapahit after the Mongol landing; the line carries on as Majapahit."}],
    notes: [
     [dateT(929, 1, 1), "~929: Mpu Sindok moves the royal centre from Central to East Java; his line's copper-plate charters follow from the east."],
     [dateT(1016, 1, 1), "1016-1017: the court is destroyed, the pralaya that Airlangga's Pucangan inscription later recalls; Airlangga escapes and will rebuild the realm."]],
@@ -359,10 +361,12 @@ const KINGDOMS = [
    sites: {"Medang": 1445, "Tamwlang": 1444, "Watugaluh": 1730, "Wwatan": 1395, "Hujung Galuh": 1823, "Poh Pitu": 1701}},
   {name: "Kutai", joinT: 1950.62, joinNote: "17 August 1950: the federal states dissolve into the unitary Republic of Indonesia, and the region joins the Republic. The modern era begins.", region: "kalimantan", year: 400, hex: 2566, cap: "Muara Kaman", color: "#1d4e89", note: "oldest known kingdom, Kalimantan",
    end: {y: 1635, text: "The yupa inscriptions fall silent after Mulawarman's century, and the middle centuries leave no record. The chronicle tradition, the Salasilah Kutai written in 1849, tells that in 1635 Kutai Kartanegara under Aji Pangeran Sinum Panji Mendapa conquers the Martapura kingdom at Muara Kaman; the old line ends."},
+   succ: [{y: 1635, name: "Kutai Kartanegara", text: "The conquerors' line carries on as Kutai Kartanegara, the new Kutai nearer the river's mouth."}],
    cities: ["Muara Kaman", "Kutai Lama", "Pemarangan", "Tepian Pandan", "Samarenda", "Muara Badak"],
    sites: {"Muara Kaman": 2566, "Kutai Lama": 2658, "Pemarangan": 2628, "Tepian Pandan": 2627, "Samarenda": 2687, "Muara Badak": 2686}},
   {name: "Majapahit", region: "java", year: 1293, hex: 1761, cap: "Wilwatikta", color: "#b03a24", lab: [0, 2.8],
    end: {y: 1527, text: "Decades of succession wars drain Majapahit, and the coastal ports go over to Demak; by about 1527 the last court leaves Wilwatikta. The old empire's line passes to the inland Mataram courts."},
+   succ: [{y: 1527, name: "Demak", text: "The coastal ports carry the Javanese line on as Demak, the rising power of the north coast."}],
    notes: [
     [dateT(1393, 4, 2), "2 Apr 1393: an embassy from Java reaches the Ming court; the Ming Veritable Records record Javanese missions from 1369 onward."],
     [dateT(1405, 7, 11), "11 Jul 1405: Admiral Zheng He's first treasure fleet sails from China; the fleets call at Java's ports on their voyages until 1433."],
@@ -391,6 +395,7 @@ const KINGDOMS = [
    sites: {"Ternate": 3380, "Tidore": 3387, "Jailolo": 3379, "Bacan": 3389}},
   {name: "Pasai", region: "sumatra", year: 1267, hex: 84, cap: "Pasai", color: "#2e5e4e", lab: [2.0, 1.6],
    end: {y: 1524, text: "1524: Aceh takes Pasai; the first sultanate's port passes under Acehnese rule."},
+   succ: [{y: 1524, name: "Aceh", text: "The line carries on under Aceh, the rising power of the northern strait."}],
    notes: [
     [dateT(1282, 1, 1), "1282: envoys from Pasai-Samudra appear in the Yuan record, early Muslims from the islands at the Chinese court."],
     [dateT(1292, 1, 1), "1292: Marco Polo calls at the Perlak and Samudra coast on his homeward voyage, the first European account of these ports."],
@@ -400,11 +405,25 @@ const KINGDOMS = [
    note: "Samudera Pasai, the first Islamic sultanate of the archipelago (13th century), on the Aceh coast",
    cities: ["Pasai", "Perlak", "Lamuri", "Pedir"],
    sites: {"Pasai": 84, "Perlak": 98, "Lamuri": 0, "Pedir": 20}},
+  {name: "Pajajaran", region: "java", year: 1482, hex: 1153, cap: "Pakuan", color: "#5d4037", note: "Sunda kingdom at Pakuan, West Java, under Sri Baduga Maharaja",
+   end: {y: 1579, text: "1579: after years of Banten campaigns, Pakuan falls. The Sunda kingdom ends; its ports and people pass under Banten."},
+   succ: [{y: 1579, name: "Banten", text: "The line carries on under Banten, the sultanate that took Pakuan and the western ports."}],
+   notes: [
+    [dateT(1522, 8, 21), "~1522: Sunda's envoys make a treaty with the Portuguese, hoping for a fortress at the Ciliwung's mouth; the padrao is raised, but the fortress is never built."]],
+   cities: ["Pakuan", "Sunda Kelapa", "Banten Girang", "Cirebon"],
+   sites: {"Pakuan": 1153, "Sunda Kelapa": 1151, "Banten Girang": [106.15, -6.03], "Cirebon": [108.56, -6.73]}},
   {name: "Raja Ampat", region: "papua", joinT: 1963.33, joinNote: "1 May 1963: administration passes from the United Nations temporary authority to Indonesia under the New York Agreement. The modern era begins; the Act of Free Choice of 1969 later confirms integration, a process historians note as contested.", year: 1500, hex: 3500, cap: "Waigeo", color: "#647d1e", lab: [0, 3.4],
    note: "the Four Kings of Waigeo, Misool, Salawati and Batanta - coastal rajas in Tidore's spice network; Papua has no large documented kingdom, so they stand in honestly",
    end: {y: 1911, text: "There is no single end date for the Four Kings' islands: Tidore's old suzerainty lapses by stages. The Dutch bind Tidore by treaty from 1824, the sultan cedes South New Guinea in 1901, and in 1911 the Raja Ampat Islands pass to the Residency of the Moluccas at Ambon. The line passes under colonial rule."},
    cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
-   sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495}}
+   sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495}},
+  {name: "Aceh", region: "sumatra", year: 1514, hex: 0, cap: "Kutaraja", color: "#1b5e20", note: "pepper sultanate of the northern strait, Sumatra",
+   end: {y: 1904, text: "1903-1904: Sultan Muhammad Daud Syah submits to the Dutch after three decades of war. The sultanate's authority breaks, though resistance carries on in the hills to 1914."},
+   notes: [
+    [dateT(1524, 1, 1), "1524: Sultan Ali Mughayat Syah takes Pasai; Aceh holds the northern strait."],
+    [dateT(1607, 1, 1), "1607: Iskandar Muda takes the throne; under him Aceh's power reaches its height across the strait."]],
+   cities: ["Kutaraja", "Pedir", "Daya", "Pasai", "Lamuri"],
+   sites: {"Kutaraja": 0, "Pedir": [95.96, 5.38], "Daya": [95.42, 4.87], "Pasai": [97.15, 5.18], "Lamuri": [95.42, 5.60]}}
 ];
 function worldInfo(K, settleT, offT, voy) {
   const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
@@ -1226,7 +1245,7 @@ function gameBar() {
   const phase = G.era === "early" ? ""
     : G.era === "colonial" ? " · colonial age"
     : G.era === "war" ? " · independence struggle" : " · modern era";
-  const rname = (G.era === "modern" || G.t >= (K.joinT || 1928.82)) ? "Indonesia" : (G.realmEnded ? "Pre-Indonesia" : K.name);
+  const rname = (G.era === "modern" || G.t >= (K.joinT || 1928.82)) ? "Indonesia" : (G.realmEnded ? ((K.succ && G.succN != null && K.succ[G.succN]) ? K.succ[G.succN].name : "Pre-Indonesia") : K.name);
   const col = G.era === "colonial", war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
   const sep = " &nbsp;";
@@ -1463,6 +1482,7 @@ function endTurn() {
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const w of FOCUS) for (const n of w.notes) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const n of (KINGDOMS[G.k].notes || [])) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
+  if (G.succN != null) { const SC = KINGDOMS[G.k].succ || []; if (SC[G.succN + 1] && G.t >= SC[G.succN + 1].y) { G.succN++; G.exNote = (G.exNote ? G.exNote + " " : "") + SC[G.succN].text; } }
   G.turn++;
   { const bs = budgetShift(); if (bs) (G.shifts = G.shifts || []).push(bs); }
   const H = G.hid;
@@ -1649,7 +1669,7 @@ function rollEvent() {
       text: K.end.text, kind: "people", hist: 1,
       opts: [
         ["Encourage the realm to hold on", () => { G.dlog.push("The realm held together past its documented end: " + K.name); return "The realm holds together past its documented time." ; }],
-        ["Let it pass", () => { G.realmEnded = true; return "The realm's chapter closes; the people's line carries on."; }]
+        ["Let it pass", () => { G.realmEnded = true; if (K.succ && K.succ.length) { G.succN = 0; return K.succ[0].text; } return "The realm's chapter closes; the people's line carries on."; }]
       ]
     }};
   }
