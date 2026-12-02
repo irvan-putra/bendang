@@ -837,7 +837,14 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
-  {id: "me909", realm: "Medang", y: 905, w: 40, kind: "economy",
+  {id: "ba955", realm: "Bali", y: 955, w: 40, kind: "economy",
+   text: "955: a copper-plate charter from the north coast names the merchant guild banigrama in a port village with an international market. The guild's ships ask for a landing place and a share of the harbour.",
+   opts: [
+    {label: "Welcome the guild's ships (-1 happy)", run: () => { G.gold += 10; G.happy = Math.max(0, G.happy - 1); return "The guild's ships land: +10 money from the harbour; the village market is crowded (-1 happy)."; }},
+    {label: "Hold the harbour for the villages' own trade", run: () => { G.happy = Math.min(100, G.happy + 3); return "The harbour stays with the villages: +3 happy, no money."; }}
+   ]},
+
+  {id: "me909", realm: "Medang", y: 909, w: 15, kind: "economy",
    text: "909: a copper-plate charter of King Balitung names the roads from the inner villages down to the river ports as the king's care, so that merchants from far shores can trade without robbers on the way.",
    opts: [
     {label: "Guard the trade roads (-6 production)", run: () => { G.prod -= 6; G.gold += 12; return "Guards and rest-houses line the roads: +12 money from the merchants' dues."; }, gate: {prod: 6}},
