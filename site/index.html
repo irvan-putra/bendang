@@ -875,7 +875,7 @@ function gameBar() {
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = html;
   if (G.pending) {
-    const p = document.createElement("span"); p.textContent = G.pending.text; p.style.display = "block"; bar.appendChild(p);
+    const p = document.createElement("span"); p.textContent = G.pending.text; p.style.cssText = "display:block;width:100%;flex:0 0 100%"; bar.appendChild(p);
     // Order is shuffled per card (never starting with the same option as last time). Color shows the type of decision.
     if (!G.pending.look) {
       const n = G.pending.opts.length, ids = G.pending.opts.map((o, i) => i);
