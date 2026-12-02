@@ -847,6 +847,13 @@ const DIPLO_CARDS = {
 const PAJ_LAKE = {prod: 8, food: 10, granary: 1}, PAJ_WALL = {prod: 6, str: 3};
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window, for its realm only.
 const REALM_CARDS = [
+  {id: "ga1613", realm: "Gowa", y: 1613, w: 56, kind: "economy",
+   text: "Makassar is kept as a free and secure port for foreign merchants, and ships from many shores come to trade.",
+   opts: [
+    {label: "Keep the port open to all (-1 happy)", run: () => { G.gold += 12; G.happy = Math.max(0, G.happy - 1); return "The port stays open: +12 money; the crowded quays strain the town (-1 happy)."; }},
+    {label: "Favor the local traders first", run: () => { G.happy = Math.min(100, G.happy + 3); return "Local traders come first: +3 happy, no money."; }}
+   ]},
+
   {id: "pa1297", realm: "Pasai", y: 1297, w: 48, kind: "economy",
    text: "The sultan, Muhammad Malik al-Zahir (1297 to 1326), has gold dirhams struck in his name. They are regarded as the oldest gold coins of an Islamic kingdom in Southeast Asia.",
    opts: [
