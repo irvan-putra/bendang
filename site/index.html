@@ -638,7 +638,7 @@ function budgetBar() {
     const p = pos();
     knobs.forEach((h, i) => { h.style.left = p[i] + "%"; });
     const m = yields()[2], f1 = x => (Math.round(x * 10) / 10).toFixed(1);
-    fb.innerHTML = "Gains per turn at this split: " + ic("happy", "Happiness", "+" + f1(m * B.pros / 100 * 0.3)) + " &nbsp;" + ic("str", "Strength", "+" + f1(m * B.mil / 100 * 0.3)) + " &nbsp;" + ic("tech", "Tech", "+" + f1(m * B.sci / 100 * 0.3)) + " &nbsp;" + ic("money", "Money", "+" + f1(m * B.keep / 100));
+    fb.innerHTML = "Gains per turn at this split: " + [["happy", "Happiness", m * B.pros / 100 * 0.3], ["str", "Strength", m * B.mil / 100 * 0.3], ["tech", "Tech", m * B.sci / 100 * 0.3], ["money", "Money", m * B.keep / 100]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0], r[1], "+" + f1(r[2])) + "</span>").join(" &nbsp;");
     leg.innerHTML = KEYS.map(k => '<span style="color:' + k[2] + ';font-weight:600">\u25A0 ' + k[1] + " " + B[k[0]] + "%</span>").join(" &nbsp; ");
   }
   const leg = document.createElement("div");
@@ -732,7 +732,7 @@ function frontBars() {
   if (G.era !== "war" || !G.war) return [];
   const F = G.war.f || {}, rows = [["military", "Military", KIND_COLOR.military], ["diplomatic", "Diplomatic", KIND_COLOR.diplomacy], ["home", "Home", KIND_COLOR.people]];
   return rows.map(r => { const pct = Math.round((((F[r[0]] || 0) + 5) / 10) * 100);
-    return "<strong style=\"width:74px;font-weight:600\">" + r[1] + "</strong><span role=\"img\" aria-label=\"" + r[1] + " front\" style=\"display:block;position:relative;flex:1;height:10px;background:#e4ddd2;border-radius:5px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + pct + "%;background:" + r[2] + ";transition:width .4s\"></span><span style=\"position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span>"; });
+    return "<strong style=\"width:88px;font-weight:600;white-space:nowrap\">" + r[1] + "</strong><span role=\"img\" aria-label=\"" + r[1] + " front\" style=\"display:block;position:relative;flex:1;height:10px;background:#e4ddd2;border-radius:5px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + pct + "%;background:" + r[2] + ";transition:width .4s\"></span><span style=\"position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span>"; });
 }
 function fateBar() {
   const d = Math.max(G.drift, G.alt ? 60 : 0), hp = Math.max(0, Math.min(100, 100 - d));
