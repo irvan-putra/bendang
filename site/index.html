@@ -153,8 +153,7 @@ function applyVB() {
   svg.setAttribute("viewBox", (cx - hw).toFixed(1) + " " + (cy - hh).toFixed(1) + " " + vw.toFixed(1) + " " + h.toFixed(1));
 }
 function defaultView() {
-  const r = mapBox.getBoundingClientRect();
-  if (r.width < 650) { vw = Math.max(340, VB0.h * r.width / r.height); cx = 330; cy = 240; }
+  if (matchMedia("(max-width: 650px)").matches) { vw = 340; cx = 330; cy = 240; }
   else { vw = VB0.w; cx = VB0.w / 2; cy = VB0.h / 2; }
 }
 const pts = new Map();
@@ -202,7 +201,7 @@ zout.addEventListener("click", () => { vw *= 1.5; applyVB(); });
 zreset.addEventListener("click", () => { defaultView(); applyVB(); });
 let wasNarrow = null;
 function onResize() {
-  const narrow = mapBox.getBoundingClientRect().width < 650;
+  const narrow = matchMedia("(max-width: 650px)").matches;
   if (narrow !== wasNarrow) { wasNarrow = narrow; defaultView(); }
   applyVB();
 }
