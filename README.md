@@ -6,6 +6,18 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 **Play: https://vanipy.com/bendang/** · Details and roadmap: https://vanipy.com/bendang/details/
 
+## What it is
+
+You start a realm on the map of Indonesia at a documented time and place, such as Srivijaya, Medang, Pasai or Gowa. You do not command it. You are the unknown factor: you nudge, you do not command. The game moves on its own and stops at a card when something happens, with a few options to choose from. Each option has a stated cost or gain, and every decline changes something too.
+
+The realm's story follows the documented timeline through the early kingdoms, the colonial age, the independence struggle and the modern state, and it ends before the 2024 election. Where a card offers a path history did not take, the card says "A fictional story, not real history". Money sizes that have no documented figure are marked "(estimate)".
+
+Play it on a phone. Every screen is built for a 411 px wide view first.
+
+## How it is built
+
+A single static page (`site/index.html`) and a headless rules core (`site/core.js`) that also runs in Node for tests and balance runs (`tools/`). No server, no accounts. Numbers shown to the player scale by era (treasury units, guilders, ORI, rupiah); the internal numbers stay small. The rules, the design settings and the sources behind each card are on the Details page, with their check dates.
+
 ![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
 
 ## License
@@ -14,4 +26,4 @@ Code: MIT (see [LICENSE](LICENSE)). Boundary data: MIT per the [GeoJson-Indonesi
 
 ---
 
-Built with AI assistance (Instinct and others). Not everything by Irvan.
+Built with AI assistance. Not everything by Irvan.
