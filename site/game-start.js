@@ -22,7 +22,7 @@ function startGame(i) {
   G.dipDone = []; G.realmEnded = false;
   G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0; G.inh = {}; G.inhNow = "";
-  G.alt = false; G.succN = null;
+  G.alt = false; G.fic = false; G.succN = null;
   G.t = KINGDOMS[i].year; G.drift = 0;
   G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10,
    attn: 0}; G.zoom = false; G.seen = [];

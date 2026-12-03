@@ -3,7 +3,7 @@
 function realmCard(K) {
   if (G.era === "war" || G.era === "modern") return null;
   const c = REALM_CARDS.find(c => c.realm === K.name &&
-  G.t >= c.y && G.t < c.y + (c.w ||
+  !(G.fic && c.y < 2024) && G.t >= c.y && G.t < c.y + (c.w ||
   40) && !(G.dipDone || []).includes(c.id));
   if (!c) return null;
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
@@ -88,6 +88,15 @@ const MODERN_CARDS = [
    gate: {gold: 6, soft: 3}, run: () => { G.gold -= 6; G.food += 6; G.happy = Math.max(0,
    G.happy - 3); return "The realm keeps its resources at home and its own course: " +
   "-6 money, +6 food, -3 happy."; }}
+   ]},
+  // The line between real history and the fictional story (Irvan, 3 Dec: cutoff 31 Dec 2023).
+  {id: "fic2024", era: "modern", y: 2024.0, w: 3.0,
+   text: () => "The documented record ends here. What follows is a fictional story, not real " +
+  "history.",
+   opts: [
+    {label: "Step into the story", run: () => { G.fic = true; G.drift = 0;
+  return "The documented record ends. The fictional era begins: a fictional story, not real " +
+  "history."; }}
    ]},
   {id: "med1991", era: "modern", realms: ["Medang"],
    y: 1991.95, w: 3.0, text: "1991: UNESCO inscribes Borobudur, the great temple of the " +
