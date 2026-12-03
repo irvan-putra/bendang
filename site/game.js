@@ -11,7 +11,7 @@ function startGame(i) {
   G.food = 0; G.prod = 0; G.gold = START_STOCK_PER_TOWN * G.cities.length;
   G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0; G.inh = {}; G.inhNow = "";
-  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.picks = {}; G.budget = randomBudget(); G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
+  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.picks = {}; G.budget = {pros: 25, mil: 25, sci: 25, keep: 25}; G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   UI.started();
 }
