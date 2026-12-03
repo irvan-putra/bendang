@@ -1,4 +1,5 @@
-// bendang rules core: simulation, economy: yields, upkeep, colonial cards, budget. Pure move, no behavior change.
+// bendang rules core: simulation, economy: yields, upkeep, colonial cards, budget. Pure move,
+// no behavior change.
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
@@ -9,7 +10,9 @@ function yields() {
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
   for (const bo of G.boons) {
     if (bo === "Terraced fields") y[0] += 2;
-    else if ((bo === "Irrigated rice fields" || bo === "Irrigated rice fields")) { y[0] += 1; y[1] += 1; }
+    else if ((bo === "Irrigated rice fields" ||
+  bo === "Irrigated rice fields")) { y[0] += 1;
+  y[1] += 1; }
     else if (bo === "Harbor dues") y[2] += 2;
     else if (bo === "Merdeka") { y[0] += 1; y[2] += 2; }
   }
@@ -19,45 +22,95 @@ const CAPT = [2, 4, 6, 4, 6, 10, 14, 2, 3, 2, 4, 16];
 function capOf(c) {
   if (c.hex == null) return 6;
   let cap = CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
-  for (const bo of G.boons) { if (bo === "Terraced fields") cap += 4; else if (bo === "Irrigated rice fields") cap += 6; }
+  for (const bo of G.boons) { if (bo === "Terraced fields") cap += 4;
+  else if (bo === "Irrigated rice fields") cap += 6;
+  }
   return cap;
 }
-function eatNow() { const pop = G.cities.reduce((a, c) => a + c.pop, 0); return 0.35 * pop + (G.era === "early" ? 0.1 * pop : 0); }
-// Economy sinks (design settings, unverified): settlement upkeep, expedition provisions, war costs, colonial tribute.
+function eatNow() { const pop = G.cities.reduce((a,
+   c) => a + c.pop, 0); return 0.35 * pop + (G.era === "early" ? 0.1 * pop : 0); }
+// Economy sinks (design settings, unverified): settlement upkeep, expedition provisions, war
+// costs, colonial tribute.
 function sinksNow() {
   const pop = G.cities.reduce((a, c) => a + c.pop, 0);
-  const up = (G.era === "early" ? UPKEEP_EARLY : 0.2) * pop + (G.exp ? 0.5 : 0) + (G.era === "war" ? 2 + 0.5 * G.cities.length : 0);
+  const up = (G.era === "early" ?
+  UPKEEP_EARLY : 0.2) * pop + (G.exp ?
+  0.5 : 0) + (G.era === "war" ?
+  2 + 0.5 * G.cities.length : 0);
   const tribute = G.era === "colonial" ? yields()[2] * 0.2 * (G.pressure || 0) / 100 : 0;
   return {up: up, tribute: tribute};
 }
-// Before the modern era the budget is fixed (a design setting, labeled on Details): no document gives early realms a spending split.
-// Colonial resource cards, once per colonial phase (design-setting numbers, labeled on Details; policies from the sources on Details).
+// Before the modern era the budget is fixed (a design setting, labeled on Details): no document
+// gives early realms a spending split.
+// Colonial resource cards, once per colonial phase (design-setting numbers, labeled on Details;
+// policies from the sources on Details).
 const CCARDS = [
-  [1602, "c1602", "deliver", "1602: the Dutch East India Company is chartered and claims the right to buy the realm's produce on its own terms. The court must decide how much goes to the company's ships.", ["java", "maluku", "sumatra", "sulawesi"]],
-  [1830, "c1830", "deliver", "1830: the Cultivation System asks the villages to grow export crops or give labor for the colonial treasury. The court must decide how much of the harvest goes to the colonial order.", ["java"]],
-  [1901, "c1901", "schools", "1901: the Dutch queen's speech names irrigation, education and emigration as the colony's duties. The court must decide whether to press for them."]
+  [1602, "c1602", "deliver", "1602: the Dutch East India Company is chartered and claims " +
+  "the right to buy the realm's produce on its own terms. The " +
+  "court must decide how much goes to the company's ships.",
+   ["java", "maluku", "sumatra", "sulawesi"]],
+  [1830, "c1830", "deliver", "1830: the Cultivation System asks the villages to grow " +
+  "export crops or give labor for the colonial treasury. The " +
+  "court must decide how much of the harvest goes to the " +
+  "colonial order.", ["java"]],
+  [1901, "c1901", "schools", "1901: the Dutch queen's speech names irrigation, education " +
+  "and emigration as the colony's duties. The court must " +
+  "decide whether to press for them."]
 ];
 function colonialCard(kind) {
   const K = KINGDOMS[G.k], clove = K.name === "Ternate & Tidore";
   if (kind === "deliver") return {
     text: null, opts: [
-      ["Encourage the deliveries", () => { G.gold += 8; G.unrest = Math.min(100, (G.unrest || 0) + 2); return "The deliveries go out (+8 money); unrest rises (+2)."; }],
-      ["Hold back part of the harvest", () => { G.food += 4; G.gold = Math.max(0, G.gold - 3); return "Part of the harvest stays home (+4 food); the court's income falls (-3 money)."; }]]};
+      ["Encourage the deliveries", () => { G.gold += 8; G.unrest = Math.min(100,
+   (G.unrest || 0) + 2); return "The deliveries go out (+8 money); unrest rises (+2)."; }],
+      ["Hold back part of the harvest", () => { G.food += 4; G.gold = Math.max(0,
+   G.gold - 3); return "Part of the harvest stays home (+4 food); the court's " +
+  "income falls (-3 money)."; }]]};
   if (kind === "food") return {
     text: "The villages ask whether the fields should feed the villages or the ships.", opts: [
-      ["Encourage the village fields", () => { G.food += 6; G.gold = Math.max(0, G.gold - 4); return "The village fields come first (+6 food); the court's income falls (-4 money)."; }],
-      ["Favor the export fields", () => { G.gold += 6; G.food = Math.max(0, G.food - 3); return "The export fields come first (+6 money); the stores run thinner (-3 food)."; }]]};
+      ["Encourage the village fields", () => { G.food += 6; G.gold = Math.max(0,
+   G.gold - 4); return "The village fields come first (+6 food); the court's income " +
+  "falls (-4 money)."; }],
+      ["Favor the export fields", () => { G.gold += 6; G.food = Math.max(0,
+   G.food - 3); return "The export fields come first (+6 money); the stores run " +
+  "thinner (-3 food)."; }]]};
   return {
     text: null, opts: [
-      ["Encourage the schools and irrigation", () => { G.tech += 6; G.happy = Math.min(100, G.happy + 2); G.gold = Math.max(0, G.gold - 8); return "Schools and canals are built (+6 tech, +2 happy); the cost falls on the treasury (-8 money)."; }],
-      ["Leave it to the colonial office", () => { G.gold += 4; G.happy = Math.max(0, G.happy - 1); return "The colonial office decides (+4 money); the towns feel left out (-1 happy)."; }]]};
+      ["Encourage the schools and irrigation",
+   () => { G.tech += 6; G.happy = Math.min(100,
+   G.happy + 2); G.gold = Math.max(0, G.gold - 8);
+  return "Schools and canals are built (+6 tech, +2 happy); the cost " +
+  "falls on the treasury (-8 money)."; }],
+      ["Leave it to the colonial office",
+   () => { G.gold += 4; G.happy = Math.max(0,
+   G.happy - 1); return "The colonial office decides (+4 money); the towns feel left " +
+  "out (-1 happy)."; }]]};
 }
-// Modern budget moments: the split is set only at these regime boundaries, then fixed until the next (design setting, labeled on Details).
+// Modern budget moments: the split is set only at these regime boundaries, then fixed until the
+// next (design setting, labeled on Details).
 const BMOMENTS = [
-  [dateT(1950, 8, 17), "b1950", "17 August 1950: the federal states dissolve into the unitary Republic. The young state must decide what to put first."],
-  [dateT(1959, 7, 5), "b1959", "5 July 1959: President Sukarno issues a decree returning to the 1945 constitution and begins what he calls Guided Democracy. The state sets its priorities again."],
-  [dateT(1966, 3, 11), "b1966", "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again."],
-  [dateT(1998, 5, 21), "b1998", "21 May 1998: President Suharto resigns after weeks of student protests and an economic crisis. The Reformasi era begins, and the state sets its priorities again."]
+  [dateT(1950, 8, 17), "b1950",
+  "17 August 1950: the federal states dissolve into the " +
+  "unitary Republic. The young state must decide what to put " +
+  "first."],
+  [dateT(1959, 7, 5), "b1959",
+  "5 July 1959: President Sukarno issues a decree returning to " +
+  "the 1945 constitution and begins what he calls Guided " +
+  "Democracy. The state sets its priorities again."],
+  [dateT(1966, 3, 11), "b1966",
+  "11 March 1966: President Sukarno signs the Order of " +
+  "Eleventh March, Supersemar, authorizing General Suharto to " +
+  "take the measures needed to restore order. The New Order " +
+  "takes its start from it. Historians debate the " +
+  "circumstances, and the document survives in more than one " +
+  "version. Some writers, Peter Dale Scott among them, argue " +
+  "that Washington had a hand in the events of those years. " +
+  "Historians dispute this. The state sets its priorities " +
+  "again."],
+  [dateT(1998, 5, 21), "b1998",
+  "21 May 1998: President Suharto resigns after weeks of " +
+  "student protests and an economic crisis. The Reformasi era " +
+  "begins, and the state sets its priorities again."]
 ];
 const FIXED_BUDGET = {pros: 30, mil: 20, sci: 20, keep: 30};
 function budgetNow() {
@@ -66,7 +119,8 @@ function budgetNow() {
   return G.budget;
 }
 const BUDGET_NAMES = {pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept"};
-// Every 12 to 20 turns the court's needs move 10 points from one share to another. The change is always announced.
+// Every 12 to 20 turns the court's needs move 10 points from one share to another. The change
+// is always announced.
 function budgetShift() {
   return "";
   if (!G.on || G.zoom || G.era !== "modern") return "";
@@ -75,7 +129,8 @@ function budgetShift() {
   G.budgetIn = 12 + Math.floor(Math.random() * 9);
   const B = G.budget, keys = Object.keys(B), from = keys.filter(k => B[k] >= 10);
   if (!from.length) return "";
-  const a = from[Math.floor(Math.random() * from.length)], rest = keys.filter(k => k !== a), b = rest[Math.floor(Math.random() * rest.length)];
+  const a = from[Math.floor(Math.random() * from.length)],
+   rest = keys.filter(k => k !== a), b = rest[Math.floor(Math.random() * rest.length)];
   B[a] -= 10; B[b] += 10;
   return {up: b, down: a};
 }
