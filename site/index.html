@@ -1,15 +1,133 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bendang: Indonesia as a strategy game</title><style>*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin:65px 0 35px}a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;max-width:900px;margin:0 0 30px}h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}.ptable{overflow-x:auto}table{border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid #e0e0e0;padding:6px 10px;text-align:left;vertical-align:top;white-space:nowrap}thead th{position:sticky;top:0;background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#455a64;font-weight:600;z-index:2}td:first-child{position:sticky;left:0;background:#fff;font-weight:500;z-index:1}thead th:first-child{z-index:3}.nums th:nth-child(n+2),.nums td:nth-child(n+2){text-align:right}.tsplit{margin:18px 0 8px;font-weight:600;font-size:15px;color:#455a64}ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;margin-top:50px;padding-top:20px;font-size:14px}@media(max-width:650px){main{padding:26px 18px 70px}#maptop{margin:0 -18px 6px;padding:0 4px}#maptitle{font-size:10px}body{font-size:16px}h2{font-size:28px;margin-top:48px}.mapbox #map{margin:0 -18px;border-radius:0}body.playing .mapbox #map{aspect-ratio:auto;height:34vh}.ptable{max-height:none;overflow:visible}table{font-size:9px;line-height:1.3;-webkit-text-size-adjust:100%;text-size-adjust:100%}th,td{padding:2px 6px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;border:1px solid transparent;border-radius:5px;background:none;color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer;vertical-align:middle}h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{margin:0}#maptop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 6px}#maptitle{font:10.5px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#maptop nav{margin:0;display:flex;align-items:center;gap:6px;flex-shrink:0}#maptop a.morelink{font:11px/1 system-ui,sans-serif;color:#156c60;text-decoration:underline;white-space:nowrap}.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{outline:3px solid #156c60;outline-offset:2px}#map{position:relative;aspect-ratio:1670/890;touch-action:none;overflow:hidden;border-radius:10px;background:#fffdf8}#map svg{display:block;width:100%;height:100%;cursor:grab}#map svg:active{cursor:grabbing}.zoomctl{display:flex;flex-direction:row;gap:4px;pointer-events:auto}.zoomctl button{border:1px solid #156c60;border-radius:999px;background:#fffdf8;color:#156c60;font:10.5px/1 system-ui,sans-serif;cursor:pointer;padding:5px 8px;white-space:nowrap}.zoomctl button:focus-visible{outline:3px solid #156c60;outline-offset:2px}body:not(.playing) .zoomctl .gameonly{display:none}.maphint{font-size:12.5px;color:#7d877f;margin-top:8px}#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#597269}.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}.panel{margin-top:16px;padding:16px 18px;background:#e9eee8;border-radius:12px;font-size:14px}.panel h3{margin:0 0 10px;font-size:17px}.panel table.kv{background:#fff;font-size:13px;margin:0;width:100%}.panel table.kv th,.panel table.kv td{border:1px solid #e0e0e0;padding:5px 10px;text-align:left}.panel table.kv th{font-weight:600;color:#455a64;white-space:nowrap}.panel table.kv td{white-space:normal}.panel .civ{margin:10px 0 0;font-style:italic;color:#40514a;font-size:13.5px}#statstrip{display:none}body.playing #statstrip svg path{fill:none;stroke:currentColor;stroke-width:1.5}#statstrip svg circle{fill:none;stroke:currentColor;stroke-width:1.5}#statstrip svg circle[fill]{fill:currentColor;stroke:none}#statstrip{display:block;position:absolute;top:6px;left:6px;right:6px;z-index:5;background:rgba(255,253,248,.88);border-radius:8px;padding:3px 10px;font-size:12.5px;line-height:1.5;color:#202b29;pointer-events:none}body.playing .gamebar{font-size:12.5px;padding:8px 10px;gap:6px}.gamebar{margin:0 0 12px;padding:10px 12px;background:#fffdf8;border:1px solid #bbc8c0;border-radius:12px;font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.gamebar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer}.gamebar button.primary{background:#156c60;color:#fffdf8}.gamebar .gstat{font-weight:600;color:#40514a}.gamebar button:disabled{opacity:.55;background:#e3e1da;border-color:#b9b5aa;color:#8a8a80}dialog#savedlg{border:1px solid #156c60;border-radius:12px;background:#fffdf8;padding:16px;max-width:320px;color:#202b29}dialog#savedlg p{margin:0 0 10px;font-size:14px;font-weight:600}dialog#savedlg button{display:block;width:100%;margin:6px 0;font:inherit;font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid #156c60;background:#fffdf8;color:#156c60;cursor:pointer;text-align:left}dialog#savedlg button:disabled{opacity:.5}dialog#savedlg::backdrop{background:rgba(32,43,41,.35)}body.embed main{padding:0}body.embed .gamebar,body.embed #maptop,body.embed .panel,body.embed .lenses,body.embed .maphint,body.embed main>p{display:none}body.embed .mapbox #map{margin:0;border-radius:0}#map{position:relative}#map::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(20,15,10,.62) 100%);transition:opacity .8s}#map.focus::after{opacity:1}#datecard{position:absolute;left:50%;top:34%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;z-index:5;pointer-events:none;color:#fffdf8;background:rgba(20,15,10,.78);padding:10px 18px;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.45);font:600 24px/1.25 system-ui,sans-serif;letter-spacing:.2px;transition:opacity .8s}@media (prefers-reduced-motion:reduce){#map::after,#datecard{transition:none}}body.playing main{padding-top:4px!important}
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bendang: Indonesia as a strategy game</title>
+<style>
+*{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;
+  background:#f4f1eb;color:#202b29;font:17px/1.65 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:44px 32px 100px}nav{font-size:14px;margin:65px 0 35px}
+a{color:#156c60;overflow-wrap:anywhere}h1{font:600 clamp(32px,5vw,56px)/1.12 Georgia,serif;
+  max-width:900px;margin:0 0 30px}
+h2{font:500 30px/1.25 Georgia,serif;margin:65px 0 25px}p{max-width:950px}
+.ptable{overflow-x:auto}table{border-collapse:collapse;background:#fff;font-size:14px}
+th,td{border:1px solid #e0e0e0;padding:6px 10px;text-align:left;
+  vertical-align:top;white-space:nowrap}
+thead th{position:sticky;top:0;background:#fff;font-size:12px;
+  text-transform:uppercase;letter-spacing:.04em;color:#455a64;
+  font-weight:600;z-index:2}
+td:first-child{position:sticky;left:0;background:#fff;font-weight:500;z-index:1}
+thead th:first-child{z-index:3}.nums th:nth-child(n+2),.nums td:nth-child(n+2){text-align:right}
+.tsplit{margin:18px 0 8px;font-weight:600;font-size:15px;color:#455a64}
+ul{padding-left:24px}li{margin:8px 0}footer{border-top:1px solid #bbc8c0;
+  margin-top:50px;padding-top:20px;font-size:14px}
+@media(max-width:650px){main{padding:26px 18px 70px}#maptop{margin:0 -18px 6px;padding:0 4px}
+#maptitle{font-size:10px}body{font-size:16px}h2{font-size:28px;margin-top:48px}
+.mapbox #map{margin:0 -18px;border-radius:0}body.playing .mapbox #map{aspect-ratio:auto;height:34vh}
+.ptable{max-height:none;overflow:visible}table{font-size:9px;
+  line-height:1.3;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+th,td{padding:2px 6px}}h2 .permalink{margin-left:.55rem;padding:0 .4rem;
+  border:1px solid transparent;border-radius:5px;background:none;
+  color:#7d877f;font:inherit;font-size:.9rem;line-height:1.4;
+  cursor:pointer;vertical-align:middle}
+h2 .permalink:hover,h2 .permalink:focus-visible{border-color:#156c60;color:#156c60}
+.scope{padding:22px;border-left:4px solid #597269;background:#e9eee8}.mapbox{margin:0}
+#maptop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 6px}
+#maptitle{font:10.5px/1.2 system-ui,sans-serif;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;min-width:0}
+#maptop nav{margin:0;display:flex;align-items:center;gap:6px;flex-shrink:0}
+#maptop a.morelink{font:11px/1 system-ui,sans-serif;color:#156c60;
+  text-decoration:underline;white-space:nowrap}
+.lenses{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .lens{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;
+  border:1px solid #156c60;background:#fffdf8;color:#156c60;
+  cursor:pointer}
+.lens[aria-pressed=true]{background:#156c60;color:#fffdf8}.lens:focus-visible{
+  outline:3px solid #156c60;outline-offset:2px}
+#map{position:relative;aspect-ratio:1670/890;touch-action:none;
+  overflow:hidden;border-radius:10px;background:#fffdf8}
+#map svg{display:block;width:100%;height:100%;cursor:grab}#map svg:active{cursor:grabbing}
+.zoomctl{display:flex;flex-direction:row;gap:4px;pointer-events:auto}
+  .zoomctl button{border:1px solid #156c60;border-radius:999px;
+  background:#fffdf8;color:#156c60;font:10.5px/1 system-ui,sans-serif;
+  cursor:pointer;padding:5px 8px;white-space:nowrap}
+.zoomctl button:focus-visible{outline:3px solid #156c60;outline-offset:2px}
+body:not(.playing) .zoomctl .gameonly{display:none}.maphint{
+  font-size:12.5px;color:#7d877f;margin-top:8px}
+#map path{fill:#e9f1e6;stroke:#f4f1eb;stroke-width:1.2;cursor:pointer;transition:fill .25s}
+#map #hexcell{fill:inherit}#map path:hover,#map path.sel{stroke:#202b29;stroke-width:2}
+.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+  margin-top:12px;font-size:13px;color:#597269}
+.legend .sw{width:26px;height:14px;border-radius:4px;display:inline-block}
+.panel{margin-top:16px;padding:16px 18px;background:#e9eee8;border-radius:12px;font-size:14px}
+.panel h3{margin:0 0 10px;font-size:17px}.panel table.kv{background:#fff;
+  font-size:13px;margin:0;width:100%}
+.panel table.kv th,.panel table.kv td{border:1px solid #e0e0e0;padding:5px 10px;text-align:left}
+.panel table.kv th{font-weight:600;color:#455a64;white-space:nowrap}
+  .panel table.kv td{white-space:normal}
+.panel .civ{margin:10px 0 0;font-style:italic;color:#40514a;font-size:13.5px}
+#statstrip{display:none}body.playing #statstrip svg path{fill:none;
+  stroke:currentColor;stroke-width:1.5}
+#statstrip svg circle{fill:none;stroke:currentColor;stroke-width:1.5}
+  #statstrip svg circle[fill]{fill:currentColor;stroke:none}
+#statstrip{display:block;position:absolute;top:6px;left:6px;
+  right:6px;z-index:5;background:rgba(255,253,248,.88);border-radius:8px;
+  padding:3px 10px;font-size:12.5px;line-height:1.5;color:#202b29;
+  pointer-events:none}
+body.playing .gamebar{font-size:12.5px;padding:8px 10px;gap:6px}
+  .gamebar{margin:0 0 12px;padding:10px 12px;background:#fffdf8;
+  border:1px solid #bbc8c0;border-radius:12px;font-size:13.5px;
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gamebar button{font:inherit;font-size:13px;padding:6px 12px;
+  border-radius:999px;border:1px solid #156c60;background:#fffdf8;
+  color:#156c60;cursor:pointer}
+.gamebar button.primary{background:#156c60;color:#fffdf8}.gamebar .gstat{
+  font-weight:600;color:#40514a}
+.gamebar button:disabled{opacity:.55;background:#e3e1da;border-color:#b9b5aa;color:#8a8a80}
+dialog#savedlg{border:1px solid #156c60;border-radius:12px;background:#fffdf8;
+  padding:16px;max-width:320px;color:#202b29}
+dialog#savedlg p{margin:0 0 10px;font-size:14px;font-weight:600}
+  dialog#savedlg button{display:block;width:100%;margin:6px 0;
+  font:inherit;font-size:13px;padding:8px 12px;border-radius:999px;
+  border:1px solid #156c60;background:#fffdf8;color:#156c60;
+  cursor:pointer;text-align:left}
+dialog#savedlg button:disabled{opacity:.5}dialog#savedlg::backdrop{background:rgba(32,43,41,.35)}
+body.embed main{padding:0}body.embed .gamebar,body.embed #maptop,
+body.embed .panel,body.embed .lenses,body.embed .maphint,body.embed main>p{
+  display:none}
+body.embed .mapbox #map{margin:0;border-radius:0}#map{position:relative}
+#map::after{content:"";position:absolute;inset:0;pointer-events:none;
+  opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(20,15,10,.62) 100%);
+  transition:opacity .8s}
+#map.focus::after{opacity:1}#datecard{position:absolute;left:50%;
+  top:34%;transform:translateX(-50%);width:max-content;max-width:90%;
+  text-align:center;z-index:5;pointer-events:none;color:#fffdf8;
+  background:rgba(20,15,10,.78);padding:10px 18px;border-radius:12px;
+  box-shadow:0 2px 14px rgba(0,0,0,.45);font:600 24px/1.25 system-ui,sans-serif;
+  letter-spacing:.2px;transition:opacity .8s}
+@media (prefers-reduced-motion:reduce){#map::after,#datecard{transition:none}
+}body.playing main{padding-top:4px!important}
 body:not(.playing) #statstrip,#statstrip:empty{display:none!important}
-body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;border:1px solid #d9d4c7;border-radius:8px;pointer-events:auto}</style><main>
+body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;
+  border:1px solid #d9d4c7;border-radius:8px;pointer-events:auto}
+</style><main>
 <div class="mapbox">
-<div id="maptop"><span id="maptitle"><strong>bendang</strong> · Indonesia as a strategy game</span><nav><a class="morelink" href="details/">Details</a></nav></div>
+<div id="maptop"><span id="maptitle"><strong>bendang</strong> · Indonesia as a strategy game</span>
+<nav><a
+  class="morelink" href="details/">Details</a></nav></div>
 <div id="statstrip"></div>
 <div id="map"><div id="datecard" style="display:none"></div></div>
 <div class="gamebar" id="gamebar"></div>
 </div>
-<div id="realmpanel" style="display:none;font:13px/1.55 system-ui,sans-serif;color:#26332e;margin:14px 0 0"></div>
-<p id="glegend" style="display:none;font:11px/1.9 system-ui,sans-serif;color:#4d5a55;margin:12px 0 0"></p>
-<p style="font:11px/1.4 system-ui,sans-serif;color:#7d877f;margin:14px 0 0">Built with AI assistance. Not everything by Irvan. <button id="diagbtn" style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px">Download diagnostics</button></p>
+<div id="realmpanel" style="display:none;font:13px/1.55 system-ui,sans-serif;
+  color:#26332e;margin:14px 0 0"></div>
+<p id="glegend" style="display:none;font:11px/1.9 system-ui,sans-serif;
+  color:#4d5a55;margin:12px 0 0"></p>
+<p style="font:11px/1.4 system-ui,sans-serif;color:#7d877f;
+  margin:14px 0 0">Built with AI assistance. Not everything by Irvan. <button
+  id="diagbtn" style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
+  border-radius:5px;padding:2px 8px;
+  cursor:pointer;margin-left:8px">Download diagnostics</button></p>
 </main>
 <script>
 document.addEventListener("click", async (event) => {
@@ -7402,8 +7520,11 @@ const STEPS = {
 const LENSES = {
   pop: {label: "Population (mid-2025 est.)", fmt: v => Math.round(v).toLocaleString("en-US")},
   area: {label: "Land area", fmt: v => Math.round(v).toLocaleString("en-US") + " km²"},
-  density: {label: "Density (people per km², mid-2025)", fmt: v => Math.round(v).toLocaleString("en-US")},
-  gold: {label: "Money (PDRB 2025, trillion Rp)", fmt: v => "Rp " + (v / 1000).toLocaleString("en-US", {maximumFractionDigits: 1}) + " T"}
+  density: {label: "Density (people per km², mid-2025)",
+   fmt: v => Math.round(v).toLocaleString("en-US")},
+  gold: {label: "Money (PDRB 2025, trillion Rp)",
+   fmt: v => "Rp " + (v / 1000).toLocaleString("en-US",
+   {maximumFractionDigits: 1}) + " T"}
 };
 const WORLD = [[1253.0,497.4,1262.2,516.8,
   1278.6,507.5,1287.1,517.9,1299.4,527.6,
@@ -8112,7 +8233,8 @@ function hexPattern(id, stroke) {
   pat.setAttribute("patternUnits", "userSpaceOnUse");
   pat.setAttribute("x", "3.40"); pat.setAttribute("y", "2.40");
   pat.setAttribute("width", "8.60"); pat.setAttribute("height", "9.80");
-  for (const tr of ["translate(0,0)", "translate(0,4.90)", "translate(4.30,2.45)", "translate(4.30,7.35)"]) {
+  for (const tr of ["translate(0,0)", "translate(0,4.90)",
+   "translate(4.30,2.45)", "translate(4.30,7.35)"]) {
     const h = document.createElementNS(svgNS, "path");
     h.setAttribute("d", cellD);
     h.setAttribute("transform", tr + " scale(0.997,0.984)");
@@ -8138,7 +8260,11 @@ for (const [hx, hy, pi] of HEXES) {
   u.setAttribute("y", hy);
   u.dataset.prov = pi;
   u.dataset.i = hexEls.length;
-  { const t = document.createElementNS(svgNS, "title"); const k = hexEls.length; t.textContent = TCLASS[TERRAIN.charCodeAt(k) - 97] + ", mean elevation about " + ELEV[k] + " m"; u.appendChild(t); }
+  { const t = document.createElementNS(svgNS,
+   "title"); const k = hexEls.length;
+  t.textContent = TCLASS[TERRAIN.charCodeAt(k) - 97] +
+  ", mean elevation about " + ELEV[k] +
+  " m"; u.appendChild(t); }
   u.style.cursor = "pointer";
   hexLayer.appendChild(u);
   hexEls.push(u);
@@ -8154,7 +8280,8 @@ for (const [nm, str] of RIVERS) {
    la); });
   const pl = document.createElementNS(svgNS, "path");
   pl.setAttribute("d", "M" + pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L"));
-  pl.style.cssText = "fill:none;stroke:#4aa3d8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:0.95";
+  pl.style.cssText = "fill:none;stroke:#4aa3d8;stroke-width:1.6;stroke-linecap:rou" +
+  "nd;stroke-linejoin:round;opacity:0.95";
   riverLayer.appendChild(pl);
 }
 svg.appendChild(riverLayer);
@@ -8163,7 +8290,8 @@ const outlineLayer = document.createElementNS(svgNS, "g");
 outlineLayer.setAttribute("pointer-events", "none");
 for (const rings of HEXOUTLINES) {
   const p = document.createElementNS(svgNS, "path");
-  p.setAttribute("d", rings.map(r => "M" + r.map(pt => pt[0] + "," + pt[1]).join("L") + "Z").join(""));
+  p.setAttribute("d",
+   rings.map(r => "M" + r.map(pt => pt[0] + "," + pt[1]).join("L") + "Z").join(""));
   p.setAttribute("fill", "none");
   p.style.fill = "none";
   p.style.transition = "none";
@@ -8178,7 +8306,13 @@ document.getElementById("map").appendChild(svg);
 const mapBox = document.getElementById("map");
 const zoomCtl = document.createElement("div");
 zoomCtl.className = "zoomctl";
-zoomCtl.innerHTML = "<button type='button' class='gameonly' id='zsave' title='Save game: download a save file (the game also auto-saves in this browser)'>Save</button><button type='button' id='zload' title='Load a saved game from a save file'>Load</button><button type='button' class='gameonly' id='zend' title='End game'>End game</button>";
+zoomCtl.innerHTML = "<button type='button' class='gameonly' id='zsave' " +
+  "title='Save game: download a save file (the game also " +
+  "auto-saves in this browser)'>Save</button><button " +
+  "type='button' id='zload' title='Load a saved game from a " +
+  "save file'>Load</button><button type='button' " +
+  "class='gameonly' id='zend' title='End game'>End " +
+  "game</button>";
 document.querySelector("#maptop nav").appendChild(zoomCtl);
 const VB0 = {x: -170, y: -330, w: 1670, h: 890};
 let vw = VB0.w, cx = VB0.x + VB0.w / 2, cy = VB0.y + VB0.h / 2;
@@ -8189,13 +8323,15 @@ function applyVB() {
   const h = vw * r.height / r.width, hw = vw / 2, hh = h / 2;
   cx = vw >= VB0.w ? VB0.x + VB0.w / 2 : Math.min(VB0.x + VB0.w - hw, Math.max(VB0.x + hw, cx));
   cy = h >= VB0.h ? VB0.y + VB0.h / 2 : Math.min(VB0.y + VB0.h - hh, Math.max(VB0.y + hh, cy));
-  svg.setAttribute("viewBox", (cx - hw).toFixed(1) + " " + (cy - hh).toFixed(1) + " " + vw.toFixed(1) + " " + h.toFixed(1));
+  svg.setAttribute("viewBox",
+   (cx - hw).toFixed(1) + " " + (cy - hh).toFixed(1) + " " + vw.toFixed(1) + " " + h.toFixed(1));
   try { drawStart(); } catch (e) {}
 }
 function defaultView() {
   vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2;
 }
-function pinchDist() { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); }
+function pinchDist() { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0],
+   a[0][1] - a[1][1]); }
 svg.addEventListener("pointerdown", e => {
   pts.set(e.pointerId, [e.clientX, e.clientY]);
   moved = 0;
@@ -8222,7 +8358,9 @@ svg.addEventListener("pointermove", e => {
 const endPt = e => { pts.delete(e.pointerId); if (pts.size < 2) pinchD = 0; };
 svg.addEventListener("pointerup", endPt);
 svg.addEventListener("pointercancel", endPt);
-mapBox.addEventListener("click", e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } moved = 0; }, true);
+mapBox.addEventListener("click",
+   e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } moved = 0; },
+   true);
 const origApplyVB = applyVB;
 applyVB = function() { origApplyVB(); try { if (G.on) drawGame(); } catch (_) {} };
 function zoomAt(px, py, f) {
@@ -8233,19 +8371,29 @@ function zoomAt(px, py, f) {
   cx = sx + (cx - sx) * f; cy = sy + (cy - sy) * f;
   applyVB();
 }
-svg.addEventListener("wheel", e => { e.preventDefault(); const r = mapBox.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY > 0 ? 1.2 : 1 / 1.2); }, {passive: false});
+svg.addEventListener("wheel",
+   e => { e.preventDefault(); const r = mapBox.getBoundingClientRect(); zoomAt(e.clientX - r.left,
+   e.clientY - r.top, e.deltaY > 0 ? 1.2 : 1 / 1.2); },
+   {passive: false});
 function cityHexes() {
   const a = [];
   if (G.cities) for (const c of G.cities) if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
-  if (G.cities && G.k != null) for (const c of G.cities) if (c.hex == null) { const st = KINGDOMS[G.k].sites[c.name]; if (Array.isArray(st)) a.push(ll2xy(st[0], st[1])); }
-  if (G.units) for (const u of G.units) { if (u.path && u.cum) unitPlace(u); if (u.x != null) a.push([u.x, u.y]); else if (u.hex != null && HEXES[u.hex]) a.push(HEXES[u.hex]); }
+  if (G.cities && G.k != null) for (const c of G.cities) if (c.hex == null) {
+    const st = KINGDOMS[G.k].sites[c.name];
+  if (Array.isArray(st)) a.push(ll2xy(st[0],
+   st[1])); }
+  if (G.units) for (const u of G.units) { if (u.path &&
+  u.cum) unitPlace(u); if (u.x != null) a.push([u.x,
+   u.y]); else if (u.hex != null && HEXES[u.hex]) a.push(HEXES[u.hex]); }
   return a;
 }
 function fitCities() {
   const a = cityHexes(); if (!a.length) return;
   const r = mapBox.getBoundingClientRect(); if (!r.width) return;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const h of a) { x0 = Math.min(x0, h[0]); x1 = Math.max(x1, h[0]); y0 = Math.min(y0, h[1]); y1 = Math.max(y1, h[1]); }
+  for (const h of a) { x0 = Math.min(x0,
+   h[0]); x1 = Math.max(x1, h[0]); y0 = Math.min(y0,
+   h[1]); y1 = Math.max(y1, h[1]); }
   y0 -= Math.max(6, (y1 - y0) * 0.06);
   if (G.on && G.era && G.era !== "early") {
     const w = G.era === "colonial" ? Math.min(1, Math.max(0, (G.t - 1602) / (1945.62 - 1602))) : 1;
@@ -8256,9 +8404,13 @@ function fitCities() {
   cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; applyVB();
 }
 function ensureVisible() {
-  const a = cityHexes(); const r = mapBox.getBoundingClientRect(); if (!a.length || !r.width) return;
+  const a = cityHexes(); const r = mapBox.getBoundingClientRect();
+  if (!a.length || !r.width) return;
   const h = vw * r.height / r.width, m = vw * 0.06;
-  const out = a.some(p => p[0] < cx - vw / 2 + m || p[0] > cx + vw / 2 - m || p[1] < cy - h / 2 + m + vw * 0.02 || p[1] > cy + h / 2 - m);
+  const out = a.some(p => p[0] < cx - vw / 2 +
+  m || p[0] > cx + vw / 2 - m ||
+  p[1] < cy - h / 2 + m + vw * 0.02 ||
+  p[1] > cy + h / 2 - m);
   if (out) fitCities();
 }
 let wasNarrow = null;
@@ -8297,9 +8449,24 @@ function paint() {
     }
   } else if (view === "terrain") {
     for (const u of hexEls) u.style.fill = TCOLOR[TERRAIN.charCodeAt(+u.dataset.i) - 97];
-    { const _lg = document.getElementById("legend"); if (_lg) _lg.innerHTML = "<strong style='width:100%'>Terrain (25 km hex; elevation: Mapzen/AWS terrarium tiles, SRTM-derived; land cover: ESA WorldCover 2021, CC BY 4.0)</strong>" +
-      TCLASS.map((n, i) => "<span><span class='sw' style='background:" + TCOLOR[i] + "'></span> " + n + "</span>").join("") +
-      "<span style='width:100%'>Classes are rules over per-hex samples: mountain = mean elevation 1,500 m or more, hills = 600 m or more; otherwise the dominant land cover. Rice field = cropland below 100 m mean elevation (WorldCover has no rice-field class, so this is a rule of thumb and unverified; upland and dryland crops stay cropland). WorldCover counts tree gardens as tree cover, so Java still reads greener than its farmland suggests. (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</span>"; }
+    { const _lg = document.getElementById("legend"); if (_lg) _lg.innerHTML =
+  "<strong style='width:100%'>Terrain (25 km hex; elevation: " +
+  "Mapzen/AWS terrarium tiles, SRTM-derived; land cover: ESA " +
+  "WorldCover 2021, CC BY 4.0)</strong>" +
+      TCLASS.map((n,
+   i) => "<span><span class='sw' style='background:" +
+  TCOLOR[i] + "'></span> " + n +
+  "</span>").join("") +
+      "<span style='width:100%'>Classes are rules over per-hex " +
+  "samples: mountain = mean elevation 1,500 m or more, hills = " +
+  "600 m or more; otherwise the dominant land cover. Rice " +
+  "field = cropland below 100 m mean elevation (WorldCover has " +
+  "no rice-field class, so this is a rule of thumb and " +
+  "unverified; upland and dryland crops stay cropland). " +
+  "WorldCover counts tree gardens as tree cover, so Java still " +
+  "reads greener than its farmland suggests. (c) ESA " +
+  "WorldCover project / Contains modified Copernicus Sentinel " +
+  "data (2021) processed by ESA WorldCover consortium.</span>"; }
     return;
   } else {
     for (const u of hexEls) {
@@ -8313,10 +8480,17 @@ function paint() {
   const ranges = [
     [null, b[0]], [b[0], b[1]], [b[1], b[2]], [b[2], b[3]], [b[3], null]
   ];
-  { const _lg = document.getElementById("legend"); if (_lg) _lg.innerHTML = "<strong style='width:100%'>" + L.label + "</strong>" +
+  { const _lg = document.getElementById("legend");
+  if (_lg) _lg.innerHTML = "<strong style='width:100%'>" +
+  L.label + "</strong>" +
     ranges.map((r, i) => {
-      const txt = r[0] === null ? "< " + L.fmt(r[1]) : r[1] === null ? "≥ " + L.fmt(r[0]) : L.fmt(r[0]) + " – " + L.fmt(r[1]);
-      return "<span><span class='sw' style='background:" + STEPS[lens][i] + "'></span> " + txt + "</span>";
+      const txt = r[0] === null ?
+  "< " + L.fmt(r[1]) : r[1] === null ?
+  "≥ " + L.fmt(r[0]) : L.fmt(r[0]) +
+  " – " + L.fmt(r[1]);
+      return "<span><span class='sw' style='background:" +
+  STEPS[lens][i] + "'></span> " +
+  txt + "</span>";
     }).join(""); }
 }
 
@@ -8344,7 +8518,8 @@ applyView();
 function nextCityName(hex) {
   const K = KINGDOMS[G.k];
   const used = G.cities.map(c => c.name);
-  if (hex != null) for (const nm of K.cities) if (!used.includes(nm) && K.sites[nm] === hex) return nm;
+  if (hex != null) for (const nm of K.cities) if (!used.includes(nm) &&
+  K.sites[nm] === hex) return nm;
   for (const nm of K.cities) if (!used.includes(nm)) return nm;
   return K.cap + " " + (G.cities.length + 1);
 }
@@ -8685,10 +8860,13 @@ function worldMapEl(w) {
   let vx = (x0 + x1) / 2 - vw / 2, vy = (y0 + y1) / 2 - vh / 2;
   vx = Math.max(0, Math.min(400 - vw, vx)); vy = Math.max(0, Math.min(210 - vh, vy));
   const K = vw / 400;
-  const d = document.createElement("div"); d.style.cssText = "margin-top:8px;width:100%;flex:0 0 100%";
+  const d = document.createElement("div");
+  d.style.cssText = "margin-top:8px;width:100%;flex:0 0 100%";
   const svg = document.createElementNS(ns,
    "svg"); svg.setAttribute("viewBox",
-   vx + " " + vy + " " + vw + " " + vh); svg.style.cssText = "width:100%;height:auto;background:#cfe6f2;border-radius:6px;display:bloc" +
+   vx + " " + vy + " " + vw + " " + vh); svg.style.cssText =
+  "width:100%;height:auto;background:#cfe6f2;border-radius:6px;" +
+  "display:bloc" +
   "k";
   const land = document.createElementNS(ns,
    "path"); land.setAttribute("d",
@@ -8699,21 +8877,35 @@ function worldMapEl(w) {
   for (const r of (w.routes || [])) {
     const pl = document.createElementNS(ns, "polyline");
     pl.setAttribute("points", r.pts.map(q => W(q[0]) + "," + H(q[1])).join(" "));
-    pl.style.cssText = "fill:none;stroke:" + r.col + ";stroke-width:" + 1 * K + ";stroke-dasharray:" + 4 * K + " " + 2 * K;
+    pl.style.cssText = "fill:none;stroke:" +
+  r.col + ";stroke-width:" + 1 * K +
+  ";stroke-dasharray:" + 4 * K +
+  " " + 2 * K;
     svg.appendChild(pl);
     for (const q of r.pts) if (q[2]) pts.push([{n: q[2], ll: [q[0], q[1]]}, r.col, "wp"]);
   }
   for (const [p, col, home] of pts) {
-    if (home === false) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", W(w.from.ll[0])); ln.setAttribute("y1", H(w.from.ll[1])); ln.setAttribute("x2", W(p.ll[0])); ln.setAttribute("y2", H(p.ll[1])); ln.style.cssText = "stroke:#1d4e89;stroke-width:" + 0.8 * K + ";stroke-dasharray:" + 3 * K + " " + 2 * K; svg.appendChild(ln); }
+    if (home === false) { const ln = document.createElementNS(ns,
+   "line"); ln.setAttribute("x1", W(w.from.ll[0])); ln.setAttribute("y1",
+   H(w.from.ll[1])); ln.setAttribute("x2",
+   W(p.ll[0])); ln.setAttribute("y2",
+   H(p.ll[1])); ln.style.cssText = "stroke:#1d4e89;stroke-width:" +
+  0.8 * K + ";stroke-dasharray:" +
+  3 * K + " " + 2 * K; svg.appendChild(ln);
+  }
   }
   for (const [p, col, home] of pts) {
     const c = document.createElementNS(ns,
    "circle"); c.setAttribute("cx", W(p.ll[0])); c.setAttribute("cy",
    H(p.ll[1])); c.setAttribute("r",
-   (home === true ? 3.2 : 2.6) * K); c.style.cssText = "fill:" + col + ";stroke:#fff;stroke-width:" + 0.8 * K;
+   (home === true ? 3.2 : 2.6) * K);
+  c.style.cssText = "fill:" + col +
+  ";stroke:#fff;stroke-width:" +
+  0.8 * K;
     svg.appendChild(c);
   }
-  // label placement: try several spots around each point, keep the first that hits no placed label or point
+  // label placement: try several spots around each point, keep the first that hits no placed
+// label or point
   const boxes = pts.map(([p]) => ({x0: W(p.ll[0]) - 4 * K,
    x1: W(p.ll[0]) + 4 * K, y0: H(p.ll[1]) - 4 * K,
    y1: H(p.ll[1]) + 4 * K}));
@@ -8742,22 +8934,42 @@ function worldMapEl(w) {
       }
       if (best) break;
     }
-    if (!best) best = {b: {x0: Math.min(px + 6 * K, lx1 - tw), x1: px + 6 * K + tw, y0: py - 14 * K, y1: py - 4 * K}, dist: 6};
+    if (!best) best = {b: {x0: Math.min(px + 6 * K,
+   lx1 - tw), x1: px + 6 * K + tw, y0: py - 14 * K,
+   y1: py - 4 * K}, dist: 6};
     const b = best.b; boxes.push(b);
     const t = document.createElementNS(ns,
    "text"); t.setAttribute("x", b.x0); t.setAttribute("y",
    b.y1 - 1.5 * K); t.textContent = p.n;
-    t.style.cssText = "font-size:" + 9 * K + "px;font-weight:700;fill:#202b29;paint-order:stroke;stroke:#f4f1eb;stroke-width:" + 2.4 * K + "px"; svg.appendChild(t);
-    if (best.dist > 13) { const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", px); ln.setAttribute("y1", py); ln.setAttribute("x2", Math.max(b.x0, Math.min(b.x1, px))); ln.setAttribute("y2", b.y1 - 4 * K); ln.style.cssText = "stroke:#202b29;stroke-width:" + 0.5 * K; svg.appendChild(ln); }
+    t.style.cssText = "font-size:" + 9 * K +
+  "px;font-weight:700;fill:#202b29;paint-order:stroke;stroke:#f" +
+  "4f1eb;stroke-width:" + 2.4 * K + "px"; svg.appendChild(t);
+    if (best.dist > 13) { const ln = document.createElementNS(ns,
+   "line"); ln.setAttribute("x1", px); ln.setAttribute("y1",
+   py); ln.setAttribute("x2", Math.max(b.x0,
+   Math.min(b.x1, px))); ln.setAttribute("y2",
+   b.y1 - 4 * K); ln.style.cssText = "stroke:#202b29;stroke-width:" +
+  0.5 * K; svg.appendChild(ln);
+  }
   }
   d.appendChild(svg);
-  if (w.routes && w.routes.length) { const lg = document.createElement("div"); lg.style.cssText = "font-size:12px;margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 14px"; lg.innerHTML = w.routes.map(r => '<span style="color:' + r.col + ';font-weight:600;white-space:nowrap">\u2504\u00a0' + r.n.replace(/ /g, "\u00a0") + "</span>").join(" "); d.appendChild(lg); }
+  if (w.routes && w.routes.length) { const lg = document.createElement("div"); lg.style.cssText =
+  "font-size:12px;margin-top:4px;display:flex;flex-wrap:wrap;ga" +
+  "p:2px 14px"; lg.innerHTML = w.routes.map(r => '<span style="color:' +
+  r.col + ';font-weight:600;white-space:nowrap">\u2504\u00a0' +
+  r.n.replace(/ /g,
+   "\u00a0") + "</span>").join(" "); d.appendChild(lg); }
   return d;
 }
 // design settings (unverified): how decisions and settlements move Fate drift
 const worldLabels = document.createElementNS(svgNS, "g");
 worldLabels.setAttribute("pointer-events", "none");
-for (const [nm, lon, lat] of [["Malaysia", 101.8, 4.0], ["Thailand", 100.6, 14.2], ["Vietnam", 106.3, 15.8], ["Philippines", 122.5, 12.5], ["Papua New Guinea", 146.8, -6.6], ["Australia", 124.0, -15.2], ["Timor-Leste", 126.3, -8.6]]) {
+for (const [nm, lon, lat] of [["Malaysia",
+   101.8, 4.0], ["Thailand", 100.6, 14.2],
+   ["Vietnam", 106.3, 15.8], ["Philippines",
+   122.5, 12.5], ["Papua New Guinea", 146.8,
+   -6.6], ["Australia", 124.0, -15.2], ["Timor-Leste",
+   126.3, -8.6]]) {
   const [wx, wy] = ll2xy(lon, lat);
   const t = document.createElementNS(svgNS, "text");
   t.setAttribute("x", wx); t.setAttribute("y", wy);
@@ -8803,12 +9015,18 @@ function hexNeighbors(i) {
   }
   return out;
 }
-// Expedition travel: real distance (map units are about 5 km) at the speed of the vehicle used. Older vehicles stay in use after newer ones appear, so each journey draws its land and water vehicles from an era mix (plain defaults). Speeds are km per day; the sailing figure follows Yijing's 20-day voyage from Guangzhou to Srivijaya (about 3,000 km).
+// Expedition travel: real distance (map units are about 5 km) at the speed of the vehicle used.
+// Older vehicles stay in use after newer ones appear, so each journey draws its land and water
+// vehicles from an era mix (plain defaults). Speeds are km per day; the sailing figure follows
+// Yijing's 20-day voyage from Guangzhou to Srivijaya (about 3,000 km).
 function dottedLine(pts, uw, col) {
   if (!pts || pts.length < 2) return;
   const pl = document.createElementNS(svgNS, "polyline");
   pl.setAttribute("points", pts.map(q => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" "));
-  pl.style.cssText = "fill:none;stroke:" + (col || "#7a1f1f") + ";stroke-width:" + (1.5 * uw) + "px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 " + (3.6 * uw) + "px;pointer-events:none;opacity:0.95";
+  pl.style.cssText = "fill:none;stroke:" +
+  (col || "#7a1f1f") + ";stroke-width:" +
+  (1.5 * uw) + "px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 " +
+  (3.6 * uw) + "px;pointer-events:none;opacity:0.95";
   gameLayer.appendChild(pl);
 }
 function voyagePts(e) {
@@ -8818,7 +9036,8 @@ function voyagePts(e) {
 }
 function alongPts(P, f) {
   let tot = 0; const L = [];
-  for (let i = 0; i < P.length - 1; i++) { const d = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); L.push(d); tot += d; }
+  for (let i = 0; i < P.length - 1; i++) { const d = Math.hypot(P[i + 1][0] - P[i][0],
+   P[i + 1][1] - P[i][1]); L.push(d); tot += d; }
   let r = Math.min(1, Math.max(0, f)) * tot, i = 0;
   while (i < L.length - 1 && r > L[i]) { r -= L[i]; i++; }
   const g = L[i] > 0 ? Math.min(1, r / L[i]) : 0;
@@ -8828,12 +9047,24 @@ function vehicleIcon(veh, x, y, s) {
   const g = document.createElementNS(svgNS, "g");
   g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + (s * 1.1) + ")");
   const P = {
-    horse: "M-1.4,-0.1 Q-1.3,-0.5 -0.8,-0.4 L0.2,-0.4 L0.45,-1.0 L0.6,-1.05 L0.7,-1.35 L0.85,-1.1 L1.45,-0.75 L1.5,-0.55 L1.15,-0.5 L0.8,-0.65 L0.65,-0.3 L0.7,0.1 L0.85,0.95 L0.65,0.95 L0.35,0.2 L0.25,0.95 L0.05,0.95 L0.05,0.2 L-0.5,0.2 L-0.7,0.95 L-0.9,0.95 L-0.95,0.15 L-1.1,0.0 Q-1.2,0.35 -1.5,0.45 Q-1.35,0.15 -1.3,-0.05 Z",
+    horse: "M-1.4,-0.1 Q-1.3,-0.5 -0.8,-0.4 L0.2,-0.4 L0.45,-1.0 " +
+  "L0.6,-1.05 L0.7,-1.35 L0.85,-1.1 L1.45,-0.75 L1.5,-0.55 " +
+  "L1.15,-0.5 L0.8,-0.65 L0.65,-0.3 L0.7,0.1 L0.85,0.95 " +
+  "L0.65,0.95 L0.35,0.2 L0.25,0.95 L0.05,0.95 L0.05,0.2 " +
+  "L-0.5,0.2 L-0.7,0.95 L-0.9,0.95 L-0.95,0.15 L-1.1,0.0 " +
+  "Q-1.2,0.35 -1.5,0.45 Q-1.35,0.15 -1.3,-0.05 Z",
     ship: "M-1.2,0.3 L1.2,0.3 L0.7,0.9 L-0.7,0.9 Z M0,0.3 L0,-1.2 M0,-1.1 L0.9,0.1 L0,0.1 Z",
-    steam: "M-1.3,0.3 L1.3,0.3 L0.8,0.9 L-0.8,0.9 Z M-0.6,0.3 L-0.6,-0.3 L0.6,-0.3 L0.6,0.3 M-0.2,-0.3 L-0.2,-0.9 L0.2,-0.9 L0.2,-0.3",
-    train: "M-1.3,-0.7 L1.1,-0.7 L1.4,0 L1.4,0.5 L-1.3,0.5 Z M-0.9,-0.4 L-0.4,-0.4 L-0.4,-0.1 L-0.9,-0.1 Z M0,-0.4 L0.5,-0.4 L0.5,-0.1 L0,-0.1 Z",
+    steam: "M-1.3,0.3 L1.3,0.3 L0.8,0.9 L-0.8,0.9 Z M-0.6,0.3 " +
+  "L-0.6,-0.3 L0.6,-0.3 L0.6,0.3 M-0.2,-0.3 L-0.2,-0.9 " +
+  "L0.2,-0.9 L0.2,-0.3",
+    train: "M-1.3,-0.7 L1.1,-0.7 L1.4,0 L1.4,0.5 L-1.3,0.5 Z M-0.9,-0.4 " +
+  "L-0.4,-0.4 L-0.4,-0.1 L-0.9,-0.1 Z M0,-0.4 L0.5,-0.4 " +
+  "L0.5,-0.1 L0,-0.1 Z",
     car: "M-1.3,0.4 L-1.3,-0.1 L-0.8,-0.2 L-0.4,-0.7 L0.5,-0.7 L0.9,-0.2 L1.3,-0.1 L1.3,0.4 Z",
-    plane: "M1.6,0 L1.1,-0.18 L0.3,-0.2 L-0.5,-1.1 L-0.9,-1.1 L-0.5,-0.2 L-1.2,-0.2 L-1.5,-0.6 L-1.8,-0.6 L-1.5,0 L-1.8,0.6 L-1.5,0.6 L-1.2,0.2 L-0.5,0.2 L-0.9,1.1 L-0.5,1.1 L0.3,0.2 L1.1,0.18 Z"
+    plane: "M1.6,0 L1.1,-0.18 L0.3,-0.2 L-0.5,-1.1 L-0.9,-1.1 " +
+  "L-0.5,-0.2 L-1.2,-0.2 L-1.5,-0.6 L-1.8,-0.6 L-1.5,0 " +
+  "L-1.8,0.6 L-1.5,0.6 L-1.2,0.2 L-0.5,0.2 L-0.9,1.1 L-0.5,1.1 " +
+  "L0.3,0.2 L1.1,0.18 Z"
   };
   const fillable = true, ink = veh === "horse";
   const path = document.createElementNS(svgNS, "path");
@@ -8841,13 +9072,21 @@ function vehicleIcon(veh, x, y, s) {
   path.setAttribute("fill", ink ? "#202b29" : "#ffffff");
   path.setAttribute("stroke", "#202b29"); path.setAttribute("stroke-width", "0.3");
   path.setAttribute("stroke-linejoin", "round"); path.setAttribute("stroke-linecap", "round");
-  path.style.cssText = "fill:" + (ink ? "#202b29" : "#ffffff") + ";stroke:#202b29;stroke-width:" + (ink ? 0.12 : 0.26) + ";stroke-linejoin:round;stroke-linecap:round;opacity:1";
-  const halo = path.cloneNode(); halo.style.cssText = "fill:none;stroke:#ffffff;stroke-width:0.7;stroke-linejoin:round;stroke-l" +
+  path.style.cssText = "fill:" +
+  (ink ? "#202b29" : "#ffffff") +
+  ";stroke:#202b29;stroke-width:" +
+  (ink ? 0.12 : 0.26) + ";stroke-linejoin:round;stroke-linecap:round;opacity:1";
+  const halo = path.cloneNode(); halo.style.cssText =
+  "fill:none;stroke:#ffffff;stroke-width:0.7;stroke-linejoin:ro" +
+  "und;stroke-l" +
   "inecap:round;opacity:1";
   g.appendChild(halo); g.appendChild(path);
-  if (veh === "train" || veh === "car") for (const cx of veh === "car" ? [-0.7, 0.7] : [-0.8, 0.6]) {
+  if (veh === "train" || veh === "car") for (const cx of veh === "car" ? [-0.7,
+   0.7] : [-0.8, 0.6]) {
     const w = document.createElementNS(svgNS, "circle");
-    w.setAttribute("cx", cx); w.setAttribute("cy", 0.5); w.setAttribute("r", 0.27); w.style.cssText = "fill:#202b29;stroke:#ffffff;stroke-width:0.1;opacity:1";
+    w.setAttribute("cx", cx); w.setAttribute("cy",
+   0.5); w.setAttribute("r",
+   0.27); w.style.cssText = "fill:#202b29;stroke:#ffffff;stroke-width:0.1;opacity:1";
     g.appendChild(w);
   }
   return g;
@@ -8859,7 +9098,11 @@ function hexFlag(x, y, fill, s) {
   pole.setAttribute("x2", x); pole.setAttribute("y2", y - s);
   pole.setAttribute("stroke", "#202b29"); pole.setAttribute("stroke-width", s * 0.16);
   const fl = document.createElementNS(svgNS, "path");
-  fl.setAttribute("d", "M" + x + "," + (y - s) + " L" + (x + s * 1.2) + "," + (y - s * 0.58) + " L" + x + "," + (y - s * 0.16) + " Z");
+  fl.setAttribute("d",
+   "M" + x + "," + (y - s) + " L" +
+  (x + s * 1.2) + "," + (y - s * 0.58) +
+  " L" + x + "," + (y - s * 0.16) +
+  " Z");
   fl.setAttribute("fill", fill);
   fl.setAttribute("stroke", "#202b29"); fl.setAttribute("stroke-width", s * 0.09);
   const base = document.createElementNS(svgNS, "circle");
@@ -8908,14 +9151,20 @@ let placed = [];
 function labelFits(lx, ly, nm, fs) {
   const w = nm.length * fs * 0.62, h = fs * 1.2;
   const b = [lx - w / 2, ly - h / 2, lx + w / 2, ly + h / 2];
-  for (const p of placed) if (b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]) return false;
+  for (const p of placed) if (b[0] < p[2] &&
+  b[2] > p[0] && b[1] < p[3] && b[3] > p[1]) return false;
   placed.push(b); return true;
 }
 function runAnims(uw, fs, extra) {
   extra = extra || [];
   const list = ANIMS.concat(extra), tok = ++animTok, t0 = performance.now();
   let dur = 8000;
-  for (const a of list) { let L = 0; for (let i = 0; i < a.pts.length - 1; i++) L += Math.hypot(a.pts[i + 1][0] - a.pts[i][0], a.pts[i + 1][1] - a.pts[i][1]); dur = Math.max(dur, Math.min(24000, L * 450)); }
+  for (const a of list) { let L = 0;
+  for (let i = 0; i < a.pts.length - 1;
+  i++) L += Math.hypot(a.pts[i +
+  1][0] - a.pts[i][0],
+   a.pts[i + 1][1] - a.pts[i][1]); dur = Math.max(dur,
+   Math.min(24000, L * 450)); }
  
   const grp = document.createElementNS(svgNS, "g"); gameLayer.appendChild(grp);
   const at = (a, f) => {
@@ -8953,7 +9202,12 @@ function drawGame() {
     gameLayer.appendChild(dot);
     gameLayer.appendChild(hexText(x, y, "\u2605", ss, "#ffffff"));
     placed.push([x - cr * 1.6, y - cr * 1.6, x + cr * 1.6, y + cr * 1.6]);
-    if (c.hex == null) { const lb = hexText(x, y + cr * 2.4, c.name, fs, "#202b29"); lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb"; lb.style.strokeWidth = (2.6 * uw) + "px"; lb.style.fontWeight = "700"; gameLayer.appendChild(lb); }
+    if (c.hex == null) { const lb = hexText(x,
+   y + cr * 2.4, c.name, fs,
+   "#202b29"); lb.style.paintOrder = "stroke";
+  lb.style.stroke = "#f4f1eb"; lb.style.strokeWidth = (2.6 * uw) +
+  "px"; lb.style.fontWeight = "700";
+  gameLayer.appendChild(lb); }
   }
   for (const m of MARKS) {
     if (G.t < m[2]) continue;
@@ -8966,8 +9220,10 @@ function drawGame() {
     let lx = x, ly = 0;
     if (labelFits(x, y + cr * 2.4, m[0], fs)) ly = y + cr * 2.4;
     else if (labelFits(x, y - cr * 2.4, m[0], fs)) ly = y - cr * 2.4;
-    else if (labelFits(x + cr * 1.5 + wEst / 2, y, m[0], fs)) { lx = x + cr * 1.5 + wEst / 2; ly = y; }
-    else if (labelFits(x - cr * 1.5 - wEst / 2, y, m[0], fs)) { lx = x - cr * 1.5 - wEst / 2; ly = y; }
+    else if (labelFits(x + cr * 1.5 + wEst / 2,
+   y, m[0], fs)) { lx = x + cr * 1.5 + wEst / 2; ly = y; }
+    else if (labelFits(x - cr * 1.5 - wEst / 2,
+   y, m[0], fs)) { lx = x - cr * 1.5 - wEst / 2; ly = y; }
     if (!ly) continue;
     const lb = hexText(lx, ly, m[0], fs, "#202b29");
     lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb";
@@ -8989,7 +9245,9 @@ function drawGame() {
       ring.setAttribute("stroke", "#202b29"); ring.setAttribute("stroke-width", 0.9 * uw);
       ring.setAttribute("stroke-dasharray", (2.4 * uw) + " " + (1.7 * uw));
       gameLayer.appendChild(ring);
-      const occupied = hx >= 0 && (G.units.some(u => u.hex === hx) || G.cities.some(c => c.hex === hx));
+      const occupied = hx >= 0 &&
+  (G.units.some(u => u.hex === hx) ||
+  G.cities.some(c => c.hex === hx));
       const ang = si * 2.4;
       const lx = occupied ? x - r * 6.5 : x + Math.cos(ang) * r * 3.2;
       const ly = occupied ? y + fs * 0.5 : y + Math.sin(ang) * r * 3.2;
@@ -9004,10 +9262,16 @@ function drawGame() {
   }
   if (G.pending && G.pending.exp && G.cities.length && G.cities[0].hex != null) {
     const o = HEXES[G.cities[0].hex];
-    if (!G.pending.pv) { const mix = G.pending.expLand ? landMix(G.t) : seaMix(G.t); G.pending.pv = mix.reduce((a2, b2) => b2[1] > a2[1] ? b2 : a2)[0]; } // deterministic: the era's commonest mode (Irvan, 3 Dec), until the Expedition Design review picks the full rules
+    if (!G.pending.pv) { const mix = G.pending.expLand ?
+  landMix(G.t) : seaMix(G.t);
+  G.pending.pv = mix.reduce((a2, b2) => b2[1] > a2[1] ?
+  b2 : a2)[0]; }
+    // deterministic: the era's commonest mode (Irvan, 3 Dec),
+    // until the Expedition Design review picks the full rules
     gameLayer.appendChild(vehicleIcon(G.pending.pv, o[0] + 16 * uw, o[1] - 9 * uw, fs));
   }
-  for (const u of G.units) { if (!u.path) planUnit(u); dottedLine(u.path.map(h => [HEXES[h][0], HEXES[h][1]]), uw); }
+  for (const u of G.units) { if (!u.path) planUnit(u); dottedLine(u.path.map(h => [HEXES[h][0],
+   HEXES[h][1]]), uw); }
   if (G.arr && G.arr.pts) dottedLine(G.arr.pts, uw);
   { const vp = voyagePts(G.exp);
     if (vp) {
@@ -9018,17 +9282,33 @@ function drawGame() {
       if (f >= 0.05) gameLayer.appendChild(vehicleIcon("ship", q[0] + 16 * uw, q[1] - 9 * uw, fs));
     } }
   const dep = [];
-  for (const u of G.units) { if (u.path && u.cum && u.total > 0 && (G.t - u.t0) * 365.25 < 0.05 * u.total) dep.push({pts: u.path.map(h => [HEXES[h][0], HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(), total: u.total}); }
+  for (const u of G.units) { if (u.path &&
+  u.cum && u.total > 0 && (G.t - u.t0) * 365.25 < 0.05 * u.total)
+    dep.push({pts: u.path.map(h => [HEXES[h][0],
+   HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(),
+   total: u.total}); }
   { const vp = voyagePts(G.exp);
-    if (vp && (G.t - G.exp.t0) < 0.05 * (G.exp.dueT - G.exp.t0)) { let c = 0; const cum = []; for (let i = 0; i < vp.length - 1; i++) { c += Math.hypot(vp[i + 1][0] - vp[i][0], vp[i + 1][1] - vp[i][1]); cum.push(c); } dep.push({pts: vp, vehs: vp.slice(1).map(() => "ship"), cum, total: c}); } }
+    if (vp && (G.t - G.exp.t0) < 0.05 * (G.exp.dueT - G.exp.t0)) { let c = 0;
+  const cum = []; for (let i = 0;
+  i < vp.length - 1; i++) { c += Math.hypot(vp[i +
+  1][0] - vp[i][0],
+   vp[i + 1][1] - vp[i][1]); cum.push(c); } dep.push({pts: vp,
+   vehs: vp.slice(1).map(() => "ship"), cum,
+   total: c}); } }
   if (ANIMS.length || dep.length) runAnims(uw, fs, dep);
-  { const ap = G.arr && (G.arr.xy || HEXES[G.arr.hex]); if (!ANIMS.length && ap) gameLayer.appendChild(vehicleIcon(G.arr.veh, ap[0] + 16 * uw, ap[1] - 9 * uw, fs)); }
+  { const ap = G.arr && (G.arr.xy ||
+  HEXES[G.arr.hex]); if (!ANIMS.length &&
+  ap) gameLayer.appendChild(vehicleIcon(G.arr.veh,
+   ap[0] + 16 * uw, ap[1] - 9 * uw, fs)); }
   for (const u of G.units) {
     if (!u.path) planUnit(u);
     unitPlace(u);
     let x = u.x != null ? u.x : HEXES[u.hex][0], y = u.y != null ? u.y : HEXES[u.hex][1];
-    if (G.cities.some(c => c.hex === u.hex && Math.hypot(HEXES[c.hex][0] - x, HEXES[c.hex][1] - y) < 1)) { x += 16 * uw; y -= 9 * uw; }
-    if (!((G.t - u.t0) * 365.25 < 0.05 * u.total)) gameLayer.appendChild(vehicleIcon(u.veh || "horse", x, y, fs));
+    if (G.cities.some(c => c.hex === u.hex && Math.hypot(HEXES[c.hex][0] - x,
+   HEXES[c.hex][1] - y) < 1)) { x += 16 * uw; y -= 9 * uw; }
+    if (!((G.t - u.t0) * 365.25 < 0.05 * u.total)) gameLayer.appendChild(vehicleIcon(u.veh ||
+  "horse",
+   x, y, fs));
   }
 }
 const BUDGET_HIST = {
@@ -9060,17 +9340,25 @@ function budgetBar() {
   cap.className = "gstat"; cap.textContent = "Budget split (drag the dividers)";
   wrap.appendChild(cap);
   const track = document.createElement("div");
-  track.style.cssText = "position:relative;display:flex;height:56px;border-radius:10px;overflow:hidden;margin-top:6px;touch-action:none;user-select:none;-webkit-user-select:none";
+  track.style.cssText = "position:relative;display:flex;height:56px;border-radius:10p" +
+  "x;overflow:hidden;margin-top:6px;touch-action:none;user-sele" +
+  "ct:none;-webkit-user-select:none";
   const segs = KEYS.map(k => {
     const d = document.createElement("div");
-    d.style.cssText = "background:" + k[2] + ";color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-size:13px;line-height:1.2;font-weight:600;min-width:0";
+    d.style.cssText = "background:" + k[2] +
+  ";color:#fff;display:flex;flex-direction:column;align-items:c" +
+  "enter;justify-content:center;overflow:hidden;font-size:13px;" +
+  "line-height:1.2;font-weight:600;min-width:0";
     track.appendChild(d); return d;
   });
   const knobs = [0, 1, 2].map(() => {
     const h = document.createElement("div");
-    h.style.cssText = "position:absolute;top:0;bottom:0;width:36px;margin-left:-18px;cursor:ew-resize;touch-action:none;display:flex;align-items:center;justify-content:center";
+    h.style.cssText = "position:absolute;top:0;bottom:0;width:36px;margin-left:-18p" +
+  "x;cursor:ew-resize;touch-action:none;display:flex;align-item" +
+  "s:center;justify-content:center";
     const g = document.createElement("div");
-    g.style.cssText = "width:6px;height:34px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #1d1d1d";
+    g.style.cssText = "width:6px;height:34px;border-radius:3px;background:#fff;box-" +
+  "shadow:0 0 0 2px #1d1d1d";
     h.appendChild(g); track.appendChild(h); return h;
   });
   const B = G.budget;
@@ -9079,14 +9367,25 @@ function budgetBar() {
     KEYS.forEach((k, i) => {
       const v = B[k[0]];
       segs[i].style.width = v + "%";
-      segs[i].innerHTML = v >= 24 ? "<span>" + k[1] + "</span><span>" + v + "%</span>" : (v > 0 ? "<span>" + v + "%</span>" : "");
+      segs[i].innerHTML = v >= 24 ?
+  "<span>" + k[1] + "</span><span>" +
+  v + "%</span>" : (v > 0 ? "<span>" +
+  v + "%</span>" : "");
     });
     const p = pos();
     knobs.forEach((h, i) => { h.style.left = p[i] + "%"; });
     const m = yields()[2], sk2 = sinksNow(), f1 = x => (Math.round(x * 10) / 10).toFixed(1);
     const netT = m * B.keep / 100 - sk2.up - sk2.tribute;
-    fb.innerHTML = "Gains per turn: " + [["happy", "Happiness", m * B.pros / 100 * 0.3], ["str", "Strength", m * B.mil / 100 * 0.3], ["tech", "Tech", m * B.sci / 100 * 0.3], ["money", "Treasury", netT]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0], r[1], (r[0] === "money" ? (r[2] >= 0 ? "+" : "-") + fmtMoney(Math.abs(r[2]), true) : "+" + f1(r[2]))) + "</span>").join(" &nbsp;");
-    leg.innerHTML = KEYS.map(k => '<span style="color:' + k[2] + ';font-weight:600">\u25A0 ' + k[1] + " " + B[k[0]] + "%</span>").join(" &nbsp; ");
+    fb.innerHTML = "Gains per turn: " + [["happy",
+   "Happiness", m * B.pros / 100 * 0.3],
+   ["str", "Strength", m * B.mil / 100 * 0.3],
+   ["tech", "Tech", m * B.sci / 100 * 0.3],
+   ["money", "Treasury", netT]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0],
+   r[1], (r[0] === "money" ? (r[2] >= 0 ? "+" : "-") + fmtMoney(Math.abs(r[2]),
+   true) : "+" + f1(r[2]))) + "</span>").join(" &nbsp;");
+    leg.innerHTML = KEYS.map(k => '<span style="color:' +
+  k[2] + ';font-weight:600">\u25A0 ' +
+  k[1] + " " + B[k[0]] + "%</span>").join(" &nbsp; ");
   }
   const leg = document.createElement("div");
   leg.style.cssText = "margin-top:6px;font-size:13px";
@@ -9106,10 +9405,15 @@ function budgetBar() {
         paint();
       };
       const up = () => {
-        h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+        h.removeEventListener("pointermove",
+   move); h.removeEventListener("pointerup",
+   up); h.removeEventListener("pointercancel",
+   up);
         gameBar();
       };
-      h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+      h.addEventListener("pointermove", move); h.addEventListener("pointerup",
+   up); h.addEventListener("pointercancel",
+   up);
     });
   });
   paint();
@@ -9117,8 +9421,15 @@ function budgetBar() {
   const tg = budgetTarget();
   if (tg) {
     const band = document.createElement("div");
-    band.style.cssText = "display:flex;height:12px;margin-top:4px;border:3px solid #d4a017;border-radius:8px;overflow:hidden;box-sizing:content-box";
-    KEYS.forEach((k, i) => { const d = document.createElement("div"); d.style.cssText = "background:" + k[2] + ";opacity:.55;width:" + tg[k[0]] + "%" + (i ? ";border-left:2px solid #d4a017" : ""); band.appendChild(d); });
+    band.style.cssText = "display:flex;height:12px;margin-top:4px;border:3px solid " +
+  "#d4a017;border-radius:8px;overflow:hidden;box-sizing:content" +
+  "-box";
+    KEYS.forEach((k,
+   i) => { const d = document.createElement("div");
+  d.style.cssText = "background:" +
+  k[2] + ";opacity:.55;width:" +
+  tg[k[0]] + "%" + (i ? ";border-left:2px solid #d4a017" : "");
+  band.appendChild(d); });
     wrap.appendChild(band);
   }
   wrap.appendChild(leg); wrap.appendChild(fb);
@@ -9126,7 +9437,11 @@ function budgetBar() {
 }
 function gameYear(turn) { return G.t; }
 const VERSION = "v0.9.251";
-let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
+let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
+  return () => { a |= 0; a = a +
+  0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15,
+   1 | a); t = t + Math.imul(t ^ t >>> 7,
+   61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
 Object.assign(UI, {
   version: VERSION,
   fit() { fitCities(); },
@@ -9139,7 +9454,11 @@ Object.assign(UI, {
   },
   ended() {
     document.getElementById("statstrip").innerHTML = "";
-    { const lg = document.getElementById("glegend"); if (lg) { lg.style.display = "none"; delete lg.dataset.ok; } const rp = document.getElementById("realmpanel"); if (rp) { rp.style.display = "none"; rp.innerHTML = ""; } }
+    { const lg = document.getElementById("glegend");
+  if (lg) { lg.style.display = "none";
+  delete lg.dataset.ok; } const rp = document.getElementById("realmpanel");
+  if (rp) { rp.style.display = "none";
+  rp.innerHTML = ""; } }
     document.body.classList.remove("playing");
     vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2; applyVB();
     applyView();
@@ -9155,7 +9474,9 @@ function yearBand(y, s) {
   if (s === undefined) s = stepNow().step;
   if (s < 0.08 && y >= 1) {
     const yy = Math.floor(y), dt = new Date(Date.UTC(yy, 0, 1) + (y - yy) * 365.25 * 86400000);
-    return (s < 0.01 ? dt.getUTCDate() + " " : "") + MON[dt.getUTCMonth()] + " " + yy + " common era";
+    return (s < 0.01 ? dt.getUTCDate() +
+  " " : "") + MON[dt.getUTCMonth()] +
+  " " + yy + " common era";
   }
   return "~" + eraYear(Math.floor(y));
 }
@@ -9172,27 +9493,99 @@ function frontBars() {
    "Diplomatic", KIND_COLOR.diplomacy], ["home",
    "Home", KIND_COLOR.people]];
   return rows.map(r => { const pct = Math.round((((F[r[0]] || 0) + 5) / 10) * 100);
-    return "<strong style=\"width:88px;font-weight:600;white-space:nowrap\">" + r[1] + "</strong><span role=\"img\" aria-label=\"" + r[1] + " front\" style=\"display:block;position:relative;flex:1;height:10px;background:#e4ddd2;border-radius:5px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + pct + "%;background:" + r[2] + ";transition:width .4s\"></span><span style=\"position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span>"; });
+    return "<strong style=\"width:88px;font-weight:600;white-space:nowrap\">" +
+  r[1] + "</strong><span role=\"img\" aria-label=\"" + r[1] +
+    " front\" style=\"display:block;position:relative;" +
+    "flex:1;" +
+    "height:10px;background:#e4ddd2;border-radius:5px;overflow:hidden\">" +
+    "<span style=\"position:absolute;left:0;" +
+      "top:0;bottom:0;width:" +
+  pct + "%;background:" + r[2] +
+  ";transition:width .4s\"></span><span " +
+      "style=\"position:absolute;" +
+    "left:50%;top:0;bottom:0;width:1px;background:#fffdf8\">" +
+    "</span></span>";
+  });
 }
 function fateBar() {
   const d = Math.max(G.drift, G.alt ? 60 : 0), hp = Math.max(0, Math.min(100, 100 - d));
   const col = d >= 60 ? "#b3261e" : d >= 25 ? "#d98a00" : "#1f7a3d";
-  return "<strong>Fate</strong><span role=\"img\" aria-label=\"" + fateLine() + "\" style=\"display:block;position:relative;flex:1;height:12px;background:#e4ddd2;border-radius:6px;overflow:hidden\"><span style=\"position:absolute;left:0;top:0;bottom:0;width:" + hp + "%;background:" + col + ";transition:width .4s\"></span><span style=\"position:absolute;left:40%;top:0;bottom:0;width:1px;background:#fffdf8\"></span><span style=\"position:absolute;left:75%;top:0;bottom:0;width:1px;background:#fffdf8\"></span></span>";
+  return "<strong>Fate</strong><span role=\"img\" " +
+    "aria-label=\"" + fateLine() + "\" style=\"display:block;position:relative;" +
+    "flex:1;height:12px;" +
+    "background:#e4ddd2;border-radius:6px;overflow:hidden\">" +
+    "<span style=\"position:absolute;left:0;" +
+      "top:0;bottom:0;width:" +
+  hp + "%;background:" + col +
+  ";transition:width .4s\"></span><span " +
+      "style=\"position:absolute;" +
+    "left:40%;top:0;bottom:0;width:1px;background:#fffdf8\">" +
+    "</span><span style=\"position:absolute;left:75%;top:0;bottom:0;" +
+    "width:1px;background:#fffdf8\"></span></span>";
 }
 function yearsAhead(t) {
   const per = baseStep();
   const n = Math.round(t * per / 5) * 5;
   return n < 5 ? "within a few years" : "in " + n + " more years";
 }
-const ICON = {"happy": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5 9.5c.8 1.4 2 2 3 2s2.2-.6 3-2\"/><circle cx=\"5.8\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/><circle cx=\"10.2\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/></svg>",
-   "str": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 1.5 13.5 3.5v4c0 3.2-2.3 5.7-5.5 7-3.2-1.3-5.5-3.8-5.5-7v-4z\"/></svg>",
-   "tech": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M5.2 10.3A4.5 4.5 0 1 1 10.8 10.3c-.6.5-.8 1-.8 1.7H6c0-.7-.2-1.2-.8-1.7z\"/><path d=\"M6.2 14h3.6\"/></svg>",
-   "unrest": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 1.8 14.5 13.5h-13z\"/><path d=\"M8 6.5v3.2\"/><circle cx=\"8\" cy=\"11.6\" r=\".6\" fill=\"currentColor\"/></svg>",
-   "alt": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M2 8h4l3-4.5h4.5M6 8l3 4.5h4.5\"/><path d=\"M12 2l1.8 1.5L12 5M12 11l1.8 1.5L12 14\"/></svg>",
-   "food": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M8 14V6\"/><path d=\"M8 6c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 6c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2zM8 10c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 10c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2z\"/></svg>",
-   "prod": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><path d=\"M2.5 13.5h11M4 13.5V8l4-3 4 3v5.5\"/><path d=\"M7 13.5v-3h2v3\"/></svg>",
-   "money": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 4.5v7M6.2 6.2c0-.9.8-1.4 1.8-1.4s1.8.5 1.8 1.4c0 2-3.6 1-3.6 3 0 .9.8 1.4 1.8 1.4s1.8-.5 1.8-1.4\"/></svg>"};
-function ic(k, label, n) { return '<span role="img" aria-label="' + label + (n === undefined ? '' : ' ' + n) + '" title="' + label + '">' + ICON[k] + (n === undefined ? '' : ' ' + n) + '</span>'; }
+const ICON = {"happy": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+  "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+  "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+  "height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" " +
+  "r=\"6.2\"/><path d=\"M5 9.5c.8 1.4 2 2 3 2s2.2-.6 3-2\"/>" +
+  "<circle cx=\"5.8\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/>" +
+  "<circle cx=\"10.2\" cy=\"6.3\" r=\".6\" fill=\"currentColor\"/>" +
+  "</svg>",
+   "str": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+     "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+     "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+     "height:13px;display:inline-block\"><path d=\"M8 1.5 13.5 " +
+     "3.5v4c0 3.2-2.3 5.7-5.5 7-3.2-1.3-5.5-3.8-5.5-7v-4z\"/>" +
+     "</svg>",
+   "tech": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+     "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+     "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+     "height:13px;display:inline-block\"><path d=\"M5.2 10.3A4.5 " +
+     "4.5 0 1 1 10.8 10.3c-.6.5-.8 1-.8 1.7H6c0-.7-.2-1.2-.8-1.7z\"/>" +
+     "<path d=\"M6.2 14h3.6\"/></svg>",
+   "unrest": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+     "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+     "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+     "height:13px;display:inline-block\"><path d=\"M8 1.8 14.5 " +
+     "13.5h-13z\"/><path d=\"M8 6.5v3.2\"/><circle cx=\"8\" cy=\"11.6\" " +
+     "r=\".6\" fill=\"currentColor\"/></svg>",
+   "alt": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+     "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+     "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+     "height:13px;display:inline-block\"><path d=\"M2 8h4l3-4.5h4.5M6 " +
+     "8l3 4.5h4.5\"/><path d=\"M12 2l1.8 1.5L12 5M12 11l1.8 1.5L12 " +
+     "14\"/></svg>",
+   "food": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+     "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+     "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+     "height:13px;display:inline-block\"><path d=\"M8 14V6\"/>" +
+     "<path d=\"M8 6c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 " +
+     "6c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2zM8 10c-2.2 0-3-1.6-3-3.2 " +
+     "2.2 0 3 1.6 3 3.2zM8 10c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 " +
+     "3.2z\"/></svg>",
+   "prod": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+     "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+     "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+     "height:13px;display:inline-block\"><path d=\"M2.5 13.5h11M4 " +
+     "13.5V8l4-3 4 3v5.5\"/><path d=\"M7 13.5v-3h2v3\"/></svg>",
+   "money": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" fill=\"none\" " +
+     "stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" " +
+     "stroke-linejoin=\"round\" style=\"vertical-align:-2px;width:13px;" +
+     "height:13px;display:inline-block\"><circle cx=\"8\" cy=\"8\" " +
+     "r=\"6.2\"/><path d=\"M8 4.5v7M6.2 6.2c0-.9.8-1.4 1.8-1.4s1.8.5 " +
+     "1.8 1.4c0 2-3.6 1-3.6 3 0 .9.8 1.4 1.8 1.4s1.8-.5 1.8-1.4\"/>" +
+     "</svg>"};
+function ic(k, label,
+   n) { return '<span role="img" aria-label="' +
+  label + (n === undefined ? '' : ' ' +
+  n) + '" title="' + label + '">' +
+  ICON[k] + (n === undefined ? '' : ' ' +
+  n) + '</span>'; }
 function fitStrip(full, core) {
   const el = document.getElementById("statstrip");
   const mk = x => "<div style='white-space:nowrap;overflow:hidden'>" + x + "</div>";
@@ -9202,7 +9595,11 @@ function fitStrip(full, core) {
   const base = parseFloat(getComputedStyle(el).fontSize) || 12.5;
   let f = base;
   while (over() && f > base * 0.8) { f -= 0.5; el.style.fontSize = f + "px"; }
-  if (over()) { el.style.fontSize = ""; f = base; el.innerHTML = mk(core); while (over() && f > base * 0.7) { f -= 0.5; el.style.fontSize = f + "px"; } }
+  if (over()) { el.style.fontSize = "";
+  f = base; el.innerHTML = mk(core);
+  while (over() && f > base * 0.7) { f -= 0.5;
+  el.style.fontSize = f + "px";
+  } }
 }
 let headLine = "";
 function fillLegend() {
@@ -9213,7 +9610,9 @@ function fillLegend() {
    "unrest"], ["food", "food"], ["prod",
    "production"], ["money", "treasury"],
    ["alt", "alternative timeline"]];
-  el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" + ICON[x[0]] + " " + x[1] + "</span>").join(" ") + "<div style=\"margin-top:6px\">You are the unknown factor: you nudge, you do not command.</div>";
+  el.innerHTML = it.map(x => "<span style=\"white-space:nowrap;margin-right:10px\">" +
+  ICON[x[0]] + " " + x[1] + "</span>").join(" ") +
+  "<div style=\"margin-top:6px\">You are the unknown factor: you nudge, you do not command.</div>";
   el.style.display = "block"; el.dataset.ok = "1";
 }
 const KIND_COLOR = {military: "#a3281f",
@@ -9245,8 +9644,11 @@ function focusEffects() {
   if (!on) dc.style.display = "none";
   focusOn = on;
 }
-// Real-number display layer. Internal numbers stay small; what the player reads is scaled by era (design settings, documented on Details).
-function eraKey() { return G.era === "war" ? (G.t < 1946.83 ? "japan" : "ori") : G.era === "early" ? "early" : G.era; }
+// Real-number display layer. Internal numbers stay small; what the player reads is scaled by
+// era (design settings, documented on Details).
+function eraKey() { return G.era === "war" ?
+  (G.t < 1946.83 ? "japan" : "ori") : G.era === "early" ?
+  "early" : G.era; }
 const MONEYK = {early: 100, colonial: 1e6, japan: 1e7, ori: 1e7, modern: 2e12};
 const FOODK = {early: 60, colonial: 400, japan: 600, ori: 600, modern: 20000};
 function bigNum(v, compact) {
@@ -9254,7 +9656,12 @@ function bigNum(v, compact) {
   const units = [[1e12, "trillion", "T"],
    [1e9, "billion", "B"], [1e6, "million",
    "M"], [1e3, "thousand", "k"]];
-  for (const [d, w, c] of units) if (a >= d && !(d === 1e3 && !compact)) { const x = a / d; const r = x >= 100 ? Math.round(x) : Math.round(x * 10) / 10; return sg + r + (compact ? c : " " + w); }
+  for (const [d, w,
+   c] of units) if (a >= d && !(d === 1e3 &&
+  !compact)) { const x = a / d;
+  const r = x >= 100 ? Math.round(x) : Math.round(x * 10) / 10;
+  return sg + r + (compact ? c : " " +
+  w); }
   return sg + (a >= 1000 ? Math.round(a / 10) * 10 : Math.round(a)).toLocaleString("en-US");
 }
 function fmtMoney(n, compact) {
@@ -9264,20 +9671,44 @@ function fmtMoney(n, compact) {
   if (k === "modern") return "Rp " + b;
   return b + (k === "japan" ? " Japanese money" : " ORI");
 }
-function fmtFood(n, compact) { const b = bigNum(n * FOODK[eraKey()], compact); return compact ? b : b + " tonnes of food"; }
-function fmtProd(n, compact) { const b = bigNum(n * FOODK[eraKey()] / 2, compact); return compact ? b : b + " work-years"; }
+function fmtFood(n, compact) { const b = bigNum(n * FOODK[eraKey()],
+   compact); return compact ? b : b + " tonnes of food"; }
+function fmtProd(n, compact) { const b = bigNum(n * FOODK[eraKey()] / 2,
+   compact); return compact ? b : b + " work-years"; }
 function realText(t) {
-  return String(t).replace(/(\d+(?:\.\d+)?) money/g, (m, n) => fmtMoney(+n)).replace(/(\d+(?:\.\d+)?) food/g, (m, n) => fmtFood(+n)).replace(/(\d+(?:\.\d+)?) production/g, (m, n) => fmtProd(+n));
+  return String(t).replace(/(\d+(?:\.\d+)?) money/g, (m, n) => fmtMoney(+n))
+    .replace(/(\d+(?:\.\d+)?) food/g, (m, n) => fmtFood(+n))
+    .replace(/(\d+(?:\.\d+)?) production/g, (m, n) => fmtProd(+n));
 }
 function settlementPanel(y, hideRows) {
   const rows = hideRows ? "" : G.cities.map(c => {
-    if (c.hex == null) return "<div>" + c.name + " (holding abroad) \u00b7 pop " + fmtPop(c.pop) + " \u00b7 treasury +" + fmtMoney(2, true) + "</div>";
+    if (c.hex == null) return "<div>" +
+  c.name + " (holding abroad) \u00b7 pop " +
+  fmtPop(c.pop) + " \u00b7 treasury +" +
+  fmtMoney(2,
+   true) + "</div>";
     const b = TYIELD[cityCls(c)];
-    return "<div>" + c.name + " \u00b7 pop " + fmtPop(c.pop) + " \u00b7 " + ic("food", "Food", "+" + fmtFood(b[0] + 1, true)) + " " + ic("prod", "Production", "+" + fmtProd(b[1] + 1, true)) + " " + ic("money", "Treasury", "+" + fmtMoney(b[2] + 1, true)) + "</div>";
+    return "<div>" + c.name + " \u00b7 pop " + fmtPop(c.pop) + " \u00b7 " + ic("food",
+   "Food", "+" + fmtFood(b[0] + 1, true)) + " " + ic("prod",
+   "Production", "+" + fmtProd(b[1] + 1,
+   true)) + " " + ic("money", "Treasury",
+   "+" + fmtMoney(b[2] + 1, true)) + "</div>";
   }).join("");
   const tot = G.cities.reduce((a, c) => a + c.pop, 0);
   const skR = sinksNow(), netR = y[2] * budgetNow().keep / 100 - skR.up - skR.tribute;
-  return "<span style=\"display:block\">" + rows + "<div style=\"margin-top:" + (hideRows ? "0" : "3px") + "\"><strong>" + (hideRows ? "Influenced realm" : "Realm") + "</strong> \u00b7 " + G.cities.length + (G.cities.length === 1 ? " settlement" : " settlements") + " \u00b7 pop " + fmtPop(tot) + " \u00b7 stock: " + fmtFood(G.food) + ", " + fmtProd(G.prod) + ", treasury " + fmtMoney(Math.round(G.gold)).replace(" treasury units", " units") + " (" + "food +" + fmtFood(y[0], true) + ", production +" + fmtProd(y[1], true) + ", treasury " + (netR >= 0 ? "+" : "-") + fmtMoney(Math.abs(netR), true) + " a turn after upkeep and drains)</div></span>";
+  return "<span style=\"display:block\">" +
+  rows + "<div style=\"margin-top:" + (hideRows ? "0" : "3px") + "\"><strong>" +
+  (hideRows ? "Influenced realm" : "Realm") +
+  "</strong> \u00b7 " + G.cities.length +
+  (G.cities.length === 1 ? " settlement" : " settlements") +
+  " \u00b7 pop " + fmtPop(tot) +
+  " \u00b7 stock: " + fmtFood(G.food) +
+  ", " + fmtProd(G.prod) + ", treasury " +
+  fmtMoney(Math.round(G.gold)).replace(" treasury units",
+   " units") + " (" + "food +" + fmtFood(y[0],
+   true) + ", production +" + fmtProd(y[1],
+   true) + ", treasury " + (netR >= 0 ? "+" : "-") + fmtMoney(Math.abs(netR),
+   true) + " a turn after upkeep and drains)</div></span>";
 }
 function gameBar() {
   focusEffects();
@@ -9287,18 +9718,28 @@ function gameBar() {
     bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
     const tl = document.createElement("div");
     tl.style.cssText = "width:100%;flex:0 0 100%;margin-top:8px;font-size:13px;line-height:1.35";
-    ["Pasai", "Kutai", "Srivijaya", "Pajajaran", "Medang", "Bali", "Gowa", "Ternate & Tidore", "Raja Ampat"].map(n => KINGDOMS.findIndex(k => k.name === n)).forEach(i => {
+    ["Pasai", "Kutai", "Srivijaya", "Pajajaran",
+   "Medang", "Bali", "Gowa", "Ternate & Tidore",
+   "Raja Ampat"].map(n => KINGDOMS.findIndex(k => k.name === n)).forEach(i => {
       const k = KINGDOMS[i];
       if (!k || k.nostart || !TRAITS[k.name]) return;
       const row = document.createElement("div"), a2 = document.createElement("a");
       row.style.margin = "7px 0";
       a2.href = "#"; a2.textContent = k.name; a2.style.fontWeight = "600";
       a2.addEventListener("click", e => { e.preventDefault(); startGame(i); });
-      row.appendChild(a2); row.appendChild(document.createTextNode(" \u00b7 " + (INTROS[k.name] || "")));
-      const tr = document.createElement("div"); tr.style.cssText = "color:#555;font-size:12.5px"; tr.textContent = TRAITS[k.name]; row.appendChild(tr);
+      row.appendChild(a2); row.appendChild(document.createTextNode(" \u00b7 " +
+  (INTROS[k.name] || "")));
+      const tr = document.createElement("div");
+  tr.style.cssText = "color:#555;font-size:12.5px";
+  tr.textContent = TRAITS[k.name];
+  row.appendChild(tr);
       tl.appendChild(row);
     });
-    const fs = document.createElement("div"); fs.style.cssText = "width:100%;flex:0 0 100%;margin-top:6px;font-size:12.5px;color:#555"; fs.textContent = "Every realm starts with a small treasury: 20 for each starting settlemen" +
+    const fs = document.createElement("div");
+  fs.style.cssText = "width:100%;flex:0 0 100%;margin-top:6px;font-size:12.5px;color:#555";
+  fs.textContent =
+  "Every realm starts with a small treasury: 20 for each " +
+  "starting settlemen" +
   "t."; tl.appendChild(fs);
     bar.appendChild(tl);
     return;
@@ -9308,7 +9749,13 @@ function gameBar() {
   const phase = G.era === "early" ? ""
     : G.era === "colonial" ? " · colonial age"
     : G.era === "war" ? " · independence struggle" : " · modern era";
-  const rname = (G.era === "modern" || G.t >= (K.joinT || 1928.82)) ? "Indonesia" : ((K.succ && G.succN != null && G.succN >= 0 && K.succ[G.succN]) ? K.succ[G.succN].name : (G.realmEnded ? "Pre-Indonesia" : ((K.late && !K.late.every(L => G.cities.some(c => c.name === L.name))) ? K.cap : K.name)));
+  const rname = (G.era === "modern" ||
+  G.t >= (K.joinT || 1928.82)) ?
+  "Indonesia" : ((K.succ && G.succN != null &&
+  G.succN >= 0 && K.succ[G.succN]) ?
+  K.succ[G.succN].name : (G.realmEnded ?
+  "Pre-Indonesia" : ((K.late && !K.late.every(L => G.cities.some(c => c.name === L.name))) ?
+  K.cap : K.name)));
   const col = G.era === "colonial", war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
   const sep = " &nbsp;";
@@ -9322,10 +9769,21 @@ function gameBar() {
    "Tech", Math.round(G.tech)) + (unrest ? sep + ic("unrest",
    "Unrest", unrest) : "");
   fitStrip(l2 + sep + l1, l2);
-  headLine = "<strong style=\"font-size:1.05em\">" + rname + "</strong> · " + yearBand(gameYear(G.turn)) + (col ? " · colonial age" : war ? " · independence struggle" : G.era === "modern" ? " · modern era" : "") + (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
+  headLine = "<strong style=\"font-size:1.05em\">" +
+  rname + "</strong> · " + yearBand(gameYear(G.turn)) +
+  (col ? " · colonial age" : war ?
+  " · independence struggle" : G.era === "modern" ?
+  " · modern era" : "") + (G.alt ?
+  " · " + ic("alt",
+   "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
-  let html = "<span>" + headLine + "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + fateBar() + "</span>" + frontBars().map(x => "<span style=\"display:flex;align-items:center;gap:8px;width:100%\">" + x + "</span>").join("");
-  { const rp = document.getElementById("realmpanel"); if (rp) { rp.innerHTML = settlementPanel(y, G.era === "modern" || G.t >= (K.joinT || 1928.82)); rp.style.display = "block"; } }
+  let html = "<span>" + headLine +
+  "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" +
+  fateBar() + "</span>" + frontBars().map(x => "<span style=\"display:flex;align-items:center;" +
+    "gap:8px;width:100%\">" +
+  x + "</span>").join("");
+  { const rp = document.getElementById("realmpanel"); if (rp) { rp.innerHTML = settlementPanel(y,
+   G.era === "modern" || G.t >= (K.joinT || 1928.82)); rp.style.display = "block"; } }
   const etas = [];
   if (G.cities.length && y[0] > 0) {
     let best = null, anyRoom = false;
@@ -9335,29 +9793,49 @@ function gameBar() {
       anyRoom = true;
       const need = (6 + 4 * c.pop) * (1 + c.pop / cap);
       const t = Math.max(1, Math.ceil((need - G.food) / Math.max(0.1, y[0] - eatNow())));
-      if (!best || t < best.t) best = {name: K.cities.includes(c.name) ? c.name : "holdings abroad", t: t};
+      if (!best || t < best.t) best = {name: K.cities.includes(c.name) ? c.name : "holdings abroad",
+   t: t};
     }
     if (best) etas.push("growth: " + best.name + " grows " + yearsAhead(best.t));
     else if (!anyRoom) etas.push("growth: the land supports no more people here");
   }
-  if (G.exp) etas.push("expedition returns " + whenText(Math.max(0, (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t)) + ", +" + G.exp.pay + " money");
+  if (G.exp) etas.push("expedition returns " + whenText(Math.max(0,
+   (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t)) + ", +" + G.exp.pay + " money");
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = realText(html);
   if (G.pending) {
-    const p = document.createElement("span"); p.textContent = realText(G.pending.text); p.style.cssText = "display:block;width:100%;flex:0 0 100%"; bar.appendChild(p);
-    // Order is shuffled per card (never starting with the same option as last time). Color shows the type of decision.
+    const p = document.createElement("span");
+  p.textContent = realText(G.pending.text);
+  p.style.cssText = "display:block;width:100%;flex:0 0 100%";
+  bar.appendChild(p);
+    // Order is shuffled per card (never starting with the same option as last time). Color
+// shows the type of decision.
     if (!G.pending.look) {
       const n = G.pending.opts.length, ids = G.pending.opts.map((o, i) => i);
       let order = ids;
-      for (let t = 0; t < 40; t++) { order = ids.slice().sort(() => uiRand() - 0.5); if (!lastLook || n < 2 || order[0] !== lastLook[0]) break; }
-      G.pending.look = order.map(i => [i, KIND_COLOR[kindOf(G.pending, G.pending.opts[i][0])]]); lastLook = order;
+      for (let t = 0; t < 40; t++) { order = ids.slice().sort(() => uiRand() - 0.5);
+  if (!lastLook || n < 2 || order[0] !== lastLook[0]) break;
+  }
+      G.pending.look = order.map(i => [i,
+   KIND_COLOR[kindOf(G.pending, G.pending.opts[i][0])]]); lastLook = order;
       try { localStorage.setItem("bendang-look", JSON.stringify(order)); } catch (_) {}
     }
     G.pending.look.forEach(([i, col]) => {
       const o = G.pending.opts[i];
       const b = document.createElement("button");
-      b.type = "button"; b.className = "primary"; const gr = gateReason(o); if (gr) { b.disabled = true; b.textContent = realText(o[0]) + " (" + gr + ")"; } else b.textContent = realText(o[0] + softSuffix(o)); if (gr) { b.style.opacity = "1"; b.style.background = "#ece8dd"; b.style.color = "#3b3a34"; b.style.border = "2px dashed " + col; } else { b.style.background = col; b.style.borderColor = col; } if (G.pending.hist === i && fateFull()) { b.style.border = "3px solid #d4a017"; b.style.boxShadow = "0 0 0 2px #f3d675"; }
+      b.type = "button"; b.className = "primary";
+  const gr = gateReason(o); if (gr) { b.disabled = true;
+  b.textContent = realText(o[0]) +
+  " (" + gr + ")"; } else b.textContent = realText(o[0] +
+  softSuffix(o)); if (gr) { b.style.opacity = "1";
+  b.style.background = "#ece8dd";
+  b.style.color = "#3b3a34"; b.style.border = "2px dashed " +
+  col; } else { b.style.background = col;
+  b.style.borderColor = col; } if (G.pending.hist === i &&
+  fateFull()) { b.style.border = "3px solid #d4a017";
+  b.style.boxShadow = "0 0 0 2px #f3d675";
+  }
       b.addEventListener("click", () => { if (choose(i)) gameBar(); });
       bar.appendChild(b);
     });
@@ -9372,7 +9850,9 @@ function gameBar() {
     const minor = abroad.length - real.length;
     let txt = "Holdings abroad: ";
     if (real.length) txt += real.join(", ");
-    if (minor) txt += (real.length ? " and " : "") + minor + " minor holding" + (minor > 1 ? "s" : "");
+    if (minor) txt += (real.length ?
+  " and " : "") + minor + " minor holding" +
+  (minor > 1 ? "s" : "");
     txt += " (off the map, +2 money each).";
     const ab = document.createElement("span");
     ab.textContent = realText(txt);
@@ -9394,12 +9874,24 @@ function gameBar() {
    mm = yields()[2], B0 = budgetNow(), f1 = x => (Math.round(x * 10) / 10).toFixed(1),
    sk0 = sinksNow();
     gl.style.cssText = "margin-top:6px;font-size:13px";
-    gl.innerHTML = "Gains per turn: " + [["happy", "Happiness", mm * B0.pros / 100 * 0.3], ["str", "Strength", mm * B0.mil / 100 * 0.3], ["tech", "Tech", mm * B0.sci / 100 * 0.3], ["money", "Treasury", mm * B0.keep / 100 - sk0.up - sk0.tribute]].map(r => "<span style=\"white-space:nowrap\">" + ic(r[0], r[1], (r[0] === "money" ? (r[2] >= 0 ? "+" : "-") + fmtMoney(Math.abs(r[2]), true) : "+" + f1(r[2]))) + "</span>").join(" &nbsp;");
+    gl.innerHTML = "Gains per turn: " + [["happy",
+   "Happiness", mm * B0.pros / 100 * 0.3],
+   ["str", "Strength", mm * B0.mil / 100 * 0.3],
+   ["tech", "Tech", mm * B0.sci / 100 * 0.3],
+   ["money", "Treasury",
+   mm * B0.keep / 100 - sk0.up - sk0.tribute]].map(r => "<span style=\"white-space:nowrap\">" +
+  ic(r[0],
+   r[1], (r[0] === "money" ? (r[2] >= 0 ? "+" : "-") + fmtMoney(Math.abs(r[2]),
+   true) : "+" + f1(r[2]))) + "</span>").join(" &nbsp;");
     bar.appendChild(gl);
   }
   if (G.cities.length) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "primary"; { const sz = stepNow(); b.textContent = sz.zoom ? (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : (G.era === "modern" && G.bOpen ? "Approve Budget" : "Advance"); }
+    b.type = "button"; b.className = "primary";
+  { const sz = stepNow(); b.textContent = sz.zoom ?
+  (sz.step < 0.01 ? "Advance a day" : "Advance in small steps") : (G.era === "modern" &&
+  G.bOpen ? "Approve Budget" : "Advance");
+  }
     b.title = "Time runs until something happens";
     b.addEventListener("click", skipAhead);
     bar.appendChild(b);
@@ -9407,12 +9899,20 @@ function gameBar() {
       const eb = document.createElement("button");
       eb.type = "button"; eb.className = "primary";
       const why = expeditionState();
-      if (why) { eb.disabled = true; eb.textContent = "Outfit an expedition (" + why + ")"; eb.title = why; }
+      if (why) { eb.disabled = true;
+  eb.textContent = "Outfit an expedition (" +
+  why + ")"; eb.title = why; }
       else {
         eb.textContent = "Outfit an expedition";
         eb.title = "Settle the next documented site, a holding abroad, or a trade voyage";
-        eb.addEventListener("click", () => { const ec = expeditionCard(); if (ec) { G.pending = withReturn(ec.choice); gameBar(); } });
-        if ((nextTarget() || nextOffmap()) && fateFull()) { eb.style.border = "3px solid #d4a017"; eb.style.boxShadow = "0 0 0 2px #f3d675"; }
+        eb.addEventListener("click",
+   () => { const ec = expeditionCard();
+  if (ec) { G.pending = withReturn(ec.choice);
+  gameBar(); } });
+        if ((nextTarget() || nextOffmap()) &&
+  fateFull()) { eb.style.border = "3px solid #d4a017";
+  eb.style.boxShadow = "0 0 0 2px #f3d675";
+  }
       }
       bar.appendChild(eb);
     }
@@ -9425,7 +9925,9 @@ function downloadSave() {
   const blob = new Blob([JSON.stringify(G)], {type: "application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "bendang-save-" + KINGDOMS[G.k].name.toLowerCase().replace(/\s+/g, "-") + "-turn-" + G.turn + ".json";
+  a.download = "bendang-save-" +
+  KINGDOMS[G.k].name.toLowerCase().replace(/\s+/g, "-") +
+  "-turn-" + G.turn + ".json";
   a.click();
   URL.revokeObjectURL(a.href);
   G.note = "Save data downloaded; this browser still keeps its own copy.";
@@ -9436,7 +9938,9 @@ const slotKey = n => "bendang-slot-" + n;
 function slotInfo(n) {
   try {
     const s = JSON.parse(localStorage.getItem(slotKey(n)) || "null");
-    if (s && s.state && KINGDOMS[s.state.k] && Array.isArray(s.state.cities) && s.state.cities.length) return s;
+    if (s && s.state && KINGDOMS[s.state.k] &&
+  Array.isArray(s.state.cities) &&
+  s.state.cities.length) return s;
   } catch (_) {}
   return null;
 }
@@ -9453,12 +9957,18 @@ function openSlots(mode) {
     const info = slotInfo(n);
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = "Slot " + n + " - " + (info ? describeState(info.state) + ", " + info.when : "empty" + (mode === "load" ? ", nothing to load" : ""));
+    b.textContent = "Slot " + n +
+  " - " + (info ? describeState(info.state) +
+  ", " + info.when : "empty" + (mode === "load" ?
+  ", nothing to load" : ""));
     if (mode === "load" && !info) b.disabled = true;
     b.addEventListener("click", () => {
       if (mode === "save") {
         try {
-          localStorage.setItem(slotKey(n), JSON.stringify({when: new Date().toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}), state: G}));
+          localStorage.setItem(slotKey(n),
+   JSON.stringify({when: new Date().toLocaleString("en-GB",
+   {day: "numeric", month: "short", hour: "2-digit",
+   minute: "2-digit"}), state: G}));
           G.note = "Saved to slot " + n + ".";
         } catch (_) { G.note = "Could not save: browser storage is full or blocked."; }
       } else {
@@ -9476,7 +9986,8 @@ function openSlots(mode) {
   const fb = document.createElement("button");
   fb.type = "button";
   fb.textContent = mode === "save" ? "Save file" : "Load file";
-  fb.addEventListener("click", () => { dlg.close(); if (mode === "save") downloadSave(); else loadInput.click(); });
+  fb.addEventListener("click",
+   () => { dlg.close(); if (mode === "save") downloadSave(); else loadInput.click(); });
   dlg.appendChild(fb);
   const cb = document.createElement("button");
   cb.type = "button"; cb.textContent = "Cancel";
@@ -9486,7 +9997,8 @@ function openSlots(mode) {
 }
 document.getElementById("zsave").addEventListener("click", () => openSlots("save"));
 const loadInput = document.createElement("input");
-loadInput.type = "file"; loadInput.accept = "application/json,.json"; loadInput.style.display = "none";
+loadInput.type = "file"; loadInput.accept = "application/json,.json";
+  loadInput.style.display = "none";
 document.body.appendChild(loadInput);
 document.getElementById("zload").addEventListener("click", () => openSlots("load"));
 loadInput.addEventListener("change", () => {
@@ -9501,7 +10013,9 @@ loadInput.addEventListener("change", () => {
         view = "terrain"; applyView();
         document.body.classList.add("playing");
         vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
-        G.note = "Save file loaded: " + KINGDOMS[G.k].name + ", " + yearBand(gameYear(G.turn)) + ".";
+        G.note = "Save file loaded: " +
+  KINGDOMS[G.k].name + ", " + yearBand(gameYear(G.turn)) +
+  ".";
         saveGame(); drawGame(); gameBar();
       } else { G.note = "That file is not a bendang save."; gameBar(); }
     } catch (_) { G.note = "That file is not a bendang save."; gameBar(); }
@@ -9549,7 +10063,8 @@ function downloadJSON(obj, name) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-{ const db = document.getElementById("diagbtn"); if (db) db.addEventListener("click", () => downloadJSON(diagnostics(), "bendang-diagnostics.json")); }
+{ const db = document.getElementById("diagbtn"); if (db) db.addEventListener("click",
+   () => downloadJSON(diagnostics(), "bendang-diagnostics.json")); }
 if (location.search.indexOf("selftest") >= 0) downloadJSON(selfTest(), "bendang-selftest.json");
 applyView();
 drawGame();
