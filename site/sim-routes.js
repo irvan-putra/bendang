@@ -86,11 +86,14 @@ const VOYAGES = {
    pts: [[null],[99.5,4],[102.25,2.19]]}],
    pay: [20, 40]}]
 };
-const SPEED = {horse: 30, train: 500, car: 600, ship: 150, river: 60, steam: 450, plane: 10000};
+const SPEED = {horse: 30, train: 500, car: 450, ship: 150, river: 60, steam: 450, plane: 10000};
 function pick(mix, rnd) { let r = (rnd || Math.random)(),
    a = 0; for (const [k, w] of mix) { a += w; if (r < a) return k; } return mix[0][0]; }
 // Vehicles follow the Expedition Design review (Irvan's picks, 3 Dec 2026): by date, never random.
-// Land is horse until the rail and road layers exist; trains and cars need drawn lines first.
+// Land is horse. Trains run on the rail layer and cars on the road layer (data-rail.js,
+// sim-move.js).
+// Cars from 1924: the earliest figure found for private cars in the Indies (539 imported in 1924).
+const CAR_FROM = 1924;
 function landMix(t) { return [["horse", 1]]; }
 // Water: sailing ship before 1891 (KPM steamships), steamship from 1891, plane from 1948.
 function seaMix(t) { return t < 1891 ? [["ship", 1]] : t < 1948 ? [["steam", 1]] : [["plane", 1]]; }
