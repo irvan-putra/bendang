@@ -251,6 +251,7 @@ function statLim(k, n) {
 }
 function gateReason(o) {
   const g = o && o[2]; if (!g) return null;
+  if (g.soft !== undefined) return null;
   if (g.any) {
     let ok = false; for (const k in g.any) if (Math.round(G[k] || 0) >= g.any[k]) ok = true;
     if (!ok) return "Not available: needs " + Object.keys(g.any).map(k => statLim(k, g.any[k])).join(" or ");
@@ -259,6 +260,13 @@ function gateReason(o) {
   for (const k in g) if (Math.round(G[k] || 0) < g[k]) return "Not available: " + STAT_NAME[k] + " below " + statLim(k, g[k]);
   return null;
 }
+// Soft minimum on an option gate: {gold: N, soft: c}. The button always works; below the minimum it says "costs c money more" and takes c extra money (can run into debt, which lowers happy next turn). No other effect.
+function softShort(o) {
+  const g = o && o[2]; if (!g || g.soft === undefined) return null;
+  const sh = []; for (const k in g) { if (k !== "soft" && Math.round(G[k] || 0) < g[k]) sh.push(STAT_NAME[k] + " below " + statLim(k, g[k])); }
+  return sh.length ? {c: g.soft, why: sh.join(" or ")} : null;
+}
+function softSuffix(o) { const sf = softShort(o); return sf ? " (costs " + sf.c + " money more: " + sf.why + ")" : ""; }
 // What the realm brings into a new age: the numbers are shown; food and tech convert into a small start bonus (design setting, Details).
 function inherit(kind) {
   G.inh = G.inh || {};
@@ -540,9 +548,9 @@ const SHOCKS = [
     ["Move the villages inland (-5 production)", {prod: 5}, g => { g.prod = Math.max(0, g.prod - 5); g.food += 5; return "The villages move inland to safer ground (-5 production); new fields are cleared (+5 food)."; }]]],
   [dateT(1883, 8, 27), "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.", g => { g.food = Math.floor(g.food * 0.8); g.happy = Math.max(0, g.happy - 6); },
    [["Build warning drums on the coast (-4 production)", {prod: 4}, g => { g.prod = Math.max(0, g.prod - 4); g.happy = Math.min(100, g.happy + 3); return "Warning drums rise along the coast (-4 production); the people feel watched over (+3 happy)."; }],
-    ["Move the harbours upriver (-5 money)", {gold: 5}, g => { g.gold = Math.max(0, g.gold - 5); g.food += 4; return "The harbours move upriver, out of the strait's reach (-5 money); the river trade grows (+4 food)."; }]]],
+    ["Move the harbours upriver (-5 money)", {gold: 5, soft: 2}, g => { g.gold = Math.max(0, g.gold - 5); g.food += 4; return "The harbours move upriver, out of the strait's reach (-5 money); the river trade grows (+4 food)."; }]]],
   [1918, "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.", g => { g.happy = Math.max(0, g.happy - 8); },
-   [["Close the markets for a season (-4 money)", {gold: 4}, g => { g.gold = Math.max(0, g.gold - 4); g.happy = Math.min(100, g.happy + 4); return "The markets close for a season (-4 money); the sickness is kept from the crowds (+4 happy)."; }],
+   [["Close the markets for a season (-4 money)", {gold: 4, soft: 2}, g => { g.gold = Math.max(0, g.gold - 4); g.happy = Math.min(100, g.happy + 4); return "The markets close for a season (-4 money); the sickness is kept from the crowds (+4 happy)."; }],
     ["Keep the markets open (-3 happy)", null, g => { g.happy = Math.max(0, g.happy - 3); g.gold += 4; return "The markets stay open and the trade goes on (+4 money); the sickness spreads wider (-3 happy)."; }]]],
   [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); },
    [["Share the stores with the villages (-6 food)", {food: 6}, g => { g.food = Math.max(0, g.food - 6); g.happy = Math.min(100, g.happy + 3); return "The stores are shared with the villages (-6 food); the weakest are carried through (+3 happy)."; }],
@@ -1058,24 +1066,24 @@ const CAP_LINE = {
 const MODERN_CARDS = [
   {id: "tsu2004", era: "modern", realms: ["Pasai"], y: 2004.98, w: 3.0, text: "26 Dec 2004: a magnitude 9.1 earthquake off the coast of northern Sumatra sends a tsunami across the Indian Ocean, reaching Aceh's coast.",
    opts: [
-    {label: "Open the coast to foreign relief (-3 money)", gate: {gold: 3}, run: () => { G.food = Math.floor(G.food * 0.8); G.happy = Math.max(0, G.happy - 6); G.gold -= 3; G.food += 10; G.happy = Math.min(100, G.happy + 3); return "The coast takes the blow (food x0.8, -6 happy), and the President opens Aceh to international relief: -3 money, +10 food, +3 happy."; }},
+    {label: "Open the coast to foreign relief (-3 money)", gate: {gold: 3, soft: 2}, run: () => { G.food = Math.floor(G.food * 0.8); G.happy = Math.max(0, G.happy - 6); G.gold -= 3; G.food += 10; G.happy = Math.min(100, G.happy + 3); return "The coast takes the blow (food x0.8, -6 happy), and the President opens Aceh to international relief: -3 money, +10 food, +3 happy."; }},
     {label: "Rebuild with the realm's own means (-8 production)", gate: {prod: 8}, run: () => { G.food = Math.floor(G.food * 0.8); G.happy = Math.max(0, G.happy - 6); G.prod -= 8; G.happy = Math.min(100, G.happy + 4); G.food += 4; return "The coast takes the blow (food x0.8, -6 happy), and the realm rebuilds alone: -8 production, +4 happy, +4 food."; }}
    ]},
   {id: "hel2005", era: "modern", realms: ["Pasai"], y: 2005.6, w: 3.0,
    text: K => { const p = (G.picks || {}).tsu2004; return "15 Aug 2005: the Government and the Free Aceh Movement sign a memorandum of understanding in Helsinki" + (p === 0 ? ", after a recovery with foreign help" : p === 1 ? ", after a recovery the realm carried by itself" : "") + ". The memorandum ends the armed conflict in Aceh."; },
    opts: [
-    {label: "Sign and keep the peace (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 6); return "The memorandum is signed and kept: -4 money, +6 happy."; }},
+    {label: "Sign and keep the peace (-4 money)", gate: {gold: 4, soft: 2}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 6); return "The memorandum is signed and kept: -4 money, +6 happy."; }},
     {label: "Hold out for a better settlement (-4 happy)", run: () => { G.happy = Math.max(0, G.happy - 4); G.gold += 6; return "The court holds out for better terms: -4 happy, +6 money."; }}
    ]},
   {id: "cap2022", era: "modern", y: 2022.0, w: 3.0,
    text: K => "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, in East Kalimantan. The government's stated reasons are Jakarta's flood and land-subsidence risk and spreading development beyond Java. " + (CAP_LINE[K.name] || ""),
    opts: [
     {label: "Back the move (-8 production)", gate: {prod: 8}, run: K => { const g = K.name === "Kutai" ? 10 : 8, h = K.region === "java" ? -1 : 4; G.prod -= 8; G.gold += g; G.happy = Math.max(0, Math.min(100, G.happy + h)); return "The realm backs the new capital: -8 production, +" + g + " money, " + (h > 0 ? "+" : "") + h + " happy."; }},
-    {label: "Reject the move (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.food += 6; G.happy = Math.max(0, G.happy - 3); return "The realm keeps its resources at home and its own course: -6 money, +6 food, -3 happy."; }}
+    {label: "Reject the move (-6 money)", gate: {gold: 6, soft: 3}, run: () => { G.gold -= 6; G.food += 6; G.happy = Math.max(0, G.happy - 3); return "The realm keeps its resources at home and its own course: -6 money, +6 food, -3 happy."; }}
    ]},
   {id: "med1991", era: "modern", realms: ["Medang"], y: 1991.95, w: 3.0, text: "1991: UNESCO inscribes Borobudur, the great temple of the realm's own age, on the World Heritage List.",
    opts: [
-    {label: "Fund the temple's care (-1 money)", gate: {gold: 1}, run: () => { G.gold -= 1; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The temple's stones are studied and cared for (-1 money); the realm walks proud in its own past (+5 happy, +4 tech)."; }},
+    {label: "Fund the temple's care (-1 money)", gate: {gold: 1, soft: 1}, run: () => { G.gold -= 1; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The temple's stones are studied and cared for (-1 money); the realm walks proud in its own past (+5 happy, +4 tech)."; }},
     {label: "Keep it closed to outsiders (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.prod += 4; return "The temple stays closed to outsiders (-3 happy); the hands that would guide visitors work the fields instead (+4 production). A fictional story, not real history."; }}
    ]},
   {id: "bal2012", era: "modern", realms: ["Bali"], y: 2012.5, w: 3.0, text: "2012: UNESCO inscribes the subak water-temple landscape of Bali, the realm's own work, on the World Heritage List.",
@@ -1085,13 +1093,13 @@ const MODERN_CARDS = [
    ]},
   {id: "sri2009", era: "modern", realms: ["Srivijaya"], y: 2009.76, w: 3.0, text: "6 Oct 2009: Indonesia puts the Muarajambi temple compounds on UNESCO's tentative list, a site some scholars suggest as an early centre of Srivijaya.",
    opts: [
-    {label: "Support the excavations (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.tech = Math.min(100, G.tech + 5); G.happy = Math.min(100, G.happy + 2); return "The spades work the old mounds (-4 money); the realm reads its own name in the finds (+5 tech, +2 happy)."; }},
+    {label: "Support the excavations (-4 money)", gate: {gold: 4, soft: 2}, run: () => { G.gold -= 4; G.tech = Math.min(100, G.tech + 5); G.happy = Math.min(100, G.happy + 2); return "The spades work the old mounds (-4 money); the realm reads its own name in the finds (+5 tech, +2 happy)."; }},
     {label: "Leave the ground to the villages (-2 tech)", run: () => { G.tech = Math.max(0, G.tech - 2); G.food += 4; return "The mounds stay village ground, planted and grazed (-2 tech, +4 food); the past sleeps on. A fictional story, not real history."; }}
    ]},
   {id: "ppu2001", era: "modern", realms: ["Raja Ampat"], y: 2001.85, w: 3.0,
    text: K => "Papua: 2001, Act 21 of 2001, an Act of Parliament, grants the province special autonomy - a larger share of revenues from its own resources, and wider powers of self-government." + ((G.picks || {}).nya1962 === 1 ? " The call for a real say at home finds its documented answer here: not a separate state, but a wide autonomy inside the Republic." : ""),
    opts: [
-    {label: "Make the autonomy real (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); return "The autonomy is funded and worked (-4 money); government sits nearer to its peoples (+5 happy)."; }},
+    {label: "Make the autonomy real (-4 money)", gate: {gold: 4, soft: 2}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); return "The autonomy is funded and worked (-4 money); government sits nearer to its peoples (+5 happy)."; }},
     {label: "Hold the powers at the centre (+4 money)", run: () => { G.gold += 4; G.happy = Math.max(0, G.happy - 3); return "The centre keeps the powers and the revenues close (+4 money); the promised say at home rings hollow (-3 happy). A fictional story, not real history."; }}
    ]},
   {id: "ppu2022", era: "modern", realms: ["Raja Ampat"], y: 2022.55, w: 3.0,
@@ -1133,18 +1141,18 @@ const MODERN_CARDS = [
   {id: "conv1945", era: "war", y: 1945.62, w: 3.0, cond: () => G.alt && !G.convDone,
    text: "17 Aug 1945: in Jakarta, Sukarno proclaims Indonesia's independence, and the documented timeline calls the realm back.",
    opts: [
-    {label: "Return to the documented timeline (-15 money, -15 production)", gate: {gold: 15, prod: 15}, run: () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false; G.convDone = true; return "The realm returns to the documented timeline: -15 money, -15 production. What was written comes back into reach."; }},
+    {label: "Return to the documented timeline (-15 money, -15 production)", gate: {gold: 15, prod: 15, soft: 5}, run: () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false; G.convDone = true; return "The realm returns to the documented timeline: -15 money, -15 production. What was written comes back into reach."; }},
     {label: "Keep the realm's own course", run: () => { G.str = Math.min(100, G.str + 4); G.happy = Math.max(0, G.happy - 2); G.convDone = true; return "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real history."; }}
    ]},
   {id: "conv2022", era: "modern", y: 2022.0, w: 3.0, cond: () => G.alt && !G.convDone,
    text: "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, and the documented timeline calls the realm back.",
    opts: [
-    {label: "Return to the documented timeline (-15 money, -15 production)", gate: {gold: 15, prod: 15}, run: () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false; G.convDone = true; return "The realm returns to the documented timeline: -15 money, -15 production. What was written comes back into reach."; }},
+    {label: "Return to the documented timeline (-15 money, -15 production)", gate: {gold: 15, prod: 15, soft: 5}, run: () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false; G.convDone = true; return "The realm returns to the documented timeline: -15 money, -15 production. What was written comes back into reach."; }},
     {label: "Keep the realm's own course", run: () => { G.str = Math.min(100, G.str + 4); G.happy = Math.max(0, G.happy - 2); G.convDone = true; return "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real history."; }}
    ]},
   {id: "jg1946", era: "war", realms: ["Medang"], y: 1946.0, w: 1.5, text: "4 Jan 1946: Jakarta is no longer safe for the Republic's leaders. The Sultan of Yogyakarta offers his city as the capital.",
    opts: [
-    {label: "Move the capital to Yogyakarta (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 6); G.prod += 4; return "The leaders arrive by special train and the Sultan's court shelters the government: -6 money, +6 happy, +4 production."; }},
+    {label: "Move the capital to Yogyakarta (-6 money)", gate: {gold: 6, soft: 3}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 6); G.prod += 4; return "The leaders arrive by special train and the Sultan's court shelters the government: -6 money, +6 happy, +4 production."; }},
     {label: "Stay in Jakarta under guard (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.gold += 6; G.happy = Math.max(0, G.happy - 3); return "The government stays in Jakarta under guard: -4 production, +6 money, -3 happy."; }}
    ]},
   {id: "jg1948", era: "war", realms: ["Medang"], y: 1948.9, w: 1.0,
@@ -1152,7 +1160,7 @@ const MODERN_CARDS = [
      ? "19 Dec 1948: the Dutch launch a military offensive and take Yogyakarta the next day, while the government sits in Jakarta. The Sultan stays in the city."
      : "19 Dec 1948: the Dutch launch a military offensive and take Yogyakarta the next day. The Sultan stays in the city.",
    opts: K => (G.picks || {}).jg1946 === 1 ? [
-    {label: "Send help to the Sultan (-5 money)", gate: {gold: 5}, run: () => { G.gold -= 5; G.happy = Math.min(100, G.happy + 4); return "Help reaches the Sultan's city from Jakarta: -5 money; the realm honours its ally (+4 happy)."; }},
+    {label: "Send help to the Sultan (-5 money)", gate: {gold: 5, soft: 2}, run: () => { G.gold -= 5; G.happy = Math.min(100, G.happy + 4); return "Help reaches the Sultan's city from Jakarta: -5 money; the realm honours its ally (+4 happy)."; }},
     {label: "Keep the government's guard", run: () => { G.str = Math.min(100, G.str + 2); G.happy = Math.max(0, G.happy - 2); return "The guard stays with the government in Jakarta: +2 strength; the Sultan's city faces the Dutch alone (-2 happy)."; }}
    ] : [
     {label: "Hold the city's government under the Sultan (-5 happy)", run: () => { G.happy = Math.max(0, G.happy - 5); G.gold += 6; return "The court's treasury funds an emergency government under the Sultan: -5 happy, +6 money."; }},
@@ -1378,7 +1386,7 @@ function rollEvent() {
   }});
   pool.push({choice: {
     text: "Veterans offer to train village guards.",
-    opts: [["Muster them (-8 money)", () => { G.gold = Math.max(0, G.gold - 8); G.str = Math.min(100, G.str + 12); return "Village guards mustered: -8 money, +12 strength."; }, {gold: 8}],
+    opts: [["Muster them (-8 money)", () => { G.gold = Math.max(0, G.gold - 8); G.str = Math.min(100, G.str + 12); return "Village guards mustered: -8 money, +12 strength."; }, {gold: 8, soft: 3}],
            ["Send the veterans home", () => { G.str = Math.max(0, G.str - 1); G.gold += 2; return "The veterans go home and the pay stays in the treasury (+2 money); some drift to other courts (-1 strength)."; }]]
   }});
   pool.push({choice: {
@@ -1529,8 +1537,9 @@ function estMark(s) { const k = " A fictional story, not real history.", j = s.i
 function choose(i) {
   const pend = G.pending, o = pend && pend.opts[i];
   if (!o || gateReason(o)) return false;
+  const sf = softShort(o);
   if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
   if (pend && !pend.exp && pend.hist != null && pend.hist >= 0 && !(o[3] && o[3].noFate)) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course");
-  G.note = o[1](); if (pend.cid && (ESTIMATE_OPTS[pend.cid] || []).includes(i)) G.note = estMark(G.note); G.note += " " + memoryCue(pend); G.pending = null;
+  G.note = o[1](); if (sf) { G.gold -= sf.c; const x = " The extra cost is paid (-" + sf.c + " money).", fk = " A fictional story, not real history.", j = G.note.indexOf(fk); G.note = j >= 0 ? G.note.slice(0, j) + x + G.note.slice(j) : G.note + x; } if (pend.cid && (ESTIMATE_OPTS[pend.cid] || []).includes(i)) G.note = estMark(G.note); G.note += " " + memoryCue(pend); G.pending = null;
   return true;
 }
