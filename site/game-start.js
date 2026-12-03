@@ -1,17 +1,39 @@
-// bendang rules core: game flow, start: start settings, start, save, end, unit placement, founding. Pure move, no behavior change.
+// bendang rules core: game flow, start: start settings, start, save, end, unit placement,
+// founding. Pure move, no behavior change.
 let UPKEEP_EARLY = 0.15;
-// Start terrain (design setting, Details): the starting towns take the class of their documented setting instead of the modern land-cover map.
-const START_CLASS = {"Pasai": "k", "Kutai": "i", "Srivijaya": "k", "Pajajaran": "b", "Medang": "f", "Bali": "f", "Gowa": "k", "Ternate & Tidore": "c", "Raja Ampat": "k"};
+// Start terrain (design setting, Details): the starting towns take the class of their
+// documented setting instead of the modern land-cover map.
+const START_CLASS = {"Pasai": "k", "Kutai": "i",
+   "Srivijaya": "k", "Pajajaran": "b", "Medang": "f",
+   "Bali": "f", "Gowa": "k", "Ternate & Tidore": "c",
+   "Raja Ampat": "k"};
 function cityCls(c) { return (c.cls ? c.cls : TERRAIN[c.hex]).charCodeAt(0) - 97; }
 function startGame(i) {
   G.on = true; G.arr = null; G.k = i; G.turn = 1;
   const KI = KINGDOMS[i], caps = KI.caps || [KI.cap];
-  G.cities = caps.map(nm => { const st = KI.sites[nm]; return {hex: (Array.isArray(st) || st == null ? KI.hex : st), name: nm, pop: 1, cls: START_CLASS[KI.name]}; });
+  G.cities = caps.map(nm => { const st = KI.sites[nm];
+  return {hex: (Array.isArray(st) ||
+  st == null ? KI.hex : st),
+   name: nm, pop: 1, cls: START_CLASS[KI.name]}; });
   G.units = []; G.seatN = null;
   G.food = 0; G.prod = 0; G.gold = START_STOCK_PER_TOWN * G.cities.length;
-  G.builds = {granary: 0, market: 0, fort: 0}; G.lastEv = 0; G.docDone = []; G.dipDone = []; G.realmEnded = false; G.pending = null; G.note = "";
+  G.builds = {granary: 0, market: 0,
+   fort: 0}; G.lastEv = 0; G.docDone = [];
+  G.dipDone = []; G.realmEnded = false;
+  G.pending = null; G.note = "";
   G.era = "early"; G.happy = 60; G.str = 0; G.tech = 0; G.inh = {}; G.inhNow = "";
-  G.alt = false; G.succN = null; G.t = KINGDOMS[i].year; G.drift = 0; G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10, attn: 0}; G.zoom = false; G.seen = []; G.seenCards = []; G.indT = null; G.picks = {}; G.budget = {pros: 25, mil: 25, sci: 25, keep: 25}; G.budgetIn = 12 + Math.floor(Math.random() * 9); G.boons = []; G.exp = null; G.expCd = 0; G.famPlan = false; G.famPlanOffered = false; G.policyCard = null;
+  G.alt = false; G.succN = null;
+  G.t = KINGDOMS[i].year; G.drift = 0;
+  G.dpeak = 0; G.dlog = []; G.hid = {grievance: 10,
+   attn: 0}; G.zoom = false; G.seen = [];
+  G.seenCards = []; G.indT = null;
+  G.picks = {}; G.budget = {pros: 25,
+   mil: 25, sci: 25,
+   keep: 25}; G.budgetIn = 12 +
+  Math.floor(Math.random() * 9);
+  G.boons = []; G.exp = null; G.expCd = 0;
+  G.famPlan = false; G.famPlanOffered = false;
+  G.policyCard = null;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   UI.started();
 }
@@ -26,38 +48,59 @@ function endGame() {
 function unitPlace(u) {
   const el = Math.min(u.total, Math.max(0, (G.t - u.t0) * 365.25));
   let k = 0; while (k < u.cum.length - 1 && u.cum[k] <= el) k++;
-  const t1 = u.cum[k], t0 = k ? u.cum[k - 1] : 0, f = t1 > t0 ? Math.min(1, (el - t0) / (t1 - t0)) : 0;
+  const t1 = u.cum[k], t0 = k ? u.cum[k - 1] : 0,
+   f = t1 > t0 ? Math.min(1, (el - t0) / (t1 - t0)) : 0;
   const A = HEXES[u.path[k]], B = HEXES[u.path[k + 1]];
   u.x = A[0] + (B[0] - A[0]) * f; u.y = A[1] + (B[1] - A[1]) * f;
   u.hex = f < 0.5 ? u.path[k] : u.path[k + 1]; u.veh = u.vehs[Math.min(k, u.vehs.length - 1)];
 }
 function foundCity(u) {
-  if (u.path && u.path.length > 1 && u.cum) ANIMS.push({pts: u.path.map(h => [HEXES[h][0], HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(), total: u.total});
-  if (G.cities.length > 0) { // the arrival founding is exempt: it is the game's given, not a player choice
+  if (u.path && u.path.length > 1 && u.cum) ANIMS.push({pts: u.path.map(h => [HEXES[h][0],
+   HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(),
+   total: u.total});
+  // the arrival founding is exempt: it is the game's given, not a player choice
+  if (G.cities.length > 0) {
     const y0 = SITE_DOC[u.target];
-    if (y0 && G.t < y0 - FOUND_MARGIN) fateNudge(FATE_FX.foundOffPeriod, u.target + " founded in " + Math.floor(G.t) + ", long before its first written mention (" + y0 + ")");
-    if (y0) { // lateness (Irvan, 3 Dec): founding long after the realm's documented end costs the same +4; a founding near the site's own documented year is always in period
+    if (y0 && G.t < y0 - FOUND_MARGIN) fateNudge(FATE_FX.foundOffPeriod,
+   u.target + " founded in " + Math.floor(G.t) +
+  ", long before its first written mention (" +
+  y0 + ")");
+    // lateness (Irvan, 3 Dec): founding long after the realm's documented end costs the
+    // same +4; a founding near the site's own documented year is always in period
+    if (y0) {
       const endY = KINGDOMS[G.k].end && KINGDOMS[G.k].end.y;
-      if (endY && G.t > endY + FOUND_MARGIN) fateNudge(FATE_FX.foundOffPeriod, u.target + " founded in " + Math.floor(G.t) + ", long after the realm's documented end (" + endY + ")");
+      if (endY && G.t > endY + FOUND_MARGIN) fateNudge(FATE_FX.foundOffPeriod,
+   u.target + " founded in " + Math.floor(G.t) +
+  ", long after the realm's documented end (" +
+  endY + ")");
     }
   }
   G.cities.push({hex: u.hex, name: u.target, pop: 1});
   G.units.splice(G.units.indexOf(u), 1);
-  G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"), pts: (u.path && u.path.length > 1) ? u.path.map(h => [HEXES[h][0], HEXES[h][1]]) : null, ttl: 2, until: G.t + 1.5};
+  G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"),
+   pts: (u.path && u.path.length > 1) ? u.path.map(h => [HEXES[h][0],
+   HEXES[h][1]]) : null, ttl: 2, until: G.t + 1.5};
   try { UI.ensure(); } catch (_) {}
-  G.note = u.target + " founded at its historical site. Its terrain feeds the stockpile every turn.";
+  G.note = u.target + " founded at its historical site. Its terrain feeds the " +
+  "stockpile every turn.";
 }
-// Consistency with chosen options (Details): later notes and cards adapt to the option the player picked, keyed by G.picks (card id to option number).
+// Consistency with chosen options (Details): later notes and cards adapt to the option the
+// player picked, keyed by G.picks (card id to option number).
 function noteVariant(t) {
   const P = G.picks || {};
-  if (t === "27 Dec 1949: sovereignty is transferred, and Yogyakarta's years as the Republic's capital end." && P.jg1946 === 1)
-    return "In documented history Yogyakarta is the capital until 27 Dec 1949. Here the government stayed in Jakarta.";
+  if (t === "27 Dec 1949: sovereignty is transferred, and Yogyakarta's " +
+  "years as the Republic's capital end." && P.jg1946 === 1)
+    return "In documented history Yogyakarta is the capital until 27 " +
+  "Dec 1949. Here the government stayed in Jakarta.";
   if (t === "2024: the new capital's zone opens to the government." && P.cap2022 === 1)
-    return "In documented history the new capital's zone opens to the government in 2024. Here the new capital is not built; the zone stays forest.";
+    return "In documented history the new capital's zone opens to the " +
+  "government in 2024. Here the new capital is not built; the " +
+  "zone stays forest.";
   return t;
 }
 function noteSkip(t) {
   const P = G.picks || {};
-  if (t === "2024: the new capital's zone opens to the government." && P.cap2022 === undefined) return true;
+  if (t === "2024: the new capital's zone opens to the government." &&
+  P.cap2022 === undefined) return true;
   return false;
 }
