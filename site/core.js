@@ -896,7 +896,7 @@ const DIPLO_CARDS = {
      no: "Keep the airfields to the old fleet", noFx: {gold: 3, tech: -3}, noResult: "The old fleet keeps the airfields (+3 money); the workshops lose heart (-3 tech)."},
     {id: "tubsat2007", y: dateT(2007, 1, 10), text: "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
      yes: "Encourage the satellite workshops", result: "The satellite circles the Earth; the nation has a craft of its own in orbit.", happy: 1, tech: 3,
-     no: "Keep the satellite funds for the ministries", noFx: {gold: 3, tech: -2}, noResult: "The ministries keep the funds (+3 money); the workshops wait (-2 tech)."},
+     no: "Keep the satellite funds for the ministries", noFx: {gold: 1, tech: -2}, noResult: "The ministries keep the funds (+1 money); the workshops wait (-2 tech)."},
     {id: "b2p1990", y: dateT(1990, 12, 5), text: "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
      yes: "Encourage the satellite lease crews", result: "The lease is signed and the satellite pays its way (+3 money, +1 tech).", gold: 3, tech: 1,
      no: "Keep the capacity for home lines", noResult: "The capacity stays for home lines (+1 happy); the lease money goes elsewhere (-2 money).", noGold: -2, noHappy: 1},
