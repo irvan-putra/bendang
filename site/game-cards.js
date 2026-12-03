@@ -230,7 +230,7 @@ const DIPLO_CARDS = {
   "The talks go without the realm; the army holds ready (-3 " +
   "money, +4 strength); some feel the chance was lost (-2 " +
   "happy). A fictional story, not real history."},
-    {id: "renville", y: 1948.04, text:
+    {id: "renville", seed: {fear: 1}, y: 1948.04, text:
   "17 January 1948: the Renville agreement is signed aboard " +
   "the USS Renville; the ceasefire line leaves the Republic a " +
   "narrow hold, and the struggle goes on.",
@@ -256,7 +256,7 @@ const DIPLO_CARDS = {
   "The seat waits; the envoys build the case among the " +
   "neighbours first (-1 money, +3 tech); the region listens " +
   "(+2 happy). A fictional story, not real history."},
-    {id: "bandung1955", y: 1955.29, text:
+    {id: "bandung1955", seed: {mH: 1}, y: 1955.29, text:
   "18 April 1955: the Asian-African Conference opens in " +
   "Bandung; twenty-nine newly independent nations meet to " +
   "speak for themselves.",
@@ -268,7 +268,7 @@ const DIPLO_CARDS = {
   "A small meeting of the sponsors gathers at home instead (-1 " +
   "money, +2 happy); the planning teaches the envoys much (+2 " +
   "tech). A fictional story, not real history."},
-    {id: "lapan1963", y: dateT(1963, 11,
+    {id: "lapan1963", seed: {mO: 1}, y: dateT(1963, 11,
    27), text: "27 November 1963: a presidential decree founds the National " +
   "Aeronautics and Space Institute, LAPAN, to study flight and " +
   "the sky.",
@@ -279,7 +279,7 @@ const DIPLO_CARDS = {
    noFx: {food: 6, tech: -2}, noResult:
   "The funds stay in the granaries (+6 food); the sky must " +
   "wait (-2 tech)."},
-    {id: "kartika1964", y: dateT(1964, 8,
+    {id: "kartika1964", seed: {mO: 1}, y: dateT(1964, 8,
    14), text: "14 August 1964: the first sounding rocket built in " +
   "Indonesia, Kartika I, is launched from Pameungpeuk in West " +
   "Java.",
@@ -291,7 +291,7 @@ const DIPLO_CARDS = {
    noFx: {str: 3, tech: -2}, noResult:
   "The air force keeps the workshops (+3 strength); the " +
   "schools lose the project (-2 tech)."},
-    {id: "palapa1976", y: dateT(1976, 7,
+    {id: "palapa1976", seed: {mO: 1, greed: 1}, y: dateT(1976, 7,
    9), text: "9 July 1976: the satellite Palapa A1, Indonesia's first, is " +
   "launched from Florida; Indonesia becomes the first " +
   "developing country to run its own domestic satellite system.",
@@ -303,7 +303,7 @@ const DIPLO_CARDS = {
    noFx: {gold: 4, tech: -2}, noResult:
   "The old telegraph lines keep the trade (+4 money); the far " +
   "islands stay quiet (-2 tech)."},
-    {id: "fil1967", y: dateT(1967, 1, 10),
+    {id: "fil1967", seed: {mH: 1}, y: dateT(1967, 1, 10),
    text: "10 January 1967: the Foreign Investment Law, Law No. 1 of " +
   "1967, is enacted, opening the economy to foreign capital. " +
   "Later that year, creditor and donor governments, the " +
@@ -317,7 +317,7 @@ const DIPLO_CARDS = {
    noResult: "The mines and plantations stay at home (+2 happy); the " +
   "Treasury goes without the foreign capital (-2 money).",
    noGold: -2, noHappy: 2},
-    {id: "cn235_1983", y: dateT(1983, 11,
+    {id: "cn235_1983", seed: {mO: 1}, y: dateT(1983, 11,
    11), text: "11 November 1983: the CN-235 transport, built jointly by " +
   "IPTN in Indonesia and CASA in Spain, makes its first flight.",
      yes: "Encourage the joint workshops",
@@ -328,7 +328,7 @@ const DIPLO_CARDS = {
    noFx: {gold: 2, tech: -2}, noResult:
   "Imported aircraft fill the hangars (+2 money); the " +
   "workshops lose the work (-2 tech)."},
-    {id: "n250_1995", y: dateT(1995, 8, 10),
+    {id: "n250_1995", seed: {mO: 1, greed: 1}, y: dateT(1995, 8, 10),
    text: "10 August 1995: the N-250, a turboprop airliner designed in " +
   "Indonesia, makes its first flight at Bandung.",
      yes: "Encourage the aircraft workshops",
@@ -338,7 +338,7 @@ const DIPLO_CARDS = {
    noFx: {gold: 3, tech: -3}, noResult:
   "The old fleet keeps the airfields (+3 money); the workshops " +
   "lose heart (-3 tech)."},
-    {id: "tubsat2007", y: dateT(2007, 1,
+    {id: "tubsat2007", seed: {mO: 1, greed: 1}, y: dateT(2007, 1,
    10), text: "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is " +
   "launched into orbit from India aboard an Indian rocket, " +
   "with three other satellites.",
@@ -391,7 +391,7 @@ const DIPLO_CARDS = {
    noFx: {gold: 2, happy: -4}, noResult:
   "The ministries keep the funds (+2 money); the polling " +
   "stations stand thin (-4 happy)."},
-    {id: "nam1961", y: dateT(1961, 9, 1),
+    {id: "nam1961", seed: {mH: 1}, y: dateT(1961, 9, 1),
    text: "1 September 1961: the first Non-Aligned Movement summit " +
   "opens in Belgrade; twenty-five states attend, Indonesia's " +
   "President Sukarno among them, to stand outside the two " +
@@ -424,7 +424,7 @@ const DIPLO_CARDS = {
      no: "Keep away from the assembly", noFx: {gold: 1,
    happy: -3}, noResult: "The seat stays empty (+1 money saved in dues); the nation " +
   "stays outside the hall (-3 happy)."},
-    {id: "asean1967", y: 1967.6, text:
+    {id: "asean1967", seed: {mH: 1}, y: 1967.6, text:
   "8 August 1967: Indonesia signs the ASEAN Declaration in " +
   "Bangkok with Malaya, the Philippines, Singapore and " +
   "Thailand, a standing regional association.",

@@ -10,7 +10,19 @@ const G = {on: false, k: null, turn: 1, era: "early",
    mil: 20, sci: 20, keep: 20}, boons: [],
    exp: null, expCd: 0,
   builds: {granary: 0, market: 0, fort: 0}, lastEv: 0, pending: null, note: "", exNote: ""};
+// The fictional-era meters (fictional story, not real history): Harbors, Orbit, Depots, and
+// the Fear and Greed counters, each 0 to 10. G.mon turns the meter line on (the 1950 card).
+const METERS = [["mH", "Harbors"], ["mO", "Orbit"], ["mD", "Depots"]];
+function meterAdd(k, n) { G[k] = Math.max(0, Math.min(10, (G[k] || 0) + n)); }
+function seedApply(s) { for (const k in s) meterAdd(k, s[k]); }
+// At 5 or more, Fear feeds Depots and Greed feeds Orbit by +1 on every card answered.
+function meterCardBonus() {
+  if ((G.fear || 0) >= 5) meterAdd("mD", 1);
+  if ((G.greed || 0) >= 5) meterAdd("mO", 1);
+}
 function normalizeG() {
+  for (const k of ["mH", "mO", "mD", "fear", "greed"]) if (typeof G[k] !== "number") G[k] = 0;
+  if (G.mon === undefined) G.mon = false;
   if (typeof G.happy !== "number") G.happy = 60;
   if (typeof G.str !== "number") G.str = (G.builds && G.builds.fort) ? 20 : 0;
   if (typeof G.tech !== "number") G.tech = 0;
