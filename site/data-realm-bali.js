@@ -1,0 +1,40 @@
+// bendang rules core: world data, realm: Bali. Pure move, no behavior change.
+KINGDOMS.push({name: "Bali", joinT: 1950.62, joinNote:
+"17 August 1950: the federal states dissolve into the " +
+"unitary Republic of Indonesia, and the region joins the " +
+"Republic. The modern era begins.", region: "bali",
+  year: 914, hex: 2268, cap: "Bedulu", color: "#a61e4d",
+  lab: [0, -2.2], note: "Warmadewa-era kingdom, Bali, contemporary with Medang",
+  end: {y: 1908, text: "1908: Dutch columns reach Klungkung, and the raja and his " +
+"court walk out in the puputan. The old Balinese kingdoms " +
+"end; the island passes under colonial rule."},
+  notes: [
+   [1365, "1365: the Nagarakrtagama lists Lombok's chief realms, " +
+"Lombok Mirah and Sasak Adhi, within Majapahit's sphere, as " +
+"it lists Bali."],
+   [1616, "1616 and 1624: Gelgel's forces cross the Lombok Strait to " +
+"strike at the Sasak kingdom of Selaparang; Lombok fights " +
+"them off."],
+   [dateT(1645, 5, 22), "22 May 1645: Gelgel retakes Selaparang and Langko on Lombok " +
+"after their rebellion; a VOC letter of 18 January 1646 " +
+"reports Sasak prisoners taken to Bali."],
+   [1667, "1667-1686: Bali's internal wars free the Sasak kingdom of " +
+"Selaparang from Gelgel, and its navy turns VOC ships away " +
+"from its roads."],
+   [1740, "1740: Karangasem's Balinese forces take Selaparang; the " +
+"Sasak kingdom falls, and Lombok comes under a Balinese line " +
+"of rulers."],
+   [1838, "1838-1839: civil war on Lombok between the Karangasem " +
+"dynasties of Mataram and Singasari; Mataram wins and rules " +
+"the whole island."],
+   [1894, "1894: the Dutch Lombok expedition breaks Mataram's " +
+"resistance at Cakranegara; Lombok passes under Dutch " +
+"colonial rule."]],
+  succ: [{y: 1343, name: "Gelgel", mid: true,
+  text: "1343: Majapahit's forces take Bali; the fallen Bedahulu " +
+"dynasty gives way to a new dynasty under Majapahit's " +
+"suzerainty - seated at Samprangan first, later at Gelgel " +
+"(chronicle tradition). The line of rulers carries on as " +
+"Gelgel."}],
+  cities: ["Bedulu", "Sembiran", "Julah", "Tampaksiring"],
+  sites: {"Bedulu": 2268, "Tampaksiring": 2305, "Sembiran": 2267, "Julah": 2230}});

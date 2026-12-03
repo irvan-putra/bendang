@@ -1,0 +1,23 @@
+// bendang rules core: world data, realm: Pajajaran. Pure move, no behavior change.
+KINGDOMS.push({name: "Pajajaran", region: "java", year: 1482,
+  hex: 1153, cap: "Pakuan", color: "#5d4037",
+  lab: [-4.2, 0.6], note: "Sunda kingdom at Pakuan, West Java, under Sri Baduga Maharaja",
+  end: {y: 1579, text: "1579: after years of Banten campaigns, Pakuan falls. The " +
+"Sunda kingdom ends; its ports and people pass under Banten."},
+  succ: [{y: 1579, name: "Banten", text:
+"The line of rulers carries on under Banten, the sultanate " +
+"that took Pakuan and the western ports."}],
+  notes: [
+   [dateT(1522, 8, 21), "~1522: Sunda's envoys make a treaty with the Portuguese, " +
+"hoping for a fortress at the Ciliwung's mouth; the padrao " +
+"is raised, but the fortress is never built."],
+   [dateT(1619, 1, 1), "1619: Governor-General Jan Pieterszoon Coen takes Jayakarta " +
+"for the Dutch; the port is renamed Batavia."],
+   [dateT(1961, 12, 31), "1961: Presidential Decree 2 of 1961 makes Jakarta a special " +
+"capital region."],
+   [dateT(2007, 12, 31), "2007: Act 29 of 2007, an Act of Parliament, sets out " +
+"Jakarta as the capital of the Republic."]],
+  cities: ["Pakuan", "Banten Girang", "Cirebon", "Sunda Kelapa"],
+  sites: {"Pakuan": 1153, "Sunda Kelapa": 1151,
+  "Banten Girang": [106.15, -6.03], "Cirebon": [108.56,
+  -6.73]}});

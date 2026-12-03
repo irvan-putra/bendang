@@ -1,0 +1,45 @@
+// bendang rules core: world data, realm: Raja Ampat. Pure move, no behavior change.
+KINGDOMS.push({name: "Raja Ampat", region: "papua", joinT: 1963.33,
+  joinNote: "1 May 1963: administration passes from the United Nations " +
+"temporary authority to Indonesia under the New York " +
+"Agreement. The modern era begins; the Act of Free Choice of " +
+"1969 later confirms integration, a process historians note " +
+"as contested.", year: 1500, hex: 3500,
+  cap: "Waigeo", color: "#647d1e", lab: [0,
+  3.4],
+  note: "the Four Kings of Waigeo, Misool, Salawati and Batanta - " +
+"coastal rajas in Tidore's spice network; Papua has no large " +
+"documented kingdom, so they stand in honestly",
+  end: {y: 1911, text: "There is no single end date for the Four Kings' islands: " +
+"Tidore's old suzerainty lapses by stages. The Dutch bind " +
+"Tidore by treaty from 1824, the sultan cedes South New " +
+"Guinea in 1901, and in 1911 the Raja Ampat Islands pass to " +
+"the Residency of the Moluccas at Ambon. The line passes " +
+"under colonial rule."},
+  cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
+  sites: {"Waigeo": 3500, "Misool": 3482, "Salawati": 3507, "Batanta": 3495},
+  notes: [
+   [1526, "~1526: the Portuguese captain Jorge de Menezes may be the " +
+"first to record the islands; a modern paper reads the " +
+"sources this way, and the date is approximate."],
+   [1660, "1660: a contract between the Company and Tidore lists " +
+"Papua's islands as under the sultan's authority; a modern " +
+"paper, citing Swadling, says that authority was largely " +
+"symbolic."],
+   [dateT(1828, 8, 24), "24 Aug 1828: the Dutch hoist their flag at Fort Du Bus on " +
+"Triton Bay and claim western New Guinea; local chiefs, the " +
+"sendawan of Namatota among them, proclaim loyalty to the " +
+"Netherlands. The lonely post is abandoned by 1835."],
+   [1878, "1878: war splits the Onin coast kingdoms - Rumbati against " +
+"Fatagar and Atiati; the two beaten courts move their seats, " +
+"Fatagar's to Merapi, east of today's Fakfak town."],
+   [dateT(1898, 2, 5), "5 Feb 1898: by decree the Dutch form two New Guinea " +
+"divisions, with the first government posts at Manokwari and " +
+"Fakfak; in these years the smaller Onin kingdoms - Sekar, " +
+"Patipi, Wertuar, Arguni - win recognition as kingdoms of " +
+"their own, out from under Rumbati."],
+   [dateT(1902, 2, 12), "12 Feb 1902: the Dutch found Merauke near the British New " +
+"Guinea border, the first post in the far south; east of the " +
+"Bird's Head the record names no kingdoms, its peoples " +
+"living in clan and tribal lands."]
+  ]});
