@@ -1,4 +1,4 @@
-// bendang rules core: remainder being split. Pure move, no behavior change.
+// bendang rules core: simulation, time and shocks: calendar, focus windows, dated notes, shocks, era pace. Pure move, no behavior change.
 // Gold target band for the budget: design judgment from each realm's documented emphasis, sources on Details.
 function legacyYear(turn) {
   const S = KINGDOMS[G.k].year;
