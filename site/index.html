@@ -9470,7 +9470,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.261";
+const VERSION = "v0.9.262";
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
   0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15,
@@ -9742,7 +9742,8 @@ function settlementPanel(y, hideRows) {
    " units") + " (" + "food +" + fmtFood(y[0],
    true) + ", production +" + fmtProd(y[1],
    true) + ", treasury " + (netR >= 0 ? "+" : "-") + fmtMoney(Math.abs(netR),
-   true) + " a turn after upkeep and drains)</div></span>";
+   true) + " a turn after upkeep and drains)</div>" + (G.boons.length ?
+  "<div style=\"margin-top:3px\">Boons: " + G.boons.join(", ") + ".</div>" : "") + "</span>";
 }
 function gameBar() {
   focusEffects();
@@ -9897,11 +9898,6 @@ function gameBar() {
     const wk = document.createElement("span");
     wk.textContent = "Expeditions on the way: " + G.units.map(u => u.target).join(", ") + ".";
     bar.appendChild(wk);
-  }
-  if (G.boons.length) {
-    const bn = document.createElement("span");
-    bn.textContent = "Boons: " + G.boons.join(", ") + ".";
-    bar.appendChild(bn);
   }
   if (!stepNow().zoom && G.era === "modern" && G.bOpen) bar.appendChild(budgetBar());
   else if (!stepNow().zoom) {
