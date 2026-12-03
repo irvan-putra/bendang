@@ -1,5 +1,7 @@
 // bendang rules core: events, serving: fate stirs, the event roll, skip-ahead. Pure move, no
 // behavior change.
+// The home front's shared stockpiles cost food (Irvan, 3 Dec; a design setting on Details).
+const HOME_FOOD = 8;
 function fateDue() { return G.drift >= 25 &&
   G.drift < 60 && G.turn - (G.lastFate === undefined ?
   -99 : G.lastFate) >= 4; }
@@ -321,8 +323,11 @@ function rollEvent() {
       {front: "diplomatic", text: "Envoys seek foreign recognition and supplies.",
    odds: G.tech + 20,
        yes: "Back the envoys", no: "Counsel self-reliance"},
-      {front: "home", text: "The people strain: keep them fed and believing?", odds: G.happy,
-       yes: "Encourage sharing the stockpiles", no: "Encourage keeping stocks for the army"}
+      {front: "home", text: "The people strain: keep them fed and believing? The stockpiles are " +
+   "shared, but the people's happiness has to be enough too (25 or more).",
+   odds: G.happy, food: HOME_FOOD,
+       yes: "Encourage sharing the stockpiles (-" + HOME_FOOD + " food)",
+       no: "Encourage keeping stocks for the army"}
     ];
     const st = steps[G.war.step % steps.length];
     const finish = () => {
@@ -344,7 +349,10 @@ function rollEvent() {
       opts: [
         [st.yes,
    () => { const win = 50 + st.odds * 0.4 >= 60; G.war.score += win ? 1 : -1; frontMove(st.front,
-   win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
+   win ? 1 : -1); G.war.step++; if (st.food) G.food = Math.max(0, G.food - st.food);
+  return (win ? "It goes well." : st.food ? "The stockpiles are shared, but the people's " +
+  "happiness is not enough: it goes badly." : "It goes badly.") + finish(); },
+   st.food ? {food: st.food} : undefined],
         [st.no, () => { G.war.score -= 0.5; frontMove(st.front,
    -0.5); G.war.step++; return "The front holds back." + finish(); }]
       ]
