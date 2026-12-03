@@ -16,7 +16,7 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 ## How it is built
 
-A single static page (`site/index.html`) and a headless rules core (`site/core.js`) that also runs in Node for tests and balance runs (`tools/`). No server, no accounts. Numbers shown to the player scale by era (treasury units, guilders, ORI, rupiah); the internal numbers stay small. The rules, the design settings and the sources behind each card are on the Details page, with their check dates.
+A single static page (`site/index.html`) and a headless rules core, split by topic into `site/data.js` (world data), `site/sim.js` (simulation), `site/game.js` (turn loop and realm-era decks) and `site/events.js` (modern deck and event serving), loaded in that order and also run in Node for tests and balance runs (`tools/`). No server, no accounts. Numbers shown to the player scale by era (treasury units, guilders, ORI, rupiah); the internal numbers stay small. The rules, the design settings and the sources behind each card are on the Details page, with their check dates.
 
 ![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
 
