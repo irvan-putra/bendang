@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Headless auto-play of bendang using site/core.js only (no browser, no DOM).
+// Headless auto-play of bendang using the site rules core (site/data.js, sim.js, game.js, events.js) only (no browser, no DOM).
 // Same seeded RNG and policies as tools/balance_sim.py, so the two can be compared run for run.
 //   node tools/core_sim.js run --games 4 --until 1650 --out /tmp/core.json
 //   node tools/core_sim.js one Srivijaya 7 first 1650      (prints the per-step trace as JSON)
 // Policies: random (any open button, in option order), first, last.
 const fs = require("fs"), vm = require("vm"), path = require("path");
-const SRC = fs.readFileSync(path.join(__dirname, "..", "site", "core.js"), "utf8");
+const SRC = ["data.js", "sim.js", "game.js", "events.js"].map(f => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8")).join("\n");
 
 function load(seed) {
   const ctx = vm.createContext({console, Math: Object.create(Math), Date, JSON, Map, Set, performance: {now: () => 0}});
