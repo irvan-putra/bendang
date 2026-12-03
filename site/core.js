@@ -857,8 +857,8 @@ function resistCard() {
 // Modern gates (design settings, Details). strict: the button is disabled below the minimum. soft: the button works, and says it costs c more money below the minimum (money comes out of the Treasury and can run into debt, which lowers happy next turn).
 const DIPLO_GATES = {
   lapan1963: {strict: {gold: 1}}, kartika1964: {strict: {gold: 1}}, palapa1976: {strict: {gold: 2}}, cn235_1983: {strict: {gold: 1}}, n250_1995: {strict: {gold: 4}}, tubsat2007: {strict: {gold: 1}}, vote2004: {strict: {happy: 30}},
-  un1950: {soft: {k: "gold", n: 5, c: 2}}, bandung1955: {soft: {k: "gold", n: 5, c: 2}}, nam1961: {soft: {k: "happy", n: 40, c: 2}}, fil1967: {soft: {k: "happy", n: 40, c: 2}}, un1966: {soft: {k: "gold", n: 5, c: 3}}, asean1967: {soft: {k: "gold", n: 5, c: 2}},
-  b2p1990: {soft: {k: "gold", n: 8, c: 3}}, telkom2020: {soft: {k: "gold", n: 8, c: 3}}, vote2014: {soft: {k: "gold", n: 8, c: 3}}
+  un1950: {soft: {k: "gold", n: 2, c: 2}}, bandung1955: {soft: {k: "gold", n: 2, c: 2}}, nam1961: {soft: {k: "happy", n: 30, c: 2}}, fil1967: {soft: {k: "happy", n: 30, c: 2}}, un1966: {soft: {k: "gold", n: 5, c: 3}}, asean1967: {soft: {k: "gold", n: 5, c: 2}},
+  b2p1990: {soft: {k: "gold", n: 3, c: 3}}, telkom2020: {soft: {k: "gold", n: 3, c: 3}}, vote2014: {soft: {k: "gold", n: 3, c: 3}}
 };
 const DIPLO_CARDS = {
   war: [
