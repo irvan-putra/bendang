@@ -323,9 +323,11 @@ function rollEvent() {
   // Early and colonial flavor events come on fixed slots, one per windu (8 years, the Javanese
   // cycle) with a floor of one per 6 turns; see the Kaji page bendang/event-rotation.
   const slotted = G.era === "early" || G.era === "colonial";
+  let slot0 = null;
   if (slotted) {
     if (G.slotTurn == null) G.slotTurn = 6;
     if (G.turn < G.slotTurn) return null;
+    slot0 = G.slotTurn;
     G.slotTurn = G.turn + Math.max(6, Math.round(8 / baseStep()));
   } else if (Math.random() > 0.05) return null;
   const lastEv0 = G.lastEv;
@@ -427,16 +429,24 @@ function rollEvent() {
   }
   let pick;
   if (slotted) {
-    // Rotation order, most noticeable first: raiders, harbor dues, spice offer, veterans,
-    // terraces, scholar, floods, merchant ship, monsoon, then the colonial pair.
-    const rank = x => typeof x === "function" ? {2: 0, 3: 6, 0: 7, 1: 8}[pool.indexOf(x)] :
-      (/^Harbor/.test(x.choice.text) ? 1 : /^A spice/.test(x.choice.text) ? 2 :
-      /^Veterans/.test(x.choice.text) ? 3 : /^Farmers/.test(x.choice.text) ? 4 :
-      /^A wandering/.test(x.choice.text) ? 5 : 9);
-    const ord = pool.slice().sort((p, q) => rank(p) - rank(q));
-    // Each event comes once; slots left over after all have been seen stay unused.
-    if ((G.rotN || 0) >= ord.length) { G.lastEv = lastEv0; return null; }
-    pick = ord[G.rotN || 0]; G.rotN = (G.rotN || 0) + 1;
+    // Rotation order, most noticeable first, each with the year it can first appear (Kaji page
+    // bendang/event-rotation, accepted by Irvan 3 Dec 2026). A slot shows the first unseen
+    // event whose year has come; if none, the slot waits.
+    const key = x => typeof x === "function" ? {2: "raiders", 3: "floods", 0: "merchant",
+      1: "monsoon"}[pool.indexOf(x)] : (t => /^Harbor/.test(t) ? "dues" :
+      /^A spice/.test(t) ? "spice" : /^Veterans/.test(t) ? "veterans" :
+      /^Farmers/.test(t) ? "terraces" : /^A wandering/.test(t) ? "scholar" :
+      /^A chartered/.test(t) ? "company" : "treaty")(x.choice.text);
+    const ORDER = ["raiders", "dues", "spice", "veterans", "terraces", "scholar", "floods",
+      "merchant", "monsoon", "company", "treaty"];
+    const FROM = {dues: 700, terraces: 800, scholar: 650, company: 1602, treaty: 1602};
+    const seen = G.evSeen = G.evSeen || [];
+    const ord = pool.slice().sort((p, q) => ORDER.indexOf(key(p)) - ORDER.indexOf(key(q)));
+    pick = ord.find(x => !seen.includes(key(x)) && G.t >= (FROM[key(x)] || 0));
+    // Each event comes once; slots left over stay unused, and a slot with nothing yet in
+    // window waits for the next turn.
+    if (!pick) { G.lastEv = lastEv0; G.slotTurn = slot0; return null; }
+    seen.push(key(pick));
   } else pick = pool[Math.floor(Math.random() * pool.length)];
   return typeof pick === "function" ? {note: pick()} : pick;
 }

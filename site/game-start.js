@@ -31,7 +31,7 @@ function startGame(i) {
    mil: 25, sci: 25,
    keep: 25}; G.budgetIn = 12 +
   Math.floor(Math.random() * 9);
-  G.boons = []; G.exp = null; G.expCd = 0; G.slotTurn = null; G.rotN = 0;
+  G.boons = []; G.exp = null; G.expCd = 0; G.slotTurn = null; G.evSeen = [];
   G.famPlan = false; G.famPlanOffered = false;
   G.policyCard = null;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
