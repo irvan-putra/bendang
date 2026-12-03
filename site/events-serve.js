@@ -8,6 +8,62 @@ function fateStirs(kn) {
     ["Resist it (+3 strength, -3 happy)", () => { G.str = Math.min(100, G.str + 3); G.happy = Math.max(0, G.happy - 3); return "The realm turns it aside and stands alone: +3 strength, -3 happy. A fictional story, not real history."; }, undefined, {noFate: true}]
   ]};
 }
+// "Outfit an expedition": a standing action, always present in the early and colonial ages (Irvan's pick, 3 Dec). No random offer timer: the player opens these choices from the panel button. Documented voyages above still sail as stated facts.
+function expeditionState() {
+  if (G.era === "war" || G.era === "modern") return "expeditions belong to the earlier ages";
+  if (G.exp != null) return "an expedition is at sea, expected back " + whenText(Math.max(0, (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t));
+  if (G.units.length) return "an expedition is already on its way";
+  if (G.expCd > 0) return "the crews are resting (" + G.expCd + " turns)";
+  return "";
+}
+function expeditionCard() {
+  if (expeditionState()) return null;
+  const K = KINGDOMS[G.k];
+
+  const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
+  const voy = VOYAGES[K.name] || [];
+  const opts = [];
+  const needProd = () => {
+    if (G.prod >= 12) { G.prod -= 12; return true; }
+    G.expCd = 2; return false;
+  };
+  if (settleT) opts.push(["Encourage settlers toward " + settleT, () => {
+    if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
+    const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
+    G.units.push({hex: org.hex, target: settleT});
+    return "An expedition set out from " + org.name + " for " + settleT + ", a documented historical site.";
+  }, {prod: 12}]);
+  else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
+    if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
+    G.cities.push({hex: null, name: offT, pop: 1});
+    { const st = KINGDOMS[G.k].sites[offT], o0 = HEXES[G.cities[0].hex];
+      if (Array.isArray(st) && o0) {
+        const tg = ll2xy(st[0], st[1]), km = Math.hypot(tg[0] - o0[0], tg[1] - o0[1]) * 5 * 1.25, tot = km / SPEED.ship;
+        ANIMS.push({pts: [[o0[0], o0[1]], tg], vehs: ["ship"], cum: [tot], total: tot});
+        G.arr = {xy: tg, pts: [[o0[0], o0[1]], tg], veh: "ship", ttl: 3, until: G.t + 1.5};
+      } }
+    try { UI.fit(); } catch (_) {}
+    if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
+    return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
+  }, {prod: 12}]);
+  for (const v of voy.filter(v => !v.doc)) opts.push(["Encourage " + v.name + "", () => {
+    const pay = voyagePay(v);
+    G.exp = {type: "trade", name: v.name, t0: G.t, dueT: G.t + v.days / 365.25, pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
+    if (v.hypo) { G.drift = Math.min(100, G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
+    return "The expedition sails: " + v.name + ". Expected back " + whenText(v.days / 365.25) + ", +" + pay + " money.";
+  }]);
+  if (opts.length) {
+    opts.push(["Put the crews to work on the harbor", () => { G.expCd = 10; G.happy = Math.min(100, G.happy + 1); return "The crews repair the harbor instead of sailing: no voyage and no trade for a while, but the town is pleased (+1 happy)."; }]);
+    const hypoNote = "";
+    return {choice: {
+      exp: true, hist: (settleT || offT) ? 0 : voy.findIndex(v => v.doc), expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
+      text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some years." + hypoNote : ""),
+      opts: opts
+    }};
+  }
+  return null;
+}
+
 function rollEvent() {
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) { const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82); if (mc) return mc; }
   // In the struggle and modern eras the diplomatic queue is crowded (13 cards in the 1960s alone), so its cards may follow one another the next turn; every other event keeps the 3-turn gap.
@@ -127,50 +183,6 @@ function rollEvent() {
       G.exp = {type: "trade", name: dv.name, t0: G.t, dueT: G.t + dv.days / 365.25, pay: pay, hypo: false, route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null};
       G.lastEv = G.turn;
       return {note: "History records " + dv.name + ". The ship sails; expected back " + whenText(dv.days / 365.25) + ", +" + pay + " money."};
-    }
-  }
-  if (G.era !== "war" && G.era !== "modern" && G.exp == null && !G.units.length && G.expCd === 0 && G.turn - G.lastEv >= (G.era === "early" ? 14 : 6) && Math.random() < (G.era === "early" ? 0.2 : 0.25)) {
-    const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
-    const voy = VOYAGES[K.name] || [];
-    const opts = [];
-    const needProd = () => {
-      if (G.prod >= 12) { G.prod -= 12; return true; }
-      G.expCd = 2; return false;
-    };
-    if (settleT) opts.push(["Encourage settlers toward " + settleT, () => {
-      if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
-      const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
-      G.units.push({hex: org.hex, target: settleT});
-      return "An expedition set out from " + org.name + " for " + settleT + ", a documented historical site.";
-    }, {prod: 12}]);
-    else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
-      if (!needProd()) return "Not enough production stockpiled for the expedition (needs 12). It can wait.";
-      G.cities.push({hex: null, name: offT, pop: 1});
-      { const st = KINGDOMS[G.k].sites[offT], o0 = HEXES[G.cities[0].hex];
-        if (Array.isArray(st) && o0) {
-          const tg = ll2xy(st[0], st[1]), km = Math.hypot(tg[0] - o0[0], tg[1] - o0[1]) * 5 * 1.25, tot = km / SPEED.ship;
-          ANIMS.push({pts: [[o0[0], o0[1]], tg], vehs: ["ship"], cum: [tot], total: tot});
-          G.arr = {xy: tg, pts: [[o0[0], o0[1]], tg], veh: "ship", ttl: 3, until: G.t + 1.5};
-        } }
-      try { UI.fit(); } catch (_) {}
-      if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
-      return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
-    }, {prod: 12}]);
-    for (const v of voy.filter(v => !v.doc)) opts.push(["Encourage " + v.name + "", () => {
-      const pay = voyagePay(v);
-      G.exp = {type: "trade", name: v.name, t0: G.t, dueT: G.t + v.days / 365.25, pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
-      if (v.hypo) { G.drift = Math.min(100, G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
-      return "The expedition sails: " + v.name + ". Expected back " + whenText(v.days / 365.25) + ", +" + pay + " money.";
-    }]);
-    if (opts.length) {
-      G.lastEv = G.turn;
-      opts.push(["Put the crews to work on the harbor", () => { G.expCd = 10; G.happy = Math.min(100, G.happy + 1); return "The crews repair the harbor instead of sailing: no voyage and no trade for a while, but the town is pleased (+1 happy)."; }]);
-      const hypoNote = "";
-      return {choice: {
-        exp: true, hist: (settleT || offT) ? 0 : voy.findIndex(v => v.doc), expLand: !!settleT, world: worldInfo(K, settleT, offT, voy),
-        text: "An expedition could set out. " + (settleT || offT ? "History records a real destination to settle. " : "") + (voy.length ? "Trade and tribute voyages sail out and come back with money after some years." + hypoNote : ""),
-        opts: opts
-      }};
     }
   }
   if (Math.random() > (G.era === "early" ? 0.07 : 0.05)) return null;

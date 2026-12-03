@@ -36,6 +36,10 @@ function foundCity(u) {
   if (G.cities.length > 0) { // the arrival founding is exempt: it is the game's given, not a player choice
     const y0 = SITE_DOC[u.target];
     if (y0 && G.t < y0 - FOUND_MARGIN) fateNudge(FATE_FX.foundOffPeriod, u.target + " founded in " + Math.floor(G.t) + ", long before its first written mention (" + y0 + ")");
+    if (y0) { // lateness (Irvan, 3 Dec): founding long after the realm's documented end costs the same +4; a founding near the site's own documented year is always in period
+      const endY = KINGDOMS[G.k].end && KINGDOMS[G.k].end.y;
+      if (endY && G.t > endY + FOUND_MARGIN && G.t > y0 + FOUND_MARGIN) fateNudge(FATE_FX.foundOffPeriod, u.target + " founded in " + Math.floor(G.t) + ", long after the realm's documented end (" + endY + ")");
+    }
   }
   G.cities.push({hex: u.hex, name: u.target, pop: 1});
   G.units.splice(G.units.indexOf(u), 1);
