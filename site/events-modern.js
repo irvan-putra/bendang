@@ -3,7 +3,7 @@
 function realmCard(K) {
   if (G.era === "war" || G.era === "modern") return null;
   const c = REALM_CARDS.find(c => c.realm === K.name &&
-  !(G.fic && c.y < 2024) && G.t >= c.y && G.t < c.y + (c.w ||
+  G.t >= c.y && G.t < c.y + (c.w ||
   40) && !(G.dipDone || []).includes(c.id));
   if (!c) return null;
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
@@ -90,7 +90,7 @@ const MODERN_CARDS = [
   "-6 money, +6 food, -3 happy."; }}
    ]},
   // The line between real history and the fictional story (Irvan, 3 Dec: cutoff 31 Dec 2023).
-  {id: "fic2024", era: "modern", y: 2024.0, w: 3.0,
+  {id: "fic2024", era: "modern", y: 2024.0, w: 300,
    text: () => "The documented record ends here. What follows is a fictional story, not real " +
   "history.",
    opts: [
@@ -352,7 +352,7 @@ function modernCard(jt0) {
   const K = KINGDOMS[G.k];
   const c = MODERN_CARDS.find(c => c.era === G.era &&
   (!c.realms || c.realms.includes(K.name)) &&
-  G.t >= c.y && G.t < c.y + (c.w ||
+  !(G.fic && c.y < 2024) && G.t >= c.y && G.t < c.y + (c.w ||
   1) && G.t >= jt0 && !(G.dipDone ||
   []).includes(c.id) && (!c.cond ||
   c.cond()));
