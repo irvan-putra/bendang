@@ -293,6 +293,20 @@ function resolveWar(win) {
 }
 function hexLL(h) { return [(HEXES[h][0] - WLON[1]) / WLON[0], (HEXES[h][1] - WLON[3]) / WLON[2]]; }
 const FATE_FX = {deviate: 5, follow: -0.5, holdingNoTie: 5, lossPerSettlement: 4, foundOffPeriod: 4};
+// First written mention per settle site (one source each; ~ years are tradition-based). Used only by the fate check in foundCity.
+const SITE_DOC = {
+  "Palembang": 671, "Melayu": 671, "Bangka": 686, "Kedah": 200, "Chaiya": 775, "Tambralinga": 775, "Barus": 900, "Muara Takus": 1100, "Kota Cina": 1100,
+  "Medang": 732, "Tamwlang": 929, "Watugaluh": 937, "Hujung Galuh": 1000, "Poh Pitu": 732,
+  "Muara Kaman": 400, "Kutai Lama": 1300, "Pemarangan": 1300, "Tepian Pandan": 1782, "Samarenda": 1668,
+  "Wilwatikta": 1293, "Daha": 1042, "Singhasari": 1222, "Tumapel": 1222, "Ganter": 1222, "Tuban": 1293, "Gresik": 1350, "Blambangan": 1365,
+  "Bedulu": 800, "Tampaksiring": 962, "Sembiran": 955, "Julah": 955,
+  "Gowa": 1300, "Tallo": 1450, "Bone": 1300,
+  "Ternate": 1257, "Tidore": 1257, "Jailolo": 1325, "Bacan": 1450, "Waigeo": 1500, "Misool": 1500, "Salawati": 1500, "Batanta": 1500,
+  "Pasai": 1267, "Perlak": 840, "Lamuri": 1292, "Pakuan": 1030, "Cirebon": 1445,
+  "Kutaraja": 1205, "Daya": 1450, "Demak": 1478, "Semarang": 1547, "Pajang": 1568, "Kota Gede": 1586
+};
+// Design setting: founding this many years before a site's first written mention still counts as in-period.
+const FOUND_MARGIN = 150;
 function fateNudge(d, why) { G.drift = Math.max(0, Math.min(100, G.drift + d)); if (why && d > 0) G.dlog.push(why); }
 // Routes to the North Moluccas in Ptak, Archipel 1992: the Java route, the Borneo route, and the northern route via the Sulu Sea. Waypoints are approximate.
 const TERNATE_ROUTES = [
@@ -651,6 +665,10 @@ function unitPlace(u) {
 }
 function foundCity(u) {
   if (u.path && u.path.length > 1 && u.cum) ANIMS.push({pts: u.path.map(h => [HEXES[h][0], HEXES[h][1]]), vehs: u.vehs.slice(), cum: u.cum.slice(), total: u.total});
+  if (G.cities.length > 0) { // the arrival founding is exempt: it is the game's given, not a player choice
+    const y0 = SITE_DOC[u.target];
+    if (y0 && G.t < y0 - FOUND_MARGIN) fateNudge(FATE_FX.foundOffPeriod, u.target + " founded in " + Math.floor(G.t) + ", long before its first written mention (" + y0 + ")");
+  }
   G.cities.push({hex: u.hex, name: u.target, pop: 1});
   G.units.splice(G.units.indexOf(u), 1);
   G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"), pts: (u.path && u.path.length > 1) ? u.path.map(h => [HEXES[h][0], HEXES[h][1]]) : null, ttl: 2, until: G.t + 1.5};
