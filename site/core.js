@@ -1568,5 +1568,10 @@ function choose(i) {
   if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
   if (pend && !pend.exp && pend.hist != null && pend.hist >= 0 && !(o[3] && o[3].noFate)) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course");
   G.note = o[1](); if (sf) { G.gold -= sf.c; const x = " The extra cost is paid (-" + sf.c + " money).", fk = " A fictional story, not real history.", j = G.note.indexOf(fk); G.note = j >= 0 ? G.note.slice(0, j) + x + G.note.slice(j) : G.note + x; } if (pend.cid && (ESTIMATE_OPTS[pend.cid] || []).includes(i)) G.note = estMark(G.note); G.note += " " + memoryCue(pend); G.pending = null;
+  // A dated modern-era card whose documented year has already come arrives right after the one just answered, without the clock advancing, so clustered years (2022-2023) are not pushed one year per card past their documented time (Irvan, 3 Dec 2026).
+  if (pend.cid && (G.era === "modern" || G.era === "war") && MODERN_CARDS.some(c => c.id === pend.cid)) {
+    const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
+    if (mc) G.pending = withReturn(mc.choice);
+  }
   return true;
 }
