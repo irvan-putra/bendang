@@ -9,6 +9,33 @@ function hexGrid() {
    h[1]); if (!HGRID.has(k)) HGRID.set(k,
    []); HGRID.get(k).push(i); });
   for (const q of RIVERPTS) for (const i of near(q[0], q[1], 2.6)) HRIVER[i] = 1;
+  HRAIL = new Uint16Array(HEXES.length); HROAD = new Uint16Array(HEXES.length);
+  LINKS = new Map();
+  RAILPATHS = RAILSEGS.map(r => layerPath(r, HRAIL, "rail"));
+  ROADPATHS = ROADSEGS.map(r => layerPath(r, HROAD, "road"));
+}
+// Hexes along one rail or road segment: walk the straight line between the two towns in map units
+// and snap each step to its hex. mark[] keeps the earliest opening year of each hex.
+// A missing hex on a thin coast leaves two hexes of one line a hex apart: LINKS bridges them.
+let HRAIL = null, HROAD = null, RAILPATHS = [], ROADPATHS = [], LINKS = null;
+function layerPath(r, mark, kind) {
+  const a = ll2xy(r[3][0], r[3][1]), b = ll2xy(r[4][0], r[4][1]),
+   n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)), hs = [];
+  for (let i = 0; i <= n; i++) {
+    const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n;
+    let best = -1, bd = 9;
+    for (const h of near(x, y, 3)) { const d = (HEXES[h][0] - x) ** 2 + (HEXES[h][1] - y) ** 2;
+      if (d < bd) { bd = d; best = h; } }
+    if (best >= 0 && hs[hs.length - 1] !== best) hs.push(best);
+  }
+  for (const h of hs) if (!mark[h] || mark[h] > r[0]) mark[h] = r[0];
+  for (let i = 1; i < hs.length; i++) {
+    const dx = HEXES[hs[i]][0] - HEXES[hs[i - 1]][0], dy = HEXES[hs[i]][1] - HEXES[hs[i - 1]][1];
+    if (dx * dx + dy * dy < 30 || dx * dx + dy * dy > 260) continue;
+    const k = Math.min(hs[i], hs[i - 1]) + "," + Math.max(hs[i], hs[i - 1]), o = LINKS.get(k);
+    if (!o || o.y > r[0]) LINKS.set(k, {y: r[0], kind});
+  }
+  return {y: r[0], est: r[1], hs};
 }
 function near(x, y, r) {
   const out = [], c0 = Math.floor((x - r) / 6),
@@ -66,8 +93,17 @@ function planUnit(u) {
       const dx = HEXES[b][0] - ax, dy = HEXES[b][1] - ay,
    d2 = dx * dx + dy * dy, km = Math.sqrt(d2) * 5 * 1.25;
       let cost, veh;
-      if (d2 < 30) {
-        cost = km / SPEED[lv]; veh = lv;
+      const lk = d2 < 30 ? null : LINKS.get(Math.min(a, b) + "," + Math.max(a, b));
+      if (lk && lk.y <= G.t && (lk.kind === "rail" || G.t >= CAR_FROM)) {
+        veh = lk.kind === "rail" ? "train" : "car"; cost = km / SPEED[veh];
+      } else if (d2 < 30) {
+        // rail: a train leg needs an open rail hex at one end at least, so a train may step one hex
+        // off the line at a station. Road: both hexes on an open road and cars on the road.
+        veh = lv;
+        if (HRAIL[a] && HRAIL[a] <= G.t || HRAIL[b] && HRAIL[b] <= G.t) veh = "train";
+        else if (G.t >= CAR_FROM && HROAD[a] && HROAD[a] <= G.t &&
+          HROAD[b] && HROAD[b] <= G.t) veh = "car";
+        cost = km / SPEED[veh];
         if (HRIVER[a] && HRIVER[b] &&
   km / SPEED.river < cost) { cost = km / SPEED.river;
   veh = "ship"; }
