@@ -14,6 +14,7 @@ function endTurn() {
   G.tech = Math.max(Math.min(G.tech, 20), G.tech * 0.99);
   let dh = m * B.pros / 100 * 0.3 - G.str * 0.01;
   dh += fed ? 0.5 : -3;
+  { const pen = budgetPenalty(); dh -= pen; G.penTotal = (G.penTotal || 0) + pen; }
   G.happy = Math.min(100, Math.max(0, G.happy + dh));
   if (G.expCd > 0) G.expCd--;
   if (G.arr) { G.arr.ttl = (G.arr.ttl == null ?

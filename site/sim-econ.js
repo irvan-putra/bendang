@@ -118,6 +118,35 @@ function budgetNow() {
   if (!G.budgetM) { G.budget = Object.assign({}, FIXED_BUDGET); G.budgetM = true; }
   return G.budget;
 }
+const BUDGET_HIST = {
+  "Srivijaya": {pros: 30, mil: 30, sci: 20, keep: 20},
+  "Medang": {pros: 45, mil: 15, sci: 15, keep: 25},
+  "Majapahit": {pros: 30, mil: 35, sci: 10, keep: 25},
+  "Bali": {pros: 50, mil: 10, sci: 15, keep: 25},
+  "Gowa": {pros: 30, mil: 35, sci: 10, keep: 25},
+  "Ternate & Tidore": {pros: 30, mil: 25, sci: 5, keep: 40},
+  "Kutai": {pros: 35, mil: 15, sci: 20, keep: 30},
+  "Raja Ampat": {pros: 40, mil: 15, sci: 5, keep: 40},
+  "Pasai": {pros: 35, mil: 20, sci: 25, keep: 20},
+  colonial: {pros: 40, mil: 10, sci: 20, keep: 30}
+};
+// The documented split for a realm (gold strip on the budget bar; sources on Details). Only
+// realms with a documented emphasis have one.
+function budgetDoc() { return BUDGET_HIST[KINGDOMS[G.k].name] || null; }
+// Modern-era punishment for leaving it (design setting, labeled on Details): -2 happiness per
+// turn for every 20 points the split sits away from the documented one, at most -10. Points
+// away = points that would have to move to reach the documented split (0 to 100).
+const BUDGET_PEN = {per: 2, step: 20, cap: 10};
+function budgetAway(B, T) {
+  return (Math.abs(B.pros - T.pros) + Math.abs(B.mil - T.mil) + Math.abs(B.sci - T.sci) +
+   Math.abs(B.keep - T.keep)) / 2;
+}
+function budgetPenalty() {
+  if (G.era !== "modern" || !G.budgetSet) return 0;
+  const T = budgetDoc();
+  if (!T) return 0;
+  return Math.min(BUDGET_PEN.cap, budgetAway(G.budget, T) / BUDGET_PEN.step * BUDGET_PEN.per);
+}
 const BUDGET_NAMES = {pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept"};
 // Every 12 to 20 turns the court's needs move 10 points from one share to another. The change
 // is always announced.
