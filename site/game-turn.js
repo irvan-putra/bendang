@@ -2,19 +2,22 @@
 function endTurn() {
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
   const y = yields();
-  G.food += y[0]; G.prod += y[1];
-  const eat = eatNow(), fed = G.food >= eat;
+  // In the day-by-day windows a turn is a day, so it earns and costs a day's share (f) of a
+  // normal turn. Outside them f is 1 and nothing changes.
+  const sn0 = stepNow(), f = sn0.zoom ? sn0.step / sn0.base : 1;
+  G.food += y[0] * f; G.prod += y[1] * f;
+  const eat = eatNow() * f, fed = G.food >= eat;
   if (fed) G.food -= eat; else G.food = 0;
   const m = y[2], B = budgetNow();
   const sk = sinksNow();
-  G.gold += m * B.keep / 100 - sk.up - sk.tribute;
-  if (G.gold < 0) { G.happy = Math.max(0, G.happy - Math.min(3, -G.gold * 0.5)); G.gold = 0; }
-  G.str = Math.min(100, Math.max(0, G.str + m * B.mil / 100 * 0.3 - G.str * 0.02));
-  G.tech += m * B.sci / 100 * 0.3;
-  G.tech = Math.max(Math.min(G.tech, 20), G.tech * 0.99);
-  let dh = m * B.pros / 100 * 0.3 - G.str * 0.01;
-  dh += fed ? 0.5 : -3;
-  { const pen = budgetPenalty(); dh -= pen; G.penTotal = (G.penTotal || 0) + pen; }
+  G.gold += (m * B.keep / 100 - sk.up - sk.tribute) * f;
+  if (G.gold < 0) { G.happy = Math.max(0, G.happy - Math.min(3, -G.gold * 0.5) * f); G.gold = 0; }
+  G.str = Math.min(100, Math.max(0, G.str + (m * B.mil / 100 * 0.3 - G.str * 0.02) * f));
+  G.tech += m * B.sci / 100 * 0.3 * f;
+  G.tech = Math.max(Math.min(G.tech, 20), G.tech * (1 - 0.01 * f));
+  let dh = (m * B.pros / 100 * 0.3 - G.str * 0.01) * f;
+  dh += fed ? 0.5 * f : -3 * f;
+  { const pen = budgetPenalty() * f; dh -= pen; G.penTotal = (G.penTotal || 0) + pen; }
   G.happy = Math.min(100, Math.max(0, G.happy + dh));
   if (G.expCd > 0) G.expCd--;
   if (G.arr) { G.arr.ttl = (G.arr.ttl == null ?
