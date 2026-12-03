@@ -1199,11 +1199,16 @@ function fateStirs(kn) {
 }
 function rollEvent() {
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) { const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82); if (mc) return mc; }
-  if (G.turn < 6 || G.turn - G.lastEv < 3) return null;
+  // In the struggle and modern eras the diplomatic queue is crowded (13 cards in the 1960s alone), so its cards may follow one another the next turn; every other event keeps the 3-turn gap.
+  const diploEra = G.era === "war" || G.era === "modern";
+  if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
+  const calm = G.turn - G.lastEv >= 3;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
-  const dip = (DIPLO_CARDS[G.era] || []).find(d => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
+  const dip = (DIPLO_CARDS[G.era] || []).slice().sort((p, q) => p.y - q.y).find(d => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
   for (const d of (DIPLO_CARDS[G.era] || [])) if (G.t >= d.y && (G.t >= d.y + 6 || G.t < jt0) && !(G.dipDone || []).includes(d.id)) G.dipDone = (G.dipDone || []).concat(d.id);
-  const rgU = REGIONAL_CARDS.find(c => G.t >= c.y + (c.w || 8) - 1 && G.t < c.y + (c.w || 8) && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
+  // A diplomatic card in the last year of its window is the more urgent last chance (one year left, against two for a regional card), so it goes first.
+  const dipLast = dip && G.t >= dip.y + 5;
+  const rgU = !dipLast && REGIONAL_CARDS.find(c => G.t >= c.y + (c.w || 8) - 2 && G.t < c.y + (c.w || 8) && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
   if (!dip || rgU) {
     const rg = rgU || REGIONAL_CARDS.find(c => G.t >= c.y && G.t < c.y + (c.w || 8) && !(G.dipDone || []).includes(c.id) && (!c.lateJoiners || jt0 > 1945.6));
     if (rg) {
@@ -1238,6 +1243,7 @@ function rollEvent() {
       ]
     }};
   }
+  if (!calm) return null;
   const rc = resistCard();
   if (rc) { G.lastEv = G.turn; return rc; }
   const K = KINGDOMS[G.k];
