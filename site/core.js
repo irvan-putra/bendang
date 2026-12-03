@@ -1523,11 +1523,14 @@ function memoryCue(pend) {
   G.cueN = (G.cueN || 0) + 1;
   return forms[G.cueN % forms.length];
 }
+// Options whose money size is an estimate, not a documented figure (Irvan's picks on the Kaji estimates review, 3 Dec 2026). Their outcome line ends with "(estimate)".
+const ESTIMATE_OPTS = {"hel2005": [0, 1], "cap2022": [1], "un1950": [1], "bandung1955": [1], "nam1961": [1], "asean1967": [0, 1], "cn235_1983": [1], "fil1967": [0, 1], "palapa1976": [1], "un1965": [0], "ppu2001": [0, 1], "ppu2022": [0, 1], "raja2023": [1], "ku_today": [1], "tt_today": [1], "konfrontasi": [1], "nya1962": [1], "afc1969": [1], "linggadjati": [1], "jg1946": [0, 1], "jg1948": [0]};
+function estMark(s) { const k = " A fictional story, not real history.", j = s.indexOf(k); return j >= 0 ? s.slice(0, j) + " (estimate)" + s.slice(j) : s + " (estimate)"; }
 function choose(i) {
   const pend = G.pending, o = pend && pend.opts[i];
   if (!o || gateReason(o)) return false;
   if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
   if (pend && !pend.exp && pend.hist != null && pend.hist >= 0 && !(o[3] && o[3].noFate)) fateNudge(pend.hist === i ? FATE_FX.follow : FATE_FX.deviate, "A decision off the documented course");
-  G.note = o[1](); G.note += " " + memoryCue(pend); G.pending = null;
+  G.note = o[1](); if (pend.cid && (ESTIMATE_OPTS[pend.cid] || []).includes(i)) G.note = estMark(G.note); G.note += " " + memoryCue(pend); G.pending = null;
   return true;
 }
