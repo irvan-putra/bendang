@@ -3,7 +3,8 @@
 // Same seeded RNG and policies as tools/balance_sim.py, so the two can be compared run for run.
 //   node tools/core_sim.js run --games 4 --until 1650 --out /tmp/core.json
 //   node tools/core_sim.js one Srivijaya 7 first 1650      (prints the per-step trace as JSON)
-// Policies: random (any open button, in option order), first, last.
+// Policies: random (any open button, in option order), first, last, doc (first, and set the
+// documented budget split at every budget moment).
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const HTML = fs.readFileSync(path.join(__dirname, "..", "site", "index.html"), "utf8");
 const SRC = [...HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)].map(m => fs.readFileSync(path.join(__dirname, "..", "site", m[1]), "utf8")).join("\n");
@@ -40,7 +41,7 @@ function play(realm, seed, policy, until, trace) {
       });
       if (!open.length) { out.stuck = snapOf(G); break; }
       let i;
-      if (policy === "first") i = open[0]; else if (policy === "last") i = open[open.length - 1];
+      if (policy === "first" || policy === "doc") i = open[0]; else if (policy === "last") i = open[open.length - 1];
       else i = open[Math.floor(c.Math.random() * open.length)];
       run("choose(" + i + ")");
       if (trace) out.steps.push(i);
@@ -50,6 +51,7 @@ function play(realm, seed, policy, until, trace) {
       const opened = run("(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()");
       if (opened) continue;
     }
+    if (policy === "doc") run("if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())");
     run("skipAhead()");
     if (trace) out.steps.push("a" + G.t.toFixed(3));
   }
