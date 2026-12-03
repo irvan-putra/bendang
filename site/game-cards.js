@@ -1,4 +1,4 @@
-// bendang rules core: remainder being split. Pure move, no behavior change.
+// bendang rules core: game flow, realm-era decks: resistance, regional, diplomatic and realm cards. Pure move, no behavior change.
 // Colonial resistance cards. Facts are from the sources listed on the Details page; the effects (FX) are design settings, unverified.
 const RESIST = [
   {id: "padri", regions: ["sumatra"], hist: 1, y0: 1803, y1: 1837, name: "Padri War", where: "the Minangkabau highlands",
