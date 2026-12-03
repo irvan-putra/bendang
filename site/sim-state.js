@@ -21,6 +21,7 @@ function normalizeG() {
   if (!G.era) G.era = "early";
   if (G.indT === undefined) G.indT = G.era === "modern" ? G.turn : null;
   if (G.alt === undefined) G.alt = false;
+  if (G.fic === undefined) G.fic = false;
   if (typeof G.t !== "number") G.t = Math.max(KINGDOMS[G.k].year, legacyYear(G.turn));
   if (typeof G.drift !== "number") G.drift = G.alt ? 60 : 0;
   if (typeof G.dpeak !== "number") G.dpeak = G.drift;

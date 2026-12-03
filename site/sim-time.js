@@ -264,7 +264,7 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 function frontMove(front, d) { const W = G.war; W.f = W.f || {military: 0,
    diplomatic: 0, home: 0}; W.f[front] = Math.max(-5,
    Math.min(5, (W.f[front] || 0) + d)); }
-function fateFull() { return Math.max(G.drift, G.alt ? 60 : 0) < 25; }
+function fateFull() { if (G.fic) return false; return Math.max(G.drift, G.alt ? 60 : 0) < 25; }
 function whenText(y) {
   const d = y * 365.25;
   if (d < 60) return "in about " + Math.max(1, Math.round(d)) + " days";

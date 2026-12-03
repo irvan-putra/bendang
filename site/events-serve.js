@@ -2,7 +2,7 @@
 // behavior change.
 // The home front's shared stockpiles cost food (Irvan, 3 Dec; a design setting on Details).
 const HOME_FOOD = 8;
-function fateDue() { return G.drift >= 25 &&
+function fateDue() { return !G.fic && G.drift >= 25 &&
   G.drift < 60 && G.turn - (G.lastFate === undefined ?
   -99 : G.lastFate) >= 4; }
 function fateStirs(kn) {
@@ -178,6 +178,7 @@ function rollEvent() {
   // In the struggle and modern eras the diplomatic queue is crowded (13 cards in the 1960s
 // alone), so its cards may follow one another the next turn; every other event keeps the 3-turn
 // gap.
+  if (G.fic) return null;  // the fictional era has its own cards, no generic pool
   const diploEra = G.era === "war" || G.era === "modern";
   if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
   const calm = G.turn - G.lastEv >= 3;
@@ -535,6 +536,7 @@ function skipAhead() {
   let n = 0;
   while (n < 200) {
     G.exNote = "";
+    const tBefore = G.t;
     const c = endTurn(); n++;
     if (G.exNote) notes.push(G.exNote);
     if (G.policyCard) { const pc = G.policyCard; G.policyCard = null; G.pending = pc; break; }
@@ -542,6 +544,8 @@ function skipAhead() {
     if (G.fateCard) { const fc = G.fateCard; G.fateCard = null; G.pending = fc; break; }
     if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
     if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
+    // fictional era: a pause every five years, where the term cards come
+    if (G.fic && Math.floor((G.t - 4) / 5) !== Math.floor((tBefore - 4) / 5)) break;
     const ev = rollEvent();
     if (ev) {
       if (ev.note) notes.push(ev.note);
