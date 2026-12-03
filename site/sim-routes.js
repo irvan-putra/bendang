@@ -89,12 +89,8 @@ const VOYAGES = {
 const SPEED = {horse: 30, train: 500, car: 600, ship: 150, river: 60, steam: 450, plane: 10000};
 function pick(mix, rnd) { let r = (rnd || Math.random)(),
    a = 0; for (const [k, w] of mix) { a += w; if (r < a) return k; } return mix[0][0]; }
-function landMix(t) { return t < 1880 ? [["horse",
-   1]] : t < 1945 ? [["horse", 0.65], ["train",
-   0.35]] : t < 1980 ? [["horse", 0.35],
-   ["car", 0.45], ["train", 0.2]] : [["horse",
-   0.3], ["car", 0.5], ["train", 0.2]]; }
-function seaMix(t) { return t < 1850 ? [["ship",
-   1]] : t < 1950 ? [["ship", 0.5], ["steam",
-   0.5]] : [["ship", 0.3], ["steam", 0.4],
-   ["plane", 0.3]]; }
+// Vehicles follow the Expedition Design review (Irvan's picks, 3 Dec 2026): by date, never random.
+// Land is horse until the rail and road layers exist; trains and cars need drawn lines first.
+function landMix(t) { return [["horse", 1]]; }
+// Water: sailing ship before 1891 (KPM steamships), steamship from 1891, plane from 1948.
+function seaMix(t) { return t < 1891 ? [["ship", 1]] : t < 1948 ? [["steam", 1]] : [["plane", 1]]; }
