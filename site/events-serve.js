@@ -159,7 +159,7 @@ function expeditionCard() {
     return {choice: {
       exp: true, hist: (settleT || offT) ? 0 : nonDoc ? voy.findIndex(v => v.doc) : -1,
    expLand: !!settleT, world: worldInfo(K,
-   settleT, offT, voy),
+   settleT, offT, voy, calls.length ? callPool().slice(0, 2) : null),
       text: "An expedition could set out. " +
   (settleT || offT ? "History records a real destination to settle. " : "") +
   (voy.length ?

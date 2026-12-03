@@ -2,7 +2,7 @@
 // change.
 // bendang game core: data and rules, no DOM. Loaded by index.html and by tools/core_sim.js.
 const UI = {version: "core", fit() {}, ensure() {}, started() {}, ended() {}, afterSkip() {}};
-function worldInfo(K, settleT, offT, voy) {
+function worldInfo(K, settleT, offT, voy, calls) {
   const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
   if (!o) return null;
   const dests = [],
@@ -11,6 +11,7 @@ function worldInfo(K, settleT, offT, voy) {
   hexLL(st) : null); };
   for (const nm of [settleT, offT]) if (nm) { const ll = stLL(nm); if (ll) dests.push({n: nm,
    ll}); }
+  for (const c of calls || []) dests.push({n: c.name, ll: hexLL(c.hex)});
   for (const v of voy) if (v.to) dests.push({n: v.to[0],
    ll: [v.to[1], v.to[2]], noLine: !!v.routes});
   const routes = voy.flatMap(v => v.routes || []).map(r => ({n: r.n,
