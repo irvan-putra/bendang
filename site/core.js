@@ -541,10 +541,10 @@ const EXT_NOTES = [
 // Dated shocks (sources on Details; the effects are design settings, unverified).
 const SHOCKS = [
   [1257, "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.", g => { g.food = Math.floor(g.food / 2); g.happy = Math.max(0, g.happy - 8); },
-   [["Share the stored grain (-5 food)", {food: 5}, g => { g.food = Math.max(0, g.food - 5); g.happy = Math.min(100, g.happy + 3); return "The stored grain is shared (-5 food); the villages eat and hold together (+3 happy)."; }],
+   [["Share the stored grain (-5 food)", {food: 5, soft: 1}, g => { g.food = Math.max(0, g.food - 5); g.happy = Math.min(100, g.happy + 3); return "The stored grain is shared (-5 food); the villages eat and hold together (+3 happy)."; }],
     ["Send foragers to the hills (-4 production)", {prod: 4}, g => { g.prod = Math.max(0, g.prod - 4); g.food += 6; return "Foragers comb the hills for roots and game (-4 production); the pots fill again (+6 food)."; }]]],
   [dateT(1815, 4, 10), "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.", g => { g.food = Math.floor(g.food * 0.4); g.happy = Math.max(0, g.happy - 10); },
-   [["Open the barns to the coast (-6 food)", {food: 6}, g => { g.food = Math.max(0, g.food - 6); g.happy = Math.min(100, g.happy + 4); return "The barns open for the coast (-6 food); the hungry are fed (+4 happy)."; }],
+   [["Open the barns to the coast (-6 food)", {food: 6, soft: 1}, g => { g.food = Math.max(0, g.food - 6); g.happy = Math.min(100, g.happy + 4); return "The barns open for the coast (-6 food); the hungry are fed (+4 happy)."; }],
     ["Move the villages inland (-5 production)", {prod: 5}, g => { g.prod = Math.max(0, g.prod - 5); g.food += 5; return "The villages move inland to safer ground (-5 production); new fields are cleared (+5 food)."; }]]],
   [dateT(1883, 8, 27), "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.", g => { g.food = Math.floor(g.food * 0.8); g.happy = Math.max(0, g.happy - 6); },
    [["Build warning drums on the coast (-4 production)", {prod: 4}, g => { g.prod = Math.max(0, g.prod - 4); g.happy = Math.min(100, g.happy + 3); return "Warning drums rise along the coast (-4 production); the people feel watched over (+3 happy)."; }],
@@ -553,7 +553,7 @@ const SHOCKS = [
    [["Close the markets for a season (-4 money)", {gold: 4, soft: 2}, g => { g.gold = Math.max(0, g.gold - 4); g.happy = Math.min(100, g.happy + 4); return "The markets close for a season (-4 money); the sickness is kept from the crowds (+4 happy)."; }],
     ["Keep the markets open (-3 happy)", null, g => { g.happy = Math.max(0, g.happy - 3); g.gold += 4; return "The markets stay open and the trade goes on (+4 money); the sickness spreads wider (-3 happy)."; }]]],
   [dateT(1944, 6, 1), "1944-45: under the occupation, famine and forced labour take a terrible toll.", g => { g.food = 0; g.happy = Math.max(0, g.happy - 12); },
-   [["Share the stores with the villages (-6 food)", {food: 6}, g => { g.food = Math.max(0, g.food - 6); g.happy = Math.min(100, g.happy + 3); return "The stores are shared with the villages (-6 food); the weakest are carried through (+3 happy)."; }],
+   [["Share the stores with the villages (-6 food)", {food: 6, soft: 1}, g => { g.food = Math.max(0, g.food - 6); g.happy = Math.min(100, g.happy + 3); return "The stores are shared with the villages (-6 food); the weakest are carried through (+3 happy)."; }],
     ["Hold the stores for the towns (-3 happy)", null, g => { g.happy = Math.max(0, g.happy - 3); g.prod += 4; return "The stores are held for the towns and the work gangs (-3 happy); the work goes on (+4 production)."; }]]]
 ];
 // Documented places marked on the map once their date passes; no realm of their own.
@@ -994,21 +994,21 @@ const REALM_CARDS = [
   {id: "pa1345", realm: "Pasai", y: 1345, w: 60, kind: "economy",
    text: "In 1345 the Moroccan traveller Ibn Battuta stays about two weeks in Samudera as the guest of the sultan, al-Malik al-Zahir, and writes of his piety.",
    opts: [
-    {label: "Host him at court (-5 food)", run: () => { G.food = Math.max(0, G.food - 5); G.happy = Math.min(100, G.happy + 3); return "The guest is feasted at court: -5 food, +3 happy."; }, gate: {food: 5}},
+    {label: "Host him at court (-5 food)", run: () => { G.food = Math.max(0, G.food - 5); G.happy = Math.min(100, G.happy + 3); return "The guest is feasted at court: -5 food, +3 happy."; }, gate: {food: 5, soft: 1}},
     {label: "Give him a short stay (-2 food)", run: () => { G.food = Math.max(0, G.food - 2); G.happy = Math.min(100, G.happy + 1); return "A short stay: -2 food, +1 happy."; }}
    ]},
 
   {id: "ku_cattle", realm: "Kutai", y: 500, w: 400, kind: "economy",
    text: "A Yupa stone records that Mulawarman gave 20,000 cattle to the brahmins at the sacred ground of Waprakeswara, and the pillar was set up to mark the gift.",
    opts: [
-    {label: "Give the cattle (-10 food)", run: () => { G.food -= 10; G.happy = Math.min(100, G.happy + 3); return "The herds go to the brahmins: -10 food, +3 happy."; }, gate: {food: 10}},
+    {label: "Give the cattle (-10 food)", run: () => { G.food = Math.max(0, G.food - 10); G.happy = Math.min(100, G.happy + 3); return "The herds go to the brahmins: -10 food, +3 happy."; }, gate: {food: 10, soft: 1}},
     {label: "Give a tenth of the herd (-2 food)", run: () => { G.food = Math.max(0, G.food - 2); G.happy = Math.min(100, G.happy + 1); return "A tenth of the herd goes: -2 food, +1 happy."; }}
    ]},
 
   {id: "ku_trib", realm: "Kutai", y: 400, w: 120, kind: "economy",
    text: "The Yupa stones, from the later 4th century, say that Mulawarman, grandson of Kudungga, defeated other kings in battle and made them tributaries. Their gifts begin to arrive.",
    opts: [
-    {label: "Send the war-boats upriver to collect (-6 production)", run: () => { G.prod -= 6; G.gold += 12; G.happy = Math.max(0, G.happy - 2); return "The boats bring back the tribute: +12 money; the crews are long away (-2 happy)."; }, gate: {prod: 6}},
+    {label: "Send the war-boats upriver to collect (-6 production)", run: () => { G.prod = Math.max(0, G.prod - 6); G.gold += 12; G.happy = Math.max(0, G.happy - 2); return "The boats bring back the tribute: +12 money; the crews are long away (-2 happy)."; }, gate: {prod: 6, soft: 1}},
     {label: "Accept what each chief offers in kind", run: () => { G.food += 6; G.happy = Math.min(100, G.happy + 1); return "The chiefs send what they have: +6 food, +1 happy, no money."; }}
    ]},
 
@@ -1398,12 +1398,12 @@ function rollEvent() {
     pool.push({choice: {
       text: "A chartered company asks for a trading post on the coast.", hist: 0,
       opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100, G.pressure + 8); return "The post opens: +15 money now. The company's hold on the coast grows."; }],
-             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused."; }, {str: 10}]]
+             ["Refuse", () => { G.pressure = Math.min(100, G.pressure + 3); return "Refused."; }, {str: 10, soft: 1}]]
     }});
     pool.push({choice: {
       text: "A one-sided treaty is pressed on the court.", hist: 0,
       opts: [["Sign it", () => { G.gold = Math.max(0, G.gold - 10); G.pressure = Math.min(100, G.pressure + 4); return "Signed under pressure: -10 money."; }],
-             ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and unrest rises (+6). The company will remember."; }, {str: 15}]]
+             ["Tear it up", () => { G.pressure = Math.min(100, G.pressure + 10); G.unrest = Math.min(100, G.unrest + 6); G.happy = Math.min(100, G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and unrest rises (+6). The company will remember."; }, {str: 15, soft: 2}]]
     }});
   }
   const pick = pool[Math.floor(Math.random() * pool.length)];
