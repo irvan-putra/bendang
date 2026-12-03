@@ -328,6 +328,7 @@ function rollEvent() {
     if (G.turn < G.slotTurn) return null;
     G.slotTurn = G.turn + Math.max(6, Math.round(8 / baseStep()));
   } else if (Math.random() > 0.05) return null;
+  const lastEv0 = G.lastEv;
   G.lastEv = G.turn;
   const pool = [
     () => { G.gold += 12; return "A merchant ship docks: +12 money."; },
@@ -433,7 +434,9 @@ function rollEvent() {
       /^Veterans/.test(x.choice.text) ? 3 : /^Farmers/.test(x.choice.text) ? 4 :
       /^A wandering/.test(x.choice.text) ? 5 : 9);
     const ord = pool.slice().sort((p, q) => rank(p) - rank(q));
-    pick = ord[(G.rotN || 0) % ord.length]; G.rotN = (G.rotN || 0) + 1;
+    // Each event comes once; slots left over after all have been seen stay unused.
+    if ((G.rotN || 0) >= ord.length) { G.lastEv = lastEv0; return null; }
+    pick = ord[G.rotN || 0]; G.rotN = (G.rotN || 0) + 1;
   } else pick = pool[Math.floor(Math.random() * pool.length)];
   return typeof pick === "function" ? {note: pick()} : pick;
 }
