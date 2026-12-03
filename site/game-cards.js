@@ -457,13 +457,13 @@ const REALM_CARDS = [
    text: "Traders from Gorom and Seram Laut cruise the islands for " +
   "ambergris, birds of paradise and spices.",
    opts: [
-    {label: "Welcome them to the harbours (-1 happy)",
+    {label: "Welcome them to the harbors (-1 happy)",
    run: () => { G.gold += 10; G.happy = Math.max(0,
-   G.happy - 1); return "The traders are welcomed: +10 money; the harbours are " +
+   G.happy - 1); return "The traders are welcomed: +10 money; the harbors are " +
   "crowded (-1 happy)."; }},
-    {label: "Keep the harbours to the chiefs' own boats",
+    {label: "Keep the harbors to the chiefs' own boats",
    run: () => { G.happy = Math.min(100,
-   G.happy + 3); return "The harbours stay with the chiefs: +3 happy, no money."; }}
+   G.happy + 3); return "The harbors stay with the chiefs: +3 happy, no money."; }}
    ]},
 
   {id: "ra1500", realm: "Raja Ampat", y: 1500, w: 50, kind: "economy",
@@ -594,15 +594,15 @@ const REALM_CARDS = [
    text: "955: a copper-plate charter from the north coast names the " +
   "merchant guild banigrama in a port village with an " +
   "international market. The guild's ships ask for a landing " +
-  "place and a share of the harbour.",
+  "place and a share of the harbor.",
    opts: [
     {label: "Welcome the guild's ships (-1 happy)",
    run: () => { G.gold += 10; G.happy = Math.max(0,
-   G.happy - 1); return "The guild's ships land: +10 money from the harbour; the " +
+   G.happy - 1); return "The guild's ships land: +10 money from the harbor; the " +
   "village market is crowded (-1 happy)."; }},
-    {label: "Hold the harbour for the villages' own trade",
+    {label: "Hold the harbor for the villages' own trade",
    run: () => { G.happy = Math.min(100,
-   G.happy + 3); return "The harbour stays with the villages: +3 happy, no money."; }}
+   G.happy + 3); return "The harbor stays with the villages: +3 happy, no money."; }}
    ]},
 
   {id: "me909", realm: "Medang", y: 909, w: 15, kind: "economy",
