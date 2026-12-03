@@ -1075,7 +1075,7 @@ const MODERN_CARDS = [
    ]},
   {id: "med1991", era: "modern", realms: ["Medang"], y: 1991.95, w: 3.0, text: "1991: UNESCO inscribes Borobudur, the great temple of the realm's own age, on the World Heritage List.",
    opts: [
-    {label: "Fund the temple's care (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The temple's stones are studied and cared for (-4 money); the realm walks proud in its own past (+5 happy, +4 tech)."; }},
+    {label: "Fund the temple's care (-1 money)", gate: {gold: 1}, run: () => { G.gold -= 1; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The temple's stones are studied and cared for (-1 money); the realm walks proud in its own past (+5 happy, +4 tech)."; }},
     {label: "Keep it closed to outsiders (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.prod += 4; return "The temple stays closed to outsiders (-3 happy); the hands that would guide visitors work the fields instead (+4 production). A fictional story, not real history."; }}
    ]},
   {id: "bal2012", era: "modern", realms: ["Bali"], y: 2012.5, w: 3.0, text: "2012: UNESCO inscribes the subak water-temple landscape of Bali, the realm's own work, on the World Heritage List.",
