@@ -9470,7 +9470,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.269";
+const VERSION = "v0.9.270";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10084,7 +10084,19 @@ function diagnostics() {
     drift: G.drift, alt: G.alt,
     savePresent: save,
     eventLog: (G.seen || []).slice(-40),
-    userAgent: navigator.userAgent
+    userAgent: navigator.userAgent,
+    // Full game state: the same object the save stores. To reproduce a page, put this value
+    // in localStorage "bendang-save" (as JSON text) and reload.
+    state: G.on ? JSON.parse(JSON.stringify(G)) : null,
+    screen: (() => { const t = id => { const e = document.getElementById(id);
+      return e ? e.innerText : null; };
+      return {header: t("maptop"), gameBar: t("gamebar"), realmPanel: t("realmpanel"),
+       card: G.pending && G.pending.text ? G.pending.text : null}; })(),
+    view: {mode: typeof view === "undefined" ? null : view, zoomWidth: typeof vw === "undefined"
+      ? null : vw, center: typeof cx === "undefined" ? null : [cx, cy]},
+    page: {url: location.href, embed: !!EMBED, viewport: [innerWidth, innerHeight],
+      pixelRatio: window.devicePixelRatio, language: navigator.language,
+      time: new Date().toString()}
   };
 }
 function downloadJSON(obj, name) {
