@@ -7,6 +7,10 @@ const vm = require("vm");
 const ctx = load(1), run = s => vm.runInContext(s, ctx);
 const realms = run("KINGDOMS.filter(k => !k.nostart).map(k => k.name)");
 let bad = 0;
+for (const name of run("KINGDOMS.map(k => k.name)")) {
+  const t = run("BUDGET_HIST[" + JSON.stringify(name) + "]");
+  if (!t || t.pros + t.mil + t.sci + t.keep !== 100) { console.log("missing or bad split: " + name); bad++; }
+}
 for (const realm of realms) {
   const has = run("!!BUDGET_HIST[" + JSON.stringify(realm) + "]");
   const row = [realm.padEnd(18), has ? "documented" : "no documented split"];
