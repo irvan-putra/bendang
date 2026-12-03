@@ -690,7 +690,7 @@ function endTurn() {
   G.t += sn.step; G.zoom = sn.zoom;
   for (const n of EXT_NOTES) if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) { (G.seen = G.seen || []).push(n[1]); G.exNote = (G.exNote ? G.exNote + " " : "") + n[1]; }
   for (const L of (KINGDOMS[G.k].late || [])) if (t0 < L.y && G.t >= L.y && !G.cities.some(c => c.name === L.name)) { const st = KINGDOMS[G.k].sites[L.name]; G.cities.push({hex: (Array.isArray(st) || st == null ? KINGDOMS[G.k].hex : st), name: L.name, pop: 1}); G.exNote = (G.exNote ? G.exNote + " " : "") + L.text; }
-  for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; if (s[3]) G.shockCard = {text: s[1], kind: "people", hist: -1, opts: s[3].map(o => [o[0], () => o[2](G), o[1] || undefined])}; }
+  for (const s of SHOCKS) if (t0 < s[0] && G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen || []).push(s[1]); s[2](G); if (!s[3]) G.exNote = (G.exNote ? G.exNote + " " : "") + s[1]; if (s[3]) G.shockCard = {text: s[1], kind: "people", hist: -1, opts: s[3].map(o => [o[0], () => o[2](G), o[1] || undefined])}; }
   if (G.era === "colonial" && !G.policyCard) {
     const rgn = KINGDOMS[G.k].region;
     const dueC = CCARDS.filter(c => G.t >= c[0] && !(G.ccDone || []).includes(c[1]));
@@ -865,7 +865,7 @@ function resistCard() {
 // Modern gates (design settings, Details). strict: the button is disabled below the minimum. soft: the button works, and says it costs c more money below the minimum (money comes out of the Treasury and can run into debt, which lowers happy next turn).
 const DIPLO_GATES = {
   lapan1963: {strict: {gold: 1}}, kartika1964: {strict: {gold: 1}}, palapa1976: {strict: {gold: 2}}, cn235_1983: {strict: {gold: 1}}, n250_1995: {strict: {gold: 4}}, tubsat2007: {strict: {gold: 1}}, vote2004: {strict: {happy: 30}},
-  un1950: {soft: {k: "gold", n: 2, c: 2}}, bandung1955: {soft: {k: "gold", n: 2, c: 2}}, nam1961: {soft: {k: "happy", n: 30, c: 2}}, fil1967: {soft: {k: "happy", n: 30, c: 2}}, un1966: {soft: {k: "gold", n: 5, c: 3}}, asean1967: {soft: {k: "gold", n: 5, c: 2}},
+  un1950: {soft: {k: "gold", n: 2, c: 2}}, bandung1955: {soft: {k: "gold", n: 2, c: 2}}, nam1961: {soft: {k: "happy", n: 30, c: 2}}, fil1967: {soft: {k: "happy", n: 30, c: 2}}, un1966: {soft: {k: "gold", n: 2, c: 3}}, asean1967: {soft: {k: "gold", n: 2, c: 2}},
   b2p1990: {soft: {k: "gold", n: 3, c: 3}}, telkom2020: {soft: {k: "gold", n: 3, c: 3}}, vote2014: {soft: {k: "gold", n: 3, c: 3}}
 };
 const DIPLO_CARDS = {
@@ -1105,7 +1105,7 @@ const MODERN_CARDS = [
   {id: "ppu2022", era: "modern", realms: ["Raja Ampat"], y: 2022.55, w: 3.0,
    text: "Papua: 2022, Acts 14, 15, 16 and 29 of 2022, Acts of Parliament, form four new provinces - Central Papua, Highland Papua, South Papua and Southwest Papua - so that government sits closer to its peoples.",
    opts: [
-    {label: "Fund the new provinces (-6 money)", gate: {gold: 6}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 4); return "Offices, staff and services are built up in the new provinces (-6 money); administration moves within reach (+4 happy)."; }},
+    {label: "Fund the new provinces (-6 money)", gate: {gold: 6, soft: 3}, run: () => { G.gold -= 6; G.happy = Math.min(100, G.happy + 4); return "Offices, staff and services are built up in the new provinces (-6 money); administration moves within reach (+4 happy)."; }},
     {label: "Keep the old map (+3 money)", run: () => { G.gold += 3; G.happy = Math.max(0, G.happy - 2); return "The realm keeps the old wide map and its lower costs (+3 money); distance keeps doing its slow work (-2 happy). A fictional story, not real history."; }}
    ]},
   {id: "raja2023", era: "modern", realms: ["Raja Ampat"], y: 2023.7, w: 3.0, text: "2023: UNESCO names Raja Ampat a Global Geopark, for its reefs and karst islands.",
