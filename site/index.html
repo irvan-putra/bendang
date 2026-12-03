@@ -8872,7 +8872,7 @@ function worldMapEl(w) {
   for (const q of w.dests) { xs.push(W(q.ll[0])); ys.push(H(q.ll[1])); }
   for (const r of (w.routes || [])) for (const q of r.pts) { xs.push(W(q[0])); ys.push(H(q[1])); }
   let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  let vw = Math.max((x1 - x0) * 1.35 + 60, 90), vh = Math.max((y1 - y0) * 1.35 + 40, 90);
+  let vw = Math.max((x1 - x0) * 1.35 + 40, 50), vh = Math.max((y1 - y0) * 1.35 + 30, 50);
   const asp = 400 / 210;
   if (vw / vh < asp) vw = vh * asp; else vh = vw / asp;
   if (vw >= 400) { vw = 400; vh = 210; }
@@ -9470,7 +9470,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.265";
+const VERSION = "v0.9.266";
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
   0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15,
