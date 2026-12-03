@@ -5,7 +5,7 @@ KINGDOMS.push({name: "Srivijaya", region: "sumatra",
   end: {y: 1377, text: "Srivijaya's long decline closes. Since the Chola raid of " +
 "1025 the thalassocracy faded as Melayu and the Javanese " +
 "ports rose; in 1377 Majapahit sacks Palembang, and the " +
-"strait trade passes to new harbours."},
+"strait trade passes to new harbors."},
   succ: [{y: 1377, name: "Majapahit", text:
 "Palembang passes under Majapahit; the line of rulers " +
 "carries on under Majapahit's name."}],

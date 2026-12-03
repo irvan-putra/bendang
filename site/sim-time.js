@@ -187,10 +187,10 @@ const SHOCKS = [
    g.prod - 4); g.happy = Math.min(100, g.happy + 3);
   return "Warning drums rise along the coast (-4 production); the " +
   "people feel watched over (+3 happy)."; }],
-    ["Move the harbours upriver (-5 money)",
+    ["Move the harbors upriver (-5 money)",
    {gold: 5, soft: 2}, g => { g.gold = Math.max(0,
    g.gold - 5); g.food += 4;
-  return "The harbours move upriver, out of the strait's reach (-5 " +
+  return "The harbors move upriver, out of the strait's reach (-5 " +
   "money); the river trade grows (+4 food)."; }]]],
   [1918, "1918: influenza sweeps the Indies. The usual estimate is " +
   "about one and a half million dead; some historians argue " +
