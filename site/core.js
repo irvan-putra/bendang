@@ -914,10 +914,10 @@ const DIPLO_CARDS = {
      no: "Court both blocs for aid", noFx: {happy: -3, gold: 6}, noResult: "The envoys court both blocs at once, and aid arrives from each (+6 money); many find the game unworthy (-3 happy). A fictional story, not real history."},
     {id: "un1965", y: dateT(1965, 1, 20), text: "20 January 1965: Indonesia announces its withdrawal from the United Nations, after Malaysia is elected to the Security Council.",
      yes: "Encourage the withdrawal", result: "The letter goes to the Secretary-General; the nation steps out of the assembly.", happy: 2, gold: -4,
-     no: "Keep the seat at the assembly", noResult: "The seat stays filled; the dues are paid (-2 money) and the envoys keep their voice (+1 happy).", noGold: -2, noHappy: 1},
+     no: "Keep the seat at the assembly", noResult: "The seat stays filled; the dues are paid (-1 money) and the envoys keep their voice (+1 happy).", noGold: -1, noHappy: 1},
     {id: "un1966", y: dateT(1966, 9, 19), text: "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
      yes: "Encourage the return", result: "The telegram goes out; the nation takes its seat in the assembly again.", happy: 2, tech: 2,
-     no: "Keep away from the assembly", noFx: {gold: 3, happy: -3}, noResult: "The seat stays empty (+3 money saved in dues); the nation stays outside the hall (-3 happy)."},
+     no: "Keep away from the assembly", noFx: {gold: 1, happy: -3}, noResult: "The seat stays empty (+1 money saved in dues); the nation stays outside the hall (-3 happy)."},
     {id: "asean1967", y: 1967.6, text: "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
      yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10,
      no: "Open talks with the neighbours' rivals first", noFx: {happy: -2, gold: 4}, noResult: "The realm talks with the neighbours' rivals first, and trade follows (+4 money); the neighbours cool (-2 happy). A fictional story, not real history."}
