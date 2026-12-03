@@ -250,7 +250,7 @@ function rollEvent() {
    sf.n) + ")" : ""), () => { G.happy = Math.min(100,
    G.happy + (dip.happy || 0)); G.tech = Math.min(100,
    G.tech + (dip.tech || 0)); G.gold = Math.max(0,
-   G.gold + (dip.gold || 0)); if (short) { G.gold -= sf.c;
+   G.gold + (dip.gold || 0)); if (dip.seed) seedApply(dip.seed); if (short) { G.gold -= sf.c;
   return dip.result + " The extra cost is paid (-" +
   sf.c + " money)."; } return dip.result;
   },
@@ -301,7 +301,7 @@ function rollEvent() {
   "struggle?", hist: 0,
       opts: [
         ["Back the proclamation of the struggle",
-   () => { G.era = "war"; G.war = {score: 0,
+   () => { meterAdd("fear", 1); G.era = "war"; G.war = {score: 0,
    step: 0}; G.warTurns = 0;
   return "The proclamation rings out. The independence struggle " +
   "begins. Three struggle fronts decide it: military (the " +

@@ -36,6 +36,19 @@ const CAP_LINE = {
   "Kartanegara and North Penajam Paser, while the Yupa stones " +
   "stand further up the Mahakam at Muara Kaman, outside it."
 };
+// Applies one intro or term pick: meters, Treasury, tech, happy, food. Fictional era text.
+function introPick(m, gold, tech, happy, food, lead) {
+  G.mon = true; seedApply(m);
+  G.gold = Math.max(0, G.gold + gold); G.tech = Math.max(0, Math.min(100, G.tech + tech));
+  G.happy = Math.max(0, Math.min(100, G.happy + happy)); G.food = Math.max(0, G.food + food);
+  const parts = [];
+  for (const [k, n] of METERS) if (m[k]) parts.push("+" + m[k] + " " + n);
+  if (gold) parts.push((gold > 0 ? "+" : "") + gold + " Treasury");
+  if (tech) parts.push((tech > 0 ? "+" : "") + tech + " tech");
+  if (happy) parts.push((happy > 0 ? "+" : "") + happy + " happy");
+  if (food) parts.push((food > 0 ? "+" : "") + food + " food");
+  return lead + " (" + parts.join(", ") + "). A fictional story, not real history.";
+}
 const MODERN_CARDS = [
   {id: "tsu2004", era: "modern", realms: ["Pasai"],
    y: 2004.98, w: 3.0, text: "26 Dec 2004: a magnitude 9.1 earthquake off the coast of " +
@@ -88,6 +101,23 @@ const MODERN_CARDS = [
    gate: {gold: 6, soft: 3}, run: () => { G.gold -= 6; G.food += 6; G.happy = Math.max(0,
    G.happy - 3); return "The realm keeps its resources at home and its own course: " +
   "-6 money, +6 food, -3 happy."; }}
+   ]},
+  // The fictional meters begin here (26 Jul 1950, KNIL dissolved). Fictional story, not real
+  // history. A realm that joins later gets the card at its join date.
+  {id: "intro1950", era: "modern", y: 1950.56, w: 120,
+   text: () => "26 July 1950: the colonial army, the KNIL, is dissolved; part of its men join " +
+  "the federal army, others leave the service. Fictional story, not real history: from here " +
+  "the unknown factor looks ahead in three directions. Harbors: the ships and the trade. " +
+  "Orbit: the schools and the sky. Depots: the stores kept against a ledger left unpaid.",
+   opts: [
+    {label: "Fill the Harbors (+2 Treasury, -1 tech)", run: () => introPick({mH: 2}, 2, -1, 0, 0,
+  "The ships and the trade come first")},
+    {label: "Reach for the Orbit (+2 tech, -2 Treasury)", gate: {gold: 2}, run: () =>
+  introPick({mO: 2}, -2, 2, 0, 0, "The schools and the sky come first")},
+    {label: "Stock the Depots (-2 Treasury, -1 happy)", gate: {gold: 2}, run: () =>
+  introPick({mD: 2}, -2, 0, -1, 0, "The stores are filled against the ledger")},
+    {label: "Keep to the villages (+2 happy, +2 food)", run: () =>
+  introPick({}, 0, 0, 2, 2, "The villages come first; no meter moves")}
    ]},
   // The line between real history and the fictional story (Irvan, 3 Dec: cutoff 31 Dec 2023).
   {id: "fic2024", era: "modern", y: 2024.0, w: 300,

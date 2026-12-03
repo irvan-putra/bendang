@@ -46,7 +46,8 @@ function choose(i) {
   pend.hist >= 0 && !(o[3] && o[3].noFate)) fateNudge(pend.hist === i ?
   FATE_FX.follow : FATE_FX.deviate,
    "A decision off the documented course");
-  G.note = o[1](); if (sf) { G.gold -= sf.c;
+  G.note = o[1]();
+  if (G.mon && pend.cid !== "intro1950") meterCardBonus(); if (sf) { G.gold -= sf.c;
   const x = " The extra cost is paid (-" +
   sf.c + " money).",
    fk = " A fictional story, not real history.",
