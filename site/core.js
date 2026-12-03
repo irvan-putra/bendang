@@ -1107,7 +1107,7 @@ const MODERN_CARDS = [
    ]},
   {id: "ku_today", era: "modern", realms: ["Kutai"], y: 2000.0, w: 3.0, text: "Today the Yupa stones, the realm's own inscriptions, stand at Muara Kaman and in the National Museum.",
    opts: [
-    {label: "Fund their care (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The stones are studied and cared for (-4 money); the realm reads its oldest words (+5 happy, +4 tech)."; }},
+    {label: "Fund their care (-2 production)", gate: {prod: 2}, run: () => { G.prod -= 2; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The stones are studied and cared for (-2 production); the realm reads its oldest words (+5 happy, +4 tech)."; }},
     {label: "Sell replicas to visitors (-2 tech)", run: () => { G.tech = Math.max(0, G.tech - 2); G.gold += 4; return "Replicas of the stones sell to visitors (+4 money); less is learned from the originals (-2 tech). A fictional story, not real history."; }}
    ]},
   {id: "go_today", era: "modern", realms: ["Gowa"], y: 2000.0, w: 3.0, text: "Today the ruins of Fort Somba Opu, built by Gowa's ninth king in the 16th century, stand in Makassar.",
@@ -1117,17 +1117,17 @@ const MODERN_CARDS = [
    ]},
   {id: "pa_today", era: "modern", realms: ["Pasai"], y: 2000.0, w: 3.0, text: "Today the tomb of Sultan Malikussaleh, the realm's founder, stands in Aceh Utara.",
    opts: [
-    {label: "Tend the tomb (-3 money)", gate: {gold: 3}, run: () => { G.gold -= 3; G.happy = Math.min(100, G.happy + 4); G.tech = Math.min(100, G.tech + 3); return "The tomb is tended and its story taught (-3 money); the realm remembers its founder (+4 happy, +3 tech)."; }},
+    {label: "Tend the tomb (-2 production)", gate: {prod: 2}, run: () => { G.prod -= 2; G.happy = Math.min(100, G.happy + 4); G.tech = Math.min(100, G.tech + 3); return "The tomb is tended and its story taught (-2 production); the realm remembers its founder (+4 happy, +3 tech)."; }},
     {label: "Let the village keep it quietly (-2 happy)", run: () => { G.happy = Math.max(0, G.happy - 2); G.food += 3; return "The village keeps the tomb quietly, and the land around it is farmed (+3 food); the story fades (-2 happy). A fictional story, not real history."; }}
    ]},
   {id: "pj_today", era: "modern", realms: ["Pajajaran"], y: 2000.0, w: 3.0, text: "Today the Batutulis inscription of 1533 stands in Bogor, on the old Pakuan site.",
    opts: [
-    {label: "Guard the stone (-3 money)", gate: {gold: 3}, run: () => { G.gold -= 3; G.happy = Math.min(100, G.happy + 4); G.tech = Math.min(100, G.tech + 4); return "The stone is guarded and read (-3 money); the realm keeps its king's words (+4 happy, +4 tech)."; }},
+    {label: "Guard the stone (-2 production)", gate: {prod: 2}, run: () => { G.prod -= 2; G.happy = Math.min(100, G.happy + 4); G.tech = Math.min(100, G.tech + 4); return "The stone is guarded and read (-2 production); the realm keeps its king's words (+4 happy, +4 tech)."; }},
     {label: "Build over the old site (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.prod += 5; return "New buildings rise over the old site (+5 production); the stone's ground is lost (-3 happy). A fictional story, not real history."; }}
    ]},
   {id: "tt_today", era: "modern", realms: ["Ternate & Tidore"], y: 2000.0, w: 3.0, text: "Today the Kedaton palace museum of 1813 stands in Ternate.",
    opts: [
-    {label: "Keep the palace and its regalia (-4 money)", gate: {gold: 4}, run: () => { G.gold -= 4; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 3); return "The palace and its regalia are kept in order (-4 money); the sultanate's memory stays bright (+5 happy, +3 tech)."; }},
+    {label: "Keep the palace and its regalia (-2 production)", gate: {prod: 2}, run: () => { G.prod -= 2; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 3); return "The palace and its regalia are kept in order (-2 production); the sultanate's memory stays bright (+5 happy, +3 tech)."; }},
     {label: "Open it to paying visitors (-2 happy)", run: () => { G.happy = Math.max(0, G.happy - 2); G.gold += 5; return "Paying visitors walk the palace halls (+5 money); the quiet of the regalia rooms is lost (-2 happy). A fictional story, not real history."; }}
    ]},
   {id: "conv1945", era: "war", y: 1945.62, w: 3.0, cond: () => G.alt && !G.convDone,
