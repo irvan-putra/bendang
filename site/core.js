@@ -502,7 +502,10 @@ const DAY = 1 / 365.25;
 function dateT(y, m, d) { return y + (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000 / 365.25; }
 const FOCUS = [{a: dateT(1945, 8, 15), b: dateT(1945, 8, 17), step: DAY, title: "15 to 17 August 1945", sober: false,
   notes: [[dateT(1945, 8, 15), "15 Aug 1945: Japan's emperor announces the surrender by radio, at noon Tokyo time."],
-          [dateT(1945, 8, 17), "17 Aug 1945: Sukarno and Hatta read the proclamation of independence in Jakarta, at about 10:00 in the morning."]]}];
+          [dateT(1945, 8, 17), "17 Aug 1945: Sukarno and Hatta read the proclamation of independence in Jakarta, at about 10:00 in the morning."]]},
+// Sober windows: the clock slows to the day and the note shows plainly, with no map effects. Their notes come from EXT_NOTES.
+{a: dateT(1965, 9, 30), b: dateT(1965, 9, 30), step: DAY, title: "30 September 1965", sober: true, notes: []},
+{a: dateT(1998, 5, 21), b: dateT(1998, 5, 21), step: DAY, title: "21 May 1998", sober: true, notes: []}];
 // Documented dated events from outside the realm. Facts only; sources on the Details page.
 const EXT_NOTES = [
   [dateT(1860, 5, 14), "14 May 1860: Multatuli, the pen name of Eduard Douwes Dekker, publishes Max Havelaar, a novel denouncing colonial abuses in the Indies, drawn from his service as Assistant Resident of Lebak; read across Europe, it feeds the critique of colonial rule that leads to the Ethical Policy."],
