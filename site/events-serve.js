@@ -26,6 +26,8 @@ function expeditionState() {
    (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t));
   if (G.units.length) return "an expedition is already on its way";
   if (G.expCd > 0) return "the crews are resting (" + G.expCd + " turns)";
+  if (!nextTarget() && !nextOffmap() && !(VOYAGES[KINGDOMS[G.k].name] || []).some(v => !v.doc))
+    return "no site left to settle and no trade voyage on record";
   return "";
 }
 function expeditionCard() {
