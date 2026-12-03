@@ -102,7 +102,7 @@ function rollEvent() {
       text: "Independence struggle, " + st.front + " front: " + st.text,
       kind: st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people", hist: 0,
       opts: [
-        [st.yes, () => { const win = Math.random() * 100 < Math.min(92, 50 + st.odds * 0.4); G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
+        [st.yes, () => { const win = 50 + st.odds * 0.4 >= 60; G.war.score += win ? 1 : -1; frontMove(st.front, win ? 1 : -1); G.war.step++; return (win ? "It goes well." : "It goes badly.") + finish(); }],
         [st.no, () => { G.war.score -= 0.5; frontMove(st.front, -0.5); G.war.step++; return "The front holds back." + finish(); }]
       ]
     }};
