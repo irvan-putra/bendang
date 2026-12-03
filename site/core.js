@@ -296,14 +296,14 @@ const FATE_FX = {deviate: 5, follow: -0.5, holdingNoTie: 5, lossPerSettlement: 4
 // First written mention per settle site (one source each; ~ years are tradition-based). Used only by the fate check in foundCity.
 const SITE_DOC = {
   "Palembang": 671, "Melayu": 671, "Bangka": 686, "Kedah": 200, "Chaiya": 775, "Tambralinga": 775, "Barus": 900, "Muara Takus": 1100, "Kota Cina": 1100,
-  "Medang": 732, "Tamwlang": 929, "Watugaluh": 937, "Hujung Galuh": 1000, "Poh Pitu": 732,
-  "Muara Kaman": 400, "Kutai Lama": 1300, "Pemarangan": 1300, "Tepian Pandan": 1782, "Samarenda": 1668,
+  "Medang": 732, "Tamwlang": 929, "Watugaluh": 937, "Wwatan": 990, "Hujung Galuh": 1000, "Poh Pitu": 732,
+  "Muara Kaman": 400, "Kutai Lama": 1300, "Pemarangan": 1300, "Tepian Pandan": 1782, "Samarenda": 1668, "Muara Badak": 1806,
   "Wilwatikta": 1293, "Daha": 1042, "Singhasari": 1222, "Tumapel": 1222, "Ganter": 1222, "Tuban": 1293, "Gresik": 1350, "Blambangan": 1365,
   "Bedulu": 800, "Tampaksiring": 962, "Sembiran": 955, "Julah": 955,
-  "Gowa": 1300, "Tallo": 1450, "Bone": 1300,
+  "Gowa": 1300, "Tallo": 1450, "Maros": 1300, "Bone": 1300,
   "Ternate": 1257, "Tidore": 1257, "Jailolo": 1325, "Bacan": 1450, "Waigeo": 1500, "Misool": 1500, "Salawati": 1500, "Batanta": 1500,
-  "Pasai": 1267, "Perlak": 840, "Lamuri": 1292, "Pakuan": 1030, "Cirebon": 1445,
-  "Kutaraja": 1205, "Daya": 1450, "Demak": 1478, "Semarang": 1547, "Pajang": 1568, "Kota Gede": 1586
+  "Pasai": 1267, "Perlak": 840, "Lamuri": 1292, "Pedir": 1250, "Pakuan": 1030, "Sunda Kelapa": 1513, "Banten Girang": 950, "Cirebon": 1445,
+  "Kutaraja": 1205, "Daya": 1450, "Demak": 1478, "Jepara": 700, "Semarang": 1547, "Pajang": 1568, "Kota Gede": 1586
 };
 // Design setting: founding this many years before a site's first written mention still counts as in-period.
 const FOUND_MARGIN = 150;
