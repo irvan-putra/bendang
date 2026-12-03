@@ -1,4 +1,4 @@
-// bendang rules core: remainder being split. Pure move, no behavior change.
+// bendang rules core: world data, helpers: UI stub and the site pickers. Pure move, no behavior change.
 // bendang game core: data and rules, no DOM. Loaded by index.html and by tools/core_sim.js.
 const UI = {version: "core", fit() {}, ensure() {}, started() {}, ended() {}, afterSkip() {}};
 function worldInfo(K, settleT, offT, voy) {
