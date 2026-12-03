@@ -1,4 +1,4 @@
-// bendang rules core: remainder being split. Pure move, no behavior change.
+// bendang rules core: events, choices: choice handling and estimate marks. Pure move, no behavior change.
 function subjectOf(pend) {
   if (pend.subject) return pend.subject;
   const t = pend.text || "";
