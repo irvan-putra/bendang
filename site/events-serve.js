@@ -320,7 +320,14 @@ function rollEvent() {
   pay + " money."};
     }
   }
-  if (Math.random() > (G.era === "early" ? 0.07 : 0.05)) return null;
+  // Early and colonial flavor events come on fixed slots, one per windu (8 years, the Javanese
+  // cycle) with a floor of one per 6 turns; see the Kaji page bendang/event-rotation.
+  const slotted = G.era === "early" || G.era === "colonial";
+  if (slotted) {
+    if (G.slotTurn == null) G.slotTurn = 6;
+    if (G.turn < G.slotTurn) return null;
+    G.slotTurn = G.turn + Math.max(6, Math.round(8 / baseStep()));
+  } else if (Math.random() > 0.05) return null;
   G.lastEv = G.turn;
   const pool = [
     () => { G.gold += 12; return "A merchant ship docks: +12 money."; },
@@ -417,7 +424,17 @@ function rollEvent() {
    {str: 15, soft: 2}]]
     }});
   }
-  const pick = pool[Math.floor(Math.random() * pool.length)];
+  let pick;
+  if (slotted) {
+    // Rotation order, most noticeable first: raiders, harbor dues, spice offer, veterans,
+    // terraces, scholar, floods, merchant ship, monsoon, then the colonial pair.
+    const rank = x => typeof x === "function" ? {2: 0, 3: 6, 0: 7, 1: 8}[pool.indexOf(x)] :
+      (/^Harbor/.test(x.choice.text) ? 1 : /^A spice/.test(x.choice.text) ? 2 :
+      /^Veterans/.test(x.choice.text) ? 3 : /^Farmers/.test(x.choice.text) ? 4 :
+      /^A wandering/.test(x.choice.text) ? 5 : 9);
+    const ord = pool.slice().sort((p, q) => rank(p) - rank(q));
+    pick = ord[(G.rotN || 0) % ord.length]; G.rotN = (G.rotN || 0) + 1;
+  } else pick = pool[Math.floor(Math.random() * pool.length)];
   return typeof pick === "function" ? {note: pick()} : pick;
 }
 function skipAhead() {
