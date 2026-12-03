@@ -872,10 +872,10 @@ const DIPLO_CARDS = {
   modern: [
     {id: "un1950", y: 1950.74, text: "28 September 1950: Indonesia takes its seat at the United Nations, the sixtieth member, less than a year into recognized independence.",
      yes: "Encourage the envoys", result: "The envoys take the seat; the nation speaks for itself in the world's assembly.", happy: 3, tech: 3,
-     no: "Build the regional case first", noFx: {gold: -2, tech: 3, happy: 2}, noResult: "The seat waits; the envoys build the case among the neighbours first (-2 money, +3 tech); the region listens (+2 happy). A fictional story, not real history."},
+     no: "Build the regional case first", noFx: {gold: -1, tech: 3, happy: 2}, noResult: "The seat waits; the envoys build the case among the neighbours first (-1 money, +3 tech); the region listens (+2 happy). A fictional story, not real history."},
     {id: "bandung1955", y: 1955.29, text: "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
      yes: "Encourage the conference", result: "Bandung hosts the conference; the nation's standing among nations rises.", happy: 3, tech: 4,
-     no: "Host a small meeting of the sponsors at home", noFx: {gold: -2, happy: 2, tech: 2}, noResult: "A small meeting of the sponsors gathers at home instead (-2 money, +2 happy); the planning teaches the envoys much (+2 tech). A fictional story, not real history."},
+     no: "Host a small meeting of the sponsors at home", noFx: {gold: -1, happy: 2, tech: 2}, noResult: "A small meeting of the sponsors gathers at home instead (-1 money, +2 happy); the planning teaches the envoys much (+2 tech). A fictional story, not real history."},
     {id: "lapan1963", y: dateT(1963, 11, 27), text: "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
      yes: "Encourage the new institute", result: "The institute opens its doors; the nation begins to study the sky.", happy: 1, tech: 3,
      no: "Keep the funds for the granaries", noFx: {food: 6, tech: -2}, noResult: "The funds stay in the granaries (+6 food); the sky must wait (-2 tech)."},
@@ -890,7 +890,7 @@ const DIPLO_CARDS = {
      no: "Keep the mines and plantations at home", noResult: "The mines and plantations stay at home (+2 happy); the Treasury goes without the foreign capital (-2 money).", noGold: -2, noHappy: 2},
     {id: "cn235_1983", y: dateT(1983, 11, 11), text: "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
      yes: "Encourage the joint workshops", result: "The workshops at Bandung keep building; the nation's aircraft take to the air beside a partner's.", happy: 1, tech: 3,
-     no: "Keep the hangars to imported aircraft", noFx: {gold: 4, tech: -2}, noResult: "Imported aircraft fill the hangars (+4 money); the workshops lose the work (-2 tech)."},
+     no: "Keep the hangars to imported aircraft", noFx: {gold: 2, tech: -2}, noResult: "Imported aircraft fill the hangars (+2 money); the workshops lose the work (-2 tech)."},
     {id: "n250_1995", y: dateT(1995, 8, 10), text: "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
      yes: "Encourage the aircraft workshops", result: "The N-250 climbs out over Bandung; the nation's own airliner is in the air.", happy: 1, tech: 3,
      no: "Keep the airfields to the old fleet", noFx: {gold: 3, tech: -3}, noResult: "The old fleet keeps the airfields (+3 money); the workshops lose heart (-3 tech)."},
@@ -911,16 +911,16 @@ const DIPLO_CARDS = {
      no: "Keep the budget for the ministries", noFx: {gold: 2, happy: -4}, noResult: "The ministries keep the funds (+2 money); the polling stations stand thin (-4 happy)."},
     {id: "nam1961", y: dateT(1961, 9, 1), text: "1 September 1961: the first Non-Aligned Movement summit opens in Belgrade; twenty-five states attend, Indonesia's President Sukarno among them, to stand outside the two blocs of the Cold War.",
      yes: "Encourage the non-aligned path", result: "The envoys sign on; the nation takes its place among the states that stand between the two blocs.", happy: 3, tech: 3,
-     no: "Court both blocs for aid", noFx: {happy: -3, gold: 6}, noResult: "The envoys court both blocs at once, and aid arrives from each (+6 money); many find the game unworthy (-3 happy). A fictional story, not real history."},
+     no: "Court both blocs for aid", noFx: {happy: -3, gold: 3}, noResult: "The envoys court both blocs at once, and aid arrives from each (+3 money); many find the game unworthy (-3 happy). A fictional story, not real history."},
     {id: "un1965", y: dateT(1965, 1, 20), text: "20 January 1965: Indonesia announces its withdrawal from the United Nations, after Malaysia is elected to the Security Council.",
-     yes: "Encourage the withdrawal", result: "The letter goes to the Secretary-General; the nation steps out of the assembly.", happy: 2, gold: -4,
+     yes: "Encourage the withdrawal", result: "The letter goes to the Secretary-General; the nation steps out of the assembly.", happy: 2, gold: -2,
      no: "Keep the seat at the assembly", noResult: "The seat stays filled; the dues are paid (-1 money) and the envoys keep their voice (+1 happy).", noGold: -1, noHappy: 1},
     {id: "un1966", y: dateT(1966, 9, 19), text: "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
      yes: "Encourage the return", result: "The telegram goes out; the nation takes its seat in the assembly again.", happy: 2, tech: 2,
      no: "Keep away from the assembly", noFx: {gold: 1, happy: -3}, noResult: "The seat stays empty (+1 money saved in dues); the nation stays outside the hall (-3 happy)."},
     {id: "asean1967", y: 1967.6, text: "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
-     yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 10,
-     no: "Open talks with the neighbours' rivals first", noFx: {happy: -2, gold: 4}, noResult: "The realm talks with the neighbours' rivals first, and trade follows (+4 money); the neighbours cool (-2 happy). A fictional story, not real history."}
+     yes: "Encourage the association", result: "The association is founded; regional ties deepen.", happy: 2, gold: 4,
+     no: "Open talks with the neighbours' rivals first", noFx: {happy: -2, gold: 2}, noResult: "The realm talks with the neighbours' rivals first, and trade follows (+2 money); the neighbours cool (-2 happy). A fictional story, not real history."}
   ]
 };
 // Pajajaran lake card (design-setting sizes, labeled on Details).
@@ -1103,12 +1103,12 @@ const MODERN_CARDS = [
   {id: "raja2023", era: "modern", realms: ["Raja Ampat"], y: 2023.7, w: 3.0, text: "2023: UNESCO names Raja Ampat a Global Geopark, for its reefs and karst islands.",
    opts: [
     {label: "Protect the reefs and karst (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.happy = Math.min(100, G.happy + 5); G.food += 3; return "Wardens guard the reefs and the karst (-4 production); the fish and the people thrive (+5 happy, +3 food)."; }},
-    {label: "Open the islands to more visitors (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.gold += 6; return "More visitors land on the islands, and their money stays (+6 money); the quiet coves crowd (-3 happy). A fictional story, not real history."; }}
+    {label: "Open the islands to more visitors (-3 happy)", run: () => { G.happy = Math.max(0, G.happy - 3); G.gold += 1; return "More visitors land on the islands, and their money stays (+1 money); the quiet coves crowd (-3 happy). A fictional story, not real history."; }}
    ]},
   {id: "ku_today", era: "modern", realms: ["Kutai"], y: 2000.0, w: 3.0, text: "Today the Yupa stones, the realm's own inscriptions, stand at Muara Kaman and in the National Museum.",
    opts: [
     {label: "Fund their care (-2 production)", gate: {prod: 2}, run: () => { G.prod -= 2; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 4); return "The stones are studied and cared for (-2 production); the realm reads its oldest words (+5 happy, +4 tech)."; }},
-    {label: "Sell replicas to visitors (-2 tech)", run: () => { G.tech = Math.max(0, G.tech - 2); G.gold += 4; return "Replicas of the stones sell to visitors (+4 money); less is learned from the originals (-2 tech). A fictional story, not real history."; }}
+    {label: "Sell replicas to visitors (-2 tech)", run: () => { G.tech = Math.max(0, G.tech - 2); G.gold += 1; return "Replicas of the stones sell to visitors (+1 money); less is learned from the originals (-2 tech). A fictional story, not real history."; }}
    ]},
   {id: "go_today", era: "modern", realms: ["Gowa"], y: 2000.0, w: 3.0, text: "Today the ruins of Fort Somba Opu, built by Gowa's ninth king in the 16th century, stand in Makassar.",
    opts: [
@@ -1128,7 +1128,7 @@ const MODERN_CARDS = [
   {id: "tt_today", era: "modern", realms: ["Ternate & Tidore"], y: 2000.0, w: 3.0, text: "Today the Kedaton palace museum of 1813 stands in Ternate.",
    opts: [
     {label: "Keep the palace and its regalia (-2 production)", gate: {prod: 2}, run: () => { G.prod -= 2; G.happy = Math.min(100, G.happy + 5); G.tech = Math.min(100, G.tech + 3); return "The palace and its regalia are kept in order (-2 production); the sultanate's memory stays bright (+5 happy, +3 tech)."; }},
-    {label: "Open it to paying visitors (-2 happy)", run: () => { G.happy = Math.max(0, G.happy - 2); G.gold += 5; return "Paying visitors walk the palace halls (+5 money); the quiet of the regalia rooms is lost (-2 happy). A fictional story, not real history."; }}
+    {label: "Open it to paying visitors (-2 happy)", run: () => { G.happy = Math.max(0, G.happy - 2); G.gold += 1; return "Paying visitors walk the palace halls (+1 money); the quiet of the regalia rooms is lost (-2 happy). A fictional story, not real history."; }}
    ]},
   {id: "conv1945", era: "war", y: 1945.62, w: 3.0, cond: () => G.alt && !G.convDone,
    text: "17 Aug 1945: in Jakarta, Sukarno proclaims Indonesia's independence, and the documented timeline calls the realm back.",
