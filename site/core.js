@@ -1081,7 +1081,7 @@ const MODERN_CARDS = [
   {id: "bal2012", era: "modern", realms: ["Bali"], y: 2012.5, w: 3.0, text: "2012: UNESCO inscribes the subak water-temple landscape of Bali, the realm's own work, on the World Heritage List.",
    opts: [
     {label: "Back the farmers' associations (-4 production)", gate: {prod: 4}, run: () => { G.prod -= 4; G.happy = Math.min(100, G.happy + 4); G.food += 4; return "The water temples and their associations are kept strong (-4 production); the terraces share the water as always (+4 happy, +4 food)."; }},
-    {label: "Keep the water to each village (-2 food)", run: () => { G.food = Math.max(0, G.food - 2); G.gold += 3; return "Each village keeps its own water and sells the surplus (-2 food, +3 money); the shared temples quiet. A fictional story, not real history."; }}
+    {label: "Keep the water to each village (-2 food)", run: () => { G.food = Math.max(0, G.food - 2); G.gold += 1; return "Each village keeps its own water and sells the surplus (-2 food, +1 money); the shared temples quiet. A fictional story, not real history."; }}
    ]},
   {id: "sri2009", era: "modern", realms: ["Srivijaya"], y: 2009.76, w: 3.0, text: "6 Oct 2009: Indonesia puts the Muarajambi temple compounds on UNESCO's tentative list, a site some scholars suggest as an early centre of Srivijaya.",
    opts: [
@@ -1524,7 +1524,7 @@ function memoryCue(pend) {
   return forms[G.cueN % forms.length];
 }
 // Options whose money size is an estimate, not a documented figure (Irvan's picks on the Kaji estimates review, 3 Dec 2026). Their outcome line ends with "(estimate)".
-const ESTIMATE_OPTS = {"hel2005": [0, 1], "cap2022": [1], "un1950": [1], "bandung1955": [1], "nam1961": [1], "asean1967": [0, 1], "cn235_1983": [1], "fil1967": [0, 1], "palapa1976": [1], "un1965": [0], "ppu2001": [0, 1], "ppu2022": [0, 1], "raja2023": [1], "ku_today": [1], "tt_today": [1], "konfrontasi": [1], "nya1962": [1], "afc1969": [1], "linggadjati": [1], "jg1946": [0, 1], "jg1948": [0]};
+const ESTIMATE_OPTS = {"bal2012": [1], "hel2005": [0, 1], "cap2022": [1], "un1950": [1], "bandung1955": [1], "nam1961": [1], "asean1967": [0, 1], "cn235_1983": [1], "fil1967": [0, 1], "palapa1976": [1], "un1965": [0], "ppu2001": [0, 1], "ppu2022": [0, 1], "raja2023": [1], "ku_today": [1], "tt_today": [1], "konfrontasi": [1], "nya1962": [1], "afc1969": [1], "linggadjati": [1], "jg1946": [0, 1], "jg1948": [0]};
 function estMark(s) { const k = " A fictional story, not real history.", j = s.indexOf(k); return j >= 0 ? s.slice(0, j) + " (estimate)" + s.slice(j) : s + " (estimate)"; }
 function choose(i) {
   const pend = G.pending, o = pend && pend.opts[i];
