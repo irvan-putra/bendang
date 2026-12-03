@@ -29,6 +29,10 @@ PAGE_JS = r"""
       if (cfg.policy === "first") p = open[0]; else if (cfg.policy === "last") p = open[open.length - 1]; else p = open[Math.floor(Math.random() * open.length)];
       p[1].click(); steps.push(p[0]); continue;
     }
+    if (G.era === "early" || G.era === "colonial") {
+      const ec = !expeditionState() && expeditionCard();
+      if (ec) { G.pending = withReturn(ec.choice); gameBar(); continue; }
+    }
     const ob = [...document.querySelectorAll("button")].find(b => /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent));
     if (!ob) break;
     const t0 = G.t; ob.click(); steps.push("a" + G.t.toFixed(3));

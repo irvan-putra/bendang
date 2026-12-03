@@ -46,6 +46,10 @@ function play(realm, seed, policy, until, trace) {
       if (trace) out.steps.push(i);
       continue;
     }
+    if (G.era === "early" || G.era === "colonial") {
+      const opened = run("(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()");
+      if (opened) continue;
+    }
     run("skipAhead()");
     if (trace) out.steps.push("a" + G.t.toFixed(3));
   }
