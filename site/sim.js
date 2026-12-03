@@ -273,12 +273,6 @@ function budgetNow() {
   return G.budget;
 }
 const BUDGET_NAMES = {pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept"};
-function randomBudget() {
-  // Random start: 20 steps of 5% spread over four shares, none below 10%.
-  const b = {pros: 10, mil: 10, sci: 10, keep: 10}, keys = Object.keys(b);
-  for (let i = 0; i < 12; i++) b[keys[Math.floor(Math.random() * 4)]] += 5;
-  return b;
-}
 // Every 12 to 20 turns the court's needs move 10 points from one share to another. The change is always announced.
 function budgetShift() {
   return "";
