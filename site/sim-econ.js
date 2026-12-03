@@ -128,6 +128,13 @@ const BUDGET_HIST = {
   "Kutai": {pros: 35, mil: 15, sci: 20, keep: 30},
   "Raja Ampat": {pros: 40, mil: 15, sci: 5, keep: 40},
   "Pasai": {pros: 35, mil: 20, sci: 25, keep: 20},
+  // Inferred from each realm's documented character, not sourced (Details says so):
+  "Pajajaran": {pros: 40, mil: 25, sci: 10, keep: 25},
+  "Aceh": {pros: 30, mil: 35, sci: 15, keep: 20},
+  "Singhasari": {pros: 25, mil: 35, sci: 15, keep: 25},
+  "Demak": {pros: 30, mil: 30, sci: 15, keep: 25},
+  "Pajang": {pros: 45, mil: 15, sci: 15, keep: 25},
+  "Mataram Sultanate": {pros: 30, mil: 35, sci: 20, keep: 15},
   colonial: {pros: 40, mil: 10, sci: 20, keep: 30}
 };
 // The documented split for a realm (gold strip on the budget bar; sources on Details). Only
