@@ -9470,7 +9470,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.271";
+const VERSION = "v0.9.272";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9524,8 +9524,8 @@ function fateLine() {
 function meterLine() {
   if (!G.mon) return "";
   const p = METERS.map(m => m[1] + " <strong>" + (G[m[0]] || 0) + "</strong>");
-  if (G.fear > 0) p.push("Fear <strong>" + G.fear + "</strong>");
-  if (G.greed > 0) p.push("Greed <strong>" + G.greed + "</strong>");
+  p.push("Fear <strong>" + (G.fear || 0) + "</strong>");
+  p.push("Greed <strong>" + (G.greed || 0) + "</strong>");
   return "<span>" + p.join(" &nbsp;·&nbsp; ") + "</span>";
 }
 function frontBars() {
