@@ -1039,7 +1039,7 @@ function gameBar() {
     b.title = "Time runs until something happens";
     b.addEventListener("click", skipAhead);
     bar.appendChild(b);
-    if (!sz.zoom && (G.era === "early" || G.era === "colonial")) {
+    if (!stepNow().zoom && (G.era === "early" || G.era === "colonial")) {
       const eb = document.createElement("button");
       eb.type = "button"; eb.className = "primary";
       const why = expeditionState();
