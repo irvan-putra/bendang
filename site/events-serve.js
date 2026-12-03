@@ -20,14 +20,80 @@ function fateStirs(kn) {
 // "Outfit an expedition": a standing action, always present in the early and colonial ages
 // (Irvan's pick, 3 Dec). No random offer timer: the player opens these choices from the panel
 // button. Documented voyages above still sail as stated facts.
+// Trading calls on neighbors outside the realm (Irvan's picks of 3 Dec, Kaji
+// bendang/neighbor-trade):
+// other realms' sites and dated map marks count as neighbors. A call founds nothing. It pays
+// money by distance (design setting, 20 to 60), and the crews rest as after any voyage.
+const CALL_PAY = [20, 60], CALL_KM_FULL = 2500, CALL_PROD = 12, CALL_PROD_DUES = 8;
+function callNeed() { return G.boons.includes("Harbor dues") ? CALL_PROD_DUES : CALL_PROD; }
+function nearestHex(xy) {
+  let best = -1, bd = Infinity;
+  for (let i = 0; i < HEXES.length; i++) {
+    const d = Math.hypot(HEXES[i][0] - xy[0], HEXES[i][1] - xy[1]);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return bd < 3 ? best : -1;
+}
+let callKey = "", callList = [];
+function callPool() {
+  const key = G.k + ":" + G.turn + ":" + G.cities.length + ":" + G.lastCall;
+  if (key === callKey) return callList;
+  hexGrid();
+  const own = new Set(Object.keys(KINGDOMS[G.k].sites || {}));
+  const mine = G.cities.filter(c => c.hex != null).map(c => HEXES[c.hex]);
+  callKey = key; callList = [];
+  if (!mine.length) return callList;
+  const o = mine[0], seen = new Set();
+  const add = (name, h) => {
+    if (h < 0 || !HEXES[h] || seen.has(name) || name === G.lastCall) return;
+    if (mine.some(m => Math.hypot(HEXES[h][0] - m[0], HEXES[h][1] - m[1]) < 8)) return;
+    seen.add(name);
+    callList.push({name: name, hex: h,
+      km: Math.hypot(HEXES[h][0] - o[0], HEXES[h][1] - o[1]) * 5 * 1.25});
+  };
+  KINGDOMS.forEach((K2, i) => {
+    if (i === G.k || K2.year > G.t || (K2.end && K2.end.y < G.t)) return;
+    for (const [n, s] of Object.entries(K2.sites || {}))
+      if (typeof s === "number" && !own.has(n)) add(n, s);
+  });
+  for (const m of MARKS) if (m[2] <= G.t) add(m[0].replace(/ \d{4}$/, ""),
+   nearestHex(ll2xy(m[1][0], m[1][1])));
+  callList.sort((a, b) => a.km - b.km);
+  return callList;
+}
+function callPlan(c) {
+  const K = KINGDOMS[G.k], u = {hex: G.cities[0].hex, target: "__call"};
+  K.sites.__call = c.hex; planUnit(u); delete K.sites.__call;
+  const pay = Math.round(CALL_PAY[0] +
+   (CALL_PAY[1] - CALL_PAY[0]) * Math.min(1, c.km / CALL_KM_FULL));
+  return {days: 2 * u.total, pay: pay, path: u.path};
+}
+function callOpts() {
+  if (G.cities[0].hex == null) return [];
+  return callPool().slice(0, 2).map(c => {
+    const pl = callPlan(c), need = callNeed();
+    return ["Send a trading party to " + c.name + " (-" + need + " production, back " +
+     whenText(pl.days / 365.25) + ", +" + pl.pay + " money)", () => {
+      if (G.prod < need) { G.expCd = 2; return "Not enough production stockpiled for the " +
+       "party (needs " + need + "). It can wait."; }
+      G.prod -= need; G.lastCall = c.name;
+      G.exp = {type: "trade", name: "a trading party to " + c.name, t0: G.t,
+       dueT: G.t + pl.days / 365.25, pay: pl.pay, hypo: false,
+       route: [[null, null]].concat(pl.path.slice(1).map(h => hexLL(h)))};
+      return "A trading party sails for " + c.name + ". Expected back " +
+       whenText(pl.days / 365.25) + ", +" + pl.pay + " money.";
+    }, {prod: need}];
+  });
+}
 function expeditionState() {
   if (G.era === "war" || G.era === "modern") return "expeditions belong to the earlier ages";
   if (G.exp != null) return "an expedition is at sea, expected back " + whenText(Math.max(0,
    (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t));
   if (G.units.length) return "an expedition is already on its way";
   if (G.expCd > 0) return "the crews are resting (" + G.expCd + " turns)";
-  if (!nextTarget() && !nextOffmap() && !(VOYAGES[KINGDOMS[G.k].name] || []).some(v => !v.doc))
-    return "no site left to settle and no trade voyage on record";
+  if (!nextTarget() && !nextOffmap() && !(VOYAGES[KINGDOMS[G.k].name] || []).some(v => !v.doc) &&
+   !callPool().length) return "no site left to settle, no trade voyage on record and no " +
+   "neighbor to call on";
   return "";
 }
 function expeditionCard() {
@@ -78,6 +144,9 @@ function expeditionCard() {
   whenText(v.days / 365.25) + ", +" +
   pay + " money.";
   }]);
+  const nonDoc = voy.filter(v => !v.doc).length;
+  const calls = callOpts();
+  for (const o of calls) opts.push(o);
   if (opts.length) {
     opts.push(["Put the crews to work on the harbor",
    () => { G.expCd = 10; G.happy = Math.min(100,
@@ -86,14 +155,15 @@ function expeditionCard() {
   "happy)."; }]);
     const hypoNote = "";
     return {choice: {
-      exp: true, hist: (settleT || offT) ? 0 : voy.findIndex(v => v.doc),
+      exp: true, hist: (settleT || offT) ? 0 : nonDoc ? voy.findIndex(v => v.doc) : -1,
    expLand: !!settleT, world: worldInfo(K,
    settleT, offT, voy),
       text: "An expedition could set out. " +
   (settleT || offT ? "History records a real destination to settle. " : "") +
   (voy.length ?
   "Trade and tribute voyages sail out and come back with money " +
-  "after some years." + hypoNote : ""),
+  "after some years." + hypoNote : "") + (calls.length ?
+  " A trading party could also call on a neighbor." : ""),
       opts: opts
     }};
   }
