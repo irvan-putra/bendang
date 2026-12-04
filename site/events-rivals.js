@@ -143,10 +143,9 @@ REALM_CARDS.push(
     {label: "Rebuild the ports at once (-4 money, +1 strength)", gate: {gold: 4},
    run: () => { G.gold = Math.max(0, G.gold - 4); G.str = Math.min(100, G.str + 1);
   return "The ports are rebuilt (-4 money, +1 strength)."; }},
-    {label: "Send gifts to the Chola court to ease the strait trade (-3 money, +2 happy)",
-   gate: {gold: 3}, run: () => { G.gold = Math.max(0, G.gold - 3);
-  G.happy = Math.min(100, G.happy + 2);
-  return "Gifts go to the Chola court (-3 money, +2 happy)."; }}
+    {label: "Send gifts to the Chola court to ease the strait trade (+1 happy)",
+   run: () => { G.happy = Math.min(100, G.happy + 1);
+  return "Gifts go to the Chola court (+1 happy)."; }}
    ]},
   {id: "pa1527", realm: "Pajajaran", y: 1527, w: 15, kind: "diplomacy",
    text: "1527: the campaigns from Banten begin that will run until 1579 against the Sunda " +
@@ -155,10 +154,9 @@ REALM_CARDS.push(
     {label: "Fortify the passes toward Pakuan (-3 money, +2 strength)", gate: {gold: 3},
    run: () => { G.gold = Math.max(0, G.gold - 3); G.str = Math.min(100, G.str + 2);
   return "The passes are fortified (-3 money, +2 strength)."; }},
-    {label: "Send envoys to the Portuguese at Sunda Kelapa for a treaty (-2 money, +1 happy)",
-   gate: {gold: 2}, run: () => { G.gold = Math.max(0, G.gold - 2);
-  G.happy = Math.min(100, G.happy + 1);
-  return "Envoys go to Sunda Kelapa (-2 money, +1 happy)."; }}
+    {label: "Send envoys to the Portuguese at Sunda Kelapa for a treaty (+1 happy)",
+   run: () => { G.happy = Math.min(100, G.happy + 1);
+  return "Envoys go to Sunda Kelapa (+1 happy)."; }}
    ]}
 );
 // News of a documented clash between realms the player does not play (Irvan, 4 Dec 12:51:
@@ -177,10 +175,9 @@ newsCard("nw1628", 1628, 10, "1628: word reaches the court that the Mataram Sult
   {label: "Send an envoy to Batavia to learn the terms of trade (-2 money, +1 tech)",
    gate: {gold: 2}, run: () => { G.gold = Math.max(0, G.gold - 2); G.tech += 1;
   return "An envoy goes to Batavia (-2 money, +1 tech)."; }},
-  {label: "Keep the ships out of the Java Sea this season (-1 money, +1 happy)",
-   gate: {gold: 1}, run: () => { G.gold = Math.max(0, G.gold - 1);
-   G.happy = Math.min(100, G.happy + 1);
-  return "The ships stay out of the Java Sea (-1 money, +1 happy)."; }});
+  {label: "Keep the ships out of the Java Sea this season (+1 happy)",
+   run: () => { G.happy = Math.min(100, G.happy + 1);
+  return "The ships stay out of the Java Sea (+1 happy)."; }});
 newsCard("nw1629", 1629, 10, "1629: word reaches the court that Aceh's great fleet has laid " +
   "siege to Portuguese Malacca from June to December and been turned back. The court must " +
   "decide how to read the straits.",
@@ -199,10 +196,9 @@ REALM_CARDS.push(
    gate: {gold: 3}, run: () => { G.gold = Math.max(0, G.gold - 3);
    G.happy = Math.min(100, G.happy + 2);
   return "Gifts and envoys go to meet it (-3 money, +2 happy)."; }},
-    {label: "Strengthen the harbor at Melayu (-3 money, +2 strength)",
-   gate: {gold: 3}, run: () => { G.gold = Math.max(0, G.gold - 3);
-   G.str = Math.min(100, G.str + 2);
-  return "The harbor at Melayu is strengthened (-3 money, +2 strength)."; }}
+    {label: "Strengthen the harbor at Melayu (+1 strength)",
+   run: () => { G.str = Math.min(100, G.str + 1);
+  return "The harbor at Melayu is strengthened (+1 strength)."; }}
    ]}
 );
 // Successors' own cards, reached through the merge handover (cardRealms): Pasai's line becomes
@@ -216,9 +212,9 @@ REALM_CARDS.push(
     {label: "Press the siege through the monsoon (-3 money, +2 strength)", gate: {gold: 3},
    run: () => { G.gold = Math.max(0, G.gold - 3); G.str = Math.min(100, G.str + 2);
   return "The siege is pressed through the monsoon (-3 money, +2 strength)."; }},
-    {label: "Break off and keep the fleet in the roads (-1 money, +1 happy)", gate: {gold: 1},
-   run: () => { G.gold = Math.max(0, G.gold - 1); G.happy = Math.min(100, G.happy + 1);
-  return "The fleet stays in the roads (-1 money, +1 happy)."; }}
+    {label: "Break off and keep the fleet in the roads (+1 happy)",
+   run: () => { G.happy = Math.min(100, G.happy + 1);
+  return "The fleet stays in the roads (+1 happy)."; }}
    ]},
   {id: "ms1628", realm: "Mataram Sultanate", y: 1628, w: 10, kind: "diplomacy",
    text: "1628: Sultan Agung sends the army against Batavia, the Company's town; the campaign " +
@@ -227,9 +223,9 @@ REALM_CARDS.push(
     {label: "Send the army by land and sea (-3 money, +2 strength)", gate: {gold: 3},
    run: () => { G.gold = Math.max(0, G.gold - 3); G.str = Math.min(100, G.str + 2);
   return "The army goes by land and sea (-3 money, +2 strength)."; }},
-    {label: "Keep the army home and send envoys (-1 money, +1 happy)", gate: {gold: 1},
-   run: () => { G.gold = Math.max(0, G.gold - 1); G.happy = Math.min(100, G.happy + 1);
-  return "Envoys go to Batavia instead (-1 money, +1 happy)."; }}
+    {label: "Keep the army home and send envoys (+1 happy)",
+   run: () => { G.happy = Math.min(100, G.happy + 1);
+  return "Envoys go to Batavia instead (+1 happy)."; }}
    ]},
   {id: "de1521", realm: "Demak", y: 1521, w: 12, kind: "diplomacy",
    text: "In 1521 Demak's fleet under Pati Unus sailed against the Portuguese at Malacca. The " +
