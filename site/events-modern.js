@@ -43,7 +43,7 @@ function introPick(m, gold, tech, happy, food, lead) {
   G.happy = Math.max(0, Math.min(100, G.happy + happy)); G.food = Math.max(0, G.food + food);
   const parts = [];
   for (const [k, n] of METERS) if (m[k]) parts.push((m[k] > 0 ? "+" : "") + m[k] + " " + n);
-  if (gold) parts.push((gold > 0 ? "+" : "") + gold + " Treasury");
+  if (gold) parts.push((gold > 0 ? "+" : "") + gold + " money");
   if (tech) parts.push((tech > 0 ? "+" : "") + tech + " tech");
   if (happy) parts.push((happy > 0 ? "+" : "") + happy + " happy");
   if (food) parts.push((food > 0 ? "+" : "") + food + " food");
@@ -110,11 +110,11 @@ const MODERN_CARDS = [
   "the unknown factor looks ahead in three directions. Harbors: the ships and the trade. " +
   "Orbit: the schools and the sky. Depots: the stores kept against a ledger left unpaid.",
    opts: [
-    {label: "Fill the Harbors (+2 Treasury, -1 tech)", run: () => introPick({mH: 2}, 2, -1, 0, 0,
+    {label: "Fill the Harbors (+2 money, -1 tech)", run: () => introPick({mH: 2}, 2, -1, 0, 0,
   "The ships and the trade come first")},
-    {label: "Reach for the Orbit (+2 tech, -2 Treasury)", gate: {gold: 2}, run: () =>
+    {label: "Reach for the Orbit (+2 tech, -2 money)", gate: {gold: 2}, run: () =>
   introPick({mO: 2}, -2, 2, 0, 0, "The schools and the sky come first")},
-    {label: "Stock the Depots (-2 Treasury, -1 happy)", gate: {gold: 2}, run: () =>
+    {label: "Stock the Depots (-2 money, -1 happy)", gate: {gold: 2}, run: () =>
   introPick({mD: 2}, -2, 0, -1, 0, "The stores are filled against the ledger")},
     {label: "Keep to the villages (+2 happy, +2 food)", run: () =>
   introPick({}, 0, 0, 2, 2, "The villages come first; no meter moves")}
@@ -384,19 +384,19 @@ const FIC_END = " A fictional story, not real history.";
 function ficYear(y) { return "~" + Math.round(y) + " common era."; }
 function termOpts() {
   const o = [
-    {label: "Fill the Harbors (+2 Harbors, +2 Treasury, -1 tech)", run: () => introPick({mH: 2},
+    {label: "Fill the Harbors (+2 Harbors, +2 money, -1 tech)", run: () => introPick({mH: 2},
   2, -1, 0, 0, "The ships and the trade come first")},
-    {label: "Reach for the Orbit (+2 Orbit, +2 tech, -2 Treasury)", gate: {gold: 2}, run: () =>
+    {label: "Reach for the Orbit (+2 Orbit, +2 tech, -2 money)", gate: {gold: 2}, run: () =>
   introPick({mO: 2}, -2, 2, 0, 0, "The schools and the sky come first")},
-    {label: "Stock the Depots (+2 Depots, -2 Treasury, -1 happy)", gate: {gold: 2}, run: () =>
+    {label: "Stock the Depots (+2 Depots, -2 money, -1 happy)", gate: {gold: 2}, run: () =>
   introPick({mD: 2}, -2, 0, -1, 0, "The stores are filled against the ledger")},
     {label: "Keep to the villages (+2 happy, +2 food)", run: () => introPick({}, 0, 0, 2, 2,
   "The villages come first; no meter moves")}
   ];
   if ((G.fear || 0) >= 5) o.push({label: "Keep a share back for the barracks (+3 Depots, " +
-  "-3 Treasury)", gate: {gold: 3}, run: () => introPick({mD: 3}, -3, 0, 0, 0,
+  "-3 money)", gate: {gold: 3}, run: () => introPick({mD: 3}, -3, 0, 0, 0,
   "A share is kept back for the barracks")});
-  if ((G.greed || 0) >= 5) o.push({label: "Fund the space launch yards (+3 Orbit, -3 Treasury)",
+  if ((G.greed || 0) >= 5) o.push({label: "Fund the space launch yards (+3 Orbit, -3 money)",
    gate: {gold: 3}, run: () => introPick({mO: 3}, -3, 0, 0, 0,
   "The space launch yards are funded")});
   return o;
@@ -405,16 +405,16 @@ const FIC_CRISES = [
   {text: "A storm season closes the strait ports for weeks. The ships wait.", opts: [
     {label: "Open the reserve stores to the waiting crews (-2 food, +1 Harbors)",
    run: () => introPick({mH: 1}, 0, 0, 0, -2, "The reserve stores feed the waiting crews")},
-    {label: "Let the ships wait it out (-2 Treasury)", gate: {gold: 2}, run: () =>
+    {label: "Let the ships wait it out (-2 money)", gate: {gold: 2}, run: () =>
   introPick({}, -2, 0, 0, 0, "The ships wait out the storms")}]},
   {text: "A generation of students fills every school hall, and the labs ask for more.", opts: [
-    {label: "Build the new labs (-2 Treasury, +1 Orbit)", gate: {gold: 2}, run: () =>
+    {label: "Build the new labs (-2 money, +1 Orbit)", gate: {gold: 2}, run: () =>
   introPick({mO: 1}, -2, 0, 0, 0, "The new labs open")},
     {label: "Share the halls in shifts (+1 tech, -1 happy)", run: () => introPick({}, 0, 1, -1, 0,
   "The halls run in shifts")}]},
   {text: "The depots stand full, and the neighbors across the water ask what they are for.",
    opts: [
-    {label: "Keep them full (+1 Depots, -1 Treasury)", gate: {gold: 1}, run: () =>
+    {label: "Keep them full (+1 Depots, -1 money)", gate: {gold: 1}, run: () =>
   introPick({mD: 1}, -1, 0, 0, 0, "The depots stay full")},
     {label: "Open them to the villages (+2 food, -1 Depots)", run: () =>
   introPick({mD: -1}, 0, 0, 0, 2, "The depots open to the villages")}]}
@@ -442,15 +442,15 @@ MODERN_CARDS.push(
    text: () => ficYear(G.t) + " Biak (fictional project): a site near the equator, on an " +
   "island at the eastern end of the Republic, is chosen for a launch yard." + FIC_END,
    opts: [
-    {label: "Fund the equatorial yard (+2 Orbit, -3 Treasury)", gate: {gold: 3}, run: () => {
+    {label: "Fund the equatorial yard (+2 Orbit, -3 money)", gate: {gold: 3}, run: () => {
   biakDone(1); return introPick({mO: 2}, -3, 0, 0, 0, "The equatorial yard is funded"); }},
-    {label: "Keep the funds for the ministries (+2 Treasury, -1 tech)", run: () => {
+    {label: "Keep the funds for the ministries (+2 money, -1 tech)", run: () => {
   biakDone(-1); return introPick({}, 2, -1, 0, 0, "The funds stay with the ministries"); }}]},
   {id: "biak2", era: "modern", y: 2035, w: 65, cond: () => biakOK(1, 4),
    text: () => ficYear(G.t) + " Biak (fictional project): the first gantry stands near the " +
   "equator. The island's councils ask for a share of the yard's jobs and revenue." + FIC_END,
    opts: [
-    {label: "Share the yard with the island (+1 Orbit, +2 happy, -2 Treasury)", gate: {gold: 2},
+    {label: "Share the yard with the island (+1 Orbit, +2 happy, -2 money)", gate: {gold: 2},
    run: () => { biakDone(2); return introPick({mO: 1}, -2, 0, 2, 0,
   "The yard is shared with the island"); }},
     {label: "Keep the yard to the capital (+2 Orbit, -2 happy)", run: () => {
@@ -459,7 +459,7 @@ MODERN_CARDS.push(
    text: () => ficYear(G.t) + " Biak (fictional project): the yard's first crewed ship stands " +
   "on the pad." + FIC_END,
    opts: [
-    {label: "Light the engines (+3 Orbit, -2 Treasury)", gate: {gold: 2}, run: () => {
+    {label: "Light the engines (+3 Orbit, -2 money)", gate: {gold: 2}, run: () => {
   biakDone(3); return introPick({mO: 3}, -2, 0, 0, 0, "The engines light"); }},
     {label: "Hold the ship at the pad (+2 tech, -1 Orbit)", run: () => {
   biakDone(3); return introPick({mO: -1}, 0, 2, 0, 0, "The ship is held at the pad"); }}]}
@@ -504,7 +504,7 @@ const END_GATES = {
 function endingOpen(k) { return !END_GATES[k].fn(); }
 function endStats() {
   return "Harbors " + gH() + ", Orbit " + gO() + ", Depots " + gD() + ", Fear " + gF() +
-  ", Greed " + gG() + ", Memory " + gM() + ", Treasury " + Math.round(G.gold) + ".";
+  ", Greed " + gG() + ", Memory " + gM() + ", Treasury " + Math.round(G.gold) + " money.";
 }
 function finishEnding(k, extra) { G.ended = k; G.endStage = null;
   return (extra || "") + ENDING_TXT[k] + FIC_END + " The long game ends here."; }
