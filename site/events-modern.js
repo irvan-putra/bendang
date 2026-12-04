@@ -44,7 +44,20 @@ const EXTRA_COST = {
 const COST_NAME = {happy: "happy", food: "food", prod: "production", gold: "money",
   str: "strength", tech: "tech"};
 function extraCost(cid, i, label, fn) {
-  const x = EXTRA_COST[cid + "|" + i]; if (!x) return [label, fn];
+  const x = EXTRA_COST[cid + "|" + i]; return x ? costOpt(label, fn, x) : [label, fn];
+}
+// The diplomacy "yes" options (Irvan, 4 Dec: "add small costs to the 18 too"): a plain gain now
+// costs about half the gain, in money (in production when the gain is money). Design settings.
+function diploCost(dip, ch) {
+  const f = Object.assign({}, dip.yesFx || {}); ["happy", "tech", "gold"].forEach(k => {
+    if (dip[k] !== undefined) f[k] = dip[k]; });
+  const v = Object.keys(f).filter(k => COST_NAME[k]);
+  if (!v.length || v.some(k => f[k] < 0)) return ch;
+  const tot = v.reduce((a, k) => a + f[k], 0), m = f.gold ? "prod" : "gold",
+    o = ch.choice.opts[0], c = costOpt(o[0], o[1], [m, Math.max(1, Math.round(tot / 2))]);
+  o[0] = c[0]; o[1] = c[1]; return ch;
+}
+function costOpt(label, fn, x) {
   const t = "-" + x[1] + " " + COST_NAME[x[0]];
   return [/\)$/.test(label) ? label.slice(0, -1) + ", " + t + ")" : label + " (" + t + ")",
     () => { const m = G[x[0]]; G[x[0]] = Math.max(0, m - x[1]);

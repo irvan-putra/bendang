@@ -250,7 +250,7 @@ function rollEvent() {
    (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } };
     const dg = DIPLO_GATES[dip.id] || {},
    sf = dg.soft, short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
-    return {choice: {
+    return diploCost(dip, {choice: {
       cid: dip.id,
       text: typeof dip.text === "function" ? dip.text() : dip.text, kind: "diplomacy", hist: 0,
       opts: [
@@ -276,7 +276,7 @@ function rollEvent() {
    G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some " +
   "feel the chance was lost (-1 happy)."; }]
       ]
-    }};
+    }});
   }
   if (!calm) return null;
   const rc = resistCard();
