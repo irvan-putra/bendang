@@ -256,6 +256,45 @@ const DIPLO_CARDS = {
   "The seat waits; the envoys build the case among the " +
   "neighbours first (-1 money, +3 tech); the region listens " +
   "(+2 happy). A fictional story, not real history."},
+    {id: "apra1950", seedAny: {fear: 1}, y: dateT(1950, 1, 23), text:
+  "23 January 1950: an armed group calling itself APRA, led by a former colonial army officer, " +
+  "enters Bandung in an attempted coup against the new federal government; the attempt fails " +
+  "within days.",
+     yes: "Reinforce the garrisons (-2 money, +2 happy, +1 Depots)",
+   result: "The garrisons are reinforced (-2 money, +1 Depots); the towns feel safer (+2 happy).",
+   yesFx: {gold: -2, happy: 2, mD: 1},
+     no: "Keep the funds for the granaries (+4 food, -1 happy)",
+   noFx: {food: 4, happy: -1}, noResult:
+  "The funds stay in the granaries (+4 food); some feel the towns were left open (-1 happy)."},
+    {id: "sputnik1957", seed: {mO: 1, greed: 1}, y: dateT(1957, 10, 4), text:
+  "4 October 1957: the Soviet Union launches Sputnik 1, the first artificial satellite; the " +
+  "space age begins.",
+     yes: "Encourage the observatories and schools (-1 money, +3 tech, +1 happy)",
+   result: "The observatories and schools turn their eyes upward (-1 money, +3 tech, +1 happy).",
+   yesFx: {gold: -1, tech: 3, happy: 1},
+     no: "Keep the funds for the granaries (+6 food, -2 tech)",
+   noFx: {food: 6, tech: -2}, noResult:
+  "The funds stay in the granaries (+6 food); the sky must wait (-2 tech)."},
+    {id: "ambon1958", seedAny: {fear: 1}, y: dateT(1958, 5, 18), text:
+  "18 May 1958: an American pilot flying for the regional rebels in Sulawesi is shot down over " +
+  "Ambon. United States government records, declassified and published by the State " +
+  "Department, describe American support for the rebellions in Sumatra and Sulawesi.",
+     yes: "Strengthen the coast watch (-2 money, +1 tech, +1 Depots)",
+   result: "The coast watch is strengthened (-2 money, +1 tech, +1 Depots).",
+   yesFx: {gold: -2, tech: 1, mD: 1},
+     no: "Send the envoys to the neighbors (-1 money, +1 happy, +1 Harbors)",
+   noFx: {gold: -1, happy: 1, mH: 1}, noResult:
+  "The envoys carry the matter to the neighbors (-1 money, +1 Harbors); the towns feel heard " +
+  "(+1 happy)."},
+    {id: "apollo1969", seed: {mO: 1, greed: 1}, y: dateT(1969, 7, 20), text:
+  "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people " +
+  "across the world follow it by radio and television.",
+     yes: "Encourage the schools and radio rooms (-1 money, +3 tech, +2 happy)",
+   result: "The schools and radio rooms gather the crowds (-1 money, +3 tech, +2 happy).",
+   yesFx: {gold: -1, tech: 3, happy: 2},
+     no: "Keep the funds for the granaries (+6 food, -2 tech)",
+   noFx: {food: 6, tech: -2}, noResult:
+  "The funds stay in the granaries (+6 food); the sky must wait (-2 tech)."},
     {id: "bandung1955", seed: {mH: 1}, y: 1955.29, text:
   "18 April 1955: the Asian-African Conference opens in " +
   "Bandung; twenty-nine newly independent nations meet to " +
