@@ -118,6 +118,27 @@ function selfTest() {
     }
   } catch (e) { out.ok = false; out.static.push({src: "rivals",
    issue: "exception: " + (e && e.message), text: ""}); }
+  // Rival towns and conflict cards (follow-up to rivals, Irvan's 4 Dec 12:33 directions).
+  try {
+    startGame(KINGDOMS.findIndex(k => k.name === "Majapahit" || k.nostart ? false : true));
+    G.era = "early"; G.t = 1400;
+    const rl = rivalList(), caps = new Set(rl.map(r => r.realm));
+    if (!(rl.length > caps.size)) { out.ok = false;
+   out.static.push({src: "rivals", issue: "only capitals", text: rl.length + ""}); }
+    for (const K2 of KINGDOMS) for (const nm of K2.cities || []) {
+      if (nm !== K2.cap && SITE_DOC[nm] == null) { out.ok = false;
+   out.static.push({src: "rivals", issue: "no first mention", text: K2.name + " " + nm}); } }
+    for (const [nm, w] of Object.entries(RIVAL_HEIGHT)) if (!(w[1] > w[0])) { out.ok = false;
+   out.static.push({src: "rivals", issue: "bad height window", text: nm}); }
+    for (const id of ["ba1343", "go1541", "go1621", "go1641", "te1575", "te1606", "ba1645",
+   "sr1025", "pa1527"]) {
+      const c = REALM_CARDS.find(x => x.id === id),
+        K2 = c && KINGDOMS.find(k => k.name === c.realm);
+      if (!c || !K2 || K2.nostart || c.opts.length !== 2 || !/\d money|strength|happy/.test(c.text +
+   c.opts[0].label) || c.y < K2.year || (K2.end && c.y >= K2.end.y)) { out.ok = false;
+   out.static.push({src: "rivals", issue: "bad conflict card", text: id}); } }
+  } catch (e) { out.ok = false; out.static.push({src: "rivals",
+   issue: "exception: " + (e && e.message), text: ""}); }
   // HYDE era pattern: every factor stays in its clamp, no hex is zero, the data is whole.
   try {
     if (HYDE_CROP.length !== HYDE_Y.length || HYDE_POP.length !== HYDE_Y.length ||
@@ -126,7 +147,8 @@ function selfTest() {
     for (const tab of [HYDE_CROP, HYDE_POP, HYDE_GRAZ]) for (const row of tab) {
       if (row.length !== HEXES.length) { out.ok = false;
    out.static.push({src: "hyde", issue: "row length", text: row.length + ""}); } }
-    for (const t of [500, 700, 850, 1300, 1650, 1950, 2020, 2060]) {
+    for (const t of [500, 700, 850, 1300, 1650, 1950, 2020,
+   2060]) {
      for (let h = 0; h < HEXES.length; h += 7) {
       for (const tab of [HYDE_CROP, HYDE_POP, HYDE_GRAZ]) { const f = hydeAt(tab, h, t);
         if (!(f >= HYDE_LO - 1e-9 && f <= HYDE_HI + 1e-9 && f > 0)) { out.ok = false;
