@@ -42,7 +42,7 @@ function introPick(m, gold, tech, happy, food, lead) {
   G.gold = Math.max(0, G.gold + gold); G.tech = Math.max(0, Math.min(100, G.tech + tech));
   G.happy = Math.max(0, Math.min(100, G.happy + happy)); G.food = Math.max(0, G.food + food);
   const parts = [];
-  for (const [k, n] of METERS) if (m[k]) parts.push("+" + m[k] + " " + n);
+  for (const [k, n] of METERS) if (m[k]) parts.push((m[k] > 0 ? "+" : "") + m[k] + " " + n);
   if (gold) parts.push((gold > 0 ? "+" : "") + gold + " Treasury");
   if (tech) parts.push((tech > 0 ? "+" : "") + tech + " tech");
   if (happy) parts.push((happy > 0 ? "+" : "") + happy + " happy");
@@ -377,6 +377,94 @@ const MODERN_CARDS = [
   "happy, +3 production."; }}
    ]}
 ];
+// Fictional era cards (fictional story, not real history). A term card every 5 years from
+// 2029, a crisis card every 10 years from 2030, and the three Biak cards. No president is
+// numbered or named. Effect sizes are design settings (Details).
+const FIC_END = " A fictional story, not real history.";
+function ficYear(y) { return "~" + Math.round(y) + " common era."; }
+function termOpts() {
+  const o = [
+    {label: "Fill the Harbors (+2 Harbors, +2 Treasury, -1 tech)", run: () => introPick({mH: 2},
+  2, -1, 0, 0, "The ships and the trade come first")},
+    {label: "Reach for the Orbit (+2 Orbit, +2 tech, -2 Treasury)", gate: {gold: 2}, run: () =>
+  introPick({mO: 2}, -2, 2, 0, 0, "The schools and the sky come first")},
+    {label: "Stock the Depots (+2 Depots, -2 Treasury, -1 happy)", gate: {gold: 2}, run: () =>
+  introPick({mD: 2}, -2, 0, -1, 0, "The stores are filled against the ledger")},
+    {label: "Keep to the villages (+2 happy, +2 food)", run: () => introPick({}, 0, 0, 2, 2,
+  "The villages come first; no meter moves")}
+  ];
+  if ((G.fear || 0) >= 5) o.push({label: "Keep a share back for the barracks (+3 Depots, " +
+  "-3 Treasury)", gate: {gold: 3}, run: () => introPick({mD: 3}, -3, 0, 0, 0,
+  "A share is kept back for the barracks")});
+  if ((G.greed || 0) >= 5) o.push({label: "Fund the space launch yards (+3 Orbit, -3 Treasury)",
+   gate: {gold: 3}, run: () => introPick({mO: 3}, -3, 0, 0, 0,
+  "The space launch yards are funded")});
+  return o;
+}
+const FIC_CRISES = [
+  {text: "A storm season closes the strait ports for weeks. The ships wait.", opts: [
+    {label: "Open the reserve stores to the waiting crews (-2 food, +1 Harbors)",
+   run: () => introPick({mH: 1}, 0, 0, 0, -2, "The reserve stores feed the waiting crews")},
+    {label: "Let the ships wait it out (-2 Treasury)", gate: {gold: 2}, run: () =>
+  introPick({}, -2, 0, 0, 0, "The ships wait out the storms")}]},
+  {text: "A generation of students fills every school hall, and the labs ask for more.", opts: [
+    {label: "Build the new labs (-2 Treasury, +1 Orbit)", gate: {gold: 2}, run: () =>
+  introPick({mO: 1}, -2, 0, 0, 0, "The new labs open")},
+    {label: "Share the halls in shifts (+1 tech, -1 happy)", run: () => introPick({}, 0, 1, -1, 0,
+  "The halls run in shifts")}]},
+  {text: "The depots stand full, and the neighbors across the water ask what they are for.",
+   opts: [
+    {label: "Keep them full (+1 Depots, -1 Treasury)", gate: {gold: 1}, run: () =>
+  introPick({mD: 1}, -1, 0, 0, 0, "The depots stay full")},
+    {label: "Open them to the villages (+2 food, -1 Depots)", run: () =>
+  introPick({mD: -1}, 0, 0, 0, 2, "The depots open to the villages")}]}
+];
+for (let y = 2029; y <= 2094; y += 5) {
+  MODERN_CARDS.push({id: "term" + y, era: "modern", y: y, w: 5, cond: () => G.fic,
+   text: () => ficYear(y) + " A new president's term begins. The harbors, the schools and the " +
+  "stores all ask for the Treasury." + FIC_END, opts: termOpts});
+}
+for (let y = 2030, n = 0; y <= 2090; y += 10, n++) {
+  const c = FIC_CRISES[n % FIC_CRISES.length];
+  MODERN_CARDS.push({id: "crisis" + y, era: "modern", y: y, w: 10, cond: () => G.fic,
+   text: () => ficYear(y) + " " + c.text + FIC_END,
+   opts: c.opts.map(o => ({label: o.label, gate: o.gate, run: () => o.run()}))});
+}
+// Biak (fictional project): three linked cards. The next one needs the last one funded or
+// answered, five years apart, and the Orbit meter above a floor (design settings).
+function biakOK(step, floor) {
+  return G.fic && (G.biak || 0) === step && (G.t - (G.biakT || 0) >= 5 || step === 0) &&
+   (G.mO || 0) >= floor;
+}
+function biakDone(n) { G.biak = n; G.biakT = G.t; }
+MODERN_CARDS.push(
+  {id: "biak1", era: "modern", y: 2030, w: 70, cond: () => biakOK(0, 3),
+   text: () => ficYear(G.t) + " Biak (fictional project): a site near the equator, on an " +
+  "island at the eastern end of the Republic, is chosen for a launch yard." + FIC_END,
+   opts: [
+    {label: "Fund the equatorial yard (+2 Orbit, -3 Treasury)", gate: {gold: 3}, run: () => {
+  biakDone(1); return introPick({mO: 2}, -3, 0, 0, 0, "The equatorial yard is funded"); }},
+    {label: "Keep the funds for the ministries (+2 Treasury, -1 tech)", run: () => {
+  biakDone(-1); return introPick({}, 2, -1, 0, 0, "The funds stay with the ministries"); }}]},
+  {id: "biak2", era: "modern", y: 2035, w: 65, cond: () => biakOK(1, 4),
+   text: () => ficYear(G.t) + " Biak (fictional project): the first gantry stands near the " +
+  "equator. The island's councils ask for a share of the yard's jobs and revenue." + FIC_END,
+   opts: [
+    {label: "Share the yard with the island (+1 Orbit, +2 happy, -2 Treasury)", gate: {gold: 2},
+   run: () => { biakDone(2); return introPick({mO: 1}, -2, 0, 2, 0,
+  "The yard is shared with the island"); }},
+    {label: "Keep the yard to the capital (+2 Orbit, -2 happy)", run: () => {
+  biakDone(2); return introPick({mO: 2}, 0, 0, -2, 0, "The yard stays with the capital"); }}]},
+  {id: "biak3", era: "modern", y: 2040, w: 60, cond: () => biakOK(2, 6),
+   text: () => ficYear(G.t) + " Biak (fictional project): the yard's first crewed ship stands " +
+  "on the pad." + FIC_END,
+   opts: [
+    {label: "Light the engines (+3 Orbit, -2 Treasury)", gate: {gold: 2}, run: () => {
+  biakDone(3); return introPick({mO: 3}, -2, 0, 0, 0, "The engines light"); }},
+    {label: "Hold the ship at the pad (+2 tech, -1 Orbit)", run: () => {
+  biakDone(3); return introPick({mO: -1}, 0, 2, 0, 0, "The ship is held at the pad"); }}]}
+);
+
 function modernCard(jt0) {
   if (G.era !== "war" && G.era !== "modern") return null;
   const K = KINGDOMS[G.k];
@@ -396,7 +484,7 @@ function modernCard(jt0) {
 // Fate recovery (approved design settings, Details): 1a player-driven return, 1b Fate-driven
 // return.
 function withReturn(ch) {
-  if (!ch || ch.hist !== 0) return ch;
+  if (!ch || ch.hist !== 0 || G.fic) return ch;
   if (G.drift < 15 || G.drift >= 60) return ch;
   if (G.turn - (G.lastReturn === undefined ? -99 : G.lastReturn) < 5) return ch;
   ch.opts.push(["Return to the documented course (-6 money or -6 production)", () => {
