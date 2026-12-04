@@ -127,7 +127,10 @@ body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;
   margin:14px 0 0">Built with AI assistance. Not everything by Irvan. <button
   id="diagbtn" style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
   border-radius:5px;padding:2px 8px;
-  cursor:pointer;margin-left:8px">Download diagnostics</button></p>
+  cursor:pointer;margin-left:8px">Download diagnostics</button>
+<button id="zfeel" title="Turn the soft sounds and vibration on or off"
+  style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
+  border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px"></button></p>
 </main>
 <script>
 document.addEventListener("click", async (event) => {
@@ -173,6 +176,7 @@ document.addEventListener("click", async (event) => {
 <script src="sim-time.js"></script>
 <script src="game-start.js"></script>
 <script src="game-turn.js"></script>
+<script src="feel.js"></script>
 <script src="game-cards.js"></script>
 <script src="events-modern.js"></script>
 <script src="events-serve.js"></script>
@@ -9470,7 +9474,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.279";
+const VERSION = "v0.9.280";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9882,7 +9886,7 @@ function gameBar() {
   fateFull()) { b.style.border = "3px solid #d4a017";
   b.style.boxShadow = "0 0 0 2px #f3d675";
   }
-      b.addEventListener("click", () => { if (choose(i)) gameBar(); });
+      b.addEventListener("click", () => { if (choose(i)) { feel.pick(); gameBar(); } });
       bar.appendChild(b);
     });
     if (G.pending.world && G.pending.world.dests.length) {
@@ -9934,7 +9938,7 @@ function gameBar() {
   G.bOpen ? "Approve Budget" : "Advance");
   }
     b.title = "Time runs until something happens";
-    b.addEventListener("click", skipAhead);
+    b.addEventListener("click", () => { feel.tick(); skipAhead(); });
     bar.appendChild(b);
     if (!stepNow().zoom && (G.era === "early" || G.era === "colonial")) {
       const eb = document.createElement("button");
@@ -9959,8 +9963,12 @@ function gameBar() {
     }
   }
   saveGame();
+  feel.watch(G);
 }
 document.getElementById("zend").addEventListener("click", endGame);
+{ const zf = document.getElementById("zfeel");
+  const paint = () => { zf.textContent = feel.isOn() ? "Sound on" : "Sound off"; };
+  zf.addEventListener("click", () => { feel.set(!feel.isOn()); paint(); }); paint(); }
 function downloadSave() {
   saveGame();
   const blob = new Blob([JSON.stringify(G)], {type: "application/json"});
