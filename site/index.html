@@ -9652,7 +9652,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.306";
+const VERSION = "v0.9.307";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9705,12 +9705,21 @@ function fateLine() {
 }
 function meterLine() {
   if (!G.mon) return "";
-  const p = METERS.map(m => m[1] + " <strong>" + (G[m[0]] || 0) + "</strong>" +
-    (m[0] === "mO" && (G.mD || 0) >= 6 && (G.mO || 0) >= 6 ? " (capped by Depots)" : ""));
-  const q = ["Fear <strong>" + (G.fear || 0) + "</strong>", "Greed <strong>" + (G.greed || 0) +
-    "</strong>", "Ledger <strong>" + (G.marks || 0) + "</strong>"];
-  const sep = " &nbsp;·&nbsp; ";  // two lines: the meters, then the counters
-  return "<span>" + p.join(sep) + "<br>" + q.join(sep) + "</span>";
+  const capped = (G.mD || 0) >= 6 && (G.mO || 0) >= 6;
+  const cell = (label, v, note, tint) => "<span style=\"flex:1 1 0;min-width:0;text-align:center;" +
+    "background:" + tint + ";border:1px solid #d6d1bf;border-radius:10px;padding:3px 4px;" +
+    "line-height:1.2\"><span style=\"display:block;font-size:11px;color:#5d6764\">" + label +
+    "</span><strong style=\"font-size:16px\">" + v + "</strong>" + (note ?
+    "<span style=\"display:block;font-size:10px;color:#8a5a14\">" + note + "</span>" : "") +
+    "</span>";
+  const row = cells => "<span style=\"display:flex;gap:6px;width:100%\">" + cells.join("") +
+    "</span>";
+  const top = METERS.map(m => cell(m[1], G[m[0]] || 0, m[0] === "mO" && capped ?
+    "capped by Depots" : "", "#eef3ea"));
+  const low = [cell("Fear", G.fear || 0, "", "#f6efe4"), cell("Greed", G.greed || 0, "", "#f6efe4"),
+    cell("Ledger", G.marks || 0, "", "#f6efe4")];
+  return "<span style=\"display:flex;flex-direction:column;gap:6px;width:100%\">" + row(top) +
+    row(low) + "</span>";  // two rows of three equal cells
 }
 function frontBars() {
   if (G.era !== "war" || !G.war) return [];
