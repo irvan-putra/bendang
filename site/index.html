@@ -9316,7 +9316,7 @@ function runAnims(uw, fs, extra) {
   };
   requestAnimationFrame(step);
 }
-// Rail (dashed dark line) and roads (brown line) open at the current year, under the cities.
+// Rail (dashed crimson line) and roads (amber line) open at the current year, under the cities.
 function drawLayers() {
   hexGrid();
   const mk = (paths, css, halo) => { for (const p of paths) {
@@ -9327,9 +9327,9 @@ function drawLayers() {
     el.setAttribute("pointer-events", "none"); el.style.cssText = css;
     if (halo) { const hl = el.cloneNode(); hl.style.cssText = halo; gameLayer.appendChild(hl); }
     gameLayer.appendChild(el); } };
-  const halo = "fill:none;stroke:#ffffff;stroke-width:2.6;opacity:0.75;stroke-linejoin:round";
-  mk(ROADPATHS, "fill:none;stroke:#8a5a2b;stroke-width:1.2;opacity:0.95", halo);
-  mk(RAILPATHS, "fill:none;stroke:#202b29;stroke-width:1.2;stroke-dasharray:2.6 1.6;opacity:0.95",
+  const halo = "fill:none;stroke:#ffffff;stroke-width:2.8;opacity:0.9;stroke-linejoin:round";
+  mk(ROADPATHS, "fill:none;stroke:#e0a030;stroke-width:1.2;opacity:1", halo);
+  mk(RAILPATHS, "fill:none;stroke:#d6336c;stroke-width:1.2;stroke-dasharray:2.6 1.6;opacity:1",
     halo);
 }
 function drawGame() {
@@ -9652,7 +9652,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.308";
+const VERSION = "v0.9.309";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
