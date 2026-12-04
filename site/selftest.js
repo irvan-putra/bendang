@@ -139,6 +139,24 @@ function selfTest() {
    out.static.push({src: "rivals", issue: "bad conflict card", text: id}); } }
   } catch (e) { out.ok = false; out.static.push({src: "rivals",
    issue: "exception: " + (e && e.message), text: ""}); }
+  // Fertility decline: towns above the eased cap shrink by one per decade mark, never below 2.
+  try {
+    startGame(KINGDOMS.findIndex(k => !k.nostart)); G.fic = true; G.era = "modern";
+    const c0 = G.cities[0]; c0.pop = 12; G.t = 2030; fertilityStep();
+    G.t = 2091; G.fertMark = null; G.exNote = ""; fertilityStep();
+    if (c0.pop !== 11 || capOf(c0) > 12 * depopNow() + 1e-9) { out.ok = false;
+   out.static.push({src: "fertility", issue: "no shrink", text: c0.pop + " " + capOf(c0)}); }
+    const p1 = c0.pop; fertilityStep();
+    if (c0.pop !== p1) { out.ok = false;
+   out.static.push({src: "fertility", issue: "twice in a decade", text: ""}); }
+    c0.pop = 2; G.t = 2061; fertilityStep();
+    if (c0.pop < 2) { out.ok = false; out.static.push({src: "fertility", issue: "below 2",
+   text: ""}); }
+    if (/die|death|dead|hunger|starv/i.test(G.exNote)) { out.ok = false;
+   out.static.push({src: "fertility", issue: "wording", text: G.exNote}); }
+    G.fic = false;
+  } catch (e) { out.ok = false; out.static.push({src: "fertility",
+   issue: "exception: " + (e && e.message), text: ""}); }
   // HYDE era pattern: every factor stays in its clamp, no hex is zero, the data is whole.
   try {
     if (HYDE_CROP.length !== HYDE_Y.length || HYDE_POP.length !== HYDE_Y.length ||
