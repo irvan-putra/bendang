@@ -8228,7 +8228,7 @@ svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
   svg.appendChild(seaGrid);
   const wp = document.createElementNS(svgNS, "path");
   wp.setAttribute("d", wd);
-  wp.style.fill = "#aed581";
+  wp.style.fill = "#cdd1c4";  // muted world: grey so Indonesia stays the vivid focus
   wp.setAttribute("stroke", "#f4f1eb");
   wp.setAttribute("stroke-width", "1");
   svg.appendChild(wp);
@@ -9652,7 +9652,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.304";
+const VERSION = "v0.9.305";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
