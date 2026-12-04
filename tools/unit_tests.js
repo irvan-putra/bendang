@@ -134,5 +134,24 @@ t("struggle: happiness falls in the struggle only once a town has been lost", ()
   warGame("Gowa"); run("lossState(); G.loss.lost = []"); const h = run("G.happy");
   run("G.t = 1946.5; skipAhead()"); assert(run("G.happy") >= h - 0.01 || run("G.era") !== "war");
 });
+
+t("extra costs: every listed option exists, shows its cost and takes it", () => {
+  const keys = run("Object.keys(EXTRA_COST)");
+  assert.strictEqual(keys.length, 53);
+  for (const k of keys) { const [id, i] = k.split("|");
+    run("startGame(0); G.gold = 50; G.prod = 50; G.happy = 50");
+    const ok = run("(() => { const rc = REALM_CARDS.find(c => c.id === " + JSON.stringify(id) + "); " +
+      "const mc = MODERN_CARDS.find(c => c.id === " + JSON.stringify(id) + "); const c = rc || mc; " +
+      "if (!c) return 'no card'; let o = c.opts; if (typeof o === 'function') o = o(KINGDOMS[0]); " +
+      "if (!o[" + i + "]) return 'no option'; const x = EXTRA_COST[" + JSON.stringify(k) + "]; " +
+      "const r = extraCost(" + JSON.stringify(id) + ", " + i + ", o[" + i + "].label, () => 'ok'); " +
+      "if (!r[0].includes('-' + x[1] + ' ')) return 'label'; const b = G[x[0]]; r[1](); " +
+      "return G[x[0]] <= b - x[1] + 0.001 ? 'fine' : 'cost not taken'; })()");
+    assert.strictEqual(ok, "fine", k + ": " + ok); }
+});
+t("extra costs: the only documented (first) options charged are the seven telling cards", () => {
+  assert(run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).every(k => /^just/.test(k))"));
+  assert.strictEqual(run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).length"), 7);
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

@@ -16,6 +16,40 @@ function cardRealms(K) {
   }
   return names;
 }
+// Direction D (cards audit, Irvan's pick of 4 Dec 2026): a non-documented option that gave a
+// gain for nothing now has a named cost, about half the gain, in a paired system (design
+// settings, estimates, labeled on Details). The seven "Let the telling spread" documented
+// options (+5 support) also cost 2 money (Irvan, 4 Dec: "yes let's break the rules").
+// Key: card id | option number. Value: [meter, cost].
+const EXTRA_COST = {
+  "just0|0": ["gold", 2], "just1|0": ["gold", 2], "just2|0": ["gold", 2], "just3|0": ["gold", 2],
+  "justf0|0": ["gold", 2], "justf1|0": ["gold", 2], "justf2|0": ["gold", 2],
+  "ku550|1": ["prod", 2], "ra1600|1": ["gold", 2], "ra1500|1": ["gold", 2],
+  "ba1072|1": ["happy", 2], "ga1593|1": ["prod", 3], "ga1613|1": ["gold", 2],
+  "pa1297|1": ["happy", 2], "ku_trib|1": ["prod", 4], "ba955|1": ["gold", 2],
+  "ra1705|1": ["prod", 4], "ra1515|1": ["gold", 2], "go1541|1": ["happy", 2],
+  "go1621|1": ["happy", 2], "ba1645|1": ["happy", 2], "sr1025|1": ["gold", 1],
+  "pa1527|1": ["gold", 1], "nw1628-kutai|1": ["gold", 1], "nw1628-bali|1": ["gold", 1],
+  "nw1628-gowa|1": ["gold", 1], "nw1628-ternate|1": ["gold", 1], "nw1628-raja|1": ["gold", 1],
+  "sr1275|1": ["gold", 1], "ac1629|1": ["gold", 1], "ms1628|1": ["gold", 1],
+  "intro1950|3": ["prod", 2], "term2029|3": ["prod", 2], "term2034|3": ["prod", 2],
+  "term2039|3": ["prod", 2], "term2044|3": ["prod", 2], "term2049|3": ["prod", 2],
+  "term2054|3": ["prod", 2], "term2059|3": ["prod", 2], "term2064|3": ["prod", 2],
+  "term2069|3": ["prod", 2], "term2074|3": ["prod", 2], "term2079|3": ["prod", 2],
+  "term2084|3": ["prod", 2], "term2089|3": ["prod", 2], "term2094|3": ["prod", 2],
+  "just0|1": ["gold", 1], "just1|1": ["gold", 1], "just2|1": ["gold", 1],
+  "just3|1": ["gold", 1], "justf0|1": ["gold", 1], "justf1|1": ["gold", 1],
+  "justf2|1": ["gold", 1]
+};
+const COST_NAME = {happy: "happy", food: "food", prod: "production", gold: "money",
+  str: "strength", tech: "tech"};
+function extraCost(cid, i, label, fn) {
+  const x = EXTRA_COST[cid + "|" + i]; if (!x) return [label, fn];
+  const t = "-" + x[1] + " " + COST_NAME[x[0]];
+  return [/\)$/.test(label) ? label.slice(0, -1) + ", " + t + ")" : label + " (" + t + ")",
+    () => { const m = G[x[0]]; G[x[0]] = Math.max(0, m - x[1]);
+      return fn() + " The price: " + t + "."; }];
+}
 function realmCard(K) {
   if (G.era === "war" || G.era === "modern") return null;
   const pool = cardRealms(K);
@@ -25,8 +59,8 @@ function realmCard(K) {
   if (!c) return null;
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
   return {choice: {cid: c.id, text: c.text,
-   kind: c.kind || "economy", hist: 0, opts: c.opts.map(o => [o.label,
-   () => o.run(), o.gate])}};
+   kind: c.kind || "economy", hist: 0, opts: c.opts.map((o, i) => extraCost(c.id, i, o.label,
+   () => o.run()).concat([o.gate]))}};
 }
 // Voyage pay is a fixed figure per voyage (design setting): 0.925 x the middle of the old
 // range, so the average is unchanged and the 15% storm roll is gone.
@@ -577,8 +611,8 @@ function modernCard(jt0) {
   G.dipDone = (G.dipDone || []).concat(c.id); G.lastEv = G.turn;
   const ol = typeof c.opts === "function" ? c.opts(K) : c.opts;
   return {choice: {cid: c.id, text: typeof c.text === "function" ? c.text(K) : c.text,
-   kind: "diplomacy", hist: 0, opts: ol.map(o => [o.label,
-   () => o.run(K), o.gate])}};
+   kind: "diplomacy", hist: 0, opts: ol.map((o, i) => extraCost(c.id, i, o.label,
+   () => o.run(K)).concat([o.gate]))}};
 }
 // Fate recovery (approved design settings, Details): 1a player-driven return, 1b Fate-driven
 // return.
