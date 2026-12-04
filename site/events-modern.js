@@ -41,6 +41,8 @@ const EXTRA_COST = {
   "just3|1": ["gold", 1], "justf0|1": ["gold", 1], "justf1|1": ["gold", 1],
   "justf2|1": ["gold", 1]
 };
+// Inline cards (Irvan, 4 Dec): -1 money on the plain gains. Design setting.
+const INLINE_COST = {nya1962: ["gold", 1], afc1969: ["gold", 1]};
 const COST_NAME = {happy: "happy", food: "food", prod: "production", gold: "money",
   str: "strength", tech: "tech"};
 function extraCost(cid, i, label, fn) {
