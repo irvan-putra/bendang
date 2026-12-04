@@ -129,6 +129,7 @@ function endTurn() {
   if (G.era === "colonial") G.pressure = Math.min(100,
    G.pressure + 1 + (G.hid.attn > 50 ? 0.5 : 0));
   if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
+  lossTick(fed);
   if (G.era === "war") {
     G.happy = Math.max(0, G.happy - 0.5);
     G.warTurns += sn.step / 0.25;
