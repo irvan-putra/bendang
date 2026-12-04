@@ -23,6 +23,7 @@ function meterCardBonus() {
 function normalizeG() {
   for (const k of ["mH", "mO", "mD", "fear", "greed"]) if (typeof G[k] !== "number") G[k] = 0;
   if (G.mon === undefined) G.mon = false;
+  if (typeof G.biak !== "number") { G.biak = 0; G.biakT = 0; }
   if (typeof G.happy !== "number") G.happy = 60;
   if (typeof G.str !== "number") G.str = (G.builds && G.builds.fort) ? 20 : 0;
   if (typeof G.tech !== "number") G.tech = 0;
