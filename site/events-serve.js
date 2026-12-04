@@ -238,6 +238,10 @@ function rollEvent() {
   }
   if (dip) {
     G.dipDone = (G.dipDone || []).concat(dip.id); G.lastEv = G.turn;
+    const applyFx = fx => { for (const k in fx) { if (k === "mH" || k === "mO" || k === "mD") {
+      meterAdd(k, fx[k]); continue; } G[k] = Math.max(0,
+   (k === "happy" || k === "tech" || k === "str") ? Math.min(100,
+   (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } };
     const dg = DIPLO_GATES[dip.id] || {},
    sf = dg.soft, short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
     return {choice: {
@@ -250,16 +254,17 @@ function rollEvent() {
    sf.n) + ")" : ""), () => { G.happy = Math.min(100,
    G.happy + (dip.happy || 0)); G.tech = Math.min(100,
    G.tech + (dip.tech || 0)); G.gold = Math.max(0,
-   G.gold + (dip.gold || 0)); if (dip.seed) seedApply(dip.seed); if (short) { G.gold -= sf.c;
+   G.gold + (dip.gold || 0)); if (dip.seed) seedApply(dip.seed);
+   if (dip.seedAny) seedApply(dip.seedAny);
+   if (dip.yesFx) applyFx(dip.yesFx); if (short) { G.gold -= sf.c;
   return dip.result + " The extra cost is paid (-" +
   sf.c + " money)."; } return dip.result;
   },
    dg.strict],
         dip.no ? [dip.no,
    () => { const fx = dip.noFx || {gold: dip.noGold === undefined ? 2 : dip.noGold,
-   happy: dip.noHappy === undefined ? -2 : dip.noHappy}; for (const k in fx) { G[k] = Math.max(0,
-   (k === "happy" || k === "tech" || k === "str") ? Math.min(100,
-   (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } return dip.noResult; }] :
+   happy: dip.noHappy === undefined ? -2 : dip.noHappy}; applyFx(fx);
+   if (dip.seedAny) seedApply(dip.seedAny); return dip.noResult; }] :
         ["Keep the envoys' purse at home",
    () => { G.gold += 2; G.happy = Math.max(0,
    G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some " +
