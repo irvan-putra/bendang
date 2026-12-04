@@ -393,6 +393,9 @@ function termOpts() {
     {label: "Keep to the villages (+2 happy, +2 food)", run: () => introPick({}, 0, 0, 2, 2,
   "The villages come first; no meter moves")}
   ];
+  if ((G.mD || 0) >= 3) o.push({label: "Open the stores to the villages (-1 Depots, +1 happy, " +
+  "-2 money)", gate: {gold: 2}, run: () => introPick({mD: -1}, -2, 0, 1, 0,
+  "The stores open to the villages")});
   if ((G.fear || 0) >= 5) o.push({label: "Keep a share back for the barracks (+3 Depots, " +
   "-3 money)", gate: {gold: 3}, run: () => introPick({mD: 3}, -3, 0, 0, 0,
   "A share is kept back for the barracks")});
@@ -408,7 +411,8 @@ const FIC_CRISES = [
     {label: "Let the ships wait it out (-2 money)", gate: {gold: 2}, run: () =>
   introPick({}, -2, 0, 0, 0, "The ships wait out the storms")}]},
   {text: "A generation of students fills every school hall, and the labs ask for more.", opts: [
-    {label: "Build the new labs (-2 money, +1 Orbit)", gate: {gold: 2}, run: () =>
+    {label: "Build the new labs (-2 money, +1 Orbit)", gate: {fn: () => gD() >= 6 ?
+  "Not available: Depots 6 or more" : gateReason([0, 0, {gold: 2}])}, run: () =>
   introPick({mO: 1}, -2, 0, 0, 0, "The new labs open")},
     {label: "Share the halls in shifts (+1 tech, -1 happy)", run: () => introPick({}, 0, 1, -1, 0,
   "The halls run in shifts")}]},

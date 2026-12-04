@@ -13,7 +13,20 @@ const G = {on: false, k: null, turn: 1, era: "early",
 // The fictional-era meters (fictional story, not real history): Harbors, Orbit, Depots, and
 // the Fear and Greed counters, each 0 to 10. G.mon turns the meter line on (the 1950 card).
 const METERS = [["mH", "Harbors"], ["mO", "Orbit"], ["mD", "Depots"]];
-function meterAdd(k, n) { G[k] = Math.max(0, Math.min(10, (G[k] || 0) + n)); }
+// Depots 6 or more caps Orbit at 6: it cannot rise past 6 (design setting, Irvan 4 Dec).
+function meterAdd(k, n) {
+  const old = G[k] || 0; let v = Math.max(0, Math.min(10, old + n));
+  if (k === "mO" && n > 0 && (G.mD || 0) >= 6) v = Math.min(v, Math.max(old, 6));
+  G[k] = v;
+}
+// The Depots toll, paid on each term card: 1 money per Depots point above 2, and Orbit -1 at
+// Depots 5 or more (design setting, Irvan 4 Dec). Returns the sentence for the result line.
+function depotsToll() {
+  const d = G.mD || 0; if (d <= 2) return "";
+  const m = d - 2, o = d >= 5 ? 1 : 0;
+  G.gold = Math.max(0, G.gold - m); if (o) meterAdd("mO", -1);
+  return " The stores cost the Treasury (-" + m + " money" + (o ? ", -1 Orbit" : "") + ").";
+}
 function seedApply(s) { for (const k in s) meterAdd(k, s[k]); }
 // At 5 or more, Fear feeds Depots and Greed feeds Orbit by +1 on every card answered.
 function meterCardBonus() {
