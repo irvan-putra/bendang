@@ -1,0 +1,48 @@
+// Sound and haptics: subtle, short, and one button turns them off (Irvan's backlog, 4 Dec).
+// UI only; the game rules never read it. Default on, off if the device asks for reduced motion.
+const feel = (() => {
+  const KEY = "bendang-feel";
+  let ctx = null, on = true, lastCard = null, lastEnd = false;
+  try {
+    const v = localStorage.getItem(KEY);
+    const rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    on = v ? v === "on" : !rm;
+  } catch (_) {}
+  function audio() {
+    if (!on) return null;
+    try {
+      if (!ctx) {
+        const A = window.AudioContext || window.webkitAudioContext;
+        if (!A) return null; ctx = new A();
+      }
+      if (ctx.state === "suspended") ctx.resume();
+    } catch (_) { return null; }
+    return ctx;
+  }
+  function note(freq, at, len, vol) {
+    const c = audio(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + 0.02);
+  }
+  function buzz(p) { if (on && navigator.vibrate) { try { navigator.vibrate(p); } catch (_) {} } }
+  return {
+    isOn: () => on,
+    set(v) { on = !!v; try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (_) {}
+      if (on) { note(660, 0, 0.08, 0.03); buzz(8); } },
+    tick() { note(880, 0, 0.05, 0.025); buzz(6); },
+    pick() { note(520, 0, 0.09, 0.035); buzz(12); },
+    watch(G) {
+      if (G.pending && G.pending !== lastCard) {
+        note(392, 0, 0.14, 0.03); note(523, 0.1, 0.18, 0.03); buzz([14, 40, 14]);
+      }
+      lastCard = G.pending || null;
+      if (G.ended && !lastEnd) { note(262, 0, 0.5, 0.03); note(330, 0.2, 0.5, 0.03);
+        note(392, 0.4, 0.8, 0.03); buzz([40, 60, 40]); }
+      lastEnd = !!G.ended;
+    }
+  };
+})();
