@@ -286,6 +286,28 @@ const DIPLO_CARDS = {
    noFx: {gold: -1, happy: 1, mH: 1}, noResult:
   "The envoys carry the matter to the neighbors (-1 money, +1 Harbors); the towns feel heard " +
   "(+1 happy)."},
+    {id: "memo1965", seedAny: {fear: 1}, y: dateT(1965, 2, 23), text:
+  "23 February 1965: a United States memo prepared for the 303 Committee, declassified and " +
+  "published by the State Department, describes a political action program to reduce the " +
+  "influence of the Communist Party of Indonesia and to support non-Communist groups in the " +
+  "country.",
+     yes: "Tighten the ministries' own security (-2 money, +1 Depots)",
+   result: "The ministries tighten their own security (-2 money, +1 Depots).",
+   yesFx: {gold: -2, mD: 1},
+     no: "Fund the schools and the radio (-1 money, +2 tech, +1 happy)",
+   noFx: {gold: -1, tech: 2, happy: 1}, noResult:
+  "The schools and the radio get the funds (-1 money, +2 tech); the towns follow the news " +
+  "(+1 happy)."},
+    {id: "imf1998", y: dateT(1998, 1, 15), text: () =>
+  "15 January 1998: during the Asian financial crisis, the government signs a new letter of " +
+  "intent with the International Monetary Fund, setting the terms of a support program. The " +
+  "ledger the unknown factor has carried stands at " + (G.marks || 0) + " mark" +
+  ((G.marks || 0) === 1 ? "" : "s") + ".",
+     yes: "Rebuild at home (+2 happy, +2 tech)",
+   result: "The realm rebuilds at home (+2 happy, +2 tech).", yesFx: {happy: 2, tech: 2},
+     no: "Look abroad (+4 money, +1 Harbors, -1 happy)",
+   noFx: {gold: 4, mH: 1, happy: -1}, noResult:
+  "The realm looks abroad (+4 money, +1 Harbors); some at home feel the terms (-1 happy)."},
     {id: "apollo1969", seed: {mO: 1, greed: 1}, y: dateT(1969, 7, 20), text:
   "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people " +
   "across the world follow it by radio and television.",

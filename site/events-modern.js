@@ -493,11 +493,14 @@ function endGate(rules) {
 }
 const gH = () => G.mH || 0, gO = () => G.mO || 0, gD = () => G.mD || 0, gF = () => G.fear || 0,
   gG = () => G.greed || 0, gM = () => G.marks || 0;
+// A people below these floors cannot be settled: Crossroads, Settled terms and Peaceful space
+// close, and Fading is what is left (design setting, Irvan 4 Dec: LGTM).
+const FLOOR = [["Happy", () => Math.round(G.happy), 30], ["Food", () => Math.round(G.food), 1]];
 const END_GATES = {
   invade: endGate([["Depots", gD, 7], ["Fear", gF, 5], ["Memory", gM, 5]]),
-  space: endGate([["Orbit", gO, 8], ["Depots", gD, undefined, 2], ["Greed", gG, 5]]),
-  terms: endGate([["Harbors", gH, 6], ["Memory", gM, 3]]),
-  sea: endGate([["Harbors", gH, 4]]),
+  space: endGate([["Orbit", gO, 8], ["Depots", gD, undefined, 2], ["Greed", gG, 5], ...FLOOR]),
+  terms: endGate([["Harbors", gH, 6], ["Memory", gM, 3], ...FLOOR]),
+  sea: endGate([["Harbors", gH, 4], ...FLOOR]),
   garden: endGate([["Harbors", gH, undefined, 3], ["Happy", () => Math.round(G.happy), 50],
    ["Food", () => Math.round(G.food), 3]])
 };
