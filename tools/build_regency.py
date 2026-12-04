@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Build site/data-regency.js from the Kabupaten GeoJSON (ardian28/GeoJson-Indonesia-38-Provinsi,
-MIT, from BIG data). Usage: python3 tools/build_regency.py /path/kab.json
+MIT, from BIG data). Usage: python3 tools/build_regency.py /path/kab.json [/path/wilayah_penduduk.sql [gdp.json]]
+Population: Kemendagri file (cahyadsn/wilayah, MIT), matched by regency code, then by name.
+gdp.json: {"<code or name>": billion Rp} from the BPS regency PDRB tables.
 Paths use the game's SVG coordinates (ll2xy), simplified with Douglas-Peucker. Area in km2 is
 computed from the full-detail polygons (equirectangular, spherical)."""
-import json, math, sys
+import json, math, re, sys
 WLON = [25.574645, -2418.5375, -24.677241, 157.7717]
 TOL = 0.30
 def xy(lo, la): return (WLON[0] * lo + WLON[1], WLON[2] * la + WLON[3])
@@ -25,6 +27,13 @@ def ring_km2(r):
     return abs(s) * R * R / 2
 def polys(g):
     return g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']]
+def base(n): return re.sub(r"^(Kabupaten|Kab\.?|Kota)\s+", "", n).strip().lower()
+pop = {}; popn = {}
+if len(sys.argv) > 2:
+    for m in re.finditer(r"\('(\d\d\.\d\d)','([^']*)','(\d+)','(\d+)','(\d+)'\)", open(sys.argv[2]).read()):
+        pop[m[1]] = int(m[5]); popn[(base(m[2]), m[2].startswith("Kota"))] = int(m[5])
+gdp = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
+nomatch = []
 out = []; missing = []
 for f in json.load(open(sys.argv[1]))['features']:
     p = f['properties']; g = f['geometry']
@@ -39,13 +48,16 @@ for f in json.load(open(sys.argv[1]))['features']:
             if len(s) < 4: continue
             segs.append("M" + "L".join("%.1f %.1f" % c for c in s[:-1]) + "Z")
     if not segs: continue
-    out.append([p['WADMKK'], p['WADMPR'], round(km), "".join(segs)])
+    code = p['KDPKAB']; kota = code[3:5] >= "71"
+    pv = pop.get(code) or popn.get((base(p['WADMKK']), kota))
+    if pop and pv is None: nomatch.append(p['WADMKK'])
+    out.append([p['WADMKK'], p['WADMPR'], round(km), "".join(segs), pv, gdp.get(code)])
 def wrap(d, n=90): return " +\n  ".join(json.dumps(d[i:i + n]) for i in range(0, len(d), n))
 with open("site/data-regency.js", "w") as fh:
     fh.write("// Regency outlines (kabupaten and kota) in game map coordinates. Source: ardian28/\n"
              "// GeoJson-Indonesia-38-Provinsi (MIT), from BIG boundary data. Built by tools/build_regency.py.\n"
-             "// Fields: name, province, area km2 (computed from the polygons), simplified SVG path.\n"
+             "// Fields: name, province, area km2 (from the polygons), SVG path, population, PDRB (billion Rp).\n"
              "const REGENCY_MISSING = " + json.dumps(missing).replace('", "', '",\n  "') + ";\nconst REGENCY = [\n")
-    fh.write(",\n".join("[%s, %s, %d,\n  %s]" % (json.dumps(n), json.dumps(pr), a, wrap(d))
-                        for n, pr, a, d in out) + "\n];\n")
-print(len(out), "regencies,", len(missing), "missing")
+    fh.write(",\n".join("[%s, %s, %d,\n  %s,\n  %s, %s]" % (json.dumps(n), json.dumps(pr), a, wrap(d), json.dumps(pv), json.dumps(gp))
+                        for n, pr, a, d, pv, gp in out) + "\n];\n")
+print(len(out), "regencies,", len(missing), "missing; no population:", nomatch)

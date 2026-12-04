@@ -8512,16 +8512,7 @@ function colorFor(key, v) {
 }
 
 function paint() {
-  if (view === "reg") {
-    const _lg = document.getElementById("legend");
-    if (_lg && regBreaks) { const b = regBreaks, f = LENSES.area.fmt;
-      _lg.innerHTML = "<strong style='width:100%'>Land area of each regency (kabupaten and " +
-  "kota; boundaries from BIG data via an MIT-licensed GeoJSON)</strong>" + [
-  "< " + f(b[0]), f(b[0]) + " – " + f(b[1]), f(b[1]) + " – " + f(b[2]),
-  f(b[2]) + " – " + f(b[3]), "≥ " + f(b[3])].map((t, i) => "<span><span class='sw' " +
-  "style='background:" + STEPS.area[i] + "'></span> " + t + "</span>").join(""); }
-    return;
-  }
+  if (view === "reg") { if (regLayer) regPaint(); return; }
   if (view === "prov") {
     const fu = fogProvUnknown();
     for (const [name, el] of Object.entries(byName)) {
@@ -8582,6 +8573,7 @@ function paint() {
     }).join(""); }
 }
 
+const REGLENS = {regency: "area", "regency-pop": "pop", "regency-gold": "gold"};
 let view = "terrain";
 const PARAMS = new URLSearchParams(location.search);
 const EMBED = PARAMS.get("embed") === "1";
@@ -8589,29 +8581,51 @@ if (EMBED) {
   document.body.classList.add("embed");
   const rv = PARAMS.get("view");
   if (rv && rv !== "terrain" && LENSES[rv]) { view = "hex"; lens = rv; }
-  if (rv === "regency") { view = "reg"; lens = "area"; }
+  if (rv && rv.indexOf("regency") === 0) { view = "reg"; lens = REGLENS[rv] || "area"; }
 }
-// Regency view (embed only): 507 regency outlines coloured by land area, quintile breaks over
-// the regencies themselves. The data file loads only for this view.
+// Regency view (embed only): 507 regency outlines coloured by land area, population or money,
+// quintile breaks over the regencies that have a figure. The data file loads only for this view.
+const REGCOL = {area: 2, pop: 4, gold: 5}, REGNOTE = {
+  area: "Land area of each regency (kabupaten and kota; boundaries from BIG data via an " +
+  "MIT-licensed GeoJSON)",
+  pop: "Population of each regency (Kemendagri administrative data, Kepmendagri 2025; not the " +
+  "BPS estimate the province view uses)",
+  gold: "Money of each regency (BPS regency PDRB 2024, trillion Rp; the province view uses 2025)"};
 let regLayer = null, regBreaks = null;
 function regDraw() {
   if (regLayer || typeof REGENCY === "undefined") return;
-  const v = REGENCY.map(r => r[2]).sort((a, b) => a - b);
-  regBreaks = [1, 2, 3, 4].map(i => v[Math.floor(v.length * i / 5)]);
-  regLayer = document.createElementNS(svgNS, "g");
+  regLayer = document.createElementNS(svgNS, "g"); regBreaks = {};
+  for (const k of ["area", "pop", "gold"]) {
+    const v = REGENCY.map(r => r[REGCOL[k]]).filter(x => x != null).sort((a, b) => a - b);
+    regBreaks[k] = v.length ? [1, 2, 3, 4].map(i => v[Math.floor(v.length * i / 5)]) : null;
+  }
   REGENCY.forEach(r => {
     const el = document.createElementNS(svgNS, "path");
     el.setAttribute("d", r[3]); el.setAttribute("fill-rule", "evenodd");
-    let i = 0; while (i < 4 && r[2] >= regBreaks[i]) i++;
-    el.style.fill = STEPS.area[i]; el.style.stroke = "#fff"; el.style.strokeWidth = "0.25";
+    el.style.stroke = "#fff"; el.style.strokeWidth = "0.25"; el.__r = r;
     const t = document.createElementNS(svgNS, "title");
     t.textContent = r[0] + ", " + r[1] + ": " + Math.round(r[2]).toLocaleString("en-US") + " km²";
     el.appendChild(t); regLayer.appendChild(el);
   });
   svg.appendChild(regLayer);
 }
+function regPaint() {
+  const k = lens, b = regBreaks && regBreaks[k], c = REGCOL[k];
+  for (const el of regLayer.children) {
+    const v = el.__r[c]; let i = 0;
+    if (v == null || !b) { el.style.fill = "#e4e1da"; continue; }
+    while (i < 4 && v >= b[i]) i++;
+    el.style.fill = STEPS[k][i];
+  }
+  const _lg = document.getElementById("legend");
+  if (_lg && b) { const f = LENSES[k].fmt;
+    _lg.innerHTML = "<strong style='width:100%'>" + REGNOTE[k] + "</strong>" + [
+  "< " + f(b[0]), f(b[0]) + " – " + f(b[1]), f(b[1]) + " – " + f(b[2]),
+  f(b[2]) + " – " + f(b[3]), "≥ " + f(b[3])].map((t, i) => "<span><span class='sw' " +
+  "style='background:" + STEPS[k][i] + "'></span> " + t + "</span>").join(""); }
+}
 function regLoad() {
-  if (typeof REGENCY !== "undefined") { regDraw(); paint(); return; }
+  if (typeof REGENCY !== "undefined") { regDraw(); return; }
   const sc = document.createElement("script"); sc.src = "data-regency.js";
   sc.onload = () => { regDraw(); applyView(); }; document.head.appendChild(sc);
 }
@@ -9638,7 +9652,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.297";
+const VERSION = "v0.9.298";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
