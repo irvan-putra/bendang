@@ -20,7 +20,12 @@ function meterCardBonus() {
   if ((G.fear || 0) >= 5) meterAdd("mD", 1);
   if ((G.greed || 0) >= 5) meterAdd("mO", 1);
 }
+// Memory: one mark for each documented year where a foreign power acts on the realm (1602, 1830,
+// 1901, 1942, 1958). The count follows the clock (design setting, Details).
+const MARK_YEARS = [1602, 1830, 1901, 1942, 1958];
+function markTick() { G.marks = MARK_YEARS.filter(y => G.t >= y).length; }
 function normalizeG() {
+  if (typeof G.marks !== "number") G.marks = 0;
   for (const k of ["mH", "mO", "mD", "fear", "greed"]) if (typeof G[k] !== "number") G[k] = 0;
   if (G.mon === undefined) G.mon = false;
   if (typeof G.biak !== "number") { G.biak = 0; G.biakT = 0; }
@@ -64,6 +69,7 @@ function statLim(k, n) {
 }
 function gateReason(o) {
   const g = o && o[2]; if (!g) return null;
+  if (g.fn) return g.fn();
   if (g.soft !== undefined) return null;
   if (g.any) {
     let ok = false; for (const k in g.any) if (Math.round(G[k] || 0) >= g.any[k]) ok = true;

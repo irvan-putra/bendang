@@ -34,7 +34,8 @@ function startGame(i) {
   G.boons = []; G.exp = null; G.lastCall = null; G.expCd = 0; G.slotTurn = null; G.evSeen = [];
   G.famPlan = false; G.famPlanOffered = false;
   G.policyCard = null;
-  G.mH = 0; G.mO = 0; G.mD = 0; G.fear = 0; G.greed = 0; G.mon = false; G.biak = 0; G.biakT = 0;
+  G.mH = 0; G.mO = 0; G.mD = 0; G.fear = 0; G.greed = 0; G.mon = false; G.marks = 0; G.ended = null;
+  G.endStage = null; G.biak = 0; G.biakT = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   UI.started();
 }

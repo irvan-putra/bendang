@@ -9470,7 +9470,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.274";
+const VERSION = "v0.9.275";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9526,6 +9526,7 @@ function meterLine() {
   const p = METERS.map(m => m[1] + " <strong>" + (G[m[0]] || 0) + "</strong>");
   p.push("Fear <strong>" + (G.fear || 0) + "</strong>");
   p.push("Greed <strong>" + (G.greed || 0) + "</strong>");
+  p.push("Memory <strong>" + (G.marks || 0) + "</strong>");
   return "<span>" + p.join(" &nbsp;·&nbsp; ") + "</span>";
 }
 function frontBars() {
@@ -9924,7 +9925,7 @@ function gameBar() {
    true) : "+" + f1(r[2]))) + "</span>").join(" &nbsp;");
     bar.appendChild(gl);
   }
-  if (G.cities.length) {
+  if (G.cities.length && !G.ended) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "primary";
   { const sz = stepNow(); b.textContent = sz.zoom ?
