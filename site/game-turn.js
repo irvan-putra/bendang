@@ -36,7 +36,9 @@ function endTurn() {
   !G.cities.some(c => c.name === L.name)) { const st = KINGDOMS[G.k].sites[L.name];
   G.cities.push({hex: (Array.isArray(st) ||
   st == null ? KINGDOMS[G.k].hex : st),
-   name: L.name, pop: 1}); G.exNote = (G.exNote ? G.exNote + " " : "") + L.text; }
+   name: L.name, pop: 1});
+  fogTown(G.cities[G.cities.length - 1].hex);
+  G.exNote = (G.exNote ? G.exNote + " " : "") + L.text; }
   for (const s of SHOCKS) if (t0 < s[0] &&
   G.t >= s[0] && !(G.seen || []).includes(s[1])) { (G.seen = G.seen ||
   []).push(s[1]); s[2](G); if (!s[3]) G.exNote = (G.exNote ?
@@ -130,6 +132,7 @@ function endTurn() {
    G.pressure + 1 + (G.hid.attn > 50 ? 0.5 : 0));
   if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
   lossTick(fed);
+  fogTick();
   if (G.era === "war") {
     G.happy = Math.max(0, G.happy - 0.5);
     G.warTurns += sn.step / 0.25;

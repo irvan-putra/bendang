@@ -48,6 +48,7 @@ function callPool() {
   const o = mine[0], seen = new Set();
   const add = (name, h) => {
     if (h < 0 || !HEXES[h] || seen.has(name) || name === G.lastCall) return;
+    if (fogActive() && !fogKnown(h)) return;
     if (mine.some(m => Math.hypot(HEXES[h][0] - m[0], HEXES[h][1] - m[1]) < 8)) return;
     seen.add(name);
     callList.push({name: name, hex: h,
@@ -79,6 +80,7 @@ function callOpts() {
       if (G.prod < need) { G.expCd = 2; return "Not enough production stockpiled for the " +
        "party (needs " + need + "). It can wait."; }
       G.prod -= need; G.lastCall = c.name;
+      fogRoute(pl.path); fogTown(c.hex);
       G.exp = {type: "trade", name: "a trading party to " + c.name, t0: G.t,
        dueT: G.t + pl.days / 365.25, pay: pl.pay, hypo: false,
        route: [[null, null]].concat(pl.path.slice(1).map(h => hexLL(h)))};
@@ -94,7 +96,8 @@ function expeditionState() {
   if (G.units.length) return "an expedition is already on its way";
   if (G.expCd > 0) return "the crews are resting (" + G.expCd + " turns)";
   if (!nextTarget() && !nextOffmap() && !(VOYAGES[KINGDOMS[G.k].name] || []).some(v => !v.doc) &&
-   !callPool().length) return "no site left to settle, no trade voyage on record and no " +
+   !callPool().length) return fogActive() && fogHidesTargets() ?
+   "No known place in reach" : "no site left to settle, no trade voyage on record and no " +
    "neighbor to call on";
   return "";
 }
@@ -114,6 +117,8 @@ function expeditionCard() {
   "12). It can wait.";
     const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
     G.units.push({hex: org.hex, target: settleT});
+    { const un = G.units[G.units.length - 1]; planUnit(un); fogRoute(un.path);
+      const sh = KINGDOMS[G.k].sites[settleT]; if (typeof sh === "number") fogTown(sh); }
     return "An expedition set out from " +
   org.name + " for " + settleT +
   ", a documented historical site.";
@@ -136,6 +141,7 @@ function expeditionCard() {
   }, {prod: 12}]);
   for (const v of voy.filter(v => !v.doc)) opts.push(["Encourage " + v.name + "", () => {
     const pay = voyagePay(v);
+    fogRouteLL(v.routes && v.routes[0] ? v.routes[0].pts : null);
     G.exp = {type: "trade", name: v.name,
    t0: G.t, dueT: G.t + v.days / 365.25,
    pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
@@ -210,10 +216,10 @@ function rollEvent() {
       if (rel !== "skip") {
         G.lastEv = G.turn;
         const nt = typeof rg.note === "function" ? rg.note() : rg.note;
-        if (nt || rel === "news") return {note: (rel === "news" ?
+        if (nt || rel === "news") { fogCardDone(rg.id); return {note: (rel === "news" ?
   "News arrives from afar - " : "") +
   (nt || (typeof rg.text === "function" ?
-  rg.text() : rg.text))};
+  rg.text() : rg.text))}; }
         return {choice: {
           cid: rg.id,
           text: typeof rg.text === "function" ? rg.text() : rg.text, kind: "diplomacy", hist: 0,
