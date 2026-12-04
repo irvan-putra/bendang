@@ -153,5 +153,15 @@ t("extra costs: the only documented (first) options charged are the seven tellin
   assert(run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).every(k => /^just/.test(k))"));
   assert.strictEqual(run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).length"), 7);
 });
+
+t("diplomacy: 18 of 25 plain-gain 'yes' options show a cost and take it; options with a loss are left alone", () => {
+  run("startGame(0); G.gold = 500; G.prod = 500");
+  const r = run("(() => { let n = 0, bad = []; DIPLO_CARDS.war.concat(DIPLO_CARDS.modern).forEach(d => { " +
+    "const ch = {choice: {opts: [[d.yes, () => 'ok', null]]}}; const g0 = G.gold, p0 = G.prod; " +
+    "diploCost(d, ch); const o = ch.choice.opts[0]; if (o[0] !== d.yes) { n++; o[1](); " +
+    "if (G.gold >= g0 && G.prod >= p0) bad.push(d.id); } G.gold = g0; G.prod = p0; }); " +
+    "return {n, bad}; })()");
+  assert.strictEqual(r.n, 18); assert.strictEqual(r.bad.length, 0, r.bad.join(","));
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
