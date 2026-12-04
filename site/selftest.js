@@ -137,6 +137,8 @@ function selfTest() {
       if (!c || !K2 || K2.nostart || c.opts.length !== 2 || !/\d money|strength|happy/.test(c.text +
    c.opts[0].label) || c.y < K2.year || (K2.end && c.y >= K2.end.y)) { out.ok = false;
    out.static.push({src: "rivals", issue: "bad conflict card", text: id}); } }
+    for (const c2 of REALM_CARDS) if (c2.opts.every(o => o.gate)) { out.ok = false;
+   out.static.push({src: "rivals", issue: "no open option", text: c2.id}); }
   } catch (e) { out.ok = false; out.static.push({src: "rivals",
    issue: "exception: " + (e && e.message), text: ""}); }
   // Fertility decline: towns above the eased cap shrink by one per decade mark, never below 2.
