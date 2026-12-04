@@ -246,7 +246,7 @@ function rollEvent() {
    sf = dg.soft, short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
     return {choice: {
       cid: dip.id,
-      text: dip.text, kind: "diplomacy", hist: 0,
+      text: typeof dip.text === "function" ? dip.text() : dip.text, kind: "diplomacy", hist: 0,
       opts: [
         [dip.yes + (short ? " (costs " +
   sf.c + " money more: " + STAT_NAME[sf.k] +
