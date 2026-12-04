@@ -257,9 +257,9 @@ function rollEvent() {
         [dip.yes + (short ? " (costs " +
   sf.c + " money more: " + STAT_NAME[sf.k] +
   " below " + statLim(sf.k,
-   sf.n) + ")" : ""), () => { G.happy = Math.min(100,
-   G.happy + (dip.happy || 0)); G.tech = Math.min(100,
-   G.tech + (dip.tech || 0)); G.gold = Math.max(0,
+   sf.n) + ")" : ""), () => { G.happy = Math.max(0, Math.min(100,
+   G.happy + (dip.happy || 0))); G.tech = Math.max(0, Math.min(100,
+   G.tech + (dip.tech || 0))); G.gold = Math.max(0,
    G.gold + (dip.gold || 0)); if (dip.seed) seedApply(dip.seed);
    if (dip.seedAny) seedApply(dip.seedAny);
    if (dip.yesFx) applyFx(dip.yesFx); if (short) { G.gold -= sf.c;
