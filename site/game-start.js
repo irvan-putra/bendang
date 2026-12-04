@@ -35,7 +35,7 @@ function startGame(i) {
   G.famPlan = false; G.famPlanOffered = false;
   G.policyCard = null;
   G.mH = 0; G.mO = 0; G.mD = 0; G.fear = 0; G.greed = 0; G.mon = false; G.marks = 0; G.ended = null;
-  G.endStage = null; G.biak = 0; G.biakT = 0;
+  G.tl = null; G.endStage = null; G.biak = 0; G.biakT = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
   G.fog = null; G.fogEnd = false; G.fogTier = 0; G.fogCoast = false;
   fogEnsure();

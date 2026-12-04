@@ -37,10 +37,61 @@ const ESTIMATE_OPTS = {"bal2012": [1], "hel2005": [0,
 function estMark(s) { const k = " A fictional story, not real history.",
    j = s.indexOf(k); return j >= 0 ? s.slice(0,
    j) + " (estimate)" + s.slice(j) : s + " (estimate)"; }
+// bendang detective tools (Irvan's picks, 4 Dec 2026). Deterministic, no dice. The numbers are
+// design settings, labeled estimates on Details: lens after a 5-choice documented streak,
+// lantern after 3 costly choices, compass after 3 different fronts; lantern gives +5 to the
+// thinnest front once per 10 years in the struggle; regroup gives the same +5, at most once per
+// 10 years after a lost round; a 10-year backstop after 1949 ends the struggle with talks.
+const TOOL_NEED = {lens: 5, lantern: 3, compass: 3}, TOOL_GAIN = 5, TOOL_REST = 10;
+const FRONT_NAME = {str: "military", tech: "diplomatic", happy: "home"};
+function kindOf(pend, label) {
+  if (/^(Let it (pass|wait)|Pass)\b/.test(label)) return "rest";
+  if (pend.kind) return pend.kind;
+  if (/talks|petition|^Sign|^Refuse|envoy/i.test(label)) return "diplomacy";
+  if (/Muster|Tear it up|guard|army/i.test(label)) return "military";
+  if (/Patronize|scholar/i.test(label)) return "learning";
+  if (/Buy|Back them|dues|Allow it|spice|trade/i.test(label)) return "economy";
+  return "people";
+}
+function toolSt() { return G.tl || (G.tl = {doc: 0, best: 0, hard: 0, fr: {}, used: {}, lantT: -1e9,
+  msg: null, lensOn: false}); }
+function weakFront() { let k = "str"; ["tech", "happy"].forEach(m => { if (G[m] < G[k]) k = m; });
+  return k; }
+function trackTools(pend, i, o) {
+  const T = toolSt(); T.msg = null; T.lensOn = false;
+  if (pend.hist != null && pend.hist >= 0) { T.doc = pend.hist === i ? T.doc + 1 : 0;
+    T.best = Math.max(T.best, T.doc); }
+  if (o[2] && Object.keys(o[2]).some(k => o[2][k] > 0)) T.hard++;
+  const kd = kindOf(pend, o[0]);
+  if (kd && kd !== "rest") T.fr[kd] = 1;
+}
+function toolHeld(n) { const T = toolSt();
+  return n === "lens" ? T.best >= TOOL_NEED.lens : n === "lantern" ? T.hard >= TOOL_NEED.lantern :
+  Object.keys(T.fr).length >= TOOL_NEED.compass; }
+function toolWhy(n) { const T = toolSt();
+  if (n === "lens") return !G.pending || G.pending.hist == null || G.pending.hist < 0 ?
+    "this card has no documented option" : T.used.lens === G.era ? "used this era" : "";
+  if (n === "compass") return T.used.compass === G.era ? "used this era" : "";
+  if (G.era !== "war" || !G.war) return "only in the struggle";
+  return G.t < T.lantT + TOOL_REST ? "rests until " + Math.ceil(T.lantT + TOOL_REST) : ""; }
+function toolUse(n) {
+  const why = toolHeld(n) && toolWhy(n); if (!toolHeld(n) || why) return false;
+  const T = toolSt(); let m;
+  if (n === "lens") { T.used.lens = G.era; T.lensOn = true;
+    m = "The lens marks the documented option."; }
+  else if (n === "compass") { T.used.compass = G.era;
+    m = G.era === "war" && G.war ? "The compass: the next round is on the " +
+    FRONT_NAME[["str", "tech", "happy"][(G.war.step + 1) % 3]] + " front." :
+    "The compass: the realm is thinnest on the " + FRONT_NAME[weakFront()] + " front."; }
+  else { const w = weakFront(); G[w] = Math.min(100, G[w] + TOOL_GAIN); T.lantT = G.t;
+    m = "The lantern lights the " + FRONT_NAME[w] + " front: +" + TOOL_GAIN + "."; }
+  T.msg = m; return true;
+}
 function choose(i) {
   const pend = G.pending, o = pend && pend.opts[i];
   if (!o || gateReason(o)) return false;
   const sf = softShort(o);
+  trackTools(pend, i, o);
   if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
   if (pend && !pend.exp && pend.hist != null &&
   pend.hist >= 0 && !(o[3] && o[3].noFate)) fateNudge(pend.hist === i ?

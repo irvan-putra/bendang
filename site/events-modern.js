@@ -491,6 +491,8 @@ MODERN_CARDS.push(
 // Invasion, Peaceful space, Settled terms and Maritime crossroads are Irvan's (3 Dec); the
 // Island garden and Fading thresholds and all ending texts except Invasion are design settings.
 const ENDING_TXT = {
+  talks: "After years of rounds that neither side could close, the envoys sit down and the " +
+  "realm's place is set at the table. The long game ends with a signature.",
   space: "The engines light at the equatorial yard, and the long ledger is closed unpaid. The " +
   "Republic looks up, and no one is asked to pay.",
   terms: "The Republic sits down and sets its own terms, in trade, in the councils of nations " +

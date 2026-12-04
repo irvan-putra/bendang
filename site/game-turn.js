@@ -137,7 +137,7 @@ function endTurn() {
   lossTick(fed);
   fogTick();
   if (G.era === "war") {
-    G.happy = Math.max(0, G.happy - 0.5);
+    if (G.loss && G.loss.lost && G.loss.lost.length) G.happy = Math.max(0, G.happy - 0.5);
     G.warTurns += sn.step / 0.25;
   }
   if (G.era === "war" && G.war && !G.war.sov && t0 < SOVEREIGNTY && G.t >= SOVEREIGNTY) {

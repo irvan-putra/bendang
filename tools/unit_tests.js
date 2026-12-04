@@ -87,5 +87,52 @@ t("merge handover: merged lines draw successor cards, unmerged lines do not", ()
   run("startGame(" + idxOf("Srivijaya") + "); G.t = 1600");
   assert.strictEqual(run("cardRealms(KINGDOMS[G.k]).length"), 1);
 });
+
+function warGame(r) { run("startGame(" + idxOf(r) + "); G.era = 'war'; G.t = 1946; G.war = {score: 0, step: 0, won: 0, lost: 0}; G.happy = 40; G.str = 30; G.tech = 50"); }
+t("tools: lens, lantern and compass are held only after the earned counts", () => {
+  run("startGame(0)");
+  assert(!run("toolHeld('lens') || toolHeld('lantern') || toolHeld('compass')"));
+  run("toolSt().best = 5; toolSt().hard = 3; toolSt().fr = {a: 1, b: 1, c: 1}");
+  assert(run("toolHeld('lens') && toolHeld('lantern') && toolHeld('compass')"));
+});
+t("tools: a documented streak counts and any other pick resets it", () => {
+  run("startGame(0)");
+  for (let i = 0; i < 3; i++) run("trackTools({hist: 0, kind: 'military'}, 0, ['x', () => 1])");
+  assert.strictEqual(run("toolSt().doc"), 3);
+  run("trackTools({hist: 0}, 1, ['x', () => 1, {gold: 2}])");
+  assert.strictEqual(run("toolSt().doc"), 0); assert.strictEqual(run("toolSt().best"), 3);
+  assert.strictEqual(run("toolSt().hard"), 1);
+});
+t("tools: lantern lifts the thinnest front by 5, only in the struggle, once per 10 years", () => {
+  warGame("Srivijaya"); run("toolSt().hard = 3");
+  assert.strictEqual(run("G.str + 0"), 30);
+  assert(run("toolUse('lantern')")); assert.strictEqual(run("G.str"), 35);
+  assert(!run("toolUse('lantern')"), "rests");
+  run("G.t += 10.1"); assert(run("toolUse('lantern')"));
+  run("startGame(0); toolSt().hard = 3"); assert(!run("toolUse('lantern')"), "not outside the struggle");
+});
+t("tools: lens marks once per era; compass names the next front; both deterministic", () => {
+  warGame("Kutai"); run("toolSt().best = 5; toolSt().fr = {a: 1, b: 1, c: 1}; G.pending = {hist: 0, opts: []}");
+  assert(run("toolUse('lens')") && run("toolSt().lensOn")); assert(!run("toolUse('lens')"));
+  assert(run("toolUse('compass')")); assert(/diplomatic/.test(run("toolSt().msg")));
+  assert(!run("toolUse('compass')"));
+});
+t("struggle: a lost round opens a regroup card, then rests 10 years", () => {
+  warGame("Medang"); run("G.war.regroup = true; G.lastEvT = -9; G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d => d.id)");
+  const o = run("(() => { const c = ((rollEvent() || {}).choice); return c ? c.opts.length : 0 })()");
+  assert.strictEqual(o, 2);
+});
+t("struggle: 10 years past 1949 with no win, the talks ending is offered and ends the game", () => {
+  let hit = 0;
+  for (const r of PLAY) { warGame(r); run("G.t = SOVEREIGNTY + 10.5; G.war.sov = true; G.lastEvT = -9; G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d => d.id)");
+    run("G.realmEnded = true; var __mc = modernCard; modernCard = () => null");
+    const c = run("(rollEvent() || {}).choice");
+    if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) { hit++; c.opts[0][1](); assert.strictEqual(run("G.ended"), "talks", r); } run("modernCard = __mc"); }
+  assert(hit >= 1, "no realm offered the talks card");
+});
+t("struggle: happiness falls in the struggle only once a town has been lost", () => {
+  warGame("Gowa"); run("lossState(); G.loss.lost = []"); const h = run("G.happy");
+  run("G.t = 1946.5; skipAhead()"); assert(run("G.happy") >= h - 0.01 || run("G.era") !== "war");
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
