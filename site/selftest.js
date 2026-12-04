@@ -131,7 +131,7 @@ function selfTest() {
     for (const [nm, w] of Object.entries(RIVAL_HEIGHT)) if (!(w[1] > w[0])) { out.ok = false;
    out.static.push({src: "rivals", issue: "bad height window", text: nm}); }
     for (const id of ["ba1343", "go1541", "go1621", "go1641", "te1575", "te1606", "ba1645",
-   "sr1025", "pa1527"]) {
+   "sr1025", "pa1527", "sr1275"]) {
       const c = REALM_CARDS.find(x => x.id === id),
         K2 = c && KINGDOMS.find(k => k.name === c.realm);
       if (!c || !K2 || K2.nostart || c.opts.length !== 2 || !/\d money|strength|happy/.test(c.text +
@@ -156,6 +156,19 @@ function selfTest() {
    out.static.push({src: "fertility", issue: "wording", text: G.exNote}); }
     G.fic = false;
   } catch (e) { out.ok = false; out.static.push({src: "fertility",
+   issue: "exception: " + (e && e.message), text: ""}); }
+  // Merge handover: a merged line draws the successors' cards.
+  try {
+    const want = [["Srivijaya", 1600, "Mataram Sultanate"], ["Srivijaya", 1530, "Demak"],
+   ["Pasai", 1530, "Aceh"]];
+    for (const [rn, t, must] of want) {
+      startGame(KINGDOMS.findIndex(k => k.name === rn)); G.succN = 0; G.t = t;
+      if (!cardRealms(KINGDOMS[G.k]).includes(must)) { out.ok = false;
+   out.static.push({src: "handover", issue: "missing successor", text: rn + " " + must}); } }
+    startGame(KINGDOMS.findIndex(k => k.name === "Srivijaya")); G.t = 1600;
+    if (cardRealms(KINGDOMS[G.k]).length !== 1) { out.ok = false;
+   out.static.push({src: "handover", issue: "unmerged line borrows cards", text: ""}); }
+  } catch (e) { out.ok = false; out.static.push({src: "handover",
    issue: "exception: " + (e && e.message), text: ""}); }
   // HYDE era pattern: every factor stays in its clamp, no hex is zero, the data is whole.
   try {

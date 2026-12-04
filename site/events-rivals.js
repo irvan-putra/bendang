@@ -161,3 +161,85 @@ REALM_CARDS.push(
   return "Envoys go to Sunda Kelapa (-2 money, +1 happy)."; }}
    ]}
 );
+// News of a documented clash between realms the player does not play (Irvan, 4 Dec 12:51:
+// "let's make the cards"): the clash itself runs on the record; the player's court answers it.
+// Cards for the playable realms alive in the window; costs and gains are design settings.
+function newsCard(id, y, w, text, a, b) {
+  for (const K2 of KINGDOMS) {
+    if (K2.nostart || K2.year > y || (K2.end && K2.end.y <= y)) continue;
+    REALM_CARDS.push({id: id + "-" + K2.name.split(" ")[0].toLowerCase(), realm: K2.name,
+      y: y, w: w, kind: "diplomacy", text: text, opts: [a, b]});
+  }
+}
+newsCard("nw1628", 1628, 10, "1628: word reaches the court that the Mataram Sultanate's army " +
+  "has besieged the Company's town of Batavia; the siege lasts into 1629. The court must decide " +
+  "what it means for the ships.",
+  {label: "Send an envoy to Batavia to learn the terms of trade (-2 money, +1 tech)",
+   gate: {gold: 2}, run: () => { G.gold = Math.max(0, G.gold - 2); G.tech += 1;
+  return "An envoy goes to Batavia (-2 money, +1 tech)."; }},
+  {label: "Keep the ships out of the Java Sea this season (-1 money, +1 happy)",
+   gate: {gold: 1}, run: () => { G.gold = Math.max(0, G.gold - 1);
+   G.happy = Math.min(100, G.happy + 1);
+  return "The ships stay out of the Java Sea (-1 money, +1 happy)."; }});
+newsCard("nw1629", 1629, 10, "1629: word reaches the court that Aceh's great fleet has laid " +
+  "siege to Portuguese Malacca from June to December and been turned back. The court must " +
+  "decide how to read the straits.",
+  {label: "Send an envoy to Aceh's court to hear its plans (-2 money, +1 tech)",
+   gate: {gold: 2}, run: () => { G.gold = Math.max(0, G.gold - 2); G.tech += 1;
+  return "An envoy goes to Aceh's court (-2 money, +1 tech)."; }},
+  {label: "Trade quietly with both sides of the straits (+2 money, -1 strength)",
+   run: () => { G.gold += 2; G.str = Math.max(0, G.str - 1);
+  return "The court trades quietly with both sides (+2 money, -1 strength)."; }});
+REALM_CARDS.push(
+  {id: "sr1275", realm: "Srivijaya", y: 1275, w: 15, kind: "diplomacy",
+   text: "1275: Kertanegara of Singhasari sends the Pamalayu expedition across the strait " +
+  "toward Melayu. The court must decide how to receive it.",
+   opts: [
+    {label: "Send gifts and envoys to meet the expedition (-3 money, +2 happy)",
+   gate: {gold: 3}, run: () => { G.gold = Math.max(0, G.gold - 3);
+   G.happy = Math.min(100, G.happy + 2);
+  return "Gifts and envoys go to meet it (-3 money, +2 happy)."; }},
+    {label: "Strengthen the harbor at Melayu (-3 money, +2 strength)",
+   gate: {gold: 3}, run: () => { G.gold = Math.max(0, G.gold - 3);
+   G.str = Math.min(100, G.str + 2);
+  return "The harbor at Melayu is strengthened (-3 money, +2 strength)."; }}
+   ]}
+);
+// Successors' own cards, reached through the merge handover (cardRealms): Pasai's line becomes
+// Aceh in 1524; Srivijaya's becomes Majapahit in 1377 and passes Demak, Pajang and the
+// Mataram Sultanate. Singhasari has no line that merges into it, so it has none.
+REALM_CARDS.push(
+  {id: "ac1629", realm: "Aceh", y: 1629, w: 10, kind: "diplomacy",
+   text: "1629: Aceh's great fleet is ready to lay siege to Portuguese Malacca, from June to " +
+  "December. The court must decide how hard to press it.",
+   opts: [
+    {label: "Press the siege through the monsoon (-3 money, +2 strength)", gate: {gold: 3},
+   run: () => { G.gold = Math.max(0, G.gold - 3); G.str = Math.min(100, G.str + 2);
+  return "The siege is pressed through the monsoon (-3 money, +2 strength)."; }},
+    {label: "Break off and keep the fleet in the roads (-1 money, +1 happy)", gate: {gold: 1},
+   run: () => { G.gold = Math.max(0, G.gold - 1); G.happy = Math.min(100, G.happy + 1);
+  return "The fleet stays in the roads (-1 money, +1 happy)."; }}
+   ]},
+  {id: "ms1628", realm: "Mataram Sultanate", y: 1628, w: 10, kind: "diplomacy",
+   text: "1628: Sultan Agung sends the army against Batavia, the Company's town; the campaign " +
+  "runs into 1629. The court must decide how to send it.",
+   opts: [
+    {label: "Send the army by land and sea (-3 money, +2 strength)", gate: {gold: 3},
+   run: () => { G.gold = Math.max(0, G.gold - 3); G.str = Math.min(100, G.str + 2);
+  return "The army goes by land and sea (-3 money, +2 strength)."; }},
+    {label: "Keep the army home and send envoys (-1 money, +1 happy)", gate: {gold: 1},
+   run: () => { G.gold = Math.max(0, G.gold - 1); G.happy = Math.min(100, G.happy + 1);
+  return "Envoys go to Batavia instead (-1 money, +1 happy)."; }}
+   ]},
+  {id: "de1521", realm: "Demak", y: 1521, w: 12, kind: "diplomacy",
+   text: "In 1521 Demak's fleet under Pati Unus sailed against the Portuguese at Malacca. The " +
+  "court must decide how to follow it.",
+   opts: [
+    {label: "Fit out a second fleet for the strait (-3 money, +2 strength)", gate: {gold: 3},
+   run: () => { G.gold = Math.max(0, G.gold - 3); G.str = Math.min(100, G.str + 2);
+  return "A second fleet is fitted out (-3 money, +2 strength)."; }},
+    {label: "Turn to the Java ports and their trade (+2 money, -1 strength)",
+   run: () => { G.gold += 2; G.str = Math.max(0, G.str - 1);
+  return "The court turns to the Java ports (+2 money, -1 strength)."; }}
+   ]}
+);

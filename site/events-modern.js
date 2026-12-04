@@ -1,8 +1,25 @@
 // bendang rules core: events, modern deck: modern-era cards and their serving. Pure move, no
 // behavior change.
+// After a documented merge the player's line carries on under the successor's name (Irvan,
+// 4 Dec 12:52: the merge hands over the successor's card pool from the merge year), and on
+// down the successor chain as its own documented merges pass (Majapahit, Demak, Pajang,
+// Mataram Sultanate).
+function cardRealms(K) {
+  const names = [K.name];
+  if (G.succN != null && G.succN >= 0) {
+    let nm = ((K.succ || [])[G.succN] || {}).name;
+    while (nm && !names.includes(nm)) {
+      names.push(nm);
+      const K2 = KINGDOMS.find(k => k.name === nm), nx = K2 && K2.succ && K2.succ[0];
+      nm = nx && nx.y <= G.t ? nx.name : null;
+    }
+  }
+  return names;
+}
 function realmCard(K) {
   if (G.era === "war" || G.era === "modern") return null;
-  const c = REALM_CARDS.find(c => c.realm === K.name &&
+  const pool = cardRealms(K);
+  const c = REALM_CARDS.find(c => pool.includes(c.realm) &&
   G.t >= c.y && G.t < c.y + (c.w ||
   40) && !(G.dipDone || []).includes(c.id));
   if (!c) return null;
