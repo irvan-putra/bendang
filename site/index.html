@@ -9652,7 +9652,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.309";
+const VERSION = "v0.9.310";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9705,23 +9705,37 @@ function fateLine() {
 }
 // The five named eras (display only, design settings on Details): the name follows the clock year,
 // and a realm that belongs to a later era starts in it (by realm, Irvan 4 Dec).
-const ERAS = ["Early kingdoms", "Classical empires", "Sultanates", "Colonial",
-  "Independence and modern"];
+const ERAS = ["Early", "Classical", "Sultanates", "Trading-Company Age", "Cultivation Age",
+  "Awakening Age", "Independence Era", "Reform Era", "Unwritten Era"];
+const ERA_NOTES = ["Rice, shipping lanes and the first kingdoms.",
+  "Great inland and island kingdoms trade across the archipelago.",
+  "Port sultanates rise along the spice routes.",
+  "Foreign trading companies set the terms of the coast.",
+  "Export crops reshape the land. The Cultivation System of 1830 is the marker.",
+  "Schools, railways and the first national organisations. " +
+  "The Ethical Policy of 1901 is the marker.",
+  "Independence is won and the nation is built.",
+  "Elections, regional autonomy and open markets.",
+  "Fictional story, not real history."];
 const ERA_REALM = {"Singhasari": 1, "Majapahit": 1, "Pasai": 2, "Demak": 2, "Pajang": 2,
   "Mataram Sultanate": 2, "Aceh": 2, "Banten": 2, "Gowa": 2, "Ternate & Tidore": 2,
   "Raja Ampat": 2};
 function eraIdx(rn, y) {
-  if (G.era === "war" || G.era === "modern") return 4;
-  let i = y < 1200 ? 0 : y < 1527 ? 1 : y < 1602 ? 2 : 3;
+  if (G.era === "modern") return G.fic ? 8 : y < 1999 ? 6 : 7;
+  if (G.era === "war") return y < 1945.62 ? 5 : 6;
+  let i = y < 1200 ? 0 : y < 1527 ? 1 : y < 1602 ? 2 : y < 1830 ? 3 : y < 1901 ? 4 : 5;
   const b = ERA_REALM[rn];
   if (b != null) i = b === 2 && y >= 1602 && y < 1700 ? 2 : Math.max(i, b);
   return i;
 }
 function eraLadder(i) {
   return "<span style=\"display:flex;flex-wrap:wrap;gap:2px 8px;width:100%;font-size:11px;" +
-    "line-height:1.5\">" + ERAS.map((n, k) => "<span style=\"" + (k === i ?
+    "line-height:1.5\" title=\"" + ERA_NOTES[i] + "\">" + ERAS.map((n, k) =>
+    "<span style=\"" + (k === i ?
     "font-weight:700;color:#1f4d3f;background:#e3efe8;border-radius:8px;padding:0 6px" : k < i ?
-    "color:#7d8a85" : "color:#aab2ae") + "\">" + n + "</span>").join("") + "</span>";
+    "color:#7d8a85" : "color:#aab2ae") + "\">" + n + "</span>").join("") +
+    "</span><span style=\"width:100%;font-size:10px;color:#7d8a85;line-height:1.3\">" +
+    ERA_NOTES[i] + "</span>";
 }
 function meterLine() {
   if (!G.mon) return "";
@@ -10019,9 +10033,8 @@ function gameBar() {
   const eraNow = eraIdx(rname, gameYear(G.turn));
   headLine = "<strong style=\"font-size:1.05em\">" +
   rname + "</strong> · " + yearBand(gameYear(G.turn)) +
-  (eraNow < 4 ? " · " + ERAS[eraNow] : war ?
-  " · independence struggle" : G.era === "modern" ?
-  G.fic ? " · fictional era" : " · modern era" : "") + (G.alt ?
+  " · " + ERAS[eraNow] + (G.fic ? " · fictional" : war && eraNow === 6 ?
+  " · independence struggle" : "") + (G.alt ?
   " · " + ic("alt",
    "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
