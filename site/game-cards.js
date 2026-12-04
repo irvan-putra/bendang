@@ -191,7 +191,7 @@ function resistCard() {
    () => fx("help",
    G.gold >= 0 ? " You send supplies and shelter for the people affected (-" +
   RESIST_FX.help.cost + " money)." : "")],
-      ["Encourage talks and petitions", () => fx("talk")],
+      costOpt("Encourage talks and petitions", () => fx("talk"), ["gold", 1]),
       ["Keep the supplies for your own granaries", () => fx("pass")]
     ]
   }};

@@ -224,6 +224,11 @@ function rollEvent() {
           cid: rg.id,
           text: typeof rg.text === "function" ? rg.text() : rg.text, kind: "diplomacy", hist: 0,
           opts: [
+            INLINE_COST[rg.id] ? costOpt(rg.yes, () => { G.happy = Math.min(100,
+   Math.max(0,
+   G.happy + (rg.happy || 0)));
+  return typeof rg.result === "function" ?
+  rg.result() : rg.result; }, INLINE_COST[rg.id]) :
             [rg.yes, () => { G.happy = Math.min(100,
    Math.max(0,
    G.happy + (rg.happy || 0)));
