@@ -1,5 +1,6 @@
 // bendang rules core: game flow, turn loop: endTurn. Pure move, no behavior change.
 function endTurn() {
+  markTick();
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
   const y = yields();
   // In the day-by-day windows a turn is a day, so it earns and costs a day's share (f) of a

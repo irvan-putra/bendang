@@ -535,6 +535,7 @@ function rollEvent() {
   return typeof pick === "function" ? {note: pick()} : pick;
 }
 function skipAhead() {
+  if (G.ended) return;
   if (G.bOpen) G.budgetSet = true;
   G.bOpen = false;
   const grew = new Map(); let notes = []; G.shifts = [];

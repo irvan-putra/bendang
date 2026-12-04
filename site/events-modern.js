@@ -465,6 +465,73 @@ MODERN_CARDS.push(
   biakDone(3); return introPick({mO: -1}, 0, 2, 0, 0, "The ship is held at the pad"); }}]}
 );
 
+// Endings at 2100 (fictional story, not real history). The player picks among the endings whose
+// gates are open; closed ones say why. Fading shows only when nothing else is open. Gates for
+// Invasion, Peaceful space, Settled terms and Maritime crossroads are Irvan's (3 Dec); the
+// Island garden and Fading thresholds and all ending texts except Invasion are design settings.
+const ENDING_TXT = {
+  space: "The engines light at the equatorial yard, and the long ledger is closed unpaid. The " +
+  "Republic looks up, and no one is asked to pay.",
+  terms: "The Republic sits down and sets its own terms, in trade, in the councils of nations " +
+  "and among its neighbors. The long game ends with a signature.",
+  sea: "The harbors stay open and the ships keep coming. The Republic ends the long game as a " +
+  "crossroads of the seas, as it began.",
+  garden: "The harbors are quiet, but the villages are fed and content. The long game ends in a " +
+  "garden at the edge of the sea.",
+  fade: "The harbors empty, the Treasury runs thin and the villages thin out with it. The long " +
+  "game fades, without a bang.",
+  invade: "The Reserve moves. In the last year of the long game the depots open and the " +
+  "Republic's ships put out to sea against the foreign powers. The ledger the unknown factor " +
+  "has carried since the first deliveries is called due. Whether it ends in victory or ruin is " +
+  "not told here, only that the nation chose it."
+};
+function endGate(rules) {
+  return {fn: () => { for (const [name, get, min, max] of rules) { const v = get();
+    if (min !== undefined && v < min) return "Not available: " + name + " below " + min;
+    if (max !== undefined && v > max) return "Not available: " + name + " above " + max; }
+  return null; }};
+}
+const gH = () => G.mH || 0, gO = () => G.mO || 0, gD = () => G.mD || 0, gF = () => G.fear || 0,
+  gG = () => G.greed || 0, gM = () => G.marks || 0;
+const END_GATES = {
+  invade: endGate([["Depots", gD, 7], ["Fear", gF, 5], ["Memory", gM, 5]]),
+  space: endGate([["Orbit", gO, 8], ["Depots", gD, undefined, 2], ["Greed", gG, 5]]),
+  terms: endGate([["Harbors", gH, 6], ["Memory", gM, 3]]),
+  sea: endGate([["Harbors", gH, 4]]),
+  garden: endGate([["Harbors", gH, undefined, 3], ["Happy", () => Math.round(G.happy), 50],
+   ["Food", () => Math.round(G.food), 3]])
+};
+function endingOpen(k) { return !END_GATES[k].fn(); }
+function endStats() {
+  return "Harbors " + gH() + ", Orbit " + gO() + ", Depots " + gD() + ", Fear " + gF() +
+  ", Greed " + gG() + ", Memory " + gM() + ", Treasury " + Math.round(G.gold) + ".";
+}
+function finishEnding(k, extra) { G.ended = k; G.endStage = null;
+  return (extra || "") + ENDING_TXT[k] + FIC_END + " The long game ends here."; }
+function endingOpts() {
+  const any = ["invade", "space", "terms", "sea", "garden"].some(endingOpen);
+  if (!any) return [{label: "Let the long game fade", run: () => finishEnding("fade")}];
+  return [
+    {label: "Let the Reserve move", gate: END_GATES.invade, run: () => {
+  G.endStage = "invade"; return "The depots wait for a word." + FIC_END; }},
+    {label: "Light the engines", gate: END_GATES.space, run: () => finishEnding("space")},
+    {label: "Settle the terms", gate: END_GATES.terms, run: () => finishEnding("terms")},
+    {label: "Keep the crossroads open", gate: END_GATES.sea, run: () => finishEnding("sea")},
+    {label: "Tend the garden", gate: END_GATES.garden, run: () => finishEnding("garden")}
+  ];
+}
+MODERN_CARDS.push(
+  {id: "end2100", era: "modern", y: 2100, w: 200, cond: () => G.fic && G.endStage !== "invade",
+   text: () => ficYear(2100) + " The long game ends. " + endStats() + " Choose how it ends." +
+  FIC_END, opts: endingOpts},
+  {id: "endInvade", era: "modern", y: 2100, w: 200, cond: () => G.fic && G.endStage === "invade",
+   text: () => FIC_END.trim() + " " + ENDING_TXT.invade, opts: () => [
+    {label: "Open the depots", run: () => finishEnding("invade", "The depots open. ")},
+    {label: "Close the ledger", run: () => { G.endStage = null;
+  G.dipDone = (G.dipDone || []).filter(x => x !== "end2100" && x !== "endInvade");
+  return "The ledger stays closed for now." + FIC_END; }}]}
+);
+
 function modernCard(jt0) {
   if (G.era !== "war" && G.era !== "modern") return null;
   const K = KINGDOMS[G.k];
