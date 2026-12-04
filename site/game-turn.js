@@ -107,6 +107,7 @@ function endTurn() {
   nxt.mid)) { G.succN = ni; G.exNote = (G.exNote ?
   G.exNote + " " : "") + nxt.text;
   } }
+  fertilityStep();
   G.turn++;
   { const bs = budgetShift(); if (bs) (G.shifts = G.shifts || []).push(bs); }
   const H = G.hid;

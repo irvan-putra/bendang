@@ -23,6 +23,7 @@ function capOf(c) {
   if (c.hex == null) return 6;
   let cap = CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
   cap *= eraPop(c) * depopNow();
+  if (G.fic && G.t >= DEPOP_FROM && c.peak) cap = Math.min(cap, fertilityCap(c));
   for (const bo of G.boons) { if (bo === "Terraced fields") cap += 4;
   else if (bo === "Irrigated rice fields") cap += 6;
   }
