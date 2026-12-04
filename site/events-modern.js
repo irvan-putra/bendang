@@ -497,9 +497,9 @@ const gH = () => G.mH || 0, gO = () => G.mO || 0, gD = () => G.mD || 0, gF = () 
 // close, and Fading is what is left (design setting, Irvan 4 Dec: LGTM).
 const FLOOR = [["Happy", () => Math.round(G.happy), 30], ["Food", () => Math.round(G.food), 1]];
 const END_GATES = {
-  invade: endGate([["Depots", gD, 7], ["Fear", gF, 5], ["Memory", gM, 5]]),
+  invade: endGate([["Depots", gD, 7], ["Fear", gF, 5], ["Ledger", gM, 5]]),
   space: endGate([["Orbit", gO, 8], ["Depots", gD, undefined, 2], ["Greed", gG, 5], ...FLOOR]),
-  terms: endGate([["Harbors", gH, 6], ["Memory", gM, 3], ...FLOOR]),
+  terms: endGate([["Harbors", gH, 6], ["Ledger", gM, 3], ...FLOOR]),
   sea: endGate([["Harbors", gH, 4], ...FLOOR]),
   garden: endGate([["Harbors", gH, undefined, 3], ["Happy", () => Math.round(G.happy), 50],
    ["Food", () => Math.round(G.food), 3]])
@@ -507,7 +507,7 @@ const END_GATES = {
 function endingOpen(k) { return !END_GATES[k].fn(); }
 function endStats() {
   return "Harbors " + gH() + ", Orbit " + gO() + ", Depots " + gD() + ", Fear " + gF() +
-  ", Greed " + gG() + ", Memory " + gM() + ", Treasury " + Math.round(G.gold) + " money.";
+  ", Greed " + gG() + ", Ledger " + gM() + ", Treasury " + Math.round(G.gold) + " money.";
 }
 function finishEnding(k, extra) { G.ended = k; G.endStage = null;
   return (extra || "") + ENDING_TXT[k] + FIC_END + " The long game ends here."; }
