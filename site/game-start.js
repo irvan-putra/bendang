@@ -37,6 +37,9 @@ function startGame(i) {
   G.mH = 0; G.mO = 0; G.mD = 0; G.fear = 0; G.greed = 0; G.mon = false; G.marks = 0; G.ended = null;
   G.endStage = null; G.biak = 0; G.biakT = 0;
   G.pressure = 0; G.unrest = 0; G.war = null; G.warTurns = 0; G.support = 40;
+  G.fog = null; G.fogEnd = false; G.fogTier = 0; G.fogCoast = false;
+  fogEnsure();
+  for (const c of G.cities) if (c.hex != null) fogTown(c.hex);
   UI.started();
 }
 function saveGame() {
@@ -78,6 +81,7 @@ function foundCity(u) {
     }
   }
   G.cities.push({hex: u.hex, name: u.target, pop: 1});
+  if (u.hex != null) fogTown(u.hex);
   G.units.splice(G.units.indexOf(u), 1);
   G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"),
    pts: (u.path && u.path.length > 1) ? u.path.map(h => [HEXES[h][0],

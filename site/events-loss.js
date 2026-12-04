@@ -73,6 +73,7 @@ function lossBackCard(b) {
     G.gold = Math.max(0, G.gold - 6); L.back = null;
     (L.calm = L.calm || {})[b.cause] = G.turn + LOSS_CALM;
     G.cities.push({hex: b.hex, name: b.name, pop: b.pop});
+    fogTown(b.hex);
     return b.name + " returns to the realm (-6 money, +1 town)."; }, {gold: 6}],
   ["Let it go (+1 happy)", () => { L.back = null; G.happy = Math.min(100, G.happy + 1);
     return b.name + " is let go for good (+1 happy)."; }]];

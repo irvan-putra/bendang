@@ -130,6 +130,9 @@ body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;
   cursor:pointer;margin-left:8px">Download diagnostics</button>
 <button id="zfeel" title="Turn the soft sounds and vibration on or off"
   style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
+  border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px"></button>
+<button id="zfog" title="Turn the fog of war on or off"
+  style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
   border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px"></button></p>
 </main>
 <script>
@@ -181,6 +184,7 @@ document.addEventListener("click", async (event) => {
 <script src="events-modern.js"></script>
 <script src="events-serve.js"></script>
 <script src="events-loss.js"></script>
+<script src="events-fog.js"></script>
 <script src="selftest.js"></script>
 <script src="events-choose.js"></script>
 <script>
@@ -8326,6 +8330,43 @@ for (const rings of HEXOUTLINES) {
 }
 outlineLayer.style.display = "none";
 svg.appendChild(outlineLayer);
+// Fog of war: one dark hex per Unknown hex over the terrain (events-fog.js owns the state).
+const fogLayer = document.createElementNS(svgNS, "g");
+fogLayer.setAttribute("pointer-events", "none");
+fogLayer.style.display = "none";
+svg.appendChild(fogLayer);
+let fogEls = null, fogSeenVer = -1;
+const MARKHX = [];
+function fogPaint() {
+  if (typeof fogActive !== "function" || !fogActive() || view !== "terrain") {
+    fogLayer.style.display = "none"; return;
+  }
+  fogEnsure();
+  if (!fogEls) {
+    fogEls = [];
+    for (let i = 0; i < HEXES.length; i++) {
+      const u = document.createElementNS(svgNS, "use");
+      u.setAttribute("href", "#hexcell");
+      u.setAttribute("x", HEXES[i][0]); u.setAttribute("y", HEXES[i][1]);
+      u.style.fill = "#2e3a36";
+      fogLayer.appendChild(u); fogEls.push(u);
+    }
+  }
+  fogLayer.style.display = "";
+  if (fogSeenVer === fogVer) return;
+  fogSeenVer = fogVer;
+  for (let i = 0; i < HEXES.length; i++)
+    fogEls[i].style.display = G.fog.charAt(i) === "0" ? "" : "none";
+}
+function fogProvUnknown() {
+  const s = new Set();
+  if (typeof fogActive === "function" && fogActive()) {
+    fogEnsure();
+    for (let i = 0; i < HEXES.length; i++)
+      if (G.fog.charAt(i) === "0") s.add(provNames[HEXES[i][2]]);
+  }
+  return s;
+}
 document.getElementById("map").appendChild(svg);
 const mapBox = document.getElementById("map");
 const zoomCtl = document.createElement("div");
@@ -8468,11 +8509,15 @@ function colorFor(key, v) {
 
 function paint() {
   if (view === "prov") {
+    const fu = fogProvUnknown();
     for (const [name, el] of Object.entries(byName)) {
-      el.style.fill = colorFor(lens, DATA[name][lens]);
+      if (fu.has(name)) { el.style.fill = "none"; el.style.stroke = "#8b9794";
+        el.style.strokeWidth = "1"; }
+      else { el.style.fill = colorFor(lens, DATA[name][lens]); el.style.stroke = ""; }
     }
   } else if (view === "terrain") {
-    for (const u of hexEls) u.style.fill = TCOLOR[TERRAIN.charCodeAt(+u.dataset.i) - 97];
+    for (const u of hexEls) { u.style.fill = TCOLOR[TERRAIN.charCodeAt(+u.dataset.i) - 97];
+      u.style.stroke = ""; }
     { const _lg = document.getElementById("legend"); if (_lg) _lg.innerHTML =
   "<strong style='width:100%'>Terrain (25 km hex; elevation: " +
   "Mapzen/AWS terrarium tiles, SRTM-derived; land cover: ESA " +
@@ -8493,8 +8538,13 @@ function paint() {
   "data (2021) processed by ESA WorldCover consortium.</span>"; }
     return;
   } else {
+    const fa = typeof fogActive === "function" && fogActive();
+    if (fa) fogEnsure();
     for (const u of hexEls) {
-      u.style.fill = colorFor(lens, DATA[provNames[u.dataset.prov]][lens]);
+      if (fa && G.fog.charAt(+u.dataset.i) === "0") { u.style.fill = "none";
+        u.style.stroke = "#8b9794"; u.style.strokeWidth = "0.8"; }
+      else { u.style.fill = colorFor(lens, DATA[provNames[u.dataset.prov]][lens]);
+        u.style.stroke = ""; }
     }
   }
   const L = LENSES[lens];
@@ -8532,6 +8582,7 @@ function applyView() {
   riverLayer.style.display = view !== "prov" ? "" : "none";
   outlineLayer.style.display = view !== "prov" ? "" : "none";
   paint();
+  fogPaint();
 }
 applyView();
 
@@ -9228,6 +9279,7 @@ function drawLayers() {
 function drawGame() {
   gameLayer.innerHTML = "";
   moveOpts = [];
+  fogPaint();
   drawStart();
   if (!G.on) return;
   drawLayers();
@@ -9250,8 +9302,13 @@ function drawGame() {
   "px"; lb.style.fontWeight = "700";
   gameLayer.appendChild(lb); }
   }
-  for (const m of MARKS) {
+  for (let mi = 0; mi < MARKS.length; mi++) { const m = MARKS[mi];
     if (G.t < m[2]) continue;
+    if (typeof fogActive === "function" && fogActive()) {
+      const mh = MARKHX[mi] === undefined ?
+        (MARKHX[mi] = fogHexAt(ll2xy(m[1][0], m[1][1]))) : MARKHX[mi];
+      if (mh >= 0 && G.fog.charAt(mh) !== "2") continue;
+    }
     const [x, y] = ll2xy(m[1][0], m[1][1]);
     const d = hexDot(x, y, cr * 0.7, "none");
     d.setAttribute("stroke", "#202b29"); d.setAttribute("stroke-width", 1.2 * uw);
@@ -9279,6 +9336,10 @@ function drawGame() {
       const site = K.sites[nm];
       if (site == null || G.cities.some(c => c.name === nm)) continue;
       const hx = Array.isArray(site) ? -1 : site;
+      if (typeof fogActive === "function" && fogActive()) {
+        const fh = hx >= 0 ? hx : fogHexAt(ll2xy(site[0], site[1]));
+        if (fh >= 0 && G.fog.charAt(fh) !== "2") continue;
+      }
       const [x, y] = Array.isArray(site) ? ll2xy(site[0], site[1]) : [HEXES[hx][0], HEXES[hx][1]];
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", r);
@@ -9475,7 +9536,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.281";
+const VERSION = "v0.9.282";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9970,6 +10031,10 @@ document.getElementById("zend").addEventListener("click", endGame);
 { const zf = document.getElementById("zfeel");
   const paint = () => { zf.textContent = feel.isOn() ? "Sound on" : "Sound off"; };
   zf.addEventListener("click", () => { feel.set(!feel.isOn()); paint(); }); paint(); }
+{ const zb = document.getElementById("zfog");
+  const zpaint = () => { zb.textContent = fogOn() ? "Fog on" : "Fog off"; };
+  zb.addEventListener("click", () => { fogSet(!fogOn()); zpaint();
+    applyView(); if (G.on) drawGame(); }); zpaint(); }
 function downloadSave() {
   saveGame();
   const blob = new Blob([JSON.stringify(G)], {type: "application/json"});

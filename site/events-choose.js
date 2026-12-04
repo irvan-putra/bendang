@@ -47,6 +47,7 @@ function choose(i) {
   FATE_FX.follow : FATE_FX.deviate,
    "A decision off the documented course");
   G.note = o[1]();
+  if (pend.cid) fogCardDone(pend.cid);
   if (G.mon && pend.cid !== "intro1950") meterCardBonus();
   if (G.fic && /^term/.test(pend.cid || "")) { const tl = depotsToll(), fk0 = " A fictional story";
     const j0 = G.note.indexOf(fk0); if (tl) G.note = j0 >= 0 ? G.note.slice(0, j0) + tl +

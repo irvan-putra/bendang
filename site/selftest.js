@@ -39,6 +39,9 @@ function selfTest() {
     const rec = {realm: k.name, start: k.year, ok: true, issues: []};
     try {
       startGame(i);
+      fogEnsure();
+      if (G.cities[0].hex != null && !fogKnown(G.cities[0].hex)) { rec.ok = false;
+  rec.issues.push("fog: the first town is not Known"); }
       const seenBefore = {};
       let n = 0, guard = 0;
       while (G.on && !G.realmEnded && G.t < 2027 && n < 3000) {
@@ -67,6 +70,8 @@ function selfTest() {
         if (G.policyCard) { G.policyCard = null; G.pending = null; }
       }
       rec.turns = n; rec.endT = +G.t.toFixed(2);
+      if (!G.fogEnd) { rec.ok = false;
+  rec.issues.push("fog: never lifted by " + G.t.toFixed(2)); }
       if (G.on && !G.realmEnded &&
   !(G.t >= 2026)) { rec.ok = false;
   rec.issues.push("stopped at " +
