@@ -152,6 +152,7 @@ document.addEventListener("click", async (event) => {
 </script>
 <script src="data-terrain.js"></script>
 <script src="data-hexes.js"></script>
+<script src="data-hyde.js"></script>
 <script src="data-map.js"></script>
 <script src="data-rivers.js"></script>
 <script src="data-rail.js"></script>
@@ -186,6 +187,7 @@ document.addEventListener("click", async (event) => {
 <script src="events-loss.js"></script>
 <script src="events-conquest.js"></script>
 <script src="events-rivals.js"></script>
+<script src="sim-era.js"></script>
 <script src="events-fog.js"></script>
 <script src="selftest.js"></script>
 <script src="events-choose.js"></script>
@@ -9583,7 +9585,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.284";
+const VERSION = "v0.9.285";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +

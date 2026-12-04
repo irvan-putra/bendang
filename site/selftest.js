@@ -118,6 +118,27 @@ function selfTest() {
     }
   } catch (e) { out.ok = false; out.static.push({src: "rivals",
    issue: "exception: " + (e && e.message), text: ""}); }
+  // HYDE era pattern: every factor stays in its clamp, no hex is zero, the data is whole.
+  try {
+    if (HYDE_CROP.length !== HYDE_Y.length || HYDE_POP.length !== HYDE_Y.length ||
+   HYDE_GRAZ.length !== HYDE_Y.length) { out.ok = false;
+   out.static.push({src: "hyde", issue: "table size", text: ""}); }
+    for (const tab of [HYDE_CROP, HYDE_POP, HYDE_GRAZ]) for (const row of tab) {
+      if (row.length !== HEXES.length) { out.ok = false;
+   out.static.push({src: "hyde", issue: "row length", text: row.length + ""}); } }
+    for (const t of [500, 700, 850, 1300, 1650, 1950, 2020, 2060]) {
+     for (let h = 0; h < HEXES.length; h += 7) {
+      for (const tab of [HYDE_CROP, HYDE_POP, HYDE_GRAZ]) { const f = hydeAt(tab, h, t);
+        if (!(f >= HYDE_LO - 1e-9 && f <= HYDE_HI + 1e-9 && f > 0)) { out.ok = false;
+   out.static.push({src: "hyde", issue: "factor out of range",
+   text: t + " " + h + " " + f}); } } } }
+    G.fic = true; G.t = 2100; if (!(depopNow() >= DEPOP_FLOOR - 1e-9 && depopNow() < 1)) {
+      out.ok = false; out.static.push({src: "hyde", issue: "depop", text: depopNow() + ""}); }
+    G.t = 2030; if (depopNow() !== 1) { out.ok = false;
+   out.static.push({src: "hyde", issue: "plateau", text: depopNow() + ""}); }
+    G.fic = false;
+  } catch (e) { out.ok = false; out.static.push({src: "hyde",
+   issue: "exception: " + (e && e.message), text: ""}); }
   try { endGame(); } catch (_) {}
   out.ok = out.static.length === 0 && out.dynamic.every(r => r.ok);
   return out;
