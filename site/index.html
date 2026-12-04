@@ -8583,7 +8583,7 @@ if (EMBED) {
   if (rv && rv !== "terrain" && LENSES[rv]) { view = "hex"; lens = rv; }
   if (rv && rv.indexOf("regency") === 0) { view = "reg"; lens = REGLENS[rv] || "area"; }
 }
-// Regency view (embed only): 507 regency outlines coloured by land area, population or money,
+// Regency view (embed only): 514 regency outlines coloured by land area, population or money,
 // quintile breaks over the regencies that have a figure. The data file loads only for this view.
 const REGCOL = {area: 2, pop: 4, gold: 5}, REGNOTE = {
   area: "Land area of each regency (kabupaten and kota; boundaries from BIG data via an " +
@@ -9652,7 +9652,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.300";
+const VERSION = "v0.9.301";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +

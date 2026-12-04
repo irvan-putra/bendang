@@ -47,6 +47,10 @@ for f in json.load(open(sys.argv[1]))['features']:
             s = rdp(q, TOL)
             if len(s) < 4: continue
             segs.append("M" + "L".join("%.1f %.1f" % c for c in s[:-1]) + "Z")
+    if not segs:  # only tiny islands (Kepulauan Seribu): keep them unsimplified
+        for poly in polys(g):
+            q = [xy(*c[:2]) for c in poly[0]]
+            if len(q) >= 4: segs.append("M" + "L".join("%.1f %.1f" % c for c in q[:-1]) + "Z")
     if not segs: continue
     code = p['KDPKAB']; kota = code[3:5] >= "71"
     pv = pop.get(code) or popn.get((base(p['WADMKK']), kota))
