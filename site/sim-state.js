@@ -20,8 +20,9 @@ function meterCardBonus() {
   if ((G.fear || 0) >= 5) meterAdd("mD", 1);
   if ((G.greed || 0) >= 5) meterAdd("mO", 1);
 }
-// Memory: one mark for each documented year where a foreign power acts on the realm (1602, 1830,
-// 1901, 1942, 1958, and the February 1965 memo). The count follows the clock (design setting,
+// Ledger (was Memory): one mark for each documented year where a foreign power acts on the
+// realm (1602, 1830, 1901, 1942, 1958, and the February 1965 memo). The count follows the clock
+// (design setting,
 // Details).
 const MARK_YEARS = [1602, 1830, 1901, 1942, 1958, 1965.15];
 function markTick() { G.marks = MARK_YEARS.filter(y => G.t >= y).length; }

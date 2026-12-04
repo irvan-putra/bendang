@@ -301,7 +301,7 @@ const DIPLO_CARDS = {
     {id: "imf1998", y: dateT(1998, 1, 15), text: () =>
   "15 January 1998: during the Asian financial crisis, the government signs a new letter of " +
   "intent with the International Monetary Fund, setting the terms of a support program. The " +
-  "ledger the unknown factor has carried stands at " + (G.marks || 0) + " mark" +
+  "Ledger the unknown factor has carried stands at " + (G.marks || 0) + " mark" +
   ((G.marks || 0) === 1 ? "" : "s") + ".",
      yes: "Rebuild at home (+2 happy, +2 tech)",
    result: "The realm rebuilds at home (+2 happy, +2 tech).", yesFx: {happy: 2, tech: 2},
