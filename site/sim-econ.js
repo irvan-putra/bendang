@@ -5,7 +5,7 @@ function yields() {
   for (const c of G.cities) {
     if (c.hex == null) { y[2] += 2; continue; }
     const b = TYIELD[cityCls(c)];
-    y[0] += b[0] + 1; y[1] += b[1] + 1; y[2] += b[2] + 1;
+    y[0] += (b[0] + 1) * eraCrop(c); y[1] += (b[1] + 1) * eraGraz(c); y[2] += b[2] + 1;
   }
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
   for (const bo of G.boons) {
@@ -22,6 +22,7 @@ const CAPT = [2, 4, 6, 4, 6, 10, 14, 2, 3, 2, 4, 16];
 function capOf(c) {
   if (c.hex == null) return 6;
   let cap = CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
+  cap *= eraPop(c) * depopNow();
   for (const bo of G.boons) { if (bo === "Terraced fields") cap += 4;
   else if (bo === "Irrigated rice fields") cap += 6;
   }
