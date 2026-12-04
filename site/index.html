@@ -8512,6 +8512,16 @@ function colorFor(key, v) {
 }
 
 function paint() {
+  if (view === "reg") {
+    const _lg = document.getElementById("legend");
+    if (_lg && regBreaks) { const b = regBreaks, f = LENSES.area.fmt;
+      _lg.innerHTML = "<strong style='width:100%'>Land area of each regency (kabupaten and " +
+  "kota; boundaries from BIG data via an MIT-licensed GeoJSON)</strong>" + [
+  "< " + f(b[0]), f(b[0]) + " – " + f(b[1]), f(b[1]) + " – " + f(b[2]),
+  f(b[2]) + " – " + f(b[3]), "≥ " + f(b[3])].map((t, i) => "<span><span class='sw' " +
+  "style='background:" + STEPS.area[i] + "'></span> " + t + "</span>").join(""); }
+    return;
+  }
   if (view === "prov") {
     const fu = fogProvUnknown();
     for (const [name, el] of Object.entries(byName)) {
@@ -8579,12 +8589,40 @@ if (EMBED) {
   document.body.classList.add("embed");
   const rv = PARAMS.get("view");
   if (rv && rv !== "terrain" && LENSES[rv]) { view = "hex"; lens = rv; }
+  if (rv === "regency") { view = "reg"; lens = "area"; }
+}
+// Regency view (embed only): 507 regency outlines coloured by land area, quintile breaks over
+// the regencies themselves. The data file loads only for this view.
+let regLayer = null, regBreaks = null;
+function regDraw() {
+  if (regLayer || typeof REGENCY === "undefined") return;
+  const v = REGENCY.map(r => r[2]).sort((a, b) => a - b);
+  regBreaks = [1, 2, 3, 4].map(i => v[Math.floor(v.length * i / 5)]);
+  regLayer = document.createElementNS(svgNS, "g");
+  REGENCY.forEach(r => {
+    const el = document.createElementNS(svgNS, "path");
+    el.setAttribute("d", r[3]); el.setAttribute("fill-rule", "evenodd");
+    let i = 0; while (i < 4 && r[2] >= regBreaks[i]) i++;
+    el.style.fill = STEPS.area[i]; el.style.stroke = "#fff"; el.style.strokeWidth = "0.25";
+    const t = document.createElementNS(svgNS, "title");
+    t.textContent = r[0] + ", " + r[1] + ": " + Math.round(r[2]).toLocaleString("en-US") + " km²";
+    el.appendChild(t); regLayer.appendChild(el);
+  });
+  svg.appendChild(regLayer);
+}
+function regLoad() {
+  if (typeof REGENCY !== "undefined") { regDraw(); paint(); return; }
+  const sc = document.createElement("script"); sc.src = "data-regency.js";
+  sc.onload = () => { regDraw(); applyView(); }; document.head.appendChild(sc);
 }
 function applyView() {
-  for (const el of Object.values(byName)) el.style.display = view === "prov" ? "" : "none";
-  hexLayer.style.display = view !== "prov" ? "" : "none";
-  riverLayer.style.display = view !== "prov" ? "" : "none";
-  outlineLayer.style.display = view !== "prov" ? "" : "none";
+  const pv = view === "prov", rg = view === "reg";
+  for (const el of Object.values(byName)) el.style.display = pv ? "" : "none";
+  hexLayer.style.display = !pv && !rg ? "" : "none";
+  riverLayer.style.display = !pv && !rg ? "" : "none";
+  outlineLayer.style.display = !pv && !rg ? "" : "none";
+  if (rg) regLoad();
+  if (regLayer) regLayer.style.display = rg ? "" : "none";
   paint();
   fogPaint();
 }
@@ -9600,7 +9638,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.296";
+const VERSION = "v0.9.297";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
