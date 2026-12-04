@@ -9462,6 +9462,21 @@ function drawGame() {
    x, y, fs));
   }
 }
+function toolRow(bar) {
+  const names = ["lens", "lantern", "compass"].filter(toolHeld), T = toolSt();
+  if (!names.length) return;
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;width:100%;flex:0 0 100%";
+  names.forEach(n => { const why = toolWhy(n), b = document.createElement("button");
+    b.type = "button";
+    b.textContent = n[0].toUpperCase() + n.slice(1) + (why ? " (" + why + ")" : "");
+    b.disabled = !!why; b.style.cssText = "font-size:.8rem;padding:4px 8px;background:#ece8dd;" +
+    "color:#3b3a34;border:1px solid #b9b19c;border-radius:6px";
+    b.addEventListener("click", () => { if (toolUse(n)) gameBar(); }); row.appendChild(b); });
+  if (T.msg) { const m = document.createElement("div"); m.textContent = T.msg;
+    m.style.cssText = "width:100%;font-size:.85rem"; row.appendChild(m); }
+  bar.appendChild(row);
+}
 function budgetTarget() {
   if (G.era === "modern") return budgetDoc();
   if (!fateFull()) return null;
@@ -9585,7 +9600,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.290";
+const VERSION = "v0.9.291";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9778,15 +9793,6 @@ const KIND_COLOR = {military: "#a3281f",
    diplomacy: "#2b50b0", economy: "#8a5a00",
    people: "#1f6b3a", learning: "#6a4c93",
    rest: "#455a64"};
-function kindOf(pend, label) {
-  if (/^(Let it (pass|wait)|Pass)\b/.test(label)) return "rest";
-  if (pend.kind) return pend.kind;
-  if (/talks|petition|^Sign|^Refuse|envoy/i.test(label)) return "diplomacy";
-  if (/Muster|Tear it up|guard|army/i.test(label)) return "military";
-  if (/Patronize|scholar/i.test(label)) return "learning";
-  if (/Buy|Back them|dues|Allow it|spice|trade/i.test(label)) return "economy";
-  return "people";
-}
 let focusOn = false, lastLook = null;
 try { lastLook = JSON.parse(localStorage.getItem("bendang-look") || "null"); } catch (_) {}
 function focusEffects() {
@@ -9994,12 +10000,13 @@ function gameBar() {
   b.style.color = "#3b3a34"; b.style.border = "2px dashed " +
   col; } else { b.style.background = col;
   b.style.borderColor = col; } if (G.pending.hist === i &&
-  fateFull()) { b.style.border = "3px solid #d4a017";
+  (fateFull() || toolSt().lensOn)) { b.style.border = "3px solid #d4a017";
   b.style.boxShadow = "0 0 0 2px #f3d675";
   }
       b.addEventListener("click", () => { if (choose(i)) { feel.pick(); gameBar(); } });
       bar.appendChild(b);
     });
+    toolRow(bar);
     if (G.pending.world && G.pending.world.dests.length) {
       bar.appendChild(worldMapEl(G.pending.world));
     }

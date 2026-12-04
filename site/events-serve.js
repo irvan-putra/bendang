@@ -328,6 +328,20 @@ function rollEvent() {
   if (G.era === "war" && G.war) {
     if (G.t - (G.lastEvT || 0) < (G.zoom ? 0.06 : 0.75)) return null;
     G.lastEvT = G.t; G.lastEv = G.turn;
+    if (G.war.sov && G.t >= SOVEREIGNTY + TOOL_REST) return {choice: {
+      text: "Ten years after 1949 the rounds have not carried the realm. The envoys offer talks " +
+  "that set the realm's place at the table. A fictional story, not real history.",
+      kind: "diplomacy", hist: -1, opts: [["Settle the struggle at the table",
+   () => finishEnding("talks")]]}};
+    if (G.war.regroup && G.war.step === 0) return {choice: {
+      text: "The last round was lost. Regroup, or press on?", kind: "people", hist: -1,
+      opts: [["Regroup: rest and rebuild the thinnest front (+" + TOOL_GAIN + ")",
+   () => { const w = weakFront(); G[w] = Math.min(100, G[w] + TOOL_GAIN); G.war.regroup = false;
+  G.war.regT = G.t; return "The realm regroups: the " + FRONT_NAME[w] + " front gains " +
+  TOOL_GAIN + "."; }],
+        ["Press on: no rest (+0.5 to the next round)",
+   () => { G.war.regroup = false; G.war.regT = G.t; G.war.score += 0.5;
+  return "The realm presses on: +0.5 to the next round."; }]]}};
     const steps = [
       {front: "military", text: "Campaign season: commit the army to a decisive battle?",
    odds: G.str,
@@ -345,7 +359,8 @@ function rollEvent() {
     const finish = () => {
       if (G.war.step < 3) return "";
       const roundWon = G.war.score >= 1;
-      if (roundWon) G.war.won = (G.war.won || 0) + 1; else G.war.lost = (G.war.lost || 0) + 1;
+      if (roundWon) G.war.won = (G.war.won || 0) + 1; else { G.war.lost = (G.war.lost || 0) + 1;
+      if (G.t >= (G.war.regT || -1e9) + TOOL_REST) G.war.regroup = true; }
       if (roundWon && G.war.sov) { resolveWar(true);
   return " The round is won: independence at last. The nation stands " +
   "recognized as Indonesia, and the modern era begins. " + (G.inhNow || ""); }
