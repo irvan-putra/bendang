@@ -9652,7 +9652,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.307";
+const VERSION = "v0.9.308";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9702,6 +9702,26 @@ function fateLine() {
   if (d >= 60 || G.alt) return "Fate: diverged";
   if (d >= 25) return "Fate: drifting" + (G.dpeak > d + 0.5 ? ", history pulling back" : "");
   return "Fate: history holds";
+}
+// The five named eras (display only, design settings on Details): the name follows the clock year,
+// and a realm that belongs to a later era starts in it (by realm, Irvan 4 Dec).
+const ERAS = ["Early kingdoms", "Classical empires", "Sultanates", "Colonial",
+  "Independence and modern"];
+const ERA_REALM = {"Singhasari": 1, "Majapahit": 1, "Pasai": 2, "Demak": 2, "Pajang": 2,
+  "Mataram Sultanate": 2, "Aceh": 2, "Banten": 2, "Gowa": 2, "Ternate & Tidore": 2,
+  "Raja Ampat": 2};
+function eraIdx(rn, y) {
+  if (G.era === "war" || G.era === "modern") return 4;
+  let i = y < 1200 ? 0 : y < 1527 ? 1 : y < 1602 ? 2 : 3;
+  const b = ERA_REALM[rn];
+  if (b != null) i = b === 2 && y >= 1602 && y < 1700 ? 2 : Math.max(i, b);
+  return i;
+}
+function eraLadder(i) {
+  return "<span style=\"display:flex;flex-wrap:wrap;gap:2px 8px;width:100%;font-size:11px;" +
+    "line-height:1.5\">" + ERAS.map((n, k) => "<span style=\"" + (k === i ?
+    "font-weight:700;color:#1f4d3f;background:#e3efe8;border-radius:8px;padding:0 6px" : k < i ?
+    "color:#7d8a85" : "color:#aab2ae") + "\">" + n + "</span>").join("") + "</span>";
 }
 function meterLine() {
   if (!G.mon) return "";
@@ -9996,17 +10016,20 @@ function gameBar() {
    "Tech", Math.round(G.tech)) + (unrest ? sep + ic("unrest",
    "Unrest", unrest) : "");
   fitStrip(l2 + sep + l1, l2);
+  const eraNow = eraIdx(rname, gameYear(G.turn));
   headLine = "<strong style=\"font-size:1.05em\">" +
   rname + "</strong> · " + yearBand(gameYear(G.turn)) +
-  (col ? " · colonial age" : war ?
+  (eraNow < 4 ? " · " + ERAS[eraNow] : war ?
   " · independence struggle" : G.era === "modern" ?
   G.fic ? " · fictional era" : " · modern era" : "") + (G.alt ?
   " · " + ic("alt",
    "Alternative timeline") + " alternative timeline" : "");
   const fate = fateLine();
   let html = "<span>" + headLine +
-  "</span><span style=\"display:flex;align-items:center;gap:8px;width:100%\">" +
-  (G.fic ? "" : fateBar()) + "</span>" + meterLine() + frontBars().map(x => "<span style=\"display:flex;align-items:center;" +
+  "</span>" + eraLadder(eraNow) +
+  "<span style=\"display:flex;align-items:center;gap:8px;width:100%\">" +
+  (G.fic ? "" : fateBar()) + "</span>" + meterLine() +
+  frontBars().map(x => "<span style=\"display:flex;align-items:center;" +
     "gap:8px;width:100%\">" +
   x + "</span>").join("");
   { const rp = document.getElementById("realmpanel"); if (rp) { rp.innerHTML = settlementPanel(y,
