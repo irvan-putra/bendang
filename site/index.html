@@ -185,6 +185,7 @@ document.addEventListener("click", async (event) => {
 <script src="events-serve.js"></script>
 <script src="events-loss.js"></script>
 <script src="events-conquest.js"></script>
+<script src="events-rivals.js"></script>
 <script src="events-fog.js"></script>
 <script src="selftest.js"></script>
 <script src="events-choose.js"></script>
@@ -9363,6 +9364,26 @@ function drawGame() {
       si++;
     }
   }
+  if (typeof rivalList === "function") {
+    const rr = 6 * uw;
+    for (const rv of rivalList()) {
+      const st = G.fog ? G.fog.charAt(rv.hex) : "2";
+      if (fogActive() && st !== "1" && st !== "2") continue;
+      const x = HEXES[rv.hex][0], y = HEXES[rv.hex][1];
+      const ring = document.createElementNS(svgNS, "circle");
+      ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", rr);
+      ring.setAttribute("fill", "none");
+      ring.setAttribute("stroke", rv.color); ring.setAttribute("stroke-width", 1.5 * uw);
+      gameLayer.appendChild(ring);
+      if (fogActive() && st !== "2") continue;
+      if (labelFits(x, y + rr * 2.2, rv.name, fs)) {
+        const lbl = hexText(x, y + rr * 2.2, rv.name, fs, rv.color);
+        lbl.style.paintOrder = "stroke"; lbl.style.stroke = "#f4f1eb";
+        lbl.style.strokeWidth = (2.6 * uw) + "px"; lbl.style.fontWeight = "700";
+        gameLayer.appendChild(lbl);
+      }
+    }
+  }
   if (G.era === "modern" && typeof claimList === "function") {
     const r = 5 * uw;
     let ci = 0;
@@ -9562,7 +9583,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.283";
+const VERSION = "v0.9.284";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
