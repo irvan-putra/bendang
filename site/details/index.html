@@ -56,7 +56,7 @@
 </script>
 
 <h1>bendang: Indonesia as a strategy game</h1>
-<nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.9.282 · 4 Dec 2026</nav>
+<nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.9.283 · 4 Dec 2026</nav>
 <h2 id="from-usaciv">From usaciv to bendang<button class="permalink" type="button" data-section="from-usaciv" aria-label="Copy link to this section" title="Copy link to this section">#</button></h2>
 <p>Karpathy asked Claude Code to populate a Civilization-style game map with real United States data. Seven hours and about 45,000 lines of code later it had reconciled 31 public data sources, from the Census Bureau to the Energy Information Administration, onto a 25-kilometer hexagonal grid, and translated them into game language: gold yield is GDP, San Jose gets a Campus district because one in four of its workers are engineers, Detroit is Motor City. His own summary: <q>I don't exactly know where I was going with this, but it's really fun to browse and play with.</q></p>
 <p>bendang is the same idea for Indonesia. The honest scope is smaller: four lenses from three public sources instead of 31 datasets. Since v0.2 the map has its 25 km hex grid too, with the Terrain view as the default since v0.3.6. The skipped-states lesson from usaciv applies here too, so every number below names its source and its check date, and coverage is all 38 provinces with none skipped.</p>
@@ -285,6 +285,25 @@ hex and its ring, about 50 km across), about 145 km wide along an expedition rou
 per 25 technology. Drafted on the <a
 href="https://vanipy.com/kaji/bendang/fog-of-war/">fog-of-war page</a>. Self-test and parity green.
 Next: the crop forecasts, then the remaining backlog.</p>
+<p class="scope"><strong>Status:</strong> v0.9.283, 4 Dec 2026. Modern-era conquest gating and the
+seventh ending are built, on Irvan's picks (4 Dec): other realms' documented on-map sites become
+claims in the modern era (conquest also stays possible in the fictional era); support is the
+existing 0-100 public-support stat with the 60 threshold; pressing below 60 is allowed with named
+costs; the numbers stand as design settings; and a seventh "One archipelago" ending opens at 2100
+when every documented claim is held. A claim shows on the map as a dashed brown ring with its name,
+and on the claims list with its realm, its hold value, a public campaign (-6 money, +8 support)
+and the press. Happiness feeds support: above 60 a content people adds 0.3 a turn, below 30 it
+leaks. The press is a deterministic strength check, no dice: strength at or over the hold value
+takes the site (it joins the realm's towns, feeds yields, costs upkeep, and can be lost through
+the settlement-loss rule), and the spent strength rebuilds over turns. Short of the hold value the
+attempt stalls: -10 support, +8 unrest. Pressing below 60 support costs +6 unrest, -6 happiness
+and a nudge off the documented course. Each pressed claim adds Fear +1 and Greed +1, so a
+conquering path drifts toward the Invasion ending without any new meter. The hold value is 10 plus
+one per 120 km from the realm's seat, capped at 40. Justification events (documented ties retold,
+1958, 1979, 2001, 2019, and three more in the fictional era) raise support +5 for free. All
+numbers on this paragraph are design settings, not records. Drafted on the <a
+href="https://vanipy.com/kaji/bendang/conquest-gating/">conquest-gating page</a>. Self-test and
+parity green. Next: the HYDE land cover and population data, then the remaining backlog.</p>
 <p class="scope"><strong>Status:</strong> v0.9.281, 4 Dec 2026. Losing a settlement is built, on
 Irvan's picks (4 Dec): all three causes, a 3-turn streak, and a 6-money win-back. The numbers are
 my estimates and design settings, drafted on the <a

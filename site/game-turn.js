@@ -14,6 +14,8 @@ function endTurn() {
   G.gold += (m * B.keep / 100 - sk.up - sk.tribute) * f;
   if (G.gold < 0) { G.happy = Math.max(0, G.happy - Math.min(3, -G.gold * 0.5) * f); G.gold = 0; }
   G.str = Math.min(100, Math.max(0, G.str + (m * B.mil / 100 * 0.3 - G.str * 0.02) * f));
+  if (claimsRemain()) G.support = Math.min(100, Math.max(0, G.support +
+   (G.happy > 60 ? CLAIM_FEED : G.happy < 30 ? -CLAIM_FEED : 0) * f));
   G.tech += m * B.sci / 100 * 0.3 * f;
   G.tech = Math.max(Math.min(G.tech, 20), G.tech * (1 - 0.01 * f));
   let dh = (m * B.pros / 100 * 0.3 - G.str * 0.01) * f;
