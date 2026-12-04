@@ -46,18 +46,18 @@ function callPool() {
   callKey = key; callList = [];
   if (!mine.length) return callList;
   const o = mine[0], seen = new Set();
-  const add = (name, h) => {
+  const add = (name, h, k2) => {
     if (h < 0 || !HEXES[h] || seen.has(name) || name === G.lastCall) return;
     if (fogActive() && !fogKnown(h)) return;
     if (mine.some(m => Math.hypot(HEXES[h][0] - m[0], HEXES[h][1] - m[1]) < 8)) return;
     seen.add(name);
-    callList.push({name: name, hex: h,
+    callList.push({name: name, hex: h, rf: rivalFactor(k2),
       km: Math.hypot(HEXES[h][0] - o[0], HEXES[h][1] - o[1]) * 5 * 1.25});
   };
   KINGDOMS.forEach((K2, i) => {
     if (i === G.k || K2.year > G.t || (K2.end && K2.end.y < G.t)) return;
     for (const [n, s] of Object.entries(K2.sites || {}))
-      if (typeof s === "number" && !own.has(n)) add(n, s);
+      if (typeof s === "number" && !own.has(n)) add(n, s, K2);
   });
   for (const m of MARKS) if (m[2] <= G.t) add(m[0].replace(/ \d{4}$/, ""),
    nearestHex(ll2xy(m[1][0], m[1][1])));
@@ -67,8 +67,8 @@ function callPool() {
 function callPlan(c) {
   const K = KINGDOMS[G.k], u = {hex: G.cities[0].hex, target: "__call"};
   K.sites.__call = c.hex; planUnit(u); delete K.sites.__call;
-  const pay = Math.round(CALL_PAY[0] +
-   (CALL_PAY[1] - CALL_PAY[0]) * Math.min(1, c.km / CALL_KM_FULL));
+  const pay = Math.round((CALL_PAY[0] +
+   (CALL_PAY[1] - CALL_PAY[0]) * Math.min(1, c.km / CALL_KM_FULL)) * (c.rf || 1));
   return {days: 2 * u.total, pay: pay, path: u.path};
 }
 function callOpts() {

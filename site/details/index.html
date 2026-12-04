@@ -56,7 +56,7 @@
 </script>
 
 <h1>bendang: Indonesia as a strategy game</h1>
-<nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.9.283 · 4 Dec 2026</nav>
+<nav><a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> · v0.9.284 · 4 Dec 2026</nav>
 <h2 id="from-usaciv">From usaciv to bendang<button class="permalink" type="button" data-section="from-usaciv" aria-label="Copy link to this section" title="Copy link to this section">#</button></h2>
 <p>Karpathy asked Claude Code to populate a Civilization-style game map with real United States data. Seven hours and about 45,000 lines of code later it had reconciled 31 public data sources, from the Census Bureau to the Energy Information Administration, onto a 25-kilometer hexagonal grid, and translated them into game language: gold yield is GDP, San Jose gets a Campus district because one in four of its workers are engineers, Detroit is Motor City. His own summary: <q>I don't exactly know where I was going with this, but it's really fun to browse and play with.</q></p>
 <p>bendang is the same idea for Indonesia. The honest scope is smaller: four lenses from three public sources instead of 31 datasets. Since v0.2 the map has its 25 km hex grid too, with the Terrain view as the default since v0.3.6. The skipped-states lesson from usaciv applies here too, so every number below names its source and its check date, and coverage is all 38 provinces with none skipped.</p>
@@ -285,6 +285,26 @@ hex and its ring, about 50 km across), about 145 km wide along an expedition rou
 per 25 technology. Drafted on the <a
 href="https://vanipy.com/kaji/bendang/fog-of-war/">fog-of-war page</a>. Self-test and parity green.
 Next: the crop forecasts, then the remaining backlog.</p>
+<p class="scope"><strong>Status:</strong> v0.9.284, 4 Dec 2026. Documented rivals are built, on
+Irvan's picks (4 Dec): the rivals follow the record (scope C: simulated rivals are considered after
+the full game layer, not built). A rival is another realm alive at the game's year, from its
+documented founding to its documented end, drawn as a hollow ring in its own colour (your towns
+keep the solid star). Under the fog rules an Unknown rival does not show, a Seen one is a bare ring
+and a Known one carries its name. Each rival shows one town, its capital: the game holds no
+founding years for other realms' smaller towns, so none are invented, and no size is shown. Rivals
+stop at the modern era, where their sites are the claims of v0.9.283. Trading calls pay more or
+less by the target realm's documented standing: x1.25 in a documented height (Aceh 1607 to 1636,
+Mataram Sultanate 1613 to 1645; the end years of those windows are from the public record, not
+from the game's notes) and falling to x0.6 over the 50 years before a realm's documented end.
+Those factors are design settings, not records. Conflict cards fire on their documented date alone
+(a card over fogged land is fine). The record in the game supports one pair where a playable realm
+meets a living neighbour: Majapahit takes Bali in 1343, now a card with a documented course
+(take the terms: +5 money, -2 happy) and a held-passes alternative (-3 money, -2 strength), both
+design settings. The other documented clashes in the data (Majapahit and Palembang 1377, Aceh and
+Pasai 1524) are the realms' endings and already play as end events. More conflict cards need more
+researched history first. Drafted on the <a
+href="https://vanipy.com/kaji/bendang/rivals/">rivals page</a>. Self-test and parity green. Next:
+the HYDE data once the download is in hand, then the regency level and the rest.</p>
 <p class="scope"><strong>Status:</strong> v0.9.283, 4 Dec 2026. Modern-era conquest gating and the
 seventh ending are built, on Irvan's picks (4 Dec): other realms' documented on-map sites become
 claims in the modern era (conquest also stays possible in the fictional era); support is the

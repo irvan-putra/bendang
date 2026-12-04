@@ -103,6 +103,21 @@ function selfTest() {
     }
   } catch (e) { out.ok = false; out.static.push({src: "claims",
    issue: "exception: " + (e && e.message), text: ""}); }
+  // Rivals: documented only (backlog item 10, Irvan's picks 4 Dec).
+  try {
+    for (let ki = 0; ki < KINGDOMS.length; ki++) {
+      if (KINGDOMS[ki].nostart) continue;
+      startGame(ki);
+      for (const t of [700, 1000, 1300, 1500, 1700, 1900]) {
+        G.t = t; G.era = t >= 1602 ? "colonial" : "early";
+        for (const rv of rivalList()) if (rv.realm === KINGDOMS[ki].name) { out.ok = false;
+   out.static.push({src: "rivals", issue: "own-realm rival", text: rv.realm}); }
+        for (const K2 of KINGDOMS) { const f = rivalFactor(K2);
+          if (!(f >= RIVAL_FADE_MIN - 1e-9 && f <= RIVAL_HEIGHT_X + 1e-9)) { out.ok = false;
+   out.static.push({src: "rivals", issue: "factor out of range", text: K2.name + " " + f}); } } }
+    }
+  } catch (e) { out.ok = false; out.static.push({src: "rivals",
+   issue: "exception: " + (e && e.message), text: ""}); }
   try { endGame(); } catch (_) {}
   out.ok = out.static.length === 0 && out.dynamic.every(r => r.ok);
   return out;
