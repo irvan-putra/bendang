@@ -484,6 +484,8 @@ const ENDING_TXT = {
   "garden at the edge of the sea.",
   fade: "The harbors empty, the Treasury runs thin and the villages thin out with it. The long " +
   "game fades, without a bang.",
+  arch: "Every documented claim of the archipelago is held, from the first charter to the " +
+  "last harbor. The long game ends with the islands under one flag.",
   invade: "The Reserve moves. In the last year of the long game the depots open and the " +
   "Republic's ships put out to sea against the foreign powers. The ledger the unknown factor " +
   "has carried since the first deliveries is called due. Whether it ends in victory or ruin is " +
@@ -506,7 +508,10 @@ const END_GATES = {
   terms: endGate([["Harbors", gH, 6], ["Ledger", gM, 3], ...FLOOR]),
   sea: endGate([["Harbors", gH, 4], ...FLOOR]),
   garden: endGate([["Harbors", gH, undefined, 3], ["Happy", () => Math.round(G.happy), 50],
-   ["Food", () => Math.round(G.food), 3]])
+   ["Food", () => Math.round(G.food), 3]]),
+  arch: {fn: () => { const cs = claimList();
+    return cs.length && cs.every(claimHeld) ? null : "Not available: documented claims " +
+  "remain unheld"; }}
 };
 function endingOpen(k) { return !END_GATES[k].fn(); }
 function endStats() {
@@ -516,7 +521,7 @@ function endStats() {
 function finishEnding(k, extra) { G.ended = k; G.endStage = null;
   return (extra || "") + ENDING_TXT[k] + FIC_END + " The long game ends here."; }
 function endingOpts() {
-  const any = ["invade", "space", "terms", "sea", "garden"].some(endingOpen);
+  const any = ["invade", "space", "terms", "sea", "garden", "arch"].some(endingOpen);
   if (!any) return [{label: "Let the long game fade", run: () => finishEnding("fade")}];
   return [
     {label: "Let the Reserve move", gate: END_GATES.invade, run: () => {
@@ -524,7 +529,8 @@ function endingOpts() {
     {label: "Light the engines", gate: END_GATES.space, run: () => finishEnding("space")},
     {label: "Settle the terms", gate: END_GATES.terms, run: () => finishEnding("terms")},
     {label: "Keep the crossroads open", gate: END_GATES.sea, run: () => finishEnding("sea")},
-    {label: "Tend the garden", gate: END_GATES.garden, run: () => finishEnding("garden")}
+    {label: "Tend the garden", gate: END_GATES.garden, run: () => finishEnding("garden")},
+    {label: "One archipelago", gate: END_GATES.arch, run: () => finishEnding("arch")}
   ];
 }
 MODERN_CARDS.push(

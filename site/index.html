@@ -184,6 +184,7 @@ document.addEventListener("click", async (event) => {
 <script src="events-modern.js"></script>
 <script src="events-serve.js"></script>
 <script src="events-loss.js"></script>
+<script src="events-conquest.js"></script>
 <script src="events-fog.js"></script>
 <script src="selftest.js"></script>
 <script src="events-choose.js"></script>
@@ -9362,6 +9363,31 @@ function drawGame() {
       si++;
     }
   }
+  if (G.era === "modern" && typeof claimList === "function") {
+    const r = 5 * uw;
+    let ci = 0;
+    for (const cl of claimList()) {
+      if (claimHeld(cl)) continue;
+      if (typeof fogActive === "function" && fogActive() &&
+  G.fog.charAt(cl.hex) !== "2") continue;
+      const x = HEXES[cl.hex][0], y = HEXES[cl.hex][1];
+      const ring = document.createElementNS(svgNS, "circle");
+      ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", r);
+      ring.setAttribute("fill", "none");
+      ring.setAttribute("stroke", "#8a5a2b"); ring.setAttribute("stroke-width", 0.9 * uw);
+      ring.setAttribute("stroke-dasharray", (2.4 * uw) + " " + (1.7 * uw));
+      gameLayer.appendChild(ring);
+      const ang = ci * 2.4;
+      const lx = x + Math.cos(ang) * r * 3.2, ly = y + Math.sin(ang) * r * 3.2;
+      if (labelFits(lx, ly, cl.name, fs)) {
+        const lbl = hexText(lx, ly, cl.name, fs, "#8a5a2b");
+        lbl.style.paintOrder = "stroke"; lbl.style.stroke = "#f4f1eb";
+        lbl.style.strokeWidth = (2.6 * uw) + "px"; lbl.style.fontWeight = "700";
+        gameLayer.appendChild(lbl);
+      }
+      ci++;
+    }
+  }
   if (G.pending && G.pending.exp && G.cities.length && G.cities[0].hex != null) {
     const o = HEXES[G.cities[0].hex];
     if (!G.pending.pv) { const mix = G.pending.expLand ?
@@ -9536,7 +9562,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.282";
+const VERSION = "v0.9.283";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9974,6 +10000,47 @@ function gameBar() {
     const wk = document.createElement("span");
     wk.textContent = "Expeditions on the way: " + G.units.map(u => u.target).join(", ") + ".";
     bar.appendChild(wk);
+  }
+  if (!stepNow().zoom && G.era === "modern" && !G.ended && typeof claimList === "function") {
+    const cls = claimList().filter(cl => !claimHeld(cl));
+    if (cls.length) {
+      const box = document.createElement("div");
+      box.style.cssText = "margin-top:6px;max-height:200px;overflow:auto";
+      const hd = document.createElement("div");
+      hd.style.cssText = "font-size:13px;font-weight:700";
+      hd.textContent = "Claims (support " + Math.round(G.support) + " of " + CLAIM_THRESHOLD +
+  "):";
+      box.appendChild(hd);
+      for (const cl of cls) {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;" +
+  "margin-top:4px";
+        const nm = document.createElement("span");
+        nm.style.cssText = "font-size:13px;flex:1;min-width:130px";
+        nm.textContent = cl.name + " (" + cl.realm + "), hold " + claimHold(cl);
+        row.appendChild(nm);
+        const cb = document.createElement("button");
+        cb.type = "button";
+        if (G.gold < CLAIM_COST) { cb.disabled = true;
+  cb.textContent = realText("Make the case (needs " + CLAIM_COST + " money)"); }
+        else { cb.textContent = realText("Make the case (-" + CLAIM_COST + " money, +" +
+  CLAIM_GAIN + " support)");
+  cb.addEventListener("click", () => { G.exNote = claimCampaign(cl);
+  feel.pick(); gameBar(); }); }
+        row.appendChild(cb);
+        const pb = document.createElement("button");
+        pb.type = "button";
+        const weak = G.support < CLAIM_THRESHOLD, short = G.str < claimHold(cl);
+        pb.textContent = "Press the claim" + (weak ? " (the people are not convinced: " +
+  "unrest, happiness, the course)" : short ? " (strength " + Math.round(G.str) +
+  " of " + claimHold(cl) + ": it will stall)" : "");
+        pb.addEventListener("click", () => { G.exNote = claimPress(cl);
+  feel.pick(); gameBar(); drawGame(); });
+        row.appendChild(pb);
+        box.appendChild(row);
+      }
+      bar.appendChild(box);
+    }
   }
   if (!stepNow().zoom && G.era === "modern" && G.bOpen) bar.appendChild(budgetBar());
   else if (!stepNow().zoom) {

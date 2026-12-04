@@ -82,6 +82,27 @@ function selfTest() {
     }
     out.dynamic.push(rec);
   }
+  // Claims: every claim is a documented on-map site of another realm, and pressing is
+  // deterministic (backlog item 8, Irvan's picks 4 Dec).
+  try {
+    for (let ki = 0; ki < KINGDOMS.length; ki++) {
+      if (KINGDOMS[ki].nostart) continue;
+      startGame(ki); G.era = "modern"; G.t = 2000;
+      const own = KINGDOMS[ki];
+      for (const cl of claimList()) {
+        if (cl.realm === own.name) { out.ok = false; out.static.push({src: "claims",
+   issue: "own-realm claim", text: cl.key}); }
+        if (!HEXES[cl.hex]) { out.ok = false; out.static.push({src: "claims",
+   issue: "bad hex", text: cl.key}); }
+        if (claimHold(cl) !== claimHold(cl)) { out.ok = false; out.static.push({src: "claims",
+   issue: "hold not deterministic", text: cl.key}); }
+      }
+      if (claimList().length && !END_GATES.arch.fn()) { out.ok = false;
+   out.static.push({src: "claims", issue: "arch ending open with claims unheld",
+   text: own.name}); }
+    }
+  } catch (e) { out.ok = false; out.static.push({src: "claims",
+   issue: "exception: " + (e && e.message), text: ""}); }
   try { endGame(); } catch (_) {}
   out.ok = out.static.length === 0 && out.dynamic.every(r => r.ok);
   return out;
