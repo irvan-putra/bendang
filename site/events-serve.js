@@ -547,6 +547,7 @@ function skipAhead() {
     if (G.exNote) notes.push(G.exNote);
     if (G.policyCard) { const pc = G.policyCard; G.policyCard = null; G.pending = pc; break; }
     if (G.shockCard) { const sc = G.shockCard; G.shockCard = null; G.pending = sc; break; }
+    if (G.lossCard) { const lc = G.lossCard; G.lossCard = null; G.pending = lc; break; }
     if (G.fateCard) { const fc = G.fateCard; G.fateCard = null; G.pending = fc; break; }
     if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
     if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
