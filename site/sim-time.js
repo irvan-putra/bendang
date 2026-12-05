@@ -276,8 +276,9 @@ function popK() { const t = G.t;
   2000 : t < 1800 ? 3000 : t < 1942 ?
   8000 : t < 1950 ? 15000 : 60000;
   }
+// people-units are kept as exact fractions; the display rounds up to a whole unit
 function fmtPop(pop) {
-  const v = pop * popK();
+  const v = Math.ceil(pop - 1e-9) * popK();
   if (G.t < 1800) return "~" + (Math.round(v / 500) * 500).toLocaleString("en-US");
   const rounded = v >= 100000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100;
   return rounded.toLocaleString("en-US");
