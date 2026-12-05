@@ -9811,12 +9811,19 @@ function drawStart() {
   });
 }
 let placed = [];
+// A label shrinks while it would touch another, down to a readable floor (6 of 11 px), then hides.
+// The size that fit is left in lastFit for the caller.
+let lastFit = 0;
 function labelFits(lx, ly, nm, fs) {
-  const w = nm.length * fs * 0.62, h = fs * 1.2;
-  const b = [lx - w / 2, ly - h / 2, lx + w / 2, ly + h / 2];
-  for (const p of placed) if (b[0] < p[2] &&
-  b[2] > p[0] && b[1] < p[3] && b[3] > p[1]) return false;
-  placed.push(b); return true;
+  for (let s = fs; s >= fs * 6 / 11 - 1e-9; s *= 0.9) {
+    const w = nm.length * s * 0.62, h = s * 1.2;
+    const b = [lx - w / 2, ly - h / 2, lx + w / 2, ly + h / 2];
+    let hit = false;
+    for (const p of placed) if (b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]) {
+      hit = true; break; }
+    if (!hit) { placed.push(b); lastFit = s; return true; }
+  }
+  return false;
 }
 function runAnims(uw, fs, extra) {
   extra = extra || [];
@@ -9930,7 +9937,7 @@ function drawGame() {
     else if (labelFits(x - cr * 1.5 - wEst / 2,
    y, m[0], fs)) { lx = x - cr * 1.5 - wEst / 2; ly = y; }
     if (!ly) continue;
-    const lb = hexText(lx, ly, m[0], fs, "#202b29");
+    const lb = hexText(lx, ly, m[0], lastFit, "#202b29");
     lb.style.paintOrder = "stroke"; lb.style.stroke = "#f4f1eb";
     lb.style.strokeWidth = (2.6 * uw) + "px"; lb.style.fontWeight = "700";
     gameLayer.appendChild(lb);
@@ -9961,7 +9968,7 @@ function drawGame() {
       const lx = occupied ? x - r * 6.5 : x + Math.cos(ang) * r * 3.2;
       const ly = occupied ? y + fs * 0.5 : y + Math.sin(ang) * r * 3.2;
       if (labelFits(lx, ly, nm, fs)) {
-        const lbl = hexText(lx, ly, nm, fs, "#202b29");
+        const lbl = hexText(lx, ly, nm, lastFit, "#202b29");
         lbl.style.paintOrder = "stroke"; lbl.style.stroke = "#f4f1eb";
         lbl.style.strokeWidth = (2.6 * uw) + "px"; lbl.style.fontWeight = "700";
         gameLayer.appendChild(lbl);
@@ -9982,7 +9989,7 @@ function drawGame() {
       gameLayer.appendChild(ring);
       if (fogActive() && st !== "2") continue;
       if (labelFits(x, y + rr * 2.2, rv.name, fs)) {
-        const lbl = hexText(x, y + rr * 2.2, rv.name, fs, rv.color);
+        const lbl = hexText(x, y + rr * 2.2, rv.name, lastFit, rv.color);
         lbl.style.paintOrder = "stroke"; lbl.style.stroke = "#f4f1eb";
         lbl.style.strokeWidth = (2.6 * uw) + "px"; lbl.style.fontWeight = "700";
         gameLayer.appendChild(lbl);
@@ -10006,7 +10013,7 @@ function drawGame() {
       const ang = ci * 2.4;
       const lx = x + Math.cos(ang) * r * 3.2, ly = y + Math.sin(ang) * r * 3.2;
       if (labelFits(lx, ly, cl.name, fs)) {
-        const lbl = hexText(lx, ly, cl.name, fs, "#8a5a2b");
+        const lbl = hexText(lx, ly, cl.name, lastFit, "#8a5a2b");
         lbl.style.paintOrder = "stroke"; lbl.style.stroke = "#f4f1eb";
         lbl.style.strokeWidth = (2.6 * uw) + "px"; lbl.style.fontWeight = "700";
         gameLayer.appendChild(lbl);
@@ -10203,7 +10210,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.15";
+const VERSION = "v1.3.16";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
