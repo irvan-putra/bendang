@@ -16,7 +16,7 @@
   const T = {"2d": Math.PI / 2, "25d": 1.0, "3d": 0.6};   // tilt of each view, in radians
   const live = () => typeof G !== "undefined" && G && G.on;
   let mode = "2d";     // "2d": the flat SVG map is shown; otherwise this canvas is
-  const S = {glon: 115, glat: -2, span: 1250, yaw: 0, tilt: T["3d"], zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
+  const S = {mph: 1, glon: 115, glat: -2, span: 1250, yaw: 0, tilt: T["3d"], zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
   const polyCache = []; let riverPts = null;
   const nearest = t => t > 1.285 ? "2d" : t > 0.8 ? "25d" : "3d";
   // the tilt glyph: feedback only, not a control (the footer toggle shows or hides it)
@@ -60,6 +60,7 @@
   function leaveCanvas() {
     if (mode === "2d") return;
     foldPan();
+    clearTimeout(mt); S.mph = 1; wasGlobe = false;
     S.yaw = 0; mode = "2d"; showCanvas(false);
     if (window.bendangPan) bendangPan.set(S.cx, S.cy, S.span / S.zoom);
     glyphUpdate();
@@ -88,7 +89,7 @@
   let wasLive = false, wasFic = false;
   function sync() {
     const on = live(), fic = on && !!G.fic;
-    if (!on && mode !== "2d") { clearTimeout(anim); mode = "2d"; showCanvas(false); S.yaw = 0; }
+    if (!on && mode !== "2d") { clearTimeout(anim); clearTimeout(mt); S.mph = 1; wasGlobe = false; mode = "2d"; showCanvas(false); S.yaw = 0; }
     else if (on && fic && !wasFic && mode !== "2d") { focusStart(); S.yaw = 0; draw(); }
     else if (on && !wasLive) setMode("3d");     // 3D is the view a game opens in
     wasLive = on; wasFic = fic; glyphUpdate();
@@ -133,10 +134,20 @@
   // Zooming in past GZ flattens it into the flat world and the hex board; same data, same fog.
   const GZ = 0.6, D2R = Math.PI / 180;
   const isGlobe = () => mode !== "2d" && live() && !!G.fic && S.zoom < GZ;
-  let wasGlobe = false;
+  let wasGlobe = false, mt = 0;
+  // the morph between globe (0) and flat world (1): every point glides from its place on the sphere
+  // to its place on the flat map, about 0.6 s, in both directions
+  function morphTo(target) {
+    clearTimeout(mt);
+    const m0 = S.mph, t0 = performance.now();
+    const step = () => { const f = Math.min(1, (performance.now() - t0) / 600);
+      S.mph = m0 + (target - m0) * f; draw();
+      if (f < 1) mt = setTimeout(step, 16); };
+    step();
+  }
   const toLL = (x, y) => (x === undefined) ? null : [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
   function globeEnter() {            // flat centre -> globe centre
-    if (S.gfresh) { S.gfresh = false; return; }
+    if (S.gfresh) { S.gfresh = false; S.mph = 0; return; }
     let lo = -90, hi = 90;
     for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2;
       if (worldProj(WLON[1], ll2xy(0, m)[1])[1] > S.cy) lo = m; else hi = m; }
@@ -147,29 +158,40 @@
     const q = worldProj(...ll2xy(S.glon, S.glat)); S.cx = q[0]; S.cy = q[1]; S.ox = S.oy = 0;
   }
   function drawGlobe(W, H) {
-    const r = Math.min(W * 0.92 * S.zoom, W * 0.55), cx0 = W / 2, cy0 = H * 0.5;
+    const e0 = S.mph, e = e0 * e0 * (3 - 2 * e0);
+    const gr = Math.min(W * 0.92 * S.zoom, W * 0.55), r = gr, cx0 = W / 2, cy0 = H * 0.5;
     const l0 = S.glon * D2R, p0 = S.glat * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
-    const proj = (lon, lat) => { const l = lon * D2R - l0, p = lat * D2R, cp = Math.cos(p), sp = Math.sin(p);
+    const sc = W / S.span * S.zoom, cyw = Math.cos(S.yaw), syw = Math.sin(S.yaw);
+    const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
+    // flat position of a board point (same transform as the flat draw)
+    const flat = (x, y) => { const dx = x - S.cx, dy = y - S.cy, a = dx * cyw - dy * syw, b = dx * syw + dy * cyw;
+      return [W / 2 + S.ox + a * sc, H * 0.55 + S.oy + b * st * sc - 0.3 * R * ct * sc * 0.55]; };
+    // globe position, plus where it sits on the globe's limb when on the far side
+    const sph = (lon, lat) => { const l = lon * D2R - l0, p = lat * D2R, cp = Math.cos(p), sp = Math.sin(p);
       const c = sp0 * sp + cp0 * cp * Math.cos(l);
-      return [cx0 + r * cp * Math.sin(l), cy0 - r * (cp0 * sp - sp0 * cp * Math.cos(l)), c]; };
+      let x = cx0 + r * cp * Math.sin(l), y = cy0 - r * (cp0 * sp - sp0 * cp * Math.cos(l));
+      if (c <= 0) { const dx = x - cx0, dy = y - cy0, d = Math.hypot(dx, dy) || 1; x = cx0 + dx / d * r; y = cy0 + dy / d * r; }
+      return [x, y, c]; };
+    const mix = (a, b) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
     ctx.fillStyle = "#eef3f1"; ctx.fillRect(0, 0, W, H);
-    ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.fillStyle = "#9fd3ee"; ctx.fill();
-    ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.clip();
-    ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 0.6; ctx.beginPath();
-    for (let la = -60; la <= 60; la += 30) { let pen = false;
-      for (let lo = -180; lo <= 180; lo += 5) { const q = proj(lo, la);
-        if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
-    for (let lo = -180; lo < 180; lo += 30) { let pen = false;
-      for (let la = -85; la <= 85; la += 5) { const q = proj(lo, la);
-        if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
-    ctx.stroke();
+    ctx.globalAlpha = e; ctx.fillStyle = "#9fd3ee"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = "#9fd3ee"; ctx.fill(); ctx.clip();
+    if (e < 0.6) {
+      ctx.globalAlpha = 1 - e / 0.6; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 0.6; ctx.beginPath();
+      for (let la = -60; la <= 60; la += 30) { let pen = false;
+        for (let lo = -180; lo <= 180; lo += 5) { const q = sph(lo, la);
+          if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
+      for (let lo = -180; lo < 180; lo += 30) { let pen = false;
+        for (let la = -85; la <= 85; la += 5) { const q = sph(lo, la);
+          if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
     if (typeof WORLD !== "undefined") {
       ctx.fillStyle = "#d8d3c0"; ctx.strokeStyle = "#a39e86"; ctx.lineWidth = 0.6; ctx.beginPath();
       for (const wp of WORLD) {
         for (let k = 0; k < wp.length; k += 2) {
-          const ll = toLL(wp[k], wp[k + 1]); let q = proj(ll[0], ll[1]);
-          if (q[2] <= 0) { const dx = q[0] - cx0, dy = q[1] - cy0, d = Math.hypot(dx, dy) || 1;
-            q = [cx0 + dx / d * r, cy0 + dy / d * r]; }
+          const ll = toLL(wp[k], wp[k + 1]), g = sph(ll[0], ll[1]);
+          const q = e <= 0 ? g : mix(g, flat(...worldProj(wp[k], wp[k + 1])));
           if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]);
         }
         ctx.closePath();
@@ -177,26 +199,32 @@
       ctx.fill(); ctx.stroke();
     }
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
-    const sz = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05);
-    for (let i = 0; i < N; i++) { const h = HEXES[i], ll = toLL(h[0], h[1]), q = proj(ll[0], ll[1]);
-      if (q[2] <= 0.02) continue;
+    const sz0 = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05), sz1 = Math.max(1.4, R * 1.7 * sc), sz = sz0 + (sz1 - sz0) * e;
+    for (let i = 0; i < N; i++) { const h = HEXES[i], ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]);
+      if (g[2] <= 0.02 && e < 0.5) continue;
+      const q = e <= 0 ? g : mix(g, flat(h[0], h[1]));
+      ctx.globalAlpha = g[2] > 0.02 ? 1 : Math.min(1, e * 2);
       ctx.fillStyle = fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       ctx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz); }
+    ctx.globalAlpha = 1;
     if (G.cities) for (const c of G.cities) { const h = c.hex != null && HEXES[c.hex]; if (!h) continue;
-      const ll = toLL(h[0], h[1]), q = proj(ll[0], ll[1]); if (q[2] <= 0.02) continue;
+      const ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]); if (g[2] <= 0.02 && e < 0.5) continue;
+      const q = e <= 0 ? g : mix(g, flat(h[0], h[1]));
       ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, 7); ctx.fillStyle = "#6a2a8a"; ctx.fill();
       ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); }
     ctx.restore();
-    ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.2; ctx.strokeStyle = "#5a8aa6"; ctx.stroke();
+    if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "#5a8aa6"; ctx.stroke(); ctx.globalAlpha = 1; }
   }
   function draw() {
     if (mode === "2d") return;
-    { const gl = isGlobe(); if (gl !== wasGlobe) { if (gl) globeEnter(); else globeLeave(); wasGlobe = gl; } }
+    { const gl = isGlobe(); if (gl !== wasGlobe) { if (gl) globeEnter(); else globeLeave(); wasGlobe = gl;
+      if (S.mph !== (gl ? 0 : 1)) morphTo(gl ? 0 : 1); } }
     const dpr = window.devicePixelRatio || 1, W = mapEl.clientWidth, H = mapEl.clientHeight;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (wasGlobe) { drawGlobe(W, H); return; }
+    if (wasGlobe || S.mph < 1) { drawGlobe(W, H); return; }
     ctx.fillStyle = "#9fd3ee"; ctx.fillRect(0, 0, W, H);
     const sc = W / S.span * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw);
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
