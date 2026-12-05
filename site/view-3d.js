@@ -140,7 +140,7 @@
   let wasGlobe = false, mt = 0;
   // the morph between globe (0) and flat world (1): every point glides from its place on the sphere
   // to its place on the flat map, about 0.6 s, in both directions
-  const WORLD_VIEW = {cx: -2400, cy: 150, span: 9400, zoom: 1};   // the whole world, as in 2D
+  const WORLD_VIEW = {cx: 524, cy: 150, span: 9400, zoom: 1}   // Indonesia in the middle;   // the whole world, as in 2D
   function morphTo(target) {
     clearTimeout(mt);
     if (S.instant) { S.mph = target; draw(); return; }
@@ -212,8 +212,9 @@
     const sph = (lon, lat) => { const l = lon * D2R - l0, p = lat * D2R, cp = Math.cos(p), sp = Math.sin(p);
       const c = sp0 * sp + cp0 * cp * Math.cos(l);
       let x = cx0 + r * cp * Math.sin(l), y = cy0 - r * (cp0 * sp - sp0 * cp * Math.cos(l));
+      const ux = x, uy = y;
       if (c <= 0) { const dx = x - cx0, dy = y - cy0, d = Math.hypot(dx, dy) || 1; x = cx0 + dx / d * r; y = cy0 + dy / d * r; }
-      return [x, y, c]; };
+      return [x, y, c, ux, uy]; };
     const mix = (a, b) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
     ctx.fillStyle = mixc(SPACE, SEA, e); ctx.fillRect(0, 0, W, H);
         ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = SEA; ctx.fill(); ctx.clip();
@@ -229,11 +230,35 @@
     }
     if (typeof WORLD !== "undefined") {
       ctx.fillStyle = LAND; ctx.strokeStyle = COAST; ctx.lineWidth = 0.6; ctx.beginPath();
-      for (const wp of WORLD) {
-        for (let k = 0; k < wp.length; k += 2) {
-          const ll = toLL(wp[k], wp[k + 1]), g = sph(ll[0], ll[1]);
-          const q = e <= 0 ? g : mix(g, flat(...worldProj(wp[k], wp[k + 1])));
-          if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]);
+      for (const wp of (e > 0 ? WORLD.concat(WORLD2) : WORLD)) {
+        const n = wp.length / 2, GS = [];
+        for (let k = 0; k < n; k++) { const ll = toLL(wp[2 * k], wp[2 * k + 1]); GS.push(sph(ll[0], ll[1])); }
+        if (e > 0) {
+          // morphing: every point glides from its place on the sphere (far side seen through, mirrored)
+          for (let k = 0; k < n; k++) { const g = GS[k], f = flat(...worldProj(wp[2 * k], wp[2 * k + 1])),
+            q = mix([g[3], g[4]], f);
+            if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+          ctx.closePath(); continue;
+        }
+        // resting globe: keep only the near side. The edge crossing the horizon is cut at the rim and the
+        // rim is followed from where the land leaves the near side to where it comes back.
+        let s0 = GS.findIndex((g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0);
+        if (s0 < 0) { if (GS[0][2] > 0) s0 = 0; else continue; }
+        let exitP = null, started = false;
+        const out = (x, y) => { if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y); };
+        const rimTo = (p) => { if (!exitP) return;
+          const a0 = Math.atan2(exitP[1] - cy0, exitP[0] - cx0), a1 = Math.atan2(p[1] - cy0, p[0] - cx0);
+          let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+          const nn = Math.ceil(Math.abs(da) / 0.15);
+          for (let m = 1; m < nn; m++) out(cx0 + r * Math.cos(a0 + da * m / nn), cy0 + r * Math.sin(a0 + da * m / nn));
+          exitP = null; };
+        const cross = (a, b) => { const t = a[2] / (a[2] - b[2]), x = a[3] + (b[3] - a[3]) * t, y = a[4] + (b[4] - a[4]) * t,
+          d = Math.hypot(x - cx0, y - cy0) || 1; return [cx0 + (x - cx0) / d * r, cy0 + (y - cy0) / d * r]; };
+        for (let m = 0; m < n; m++) {
+          const a = GS[(s0 + m) % n], b = GS[(s0 + m + 1) % n];
+          if (a[2] > 0) out(a[3], a[4]);
+          if ((a[2] > 0) !== (b[2] > 0)) { const X = cross(a, b);
+            if (a[2] > 0) { out(X[0], X[1]); exitP = X; } else { rimTo(X); out(X[0], X[1]); } }
         }
         ctx.closePath();
       }
@@ -273,7 +298,7 @@
       return [dx * cy - dy * sy, dx * sy + dy * cy]; };
     if (typeof G !== "undefined" && G && G.on && G.fic && typeof WORLD !== "undefined") {
       ctx.fillStyle = LAND; ctx.strokeStyle = COAST; ctx.lineWidth = 0.6; ctx.beginPath();
-      for (const wp of WORLD) {
+      for (const wp of WORLD.concat(WORLD2)) {
         for (let k = 0; k < wp.length; k += 2) {
           const wq = typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
           const p = px(wq[0], wq[1]), qx = W / 2 + S.ox + p[0] * sc,
