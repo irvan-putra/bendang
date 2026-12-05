@@ -9875,14 +9875,30 @@ function drawGame() {
   // circles keep one size on the map (so they grow and shrink with the zoom, like the geography);
   // text stays readable on screen. A floor keeps them visible on the whole-world view.
   const uc = Math.max(VB_ID.w / 411, uw * 0.2);
-  const cr = 7 * uc, ss = 9 * uc, fs = 11 * uw;
+  // no two markers overlap: a circle is at most 0.45 of the gap to the nearest marker
+  const mp = [];
+  for (const c of G.cities) { const st = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
+    if (c.hex != null) mp.push(HEXES[c.hex]);
+    else if (Array.isArray(st)) mp.push(ll2xy(st[0], st[1])); }
+  for (const m of MARKS) if (G.t >= m[2]) mp.push(ll2xy(m[1][0], m[1][1]));
+  { const K0 = KINGDOMS[G.k];
+    for (const nm of K0.cities) { const st = K0.sites[nm];
+      if (st == null || G.cities.some(c => c.name === nm)) continue;
+      mp.push(Array.isArray(st) ? ll2xy(st[0], st[1]) : HEXES[st]); }
+    if (typeof rivalList === "function") for (const rv of rivalList()) mp.push(HEXES[rv.hex]); }
+  let dmin = 1e9;
+  for (let i = 0; i < mp.length; i++) for (let j = i + 1; j < mp.length; j++) {
+    const d = Math.hypot(mp[i][0] - mp[j][0], mp[i][1] - mp[j][1]);
+    if (d > 0.5 && d < dmin) dmin = d; }
+  const fit = Math.min(1, 0.45 * dmin / (7 * uc));
+  const cr = 7 * uc * fit, ss = 9 * uc * fit, fs = 11 * uw;
   placed = [];
   for (const c of G.cities) {
     const aSite = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
     if (c.hex == null && !Array.isArray(aSite)) continue;
     const [x, y] = c.hex == null ? ll2xy(aSite[0], aSite[1]) : [HEXES[c.hex][0], HEXES[c.hex][1]];
     const dot = hexDot(x, y, cr, KINGDOMS[G.k].color);
-    dot.setAttribute("stroke", "#202b29"); dot.setAttribute("stroke-width", 1.6 * uc);
+    dot.setAttribute("stroke", "#202b29"); dot.setAttribute("stroke-width", 1.6 * uc * fit);
     gameLayer.appendChild(dot);
     gameLayer.appendChild(hexText(x, y, "\u2605", ss, "#ffffff"));
     placed.push([x - cr * 1.6, y - cr * 1.6, x + cr * 1.6, y + cr * 1.6]);
@@ -9902,7 +9918,7 @@ function drawGame() {
     }
     const [x, y] = ll2xy(m[1][0], m[1][1]);
     const d = hexDot(x, y, cr * 0.7, "none");
-    d.setAttribute("stroke", "#202b29"); d.setAttribute("stroke-width", 1.2 * uc);
+    d.setAttribute("stroke", "#202b29"); d.setAttribute("stroke-width", 1.2 * uc * fit);
     gameLayer.appendChild(d);
     placed.push([x - cr, y - cr, x + cr, y + cr]);
     const wEst = m[0].length * fs * 0.62;
@@ -9921,7 +9937,7 @@ function drawGame() {
   }
   {
     const K = KINGDOMS[G.k];
-    const r = 5 * uc;
+    const r = 5 * uc * fit;
     let si = 0;
     for (const nm of K.cities) {
       const site = K.sites[nm];
@@ -9935,7 +9951,7 @@ function drawGame() {
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", r);
       ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", "#202b29"); ring.setAttribute("stroke-width", 0.9 * uc);
+      ring.setAttribute("stroke", "#202b29"); ring.setAttribute("stroke-width", 0.9 * uc * fit);
       ring.setAttribute("stroke-dasharray", (2.4 * uc) + " " + (1.7 * uc));
       gameLayer.appendChild(ring);
       const occupied = hx >= 0 &&
@@ -9954,7 +9970,7 @@ function drawGame() {
     }
   }
   if (typeof rivalList === "function") {
-    const rr = 6 * uc;
+    const rr = 6 * uc * fit;
     for (const rv of rivalList()) {
       const st = G.fog ? G.fog.charAt(rv.hex) : "2";
       if (fogActive() && st !== "1" && st !== "2") continue;
@@ -9984,7 +10000,7 @@ function drawGame() {
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", r);
       ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", "#8a5a2b"); ring.setAttribute("stroke-width", 0.9 * uc);
+      ring.setAttribute("stroke", "#8a5a2b"); ring.setAttribute("stroke-width", 0.9 * uc * fit);
       ring.setAttribute("stroke-dasharray", (2.4 * uc) + " " + (1.7 * uc));
       gameLayer.appendChild(ring);
       const ang = ci * 2.4;
@@ -10187,7 +10203,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.14";
+const VERSION = "v1.3.15";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
