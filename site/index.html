@@ -152,6 +152,7 @@ document.addEventListener("click", async (event) => {
 </script>
 <script src="data-terrain.js"></script>
 <script src="data-hexes.js"></script>
+<script src="data-hexreg.js"></script>
 <script src="data-hyde.js"></script>
 <script src="data-map.js"></script>
 <script src="data-rivers.js"></script>
@@ -9665,7 +9666,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.0.4";
+const VERSION = "v1.1.0";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
