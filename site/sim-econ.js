@@ -1,11 +1,15 @@
 // bendang rules core: simulation, economy: yields, upkeep, colonial cards, budget. Pure move,
 // no behavior change.
+// Regency data in the rules (his picks of 6 Dec 2026, design settings labeled on Details):
+// a settlement in a dense regency (top third by people per km2) grows 5% more food.
+const DENSE_FOOD = 0.05;
+function denseFood(c) { return c.hex != null && hexReg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1; }
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
     if (c.hex == null) { y[2] += 2; continue; }
     const b = TYIELD[cityCls(c)];
-    y[0] += (b[0] + 1) * eraCrop(c); y[1] += (b[1] + 1) * eraGraz(c); y[2] += b[2] + 1;
+    y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c); y[1] += (b[1] + 1) * eraGraz(c); y[2] += b[2] + 1;
   }
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
   for (const bo of G.boons) {
