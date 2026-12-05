@@ -10,9 +10,10 @@
   const hz = i => (TERRAIN.charCodeAt(i) - 97 === 10 ? 0.12 : 0.3 + Math.max(0, ELEV[i]) / 1000 * ZK);
   const cv = document.createElement("canvas");
   cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:none;" +
-    "background:#9fd3ee;touch-action:none;cursor:grab";
+    "background:#7ec8ec;touch-action:none;cursor:grab";
   mapEl.appendChild(cv);
   const ctx = cv.getContext("2d");
+  const SEA = "#7ec8ec", LAND = "#c6c8c5", COAST = "#f4f1eb", SPACE = "#3f7fa6";  // same as the 2D map
   const T = {"2d": Math.PI / 2, "25d": 1.0, "3d": 0.6};   // tilt of each view, in radians
   const live = () => typeof G !== "undefined" && G && G.on;
   let mode = "2d";     // "2d": the flat SVG map is shown; otherwise this canvas is
@@ -106,7 +107,7 @@
     else { x = 602; y = 222; }
     S.cx = x; S.cy = y; S.ox = 0; S.oy = 0;
     S.span = p.length ? 110 : 1250; S.zoom = 1;
-    if (typeof G !== "undefined" && G && G.on && G.fic) { S.cx = -350; S.cy = -325; S.span = 5100; S.zoom = 0.5; S.glon = 115; S.glat = -2; S.gfresh = true; }
+    if (typeof G !== "undefined" && G && G.on && G.fic) { S.cx = -350; S.cy = -325; S.span = 5100; S.zoom = 0.45; S.glon = 115; S.glat = -2; S.gfresh = true; }
   }
   const hexV = [];
   for (let k = 0; k < 6; k++) hexV.push([Math.cos(k * Math.PI / 3), Math.sin(k * Math.PI / 3)]);
@@ -132,18 +133,57 @@
   }
   // The globe: in the fictional era, zoomed out, the world is a spinnable globe (orthographic).
   // Zooming in past GZ flattens it into the flat world and the hex board; same data, same fog.
-  const GZ = 0.6, D2R = Math.PI / 180;
-  const isGlobe = () => mode !== "2d" && live() && !!G.fic && S.zoom < GZ;
+  const GZ = 0.5, D2R = Math.PI / 180;
+  const ez = () => S.zoom * 5100 / S.span;     // zoom relative to the world frame
+  let lock = false, locked = false;          // lock: a morph or beat is running; locked: input is off
+  const isGlobe = () => mode !== "2d" && live() && !!G.fic && (lock ? wasGlobe : ez() < GZ);
   let wasGlobe = false, mt = 0;
   // the morph between globe (0) and flat world (1): every point glides from its place on the sphere
   // to its place on the flat map, about 0.6 s, in both directions
+  const WORLD_VIEW = {cx: -2400, cy: 150, span: 9400, zoom: 1};   // the whole world, as in 2D
   function morphTo(target) {
     clearTimeout(mt);
-    const m0 = S.mph, t0 = performance.now();
-    const step = () => { const f = Math.min(1, (performance.now() - t0) / (S.morphMs || 600));
-      S.mph = m0 + (target - m0) * f; draw();
-      if (f < 1) mt = setTimeout(step, 16); };
+    if (S.instant) { S.mph = target; draw(); return; }
+    const m0 = S.mph, t0 = performance.now(), ms = S.morphMs || 2400;
+    const v0 = {cx: S.cx, cy: S.cy, span: S.span, zoom: S.zoom, tilt: S.tilt, oy: S.oy, ox: S.ox};
+    lock = true; setLocked(true);
+    const step = () => { const f = Math.min(1, (performance.now() - t0) / ms), e = f * f * (3 - 2 * f);
+      S.mph = m0 + (target - m0) * f;
+      if (target === 1) for (const k of ["cx", "cy", "span", "zoom", "tilt"]) {
+        const to = k === "tilt" ? T["2d"] : WORLD_VIEW[k]; S[k] = v0[k] + (to - v0[k]) * e; }
+      S.ox = v0.ox * (1 - e); S.oy = v0.oy * (1 - e);
+      draw();
+      if (f < 1) mt = setTimeout(step, 16); else { lock = false; if (target === 1) land(true); else setLocked(false); } };
     step();
+  }
+  // landing on the flat map: plain 2D, then a short focus beat before gestures come back
+  function land(withBeat) {
+    lock = false; S.mph = 1; wasGlobe = false;
+    S.tilt = T["2d"]; S.yaw = 0; S.ox = S.oy = 0; mode = "25d"; leaveCanvas();
+    if (withBeat) beat(); else setLocked(false);
+  }
+  const blocker = document.createElement("div");
+  blocker.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;z-index:7;display:none;touch-action:none";
+  const ring = document.createElement("div"); ring.id = "focusring";
+  ring.style.cssText = "position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:3px solid #b8501c;" +
+    "border-radius:50%;pointer-events:none;opacity:0";
+  blocker.appendChild(ring); mapEl.appendChild(blocker);
+  function setLocked(on) { locked = on; blocker.style.display = on ? "block" : "none"; if (!on) ring.style.opacity = 0; }
+  // the focus beat: a ring pulses on Indonesia for 2.6 s; input is off until 0.4 s before it ends
+  function beat() {
+    setLocked(true);
+    const W = mapEl.clientWidth, H = mapEl.clientHeight, p = window.bendangPan ? bendangPan.get() : [S.cx, S.cy, S.span / S.zoom];
+    const vw = p[2], vh = vw * H / W, wx = [-350, -325];
+    const x = (wx[0] - (p[0] - vw / 2)) / vw * W, y = (wx[1] - (p[1] - vh / 2)) / vh * H;
+    ring.style.left = x + "px"; ring.style.top = y + "px";
+    const t0 = performance.now();
+    const tick = () => { const f = (performance.now() - t0) / 2600;
+      if (f >= 1) { setLocked(false); return; }
+      const ph = (f * 2.5) % 1;
+      ring.style.opacity = f < 0.9 ? 0.9 * (1 - ph) : 0; ring.style.transform = "scale(" + (0.4 + 1.6 * ph) + ")";
+      if (f > 1 - 0.4 / 2.6) locked = false;     // gestures are back just before the cue ends
+      setTimeout(tick, 16); };
+    tick();
   }
   const toLL = (x, y) => (x === undefined) ? null : [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
   function globeEnter() {            // flat centre -> globe centre
@@ -159,13 +199,15 @@
   }
   function drawGlobe(W, H) {
     const e0 = S.mph, e = e0 * e0 * (3 - 2 * e0);
-    const gr = Math.min(W * 0.92 * S.zoom, W * 0.55), r = gr, cx0 = W / 2, cy0 = H * 0.5;
+    const mixc = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+      const A = p(a), B = p(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+    const gr = Math.min(W * 0.92 * ez(), W * 0.55), r = gr, cx0 = W / 2, cy0 = H * 0.5;
     const l0 = S.glon * D2R, p0 = S.glat * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
     const sc = W / S.span * S.zoom, cyw = Math.cos(S.yaw), syw = Math.sin(S.yaw);
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
     // flat position of a board point (same transform as the flat draw)
     const flat = (x, y) => { const dx = x - S.cx, dy = y - S.cy, a = dx * cyw - dy * syw, b = dx * syw + dy * cyw;
-      return [W / 2 + S.ox + a * sc, H * 0.55 + S.oy + b * st * sc - 0.3 * R * ct * sc * 0.55]; };
+      return [W / 2 + S.ox + a * sc, H * (0.5 + 0.05 * (1 - st)) + S.oy + b * st * sc - 0.3 * R * ct * sc * 0.55]; };
     // globe position, plus where it sits on the globe's limb when on the far side
     const sph = (lon, lat) => { const l = lon * D2R - l0, p = lat * D2R, cp = Math.cos(p), sp = Math.sin(p);
       const c = sp0 * sp + cp0 * cp * Math.cos(l);
@@ -173,9 +215,8 @@
       if (c <= 0) { const dx = x - cx0, dy = y - cy0, d = Math.hypot(dx, dy) || 1; x = cx0 + dx / d * r; y = cy0 + dy / d * r; }
       return [x, y, c]; };
     const mix = (a, b) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
-    ctx.fillStyle = "#eef3f1"; ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = e; ctx.fillStyle = "#9fd3ee"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
-    ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = "#9fd3ee"; ctx.fill(); ctx.clip();
+    ctx.fillStyle = mixc(SPACE, SEA, e); ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = SEA; ctx.fill(); ctx.clip();
     if (e < 0.6) {
       ctx.globalAlpha = 1 - e / 0.6; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 0.6; ctx.beginPath();
       for (let la = -60; la <= 60; la += 30) { let pen = false;
@@ -187,7 +228,7 @@
       ctx.stroke(); ctx.globalAlpha = 1;
     }
     if (typeof WORLD !== "undefined") {
-      ctx.fillStyle = "#d8d3c0"; ctx.strokeStyle = "#a39e86"; ctx.lineWidth = 0.6; ctx.beginPath();
+      ctx.fillStyle = LAND; ctx.strokeStyle = COAST; ctx.lineWidth = 0.6; ctx.beginPath();
       for (const wp of WORLD) {
         for (let k = 0; k < wp.length; k += 2) {
           const ll = toLL(wp[k], wp[k + 1]), g = sph(ll[0], ll[1]);
@@ -225,13 +266,13 @@
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (wasGlobe || S.mph < 1) { drawGlobe(W, H); return; }
-    ctx.fillStyle = "#9fd3ee"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = SEA; ctx.fillRect(0, 0, W, H);
     const sc = W / S.span * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw);
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
     const px = (x, y) => { const dx = x - S.cx, dy = y - S.cy;
       return [dx * cy - dy * sy, dx * sy + dy * cy]; };
     if (typeof G !== "undefined" && G && G.on && G.fic && typeof WORLD !== "undefined") {
-      ctx.fillStyle = "#d8d3c0"; ctx.strokeStyle = "#a39e86"; ctx.lineWidth = 0.6; ctx.beginPath();
+      ctx.fillStyle = LAND; ctx.strokeStyle = COAST; ctx.lineWidth = 0.6; ctx.beginPath();
       for (const wp of WORLD) {
         for (let k = 0; k < wp.length; k += 2) {
           const wq = typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
@@ -361,18 +402,18 @@
     mode = S.tilt >= T["2d"] - 1e-6 ? "25d" : mode; tilted = true; draw(); glyphUpdate();
   }
   mapEl.addEventListener("pointerdown", e => {
-    if (!live()) return;
+    if (!live() || locked) return;
     ptr.set(e.pointerId, [e.clientX, e.clientY, e.pointerType]);
     if (ptr.size === 2) { g = pair(); g.my0 = g.my; g.a0 = g.ang; g.tilt = false; g.turn = false; }
     if (mode !== "2d" && e.target === cv) { try { cv.setPointerCapture(e.pointerId); } catch (_) {} }
   }, true);
   mapEl.addEventListener("pointermove", e => {
-    if (!ptr.has(e.pointerId) || !live()) return;
+    if (!ptr.has(e.pointerId) || !live() || locked) return;
     const o = ptr.get(e.pointerId), dx = e.clientX - o[0], dy = e.clientY - o[1];
     ptr.set(e.pointerId, [e.clientX, e.clientY, o[2]]);
     if (ptr.size === 1) {
       if (o[2] === "mouse" && (e.buttons & 2 || e.ctrlKey)) { tiltBy(dy * 0.006, dx * 0.006); return; }
-      if (mode !== "2d" && wasGlobe) { const r = Math.min(mapEl.clientWidth * 0.92 * S.zoom, mapEl.clientWidth * 0.55);
+      if (mode !== "2d" && wasGlobe) { const r = Math.min(mapEl.clientWidth * 0.92 * ez(), mapEl.clientWidth * 0.55);
         S.glon -= dx / r / D2R / Math.max(0.2, Math.cos(S.glat * D2R)); S.glat = Math.max(-80, Math.min(80, S.glat + dy / r / D2R)); draw(); }
       else if (mode !== "2d") { S.ox += dx; S.oy += dy; draw(); }
       return;
@@ -394,7 +435,7 @@
   };
   mapEl.addEventListener("pointerup", up, true); mapEl.addEventListener("pointercancel", up, true);
   mapEl.addEventListener("contextmenu", e => { if (live()) e.preventDefault(); });
-  cv.addEventListener("wheel", e => { e.preventDefault();
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (locked) return;
     S.zoom = Math.max(0.25, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); draw(); },
     {passive: false});
   cv.addEventListener("dblclick", () => { focusStart(); S.yaw = live() && G.fic ? 0 : Math.PI / 6;
@@ -405,6 +446,9 @@
     const gb = gameBar;
     window.gameBar = function () { const r = gb.apply(this, arguments); sync(); draw(); return r; };
   }
-  window.bendangView = {set: setMode, draw, state: S, mode: () => mode, nearest: () => nearest(S.tilt)};
+  window.bendangView = {
+    toFlat() { if (mode === "2d") setMode("25d"); S.zoom = S.span / 5100 * 0.9; draw(); },
+    toGlobe() { if (mode === "2d") setMode("25d"); S.zoom = S.span / 5100 * 0.4; draw(); },
+    set: setMode, draw, state: S, mode: () => mode, nearest: () => nearest(S.tilt)};
   glyphUpdate(); sync();
 })();
