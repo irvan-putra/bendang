@@ -103,7 +103,8 @@
       ctx.fillStyle = "#d8d3c0"; ctx.strokeStyle = "#a39e86"; ctx.lineWidth = 0.6; ctx.beginPath();
       for (const wp of WORLD) {
         for (let k = 0; k < wp.length; k += 2) {
-          const p = px(wp[k], wp[k + 1]), qx = W / 2 + S.ox + p[0] * sc,
+          const wq = typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
+          const p = px(wq[0], wq[1]), qx = W / 2 + S.ox + p[0] * sc,
             qy = H * 0.55 + S.oy + p[1] * st * sc - 0.3 * R * ct * sc * 0.55;
           if (k) ctx.lineTo(qx, qy); else ctx.moveTo(qx, qy);
         }
