@@ -20,10 +20,8 @@ const FOG_TECH_RING = 25, FOG_TECH_COAST = 100;
 // Dated cards tied to one clear mappable place: the card makes that place Known (a record of
 // contact). Extend the table as cards gain place references.
 const FOG_CARD_PLACES = {"proc1945": [-6.2, 106.816]};
-function fogOn() {
-  try { return localStorage.getItem("bendang-fog") !== "0"; } catch (_) { return true; }
-}
-function fogSet(v) { try { localStorage.setItem("bendang-fog", v ? "1" : "0"); } catch (_) {} }
+// Fog of war is always on (the Fog toggle was removed, 6 Dec 2026).
+function fogOn() { return true; }
 let fogVer = 0;
 function fogActive() { return !!(fogOn() && G.on && !G.fogEnd && !G.fic); }
 function fogEnsure() {

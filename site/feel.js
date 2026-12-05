@@ -1,12 +1,11 @@
 // Sound and haptics: subtle, short, and one button turns them off (Irvan's backlog, 4 Dec).
-// UI only; the game rules never read it. Default on, off if the device asks for reduced motion.
+// UI only; the game rules never read it. Default OFF (6 Dec 2026); saved choice wins.
 const feel = (() => {
   const KEY = "bendang-feel";
-  let ctx = null, on = true, lastCard = null, lastEnd = false;
+  let ctx = null, on = false, lastCard = null, lastEnd = false;
   try {
     const v = localStorage.getItem(KEY);
-    const rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    on = v ? v === "on" : !rm;
+    on = v === "on";
   } catch (_) {}
   function audio() {
     if (!on) return null;
