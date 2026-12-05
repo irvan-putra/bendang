@@ -36,9 +36,8 @@ function endTurn() {
   for (const L of (KINGDOMS[G.k].late ||
   [])) if (t0 < L.y && G.t >= L.y &&
   !G.cities.some(c => c.name === L.name)) { const st = KINGDOMS[G.k].sites[L.name];
-  G.cities.push({hex: (Array.isArray(st) ||
-  st == null ? KINGDOMS[G.k].hex : st),
-   name: L.name, pop: 1});
+  const lh = (Array.isArray(st) || st == null ? KINGDOMS[G.k].hex : st);
+  G.cities.push({hex: lh, name: L.name, pop: startPop(lh)});
   fogTown(G.cities[G.cities.length - 1].hex);
   G.exNote = (G.exNote ? G.exNote + " " : "") + L.text; }
   for (const s of SHOCKS) if (t0 < s[0] &&

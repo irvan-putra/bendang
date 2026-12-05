@@ -12,9 +12,8 @@ function startGame(i) {
   G.on = true; G.arr = null; G.k = i; G.turn = 1;
   const KI = KINGDOMS[i], caps = KI.caps || [KI.cap];
   G.cities = caps.map(nm => { const st = KI.sites[nm];
-  return {hex: (Array.isArray(st) ||
-  st == null ? KI.hex : st),
-   name: nm, pop: 1, cls: START_CLASS[KI.name]}; });
+  const hx = (Array.isArray(st) || st == null ? KI.hex : st);
+  return {hex: hx, name: nm, pop: startPop(hx), cls: START_CLASS[KI.name]}; });
   G.units = []; G.seatN = null;
   G.food = 0; G.prod = 0; G.gold = START_STOCK_PER_TOWN * G.cities.length;
   G.builds = {granary: 0, market: 0,
@@ -80,7 +79,7 @@ function foundCity(u) {
   endY + ")");
     }
   }
-  G.cities.push({hex: u.hex, name: u.target, pop: 1});
+  G.cities.push({hex: u.hex, name: u.target, pop: startPop(u.hex)});
   if (u.hex != null) fogTown(u.hex);
   G.units.splice(G.units.indexOf(u), 1);
   G.arr = {hex: u.hex, veh: (u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse"),
