@@ -8217,14 +8217,14 @@ svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
   const wd = WORLD.map(p => "M" + Array.from({length: p.length / 2},
    (_, i) => p[2 * i] + "," + p[2 * i + 1]).join("L") + "Z").join("");
   const sea = document.createElementNS(svgNS, "rect");
-  sea.setAttribute("x", -2170); sea.setAttribute("y", -2330);
-  sea.setAttribute("width", 5670); sea.setAttribute("height", 4890);
+  sea.setAttribute("x", -3200); sea.setAttribute("y", -2300);
+  sea.setAttribute("width", 5900); sea.setAttribute("height", 4600);
   sea.style.fill = "#7ec8ec";
   svg.appendChild(sea);
   const seaGrid = document.createElementNS(svgNS, "rect");
   seaGrid.setAttribute("x", -170); seaGrid.setAttribute("y", -330);
   seaGrid.setAttribute("width", 1670); seaGrid.setAttribute("height", 890);
-  seaGrid.setAttribute("fill", "url(#hexpatW)");
+  seaGrid.setAttribute("fill", "url(#hexpatW)"); seaGrid.classList.add("vbgrid");
   svg.appendChild(seaGrid);
   const wp = document.createElementNS(svgNS, "path");
   wp.setAttribute("d", wd);
@@ -8234,7 +8234,7 @@ svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
   svg.appendChild(wp);
   const landGrid = document.createElementNS(svgNS, "path");
   landGrid.setAttribute("d", wd);
-  landGrid.style.fill = "url(#hexpatL)";
+  landGrid.style.fill = "url(#hexpatL)"; landGrid.classList.add("vbgrid");
   landGrid.setAttribute("pointer-events", "none");
   svg.appendChild(landGrid);
 }
@@ -8395,6 +8395,17 @@ function applyVB() {
   svg.setAttribute("viewBox",
    (cx - hw).toFixed(1) + " " + (cy - hh).toFixed(1) + " " + vw.toFixed(1) + " " + h.toFixed(1));
   try { drawStart(); } catch (e) {}
+}
+// The fictional era shows the whole world (Irvan, 5 Dec: "full world on map ... in fictional era").
+const VB_ID = {x: VB0.x, y: VB0.y, w: VB0.w, h: VB0.h};
+const VB_WORLD = {x: -2900, y: -1800, w: 5100, h: 2950};
+let worldOn = false;
+function worldSync() {
+  const want = !!(G.on && G.fic);
+  if (want === worldOn) return;
+  worldOn = want; Object.assign(VB0, want ? VB_WORLD : VB_ID);
+  for (const r of svg.querySelectorAll(".vbgrid")) r.style.display = want ? "none" : "";
+  vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2; applyVB();
 }
 function defaultView() {
   vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2;
@@ -9653,7 +9664,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.313";
+const VERSION = "v0.9.314";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -9973,6 +9984,7 @@ function settlementPanel(y, hideRows) {
   "<div style=\"margin-top:3px\">Boons: " + G.boons.join(", ") + ".</div>" : "") + "</span>";
 }
 function gameBar() {
+  worldSync();
   focusEffects();
   fillLegend();
   const bar = document.getElementById("gamebar");
