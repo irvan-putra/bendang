@@ -140,7 +140,7 @@
   function morphTo(target) {
     clearTimeout(mt);
     const m0 = S.mph, t0 = performance.now();
-    const step = () => { const f = Math.min(1, (performance.now() - t0) / 600);
+    const step = () => { const f = Math.min(1, (performance.now() - t0) / (S.morphMs || 600));
       S.mph = m0 + (target - m0) * f; draw();
       if (f < 1) mt = setTimeout(step, 16); };
     step();
