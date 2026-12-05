@@ -8404,10 +8404,24 @@ const svg = document.createElementNS(svgNS, "svg");
 svg.setAttribute("viewBox", "-170 -330 1670 890");
 svg.setAttribute("role", "img");
 svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
-{
-  const wd = WORLD.concat(WORLD2).map(p => "M" + Array.from({length: p.length / 2},
-   (_, i) => worldProj(p[2 * i], p[2 * i + 1]).map(c => c.toFixed(1)).join(",")).join("L") +
+// Deep-zoom world projection state: t blends plate-carree/Robinson into an
+// azimuthal equidistant projection centred on the current view. Declared before
+// the land build, which reads it through landPt().
+var PROJ = {t: 0, lon0: 115, lat0: -2, cx0: 0, cy0: 0};
+// Land paths, rebuilt by reprojApply() when the azimuthal blend is active.
+let wpEl = null, landGridEl = null;
+function worldLandD() {
+  return WORLD.concat(WORLD2).map(p => "M" + Array.from({length: p.length / 2},
+   (_, i) => landPt(p[2 * i], p[2 * i + 1]).map(c => c.toFixed(1)).join(",")).join("L") +
    "Z").join("");
+}
+function landPt(x, y) {
+  const b = worldProj(x, y);
+  if (PROJ.t <= 0) return b;
+  return projBlend(b[0], b[1], (x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]);
+}
+{
+  const wd = worldLandD();
   const sea = document.createElementNS(svgNS, "rect");
   sea.setAttribute("x", -9000); sea.setAttribute("y", -5000);
   sea.setAttribute("width", 22000); sea.setAttribute("height", 10000);
@@ -8420,12 +8434,14 @@ svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
   svg.appendChild(seaGrid);
   const wp = document.createElementNS(svgNS, "path");
   wp.setAttribute("d", wd);
+  wpEl = wp;
   wp.style.fill = "#c6c8c5";  // muted world: grey so Indonesia stays the vivid focus
   wp.setAttribute("stroke", "#f4f1eb");
   wp.setAttribute("stroke-width", "1");
   svg.appendChild(wp);
   const landGrid = document.createElementNS(svgNS, "path");
   landGrid.setAttribute("d", wd);
+  landGridEl = landGrid;
   landGrid.style.fill = "url(#hexpatL)"; landGrid.classList.add("vbgrid");
   landGrid.setAttribute("pointer-events", "none");
   svg.appendChild(landGrid);
@@ -8498,24 +8514,29 @@ hexLayer.style.display = "none";
 svg.appendChild(hexLayer);
 const riverLayer = document.createElementNS(svgNS, "g");
 riverLayer.setAttribute("pointer-events", "none"); riverLayer.style.display = "none";
+const riverEls = [];
 for (const [nm, str] of RIVERS) {
-  const pts = str.split(";").map(q => { const [lo,
-   la] = q.split(",").map(Number); return ll2xy(lo,
-   la); });
   const pl = document.createElementNS(svgNS, "path");
-  pl.setAttribute("d", "M" + pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L"));
+  riverPath(pl, str);
   pl.style.cssText = "fill:none;stroke:#4aa3d8;stroke-width:1.6;stroke-linecap:rou" +
   "nd;stroke-linejoin:round;opacity:0.95";
   riverLayer.appendChild(pl);
+  riverEls.push([pl, str]);
+}
+function riverPath(pl, str) {
+  const pts = str.split(";").map(q => { const [lo,
+   la] = q.split(",").map(Number); return projLL(lo,
+   la); });
+  pl.setAttribute("d", "M" + pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L"));
 }
 svg.appendChild(riverLayer);
 
 const outlineLayer = document.createElementNS(svgNS, "g");
 outlineLayer.setAttribute("pointer-events", "none");
+const outlineEls = [];
 for (const rings of HEXOUTLINES) {
   const p = document.createElementNS(svgNS, "path");
-  p.setAttribute("d",
-   rings.map(r => "M" + r.map(pt => pt[0] + "," + pt[1]).join("L") + "Z").join(""));
+  outlinePath(p, rings);
   p.setAttribute("fill", "none");
   p.style.fill = "none";
   p.style.transition = "none";
@@ -8523,6 +8544,14 @@ for (const rings of HEXOUTLINES) {
   p.setAttribute("stroke-opacity", "0.25");
   p.setAttribute("stroke-width", "0.6");
   outlineLayer.appendChild(p);
+  outlineEls.push([p, rings]);
+}
+function outlinePath(p, rings) {
+  p.setAttribute("d", rings.map(r => "M" + r.map(pt => {
+    if (PROJ.t <= 0) return pt[0] + "," + pt[1];
+    const q = projBlend(pt[0], pt[1], (pt[0] - WLON[1]) / WLON[0], (pt[1] - WLON[3]) / WLON[2]);
+    return q[0].toFixed(1) + "," + q[1].toFixed(1);
+  }).join("L") + "Z").join(""));
 }
 outlineLayer.style.display = "none";
 svg.appendChild(outlineLayer);
@@ -8606,6 +8635,70 @@ function worldSync() {
 }
 window.bendangPan = {get: () => [cx, cy, vw],
   set: (x, y, w) => { cx = x; cy = y; vw = w; applyVB(); }};
+// --- deep-zoom azimuthal blend (whole-world view only) ---
+// Past ~2x zoom the flat projection bends toward an azimuthal equidistant one
+// centred on whatever the player is looking at; past ~4x it is fully azimuthal.
+// HEXES coordinates are rewritten in place from the HEXB base copy, so taps,
+// routes, rails and labels all keep agreeing without call-site changes.
+const HEXB = HEXES.map(h => [h[0], h[1]]);
+const R2D = Math.PI / 180;
+function aziXY(lon, lat) {
+  const lo = (lon - PROJ.lon0) * R2D, la = lat * R2D, la0 = PROJ.lat0 * R2D;
+  const cl = Math.cos(la);
+  const cc = Math.sin(la0) * Math.sin(la) + Math.cos(la0) * cl * Math.cos(lo);
+  const c = Math.acos(Math.max(-1, Math.min(1, cc)));
+  const k = c < 1e-9 ? 1 : c / Math.sin(c);
+  return [PROJ.cx0 + k * cl * Math.sin(lo) * WLON[0] / R2D,
+    PROJ.cy0 + k * (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * cl * Math.cos(lo)) *
+    WLON[2] / R2D];
+}
+function projBlend(bx, by, lon, lat) {
+  const a = aziXY(lon, lat), t = PROJ.t;
+  return [bx + (a[0] - bx) * t, by + (a[1] - by) * t];
+}
+function projLL(lon, lat) {
+  if (PROJ.t <= 0) return ll2xy(lon, lat);
+  const b = ll2xy(lon, lat);
+  return projBlend(b[0], b[1], lon, lat);
+}
+function reprojApply() {
+  if (wpEl) { const wd = worldLandD(); wpEl.setAttribute("d", wd);
+    landGridEl.setAttribute("d", wd); }
+  for (let i = 0; i < HEXES.length; i++) {
+    let x = HEXB[i][0], y = HEXB[i][1];
+    if (PROJ.t > 0) {
+      const q = projBlend(x, y, (x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]);
+      x = q[0]; y = q[1];
+    }
+    HEXES[i][0] = x; HEXES[i][1] = y;
+    hexEls[i].setAttribute("x", x); hexEls[i].setAttribute("y", y);
+    if (fogEls) { fogEls[i].setAttribute("x", x); fogEls[i].setAttribute("y", y); }
+  }
+  for (const [pl, str] of riverEls) riverPath(pl, str);
+  for (const [p, rings] of outlineEls) outlinePath(p, rings);
+  for (const [t, lo, la] of worldLabelEls) {
+    const q = projLL(lo, la);
+    t.setAttribute("x", q[0]); t.setAttribute("y", q[1]);
+  }
+  try { if (G.on) drawGame(); } catch (_) {}
+}
+let projT = 0;
+function reproj() {
+  if (!worldOn) { if (PROJ.t > 0) { PROJ.t = 0; reprojApply(); } return; }
+  const z = VB_WORLD.w / vw;
+  let t = z <= 2 ? 0 : z >= 4 ? 1 : (z - 2) / 2;
+  t = t * t * (3 - 2 * t);
+  const lon0 = (cx - WLON[1]) / WLON[0];
+  const lat0 = Math.max(-80, Math.min(80, (cy - WLON[3]) / WLON[2]));
+  if (Math.abs(t - PROJ.t) < 0.004 && (t === 0 ||
+    (Math.abs(lon0 - PROJ.lon0) < 0.5 && Math.abs(lat0 - PROJ.lat0) < 0.5))) return;
+  PROJ.t = t; PROJ.lon0 = lon0; PROJ.lat0 = lat0; PROJ.cx0 = cx; PROJ.cy0 = cy;
+  reprojApply();
+}
+function reprojSoon() {
+  if (pts.size > 0) return;      // mid-gesture: pointerup reprojects
+  clearTimeout(projT); projT = setTimeout(reproj, 120);
+}
 function defaultView() {
   vw = VB0.w; cx = VB0.x + VB0.w / 2; cy = VB0.y + VB0.h / 2;
 }
@@ -8634,14 +8727,15 @@ svg.addEventListener("pointermove", e => {
   moved += Math.abs(e.clientX - prev[0]) + Math.abs(e.clientY - prev[1]);
   if (moved > 6) { try { svg.setPointerCapture(e.pointerId); } catch (_) {} }
 });
-const endPt = e => { pts.delete(e.pointerId); if (pts.size < 2) pinchD = 0; };
+const endPt = e => { pts.delete(e.pointerId); if (pts.size < 2) pinchD = 0;
+  if (pts.size === 0) reproj(); };
 svg.addEventListener("pointerup", endPt);
 svg.addEventListener("pointercancel", endPt);
 mapBox.addEventListener("click",
    e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } moved = 0; },
    true);
 const origApplyVB = applyVB;
-applyVB = function() { origApplyVB(); try { if (G.on) drawGame(); } catch (_) {} };
+applyVB = function() { origApplyVB(); reprojSoon(); try { if (G.on) drawGame(); } catch (_) {} };
 function zoomAt(px, py, f) {
   const r = mapBox.getBoundingClientRect();
   const h = vw * r.height / r.width;
@@ -8659,7 +8753,7 @@ function cityHexes() {
   if (G.cities) for (const c of G.cities) if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
   if (G.cities && G.k != null) for (const c of G.cities) if (c.hex == null) {
     const st = KINGDOMS[G.k].sites[c.name];
-  if (Array.isArray(st)) a.push(ll2xy(st[0],
+  if (Array.isArray(st)) a.push(projLL(st[0],
    st[1])); }
   if (G.units) for (const u of G.units) { if (u.path &&
   u.cum) unitPlace(u); if (u.x != null) a.push([u.x,
@@ -9633,19 +9727,21 @@ function worldMapEl(w) {
 // design settings (unverified): how decisions and settlements move Fate drift
 const worldLabels = document.createElementNS(svgNS, "g");
 worldLabels.setAttribute("pointer-events", "none");
+const worldLabelEls = [];
 for (const [nm, lon, lat] of [["Malaysia",
    101.8, 4.0], ["Thailand", 100.6, 14.2],
    ["Vietnam", 106.3, 15.8], ["Philippines",
    122.5, 12.5], ["Papua New Guinea", 146.8,
    -6.6], ["Australia", 124.0, -15.2], ["Timor-Leste",
    126.3, -8.6]]) {
-  const [wx, wy] = ll2xy(lon, lat);
   const t = document.createElementNS(svgNS, "text");
-  t.setAttribute("x", wx); t.setAttribute("y", wy);
   t.setAttribute("text-anchor", "middle");
   t.setAttribute("font-size", "22"); t.setAttribute("font-style", "italic");
   t.setAttribute("fill", "#7d8a7a");
   t.textContent = nm;
+  worldLabelEls.push([t, lon, lat]);
+  const [wx, wy] = projLL(lon, lat);
+  t.setAttribute("x", wx); t.setAttribute("y", wy);
   worldLabels.appendChild(t);
 }
 svg.appendChild(worldLabels);
@@ -9701,7 +9797,7 @@ function dottedLine(pts, uw, col) {
 function voyagePts(e) {
   if (!e || !e.route || !G.cities.length || G.cities[0].hex == null) return null;
   const o = HEXES[G.cities[0].hex];
-  return e.route.map(q => q[0] === null ? [o[0], o[1]] : ll2xy(q[0], q[1]));
+  return e.route.map(q => q[0] === null ? [o[0], o[1]] : projLL(q[0], q[1]));
 }
 function alongPts(P, f) {
   let tot = 0; const L = [];
@@ -9892,12 +9988,12 @@ function drawGame() {
   const mp = [];
   for (const c of G.cities) { const st = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
     if (c.hex != null) mp.push(HEXES[c.hex]);
-    else if (Array.isArray(st)) mp.push(ll2xy(st[0], st[1])); }
-  for (const m of MARKS) if (G.t >= m[2]) mp.push(ll2xy(m[1][0], m[1][1]));
+    else if (Array.isArray(st)) mp.push(projLL(st[0], st[1])); }
+  for (const m of MARKS) if (G.t >= m[2]) mp.push(projLL(m[1][0], m[1][1]));
   { const K0 = KINGDOMS[G.k];
     for (const nm of K0.cities) { const st = K0.sites[nm];
       if (st == null || G.cities.some(c => c.name === nm)) continue;
-      mp.push(Array.isArray(st) ? ll2xy(st[0], st[1]) : HEXES[st]); }
+      mp.push(Array.isArray(st) ? projLL(st[0], st[1]) : HEXES[st]); }
     if (typeof rivalList === "function") for (const rv of rivalList()) mp.push(HEXES[rv.hex]); }
   let dmin = 1e9;
   for (let i = 0; i < mp.length; i++) for (let j = i + 1; j < mp.length; j++) {
@@ -9909,7 +10005,7 @@ function drawGame() {
   for (const c of G.cities) {
     const aSite = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
     if (c.hex == null && !Array.isArray(aSite)) continue;
-    const [x, y] = c.hex == null ? ll2xy(aSite[0], aSite[1]) : [HEXES[c.hex][0], HEXES[c.hex][1]];
+    const [x, y] = c.hex == null ? projLL(aSite[0], aSite[1]) : [HEXES[c.hex][0], HEXES[c.hex][1]];
     const dot = hexDot(x, y, cr, KINGDOMS[G.k].color);
     dot.setAttribute("stroke", "#202b29"); dot.setAttribute("stroke-width", 1.6 * uc * fit);
     gameLayer.appendChild(dot);
@@ -9926,10 +10022,10 @@ function drawGame() {
     if (G.t < m[2]) continue;
     if (typeof fogActive === "function" && fogActive()) {
       const mh = MARKHX[mi] === undefined ?
-        (MARKHX[mi] = fogHexAt(ll2xy(m[1][0], m[1][1]))) : MARKHX[mi];
+        (MARKHX[mi] = fogHexAt(projLL(m[1][0], m[1][1]))) : MARKHX[mi];
       if (mh >= 0 && G.fog.charAt(mh) !== "2") continue;
     }
-    const [x, y] = ll2xy(m[1][0], m[1][1]);
+    const [x, y] = projLL(m[1][0], m[1][1]);
     const d = hexDot(x, y, cr * 0.7, "none");
     d.setAttribute("stroke", "#202b29"); d.setAttribute("stroke-width", 1.2 * uc * fit);
     gameLayer.appendChild(d);
@@ -9957,10 +10053,10 @@ function drawGame() {
       if (site == null || G.cities.some(c => c.name === nm)) continue;
       const hx = Array.isArray(site) ? -1 : site;
       if (typeof fogActive === "function" && fogActive()) {
-        const fh = hx >= 0 ? hx : fogHexAt(ll2xy(site[0], site[1]));
+        const fh = hx >= 0 ? hx : fogHexAt(projLL(site[0], site[1]));
         if (fh >= 0 && G.fog.charAt(fh) !== "2") continue;
       }
-      const [x, y] = Array.isArray(site) ? ll2xy(site[0], site[1]) : [HEXES[hx][0], HEXES[hx][1]];
+      const [x, y] = Array.isArray(site) ? projLL(site[0], site[1]) : [HEXES[hx][0], HEXES[hx][1]];
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", r);
       ring.setAttribute("fill", "none");
@@ -10216,7 +10312,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.17";
+const VERSION = "v1.3.18";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
