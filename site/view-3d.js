@@ -13,44 +13,91 @@
     "background:#9fd3ee;touch-action:none;cursor:grab";
   mapEl.appendChild(cv);
   const ctx = cv.getContext("2d");
-  const bar = document.createElement("div");
-  bar.style.cssText = "position:absolute;left:6px;top:6px;z-index:6;display:flex;gap:3px";
-  const btn = {};
-  for (const [k, lab] of [["2d", "2D"], ["25d", "2.5D"], ["3d", "3D"]]) {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = lab; b.dataset.mode = k;
-    b.style.cssText = "font:600 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:8px;" +
-      "border:1px solid #156c60;cursor:pointer";
-    b.addEventListener("click", () => setMode(k));
-    bar.appendChild(b); btn[k] = b;
-  }
-  mapEl.appendChild(bar);
+  const T = {"2d": Math.PI / 2, "25d": 1.0, "3d": 0.6};   // tilt of each view, in radians
   const live = () => typeof G !== "undefined" && G && G.on;
-  // 3D is the default view when a game starts or loads; in the fictional era the board
-  // widens to the whole world (flat land outlines around the Indonesian hex board)
+  let mode = "2d";     // "2d": the flat SVG map is shown; otherwise this canvas is
+  const S = {span: 1250, yaw: 0, tilt: T["3d"], zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
+  const polyCache = []; let riverPts = null;
+  const nearest = t => t > 1.285 ? "2d" : t > 0.8 ? "25d" : "3d";
+  // the tilt glyph: feedback only, not a control (the footer toggle shows or hides it)
+  const glyph = document.createElement("div");
+  glyph.setAttribute("aria-hidden", "true");
+  glyph.style.cssText = "position:absolute;left:6px;top:6px;z-index:6;pointer-events:none;" +
+    "display:none;align-items:center;gap:5px;font:600 11px/1 system-ui,sans-serif;color:#156c60;white-space:nowrap;" +
+    "background:rgba(255,253,248,.88);border:1px solid #156c60;border-radius:8px;padding:4px 7px";
+  glyph.innerHTML = '<svg width="18" height="14" viewBox="0 0 18 14"><path fill="#156c60" ' +
+    'fill-opacity=".25" stroke="#156c60" stroke-width="1.3" stroke-linejoin="round"></path></svg>' +
+    "<span></span>";
+  mapEl.appendChild(glyph);
+  let glyphOn = true;
+  try { glyphOn = localStorage.getItem("bendang-tilt-glyph") !== "off"; } catch (_) {}
+  function glyphUpdate() {
+    const sn = Math.sin(S.tilt) * (mode === "2d" ? 1 : 1), h = 5.5 * Math.max(0.3, sn);
+    glyph.querySelector("path").setAttribute("d",
+      "M9," + (7 - h).toFixed(1) + "L16.5,7L9," + (7 + h).toFixed(1) + "L1.5,7Z");
+    glyph.querySelector("span").textContent = {"2d": "2D", "25d": "2.5D", "3d": "3D"}[nearest(S.tilt)];
+    glyph.style.display = live() && glyphOn ? "flex" : "none";
+  }
+  { const tb = document.getElementById("ztilt");
+    if (tb) { const paint = () => { tb.textContent = glyphOn ? "Tilt glyph on" : "Tilt glyph off"; };
+      tb.addEventListener("click", () => { glyphOn = !glyphOn;
+        try { localStorage.setItem("bendang-tilt-glyph", glyphOn ? "on" : "off"); } catch (_) {}
+        paint(); glyphUpdate(); });
+      paint(); } }
+  function showCanvas(on) {
+    const svg = mapEl.querySelector("svg");
+    if (svg) svg.style.visibility = on ? "hidden" : "";
+    cv.style.display = on ? "block" : "none";
+    mapEl.style.height = on ? "50vh" : "";
+  }
+  // the pan offset (screen pixels) is folded into the board centre
+  function foldPan() {
+    const sc = mapEl.clientWidth / S.span * S.zoom, st = Math.sin(S.tilt),
+      c = Math.cos(S.yaw), s = Math.sin(S.yaw), dx = -S.ox / sc, dy = -S.oy / (st * sc);
+    S.cx += dx * c + dy * s; S.cy += -dx * s + dy * c; S.ox = S.oy = 0;
+  }
+  function enterCanvas(fromSvg) {
+    if (mode !== "2d") return;
+    if (fromSvg && window.bendangPan) { const p = bendangPan.get();
+      S.cx = p[0]; S.cy = p[1]; S.span = p[2]; S.zoom = 1; S.ox = S.oy = 0; S.yaw = 0; S.tilt = T["2d"]; }
+    else { focusStart(); S.yaw = live() && G.fic ? 0 : Math.PI / 6; }
+    mode = "25d"; showCanvas(true);
+  }
+  function leaveCanvas() {
+    if (mode === "2d") return;
+    foldPan();
+    S.yaw = 0; mode = "2d"; showCanvas(false);
+    if (window.bendangPan) bendangPan.set(S.cx, S.cy, S.span / S.zoom);
+    glyphUpdate();
+  }
+  let anim = 0;
+  function tween(toTilt, toYaw, after) {
+    clearTimeout(anim);
+    const f0 = S.tilt, y0 = S.yaw, t0 = performance.now();
+    const step = now => { const f = Math.min(1, (now - t0) / 220), e = f * f * (3 - 2 * f);
+      S.tilt = f0 + (toTilt - f0) * e; if (toYaw != null) S.yaw = y0 + (toYaw - y0) * e;
+      draw(); glyphUpdate();
+      if (f < 1) anim = setTimeout(() => step(performance.now()), 16); else if (after) after(); };
+    anim = setTimeout(() => step(performance.now()), 0);
+  }
+  // after a tilt gesture the board settles on the nearest of the three views
+  function snapView() {
+    const pick = nearest(S.tilt);
+    if (mode !== "2d" && pick === "2d") { foldPan(); tween(T["2d"], 0, leaveCanvas); }
+    else if (mode !== "2d") { foldPan(); mode = pick; tween(T[pick], null); }
+  }
+  function setMode(m) {
+    if (m === "2d") { if (mode !== "2d") { foldPan(); tween(T["2d"], 0, leaveCanvas); } return; }
+    if (mode === "2d") { enterCanvas(false); S.tilt = T[m]; draw(); glyphUpdate(); }
+    else { mode = m; tween(T[m], null); }
+  }
   let wasLive = false, wasFic = false;
   function sync() {
     const on = live(), fic = on && !!G.fic;
-    bar.style.display = on ? "flex" : "none";
-    if (!on && mode !== "2d") setMode("2d");
-    else if (on && fic && !wasFic && mode !== "2d") { focusStart(); draw(); }
-    else if (on && !wasLive) setMode("3d");
-    wasLive = on; wasFic = fic;
-  }
-  let mode = "2d";
-  const S = {span: 1250, yaw: Math.PI / 4, tilt: 0.95, zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
-  const polyCache = []; let riverPts = null;
-  function setMode(m) {
-    mode = m;
-    for (const k in btn) { const on = k === m;
-      btn[k].style.background = on ? "#156c60" : "#fffdf8"; btn[k].style.color = on ? "#fff" : "#156c60"; }
-    const svg = mapEl.querySelector("svg");
-    if (svg) svg.style.visibility = m === "2d" ? "" : "hidden";
-    cv.style.display = m === "2d" ? "none" : "block";
-    mapEl.style.height = m === "2d" ? "" : "50vh";
-    if (m === "25d") { S.yaw = Math.PI / 4; S.tilt = 0.62; }
-    if (m === "3d") { S.yaw = Math.PI / 6; S.tilt = 0.95; }
-    if (m !== "2d") { focusStart(); draw(); }
+    if (!on && mode !== "2d") { clearTimeout(anim); mode = "2d"; showCanvas(false); S.yaw = 0; }
+    else if (on && fic && !wasFic && mode !== "2d") { focusStart(); S.yaw = 0; draw(); }
+    else if (on && !wasLive) setMode("3d");     // 3D is the view a game opens in
+    wasLive = on; wasFic = fic; glyphUpdate();
   }
   function focusPts() {
     const a = [];
@@ -64,7 +111,7 @@
     else { x = 602; y = 222; }
     S.cx = x; S.cy = y; S.ox = 0; S.oy = 0;
     S.span = p.length ? 110 : 1250; S.zoom = 1;
-    if (typeof G !== "undefined" && G && G.on && G.fic) { S.cx = -350; S.cy = -325; S.span = 5100; S.yaw = 0; S.tilt = mode === "25d" ? 0.62 : 0.8; }
+    if (typeof G !== "undefined" && G && G.on && G.fic) { S.cx = -350; S.cy = -325; S.span = 5100; }
   }
   const hexV = [];
   for (let k = 0; k < 6; k++) hexV.push([Math.cos(k * Math.PI / 3), Math.sin(k * Math.PI / 3)]);
@@ -215,32 +262,56 @@
         ctx.fillStyle = "#26332e"; ctx.fillText(cityHex.get(i), cx0 + 8, cy0 - 4);
     }
   }
-  // gestures: one pointer drags (3D: turns and tilts; 2.5D: moves), two pointers zoom
-  const ptr = new Map(); let lastD = 0;
-  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId);
-    ptr.set(e.pointerId, [e.clientX, e.clientY]); lastD = 0; });
-  cv.addEventListener("pointermove", e => {
-    if (!ptr.has(e.pointerId)) return;
-    const o = ptr.get(e.pointerId), nx = e.clientX, ny = e.clientY;
+  // Gestures, no buttons. One finger moves the board; two fingers pinch to zoom, drag up or
+  // down to tilt (it settles on 2D, 2.5D or 3D on release) and twist to turn. A dead zone keeps
+  // a plain pinch from tilting. Desktop: wheel zooms, right-drag or Ctrl-drag tilts and turns.
+  const ptr = new Map(); let g = null, tilted = false;
+  const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  function pair() { const a = [...ptr.values()];
+    return {d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]),
+      ang: Math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0]), my: (a[0][1] + a[1][1]) / 2}; }
+  function tiltBy(dt, dyaw) {
+    if (mode === "2d") enterCanvas(true);
+    clearTimeout(anim);
+    S.tilt = Math.max(0.45, Math.min(T["2d"], S.tilt + dt)); S.yaw += dyaw || 0;
+    mode = S.tilt >= T["2d"] - 1e-6 ? "25d" : mode; tilted = true; draw(); glyphUpdate();
+  }
+  mapEl.addEventListener("pointerdown", e => {
+    if (!live()) return;
+    ptr.set(e.pointerId, [e.clientX, e.clientY, e.pointerType]);
+    if (ptr.size === 2) { g = pair(); g.my0 = g.my; g.a0 = g.ang; g.tilt = false; g.turn = false; }
+    if (mode !== "2d" && e.target === cv) { try { cv.setPointerCapture(e.pointerId); } catch (_) {} }
+  }, true);
+  mapEl.addEventListener("pointermove", e => {
+    if (!ptr.has(e.pointerId) || !live()) return;
+    const o = ptr.get(e.pointerId), dx = e.clientX - o[0], dy = e.clientY - o[1];
+    ptr.set(e.pointerId, [e.clientX, e.clientY, o[2]]);
     if (ptr.size === 1) {
-      if (mode === "3d") { S.yaw += (nx - o[0]) * 0.008;
-        S.tilt = Math.max(0.25, Math.min(1.35, S.tilt + (ny - o[1]) * 0.006)); }
-      else { S.ox += nx - o[0]; S.oy += ny - o[1]; }
+      if (o[2] === "mouse" && (e.buttons & 2 || e.ctrlKey)) { tiltBy(dy * 0.006, dx * 0.006); return; }
+      if (mode !== "2d") { S.ox += dx; S.oy += dy; draw(); }
+      return;
     }
-    ptr.set(e.pointerId, [nx, ny]);
-    if (ptr.size === 2) { const [a, b] = [...ptr.values()];
-      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (lastD) S.zoom = Math.max(0.4, Math.min(8, S.zoom * d / lastD)); lastD = d; }
-    draw();
-  });
-  const up = e => { ptr.delete(e.pointerId); lastD = 0; };
-  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    if (ptr.size !== 2 || !g) return;
+    const n = pair();
+    if (!g.tilt && Math.abs(n.my - g.my0) > 10) g.tilt = true;
+    if (!g.turn && Math.abs(wrap(n.ang - g.a0)) > 0.2) g.turn = true;
+    if (mode !== "2d" && n.d > 0 && g.d > 0) S.zoom = Math.max(0.4, Math.min(8, S.zoom * n.d / g.d));
+    const dt = g.tilt ? (n.my - g.my) * 0.008 : 0, dr = g.turn && mode !== "2d" ? wrap(n.ang - g.ang) : 0;
+    if (dt || dr) tiltBy(dt, dr); else if (mode !== "2d") draw();
+    g.d = n.d; g.ang = n.ang; g.my = n.my;
+  }, true);
+  const up = e => {
+    if (!ptr.has(e.pointerId)) return;
+    ptr.delete(e.pointerId);
+    if (ptr.size < 2) g = null;
+    if (ptr.size === 0) { if (mode !== "2d") foldPan(); if (tilted) { tilted = false; snapView(); } }
+  };
+  mapEl.addEventListener("pointerup", up, true); mapEl.addEventListener("pointercancel", up, true);
+  mapEl.addEventListener("contextmenu", e => { if (live()) e.preventDefault(); });
   cv.addEventListener("wheel", e => { e.preventDefault();
     S.zoom = Math.max(0.4, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); draw(); },
     {passive: false});
-  cv.addEventListener("dblclick", () => { focusStart(); S.zoom = 1;
-    if (typeof G !== "undefined" && G && G.fic) { draw(); return; }
-    if (mode === "25d") { S.yaw = Math.PI / 4; S.tilt = 0.62; } else { S.yaw = Math.PI / 6; S.tilt = 0.95; }
+  cv.addEventListener("dblclick", () => { focusStart(); S.zoom = 1; S.yaw = live() && G.fic ? 0 : Math.PI / 6;
     draw(); });
   window.addEventListener("resize", draw);
   // redraw when the game bar refreshes (a turn, a card, the fog)
@@ -248,6 +319,6 @@
     const gb = gameBar;
     window.gameBar = function () { const r = gb.apply(this, arguments); sync(); draw(); return r; };
   }
-  window.bendangView = {set: setMode, draw, state: S, mode: () => mode};
-  setMode("2d"); sync();
+  window.bendangView = {set: setMode, draw, state: S, mode: () => mode, nearest: () => nearest(S.tilt)};
+  glyphUpdate(); sync();
 })();
