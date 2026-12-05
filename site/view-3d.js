@@ -1,7 +1,7 @@
 // bendang board views: 2.5D (isometric) and 3D (orbit) of the hex board, own canvas code, no
 // library. Display only: no rule reads it. Each hex is a prism whose height follows its mean
 // elevation (ELEV, SRTM-derived, exaggerated for the eye); colours are the Terrain view's.
-// Cities, province outlines, rivers, unit routes, unit pawns and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
+// The whole world (fictional era), cities, province outlines, rivers, unit routes, unit pawns and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
 (function () {
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined") return;
@@ -26,15 +26,15 @@
   }
   mapEl.appendChild(bar);
   const live = () => typeof G !== "undefined" && G && G.on;
-  // 3D is the default view when a game starts or loads; the fictional era shows the whole
-  // world, which only the 2D map draws, so the view falls back to 2D when that era begins
+  // 3D is the default view when a game starts or loads; in the fictional era the board
+  // widens to the whole world (flat land outlines around the Indonesian hex board)
   let wasLive = false, wasFic = false;
   function sync() {
     const on = live(), fic = on && !!G.fic;
     bar.style.display = on ? "flex" : "none";
     if (!on && mode !== "2d") setMode("2d");
-    else if (on && fic && !wasFic && mode !== "2d") setMode("2d");
-    else if (on && !wasLive) setMode(fic ? "2d" : "3d");
+    else if (on && fic && !wasFic && mode !== "2d") { focusStart(); draw(); }
+    else if (on && !wasLive) setMode("3d");
     wasLive = on; wasFic = fic;
   }
   let mode = "2d";
@@ -64,6 +64,7 @@
     else { x = 602; y = 222; }
     S.cx = x; S.cy = y; S.ox = 0; S.oy = 0;
     S.span = p.length ? 110 : 1250; S.zoom = 1;
+    if (typeof G !== "undefined" && G && G.on && G.fic) { S.cx = -350; S.cy = -325; S.span = 5100; S.yaw = 0; S.tilt = mode === "25d" ? 0.62 : 0.8; }
   }
   const hexV = [];
   for (let k = 0; k < 6; k++) hexV.push([Math.cos(k * Math.PI / 3), Math.sin(k * Math.PI / 3)]);
@@ -98,6 +99,18 @@
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
     const px = (x, y) => { const dx = x - S.cx, dy = y - S.cy;
       return [dx * cy - dy * sy, dx * sy + dy * cy]; };
+    if (typeof G !== "undefined" && G && G.on && G.fic && typeof WORLD !== "undefined") {
+      ctx.fillStyle = "#d8d3c0"; ctx.strokeStyle = "#a39e86"; ctx.lineWidth = 0.6; ctx.beginPath();
+      for (const wp of WORLD) {
+        for (let k = 0; k < wp.length; k += 2) {
+          const p = px(wp[k], wp[k + 1]), qx = W / 2 + S.ox + p[0] * sc,
+            qy = H * 0.55 + S.oy + p[1] * st * sc - 0.3 * R * ct * sc * 0.55;
+          if (k) ctx.lineTo(qx, qy); else ctx.moveTo(qx, qy);
+        }
+        ctx.closePath();
+      }
+      ctx.fill(); ctx.stroke();
+    }
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
     const items = [];
     for (let i = 0; i < N; i++) {
@@ -195,6 +208,7 @@
         ctx.beginPath(); ctx.arc(cx0, cy0 - 6, 5, 0, 7); ctx.fillStyle = "#6a2a8a"; ctx.fill();
         ctx.lineWidth = 1.6; ctx.strokeStyle = "#fff"; ctx.stroke();
         ctx.beginPath(); ctx.moveTo(cx0, cy0 - 1); ctx.lineTo(cx0, cy0 - 2); ctx.stroke();
+        if (S.span / S.zoom > 1500) continue;
         ctx.font = "700 11px system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#fff";
         ctx.strokeText(cityHex.get(i), cx0 + 8, cy0 - 4);
         ctx.fillStyle = "#26332e"; ctx.fillText(cityHex.get(i), cx0 + 8, cy0 - 4);
@@ -224,6 +238,7 @@
     S.zoom = Math.max(0.4, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); draw(); },
     {passive: false});
   cv.addEventListener("dblclick", () => { focusStart(); S.zoom = 1;
+    if (typeof G !== "undefined" && G && G.fic) { draw(); return; }
     if (mode === "25d") { S.yaw = Math.PI / 4; S.tilt = 0.62; } else { S.yaw = Math.PI / 6; S.tilt = 0.95; }
     draw(); });
   window.addEventListener("resize", draw);
