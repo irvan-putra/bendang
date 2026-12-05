@@ -10,7 +10,9 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 You start a realm on the map of Indonesia at a documented time and place, such as Srivijaya, Medang, Pasai or Gowa. You do not command it. You are the unknown factor: you nudge, you do not command. The game moves on its own and stops at a card when something happens, with a few options to choose from. Each option has a stated cost or gain, and every decline changes something too.
 
-The realm's story follows the documented timeline through the early kingdoms, the colonial age, the independence struggle and the modern state, and it ends before the 2024 election. Where a card offers a path history did not take, the card says "A fictional story, not real history". Money sizes that have no documented figure are marked "(estimate)".
+The realm's story follows the documented timeline through the early kingdoms, the colonial age, the independence struggle and the modern state. Real history stops at the end of 2023. From 2024 to 2100 the game is a fictional story, and every card says so ("A fictional story, not real history"). Where a card offers a path history did not take, it says the same. Money sizes that have no documented figure are marked "(estimate)".
+
+During a game the map can be shown flat (2D), tilted (2.5D) or as an orbitable board (3D). In the fictional era the whole world is on the map.
 
 Play it on a phone. Every screen is built for a 411 px wide view first.
 
