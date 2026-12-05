@@ -26,9 +26,16 @@
   }
   mapEl.appendChild(bar);
   const live = () => typeof G !== "undefined" && G && G.on;
+  // 3D is the default view when a game starts or loads; the fictional era shows the whole
+  // world, which only the 2D map draws, so the view falls back to 2D when that era begins
+  let wasLive = false, wasFic = false;
   function sync() {
-    bar.style.display = live() ? "flex" : "none";
-    if (!live() && mode !== "2d") setMode("2d");
+    const on = live(), fic = on && !!G.fic;
+    bar.style.display = on ? "flex" : "none";
+    if (!on && mode !== "2d") setMode("2d");
+    else if (on && fic && !wasFic && mode !== "2d") setMode("2d");
+    else if (on && !wasLive) setMode(fic ? "2d" : "3d");
+    wasLive = on; wasFic = fic;
   }
   let mode = "2d";
   const S = {span: 1250, yaw: Math.PI / 4, tilt: 0.95, zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
