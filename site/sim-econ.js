@@ -9,12 +9,15 @@ const DENSE_FOOD = 0.05;
 const START_POP_BIG = 2;
 function startPop(hex) { return hex != null && hexReg(hex)[0] === 2 ? START_POP_BIG : 1; }
 function denseFood(c) { return c.hex != null && hexReg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1; }
+// Rule 3 (design setting): a settlement's money follows its regency's money, 0.7 to 1.3 of the
+// base by rank (M digit 0-6), mean about 1.0. Before 1950 the scale is an estimate.
+function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * hexReg(c.hex)[2] / 6; }
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
     if (c.hex == null) { y[2] += 2; continue; }
     const b = TYIELD[cityCls(c)];
-    y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c); y[1] += (b[1] + 1) * eraGraz(c); y[2] += b[2] + 1;
+    y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c); y[1] += (b[1] + 1) * eraGraz(c); y[2] += (b[2] + 1) * moneyRatio(c);
   }
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
   for (const bo of G.boons) {
