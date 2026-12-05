@@ -3,6 +3,11 @@
 // Regency data in the rules (his picks of 6 Dec 2026, design settings labeled on Details):
 // a settlement in a dense regency (top third by people per km2) grows 5% more food.
 const DENSE_FOOD = 0.05;
+// A new settlement starts with 2 people-units when its regency is in the top third by
+// population and with 1 otherwise (people are whole units, so the x0.8/x1.0/x1.25 I first
+// proposed cannot be shown; Details says so).
+const START_POP_BIG = 2;
+function startPop(hex) { return hex != null && hexReg(hex)[0] === 2 ? START_POP_BIG : 1; }
 function denseFood(c) { return c.hex != null && hexReg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1; }
 function yields() {
   const y = [0, 0, 0];

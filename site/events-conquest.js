@@ -62,7 +62,7 @@ function claimPress(cl) {
   const hold = claimHold(cl);
   if (G.str >= hold) {
     G.str -= hold;
-    G.cities.push({hex: cl.hex, name: cl.name, pop: 1});
+    G.cities.push({hex: cl.hex, name: cl.name, pop: startPop(cl.hex)});
     fogTown(cl.hex);
     G.fear = (G.fear || 0) + 1; G.greed = (G.greed || 0) + 1;
     return msg + cl.name + " is held: the site joins the realm's towns (-" + hold +
