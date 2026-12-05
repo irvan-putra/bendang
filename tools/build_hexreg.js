@@ -17,13 +17,13 @@ const bbox = polys.map(rs => { let a = [1e9, 1e9, -1e9, -1e9]; for (const ring o
 function inRing(x, y, ring) { let ins = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j];
     if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
-let out = "", hit = 0;
+let out = "", rid = "", hit = 0;
 for (const [x, y] of H) {
   let ri = -1;
   for (let k = 0; k < R.length && ri < 0; k++) { const b = bbox[k]; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue;
     let n = 0; for (const ring of polys[k]) if (inRing(x, y, ring)) n++; if (n % 2) ri = k; }
-  if (ri < 0) { out += "1" + "0" + "3" + "0"; continue; }
-  hit++;
+  if (ri < 0) { out += "1" + "0" + "3" + "0"; rid += "zzz"; continue; }
+  hit++; rid += ri.toString(36).padStart(3, "0");
   const P = Math.min(2, Math.floor(popR(R[ri][4]) * 3 * 0.9999)), D = Math.min(2, Math.floor(denR(R[ri][4] / R[ri][2]) * 3 * 0.9999));
   const M = Math.round(monR(R[ri][5]) * 6), A = Math.min(9, Math.floor(R[ri][2] / 5000));
   out += P + "" + D + M + A;
@@ -32,5 +32,9 @@ fs.writeFileSync(path.join(__dirname, "..", "site", "data-hexreg.js"),
   "// bendang rules core: regency data per hex, built by tools/build_hexreg.js (4 digits per hex: P, D, M, A).\n" +
   "const HEXREG = \"" + out + "\";\n" +
   "function hexReg(h) { const o = h * 4; return h == null || h < 0 || o + 4 > HEXREG.length ? [1, 0, 3, 0] :\n" +
-  "  [+HEXREG[o], +HEXREG[o + 1], +HEXREG[o + 2], +HEXREG[o + 3]]; }\n");
+  "  [+HEXREG[o], +HEXREG[o + 1], +HEXREG[o + 2], +HEXREG[o + 3]]; }\n" +
+  "// regency index per hex (3 base-36 digits, zzz = none), for the land soft cap (rule 4)\n" +
+  "const HEXRID = \"" + rid + "\";\n" +
+  "function hexRid(h) { const o = h * 3; if (h == null || h < 0 || o + 3 > HEXRID.length) return -1;\n" +
+  "  const t = HEXRID.slice(o, o + 3); return t === \"zzz\" ? -1 : parseInt(t, 36); }\n");
 console.log("hexes", H.length, "in a regency", hit);

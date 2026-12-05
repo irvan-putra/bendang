@@ -11,6 +11,17 @@ function startPop(hex) { return hex != null && hexReg(hex)[0] === 2 ? START_POP_
 function denseFood(c) { return c.hex != null && hexReg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1; }
 // Rule 3 (design setting): a settlement's money follows its regency's money, 0.7 to 1.3 of the
 // base by rank (M digit 0-6), mean about 1.0. Before 1950 the scale is an estimate.
+// Rule 4 (design setting): a regency holds 1 settlement plus 1 per 5,000 km2 of its area (A digit,
+// 0-9). A new expedition into a regency at its limit is not available, with that plain reason.
+function landFull(target) {
+  const h = KINGDOMS[G.k].sites[target]; if (typeof h !== "number") return null;
+  const rid = hexRid(h); if (rid < 0) return null;
+  const cap = 1 + hexReg(h)[3];
+  const n = G.cities.filter(c => c.hex != null && hexRid(c.hex) === rid).length +
+    G.units.filter(u => u.hex != null && typeof KINGDOMS[G.k].sites[u.target] === "number" &&
+      hexRid(KINGDOMS[G.k].sites[u.target]) === rid).length;
+  return n >= cap ? "Not available: this regency's land is full (" + n + " of " + cap + " settlements)" : null;
+}
 function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * hexReg(c.hex)[2] / 6; }
 function yields() {
   const y = [0, 0, 0];
