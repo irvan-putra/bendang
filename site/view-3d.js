@@ -16,7 +16,7 @@
   const T = {"2d": Math.PI / 2, "25d": 1.0, "3d": 0.6};   // tilt of each view, in radians
   const live = () => typeof G !== "undefined" && G && G.on;
   let mode = "2d";     // "2d": the flat SVG map is shown; otherwise this canvas is
-  const S = {span: 1250, yaw: 0, tilt: T["3d"], zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
+  const S = {glon: 115, glat: -2, span: 1250, yaw: 0, tilt: T["3d"], zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
   const polyCache = []; let riverPts = null;
   const nearest = t => t > 1.285 ? "2d" : t > 0.8 ? "25d" : "3d";
   // the tilt glyph: feedback only, not a control (the footer toggle shows or hides it)
@@ -52,6 +52,7 @@
   }
   // the pan offset (screen pixels) is folded into the board centre
   function foldPan() {
+    if (isGlobe()) { S.ox = S.oy = 0; return; }
     const sc = mapEl.clientWidth / S.span * S.zoom, st = Math.sin(S.tilt),
       c = Math.cos(S.yaw), s = Math.sin(S.yaw), dx = -S.ox / sc, dy = -S.oy / (st * sc);
     S.cx += dx * c + dy * s; S.cy += -dx * s + dy * c; S.ox = S.oy = 0;
@@ -111,7 +112,7 @@
     else { x = 602; y = 222; }
     S.cx = x; S.cy = y; S.ox = 0; S.oy = 0;
     S.span = p.length ? 110 : 1250; S.zoom = 1;
-    if (typeof G !== "undefined" && G && G.on && G.fic) { S.cx = -350; S.cy = -325; S.span = 5100; }
+    if (typeof G !== "undefined" && G && G.on && G.fic) { S.cx = -350; S.cy = -325; S.span = 5100; S.zoom = 0.5; S.glon = 115; S.glat = -2; S.gfresh = true; }
   }
   const hexV = [];
   for (let k = 0; k < 6; k++) hexV.push([Math.cos(k * Math.PI / 3), Math.sin(k * Math.PI / 3)]);
@@ -135,12 +136,74 @@
         if (d < bd) { bd = d; best = i; } } }
     return best;
   }
+  // The globe: in the fictional era, zoomed out, the world is a spinnable globe (orthographic).
+  // Zooming in past GZ flattens it into the flat world and the hex board; same data, same fog.
+  const GZ = 0.6, D2R = Math.PI / 180;
+  const isGlobe = () => mode !== "2d" && live() && !!G.fic && S.zoom < GZ;
+  let wasGlobe = false;
+  const toLL = (x, y) => (x === undefined) ? null : [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
+  function globeEnter() {            // flat centre -> globe centre
+    if (S.gfresh) { S.gfresh = false; return; }
+    let lo = -90, hi = 90;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2;
+      if (worldProj(WLON[1], ll2xy(0, m)[1])[1] > S.cy) lo = m; else hi = m; }
+    const lat = (lo + hi) / 2;
+    S.glat = lat; S.glon = (S.cx - WLON[1]) / WLON[0] / robTab(ROB_X, lat);
+  }
+  function globeLeave() {            // globe centre -> flat centre
+    const q = worldProj(...ll2xy(S.glon, S.glat)); S.cx = q[0]; S.cy = q[1]; S.ox = S.oy = 0;
+  }
+  function drawGlobe(W, H) {
+    const r = Math.min(W * 0.92 * S.zoom, W * 0.55), cx0 = W / 2, cy0 = H * 0.5;
+    const l0 = S.glon * D2R, p0 = S.glat * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
+    const proj = (lon, lat) => { const l = lon * D2R - l0, p = lat * D2R, cp = Math.cos(p), sp = Math.sin(p);
+      const c = sp0 * sp + cp0 * cp * Math.cos(l);
+      return [cx0 + r * cp * Math.sin(l), cy0 - r * (cp0 * sp - sp0 * cp * Math.cos(l)), c]; };
+    ctx.fillStyle = "#eef3f1"; ctx.fillRect(0, 0, W, H);
+    ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.fillStyle = "#9fd3ee"; ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 0.6; ctx.beginPath();
+    for (let la = -60; la <= 60; la += 30) { let pen = false;
+      for (let lo = -180; lo <= 180; lo += 5) { const q = proj(lo, la);
+        if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
+    for (let lo = -180; lo < 180; lo += 30) { let pen = false;
+      for (let la = -85; la <= 85; la += 5) { const q = proj(lo, la);
+        if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
+    ctx.stroke();
+    if (typeof WORLD !== "undefined") {
+      ctx.fillStyle = "#d8d3c0"; ctx.strokeStyle = "#a39e86"; ctx.lineWidth = 0.6; ctx.beginPath();
+      for (const wp of WORLD) {
+        for (let k = 0; k < wp.length; k += 2) {
+          const ll = toLL(wp[k], wp[k + 1]); let q = proj(ll[0], ll[1]);
+          if (q[2] <= 0) { const dx = q[0] - cx0, dy = q[1] - cy0, d = Math.hypot(dx, dy) || 1;
+            q = [cx0 + dx / d * r, cy0 + dy / d * r]; }
+          if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]);
+        }
+        ctx.closePath();
+      }
+      ctx.fill(); ctx.stroke();
+    }
+    const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
+    const sz = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05);
+    for (let i = 0; i < N; i++) { const h = HEXES[i], ll = toLL(h[0], h[1]), q = proj(ll[0], ll[1]);
+      if (q[2] <= 0.02) continue;
+      ctx.fillStyle = fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
+      ctx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz); }
+    if (G.cities) for (const c of G.cities) { const h = c.hex != null && HEXES[c.hex]; if (!h) continue;
+      const ll = toLL(h[0], h[1]), q = proj(ll[0], ll[1]); if (q[2] <= 0.02) continue;
+      ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, 7); ctx.fillStyle = "#6a2a8a"; ctx.fill();
+      ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.2; ctx.strokeStyle = "#5a8aa6"; ctx.stroke();
+  }
   function draw() {
     if (mode === "2d") return;
+    { const gl = isGlobe(); if (gl !== wasGlobe) { if (gl) globeEnter(); else globeLeave(); wasGlobe = gl; } }
     const dpr = window.devicePixelRatio || 1, W = mapEl.clientWidth, H = mapEl.clientHeight;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (wasGlobe) { drawGlobe(W, H); return; }
     ctx.fillStyle = "#9fd3ee"; ctx.fillRect(0, 0, W, H);
     const sc = W / S.span * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw);
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
@@ -288,14 +351,16 @@
     ptr.set(e.pointerId, [e.clientX, e.clientY, o[2]]);
     if (ptr.size === 1) {
       if (o[2] === "mouse" && (e.buttons & 2 || e.ctrlKey)) { tiltBy(dy * 0.006, dx * 0.006); return; }
-      if (mode !== "2d") { S.ox += dx; S.oy += dy; draw(); }
+      if (mode !== "2d" && wasGlobe) { const r = Math.min(mapEl.clientWidth * 0.92 * S.zoom, mapEl.clientWidth * 0.55);
+        S.glon -= dx / r / D2R / Math.max(0.2, Math.cos(S.glat * D2R)); S.glat = Math.max(-80, Math.min(80, S.glat + dy / r / D2R)); draw(); }
+      else if (mode !== "2d") { S.ox += dx; S.oy += dy; draw(); }
       return;
     }
     if (ptr.size !== 2 || !g) return;
     const n = pair();
     if (!g.tilt && Math.abs(n.my - g.my0) > 10) g.tilt = true;
     if (!g.turn && Math.abs(wrap(n.ang - g.a0)) > 0.2) g.turn = true;
-    if (mode !== "2d" && n.d > 0 && g.d > 0) S.zoom = Math.max(0.4, Math.min(8, S.zoom * n.d / g.d));
+    if (mode !== "2d" && n.d > 0 && g.d > 0) S.zoom = Math.max(0.25, Math.min(8, S.zoom * n.d / g.d));
     const dt = g.tilt ? (n.my - g.my) * 0.008 : 0, dr = g.turn && mode !== "2d" ? wrap(n.ang - g.ang) : 0;
     if (dt || dr) tiltBy(dt, dr); else if (mode !== "2d") draw();
     g.d = n.d; g.ang = n.ang; g.my = n.my;
@@ -309,9 +374,9 @@
   mapEl.addEventListener("pointerup", up, true); mapEl.addEventListener("pointercancel", up, true);
   mapEl.addEventListener("contextmenu", e => { if (live()) e.preventDefault(); });
   cv.addEventListener("wheel", e => { e.preventDefault();
-    S.zoom = Math.max(0.4, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); draw(); },
+    S.zoom = Math.max(0.25, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); draw(); },
     {passive: false});
-  cv.addEventListener("dblclick", () => { focusStart(); S.zoom = 1; S.yaw = live() && G.fic ? 0 : Math.PI / 6;
+  cv.addEventListener("dblclick", () => { focusStart(); S.yaw = live() && G.fic ? 0 : Math.PI / 6;
     draw(); });
   window.addEventListener("resize", draw);
   // redraw when the game bar refreshes (a turn, a card, the fog)
