@@ -122,7 +122,7 @@ function expeditionCard() {
     return "An expedition set out from " +
   org.name + " for " + settleT +
   ", a documented historical site.";
-  }, {prod: 12}]);
+  }, {fn: () => landFull(settleT) || gateReason([0, 0, {prod: 12}])}]);
   else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
     if (!needProd()) return "Not enough production stockpiled for the expedition (needs " +
   "12). It can wait.";
