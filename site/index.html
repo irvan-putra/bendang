@@ -8641,7 +8641,8 @@ function applyView() {
   fogPaint();
 }
 applyView();
-
+{ const s3 = document.createElement("script"); s3.src = "view-3d.js";
+  document.body.appendChild(s3); }
 
 
 
@@ -9652,7 +9653,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.312";
+const VERSION = "v0.9.313";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
