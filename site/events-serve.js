@@ -307,6 +307,27 @@ function rollEvent() {
       ]
     }};
   }
+  if (G.era === "colonial" && G.side && G.alt && !G.convDone && G.t >= 1800) {
+    G.lastEv = G.turn;
+    return {choice: {
+      text: "The chartered company is dissolved at the end of 1799 and its holdings pass to the " +
+  "Dutch state (documented). The documented timeline calls the realm back.", kind: "diplomacy",
+      hist: -1,
+      opts: [
+        ["Return to the documented timeline (-15 money, -15 production)",
+   () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false;
+  G.side = false; G.convDone = true;
+  return "The alliance ends and the realm returns to the documented timeline: -15 money, " +
+  "-15 production. What was written comes back into reach."; },
+   {gold: 15, prod: 15, soft: 5}],
+        ["Keep the realm's own course",
+   () => { G.str = Math.min(100, G.str + 4); G.happy = Math.max(0, G.happy - 2);
+  G.side = false; G.convDone = true;
+  return "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real " +
+  "history."; }]
+      ]
+    }};
+  }
   if (G.era === "colonial" && G.pressure >= 70 &&
   !G.war && G.t >= 1942 && (K.joinT ||
   1928.82) <= 1945.6) {
@@ -514,7 +535,24 @@ function rollEvent() {
   return "The scholar moves on and the fee stays in the treasury (+3 " +
   "money); the court's name for learning dims (-1 tech)."; }]]
   }});
-  if (G.era === "colonial") {
+  if (G.era === "colonial" && !G.sideDone && !G.alt) {
+    pool.push({choice: {
+      text: "The chartered company offers the court an alliance: supplies and a seat at its " +
+  "table, in return for trade on its terms. Several courts signed contracts like it.",
+      kind: "diplomacy", hist: -1,
+      opts: [["Sign the alliance (+12 money, pressure +4)", () => { G.gold += 12;
+  G.pressure = Math.min(100, G.pressure + 4); G.side = true; G.sideDone = true; G.alt = true;
+  G.drift = Math.max(G.drift, 60);
+  return "The alliance is signed: +12 money now. Until the company is dissolved, it presses " +
+  "the court with no more posts or one-sided treaties. The realm now follows its own " +
+  "course. A fictional story, not real history."; }],
+             ["Keep the court's own contracts (+3 happy, -2 money)", () => { G.happy = Math.min(100,
+   G.happy + 3); G.gold = Math.max(0, G.gold - 2); G.sideDone = true;
+  return "The court keeps its own contracts: +3 happy, and the supplies cost the treasury " +
+  "(-2 money)."; }]]
+    }});
+  }
+  if (G.era === "colonial" && !G.side) {
     pool.push({choice: {
       text: "A chartered company asks for a trading post on the coast.", hist: 0,
       opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100,
@@ -546,10 +584,11 @@ function rollEvent() {
       1: "monsoon"}[pool.indexOf(x)] : (t => /^Harbor/.test(t) ? "dues" :
       /^A spice/.test(t) ? "spice" : /^Veterans/.test(t) ? "veterans" :
       /^Farmers/.test(t) ? "terraces" : /^A wandering/.test(t) ? "scholar" :
-      /^A chartered/.test(t) ? "company" : "treaty")(x.choice.text);
+      /^A chartered/.test(t) ? "company" : /^The chartered/.test(t) ? "alliance" :
+      "treaty")(x.choice.text);
     const ORDER = ["raiders", "dues", "spice", "veterans", "terraces", "scholar", "floods",
-      "merchant", "monsoon", "company", "treaty"];
-    const FROM = {dues: 700, terraces: 800, scholar: 650, company: 1602, treaty: 1602};
+      "merchant", "monsoon", "company", "alliance", "treaty"];
+    const FROM = {dues: 700, terraces: 800, scholar: 650, company: 1602, alliance: 1620, treaty: 1602};
     const seen = G.evSeen = G.evSeen || [];
     const ord = pool.slice().sort((p, q) => ORDER.indexOf(key(p)) - ORDER.indexOf(key(q)));
     pick = ord.find(x => !seen.includes(key(x)) && G.t >= (FROM[key(x)] || 0));
