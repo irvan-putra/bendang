@@ -1,7 +1,7 @@
 // bendang board views: 2.5D (isometric) and 3D (orbit) of the hex board, own canvas code, no
 // library. Display only: no rule reads it. Each hex is a prism whose height follows its mean
 // elevation (ELEV, SRTM-derived, exaggerated for the eye); colours are the Terrain view's.
-// Cities and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
+// Cities, province outlines, rivers, unit routes, unit pawns and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
 (function () {
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined") return;
@@ -32,7 +32,7 @@
   }
   let mode = "2d";
   const S = {span: 1250, yaw: Math.PI / 4, tilt: 0.95, zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
-  const polyCache = [];
+  const polyCache = []; let riverPts = null;
   function setMode(m) {
     mode = m;
     for (const k in btn) { const on = k === m;
@@ -65,6 +65,20 @@
     const r = Math.min(255, Math.round((n >> 16) * f)), g = Math.min(255, Math.round((n >> 8 & 255) * f)),
       b = Math.min(255, Math.round((n & 255) * f));
     return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  // nearest-hex height lookup for the overlays (rivers, outlines, routes, pawns)
+  let grid = null; const CELL = R * 2;
+  function buildGrid() { grid = new Map();
+    for (let i = 0; i < N; i++) { const k = Math.floor(HEXES[i][0] / CELL) * 100000 + Math.floor(HEXES[i][1] / CELL);
+      const a = grid.get(k); if (a) a.push(i); else grid.set(k, [i]); } }
+  function hexAt(x, y) {
+    if (!grid) buildGrid();
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); let best = -1, bd = 1e9;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const l = grid.get((gx + a) * 100000 + gy + b); if (!l) continue;
+      for (const i of l) { const d = (HEXES[i][0] - x) ** 2 + (HEXES[i][1] - y) ** 2;
+        if (d < bd) { bd = d; best = i; } } }
+    return best;
   }
   function draw() {
     if (mode === "2d") return;
@@ -116,6 +130,59 @@
       ctx.closePath(); ctx.fillStyle = shade(base, 1.0); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 0.4; ctx.stroke();
       if (cityHex.has(i)) pins.push([i, X, Y0 - zs]);
+    }
+    // overlays, display only: province outlines, rivers, routes, then unit pawns
+    const fogAt = i => fogOn && G.fog.charAt(i) === "0";
+    const zAt = (x, y) => { const i = hexAt(x, y); return i < 0 ? [0.3, false] : [fogAt(i) ? 0.15 : hz(i), fogAt(i)]; };
+    const prj = (x, y, z) => { const p = px(x, y);
+      return [W / 2 + S.ox + p[0] * sc, H * 0.55 + S.oy + p[1] * st * sc - z * R * ct * sc * 0.55]; };
+    const onScr = q => q[0] > -30 && q[0] < W + 30 && q[1] > -60 && q[1] < H + 60;
+    function poly(pts, close) {
+      let pen = false;
+      for (const [x, y] of pts) {
+        const [z] = zAt(x, y), q = prj(x, y, z + 0.04);
+        if (!onScr(q)) { pen = false; continue; }
+        if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; }
+      }
+    }
+    if (typeof HEXOUTLINES !== "undefined" && S.zoom * 1250 / S.span > 0.9) {
+      ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(32,43,41,.55)"; ctx.beginPath();
+      for (const rings of HEXOUTLINES) for (const r of rings) poly(r);
+      ctx.stroke();
+    }
+    if (typeof RIVERS !== "undefined" && typeof ll2xy === "function") {
+      if (!riverPts) riverPts = RIVERS.map(([, str]) => str.split(";").map(q => { const [lo, la] = q.split(",").map(Number);
+        return ll2xy(lo, la); }));
+      ctx.lineWidth = Math.max(1.2, 0.5 * sc); ctx.strokeStyle = "#2f8fd0"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); for (const pts of riverPts) poly(pts); ctx.stroke();
+    }
+    const units = (typeof G !== "undefined" && G && G.on && G.units) ? G.units : [];
+    for (const u of units) {
+      try { if (!u.path && typeof planUnit === "function") planUnit(u);
+        if (typeof unitPlace === "function") unitPlace(u); } catch (e) {}
+      if (!u.path) continue;
+      ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8; ctx.strokeStyle = "#b8501c";
+      ctx.beginPath(); poly(u.path.map(h => HEXES[h])); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const paw = [];
+    for (const u of units) {
+      const x = u.x != null ? u.x : (u.hex != null && HEXES[u.hex] ? HEXES[u.hex][0] : null),
+        y = u.y != null ? u.y : (u.hex != null && HEXES[u.hex] ? HEXES[u.hex][1] : null);
+      if (x == null) continue;
+      const [z, fg] = zAt(x, y); if (fg) continue;
+      const q = prj(x, y, z); if (onScr(q)) paw.push([q, u]);
+    }
+    paw.sort((a, b) => a[0][1] - b[0][1]);
+    const ps = Math.max(7, Math.min(18, 2.6 * sc));
+    for (const [q, u] of paw) {
+      ctx.beginPath(); ctx.ellipse(q[0], q[1], ps * 0.75, ps * 0.3, 0, 0, 7);
+      ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(q[0] - ps * 0.7, q[1]); ctx.quadraticCurveTo(q[0] - ps * 0.3, q[1] - ps * 1.5, q[0], q[1] - ps * 1.7);
+      ctx.quadraticCurveTo(q[0] + ps * 0.3, q[1] - ps * 1.5, q[0] + ps * 0.7, q[1]); ctx.closePath();
+      ctx.fillStyle = "#b8501c"; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(q[0], q[1] - ps * 2.1, ps * 0.5, 0, 7); ctx.fillStyle = "#d9692c"; ctx.fill(); ctx.stroke();
+      if (u.target) { ctx.font = "700 10px system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#fff";
+        ctx.strokeText(u.target, q[0] + ps, q[1] - ps * 1.4); ctx.fillStyle = "#26332e"; ctx.fillText(u.target, q[0] + ps, q[1] - ps * 1.4); }
     }
     for (const [i, cx0, cy0] of pins) {
         ctx.beginPath(); ctx.arc(cx0, cy0 - 6, 5, 0, 7); ctx.fillStyle = "#6a2a8a"; ctx.fill();
