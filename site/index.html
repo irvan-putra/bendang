@@ -9874,7 +9874,7 @@ function drawGame() {
   const uw = vw / (mapBox.getBoundingClientRect().width || 400);
   // circles keep one size on the map (so they grow and shrink with the zoom, like the geography);
   // text stays readable on screen. A floor keeps them visible on the whole-world view.
-  const uc = Math.max(VB_ID.w / 411, uw * 0.3);
+  const uc = Math.max(VB_ID.w / 411, uw * 0.2);
   const cr = 7 * uc, ss = 9 * uc, fs = 11 * uw;
   placed = [];
   for (const c of G.cities) {
@@ -9935,8 +9935,8 @@ function drawGame() {
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", r);
       ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", "#202b29"); ring.setAttribute("stroke-width", 0.9 * uw);
-      ring.setAttribute("stroke-dasharray", (2.4 * uw) + " " + (1.7 * uw));
+      ring.setAttribute("stroke", "#202b29"); ring.setAttribute("stroke-width", 0.9 * uc);
+      ring.setAttribute("stroke-dasharray", (2.4 * uc) + " " + (1.7 * uc));
       gameLayer.appendChild(ring);
       const occupied = hx >= 0 &&
   (G.units.some(u => u.hex === hx) ||
@@ -9954,7 +9954,7 @@ function drawGame() {
     }
   }
   if (typeof rivalList === "function") {
-    const rr = 6 * uw;
+    const rr = 6 * uc;
     for (const rv of rivalList()) {
       const st = G.fog ? G.fog.charAt(rv.hex) : "2";
       if (fogActive() && st !== "1" && st !== "2") continue;
@@ -9962,7 +9962,7 @@ function drawGame() {
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", rr);
       ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", rv.color); ring.setAttribute("stroke-width", 1.5 * uw);
+      ring.setAttribute("stroke", rv.color); ring.setAttribute("stroke-width", 1.5 * uc);
       gameLayer.appendChild(ring);
       if (fogActive() && st !== "2") continue;
       if (labelFits(x, y + rr * 2.2, rv.name, fs)) {
@@ -9984,8 +9984,8 @@ function drawGame() {
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", r);
       ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", "#8a5a2b"); ring.setAttribute("stroke-width", 0.9 * uw);
-      ring.setAttribute("stroke-dasharray", (2.4 * uw) + " " + (1.7 * uw));
+      ring.setAttribute("stroke", "#8a5a2b"); ring.setAttribute("stroke-width", 0.9 * uc);
+      ring.setAttribute("stroke-dasharray", (2.4 * uc) + " " + (1.7 * uc));
       gameLayer.appendChild(ring);
       const ang = ci * 2.4;
       const lx = x + Math.cos(ang) * r * 3.2, ly = y + Math.sin(ang) * r * 3.2;
@@ -10187,7 +10187,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.13";
+const VERSION = "v1.3.14";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
