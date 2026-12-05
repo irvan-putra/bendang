@@ -17,23 +17,31 @@ setTimeout(() => {
     "border-top:2px solid #156c60;padding:10px;font:14px system-ui,sans-serif;text-align:center";
   const btn = "font:700 20px system-ui;padding:14px 22px;border-radius:12px;border:2px solid #156c60;" +
     "background:#156c60;color:#fff;margin:0 6px";
+  const alt = btn.replace("#156c60;color:#fff", "#fff;color:#156c60");
   bar.innerHTML = '<button id="mtgo" style="' + btn + '">Morph</button>' +
-    '<button id="mtslow" style="' + btn.replace("#156c60;color:#fff", "#fff;color:#156c60") + '">Speed: normal</button>' +
-    '<div id="mtinfo" style="margin-top:8px;color:#444">Tap Morph to switch between the globe and the flat map.</div>';
+    '<button id="mtold" style="' + alt + '">Morph: new</button>' +
+    '<button id="mtslow" style="' + alt + '">Speed: slow</button>' +
+    '<div id="mtinfo" style="margin-top:8px;color:#444">Tap Morph to switch between the globe and the flat map. ' +
+    '"Morph: old" is the previous instant swap.</div>';
   document.body.appendChild(bar);
-  let slow = false, flat = false;
+  let slow = true, flat = false, old = false;
+  S.morphMs = 2400;
   const info = document.getElementById("mtinfo");
   document.getElementById("mtslow").onclick = e => { slow = !slow; S.morphMs = slow ? 2400 : 600;
-    e.target.textContent = "Speed: " + (slow ? "slow" : "normal"); };
+    e.target.textContent = "Speed: " + (slow ? "slow" : "fast"); };
+  document.getElementById("mtold").onclick = e => { old = !old; S.instant = old;
+    e.target.textContent = "Morph: " + (old ? "old (instant swap)" : "new"); };
   document.getElementById("mtgo").onclick = () => {
-    flat = !flat; S.zoom = flat ? 0.9 : 0.4;
+    flat = !flat;
     const t0 = performance.now(), gaps = []; let last = t0, n = 0;
+    const span = old ? 150 : (S.morphMs || 2400) + 3200;
     const tick = now => { gaps.push(now - last); last = now; n++;
-      if (now - t0 < (S.morphMs || 600) + 150) requestAnimationFrame(tick);
+      if (now - t0 < span) requestAnimationFrame(tick);
       else { const avg = gaps.reduce((a, b) => a + b, 0) / gaps.length, worst = Math.max(...gaps);
         info.textContent = (flat ? "Globe to flat" : "Flat to globe") + ": " + n + " frames, " +
           avg.toFixed(1) + " ms average, " + worst.toFixed(0) + " ms worst."; } };
-    requestAnimationFrame(tick); bendangView.draw();
+    requestAnimationFrame(tick);
+    if (flat) bendangView.toFlat(); else bendangView.toGlobe();
   };
   window.scrollTo(0, 0);
 }, 800);
