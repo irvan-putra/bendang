@@ -8217,8 +8217,8 @@ svg.setAttribute("aria-label", "Choropleth map of Indonesia's 38 provinces");
   const wd = WORLD.map(p => "M" + Array.from({length: p.length / 2},
    (_, i) => p[2 * i] + "," + p[2 * i + 1]).join("L") + "Z").join("");
   const sea = document.createElementNS(svgNS, "rect");
-  sea.setAttribute("x", -3200); sea.setAttribute("y", -2300);
-  sea.setAttribute("width", 5900); sea.setAttribute("height", 4600);
+  sea.setAttribute("x", -3200); sea.setAttribute("y", -5000);
+  sea.setAttribute("width", 5900); sea.setAttribute("height", 10000);
   sea.style.fill = "#7ec8ec";
   svg.appendChild(sea);
   const seaGrid = document.createElementNS(svgNS, "rect");
@@ -9664,7 +9664,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v0.9.315";
+const VERSION = "v0.9.316";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
