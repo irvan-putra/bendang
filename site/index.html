@@ -130,13 +130,15 @@ body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;
   cursor:pointer;margin-left:8px">Download diagnostics</button>
 <button id="zfeel" title="Turn the soft sounds and vibration on or off"
   style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
-  border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px"></button>
-<button id="zfog" title="Turn the fog of war on or off"
-  style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
-  border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px"></button>
-<button id="ztilt" title="Show or hide the small 2D / 2.5D / 3D tilt indicator on the map"
-  style="font:inherit;color:#156c60;background:none;border:1px solid #bbc8c0;
   border-radius:5px;padding:2px 8px;cursor:pointer;margin-left:8px"></button></p>
+<p style="font-size:12px;color:#6b756f;margin:2px 0 0">Sound: a browser cannot tell a page
+  its real sound permission, so if you hear nothing with Sound on, check the volume and the
+  silent switch.</p>
+<p style="font-size:12px;color:#6b756f;margin:8px 0 0"><strong>Moving around the map:</strong>
+  one finger drags the map or spins the globe. Pinch to zoom; zoomed out in the fictional era
+  the world is a globe. Two fingers dragging up or down tilt the board (it settles on 2D, 2.5D
+  or 3D); twist two fingers to turn it. On a computer: wheel to zoom, right-drag or Ctrl-drag
+  to tilt and turn, double-click to reset.</p>
 </main>
 <script>
 document.addEventListener("click", async (event) => {
@@ -9671,7 +9673,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.5";
+const VERSION = "v1.3.7";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10255,11 +10257,8 @@ function gameBar() {
 document.getElementById("zend").addEventListener("click", endGame);
 { const zf = document.getElementById("zfeel");
   const paint = () => { zf.textContent = feel.isOn() ? "Sound on" : "Sound off"; };
-  zf.addEventListener("click", () => { feel.set(!feel.isOn()); paint(); }); paint(); }
-{ const zb = document.getElementById("zfog");
-  const zpaint = () => { zb.textContent = fogOn() ? "Fog on" : "Fog off"; };
-  zb.addEventListener("click", () => { fogSet(!fogOn()); zpaint();
-    applyView(); if (G.on) drawGame(); }); zpaint(); }
+  zf.addEventListener("click", () => { feel.set(!feel.isOn()); paint(); });
+  paint(); }
 function downloadSave() {
   saveGame();
   const blob = new Blob([JSON.stringify(G)], {type: "application/json"});

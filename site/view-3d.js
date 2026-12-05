@@ -29,8 +29,7 @@
     'fill-opacity=".25" stroke="#156c60" stroke-width="1.3" stroke-linejoin="round"></path></svg>' +
     "<span></span>";
   mapEl.appendChild(glyph);
-  let glyphOn = true;
-  try { glyphOn = localStorage.getItem("bendang-tilt-glyph") !== "off"; } catch (_) {}
+  const glyphOn = false;        // the tilt glyph is always off (toggle removed, 6 Dec 2026)
   function glyphUpdate() {
     const sn = Math.sin(S.tilt) * (mode === "2d" ? 1 : 1), h = 5.5 * Math.max(0.3, sn);
     glyph.querySelector("path").setAttribute("d",
@@ -38,12 +37,6 @@
     glyph.querySelector("span").textContent = {"2d": "2D", "25d": "2.5D", "3d": "3D"}[nearest(S.tilt)];
     glyph.style.display = live() && glyphOn ? "flex" : "none";
   }
-  { const tb = document.getElementById("ztilt");
-    if (tb) { const paint = () => { tb.textContent = glyphOn ? "Tilt glyph on" : "Tilt glyph off"; };
-      tb.addEventListener("click", () => { glyphOn = !glyphOn;
-        try { localStorage.setItem("bendang-tilt-glyph", glyphOn ? "on" : "off"); } catch (_) {}
-        paint(); glyphUpdate(); });
-      paint(); } }
   function showCanvas(on) {
     const svg = mapEl.querySelector("svg");
     if (svg) svg.style.visibility = on ? "hidden" : "";
