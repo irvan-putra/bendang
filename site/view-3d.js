@@ -64,6 +64,8 @@
     clearTimeout(mt); S.mph = 1; wasGlobe = false;
     S.yaw = 0; mode = "2d"; showCanvas(false);
     if (window.bendangPan) bendangPan.set(S.cx, S.cy, S.span / S.zoom);
+    { const c0 = S.cx, c1 = S.cy, c2 = S.span / S.zoom;   // again once the map is shown and measured
+      requestAnimationFrame(() => { if (mode === "2d" && window.bendangPan) bendangPan.set(c0, c1, c2); }); }
     glyphUpdate();
   }
   let anim = 0;
@@ -145,6 +147,8 @@
     clearTimeout(mt);
     if (S.instant) { S.mph = target; draw(); return; }
     const m0 = S.mph, t0 = performance.now(), ms = S.morphMs || 2400;
+    // land on the longitude the globe was looking at (180 W to 540 E is drawn, so 0 to 360)
+    if (target === 1) WORLD_VIEW.cx = WLON[1] + WLON[0] * ((((S.glon % 360) + 360) % 360));
     const v0 = {cx: S.cx, cy: S.cy, span: S.span, zoom: S.zoom, tilt: S.tilt, oy: S.oy, ox: S.ox};
     lock = true; setLocked(true);
     const step = () => { const f = Math.min(1, (performance.now() - t0) / ms), e = f * f * (3 - 2 * f);
