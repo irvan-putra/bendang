@@ -55,7 +55,7 @@
     if (mode !== "2d") return;
     if (fromSvg && window.bendangPan) { const p = bendangPan.get();
       S.cx = p[0]; S.cy = p[1]; S.span = p[2]; S.zoom = 1; S.ox = S.oy = 0; S.yaw = 0; S.tilt = T["2d"]; }
-    else { focusStart(); S.yaw = live() && G.fic ? 0 : Math.PI / 6; }
+    else { focusStart(); S.yaw = 0; }   // upright board: a 30 deg default yaw read as "skewed" (Irvan, 6 Dec 2026)
     mode = "25d"; showCanvas(true);
   }
   function leaveCanvas() {
@@ -149,13 +149,21 @@
     const m0 = S.mph, t0 = performance.now(), ms = S.morphMs || 2400;
     // land on the longitude the globe was looking at (180 W to 540 E is drawn, so 0 to 360)
     if (target === 1) WORLD_VIEW.cx = WLON[1] + WLON[0] * ((((S.glon % 360) + 360) % 360));
-    const v0 = {cx: S.cx, cy: S.cy, span: S.span, zoom: S.zoom, tilt: S.tilt, oy: S.oy, ox: S.ox};
+    const v0 = {cx: S.cx, cy: S.cy, span: S.span, zoom: S.zoom, tilt: S.tilt, oy: S.oy, ox: S.ox, yaw: S.yaw};
     lock = true; setLocked(true);
     const step = () => { const f = Math.min(1, (performance.now() - t0) / ms), e = f * f * (3 - 2 * f);
       S.mph = m0 + (target - m0) * f;
+      // the view frame converges with the crossfade, not before (Irvan, 6 Dec 2026: the
+      // mid-morph frames "look ugly", the azimuthal disc should stay a compact disc):
+      // the unroll stage keeps the globe's frame, so the disc stays small with sea around it
+      const b = Math.max(0, Math.min(1, (e - 0.55) / 0.45)), eC = b * b * (3 - 2 * b);
       if (target === 1) for (const k of ["cx", "cy", "span", "zoom", "tilt"]) {
-        const to = k === "tilt" ? T["2d"] : WORLD_VIEW[k]; S[k] = v0[k] + (to - v0[k]) * e; }
-      S.ox = v0.ox * (1 - e); S.oy = v0.oy * (1 - e);
+        const to = k === "tilt" ? T["2d"] : WORLD_VIEW[k]; S[k] = v0[k] + (to - v0[k]) * eC; }
+      S.ox = v0.ox * (1 - eC); S.oy = v0.oy * (1 - eC);
+      // the flat map also lands upright: the 3D view's yaw (30 deg in the real eras) glides
+      // out during the unroll stage and is gone before the first flat pixel fades in (the
+      // ball never reads yaw, so the glide is invisible on the disc)
+      if (target === 1) S.yaw = v0.yaw * (1 - ss(Math.min(1, e / 0.45)));
       draw();
       if (f < 1) mt = setTimeout(step, 16); else { lock = false; if (target === 1) land(true); else setLocked(false); } };
     step();
@@ -321,12 +329,16 @@
       ctx.save(); ctx.globalAlpha = 1 - eB; dot(d[0], d[1]); ctx.globalAlpha = eB;
       if (eB > 0) { const f = flat(h[0], h[1]); dot(f[0], f[1]); } ctx.restore(); }
     ctx.restore();
-    if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.2;
-      ctx.strokeStyle = "#5a8aa6"; ctx.stroke(); ctx.globalAlpha = 1; }
-    if (tq > 0.01) { const sh = ctx.createRadialGradient(cx0 - r * 0.4, cy0 - r * 0.45, r * 0.15, cx0, cy0, r * 1.02);
-      sh.addColorStop(0, "rgba(255,255,255," + (0.22 * tq).toFixed(3) + ")");
+    if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.6;
+      ctx.strokeStyle = "#4d7c98"; ctx.stroke(); ctx.globalAlpha = 1; }
+    // Light straight from above, symmetric about the vertical axis (Irvan, 6 Dec 2026: the
+    // diagonal key light on an upright map made the ball "look skewed"). A soft top light
+    // and an even rim shade, matching the shadow straight below; the rim stroke above keeps
+    // the silhouette crisp where the light brightens the top.
+    if (tq > 0.01) { const sh = ctx.createRadialGradient(cx0, cy0 - r * 0.42, r * 0.15, cx0, cy0, r * 1.02);
+      sh.addColorStop(0, "rgba(255,255,255," + (0.15 * tq).toFixed(3) + ")");
       sh.addColorStop(0.55, "rgba(255,255,255,0)");
-      sh.addColorStop(1, "rgba(6,16,28," + (0.4 * tq).toFixed(3) + ")");
+      sh.addColorStop(1, "rgba(6,16,28," + (0.28 * tq).toFixed(3) + ")");
       ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.clip();
       ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   }
@@ -511,7 +523,7 @@
   cv.addEventListener("wheel", e => { e.preventDefault(); if (locked) return;
     S.zoom = Math.max(0.25, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); draw(); },
     {passive: false});
-  cv.addEventListener("dblclick", () => { focusStart(); S.yaw = live() && G.fic ? 0 : Math.PI / 6;
+  cv.addEventListener("dblclick", () => { focusStart(); S.yaw = 0;   // upright, as above
     draw(); });
   window.addEventListener("resize", draw);
   // redraw when the game bar refreshes (a turn, a card, the fog)
