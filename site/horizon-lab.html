@@ -1,0 +1,107 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bendang horizon lab</title>
+<style>
+  body{margin:0;font:16px system-ui,sans-serif;background:#0c1b2b;color:#26332e}
+  header{padding:10px 14px;background:#fffdf8;border-bottom:2px solid #156c60}
+  header strong{color:#156c60}
+  canvas{display:block;width:100vw;height:129.2vw;max-height:68vh;touch-action:none;background:#0c1b2b}
+  #bar{position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-top:2px solid #156c60;
+    padding:10px 12px;font:14px system-ui,sans-serif}
+  #bar button{font:700 16px system-ui;padding:10px 16px;border-radius:10px;
+    border:2px solid #156c60;background:#156c60;color:#fff;margin-right:8px}
+  #bar button.ghost{background:#fff;color:#156c60}
+  #rng{width:100%;margin:8px 0 2px}
+  #lab{color:#444}
+  footer{padding:12px 14px 140px;font:13px system-ui;color:#cfd8dc}
+</style>
+<header><strong>bendang</strong> horizon lab · one camera over the globe, no game code</header>
+<canvas id="cv"></canvas>
+<footer>Drag to turn the globe. The slider is the camera's height; the camera tips down as it
+  descends, so the horizon rises and flattens. Land is the game's real coast polygons, drawn
+  without tiles. A test page: nothing here changes the game.<br>
+  Built with AI assistance. Not everything by Irvan.</footer>
+<div id="bar"><button id="go">Descend</button><button id="up" class="ghost">Rise</button>
+  <input id="rng" type="range" min="0" max="1000" value="0">
+  <div id="lab"></div></div>
+<script src="horizon-world.js"></script>
+<script>
+const R = Math.PI / 180, TW = 2880, TH2 = 1440;
+const tc = document.createElement("canvas"); tc.width = TW; tc.height = TH2;
+const t = tc.getContext("2d");
+t.fillStyle = "#7ec8ec"; t.fillRect(0, 0, TW, TH2); t.fillStyle = "#c6c8c5";
+t.strokeStyle = "#f4f1eb"; t.lineWidth = 1;
+const ll = (x, y) => [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
+for (const poly of WORLD) {
+  const pts = []; let pl = null, ux = 0;
+  for (let i = 0; i < poly.length; i += 2) {
+    const l = ll(poly[i], poly[i + 1]);
+    if (pl === null) ux = l[0]; else { let d = l[0] - pl; if (d > 180) d -= 360; if (d < -180) d += 360; ux += d; }
+    pl = l[0]; pts.push([ux, l[1]]);
+  }
+  for (const sh of [-720, -360, 0, 360, 720]) {
+    t.beginPath();
+    pts.forEach((p, k) => { const x = (p[0] + sh + 180) / 360 * TW, y = (90 - p[1]) / 180 * TH2;
+      k ? t.lineTo(x, y) : t.moveTo(x, y); });
+    t.closePath(); t.fill(); t.stroke();
+  }
+}
+const td = t.getImageData(0, 0, TW, TH2).data;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const W = 240, H = 310; cv.width = W; cv.height = H;
+const img = ctx.createImageData(W, H), o = img.data;
+let LON = 115, LAT = -2, h = 0;   // h: 0 = whole globe, 1 = lowest camera
+const FOV = 30 * R, f = (W / 2) / Math.tan(FOV);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function render() {
+  // camera distance from globe centre in radii: 3.2 far, 1.02 low; pitch: 0 = straight down
+  const e = h * h * (3 - 2 * h), D = 3.2 - 2.18 * Math.pow(e, 0.8), TH = Math.min(1.3, e * 1.3);
+  const A = [Math.cos(LAT * R) * Math.sin(LON * R), Math.sin(LAT * R), Math.cos(LAT * R) * Math.cos(LON * R)];
+  let E = [A[2], 0, -A[0]], el = Math.hypot(...E) || 1; E = E.map(v => v / el);
+  const k = A[1]; let N = [-A[0] * k, 1 - A[1] * k, -A[2] * k], nl = Math.hypot(...N) || 1; N = N.map(v => v / nl);
+  const cT = Math.cos(TH), sT = Math.sin(TH);
+  const F = N.map((v, i) => v * sT - A[i] * cT), U = A.map((v, i) => v * sT + N[i] * cT), C = A.map(v => v * D);
+  const cq = D * D - 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const a = (x - W / 2) / f, b = -(y - H / 2) / f;
+    let d = [F[0] + E[0] * a + U[0] * b, F[1] + E[1] * a + U[1] * b, F[2] + E[2] * a + U[2] * b];
+    const dl = Math.hypot(d[0], d[1], d[2]); d = [d[0] / dl, d[1] / dl, d[2] / dl];
+    const bq = dot(C, d), disc = bq * bq - cq; let r, g, bl;
+    const s = disc >= 0 ? -bq - Math.sqrt(disc) : -1;
+    if (s > 0) {
+      const p = [C[0] + d[0] * s, C[1] + d[1] * s, C[2] + d[2] * s];
+      const lat = Math.asin(Math.max(-1, Math.min(1, p[1]))) / R, lon = Math.atan2(p[0], p[2]) / R;
+      const tx = Math.min(TW - 1, Math.floor((lon + 180) / 360 * TW)), ty = Math.min(TH2 - 1, Math.floor((90 - lat) / 180 * TH2));
+      const i = (ty * TW + tx) * 4, sh = 0.8 + 0.2 * Math.max(0, dot(p, A));
+      r = td[i] * sh; g = td[i + 1] * sh; bl = td[i + 2] * sh;
+    } else {
+      const q = Math.max(0, Math.min(1, 0.5 + b * 0.8)); r = 12 + 70 * q; g = 27 + 110 * q; bl = 43 + 130 * q;
+    }
+    const j = (y * W + x) * 4; o[j] = r; o[j + 1] = g; o[j + 2] = bl; o[j + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  document.getElementById("lab").textContent = "camera " + D.toFixed(2) + " radii, pitch " + Math.round(TH / R) + " deg";
+  document.getElementById("rng").value = Math.round(h * 1000);
+}
+let raf = 0;
+function go(target) {
+  cancelAnimationFrame(raf); const h0 = h, t0 = performance.now(), ms = 3200;
+  const step = now => { const f2 = Math.min(1, (now - t0) / ms); h = h0 + (target - h0) * f2; render();
+    if (f2 < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+document.getElementById("go").onclick = () => go(1);
+document.getElementById("up").onclick = () => go(0);
+document.getElementById("rng").oninput = e => { cancelAnimationFrame(raf); h = e.target.value / 1000; render(); };
+let drag = null, pend = 0;
+cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => { if (!drag) return;
+  const sens = 0.25 * (0.2 + 0.8 * Math.min(1, (3.2 - (3.2 - 2.18 * h)) / 3));
+  LON -= (e.clientX - drag[0]) * sens * (h > 0.5 ? 0.25 : 1); LAT += (e.clientY - drag[1]) * sens * (h > 0.5 ? 0.25 : 1);
+  LAT = Math.max(-80, Math.min(80, LAT)); drag = [e.clientX, e.clientY];
+  if (!pend) pend = requestAnimationFrame(() => { pend = 0; render(); }); });
+cv.addEventListener("pointerup", () => { drag = null; });
+const q = new URLSearchParams(location.search);
+if (q.get("h")) h = +q.get("h"); if (q.get("lon")) LON = +q.get("lon"); if (q.get("lat")) LAT = +q.get("lat");
+render();
+</script>
