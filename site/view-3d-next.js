@@ -242,23 +242,20 @@
     const toFlat = (lo, la) => { const q = worldProj(...ll2xy(lo, la)), dx = q[0] - WORLD_VIEW.cx, dy = q[1] - WORLD_VIEW.cy;
       return [W / 2 + dx * fSc, H * 0.55 + dy * fSt * fSc - 0.3 * R * fCt * fSc * 0.55]; };
     // The dive is also a camera pan: the disc's centre (the anchor) glides to where the flat
-    // landing view puts the anchor, so the hand-off needs no sideways or vertical jump.
-    // The glide runs in two easing bands: 60% of the way home happens slowly over the unroll
-    // (a spun globe settles its far side toward Indonesia as it peels open), the last 40%
-    // follows the dive easing so the camera is fully home just before the Robinson coastlines
-    // fade in, and the fade covers only the small projection residual.
-    const dv = ss((e - 0.45) / 0.60) * 0.6 +
-      ss((e - 0.55) / 0.30) * 0.4;
-    // The dive also slides the map's centre home to Indonesia: from a spun globe, a plain
-    // anchor pan can't land the far side on the flat view, so the azimuthal centre glides
-    // to the canonical 115E/2S as the dive runs. Every frame is still a true azimuthal map
-    // about its current centre, panned so that centre sits exactly at its flat position,
-    // and the last frame coincides with the flat landing view (Irvan, 6 Dec 2026: he spun
-    // the globe away first and the morph still had to land right).
-    const gD = ((115 - S.glon + 540) % 360) - 180,
-      gLo = S.glon + gD * dv, gLa = S.glat + (-2 - S.glat) * dv,
-      aL = gLo * D2R, aP = gLa * D2R, saP = Math.sin(aP), caP = Math.cos(aP),
-      aF = toFlat(gLo, gLa),
+    // landing view puts the anchor. The landing view is centred on the anchor's own longitude
+    // (morphTo sets WORLD_VIEW from S.glon), so the anchor's flat spot is the screen centre
+    // and the dive just zooms straight in; the azimuthal disc and the Robinson map agree near
+    // the anchor, and the flat fade covers what little the far edge of the window disagrees.
+    // The anchor itself must NOT move during the morph: gliding it home toward Indonesia
+    // looked right in the fraction harness, but that harness never moved WORLD_VIEW, and on
+    // the real page it dragged the whole disc sideways off the window mid-dive (Irvan,
+    // 6 Dec 2026: "still broken", hexes in long arcs after a spun morph).
+    // The anchor's flat spot must be read in the same world copy as the landing view:
+    // WORLD_VIEW is set from the normalised longitude (0 to 360, the east copy), so a raw
+    // anchor of 60 W would pan the dive one full world width off the window (Irvan,
+    // 6 Dec 2026: "still broken", the disc zooming away into empty sea mid-morph).
+    const loN = ((S.glon % 360) + 360) % 360,
+      dv = ss((e - 0.55) / 0.30), aF = toFlat(loN, S.glat),
       panx = (aF[0] - cx0) * dv, pany = (aF[1] - cy0) * dv;
     // True tilt on the ball (his pick B from the Kaji 3D-globe review, approved 6 Dec 2026,
     // default on since v1.3.35; set window.BENDANG_TILTBALL = false to switch it off): the
@@ -287,10 +284,10 @@
     // few frames before"). With no pitch at eA = 0 this reduces to the resting globe's map.
     const gg = d => d <= Math.PI / 2 ? Math.sin(d) : 1 + (d - Math.PI / 2) * 0.7;
     const ae = (lo, la) => {
-      const dl = lo * D2R - aL, p = la * D2R, cp = Math.cos(p), sp = Math.sin(p);
+      const dl = lo * D2R - l0, p = la * D2R, cp = Math.cos(p), sp = Math.sin(p);
       const dA = Math.min(Math.acos(Math.max(-1, Math.min(1,
-        saP * sp + caP * cp * Math.cos(dl)))), Math.PI * 0.998),
-        bA = Math.atan2(cp * Math.sin(dl), caP * sp - saP * cp * Math.cos(dl)),
+        sp0 * sp + cp0 * cp * Math.cos(dl)))), Math.PI * 0.998),
+        bA = Math.atan2(cp * Math.sin(dl), cp0 * sp - sp0 * cp * Math.cos(dl)),
         rr = r * ((1 - eA) * gg(dA) + eA * dA / (Math.PI / 2));
       return [cx0 + rr * Math.sin(bA) * Z + panx, cy0 - rr * Math.cos(bA) * Z + pany];
     };
@@ -355,13 +352,23 @@
             wp._du = DU; wp._dv = DV; wp._umin = uMin; wp._umax = uMax;
             wp._lamin = laMin; wp._lamax = laMax; }
           const dPath = new Path2D();
-          let first = true, wind = 0, prevA = 0, firstA = 0;
-          for (const ll of wp._dens) { const bp = ae(ll[0], ll[1]);
+          let first = true, wind = 0, prevA = 0, firstA = 0, prevP = null, prevLL = null;
+          // Near the antipode a short coast segment can swing the mapped bearing by half a
+          // turn, and a straight screen segment then cuts a chord right across the map (the
+          // straight grey edge over Brazil when the globe was spun to the Atlantic, Irvan
+          // 6 Dec 2026). Split any segment whose mapped endpoints land far apart, in lon/lat,
+          // until the mapped path hugs the coast's true curve.
+          const emit = (ll, depth) => { const bp = ae(ll[0], ll[1]);
+            if (prevP && depth < 8) { const gx = bp[0] - prevP[0], gy = bp[1] - prevP[1];
+              if (gx * gx + gy * gy > 576) {
+                emit([(prevLL[0] + ll[0]) / 2, (prevLL[1] + ll[1]) / 2], depth + 1);
+                emit(ll, depth + 1); return; } }
             const an = Math.atan2(bp[1] - (cy0 + pany), bp[0] - (cx0 + panx));
             if (first) { firstA = an; } else { let wa = an - prevA;
               if (wa > Math.PI) wa -= 2 * Math.PI; if (wa < -Math.PI) wa += 2 * Math.PI; wind += wa; }
-            prevA = an;
-            if (first) { dPath.moveTo(bp[0], bp[1]); first = false; } else dPath.lineTo(bp[0], bp[1]); }
+            prevA = an; prevP = bp; prevLL = ll;
+            if (first) { dPath.moveTo(bp[0], bp[1]); first = false; } else dPath.lineTo(bp[0], bp[1]); };
+          for (const ll of wp._dens) emit(ll, 0);
           { let wa = firstA - prevA;
             if (wa > Math.PI) wa -= 2 * Math.PI; if (wa < -Math.PI) wa += 2 * Math.PI; wind += wa; }
           dPath.closePath();
@@ -375,11 +382,11 @@
           // the anchor (ray casting over the cached unwrapped coast). Then fill the ring
           // between the coast and the world edge instead.
           let anchorIn = false;
-          if (wp._umax - wp._umin >= 360) anchorIn = gLa >= wp._lamin && gLa <= wp._lamax;
-          else { let aUx = gLo; while (aUx < wp._umin) aUx += 360; while (aUx > wp._umax) aUx -= 360;
+          if (wp._umax - wp._umin >= 360) anchorIn = S.glat >= wp._lamin && S.glat <= wp._lamax;
+          else { let aUx = S.glon; while (aUx < wp._umin) aUx += 360; while (aUx > wp._umax) aUx -= 360;
             if (aUx >= wp._umin && aUx <= wp._umax) { const DU = wp._du, DV = wp._dv;
               for (let k = 0, m = DU.length - 1; k < DU.length; m = k++) {
-                const ay = DV[m] - gLa, by = DV[k] - gLa;
+                const ay = DV[m] - S.glat, by = DV[k] - S.glat;
                 if ((ay > 0) !== (by > 0) && DU[m] + (DU[k] - DU[m]) * -ay / (by - ay) > aUx) anchorIn = !anchorIn; } } }
           const anti = !anchorIn && Math.abs(wind) > Math.PI;
           if (eF > 0) ctx.globalAlpha = 1 - eF;
@@ -425,15 +432,20 @@
       ctx.fill(); ctx.stroke();
     }
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
+    // Base hex positions: the 2D map rewrites HEXES in place with its own azimuthal blend
+    // when it sits at a world view (reprojApply), so after a flat landing HEXES no longer
+    // maps through the plain lon/lat inverse and the tiles smeared into long arcs on the
+    // way back to the globe (Irvan, 6 Dec 2026). HEXB is the untouched base copy.
+    const HB = typeof HEXB !== "undefined" ? HEXB : HEXES;
     const sz = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05) * Z;
-    for (let i = 0; i < N; i++) { const h = HEXES[i], ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]);
+    for (let i = 0; i < N; i++) { const h = HB[i], ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]);
       if (g[2] <= 0.02 && e < 0.5) continue;
       ctx.fillStyle = fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       if (eA <= 0) { ctx.globalAlpha = 1; ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz); continue; }
       const ba = g[2] > 0.02 ? 1 : Math.min(1, e * 2), d = ae(ll[0], ll[1]);
       ctx.globalAlpha = ba; ctx.fillRect(d[0] - sz / 2, d[1] - sz / 2, sz, sz); }
     ctx.globalAlpha = 1;
-    if (G.cities) for (const c of G.cities) { const h = c.hex != null && HEXES[c.hex]; if (!h) continue;
+    if (G.cities) for (const c of G.cities) { const h = c.hex != null && HB[c.hex]; if (!h) continue;
       const ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]); if (g[2] <= 0.02 && e < 0.5) continue;
       const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fillStyle = "#6a2a8a";
         ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); };
