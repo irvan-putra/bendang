@@ -6,6 +6,7 @@
 // Test page for the globe/flat morph: loads the real game page, plays a throwaway game into the
 // fictional era, and adds a big Morph button. Nothing here is saved or changes the game.
 fetch("index.html").then(r => r.text()).then(t => {
+  if (location.hash === "#next") t = t.replace('s3.src = "view-3d.js"', 's3.src = "view-3d-next.js"');   // staged morph preview
   document.open(); document.write(t + '<script src="morph-test.js"><\/script>'); document.close();
 });
 </script>
