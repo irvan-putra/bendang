@@ -158,6 +158,14 @@ const VOYAGES = {
    to: ["the Australian coast", 132.0, -11.0], routes: [{n: "To the Australian coast",
    col: "#6a3d9a", pts: [[null],[120,-5],
   [125,-8],[129,-10],[132,-11]]}], days: 480,
+   pay: [40, 90], hypo: true},
+  // Two legs, his pick (6 Dec 2026: "landlocked can go through land first then continue on
+  // river/sea?" - "want it"): up the Mahakam basin and across, then sail on to India. The
+  // Mahakam was a real travel corridor: the Yupa stones stand upriver at Muara Kaman.
+  {name: "a long expedition west, up the Mahakam and on to India",
+   to: ["Nagapattinam", 79.84, 10.77], routes: [{n: "Overland, then to Nagapattinam",
+   col: "#6a3d9a", pts: [[null],[114,-1],
+  [110,-2],[100,-4],[88,2],[82,8],[79.84,10.77]]}], days: 660,
    pay: [40, 90], hypo: true}],
   "Gowa": [
     {name: "a trepang voyage to Marege', the northern Australian coast",
@@ -246,7 +254,14 @@ const VOYAGES = {
    to: ["the Bay of Bengal", 90.0, 15.0], routes: [{n: "To the Bay of Bengal",
    col: "#6a3d9a", pts: [[null],[96,9],
   [93,12],[90,15]]}], days: 300,
-   pay: [25, 50], hypo: true}]
+   pay: [25, 50], hypo: true},
+  // Two legs, his pick (6 Dec 2026, same steer as Kutai's west): down Sumatra's rivers to
+  // the west coast, then into the open Indian Ocean. Sumatra's rivers were the corridors.
+  {name: "a long expedition south, down the rivers and into the open ocean",
+   to: ["the open ocean", 100.0, -12.0], routes: [{n: "Downriver, then to the open ocean",
+   col: "#6a3d9a", pts: [[null],[97,2],
+  [99,-2],[100,-7],[100,-12]]}], days: 420,
+   pay: [40, 90], hypo: true}]
 };
 const SPEED = {horse: 30, train: 500, car: 450, ship: 150, river: 60, steam: 450, plane: 10000};
 function pick(mix, rnd) { let r = (rnd || Math.random)(),
