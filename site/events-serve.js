@@ -448,8 +448,10 @@ function rollEvent() {
    t0: G.t, dueT: G.t + dv.days * wnd.f / 365.25,
    pay: pay, hypo: false, route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null};
       G.lastEv = G.turn;
+      const sail = G.t < 1891;
       return {note: "History records " +
-  dv.name + ". The ship sails; " + wnd.note + ". Expected back " +
+  dv.name + ". " + (sail ? "The ship sails; " + wnd.note : "It leaves on schedule") +
+  ". Expected back " +
   whenText(dv.days * wnd.f / 365.25) + ", +" +
   pay + " money."};
     }
