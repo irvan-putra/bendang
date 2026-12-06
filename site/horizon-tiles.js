@@ -77,13 +77,23 @@
       fillCam(pts, "#7ec8ec"); }
     // land polygons with a horizon clip (keep the part with dot(p, C) >= 1)
     const dotC = p => p[0] * C[0] + p[1] * C[1] + p[2] * C[2] - 1;
-    for (const poly of POLY) {
-      const out = []; let any = false;
-      for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], sa = dotC(a), sb = dotC(b);
-        if (sa >= 0) { out.push(a); any = true; }
-        if ((sa >= 0) !== (sb >= 0)) { const t = sa / (sa - sb), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], l = Math.hypot(...p);
-          out.push([p[0] / l, p[1] / l, p[2] / l]); } }
-      if (any && out.length > 2) fillCam(out.map(cam), "#c6c8c5", "#f4f1eb");
+    { const ch = 1 / D, rad = Math.sqrt(1 - ch * ch);
+      const ang = p => Math.atan2(p[0] * Nn[0] + p[1] * Nn[1] + p[2] * Nn[2], p[0] * E[0] + p[1] * E[1] + p[2] * E[2]);
+      const onC = a => { const ca = Math.cos(a) * rad, sa = Math.sin(a) * rad; return [A[0] * ch + E[0] * ca + Nn[0] * sa, A[1] * ch + E[1] * ca + Nn[1] * sa, A[2] * ch + E[2] * ca + Nn[2] * sa]; };
+      for (const poly of POLY) {
+        const out = []; let any = false;   // out items: [point, angle or null (null = not on the horizon circle)]
+        for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], sa = dotC(a), sb = dotC(b);
+          if (sa >= 0) { out.push([a, null]); any = true; } else out.push([null, ang(a)]);   // hidden vertex rides the horizon circle
+          if ((sa >= 0) !== (sb >= 0)) { const t = sa / (sa - sb), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+            out.push([null, ang(p)]); } }
+        if (!any || out.length < 3) continue;
+        const pts = [];
+        for (let i = 0; i < out.length; i++) { const it = out[i], nx = out[(i + 1) % out.length];
+          pts.push(it[0] || onC(it[1]));
+          if (!it[0] && !nx[0]) { let d = nx[1] - it[1]; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+            const n = Math.floor(Math.abs(d) / 0.1); for (let k = 1; k <= n; k++) pts.push(onC(it[1] + d * k / (n + 1))); } }
+        fillCam(pts.map(cam), "#c6c8c5", "#f4f1eb");
+      }
     }
     // tiles: visible ones, far to near
     let m = 0;
