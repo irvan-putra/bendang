@@ -41,13 +41,14 @@ const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
 function phase(f) {
   const e = ss(f);
   return { pitch: 0.9 * (1 - ss(Math.min(1, e / 0.15))),
-    eA: ss((e - 0.15) / 0.35), Z: 1 + 3.45 * ss((e - 0.55) / 0.35) };
+    eA: ss((e - 0.15) / 0.35), Z: 1 + 3.45 * ss((e - 0.55) / 0.30),
+    eF: ss((e - 0.80) / 0.20) };
 }
 const gl = cv.getContext("webgl", {antialias: true});
 if (!gl) { lab.textContent = "WebGL is not available on this browser."; throw new Error("no webgl"); }
 const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const FS = `precision highp float;
-uniform sampler2D tex;uniform vec2 res;uniform float pitch,eA,Z;
+uniform sampler2D tex;uniform vec2 res;uniform float pitch,eA,Z,eF;
 const float PI=3.14159265;
 void main(){
   float R=min(res.x,res.y)*0.46;
@@ -61,7 +62,9 @@ void main(){
   if(th>PI*0.995){gl_FragColor=vec4(sea,1.);return;}
   float lat=asin(clamp(sin(pc)*cos(th)+cos(pc)*sin(th)*cos(beta),-1.,1.));
   float lon=${L0.toFixed(5)}+atan(sin(beta)*sin(th)*cos(pc),cos(th)-sin(pc)*sin(lat));
-  vec2 uv=vec2(0.003+0.994*fract((lon*180./PI+180.)/360.),0.003+0.994*(90.-lat*180./PI)/180.);
+  lat=mix(lat,${P0.toFixed(5)}+d.y*PI*0.5,eF);
+  lon=mix(lon,${L0.toFixed(5)}+d.x*PI*0.5,eF);
+  vec2 uv=vec2(0.003+0.994*fract((lon*180./PI+180.)/360.),0.003+0.994*clamp((90.-lat*180./PI)/180.,0.,1.));
   vec3 c=texture2D(tex,uv).rgb;
   c*=mix(1.0-0.30*rr*rr,1.0,eA);
   c*=mix(1.0+0.10*(d.y),1.0,eA);
@@ -79,7 +82,7 @@ gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STAT
 const loc = gl.getAttribLocation(pr, "p");
 gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 const U = n => gl.getUniformLocation(pr, n);
-const uRes = U("res"), uPitch = U("pitch"), uEA = U("eA"), uZ = U("Z");
+const uRes = U("res"), uPitch = U("pitch"), uEA = U("eA"), uZ = U("Z"), uEF = U("eF");
 const tex = gl.createTexture();
 let ready = false;
 const img = new Image();
@@ -106,7 +109,7 @@ function draw() {
   gl.viewport(0, 0, cv.width, cv.height);
   const ph = phase(f);
   gl.uniform2f(uRes, cv.width, cv.height);
-  gl.uniform1f(uPitch, ph.pitch); gl.uniform1f(uEA, ph.eA); gl.uniform1f(uZ, ph.Z);
+  gl.uniform1f(uPitch, ph.pitch); gl.uniform1f(uEA, ph.eA); gl.uniform1f(uZ, ph.Z); gl.uniform1f(uEF, ph.eF);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   lab.textContent = Math.round(f * 100) + "%";
 }
