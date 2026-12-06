@@ -272,8 +272,10 @@
             if (k) { dPath.lineTo(d[0], d[1]); fPath.lineTo(f[0], f[1]); }
             else { dPath.moveTo(d[0], d[1]); fPath.moveTo(f[0], f[1]); } }
           dPath.closePath(); fPath.closePath();
-          ctx.fill(dPath); ctx.stroke(dPath);
-          if (eB > 0) { ctx.save(); ctx.globalAlpha = eB; ctx.fill(fPath); ctx.stroke(fPath); ctx.restore(); }
+          if (eB <= 0) { ctx.fill(dPath); ctx.stroke(dPath); }
+          else if (eB >= 1) { ctx.fill(fPath); ctx.stroke(fPath); }
+          else { ctx.save(); ctx.globalAlpha = 1 - eB; ctx.fill(dPath); ctx.stroke(dPath);
+            ctx.globalAlpha = eB; ctx.fill(fPath); ctx.stroke(fPath); ctx.restore(); }
           continue;
         }
         // resting globe: keep only the near side. The edge crossing the horizon is cut at the rim and the
@@ -307,7 +309,7 @@
       ctx.fillStyle = fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       if (e <= 0) { ctx.globalAlpha = 1; ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz); continue; }
       const ba = g[2] > 0.02 ? 1 : Math.min(1, e * 2), d = ae(g[0], g[1], g[2]), f = flat(h[0], h[1]);
-      ctx.globalAlpha = ba; ctx.fillRect(d[0] - sz / 2, d[1] - sz / 2, sz, sz);
+      ctx.globalAlpha = ba * (1 - eB); ctx.fillRect(d[0] - sz / 2, d[1] - sz / 2, sz, sz);
       if (eB > 0) { ctx.globalAlpha = ba * eB; ctx.fillRect(f[0] - sz / 2, f[1] - sz / 2, sz, sz); } }
     ctx.globalAlpha = 1;
     if (G.cities) for (const c of G.cities) { const h = c.hex != null && HEXES[c.hex]; if (!h) continue;
@@ -315,8 +317,9 @@
       const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fillStyle = "#6a2a8a";
         ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); };
       if (e <= 0) { dot(g[0], g[1]); continue; }
-      const d = ae(g[0], g[1], g[2]); dot(d[0], d[1]);
-      if (eB > 0) { const f = flat(h[0], h[1]); ctx.save(); ctx.globalAlpha = eB; dot(f[0], f[1]); ctx.restore(); } }
+      const d = ae(g[0], g[1], g[2]);
+      ctx.save(); ctx.globalAlpha = 1 - eB; dot(d[0], d[1]); ctx.globalAlpha = eB;
+      if (eB > 0) { const f = flat(h[0], h[1]); dot(f[0], f[1]); } ctx.restore(); }
     ctx.restore();
     if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.2;
       ctx.strokeStyle = "#5a8aa6"; ctx.stroke(); ctx.globalAlpha = 1; }
