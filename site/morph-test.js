@@ -41,11 +41,12 @@ setTimeout(() => {
         '<div id="mtinfo" style="margin-top:8px;color:#444">Tap Morph to switch between the globe and the flat map. ' +
         '"Morph: old" is the previous instant swap.</div>';
       document.body.appendChild(bar);
-      let slow = true, flat = false, old = false;
-      S.morphMs = 2400;
+      let spd = 0, flat = false, old = false;
+      const speeds = [[2400, "slow"], [9000, "very slow"], [600, "fast"]];
+      S.morphMs = speeds[0][0];
       const info = document.getElementById("mtinfo");
-      document.getElementById("mtslow").onclick = e => { slow = !slow; S.morphMs = slow ? 2400 : 600;
-        e.target.textContent = "Speed: " + (slow ? "slow" : "fast"); };
+      document.getElementById("mtslow").onclick = e => { spd = (spd + 1) % speeds.length;
+        S.morphMs = speeds[spd][0]; e.target.textContent = "Speed: " + speeds[spd][1]; };
       document.getElementById("mtold").onclick = e => { old = !old; S.instant = old;
         e.target.textContent = "Morph: " + (old ? "old (instant swap)" : "new"); };
       document.getElementById("mtgo").onclick = () => {
