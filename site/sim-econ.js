@@ -32,6 +32,9 @@ const YP_SIZE = 0.2, YP_SCI = 0.05;
 function ypMult(c, i) { const q = c.hex == null ? null : hexYP(c.hex); return q ? 1 + YP_SIZE * (q[i] - YP_MEAN[i]) : 1; }
 function sciDrip() { if (G.era !== "modern") return 0; let t = 0;
   for (const c of G.cities) { const q = c.hex == null ? null : hexYP(c.hex); if (q) t += YP_SCI * q[2]; } return t; }
+function ypSummary() { const hx = G.cities.filter(c => c.hex != null && hexYP(c.hex));
+  if (!hx.length) return null; const m = i => hx.reduce((a, c) => a + ypMult(c, i), 0) / hx.length;
+  return {food: m(0), prod: G.era === "modern" ? m(1) : 1, tech: sciDrip(), n: hx.length}; }
 function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * hexReg(c.hex)[2] / 6; }
 function yields() {
   const y = [0, 0, 0];
