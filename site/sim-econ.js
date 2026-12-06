@@ -22,13 +22,24 @@ function landFull(target) {
       hexRid(KINGDOMS[G.k].sites[u.target]) === rid).length;
   return n >= cap ? "Not available: this regency's land is full (" + n + " of " + cap + " settlements)" : null;
 }
+// Rules 7 to 9 (design settings of 6 Dec 2026, labeled on Details): the BPS province figures set a
+// settlement's yield by its province (square-root score 0 to 1, see data-yieldprov.js). Food: crop
+// tonnage of seven crops, every era, x(1 + 0.2 * (score - average)), so about 0.9 to 1.1, mean 1.0.
+// Production: manufacturing jobs, modern and fictional eras only, same size; 28 provinces without a
+// figure get the median of the top 10. Science: colleges, modern and fictional eras, a small tech
+// drip of 0.05 per settlement per turn at the top score (see sciDrip).
+const YP_SIZE = 0.2, YP_SCI = 0.05;
+function ypMult(c, i) { const q = c.hex == null ? null : hexYP(c.hex); return q ? 1 + YP_SIZE * (q[i] - YP_MEAN[i]) : 1; }
+function sciDrip() { if (G.era !== "modern") return 0; let t = 0;
+  for (const c of G.cities) { const q = c.hex == null ? null : hexYP(c.hex); if (q) t += YP_SCI * q[2]; } return t; }
 function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * hexReg(c.hex)[2] / 6; }
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
     if (c.hex == null) { y[2] += 2; continue; }
     const b = TYIELD[cityCls(c)];
-    y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c); y[1] += (b[1] + 1) * eraGraz(c); y[2] += (b[2] + 1) * moneyRatio(c);
+    y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0);
+    y[1] += (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1); y[2] += (b[2] + 1) * moneyRatio(c);
   }
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
   for (const bo of G.boons) {

@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// Builds site/data-yieldprov.js: for every hex, three digits 0-9 (food, production, science) from the
+// province its regency lies in. Design settings of 6 Dec 2026 (labeled on Details). Square-root scale,
+// 0 to 1 against the top province. Food: 2023 tonnage of seven crops (Ministry of Agriculture book).
+// Production: 2024 manufacturing jobs, top 10 provinces only (Databoks), the rest get the median of those 10.
+// Science: 2024 number of colleges (Databoks), a province with no figure gets the median.
+const fs = require("fs"), vm = require("vm"), path = require("path");
+const S = p => fs.readFileSync(path.join(__dirname, "..", "site", p), "utf8");
+const c = vm.createContext({});
+vm.runInContext(S("data-regency.js") + ";" + S("data-hexreg.js") + ";" + S("data-hexes.js") + ";this.R=REGENCY;this.N=HEXES.length;this.rid=hexRid", c);
+const csv = fs.readFileSync("/downloads/kaji/site/bendang/yields-data/crops-by-province.csv", "utf8").trim().split("\n").slice(1);
+const crop = {}; for (const l of csv) { const f = l.split(","); if (f[0] === "Indonesia") continue; crop[f[0]] = (crop[f[0]] || 0) + (+f[6] || 0); }
+const jobs = {"Jawa Barat": 2250000, "Jawa Tengah": 1450000, "Jawa Timur": 1220000, "Banten": 846229, "Sumatera Utara": 220119,
+  "Kepulauan Riau": 214773, "DKI Jakarta": 230299, "Riau": 109370, "Sulawesi Tengah": 98507, "DI Yogyakarta": 81777};
+const col = {"Jawa Timur":344,"Jawa Barat":367,"Jawa Tengah":241,"Sulawesi Selatan":180,"Sumatera Selatan":91,"Lampung":65,"Sumatera Utara":198,
+"Banten":102,"Nusa Tenggara Barat":54,"Sumatera Barat":88,"Aceh":83,"Kalimantan Selatan":54,"Sulawesi Tengah":33,"Nusa Tenggara Timur":62,
+"Kalimantan Barat":47,"Bali":56,"DI Yogyakarta":105,"Sulawesi Tenggara":48,"Kalimantan Tengah":25,"Sulawesi Barat":20,"Bengkulu":16,"Jambi":36,
+"Gorontalo":13,"Sulawesi Utara":48,"Kalimantan Timur":50,"Riau":75,"Maluku":29,"Kepulauan Bangka Belitung":12,"Maluku Utara":23,
+"Kalimantan Utara":9,"Papua Barat":11,"Papua Tengah":11,"Papua":31,"DKI Jakarta":250,"Papua Barat Daya":12,"Kepulauan Riau":31,"Papua Pegunungan":9};
+const med = o => { const v = Object.values(o).sort((a, b) => a - b); return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; };
+const provs = [...new Set(c.R.map(r => r[1].replace("Daerah Istimewa Yogyakarta", "DI Yogyakarta")))];
+const miss = {};
+function score(tab, name) { const mx = Math.max(...Object.values(tab)), m = med(tab);
+  return provs.map(p => { const v = tab[p]; if (v == null) (miss[name] = miss[name] || []).push(p); return [p, Math.sqrt((v == null ? m : v) / mx)]; }); }
+const sc = {food: Object.fromEntries(score(crop, "food")), prod: Object.fromEntries(score(jobs, "prod")), sci: Object.fromEntries(score(col, "sci"))};
+let s = "", sum = [0, 0, 0], n = 0;
+for (let h = 0; h < c.N; h++) { const id = c.rid(h);
+  if (id < 0) { s += "zzz"; continue; }
+  const p = c.R[id][1].replace("Daerah Istimewa Yogyakarta", "DI Yogyakarta"), v = [sc.food[p], sc.prod[p], sc.sci[p]];
+  s += v.map(x => Math.round(x * 9)).join(""); v.forEach((x, i) => sum[i] += Math.round(x * 9) / 9); n++; }
+const mean = sum.map(x => +(x / n).toFixed(3));
+console.error("provinces", provs.length, "hexes in a province", n, "mean scores", mean, "missing", JSON.stringify(miss));
+fs.writeFileSync(path.join(__dirname, "..", "site", "data-yieldprov.js"),
+"// bendang rules core: province yield scores per hex, built by tools/build_yieldprov.js (3 digits 0-9: food, production, science).\n" +
+"// Design settings of 6 Dec 2026, labeled on Details. Data: Ministry of Agriculture (crops 2023), Databoks/BPS (manufacturing jobs 2024,\n" +
+"// top 10 provinces only, others get their median; colleges 2024). A hex in no province: score 0.5 (neutral).\n" +
+"const YP_MEAN = " + JSON.stringify(mean) + ";\nconst HEXYP = \"" + s + "\";\n" +
+"function hexYP(h) { const o = h * 3; if (h == null || h < 0 || o + 3 > HEXYP.length) return null;\n" +
+"  const t = HEXYP.slice(o, o + 3); return t === \"zzz\" ? null : [+t[0] / 9, +t[1] / 9, +t[2] / 9]; }\n");
