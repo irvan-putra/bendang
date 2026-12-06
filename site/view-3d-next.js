@@ -6,6 +6,12 @@
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined") return;
   const R = HEXR, N = HEXES.length;
+  // One tile source for every canvas view (globe, disc, 2.5D, 3D). HEXES is the 2D SVG
+  // map's screen copy, rewritten in place by its own azimuthal blend (reprojApply), so it is
+  // not tile data. HEXB is the untouched base position and is the only thing read here, so
+  // a flat landing can never bend the tiles of another view (v1.3.36, Step 1 of the unified
+  // tile plan; Irvan, 6 Dec 2026).
+  const HB = typeof HEXB !== "undefined" ? HEXB : HEXES;
   const ZK = 1.6;                      // height per 1000 m, in hex radii units of the board
   const hz = i => (TERRAIN.charCodeAt(i) - 97 === 10 ? 0.12 : 0.3 + Math.max(0, ELEV[i]) / 1000 * ZK);
   const cv = document.createElement("canvas");
@@ -100,7 +106,7 @@
   function focusPts() {
     const a = [];
     if (typeof G !== "undefined" && G && G.on && G.cities)
-      for (const c of G.cities) if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
+      for (const c of G.cities) if (c.hex != null && HB[c.hex]) a.push(HB[c.hex]);
     return a;
   }
   function focusStart() {
@@ -122,14 +128,14 @@
   // nearest-hex height lookup for the overlays (rivers, outlines, routes, pawns)
   let grid = null; const CELL = R * 2;
   function buildGrid() { grid = new Map();
-    for (let i = 0; i < N; i++) { const k = Math.floor(HEXES[i][0] / CELL) * 100000 + Math.floor(HEXES[i][1] / CELL);
+    for (let i = 0; i < N; i++) { const k = Math.floor(HB[i][0] / CELL) * 100000 + Math.floor(HB[i][1] / CELL);
       const a = grid.get(k); if (a) a.push(i); else grid.set(k, [i]); } }
   function hexAt(x, y) {
     if (!grid) buildGrid();
     const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); let best = -1, bd = 1e9;
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
       const l = grid.get((gx + a) * 100000 + gy + b); if (!l) continue;
-      for (const i of l) { const d = (HEXES[i][0] - x) ** 2 + (HEXES[i][1] - y) ** 2;
+      for (const i of l) { const d = (HB[i][0] - x) ** 2 + (HB[i][1] - y) ** 2;
         if (d < bd) { bd = d; best = i; } } }
     return best;
   }
@@ -202,6 +208,8 @@
     tick();
   }
   const toLL = (x, y) => (x === undefined) ? null : [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
+  let HLL = null;           // lon/lat of every tile, computed once from the base positions
+  const hll = i => { if (!HLL) HLL = HB.map(h => toLL(h[0], h[1])); return HLL[i]; };
   function globeEnter() {            // flat centre -> globe centre
     if (S.gfresh) { S.gfresh = false; S.mph = 0; return; }
     let lo = -90, hi = 90;
@@ -432,21 +440,16 @@
       ctx.fill(); ctx.stroke();
     }
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
-    // Base hex positions: the 2D map rewrites HEXES in place with its own azimuthal blend
-    // when it sits at a world view (reprojApply), so after a flat landing HEXES no longer
-    // maps through the plain lon/lat inverse and the tiles smeared into long arcs on the
-    // way back to the globe (Irvan, 6 Dec 2026). HEXB is the untouched base copy.
-    const HB = typeof HEXB !== "undefined" ? HEXB : HEXES;
     const sz = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05) * Z;
-    for (let i = 0; i < N; i++) { const h = HB[i], ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]);
+    for (let i = 0; i < N; i++) { const ll = hll(i), g = sph(ll[0], ll[1]);
       if (g[2] <= 0.02 && e < 0.5) continue;
       ctx.fillStyle = fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       if (eA <= 0) { ctx.globalAlpha = 1; ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz); continue; }
       const ba = g[2] > 0.02 ? 1 : Math.min(1, e * 2), d = ae(ll[0], ll[1]);
       ctx.globalAlpha = ba; ctx.fillRect(d[0] - sz / 2, d[1] - sz / 2, sz, sz); }
     ctx.globalAlpha = 1;
-    if (G.cities) for (const c of G.cities) { const h = c.hex != null && HB[c.hex]; if (!h) continue;
-      const ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]); if (g[2] <= 0.02 && e < 0.5) continue;
+    if (G.cities) for (const c of G.cities) { if (c.hex == null || !HB[c.hex]) continue;
+      const ll = hll(c.hex), g = sph(ll[0], ll[1]); if (g[2] <= 0.02 && e < 0.5) continue;
       const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fillStyle = "#6a2a8a";
         ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); };
       if (eA <= 0) { dot(g[0], g[1]); continue; }
@@ -495,7 +498,7 @@
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
     const items = [];
     for (let i = 0; i < N; i++) {
-      const h = HEXES[i], p = px(h[0], h[1]);
+      const h = HB[i], p = px(h[0], h[1]);
       const X = W / 2 + S.ox + p[0] * sc, Y0 = H * 0.55 + S.oy + p[1] * st * sc;
       if (X < -40 || X > W + 40 || Y0 < -80 || Y0 > H + 80 + 40) continue;
       items.push([p[1], i, X, Y0]);
@@ -563,12 +566,12 @@
         if (typeof unitPlace === "function") unitPlace(u); } catch (e) {}
       if (!u.path) continue;
       ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8; ctx.strokeStyle = "#b8501c";
-      ctx.beginPath(); poly(u.path.map(h => HEXES[h])); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); poly(u.path.map(h => HB[h])); ctx.stroke(); ctx.setLineDash([]);
     }
     const paw = [];
     for (const u of units) {
-      const x = u.x != null ? u.x : (u.hex != null && HEXES[u.hex] ? HEXES[u.hex][0] : null),
-        y = u.y != null ? u.y : (u.hex != null && HEXES[u.hex] ? HEXES[u.hex][1] : null);
+      const x = u.x != null ? u.x : (u.hex != null && HB[u.hex] ? HB[u.hex][0] : null),
+        y = u.y != null ? u.y : (u.hex != null && HB[u.hex] ? HB[u.hex][1] : null);
       if (x == null) continue;
       const [z, fg] = zAt(x, y); if (fg) continue;
       const q = prj(x, y, z); if (onScr(q)) paw.push([q, u]);
