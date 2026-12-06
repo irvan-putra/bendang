@@ -244,7 +244,7 @@
       if (c === undefined) return [x, y];
       const d = Math.acos(Math.max(-1, Math.min(1, c)));
       const rr = 1 + (Math.min(d, Math.PI * 0.98) / (Math.PI / 2) /
-        Math.max(Math.sin(d), 0.05) - 1) * eA;
+        Math.max(Math.sin(d), 1e-6) - 1) * eA;
       return [cx0 + (x - cx0) * rr, cy0 + (y - cy0) * rr];
     };
     ctx.fillStyle = mixc(SPACE, SEA, e); ctx.fillRect(0, 0, W, H);
@@ -269,20 +269,50 @@
     }
     if (typeof WORLD !== "undefined") {
       ctx.fillStyle = LAND; ctx.strokeStyle = COAST; ctx.lineWidth = 0.6; ctx.beginPath();
+      // A polygon that contains the antipode turns inside-out on the disc: its coast ring hugs
+      // the rim and its true area is the ring OUTSIDE the coast, so a plain fill floods the
+      // ocean (Irvan, 6 Dec 2026: "this is still grey ocean"). Fill that ring even-odd against
+      // the world-edge circle instead.
+      const aLon = S.glon + 180 > 180 ? S.glon - 180 : S.glon + 180, aLat = -S.glat,
+        aXY = ll2xy(aLon, aLat),
+        inPoly = (poly, px, py) => { let ins = false;
+          for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
+            const xi = poly[i], yi = poly[i + 1], xj = poly[j], yj = poly[j + 1];
+            if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) ins = !ins; }
+          return ins; };
+      // world-edge radius on the disc: the antipode ring at the current unroll
+      const dE = Math.PI * 0.98, rOut = r * (Math.sin(dE) * (1 - eA) + dE / (Math.PI / 2) * eA);
       for (const wp of (e > 0 ? WORLD.concat(WORLD2) : WORLD)) {
-        const n = wp.length / 2, GS = [];
-        for (let k = 0; k < n; k++) { const ll = toLL(wp[2 * k], wp[2 * k + 1]); GS.push(sph(ll[0], ll[1])); }
+        const n = wp.length / 2, GS = [], LLS = [];
+        for (let k = 0; k < n; k++) { const ll = toLL(wp[2 * k], wp[2 * k + 1]); LLS.push(ll); GS.push(sph(ll[0], ll[1])); }
         if (e > 0) {
-          // morphing: the unrolled disc crossfades onto the flat map, never stretched
+          // morphing: the unrolled disc crossfades onto the flat map, never stretched.
+          // Sparse polygon edges are densified on the sphere first: a long edge that
+          // crosses the antipode would otherwise cut a straight chord across the disc
+          // and fill the ocean with land (Irvan, 6 Dec 2026: "this is still grey ocean").
           const dPath = new Path2D(), fPath = new Path2D();
-          for (let k = 0; k < n; k++) { const g = GS[k], f = flat(...worldProj(wp[2 * k], wp[2 * k + 1])),
-            d = ae(g[3], g[4], g[2]);
-            if (k) { dPath.lineTo(d[0], d[1]); fPath.lineTo(f[0], f[1]); }
-            else { dPath.moveTo(d[0], d[1]); fPath.moveTo(f[0], f[1]); } }
+          let pl = null;
+          for (let k = 0; k < n; k++) { const ll = LLS[k], g = GS[k], f = flat(...worldProj(wp[2 * k], wp[2 * k + 1]));
+            if (k) fPath.lineTo(f[0], f[1]); else fPath.moveTo(f[0], f[1]);
+            if (pl) {
+              let dl = ll[0] - pl[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
+              const db = ll[1] - pl[1],
+                ce = Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
+                  Math.cos(pl[1] * D2R) * Math.cos(ll[1] * D2R) * Math.cos(dl * D2R),
+                steps = Math.max(1, Math.ceil(Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R)));
+              for (let m = 1; m <= steps; m++) { const t = m / steps,
+                gm = sph(pl[0] + dl * t, pl[1] + db * t), dp = ae(gm[3], gm[4], gm[2]);
+                dPath.lineTo(dp[0], dp[1]); }
+            } else { const d0 = ae(g[3], g[4], g[2]); dPath.moveTo(d0[0], d0[1]); }
+            pl = ll; }
           dPath.closePath(); fPath.closePath();
-          if (eB <= 0) { ctx.fill(dPath); ctx.stroke(dPath); }
+          const anti = inPoly(wp, aXY[0], aXY[1]) || inPoly(wp, aXY[0] + 360 * WLON[0], aXY[1]);
+          const dFill = () => { if (!anti) { ctx.fill(dPath); return; }
+            const ring = new Path2D(); ring.arc(cx0, cy0, rOut, 0, 7); ring.addPath(dPath);
+            ctx.fill(ring, "evenodd"); };
+          if (eB <= 0) { dFill(); ctx.stroke(dPath); }
           else if (eB >= 1) { ctx.fill(fPath); ctx.stroke(fPath); }
-          else { ctx.save(); ctx.globalAlpha = 1 - eB; ctx.fill(dPath); ctx.stroke(dPath);
+          else { ctx.save(); ctx.globalAlpha = 1 - eB; dFill(); ctx.stroke(dPath);
             ctx.globalAlpha = eB; ctx.fill(fPath); ctx.stroke(fPath); ctx.restore(); }
           continue;
         }
