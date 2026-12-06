@@ -1,0 +1,129 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bendang globe lab</title>
+<style>
+  body{margin:0;font:16px system-ui,sans-serif;background:#7ec8ec;color:#26332e}
+  header{padding:10px 14px;background:#fffdf8;border-bottom:2px solid #156c60}
+  header strong{color:#156c60}
+  #wrap{position:relative}
+  canvas{display:block;width:100vw;height:70vh;touch-action:none}
+  #bar{position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-top:2px solid #156c60;
+    padding:10px 12px;font:14px system-ui,sans-serif}
+  #bar button{font:700 16px system-ui;padding:10px 16px;border-radius:10px;
+    border:2px solid #156c60;background:#156c60;color:#fff;margin-right:8px}
+  #bar button.ghost{background:#fff;color:#156c60}
+  #rng{width:100%;margin:8px 0 2px}
+  #lab{color:#444}
+  footer{padding:12px 14px 90px;font:13px;color:#444}
+</style>
+<header><strong>bendang</strong> globe lab · the morph experiment, no game code</header>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<footer>
+  Globe skin: <a href="https://commons.wikimedia.org/wiki/File:Equirectangular_projection_SW.jpg">Equirectangular
+  projection SW.jpg</a> by Strebe, Wikimedia Commons, CC BY-SA 3.0.<br>
+  Built with AI assistance. Not everything by Irvan.
+</footer>
+<div id="bar">
+  <button id="play">Play</button><button id="spd" class="ghost">Speed: slow</button>
+  <span id="lab">0%</span>
+  <input id="rng" type="range" min="0" max="1000" value="0">
+</div>
+<script>
+// The morph experiment: 3D globe -> true azimuthal disc -> dive to the flat map, every
+// frame a true projection (the camera moves, the geography never warps). One WebGL shader
+// samples an equirectangular world map by inverse projection, so it stays fast on phones.
+const cv = document.getElementById("cv"), rng = document.getElementById("rng"),
+  lab = document.getElementById("lab");
+const L0 = 115 * Math.PI / 180, P0 = -2 * Math.PI / 180;      // the anchor: 115 E, 2 S
+const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+// Phase schedule on the eased morph fraction e: camera rise, unroll to the disc, dive zoom.
+function phase(f) {
+  const e = ss(f);
+  return { pitch: 0.9 * (1 - ss(Math.min(1, e / 0.15))),
+    eA: ss((e - 0.15) / 0.35), Z: 1 + 3.45 * ss((e - 0.55) / 0.35) };
+}
+const gl = cv.getContext("webgl", {antialias: true});
+if (!gl) { lab.textContent = "WebGL is not available on this browser."; throw new Error("no webgl"); }
+const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+const FS = `precision highp float;
+uniform sampler2D tex;uniform vec2 res;uniform float pitch,eA,Z;
+const float PI=3.14159265;
+void main(){
+  float R=min(res.x,res.y)*0.46;
+  vec2 d=(gl_FragCoord.xy-0.5*res)/(R*Z);
+  float rr=length(d), beta=atan(d.x,d.y);
+  float th=mix(asin(clamp(rr,-1.,1.)),rr*PI*0.5,eA);
+  float pc=${P0.toFixed(5)}-pitch;
+  vec3 sea=vec3(0.494,0.784,0.925), space=vec3(0.247,0.498,0.651);
+  if(eA<0.999&&rr>1.0){float g=smoothstep(1.0,1.02,rr);
+    gl_FragColor=vec4(mix(texture2D(tex,vec2(0.5)).rgb,space,g),1.);return;}
+  if(th>PI*0.995){gl_FragColor=vec4(sea,1.);return;}
+  float lat=asin(clamp(sin(pc)*cos(th)+cos(pc)*sin(th)*cos(beta),-1.,1.));
+  float lon=${L0.toFixed(5)}+atan(sin(beta)*sin(th)*cos(pc),cos(th)-sin(pc)*sin(lat));
+  vec2 uv=vec2(0.003+0.994*fract((lon*180./PI+180.)/360.),0.003+0.994*(90.-lat*180./PI)/180.);
+  vec3 c=texture2D(tex,uv).rgb;
+  c*=mix(1.0-0.30*rr*rr,1.0,eA);
+  c*=mix(1.0+0.10*(d.y),1.0,eA);
+  gl_FragColor=vec4(c,1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const pr = gl.createProgram();
+gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(pr);
+if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+gl.useProgram(pr);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(pr, "p");
+gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const U = n => gl.getUniformLocation(pr, n);
+const uRes = U("res"), uPitch = U("pitch"), uEA = U("eA"), uZ = U("Z");
+const tex = gl.createTexture();
+let ready = false;
+const img = new Image();
+img.crossOrigin = "anonymous";
+img.onload = () => { gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  ready = true; draw(); };
+img.onerror = () => { lab.textContent = "The world map image failed to load."; };
+img.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/" +
+  "Equirectangular_projection_SW.jpg/1280px-Equirectangular_projection_SW.jpg";
+let f = parseFloat(location.hash.slice(1)) || 0;
+rng.value = Math.round(f * 1000);
+function draw() {
+  if (!ready) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  gl.viewport(0, 0, cv.width, cv.height);
+  const ph = phase(f);
+  gl.uniform2f(uRes, cv.width, cv.height);
+  gl.uniform1f(uPitch, ph.pitch); gl.uniform1f(uEA, ph.eA); gl.uniform1f(uZ, ph.Z);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  lab.textContent = Math.round(f * 100) + "%";
+}
+let playing = false, slow = true, t0 = 0, f0 = 0, raf = 0;
+const dur = () => slow ? 4000 : 1200;
+function tick(now) {
+  f = Math.min(1, f0 + (now - t0) / dur());
+  rng.value = Math.round(f * 1000); draw();
+  if (f < 1 && playing) raf = requestAnimationFrame(tick); else playing = false;
+}
+document.getElementById("play").onclick = e => {
+  playing = !playing;
+  if (playing) { if (f >= 1) f = 0; f0 = f; t0 = performance.now();
+    raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf);
+  e.target.textContent = playing ? "Pause" : "Play"; };
+document.getElementById("spd").onclick = e => { slow = !slow;
+  e.target.textContent = "Speed: " + (slow ? "slow" : "fast"); };
+rng.oninput = () => { playing = false; cancelAnimationFrame(raf);
+  document.getElementById("play").textContent = "Play"; f = rng.value / 1000; draw(); };
+window.addEventListener("resize", draw);
+draw();
+</script>
