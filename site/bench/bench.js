@@ -172,14 +172,14 @@
   document.getElementById("hs").oninput = e => { h = e.target.value / 1000; };
   document.getElementById("dl").onclick = () => {
     if (!done || test) { setProgress(0, "The test is not finished. Tap Run test and wait for 100%."); return; }
-    const d = new Date(), z = n => String(n).padStart(2, "0"),
-      stamp = z(d.getFullYear() % 100) + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+    const d = new Date(), B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+      stamp = String(d.getFullYear() % 10) + B62[d.getMonth() + 1] + B62[d.getDate()] + B62[d.getHours()] + B62[d.getMinutes()] + B62[d.getSeconds()];
     dlN = stamp === dlLast ? dlN + 1 : 1; dlLast = stamp;
     const out = {page: location.pathname, complete: done, config: C0, builtTiles: totalTiles, buildMs, results, drawnNow: stats.drawn,
       canvas: [W, H], canvasScale: SC, canvasPixels: [cv.width, cv.height], devicePixelRatio: devicePixelRatio, viewport: [innerWidth, innerHeight], userAgent: navigator.userAgent,
       time: d.toString()};
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: "application/json"}));
-    a.download = "bb-" + stamp + (dlN > 1 ? "-" + dlN : "") + ".json"; document.body.appendChild(a); a.click(); a.remove();
+    a.download = "b" + stamp + (dlN > 1 ? "-" + dlN : "") + ".json"; document.body.appendChild(a); a.click(); a.remove();
   };
   const q = new URLSearchParams(location.search);
   if (q.get("h")) { h = +q.get("h"); document.getElementById("hs").value = h * 1000; }
