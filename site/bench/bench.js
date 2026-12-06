@@ -10,10 +10,12 @@
     '<canvas id="cv" style="display:block;width:100%;touch-action:none"></canvas>' +
     '<pre id="st" style="margin:0;padding:6px 12px;color:#cfd8dc;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap"></pre>' +
     '<div id="bar" style="position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-top:2px solid #156c60;padding:8px 10px">' +
-    '<button id="auto">Run test</button> <button id="pz" class="g">Pause</button> <button id="dl" class="g">Download results</button>' +
+    '<div id="msg" style="font:700 15px system-ui;margin-bottom:6px;color:#26332e">Tap Run test. It takes about 12 seconds.</div>' +
+    '<div style="height:18px;background:#dfe7e3;border-radius:9px;overflow:hidden;margin-bottom:8px"><div id="pbar" style="height:100%;width:0;background:#156c60"></div></div>' +
+    '<button id="auto">Run test</button> <button id="pz" class="g">Pause</button> <button id="dl" class="g" disabled>Run test first</button>' +
     '<input id="hs" type="range" min="0" max="1000" value="650" style="width:100%;margin:6px 0 0"></div>' +
     '<style>button{font:700 15px system-ui;padding:9px 12px;border-radius:10px;border:2px solid #156c60;background:#156c60;color:#fff}' +
-    'button.g{background:#fff;color:#156c60}</style>' +
+    'button.g{background:#fff;color:#156c60}button:disabled{opacity:.45}</style>' +
     '<p style="padding:0 12px 110px;color:#9fb0b8;font-size:12px;margin:0">Built with AI assistance. Not everything by Irvan.</p>';
   const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
   const W = Math.min(innerWidth, 520), H = Math.round(W * 1.15); const SC = C0.sharp ? Math.min(3, Math.max(1, devicePixelRatio || 1)) : 1;
@@ -52,7 +54,7 @@
   const levels = [level(C0.tiles)];
   if (C0.lod) { levels.push(level(Math.round(C0.tiles / 4))); levels.push(level(Math.round(C0.tiles / 16))); }
   const totalTiles = levels.reduce((a, l) => a + l.n, 0), buildMs = levels.reduce((a, l) => a + l.ms, 0);
-  let LON = 115, LAT = -16, h = 0.65, paused = false, test = null, results = [];
+  let done = false, LON = 115, LAT = -16, h = 0.65, paused = false, test = null, results = [];
   const f = (W / 2) / Math.tan(30 * R), HEX = [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)]);
   const COL = [["#5f9a53", "#4a7d41", "#3b6434"], ["#c9b273", "#a8935b", "#8a784a"], ["#7a8f58", "#657847", "#51623a"]];
   const stats = {frames: 0, drawSum: 0, worst: 0, last: performance.now(), win: [], drawn: 0};
@@ -142,24 +144,37 @@
       "camera height " + h.toFixed(2) + (test ? "  TEST RUNNING" : "") +
       (results.length ? "\n" + results.map(r => "h" + r.h + ": " + r.fps + " fps, draw " + r.draw + " ms, worst " + r.worst + " ms, tiles " + r.drawn).join("\n") : "");
   }
+  function setProgress(p, text, cls) {
+    document.getElementById("pbar").style.width = (p * 100).toFixed(1) + "%";
+    document.getElementById("msg").textContent = text;
+  }
+  function setDl(state) {
+    const b = document.getElementById("dl");
+    b.disabled = state !== "ready"; b.textContent = state === "ready" ? "Download results" : state === "running" ? "Wait..." : "Run test first";
+  }
   function stepTest(now) {
-    if (!test.t0) { test.t0 = now; h = test.hs[0]; document.getElementById("hs").value = h * 1000; }
+    if (!test.t0) { test.t0 = now; setDl("running"); done = false; h = test.hs[0]; document.getElementById("hs").value = h * 1000; }
     const k = Math.min(test.hs.length - 1, Math.floor((now - test.t0) / 4000));
     if (k !== test.k) { finishPhase(); test.k = k; test.samples = []; h = test.hs[k]; document.getElementById("hs").value = h * 1000; }
-    if (now - test.t0 >= 4000 * test.hs.length) { finishPhase(); test = null; paused = false; }
+    const total = 4000 * test.hs.length, p = Math.min(1, (now - test.t0) / total);
+    if (p < 1) setProgress(p, "Testing, step " + (test.k + 1) + " of " + test.hs.length + ": " + Math.round(p * 100) + "%. Keep this page open.");
+    else { finishPhase(); test = null; paused = false; done = results.length === 3;
+      setProgress(1, done ? "100%. Test finished. Now tap Download results." : "Test ended early, run it again.");
+      setDl(done ? "ready" : "idle"); document.getElementById("pbar").style.width = "100%"; }
   }
   function finishPhase() {
     const s = test.samples.slice(5); if (!s.length) return;
     const dr = s.map(x => x[0]), ga = s.map(x => x[1]), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
     results.push({h: test.hs[test.k], fps: Math.round(1000 / avg(ga)), draw: +avg(dr).toFixed(1), worst: Math.round(Math.max(...ga)), drawn: stats.drawn});
   }
-  document.getElementById("auto").onclick = () => { results = []; paused = false; test = {hs: [0.25, 0.6, 0.9], k: -1, t0: 0, samples: []}; };
+  document.getElementById("auto").onclick = () => { results = []; done = false; setProgress(0, "Starting..."); setDl("running"); paused = false; test = {hs: [0.25, 0.6, 0.9], k: -1, t0: 0, samples: []}; };
   document.getElementById("pz").onclick = e => { paused = !paused; e.target.textContent = paused ? "Run" : "Pause"; };
   document.getElementById("hs").oninput = e => { h = e.target.value / 1000; };
   document.getElementById("dl").onclick = () => {
+    if (!done || test) { setProgress(0, "The test is not finished. Tap Run test and wait for 100%."); return; }
     const d = new Date(), z = n => String(n).padStart(2, "0"),
       stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
-    const out = {page: location.pathname, config: C0, builtTiles: totalTiles, buildMs, results, drawnNow: stats.drawn,
+    const out = {page: location.pathname, complete: done, config: C0, builtTiles: totalTiles, buildMs, results, drawnNow: stats.drawn,
       canvas: [W, H], canvasScale: SC, canvasPixels: [cv.width, cv.height], devicePixelRatio: devicePixelRatio, viewport: [innerWidth, innerHeight], userAgent: navigator.userAgent,
       time: d.toString()};
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: "application/json"}));
