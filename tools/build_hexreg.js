@@ -3,12 +3,16 @@
 // (design settings of 6 Dec 2026, Irvan's Details-data picks; labeled on Details):
 //   P population band 0-2 (tertiles of the 514 regencies), D density band 0-2 (tertiles of
 //   population per km2), M money index 0-6 (ratio 0.7 + 0.6 * percentile rank, in steps of 0.1),
-//   A land-area allowance 0-9 (floor of regency km2 / 5000). A hex in no regency: P1 D0 M3 A0.
+//   A land-area allowance 0-9 (floor of regency km2 / 5000), reading the Kemendagri 2025 area
+//   (tools/data/kemendagri-area.json, v1.3.61); outline area is the fallback. Density D keeps the
+//   outline area. A hex in no regency: P1 D0 M3 A0.
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const S = p => fs.readFileSync(path.join(__dirname, "..", "site", p), "utf8");
 const c = vm.createContext({});
 vm.runInContext(S("data-hexes.js") + ";" + S("data-regency.js") + ";this.H=HEXES;this.R=REGENCY", c);
 const H = c.H, R = c.R;
+const KEM = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "kemendagri-area.json"), "utf8")).km2;
+const areaA = r => (KEM[r[0] + "|" + r[1]] || [0, r[2]])[1];
 const rank = v => { const s = v.slice().sort((a, b) => a - b); return x => s.filter(y => y < x).length / (s.length - 1); };
 const popR = rank(R.map(r => r[4])), denR = rank(R.map(r => r[4] / r[2])), monR = rank(R.map(r => r[5]));
 const polys = R.map(r => r[3].split("M").filter(Boolean).map(s => s.split("L").map(q => q.split(" ").map(Number))));
@@ -25,7 +29,7 @@ for (const [x, y] of H) {
   if (ri < 0) { out += "1" + "0" + "3" + "0"; rid += "zzz"; continue; }
   hit++; rid += ri.toString(36).padStart(3, "0");
   const P = Math.min(2, Math.floor(popR(R[ri][4]) * 3 * 0.9999)), D = Math.min(2, Math.floor(denR(R[ri][4] / R[ri][2]) * 3 * 0.9999));
-  const M = Math.round(monR(R[ri][5]) * 6), A = Math.min(9, Math.floor(R[ri][2] / 5000));
+  const M = Math.round(monR(R[ri][5]) * 6), A = Math.min(9, Math.floor(areaA(R[ri]) / 5000));
   out += P + "" + D + M + A;
 }
 fs.writeFileSync(path.join(__dirname, "..", "site", "data-hexreg.js"),
