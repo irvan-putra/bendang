@@ -520,16 +520,38 @@
     }
     paw.sort((a, b) => a[0][1] - b[0][1]);
     const ps = Math.max(7, Math.min(18, 2.6 * sc));
+    const vs = Math.max(6, Math.min(11, 1.5 * sc));
+    const veh = (v, q, lbl) => {
+      const P = (window.VEH_P || {})[v] || (window.VEH_P || {}).horse; if (!P) return;
+      const ink = v === "horse", p2 = new Path2D(P);
+      ctx.save(); ctx.translate(q[0], q[1] - vs); ctx.scale(vs, vs);
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.lineWidth = 0.7; ctx.strokeStyle = "#fff"; ctx.stroke(p2);
+      ctx.fillStyle = ink ? "#202b29" : "#fff"; ctx.fill(p2);
+      ctx.lineWidth = ink ? 0.12 : 0.26; ctx.strokeStyle = "#202b29"; ctx.stroke(p2);
+      ctx.restore();
+      if (lbl) { ctx.font = "700 10px system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#fff";
+        ctx.strokeText(lbl, q[0] + vs * 1.2, q[1] - vs * 0.6); ctx.fillStyle = "#26332e";
+        ctx.fillText(lbl, q[0] + vs * 1.2, q[1] - vs * 0.6); }
+    };
+    const at3 = (xy) => { const [z, fg] = zAt(xy[0], xy[1]); if (fg) return null;
+      const q = prj(xy[0], xy[1], z); return onScr(q) ? q : null; };
     for (const [q, u] of paw) {
-      ctx.beginPath(); ctx.ellipse(q[0], q[1], ps * 0.75, ps * 0.3, 0, 0, 7);
+      ctx.beginPath(); ctx.ellipse(q[0], q[1], vs * 0.9, vs * 0.3, 0, 0, 7);
       ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fill();
-      ctx.beginPath(); ctx.moveTo(q[0] - ps * 0.7, q[1]); ctx.quadraticCurveTo(q[0] - ps * 0.3, q[1] - ps * 1.5, q[0], q[1] - ps * 1.7);
-      ctx.quadraticCurveTo(q[0] + ps * 0.3, q[1] - ps * 1.5, q[0] + ps * 0.7, q[1]); ctx.closePath();
-      ctx.fillStyle = "#b8501c"; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = "#fff"; ctx.stroke();
-      ctx.beginPath(); ctx.arc(q[0], q[1] - ps * 2.1, ps * 0.5, 0, 7); ctx.fillStyle = "#d9692c"; ctx.fill(); ctx.stroke();
-      if (u.target) { ctx.font = "700 10px system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#fff";
-        ctx.strokeText(u.target, q[0] + ps, q[1] - ps * 1.4); ctx.fillStyle = "#26332e"; ctx.fillText(u.target, q[0] + ps, q[1] - ps * 1.4); }
+      veh(u.veh || "horse", q, u.target);
     }
+    try {
+      const o = typeof G !== "undefined" && G && G.on && G.cities && G.cities[0] &&
+        G.cities[0].hex != null ? HEXES[G.cities[0].hex] : null;
+      if (o && G.pending && G.pending.exp) { const q = at3([o[0] + 6, o[1] - 3]);
+        if (q) veh(G.pending.pv || "horse", q); }
+      if (o && G.exp && typeof voyagePts === "function") { const vp = voyagePts(G.exp);
+        if (vp) { const f = Math.min(1, Math.max(0, (G.t - G.exp.t0) / Math.max(1e-6, G.exp.dueT - G.exp.t0))),
+          q = at3(alongPts(vp, f < 0.5 ? f * 2 : (1 - f) * 2)); if (q && f >= 0.05) veh("ship", q); } }
+      if (G && G.arr) { const ap = G.arr.xy || (G.arr.hex != null ? HEXES[G.arr.hex] : null);
+        const q = ap ? at3(ap) : null; if (q) veh(G.arr.veh, q); }
+    } catch (e) {}
     for (const [i, cx0, cy0] of pins) {
         ctx.beginPath(); ctx.arc(cx0, cy0 - 6, 5, 0, 7); ctx.fillStyle = "#6a2a8a"; ctx.fill();
         ctx.lineWidth = 1.6; ctx.strokeStyle = "#fff"; ctx.stroke();
