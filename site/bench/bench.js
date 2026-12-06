@@ -54,7 +54,7 @@
   const levels = [level(C0.tiles)];
   if (C0.lod) { levels.push(level(Math.round(C0.tiles / 4))); levels.push(level(Math.round(C0.tiles / 16))); }
   const totalTiles = levels.reduce((a, l) => a + l.n, 0), buildMs = levels.reduce((a, l) => a + l.ms, 0);
-  let done = false, LON = 115, LAT = -16, h = 0.65, paused = false, test = null, results = [];
+  let dlN = 0, dlLast = "", done = false, LON = 115, LAT = -16, h = 0.65, paused = false, test = null, results = [];
   const f = (W / 2) / Math.tan(30 * R), HEX = [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)]);
   const COL = [["#5f9a53", "#4a7d41", "#3b6434"], ["#c9b273", "#a8935b", "#8a784a"], ["#7a8f58", "#657847", "#51623a"]];
   const stats = {frames: 0, drawSum: 0, worst: 0, last: performance.now(), win: [], drawn: 0};
@@ -173,12 +173,13 @@
   document.getElementById("dl").onclick = () => {
     if (!done || test) { setProgress(0, "The test is not finished. Tap Run test and wait for 100%."); return; }
     const d = new Date(), z = n => String(n).padStart(2, "0"),
-      stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+      stamp = z(d.getFullYear() % 100) + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+    dlN = stamp === dlLast ? dlN + 1 : 1; dlLast = stamp;
     const out = {page: location.pathname, complete: done, config: C0, builtTiles: totalTiles, buildMs, results, drawnNow: stats.drawn,
       canvas: [W, H], canvasScale: SC, canvasPixels: [cv.width, cv.height], devicePixelRatio: devicePixelRatio, viewport: [innerWidth, innerHeight], userAgent: navigator.userAgent,
       time: d.toString()};
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: "application/json"}));
-    a.download = "bendang-bench-" + C0.id + "-" + stamp + ".json"; document.body.appendChild(a); a.click(); a.remove();
+    a.download = "bb-" + stamp + (dlN > 1 ? "-" + dlN : "") + ".json"; document.body.appendChild(a); a.click(); a.remove();
   };
   const q = new URLSearchParams(location.search);
   if (q.get("h")) { h = +q.get("h"); document.getElementById("hs").value = h * 1000; }

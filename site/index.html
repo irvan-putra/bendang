@@ -10312,7 +10312,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.37.5";
+const VERSION = "v1.3.37.6";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -11045,10 +11045,14 @@ function diagnostics() {
       time: new Date().toString()}
   };
 }
-function stampName(name) {   // bendang-diagnostics.json -> bendang-diagnostics-20261206-152031.json
-  const d = new Date(), z = n => String(n).padStart(2, "0");
-  return name.replace(/\.json$/, "-" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
-    "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + ".json");
+let lastStamp = "", stampN = 0;
+function stampName(name) {   // diagnostics file: bd-YYMMDD-HHMMSS.json, clash adds -2
+  if (name !== "bendang-diagnostics.json") return name;
+  const d = new Date(), z = n => String(n).padStart(2, "0"),
+    st = z(d.getFullYear() % 100) + z(d.getMonth() + 1) + z(d.getDate()) + "-" +
+      z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+  stampN = st === lastStamp ? stampN + 1 : 1; lastStamp = st;
+  return "bd-" + st + (stampN > 1 ? "-" + stampN : "") + ".json";
 }
 function downloadJSON(obj, name) {
   name = stampName(name);
