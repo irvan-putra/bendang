@@ -219,8 +219,30 @@
       const ux = x, uy = y;
       if (c <= 0) { const dx = x - cx0, dy = y - cy0, d = Math.hypot(dx, dy) || 1; x = cx0 + dx / d * r; y = cy0 + dy / d * r; }
       return [x, y, c, ux, uy]; };
-    const mix = (a, b) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+    // Open up through the azimuthal-equidistant disc (Irvan, 6 Dec 2026: the morph "opens up
+    // horizontally only", and asked for the projection that radiates from a center). Stage one
+    // unrolls the sphere radially, every bearing at once, from the orthographic radius
+    // (r sin d) to the equidistant one (r d / (pi/2)); stage two flattens the disc onto the
+    // flat map. The same azimuthal family the deep zoom already blends to.
+    const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    const eA = ss(e / 0.45), eB = ss((e - 0.45) / 0.55);
+    const mix = (a, b, c) => {
+      if (c === undefined) c = a[2];
+      let ax = a[0], ay = a[1];
+      if (c !== undefined) {
+        const d = Math.acos(Math.max(-1, Math.min(1, c)));
+        const rr = 1 + (Math.min(d, Math.PI * 0.98) / (Math.PI / 2) /
+          Math.max(Math.sin(d), 0.05) - 1) * eA;
+        ax = cx0 + (a[0] - cx0) * rr; ay = cy0 + (a[1] - cy0) * rr;
+      }
+      return [ax + (b[0] - ax) * eB, ay + (b[1] - ay) * eB];
+    };
     ctx.fillStyle = mixc(SPACE, SEA, e); ctx.fillRect(0, 0, W, H);
+    // Tilt the globe too (Irvan, 6 Dec 2026: "i want to see isometric and 3d in globe view
+    // too"): the disc and everything on it squash with the view's tilt, as the board does.
+    // The squash lifts as the morph lands, because the flat map already carries its own tilt.
+    const gsq = st + (1 - st) * e;
+    ctx.save(); ctx.translate(0, H / 2); ctx.scale(1, gsq); ctx.translate(0, -H / 2);
         ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = SEA; ctx.fill(); ctx.clip();
     if (e < 0.6) {
       ctx.globalAlpha = 1 - e / 0.6; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 0.6; ctx.beginPath();
@@ -240,7 +262,7 @@
         if (e > 0) {
           // morphing: every point glides from its place on the sphere (far side seen through, mirrored)
           for (let k = 0; k < n; k++) { const g = GS[k], f = flat(...worldProj(wp[2 * k], wp[2 * k + 1])),
-            q = mix([g[3], g[4]], f);
+            q = mix([g[3], g[4]], f, g[2]);
             if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
           ctx.closePath(); continue;
         }
@@ -285,6 +307,7 @@
     ctx.restore();
     if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.2;
       ctx.strokeStyle = "#5a8aa6"; ctx.stroke(); ctx.globalAlpha = 1; }
+    ctx.restore();
   }
   function draw() {
     if (mode === "2d") return;
