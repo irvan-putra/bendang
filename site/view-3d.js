@@ -520,7 +520,7 @@
     }
     paw.sort((a, b) => a[0][1] - b[0][1]);
     const ps = Math.max(7, Math.min(18, 2.6 * sc));
-    const vs = Math.max(6, Math.min(11, 1.5 * sc));
+    const vs = Math.max(5, Math.min(8, 1.5 * sc));
     const veh = (v, q, lbl) => {
       const P = (window.VEH_P || {})[v] || (window.VEH_P || {}).horse; if (!P) return;
       const ink = v === "horse", p2 = new Path2D(P);
@@ -553,9 +553,14 @@
         const q = ap ? at3(ap) : null; if (q) veh(G.arr.veh, q); }
     } catch (e) {}
     for (const [i, cx0, cy0] of pins) {
-        ctx.beginPath(); ctx.arc(cx0, cy0 - 6, 5, 0, 7); ctx.fillStyle = "#6a2a8a"; ctx.fill();
-        ctx.lineWidth = 1.6; ctx.strokeStyle = "#fff"; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cx0, cy0 - 1); ctx.lineTo(cx0, cy0 - 2); ctx.stroke();
+        const kc = (typeof KINGDOMS !== "undefined" && G && G.on && KINGDOMS[G.k]) ? KINGDOMS[G.k].color : "#6a2a8a";
+        const cr = Math.max(4, Math.min(8, 1.3 * sc)), cy1 = cy0 - cr - 1;
+        ctx.beginPath(); ctx.arc(cx0, cy1, cr, 0, 7); ctx.fillStyle = kc; ctx.fill();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = "#202b29"; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.beginPath();
+        for (let k = 0; k < 10; k++) { const r = k % 2 ? cr * 0.32 : cr * 0.72, an = -Math.PI / 2 + k * Math.PI / 5;
+          ctx[k ? "lineTo" : "moveTo"](cx0 + r * Math.cos(an), cy1 + r * Math.sin(an)); }
+        ctx.closePath(); ctx.fill();
         if (S.span / S.zoom > 1500) continue;
         ctx.font = "700 11px system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#fff";
         ctx.strokeText(cityHex.get(i), cx0 + 8, cy0 - 4);

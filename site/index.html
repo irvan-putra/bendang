@@ -9832,7 +9832,7 @@ const VEH_P = {
 window.VEH_P = VEH_P;
 function vehicleIcon(veh, x, y, s) {
   const g = document.createElementNS(svgNS, "g");
-  g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + (s * 0.8) + ")");
+  g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + (s * 0.5) + ")");
   const P = VEH_P;
   const fillable = true, ink = veh === "horse";
   const path = document.createElementNS(svgNS, "path");
@@ -9986,7 +9986,7 @@ function drawGame() {
   const uw = vw / (mapBox.getBoundingClientRect().width || 400);
   // circles keep one size on the map (so they grow and shrink with the zoom, like the geography);
   // text stays readable on screen. A floor keeps them visible on the whole-world view.
-  const uc = Math.max(uw * 0.2, Math.min(VB_ID.w / 411, uw * 0.75));
+  const uc = Math.max(uw * 0.4, Math.min(VB_ID.w / 411, uw * 0.75));
   // no two markers overlap: a circle is at most 0.45 of the gap to the nearest marker
   const mp = [];
   for (const c of G.cities) { const st = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
@@ -10315,7 +10315,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.68";
+const VERSION = "v1.3.69";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
