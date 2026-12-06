@@ -663,3 +663,23 @@
     set: setMode, draw, state: S, mode: () => mode, nearest: () => nearest(S.tilt)};
   glyphUpdate(); sync();
 })();
+
+// Staged fix (v1.3.37): the 2D map's tile-coast outline layer traces every tile, including
+// the hidden ones, so on the world view it drew a second, dark coast beside the grey polygon
+// land (Irvan's screenshot, 6 Dec 2026). On the world view only rings inside Indonesia's box
+// keep their outline; the polygon coast alone marks the rest of the world.
+(function () {
+  if (typeof outlineEls === "undefined" || typeof outlinePath !== "function") return;
+  const inIdn = rings => { const q = rings[0][0], lo = (q[0] - WLON[1]) / WLON[0],
+    la = (q[1] - WLON[3]) / WLON[2]; return lo > 92 && lo < 143 && la > -13 && la < 9; };
+  const orig = outlinePath;
+  window.outlinePath = function (p, rings) {
+    if (typeof worldOn !== "undefined" && worldOn && !inIdn(rings)) { p.setAttribute("d", ""); return; }
+    orig(p, rings);
+  };
+  const redo = () => { for (const [p, rings] of outlineEls) window.outlinePath(p, rings); };
+  if (typeof worldSync === "function") { const ws = worldSync;
+    window.worldSync = function () { const was = worldOn; const r = ws.apply(this, arguments);
+      if (worldOn !== was) redo(); return r; }; }
+  redo();
+})();
