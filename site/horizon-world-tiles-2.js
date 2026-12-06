@@ -231,7 +231,7 @@
   function setProgress(p, t) { document.getElementById("pbar").style.width = (p * 100).toFixed(1) + "%"; document.getElementById("msg").textContent = t; }
   function setDl(s) { const b = document.getElementById("dl"); b.disabled = s !== "ready"; b.textContent = s === "ready" ? "Download results" : s === "running" ? "Wait..." : "Run test first"; }
   function show(avg, cam) {
-    st.textContent = "tiles: " + N + " (" + N0 + " Indonesia 12.5 km, " + N1 + " at 25 km, " + N2 + " at 50 km), built in " + BUILD_MS + " ms. drawn now: " + stats.drawn + "\nframe gap " + avg.toFixed(1) + " ms (" + (1000 / avg).toFixed(0) +
+    st.textContent = "tiles: " + N + " (" + N0 + " Indonesia 12.5 km, " + N1 + " at 25 km, " + N2 + " at 50 km), built in " + BUILD_MS + " ms. drawn now: " + stats.drawn + " (" + stats.sq + " squares, " + stats.pr + " prisms; project " + stats.tp.toFixed(1) + ", sort " + stats.ts.toFixed(1) + ", draw " + stats.td.toFixed(1) + " ms)" + "\nframe gap " + avg.toFixed(1) + " ms (" + (1000 / avg).toFixed(0) +
       " fps)\ncamera height " + h.toFixed(2) + " (" + cam.D.toFixed(2) + " radii, pitch " + Math.round(cam.TH / R) + " deg), canvas " + cv.width + "x" + cv.height +
       (results.length ? "\n" + results.map(r => "h" + r.h + ": " + r.fps + " fps, worst " + r.worst + " ms, tiles " + r.drawn).join("\n") : "");
   }
