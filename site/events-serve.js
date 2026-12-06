@@ -139,19 +139,21 @@ function expeditionCard() {
    "A holding with no documented tie: " + offT);
     return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
   }, {prod: 12}]);
-  for (const v of voy.filter(v => !v.doc)) opts.push(["Encourage " + v.name + "", () => {
+  for (const v of voy.filter(v => !v.doc)) { const wnd = voyageWind(v);
+   opts.push(["Encourage " + v.name + " (" + wnd.note + ")", () => {
     const pay = voyagePay(v);
     fogRouteLL(v.routes && v.routes[0] ? v.routes[0].pts : null);
     G.exp = {type: "trade", name: v.name,
-   t0: G.t, dueT: G.t + v.days / 365.25,
+   t0: G.t, dueT: G.t + v.days * wnd.f / 365.25,
    pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
     if (v.hypo) { G.drift = Math.min(100,
    G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
     return "The expedition sails: " +
-  v.name + ". Expected back " +
-  whenText(v.days / 365.25) + ", +" +
+  v.name + ". " + wnd.note.charAt(0).toUpperCase() + wnd.note.slice(1) +
+  ". Expected back " +
+  whenText(v.days * wnd.f / 365.25) + ", +" +
   pay + " money.";
-  }]);
+  }]); }
   const nonDoc = voy.filter(v => !v.doc).length;
   const calls = callOpts();
   for (const o of calls) opts.push(o);
@@ -441,14 +443,14 @@ function rollEvent() {
    G.t >= v.from) && !(G.docDone || []).includes(v.name));
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
-      const pay = voyagePay(dv);
+      const pay = voyagePay(dv), wnd = voyageWind(dv);
       G.exp = {type: "trade", name: dv.name,
-   t0: G.t, dueT: G.t + dv.days / 365.25,
+   t0: G.t, dueT: G.t + dv.days * wnd.f / 365.25,
    pay: pay, hypo: false, route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null};
       G.lastEv = G.turn;
       return {note: "History records " +
-  dv.name + ". The ship sails; expected back " +
-  whenText(dv.days / 365.25) + ", +" +
+  dv.name + ". The ship sails; " + wnd.note + ". Expected back " +
+  whenText(dv.days * wnd.f / 365.25) + ", +" +
   pay + " money."};
     }
   }

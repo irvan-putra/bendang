@@ -107,3 +107,29 @@ const CAR_FROM = 1924;
 function landMix(t) { return [["horse", 1]]; }
 // Water: sailing ship before 1891 (KPM steamships), steamship from 1891, plane from 1948.
 function seaMix(t) { return t < 1891 ? [["ship", 1]] : t < 1948 ? [["steam", 1]] : [["plane", 1]]; }
+// Monsoon sailing (v1.3.22). Months from the monsoon source on Details: the northeast monsoon
+// runs about November to March (winds blow toward the southwest), the southwest monsoon about
+// May to September (toward the northeast); April and October are transition months with light,
+// variable winds. Behaviour follows the Oceania seafaring simulations (Montenegro et al., PNAS
+// 2016): with the wind is fast, against it is slow, and crews waited for the turn. The factors
+// are design settings, labelled on Details.
+function monsoon(t) {
+  const m = Math.floor(((t % 1) + 1) % 1 * 12);   // 0 = January
+  if (m >= 10 || m <= 2) return {v: [-1, -1], name: "northeast monsoon"};
+  if (m >= 4 && m <= 8) return {v: [1, 1], name: "southwest monsoon"};
+  return {v: [0, 0], name: "light and variable winds"};
+}
+function windSail(t, dLon, dLat) {
+  const w = monsoon(t);
+  const len = Math.hypot(dLon, dLat) || 1;
+  const dot = (w.v[0] * dLon / len + w.v[1] * dLat / len) / Math.SQRT2;
+  if (dot > 0.25) return {f: 0.85, note: "the " + w.name + " is with the ship"};
+  if (dot < -0.25) return {f: 1.25, note: "the " + w.name + " is against the ship"};
+  return {f: 1, note: w.name};
+}
+// Wind on a voyage's outward leg, from the home port toward the destination.
+function voyageWind(v) {
+  const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
+  if (!o || !v.to) return {f: 1, note: "light and variable winds"};
+  return windSail(G.t, v.to[1] - o[0], v.to[2] - o[1]);
+}
