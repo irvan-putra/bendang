@@ -7561,7 +7561,7 @@ const LENSES = {
   area: {label: "Land area", fmt: v => Math.round(v).toLocaleString("en-US") + " km²"},
   density: {label: "Density (people per km², mid-2025)",
    fmt: v => Math.round(v).toLocaleString("en-US")},
-  gold: {label: "Money (PDRB 2025, trillion Rp)",
+  gold: {label: "Money",
    fmt: v => "Rp " + (v / 1000).toLocaleString("en-US",
    {maximumFractionDigits: 1}) + " T"}
 };
@@ -10313,7 +10313,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.46";
+const VERSION = "v1.3.47";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
