@@ -683,3 +683,25 @@
       if (worldOn !== was) redo(); return r; }; }
   redo();
 })();
+
+// Staged fix (v1.3.37.2): the world land is drawn twice, WORLD and its copy shifted 360 degrees
+// east (WORLD2), so the flat map wraps. In the azimuthal blend both copies land on the same
+// spot only at t = 1; just below that (t 0.99 on his phone) they sit up to 64 px apart, which
+// read as a faint second coast and inner lines. Past t = 0.3 each polygon is drawn once, as the
+// copy closer to the view centre. Below that both stay, so the flat map is unchanged.
+(function () {
+  if (typeof worldLandD !== "function" || typeof WORLD2 === "undefined" || typeof landPt !== "function") return;
+  const path = p => "M" + Array.from({length: p.length / 2}, (_, i) =>
+    landPt(p[2 * i], p[2 * i + 1]).map(c => c.toFixed(1)).join(",")).join("L") + "Z";
+  window.worldLandD = function () {
+    if (PROJ.t < 0.3) return WORLD.concat(WORLD2).map(path).join("");
+    let d = "";
+    for (let i = 0; i < WORLD.length; i++) {
+      const a = landPt(WORLD[i][0], WORLD[i][1]), b = landPt(WORLD2[i][0], WORLD2[i][1]);
+      const da = Math.hypot(a[0] - PROJ.cx0, a[1] - PROJ.cy0), db = Math.hypot(b[0] - PROJ.cx0, b[1] - PROJ.cy0);
+      d += path(da <= db ? WORLD[i] : WORLD2[i]);
+    }
+    return d;
+  };
+  if (typeof reprojApply === "function") reprojApply();
+})();
