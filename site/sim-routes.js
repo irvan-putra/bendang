@@ -89,7 +89,14 @@ const VOYAGES = {
   ],
   "Ternate & Tidore": [{name: "a clove run to Gresik, along the Java route",
    to: ["Gresik", 112.65, -7.16], routes: TERNATE_ROUTES,
-   days: 365, pay: [25, 50]}],
+   days: 365, pay: [25, 50]},
+  // Hypothesized, Irvan's pick (6 Dec 2026): no documented voyage east of Papua; same frame as
+  // Madagascar (hypo tag, alternative timeline, +60 drift).
+  {name: "a long voyage east into the open Pacific",
+   to: ["the open Pacific", 150.0, -2.0], routes: [{n: "To the open Pacific",
+   col: "#6a3d9a", pts: [[null],[129.5,0.5],
+  [136,0],[143,-1],[150,-2]]}], days: 540,
+   pay: [40, 90], hypo: true}],
   "Pasai": [{name: "a trading run to Malacca, in the strait traffic",
    to: ["Malacca", 102.25, 2.19], days: 240,
    routes: [{n: "To Malacca", col: "#a0522d",
