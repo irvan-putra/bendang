@@ -85,7 +85,21 @@ const VOYAGES = {
    to: ["Malacca", 102.25, 2.19], days: 270,
    routes: [{n: "To Malacca", col: "#1d4e89",
    pts: [[null],[115,-3.5],[106,-3.5],[103.5,
-  1.5],[102.25,2.19]]}], pay: [20, 40]}
+  1.5],[102.25,2.19]]}], pay: [20, 40]},
+  // Hypothesized (Irvan, 6 Dec 2026): same frame as the Ternate east voyage.
+  {name: "a long voyage east into the open Pacific",
+   to: ["the open Pacific", 150.0, -2.0], routes: [{n: "To the open Pacific",
+   col: "#6a3d9a", pts: [[null],[124,-4],
+  [129,-3],[136,-2],[143,-2],[150,-2]]}], days: 600,
+   pay: [40, 90], hypo: true}
+  ],
+  "Raja Ampat": [
+  // Hypothesized (Irvan, 6 Dec 2026): same frame as the Ternate east voyage.
+  {name: "a long voyage east into the open Pacific",
+   to: ["the open Pacific", 150.0, -2.0], routes: [{n: "To the open Pacific",
+   col: "#6a3d9a", pts: [[null],[133,-0.5],
+  [138,-1],[144,-1.5],[150,-2]]}], days: 480,
+   pay: [40, 90], hypo: true}
   ],
   "Ternate & Tidore": [{name: "a clove run to Gresik, along the Java route",
    to: ["Gresik", 112.65, -7.16], routes: TERNATE_ROUTES,
