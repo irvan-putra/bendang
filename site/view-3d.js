@@ -136,6 +136,7 @@
   // The globe: in the fictional era, zoomed out, the world is a spinnable globe (orthographic).
   // Zooming in past GZ flattens it into the flat world and the hex board; same data, same fog.
   const GZ = 0.5, D2R = Math.PI / 180;
+  const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const ez = () => S.zoom * 5100 / S.span;     // zoom relative to the world frame
   let lock = false, locked = false;          // lock: a morph or beat is running; locked: input is off
   const isGlobe = () => mode !== "2d" && live() && !!G.fic && (lock ? wasGlobe : ez() < GZ);
@@ -235,7 +236,6 @@
     // unrolls the sphere radially, every bearing at once, from the orthographic radius
     // (r sin d) to the equidistant one (r d / (pi/2)); stage two crossfades the disc onto the
     // flat map. The same azimuthal family the deep zoom already blends to.
-    const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
     // Stage two is a crossfade, not a stretch (Irvan, 6 Dec 2026: the late stretch frames
     // "look ugly", while the disc stage "looks great" and stays as is): the disc holds until
     // 0.55, then the flat map fades in over it.
@@ -290,21 +290,24 @@
           // Sparse polygon edges are densified on the sphere first: a long edge that
           // crosses the antipode would otherwise cut a straight chord across the disc
           // and fill the ocean with land (Irvan, 6 Dec 2026: "this is still grey ocean").
-          const dPath = new Path2D(), fPath = new Path2D();
-          let pl = null;
-          for (let k = 0; k < n; k++) { const ll = LLS[k], g = GS[k], f = flat(...worldProj(wp[2 * k], wp[2 * k + 1]));
-            if (k) fPath.lineTo(f[0], f[1]); else fPath.moveTo(f[0], f[1]);
-            if (pl) {
+          // Densify each polygon's edges ONCE (the subdivision never changes; doing it per
+          // frame made the morph too heavy on phones, Irvan 6 Dec 2026: "this blue ball
+          // unwrapping is too big"). Per frame the cached points are only projected.
+          if (!wp._dens) { const dd = [LLS[0]];
+            for (let k = 1; k < n; k++) { const pl = LLS[k - 1], ll = LLS[k];
               let dl = ll[0] - pl[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
               const db = ll[1] - pl[1],
                 ce = Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
                   Math.cos(pl[1] * D2R) * Math.cos(ll[1] * D2R) * Math.cos(dl * D2R),
                 steps = Math.max(1, Math.ceil(Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R)));
-              for (let m = 1; m <= steps; m++) { const t = m / steps,
-                gm = sph(pl[0] + dl * t, pl[1] + db * t), dp = ae(gm[3], gm[4], gm[2]);
-                dPath.lineTo(dp[0], dp[1]); }
-            } else { const d0 = ae(g[3], g[4], g[2]); dPath.moveTo(d0[0], d0[1]); }
-            pl = ll; }
+              for (let m = 1; m <= steps; m++) dd.push([pl[0] + dl * m / steps, pl[1] + db * m / steps]); }
+            wp._dens = dd; }
+          const dPath = new Path2D(), fPath = new Path2D();
+          for (let k = 0; k < n; k++) { const f = flat(...worldProj(wp[2 * k], wp[2 * k + 1]));
+            if (k) fPath.lineTo(f[0], f[1]); else fPath.moveTo(f[0], f[1]); }
+          let first = true;
+          for (const ll of wp._dens) { const gm = sph(ll[0], ll[1]), dp = ae(gm[3], gm[4], gm[2]);
+            if (first) { dPath.moveTo(dp[0], dp[1]); first = false; } else dPath.lineTo(dp[0], dp[1]); }
           dPath.closePath(); fPath.closePath();
           const anti = inPoly(wp, aXY[0], aXY[1]) || inPoly(wp, aXY[0] + 360 * WLON[0], aXY[1]);
           const dFill = () => { if (!anti) { ctx.fill(dPath); return; }
