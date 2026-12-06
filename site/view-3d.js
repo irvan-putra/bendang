@@ -205,10 +205,13 @@
     const e0 = S.mph, e = e0 * e0 * (3 - 2 * e0);
     const mixc = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
       const A = p(a), B = p(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
-    const gr = Math.min(W * 0.92 * ez(), W * 0.55), r = gr, cx0 = W / 2, cy0 = H * 0.5;
+    const gr = Math.min(W * 0.92 * ez(), W * 0.55), r = gr, cx0 = W / 2;
+    let cy0 = H * 0.5;
     const l0 = S.glon * D2R, p0 = S.glat * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
     const sc = W / S.span * S.zoom, cyw = Math.cos(S.yaw), syw = Math.sin(S.yaw);
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
+    // How much tilt dressing to show: none at the flat 2D tilt, gone once the morph lands.
+    const tq = (1 - st) * (1 - e); cy0 -= H * 0.12 * tq;
     // flat position of a board point (same transform as the flat draw)
     const flat = (x, y) => { const dx = x - S.cx, dy = y - S.cy, a = dx * cyw - dy * syw, b = dx * syw + dy * cyw;
       return [W / 2 + S.ox + a * sc, H * (0.5 + 0.05 * (1 - st)) + S.oy + b * st * sc - 0.3 * R * ct * sc * 0.55]; };
@@ -222,36 +225,38 @@
     // Open up through the azimuthal-equidistant disc (Irvan, 6 Dec 2026: the morph "opens up
     // horizontally only", and asked for the projection that radiates from a center). Stage one
     // unrolls the sphere radially, every bearing at once, from the orthographic radius
-    // (r sin d) to the equidistant one (r d / (pi/2)); stage two flattens the disc onto the
+    // (r sin d) to the equidistant one (r d / (pi/2)); stage two crossfades the disc onto the
     // flat map. The same azimuthal family the deep zoom already blends to.
     const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-    const eA = ss(e / 0.45), eB = ss((e - 0.45) / 0.55);
-    const mix = (a, b, c) => {
-      if (c === undefined) c = a[2];
-      let ax = a[0], ay = a[1];
-      if (c !== undefined) {
-        const d = Math.acos(Math.max(-1, Math.min(1, c)));
-        const rr = 1 + (Math.min(d, Math.PI * 0.98) / (Math.PI / 2) /
-          Math.max(Math.sin(d), 0.05) - 1) * eA;
-        ax = cx0 + (a[0] - cx0) * rr; ay = cy0 + (a[1] - cy0) * rr;
-      }
-      return [ax + (b[0] - ax) * eB, ay + (b[1] - ay) * eB];
+    // Stage two is a crossfade, not a stretch (Irvan, 6 Dec 2026: the late stretch frames
+    // "look ugly", while the disc stage "looks great" and stays as is): the disc holds until
+    // 0.55, then the flat map fades in over it.
+    const eA = ss(e / 0.45), eB = ss((e - 0.55) / 0.45);
+    const ae = (x, y, c) => {
+      if (c === undefined) return [x, y];
+      const d = Math.acos(Math.max(-1, Math.min(1, c)));
+      const rr = 1 + (Math.min(d, Math.PI * 0.98) / (Math.PI / 2) /
+        Math.max(Math.sin(d), 0.05) - 1) * eA;
+      return [cx0 + (x - cx0) * rr, cy0 + (y - cy0) * rr];
     };
     ctx.fillStyle = mixc(SPACE, SEA, e); ctx.fillRect(0, 0, W, H);
-    // Tilt the globe too (Irvan, 6 Dec 2026: "i want to see isometric and 3d in globe view
-    // too"): the disc and everything on it squash with the view's tilt, as the board does.
-    // The squash lifts as the morph lands, because the flat map already carries its own tilt.
-    const gsq = st + (1 - st) * e;
-    ctx.save(); ctx.translate(0, H / 2); ctx.scale(1, gsq); ctx.translate(0, -H / 2);
-        ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = SEA; ctx.fill(); ctx.clip();
+    // Tilt dressing without the squash (Irvan, 6 Dec 2026: the squashed globe "looks
+    // weird"): the ball stays round; the tilt shows as a lift, a soft shadow under it,
+    // and a light-and-rim shade over it. At the flat 2D tilt nothing is added.
+    if (tq > 0.01) { ctx.save(); ctx.translate(cx0, cy0 + r * 1.08); ctx.scale(1, 0.22);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, 7);
+      ctx.fillStyle = "rgba(10,20,30," + (0.35 * tq).toFixed(3) + ")"; ctx.fill(); ctx.restore(); }
+    ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = SEA; ctx.fill(); ctx.clip();
     if (e < 0.6) {
       ctx.globalAlpha = 1 - e / 0.6; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 0.6; ctx.beginPath();
       for (let la = -60; la <= 60; la += 30) { let pen = false;
         for (let lo = -180; lo <= 180; lo += 5) { const q = sph(lo, la);
-          if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
+          if (q[2] > 0) { const p = ae(q[0], q[1], q[2]);
+            if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; } } else pen = false; } }
       for (let lo = -180; lo < 180; lo += 30) { let pen = false;
         for (let la = -85; la <= 85; la += 5) { const q = sph(lo, la);
-          if (q[2] > 0) { if (pen) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); pen = true; } } else pen = false; } }
+          if (q[2] > 0) { const p = ae(q[0], q[1], q[2]);
+            if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; } } else pen = false; } }
       ctx.stroke(); ctx.globalAlpha = 1;
     }
     if (typeof WORLD !== "undefined") {
@@ -260,11 +265,16 @@
         const n = wp.length / 2, GS = [];
         for (let k = 0; k < n; k++) { const ll = toLL(wp[2 * k], wp[2 * k + 1]); GS.push(sph(ll[0], ll[1])); }
         if (e > 0) {
-          // morphing: every point glides from its place on the sphere (far side seen through, mirrored)
+          // morphing: the unrolled disc crossfades onto the flat map, never stretched
+          const dPath = new Path2D(), fPath = new Path2D();
           for (let k = 0; k < n; k++) { const g = GS[k], f = flat(...worldProj(wp[2 * k], wp[2 * k + 1])),
-            q = mix([g[3], g[4]], f, g[2]);
-            if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
-          ctx.closePath(); continue;
+            d = ae(g[3], g[4], g[2]);
+            if (k) { dPath.lineTo(d[0], d[1]); fPath.lineTo(f[0], f[1]); }
+            else { dPath.moveTo(d[0], d[1]); fPath.moveTo(f[0], f[1]); } }
+          dPath.closePath(); fPath.closePath();
+          ctx.fill(dPath); ctx.stroke(dPath);
+          if (eB > 0) { ctx.save(); ctx.globalAlpha = eB; ctx.fill(fPath); ctx.stroke(fPath); ctx.restore(); }
+          continue;
         }
         // resting globe: keep only the near side. The edge crossing the horizon is cut at the rim and the
         // rim is followed from where the land leaves the near side to where it comes back.
@@ -294,20 +304,28 @@
     const sz0 = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05), sz1 = Math.max(1.4, R * 1.7 * sc), sz = sz0 + (sz1 - sz0) * e;
     for (let i = 0; i < N; i++) { const h = HEXES[i], ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]);
       if (g[2] <= 0.02 && e < 0.5) continue;
-      const q = e <= 0 ? g : mix(g, flat(h[0], h[1]));
-      ctx.globalAlpha = g[2] > 0.02 ? 1 : Math.min(1, e * 2);
       ctx.fillStyle = fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
-      ctx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz); }
+      if (e <= 0) { ctx.globalAlpha = 1; ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz); continue; }
+      const ba = g[2] > 0.02 ? 1 : Math.min(1, e * 2), d = ae(g[0], g[1], g[2]), f = flat(h[0], h[1]);
+      ctx.globalAlpha = ba; ctx.fillRect(d[0] - sz / 2, d[1] - sz / 2, sz, sz);
+      if (eB > 0) { ctx.globalAlpha = ba * eB; ctx.fillRect(f[0] - sz / 2, f[1] - sz / 2, sz, sz); } }
     ctx.globalAlpha = 1;
     if (G.cities) for (const c of G.cities) { const h = c.hex != null && HEXES[c.hex]; if (!h) continue;
       const ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]); if (g[2] <= 0.02 && e < 0.5) continue;
-      const q = e <= 0 ? g : mix(g, flat(h[0], h[1]));
-      ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, 7); ctx.fillStyle = "#6a2a8a"; ctx.fill();
-      ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); }
+      const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fillStyle = "#6a2a8a";
+        ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); };
+      if (e <= 0) { dot(g[0], g[1]); continue; }
+      const d = ae(g[0], g[1], g[2]); dot(d[0], d[1]);
+      if (eB > 0) { const f = flat(h[0], h[1]); ctx.save(); ctx.globalAlpha = eB; dot(f[0], f[1]); ctx.restore(); } }
     ctx.restore();
     if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.2;
       ctx.strokeStyle = "#5a8aa6"; ctx.stroke(); ctx.globalAlpha = 1; }
-    ctx.restore();
+    if (tq > 0.01) { const sh = ctx.createRadialGradient(cx0 - r * 0.4, cy0 - r * 0.45, r * 0.15, cx0, cy0, r * 1.02);
+      sh.addColorStop(0, "rgba(255,255,255," + (0.22 * tq).toFixed(3) + ")");
+      sh.addColorStop(0.55, "rgba(255,255,255,0)");
+      sh.addColorStop(1, "rgba(6,16,28," + (0.4 * tq).toFixed(3) + ")");
+      ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.clip();
+      ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   }
   function draw() {
     if (mode === "2d") return;
