@@ -234,7 +234,13 @@
     const eA = ss((e - 0.15) / 0.35);
     // Dive zoom: matches the disc's scale to the flat landing view (px per radian).
     const EZF = (W / WORLD_VIEW.span * WORLD_VIEW.zoom * WLON[0] / D2R) / (r / (Math.PI / 2)),
-      Z = 1 + (EZF - 1) * ss((e - 0.55) / 0.35);
+      Z = 1 + (EZF - 1) * ss((e - 0.55) / 0.30), eF = ss((e - 0.86) / 0.14);
+    // Last stretch: the flat map's own polygons fade in over the dived disc at the landing view
+    // (matched scale), so the hand-off to the flat renderer does not jump. At this zoom the two
+    // projections barely differ. Irvan, 6 Dec 2026: the lab "end before fully flat".
+    const fSc = W / WORLD_VIEW.span * WORLD_VIEW.zoom, fSt = Math.sin(T["2d"]), fCt = Math.cos(T["2d"]);
+    const toFlat = (lo, la) => { const q = worldProj(...ll2xy(lo, la)), dx = q[0] - WORLD_VIEW.cx, dy = q[1] - WORLD_VIEW.cy;
+      return [W / 2 + dx * fSc, H * 0.55 + dy * fSt * fSc - 0.3 * R * fCt * fSc * 0.55]; };
     // True tilt on the ball (his pick B from the Kaji 3D-globe review, approved 6 Dec 2026,
     // default on since v1.3.35; set window.BENDANG_TILTBALL = false to switch it off): the
     // map content rotates with the view tilt, so a tilted
@@ -322,16 +328,23 @@
           let mapA = 0, paX = null, paY = 0, first = true;
           const accA = (X, Y) => { if (paX !== null) mapA += (paX - X) * (paY + Y); paX = X; paY = Y; };
           for (const ll of wp._dens) { const gm = sph(ll[0], ll[1]), dp = ae(ll[0], ll[1], gm[3], gm[4]);
-            accA(dp[0], dp[1]);
-            if (first) { dPath.moveTo(dp[0], dp[1]); first = false; } else dPath.lineTo(dp[0], dp[1]); }
+            const bp = dp; accA(bp[0], bp[1]);
+            if (first) { dPath.moveTo(bp[0], bp[1]); first = false; } else dPath.lineTo(bp[0], bp[1]); }
           dPath.closePath();
           let datA = 0;
           for (let k = 0; k < n; k++) { const k2 = (k + 1) % n;
             datA += (wp[2 * k] - wp[2 * k2]) * (wp[2 * k + 1] + wp[2 * k2 + 1]); }
           const anti = ((datA > 0) !== (mapA > 0)) && Math.abs(mapA) > rOut * rOut * 0.25;
+          if (eF > 0) ctx.globalAlpha = 1 - eF;
           if (!anti) { ctx.fill(dPath); ctx.stroke(dPath); }
           else { const ring = new Path2D(); ring.arc(cx0, cy0, rOut, 0, 7); ring.addPath(dPath);
             ctx.fill(ring, "evenodd"); ctx.stroke(dPath); }
+          if (eF > 0) {
+            // the flat map's own polygon fades in over the dived disc (same scale, same place)
+            const fPath = new Path2D();
+            for (let k = 0; k < n; k++) { const f = toFlat(LLS[k][0], LLS[k][1]);
+              if (k) fPath.lineTo(f[0], f[1]); else fPath.moveTo(f[0], f[1]); }
+            fPath.closePath(); ctx.globalAlpha = eF; ctx.fill(fPath); ctx.stroke(fPath); ctx.globalAlpha = 1; }
           continue;
         }
         // resting globe: keep only the near side. The edge crossing the horizon is cut at the rim and the
