@@ -194,6 +194,63 @@ const MODERN_CARDS = [
   return "The documented record ends. The fictional era begins: a fictional story, not real " +
   "history."; }}
    ]},
+  // Documented diplomatic missions east (Irvan, 6 Dec 2026: "want, but is that it?" -
+  // the full documented set, each with its source on Details). All fire on every realm,
+  // all inside the 31 Dec 2023 cutoff. Effect sizes are design settings.
+  {id: "dip1986", era: "modern", y: 1986.75, w: 3.0,
+   text: "October 1986: in Port Moresby, a treaty of mutual respect, friendship and " +
+  "cooperation is signed with Papua New Guinea: the border questions go to the table, " +
+  "not to arms.",
+   opts: [
+    {label: "Sign and honor the treaty (-2 money)", gate: {gold: 2, soft: 1},
+   run: () => { G.gold -= 2; G.happy = Math.min(100, G.happy + 4);
+  return "The treaty is signed in Port Moresby (-2 money); the eastern border quiets " +
+  "and the neighbors trade (+4 happy)."; }},
+    {label: "Keep the border question open (-3 happy)",
+   run: () => { G.happy = Math.max(0, G.happy - 3); G.gold += 3;
+  return "The treaty is left unsigned (-3 happy); the envoys stay home and the money " +
+  "stays in the chest (+3 money). A fictional story, not real history."; }}
+   ]},
+  {id: "dip2002", era: "modern", y: 2002.62, w: 3.0,
+   text: "August 2002: an embassy opens in Suva, Fiji, the realm's first in the South " +
+  "Pacific, to grow trade and technical ties across the Pacific.",
+   opts: [
+    {label: "Open the embassy in Suva (-2 money)", gate: {gold: 2, soft: 1},
+   run: () => { G.gold -= 2; G.happy = Math.min(100, G.happy + 3);
+  G.tech = Math.min(100, G.tech + 2);
+  return "The embassy opens in Suva (-2 money); the Pacific ties bring training and " +
+  "trade (+3 happy, +2 tech)."; }},
+    {label: "Leave the work to the far embassies (-2 happy)",
+   run: () => { G.happy = Math.max(0, G.happy - 2); G.gold += 2;
+  return "The islands stay handled from afar (-2 happy); the money stays home " +
+  "(+2 money). A fictional story, not real history."; }}
+   ]},
+  {id: "dip2015", era: "modern", y: 2015.45, w: 3.0,
+   text: "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is " +
+  "accepted as an associate member, speaking for its ~13 million Melanesian people.",
+   opts: [
+    {label: "Take the Melanesian seat (-2 money)", gate: {gold: 2, soft: 1},
+   run: () => { G.gold -= 2; G.happy = Math.min(100, G.happy + 4);
+  return "The realm takes its seat in Honiara (-2 money); the eastern peoples see " +
+  "themselves heard (+4 happy)."; }},
+    {label: "Stay outside the group (-3 happy)",
+   run: () => { G.happy = Math.max(0, G.happy - 3); G.gold += 3;
+  return "The seat stays empty (-3 happy); the dues are saved (+3 money). A fictional " +
+  "story, not real history."; }}
+   ]},
+  {id: "dip2019", era: "modern", y: 2019.53, w: 3.0,
+   text: "July 2019: at the Pacific Exposition in Auckland, the realm signs its first " +
+  "cooperation agreements with Niue and the Cook Islands.",
+   opts: [
+    {label: "Fly the delegation to Auckland (-2 money)", gate: {gold: 2, soft: 1},
+   run: () => { G.gold -= 2; G.gold += 4;
+  return "The delegation signs in Auckland (-2 money); the Pacific trade comes home " +
+  "with it (+4 money)."; }},
+    {label: "Send regrets instead (-2 happy)",
+   run: () => { G.happy = Math.max(0, G.happy - 2); G.gold += 2;
+  return "The exposition goes on without the realm (-2 happy); the fares are saved " +
+  "(+2 money). A fictional story, not real history."; }}
+   ]},
   {id: "med1991", era: "modern", realms: ["Medang"],
    y: 1991.95, w: 3.0, text: "1991: UNESCO inscribes Borobudur, the great temple of the " +
   "realm's own age, on the World Heritage List.",

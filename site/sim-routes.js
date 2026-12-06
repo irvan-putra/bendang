@@ -58,7 +58,18 @@ const VOYAGES = {
    to: ["Madagascar", 47.0, -19.0], routes: [{n: "To Madagascar",
    col: "#6a3d9a", pts: [[null],[105.8,-6.5],
   [95,-12],[70,-15],[47,-19]]}], days: 540,
-   pay: [40, 90], hypo: true}
+   pay: [40, 90], hypo: true},
+  // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
+  {name: "a long voyage east to the Spice Islands",
+   to: ["the Spice Islands", 128.0, 0.0], routes: [{n: "To the Spice Islands",
+   col: "#6a3d9a", pts: [[null],[110,-2],
+  [118,-2],[124,-1],[128,0]]}], days: 480,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage south into the open ocean",
+   to: ["the open ocean", 108.0, -12.0], routes: [{n: "To the open ocean",
+   col: "#6a3d9a", pts: [[null],[106,-7],
+  [107,-10],[108,-12]]}], days: 300,
+   pay: [25, 50], hypo: true}
   ],
   // The Medang line's Majapahit chapter (succ text, from 1293). The Ming missions are gated by
   // their documented years so they cannot sail centuries early.
@@ -74,7 +85,80 @@ const VOYAGES = {
    to: ["Malindi", 40.12, -3.22], doc: true, from: 1417,
    routes: [{n: "To Malindi", col: "#c25e10",
    pts: [[null],[105.8,-6.5],[99,2],[95.5,6],[80.5,7.5],[59,4],[46.5,-1.5],[40.12,-3.22]]}],
-   days: 730, pay: [30, 60]}],
+   days: 730, pay: [30, 60]},
+  // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
+  {name: "a long voyage east to the Spice Islands",
+   to: ["the Spice Islands", 128.0, 0.0], routes: [{n: "To the Spice Islands",
+   col: "#6a3d9a", pts: [[null],[115,-7],
+  [121,-5],[126,-2],[128,0]]}], days: 480,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage south into the open ocean",
+   to: ["the open ocean", 112.0, -14.0], routes: [{n: "To the open ocean",
+   col: "#6a3d9a", pts: [[null],[111,-10],
+  [112,-12],[112,-14]]}], days: 270,
+   pay: [25, 50], hypo: true}],
+  // No documented Pajajaran voyages; all four directions hypothesized (Irvan, 6 Dec 2026).
+  "Pajajaran": [
+  {name: "a long voyage north toward China",
+   to: ["Guangzhou", 113.26, 23.13], routes: [{n: "To Guangzhou",
+   col: "#6a3d9a", pts: [[null],[108,-2],
+  [110,6],[112,15],[113.26,23.13]]}], days: 540,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage east to the Spice Islands",
+   to: ["the Spice Islands", 128.0, 0.0], routes: [{n: "To the Spice Islands",
+   col: "#6a3d9a", pts: [[null],[111,-6],
+  [118,-4],[124,-2],[128,0]]}], days: 480,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage south into the open ocean",
+   to: ["the open ocean", 107.0, -14.0], routes: [{n: "To the open ocean",
+   col: "#6a3d9a", pts: [[null],[107,-9],
+  [107,-12],[107,-14]]}], days: 270,
+   pay: [25, 50], hypo: true},
+  {name: "a long voyage west toward India",
+   to: ["Nagapattinam", 79.84, 10.77], routes: [{n: "To Nagapattinam",
+   col: "#6a3d9a", pts: [[null],[104,-6],
+  [96,-3],[88,3],[82,8],[79.84,10.77]]}], days: 540,
+   pay: [40, 90], hypo: true}],
+  // No documented Bali voyages; all four directions hypothesized (Irvan, 6 Dec 2026).
+  "Bali": [
+  {name: "a long voyage north toward Luzon",
+   to: ["Luzon", 121.0, 14.6], routes: [{n: "To Luzon",
+   col: "#6a3d9a", pts: [[null],[117,-4],
+  [119,3],[120,9],[121,14.6]]}], days: 540,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage east to the Spice Islands",
+   to: ["the Spice Islands", 128.0, 0.0], routes: [{n: "To the Spice Islands",
+   col: "#6a3d9a", pts: [[null],[119,-7],
+  [123,-4],[127,-1],[128,0]]}], days: 420,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage south into the open ocean",
+   to: ["the open ocean", 115.0, -16.0], routes: [{n: "To the open ocean",
+   col: "#6a3d9a", pts: [[null],[115,-11],
+  [115,-14],[115,-16]]}], days: 240,
+   pay: [25, 50], hypo: true},
+  {name: "a long voyage west toward India",
+   to: ["Nagapattinam", 79.84, 10.77], routes: [{n: "To Nagapattinam",
+   col: "#6a3d9a", pts: [[null],[110,-8],
+  [102,-6],[94,-2],[86,4],[79.84,10.77]]}], days: 600,
+   pay: [40, 90], hypo: true}],
+  // No documented Kutai voyages; the west is the Borneo interior, no sea. North, east
+  // and south hypothesized (Irvan, 6 Dec 2026).
+  "Kutai": [
+  {name: "a long voyage north toward Luzon",
+   to: ["Luzon", 121.0, 14.6], routes: [{n: "To Luzon",
+   col: "#6a3d9a", pts: [[null],[118,5],
+  [119.5,10],[121,14.6]]}], days: 540,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage east to the Spice Islands",
+   to: ["the Spice Islands", 128.0, 0.0], routes: [{n: "To the Spice Islands",
+   col: "#6a3d9a", pts: [[null],[121,0],
+  [125,0],[128,0]]}], days: 420,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage south to the Australian coast",
+   to: ["the Australian coast", 132.0, -11.0], routes: [{n: "To the Australian coast",
+   col: "#6a3d9a", pts: [[null],[120,-5],
+  [125,-8],[129,-10],[132,-11]]}], days: 480,
+   pay: [40, 90], hypo: true}],
   "Gowa": [
     {name: "a trepang voyage to Marege', the northern Australian coast",
    to: ["Marege'", 134.0, -12.5], routes: [{n: "To Marege'",
@@ -91,6 +175,12 @@ const VOYAGES = {
    to: ["the open Pacific", 150.0, -2.0], routes: [{n: "To the open Pacific",
    col: "#6a3d9a", pts: [[null],[124,-4],
   [129,-3],[136,-2],[143,-2],[150,-2]]}], days: 600,
+   pay: [40, 90], hypo: true},
+  // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north.
+  {name: "a long voyage north toward Luzon",
+   to: ["Luzon", 121.0, 14.6], routes: [{n: "To Luzon",
+   col: "#6a3d9a", pts: [[null],[119.5,0],
+  [120.5,8],[121,14.6]]}], days: 540,
    pay: [40, 90], hypo: true}
   ],
   "Raja Ampat": [
@@ -99,7 +189,24 @@ const VOYAGES = {
    to: ["the open Pacific", 150.0, -2.0], routes: [{n: "To the open Pacific",
    col: "#6a3d9a", pts: [[null],[133,-0.5],
   [138,-1],[144,-1.5],[150,-2]]}], days: 480,
-   pay: [40, 90], hypo: true}
+   pay: [40, 90], hypo: true},
+  // Documented tie without a dated voyage: the Four Kings under Ternate and Tidore.
+  {name: "a run west to the spice markets of Ternate",
+   to: ["Ternate", 127.4, 0.8], routes: [{n: "To Ternate",
+   col: "#a0522d", pts: [[null],[129,0.2],
+  [127.4,0.8]]}], days: 120,
+   pay: [20, 40]},
+  // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north or south.
+  {name: "a long voyage north into the open Pacific",
+   to: ["the open Pacific", 135.0, 8.0], routes: [{n: "To the open Pacific",
+   col: "#6a3d9a", pts: [[null],[132,3],
+  [134,6],[135,8]]}], days: 420,
+   pay: [40, 90], hypo: true},
+  {name: "a long voyage south into the Arafura Sea",
+   to: ["the Arafura Sea", 137.0, -7.0], routes: [{n: "To the Arafura Sea",
+   col: "#6a3d9a", pts: [[null],[133,-2],
+  [135,-5],[137,-7]]}], days: 300,
+   pay: [25, 50], hypo: true}
   ],
   "Ternate & Tidore": [{name: "a clove run to Gresik, along the Java route",
    to: ["Gresik", 112.65, -7.16], routes: TERNATE_ROUTES,
@@ -110,12 +217,36 @@ const VOYAGES = {
    to: ["the open Pacific", 150.0, -2.0], routes: [{n: "To the open Pacific",
    col: "#6a3d9a", pts: [[null],[129.5,0.5],
   [136,0],[143,-1],[150,-2]]}], days: 540,
+   pay: [40, 90], hypo: true},
+  // The Sulu Sea ran between the Moluccas and China (Ptak, cited on Details).
+  {name: "a trading run north to China, along the Sulu Sea route",
+   to: ["Guangzhou", 113.26, 23.13], routes: [{n: "To Guangzhou",
+   col: "#a0522d", pts: [[null],[124,6],
+  [120,11],[116,16],[113.26,23.13]]}], days: 540,
+   pay: [30, 60]},
+  // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record south.
+  {name: "a long voyage south to the Australian coast",
+   to: ["the Australian coast", 132.0, -11.0], routes: [{n: "To the Australian coast",
+   col: "#6a3d9a", pts: [[null],[128,-3],
+  [130,-7],[132,-11]]}], days: 480,
    pay: [40, 90], hypo: true}],
   "Pasai": [{name: "a trading run to Malacca, in the strait traffic",
    to: ["Malacca", 102.25, 2.19], days: 240,
    routes: [{n: "To Malacca", col: "#a0522d",
    pts: [[null],[99.5,4],[102.25,2.19]]}],
-   pay: [20, 40]}]
+   pay: [20, 40]},
+  // Ibn Battuta's pattern: Pasai sat on the Coromandel run across the strait.
+  {name: "a trading run west to the Coromandel coast",
+   to: ["Nagapattinam", 79.84, 10.77], routes: [{n: "To Nagapattinam",
+   col: "#a0522d", pts: [[null],[94,6],
+  [86,7],[79.84,10.77]]}], days: 270,
+   pay: [25, 50]},
+  // Hypothesized (Irvan, 6 Dec 2026): the south is the Sumatra interior, no sea.
+  {name: "a long voyage north into the Bay of Bengal",
+   to: ["the Bay of Bengal", 90.0, 15.0], routes: [{n: "To the Bay of Bengal",
+   col: "#6a3d9a", pts: [[null],[96,9],
+  [93,12],[90,15]]}], days: 300,
+   pay: [25, 50], hypo: true}]
 };
 const SPEED = {horse: 30, train: 500, car: 450, ship: 150, river: 60, steam: 450, plane: 10000};
 function pick(mix, rnd) { let r = (rnd || Math.random)(),
@@ -152,5 +283,7 @@ function windSail(t, dLon, dLat) {
 function voyageWind(v) {
   const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
   if (!o || !v.to) return {f: 1, note: "light and variable winds"};
+  // Steam (from 1891, the KPM ships) keeps a timetable: the monsoon no longer rules the run.
+  if (G.t >= 1891) return {f: 1, note: "no wind to wait for"};
   return windSail(G.t, v.to[1] - o[0], v.to[2] - o[1]);
 }
