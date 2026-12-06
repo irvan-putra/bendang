@@ -32,7 +32,8 @@ const TRAITS = {
   "Bali": "Island farm kingdom: no documented voyages, good food, little spare money.",
   "Gowa": "Sea trader with good food: two documented voyages.",
   "Kutai": "River kingdom: no documented voyages, thin records, quiet money and food.",
-  "Medang": "Rice and temples: no documented voyages, almost no spare money.",
+  "Medang": "Rice and temples: two documented Ming-era voyages in its later " +
+  "centuries, almost no spare money.",
   "Pajajaran": "Highland kingdom: no documented voyages, steady money, but " +
   "its towns can outgrow the food.",
   "Pasai": "Port town: one documented trading voyage, little food, a small army.",
@@ -59,12 +60,21 @@ const VOYAGES = {
   [95,-12],[70,-15],[47,-19]]}], days: 540,
    pay: [40, 90], hypo: true}
   ],
-  "Majapahit": [{name: "a tribute mission to Nanjing, the Ming capital",
-   to: ["Nanjing", 118.8, 32.06], doc: true,
+  // The Medang line's Majapahit chapter (succ text, from 1293). The Ming missions are gated by
+  // their documented years so they cannot sail centuries early.
+  "Medang": [{name: "a tribute mission to Nanjing, the Ming capital",
+   to: ["Nanjing", 118.8, 32.06], doc: true, from: 1368,
    routes: [{n: "To Nanjing", col: "#2e7d32",
    pts: [[null],[110,-4],[109,6],[114,16],
   [118,24],[118.8,32.06]]}], days: 730, pay: [30,
-   60]}],
+   60]},
+  // The fifth treasure-fleet voyage (1417-1419) called at Java, then reached Mogadishu,
+  // Brava and Malindi on the East African coast (Mills, Ying-yai Sheng-lan; Duyvendak).
+  {name: "a voyage west to Malindi, East Africa, with the Ming treasure fleets",
+   to: ["Malindi", 40.12, -3.22], doc: true, from: 1417,
+   routes: [{n: "To Malindi", col: "#c25e10",
+   pts: [[null],[105.8,-6.5],[99,2],[95.5,6],[80.5,7.5],[59,4],[46.5,-1.5],[40.12,-3.22]]}],
+   days: 730, pay: [30, 60]}],
   "Gowa": [
     {name: "a trepang voyage to Marege', the northern Australian coast",
    to: ["Marege'", 134.0, -12.5], routes: [{n: "To Marege'",

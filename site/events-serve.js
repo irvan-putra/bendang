@@ -437,7 +437,8 @@ function rollEvent() {
     }};
   }
   if (G.era !== "war" && G.era !== "modern" && G.exp == null && !G.units.length) {
-    const dv = (VOYAGES[K.name] || []).find(v => v.doc && !(G.docDone || []).includes(v.name));
+    const dv = (VOYAGES[K.name] || []).find(v => v.doc && (v.from == null ||
+   G.t >= v.from) && !(G.docDone || []).includes(v.name));
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
       const pay = voyagePay(dv);
