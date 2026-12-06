@@ -141,12 +141,18 @@
   let lock = false, locked = false;          // lock: a morph or beat is running; locked: input is off
   const isGlobe = () => mode !== "2d" && live() && !!G.fic && (lock ? wasGlobe : ez() < GZ);
   let wasGlobe = false, mt = 0;
-  // the morph between globe (0) and flat world (1): every point glides from its place on the sphere
-  // to its place on the flat map, about 0.6 s, in both directions
-  const WORLD_VIEW = {cx: 524, cy: 150, span: 9400, zoom: 1}   // Indonesia in the middle;   // the whole world, as in 2D
+  // the morph between globe (0) and flat world (1): the camera rises to top-down, the globe
+  // opens into the true azimuthal disc around the anchor, the camera dives into Indonesia,
+  // and the flat map takes over at matched scale. Land sits in true projected positions at
+  // every moment; the geography itself is never warped (Irvan, 6 Dec 2026).
+  // Land on the normal 2D view (span 1250, as a plain 2D game start), not the whole world:
+  // the whole world on a portrait screen is a thin horizontal band on blue (Irvan, 6 Dec 2026:
+  // "this is still the old wrong horizontal only map").
+  const WORLD_VIEW = {cx: 524, cy: 150, span: 1250, zoom: 1}   // Indonesia in the middle, as in 2D
   function morphTo(target) {
     clearTimeout(mt);
     if (S.instant) { S.mph = target; draw(); return; }
+    if (target === 0) { S.mph = 0; draw(); return; }   // back to the globe: a plain switch
     const m0 = S.mph, t0 = performance.now(), ms = S.morphMs || 2400;
     // land on the longitude the globe was looking at (180 W to 540 E is drawn, so 0 to 360)
     if (target === 1) WORLD_VIEW.cx = WLON[1] + WLON[0] * ((((S.glon % 360) + 360) % 360));
@@ -154,17 +160,13 @@
     lock = true; setLocked(true);
     const step = () => { const f = Math.min(1, (performance.now() - t0) / ms), e = f * f * (3 - 2 * f);
       S.mph = m0 + (target - m0) * f;
-      // the view frame converges with the crossfade, not before (Irvan, 6 Dec 2026: the
-      // mid-morph frames "look ugly", the azimuthal disc should stay a compact disc):
-      // the unroll stage keeps the globe's frame, so the disc stays small with sea around it
-      const b = Math.max(0, Math.min(1, (e - 0.55) / 0.45)), eC = b * b * (3 - 2 * b);
-      if (target === 1) for (const k of ["cx", "cy", "span", "zoom", "tilt"]) {
-        const to = k === "tilt" ? T["2d"] : WORLD_VIEW[k]; S[k] = v0[k] + (to - v0[k]) * eC; }
-      S.ox = v0.ox * (1 - eC); S.oy = v0.oy * (1 - eC);
-      // the flat map also lands upright: the 3D view's yaw (30 deg in the real eras) glides
-      // out during the unroll stage and is gone before the first flat pixel fades in (the
-      // ball never reads yaw, so the glide is invisible on the disc)
-      if (target === 1) S.yaw = v0.yaw * (1 - ss(Math.min(1, e / 0.45)));
+      // The morph moves the camera, never the geography (Irvan, 6 Dec 2026: "we shouldn't
+      // touch the globe to morph it to the flat land with circle as center"). Phase A:
+      // the camera rises to top-down, which settles the true-tilt pitch to zero. The
+      // drawGlobe stages do the rest: the true azimuthal disc, then the dive. The view
+      // frame stays the globe's until the landing, which sets the normal 2D view.
+      if (target === 1) { const ra = Math.min(1, e / 0.15), eR = ra * ra * (3 - 2 * ra);
+        S.tilt = v0.tilt + (T["2d"] - v0.tilt) * eR; }
       draw();
       if (f < 1) mt = setTimeout(step, 16); else { lock = false; if (target === 1) land(true); else setLocked(false); } };
     step();
@@ -172,6 +174,7 @@
   // landing on the flat map: plain 2D, then a short focus beat before gestures come back
   function land(withBeat) {
     lock = false; S.mph = 1; wasGlobe = false;
+    S.cx = WORLD_VIEW.cx; S.cy = WORLD_VIEW.cy; S.span = WORLD_VIEW.span; S.zoom = WORLD_VIEW.zoom;
     S.tilt = T["2d"]; S.yaw = 0; S.ox = S.oy = 0; mode = "25d"; leaveCanvas();
     if (withBeat) beat(); else setLocked(false);
   }
@@ -217,106 +220,118 @@
     const gr = Math.min(W * 0.92 * ez(), W * 0.55), r = gr, cx0 = W / 2;
     let cy0 = H * 0.5;
     const l0 = S.glon * D2R, p0 = S.glat * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
-    const sc = W / S.span * S.zoom, cyw = Math.cos(S.yaw), syw = Math.sin(S.yaw);
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
     // How much tilt dressing to show: none at the flat 2D tilt, gone once the morph lands.
     const tq = (1 - st) * (1 - e); cy0 -= H * 0.12 * tq;
-    // flat position of a board point (same transform as the flat draw)
-    const flat = (x, y) => { const dx = x - S.cx, dy = y - S.cy, a = dx * cyw - dy * syw, b = dx * syw + dy * cyw;
-      return [W / 2 + S.ox + a * sc, H * (0.5 + 0.05 * (1 - st)) + S.oy + b * st * sc - 0.3 * R * ct * sc * 0.55]; };
+    // Globe to disc to flat map, land in true projected positions at every moment (Irvan,
+    // 6 Dec 2026: "globe to disc, then disc to flat map", and the disc is "the real 2D
+    // map"). Stage one unrolls the sphere radially about the anchor, every bearing true,
+    // from the orthographic radius (r sin d) to the equidistant one (r d / (pi/2)): the
+    // azimuthal family, so every frame is a true azimuthal map. Stage two is a camera
+    // dive into the disc's centre: a scaled azimuthal map is still a true azimuthal map,
+    // so the disc zooms toward Indonesia until its scale matches the flat landing view,
+    // and the flat map takes over.
+    const eA = ss((e - 0.15) / 0.35);
+    // Dive zoom: matches the disc's scale to the flat landing view (px per radian).
+    const EZF = (W / WORLD_VIEW.span * WORLD_VIEW.zoom * WLON[0] / D2R) / (r / (Math.PI / 2)),
+      Z = 1 + (EZF - 1) * ss((e - 0.55) / 0.35);
+    // True tilt on the ball (his pick B from the Kaji 3D-globe review, approved 6 Dec 2026,
+    // default on since v1.3.35; set window.BENDANG_TILTBALL = false to switch it off): the
+    // map content rotates with the view tilt, so a tilted
+    // globe shows a tilted world with a foreshortened horizon instead of a face-on map with
+    // 3D lighting. Done by projecting from a camera point pitched toward the viewer instead
+    // of the anchor; the silhouette, light and shadow stay put. The morph's camera rise lifts
+    // the view to top-down, which settles the pitch to zero before the disc opens.
+    const tiltA = (typeof window !== "undefined" && window.BENDANG_TILTBALL === false) ?
+      0 : Math.min(0.9, Math.max(0, Math.PI / 2 - S.tilt)),
+      pC = p0 - tiltA, spC = Math.sin(pC), cpC = Math.cos(pC);
     // globe position, plus where it sits on the globe's limb when on the far side
     const sph = (lon, lat) => { const l = lon * D2R - l0, p = lat * D2R, cp = Math.cos(p), sp = Math.sin(p);
-      const c = sp0 * sp + cp0 * cp * Math.cos(l);
-      let x = cx0 + r * cp * Math.sin(l), y = cy0 - r * (cp0 * sp - sp0 * cp * Math.cos(l));
+      const c = spC * sp + cpC * cp * Math.cos(l);
+      let x = cx0 + r * cp * Math.sin(l), y = cy0 - r * (cpC * sp - spC * cp * Math.cos(l));
       const ux = x, uy = y;
       if (c <= 0) { const dx = x - cx0, dy = y - cy0, d = Math.hypot(dx, dy) || 1; x = cx0 + dx / d * r; y = cy0 + dy / d * r; }
       return [x, y, c, ux, uy]; };
-    // Open up through the azimuthal-equidistant disc (Irvan, 6 Dec 2026: the morph "opens up
-    // horizontally only", and asked for the projection that radiates from a center). Stage one
-    // unrolls the sphere radially, every bearing at once, from the orthographic radius
-    // (r sin d) to the equidistant one (r d / (pi/2)); stage two crossfades the disc onto the
-    // flat map. The same azimuthal family the deep zoom already blends to.
-    // Stage two is a crossfade, not a stretch (Irvan, 6 Dec 2026: the late stretch frames
-    // "look ugly", while the disc stage "looks great" and stays as is): the disc holds until
-    // 0.55, then the flat map fades in over it.
-    const eA = ss(e / 0.45), eB = ss((e - 0.55) / 0.45);
-    const ae = (x, y, c) => {
-      if (c === undefined) return [x, y];
-      const d = Math.acos(Math.max(-1, Math.min(1, c)));
-      const rr = 1 + (Math.min(d, Math.PI * 0.98) / (Math.PI / 2) /
-        Math.max(Math.sin(d), 1e-6) - 1) * eA;
-      return [cx0 + (x - cx0) * rr, cy0 + (y - cy0) * rr];
+    // The unroll target is the azimuthal-equidistant disc around the ANCHOR (l0, p0), not around
+    // the pitched camera: each point glides from its orthographic place to its disc place, so the
+    // disc stays upright however the ball is pitched (bearings measured from the pitched camera
+    // would rotate the mid-unroll disc, Irvan 6 Dec 2026: "this one should be wrong right").
+    // With no pitch this reduces to the plain radial unroll, pixel for pixel.
+    const ae = (lo, la, ux, uy) => {
+      const dl = lo * D2R - l0, p = la * D2R, cp = Math.cos(p), sp = Math.sin(p);
+      const dA = Math.min(Math.acos(Math.max(-1, Math.min(1,
+        sp0 * sp + cp0 * cp * Math.cos(dl)))), Math.PI * 0.98),
+        bA = Math.atan2(cp * Math.sin(dl), cp0 * sp - sp0 * cp * Math.cos(dl)),
+        rr = dA / (Math.PI / 2) * r;
+      const x = ux + (cx0 + rr * Math.sin(bA) - ux) * eA,
+        y = uy + (cy0 - rr * Math.cos(bA) - uy) * eA;
+      return [cx0 + (x - cx0) * Z, cy0 + (y - cy0) * Z];
     };
     ctx.fillStyle = mixc(SPACE, SEA, e); ctx.fillRect(0, 0, W, H);
     // Tilt dressing without the squash (Irvan, 6 Dec 2026: the squashed globe "looks
     // weird"): the ball stays round; the tilt shows as a lift, a soft shadow under it,
     // and a light-and-rim shade over it. At the flat 2D tilt nothing is added.
-    if (tq > 0.01) { ctx.save(); ctx.translate(cx0, cy0 + r * 1.08); ctx.scale(1, 0.22);
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, 7);
+    if (tq > 0.01) { ctx.save(); ctx.translate(cx0, cy0 + r * 1.08 * Z); ctx.scale(1, 0.22);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.98 * Z, 0, 7);
       ctx.fillStyle = "rgba(10,20,30," + (0.35 * tq).toFixed(3) + ")"; ctx.fill(); ctx.restore(); }
-    ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r + e * W * 1.5, 0, 7); ctx.fillStyle = SEA; ctx.fill(); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, (r + e * W * 1.5) * Z, 0, 7); ctx.fillStyle = SEA; ctx.fill(); ctx.clip();
     if (e < 0.6) {
       ctx.globalAlpha = 1 - e / 0.6; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 0.6; ctx.beginPath();
       for (let la = -60; la <= 60; la += 30) { let pen = false;
         for (let lo = -180; lo <= 180; lo += 5) { const q = sph(lo, la);
-          if (q[2] > 0) { const p = ae(q[0], q[1], q[2]);
+          if (q[2] > 0) { const p = ae(lo, la, q[3], q[4]);
             if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; } } else pen = false; } }
       for (let lo = -180; lo < 180; lo += 30) { let pen = false;
         for (let la = -85; la <= 85; la += 5) { const q = sph(lo, la);
-          if (q[2] > 0) { const p = ae(q[0], q[1], q[2]);
+          if (q[2] > 0) { const p = ae(lo, la, q[3], q[4]);
             if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; } } else pen = false; } }
       ctx.stroke(); ctx.globalAlpha = 1;
     }
     if (typeof WORLD !== "undefined") {
       ctx.fillStyle = LAND; ctx.strokeStyle = COAST; ctx.lineWidth = 0.6; ctx.beginPath();
-      // A polygon that contains the antipode turns inside-out on the disc: its coast ring hugs
-      // the rim and its true area is the ring OUTSIDE the coast, so a plain fill floods the
-      // ocean (Irvan, 6 Dec 2026: "this is still grey ocean"). Fill that ring even-odd against
-      // the world-edge circle instead.
-      const aLon = S.glon + 180 > 180 ? S.glon - 180 : S.glon + 180, aLat = -S.glat,
-        aXY = ll2xy(aLon, aLat),
-        inPoly = (poly, px, py) => { let ins = false;
-          for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
-            const xi = poly[i], yi = poly[i + 1], xj = poly[j], yj = poly[j + 1];
-            if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) ins = !ins; }
-          return ins; };
+      // A polygon whose region wraps the projection's antipode turns inside-out on the disc:
+      // its coast hugs the rim and its true area is the ring OUTSIDE the coast, so a plain fill
+      // floods the ocean (Irvan, 6 Dec 2026: "this is still grey ocean"). Detect it by the
+      // signed area of the mapped path flipping against the data's signed area (point-in-polygon
+      // tests miss coasts winding around an antipode that sits in an enclosed sea), then fill
+      // that ring even-odd against the world-edge circle instead.
       // world-edge radius on the disc: the antipode ring at the current unroll
-      const dE = Math.PI * 0.98, rOut = r * (Math.sin(dE) * (1 - eA) + dE / (Math.PI / 2) * eA);
+      const dE = Math.PI * 0.98, rOut = r * (Math.sin(dE) * (1 - eA) + dE / (Math.PI / 2) * eA) * Z;
       for (const wp of (e > 0 ? WORLD.concat(WORLD2) : WORLD)) {
         const n = wp.length / 2, GS = [], LLS = [];
         for (let k = 0; k < n; k++) { const ll = toLL(wp[2 * k], wp[2 * k + 1]); LLS.push(ll); GS.push(sph(ll[0], ll[1])); }
         if (e > 0) {
-          // morphing: the unrolled disc crossfades onto the flat map, never stretched.
-          // Sparse polygon edges are densified on the sphere first: a long edge that
-          // crosses the antipode would otherwise cut a straight chord across the disc
-          // and fill the ocean with land (Irvan, 6 Dec 2026: "this is still grey ocean").
-          // Densify each polygon's edges ONCE (the subdivision never changes; doing it per
-          // frame made the morph too heavy on phones, Irvan 6 Dec 2026: "this blue ball
-          // unwrapping is too big"). Per frame the cached points are only projected.
-          if (!wp._dens) { const dd = [LLS[0]];
-            for (let k = 1; k < n; k++) { const pl = LLS[k - 1], ll = LLS[k];
-              let dl = ll[0] - pl[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
-              const db = ll[1] - pl[1],
-                ce = Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
-                  Math.cos(pl[1] * D2R) * Math.cos(ll[1] * D2R) * Math.cos(dl * D2R),
-                steps = Math.max(1, Math.ceil(Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R)));
-              for (let m = 1; m <= steps; m++) dd.push([pl[0] + dl * m / steps, pl[1] + db * m / steps]); }
+          // morphing: the disc stage and the dive. Sparse polygon edges are densified on
+          // the sphere first: a long edge that crosses the antipode would otherwise cut a
+          // straight chord across the disc and fill the ocean with land (Irvan, 6 Dec
+          // 2026: "this is still grey ocean").
+          // Densify each polygon's edges ONCE (the subdivision never changes; per frame it made
+          // the morph too heavy on phones, Irvan 6 Dec 2026). Per frame the points are projected.
+          if (!wp._dens) { const dd = [];
+            for (let k = 0; k < n; k++) { const ll = LLS[k];
+              if (k) { const pl = LLS[k - 1];
+                let dl = ll[0] - pl[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
+                const db = ll[1] - pl[1],
+                  ce = Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
+                    Math.cos(pl[1] * D2R) * Math.cos(ll[1] * D2R) * Math.cos(dl * D2R),
+                  steps = Math.max(1, Math.ceil(Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R)));
+                for (let m = 1; m < steps; m++) dd.push([pl[0] + dl * m / steps, pl[1] + db * m / steps]); }
+              dd.push(ll); }
             wp._dens = dd; }
-          const dPath = new Path2D(), fPath = new Path2D();
-          for (let k = 0; k < n; k++) { const f = flat(...worldProj(wp[2 * k], wp[2 * k + 1]));
-            if (k) fPath.lineTo(f[0], f[1]); else fPath.moveTo(f[0], f[1]); }
-          let first = true;
-          for (const ll of wp._dens) { const gm = sph(ll[0], ll[1]), dp = ae(gm[3], gm[4], gm[2]);
+          const dPath = new Path2D();
+          let mapA = 0, paX = null, paY = 0, first = true;
+          const accA = (X, Y) => { if (paX !== null) mapA += (paX - X) * (paY + Y); paX = X; paY = Y; };
+          for (const ll of wp._dens) { const gm = sph(ll[0], ll[1]), dp = ae(ll[0], ll[1], gm[3], gm[4]);
+            accA(dp[0], dp[1]);
             if (first) { dPath.moveTo(dp[0], dp[1]); first = false; } else dPath.lineTo(dp[0], dp[1]); }
-          dPath.closePath(); fPath.closePath();
-          const anti = inPoly(wp, aXY[0], aXY[1]) || inPoly(wp, aXY[0] + 360 * WLON[0], aXY[1]);
-          const dFill = () => { if (!anti) { ctx.fill(dPath); return; }
-            const ring = new Path2D(); ring.arc(cx0, cy0, rOut, 0, 7); ring.addPath(dPath);
-            ctx.fill(ring, "evenodd"); };
-          if (eB <= 0) { dFill(); ctx.stroke(dPath); }
-          else if (eB >= 1) { ctx.fill(fPath); ctx.stroke(fPath); }
-          else { ctx.save(); ctx.globalAlpha = 1 - eB; dFill(); ctx.stroke(dPath);
-            ctx.globalAlpha = eB; ctx.fill(fPath); ctx.stroke(fPath); ctx.restore(); }
+          dPath.closePath();
+          let datA = 0;
+          for (let k = 0; k < n; k++) { const k2 = (k + 1) % n;
+            datA += (wp[2 * k] - wp[2 * k2]) * (wp[2 * k + 1] + wp[2 * k2 + 1]); }
+          const anti = ((datA > 0) !== (mapA > 0)) && Math.abs(mapA) > rOut * rOut * 0.25;
+          if (!anti) { ctx.fill(dPath); ctx.stroke(dPath); }
+          else { const ring = new Path2D(); ring.arc(cx0, cy0, rOut, 0, 7); ring.addPath(dPath);
+            ctx.fill(ring, "evenodd"); ctx.stroke(dPath); }
           continue;
         }
         // resting globe: keep only the near side. The edge crossing the horizon is cut at the rim and the
@@ -344,35 +359,32 @@
       ctx.fill(); ctx.stroke();
     }
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
-    const sz0 = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05), sz1 = Math.max(1.4, R * 1.7 * sc), sz = sz0 + (sz1 - sz0) * e;
+    const sz = Math.max(1.4, R * 2 / WLON[0] * D2R * r * 1.05) * Z;
     for (let i = 0; i < N; i++) { const h = HEXES[i], ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]);
       if (g[2] <= 0.02 && e < 0.5) continue;
       ctx.fillStyle = fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       if (e <= 0) { ctx.globalAlpha = 1; ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz); continue; }
-      const ba = g[2] > 0.02 ? 1 : Math.min(1, e * 2), d = ae(g[0], g[1], g[2]), f = flat(h[0], h[1]);
-      ctx.globalAlpha = ba * (1 - eB); ctx.fillRect(d[0] - sz / 2, d[1] - sz / 2, sz, sz);
-      if (eB > 0) { ctx.globalAlpha = ba * eB; ctx.fillRect(f[0] - sz / 2, f[1] - sz / 2, sz, sz); } }
+      const ba = g[2] > 0.02 ? 1 : Math.min(1, e * 2), d = ae(ll[0], ll[1], g[3], g[4]);
+      ctx.globalAlpha = ba; ctx.fillRect(d[0] - sz / 2, d[1] - sz / 2, sz, sz); }
     ctx.globalAlpha = 1;
     if (G.cities) for (const c of G.cities) { const h = c.hex != null && HEXES[c.hex]; if (!h) continue;
       const ll = toLL(h[0], h[1]), g = sph(ll[0], ll[1]); if (g[2] <= 0.02 && e < 0.5) continue;
       const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fillStyle = "#6a2a8a";
         ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.stroke(); };
       if (e <= 0) { dot(g[0], g[1]); continue; }
-      const d = ae(g[0], g[1], g[2]);
-      ctx.save(); ctx.globalAlpha = 1 - eB; dot(d[0], d[1]); ctx.globalAlpha = eB;
-      if (eB > 0) { const f = flat(h[0], h[1]); dot(f[0], f[1]); } ctx.restore(); }
+      const d = ae(ll[0], ll[1], g[3], g[4]); dot(d[0], d[1]); }
     ctx.restore();
-    if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.lineWidth = 1.6;
+    if (e < 1) { ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(cx0, cy0, r * Z, 0, 7); ctx.lineWidth = 1.6;
       ctx.strokeStyle = "#4d7c98"; ctx.stroke(); ctx.globalAlpha = 1; }
     // Light straight from above, symmetric about the vertical axis (Irvan, 6 Dec 2026: the
     // diagonal key light on an upright map made the ball "look skewed"). A soft top light
     // and an even rim shade, matching the shadow straight below; the rim stroke above keeps
     // the silhouette crisp where the light brightens the top.
-    if (tq > 0.01) { const sh = ctx.createRadialGradient(cx0, cy0 - r * 0.42, r * 0.15, cx0, cy0, r * 1.02);
+    if (tq > 0.01) { const sh = ctx.createRadialGradient(cx0, cy0 - r * 0.42 * Z, r * 0.15 * Z, cx0, cy0, r * 1.02 * Z);
       sh.addColorStop(0, "rgba(255,255,255," + (0.15 * tq).toFixed(3) + ")");
       sh.addColorStop(0.55, "rgba(255,255,255,0)");
       sh.addColorStop(1, "rgba(6,16,28," + (0.28 * tq).toFixed(3) + ")");
-      ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r, 0, 7); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.arc(cx0, cy0, r * Z, 0, 7); ctx.clip();
       ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   }
   function draw() {
