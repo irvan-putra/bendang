@@ -6,6 +6,8 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 **Play: https://vanipy.com/bendang/** · Details and roadmap: https://vanipy.com/bendang/details/
 
+![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
+
 ## What it is
 
 You start a realm on the map of Indonesia at a documented time and place, such as Srivijaya, Medang, Pasai or Gowa. You do not command it. You are the unknown factor: you nudge, you do not command. The game moves on its own and stops at a card when something happens, with a few options to choose from. Each option has a stated cost or gain, and every decline changes something too.
@@ -19,8 +21,6 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 ## How it is built
 
 A single static page (`site/index.html`) and a headless rules core, split by topic into small files (`site/data-*.js` world data, `site/sim-*.js` simulation, `site/game-*.js` turn loop and realm-era decks, `site/events-*.js` modern deck, event serving and choices, `site/selftest.js`), loaded in the order `site/index.html` names them and also run in Node for tests and balance runs (`tools/`). No server, no accounts. Numbers shown to the player scale by era (treasury units, guilders, ORI, rupiah); the internal numbers stay small. The rules, the design settings and the sources behind each card are on the Details page, with their check dates.
-
-![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
 
 ## License
 
