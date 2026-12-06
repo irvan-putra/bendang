@@ -10315,7 +10315,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.67";
+const VERSION = "v1.3.68";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10643,7 +10643,8 @@ function regencyNote() {
   const rich = hx.filter(c => moneyRatio(c) > 1).length;
   return "<div style=\"margin-top:3px;opacity:.8\">Regency data: " + dense + " of " + hx.length +
   " dense (+5% food, wider sight), " + rich + " money-rich. " +
-  "<a href=\"details/#regency-rules\">Rules</a></div>";
+  "<a href=\"https://vanipy.com/kaji/bendang/regency-and-province-data/" +
+  "#regency-rules\">Rules</a></div>";
 }
 // Rules 7 to 9: one line with what the BPS province data does for this realm (Details lists them)
 function yieldNote() {
@@ -10651,7 +10652,8 @@ function yieldNote() {
   const pc = x => (x >= 1 ? "+" : "-") + Math.abs((x - 1) * 100).toFixed(1) + "%";
   return "<div style=\"margin-top:3px;opacity:.8\">Province data: food " + pc(s.food) +
   ", production " + pc(s.prod) + ", science +" + s.tech.toFixed(2) + " tech a turn. " +
-  "<a href=\"details/#province-yields\">Rules</a></div>";
+  "<a href=\"https://vanipy.com/kaji/bendang/regency-and-province-data/" +
+  "#province-yields\">Rules</a></div>";
 }
 function gameBar() {
   worldSync();
