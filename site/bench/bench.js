@@ -16,7 +16,8 @@
     'button.g{background:#fff;color:#156c60}</style>' +
     '<p style="padding:0 12px 110px;color:#9fb0b8;font-size:12px;margin:0">Built with AI assistance. Not everything by Irvan.</p>';
   const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
-  const W = Math.min(innerWidth, 520), H = Math.round(W * 1.15); cv.width = W; cv.height = H;
+  const W = Math.min(innerWidth, 520), H = Math.round(W * 1.15); const SC = C0.sharp ? Math.min(3, Math.max(1, devicePixelRatio || 1)) : 1;
+  cv.width = Math.round(W * SC); cv.height = Math.round(H * SC); ctx.setTransform(SC, 0, 0, SC, 0, 0);
   // land mask from the real coast polygons
   const TW = 1440, TH2 = 720, tc = document.createElement("canvas"); tc.width = TW; tc.height = TH2;
   const t = tc.getContext("2d"); t.fillStyle = "#000"; t.fillRect(0, 0, TW, TH2); t.fillStyle = "#fff";
@@ -136,7 +137,7 @@
     requestAnimationFrame(frame);
   }
   function show(avg, dt) {
-    st.textContent = C0.title + "\nland tiles built: " + totalTiles + " (" + buildMs + " ms)  drawn now: " + stats.drawn +
+    st.textContent = C0.title + "\ncanvas " + cv.width + "x" + cv.height + " px (scale " + SC + ")\nland tiles built: " + totalTiles + " (" + buildMs + " ms)  drawn now: " + stats.drawn +
       "\nframe gap " + avg.toFixed(1) + " ms (" + (1000 / avg).toFixed(0) + " fps)  draw " + dt.toFixed(1) + " ms\n" +
       "camera height " + h.toFixed(2) + (test ? "  TEST RUNNING" : "") +
       (results.length ? "\n" + results.map(r => "h" + r.h + ": " + r.fps + " fps, draw " + r.draw + " ms, worst " + r.worst + " ms, tiles " + r.drawn).join("\n") : "");
@@ -159,7 +160,7 @@
     const d = new Date(), z = n => String(n).padStart(2, "0"),
       stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
     const out = {page: location.pathname, config: C0, builtTiles: totalTiles, buildMs, results, drawnNow: stats.drawn,
-      canvas: [W, H], devicePixelRatio: devicePixelRatio, viewport: [innerWidth, innerHeight], userAgent: navigator.userAgent,
+      canvas: [W, H], canvasScale: SC, canvasPixels: [cv.width, cv.height], devicePixelRatio: devicePixelRatio, viewport: [innerWidth, innerHeight], userAgent: navigator.userAgent,
       time: d.toString()};
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: "application/json"}));
     a.download = "bendang-bench-" + C0.id + "-" + stamp + ".json"; document.body.appendChild(a); a.click(); a.remove();
