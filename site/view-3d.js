@@ -467,7 +467,7 @@
       ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 0.4; ctx.stroke();
       if (cityHex.has(i)) pins.push([i, X, Y0 - zs]);
     }
-    // overlays, display only: province outlines, rivers, routes, then unit pawns
+    // overlays, display only: province outlines, rivers, roads and rail, routes, then unit pawns
     const fogAt = i => fogOn && G.fog.charAt(i) === "0";
     const zAt = (x, y) => { const i = hexAt(x, y); return i < 0 ? [0.3, false] : [fogAt(i) ? 0.15 : hz(i), fogAt(i)]; };
     const prj = (x, y, z) => { const p = px(x, y);
@@ -491,6 +491,16 @@
         return ll2xy(lo, la); }));
       ctx.lineWidth = Math.max(1.2, 0.5 * sc); ctx.strokeStyle = "#2f8fd0"; ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.beginPath(); for (const pts of riverPts) poly(pts); ctx.stroke();
+    }
+    // roads (amber) and rail (dashed crimson) open at the current year, same data as the 2D map
+    if (typeof G !== "undefined" && G && G.on && typeof ROADPATHS !== "undefined") {
+      const lay = (paths, col, wd, dash) => {
+        ctx.beginPath(); for (const p of paths) if (p.y <= G.t && p.hs.length > 1) poly(p.hs.map(h => HEXES[h]));
+        ctx.lineWidth = wd + 2; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.setLineDash([]); ctx.stroke();
+        ctx.lineWidth = wd; ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.stroke(); ctx.setLineDash([]); };
+      const lw = Math.max(1.2, 0.45 * sc);
+      lay(ROADPATHS, "#e0a030", lw, []);
+      lay(RAILPATHS, "#d6336c", lw, [5, 3]);
     }
     const units = (typeof G !== "undefined" && G && G.on && G.units) ? G.units : [];
     for (const u of units) {
