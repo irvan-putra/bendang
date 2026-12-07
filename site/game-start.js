@@ -28,8 +28,7 @@ function startGame(i) {
   G.seenCards = []; G.indT = null;
   G.picks = {}; G.budget = {pros: 25,
    mil: 25, sci: 25,
-   keep: 25}; G.budgetIn = 12 +
-  Math.floor(Math.random() * 9);
+   keep: 25};
   G.boons = []; G.exp = null; G.lastCall = null; G.expCd = 0; G.slotTurn = null; G.evSeen = [];
   G.famPlan = false; G.famPlanOffered = false;
   G.policyCard = null;

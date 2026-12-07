@@ -264,8 +264,8 @@ const VOYAGES = {
    pay: [40, 90], hypo: true}]
 };
 const SPEED = {horse: 30, train: 500, car: 450, ship: 150, river: 60, steam: 450, plane: 10000};
-function pick(mix, rnd) { let r = (rnd || Math.random)(),
-   a = 0; for (const [k, w] of mix) { a += w; if (r < a) return k; } return mix[0][0]; }
+// Each mix holds one vehicle, so the pick is fixed: no random draw.
+function pick(mix) { return mix[0][0]; }
 // Vehicles follow the Expedition Design review (Irvan's picks, 3 Dec 2026): by date, never random.
 // Land is horse. Trains run on the rail layer and cars on the road layer (data-rail.js,
 // sim-move.js).

@@ -194,18 +194,7 @@ function budgetPenalty() {
   return Math.min(BUDGET_PEN.cap, budgetAway(G.budget, T) / BUDGET_PEN.step * BUDGET_PEN.per);
 }
 const BUDGET_NAMES = {pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept"};
-// Every 12 to 20 turns the court's needs move 10 points from one share to another. The change
-// is always announced.
+// Budget shifts are off: nothing moves the budget by itself, so there is no random draw here.
 function budgetShift() {
   return "";
-  if (!G.on || G.zoom || G.era !== "modern") return "";
-  G.budgetIn = (G.budgetIn === undefined ? 12 + Math.floor(Math.random() * 9) : G.budgetIn) - 1;
-  if (G.budgetIn > 0) return "";
-  G.budgetIn = 12 + Math.floor(Math.random() * 9);
-  const B = G.budget, keys = Object.keys(B), from = keys.filter(k => B[k] >= 10);
-  if (!from.length) return "";
-  const a = from[Math.floor(Math.random() * from.length)],
-   rest = keys.filter(k => k !== a), b = rest[Math.floor(Math.random() * rest.length)];
-  B[a] -= 10; B[b] += 10;
-  return {up: b, down: a};
 }
