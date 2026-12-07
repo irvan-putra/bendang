@@ -179,6 +179,11 @@ t("world tiles: counts, neighbour lists and the adjacency check all pass (tools/
   const bad = r.res.filter(x => !x.ok);
   assert.strictEqual(bad.length, 0, bad.map(x => x.name + ": " + x.detail).join("; "));
 });
+t("world movement: Indonesia steps unchanged, drift priced, journeys checked (tools/world_move_check.js)", () => {
+  const r = require("./world_move_check.js").check();
+  const bad = r.res.filter(x => !x.ok);
+  assert.strictEqual(bad.length, 0, bad.map(x => x.name + ": " + x.detail).join("; "));
+});
 // Fails while any documented (golden-border) option is disabled or unusable. tools/golden_known.json
 // is only the expected list shown in the failure, not an exemption. The Pages deploy runs the unit
 // tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check (.github/workflows/golden-path.yml).

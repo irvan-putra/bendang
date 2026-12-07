@@ -10,8 +10,10 @@
 <p class="k">12.5 km (green), 25 km (gold), 50 km (blue). Lines join neighbours. Pick a place.</p>
 <p><button class="g" data-ll="116,-1,9">Borneo north</button><button class="g" data-ll="124,-9,5">Timor</button><button class="g" data-ll="141,-4,6">New Guinea east</button><button class="g" data-ll="80,10,6">Sri Lanka and India</button><button class="g" data-ll="104,5,6">Malay peninsula</button></p>
 <canvas id="cv"></canvas><p id="cap" class="k"></p>
+<h2 style="font-size:17px">Movement prices (Part 2)</h2><p class="k">A step between touching tiles costs the distance between their centres. Nothing here changes the game.</p><table id="mv"></table>
+
 </main>
-<script src="data-map.js"></script><script src="data-hexes.js"></script><script src="data-world-tiles.js"></script><script src="world-tiles.js"></script>
+<script src="data-map.js"></script><script src="data-hexes.js"></script><script src="data-world-tiles.js"></script><script src="world-tiles.js"></script><script src="world-move.js"></script>
 <script>
 (function(){const t0=performance.now();const W=worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),ms=Math.round(performance.now()-t0),R=Math.PI/180,KM=111.195;
 const rows=[];const add=(n,ok,d)=>rows.push('<tr><td>'+n+'</td><td class="'+(ok?'ok':'bad')+'">'+(ok?'ok':'FAIL')+'</td><td>'+d+'</td></tr>');
@@ -27,6 +29,13 @@ add('Connected land pieces',true,nc+' pieces, largest '+size.slice(0,4).map(x=>x
 add('Build time on this device',true,ms+' ms (tiles and neighbours)');
 document.getElementById('res').innerHTML='<tr><th>Check</th><th></th><th>Result</th></tr>'+rows.join('');
 document.getElementById('msg').textContent='Built '+W.n.toLocaleString()+' tiles in '+ms+' ms.';
+
+const M=worldMoveBuild(W,WLON),mr=[];let pr=0,bd=0;
+for(let i=0;i<W.n0;i++)for(const j of W.nbr[i])if(j>i&&j<W.n0){pr++;const o=Math.hypot(HEXES[i][0]-HEXES[j][0],HEXES[i][1]-HEXES[j][1])*6.25;if(Math.abs(M.stepKm(i,j)-o)>1e-9)bd++}
+mr.push(['Indonesia steps cost what the game charges today',bd===0,bd+' of '+pr.toLocaleString()+' pairs differ']);
+for(const L of [1,2]){const h=[0,0,0,0];let t=0;for(let i=0;i<W.n;i++){if(W.lvl[i]!==L)continue;for(const j of W.nbr[i])if(j>i&&W.lvl[j]===L){const r=M.stepKm(i,j)/(Math.sqrt(3)*W.rad[i]*M.perTrue);h[r<.9?0:r<1.1?1:r<1.25?2:3]++;t++}}
+mr.push([(L===1?'25':'50')+' km steps against one ideal tile-width: under 0.9 / 0.9 to 1.1 / 1.1 to 1.25 / over 1.25',true,h.map(x=>(100*x/t).toFixed(1)+'%').join(' / ')+' of '+t.toLocaleString()])}
+document.getElementById('mv').innerHTML='<tr><th>Check</th><th></th><th>Result</th></tr>'+mr.map(r=>'<tr><td>'+r[0]+'</td><td class="'+(r[1]?'ok':'bad')+'">'+(r[1]?'ok':'FAIL')+'</td><td>'+r[2]+'</td></tr>').join('');
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),COL=['#7fbf6a','#d9b44a','#5c8fd6'];
 function draw(lon0,lat0,span){const w=Math.min(innerWidth-28,732),h=Math.round(w*1.0),dpr=Math.min(3,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
 const sx=w/span,sy=sx,cx=lon0,cy=lat0;const X=(lo)=>w/2+(lo-cx)*sx,Y=(la)=>h/2-(la-cy)*sy;
