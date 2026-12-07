@@ -5,6 +5,8 @@
 <p class="scope">Every status update for bendang, newest first. New updates are added at the top. The Details Roadmap lists only what is in review or planned; Kaji pages keep records, research and decisions.</p>
 <h3>Latest</h3>
 <ul style="list-style:none;padding:0">
+<li><b>v1.3.106</b> (7 Dec 2026). Decision recorded (Irvan): deploys never block on the golden-path walk. It stays a visible red check on GitHub while any golden-border choice is disabled, and the site still publishes. The other 22 tests still run before each deploy and block it if one fails. Described on the Kaji page "Rules, code and tests". No code changed.</li>
+
 <li><b>v1.3.105</b> (7 Dec 2026). The golden-path walk test now fails while any documented choice is disabled or unusable (it no longer skips the 47 known cases). It runs as its own check on GitHub, separate from the site deploy, so the failure is visible and the deploy still publishes. The other 22 tests still run before deploy. No game rule or number changed.</li>
 
 <li><b>v1.3.104</b> (7 Dec 2026). Two new tests, 21 to 23: the 2005 Helsinki card's first choice stays open at any money, and a golden-path walk plays all nine realms and fails when a documented choice is disabled or unusable. 47 known cases (about 80 card options) are listed and waiting for Irvan's decision; any new one fails the test. The deploy now runs the tests first. No game rule or number changed.</li>
