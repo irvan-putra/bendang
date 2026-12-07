@@ -458,14 +458,17 @@ function rollEvent() {
   }
   // Early and colonial flavor events come on fixed slots, one per windu (8 years, the Javanese
   // cycle) with a floor of one per 6 turns; see the Kaji page bendang/event-rotation.
-  const slotted = G.era === "early" || G.era === "colonial";
+  // War and modern eras use the same fixed order, one card every 12 turns, each card once
+  // (Irvan's randomness review, 7 Dec 2026: R3 and P2). No random draw is left in this file.
+  const slotted = true;
   let slot0 = null;
   if (slotted) {
     if (G.slotTurn == null) G.slotTurn = 6;
     if (G.turn < G.slotTurn) return null;
     slot0 = G.slotTurn;
-    G.slotTurn = G.turn + Math.max(6, Math.round(8 / baseStep()));
-  } else if (Math.random() > 0.05) return null;
+    G.slotTurn = G.turn + (G.era === "early" || G.era === "colonial" ?
+      Math.max(6, Math.round(8 / baseStep())) : 12);
+  }
   const lastEv0 = G.lastEv;
   G.lastEv = G.turn;
   const pool = [
@@ -601,7 +604,7 @@ function rollEvent() {
     // window waits for the next turn.
     if (!pick) { G.lastEv = lastEv0; G.slotTurn = slot0; return null; }
     seen.push(key(pick));
-  } else pick = pool[Math.floor(Math.random() * pool.length)];
+  }
   return typeof pick === "function" ? {note: pick()} : pick;
 }
 function skipAhead() {
