@@ -25,7 +25,7 @@ function play(realm, seed, policy, until, trace) {
   if (idx < 0) return {error: "no realm " + realm};
   run("startGame(" + idx + ")");
   const out = {realm, seed, policy, snaps: {}, gates: {}, cards: 0, steps: []};
-  const marks = [1602, 1950, 2023];
+  const marks = process.env.MARKS ? process.env.MARKS.split(",").map(Number) : [1602, 1950, 2023];
   let guard = 0;
   while (guard++ < 12000) {
     const G = run("G"), t = G.t;
