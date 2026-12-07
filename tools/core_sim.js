@@ -14,6 +14,7 @@ function load(seed) {
   let a = seed >>> 0;
   ctx.Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   vm.runInContext(SRC, ctx);
+  if (process.env.CORE_PATCH) vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx);   // what-if runs (rebalance proposal)
   return ctx;
 }
 const snapOf = G => ({t: +G.t.toFixed(1), era: G.era, gold: Math.round(G.gold), food: Math.round(G.food), prod: Math.round(G.prod), tech: Math.round(G.tech), str: Math.round(G.str), happy: Math.round(G.happy), cities: G.cities.length});
