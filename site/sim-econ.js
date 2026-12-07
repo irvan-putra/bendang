@@ -56,6 +56,7 @@ function yields() {
     y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0);
     y[1] += (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1); y[2] += (b[2] + 1) * moneyRatio(c);
   }
+  if (G.ant && G.ant.st === "station" && G.t >= G.ant.t0) y[2] += 1;   // Antarctic coast tile
   y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
   for (const bo of G.boons) {
     if (bo === "Terraced fields") y[0] += 2;

@@ -50,6 +50,7 @@ function normalizeG() {
   if (!G.budget) G.budget = {pros: 40, mil: 20, sci: 20, keep: 20};
   if (!Array.isArray(G.boons)) G.boons = [];
   if (G.exp === undefined) G.exp = null;
+  if (G.ant === undefined) G.ant = null;
   if (typeof G.expCd !== "number") G.expCd = 0;
   if (!G.era) G.era = "early";
   if (G.indT === undefined) G.indT = G.era === "modern" ? G.turn : null;

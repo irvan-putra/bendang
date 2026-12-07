@@ -29,7 +29,7 @@ function startGame(i) {
   G.picks = {}; G.budget = {pros: 25,
    mil: 25, sci: 25,
    keep: 25};
-  G.boons = []; G.exp = null; G.lastCall = null; G.expCd = 0; G.slotTurn = null; G.evSeen = [];
+  G.boons = []; G.ant = null; G.exp = null; G.lastCall = null; G.expCd = 0; G.slotTurn = null; G.evSeen = [];
   G.famPlan = false; G.famPlanOffered = false;
   G.policyCard = null;
   G.mH = 0; G.mO = 0; G.mD = 0; G.fear = 0; G.greed = 0; G.mon = false; G.marks = 0; G.ended = null;

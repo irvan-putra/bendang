@@ -624,6 +624,7 @@ function skipAhead() {
     if (G.fateCard) { const fc = G.fateCard; G.fateCard = null; G.pending = fc; break; }
     if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
     if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
+    { const ac = antarcticStep(); if (ac) { G.pending = ac.choice; break; } }
     // fictional era: a pause every five years, where the term cards come
     if (G.fic && Math.floor((G.t - 4) / 5) !== Math.floor((tBefore - 4) / 5)) break;
     const ev = rollEvent();

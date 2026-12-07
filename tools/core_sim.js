@@ -33,6 +33,8 @@ function play(realm, seed, policy, until, trace) {
     if (t >= until) break;
     if (G.pending) {
       out.cards++;
+      { const cid = G.pending.cid || "", A = out.ant = out.ant || {offers: 0, sailed: 0, reports: 0, lost: 0, firstT: null};   // Antarctic station counts
+        if (/^ant_offer/.test(cid)) A.offers++; else if (/^ant_rep/.test(cid)) A.reports++; else if (/^ant_lost/.test(cid)) A.lost++; }
       const opts = G.pending.opts, open = [];
       opts.forEach((o, i) => {
         const dis = !!run("gateReason(G.pending.opts[" + i + "])");
@@ -44,6 +46,7 @@ function play(realm, seed, policy, until, trace) {
       let i;
       if (policy === "first" || policy === "doc") i = open[0]; else if (policy === "last") i = open[open.length - 1];
       else i = open[Math.floor(c.Math.random() * open.length)];
+      if (/^ant_offer/.test(G.pending.cid || "") && i === 0) { out.ant.sailed++; if (out.ant.firstT == null) out.ant.firstT = +G.t.toFixed(1); }
       run("choose(" + i + ")");
       if (trace) out.steps.push(i);
       continue;
