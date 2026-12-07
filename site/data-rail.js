@@ -1,9 +1,9 @@
-// bendang rules core: rail and road layers (Kaji review "rail-road-layers", picks of 3 Dec 2026).
+// bendang rules core: rail and road layers (Kaji section "Rail and Road Layers", picks of 3 Dec 2026).
 // Each row: [opened, estimate, name, [lon, lat] of one town, [lon, lat] of the other].
 // opened: the year the segment opens in the game (the later year when the source gives a range).
 // estimate: 1 when the year or the route is an estimate (a weak or missing date, or a route read
 // off the towns); 0 when documented. Town positions are rounded centres, not surveyed tracks.
-// Sources and notes per row are on https://vanipy.com/kaji/bendang/rail-road-layers/ .
+// Sources and notes per row are on https://vanipy.com/kaji/bendang/expeditions-and-voyages/#m-rail-road-layers .
 const RAILSEGS = [
   [1867, 0, "Semarang to Tanggung", [110.42, -6.97], [110.5, -6.95]],
   [1870, 0, "Gundih to Solo", [110.97, -7.05], [110.82, -7.56]],
