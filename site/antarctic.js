@@ -39,13 +39,13 @@ function antarcticStep() {
       " money, and the station then holds that check whatever the stores are." : "")), opts: warn ? [[
       "Send a supply ship (-" + ANT.keepProd + " production, -" + ANT.keepGold + " money)", () => {
         gain(); G.prod -= ANT.keepProd; G.gold -= ANT.keepGold; A.sup = true;
-        return "The supply ship sails. Tech +" + ANT.techGain + ", -" + ANT.keepProd +
+        return "The supply ship sails. Tech +" + ANT.techGain + " from the station's report, -" + ANT.keepProd +
           " production, -" + ANT.keepGold + " money. The station holds the next winter check.";
       }, {prod: ANT.keepProd, gold: ANT.keepGold}], [
       "Trust the stores at home", () => { gain(); A.sup = false;
-        return "Tech +" + ANT.techGain + ". The stores stay at home; the station holds only if " +
+        return "Tech +" + ANT.techGain + " from the station's report. The stores stay at home; the station holds only if " +
           "they still reach " + ANT.keepProd + " production and " + ANT.keepGold + " money at the check."; }
-      ]] : [["Read the report", () => { gain(); return "Tech +" + ANT.techGain + "."; }]]}};
+      ]] : [["Read the report", () => { gain(); return "Tech +" + ANT.techGain + " from the Antarctic station's report."; }]]}};
   }
   // none or lost: the offer
   if (G.t < A.nextOffer || G.tech < ANT.tech || G.prod < ANT.prod || G.gold < ANT.gold) return null;
