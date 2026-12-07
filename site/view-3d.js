@@ -592,18 +592,6 @@
         };
         const ring = (q, r, col, dash) => { ctx.beginPath(); ctx.arc(q[0], q[1] - r - 1, r, 0, 7);
           ctx.setLineDash(dash || []); ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); };
-        // country names on foreign land, as the flat map shows them
-        if (typeof worldLabelEls !== "undefined") for (const [t, lo, la] of worldLabelEls) {
-          const xy = ll(lo, la); if (!xy) continue;
-          const q = prj(xy[0], xy[1], 0.3); if (!onScr(q)) continue;
-          ctx.font = "italic 600 12px system-ui,sans-serif";
-          const nm = t.textContent, w = ctx.measureText(nm).width,
-            b = [q[0] - w / 2, q[1] - 12, q[0] + w / 2, q[1] + 3];
-          if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
-          boxes.push(b); ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "#c6c8c5";
-          ctx.strokeText(nm, q[0], q[1]); ctx.fillStyle = "#6c796a"; ctx.fillText(nm, q[0], q[1]);
-          ctx.textAlign = "start";
-        }
         const rr = Math.max(4, Math.min(7, 1.1 * sc));
         const dots = pts => { if (!pts || pts.length < 2) return;
           ctx.beginPath(); poly(pts); ctx.setLineDash([0, 6]); ctx.lineCap = "round"; ctx.lineWidth = 2.4;
@@ -635,6 +623,18 @@
         if (G.era === "modern" && typeof claimList === "function") for (const cl of claimList()) {
           if (claimHeld(cl)) continue; if (fgOn && G.fog.charAt(cl.hex) !== "2") continue;
           const q = at(HEXES[cl.hex]); if (!q) continue; ring(q, rr * 0.8, "#8a5a2b", [3, 2.4]); label(cl.name, q, "#8a5a2b"); }
+        // country names on foreign land (not in the fictional era), last, so place labels win
+        if (!G.fic && typeof COUNTRY_LABELS !== "undefined")
+          for (const [nm, lo, la] of COUNTRY_LABELS.slice().sort((p, q) => p[3] - q[3])) {
+          const xy = ll(lo, la); if (!xy) continue;
+          const q = prj(xy[0], xy[1], 0.3); if (!onScr(q)) continue;
+          ctx.font = "italic 600 11px system-ui,sans-serif";
+          const w = ctx.measureText(nm).width, b = [q[0] - w / 2, q[1] - 11, q[0] + w / 2, q[1] + 3];
+          if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+          boxes.push(b); ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "#c6c8c5";
+          ctx.strokeText(nm, q[0], q[1]); ctx.fillStyle = "#6c796a"; ctx.fillText(nm, q[0], q[1]);
+          ctx.textAlign = "start";
+        }
       }
     } catch (e) {}
     LP = {prj, zAt, onScr, W, H}; kickAnim();

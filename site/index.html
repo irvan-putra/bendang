@@ -161,6 +161,7 @@ document.addEventListener("click", async (event) => {
 <script src="data-yieldprov.js"></script>
 <script src="data-hyde.js"></script>
 <script src="data-map.js"></script>
+<script src="data-countries.js"></script>
 <script src="data-rivers.js"></script>
 <script src="data-rail.js"></script>
 <script src="data-realms.js"></script>
@@ -8620,6 +8621,7 @@ function applyVB() {
   svg.setAttribute("viewBox",
    (cx - hw).toFixed(1) + " " + (cy - hh).toFixed(1) + " " + vw.toFixed(1) + " " + h.toFixed(1));
   try { drawStart(); } catch (e) {}
+  try { worldLabelsFit(); } catch (e) {}
 }
 // The fictional era shows the whole world (Irvan, 5 Dec: "full world on map ... in fictional era").
 const VB_ID = {x: VB0.x, y: VB0.y, w: VB0.w, h: VB0.h};
@@ -9736,23 +9738,46 @@ function worldMapEl(w) {
 const worldLabels = document.createElementNS(svgNS, "g");
 worldLabels.setAttribute("pointer-events", "none");
 const worldLabelEls = [];
-for (const [nm, lon, lat] of [["Malaysia",
-   101.8, 4.0], ["Thailand", 100.6, 14.2],
-   ["Vietnam", 106.3, 15.8], ["Philippines",
-   122.5, 12.5], ["Papua New Guinea", 146.8,
-   -6.6], ["Australia", 124.0, -15.2], ["Timor-Leste",
-   126.3, -8.6]]) {
+for (const [nm, lon, lat, rk] of COUNTRY_LABELS) {
   const t = document.createElementNS(svgNS, "text");
-  t.setAttribute("text-anchor", "middle");
-  t.setAttribute("font-size", "22"); t.setAttribute("font-style", "italic");
-  t.setAttribute("fill", "#7d8a7a");
+  t.setAttribute("text-anchor", "middle"); t.setAttribute("font-style", "italic");
+  t.setAttribute("fill", "#7d8a7a"); t.setAttribute("stroke", "#c6c8c5");
+  t.setAttribute("paint-order", "stroke"); t.dataset.rank = rk;
   t.textContent = nm;
   worldLabelEls.push([t, lon, lat]);
   const [wx, wy] = projLL(lon, lat);
   t.setAttribute("x", wx); t.setAttribute("y", wy);
   worldLabels.appendChild(t);
 }
+// Country names: about 11 px on screen, none in the fictional era, and a name that would touch a
+// bigger country's name or a place label is hidden.
+let wlPend = false;
+function worldLabelsFit() {
+  if (wlPend) return; wlPend = true;
+  requestAnimationFrame(() => { wlPend = false; try {
+    const r = mapBox.getBoundingClientRect(); if (!r.width) return;
+    const fs = 11 * vw / r.width, off = !!(G && G.on && G.fic);
+    worldLabels.style.display = off ? "none" : "";
+    if (off) return;
+    const taken = [];
+    for (const g of [gameLayer, startLayer]) for (const e of g.querySelectorAll("text")) {
+      const q = e.getBBox(); if (q.width) taken.push([q.x, q.y, q.x + q.width, q.y + q.height]); }
+    const els = worldLabelEls.map(a => a[0]).sort((p, q) => p.dataset.rank - q.dataset.rank);
+    for (const t of els) {
+      t.setAttribute("font-size", fs.toFixed(2));
+      t.setAttribute("stroke-width", (fs * 0.25).toFixed(2));
+      t.style.display = "";
+      const q = t.getBBox(), b = [q.x, q.y, q.x + q.width, q.y + q.height];
+      const x0 = cx - vw / 2, y0 = cy - vw * r.height / r.width / 2;
+      if (b[2] < x0 || b[0] > x0 + vw || b[3] < y0 || b[1] > y0 + vw * r.height / r.width ||
+        taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) {
+        t.style.display = "none"; continue; }
+      taken.push(b);
+    }
+  } catch (_) {} });
+}
 svg.appendChild(worldLabels);
+worldLabelsFit();
 const gameLayer = document.createElementNS(svgNS, "g");
 gameLayer.setAttribute("pointer-events", "none");
 svg.appendChild(gameLayer);
@@ -9975,6 +10000,7 @@ function drawLayers() {
     halo);
 }
 function drawGame() {
+  worldLabelsFit();
   gameLayer.innerHTML = "";
   moveOpts = [];
   fogPaint();
@@ -10313,7 +10339,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.128";
+const VERSION = "v1.3.129";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
