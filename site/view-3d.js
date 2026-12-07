@@ -414,9 +414,9 @@
     const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
     const px = (x, y) => { const dx = x - S.cx, dy = y - S.cy;
       return [dx * cy - dy * sy, dx * sy + dy * cy]; };
-    if (typeof G !== "undefined" && G && G.on && G.fic && typeof WORLD !== "undefined") {
+    if (typeof G !== "undefined" && G && G.on && typeof WORLD !== "undefined") {   // foreign land too
       ctx.fillStyle = LAND; ctx.strokeStyle = COAST; ctx.lineWidth = 0.6; ctx.beginPath();
-      for (const wp of WORLD.concat(WORLD2)) {
+      for (const wp of WORLD.concat(typeof WORLD2 !== "undefined" ? WORLD2 : [])) {
         for (let k = 0; k < wp.length; k += 2) {
           const wq = typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
           const p = px(wq[0], wq[1]), qx = W / 2 + S.ox + p[0] * sc,
