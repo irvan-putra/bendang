@@ -6,8 +6,8 @@
 //   zero     : disabled when money, food, production, tech and strength are all 0
 //   full     : disabled when every meter is high (caps such as "Depots 6 or more")
 //   broken   : open, but choose() refuses it, or taking it throws or leaves a meter not finite
-// Known offenders waiting on a design decision are in tools/golden_known.json: they are reported,
-// not failed. Any NEW offender fails. Run: node tools/golden_gate_check.js [--update] [--games 2]
+// tools/golden_known.json is only the list of offenders expected today (printed as "expected" in the
+// report). It is not an exemption: the check FAILS while any offender exists. Run: node tools/golden_gate_check.js [--update] [--games 2]
 const vm = require("vm"), fs = require("fs"), path = require("path");
 const {load} = require("./core_sim.js");
 const KNOWN = path.join(__dirname, "golden_known.json");
@@ -71,8 +71,8 @@ if (require.main === module) {
   const get = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : process.argv[i + 1]; };
   const r = check(+get("games", 2), +get("until", 2100));
   console.log("walked " + r.stats.games + " games, " + r.stats.cards + " cards, " + r.stats.documented + " with a documented option");
-  for (const k of r.keys) console.log((r.fresh.includes(k) ? "NEW   " : "known ") + k + "  [" + Object.keys(r.found[k].how).join(",") + "]  " + r.found[k].detail);
+  for (const k of r.keys) console.log((r.fresh.includes(k) ? "NEW      " : "expected ") + k + "  [" + Object.keys(r.found[k].how).join(",") + "]  " + r.found[k].detail);
   if (process.argv.includes("--update")) { fs.writeFileSync(KNOWN, JSON.stringify(r.keys.sort(), null, 1) + "\n"); console.log("wrote " + r.keys.length + " known offenders"); process.exit(0); }
-  console.log(r.keys.length + " offenders, " + r.fresh.length + " new");
-  process.exit(r.fresh.length ? 1 : 0);
+  console.log(r.keys.length + " offenders (" + r.fresh.length + " not on the expected list)" + (r.keys.length ? ": FAIL" : ": ok"));
+  process.exit(r.keys.length ? 1 : 0);
 }

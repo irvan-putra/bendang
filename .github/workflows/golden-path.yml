@@ -1,0 +1,24 @@
+name: Golden-path walk
+
+# Plays every realm and fails while any documented (golden-border) choice is disabled or unusable.
+# This is its own check. It does not block the Pages deploy (pages.yml runs without the walk).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'tools/**'
+      - '.github/workflows/golden-path.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Walk the golden path
+        run: node tools/golden_gate_check.js

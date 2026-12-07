@@ -174,12 +174,16 @@ t("Helsinki 2005: the documented option 'Sign and keep the peace' stays open at 
     assert.strictEqual(run("choose(0)"), true, "choose refused at money " + gold);
   }
 });
-t("golden path: no new documented option is disabled or unusable (known ones: tools/golden_known.json)", () => {
+// Fails while any documented (golden-border) option is disabled or unusable. tools/golden_known.json
+// is only the expected list shown in the failure, not an exemption. The Pages deploy runs the unit
+// tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check (.github/workflows/golden-path.yml).
+if (!process.env.SKIP_GOLDEN_WALK) t("golden path: no documented option is disabled or unusable for the player", () => {
   const r = require("./golden_gate_check.js").check(2, 2100);
   console.log("     walked " + r.stats.games + " games, " + r.stats.documented + " documented options, " +
-    r.keys.length + " offenders (" + r.known.length + " known and waiting for a decision, " + r.fresh.length + " new)");
-  assert.strictEqual(r.fresh.length, 0, "NEW golden-path options that are disabled or unusable: " +
-    r.fresh.map(k => k + " [" + Object.keys(r.found[k].how) + "] " + r.found[k].detail).join("; "));
+    r.keys.length + " offenders (" + r.fresh.length + " not on the expected list)");
+  assert.strictEqual(r.keys.length, 0, r.keys.length + " documented options are disabled or unusable: " +
+    r.keys.slice(0, 12).map(k => k + " [" + Object.keys(r.found[k].how) + "]").join("; ") + (r.keys.length > 12 ? "; ..." : "") +
+    ". Full list: node tools/golden_gate_check.js");
 });
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
