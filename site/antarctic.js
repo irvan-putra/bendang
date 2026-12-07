@@ -29,7 +29,7 @@ function antarcticStep() {
           return "The station is closed. The crew is home; the reports it sent stay."; }]]}};
     }
     if (check) A.sup = false;
-    const next = A.t0 + A.k * ANT.rep, warn = A.k % 2 === 1;
+    const warn = k % 2 === 1;   // the report 5 years before a winter check carries the warning
     return {choice: {cid: "ant_rep" + k, kind: "diplomacy", hist: 1, text: antMark(
       "A report from the Antarctic station" + (check ? ", after it came through the winter check" : "") +
       ": new measurements on the ice, ice-core and weather readings, and a method for working " +
