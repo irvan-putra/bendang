@@ -511,7 +511,9 @@
       ctx.beginPath(); poly(u.path.map(h => HEXES[h])); ctx.stroke(); ctx.setLineDash([]);
     }
     const paw = [];
+    const departing = u => u.path && u.cum && u.total > 0 && (G.t - u.t0) * 365.25 < 0.05 * u.total;
     for (const u of units) {
+      if (departing(u)) continue;      // animated instead, on the overlay canvas
       const x = u.x != null ? u.x : (u.hex != null && HEXES[u.hex] ? HEXES[u.hex][0] : null),
         y = u.y != null ? u.y : (u.hex != null && HEXES[u.hex] ? HEXES[u.hex][1] : null);
       if (x == null) continue;
@@ -549,7 +551,7 @@
       if (o && G.exp && typeof voyagePts === "function") { const vp = voyagePts(G.exp);
         if (vp) { const f = Math.min(1, Math.max(0, (G.t - G.exp.t0) / Math.max(1e-6, G.exp.dueT - G.exp.t0))),
           q = at3(alongPts(vp, f < 0.5 ? f * 2 : (1 - f) * 2)); if (q && f >= 0.05) veh("ship", q); } }
-      if (G && G.arr) { const ap = G.arr.xy || (G.arr.hex != null ? HEXES[G.arr.hex] : null);
+      if (G && G.arr && !(typeof ANIMS !== "undefined" && ANIMS.length)) { const ap = G.arr.xy || (G.arr.hex != null ? HEXES[G.arr.hex] : null);
         const q = ap ? at3(ap) : null; if (q) veh(G.arr.veh, q); }
     } catch (e) {}
     for (const [i, cx0, cy0] of pins) {
@@ -566,6 +568,115 @@
         ctx.strokeText(cityHex.get(i), cx0 + 8, cy0 - 4);
         ctx.fillStyle = "#26332e"; ctx.fillText(cityHex.get(i), cx0 + 8, cy0 - 4);
     }
+    // 7 Dec 2026: what the flat map shows and this view lacked. Display only, same data and the
+    // same fog rules as drawGame: named places, city sites not yet founded, rival realms, modern
+    // claims, cities placed by latitude and longitude, and the dotted voyage and arrival routes.
+    try {
+      if (typeof G !== "undefined" && G && G.on) {
+        const boxes = [];
+        const kc = (typeof KINGDOMS !== "undefined" && KINGDOMS[G.k]) ? KINGDOMS[G.k] : null;
+        for (const [i, cx0, cy0] of pins) boxes.push([cx0 - 8, cy0 - 22, cx0 + 8 + 7 * (cityHex.get(i) || "").length, cy0 + 4]);
+        const fgOn = typeof fogActive === "function" && fogActive() && G.fog;
+        const fgc = h => (fgOn && h >= 0) ? G.fog.charAt(h) : "2";
+        const at = xy => { const [z] = zAt(xy[0], xy[1]); const q = prj(xy[0], xy[1], z); return onScr(q) ? q : null; };
+        const ll = (lo, la) => typeof projLL === "function" ? projLL(lo, la) : null;
+        const fgHex = xy => typeof fogHexAt === "function" ? fogHexAt(xy) : -1;
+        const label = (t, q, col) => {
+          if (S.span / S.zoom > 1500) return;
+          ctx.font = "700 11px system-ui,sans-serif";
+          const w = ctx.measureText(t).width, x = q[0] + 8, y = q[1] - 4,
+            b = [x - 2, y - 12, x + w + 2, y + 3];
+          for (const o of boxes) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return;
+          boxes.push(b); ctx.lineWidth = 3; ctx.strokeStyle = "#f4f1eb"; ctx.strokeText(t, x, y);
+          ctx.fillStyle = col; ctx.fillText(t, x, y);
+        };
+        const ring = (q, r, col, dash) => { ctx.beginPath(); ctx.arc(q[0], q[1] - r - 1, r, 0, 7);
+          ctx.setLineDash(dash || []); ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); };
+        const rr = Math.max(4, Math.min(7, 1.1 * sc));
+        const dots = pts => { if (!pts || pts.length < 2) return;
+          ctx.beginPath(); poly(pts); ctx.setLineDash([0, 6]); ctx.lineCap = "round"; ctx.lineWidth = 2.4;
+          ctx.strokeStyle = "#7a1f1f"; ctx.stroke(); ctx.setLineDash([]); };
+        if (typeof voyagePts === "function") dots(voyagePts(G.exp));
+        if (G.arr && G.arr.pts) dots(G.arr.pts);
+        if (kc) for (const c of G.cities) { if (c.hex != null) continue;
+          const st0 = kc.sites[c.name]; if (!Array.isArray(st0)) continue;
+          const xy = ll(st0[0], st0[1]); const q = xy && at(xy); if (!q) continue;
+          ctx.beginPath(); ctx.arc(q[0], q[1] - 7, 6, 0, 7); ctx.fillStyle = kc.color; ctx.fill();
+          ctx.lineWidth = 1.6; ctx.strokeStyle = "#202b29"; ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.font = "700 9px system-ui,sans-serif"; ctx.fillText("\u2605", q[0] - 4, q[1] - 4);
+          boxes.push([q[0] - 8, q[1] - 16, q[0] + 8, q[1] + 2]); label(c.name, q, "#202b29"); }
+        if (typeof MARKS !== "undefined") for (let mi = 0; mi < MARKS.length; mi++) { const m = MARKS[mi];
+          if (G.t < m[2]) continue; const xy = ll(m[1][0], m[1][1]); if (!xy) continue;
+          if (fgOn) { const mh = fgHex(xy); if (mh >= 0 && G.fog.charAt(mh) !== "2") continue; }
+          const q = at(xy); if (!q) continue; ring(q, rr * 0.7, "#202b29"); boxes.push([q[0] - 6, q[1] - 14, q[0] + 6, q[1] + 2]);
+          label(m[0], q, "#202b29"); }
+        if (kc) for (const nm of kc.cities) { const site = kc.sites[nm];
+          if (site == null || G.cities.some(c => c.name === nm)) continue;
+          const xy = Array.isArray(site) ? ll(site[0], site[1]) : HEXES[site]; if (!xy) continue;
+          const fh = Array.isArray(site) ? fgHex(xy) : site;
+          if (fgOn && fh >= 0 && G.fog.charAt(fh) !== "2") continue;
+          const q = at(xy); if (!q) continue; ring(q, rr * 0.8, "#202b29", [3, 2.4]); label(nm, q, "#202b29"); }
+        if (typeof rivalList === "function") for (const rv of rivalList()) {
+          const f = fgc(rv.hex); if (fgOn && f !== "1" && f !== "2") continue;
+          const q = at(HEXES[rv.hex]); if (!q) continue; ring(q, rr, rv.color);
+          if (!fgOn || f === "2") label(rv.name, q, rv.color); }
+        if (G.era === "modern" && typeof claimList === "function") for (const cl of claimList()) {
+          if (claimHeld(cl)) continue; if (fgOn && G.fog.charAt(cl.hex) !== "2") continue;
+          const q = at(HEXES[cl.hex]); if (!q) continue; ring(q, rr * 0.8, "#8a5a2b", [3, 2.4]); label(cl.name, q, "#8a5a2b"); }
+      }
+    } catch (e) {}
+    LP = {prj, zAt, onScr, W, H}; kickAnim();
+  }
+  // The animated journeys (the flat map moves a vehicle along each path). The flat map keeps the
+  // clock and empties ANIMS when a journey ends; this light canvas sits over the board and draws
+  // the same vehicles each frame, so the board itself is not redrawn 60 times a second.
+  let LP = null, animOn = false, animT0 = 0;
+  const ac = document.createElement("canvas");
+  ac.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none";
+  mapEl.appendChild(ac);
+  const actx = ac.getContext("2d");
+  function animList() {
+    const list = (typeof ANIMS !== "undefined" ? ANIMS : []).slice(), dep = [];
+    for (const u of G.units || []) if (u.path && u.cum && u.total > 0 && (G.t - u.t0) * 365.25 < 0.05 * u.total)
+      dep.push({pts: u.path.map(h => HEXES[h]), vehs: u.vehs.slice(), cum: u.cum.slice(), total: u.total});
+    const vp = (typeof voyagePts === "function") ? voyagePts(G.exp) : null;
+    if (vp && (G.t - G.exp.t0) < 0.05 * (G.exp.dueT - G.exp.t0)) { let c = 0; const cum = [];
+      for (let i = 0; i < vp.length - 1; i++) { c += Math.hypot(vp[i + 1][0] - vp[i][0], vp[i + 1][1] - vp[i][1]); cum.push(c); }
+      dep.push({pts: vp, vehs: vp.slice(1).map(() => "ship"), cum, total: c}); }
+    return {list: list.concat(dep), loop: (!!G.arr && !G.pending) || dep.length > 0};
+  }
+  function kickAnim() {
+    if (animOn || mode === "2d" || !live()) return;
+    const a = animList(); if (!a.list.length) return;
+    animOn = true; animT0 = performance.now(); requestAnimationFrame(animStep);
+  }
+  function animStep(now) {
+    const dpr = window.devicePixelRatio || 1, W = mapEl.clientWidth, H = mapEl.clientHeight;
+    const stop = () => { animOn = false; ac.style.display = "none"; };
+    if (mode === "2d" || !live() || !LP || wasGlobe || S.mph < 1) { stop(); return; }
+    const a = animList(); if (!a.list.length) { stop(); return; }
+    if (ac.width !== Math.round(W * dpr) || ac.height !== Math.round(H * dpr)) { ac.width = Math.round(W * dpr); ac.height = Math.round(H * dpr); }
+    ac.style.display = "block"; actx.setTransform(dpr, 0, 0, dpr, 0, 0); actx.clearRect(0, 0, W, H);
+    let dur = 8000;
+    for (const q of a.list) { let L = 0; for (let i = 0; i < q.pts.length - 1; i++) L += Math.hypot(q.pts[i + 1][0] - q.pts[i][0], q.pts[i + 1][1] - q.pts[i][1]);
+      dur = Math.max(dur, Math.min(24000, L * 450)); }
+    const raw = (now - animT0) / dur, f = a.loop ? raw % 1 : Math.min(1, raw);
+    const vs = Math.max(5, Math.min(8, 1.5 * S.zoom * W / S.span));
+    for (const q of a.list) {
+      const el = f * q.total; let k = 0; while (k < q.cum.length - 1 && q.cum[k] <= el) k++;
+      const lo = k ? q.cum[k - 1] : 0, hi = q.cum[k], g = hi > lo ? Math.min(1, Math.max(0, (el - lo) / (hi - lo))) : 1;
+      const A = q.pts[k], B = q.pts[k + 1]; if (!B) continue;
+      const x = A[0] + (B[0] - A[0]) * g, y = A[1] + (B[1] - A[1]) * g, v = q.vehs[k];
+      const [z, fg] = LP.zAt(x, y); if (fg) continue; const p = LP.prj(x, y, z); if (!LP.onScr(p)) continue;
+      const P = (window.VEH_P || {})[v] || (window.VEH_P || {}).horse; if (!P) continue;
+      const ink = v === "horse", p2 = new Path2D(P);
+      actx.beginPath(); actx.ellipse(p[0], p[1], vs * 0.9, vs * 0.3, 0, 0, 7); actx.fillStyle = "rgba(0,0,0,.28)"; actx.fill();
+      actx.save(); actx.translate(p[0], p[1] - vs); actx.scale(vs, vs); actx.lineJoin = "round"; actx.lineCap = "round";
+      actx.lineWidth = 0.7; actx.strokeStyle = "#fff"; actx.stroke(p2); actx.fillStyle = ink ? "#202b29" : "#fff"; actx.fill(p2);
+      actx.lineWidth = ink ? 0.12 : 0.26; actx.strokeStyle = "#202b29"; actx.stroke(p2); actx.restore();
+    }
+    if (!a.loop && raw >= 1) { stop(); return; }
+    requestAnimationFrame(animStep);
   }
   // Gestures, no buttons. One finger moves the board; two fingers pinch to zoom, drag up or
   // down to tilt (it settles on 2D, 2.5D or 3D on release) and twist to turn. A dead zone keeps
