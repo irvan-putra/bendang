@@ -1,6 +1,6 @@
 // bendang rules core: simulation, movement: hex grid, path checks, unit planning. Pure move, no
 // behavior change.
-let HGRID = null, HRIVER = null;
+let HGRID = null, HRIVER = null, HEDGE = null;
 function hexGrid() {
   if (HGRID) return;
   HGRID = new Map(); HRIVER = new Uint8Array(HEXES.length);
@@ -9,6 +9,9 @@ function hexGrid() {
    h[1]); if (!HGRID.has(k)) HGRID.set(k,
    []); HGRID.get(k).push(i); });
   for (const q of RIVERPTS) for (const i of near(q[0], q[1], 2.6)) HRIVER[i] = 1;
+  HEDGE = new Uint8Array(HEXES.length);   // edge hexes: fewer than 6 neighbours within 5.6 units, not Coast or Mangrove
+  HEXES.forEach((h, i) => { const cl = TERRAIN.charCodeAt(i) - 97;
+   if (cl !== 10 && cl !== 9 && near(h[0], h[1], 5.6).length - 1 < 6) HEDGE[i] = 1; });
   HRAIL = new Uint16Array(HEXES.length); HROAD = new Uint16Array(HEXES.length);
   LINKS = new Map();
   RAILPATHS = RAILSEGS.map(r => layerPath(r, HRAIL, "rail"));

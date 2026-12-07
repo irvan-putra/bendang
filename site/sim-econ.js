@@ -36,11 +36,23 @@ function ypSummary() { const hx = G.cities.filter(c => c.hex != null && hexYP(c.
   if (!hx.length) return null; const m = i => hx.reduce((a, c) => a + ypMult(c, i), 0) / hx.length;
   return {food: m(0), prod: G.era === "modern" ? m(1) : 1, tech: sciDrip(), n: hx.length}; }
 function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * hexReg(c.hex)[2] / 6; }
+// Rebalance decided by Irvan, 7 Dec 2026 (Kaji bendang/rebalance-proposal): +2 money (coast +1,
+// fish +1) on edge hexes, +1 production on the 19 ore hexes (USGS MRDS producer sites, snapped to
+// the nearest hex). Money and production only, no class or capacity change. No per-realm rates.
+const ORE_HEX = new Set([32, 583, 587, 606, 630, 930, 1143, 1151, 1218, 1231, 1336, 1397, 2009,
+  2160, 2192, 2900, 3047, 3086, 3922]);
+function cityYield(c) {
+  const b = TYIELD[cityCls(c)];
+  if (c.cls || c.hex == null) return b;
+  hexGrid();
+  const m = HEDGE[c.hex] ? 2 : 0, p = ORE_HEX.has(c.hex) ? 1 : 0;
+  return m || p ? [b[0], b[1] + p, b[2] + m] : b;
+}
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
     if (c.hex == null) { y[2] += 2; continue; }
-    const b = TYIELD[cityCls(c)];
+    const b = cityYield(c);
     y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0);
     y[1] += (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1); y[2] += (b[2] + 1) * moneyRatio(c);
   }
