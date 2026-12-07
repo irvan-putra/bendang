@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'tools/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -28,6 +29,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
+      - name: Run the rules tests
+        run: node tools/unit_tests.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

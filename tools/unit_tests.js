@@ -163,5 +163,23 @@ t("diplomacy: 18 of 25 plain-gain 'yes' options show a cost and take it; options
     "return {n, bad}; })()");
   assert.strictEqual(r.n, 18); assert.strictEqual(r.bad.length, 0, r.bad.join(","));
 });
+t("Helsinki 2005: the documented option 'Sign and keep the peace' stays open at any money", () => {
+  for (const gold of [50, 4, 3, 0, -3]) {
+    run("startGame(" + idxOf("Pasai") + "); G.era = 'modern'; G.t = 2005.6; G.gold = " + gold +
+      "; G.pending = null; G.dipDone = ['tsu2004']");
+    const r = run("(() => { const mc = modernCard(1928.82); G.pending = withReturn(mc.choice); " +
+      "return {cid: G.pending.cid, hist: G.pending.hist, why: gateReason(G.pending.opts[G.pending.hist])}; })()");
+    assert.strictEqual(r.cid, "hel2005"); assert.strictEqual(r.hist, 0);
+    assert.strictEqual(r.why, null, "disabled at money " + gold + ": " + r.why);
+    assert.strictEqual(run("choose(0)"), true, "choose refused at money " + gold);
+  }
+});
+t("golden path: no new documented option is disabled or unusable (known ones: tools/golden_known.json)", () => {
+  const r = require("./golden_gate_check.js").check(2, 2100);
+  console.log("     walked " + r.stats.games + " games, " + r.stats.documented + " documented options, " +
+    r.keys.length + " offenders (" + r.known.length + " known and waiting for a decision, " + r.fresh.length + " new)");
+  assert.strictEqual(r.fresh.length, 0, "NEW golden-path options that are disabled or unusable: " +
+    r.fresh.map(k => k + " [" + Object.keys(r.found[k].how) + "] " + r.found[k].detail).join("; "));
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
