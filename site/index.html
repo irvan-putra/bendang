@@ -10340,7 +10340,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.146";
+const VERSION = "v1.3.147";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10853,35 +10853,48 @@ function gameBar() {
     const cls = claimList().filter(cl => !claimHeld(cl));
     if (cls.length) {
       const box = document.createElement("div");
-      box.style.cssText = "margin-top:6px;max-height:200px;overflow:auto";
+      box.style.cssText = "margin-top:6px";
       const hd = document.createElement("div");
       hd.style.cssText = "font-size:13px;font-weight:700";
       hd.textContent = "Claims (support " + Math.round(G.support) + " of " + CLAIM_THRESHOLD +
   "):";
       box.appendChild(hd);
+      // 8 Dec 2026: the button wording that was the same on every row is said once here, and
+      // each row carries two short icon buttons. Display only; the same actions and numbers.
+      const weak = G.support < CLAIM_THRESHOLD, poor = G.gold < CLAIM_COST;
+      const svg = d => "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" " +
+  "stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"width:14px;" +
+  "height:14px;vertical-align:-2px\"><path d=\"" + d + "\"/></svg>";
+      const iCase = svg("M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z");
+      const iPress = svg("M4 14V2.5M4 3h8l-2 2.5 2 2.5H4");
+      const key = document.createElement("div");
+      key.style.cssText = "font-size:12.5px;margin-top:3px;line-height:1.45";
+      key.innerHTML = iCase + " " + realText("Make the case: " +
+  (poor ? "needs " : "-") + CLAIM_COST +
+  " money" + (poor ? "" : ", +" + CLAIM_GAIN + " support") + ".") +
+  "<br>" + iPress + " " +
+  (weak ? "Press the claim: the people are not convinced yet (unrest, happiness, the course)." :
+  "Press the claim: needs strength at least the hold.");
+      box.appendChild(key);
       for (const cl of cls) {
         const row = document.createElement("div");
-        row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;" +
-  "margin-top:4px";
+        row.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:4px";
+        const short = G.str < claimHold(cl);
         const nm = document.createElement("span");
-        nm.style.cssText = "font-size:13px;flex:1;min-width:130px";
-        nm.textContent = cl.name + " (" + cl.realm + "), hold " + claimHold(cl);
+        nm.style.cssText = "font-size:13px;flex:1;min-width:0";
+        nm.textContent = cl.name + " (" + cl.realm + "), hold " + claimHold(cl) +
+  (!weak && short ? ", strength " + Math.round(G.str) + ": will stall" : "");
         row.appendChild(nm);
         const cb = document.createElement("button");
-        cb.type = "button";
-        if (G.gold < CLAIM_COST) { cb.disabled = true;
-  cb.textContent = realText("Make the case (needs " + CLAIM_COST + " money)"); }
-        else { cb.textContent = realText("Make the case (-" + CLAIM_COST + " money, +" +
-  CLAIM_GAIN + " support)");
-  cb.addEventListener("click", () => { G.exNote = claimCampaign(cl);
-  feel.pick(); gameBar(); }); }
+        cb.type = "button"; cb.innerHTML = iCase + " Case";
+        cb.setAttribute("aria-label", "Make the case for " + cl.name);
+        if (poor) cb.disabled = true;
+        else cb.addEventListener("click", () => { G.exNote = claimCampaign(cl);
+  feel.pick(); gameBar(); });
         row.appendChild(cb);
         const pb = document.createElement("button");
-        pb.type = "button";
-        const weak = G.support < CLAIM_THRESHOLD, short = G.str < claimHold(cl);
-        pb.textContent = "Press the claim" + (weak ? " (the people are not convinced: " +
-  "unrest, happiness, the course)" : short ? " (strength " + Math.round(G.str) +
-  " of " + claimHold(cl) + ": it will stall)" : "");
+        pb.type = "button"; pb.innerHTML = iPress + " Press";
+        pb.setAttribute("aria-label", "Press the claim on " + cl.name);
         pb.addEventListener("click", () => { G.exNote = claimPress(cl);
   feel.pick(); gameBar(); drawGame(); });
         row.appendChild(pb);
