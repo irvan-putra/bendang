@@ -554,6 +554,8 @@
       if (G && G.arr && !(typeof ANIMS !== "undefined" && ANIMS.length)) { const ap = G.arr.xy || (G.arr.hex != null ? HEXES[G.arr.hex] : null);
         const q = ap ? at3(ap) : null; if (q) veh(G.arr.veh, q); }
     } catch (e) {}
+    const pinBox = new Map(pins.map(([i, cx0, cy0]) => [i, [cx0 - 8, cy0 - 22, cx0 + 8, cy0 + 2]])),
+      cityBoxes = [...pinBox.values()];
     for (const [i, cx0, cy0] of pins) {
         const kc = (typeof KINGDOMS !== "undefined" && G && G.on && KINGDOMS[G.k]) ? KINGDOMS[G.k].color : "#6a2a8a";
         const cr = Math.max(4, Math.min(8, 1.3 * sc)), cy1 = cy0 - cr - 1;
@@ -564,9 +566,15 @@
           ctx[k ? "lineTo" : "moveTo"](cx0 + r * Math.cos(an), cy1 + r * Math.sin(an)); }
         ctx.closePath(); ctx.fill();
         if (S.span / S.zoom > 1500) continue;
+        // 8 Dec 2026: labels never touch. Try right, left, below, above; hide it if none is clear.
         ctx.font = "700 11px system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#fff";
-        ctx.strokeText(cityHex.get(i), cx0 + 8, cy0 - 4);
-        ctx.fillStyle = "#26332e"; ctx.fillText(cityHex.get(i), cx0 + 8, cy0 - 4);
+        const nm = cityHex.get(i) || "", w = ctx.measureText(nm).width;
+        const cand = [[cx0 + 8, cy0 - 4], [cx0 - 8 - w, cy0 - 4], [cx0 - w / 2, cy0 + 12], [cx0 - w / 2, cy0 - 2 * cr - 8]];
+        for (const [x, y] of cand) {
+          const b = [x - 2, y - 12, x + w + 2, y + 3];
+          if (cityBoxes.some(o => o !== pinBox.get(i) && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+          cityBoxes.push(b); ctx.strokeText(nm, x, y);
+          ctx.fillStyle = "#26332e"; ctx.fillText(nm, x, y); break; }
     }
     // 7 Dec 2026: what the flat map shows and this view lacked. Display only, same data and the
     // same fog rules as drawGame: named places, city sites not yet founded, rival realms, modern
@@ -575,7 +583,7 @@
       if (typeof G !== "undefined" && G && G.on) {
         const boxes = [];
         const kc = (typeof KINGDOMS !== "undefined" && KINGDOMS[G.k]) ? KINGDOMS[G.k] : null;
-        for (const [i, cx0, cy0] of pins) boxes.push([cx0 - 8, cy0 - 22, cx0 + 8 + 7 * (cityHex.get(i) || "").length, cy0 + 4]);
+        for (const b of cityBoxes) boxes.push(b);
         const fgOn = typeof fogActive === "function" && fogActive() && G.fog;
         const fgc = h => (fgOn && h >= 0) ? G.fog.charAt(h) : "2";
         const at = xy => { const [z] = zAt(xy[0], xy[1]); const q = prj(xy[0], xy[1], z); return onScr(q) ? q : null; };
