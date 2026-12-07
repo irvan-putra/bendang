@@ -10340,7 +10340,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.147";
+const VERSION = "v1.3.148";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10881,9 +10881,14 @@ function gameBar() {
         row.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:4px";
         const short = G.str < claimHold(cl);
         const nm = document.createElement("span");
-        nm.style.cssText = "font-size:13px;flex:1;min-width:0";
-        nm.textContent = cl.name + " (" + cl.realm + "), hold " + claimHold(cl) +
-  (!weak && short ? ", strength " + Math.round(G.str) + ": will stall" : "");
+        nm.style.cssText = "font-size:13px;flex:1;min-width:0;line-height:1.3";
+        const n1 = document.createElement("div"), n2 = document.createElement("div");
+        n1.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+        n1.textContent = cl.name + " (" + cl.realm + ")";
+        n2.textContent = "hold " + claimHold(cl) +
+  (!weak && short ? ", will stall" : "");
+        n2.style.cssText = "opacity:.8;white-space:nowrap";
+        nm.append(n1, n2);
         row.appendChild(nm);
         const cb = document.createElement("button");
         cb.type = "button"; cb.innerHTML = iCase + " Case";
