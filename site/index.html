@@ -3115,7 +3115,7 @@ const ELEV = [225,548,265,118,172,631,454,
 const TCLASS = ["Mountain", "Hills", "Tree cover (jungle, forest, gardens)",
    "Scrub", "Grassland (savanna)", "Cropland (dryland, upland)",
    "Urban", "Bare ground", "Wetland", "Mangrove",
-   "Coast and water", "Rice field (sawah)"];
+   "Coast and water", "Crop field (sawah, lowland)"];
 const TCOLOR = ["#8a7f73", "#b9a77a", "#2f7a45",
    "#8fae5c", "#d9cf7a", "#e3c35a", "#b4545a",
    "#d8c9b0", "#6fb3a0", "#2a8f7b", "#7fc4d8",
@@ -8839,7 +8839,7 @@ function paint() {
   "</span>").join("") +
       "<span style='width:100%'>Classes are rules over per-hex " +
   "samples: mountain = mean elevation 1,500 m or more, hills = " +
-  "600 m or more; otherwise the dominant land cover. Rice " +
+  "600 m or more; otherwise the dominant land cover. Crop " +
   "field = cropland below 100 m mean elevation (WorldCover has " +
   "no rice-field class, so this is a rule of thumb and " +
   "unverified; upland and dryland crops stay cropland). " +
@@ -10315,7 +10315,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.114";
+const VERSION = "v1.3.115";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
