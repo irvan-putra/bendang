@@ -9895,15 +9895,6 @@ function drawStart() {
   KINGDOMS.forEach((k, i) => {
     if (k.nostart) return;
     const x = HEXES[k.hex][0], y = HEXES[k.hex][1];
-    const hit = document.createElementNS(svgNS, "circle");
-    hit.setAttribute("cx", x); hit.setAttribute("cy", y); hit.setAttribute("r", r * 1.3);
-    hit.setAttribute("fill", "rgba(0,0,0,0)");
-    hit.style.pointerEvents = "all"; hit.style.cursor = "pointer";
-    const ttl = document.createElementNS(svgNS, "title");
-    ttl.textContent = "Play " + k.name + " (" + k.note + ")";
-    hit.appendChild(ttl);
-    hit.addEventListener("click", () => startGame(i));
-    startLayer.appendChild(hit);
     const dot = hexDot(x, y, r, k.color);
     dot.setAttribute("stroke", "#202b29"); dot.setAttribute("stroke-width", hw);
     startLayer.appendChild(dot);
@@ -10315,7 +10306,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.124";
+const VERSION = "v1.3.125";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10657,7 +10648,7 @@ function gameBar() {
   fillLegend();
   const bar = document.getElementById("gamebar");
   if (!G.on) {
-    bar.innerHTML = "<span class='gstat'>Tap a realm on the map, or its name below</span>";
+    bar.innerHTML = "<span class='gstat'>Choose a realm by its name below</span>";
     const tl = document.createElement("div");
     tl.style.cssText = "width:100%;flex:0 0 100%;margin-top:8px;font-size:13px;line-height:1.35";
     ["Pasai", "Kutai", "Srivijaya", "Pajajaran",
