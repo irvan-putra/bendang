@@ -740,6 +740,9 @@
   window.bendangView = {
     toFlat() { if (mode === "2d") setMode("25d"); S.zoom = S.span / 5100 * 0.9; draw(); },
     toGlobe() { if (mode === "2d") setMode("25d"); S.zoom = S.span / 5100 * 0.4; draw(); },
+    // the same refit the flat map does after a turn: hand the 3D view to the flat map's fit, take it back
+    refit(fn) { foldPan(); if (window.bendangPan) bendangPan.set(S.cx, S.cy, S.span / S.zoom); fn();
+      if (window.bendangPan) { const p = bendangPan.get(); S.cx = p[0]; S.cy = p[1]; S.span = p[2]; S.zoom = 1; S.ox = S.oy = 0; } },
     set: setMode, draw, state: S, mode: () => mode, nearest: () => nearest(S.tilt)};
   glyphUpdate(); sync();
 })();

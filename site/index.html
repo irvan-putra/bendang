@@ -8751,6 +8751,13 @@ svg.addEventListener("wheel",
    {passive: false});
 function cityHexes() {
   const a = [];
+  if (fogActive() && G.fog) {   // the opened part of the map counts too, as its four corners
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < HEXES.length; i++) if (G.fog.charAt(i) !== "0") {
+      const h = HEXES[i]; x0 = Math.min(x0, h[0]); x1 = Math.max(x1, h[0]);
+      y0 = Math.min(y0, h[1]); y1 = Math.max(y1, h[1]); }
+    if (x0 < 1e9) a.push([x0, y0], [x1, y1]);
+  }
   if (G.cities) for (const c of G.cities) if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
   if (G.cities && G.k != null) for (const c of G.cities) if (c.hex == null) {
     const st = KINGDOMS[G.k].sites[c.name];
@@ -10306,7 +10313,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.125";
+const VERSION = "v1.3.126";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10336,10 +10343,24 @@ Object.assign(UI, {
     drawGame(); gameBar();
   },
   afterSkip() {
-    try { (G.era && G.era !== "early") ? fitCities() : ensureVisible(); } catch (_) {}
+    refitView();
     drawGame(); gameBar();
   }
 });
+// One refit for all three views: the flat map fits itself,
+// the tilted views hand over to it and take it back.
+function refitView() {
+  const f = () => { try { (G.era && G.era !== "early") ? fitCities() : ensureVisible(); }
+    catch (_) {} };
+  if (window.bendangView && bendangView.mode() !== "2d" && !G.fic) bendangView.refit(f);
+  else f();
+}
+let fogFitVer = -1;
+function fogFit() {   // fog opened (new town, voyage, tech ring): refit
+  if (typeof fogVer === "undefined" || fogVer === fogFitVer) return;
+  fogFitVer = fogVer;
+  if (G.on && !G.fic && fogActive()) refitView();
+}
 function eraYear(n) { return n < 1 ? (1 - n) + " before common era" : n + " common era"; }
 function yearBand(y, s) {
   if (s === undefined) s = stepNow().step;
@@ -10643,6 +10664,7 @@ function yieldNote() {
   ", production " + pc(s.prod) + ", science +" + s.tech.toFixed(2) + " tech a turn. " + "</div>";
 }
 function gameBar() {
+  fogFit();
   worldSync();
   focusEffects();
   fillLegend();
