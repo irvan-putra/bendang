@@ -66,5 +66,14 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
         const sm = Math.min(rad[i], rad[j]) / 4;
         if (d === 0) { seam.touch++; link(i, j); } else if (d <= sm) { seam.sliver++; link(i, j); } else seam.wider++;
         if (lvl[i] + lvl[j] === 1) seam.pairs01++; else seam.pairs12++; } } }
-  return {n, n0, n1, n2, lat, lon, lvl, rad, nbr, T1, T2, seam, polyDist, offs};
+  // Drawn shape: the outline cut at the line half way to each neighbour (weighted by tile size), so
+  // drifted tiles never overlap. Cell shapes only; tile counts, centres and neighbour lists are unchanged.
+  function shape(i) { let P0 = offs(i).map(q => [q[0], q[1]]);
+    for (const j of nbr[i]) { const mid = (lat[i] + lat[j]) / 2 * R; let dl = lon[j] - lon[i]; dl = ((dl + 540) % 360) - 180;
+      const bx = dl * Math.cos(mid) * WT_KM, by = (lat[j] - lat[i]) * WT_KM, lim = (bx * bx + by * by + rad[i] * rad[i] - rad[j] * rad[j]) / 2, out = [];
+      for (let k = 0; k < P0.length; k++) { const a = P0[k], b = P0[(k + 1) % P0.length], fa = a[0] * bx + a[1] * by - lim, fb = b[0] * bx + b[1] * by - lim;
+        if (fa <= 0) out.push(a); if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) { const t = fa / (fa - fb); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); } }
+      P0 = out; if (P0.length < 3) break; }
+    return P0; }
+  return {n, n0, n1, n2, lat, lon, lvl, rad, nbr, T1, T2, seam, polyDist, offs, shape};
 }

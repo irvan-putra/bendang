@@ -44,6 +44,16 @@ function check(W) {
   size.sort((a, b) => b - a);
   add("land masses (connected pieces): reported", true, nc + " pieces; largest " + size.slice(0, 5).join(", ") + "; single tiles with no neighbour: " + iso.reduce((a, b) => a + b, 0) + " (12.5 km: " + iso[0] + ", 25 km: " + iso[1] + ", 50 km: " + iso[2] + ")");
   add("Indonesia hexes link to the world at a few places only", true, "12.5 km tiles touching a 25 km tile: " + W.seam.pairs01 + " candidate pairs");
+  // drawn shapes: no two linked tiles overlap (a point 3% in from each corner of one tile is never inside the other)
+  { let ov = 0, tested = 0;
+    const rel = (i, j) => { const mid = (W.lat[i] + W.lat[j]) / 2 * R; let dl = W.lon[j] - W.lon[i]; dl = ((dl + 540) % 360) - 180; return [dl * Math.cos(mid) * KM, (W.lat[j] - W.lat[i]) * KM]; };
+    const inside = (p, Q) => { for (let s = 0; s < Q.length; s++) { const a = Q[s], b = Q[(s + 1) % Q.length]; if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < 0) return false; } return true; };
+    for (let i = 0; i < W.n; i += 7) { const A = W.shape(i); if (A.length < 3) continue;
+      for (const j of W.nbr[i]) { const B = W.shape(j), [bx, by] = rel(i, j); if (B.length < 3) continue; tested++;
+        const Bi = B.map(q => [q[0] + bx, q[1] + by]);
+        const cx = A.reduce((a, q) => a + q[0], 0) / A.length, cy = A.reduce((a, q) => a + q[1], 0) / A.length;
+        for (const q of A) if (inside([cx + (q[0] - cx) * 0.97, cy + (q[1] - cy) * 0.97], Bi)) { ov++; break; } } }
+    add("drawn tile shapes never overlap a linked neighbour (every 7th tile)", ov === 0, ov + " overlapping of " + tested + " pairs"); }
   return {res, W, deg, size};
 }
 module.exports = {load, check};

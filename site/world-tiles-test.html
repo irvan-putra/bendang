@@ -30,7 +30,7 @@ document.getElementById('msg').textContent='Built '+W.n.toLocaleString()+' tiles
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),COL=['#7fbf6a','#d9b44a','#5c8fd6'];
 function draw(lon0,lat0,span){const w=Math.min(innerWidth-28,732),h=Math.round(w*1.0),dpr=Math.min(3,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
 const sx=w/span,sy=sx,cx=lon0,cy=lat0;const X=(lo)=>w/2+(lo-cx)*sx,Y=(la)=>h/2-(la-cy)*sy;
-const hex=(i)=>{const o=W.offs(i),cl=Math.cos(W.lat[i]*R),p=[];for(const q of o)p.push([X(W.lon[i]+q[0]/(KM*cl)),Y(W.lat[i]+q[1]/KM)]);return p};
+const hex=(i)=>{const o=W.shape(i),cl=Math.cos(W.lat[i]*R),p=[];for(const q of o)p.push([X(W.lon[i]+q[0]/(KM*cl)),Y(W.lat[i]+q[1]/KM)]);return p};
 let n=0;for(let i=0;i<W.n;i++){if(Math.abs(W.lon[i]-cx)>span/2+1||Math.abs(W.lat[i]-cy)>span/2+1)continue;n++;const p=hex(i);ctx.beginPath();p.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=COL[W.lvl[i]]+'55';ctx.fill();ctx.strokeStyle=COL[W.lvl[i]];ctx.lineWidth=.6;ctx.stroke();}
 ctx.lineWidth=.8;for(let i=0;i<W.n;i++){if(Math.abs(W.lon[i]-cx)>span/2||Math.abs(W.lat[i]-cy)>span/2)continue;for(const j of W.nbr[i]){if(j<i)continue;ctx.strokeStyle=W.lvl[i]!==W.lvl[j]?'#fff':'#ffffff55';ctx.lineWidth=W.lvl[i]!==W.lvl[j]?1.6:.5;ctx.beginPath();ctx.moveTo(X(W.lon[i]),Y(W.lat[i]));ctx.lineTo(X(W.lon[j]),Y(W.lat[j]));ctx.stroke();}}
 document.getElementById('cap').textContent=n.toLocaleString()+' tiles drawn. White thick lines: links between different sizes.';}
