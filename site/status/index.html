@@ -60,10 +60,6 @@
         background: #fff;
         font-size: 14px;
       }
-      table.wrap th,
-      table.wrap td {
-        white-space: normal;
-      }
       th,
       td {
         border: 1px solid #e0e0e0;
@@ -89,6 +85,10 @@
         background: #fff;
         font-weight: 500;
         z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
       }
       thead th:first-child {
         z-index: 3;
@@ -218,6 +218,17 @@
       .ctlrow .moredetails {
         margin-top: 0;
       }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
       .ctlrow .viewsel {
         margin-top: 0;
       }
@@ -252,17 +263,6 @@
       .lens:focus-visible {
         outline: 3px solid #156c60;
         outline-offset: 2px;
-      }
-      .viewsel {
-        margin-top: 12px;
-        font: inherit;
-        font-size: 15px;
-        padding: 8px 16px;
-        border-radius: 999px;
-        border: 1px solid #156c60;
-        background: #156c60;
-        color: #fffdf8;
-        cursor: pointer;
       }
       .viewsel:focus-visible {
         outline: 3px solid #156c60;
@@ -306,6 +306,16 @@
           sans-serif;
         cursor: pointer;
         padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
       }
       .zoomctl button:focus-visible {
         outline: 3px solid #156c60;
@@ -401,11 +411,6 @@
         color: #202b29;
         pointer-events: none;
       }
-      body.playing .gamebar {
-        font-size: 12.5px;
-        padding: 8px 10px;
-        gap: 6px;
-      }
       .gamebar {
         margin: 0 0 12px;
         padding: 10px 12px;
@@ -418,15 +423,10 @@
         flex-wrap: wrap;
         align-items: center;
       }
-      .gamebar button {
-        font: inherit;
-        font-size: 13px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        border: 1px solid #156c60;
-        background: #fffdf8;
-        color: #156c60;
-        cursor: pointer;
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
       }
       .gamebar button.primary {
         background: #156c60;
@@ -531,6 +531,15 @@
       </p>
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
+        <li>
+          <b>v1.3.208</b> (8 Dec 2026). Checks: the 19 CSS rule-order notes are fixed and the rule
+          is back on (stylelint no-descending-specificity, now 0 findings): rules moved ahead of the
+          more specific ones they were after, one selector list reordered. The game page (plain,
+          playing, embedded, and a started Srivijaya game, with and without embed), Details and
+          Status (plain, playing, embedded) were compared to the previous commit as 411px
+          screenshots: identical. Hover and focus states were not screenshotted. Prettier now also
+          covers the 17 phone-bench pages. Game unchanged.
+        </li>
         <li>
           <b>v1.3.207</b> (8 Dec 2026). Five more checks run in Code checks, each measured on the
           real repo first. HTML (html-validate 11.27.0): the style-opinion rules for inline styles,

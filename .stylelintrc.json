@@ -1,5 +1,4 @@
 {
   "extends": ["stylelint-config-recommended"],
-  "rules": { "no-descending-specificity": null },
   "overrides": [{ "files": ["**/*.html"], "customSyntax": "postcss-html" }]
 }

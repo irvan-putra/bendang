@@ -262,6 +262,16 @@
         padding: 5px 8px;
         white-space: nowrap;
       }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
       .zoomctl button:focus-visible {
         outline: 3px solid #156c60;
         outline-offset: 2px;
@@ -370,11 +380,6 @@
         color: #202b29;
         pointer-events: none;
       }
-      body.playing .gamebar {
-        font-size: 12.5px;
-        padding: 8px 10px;
-        gap: 6px;
-      }
       .gamebar {
         margin: 0 0 12px;
         padding: 10px 12px;
@@ -387,15 +392,10 @@
         flex-wrap: wrap;
         align-items: center;
       }
-      .gamebar button {
-        font: inherit;
-        font-size: 13px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        border: 1px solid #156c60;
-        background: #fffdf8;
-        color: #156c60;
-        cursor: pointer;
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
       }
       .gamebar button.primary {
         background: #156c60;
@@ -456,6 +456,14 @@
         max-width: 320px;
         color: #202b29;
       }
+      body.embed .gamebar,
+      body.embed #maptop,
+      body.embed .panel,
+      body.embed .lenses,
+      body.embed .maphint,
+      body.embed main > p {
+        display: none;
+      }
       dialog#savedlg p {
         margin: 0 0 10px;
         font-size: 14px;
@@ -483,14 +491,6 @@
       }
       body.embed main {
         padding: 0;
-      }
-      body.embed .gamebar,
-      body.embed #maptop,
-      body.embed .panel,
-      body.embed .lenses,
-      body.embed .maphint,
-      body.embed main > p {
-        display: none;
       }
       body.embed .mapbox #map {
         margin: 0;
@@ -542,8 +542,8 @@
       body.playing main {
         padding-top: 4px !important;
       }
-      body:not(.playing) #statstrip,
-      #statstrip:empty {
+      #statstrip:empty,
+      body:not(.playing) #statstrip {
         display: none !important;
       }
       body.playing #statstrip {
@@ -574,15 +574,15 @@
         body:not(.embed) #fixtop #maptop {
           margin: 0 0 6px;
         }
+        body:not(.embed) .mapbox #map {
+          height: 34vh !important;
+          aspect-ratio: auto;
+        }
         body:not(.embed) .mapbox #fixtop #map {
           margin: 0;
         }
         body:not(.embed) #fixtop #statstrip {
           margin: 0 8px 6px;
-        }
-        body:not(.embed) .mapbox #map {
-          height: 34vh !important;
-          aspect-ratio: auto;
         }
       }
       @media (max-width: 650px) and (min-height: 520px) and (max-height: 700px) {

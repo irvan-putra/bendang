@@ -1,5 +1,4 @@
 node_modules/
 coverage/
 site/_*
-site/bench/
 package-lock.json
