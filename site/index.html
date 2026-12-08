@@ -10385,7 +10385,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.163";
+const VERSION = "v1.3.164";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10744,7 +10744,9 @@ function gameBar() {
   fillLegend();
   const bar = document.getElementById("gamebar");
   if (!G.on) {
-    bar.innerHTML = "<span class='gstat'>Choose a realm by its name below</span>";
+    bar.innerHTML = (oldSaveDropped ? "<span class='gstat'>This version starts a new game. " +
+      "Your old game can't continue here.</span> " : "") +
+      "<span class='gstat'>Choose a realm by its name below</span>";
     const tl = document.createElement("div");
     tl.style.cssText = "width:100%;flex:0 0 100%;margin-top:8px;font-size:13px;line-height:1.35";
     ["Pasai", "Kutai", "Srivijaya", "Pajajaran",
@@ -11068,6 +11070,7 @@ function openSlots(mode) {
     if (mode === "load" && !info) b.disabled = true;
     b.addEventListener("click", () => {
       if (mode === "save") {
+        G.sv = SAVE_FORMAT;
         try {
           localStorage.setItem(slotKey(n),
    JSON.stringify({when: new Date().toLocaleString("en-GB",
@@ -11112,7 +11115,9 @@ loadInput.addEventListener("change", () => {
   r.onload = () => {
     try {
       const s = JSON.parse(r.result);
-      if (s && s.on && KINGDOMS[s.k] && Array.isArray(s.cities) && s.cities.length) {
+      if (s && s.on && s.sv !== SAVE_FORMAT) {
+        G.note = "That file is from an older version and cannot be loaded."; gameBar();
+      } else if (s && s.on && KINGDOMS[s.k] && Array.isArray(s.cities) && s.cities.length) {
         Object.assign(G, s); normalizeG();
         view = "terrain"; applyView();
         document.body.classList.add("playing");
@@ -11135,6 +11140,7 @@ document.querySelectorAll(".moredetails").forEach(d => {
    "Hide legend");
   d.addEventListener("toggle", () => { sum.textContent = d.open ? opened : closed; });
 });
+if (!EMBED) dropOldSaves();
 if (!EMBED) try {
   const sv = JSON.parse(localStorage.getItem("bendang-save") || "null");
   if (sv && sv.on && KINGDOMS[sv.k]) {

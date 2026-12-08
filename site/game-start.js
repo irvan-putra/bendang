@@ -40,7 +40,19 @@ function startGame(i) {
   for (const c of G.cities) if (c.hex != null) fogTown(c.hex);
   UI.started();
 }
+// Save format (stage C Part 5, 8 Dec 2026): the game reads the world tiles, so a save made by an
+// older version is not kept. Raise the number whenever a save can no longer be read.
+const SAVE_FORMAT = 2;
+let oldSaveDropped = false;
+function dropOldSaves() {
+  try {
+    const old = k => { const s = JSON.parse(localStorage.getItem(k) || "null"); return !!s && (s.state || s).sv !== SAVE_FORMAT; };
+    for (const k of ["bendang-save", "bendang-slot-1", "bendang-slot-2", "bendang-slot-3"])
+      if (old(k)) { localStorage.removeItem(k); oldSaveDropped = true; }
+  } catch (_) {}
+}
 function saveGame() {
+  G.sv = SAVE_FORMAT;
   try { if (G.on) localStorage.setItem("bendang-save", JSON.stringify(G)); } catch (_) {}
 }
 function endGame() {

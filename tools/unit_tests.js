@@ -197,6 +197,13 @@ t("sea crossings: land pieces and gaps are measured, every gap is 0 to 400 km (s
   assert.ok(r.size.length > 50 && r.pairs.length > 100);
   assert.ok(r.pairs.every(p => p.gap >= 0 && p.gap <= 400 && p.a !== p.b));
 });
+t("saves: a save without the current format number is dropped, a current one is kept (site/game-start.js)", () => {
+  const {load} = require("./core_sim.js"), vm = require("vm"), c = load(1);
+  const r = vm.runInContext("(() => { const st = {}; localStorage = {getItem: k => st[k] === undefined ? null : st[k], setItem: (k, v) => { st[k] = v; }, removeItem: k => { delete st[k]; }};" +
+    "st['bendang-save'] = JSON.stringify({on: true, k: 0}); st['bendang-slot-1'] = JSON.stringify({when: 'x', state: {on: true, sv: SAVE_FORMAT}});" +
+    "dropOldSaves(); return [st['bendang-save'] === undefined, st['bendang-slot-1'] !== undefined, oldSaveDropped]; })()", c);
+  assert.strictEqual(JSON.stringify(r), "[true,true,true]");
+});
 // Fails while any documented (golden-border) option is disabled or unusable. tools/golden_known.json
 // is only the expected list shown in the failure, not an exemption. The Pages deploy runs the unit
 // tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check (.github/workflows/golden-path.yml).
