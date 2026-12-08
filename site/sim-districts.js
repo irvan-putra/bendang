@@ -19,7 +19,7 @@ const ORD = ["", "second ", "third ", "fourth ", "fifth ", "sixth ", "seventh ",
 // status: Kaji bendang/wonder-landmarks-review. fo: built by a foreign power, so not told in
 // the fictional era. The Magelang and Yogyakarta area: the player picks the settlement and the
 // name then stays there for the game.
-const AREA = ["Medang", "Poh Pitu", "Tamwlang", "Wwatan"];
+const AREA = ["Medang", "Poh Pitu", "Tamwlang", "Wwatan", "Kota Gede"];
 const LANDMARKS = [
   {id: "borobudur", n: "Borobudur", at: AREA}, {id: "prambanan", n: "Prambanan", at: AREA},
   {id: "yupa", n: "the Yupa stones", at: ["Muara Kaman"]},
