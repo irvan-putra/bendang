@@ -12,6 +12,7 @@ import pytest
 TOOLS = Path(__file__).resolve().parent.parent / "tools"
 sys.path.insert(0, str(TOOLS))
 spec = importlib.util.spec_from_file_location("size_budget", TOOLS / "size_budget.py")
+assert spec is not None and spec.loader is not None
 sb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sb)
 

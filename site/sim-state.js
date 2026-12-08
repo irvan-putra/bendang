@@ -115,6 +115,7 @@ function normalizeG() {
   if (G.war === undefined) G.war = null;
   if (typeof G.warTurns !== "number") G.warTurns = 0;
   if (typeof G.support !== "number") G.support = 40;
+  loadSavedStrings(G);
 }
 const STAT_NAME = {
   happy: "happy",
@@ -173,18 +174,12 @@ function softSuffix(o) {
 }
 // What the realm brings into a new age: the numbers are shown; food and tech convert into a
 // small start bonus (design setting, Details).
-function inherit(kind) {
-  G.inh = G.inh || {};
-  if (G.inh[kind]) return "";
-  G.inh[kind] = 1;
-  const g = Math.round(G.gold),
-    f = Math.round(G.food),
-    t = Math.round(G.tech),
-    st = Math.round(G.str);
+// The numbers behind the last inheritance line that fired, so the one place that keeps the
+// line (G.inhNow) can store them instead of the text (8 Dec 2026).
+let INH_LAST = null;
+function inheritText(g, f, t, st) {
   const hb = Math.min(3, Math.floor(f / 10)),
     mb = Math.min(3, Math.floor(t / 10));
-  G.happy = Math.min(100, G.happy + hb);
-  G.gold += mb;
   return (
     "Inheritance: Treasury " +
     g +
@@ -201,6 +196,21 @@ function inherit(kind) {
     " money at the start of this age."
   );
 }
+function inherit(kind) {
+  G.inh = G.inh || {};
+  if (G.inh[kind]) return "";
+  G.inh[kind] = 1;
+  const g = Math.round(G.gold),
+    f = Math.round(G.food),
+    t = Math.round(G.tech),
+    st = Math.round(G.str);
+  INH_LAST = [g, f, t, st];
+  const hb = Math.min(3, Math.floor(f / 10)),
+    mb = Math.min(3, Math.floor(t / 10));
+  G.happy = Math.min(100, G.happy + hb);
+  G.gold += mb;
+  return inheritText(g, f, t, st);
+}
 function resolveWar(win) {
   G.era = win ? "modern" : "colonial";
   G.war = null;
@@ -211,6 +221,8 @@ function resolveWar(win) {
     if (!G.boons.includes("Merdeka")) G.boons.push("Merdeka");
     G.happy = Math.min(100, G.happy + 20);
     G.inhNow = inherit("modern");
+    if (G.inhNow) G.inhSnap = INH_LAST.slice();
+    else delete G.inhSnap;
   } else {
     G.pressure = 40;
     G.unrest = Math.min(100, G.unrest + 20);

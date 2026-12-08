@@ -528,3 +528,114 @@ function fmtPop(pop) {
 // settlement.
 const START_STOCK_PER_TOWN = 20;
 // Early-era upkeep per head (design setting, Details).
+
+// Saved games store table text as ids, not strings (8 Dec 2026): history lines, voyage and
+// site names, city names and the inheritance line are rebuilt from the tables on load, so a
+// save holds only numbers and ids. A text that is not in the tables is kept as it is.
+let TEXT_IDS = null;
+function textIds() {
+  if (TEXT_IDS) return TEXT_IDS;
+  const toId = new Map(),
+    toText = new Map(),
+    add = (t) => {
+      if (typeof t !== "string" || !t || toId.has(t)) return;
+      toId.set(t, "t" + toText.size);
+      toText.set("t" + toText.size, t);
+    };
+  for (const n of EXT_NOTES) add(n[1]);
+  for (const s of SHOCKS) add(s[1]);
+  for (const w of FOCUS) for (const n of w.notes) add(n[1]);
+  for (const K of KINGDOMS) {
+    add(K.name);
+    for (const n of K.notes || []) add(n[1]);
+    for (const name of Object.keys(K.sites || {})) add(name);
+    for (const L of K.late || []) add(L.name);
+  }
+  for (const list of Object.values(VOYAGES)) for (const v of list) add(v.name);
+  TEXT_IDS = { toId, toText };
+  return TEXT_IDS;
+}
+function textToId(t) {
+  return textIds().toId.get(t) || t;
+}
+function idToText(t) {
+  return textIds().toText.get(t) || t;
+}
+// The diary holds six line shapes; each is stored as a tuple of a template key, name ids
+// and numbers, and rebuilt with the same words on load.
+const DLOG_RX = [
+  [/^A decision off the documented course$/, () => ["d"]],
+  [/^A holding with no documented tie: (.*)$/, (m) => ["h", textToId(m[1])]],
+  [
+    /^(.*) founded in (-?\d+), long before its first written mention \((\d+)\)$/,
+    (m) => ["f", textToId(m[1]), +m[2], +m[3]],
+  ],
+  [
+    /^(.*) founded in (-?\d+), long after the realm's documented end \((\d+)\)$/,
+    (m) => ["l", textToId(m[1]), +m[2], +m[3]],
+  ],
+  [/^A hypothesized voyage: (.*)$/, (m) => ["v", textToId(m[1])]],
+  [/^The realm held together past its documented end: (.*)$/, (m) => ["e", textToId(m[1])]],
+];
+function dlogToId(line) {
+  for (const [rx, f] of DLOG_RX) {
+    const m = rx.exec(line);
+    if (!m) continue;
+    const tuple = f(m);
+    if (tuple.every((x) => typeof x !== "string" || x.length <= 2 || x[0] === "t")) return tuple;
+    return line; // a name the tables do not know: keep the whole line
+  }
+  return line;
+}
+function dlogToText(x) {
+  if (!Array.isArray(x)) return x;
+  const k = x[0];
+  if (k === "d") return "A decision off the documented course";
+  if (k === "h") return "A holding with no documented tie: " + idToText(x[1]);
+  if (k === "f")
+    return (
+      idToText(x[1]) +
+      " founded in " +
+      x[2] +
+      ", long before its first written mention (" +
+      x[3] +
+      ")"
+    );
+  if (k === "l")
+    return (
+      idToText(x[1]) +
+      " founded in " +
+      x[2] +
+      ", long after the realm's documented end (" +
+      x[3] +
+      ")"
+    );
+  if (k === "v") return "A hypothesized voyage: " + idToText(x[1]);
+  if (k === "e") return "The realm held together past its documented end: " + idToText(x[1]);
+  return x.join(" ");
+}
+// The state as it goes into a save: table text as ids, transient notes left out.
+function saveStateFor(G) {
+  const out = Object.assign({}, G);
+  out.seen = (G.seen || []).map(textToId);
+  out.dlog = (G.dlog || []).map(dlogToId);
+  if (out.exp && out.exp.name)
+    out.exp = Object.assign({}, out.exp, { name: textToId(out.exp.name) });
+  if (out.lastCall) out.lastCall = textToId(out.lastCall);
+  out.cities = (G.cities || []).map((c) => Object.assign({}, c, { name: textToId(c.name) }));
+  if (G.inhSnap) delete out.inhNow;
+  delete out.exNote;
+  delete out.note;
+  return out;
+}
+// And back into memory on load (normalizeG calls this).
+function loadSavedStrings(G) {
+  if (Array.isArray(G.seen)) G.seen = G.seen.map(idToText);
+  if (Array.isArray(G.dlog)) G.dlog = G.dlog.map(dlogToText);
+  if (G.exp && G.exp.name) G.exp.name = idToText(G.exp.name);
+  if (G.lastCall) G.lastCall = idToText(G.lastCall);
+  if (Array.isArray(G.cities)) for (const c of G.cities) c.name = idToText(c.name);
+  if (G.inhSnap) G.inhNow = inheritText(G.inhSnap[0], G.inhSnap[1], G.inhSnap[2], G.inhSnap[3]);
+  if (typeof G.exNote !== "string") G.exNote = "";
+  if (typeof G.note !== "string") G.note = "";
+}

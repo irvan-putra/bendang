@@ -134,8 +134,8 @@
       "gzip": 238
     },
     "sim-state.js": {
-      "raw": 9258,
-      "gzip": 3773
+      "raw": 9750,
+      "gzip": 3946
     },
     "sim-routes.js": {
       "raw": 20650,
@@ -154,16 +154,16 @@
       "gzip": 3608
     },
     "sim-time.js": {
-      "raw": 19130,
-      "gzip": 6935
+      "raw": 23512,
+      "gzip": 8366
     },
     "save-text.js": {
       "raw": 1491,
       "gzip": 785
     },
     "game-start.js": {
-      "raw": 6899,
-      "gzip": 2868
+      "raw": 7083,
+      "gzip": 2942
     },
     "game-turn.js": {
       "raw": 11495,
@@ -222,12 +222,12 @@
       "gzip": 169777
     },
     "page.js": {
-      "raw": 178231,
-      "gzip": 58613
+      "raw": 178275,
+      "gzip": 58623
     }
   },
   "total": {
-    "raw": 1637062,
-    "gzip": 463250
+    "raw": 1642163,
+    "gzip": 464938
   }
 }

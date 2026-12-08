@@ -106,7 +106,9 @@ function startGame(i) {
 // older version is not kept. Raise the number whenever a save can no longer be read.
 // 3 (8 Dec 2026): saves are indented JSON with long strings in pieces (site/save-text.js); saves
 // from format 2 are not read and are dropped.
-const SAVE_FORMAT = 3;
+// 4 (8 Dec 2026): table text in a save is stored as ids and rebuilt from the tables on load
+// (site/sim-time.js); format 3 saves are not read and are dropped.
+const SAVE_FORMAT = 4;
 let oldSaveDropped = false;
 function dropOldSaves() {
   try {
@@ -124,7 +126,7 @@ function dropOldSaves() {
 function saveGame() {
   G.sv = SAVE_FORMAT;
   try {
-    if (G.on) localStorage.setItem("bendang-save", saveText(G));
+    if (G.on) localStorage.setItem("bendang-save", saveText(saveStateFor(G)));
   } catch (_) {}
 }
 function endGame() {

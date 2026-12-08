@@ -507,5 +507,167 @@ if (!process.env.SKIP_GOLDEN_WALK)
         ". Full list: node tools/golden_gate_check.js",
     );
   });
+t("save ids: every table text has an id and decodes back to itself", () => {
+  const bad = JSON.parse(
+    JSON.stringify(
+      run(`(function () {
+    const out = [];
+    const check = (t) => {
+      if (idToText(textToId(t)) !== t) out.push(t);
+      if (!/^t\\d+$/.test(textToId(t))) out.push("no id: " + t);
+    };
+    for (const n of EXT_NOTES) check(n[1]);
+    for (const s of SHOCKS) check(s[1]);
+    for (const w of FOCUS) for (const n of w.notes) check(n[1]);
+    for (const K of KINGDOMS) {
+      check(K.name);
+      for (const n of K.notes || []) check(n[1]);
+      for (const name of Object.keys(K.sites || {})) check(name);
+      for (const L of K.late || []) check(L.name);
+    }
+    for (const list of Object.values(VOYAGES)) for (const v of list) check(v.name);
+    return out;
+  })()`),
+    ),
+  );
+  assert.deepStrictEqual(bad, []);
+});
+t("save ids: state strings encode to ids and decode to the same content", () => {
+  const r = JSON.parse(
+    JSON.stringify(
+      run(`(function () {
+    const site = Object.keys(KINGDOMS[0].sites)[0],
+      voy = VOYAGES[Object.keys(VOYAGES)[0]][0].name;
+    const G2 = {
+      seen: [EXT_NOTES[0][1], "a line of free text"],
+      dlog: [
+        "A decision off the documented course",
+        "A holding with no documented tie: " + site,
+        site + " founded in 100, long before its first written mention (1290)",
+        site + " founded in 1900, long after the realm's documented end (1524)",
+        "A hypothesized voyage: " + voy,
+        "The realm held together past its documented end: " + KINGDOMS[0].name,
+        "a diary line in free words",
+      ],
+      cities: [{ hex: 1, name: site, pop: 2 }],
+      exp: { name: voy, t0: 1 },
+      lastCall: site,
+      inhSnap: [77, 27, 62, 35],
+      inhNow: inheritText(77, 27, 62, 35),
+      note: "transient note",
+      exNote: "transient extra",
+      gold: 5,
+    };
+    const saved = JSON.parse(JSON.stringify(saveStateFor(G2)));
+    const shape = {
+      seenId: /^t\\d+$/.test(saved.seen[0]),
+      seenFree: saved.seen[1],
+      d: saved.dlog[0],
+      h: saved.dlog[1],
+      f: saved.dlog[2],
+      l: saved.dlog[3],
+      v: saved.dlog[4],
+      e: saved.dlog[5],
+      free: saved.dlog[6],
+      cityName: saved.cities[0].name,
+      expName: saved.exp.name,
+      lastCall: saved.lastCall,
+      dropped:
+        !("note" in saved) && !("exNote" in saved) && !("inhNow" in saved) &&
+        "inhSnap" in saved,
+    };
+    loadSavedStrings(saved);
+    const back = {
+      seen: saved.seen,
+      dlog: saved.dlog,
+      cities: saved.cities,
+      exp: saved.exp,
+      lastCall: saved.lastCall,
+      inhNow: saved.inhNow,
+      note: saved.note,
+      exNote: saved.exNote,
+    };
+    return { shape, back, want: G2 };
+  })()`),
+    ),
+  );
+  assert.ok(r.shape.seenId, "seen text became an id");
+  assert.strictEqual(r.shape.seenFree, "a line of free text");
+  assert.deepStrictEqual(r.shape.d, ["d"]);
+  assert.strictEqual(r.shape.h[0], "h");
+  assert.ok(/^t\d+$/.test(r.shape.h[1]));
+  assert.deepStrictEqual(r.shape.f.slice(0, 1), ["f"]);
+  assert.deepStrictEqual(r.shape.f.slice(2), [100, 1290]);
+  assert.deepStrictEqual(r.shape.l.slice(2), [1900, 1524]);
+  assert.strictEqual(r.shape.v[0], "v");
+  assert.strictEqual(r.shape.e[0], "e");
+  assert.strictEqual(r.shape.free, "a diary line in free words");
+  assert.ok(/^t\d+$/.test(r.shape.cityName) && /^t\d+$/.test(r.shape.expName));
+  assert.ok(/^t\d+$/.test(r.shape.lastCall));
+  assert.ok(r.shape.dropped, "transient notes and inhNow left out, inhSnap kept");
+  assert.deepStrictEqual(r.back.seen, r.want.seen);
+  assert.deepStrictEqual(r.back.dlog, r.want.dlog);
+  assert.deepStrictEqual(r.back.cities, r.want.cities);
+  assert.deepStrictEqual(r.back.exp, r.want.exp);
+  assert.strictEqual(r.back.lastCall, r.want.lastCall);
+  assert.strictEqual(r.back.inhNow, r.want.inhNow);
+  assert.strictEqual(r.back.note, "");
+  assert.strictEqual(r.back.exNote, "");
+});
+t("save ids: names the tables do not know stay as whole text", () => {
+  const r = JSON.parse(
+    JSON.stringify(
+      run(`(function () {
+    const line = "A holding with no documented tie: Nowhere At All";
+    const saved = saveStateFor({ seen: ["Nowhere At All"], dlog: [line], cities: [] });
+    const out = { seen: saved.seen[0], line: saved.dlog[0], noInh: !("inhNow" in saved) };
+    const G2 = { dlog: [["unknown shape", 1], "plain"], seen: [], cities: [] };
+    loadSavedStrings(G2);
+    out.unknown = G2.dlog[0];
+    out.plain = G2.dlog[1];
+    const kept = saveStateFor({ inhNow: "kept when there is no snap", seen: [], dlog: [] });
+    out.inhKept = kept.inhNow;
+    loadSavedStrings(kept);
+    out.inhAfterLoad = kept.inhNow;
+    return out;
+  })()`),
+    ),
+  );
+  assert.strictEqual(r.seen, "Nowhere At All");
+  assert.strictEqual(r.line, "A holding with no documented tie: Nowhere At All");
+  assert.strictEqual(r.unknown, "unknown shape 1");
+  assert.strictEqual(r.plain, "plain");
+  assert.strictEqual(r.inhKept, "kept when there is no snap");
+  assert.strictEqual(r.inhAfterLoad, "kept when there is no snap");
+});
+t("save ids: a won war stores the inheritance numbers, a repeat stores nothing", () => {
+  const r = JSON.parse(
+    JSON.stringify(
+      run(`(function () {
+    const bak = JSON.parse(JSON.stringify(G));
+    G.war = { x: 1 };
+    G.gold = 70;
+    G.food = 21;
+    G.tech = 33;
+    G.str = 12;
+    G.inh = {};
+    G.happy = 50;
+    resolveWar(true);
+    const first = { inhNow: G.inhNow, inhSnap: G.inhSnap, era: G.era, happy: G.happy };
+    resolveWar(true); // the inheritance already fired once: no line, no stored numbers
+    const second = { inhNow: G.inhNow, hasSnap: "inhSnap" in G };
+    for (const k of Object.keys(G)) delete G[k];
+    Object.assign(G, bak);
+    return { first, second, text: inheritText(70, 21, 33, 12) };
+  })()`),
+    ),
+  );
+  assert.strictEqual(r.first.era, "modern");
+  assert.deepStrictEqual(r.first.inhSnap, [70, 21, 33, 12]);
+  assert.strictEqual(r.first.inhNow, r.text);
+  assert.strictEqual(r.first.happy, 50 + 20 + 2);
+  assert.strictEqual(r.second.inhNow, "");
+  assert.strictEqual(r.second.hasSnap, false);
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

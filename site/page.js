@@ -2610,7 +2610,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.227";
+const VERSION = "v1.3.228";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3639,7 +3639,7 @@ document.getElementById("zend").addEventListener("click", endGame);
 }
 function downloadSave() {
   saveGame();
-  const blob = new Blob([saveText(G)], { type: "application/json" });
+  const blob = new Blob([saveText(saveStateFor(G))], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download =
@@ -3703,7 +3703,7 @@ function openSlots(mode) {
                 hour: "2-digit",
                 minute: "2-digit",
               }),
-              state: G,
+              state: saveStateFor(G),
             }),
           );
           G.note = "Saved to slot " + n + ".";
@@ -3860,7 +3860,7 @@ function diagnostics() {
     userAgent: navigator.userAgent,
     // Full game state: the same object the save stores. To reproduce a page, put this value
     // in localStorage "bendang-save" (as JSON text) and reload.
-    state: G.on ? JSON.parse(JSON.stringify(G)) : null,
+    state: G.on ? JSON.parse(JSON.stringify(saveStateFor(G))) : null,
     screen: (() => {
       const t = (id) => {
         const e = document.getElementById(id);

@@ -6,33 +6,33 @@
   "cities": [
     {
       "hex": 2566,
-      "name": "Muara Kaman",
+      "name": "t70",
       "pop": 5.25,
       "cls": "i"
     },
     {
       "hex": 2658,
-      "name": "Kutai Lama",
+      "name": "t71",
       "pop": 5.25
     },
     {
       "hex": 2628,
-      "name": "Pemarangan",
+      "name": "t72",
       "pop": 5.25
     },
     {
       "hex": 2687,
-      "name": "Samarenda",
+      "name": "t74",
       "pop": 5.25
     },
     {
       "hex": 2627,
-      "name": "Tepian Pandan",
+      "name": "t73",
       "pop": 5.25
     },
     {
       "hex": 2686,
-      "name": "Muara Badak",
+      "name": "t75",
       "pop": 5.25
     }
   ],
@@ -62,13 +62,6 @@
   },
   "lastEv": 288,
   "pending": null,
-  "note": {
-    "$s": [
-      "The coast watch is strengthened (-2 money, +1 tech, +1 ",
-      "Depots). The people will carry this memory."
-    ]
-  },
-  "exNote": "",
   "arr": null,
   "seatN": null,
   "docDone": [],
@@ -93,7 +86,6 @@
     "colonial": 1,
     "modern": 1
   },
-  "inhNow": "",
   "alt": true,
   "side": false,
   "sideDone": false,
@@ -104,46 +96,94 @@
   "drift": 98.5,
   "dpeak": 100,
   "dlog": [
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    {
-      "$s": [
-        "Kutai Lama founded in 612, long before its first written ",
-        "mention (1300)"
-      ]
-    },
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    {
-      "$s": [
-        "Pemarangan founded in 733, long before its first written ",
-        "mention (1300)"
-      ]
-    },
-    "Samarenda founded in 743, long before its first written mention (1668)",
-    {
-      "$s": [
-        "Tepian Pandan founded in 753, long before its first written ",
-        "mention (1782)"
-      ]
-    },
-    {
-      "$s": [
-        "Muara Badak founded in 763, long before its first written ",
-        "mention (1806)"
-      ]
-    },
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A hypothesized voyage: a long voyage north toward Luzon",
-    "A decision off the documented course",
-    "A decision off the documented course"
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "f",
+      "t71",
+      612,
+      1300
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "f",
+      "t72",
+      733,
+      1300
+    ],
+    [
+      "f",
+      "t74",
+      743,
+      1668
+    ],
+    [
+      "f",
+      "t73",
+      753,
+      1782
+    ],
+    [
+      "f",
+      "t75",
+      763,
+      1806
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "v",
+      "t194"
+    ],
+    [
+      "d"
+    ],
+    [
+      "d"
+    ]
   ],
   "hid": {
     "grievance": 10.066666666666698,
@@ -151,201 +191,32 @@
   },
   "zoom": false,
   "seen": [
-    {
-      "$s": [
-        "1257: the Samalas eruption on Lombok, one of the largest ",
-        "eruptions of the last millennium, buries fields under ash; ",
-        "harvests fail across the region."
-      ]
-    },
-    {
-      "$s": [
-        "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands ",
-        "die on Sumbawa, Lombok and Bali, and many more in the ",
-        "famine that follows; the next year is the year without a ",
-        "summer."
-      ]
-    },
-    {
-      "$s": [
-        "14 May 1860: Multatuli, the pen name of Eduard Douwes ",
-        "Dekker, publishes Max Havelaar, a novel denouncing colonial ",
-        "abuses in the Indies, drawn from his service as Assistant ",
-        "Resident of Lebak; read across Europe, it feeds the ",
-        "critique of colonial rule that leads to the Ethical Policy."
-      ]
-    },
-    {
-      "$s": [
-        "27 Aug 1883: Krakatau tears itself apart in the Sunda ",
-        "Strait; its tsunamis take more than 36,000 lives along the ",
-        "coasts."
-      ]
-    },
-    {
-      "$s": [
-        "17 Sep 1901: Queen Wilhelmina declares the Ethical Policy: ",
-        "the Netherlands accepts a moral obligation to the people of ",
-        "the Indies, promising irrigation, transmigration and ",
-        "education."
-      ]
-    },
-    {
-      "$s": [
-        "1907: Cut Nyak Dien, who led the Acehnese resistance after ",
-        "Teuku Umar's fall, arrives in exile at Sumedang in West ",
-        "Java; there, her identity hidden, she teaches the Quran ",
-        "until her death in 1908."
-      ]
-    },
-    {
-      "$s": [
-        "1911: Kartini's letters are published as Door Duisternis ",
-        "tot Licht (From Dark Comes Light), seven years after her ",
-        "death; she is the first Indonesian whose opinions are ",
-        "published in Dutch, and the book is read widely in the ",
-        "Indies and the Netherlands."
-      ]
-    },
-    {
-      "$s": [
-        "1918: influenza sweeps the Indies. The usual estimate is ",
-        "about one and a half million dead; some historians argue ",
-        "the true toll was far higher."
-      ]
-    },
-    {
-      "$s": [
-        "3 Jul 1922: Ki Hajar Dewantara founds the Taman Siswa ",
-        "school in Yogyakarta, opening education to native commoners ",
-        "beyond the aristocracy and the Dutch."
-      ]
-    },
-    {
-      "$s": [
-        "12 Nov 1926: the PKI rises in revolt in Batavia, with ",
-        "risings in Banten, Padang and Surabaya; the colonial ",
-        "government puts them down within weeks, outlaws the party ",
-        "in 1927 and exiles the captured leaders to Boven Digul in ",
-        "New Guinea."
-      ]
-    },
-    {
-      "$s": [
-        "8 Mar 1942: the Dutch East Indies government surrenders to ",
-        "Japan at Kalijati; the Japanese occupation begins (the ",
-        "campaign ran from 11 Jan to 9 Mar 1942)."
-      ]
-    },
-    {
-      "$s": [
-        "1944-45: under the occupation, famine and forced labour ",
-        "take a terrible toll."
-      ]
-    },
-    {
-      "$s": [
-        "15 Aug 1945: Japan's emperor announces the surrender by ",
-        "radio, at noon Tokyo time."
-      ]
-    },
-    {
-      "$s": [
-        "16 Aug 1945: youth groups take Sukarno and Hatta to ",
-        "Rengasdengklok to press for an immediate proclamation, so ",
-        "that independence comes as the Indonesians' own act and not ",
-        "as Japan's promised grant; Achmad Subardjo brings them back ",
-        "to Jakarta the same day, and the proclamation follows on 17 ",
-        "August."
-      ]
-    },
-    {
-      "$s": [
-        "17 Aug 1945: Sukarno and Hatta read the proclamation of ",
-        "independence in Jakarta, at about 10:00 in the morning."
-      ]
-    },
-    {
-      "$s": [
-        "18 Aug 1945: the Preparatory Committee for Indonesian ",
-        "Independence chooses Sukarno as the Republic's first ",
-        "president and Mohammad Hatta, the proclamation's second ",
-        "signer, as its first vice-president."
-      ]
-    },
-    {
-      "$s": [
-        "10 Nov 1945: the Battle of Surabaya, between Indonesian ",
-        "fighters and British forces, reaches its famous day (it ran ",
-        "27 Oct to 2 Dec 1945). Remembered as Heroes Day."
-      ]
-    },
-    {
-      "$s": [
-        "12 Nov 1945: in Yogyakarta the army elects Sudirman, a ",
-        "former schoolteacher and PETA battalion commander, as the ",
-        "Republic's first commander of the armed forces."
-      ]
-    },
-    {
-      "$s": [
-        "14 Nov 1945: Sutan Sjahrir, fresh from his pamphlet Our ",
-        "Struggle, is appointed the Republic's first prime minister; ",
-        "at 36 he is the youngest head of government in the world."
-      ]
-    },
-    {
-      "$s": [
-        "15 Nov 1946: the Linggadjati Agreement: the Dutch recognise ",
-        "the Republic as holding de facto authority in Java, Madura ",
-        "and Sumatra."
-      ]
-    },
-    {
-      "$s": [
-        "21 Jul 1947: the first Dutch military aggression (Operation ",
-        "Product): Dutch forces attack the Republic's territory in ",
-        "Java and Sumatra and take the economically productive ",
-        "areas; the advance halts on 4 August under United Nations ",
-        "and American pressure."
-      ]
-    },
-    {
-      "$s": [
-        "19 Dec 1948: the second Dutch military aggression ",
-        "(Operation Kraai): Dutch forces strike again and capture ",
-        "Yogyakarta; the Republic's leaders are taken prisoner, and ",
-        "the struggle carries on as guerrilla war into 1949."
-      ]
-    },
-    {
-      "$s": [
-        "17 Jan 1948: the Renville Agreement, a ceasefire brokered ",
-        "by the United Nations, is signed on the USS Renville in ",
-        "Jakarta Bay."
-      ]
-    },
-    {
-      "$s": [
-        "7 May 1949: the Roem-Van Roijen Agreement is reached in ",
-        "Jakarta, preparing the way for the transfer of sovereignty."
-      ]
-    },
-    {
-      "$s": [
-        "2 Nov 1949: the Round Table Conference in The Hague (23 Aug ",
-        "to 2 Nov 1949) ends with the agreement to transfer ",
-        "sovereignty."
-      ]
-    },
-    {
-      "$s": [
-        "1958: regional commanders in Sumatra and North Sulawesi ",
-        "rise against the government in Jakarta. The CIA backs them ",
-        "with aircraft and supplies, as the US State Department ",
-        "later acknowledged."
-      ]
-    }
+    "t32",
+    "t33",
+    "t0",
+    "t34",
+    "t1",
+    "t2",
+    "t3",
+    "t35",
+    "t4",
+    "t5",
+    "t6",
+    "t36",
+    "t37",
+    "t7",
+    "t38",
+    "t8",
+    "t9",
+    "t10",
+    "t11",
+    "t12",
+    "t13",
+    "t14",
+    "t15",
+    "t16",
+    "t17",
+    "t30"
   ],
   "seenCards": [
     "padri",
@@ -537,5 +408,5 @@
     "b1959"
   ],
   "budgetSet": true,
-  "sv": 3
+  "sv": 4
 }
