@@ -118,13 +118,26 @@ body.embed .mapbox #map{margin:0;border-radius:0}#map{position:relative}
 body:not(.playing) #statstrip,#statstrip:empty{display:none!important}
 body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;
   border:1px solid #d9d4c7;border-radius:8px;pointer-events:auto}
+/* 8 Dec 2026 (Irvan): on a phone the header, stat strip and map stay in place; only what is below
+   the map scrolls. Off for the embedded view and for short screens (landscape). */
+@media(max-width:650px) and (min-height:520px){
+body:not(.embed) .mapbox{display:contents}
+body:not(.embed) #fixtop{position:sticky;top:0;z-index:30;background:#f4f1eb;margin:0 -18px;
+  padding-top:6px}
+body:not(.embed) #fixtop #maptop{margin:0 0 6px}
+body:not(.embed) .mapbox #fixtop #map{margin:0}
+body:not(.embed) #fixtop #statstrip{margin:0 8px 6px}
+body:not(.embed) .mapbox #map{height:34vh!important;aspect-ratio:auto}
+}
+@media(max-width:650px) and (min-height:520px) and (max-height:700px){
+body:not(.embed) .mapbox #map{height:27vh!important}}
 </style><main>
 <div class="mapbox">
-<div id="maptop"><span id="maptitle"><strong>bendang</strong> · <span id="maptitlever"></span></span>
+<div id="fixtop"><div id="maptop"><span id="maptitle"><strong>bendang</strong> · <span id="maptitlever"></span></span>
 <nav><a
   class="morelink" href="details/">Details</a></nav></div>
 <div id="statstrip"></div>
-<div id="map"><div id="datecard" style="display:none"></div></div>
+<div id="map"><div id="datecard" style="display:none"></div></div></div>
 <div class="gamebar" id="gamebar"></div>
 </div>
 <div id="realmpanel" style="display:none;font:13px/1.55 system-ui,sans-serif;
@@ -10385,7 +10398,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.165";
+const VERSION = "v1.3.166";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
