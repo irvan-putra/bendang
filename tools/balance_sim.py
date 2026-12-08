@@ -88,7 +88,7 @@ PLAY_JS = r"""
 
 
 class Quiet(SimpleHTTPRequestHandler):
-    def log_message(self, *a):
+    def log_message(self, format, *args):
         pass
 
 
@@ -125,12 +125,15 @@ class Chrome:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
+        tabs = None
         for _ in range(50):
             try:
                 tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json"))
                 break
             except Exception:
                 time.sleep(0.2)
+        if tabs is None:
+            raise RuntimeError("Chrome did not open a debugging port")
         self.ws = websocket.create_connection(
             next(t for t in tabs if t["type"] == "page")["webSocketDebuggerUrl"], timeout=300
         )

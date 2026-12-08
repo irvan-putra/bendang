@@ -5,6 +5,7 @@ import time
 from collections import Counter
 
 import rasterio
+from rasterio.enums import Resampling
 from rasterio.windows import from_bounds
 
 centers = json.load(open("/tmp/hex_centers.json"))
@@ -35,9 +36,7 @@ for key in tiles[start:end]:
         with rasterio.open(url) as ds:
             for i, lon, lat in bytile[key]:
                 w = from_bounds(lon - Rlon, lat - Rlat, lon + Rlon, lat + Rlat, ds.transform)
-                a = ds.read(
-                    1, window=w, out_shape=(16, 16), resampling=rasterio.enums.Resampling.nearest
-                )
+                a = ds.read(1, window=w, out_shape=(16, 16), resampling=Resampling.nearest)
                 cnt = Counter(a.flatten().tolist())
                 maj = cnt.most_common(1)[0][0]
                 cx, cy = int((lon - (blon)) / 3 * 36000), int(((blat + 3) - lat) / 3 * 36000)

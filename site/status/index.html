@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.213</b> (8 Dec 2026). Python tools, step 2: a type check (pyright 1.1.414) runs in
+          Code checks with the ruff checks. Measured on the 13 Python files: 4 errors (a method
+          signature that did not match its base class, two values that could be unset, one wrong
+          module path for an enum); all fixed with no change when the scripts work. Still to do for
+          the Python tools: real tests with small made-up input files, and coverage. Game unchanged.
+        </li>
+        <li>
           <b>v1.3.212</b> (8 Dec 2026). Fix: the link checker download was unpacked inside the repo
           folder, so the format check read its files and failed on GitHub. It now unpacks in the
           runner's temp folder. Game unchanged.

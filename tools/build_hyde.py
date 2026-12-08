@@ -57,6 +57,7 @@ for y in YEARS:
 def level(fs):
     """Scale a year so its clamped factors average 1: the pattern moves, the era level does not."""
     lo, hi = 0.05, 20.0
+    k = 1.0
     for _ in range(50):
         k = (lo + hi) / 2
         m = sum(min(HI, max(LO, k * f)) for f in fs) / len(fs)
