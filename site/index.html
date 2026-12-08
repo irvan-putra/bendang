@@ -122,6 +122,7 @@ body.playing #statstrip{position:static;margin:0 0 6px;background:#fffdf8;
    the map scrolls. Off for the embedded view and for short screens (landscape). */
 @media(max-width:650px) and (min-height:520px){
 body:not(.embed) .mapbox{display:contents}
+body:not(.embed) main{padding-top:0}
 body:not(.embed) #fixtop{position:sticky;top:0;z-index:30;background:#f4f1eb;margin:0 -18px;
   padding-top:6px}
 body:not(.embed) #fixtop #maptop{margin:0 0 6px}
@@ -10399,7 +10400,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.178";
+const VERSION = "v1.3.179";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
