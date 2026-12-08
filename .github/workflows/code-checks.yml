@@ -59,8 +59,8 @@ jobs:
         run: npm run shell
       - name: Install link checker
         run: |
-          curl -sSL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz | tar xz
-          sudo mv lychee-x86_64-unknown-linux-musl/lychee /usr/local/bin/lychee
+          curl -sSL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz | tar xz -C "$RUNNER_TEMP"
+          sudo mv "$RUNNER_TEMP/lychee-x86_64-unknown-linux-musl/lychee" /usr/local/bin/lychee
       - name: Link check
         run: npm run links
       - name: Format check

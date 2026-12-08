@@ -532,6 +532,11 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.212</b> (8 Dec 2026). Fix: the link checker download was unpacked inside the repo
+          folder, so the format check read its files and failed on GitHub. It now unpacks in the
+          runner's temp folder. Game unchanged.
+        </li>
+        <li>
           <b>v1.3.211</b> (8 Dec 2026). Fix: the link check install step in Code checks used the
           wrong folder name inside the download, so it failed on GitHub. Game unchanged.
         </li>
