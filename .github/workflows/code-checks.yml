@@ -6,14 +6,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'site/**'
-      - 'tools/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'eslint.config.js'
-      - 'tsconfig.json'
-      - 'types/**'
-      - '.github/workflows/code-checks.yml'
+      - "site/**"
+      - "tools/**"
+      - "package.json"
+      - "package-lock.json"
+      - "eslint.config.js"
+      - "tsconfig.json"
+      - "types/**"
+      - ".github/workflows/code-checks.yml"
   workflow_dispatch:
 
 permissions:

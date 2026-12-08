@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'site/**'
-      - 'tools/**'
-      - '.github/workflows/pages.yml'
+      - "site/**"
+      - "tools/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
       - name: Run the rules tests
         run: node tools/unit_tests.js
         env:
-          SKIP_GOLDEN_WALK: '1'
+          SKIP_GOLDEN_WALK: "1"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
