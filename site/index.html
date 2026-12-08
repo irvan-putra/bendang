@@ -10400,7 +10400,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.179";
+const VERSION = "v1.3.180";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10766,10 +10766,12 @@ function yieldNote() {
 }
 // 8 Dec 2026: when a new turn starts the page scrolls back to the top, so the new card is in view. Only
 // a change of turn does it, so a manual scroll within a turn and other redraws are left alone.
-let scrolledTurn = null;
+// A new card within a turn (an event, a pick) does it too: the card is a new object, a redraw is not.
+let scrolledTurn = null, scrolledCard = null;
 function gameBar() {
-  if (G.on && G.turn !== scrolledTurn) { scrolledTurn = G.turn;
-    requestAnimationFrame(() => window.scrollTo(0, 0)); }
+  if (G.on) { const nt = G.turn !== scrolledTurn, nc = !!G.pending && G.pending !== scrolledCard;
+    scrolledTurn = G.turn; scrolledCard = G.pending;
+    if (nt || nc) requestAnimationFrame(() => window.scrollTo(0, 0)); }
   fogFit();
   worldSync();
   focusEffects();
