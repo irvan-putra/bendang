@@ -31,7 +31,7 @@
       pl = lo; o.push(ll(ux, la)); }
     return o; });
   // tiles: centre and 6 corners on the unit sphere, colour, height
-  const N = HX.length / 2, TC = new Float32Array(N * 3), TK = new Float32Array(N * 18), TH = new Float32Array(N), TCOL = new Array(N);
+  const N = HX.length / 2, TC = new Float32Array(N * 3), TK = new Float32Array(N * 18), TH = new Float32Array(N);
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); return "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * k)).join(",") + ")"; };
   const SIDE = HC.map(c => shade(c, 0.62)), TOP = HC;
   const CLS = new Uint8Array(N);
@@ -43,7 +43,7 @@
     const cl = HT.charCodeAt(i) - 97; CLS[i] = cl;
     TH[i] = (cl === 10 ? 0.12 : 0.3 + Math.max(0, HE[i]) / 1000 * ZK) * rT;
   }
-  let LON = 112, LAT = -6, h = +(new URLSearchParams(location.search).get("h") || 0), done = false, test = null, results = [], raf = 0;
+  let LON = 112, LAT = -6, h = +(new URLSearchParams(location.search).get("h") || 0), done = false, test = null, results = [];
   const qs = new URLSearchParams(location.search);
   if (qs.get("lon")) LON = +qs.get("lon"); if (qs.get("lat")) LAT = +qs.get("lat");
   const f = (W / 2) / Math.tan(30 * R), stats = {gaps: [], last: 0, drawn: 0, frames: 0};

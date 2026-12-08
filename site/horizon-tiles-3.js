@@ -30,7 +30,7 @@
       pl = lo; o.push(ll(ux, la)); }
     return o; });
   // tiles: centre and 6 corners on the unit sphere, colour, height
-  const N = HX.length / 2, TC = new Float32Array(N * 3), TK = new Float32Array(N * 18), TH = new Float32Array(N), TCOL = new Array(N);
+  const N = HX.length / 2, TC = new Float32Array(N * 3), TK = new Float32Array(N * 18), TH = new Float32Array(N);
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); return "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * k)).join(",") + ")"; };
   const SIDE = HC.map(c => shade(c, 0.62)), TOP = HC;
   const CLS = new Uint8Array(N);
@@ -50,7 +50,7 @@
     for (let i = 0; i < N; i++) for (let sd = 0; sd < 6; sd++) { const a = (sd * 60 + 30) * Math.PI / 180, nx = HX[2 * i] + dd * Math.cos(a), ny = HX[2 * i + 1] + dd * Math.sin(a);
       for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) { const l = g.get(key(cx(nx) + u, cy(ny) + v)); if (!l) continue;
         for (const j of l) if (Math.abs(HX[2 * j] - nx) < 0.3 * HEXR && Math.abs(HX[2 * j + 1] - ny) < 0.3 * HEXR) NB[6 * i + sd] = j; } } }
-  let LON = 112, LAT = -6, h = +(new URLSearchParams(location.search).get("h") || 0), done = false, test = null, results = [], raf = 0;
+  let LON = 112, LAT = -6, h = +(new URLSearchParams(location.search).get("h") || 0), done = false, test = null, results = [];
   const qs = new URLSearchParams(location.search);
   if (qs.get("lon")) LON = +qs.get("lon"); if (qs.get("lat")) LAT = +qs.get("lat");
   const f = (W / 2) / Math.tan(30 * R), stats = {gaps: [], last: 0, drawn: 0, frames: 0};

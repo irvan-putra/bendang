@@ -1,0 +1,37 @@
+name: Code checks
+
+# Script order, lint and a coverage report on the rules core. Its own workflow: it does not gate the Pages deploy,
+# which stays gated on the unit tests in pages.yml only. Dev tools install here, never in site/.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'tools/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'eslint.config.js'
+      - '.github/workflows/code-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install dev tools
+        run: npm ci --legacy-peer-deps
+      - name: Script order
+        run: npm run order
+      - name: Lint
+        run: npm run lint
+      - name: Coverage on the rules core
+        run: npm run coverage

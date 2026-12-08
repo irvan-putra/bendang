@@ -24,7 +24,7 @@
   const live = () => typeof G !== "undefined" && G && G.on;
   let mode = "2d";     // "2d": the flat SVG map is shown; otherwise this canvas is
   const S = {mph: 1, glon: 115, glat: -2, span: 1250, yaw: 0, tilt: T["3d"], zoom: 1, cx: 0, cy: 0, ox: 0, oy: 0};
-  const polyCache = []; let riverPts = null;
+  let riverPts = null;
   const nearest = t => t > 1.285 ? "2d" : t > 0.8 ? "25d" : "3d";
   // the tilt glyph: feedback only, not a control (the footer toggle shows or hides it)
   const glyph = document.createElement("div");
@@ -228,7 +228,7 @@
     const gr = Math.min(W * 0.92 * ez(), W * 0.55), r = gr, cx0 = W / 2;
     let cy0 = H * 0.5;
     const l0 = S.glon * D2R, p0 = S.glat * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
-    const st = Math.sin(S.tilt), ct = Math.cos(S.tilt);
+    const st = Math.sin(S.tilt);
     // How much tilt dressing to show: none at the flat 2D tilt, gone once the morph lands.
     const tq = (1 - st) * (1 - e); cy0 -= H * 0.12 * tq;
     // Globe to disc to flat map, land in true projected positions at every moment (Irvan,

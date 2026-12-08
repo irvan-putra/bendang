@@ -1,0 +1,11 @@
+{
+  "name": "bendang-dev-checks",
+  "private": true,
+  "description": "Dev tools for CI only (lint, coverage). The game itself has no dependencies.",
+  "scripts": {
+    "lint": "eslint site",
+    "order": "node tools/check_script_order.js",
+    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 --include 'site/*.js' --exclude 'site/data-*.js' --reporter=text-summary --reporter=text node tools/unit_tests.js"
+  },
+  "devDependencies": {"@eslint/js": "^9.0.0", "c8": "^10.0.0", "eslint": "^9.0.0", "globals": "^15.0.0"}
+}

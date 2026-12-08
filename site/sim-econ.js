@@ -111,7 +111,6 @@ const CCARDS = [
   "decide whether to press for them."]
 ];
 function colonialCard(kind) {
-  const K = KINGDOMS[G.k], clove = K.name === "Ternate & Tidore";
   if (kind === "deliver") return {
     text: null, opts: [
       ["Encourage the deliveries", () => { G.gold += 8; G.unrest = Math.min(100,

@@ -6,7 +6,7 @@
 // Sea legs are not part of Part 2 (open water between tiles follows with the rules in Part 4).
 const WM_GAME_PER_TRUE = 6.25 / (12.5 / 2.875), WM_KM = 111.195;
 function worldMoveBuild(W, WLON) {
-  const R = Math.PI / 180, n = W.n;
+  const R = Math.PI / 180;
   const mapX = i => WLON[0] * W.lon[i] + WLON[1], mapY = i => WLON[2] * W.lat[i] + WLON[3];
   function stepKm(i, j) {   // game km between two touching tiles
     if (W.lvl[i] === 0 && W.lvl[j] === 0) return Math.hypot(mapX(i) - mapX(j), mapY(i) - mapY(j)) * 6.25;

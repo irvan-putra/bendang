@@ -102,7 +102,7 @@
   const BUILD_MS = Math.round(performance.now() - T0);
   document.title = "horizon world tiles, " + N + " tiles built in " + BUILD_MS + " ms; " + N0 + "/" + N1 + "/" + N2;
   setProgress(0, "Built " + N + " tiles in " + (BUILD_MS / 1000).toFixed(1) + " s. Drag to turn. Run test takes about 14 seconds.");
-  let LON = 112, LAT = -6, h = +(new URLSearchParams(location.search).get("h") || 0), done = false, test = null, results = [], raf = 0;
+  let LON = 112, LAT = -6, h = +(new URLSearchParams(location.search).get("h") || 0), done = false, test = null, results = [];
   const qs = new URLSearchParams(location.search);
   if (qs.get("lon")) LON = +qs.get("lon"); if (qs.get("lat")) LAT = +qs.get("lat");
   const f = (W / 2) / Math.tan(30 * R), stats = {gaps: [], last: 0, drawn: 0, frames: 0};
@@ -189,7 +189,7 @@
       if (!ok) continue;   // a tile crossing the near plane is skipped
       const wall = Math.abs(SBY[0] - STY[0]) + Math.abs(SBY[3] - STY[3]);
       if (opt.walls && wall > 1.2) {
-        ctx.fillStyle = SIDE[cl]; lastFill = -1; ctx.beginPath(); let any = false;
+        ctx.fillStyle = SIDE[cl]; ctx.beginPath(); let any = false;
         for (let s = 0; s < 6; s++) { const s2 = (s + 1) % 6;
           const mx = (TK[18 * i + 3 * s] + TK[18 * i + 3 * s2]) / 2 - cx, my = (TK[18 * i + 3 * s + 1] + TK[18 * i + 3 * s2 + 1]) / 2 - cy, mz = (TK[18 * i + 3 * s + 2] + TK[18 * i + 3 * s2 + 2]) / 2 - cz;
           if (mx * (C[0] - cx) + my * (C[1] - cy) + mz * (C[2] - cz) <= 0) continue;

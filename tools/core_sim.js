@@ -13,7 +13,12 @@ function load(seed) {
   const ctx = vm.createContext({console, Math: Object.create(Math), Date, JSON, Map, Set, performance: {now: () => 0}});
   let a = seed >>> 0;
   ctx.Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  vm.runInContext(SRC, ctx);
+  if (process.env.COVER) {   // coverage run: each script as its own file so c8 can attribute lines; same order, same result
+    for (const m of HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)) {
+      const file = path.join(__dirname, "..", "site", m[1]);
+      new vm.Script(fs.readFileSync(file, "utf8"), {filename: file}).runInContext(ctx);
+    }
+  } else vm.runInContext(SRC, ctx);
   if (process.env.CORE_PATCH) vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx);   // what-if runs (rebalance proposal)
   return ctx;
 }
