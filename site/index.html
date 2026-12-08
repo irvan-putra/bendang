@@ -10399,7 +10399,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.177";
+const VERSION = "v1.3.178";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10763,7 +10763,12 @@ function yieldNote() {
   return "<div style=\"margin-top:3px;opacity:.8\">Province data: food " + pc(s.food) +
   ", production " + pc(s.prod) + ", science +" + s.tech.toFixed(2) + " tech a turn. " + "</div>";
 }
+// 8 Dec 2026: when a new turn starts the page scrolls back to the top, so the new card is in view. Only
+// a change of turn does it, so a manual scroll within a turn and other redraws are left alone.
+let scrolledTurn = null;
 function gameBar() {
+  if (G.on && G.turn !== scrolledTurn) { scrolledTurn = G.turn;
+    requestAnimationFrame(() => window.scrollTo(0, 0)); }
   fogFit();
   worldSync();
   focusEffects();
