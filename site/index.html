@@ -10399,7 +10399,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.168";
+const VERSION = "v1.3.169";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10733,7 +10733,19 @@ function settlementPanel(y, hideRows) {
   "<div style=\"margin-top:3px\">Boons: " + G.boons.join(", ") + ".</div>" : "") +
   (districtLines() ? "<div style=\"margin-top:3px\">" + realText(districtLines()) +
   "</div>" : "") +
-  regencyNote() + yieldNote() + "</span>";
+  abroadLine() + regencyNote() + yieldNote() + "</span>";
+}
+// 8 Dec 2026: the "Holdings abroad" line lives with the realm lines below the cards, not in the card
+function abroadLine() {
+  const K = KINGDOMS[G.k], abroad = G.cities.filter(c => c.hex == null);
+  if (!abroad.length) return "";
+  const real = abroad.filter(c => K.cities.includes(c.name)).map(c => c.name);
+  const minor = abroad.length - real.length;
+  let txt = "Holdings abroad: ";
+  if (real.length) txt += real.join(", ");
+  if (minor) txt += (real.length ? " and " : "") + minor + " minor holding" + (minor > 1 ? "s" : "");
+  txt += " (off the map, +2 money each).";
+  return "<div style=\"margin-top:3px\">" + realText(txt) + "</div>";
 }
 // Rule 6: one line saying what the regency data is doing for this realm (Details lists the rules)
 function regencyNote() {
@@ -10900,20 +10912,6 @@ function gameBar() {
       bar.appendChild(worldMapEl(G.pending.world));
     }
     return;
-  }
-  const abroad = G.cities.filter(c => c.hex == null);
-  if (abroad.length) {
-    const real = abroad.filter(c => K.cities.includes(c.name)).map(c => c.name);
-    const minor = abroad.length - real.length;
-    let txt = "Holdings abroad: ";
-    if (real.length) txt += real.join(", ");
-    if (minor) txt += (real.length ?
-  " and " : "") + minor + " minor holding" +
-  (minor > 1 ? "s" : "");
-    txt += " (off the map, +2 money each).";
-    const ab = document.createElement("span");
-    ab.textContent = realText(txt);
-    bar.appendChild(ab);
   }
   if (G.units.length) {
     const wk = document.createElement("span");
