@@ -185,6 +185,7 @@ document.addEventListener("click", async (event) => {
 <script src="sim-routes.js"></script>
 <script src="sim-move.js"></script>
 <script src="sim-econ.js"></script>
+<script src="sim-districts.js"></script>
 <script src="sim-time.js"></script>
 <script src="game-start.js"></script>
 <script src="game-turn.js"></script>
@@ -10372,7 +10373,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.154";
+const VERSION = "v1.3.155";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10704,6 +10705,8 @@ function settlementPanel(y, hideRows) {
    true) + ", treasury " + (netR >= 0 ? "+" : "-") + fmtMoney(Math.abs(netR),
    true) + " a turn after upkeep and drains)</div>" + (G.boons.length ?
   "<div style=\"margin-top:3px\">Boons: " + G.boons.join(", ") + ".</div>" : "") +
+  (districtLines() ? "<div style=\"margin-top:3px\">" + realText(districtLines()) +
+  "</div>" : "") +
   regencyNote() + yieldNote() + "</span>";
 }
 // Rule 6: one line saying what the regency data is doing for this realm (Details lists the rules)

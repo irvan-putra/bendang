@@ -7,6 +7,7 @@ function endTurn() {
   // normal turn. Outside them f is 1 and nothing changes.
   const sn0 = stepNow(), f = sn0.zoom ? sn0.step / sn0.base : 1;
   G.food += y[0] * f; G.prod += y[1] * f;
+  districtTurn();
   G.tech = Math.min(100, G.tech + sciDrip() * f);
   const eat = eatNow() * f, fed = G.food >= eat;
   if (fed) G.food -= eat; else G.food = 0;

@@ -49,6 +49,8 @@ function normalizeG() {
   if (typeof G.tech !== "number") G.tech = 0;
   if (!G.budget) G.budget = {pros: 40, mil: 20, sci: 20, keep: 20};
   if (!Array.isArray(G.boons)) G.boons = [];
+  if (!Array.isArray(G.wonders)) G.wonders = [];
+  if (!G.dd) G.dd = {};
   if (G.exp === undefined) G.exp = null;
   if (G.ant === undefined) G.ant = null;
   if (typeof G.expCd !== "number") G.expCd = 0;

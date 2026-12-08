@@ -186,7 +186,8 @@ function rollEvent() {
   // In the struggle and modern eras the diplomatic queue is crowded (13 cards in the 1960s
 // alone), so its cards may follow one another the next turn; every other event keeps the 3-turn
 // gap.
-  if (G.fic) return null;  // the fictional era has its own cards, no generic pool
+  if (G.fic) { if (G.turn - G.lastEv >= 3) { const dc = districtCard(); if (dc) { G.lastEv = G.turn;
+    return dc; } } return null; }  // the fictional era has its own cards, no generic pool
   const diploEra = G.era === "war" || G.era === "modern";
   if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
   const calm = G.turn - G.lastEv >= 3;
@@ -286,6 +287,7 @@ function rollEvent() {
     }});
   }
   if (!calm) return null;
+  { const dc = districtCard(); if (dc) { G.lastEv = G.turn; return dc; } }
   const rc = resistCard();
   if (rc) { G.lastEv = G.turn; return rc; }
   const K = KINGDOMS[G.k];
