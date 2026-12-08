@@ -1,1139 +1,1154 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Details</title
-  ><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      overflow-wrap: anywhere;
-      margin: 0;
-      background: #f4f1eb;
-      color: #202b29;
-      font:
-        17px/1.65 system-ui,
-        sans-serif;
-    }
-    main {
-      max-width: 1150px;
-      margin: auto;
-      padding: 44px 32px 100px;
-    }
-    main > nav {
-      font-size: 14px;
-      margin: 12px 0 30px;
-    }
-    a {
-      color: #156c60;
-      overflow-wrap: anywhere;
-    }
-    h1 {
-      font:
-        600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
-        serif;
-      max-width: 900px;
-      margin: 30px 0 12px;
-    }
-    h2 {
-      font:
-        500 22px/1.3 Georgia,
-        serif;
-      margin: 44px 0 16px;
-    }
-    h3 {
-      font:
-        600 17px/1.3 Georgia,
-        serif;
-      margin: 30px 0 10px;
-    }
-    p {
-      max-width: 950px;
-    }
-    .ptable {
-      overflow-x: auto;
-    }
-    table {
-      border-collapse: collapse;
-      background: #fff;
-      font-size: 14px;
-    }
-    table.wrap th,
-    table.wrap td {
-      white-space: normal;
-    }
-    th,
-    td {
-      border: 1px solid #e0e0e0;
-      padding: 6px 10px;
-      text-align: left;
-      vertical-align: top;
-      white-space: nowrap;
-    }
-    thead th {
-      position: sticky;
-      top: 0;
-      background: #fff;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #455a64;
-      font-weight: 600;
-      z-index: 2;
-    }
-    td:first-child {
-      position: sticky;
-      left: 0;
-      background: #fff;
-      font-weight: 500;
-      z-index: 1;
-    }
-    thead th:first-child {
-      z-index: 3;
-    }
-    .nums th:nth-child(n + 2),
-    .nums td:nth-child(n + 2) {
-      text-align: right;
-    }
-    .tsplit {
-      margin: 18px 0 8px;
-      font-weight: 600;
-      font-size: 15px;
-      color: #455a64;
-    }
-    ul {
-      padding-left: 24px;
-    }
-    li {
-      margin: 8px 0;
-    }
-    footer {
-      border-top: 1px solid #bbc8c0;
-      margin-top: 50px;
-      padding-top: 20px;
-      font-size: 14px;
-    }
-    @media (max-width: 650px) {
-      main {
-        padding: 26px 18px 70px;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Details</title>
+    <style>
+      * {
+        box-sizing: border-box;
       }
       body {
-        font-size: 16px;
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
       }
       h2 {
-        font-size: 20px;
-        margin-top: 36px;
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
       }
-      .mapbox #map {
-        margin: 0 -18px;
-        border-radius: 0;
+      h3 {
+        font:
+          600 17px/1.3 Georgia,
+          serif;
+        margin: 30px 0 10px;
       }
-      body.playing .mapbox #map {
-        aspect-ratio: auto;
-        height: 34vh;
+      p {
+        max-width: 950px;
       }
       .ptable {
-        max-height: none;
-        overflow: visible;
+        overflow-x: auto;
       }
       table {
-        font-size: 9px;
-        line-height: 1.3;
-        -webkit-text-size-adjust: 100%;
-        text-size-adjust: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
       }
       th,
       td {
-        padding: 2px 6px;
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
       }
-    }
-    h2 .permalink,
-    h3 .permalink {
-      margin-left: 0.55rem;
-      padding: 0 0.4rem;
-      border: 1px solid transparent;
-      border-radius: 5px;
-      background: none;
-      color: #7d877f;
-      font: inherit;
-      font-size: 0.9rem;
-      line-height: 1.4;
-      cursor: pointer;
-      vertical-align: middle;
-    }
-    h2 .permalink:hover,
-    h2 .permalink:focus-visible,
-    h3 .permalink:hover,
-    h3 .permalink:focus-visible {
-      border-color: #156c60;
-      color: #156c60;
-    }
-    .scope {
-      padding: 22px;
-      border-left: 4px solid #597269;
-      background: #e9eee8;
-    }
-    .mapbox {
-      margin: 0;
-    }
-    .moredetails {
-      margin-top: 10px;
-    }
-    .moredetails summary {
-      display: inline-block;
-      padding: 6px 14px;
-      border: 1px solid #156c60;
-      border-radius: 999px;
-      color: #156c60;
-      font-size: 14px;
-      cursor: pointer;
-      list-style: none;
-    }
-    .moredetails summary::-webkit-details-marker {
-      display: none;
-    }
-    .ctlrow {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-    #endgamebtn {
-      display: none;
-      font: inherit;
-      font-size: 13px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid #156c60;
-      background: #fffdf8;
-      color: #156c60;
-      cursor: pointer;
-    }
-    body.playing #endgamebtn {
-      display: inline-block;
-    }
-    .ctlrow .moredetails {
-      margin-top: 0;
-    }
-    .ctlrow .viewsel {
-      margin-top: 0;
-    }
-    .ctlrow .viewsel,
-    .ctlrow .moredetails summary {
-      font-size: 13px;
-      padding: 5px 10px;
-    }
-    .ctlrow {
-      gap: 8px;
-    }
-    .ctlrow details[open] {
-      flex-basis: 100%;
-    }
-    .lenses {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .lens {
-      font: inherit;
-      font-size: 15px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid #156c60;
-      background: #fffdf8;
-      color: #156c60;
-      cursor: pointer;
-    }
-    .lens[aria-pressed="true"] {
-      background: #156c60;
-      color: #fffdf8;
-    }
-    .lens:focus-visible {
-      outline: 3px solid #156c60;
-      outline-offset: 2px;
-    }
-    .viewsel {
-      margin-top: 12px;
-      font: inherit;
-      font-size: 15px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid #156c60;
-      background: #156c60;
-      color: #fffdf8;
-      cursor: pointer;
-    }
-    .viewsel:focus-visible {
-      outline: 3px solid #156c60;
-      outline-offset: 2px;
-    }
-    #map {
-      position: relative;
-      aspect-ratio: 1670/890;
-      touch-action: none;
-      overflow: hidden;
-      border-radius: 10px;
-      background: #fffdf8;
-    }
-    #map svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-    }
-    #map svg:active {
-      cursor: grabbing;
-    }
-    .zoomctl {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 2;
-    }
-    .zoomctl button {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid #156c60;
-      background: #fffdf8;
-      color: #156c60;
-      font:
-        600 17px/1 system-ui,
-        sans-serif;
-      cursor: pointer;
-      padding: 0;
-    }
-    .zoomctl button:focus-visible {
-      outline: 3px solid #156c60;
-      outline-offset: 2px;
-    }
-    .maphint {
-      font-size: 12.5px;
-      color: #7d877f;
-      margin-top: 8px;
-    }
-    #map path {
-      fill: #e9f1e6;
-      stroke: #f4f1eb;
-      stroke-width: 1.2;
-      cursor: pointer;
-      transition: fill 0.25s;
-    }
-    #map #hexcell {
-      fill: inherit;
-    }
-    #map path:hover,
-    #map path.sel {
-      stroke: #202b29;
-      stroke-width: 2;
-    }
-    .legend {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      font-size: 13px;
-      color: #597269;
-    }
-    .legend .sw {
-      width: 26px;
-      height: 14px;
-      border-radius: 4px;
-      display: inline-block;
-    }
-    .panel {
-      margin-top: 16px;
-      padding: 18px 20px;
-      background: #e9eee8;
-      border-radius: 12px;
-      font-size: 15px;
-    }
-    .panel h3 {
-      margin: 0 0 10px;
-      font-size: 20px;
-    }
-    .panel table.kv {
-      background: #fff;
-      font-size: 14px;
-      margin: 0;
-      width: 100%;
-    }
-    .panel table.kv th,
-    .panel table.kv td {
-      border: 1px solid #e0e0e0;
-      padding: 5px 10px;
-      text-align: left;
-    }
-    .panel table.kv th {
-      font-weight: 600;
-      color: #455a64;
-      white-space: nowrap;
-    }
-    .panel table.kv td {
-      white-space: normal;
-    }
-    .panel .civ {
-      margin: 10px 0 0;
-      font-style: italic;
-      color: #40514a;
-      font-size: 13.5px;
-    }
-    #statstrip {
-      display: none;
-    }
-    body.playing #statstrip {
-      display: block;
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      right: 56px;
-      z-index: 5;
-      background: rgba(255, 253, 248, 0.88);
-      border-radius: 8px;
-      padding: 3px 10px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #202b29;
-      pointer-events: none;
-    }
-    body.playing .gamebar {
-      font-size: 12.5px;
-      padding: 8px 10px;
-      gap: 6px;
-    }
-    .gamebar {
-      margin: 0 0 12px;
-      padding: 10px 12px;
-      background: #fffdf8;
-      border: 1px solid #bbc8c0;
-      border-radius: 12px;
-      font-size: 13.5px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .gamebar button {
-      font: inherit;
-      font-size: 13px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #156c60;
-      background: #fffdf8;
-      color: #156c60;
-      cursor: pointer;
-    }
-    .gamebar button.primary {
-      background: #156c60;
-      color: #fffdf8;
-    }
-    .gamebar .gstat {
-      font-weight: 600;
-      color: #40514a;
-    }
-    .gamebar button:disabled {
-      opacity: 0.55;
-      background: #e3e1da;
-      border-color: #b9b5aa;
-      color: #8a8a80;
-    }
-    fieldset.mv {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      align-items: center;
-      border: 0;
-      padding: 0;
-      margin: 0;
-    }
-    fieldset.mv legend {
-      font-size: 14px;
-      padding: 0;
-      float: left;
-      width: 100%;
-      margin-bottom: 2px;
-    }
-    fieldset.mv label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 14px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .switch .track {
-      width: 34px;
-      height: 20px;
-      border-radius: 999px;
-      background: #c9cfc9;
-      position: relative;
-      transition: background 0.2s;
-      flex-shrink: 0;
-    }
-    .switch .track::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #fffdf8;
-      transition: left 0.2s;
-    }
-    .switch input {
-      position: absolute;
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-    }
-    .switch input:checked + .track {
-      background: #156c60;
-    }
-    .switch input:checked + .track::after {
-      left: 16px;
-    }
-    .switch input:focus-visible + .track {
-      outline: 3px solid #156c60;
-      outline-offset: 2px;
-    }
-  </style>
-  <main>
-    <p>
-      <a
-        href="../"
-        style="
-          display: inline-block;
-          padding: 5px 12px;
-          border: 1px solid #156c60;
-          border-radius: 999px;
-          text-decoration: none;
-        "
-        >&larr; Back to the game</a
-      >
-    </p>
-    <fieldset class="mv">
-      <legend style="font-size: 14px">Modern map (2021 land cover) - pick a view:</legend>
-      <label><input type="radio" name="mview" value="terrain" checked /> Terrain</label>
-      <label><input type="radio" name="mview" value="pop" /> Population</label>
-      <label><input type="radio" name="mview" value="area" /> Land area</label>
-      <label><input type="radio" name="mview" value="density" /> Density</label>
-      <label><input type="radio" name="mview" value="gold" /> Money</label>
-      <label><input type="radio" name="mview" value="regency" /> Regency area</label>
-      <label><input type="radio" name="mview" value="regency-pop" /> Regency population</label>
-      <label><input type="radio" name="mview" value="regency-gold" /> Regency money</label>
-      <label class="switch"
-        ><input type="checkbox" id="legtoggle" /><span class="track"></span> Map legend</label
-      >
-    </fieldset>
-    <iframe
-      id="modernmap"
-      src="../?embed=1&amp;view=terrain"
-      title="Modern map of Indonesia with neighbouring countries"
-      loading="lazy"
-      style="
-        width: 100%;
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      h2 .permalink,
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible,
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
         aspect-ratio: 1670/890;
-        border: 0;
+        touch-action: none;
+        overflow: hidden;
         border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
         display: block;
-        background: #7ec8ec;
-        margin: 6px 0 0;
-      "
-    ></iframe>
-    <h2 id="map-legend">Map legend</h2>
-    <div id="legendwrap">
-      <div class="legendview" data-view="terrain">
-        <h3
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>
+        <a
+          href="../"
           style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
+            display: inline-block;
+            padding: 5px 12px;
+            border: 1px solid #156c60;
+            border-radius: 999px;
+            text-decoration: none;
           "
+          >&larr; Back to the game</a
         >
-          Terrain
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%"
-            >Terrain (25 km hex; elevation: Mapzen terrain tiles on AWS (USGS SRTM and GMTED2010,
-            NOAA ETOPO1); land cover: ESA WorldCover 2021, CC BY 4.0)</strong
-          ><span><span class="sw" style="background: #8a7f73"></span> Mountain</span
-          ><span><span class="sw" style="background: #b9a77a"></span> Hills</span
-          ><span
-            ><span class="sw" style="background: #2f7a45"></span> Tree cover (jungle, forest,
-            gardens)</span
-          ><span><span class="sw" style="background: #8fae5c"></span> Scrub</span
-          ><span><span class="sw" style="background: #d9cf7a"></span> Grassland (savanna)</span
-          ><span
-            ><span class="sw" style="background: #e3c35a"></span> Cropland (dryland, upland)</span
-          ><span><span class="sw" style="background: #b4545a"></span> Urban</span
-          ><span><span class="sw" style="background: #d8c9b0"></span> Bare ground</span
-          ><span><span class="sw" style="background: #6fb3a0"></span> Wetland</span
-          ><span><span class="sw" style="background: #2a8f7b"></span> Mangrove</span
-          ><span><span class="sw" style="background: #7fc4d8"></span> Coast and water</span
-          ><span
-            ><span class="sw" style="background: #9ccb4f"></span> Crop field (sawah, lowland; rule
-            of thumb, unverified)</span
-          ><span style="width: 100%"
-            >Classes are rules over per-hex samples: mountain = mean elevation 1,500 m or more,
-            hills = 600 m or more; otherwise the dominant land cover. Crop field = cropland below
-            100 m mean elevation (WorldCover has no rice-field class, so this is a rule of thumb and
-            unverified; upland and dryland crops stay cropland). WorldCover counts tree gardens as
-            tree cover, so Java still reads greener than its farmland suggests. (c) ESA WorldCover
-            project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover
-            consortium.</span
+      </p>
+      <fieldset class="mv">
+        <legend style="font-size: 14px">Modern map (2021 land cover) - pick a view:</legend>
+        <label><input type="radio" name="mview" value="terrain" checked /> Terrain</label>
+        <label><input type="radio" name="mview" value="pop" /> Population</label>
+        <label><input type="radio" name="mview" value="area" /> Land area</label>
+        <label><input type="radio" name="mview" value="density" /> Density</label>
+        <label><input type="radio" name="mview" value="gold" /> Money</label>
+        <label><input type="radio" name="mview" value="regency" /> Regency area</label>
+        <label><input type="radio" name="mview" value="regency-pop" /> Regency population</label>
+        <label><input type="radio" name="mview" value="regency-gold" /> Regency money</label>
+        <label class="switch"
+          ><input type="checkbox" id="legtoggle" /><span class="track"></span> Map legend</label
+        >
+      </fieldset>
+      <iframe
+        id="modernmap"
+        src="../?embed=1&amp;view=terrain"
+        title="Modern map of Indonesia with neighbouring countries"
+        loading="lazy"
+        style="
+          width: 100%;
+          aspect-ratio: 1670/890;
+          border: 0;
+          border-radius: 10px;
+          display: block;
+          background: #7ec8ec;
+          margin: 6px 0 0;
+        "
+      ></iframe>
+      <h2 id="map-legend">Map legend</h2>
+      <div id="legendwrap">
+        <div class="legendview" data-view="terrain">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
           >
+            Terrain
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%"
+              >Terrain (25 km hex; elevation: Mapzen terrain tiles on AWS (USGS SRTM and GMTED2010,
+              NOAA ETOPO1); land cover: ESA WorldCover 2021, CC BY 4.0)</strong
+            ><span><span class="sw" style="background: #8a7f73"></span> Mountain</span
+            ><span><span class="sw" style="background: #b9a77a"></span> Hills</span
+            ><span
+              ><span class="sw" style="background: #2f7a45"></span> Tree cover (jungle, forest,
+              gardens)</span
+            ><span><span class="sw" style="background: #8fae5c"></span> Scrub</span
+            ><span><span class="sw" style="background: #d9cf7a"></span> Grassland (savanna)</span
+            ><span
+              ><span class="sw" style="background: #e3c35a"></span> Cropland (dryland, upland)</span
+            ><span><span class="sw" style="background: #b4545a"></span> Urban</span
+            ><span><span class="sw" style="background: #d8c9b0"></span> Bare ground</span
+            ><span><span class="sw" style="background: #6fb3a0"></span> Wetland</span
+            ><span><span class="sw" style="background: #2a8f7b"></span> Mangrove</span
+            ><span><span class="sw" style="background: #7fc4d8"></span> Coast and water</span
+            ><span
+              ><span class="sw" style="background: #9ccb4f"></span> Crop field (sawah, lowland; rule
+              of thumb, unverified)</span
+            ><span style="width: 100%"
+              >Classes are rules over per-hex samples: mountain = mean elevation 1,500 m or more,
+              hills = 600 m or more; otherwise the dominant land cover. Crop field = cropland below
+              100 m mean elevation (WorldCover has no rice-field class, so this is a rule of thumb
+              and unverified; upland and dryland crops stay cropland). WorldCover counts tree
+              gardens as tree cover, so Java still reads greener than its farmland suggests. (c) ESA
+              WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by
+              ESA WorldCover consortium.</span
+            >
+          </div>
         </div>
-      </div>
-      <div class="legendview" data-view="pop">
-        <h3
-          style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
-          "
-        >
-          Population
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%">Population (mid-2025 est.)</strong
-          ><span><span class="sw" style="background: #e8f0fb"></span> &lt; 1,484,900</span
-          ><span><span class="sw" style="background: #c3d7f0"></span> 1,484,900 – 2,836,700</span
-          ><span><span class="sw" style="background: #8ab5e3"></span> 2,836,700 – 4,461,300</span
-          ><span><span class="sw" style="background: #4a86c8"></span> 4,461,300 – 9,522,900</span
-          ><span><span class="sw" style="background: #1d4e89"></span> ≥ 9,522,900</span>
-        </div>
-      </div>
-      <div class="legendview" data-view="area">
-        <h3
-          style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
-          "
-        >
-          Land area
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%">Land area</strong
-          ><span><span class="sw" style="background: #f0eaf7"></span> &lt; 16,591 km²</span
-          ><span><span class="sw" style="background: #d9cdea"></span> 16,591 km² – 37,053 km²</span
-          ><span><span class="sw" style="background: #b3a0d6"></span> 37,053 km² – 48,056 km²</span
-          ><span><span class="sw" style="background: #8468b8"></span> 48,056 km² – 72,438 km²</span
-          ><span><span class="sw" style="background: #5b3a8e"></span> ≥ 72,438 km²</span>
-        </div>
-      </div>
-      <div class="legendview" data-view="density">
-        <h3
-          style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
-          "
-        >
-          Density
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%">Density (people per km², mid-2025)</strong
-          ><span><span class="sw" style="background: #fdeee4"></span> &lt; 29</span
-          ><span><span class="sw" style="background: #f9d3b8"></span> 29 – 78</span
-          ><span><span class="sw" style="background: #f0a871"></span> 78 – 116</span
-          ><span><span class="sw" style="background: #d96f32"></span> 116 – 291</span
-          ><span><span class="sw" style="background: #8a3b12"></span> ≥ 291</span>
-        </div>
-      </div>
-      <div class="legendview" data-view="regency">
-        <h3
-          style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
-          "
-        >
-          Regency area
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%"
-            >Land area of each regency (kabupaten and kota). Boundaries: BIG data via the
-            MIT-licensed ardian28/GeoJson-Indonesia-38-Provinsi file, simplified for the map; area
-            computed from the polygons, so it can differ a little from official figures. Breaks are
-            quintiles over the 514 regencies drawn (all 514 have an outline; the 4 entries once
-            counted as blank were border fragments, not regencies). 7 outlines from geoBoundaries
-            (BPS, WFP and OCHA data, CC BY 3.0 IGO).</strong
+        <div class="legendview" data-view="pop">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
           >
+            Population
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%">Population (mid-2025 est.)</strong
+            ><span><span class="sw" style="background: #e8f0fb"></span> &lt; 1,484,900</span
+            ><span><span class="sw" style="background: #c3d7f0"></span> 1,484,900 – 2,836,700</span
+            ><span><span class="sw" style="background: #8ab5e3"></span> 2,836,700 – 4,461,300</span
+            ><span><span class="sw" style="background: #4a86c8"></span> 4,461,300 – 9,522,900</span
+            ><span><span class="sw" style="background: #1d4e89"></span> ≥ 9,522,900</span>
+          </div>
         </div>
-      </div>
-      <div class="legendview" data-view="regency-pop">
-        <h3
-          style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
-          "
-        >
-          Regency population
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%"
-            >Population of each regency (kabupaten and kota). Source: Kemendagri administrative
-            population (Kepmendagri 2025) in the MIT-licensed cahyadsn/wilayah file, matched to the
-            outlines by regency code. This is not the BPS mid-2025 estimate the province view uses,
-            so the two will not add up exactly. Breaks are quintiles over the 514 regencies drawn
-            (none blank: all 514 have an outline). Outlines for 7 of them: geoBoundaries, CC BY 3.0
-            IGO.</strong
+        <div class="legendview" data-view="area">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
           >
+            Land area
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%">Land area</strong
+            ><span><span class="sw" style="background: #f0eaf7"></span> &lt; 16,591 km²</span
+            ><span
+              ><span class="sw" style="background: #d9cdea"></span> 16,591 km² – 37,053 km²</span
+            ><span
+              ><span class="sw" style="background: #b3a0d6"></span> 37,053 km² – 48,056 km²</span
+            ><span
+              ><span class="sw" style="background: #8468b8"></span> 48,056 km² – 72,438 km²</span
+            ><span><span class="sw" style="background: #5b3a8e"></span> ≥ 72,438 km²</span>
+          </div>
         </div>
-      </div>
-      <div class="legendview" data-view="regency-gold">
-        <h3
-          style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
-          "
-        >
-          Regency money
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%"
-            >Money of each regency (kabupaten and kota): BPS PDRB at current prices, billion rupiah.
-            2025 from the 2021-2025 edition (released 2026); the 2020-2024 edition only fills a gap.
-            The province view uses PDRB 2025 too; BPS's province figure is not the sum of its
-            regencies, see the check section. Breaks are quintiles over the 514 regencies drawn
-            (none blank: all 514 have an outline). Outlines for 7 of them: geoBoundaries, CC BY 3.0
-            IGO.</strong
+        <div class="legendview" data-view="density">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
           >
+            Density
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%">Density (people per km², mid-2025)</strong
+            ><span><span class="sw" style="background: #fdeee4"></span> &lt; 29</span
+            ><span><span class="sw" style="background: #f9d3b8"></span> 29 – 78</span
+            ><span><span class="sw" style="background: #f0a871"></span> 78 – 116</span
+            ><span><span class="sw" style="background: #d96f32"></span> 116 – 291</span
+            ><span><span class="sw" style="background: #8a3b12"></span> ≥ 291</span>
+          </div>
+        </div>
+        <div class="legendview" data-view="regency">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
+          >
+            Regency area
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%"
+              >Land area of each regency (kabupaten and kota). Boundaries: BIG data via the
+              MIT-licensed ardian28/GeoJson-Indonesia-38-Provinsi file, simplified for the map; area
+              computed from the polygons, so it can differ a little from official figures. Breaks
+              are quintiles over the 514 regencies drawn (all 514 have an outline; the 4 entries
+              once counted as blank were border fragments, not regencies). 7 outlines from
+              geoBoundaries (BPS, WFP and OCHA data, CC BY 3.0 IGO).</strong
+            >
+          </div>
+        </div>
+        <div class="legendview" data-view="regency-pop">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
+          >
+            Regency population
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%"
+              >Population of each regency (kabupaten and kota). Source: Kemendagri administrative
+              population (Kepmendagri 2025) in the MIT-licensed cahyadsn/wilayah file, matched to
+              the outlines by regency code. This is not the BPS mid-2025 estimate the province view
+              uses, so the two will not add up exactly. Breaks are quintiles over the 514 regencies
+              drawn (none blank: all 514 have an outline). Outlines for 7 of them: geoBoundaries, CC
+              BY 3.0 IGO.</strong
+            >
+          </div>
+        </div>
+        <div class="legendview" data-view="regency-gold">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
+          >
+            Regency money
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%"
+              >Money of each regency (kabupaten and kota): BPS PDRB at current prices, billion
+              rupiah. 2025 from the 2021-2025 edition (released 2026); the 2020-2024 edition only
+              fills a gap. The province view uses PDRB 2025 too; BPS's province figure is not the
+              sum of its regencies, see the check section. Breaks are quintiles over the 514
+              regencies drawn (none blank: all 514 have an outline). Outlines for 7 of them:
+              geoBoundaries, CC BY 3.0 IGO.</strong
+            >
+          </div>
+        </div>
+        <div class="legendview" data-view="gold">
+          <h3
+            style="
+              font:
+                600 17px/1.3 Georgia,
+                serif;
+              margin: 22px 0 8px;
+            "
+          >
+            Money
+          </h3>
+          <div class="legend">
+            <strong style="width: 100%">Money</strong
+            ><span><span class="sw" style="background: #fdf6dd"></span> &lt; Rp 90.5 T</span
+            ><span><span class="sw" style="background: #f7e39b"></span> Rp 90.5 T – Rp 204.3 T</span
+            ><span
+              ><span class="sw" style="background: #eec54f"></span> Rp 204.3 T – Rp 328.6 T</span
+            ><span
+              ><span class="sw" style="background: #c9930b"></span> Rp 328.6 T – Rp 889.1 T</span
+            ><span><span class="sw" style="background: #7d5b06"></span> ≥ Rp 889.1 T</span>
+          </div>
         </div>
       </div>
-      <div class="legendview" data-view="gold">
-        <h3
-          style="
-            font:
-              600 17px/1.3 Georgia,
-              serif;
-            margin: 22px 0 8px;
-          "
+      <script>
+        (function () {
+          var views = document.querySelectorAll(".legendview");
+          function show(v) {
+            views.forEach(function (el) {
+              el.style.display = el.dataset.view === v ? "" : "none";
+            });
+          }
+          var frame = document.getElementById("modernmap");
+          var legwrap = document.getElementById("legendwrap");
+          var legh = document.getElementById("map-legend");
+          var tog = document.getElementById("legtoggle");
+          function showLegend(on) {
+            legwrap.style.display = on ? "" : "none";
+            legh.style.display = on ? "" : "none";
+          }
+          tog.addEventListener("change", function () {
+            showLegend(tog.checked);
+          });
+          document.querySelectorAll("input[name=mview]").forEach(function (r) {
+            r.addEventListener("change", function () {
+              if (r.checked) {
+                show(r.value);
+                frame.src = "../?embed=1&view=" + r.value;
+              }
+            });
+          });
+          show("terrain");
+          showLegend(false);
+        })();
+      </script>
+
+      <h1>bendang: Indonesia as a strategy game</h1>
+      <nav>
+        <a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> ·
+        <a href="../status/">Status updates</a>
+      </nav>
+      <p>Named bendang: rice field expanse.</p>
+      <h2 id="roadmap">
+        Roadmap<button
+          class="permalink"
+          type="button"
+          data-section="roadmap"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
         >
-          Money
-        </h3>
-        <div class="legend">
-          <strong style="width: 100%">Money</strong
-          ><span><span class="sw" style="background: #fdf6dd"></span> &lt; Rp 90.5 T</span
-          ><span><span class="sw" style="background: #f7e39b"></span> Rp 90.5 T – Rp 204.3 T</span
-          ><span><span class="sw" style="background: #eec54f"></span> Rp 204.3 T – Rp 328.6 T</span
-          ><span><span class="sw" style="background: #c9930b"></span> Rp 328.6 T – Rp 889.1 T</span
-          ><span><span class="sw" style="background: #7d5b06"></span> ≥ Rp 889.1 T</span>
-        </div>
-      </div>
-    </div>
-    <script>
+          #
+        </button>
+      </h2>
+      <p>
+        The roadmap lives in the README so there is one copy:
+        <a href="https://github.com/irvan-putra/bendang#roadmap">Roadmap in the bendang README</a
+        >.<span id="v2"></span>
+      </p>
+      <h2 id="references">
+        References<button
+          class="permalink"
+          type="button"
+          data-section="references"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/how-the-game-plays/">Rules, code and tests</a> -
+          How a turn plays, the status strip, budget, fate, and the code and tests.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/fate-time-and-eras/">Eras and fate</a> - Era
+          names by realm, how time and fate work.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/economy-and-resources/"
+            >Money, costs and yields</a
+          >
+          - Budget, gates, treasury, costs and yields.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/cards-realms-and-events/"
+            >Card and realm rules</a
+          >
+          - What the cards do as built: realm lines, rivals, endings.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/colonial-conquest-endings/"
+            >Colonial history and endings</a
+          >
+          - How the game frames colonial history, and the endings.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/expeditions-and-voyages/"
+            >Travel, trade and routes</a
+          >
+          - Expedition buttons, lateness, trade and travel routes.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/regency-and-province-data/"
+            >Regency and province data</a
+          >
+          - Regency and province figures, reconciliation and sources.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/map-views-and-interface/"
+            >Map views and interface</a
+          >
+          - Globe, 2D, 2.5D and 3D map views and the interface.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/world-map-plan/">World hex map</a> - The plan for
+          a playable world hex map and the stage C decisions.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/if-commercial/">If Bendang becomes commercial</a>
+          - Every data source, font and library, its licence, and what to replace if Bendang is
+          sold.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/balance-review/">Balance review</a> - Seeded-game
+          balance measurements of the Node core.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/rebalance-proposal/"
+            >Rebalance proposal and decisions</a
+          >
+          - Stage C Part 3 economy proposal, with Irvan's recorded decisions and walk tests.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/world-tile-shares/"
+            >World tile shares, all 26,290 tiles (data, picture, sources)</a
+          >
+          - Land-cover shares for all 26,290 world tiles, polar picture, sources and credits.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/rules-graph-prototype/">Rules graph prototype</a>
+          - A graph of reachable choices for one realm, with what was proven and what was only
+          searched.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/randomness-review/">Randomness review</a> - What
+          chance is left in the game and fixed replacements to choose from.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/districts-wonders-review/"
+            >Districts and wonders review</a
+          >
+          - Prices and effects Irvan chose for two districts and the wonder cards, and the walks of
+          them.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/wonder-landmarks-review/"
+            >Wonder landmarks and no limit</a
+          >
+          - Real landmarks by game settlement with sources, and how no limit on wonders could work,
+          to choose from.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/button-colors-review/">Button colours review</a>
+          - Colouring choice buttons by what they do (gain, invest, swap, cost, wait), with phone
+          screenshots, to choose from.
+        </li>
+        <li>
+          <a href="https://vanipy.com/bendang/phone-checks.html">Phone checks (live)</a> - Buttons
+          that open the game ready to look at: fixed map while scrolling, the Holdings abroad line,
+          the new-game notice.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/far-settlement-names-review/"
+            >Far settlement names review</a
+          >
+          - Options for real names from Wikidata, OSM and Wikipedia, invented names for the rest,
+          and a name collision check.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/far-settlement-rules-review/"
+            >Far settlements review</a
+          >
+          - Open options for settling ice and water, ships, who holds a far tile, and conflict and
+          merging.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/realm-first-view-review/"
+            >Realm first view review</a
+          >
+          - Options for a view of the realm shown after picking it and before the game starts.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/realm-first-view-srivijaya/"
+            >Realm first view: Srivijaya</a
+          >
+          - A first look prototype for one realm, with sourced research and three candidate peak
+          years.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/settling-outside-indonesia-review/"
+            >Settling outside Indonesia review</a
+          >
+          - Open design questions for settling beyond Indonesia, proposal only.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/golden-border-money-review/"
+            >Golden-border money shortage review</a
+          >
+          - Measured fixes for choices that lock when money runs short, to choose from.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/rivals/">Rivals and fog of war</a> - Rival
+          realms, hollow rings and fog of war.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/game-design/">How to design a game that flows</a>
+          - Research note on mechanics, loops and decisions that make a game flow.
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/usaciv/">usaciv: where bendang started</a> -
+          Notes on Karpathy's US strategy map build, where Bendang started.
+        </li>
+        <li><a href="https://github.com/irvan-putra/bendang/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/irvan-putra/bendang/blob/main/LICENSE">LICENSE</a></li>
+        <li>
+          <a href="https://github.com/irvan-putra/bendang/blob/main/docs/realm-picker.png"
+            >Realm picker screenshot</a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/irvan-putra/bendang/tree/main/tools"
+            >Data and test scripts (tools folder)</a
+          >
+        </li>
+        <li>
+          <a href="https://vanipy.com/kaji/bendang/test-pages/">Test pages</a> - Every test and lab
+          page for Bendang in one place.
+        </li>
+      </ul>
+      <h2 id="credits">
+        Credits<button
+          class="permalink"
+          type="button"
+          data-section="credits"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          Ore hexes in use since v1.3.137: 19 producer sites from USGS MRDS (US government data,
+          public domain). The fish rule uses no fish data, so no fish source is in use.
+        </li>
+        <li>
+          Planned, not yet in use: river data from
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; OpenStreetMap
+          contributors, ODbL, for Sulawesi, Maluku and Nusa Tenggara. The derived river file will be
+          offered under ODbL. More on the
+          <a href="https://vanipy.com/kaji/bendang/if-commercial/">commercial page</a>.
+        </li>
+        <li>
+          Antarctic and Arctic edge shares (data page; the game uses only the +1 money for the
+          station coast, no data file): SCAR Antarctic Digital Database, British Antarctic Survey,
+          CC BY 4.0 (rock outcrop v7.10, coastline v7.12), and Natural Earth land and glaciated
+          areas, public domain. See the
+          <a href="https://vanipy.com/kaji/bendang/world-tile-shares/">world tile shares page</a>.
+        </li>
+        <li>
+          Land cover: &copy; <a href="https://esa-worldcover.org/">ESA WorldCover project</a> 2021,
+          CC BY 4.0. Contains modified Copernicus Sentinel data (2021) processed by the ESA
+          WorldCover consortium. Sampled per hex.
+        </li>
+        <li>
+          Elevation:
+          <a href="https://registry.opendata.aws/terrain-tiles/"
+            >Mapzen terrain tiles on AWS Open Data</a
+          >
+          (terrarium tiles, zoom 8). Global GMTED2010 and SRTM terrain data courtesy of the U.S.
+          Geological Survey; global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric
+          Administration. Used for the flat, hill and mountain classes and the 3D view.
+        </li>
+        <li>
+          Rivers and the world outline:
+          <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain.
+        </li>
+        <li>
+          Province and regency boundaries:
+          <a href="https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi"
+            >GeoJson-Indonesia-38-Provinsi</a
+          >
+          (MIT), original source Badan Informasi Geospasial. Simplified for the map.
+        </li>
+        <li>
+          Outlines for 7 regencies (Sibolga, Tebing Tinggi, Padang Panjang, Bukittinggi, Kepulauan
+          Seribu, Magelang, Mojokerto):
+          <a href="https://www.geoboundaries.org/">geoBoundaries</a> gbOpen Indonesia level 2,
+          boundary year 2020 (data from BPS, WFP and OCHA), CC BY 3.0 IGO. Simplified for the map.
+        </li>
+        <li>
+          Regency area: Kemendagri figures via the MIT-licensed
+          <a href="https://github.com/cahyadsn/wilayah">cahyadsn/wilayah</a> file.
+        </li>
+        <li>
+          Province population, area, density and PDRB: figures published by BPS, read from
+          Wikipedia's province tables.
+        </li>
+        <li>
+          Province yield scores: Ministry of Agriculture (crops, 2023) and Databoks/BPS
+          (manufacturing jobs 2024, colleges 2024). Design settings, not measurements.
+        </li>
+        <li>
+          Land and people patterns by era: HYDE 3.3 (Klein Goldewijk et al., Utrecht University,
+          2024), CC BY 4.0. Method paper: Klein Goldewijk et al. 2017, Earth System Science Data,
+          <a href="https://doi.org/10.5194/essd-9-927-2017">doi:10.5194/essd-9-927-2017</a>.
+          Modelled estimates, relative patterns only.
+        </li>
+        <li>
+          Era text: public histories (Wikipedia and the sources it cites), rewritten in our own
+          words. Wikipedia text is CC BY-SA.
+        </li>
+        <li>
+          Licences for every source and what would change if Bendang became commercial:
+          <a href="https://vanipy.com/kaji/bendang/if-commercial/">If Bendang becomes commercial</a
+          >.
+        </li>
+      </ul>
+      <p
+        class="ai-disclosure"
+        style="
+          font:
+            12px/1.5 system-ui,
+            sans-serif;
+          text-align: center;
+          padding: 12px 16px;
+          margin: 20px auto;
+          max-width: 70ch;
+        "
+      >
+        Built with AI assistance. Not everything by Irvan.
+      </p>
+    </main>
+    <script id="moved-redirect">
       (function () {
-        var views = document.querySelectorAll(".legendview");
-        function show(v) {
-          views.forEach(function (el) {
-            el.style.display = el.dataset.view === v ? "" : "none";
-          });
-        }
-        var frame = document.getElementById("modernmap");
-        var legwrap = document.getElementById("legendwrap");
-        var legh = document.getElementById("map-legend");
-        var tog = document.getElementById("legtoggle");
-        function showLegend(on) {
-          legwrap.style.display = on ? "" : "none";
-          legh.style.display = on ? "" : "none";
-        }
-        tog.addEventListener("change", function () {
-          showLegend(tog.checked);
-        });
-        document.querySelectorAll("input[name=mview]").forEach(function (r) {
-          r.addEventListener("change", function () {
-            if (r.checked) {
-              show(r.value);
-              frame.src = "../?embed=1&view=" + r.value;
-            }
-          });
-        });
-        show("terrain");
-        showLegend(false);
+        var M = {
+          "regency-rule-list":
+            "https://vanipy.com/kaji/bendang/regency-and-province-data/#regency-rule-list",
+          "why-east": "https://vanipy.com/kaji/bendang/colonial-conquest-endings/#why-east",
+          "monsoon-sailing":
+            "https://vanipy.com/kaji/bendang/colonial-conquest-endings/#monsoon-sailing",
+          interface: "https://vanipy.com/kaji/bendang/map-views-and-interface/#interface",
+          "details-page":
+            "https://vanipy.com/kaji/bendang/how-the-game-plays/#m-code-tools-and-testing",
+          "code-tools": "https://vanipy.com/kaji/bendang/how-the-game-plays/#code-tools",
+          sources:
+            "https://vanipy.com/kaji/bendang/regency-and-province-data/#all-38-provinces-sources",
+          "all-provinces":
+            "https://vanipy.com/kaji/bendang/regency-and-province-data/#all-provinces",
+          provtable: "https://vanipy.com/kaji/bendang/regency-and-province-data/#provtable",
+          ptnums: "https://vanipy.com/kaji/bendang/regency-and-province-data/#ptnums",
+          ptnames: "https://vanipy.com/kaji/bendang/regency-and-province-data/#ptnames",
+          "realm-successions":
+            "https://vanipy.com/kaji/bendang/cards-realms-and-events/#realm-successions",
+          arr: "https://vanipy.com/kaji/bendang/cards-realms-and-events/#arr",
+          "succ-review": "https://vanipy.com/kaji/bendang/cards-realms-and-events/#succ-review",
+          "succ-copy": "https://vanipy.com/kaji/bendang/cards-realms-and-events/#succ-copy",
+          "succ-copied": "https://vanipy.com/kaji/bendang/cards-realms-and-events/#succ-copied",
+          "from-usaciv": "https://vanipy.com/kaji/bendang/usaciv/#from-usaciv",
+          "game-rules": "https://vanipy.com/kaji/bendang/how-the-game-plays/",
+          "how-it-plays": "https://vanipy.com/kaji/bendang/how-the-game-plays/#how-it-plays",
+          "fate-time": "https://vanipy.com/kaji/bendang/fate-time-and-eras/#fate-time",
+          economy: "https://vanipy.com/kaji/bendang/economy-and-resources/#economy",
+          cards: "https://vanipy.com/kaji/bendang/cards-realms-and-events/#cards",
+          "resistance-cards":
+            "https://vanipy.com/kaji/bendang/colonial-conquest-endings/#resistance-cards",
+          expeditions: "https://vanipy.com/kaji/bendang/expeditions-and-voyages/#expeditions",
+          "map-views": "https://vanipy.com/kaji/bendang/map-views-and-interface/#map-views",
+          "regency-rules":
+            "https://vanipy.com/kaji/bendang/regency-and-province-data/#regency-rules",
+          "province-yields":
+            "https://vanipy.com/kaji/bendang/regency-and-province-data/#province-yields",
+          "data-overlap": "https://vanipy.com/kaji/bendang/regency-and-province-data/#data-overlap",
+          "regency-check":
+            "https://vanipy.com/kaji/bendang/regency-and-province-data/#regency-check",
+          regency: "https://vanipy.com/kaji/bendang/regency-and-province-data/",
+        };
+        var h = decodeURIComponent(location.hash.slice(1));
+        if (M[h]) location.replace(M[h]);
       })();
     </script>
-
-    <h1>bendang: Indonesia as a strategy game</h1>
-    <nav>
-      <a href="https://github.com/irvan-putra/bendang">bendang on GitHub</a> ·
-      <a href="../status/">Status updates</a>
-    </nav>
-    <p>Named bendang: rice field expanse.</p>
-    <h2 id="roadmap">
-      Roadmap<button
-        class="permalink"
-        type="button"
-        data-section="roadmap"
-        aria-label="Copy link to this section"
-        title="Copy link to this section"
-      >
-        #
-      </button>
-    </h2>
-    <p>
-      The roadmap lives in the README so there is one copy:
-      <a href="https://github.com/irvan-putra/bendang#roadmap">Roadmap in the bendang README</a
-      >.<span id="v2"></span>
-    </p>
-    <h2 id="references">
-      References<button
-        class="permalink"
-        type="button"
-        data-section="references"
-        aria-label="Copy link to this section"
-        title="Copy link to this section"
-      >
-        #
-      </button>
-    </h2>
-    <ul>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/how-the-game-plays/">Rules, code and tests</a> -
-        How a turn plays, the status strip, budget, fate, and the code and tests.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/fate-time-and-eras/">Eras and fate</a> - Era names
-        by realm, how time and fate work.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/economy-and-resources/">Money, costs and yields</a>
-        - Budget, gates, treasury, costs and yields.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/cards-realms-and-events/">Card and realm rules</a>
-        - What the cards do as built: realm lines, rivals, endings.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/colonial-conquest-endings/"
-          >Colonial history and endings</a
-        >
-        - How the game frames colonial history, and the endings.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/expeditions-and-voyages/"
-          >Travel, trade and routes</a
-        >
-        - Expedition buttons, lateness, trade and travel routes.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/regency-and-province-data/"
-          >Regency and province data</a
-        >
-        - Regency and province figures, reconciliation and sources.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/map-views-and-interface/"
-          >Map views and interface</a
-        >
-        - Globe, 2D, 2.5D and 3D map views and the interface.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/world-map-plan/">World hex map</a> - The plan for a
-        playable world hex map and the stage C decisions.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/if-commercial/">If Bendang becomes commercial</a> -
-        Every data source, font and library, its licence, and what to replace if Bendang is sold.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/balance-review/">Balance review</a> - Seeded-game
-        balance measurements of the Node core.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/rebalance-proposal/"
-          >Rebalance proposal and decisions</a
-        >
-        - Stage C Part 3 economy proposal, with Irvan's recorded decisions and walk tests.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/world-tile-shares/"
-          >World tile shares, all 26,290 tiles (data, picture, sources)</a
-        >
-        - Land-cover shares for all 26,290 world tiles, polar picture, sources and credits.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/rules-graph-prototype/">Rules graph prototype</a> -
-        A graph of reachable choices for one realm, with what was proven and what was only searched.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/randomness-review/">Randomness review</a> - What
-        chance is left in the game and fixed replacements to choose from.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/districts-wonders-review/"
-          >Districts and wonders review</a
-        >
-        - Prices and effects Irvan chose for two districts and the wonder cards, and the walks of
-        them.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/wonder-landmarks-review/"
-          >Wonder landmarks and no limit</a
-        >
-        - Real landmarks by game settlement with sources, and how no limit on wonders could work, to
-        choose from.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/button-colors-review/">Button colours review</a> -
-        Colouring choice buttons by what they do (gain, invest, swap, cost, wait), with phone
-        screenshots, to choose from.
-      </li>
-      <li>
-        <a href="https://vanipy.com/bendang/phone-checks.html">Phone checks (live)</a> - Buttons
-        that open the game ready to look at: fixed map while scrolling, the Holdings abroad line,
-        the new-game notice.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/far-settlement-names-review/"
-          >Far settlement names review</a
-        >
-        - Options for real names from Wikidata, OSM and Wikipedia, invented names for the rest, and
-        a name collision check.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/far-settlement-rules-review/"
-          >Far settlements review</a
-        >
-        - Open options for settling ice and water, ships, who holds a far tile, and conflict and
-        merging.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/realm-first-view-review/"
-          >Realm first view review</a
-        >
-        - Options for a view of the realm shown after picking it and before the game starts.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/realm-first-view-srivijaya/"
-          >Realm first view: Srivijaya</a
-        >
-        - A first look prototype for one realm, with sourced research and three candidate peak
-        years.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/settling-outside-indonesia-review/"
-          >Settling outside Indonesia review</a
-        >
-        - Open design questions for settling beyond Indonesia, proposal only.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/golden-border-money-review/"
-          >Golden-border money shortage review</a
-        >
-        - Measured fixes for choices that lock when money runs short, to choose from.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/rivals/">Rivals and fog of war</a> - Rival realms,
-        hollow rings and fog of war.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/game-design/">How to design a game that flows</a> -
-        Research note on mechanics, loops and decisions that make a game flow.
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/usaciv/">usaciv: where bendang started</a> - Notes
-        on Karpathy's US strategy map build, where Bendang started.
-      </li>
-      <li><a href="https://github.com/irvan-putra/bendang/blob/main/README.md">README</a></li>
-      <li><a href="https://github.com/irvan-putra/bendang/blob/main/LICENSE">LICENSE</a></li>
-      <li>
-        <a href="https://github.com/irvan-putra/bendang/blob/main/docs/realm-picker.png"
-          >Realm picker screenshot</a
-        >
-      </li>
-      <li>
-        <a href="https://github.com/irvan-putra/bendang/tree/main/tools"
-          >Data and test scripts (tools folder)</a
-        >
-      </li>
-      <li>
-        <a href="https://vanipy.com/kaji/bendang/test-pages/">Test pages</a> - Every test and lab
-        page for Bendang in one place.
-      </li>
-    </ul>
-    <h2 id="credits">
-      Credits<button
-        class="permalink"
-        type="button"
-        data-section="credits"
-        aria-label="Copy link to this section"
-        title="Copy link to this section"
-      >
-        #
-      </button>
-    </h2>
-    <ul>
-      <li>
-        Ore hexes in use since v1.3.137: 19 producer sites from USGS MRDS (US government data,
-        public domain). The fish rule uses no fish data, so no fish source is in use.
-      </li>
-      <li>
-        Planned, not yet in use: river data from
-        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; OpenStreetMap
-        contributors, ODbL, for Sulawesi, Maluku and Nusa Tenggara. The derived river file will be
-        offered under ODbL. More on the
-        <a href="https://vanipy.com/kaji/bendang/if-commercial/">commercial page</a>.
-      </li>
-      <li>
-        Antarctic and Arctic edge shares (data page; the game uses only the +1 money for the station
-        coast, no data file): SCAR Antarctic Digital Database, British Antarctic Survey, CC BY 4.0
-        (rock outcrop v7.10, coastline v7.12), and Natural Earth land and glaciated areas, public
-        domain. See the
-        <a href="https://vanipy.com/kaji/bendang/world-tile-shares/">world tile shares page</a>.
-      </li>
-      <li>
-        Land cover: &copy; <a href="https://esa-worldcover.org/">ESA WorldCover project</a> 2021, CC
-        BY 4.0. Contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover
-        consortium. Sampled per hex.
-      </li>
-      <li>
-        Elevation:
-        <a href="https://registry.opendata.aws/terrain-tiles/"
-          >Mapzen terrain tiles on AWS Open Data</a
-        >
-        (terrarium tiles, zoom 8). Global GMTED2010 and SRTM terrain data courtesy of the U.S.
-        Geological Survey; global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric
-        Administration. Used for the flat, hill and mountain classes and the 3D view.
-      </li>
-      <li>
-        Rivers and the world outline: <a href="https://www.naturalearthdata.com/">Natural Earth</a>,
-        public domain.
-      </li>
-      <li>
-        Province and regency boundaries:
-        <a href="https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi"
-          >GeoJson-Indonesia-38-Provinsi</a
-        >
-        (MIT), original source Badan Informasi Geospasial. Simplified for the map.
-      </li>
-      <li>
-        Outlines for 7 regencies (Sibolga, Tebing Tinggi, Padang Panjang, Bukittinggi, Kepulauan
-        Seribu, Magelang, Mojokerto):
-        <a href="https://www.geoboundaries.org/">geoBoundaries</a> gbOpen Indonesia level 2,
-        boundary year 2020 (data from BPS, WFP and OCHA), CC BY 3.0 IGO. Simplified for the map.
-      </li>
-      <li>
-        Regency area: Kemendagri figures via the MIT-licensed
-        <a href="https://github.com/cahyadsn/wilayah">cahyadsn/wilayah</a> file.
-      </li>
-      <li>
-        Province population, area, density and PDRB: figures published by BPS, read from Wikipedia's
-        province tables.
-      </li>
-      <li>
-        Province yield scores: Ministry of Agriculture (crops, 2023) and Databoks/BPS (manufacturing
-        jobs 2024, colleges 2024). Design settings, not measurements.
-      </li>
-      <li>
-        Land and people patterns by era: HYDE 3.3 (Klein Goldewijk et al., Utrecht University,
-        2024), CC BY 4.0. Method paper: Klein Goldewijk et al. 2017, Earth System Science Data,
-        <a href="https://doi.org/10.5194/essd-9-927-2017">doi:10.5194/essd-9-927-2017</a>. Modelled
-        estimates, relative patterns only.
-      </li>
-      <li>
-        Era text: public histories (Wikipedia and the sources it cites), rewritten in our own words.
-        Wikipedia text is CC BY-SA.
-      </li>
-      <li>
-        Licences for every source and what would change if Bendang became commercial:
-        <a href="https://vanipy.com/kaji/bendang/if-commercial/">If Bendang becomes commercial</a>.
-      </li>
-    </ul>
-    <p
-      class="ai-disclosure"
-      style="
-        font:
-          12px/1.5 system-ui,
-          sans-serif;
-        text-align: center;
-        padding: 12px 16px;
-        margin: 20px auto;
-        max-width: 70ch;
-      "
-    >
-      Built with AI assistance. Not everything by Irvan.
-    </p>
-  </main>
-  <script id="moved-redirect">
-    (function () {
-      var M = {
-        "regency-rule-list":
-          "https://vanipy.com/kaji/bendang/regency-and-province-data/#regency-rule-list",
-        "why-east": "https://vanipy.com/kaji/bendang/colonial-conquest-endings/#why-east",
-        "monsoon-sailing":
-          "https://vanipy.com/kaji/bendang/colonial-conquest-endings/#monsoon-sailing",
-        interface: "https://vanipy.com/kaji/bendang/map-views-and-interface/#interface",
-        "details-page":
-          "https://vanipy.com/kaji/bendang/how-the-game-plays/#m-code-tools-and-testing",
-        "code-tools": "https://vanipy.com/kaji/bendang/how-the-game-plays/#code-tools",
-        sources:
-          "https://vanipy.com/kaji/bendang/regency-and-province-data/#all-38-provinces-sources",
-        "all-provinces": "https://vanipy.com/kaji/bendang/regency-and-province-data/#all-provinces",
-        provtable: "https://vanipy.com/kaji/bendang/regency-and-province-data/#provtable",
-        ptnums: "https://vanipy.com/kaji/bendang/regency-and-province-data/#ptnums",
-        ptnames: "https://vanipy.com/kaji/bendang/regency-and-province-data/#ptnames",
-        "realm-successions":
-          "https://vanipy.com/kaji/bendang/cards-realms-and-events/#realm-successions",
-        arr: "https://vanipy.com/kaji/bendang/cards-realms-and-events/#arr",
-        "succ-review": "https://vanipy.com/kaji/bendang/cards-realms-and-events/#succ-review",
-        "succ-copy": "https://vanipy.com/kaji/bendang/cards-realms-and-events/#succ-copy",
-        "succ-copied": "https://vanipy.com/kaji/bendang/cards-realms-and-events/#succ-copied",
-        "from-usaciv": "https://vanipy.com/kaji/bendang/usaciv/#from-usaciv",
-        "game-rules": "https://vanipy.com/kaji/bendang/how-the-game-plays/",
-        "how-it-plays": "https://vanipy.com/kaji/bendang/how-the-game-plays/#how-it-plays",
-        "fate-time": "https://vanipy.com/kaji/bendang/fate-time-and-eras/#fate-time",
-        economy: "https://vanipy.com/kaji/bendang/economy-and-resources/#economy",
-        cards: "https://vanipy.com/kaji/bendang/cards-realms-and-events/#cards",
-        "resistance-cards":
-          "https://vanipy.com/kaji/bendang/colonial-conquest-endings/#resistance-cards",
-        expeditions: "https://vanipy.com/kaji/bendang/expeditions-and-voyages/#expeditions",
-        "map-views": "https://vanipy.com/kaji/bendang/map-views-and-interface/#map-views",
-        "regency-rules": "https://vanipy.com/kaji/bendang/regency-and-province-data/#regency-rules",
-        "province-yields":
-          "https://vanipy.com/kaji/bendang/regency-and-province-data/#province-yields",
-        "data-overlap": "https://vanipy.com/kaji/bendang/regency-and-province-data/#data-overlap",
-        "regency-check": "https://vanipy.com/kaji/bendang/regency-and-province-data/#regency-check",
-        regency: "https://vanipy.com/kaji/bendang/regency-and-province-data/",
-      };
-      var h = decodeURIComponent(location.hash.slice(1));
-      if (M[h]) location.replace(M[h]);
-    })();
-  </script>
-  <script>
-    document.addEventListener("click", async (event) => {
-      const button = event.target.closest(".permalink");
-      if (!button) return;
-      const original = button.textContent;
-      const url = location.origin + location.pathname + "#" + button.dataset.section;
-      try {
-        await navigator.clipboard.writeText(url);
-        button.textContent = "Copied";
-      } catch {
-        button.textContent = "Copy failed";
-      }
-      window.setTimeout(() => {
-        button.textContent = original;
-      }, 1600);
-    });
-  </script>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url = location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
 </html>

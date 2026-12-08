@@ -10,6 +10,10 @@ on:
       - "tools/**"
       - "package.json"
       - "package-lock.json"
+      - "requirements-dev.txt"
+      - "ruff.toml"
+      - "*.md"
+      - ".github/**"
       - "eslint.config.js"
       - "types/**"
       - ".github/workflows/code-checks.yml"
@@ -34,6 +38,24 @@ jobs:
         run: npm run order
       - name: Lint
         run: npm run lint
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Python check tools
+        run: pip install -r requirements-dev.txt
+      - name: HTML check
+        run: npm run html
+      - name: CSS check
+        run: npm run css
+      - name: Markdown check
+        run: npm run markdown
+      - name: Python check
+        run: npm run python
+      - name: Workflow and YAML check
+        run: npm run yaml
+      - name: Shell check
+        run: npm run shell
       - name: Format check
         run: npm run format
       - name: Type check
