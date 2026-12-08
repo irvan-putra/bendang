@@ -9757,7 +9757,8 @@ function worldLabelsFit() {
   if (wlPend) return; wlPend = true;
   requestAnimationFrame(() => { wlPend = false; try {
     const r = mapBox.getBoundingClientRect(); if (!r.width) return;
-    const fs = 11 * vw / r.width, off = !!(G && G.on && G.fic);
+    const fs = Math.max(7, 11 * Math.min(1, r.width / 700)) * vw / r.width,
+      off = !!(G && G.on && G.fic);
     worldLabels.style.display = off ? "none" : "";
     if (off) return;
     const taken = [];
@@ -9766,6 +9767,14 @@ function worldLabelsFit() {
         q.width, q.y + q.height]); }
     const els = worldLabelEls.map(a => a[0]).sort((p, q) => p.dataset.rank - q.dataset.rank);
     const vh = vw * r.height / r.width, x0 = cx - vw / 2, y0 = cy - vh / 2, pad = fs * 0.3;
+    // Geographic order: the first name must sit south of the second when both are shown.
+    const SOUTH = [["Singapore", "Malaysia"], ["Malaysia", "Thailand"], ["Cambodia", "Thailand"]],
+      shown = {};
+    const orderOk = (t, b) => SOUTH.every(([s, n]) => {
+      const o = t.textContent === s ? shown[n] : t.textContent === n ? shown[s] : null;
+      if (!o) return true;
+      const cy = (b[1] + b[3]) / 2, oy = (o[1] + o[3]) / 2;
+      return t.textContent === s ? cy > oy : cy < oy; });
     const free = b => b[0] >= x0 + pad && b[2] <= x0 + vw - pad && b[1] >= y0 + pad && b[3] <=
       y0 + vh - pad &&
       !taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
@@ -9793,7 +9802,8 @@ function worldLabelsFit() {
           if (dx || dy) { t.setAttribute("x", sx + ux * fs * 1.3 + dx); t.setAttribute("y", sy
             + uy * fs * 1.1 + dy); }
           const q2 = t.getBBox(), b2 = [q2.x, q2.y, q2.x + q2.width, q2.y + q2.height];
-          if (free(b2)) { taken.push(b2); ok = true; break; }
+          if (free(b2) && orderOk(t, b2)) { taken.push(b2); shown[t.textContent] = b2; ok = true;
+            break; }
         } }
       if (!ok) t.style.display = "none";
     }
@@ -10362,7 +10372,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.153";
+const VERSION = "v1.3.154";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
