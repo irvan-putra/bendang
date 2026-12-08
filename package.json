@@ -12,7 +12,8 @@
     "html": "html-validate $(git ls-files '*.html')",
     "css": "stylelint $(git ls-files '*.html')",
     "markdown": "markdownlint-cli2 $(git ls-files '*.md')",
-    "python": "ruff check tools && ruff format --check tools && pyright tools",
+    "python": "ruff check tools tests_py && ruff format --check tools tests_py && pyright tools tests_py",
+    "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",
     "shell": "shellcheck $(git ls-files '*.sh')",
     "links": "lychee --no-progress --include-fragments --config lychee.toml $(git ls-files '*.html' '*.md')"

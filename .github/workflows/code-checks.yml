@@ -53,6 +53,8 @@ jobs:
         run: npm run markdown
       - name: Python check
         run: npm run python
+      - name: Python tests with 100% coverage
+        run: npm run pytest
       - name: Workflow and YAML check
         run: npm run yaml
       - name: Shell check

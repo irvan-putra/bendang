@@ -1,14 +1,11 @@
+import re
 import sys
 
 
 def chunk_string(lit, width=60):
     body = lit[1:-1]
     assert "\n" not in body
-    import re as _re
-
-    assert not _re.search(r'\\(?!")', body), "unsupported escape"
-    import re
-
+    assert not re.search(r'\\(?!")', body), "unsupported escape"
     tokens = re.findall(r"\S+\s*|\s+", body)  # word+trailing space, or space runs
     chunks, cur = [], ""
     for tok in tokens:
@@ -27,19 +24,8 @@ def chunk_string(lit, width=60):
 def scan(line, break_at=40, width=100):
     """Insert newlines after outside-string commas once a line is long; chunk long strings."""
     out_lines, cur, i, n = [], "", 0, len(line)
-    in_str = None
     while i < n:
         c = line[i]
-        if in_str:
-            if c == in_str:
-                # string ended; was it long?
-                cur += c
-                in_str = None
-                i += 1
-                continue
-            cur += c
-            i += 1
-            continue
         if c in "\"'":
             # find string end
             j = i + 1
@@ -50,18 +36,12 @@ def scan(line, break_at=40, width=100):
                 chunked = chunk_string(lit)
                 segs = chunked.split("\n")
                 if len(cur) > 30:
-                    import re as _re
-
-                    _m = _re.search(
+                    _m = re.search(
                         r"\b(return|throw|case|typeof|delete|yield|await|else|do)\s*$", cur.rstrip()
                     )
                     if _m:
                         _kw = _m.group(1)
-                        cur = (
-                            cur.rstrip()[: -_m.end() + _m.start(0) - len(_m.group(0))]
-                            if False
-                            else cur.rstrip()[: len(cur.rstrip()) - len(_m.group(0))]
-                        )
+                        cur = cur.rstrip()[: len(cur.rstrip()) - len(_m.group(0))]
                         out_lines.append(cur.rstrip())
                         cur = "  " + _kw + " "
                     else:
@@ -73,7 +53,6 @@ def scan(line, break_at=40, width=100):
                     cur = s
             else:
                 cur += lit
-            in_str = None
             i = j + 1
             continue
         cur += c

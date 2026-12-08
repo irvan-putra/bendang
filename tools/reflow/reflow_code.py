@@ -101,12 +101,10 @@ def process(path):
             break
     lines = open(path).read().split("\n")
     left = [(i + 1, len(line)) for i, line in enumerate(lines) if len(line) > 100]
-    import re as _re
-
     asi = [
         (i + 1, line.rstrip()[-12:])
         for i, line in enumerate(lines)
-        if _re.search(r"\b(return|throw|case|typeof|delete|yield|await)$", line.rstrip())
+        if re.search(r"\b(return|throw|case|typeof|delete|yield|await)$", line.rstrip())
     ]
     return left + [("ASI", a, b) for a, b in asi]
 
