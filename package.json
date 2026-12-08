@@ -5,8 +5,9 @@
   "scripts": {
     "lint": "eslint site",
     "order": "node tools/check_script_order.js",
-    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 --include 'site/*.js' --exclude 'site/data-*.js' --reporter=text-summary --reporter=text node tools/unit_tests.js",
-    "types": "tsc -p tsconfig.json"
+    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 --all --include 'site/*.js' --include 'tools/*.js' --exclude 'site/_*' --reporter=text-summary --reporter=json-summary sh -c 'node tools/unit_tests.js && node tools/data_tests.js'",
+    "types": "tsc -p tsconfig.json",
+    "data": "node tools/data_tests.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
