@@ -5,5 +5,8 @@ max_retries = 3
 timeout = 20
 max_concurrency = 8
 root_dir = "site"
+# The Status page links to Kaji pages as root-relative URLs (they share the vanipy.com
+# host); remap their local resolution to the live site so they are checked online.
+remap = ["file://.*/site/kaji/(.*) https://vanipy.com/kaji/$1"]
 # morph-test.html#next is a mode flag the page script reads, not an anchor in the page.
 exclude = ['morph-test\.html#next$']
