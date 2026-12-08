@@ -533,6 +533,16 @@
     <h3>Latest</h3>
     <ul style="list-style: none; padding: 0">
       <li>
+        <b>v1.3.206</b> (8 Dec 2026). The game page script is no longer inline: it is now
+        site/page-data.js (the map data), site/page.js (the page code) and site/permalink.js, loaded
+        in the same order, so lint, type check, formatting and tests apply to it. Page and game
+        unchanged: the page loads with the same text, counts and screenshot (one more script
+        element, as expected), and a 2-game sweep sample is byte for byte identical. The type check
+        now runs one program per page (tools/check_types.js) because pages share global names; this
+        found real type slips in the page code, fixed with no change in behavior (text conversions,
+        unused values removed). Roadmap reordered to the current plan, broader checks added.
+      </li>
+      <li>
         <b>v1.3.205</b> (8 Dec 2026). The format check failed in CI because Prettier was not pinned
         (CI fetched a different version). Prettier is now a pinned dev tool (3.10.2) in the lock
         file. CI only, no game change.

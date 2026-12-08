@@ -9,9 +9,14 @@ const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
 const HTML = fs.readFileSync(path.join(__dirname, "..", "site", "index.html"), "utf8");
-const SRC = [...HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)]
-  .map((m) => fs.readFileSync(path.join(__dirname, "..", "site", m[1]), "utf8"))
-  .join("\n");
+// The game page files draw into the DOM; the headless core is the rules scripts only.
+const PAGE_ONLY = ["permalink.js", "page-data.js", "page.js"];
+const SCRIPTS = [...HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)]
+  .map((m) => m[1])
+  .filter((f) => !PAGE_ONLY.includes(f));
+const SRC = SCRIPTS.map((f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8")).join(
+  "\n",
+);
 
 function load(seed) {
   const ctx = vm.createContext({
@@ -33,8 +38,8 @@ function load(seed) {
   };
   if (process.env.COVER) {
     // coverage run: each script as its own file so c8 can attribute lines; same order, same result
-    for (const m of HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)) {
-      const file = path.join(__dirname, "..", "site", m[1]);
+    for (const f of SCRIPTS) {
+      const file = path.join(__dirname, "..", "site", f);
       new vm.Script(fs.readFileSync(file, "utf8"), { filename: file }).runInContext(ctx);
     }
   } else vm.runInContext(SRC, ctx);

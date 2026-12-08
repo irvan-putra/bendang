@@ -1,0 +1,61 @@
+// Type check: every page is its own program, because scripts of different pages
+// share global names and the browser never loads them together.
+// Scripts that no page loads are checked on their own.
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { spawnSync } = require("child_process");
+
+const site = path.join(__dirname, "..", "site");
+const root = path.join(__dirname, "..");
+const tsc = path.join(root, "node_modules", ".bin", "tsc");
+const pages = fs
+  .readdirSync(site)
+  .filter((f) => f.endsWith(".html") && !f.startsWith("_") && f !== "morph-test.html");
+const programs = [];
+const seen = new Set();
+for (const p of pages) {
+  const html = fs.readFileSync(path.join(site, p), "utf8");
+  const files = [...html.matchAll(/<script src="([A-Za-z0-9_.-]+\.js)"[^>]*>/g)].map((m) => m[1]);
+  if (!files.length) continue;
+  programs.push({ name: p, files });
+  files.forEach((f) => seen.add(f));
+}
+// Scripts the game page adds itself (page.js sets script.src) run inside the game page.
+const game = programs.find((x) => x.name === "index.html");
+const dynamic = [
+  ...fs.readFileSync(path.join(site, "page.js"), "utf8").matchAll(/\.src = "([\w.-]+\.js)"/g),
+];
+for (const m of dynamic) if (!seen.has(m[1])) (game.files.push(m[1]), seen.add(m[1]));
+// view-3d-next.js replaces the view-3d.js API, and morph-test.js is injected by morph-test.html.
+for (const f of ["view-3d-next.js", "morph-test.js"])
+  if (!seen.has(f)) (game.files.push(f), seen.add(f));
+for (const f of fs.readdirSync(site)) {
+  if (f.endsWith(".js") && !f.startsWith("_") && !seen.has(f))
+    programs.push({ name: f, files: [f] });
+}
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "types-"));
+const errors = new Set();
+for (const prog of programs) {
+  const cfg = {
+    compilerOptions: {
+      allowJs: true,
+      checkJs: true,
+      noEmit: true,
+      target: "es2020",
+      lib: ["es2020", "dom"],
+      skipLibCheck: true,
+      strict: false,
+      types: [],
+    },
+    files: [path.join(root, "types", "globals.d.ts"), ...prog.files.map((f) => path.join(site, f))],
+  };
+  const file = path.join(tmp, "tsconfig.json");
+  fs.writeFileSync(file, JSON.stringify(cfg));
+  const r = spawnSync(tsc, ["-p", file, "--pretty", "false"], { encoding: "utf8" });
+  for (const line of r.stdout.split("\n")) if (/error TS/.test(line)) errors.add(line);
+}
+fs.rmSync(tmp, { recursive: true });
+for (const e of [...errors].sort()) console.log(e);
+console.log(`${programs.length} programs, ${errors.size} type errors`);
+process.exit(errors.size ? 1 : 0);
