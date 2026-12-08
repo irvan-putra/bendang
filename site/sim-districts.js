@@ -1,5 +1,5 @@
 // bendang rules core: districts and wonders (modern and fictional eras). Irvan's choices of
-// 8 Dec 2026 (Kaji bendang/districts-wonders-review): an Industrial estate and a Campus can
+// 8 Dec 2026 (Kaji bendang/districts-wonders): an Industrial estate and a Campus can
 // each be built once per settlement; wonders are cards with a production-plus-money price.
 // Prices and effects are his: Industrial estate 300 production + 10 money, +2 production every
 // turn; Campus 300 production, +1 tech every 12 turns; wonder 600 production + 10 money, +2 on
@@ -34,7 +34,7 @@ const ORD = [
 ];
 // Real landmarks, offered only at a settlement the realm holds and that truly has them. The
 // year is not shown on the card (Irvan: undated ones go live, date hidden). Sources and
-// status: Kaji bendang/wonder-landmarks-review. fo: built by a foreign power, so not told in
+// status: Kaji bendang/wonder-landmarks. fo: built by a foreign power, so not told in
 // the fictional era. The Magelang and Yogyakarta area: the player picks the settlement and the
 // name then stays there for the game.
 const AREA = ["Medang", "Poh Pitu", "Tamwlang", "Wwatan", "Kota Gede"];

@@ -58,8 +58,7 @@ Only planned or in-review items are listed; finished items are removed. Progress
   the player should be able to see themselves: the real game map in a late state, loaded read-only
   into the real game page, with a card and a "Start from the beginning" button, shown every time.
   Irvan picked this. Display only first; needs sourced research for each of the 9 realms and a look
-  prototype for him to judge.
-  [Review page](https://vanipy.com/kaji/bendang/realm-first-view-review/).
+  prototype for him to judge. [Review page](https://vanipy.com/kaji/bendang/first-view-review/).
 - **4. Planned, stored playthrough and replay test:** each realm's previewed state comes from a
   stored playthrough (the choices are stored and replayed by the real rules, no separate drawing). A
   test replays it in the headless rules core and fails if the state cannot be reached, and re-runs
@@ -76,10 +75,9 @@ Only planned or in-review items are listed; finished items are removed. Progress
   any other tile gets an invented, regional-sounding name picked by its surroundings, the same every
   game, and checked against real places, people and companies. Foreign powers in the fictional era
   get invented names with a type label (rule approved, type list not picked yet). Not built; no
-  date. Decisions:
-  [settling review](https://vanipy.com/kaji/bendang/settling-outside-indonesia-review/),
-  [names review](https://vanipy.com/kaji/bendang/far-settlement-names-review/). Antarctica stays the
-  one holding on a world tile for now. Distance steps for world journeys arrive with it. Later: the
+  date. Decisions: [settling review](https://vanipy.com/kaji/bendang/settling-outside/),
+  [names review](https://vanipy.com/kaji/bendang/far-settlement-names/). Antarctica stays the one
+  holding on a world tile for now. Distance steps for world journeys arrive with it. Later: the
   world epilogue (conquering other powers in the fictional era). Tests:
   [test pages](https://vanipy.com/kaji/bendang/test-pages/).
 - **6. Planned, documented places per realm:** founding the realm's documented places that the map
@@ -91,8 +89,8 @@ Only planned or in-review items are listed; finished items are removed. Progress
   be reached and still fire in play, run with the other tests.
 - **9. Planned, after all features and fixes are done:** remeasure the money shortage behind the
   grey golden-border choices (about 80 card options, mostly late-game money), then decide. Review:
-  [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money-review/). No
-  economy numbers change without Irvan's approval.
+  [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/). No economy
+  numbers change without Irvan's approval.
 - **10. Planned for 2027, version 2.x.x (after the References rewrite, not started):** one written
   model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool
   read the same thing. Stage 1: a model extractor plus a test that runs the real code and the model
@@ -104,7 +102,7 @@ Only planned or in-review items are listed; finished items are removed. Progress
   effort: stage 1 about a third of the total, all of it roughly 1.5 to 3 weeks. Unknown: how many
   options convert mechanically (guess 60 to 70 percent) and the real effort. Irvan has not chosen
   between the two stages yet. A first graph prototype that only reads the game:
-  [prototype page](https://vanipy.com/kaji/bendang/rules-graph-prototype/).
+  [prototype page](https://vanipy.com/kaji/bendang/rules-graph/).
 - **11. Idea for version 3.x.x (nothing built):** formal methods on the game rules: machine-checked
   properties such as no stuck states and no unreachable endings, built on the written rules model of
   2.x.x. Version 2.x.x already plans the model and a graph and solver of reachable choices; formal
