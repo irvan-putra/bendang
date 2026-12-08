@@ -7,19 +7,19 @@ const DENSE_FOOD = 0.05;
 // population band (bottom, middle, top third). The exact fraction is kept in c.pop; only the
 // display rounds up (fmtPop). Realm-level population is not scaled.
 const START_POP_BAND = [0.8, 1, 1.25];
-function startPop(hex) { return hex != null ? START_POP_BAND[hexReg(hex)[0]] : 1; }
-function denseFood(c) { return c.hex != null && hexReg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1; }
+function startPop(hex) { return hex != null ? START_POP_BAND[WR.reg(hex)[0]] : 1; }
+function denseFood(c) { return c.hex != null && WR.reg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1; }
 // Rule 3 (design setting): a settlement's money follows its regency's money, 0.7 to 1.3 of the
 // base by rank (M digit 0-6), mean about 1.0. Before 1950 the scale is an estimate.
 // Rule 4 (design setting): a regency holds 1 settlement plus 1 per 5,000 km2 of its area (A digit,
 // 0-9; since v1.3.62 the area is the Kemendagri 2025 figure, see tools/build_hexreg.js). A new expedition into a regency at its limit is not available, with that plain reason.
 function landFull(target) {
   const h = KINGDOMS[G.k].sites[target]; if (typeof h !== "number") return null;
-  const rid = hexRid(h); if (rid < 0) return null;
-  const cap = 1 + hexReg(h)[3];
-  const n = G.cities.filter(c => c.hex != null && hexRid(c.hex) === rid).length +
+  const rid = WR.rid(h); if (rid < 0) return null;
+  const cap = 1 + WR.reg(h)[3];
+  const n = G.cities.filter(c => c.hex != null && WR.rid(c.hex) === rid).length +
     G.units.filter(u => u.hex != null && typeof KINGDOMS[G.k].sites[u.target] === "number" &&
-      hexRid(KINGDOMS[G.k].sites[u.target]) === rid).length;
+      WR.rid(KINGDOMS[G.k].sites[u.target]) === rid).length;
   return n >= cap ? "Not available: this regency's land is full (" + n + " of " + cap + " settlements)" : null;
 }
 // Rules 7 to 9 (design settings of 6 Dec 2026, labeled on Details): the BPS province figures set a
@@ -35,7 +35,7 @@ function sciDrip() { if (G.era !== "modern") return 0; let t = 0;
 function ypSummary() { const hx = G.cities.filter(c => c.hex != null && hexYP(c.hex));
   if (!hx.length) return null; const m = i => hx.reduce((a, c) => a + ypMult(c, i), 0) / hx.length;
   return {food: m(0), prod: G.era === "modern" ? m(1) : 1, tech: sciDrip(), n: hx.length}; }
-function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * hexReg(c.hex)[2] / 6; }
+function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * WR.reg(c.hex)[2] / 6; }
 // Rebalance decided by Irvan, 7 Dec 2026 (Kaji bendang/rebalance-proposal): +2 money (coast +1,
 // fish +1) on edge hexes, +1 production on the 19 ore hexes (USGS MRDS producer sites, snapped to
 // the nearest hex). Money and production only, no class or capacity change. No per-realm rates.

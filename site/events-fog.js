@@ -52,7 +52,7 @@ function fogTown(h) {
   hexGrid();
   fogRing(h, FOG_RING1, 2);
   // Rule 5 (design setting): a dense regency (top third by people per km2) is seen one ring wider.
-  fogRing(h, FOG_RING2 + (hexReg(h)[1] === 2 ? FOG_RINGSTEP : 0), 1);
+  fogRing(h, FOG_RING2 + (WR.reg(h)[1] === 2 ? FOG_RINGSTEP : 0), 1);
 }
 // An expedition or trading call: every hex on the route Seen, the target and its ring Known.
 function fogRoute(path) { for (const h of path || []) fogReveal(h, 1); }

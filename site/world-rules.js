@@ -19,3 +19,18 @@ function worldRulesBuild(W, hexReg, hexRid) {
     indonesiaNeighbours: i => i >= 0 && i < n0 ? W.nbr[i].filter(j => j < n0) : []
   };
 }
+// The game's own copy. Indonesia answers need no world build, so they cost nothing at start; the
+// world tiles are built the first time a rule asks about a tile outside Indonesia (neighbours,
+// lists by size). Region answers for a tile with no data are the ones hexReg and hexRid give today.
+function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
+  let W = null, R = null;
+  const n0 = HEXES.length, get = () => { if (!R) { W = worldTilesBuild(HEXES, WLON, WT, hexR);
+    R = worldRulesBuild(W, hexReg, hexRid); } return R; };
+  return {
+    n0: n0, get: get,
+    reg: i => hexReg(i), rid: i => hexRid(i),
+    regionOf: i => i >= 0 && i < n0 ? {rid: hexRid(i), reg: hexReg(i)} : null,
+    neighbours: i => get().neighbours(i), hexList: level => level === 0 ?
+      Array.from({length: n0}, (_, i) => i) : get().hexList(level)
+  };
+}

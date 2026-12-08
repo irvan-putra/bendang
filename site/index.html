@@ -189,6 +189,10 @@ document.addEventListener("click", async (event) => {
 <script src="data-realm-pajang.js"></script>
 <script src="data-realm-mataram-sultanate.js"></script>
 <script src="data-world.js"></script>
+<script src="data-world-tiles.js"></script>
+<script src="world-tiles.js"></script>
+<script src="world-rules.js"></script>
+<script src="world-switch.js"></script>
 <script src="sim-state.js"></script>
 <script src="sim-routes.js"></script>
 <script src="sim-move.js"></script>
@@ -10381,7 +10385,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.162";
+const VERSION = "v1.3.163";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10721,7 +10725,7 @@ function settlementPanel(y, hideRows) {
 function regencyNote() {
   const hx = G.cities.filter(c => c.hex != null);
   if (!hx.length) return "";
-  const dense = hx.filter(c => hexReg(c.hex)[1] === 2).length;
+  const dense = hx.filter(c => WR.reg(c.hex)[1] === 2).length;
   const rich = hx.filter(c => moneyRatio(c) > 1).length;
   return "<div style=\"margin-top:3px;opacity:.8\">Regency data: " + dense + " of " + hx.length +
   " dense (+5% food, wider sight), " + rich + " money-rich. " + "</div>";
