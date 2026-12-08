@@ -28,16 +28,14 @@ def test_exit_code_is_one_when_too_long(tmp_path):
 def test_unwrappable_lines_are_allowed(tmp_path):
     url = tmp_path / "a.html"
     url.write_text('  href="https://example.com/' + "x" * 100 + '"\n')
-    data = tmp_path / "b.json"
-    data.write_text('{\n  "note": "' + LONG + '",\n  "last": "' + LONG + '"\n}\n')
     with pytest.raises(SystemExit) as stop:
-        run_script("check_line_length.py", [url, data])
+        run_script("check_line_length.py", [url])
     assert stop.value.code == 0
 
 
-def test_json_lines_that_are_not_strings_still_fail(tmp_path):
+def test_json_long_lines_fail(tmp_path):
     f = tmp_path / "c.json"
-    f.write_text('{ "list": [' + ", ".join(["1"] * 60) + "] }\n")
+    f.write_text('{\n  "note": "' + LONG + '"\n}\n')
     with pytest.raises(SystemExit) as stop:
         run_script("check_line_length.py", [f])
     assert stop.value.code == 1

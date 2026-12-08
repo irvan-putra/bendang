@@ -532,6 +532,20 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.218</b> (8 Dec 2026). Saved games are now at most 100 characters wide, for review.
+          A save is indented JSON (2 spaces); a string longer than 70 characters is stored as {"$s":
+          [pieces of at most 60]} and joined on load (site/save-text.js). The format number is 3:
+          <b>saves from before this version no longer load</b> and are dropped, as Irvan decided
+          (old saved games may be abandoned). The game writes this layout everywhere: the browser
+          copy, the download, the three slots and the diagnostics file. The four Antarctic test
+          saves are rewritten in the same layout; checked: loading each gives exactly the old
+          content, and loading one in a real browser resumes the game (Pasai, 1956) and re-saves at
+          75 characters max. The two long strings in the area data are now string arrays (same text,
+          joined); the area build output is identical. The line check has no JSON exception anymore:
+          0 lines over 100 in the whole repo, 2 long links on this page the only exceptions.
+          site/save-text.js has 100% coverage (statements, branches, functions, lines).
+        </li>
+        <li>
           <b>v1.3.217</b> (8 Dec 2026). Line length, step 2 (all other file types) and one check for
           all of them. Before: 32 Python lines, 19 Markdown lines, 7 HTML lines, 2 YAML, 2 shell and
           133 JSON lines over 100 characters (the long package.json scripts moved into .c8rc.json,

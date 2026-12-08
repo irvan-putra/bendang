@@ -1,6 +1,13 @@
 {
-  "source": "Kepmendagri No 300.2.2-2138 Tahun 2025, Data Lua, via github.com/cahyadsn/wilayah (db/wilayah.sql)",
-  "note": "Kemendagri lists Padang Lawas and Padang Lawas Utara both as 3914.413 km2; likely a copy error in the source. Neither is near a cap step (5,000 km2), so no game effect.",
+  "source": [
+    "Kepmendagri No 300.2.2-2138 Tahun 2025, Data Lua,",
+    "via github.com/cahyadsn/wilayah (db/wilayah.sql)"
+  ],
+  "note": [
+    "Kemendagri lists Padang Lawas and Padang Lawas Utara both as 3914.413 km2;",
+    "likely a copy error in the source. Neither is near a cap step (5,000 km2),",
+    "so no game effect."
+  ],
   "km2": {
     "Tapanuli Utara|Sumatera Utara": ["12.02", 3895.604],
     "Melawi|Kalimantan Barat": ["61.10", 10122.513],

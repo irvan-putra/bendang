@@ -4,12 +4,37 @@
   "turn": 288,
   "era": "modern",
   "cities": [
-    { "hex": 2566, "name": "Muara Kaman", "pop": 5.25, "cls": "i" },
-    { "hex": 2658, "name": "Kutai Lama", "pop": 5.25 },
-    { "hex": 2628, "name": "Pemarangan", "pop": 5.25 },
-    { "hex": 2687, "name": "Samarenda", "pop": 5.25 },
-    { "hex": 2627, "name": "Tepian Pandan", "pop": 5.25 },
-    { "hex": 2686, "name": "Muara Badak", "pop": 5.25 }
+    {
+      "hex": 2566,
+      "name": "Muara Kaman",
+      "pop": 5.25,
+      "cls": "i"
+    },
+    {
+      "hex": 2658,
+      "name": "Kutai Lama",
+      "pop": 5.25
+    },
+    {
+      "hex": 2628,
+      "name": "Pemarangan",
+      "pop": 5.25
+    },
+    {
+      "hex": 2687,
+      "name": "Samarenda",
+      "pop": 5.25
+    },
+    {
+      "hex": 2627,
+      "name": "Tepian Pandan",
+      "pop": 5.25
+    },
+    {
+      "hex": 2686,
+      "name": "Muara Badak",
+      "pop": 5.25
+    }
   ],
   "units": [],
   "food": 14.91414114965636,
@@ -18,14 +43,31 @@
   "happy": 100,
   "str": 49.042775797467144,
   "tech": 100,
-  "budget": { "pros": 30, "mil": 20, "sci": 20, "keep": 30 },
-  "boons": ["Harbor dues", "Terraced fields"],
+  "budget": {
+    "pros": 30,
+    "mil": 20,
+    "sci": 20,
+    "keep": 30
+  },
+  "boons": [
+    "Harbor dues",
+    "Terraced fields"
+  ],
   "exp": null,
   "expCd": 0,
-  "builds": { "granary": 0, "market": 0, "fort": 0 },
+  "builds": {
+    "granary": 0,
+    "market": 0,
+    "fort": 0
+  },
   "lastEv": 288,
   "pending": null,
-  "note": "The coast watch is strengthened (-2 money, +1 tech, +1 Depots). The people will carry this memory.",
+  "note": {
+    "$s": [
+      "The coast watch is strengthened (-2 money, +1 tech, +1 Depot",
+      "s). The people will carry this memory."
+    ]
+  },
   "exNote": "",
   "arr": null,
   "seatN": null,
@@ -47,7 +89,10 @@
     "ambon1958"
   ],
   "realmEnded": false,
-  "inh": { "colonial": 1, "modern": 1 },
+  "inh": {
+    "colonial": 1,
+    "modern": 1
+  },
   "inhNow": "",
   "alt": true,
   "side": false,
@@ -61,12 +106,32 @@
   "dlog": [
     "A hypothesized voyage: a long voyage north toward Luzon",
     "A hypothesized voyage: a long voyage north toward Luzon",
-    "Kutai Lama founded in 612, long before its first written mention (1300)",
+    {
+      "$s": [
+        "Kutai Lama founded in 612, long before its first written men",
+        "tion (1300)"
+      ]
+    },
     "A hypothesized voyage: a long voyage north toward Luzon",
-    "Pemarangan founded in 733, long before its first written mention (1300)",
+    {
+      "$s": [
+        "Pemarangan founded in 733, long before its first written men",
+        "tion (1300)"
+      ]
+    },
     "Samarenda founded in 743, long before its first written mention (1668)",
-    "Tepian Pandan founded in 753, long before its first written mention (1782)",
-    "Muara Badak founded in 763, long before its first written mention (1806)",
+    {
+      "$s": [
+        "Tepian Pandan founded in 753, long before its first written ",
+        "mention (1782)"
+      ]
+    },
+    {
+      "$s": [
+        "Muara Badak founded in 763, long before its first written me",
+        "ntion (1806)"
+      ]
+    },
     "A hypothesized voyage: a long voyage north toward Luzon",
     "A hypothesized voyage: a long voyage north toward Luzon",
     "A hypothesized voyage: a long voyage north toward Luzon",
@@ -80,37 +145,213 @@
     "A decision off the documented course",
     "A decision off the documented course"
   ],
-  "hid": { "grievance": 10.066666666666698, "attn": 48.86177333442223 },
+  "hid": {
+    "grievance": 10.066666666666698,
+    "attn": 48.86177333442223
+  },
   "zoom": false,
   "seen": [
-    "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
-    "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.",
-    "14 May 1860: Multatuli, the pen name of Eduard Douwes Dekker, publishes Max Havelaar, a novel denouncing colonial abuses in the Indies, drawn from his service as Assistant Resident of Lebak; read across Europe, it feeds the critique of colonial rule that leads to the Ethical Policy.",
-    "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.",
-    "17 Sep 1901: Queen Wilhelmina declares the Ethical Policy: the Netherlands accepts a moral obligation to the people of the Indies, promising irrigation, transmigration and education.",
-    "1907: Cut Nyak Dien, who led the Acehnese resistance after Teuku Umar's fall, arrives in exile at Sumedang in West Java; there, her identity hidden, she teaches the Quran until her death in 1908.",
-    "1911: Kartini's letters are published as Door Duisternis tot Licht (From Dark Comes Light), seven years after her death; she is the first Indonesian whose opinions are published in Dutch, and the book is read widely in the Indies and the Netherlands.",
-    "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.",
-    "3 Jul 1922: Ki Hajar Dewantara founds the Taman Siswa school in Yogyakarta, opening education to native commoners beyond the aristocracy and the Dutch.",
-    "12 Nov 1926: the PKI rises in revolt in Batavia, with risings in Banten, Padang and Surabaya; the colonial government puts them down within weeks, outlaws the party in 1927 and exiles the captured leaders to Boven Digul in New Guinea.",
-    "8 Mar 1942: the Dutch East Indies government surrenders to Japan at Kalijati; the Japanese occupation begins (the campaign ran from 11 Jan to 9 Mar 1942).",
-    "1944-45: under the occupation, famine and forced labour take a terrible toll.",
-    "15 Aug 1945: Japan's emperor announces the surrender by radio, at noon Tokyo time.",
-    "16 Aug 1945: youth groups take Sukarno and Hatta to Rengasdengklok to press for an immediate proclamation, so that independence comes as the Indonesians' own act and not as Japan's promised grant; Achmad Subardjo brings them back to Jakarta the same day, and the proclamation follows on 17 August.",
-    "17 Aug 1945: Sukarno and Hatta read the proclamation of independence in Jakarta, at about 10:00 in the morning.",
-    "18 Aug 1945: the Preparatory Committee for Indonesian Independence chooses Sukarno as the Republic's first president and Mohammad Hatta, the proclamation's second signer, as its first vice-president.",
-    "10 Nov 1945: the Battle of Surabaya, between Indonesian fighters and British forces, reaches its famous day (it ran 27 Oct to 2 Dec 1945). Remembered as Heroes Day.",
-    "12 Nov 1945: in Yogyakarta the army elects Sudirman, a former schoolteacher and PETA battalion commander, as the Republic's first commander of the armed forces.",
-    "14 Nov 1945: Sutan Sjahrir, fresh from his pamphlet Our Struggle, is appointed the Republic's first prime minister; at 36 he is the youngest head of government in the world.",
-    "15 Nov 1946: the Linggadjati Agreement: the Dutch recognise the Republic as holding de facto authority in Java, Madura and Sumatra.",
-    "21 Jul 1947: the first Dutch military aggression (Operation Product): Dutch forces attack the Republic's territory in Java and Sumatra and take the economically productive areas; the advance halts on 4 August under United Nations and American pressure.",
-    "19 Dec 1948: the second Dutch military aggression (Operation Kraai): Dutch forces strike again and capture Yogyakarta; the Republic's leaders are taken prisoner, and the struggle carries on as guerrilla war into 1949.",
-    "17 Jan 1948: the Renville Agreement, a ceasefire brokered by the United Nations, is signed on the USS Renville in Jakarta Bay.",
-    "7 May 1949: the Roem-Van Roijen Agreement is reached in Jakarta, preparing the way for the transfer of sovereignty.",
-    "2 Nov 1949: the Round Table Conference in The Hague (23 Aug to 2 Nov 1949) ends with the agreement to transfer sovereignty.",
-    "1958: regional commanders in Sumatra and North Sulawesi rise against the government in Jakarta. The CIA backs them with aircraft and supplies, as the US State Department later acknowledged."
+    {
+      "$s": [
+        "1257: the Samalas eruption on Lombok, one of the largest eru",
+        "ptions of the last millennium, buries fields under ash; harv",
+        "ests fail across the region."
+      ]
+    },
+    {
+      "$s": [
+        "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands di",
+        "e on Sumbawa, Lombok and Bali, and many more in the famine t",
+        "hat follows; the next year is the year without a summer."
+      ]
+    },
+    {
+      "$s": [
+        "14 May 1860: Multatuli, the pen name of Eduard Douwes Dekker",
+        ", publishes Max Havelaar, a novel denouncing colonial abuses",
+        " in the Indies, drawn from his service as Assistant Resident",
+        " of Lebak; read across Europe, it feeds the critique of colo",
+        "nial rule that leads to the Ethical Policy."
+      ]
+    },
+    {
+      "$s": [
+        "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait",
+        "; its tsunamis take more than 36,000 lives along the coasts."
+      ]
+    },
+    {
+      "$s": [
+        "17 Sep 1901: Queen Wilhelmina declares the Ethical Policy: t",
+        "he Netherlands accepts a moral obligation to the people of t",
+        "he Indies, promising irrigation, transmigration and educatio",
+        "n."
+      ]
+    },
+    {
+      "$s": [
+        "1907: Cut Nyak Dien, who led the Acehnese resistance after T",
+        "euku Umar's fall, arrives in exile at Sumedang in West Java;",
+        " there, her identity hidden, she teaches the Quran until her",
+        " death in 1908."
+      ]
+    },
+    {
+      "$s": [
+        "1911: Kartini's letters are published as Door Duisternis tot",
+        " Licht (From Dark Comes Light), seven years after her death;",
+        " she is the first Indonesian whose opinions are published in",
+        " Dutch, and the book is read widely in the Indies and the Ne",
+        "therlands."
+      ]
+    },
+    {
+      "$s": [
+        "1918: influenza sweeps the Indies. The usual estimate is abo",
+        "ut one and a half million dead; some historians argue the tr",
+        "ue toll was far higher."
+      ]
+    },
+    {
+      "$s": [
+        "3 Jul 1922: Ki Hajar Dewantara founds the Taman Siswa school",
+        " in Yogyakarta, opening education to native commoners beyond",
+        " the aristocracy and the Dutch."
+      ]
+    },
+    {
+      "$s": [
+        "12 Nov 1926: the PKI rises in revolt in Batavia, with rising",
+        "s in Banten, Padang and Surabaya; the colonial government pu",
+        "ts them down within weeks, outlaws the party in 1927 and exi",
+        "les the captured leaders to Boven Digul in New Guinea."
+      ]
+    },
+    {
+      "$s": [
+        "8 Mar 1942: the Dutch East Indies government surrenders to J",
+        "apan at Kalijati; the Japanese occupation begins (the campai",
+        "gn ran from 11 Jan to 9 Mar 1942)."
+      ]
+    },
+    {
+      "$s": [
+        "1944-45: under the occupation, famine and forced labour take",
+        " a terrible toll."
+      ]
+    },
+    {
+      "$s": [
+        "15 Aug 1945: Japan's emperor announces the surrender by radi",
+        "o, at noon Tokyo time."
+      ]
+    },
+    {
+      "$s": [
+        "16 Aug 1945: youth groups take Sukarno and Hatta to Rengasde",
+        "ngklok to press for an immediate proclamation, so that indep",
+        "endence comes as the Indonesians' own act and not as Japan's",
+        " promised grant; Achmad Subardjo brings them back to Jakarta",
+        " the same day, and the proclamation follows on 17 August."
+      ]
+    },
+    {
+      "$s": [
+        "17 Aug 1945: Sukarno and Hatta read the proclamation of inde",
+        "pendence in Jakarta, at about 10:00 in the morning."
+      ]
+    },
+    {
+      "$s": [
+        "18 Aug 1945: the Preparatory Committee for Indonesian Indepe",
+        "ndence chooses Sukarno as the Republic's first president and",
+        " Mohammad Hatta, the proclamation's second signer, as its fi",
+        "rst vice-president."
+      ]
+    },
+    {
+      "$s": [
+        "10 Nov 1945: the Battle of Surabaya, between Indonesian figh",
+        "ters and British forces, reaches its famous day (it ran 27 O",
+        "ct to 2 Dec 1945). Remembered as Heroes Day."
+      ]
+    },
+    {
+      "$s": [
+        "12 Nov 1945: in Yogyakarta the army elects Sudirman, a forme",
+        "r schoolteacher and PETA battalion commander, as the Republi",
+        "c's first commander of the armed forces."
+      ]
+    },
+    {
+      "$s": [
+        "14 Nov 1945: Sutan Sjahrir, fresh from his pamphlet Our Stru",
+        "ggle, is appointed the Republic's first prime minister; at 3",
+        "6 he is the youngest head of government in the world."
+      ]
+    },
+    {
+      "$s": [
+        "15 Nov 1946: the Linggadjati Agreement: the Dutch recognise ",
+        "the Republic as holding de facto authority in Java, Madura a",
+        "nd Sumatra."
+      ]
+    },
+    {
+      "$s": [
+        "21 Jul 1947: the first Dutch military aggression (Operation ",
+        "Product): Dutch forces attack the Republic's territory in Ja",
+        "va and Sumatra and take the economically productive areas; t",
+        "he advance halts on 4 August under United Nations and Americ",
+        "an pressure."
+      ]
+    },
+    {
+      "$s": [
+        "19 Dec 1948: the second Dutch military aggression (Operation",
+        " Kraai): Dutch forces strike again and capture Yogyakarta; t",
+        "he Republic's leaders are taken prisoner, and the struggle c",
+        "arries on as guerrilla war into 1949."
+      ]
+    },
+    {
+      "$s": [
+        "17 Jan 1948: the Renville Agreement, a ceasefire brokered by",
+        " the United Nations, is signed on the USS Renville in Jakart",
+        "a Bay."
+      ]
+    },
+    {
+      "$s": [
+        "7 May 1949: the Roem-Van Roijen Agreement is reached in Jaka",
+        "rta, preparing the way for the transfer of sovereignty."
+      ]
+    },
+    {
+      "$s": [
+        "2 Nov 1949: the Round Table Conference in The Hague (23 Aug ",
+        "to 2 Nov 1949) ends with the agreement to transfer sovereign",
+        "ty."
+      ]
+    },
+    {
+      "$s": [
+        "1958: regional commanders in Sumatra and North Sulawesi rise",
+        " against the government in Jakarta. The CIA backs them with ",
+        "aircraft and supplies, as the US State Department later ackn",
+        "owledged."
+      ]
+    }
   ],
-  "seenCards": ["padri", "pattimura", "java", "aceh", "bu", "ip", "yp"],
+  "seenCards": [
+    "padri",
+    "pattimura",
+    "java",
+    "aceh",
+    "bu",
+    "ip",
+    "yp"
+  ],
   "indT": 278,
   "picks": {
     "ku_trib": 0,
@@ -128,7 +369,13 @@
     "sputnik1957": 0,
     "ambon1958": 0
   },
-  "ant": { "st": "station", "nextOffer": 1950, "k": 2, "t0": 1952.1659952370946, "sup": true },
+  "ant": {
+    "st": "station",
+    "nextOffer": 1950,
+    "k": 2,
+    "t0": 1952.1659952370946,
+    "sup": true
+  },
   "lastCall": null,
   "slotTurn": 132,
   "evSeen": [
@@ -159,7 +406,13 @@
     "doc": 3,
     "best": 8,
     "hard": 15,
-    "fr": { "people": 1, "economy": 1, "military": 1, "learning": 1, "diplomacy": 1 },
+    "fr": {
+      "people": 1,
+      "economy": 1,
+      "military": 1,
+      "learning": 1,
+      "diplomacy": 1
+    },
     "used": {},
     "lantT": -1000000000,
     "msg": null,
@@ -173,7 +426,86 @@
   "war": null,
   "warTurns": 0,
   "support": 47.99999999999997,
-  "fog": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022222000002200002222200002200000000022000002200000000002220000220000000000220000020000000000200000200000000002222000020000000000022022220000022000000000000000022000002000000000000000020000002000000000000000002000000000200000000000000000020000000020000000000000000002000000000200000000000000000002000000002000000000000000000200000000200000000000000000220000000020000000000000000020000000200000000000000000022220000000020000000000000000000020000000022000000000000000000002000000020000000000000000000000200000000200000000000000000000000200000002000000000000000000000020000000200000000000000000000022000020000000000000000000020000020000000000000000000020000020000000000000000000020000020000000000000000000020000020000000000000000000022000002000000000000000000000020000020000000000000000000000200000200000000000000000000002000020000000000000000000000020020000000000000000000000002022200000000000000000000000002220220000000000000000000000000000200220000000000000000000000000000020002220000000000000000000000000000002000200000000000000000000000000000000200022220000000000000000000000000000000020220220000000000000011111100000000000002200000000000000000011111110000000000000202000000000000000001111111110022000002222200200000000000000000111111111102200222220002000000000000000011112211111222200020000000000000000111122211122002000000000000000011112222120020000000000000000011112222220002002200000000000001111222200022022200000000000111122200022220000000000022222000222222000000002200022222200220220220002022002002002020002220020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "fog": {
+    "$s": [
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000222",
+      "220000022000022222000022000000000220000022000000000022200002",
+      "200000000002200000200000000002000002000000000022220000200000",
+      "000000220222200000220000000000000000220000020000000000000000",
+      "200000020000000000000000020000000002000000000000000000200000",
+      "000200000000000000000020000000002000000000000000000020000000",
+      "020000000000000000002000000002000000000000000002200000000200",
+      "000000000000000200000002000000000000000000222200000000200000",
+      "000000000000000200000000220000000000000000000020000000200000",
+      "000000000000000002000000002000000000000000000000002000000020",
+      "000000000000000000000200000002000000000000000000000220000200",
+      "000000000000000000200000200000000000000000000200000200000000",
+      "000000000000200000200000000000000000000200000200000000000000",
+      "000000220000020000000000000000000000200000200000000000000000",
+      "000002000002000000000000000000000020000200000000000000000000",
+      "000200200000000000000000000000020222000000000000000000000000",
+      "022202200000000000000000000000000002002200000000000000000000",
+      "000000000200022200000000000000000000000000000020002000000000",
+      "000000000000000000000002000222200000000000000000000000000000",
+      "000202202200000000000000111111000000000000022000000000000000",
+      "000111111100000000000002020000000000000000011111111100220000",
+      "022222002000000000000000001111111111022002222200020000000000",
+      "000000111122111112222000200000000000000001111222111220020000",
+      "000000000000111122221200200000000000000000111122222200020022",
+      "000000000000011112222000220222000000000001111222000222200000",
+      "000000222220002222220000000022000222222002202202200020220020",
+      "020020200022200200000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000",
+      "00000"
+    ]
+  },
   "fogEnd": false,
   "fogTier": 3,
   "fogCoast": true,
@@ -181,10 +513,25 @@
   "bOpen": false,
   "shifts": [],
   "penTotal": 4.5,
-  "loss": { "hunger": 0, "unrest": 0, "press": 0, "warn": null, "lost": [], "back": null },
+  "loss": {
+    "hunger": 0,
+    "unrest": 0,
+    "press": 0,
+    "warn": null,
+    "lost": [],
+    "back": null
+  },
   "shockCard": null,
-  "ccDone": ["c1602", "c1830", "c1901"],
+  "ccDone": [
+    "c1602",
+    "c1830",
+    "c1901"
+  ],
   "budgetM": true,
-  "bmDone": ["b1950", "b1959"],
-  "budgetSet": true
+  "bmDone": [
+    "b1950",
+    "b1959"
+  ],
+  "budgetSet": true,
+  "sv": 3
 }

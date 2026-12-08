@@ -2,3 +2,4 @@ node_modules/
 coverage/
 site/_*
 package-lock.json
+site/antarctic-test/*.json

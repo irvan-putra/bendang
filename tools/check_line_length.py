@@ -5,11 +5,9 @@
   python3 tools/check_line_length.py a.js b.md  # just these files
 
 Two kinds of long line cannot be wrapped and are counted but allowed:
-  - a line that is one unbroken token (a long URL or an href="..." attribute);
-  - a line in a .json file that ends in a quoted string value (JSON strings cannot be split).
+  - a line that is one unbroken token (a long URL or an href="..." attribute).
 """
 
-import re
 import subprocess
 import sys
 
@@ -28,7 +26,6 @@ SUFFIXES = (
     ".toml",
 )
 SKIP = ("package-lock.json",)
-JSON_STRING_LINE = re.compile(r'"\s*,?\s*$')
 
 
 def tracked_files():
@@ -37,9 +34,7 @@ def tracked_files():
 
 
 def is_unwrappable(line, path):
-    if len(line.split()) == 1:
-        return True
-    return path.endswith(".json") and bool(JSON_STRING_LINE.search(line))
+    return len(line.split()) == 1
 
 
 def check(path):

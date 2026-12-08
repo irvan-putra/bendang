@@ -2610,7 +2610,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.217";
+const VERSION = "v1.3.218";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3637,7 +3637,7 @@ document.getElementById("zend").addEventListener("click", endGame);
 }
 function downloadSave() {
   saveGame();
-  const blob = new Blob([JSON.stringify(G)], { type: "application/json" });
+  const blob = new Blob([saveText(G)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download =
@@ -3655,7 +3655,7 @@ const SLOTS = [1, 2, 3];
 const slotKey = (n) => "bendang-slot-" + n;
 function slotInfo(n) {
   try {
-    const s = JSON.parse(localStorage.getItem(slotKey(n)) || "null");
+    const s = loadText(localStorage.getItem(slotKey(n)) || "null");
     if (
       s &&
       s.state &&
@@ -3694,7 +3694,7 @@ function openSlots(mode) {
         try {
           localStorage.setItem(
             slotKey(n),
-            JSON.stringify({
+            saveText({
               when: new Date().toLocaleString("en-GB", {
                 day: "numeric",
                 month: "short",
@@ -3756,7 +3756,7 @@ loadInput.addEventListener("change", () => {
   const r = new FileReader();
   r.onload = () => {
     try {
-      const s = JSON.parse(String(r.result));
+      const s = loadText(String(r.result));
       if (s && s.on && s.sv !== SAVE_FORMAT) {
         G.note = "That file is from an older version and cannot be loaded.";
         gameBar();
@@ -3800,7 +3800,7 @@ document.querySelectorAll(".moredetails").forEach((d) => {
 if (!EMBED) dropOldSaves();
 if (!EMBED)
   try {
-    const sv = JSON.parse(localStorage.getItem("bendang-save") || "null");
+    const sv = loadText(localStorage.getItem("bendang-save") || "null");
     if (sv && sv.on && KINGDOMS[sv.k]) {
       Object.assign(G, sv);
       normalizeG();
@@ -3910,7 +3910,7 @@ function stampName(name) {
 }
 function downloadJSON(obj, name) {
   name = stampName(name);
-  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const blob = new Blob([saveText(obj)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;

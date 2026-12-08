@@ -104,7 +104,9 @@ function startGame(i) {
 }
 // Save format (stage C Part 5, 8 Dec 2026): the game reads the world tiles, so a save made by an
 // older version is not kept. Raise the number whenever a save can no longer be read.
-const SAVE_FORMAT = 2;
+// 3 (8 Dec 2026): saves are indented JSON with long strings in pieces (site/save-text.js); saves
+// from format 2 are not read and are dropped.
+const SAVE_FORMAT = 3;
 let oldSaveDropped = false;
 function dropOldSaves() {
   try {
@@ -122,7 +124,7 @@ function dropOldSaves() {
 function saveGame() {
   G.sv = SAVE_FORMAT;
   try {
-    if (G.on) localStorage.setItem("bendang-save", JSON.stringify(G));
+    if (G.on) localStorage.setItem("bendang-save", saveText(G));
   } catch (_) {}
 }
 function endGame() {

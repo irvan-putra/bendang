@@ -398,6 +398,65 @@ t(
     assert.strictEqual(JSON.stringify(r), "[true,true,true]");
   },
 );
+const saveTextApi = () => {
+  const vm = require("vm"),
+    fs = require("fs"),
+    file = require("path").join(__dirname, "..", "site", "save-text.js"),
+    c = vm.createContext({});
+  vm.runInContext(fs.readFileSync(file, "utf8") + ";this.api={saveText,loadText,savePieces};", c, {
+    filename: file,
+  });
+  return c.api;
+};
+t(
+  "saved text: long strings are stored in pieces and read back unchanged (site/save-text.js)",
+  () => {
+    const { saveText, loadText, savePieces } = saveTextApi();
+    const long = "word ".repeat(80);
+    const state = {
+      a: 1,
+      short: "x".repeat(70),
+      long,
+      list: [long, "ok"],
+      deep: { deep: { long } },
+    };
+    const text = saveText(state);
+    assert.ok(text.split("\n").every((l) => l.length <= 100));
+    assert.ok(text.includes('"$s"') && text.includes('"' + "x".repeat(70) + '"'));
+    assert.strictEqual(JSON.stringify(loadText(text)), JSON.stringify(state));
+    // a pair of characters that is one symbol is never cut in two
+    const emoji = "a".repeat(59) + "\u{1F600}" + "b".repeat(40);
+    assert.deepStrictEqual(savePieces(emoji).join(""), emoji);
+    assert.ok(savePieces(emoji).every((p) => !/[\ud800-\udbff]$/.test(p)));
+    assert.strictEqual(loadText(saveText({ s: emoji })).s, emoji);
+    // an object with a $s key and other keys is data, not a string
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(loadText('{"$s":["a"],"b":1}'))), {
+      $s: ["a"],
+      b: 1,
+    });
+    assert.strictEqual(loadText("null"), null);
+  },
+);
+t(
+  "saved text: the stored test saves are in the game's own layout, 100 wide, current number",
+  () => {
+    const fs = require("fs"),
+      { saveText, loadText } = saveTextApi(),
+      dir = __dirname + "/../site/antarctic-test/",
+      fmt = +/const SAVE_FORMAT = (\d+);/.exec(
+        fs.readFileSync(__dirname + "/../site/game-start.js", "utf8"),
+      )[1];
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+      const text = fs.readFileSync(dir + f, "utf8");
+      assert.strictEqual(saveText(loadText(text)) + "\n", text, f + " is not in the save layout");
+      assert.ok(
+        text.split("\n").every((l) => l.length <= 100),
+        f + " has a line over 100",
+      );
+      assert.strictEqual(loadText(text).sv, fmt, f + " is not the current save format");
+    }
+  },
+);
 // Fails while any documented (golden-border) option is disabled or unusable.
 // tools/golden_known.json
 // is only the expected list shown in the failure, not an exemption. The Pages deploy runs the unit
