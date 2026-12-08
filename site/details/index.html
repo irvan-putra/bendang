@@ -754,6 +754,16 @@
             });
           }
           var frame = document.getElementById("modernmap");
+          var srcs = {
+            terrain: "../?embed=1&view=terrain",
+            pop: "../?embed=1&view=pop",
+            area: "../?embed=1&view=area",
+            density: "../?embed=1&view=density",
+            gold: "../?embed=1&view=gold",
+            regency: "../?embed=1&view=regency",
+            "regency-pop": "../?embed=1&view=regency-pop",
+            "regency-gold": "../?embed=1&view=regency-gold",
+          };
           var legwrap = document.getElementById("legendwrap");
           var legh = document.getElementById("map-legend");
           var tog = document.getElementById("legtoggle");
@@ -766,9 +776,9 @@
           });
           document.querySelectorAll("input[name=mview]").forEach(function (r) {
             r.addEventListener("change", function () {
-              if (r.checked) {
+              if (r.checked && srcs[r.value]) {
                 show(r.value);
-                frame.src = "../?embed=1&view=" + r.value;
+                frame.src = srcs[r.value];
               }
             });
           });
