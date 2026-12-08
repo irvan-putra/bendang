@@ -429,6 +429,24 @@ t(
     assert.deepStrictEqual(savePieces(emoji).join(""), emoji);
     assert.ok(savePieces(emoji).every((p) => !/[\ud800-\udbff]$/.test(p)));
     assert.strictEqual(loadText(saveText({ s: emoji })).s, emoji);
+    // pieces break after a space, so words stay whole
+    const prose = "the quick brown fox jumps over the lazy dog again and ".repeat(6);
+    for (const piece of savePieces(prose).slice(0, -1)) {
+      assert.ok(piece.length <= 60 && piece.endsWith(" "));
+    }
+    assert.deepStrictEqual(savePieces(prose).join(""), prose);
+    // a word longer than the limit is the only case cut mid-word
+    const giant = "x".repeat(200);
+    assert.strictEqual(
+      savePieces(giant)
+        .map((p) => p.length)
+        .join(","),
+      "60,60,60,20",
+    );
+    assert.deepStrictEqual(savePieces(giant).join(""), giant);
+    // a space at the window edge still ends its piece
+    const edged = "a".repeat(59) + " " + "b".repeat(80);
+    assert.deepStrictEqual(savePieces(edged)[0], "a".repeat(59) + " ");
     // an object with a $s key and other keys is data, not a string
     assert.deepStrictEqual(JSON.parse(JSON.stringify(loadText('{"$s":["a"],"b":1}'))), {
       $s: ["a"],

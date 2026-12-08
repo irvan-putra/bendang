@@ -64,8 +64,8 @@
   "pending": null,
   "note": {
     "$s": [
-      "The coast watch is strengthened (-2 money, +1 tech, +1 Depot",
-      "s). The people will carry this memory."
+      "The coast watch is strengthened (-2 money, +1 tech, +1 ",
+      "Depots). The people will carry this memory."
     ]
   },
   "exNote": "",
@@ -108,15 +108,15 @@
     "A hypothesized voyage: a long voyage north toward Luzon",
     {
       "$s": [
-        "Kutai Lama founded in 612, long before its first written men",
-        "tion (1300)"
+        "Kutai Lama founded in 612, long before its first written ",
+        "mention (1300)"
       ]
     },
     "A hypothesized voyage: a long voyage north toward Luzon",
     {
       "$s": [
-        "Pemarangan founded in 733, long before its first written men",
-        "tion (1300)"
+        "Pemarangan founded in 733, long before its first written ",
+        "mention (1300)"
       ]
     },
     "Samarenda founded in 743, long before its first written mention (1668)",
@@ -128,8 +128,8 @@
     },
     {
       "$s": [
-        "Muara Badak founded in 763, long before its first written me",
-        "ntion (1806)"
+        "Muara Badak founded in 763, long before its first written ",
+        "mention (1806)"
       ]
     },
     "A hypothesized voyage: a long voyage north toward Luzon",
@@ -153,193 +153,197 @@
   "seen": [
     {
       "$s": [
-        "1257: the Samalas eruption on Lombok, one of the largest eru",
-        "ptions of the last millennium, buries fields under ash; harv",
-        "ests fail across the region."
+        "1257: the Samalas eruption on Lombok, one of the largest ",
+        "eruptions of the last millennium, buries fields under ash; ",
+        "harvests fail across the region."
       ]
     },
     {
       "$s": [
-        "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands di",
-        "e on Sumbawa, Lombok and Bali, and many more in the famine t",
-        "hat follows; the next year is the year without a summer."
+        "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands ",
+        "die on Sumbawa, Lombok and Bali, and many more in the ",
+        "famine that follows; the next year is the year without a ",
+        "summer."
       ]
     },
     {
       "$s": [
-        "14 May 1860: Multatuli, the pen name of Eduard Douwes Dekker",
-        ", publishes Max Havelaar, a novel denouncing colonial abuses",
-        " in the Indies, drawn from his service as Assistant Resident",
-        " of Lebak; read across Europe, it feeds the critique of colo",
-        "nial rule that leads to the Ethical Policy."
+        "14 May 1860: Multatuli, the pen name of Eduard Douwes ",
+        "Dekker, publishes Max Havelaar, a novel denouncing colonial ",
+        "abuses in the Indies, drawn from his service as Assistant ",
+        "Resident of Lebak; read across Europe, it feeds the ",
+        "critique of colonial rule that leads to the Ethical Policy."
       ]
     },
     {
       "$s": [
-        "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait",
-        "; its tsunamis take more than 36,000 lives along the coasts."
+        "27 Aug 1883: Krakatau tears itself apart in the Sunda ",
+        "Strait; its tsunamis take more than 36,000 lives along the ",
+        "coasts."
       ]
     },
     {
       "$s": [
-        "17 Sep 1901: Queen Wilhelmina declares the Ethical Policy: t",
-        "he Netherlands accepts a moral obligation to the people of t",
-        "he Indies, promising irrigation, transmigration and educatio",
-        "n."
+        "17 Sep 1901: Queen Wilhelmina declares the Ethical Policy: ",
+        "the Netherlands accepts a moral obligation to the people of ",
+        "the Indies, promising irrigation, transmigration and ",
+        "education."
       ]
     },
     {
       "$s": [
-        "1907: Cut Nyak Dien, who led the Acehnese resistance after T",
-        "euku Umar's fall, arrives in exile at Sumedang in West Java;",
-        " there, her identity hidden, she teaches the Quran until her",
-        " death in 1908."
+        "1907: Cut Nyak Dien, who led the Acehnese resistance after ",
+        "Teuku Umar's fall, arrives in exile at Sumedang in West ",
+        "Java; there, her identity hidden, she teaches the Quran ",
+        "until her death in 1908."
       ]
     },
     {
       "$s": [
-        "1911: Kartini's letters are published as Door Duisternis tot",
-        " Licht (From Dark Comes Light), seven years after her death;",
-        " she is the first Indonesian whose opinions are published in",
-        " Dutch, and the book is read widely in the Indies and the Ne",
-        "therlands."
+        "1911: Kartini's letters are published as Door Duisternis ",
+        "tot Licht (From Dark Comes Light), seven years after her ",
+        "death; she is the first Indonesian whose opinions are ",
+        "published in Dutch, and the book is read widely in the ",
+        "Indies and the Netherlands."
       ]
     },
     {
       "$s": [
-        "1918: influenza sweeps the Indies. The usual estimate is abo",
-        "ut one and a half million dead; some historians argue the tr",
-        "ue toll was far higher."
+        "1918: influenza sweeps the Indies. The usual estimate is ",
+        "about one and a half million dead; some historians argue ",
+        "the true toll was far higher."
       ]
     },
     {
       "$s": [
-        "3 Jul 1922: Ki Hajar Dewantara founds the Taman Siswa school",
-        " in Yogyakarta, opening education to native commoners beyond",
-        " the aristocracy and the Dutch."
+        "3 Jul 1922: Ki Hajar Dewantara founds the Taman Siswa ",
+        "school in Yogyakarta, opening education to native commoners ",
+        "beyond the aristocracy and the Dutch."
       ]
     },
     {
       "$s": [
-        "12 Nov 1926: the PKI rises in revolt in Batavia, with rising",
-        "s in Banten, Padang and Surabaya; the colonial government pu",
-        "ts them down within weeks, outlaws the party in 1927 and exi",
-        "les the captured leaders to Boven Digul in New Guinea."
+        "12 Nov 1926: the PKI rises in revolt in Batavia, with ",
+        "risings in Banten, Padang and Surabaya; the colonial ",
+        "government puts them down within weeks, outlaws the party ",
+        "in 1927 and exiles the captured leaders to Boven Digul in ",
+        "New Guinea."
       ]
     },
     {
       "$s": [
-        "8 Mar 1942: the Dutch East Indies government surrenders to J",
-        "apan at Kalijati; the Japanese occupation begins (the campai",
-        "gn ran from 11 Jan to 9 Mar 1942)."
+        "8 Mar 1942: the Dutch East Indies government surrenders to ",
+        "Japan at Kalijati; the Japanese occupation begins (the ",
+        "campaign ran from 11 Jan to 9 Mar 1942)."
       ]
     },
     {
       "$s": [
-        "1944-45: under the occupation, famine and forced labour take",
-        " a terrible toll."
+        "1944-45: under the occupation, famine and forced labour ",
+        "take a terrible toll."
       ]
     },
     {
       "$s": [
-        "15 Aug 1945: Japan's emperor announces the surrender by radi",
-        "o, at noon Tokyo time."
+        "15 Aug 1945: Japan's emperor announces the surrender by ",
+        "radio, at noon Tokyo time."
       ]
     },
     {
       "$s": [
-        "16 Aug 1945: youth groups take Sukarno and Hatta to Rengasde",
-        "ngklok to press for an immediate proclamation, so that indep",
-        "endence comes as the Indonesians' own act and not as Japan's",
-        " promised grant; Achmad Subardjo brings them back to Jakarta",
-        " the same day, and the proclamation follows on 17 August."
+        "16 Aug 1945: youth groups take Sukarno and Hatta to ",
+        "Rengasdengklok to press for an immediate proclamation, so ",
+        "that independence comes as the Indonesians' own act and not ",
+        "as Japan's promised grant; Achmad Subardjo brings them back ",
+        "to Jakarta the same day, and the proclamation follows on 17 ",
+        "August."
       ]
     },
     {
       "$s": [
-        "17 Aug 1945: Sukarno and Hatta read the proclamation of inde",
-        "pendence in Jakarta, at about 10:00 in the morning."
+        "17 Aug 1945: Sukarno and Hatta read the proclamation of ",
+        "independence in Jakarta, at about 10:00 in the morning."
       ]
     },
     {
       "$s": [
-        "18 Aug 1945: the Preparatory Committee for Indonesian Indepe",
-        "ndence chooses Sukarno as the Republic's first president and",
-        " Mohammad Hatta, the proclamation's second signer, as its fi",
-        "rst vice-president."
+        "18 Aug 1945: the Preparatory Committee for Indonesian ",
+        "Independence chooses Sukarno as the Republic's first ",
+        "president and Mohammad Hatta, the proclamation's second ",
+        "signer, as its first vice-president."
       ]
     },
     {
       "$s": [
-        "10 Nov 1945: the Battle of Surabaya, between Indonesian figh",
-        "ters and British forces, reaches its famous day (it ran 27 O",
-        "ct to 2 Dec 1945). Remembered as Heroes Day."
+        "10 Nov 1945: the Battle of Surabaya, between Indonesian ",
+        "fighters and British forces, reaches its famous day (it ran ",
+        "27 Oct to 2 Dec 1945). Remembered as Heroes Day."
       ]
     },
     {
       "$s": [
-        "12 Nov 1945: in Yogyakarta the army elects Sudirman, a forme",
-        "r schoolteacher and PETA battalion commander, as the Republi",
-        "c's first commander of the armed forces."
+        "12 Nov 1945: in Yogyakarta the army elects Sudirman, a ",
+        "former schoolteacher and PETA battalion commander, as the ",
+        "Republic's first commander of the armed forces."
       ]
     },
     {
       "$s": [
-        "14 Nov 1945: Sutan Sjahrir, fresh from his pamphlet Our Stru",
-        "ggle, is appointed the Republic's first prime minister; at 3",
-        "6 he is the youngest head of government in the world."
+        "14 Nov 1945: Sutan Sjahrir, fresh from his pamphlet Our ",
+        "Struggle, is appointed the Republic's first prime minister; ",
+        "at 36 he is the youngest head of government in the world."
       ]
     },
     {
       "$s": [
         "15 Nov 1946: the Linggadjati Agreement: the Dutch recognise ",
-        "the Republic as holding de facto authority in Java, Madura a",
-        "nd Sumatra."
+        "the Republic as holding de facto authority in Java, Madura ",
+        "and Sumatra."
       ]
     },
     {
       "$s": [
         "21 Jul 1947: the first Dutch military aggression (Operation ",
-        "Product): Dutch forces attack the Republic's territory in Ja",
-        "va and Sumatra and take the economically productive areas; t",
-        "he advance halts on 4 August under United Nations and Americ",
-        "an pressure."
+        "Product): Dutch forces attack the Republic's territory in ",
+        "Java and Sumatra and take the economically productive ",
+        "areas; the advance halts on 4 August under United Nations ",
+        "and American pressure."
       ]
     },
     {
       "$s": [
-        "19 Dec 1948: the second Dutch military aggression (Operation",
-        " Kraai): Dutch forces strike again and capture Yogyakarta; t",
-        "he Republic's leaders are taken prisoner, and the struggle c",
-        "arries on as guerrilla war into 1949."
+        "19 Dec 1948: the second Dutch military aggression ",
+        "(Operation Kraai): Dutch forces strike again and capture ",
+        "Yogyakarta; the Republic's leaders are taken prisoner, and ",
+        "the struggle carries on as guerrilla war into 1949."
       ]
     },
     {
       "$s": [
-        "17 Jan 1948: the Renville Agreement, a ceasefire brokered by",
-        " the United Nations, is signed on the USS Renville in Jakart",
-        "a Bay."
+        "17 Jan 1948: the Renville Agreement, a ceasefire brokered ",
+        "by the United Nations, is signed on the USS Renville in ",
+        "Jakarta Bay."
       ]
     },
     {
       "$s": [
-        "7 May 1949: the Roem-Van Roijen Agreement is reached in Jaka",
-        "rta, preparing the way for the transfer of sovereignty."
+        "7 May 1949: the Roem-Van Roijen Agreement is reached in ",
+        "Jakarta, preparing the way for the transfer of sovereignty."
       ]
     },
     {
       "$s": [
         "2 Nov 1949: the Round Table Conference in The Hague (23 Aug ",
-        "to 2 Nov 1949) ends with the agreement to transfer sovereign",
-        "ty."
+        "to 2 Nov 1949) ends with the agreement to transfer ",
+        "sovereignty."
       ]
     },
     {
       "$s": [
-        "1958: regional commanders in Sumatra and North Sulawesi rise",
-        " against the government in Jakarta. The CIA backs them with ",
-        "aircraft and supplies, as the US State Department later ackn",
-        "owledged."
+        "1958: regional commanders in Sumatra and North Sulawesi ",
+        "rise against the government in Jakarta. The CIA backs them ",
+        "with aircraft and supplies, as the US State Department ",
+        "later acknowledged."
       ]
     }
   ],
