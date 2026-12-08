@@ -25,7 +25,8 @@ kem_reg = {}
 for m in re.finditer(r"\('(\d\d(?:\.\d\d)?)','([^']*)','(\d+)','(\d+)','(\d+)'\)", pend):
     (kem_prov if len(m[1]) == 2 else kem_reg)[m[1]] = (m[2], int(m[5]))
 pcode = {ALIAS.get(n, n): c for c, (n, _) in kem_prov.items()}
-node = """const fs=require('fs');eval(fs.readFileSync('site/data-regency.js','utf8')+';globalThis.R=REGENCY');
+node = """const fs=require('fs');
+eval(fs.readFileSync('site/data-regency.js','utf8')+';globalThis.R=REGENCY');
 console.log(JSON.stringify(R.map(r=>[r[1],r[2],r[4],r[5]])))"""
 R = json.loads(subprocess.check_output(["node", "-e", node]))
 bps = {}

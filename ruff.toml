@@ -1,6 +1,5 @@
 line-length = 100
 
 [lint]
-# E501 is left to `ruff format`, which owns line length; it cannot split long strings.
 select = ["E", "F", "I", "UP", "B"]
-ignore = ["E501"]
+

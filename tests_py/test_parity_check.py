@@ -26,7 +26,7 @@ def page_for(cfg):
 
 def handler(method, params):
     if method == "Runtime.evaluate" and "Math.random" in params["expression"]:
-        cfg = json.loads(params["expression"].rsplit("})(", 1)[1][:-2])
+        cfg = json.loads(params["expression"].rsplit("})(", 1)[1].rstrip(");\n"))
         return {"result": page_for(cfg)}
     return {"result": {}}
 

@@ -532,6 +532,17 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.217</b> (8 Dec 2026). Line length, step 2 (all other file types) and one check for
+          all of them. Before: 32 Python lines, 19 Markdown lines, 7 HTML lines, 2 YAML, 2 shell and
+          133 JSON lines over 100 characters (the long package.json scripts moved into .c8rc.json,
+          pyrightconfig.json and lychee.toml so they fit). After: 0, except lines that cannot be
+          wrapped: 2 long links on this Status page, and 130 JSON lines that are single string
+          values (128 in the Antarctic test fixtures, 2 in the area data notes), listed for a
+          decision. The new check (tools/check_line_length.py, with tests, in Code checks) fails on
+          any other line over 100. Python: ruff E501 is on, and the balance_sim report output is
+          identical before and after. The 24-game identity check is identical. Game unchanged.
+        </li>
+        <li>
           <b>v1.3.216</b> (8 Dec 2026). Line length, step 1 (JavaScript): every JavaScript file is
           now at most 100 characters per line (before: 651 longer lines in 33 site files and 13 tool
           files; after: 0). Long strings were split into joined pieces, long comments were folded,

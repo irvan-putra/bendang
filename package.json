@@ -5,18 +5,20 @@
   "scripts": {
     "lint": "eslint site",
     "order": "node tools/check_script_order.js",
-    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 --all --include 'site/*.js' --include 'tools/*.js' --exclude 'site/_*' --reporter=text-summary --reporter=json-summary sh -c 'node tools/unit_tests.js && node tools/data_tests.js'",
+    "unit": "node tools/unit_tests.js && node tools/data_tests.js",
+    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 npm run -s unit",
     "types": "node tools/check_types.js",
     "data": "node tools/data_tests.js",
     "format": "prettier --check .",
     "html": "html-validate $(git ls-files '*.html')",
     "css": "stylelint $(git ls-files '*.html')",
     "markdown": "markdownlint-cli2 $(git ls-files '*.md')",
-    "python": "ruff check tools tests_py && ruff format --check tools tests_py && pyright tools tests_py",
+    "python": "ruff check . && ruff format --check . && pyright",
+    "lines": "python3 tools/check_line_length.py",
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",
     "shell": "shellcheck $(git ls-files '*.sh')",
-    "links": "lychee --no-progress --include-fragments --config lychee.toml $(git ls-files '*.html' '*.md')"
+    "links": "lychee --include-fragments --config lychee.toml $(git ls-files '*.html' '*.md')"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

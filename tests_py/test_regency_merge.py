@@ -1,4 +1,4 @@
-"""regency_merge.py: match two PDRB editions to regency outlines, with exact, fuzzy and no matches."""
+"""regency_merge.py: match two PDRB editions to regency outlines (exact, fuzzy, none)."""
 
 import json
 

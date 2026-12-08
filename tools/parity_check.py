@@ -2,7 +2,8 @@
 """Check that the browser game and the headless core give identical results for the same seed.
 
 Plays the same seeded games twice: once through the real page in headless Chrome (clicking buttons),
-once through site/core.js in Node (tools/core_sim.js). Compares every choice and the final game state.
+once through site/core.js in Node (tools/core_sim.js). Compares every choice and the final game
+state.
   python3 tools/parity_check.py                 # default set of games
   python3 tools/parity_check.py Srivijaya:7:random:1700 Gowa:3:first:1650
 Needs: Node, Chrome or Chromium, `pip install websocket-client`.
@@ -20,31 +21,59 @@ import balance_sim as B
 PAGE_JS = r"""
 (async (cfg) => {
   let a = cfg.seed >>> 0;
-  Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const link = [...document.querySelectorAll("a")].find(x => x.textContent === cfg.realm);
-  if (!link) return {error: "no realm"};
-  link.click(); await new Promise(r => setTimeout(r, 200));
-  const steps = []; let guard = 0;
+  Math.random = () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const link = [...document.querySelectorAll("a")].find((x) => x.textContent === cfg.realm);
+  if (!link) return { error: "no realm" };
+  link.click();
+  await new Promise((r) => setTimeout(r, 200));
+  const steps = [];
+  let guard = 0;
   while (guard++ < 12000) {
     if (G.t >= cfg.until) break;
     if (G.pending) {
-      const opts = G.pending.opts, bs = [...document.querySelectorAll("button.primary")], open = [];
-      opts.forEach((o, i) => { const b = bs.find(x => x.textContent.startsWith(realText(o[0]))); if (b && !b.disabled) open.push([i, b]); });
+      const opts = G.pending.opts,
+        bs = [...document.querySelectorAll("button.primary")],
+        open = [];
+      opts.forEach((o, i) => {
+        const b = bs.find((x) => x.textContent.startsWith(realText(o[0])));
+        if (b && !b.disabled) open.push([i, b]);
+      });
       if (!open.length) break;
       let p;
-      if (cfg.policy === "first") p = open[0]; else if (cfg.policy === "last") p = open[open.length - 1]; else p = open[Math.floor(Math.random() * open.length)];
-      p[1].click(); steps.push(p[0]); continue;
+      if (cfg.policy === "first") p = open[0];
+      else if (cfg.policy === "last") p = open[open.length - 1];
+      else p = open[Math.floor(Math.random() * open.length)];
+      p[1].click();
+      steps.push(p[0]);
+      continue;
     }
     if (G.era === "early" || G.era === "colonial") {
       const ec = !expeditionState() && expeditionCard();
-      if (ec) { G.pending = withReturn(ec.choice); gameBar(); continue; }
+      if (ec) {
+        G.pending = withReturn(ec.choice);
+        gameBar();
+        continue;
+      }
     }
-    const ob = [...document.querySelectorAll("button")].find(b => /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent));
+    const ob = [...document.querySelectorAll("button")].find((b) =>
+      /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent),
+    );
     if (!ob) break;
-    const t0 = G.t; ob.click(); steps.push("a" + G.t.toFixed(3));
+    const t0 = G.t;
+    ob.click();
+    steps.push("a" + G.t.toFixed(3));
   }
-  return {steps, hash: JSON.stringify(G, (k, v) => (k === "look" || k === "pv") ? undefined : v)};
-})(%s)
+  return {
+    steps,
+    hash: JSON.stringify(G, (k, v) => (k === "look" || k === "pv" ? undefined : v)),
+  };
+})(%s);
 """
 
 

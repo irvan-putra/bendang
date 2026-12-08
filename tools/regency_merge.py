@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Match the two BPS PDRB editions to the regency outlines and compare totals with the province
-figures. Usage: python3 tools/regency_merge.py kab.json g2024.json g2025.json out_gdp.json report.json
+figures. Usage:
+python3 tools/regency_merge.py kab.json g2024.json g2025.json out_gdp.json report.json
 g2024 = edition 2020-2024, g2025 = edition 2021-2025 (from tools/parse_pdrb.py).
 gdp (billion Rp) per code = 2025 (newer edition), else 2024 (newer edition), else 2024 (older)."""
 

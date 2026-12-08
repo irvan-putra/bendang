@@ -1,4 +1,6 @@
-"""fetch_elevation.py and fetch_landcover.py use fixed /tmp files and the network; the network is faked."""
+"""fetch_elevation.py and fetch_landcover.py use fixed /tmp files and the network.
+
+The network is faked."""
 
 import io
 import json

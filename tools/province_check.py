@@ -8,7 +8,8 @@ import json
 import subprocess
 import sys
 
-node = """const fs=require('fs');eval(fs.readFileSync('site/data-regency.js','utf8')+';globalThis.R=REGENCY');
+node = """const fs=require('fs');
+eval(fs.readFileSync('site/data-regency.js','utf8')+';globalThis.R=REGENCY');
 console.log(JSON.stringify(R.map(r=>[r[0],r[1],r[2],r[4],r[5]])))"""
 R = json.loads(subprocess.check_output(["node", "-e", node]))
 P = json.load(open("/tmp/prov.json"))

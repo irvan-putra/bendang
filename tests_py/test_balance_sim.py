@@ -23,7 +23,7 @@ def handler(method, params):
         return {"result": {"value": json.dumps(["Alpha", "Bad", "Gamma"])}}
     if "localStorage" in expr:
         return {"result": {}}
-    cfg = json.loads(expr.rsplit("})(", 1)[1][:-2]) if "})(" in expr else {}
+    cfg = json.loads(expr.rsplit("})(", 1)[1].rstrip(");\n")) if "})(" in expr else {}
     if cfg.get("realm") == "Bad":
         return {"result": {}}
     return {"result": {"value": play_result(cfg["realm"], cfg["seed"])}}

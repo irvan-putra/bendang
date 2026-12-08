@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build site/data-regency.js from the Kabupaten GeoJSON (ardian28/GeoJson-Indonesia-38-Provinsi,
-MIT, from BIG data). Usage: python3 tools/build_regency.py /path/kab.json [/path/wilayah_penduduk.sql [gdp.json]]
+MIT, from BIG data). Usage:
+python3 tools/build_regency.py /path/kab.json [/path/wilayah_penduduk.sql [gdp.json]]
 Population: Kemendagri file (cahyadsn/wilayah, MIT), matched by regency code, then by name.
 gdp.json: {"<code or name>": billion Rp} from the BPS regency PDRB tables.
 Paths use the game's SVG coordinates (ll2xy), simplified with Douglas-Peucker. Area in km2 is
@@ -108,15 +109,18 @@ def wrap(d, n=90):
 with open("site/data-regency.js", "w") as fh:
     fh.write(
         "// Regency outlines (kabupaten and kota) in game map coordinates. Source: ardian28/\n"
-        "// GeoJson-Indonesia-38-Provinsi (MIT), from BIG boundary data. Built by tools/build_regency.py.\n"
-        "// Fields: name, province, area km2 (from the polygons), SVG path, population, PDRB (billion Rp).\n"
+        "// GeoJson-Indonesia-38-Provinsi (MIT), from BIG boundary data. "
+        "Built by tools/build_regency.py.\n"
+        "// Fields: name, province, area km2 (from the polygons), SVG path, population, "
+        "PDRB (billion Rp).\n"
         "const REGENCY_MISSING = "
         + json.dumps(missing).replace('", "', '",\n  "')
         + ";\nconst REGENCY = [\n"
     )
     fh.write(
         ",\n".join(
-            f"[{json.dumps(n)}, {json.dumps(pr)}, {a:d},\n  {wrap(d)},\n  {json.dumps(pv)}, {json.dumps(gp)}]"
+            f"[{json.dumps(n)}, {json.dumps(pr)}, {a:d},\n  {wrap(d)},\n  "
+            f"{json.dumps(pv)}, {json.dumps(gp)}]"
             for n, pr, a, d, pv, gp in out
         )
         + "\n];\n"

@@ -131,7 +131,8 @@ void main(){
   float lon=${L0.toFixed(5)}+atan(sin(beta)*sin(th)*cos(pc),cos(th)-sin(pc)*sin(lat));
   lat=mix(lat,${P0.toFixed(5)}+d.y*PI*0.5,eF);
   lon=mix(lon,${L0.toFixed(5)}+d.x*PI*0.5,eF);
-  vec2 uv=vec2(0.003+0.994*fract((lon*180./PI+180.)/360.),0.003+0.994*clamp((90.-lat*180./PI)/180.,0.,1.));
+  vec2 uv=vec2(0.003+0.994*fract((lon*180./PI+180.)/360.),
+    0.003+0.994*clamp((90.-lat*180./PI)/180.,0.,1.));
   vec3 c=texture2D(tex,uv).rgb;
   c*=mix(1.0-0.30*rr*rr,1.0,eA);
   c*=mix(1.0+0.10*(d.y),1.0,eA);

@@ -1,0 +1,6 @@
+{
+  "all": true,
+  "include": ["site/*.js", "tools/*.js"],
+  "exclude": ["site/_*"],
+  "reporter": ["text-summary", "json-summary"]
+}

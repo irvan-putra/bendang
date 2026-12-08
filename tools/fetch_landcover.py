@@ -30,7 +30,10 @@ def tname(blat, blon):
 
 for key in tiles[start:end]:
     blat, blon = key
-    url = f"https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tname(blat, blon)}_Map.tif"
+    url = (
+        "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/"
+        f"ESA_WorldCover_10m_2021_v200_{tname(blat, blon)}_Map.tif"
+    )
     t0 = time.time()
     try:
         with rasterio.open(url) as ds:

@@ -1,6 +1,7 @@
 name: Code checks
 
-# Script order, lint, type check and a coverage report on the rules core. Its own workflow: it does not gate the Pages deploy,
+# Script order, lint, type check and a coverage report on the rules core. Its own workflow:
+# it does not gate the Pages deploy,
 # which stays gated on the unit tests in pages.yml only. Dev tools install here, never in site/.
 on:
   push:
@@ -53,6 +54,8 @@ jobs:
         run: npm run markdown
       - name: Python check
         run: npm run python
+      - name: Line length check (100 characters)
+        run: npm run lines
       - name: Python tests with 100% coverage
         run: npm run pytest
       - name: Workflow and YAML check
@@ -61,7 +64,8 @@ jobs:
         run: npm run shell
       - name: Install link checker
         run: |
-          curl -sSL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz | tar xz -C "$RUNNER_TEMP"
+          base=https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2
+          curl -sSL "$base/lychee-x86_64-unknown-linux-musl.tar.gz" | tar xz -C "$RUNNER_TEMP"
           sudo mv "$RUNNER_TEMP/lychee-x86_64-unknown-linux-musl/lychee" /usr/local/bin/lychee
       - name: Link check
         run: npm run links

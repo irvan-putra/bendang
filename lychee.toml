@@ -1,4 +1,6 @@
-# Link check: pages and README, internal and external (fragments are checked by the --include-fragments flag).
+# Link check: pages and README, internal and external (fragments are checked by the
+# --include-fragments flag).
+no_progress = true
 max_retries = 3
 timeout = 20
 max_concurrency = 8

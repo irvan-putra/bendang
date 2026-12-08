@@ -9,7 +9,8 @@ Needs: Python 3, Google Chrome (or Chromium), and `pip install websocket-client`
 
 Run a batch (writes JSON):
   python3 tools/balance_sim.py run --out /tmp/base.json --games 4 --until 1650 --label base
-  python3 tools/balance_sim.py run --out /tmp/up10.json --games 4 --until 1650 --label upkeep0.10 --upkeep-early 0.10
+  python3 tools/balance_sim.py run --out /tmp/up10.json --games 4 --until 1650 --label upkeep0.10 \
+    --upkeep-early 0.10
 Read one or more batches:
   python3 tools/balance_sim.py report /tmp/base.json /tmp/up10.json
 
@@ -43,18 +44,64 @@ SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 PLAY_JS = r"""
 (async (cfg) => {
   let a = cfg.seed >>> 0;
-  Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  Math.random = () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   if (!window.__V0) window.__V0 = JSON.stringify(VOYAGES);
   const V = JSON.parse(window.__V0);
-  for (const k in V) { VOYAGES[k].forEach((v, i) => { v.pay = [Math.round(V[k][i].pay[0] * cfg.voyagePay), Math.round(V[k][i].pay[1] * cfg.voyagePay)]; }); }
-  const origSinks = window.sinksNow, origEat = window.eatNow;
-  window.sinksNow = function () { const s = origSinks(); if (G.era === "early") { const pop = G.cities.reduce((x, c) => x + c.pop, 0); s.up += (cfg.upkeepEarly - 0.15) * pop; } return s; };
-  window.eatNow = function () { let e = origEat(); if (G.era === "early") { const pop = G.cities.reduce((x, c) => x + c.pop, 0); e += (cfg.eatEarly - 0.45) * pop; } return e; };
-  const link = [...document.querySelectorAll("a")].find(x => x.textContent === cfg.realm);
-  if (!link) return {error: "no realm " + cfg.realm};
-  link.click(); await new Promise(r => setTimeout(r, 300));
-  const snap = () => ({t: +G.t.toFixed(1), era: G.era, gold: Math.round(G.gold), food: Math.round(G.food), prod: Math.round(G.prod), tech: Math.round(G.tech), str: Math.round(G.str), happy: Math.round(G.happy), cities: G.cities.length});
-  const out = {realm: cfg.realm, seed: cfg.seed, policy: cfg.policy, snaps: {}, gates: {}, cards: 0};
+  for (const k in V) {
+    VOYAGES[k].forEach((v, i) => {
+      v.pay = [
+        Math.round(V[k][i].pay[0] * cfg.voyagePay),
+        Math.round(V[k][i].pay[1] * cfg.voyagePay),
+      ];
+    });
+  }
+  const origSinks = window.sinksNow,
+    origEat = window.eatNow;
+  window.sinksNow = function () {
+    const s = origSinks();
+    if (G.era === "early") {
+      const pop = G.cities.reduce((x, c) => x + c.pop, 0);
+      s.up += (cfg.upkeepEarly - 0.15) * pop;
+    }
+    return s;
+  };
+  window.eatNow = function () {
+    let e = origEat();
+    if (G.era === "early") {
+      const pop = G.cities.reduce((x, c) => x + c.pop, 0);
+      e += (cfg.eatEarly - 0.45) * pop;
+    }
+    return e;
+  };
+  const link = [...document.querySelectorAll("a")].find((x) => x.textContent === cfg.realm);
+  if (!link) return { error: "no realm " + cfg.realm };
+  link.click();
+  await new Promise((r) => setTimeout(r, 300));
+  const snap = () => ({
+    t: +G.t.toFixed(1),
+    era: G.era,
+    gold: Math.round(G.gold),
+    food: Math.round(G.food),
+    prod: Math.round(G.prod),
+    tech: Math.round(G.tech),
+    str: Math.round(G.str),
+    happy: Math.round(G.happy),
+    cities: G.cities.length,
+  });
+  const out = {
+    realm: cfg.realm,
+    seed: cfg.seed,
+    policy: cfg.policy,
+    snaps: {},
+    gates: {},
+    cards: 0,
+  };
   const marks = [1602, 1950, 2023];
   let guard = 0;
   while (guard++ < 12000) {
@@ -66,24 +113,43 @@ PLAY_JS = r"""
       out.cards++;
       const opts = G.pending.opts;
       const open = [];
-      bs.forEach(b => { const i = opts.findIndex(o => b.textContent.startsWith(realText(o[0]))); if (i < 0) return;
+      bs.forEach((b) => {
+        const i = opts.findIndex((o) => b.textContent.startsWith(realText(o[0])));
+        if (i < 0) return;
         const key = opts[i][0].replace(/\s*\(.*$/, "");
-        if (opts[i][2] || /costs \d+ more money/.test(b.textContent)) { const g = out.gates[key] = out.gates[key] || {offered: 0, disabled: 0, soft: 0}; g.offered++; if (b.disabled) g.disabled++; if (/costs \d+ more money/.test(b.textContent)) g.soft++; }
-        if (!b.disabled) open.push([i, b]); });
-      if (!open.length) { out.stuck = snap(); break; }
+        if (opts[i][2] || /costs \d+ more money/.test(b.textContent)) {
+          const g = (out.gates[key] = out.gates[key] || { offered: 0, disabled: 0, soft: 0 });
+          g.offered++;
+          if (b.disabled) g.disabled++;
+          if (/costs \d+ more money/.test(b.textContent)) g.soft++;
+        }
+        if (!b.disabled) open.push([i, b]);
+      });
+      if (!open.length) {
+        out.stuck = snap();
+        break;
+      }
       let pick;
       if (cfg.policy === "first") pick = open.slice().sort((x, y) => x[0] - y[0])[0];
       else if (cfg.policy === "last") pick = open.slice().sort((x, y) => y[0] - x[0])[0];
       else pick = open[Math.floor(Math.random() * open.length)];
-      pick[1].click(); await new Promise(r => setTimeout(r, 3)); continue;
+      pick[1].click();
+      await new Promise((r) => setTimeout(r, 3));
+      continue;
     }
-    const ob = [...document.querySelectorAll("button")].find(b => /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent));
-    if (!ob) { out.noadvance = snap(); break; }
-    ob.click(); await new Promise(r => setTimeout(r, 3));
+    const ob = [...document.querySelectorAll("button")].find((b) =>
+      /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent),
+    );
+    if (!ob) {
+      out.noadvance = snap();
+      break;
+    }
+    ob.click();
+    await new Promise((r) => setTimeout(r, 3));
   }
   out.final = snap();
   return out;
-})(%s)
+})(%s);
 """
 
 
@@ -239,6 +305,10 @@ def run(args):
     print(f"\n{len(allres)} games -> {args.out}")
 
 
+def stuck_game(r):
+    return "stuck" in r or "noadvance" in r
+
+
 def q(xs, p):
     xs = sorted(xs)
     k = (len(xs) - 1) * p
@@ -252,7 +322,8 @@ def report(args):
         rs = json.load(open(f))
         ok = [r for r in rs if "snaps" in r]
         print(
-            f"\n=== {f}  label={rs[0].get('label') if rs else ''}  games={len(ok)} (errors {len(rs) - len(ok)})"
+            f"\n=== {f}  label={rs[0].get('label') if rs else ''}  games={len(ok)} "
+            f"(errors {len(rs) - len(ok)})"
         )
         print("Treasury at 1602 by realm (min / median / max), food and tech medians, stuck games:")
         for realm in sorted({r["realm"] for r in ok}):
@@ -262,23 +333,34 @@ def report(args):
                 continue
             gold = [r["snaps"]["1602"]["gold"] for r in g]
             print(
-                f"  {realm:18} n={len(g):2} Treasury {min(gold):4} / {statistics.median(gold):6.1f} / {max(gold):4}   food {statistics.median([r['snaps']['1602']['food'] for r in g]):5.1f}  tech {statistics.median([r['snaps']['1602']['tech'] for r in g]):5.1f}  stuck {sum(1 for r in ok if r['realm'] == realm and ('stuck' in r or 'noadvance' in r))}"
+                f"  {realm:18} n={len(g):2} Treasury {min(gold):4} / "
+                f"{statistics.median(gold):6.1f} / {max(gold):4}   food "
+                f"{statistics.median([r['snaps']['1602']['food'] for r in g]):5.1f}  tech "
+                f"{statistics.median([r['snaps']['1602']['tech'] for r in g]):5.1f}  stuck "
+                f"{sum(1 for r in ok if r['realm'] == realm and stuck_game(r))}"
             )
         allg = [r["snaps"]["1602"]["gold"] for r in ok if "1602" in r["snaps"]]
         if allg:
             print(
-                f"  ALL: Treasury p10 {q(allg, 0.1):.0f}, median {q(allg, 0.5):.0f}, p90 {q(allg, 0.9):.0f}, max {max(allg)}  (mean {statistics.mean(allg):.1f}; compare mean with the median and p90)"
+                f"  ALL: Treasury p10 {q(allg, 0.1):.0f}, median {q(allg, 0.5):.0f}, "
+                f"p90 {q(allg, 0.9):.0f}, max {max(allg)}  (mean {statistics.mean(allg):.1f}; "
+                "compare mean with the median and p90)"
             )
         hp = [r["snaps"]["1602"]["happy"] for r in ok if "1602" in r["snaps"]]
         if hp:
             print(
-                f"  happy at 1602: p10 {q(hp, 0.1):.0f}, median {q(hp, 0.5):.0f}, p90 {q(hp, 0.9):.0f}"
+                f"  happy at 1602: p10 {q(hp, 0.1):.0f}, median {q(hp, 0.5):.0f}, "
+                f"p90 {q(hp, 0.9):.0f}"
             )
         for m in ("1950", "2023"):
             g = [r["snaps"][m] for r in ok if m in r["snaps"]]
             if g:
                 print(
-                    f"  at {m}: n={len(g)} Treasury median {statistics.median([x['gold'] for x in g]):.0f}, food {statistics.median([x['food'] for x in g]):.0f}, tech {statistics.median([x['tech'] for x in g]):.0f}, happy {statistics.median([x['happy'] for x in g]):.0f}"
+                    f"  at {m}: n={len(g)} Treasury median "
+                    f"{statistics.median([x['gold'] for x in g]):.0f}, food "
+                    f"{statistics.median([x['food'] for x in g]):.0f}, tech "
+                    f"{statistics.median([x['tech'] for x in g]):.0f}, happy "
+                    f"{statistics.median([x['happy'] for x in g]):.0f}"
                 )
         gates = {}
         for r in ok:
@@ -289,11 +371,13 @@ def report(args):
                 a[2] += v["soft"]
         if gates:
             print(
-                "Gate reachability (share of offers where the button was closed, strict, or carried the extra cost, soft):"
+                "Gate reachability (share of offers where the button was closed, strict, "
+                "or carried the extra cost, soft):"
             )
             for k, (o, d, s) in sorted(gates.items(), key=lambda kv: -kv[1][0]):
                 print(
-                    f"  {k[:46]:46} offered {o:3}  closed {100 * d / o:3.0f}%  extra-cost {100 * s / o:3.0f}%"
+                    f"  {k[:46]:46} offered {o:3}  closed {100 * d / o:3.0f}%  "
+                    f"extra-cost {100 * s / o:3.0f}%"
                 )
 
 
