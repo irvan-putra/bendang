@@ -23,7 +23,6 @@ declare var voyagePts: any;
 declare var worldLandD: any;
 declare var worldOn: any;
 declare var worldSync: any;
-declare var WORLD: any;
 interface Window {
   BENDANG_TILTBALL: any;
   VEH_P: any;
@@ -40,4 +39,3 @@ interface Window {
 }
 interface Document { getElementById(id: string): any; querySelector(s: string): any; }
 interface EventTarget { value?: any; [k: string]: any; }
-// horizon-world.js is left out of the check: it redeclares WLON for its standalone lab pages.
