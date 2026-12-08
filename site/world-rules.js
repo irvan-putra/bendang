@@ -15,6 +15,11 @@ function worldRulesBuild(W, hexReg, hexRid) {
     pos: i => [W.lat[i], W.lon[i]],
     hexList: level => level == null ? all.slice() : all.filter(i => W.lvl[i] === level),
     regionOf: i => i >= 0 && i < n0 ? {rid: hexRid(i), reg: hexReg(i)} : null,
+    // settlement yield [food, production, money] of a world tile from data-world-yields.js; null for an
+    // Indonesia tile (the game's class table decides there) and for a closed tile (no land)
+    yieldOf: i => { if (i < n0 || i >= W.n || typeof WYIELD === "undefined") return null;
+      const s = WYIELD.substr((i - WYIELD_N0) * 3, 3); if (s.charAt(0) === "-") return null;
+      return [1 + parseInt(s.charAt(0), 36) / 10, 1 + parseInt(s.charAt(1), 36) / 10, 1 + parseInt(s.charAt(2), 36) / 10]; },
     neighbours: i => W.nbr[i].slice(),
     indonesiaNeighbours: i => i >= 0 && i < n0 ? W.nbr[i].filter(j => j < n0) : []
   };
@@ -30,6 +35,7 @@ function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
     n0: n0, get: get,
     reg: i => hexReg(i), rid: i => hexRid(i),
     regionOf: i => i >= 0 && i < n0 ? {rid: hexRid(i), reg: hexReg(i)} : null,
+    yieldOf: i => get().yieldOf(i),
     neighbours: i => get().neighbours(i), hexList: level => level === 0 ?
       Array.from({length: n0}, (_, i) => i) : get().hexList(level)
   };

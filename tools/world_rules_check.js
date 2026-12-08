@@ -5,7 +5,7 @@ const fs = require("fs"), vm = require("vm"), path = require("path");
 const S = f => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
 function check() {
   const ctx = vm.createContext({});
-  vm.runInContext(S("data-map.js") + S("data-hexes.js") + S("data-hexreg.js") + S("data-world-tiles.js") +
+  vm.runInContext(S("data-map.js") + S("data-hexes.js") + S("data-hexreg.js") + S("data-world-tiles.js") + S("data-world-yields.js") +
     S("world-tiles.js") + S("world-rules.js") + S("sim-move.js").split("function planUnit")[0] +
     ";this.HEXES=HEXES;this.WLON=WLON;this.WT=WORLD_TILES;this.build=worldTilesBuild;this.rules=worldRulesBuild;" +
     "this.hexReg=hexReg;this.hexRid=hexRid;this.near=near;this.hexGrid0=()=>{HGRID=new Map();" +
@@ -31,6 +31,12 @@ function check() {
   add("every Indonesia neighbour link is within the game's own reach (5.6 map units)", notNear === 0, notNear + " of " + pairs.toLocaleString() + " links outside");
   add("every pair the game counts as touching (5 map units or less) is linked", missed === 0, missed + " missing");
   add("no Indonesia tile has more than 8 Indonesia neighbours", tooMany === 0, tooMany + " tiles");
+  { let bad = 0, closed = 0, ind = 0;
+    for (let i = 0; i < W.n; i++) { const y = R.yieldOf(i);
+      if (i < 4505) { if (y !== null) ind++; continue; }
+      if (y === null) { closed++; continue; }
+      for (const v of y) if (!(v >= 1 && v <= 4)) bad++; }
+    add("world yields: Indonesia tiles give null, 1,817 closed tiles, every yield between 1 and 4", ind === 0 && bad === 0 && closed === 1817, ind + " Indonesia, " + closed + " closed, " + bad + " out of range"); }
   add("neighbours are symmetric over all tiles", (() => { for (let i = 0; i < W.n; i++) for (const j of R.neighbours(i)) if (!R.neighbours(j).includes(i)) return false; return true; })(), "checked all 30,795");
   return res;
 }
