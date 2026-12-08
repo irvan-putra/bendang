@@ -10399,7 +10399,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.175";
+const VERSION = "v1.3.176";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -11161,6 +11161,20 @@ if (!EMBED) try {
     document.body.classList.add("playing");
     vw = 45; cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();
     try { UI.fit(); } catch (_) {}
+  }
+} catch (_) {}
+// Test page cases (phone-checks.html): ?check=scroll, kedah or oldsave. A test game never saves, so a
+// real autosave is not touched.
+if (!EMBED && PARAMS.get("check")) try {
+  const chk = PARAMS.get("check"), si = KINGDOMS.findIndex(k => k.name === "Srivijaya");
+  saveGame = function () {};
+  if (chk === "oldsave") { oldSaveDropped = true; gameBar(); }
+  else if (chk === "scroll" || chk === "kedah") {
+    G.on = false; startGame(si);
+    if (chk === "kedah") G.cities.push({name: "Kedah", hex: null, pop: 300});
+    view = "terrain"; applyView(); document.body.classList.add("playing"); gameBar();
+    try { UI.fit(); } catch (_) {}
+    setTimeout(() => window.scrollTo(0, chk === "kedah" ? 330 : 300), 400);
   }
 } catch (_) {}
 function diagnostics() {
