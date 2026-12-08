@@ -3,16 +3,44 @@
 // each be built once per settlement; wonders are cards with a production-plus-money price.
 // Prices and effects are his: Industrial estate 300 production + 10 money, +2 production every
 // turn; Campus 300 production, +1 tech every 12 turns; wonder 600 production + 10 money, +2 on
-// its stock every turn (design settings, labeled on Details). One wonder per 12 turns, six in
-// all.
+// its stock every turn (design settings, labeled on Details). One wonder per 12 turns, no limit;
+// every wonder and landmark now gives +2 happy (Irvan, 8 Dec 2026).
 const IND_COST = {prod: 300, gold: 10}, CAM_COST = {prod: 300};
 const WON_COST = {prod: 600, gold: 10};
 const DIST_WAIT = 12, WONDER_GAP = 12;
-// Placeholder names, not documented landmarks (real ones wait for sourced dates).
-const WONDERS = [
-  {n: "the Grand Hall", k: "happy"}, {n: "the National Observatory", k: "tech"},
-  {n: "the Festival Square", k: "happy"}, {n: "the Institute of Science", k: "tech"},
-  {n: "the Memorial Garden", k: "happy"}, {n: "the Founders' Gate", k: "happy"}
+// Wonder types, used after the real landmarks (Irvan, 8 Dec 2026: N1 no limit, P1 typed wonders
+// at settlements with no landmark). Every wonder and landmark gives +2 happy every turn.
+const WTYPES = ["Grand Hall", "Observatory", "Festival Square", "Institute of Science",
+  "Memorial Garden", "Founders' Gate"];
+const ORD = ["", "second ", "third ", "fourth ", "fifth ", "sixth ", "seventh ", "eighth ",
+  "ninth ", "tenth "];
+// Real landmarks, offered only at a settlement the realm holds and that truly has them. The
+// year is not shown on the card (Irvan: undated ones go live, date hidden). Sources and
+// status: Kaji bendang/wonder-landmarks-review. fo: built by a foreign power, so not told in
+// the fictional era. The Magelang and Yogyakarta area: the player picks the settlement and the
+// name then stays there for the game.
+const AREA = ["Medang", "Poh Pitu", "Tamwlang", "Wwatan"];
+const LANDMARKS = [
+  {id: "borobudur", n: "Borobudur", at: AREA}, {id: "prambanan", n: "Prambanan", at: AREA},
+  {id: "yupa", n: "the Yupa stones", at: ["Muara Kaman"]},
+  {id: "batutulis", n: "the Batutulis inscription", at: ["Pakuan"]},
+  {id: "baiturrahman", n: "the Baiturrahman Grand Mosque", at: ["Kutaraja"]},
+  {id: "somba", n: "Fort Somba Opu", at: ["Gowa"]},
+  {id: "tolukko", n: "Fort Tolukko", at: ["Ternate"], fo: 1},
+  {id: "kastela", n: "Fort Kastela", at: ["Ternate"], fo: 1},
+  {id: "oranje", n: "Fort Oranje", at: ["Ternate"], fo: 1},
+  {id: "malikussaleh", n: "the tomb of Sultan Malikussaleh", at: ["Pasai"]},
+  {id: "empul", n: "Pura Tirta Empul", at: ["Tampaksiring"]},
+  {id: "gajah", n: "Goa Gajah", at: ["Bedulu"]},
+  {id: "demak", n: "the Demak Great Mosque", at: ["Demak"]},
+  {id: "kasepuhan", n: "Keraton Kasepuhan", at: ["Cirebon"]},
+  {id: "singosari", n: "Candi Singosari", at: ["Singhasari"]},
+  {id: "trowulan", n: "the Trowulan site", at: ["Wilwatikta"]},
+  {id: "kotagede", n: "the Kotagede royal cemetery and mosque", at: ["Kota Gede"]},
+  {id: "jambi", n: "the Muaro Jambi temple compound", at: ["Melayu"]},
+  {id: "takus", n: "the Muara Takus temple compound", at: ["Muara Takus"]},
+  {id: "chaiya", n: "Phra Borommathat Chaiya", at: ["Chaiya"]},
+  {id: "bujang", n: "the Bujang Valley temples", at: ["Kedah"]}
 ];
 function distLive() { return G.era === "modern" || G.fic; }
 function industrialCount() {
@@ -55,23 +83,54 @@ function districtOffer(kind, c) {
         DIST_WAIT + " turns." + fk();
     }]]}};
 }
-function wonderOffer(w) {
-  const gain = w.k === "happy" ? "+2 happy every turn" : "+2 tech every turn",
-    id = "wonder-" + (G.wonders || []).length, at = G.cities[0].name;
+const WON_GAIN = "+2 happy every turn";
+function wonderRaise(nm, at, lm) {
+  return () => {
+    payNow(WON_COST); (G.wonders = G.wonders || []).push({n: nm, k: "happy", at: at, lm: lm});
+    G.lastWonder = G.turn;
+    return "Wonder raised: " + nm + " at " + at + ", " + WON_GAIN + ". The price: " +
+      payText(WON_COST) + "." + fk();
+  };
+}
+function wonderOffer(pl) {
+  const id = pl.id, wait = ["Not now: the offer for " + (pl.lm ? pl.lm.n : pl.nm) + " waits " +
+    WONDER_GAP + " turns", () => {
+    (G.dd = G.dd || {})[id] = G.turn + WONDER_GAP; G.lastWonder = G.turn;
+    return "The offer for " + (pl.lm ? pl.lm.n : pl.nm) + " is put off; it comes back in " +
+      WONDER_GAP + " turns." + fk();
+  }];
+  if (pl.lm) {
+    const many = pl.sites.length > 1;
+    return {choice: {cid: id, kind: "economy", hist: -1,
+      text: cap1(pl.lm.n) + " could rise " + (many ? "in one of your towns in the Magelang " +
+        "and Yogyakarta area. You pick which one; the name then stays there for this game"
+        : "at " + pl.sites[0]) + ": " + payText(WON_COST) + ". While it stands it gives " +
+        WON_GAIN + ", from the wonder." + fk(),
+      opts: pl.sites.map(s => ["Raise " + pl.lm.n + " at " + s + " (-" + payText(WON_COST) + ")",
+        wonderRaise(pl.lm.n, s, pl.lm.id), WON_COST]).concat([wait])}};
+  }
   return {choice: {cid: id, kind: "economy", hist: -1,
-    text: "A wonder could rise at " + at + ": " + w.n + ", for " + payText(WON_COST) +
-      ". While it stands it gives " + gain + ", from the wonder." + fk(),
-    opts: [["Raise " + w.n + " at " + at + " (-" + payText(WON_COST) + ")", () => {
-      payNow(WON_COST); (G.wonders = G.wonders || []).push({n: w.n, k: w.k, at: at});
-      G.lastWonder = G.turn;
-      return "Wonder raised: " + w.n + " at " + at + ", " + gain + ". The price: " +
-        payText(WON_COST) + "." + fk();
-    }, WON_COST],
-    ["Not now: " + w.n + " waits " + WONDER_GAP + " turns", () => {
-      (G.dd = G.dd || {})[id] = G.turn + WONDER_GAP; G.lastWonder = G.turn;
-      return cap1(w.n) + " is put off; the offer comes back in " + WONDER_GAP +
-        " turns." + fk();
-    }]]}};
+    text: "A wonder could rise at " + pl.at + ": " + pl.nm + ", for " + payText(WON_COST) +
+      ". While it stands it gives " + WON_GAIN + ", from the wonder." + fk(),
+    opts: [["Raise " + pl.nm + " at " + pl.at + " (-" + payText(WON_COST) + ")",
+      wonderRaise(pl.nm, pl.at), WON_COST], wait]}};
+}
+// The next wonder: a real landmark the realm can reach comes first, then typed wonders named by
+// type, settlement and count, with no limit.
+function wonderPlan(ok) {
+  const raised = id => (G.wonders || []).some(w => w.lm === id);
+  for (const lm of LANDMARKS) {
+    if (raised(lm.id) || (lm.fo && G.fic)) continue;
+    const sites = lm.at.filter(s => G.cities.some(c => c.name === s));
+    if (sites.length && ok("wonder-" + lm.id)) return {id: "wonder-" + lm.id, lm: lm, sites: sites};
+  }
+  const cnt = c => (G.wonders || []).filter(w => w.at === c.name).length;
+  let best = G.cities[0];
+  for (const c of G.cities) if (cnt(c) < cnt(best)) best = c;
+  const n = cnt(best), id = "wonder-" + best.name + "-" + n;
+  if (!ok(id)) return null;
+  const ord = n >= WTYPES.length ? (ORD[Math.floor(n / WTYPES.length)] || "later ") : "";
+  return {id: id, at: best.name, nm: "the " + ord + WTYPES[n % WTYPES.length] + " of " + best.name};
 }
 // One offer at a time, only when the realm can pay it, and not again before its wait is over.
 function districtCard() {
@@ -81,10 +140,10 @@ function districtCard() {
     return districtOffer("ind", c);
   for (const c of G.cities) if (!c.cam && ok("dist-cam-" + c.name) && canPay(CAM_COST))
     return districtOffer("cam", c);
-  const won = (G.wonders || []).length,
-    gap = G.turn - (G.lastWonder === undefined ? -99 : G.lastWonder);
-  if (won < WONDERS.length && gap >= WONDER_GAP && ok("wonder-" + won) && canPay(WON_COST))
-    return wonderOffer(WONDERS[won]);
+  const gap = G.turn - (G.lastWonder === undefined ? -99 : G.lastWonder);
+  if (gap >= WONDER_GAP && canPay(WON_COST)) {
+    const pl = wonderPlan(ok); if (pl) return wonderOffer(pl);
+  }
   return null;
 }
 function districtLines() {
