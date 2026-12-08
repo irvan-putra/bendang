@@ -5,7 +5,14 @@
   "scripts": {
     "lint": "eslint site",
     "order": "node tools/check_script_order.js",
-    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 --include 'site/*.js' --exclude 'site/data-*.js' --reporter=text-summary --reporter=text node tools/unit_tests.js"
+    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 --include 'site/*.js' --exclude 'site/data-*.js' --reporter=text-summary --reporter=text node tools/unit_tests.js",
+    "types": "tsc -p tsconfig.json"
   },
-  "devDependencies": {"@eslint/js": "^9.0.0", "c8": "^10.0.0", "eslint": "^9.0.0", "globals": "^15.0.0"}
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "c8": "^10.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "typescript": "^7.0.2"
+  }
 }

@@ -1,6 +1,6 @@
 name: Code checks
 
-# Script order, lint and a coverage report on the rules core. Its own workflow: it does not gate the Pages deploy,
+# Script order, lint, type check and a coverage report on the rules core. Its own workflow: it does not gate the Pages deploy,
 # which stays gated on the unit tests in pages.yml only. Dev tools install here, never in site/.
 on:
   push:
@@ -11,6 +11,8 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'eslint.config.js'
+      - 'tsconfig.json'
+      - 'types/**'
       - '.github/workflows/code-checks.yml'
   workflow_dispatch:
 
@@ -33,5 +35,7 @@ jobs:
         run: npm run order
       - name: Lint
         run: npm run lint
+      - name: Type check
+        run: npm run types
       - name: Coverage on the rules core
         run: npm run coverage
