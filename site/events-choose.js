@@ -53,6 +53,23 @@ function kindOf(pend, label) {
   if (/Buy|Back them|dues|Allow it|spice|trade/i.test(label)) return "economy";
   return "people";
 }
+// Button colour by what the choice does (Irvan, S1/L1/G1, 8 Dec 2026). Display only: the kind is
+// read from the button's own words, it changes no number. Anything unclear reads as Swap.
+const FX_COLOR = {gain: "#1b6b3a", invest: "#0f6a73", swap: "#8a5a00", cost: "#a3281f",
+  wait: "#3d5a80"};
+const FX_NAME = {gain: "Gain", invest: "Invest", swap: "Swap", cost: "Cost", wait: "Wait"};
+const FX_MEAN = {gain: "you receive", invest: "spend now, gain later", swap: "one thing for another",
+  cost: "you give up", wait: "postpone"};
+const FX_ICON = {gain: "M8 3v10M3 8h10", invest: "M8 13V4M4.5 7.5L8 4l3.5 3.5M3 13h10",
+  swap: "M3 5h9l-2-2M13 11H4l2 2", cost: "M3 8h10", wait: "M5 3v10M11 3v10"};
+function fxOf(pend, label) {
+  if (/^(Let it (pass|wait)|Pass|Not now|Wait|Postpone)\b|^Leave .* for now/.test(label)) return "wait";
+  if (/^(Refuse|Tear it up|Sell|Give|Pay|Cede|Surrender|Abandon)\b/.test(label)) return "cost";
+  if (/^(Build|Raise|Enact|Back them|Patronize|Fund|Buy|Outfit)\b/.test(label) ||
+    /\(-/.test(label)) return "invest";
+  if (/^(Accept|Take|Claim|Allow it|Collect|Welcome|Read)\b/.test(label)) return "gain";
+  return "swap";
+}
 function toolSt() { return G.tl || (G.tl = {doc: 0, best: 0, hard: 0, fr: {}, used: {}, lantT: -1e9,
   msg: null, lensOn: false}); }
 function weakFront() { let k = "str"; ["tech", "happy"].forEach(m => { if (G[m] < G[k]) k = m; });

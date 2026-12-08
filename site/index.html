@@ -81,7 +81,15 @@ body.playing .gamebar{font-size:12.5px;padding:8px 10px;gap:6px}
 .gamebar button{font:inherit;font-size:13px;padding:6px 12px;
   border-radius:999px;border:1px solid #156c60;background:#fffdf8;
   color:#156c60;cursor:pointer}
-.gamebar button.primary{background:#156c60;color:#fffdf8}.gamebar .gstat{
+.gamebar button.primary{background:#156c60;color:#fffdf8}
+.gamebar button.fx::before{content:attr(data-fx);font-size:11px;font-weight:700;
+letter-spacing:.05em;text-transform:uppercase;margin-right:6px;padding:1px 5px;border-radius:3px;
+background:rgba(255,255,255,.2)}
+.gamebar button.fx .fxi{width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;
+stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fxleg{display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;font-size:11px;color:#4a4a42}
+.fxleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
+.gamebar .gstat{
   font-weight:600;color:#40514a}
 .gamebar button:disabled{opacity:.55;background:#e3e1da;border-color:#b9b5aa;color:#8a8a80}
 dialog#savedlg{border:1px solid #156c60;border-radius:12px;background:#fffdf8;
@@ -10373,7 +10381,7 @@ function budgetBar() {
   return wrap;
 }
 function gameYear(turn) { return G.t; }
-const VERSION = "v1.3.157";
+const VERSION = "v1.3.158";
 { const mv = document.getElementById("maptitlever"); if (mv) mv.textContent = VERSION; }
 let uiRand = (() => { let a = (Date.now() ^ 0x9e3779b9) >>> 0;
   return () => { a |= 0; a = a +
@@ -10841,8 +10849,9 @@ function gameBar() {
    KIND_COLOR[kindOf(G.pending, G.pending.opts[i][0])]]); lastLook = order;
       try { localStorage.setItem("bendang-look", JSON.stringify(order)); } catch (_) {}
     }
-    G.pending.look.forEach(([i, col]) => {
+    G.pending.look.forEach(([i]) => {
       const o = G.pending.opts[i];
+      const fx = fxOf(G.pending, o[0]), col = FX_COLOR[fx];
       const b = document.createElement("button");
       b.type = "button"; b.className = "primary";
   const gr = gateReason(o); if (gr) { b.disabled = true;
@@ -10856,9 +10865,16 @@ function gameBar() {
   (fateFull() || toolSt().lensOn)) { b.style.border = "3px solid #d4a017";
   b.style.boxShadow = "0 0 0 2px #f3d675";
   }
+      if (!gr) { b.dataset.fx = FX_NAME[fx]; b.classList.add("fx");
+        b.insertAdjacentHTML("afterbegin", "<svg class=\"fxi\" aria-hidden=\"true\" " +
+          "viewBox=\"0 0 16 16\"><path d=\"" + FX_ICON[fx] + "\"/></svg>"); }
       b.addEventListener("click", () => { if (choose(i)) { feel.pick(); gameBar(); } });
       bar.appendChild(b);
     });
+    { const lg = document.createElement("div"); lg.className = "fxleg";
+      lg.innerHTML = Object.keys(FX_NAME).map(k => "<span><i style=\"background:" +
+        FX_COLOR[k] + "\"></i><b>" + FX_NAME[k] + "</b> " + FX_MEAN[k] + "</span>").join("");
+      bar.appendChild(lg); }
     toolRow(bar);
     if (G.pending.world && G.pending.world.dests.length) {
       bar.appendChild(worldMapEl(G.pending.world));
@@ -10931,12 +10947,16 @@ function gameBar() {
         if (poor) cb.disabled = true;
         else cb.addEventListener("click", () => { G.exNote = claimCampaign(cl);
   feel.pick(); gameBar(); });
+        if (!poor) { cb.style.cssText = "background:" + FX_COLOR.invest +
+          ";color:#fff;border-color:" + FX_COLOR.invest; }
         row.appendChild(cb);
         const pb = document.createElement("button");
         pb.type = "button"; pb.innerHTML = iPress + " Press";
         pb.setAttribute("aria-label", "Press the claim on " + cl.name);
         pb.addEventListener("click", () => { G.exNote = claimPress(cl);
   feel.pick(); gameBar(); drawGame(); });
+        pb.style.cssText = "background:" + FX_COLOR.swap + ";color:#fff;border-color:" +
+          FX_COLOR.swap;
         row.appendChild(pb);
         box.appendChild(row);
       }
