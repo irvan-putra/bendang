@@ -14,7 +14,8 @@
     "markdown": "markdownlint-cli2 $(git ls-files '*.md')",
     "python": "ruff check tools && ruff format --check tools",
     "yaml": "yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",
-    "shell": "shellcheck $(git ls-files '*.sh')"
+    "shell": "shellcheck $(git ls-files '*.sh')",
+    "links": "lychee --no-progress --include-fragments --config lychee.toml $(git ls-files '*.html' '*.md')"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

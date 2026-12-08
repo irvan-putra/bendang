@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.210</b> (8 Dec 2026). Link check added to Code checks (lychee 0.24.2, all pages
+          and the README, internal and external links, with #fragments). Measured: 322 links, 118
+          unique; 11 findings. Fixed: the README link to a Kaji page that does not exist now goes to
+          Kaji's front page, and 6 old Status links to files that no longer exist (core.js, data.js
+          and so on) are plain text. One address is left out on purpose: morph-test.html#next is a
+          mode switch the page reads, not an anchor. It runs on GitHub's network, so a site being
+          down can fail it. Game unchanged.
+        </li>
+        <li>
           <b>v1.3.209</b> (8 Dec 2026). Fix: v1.3.208 added a scratch test harness
           (site/bench/_sim.html) by mistake; it is removed again and the format check is green. It
           was public for a few minutes and held no data. Game unchanged.
@@ -3119,19 +3128,11 @@
           <p style="margin: 0 0 4px">
             v0.9.245, 3 Dec 2026. Code structure only, no game number or behavior changed (Irvan's
             steer, so he can review the rules file by file). The headless rules core, formerly the
-            single
-            <a href="https://github.com/irvan-putra/bendang/blob/main/site/core.js">site/core.js</a
-            >, now lives in four files loaded in order:
-            <a href="https://github.com/irvan-putra/bendang/blob/main/site/data.js">site/data.js</a>
-            (world data: map, rivers, realms and their documented sites and notes),
-            <a href="https://github.com/irvan-putra/bendang/blob/main/site/sim.js">site/sim.js</a>
-            (game state, gates, fate, movement, economy, budget, shocks),
-            <a href="https://github.com/irvan-putra/bendang/blob/main/site/game.js">site/game.js</a>
-            (the turn loop and the card decks through the realm era) and
-            <a href="https://github.com/irvan-putra/bendang/blob/main/site/events.js"
-              >site/events.js</a
-            >
-            (the modern-era deck, event serving and choice handling).
+            single site/core.js, now lives in four files loaded in order: site/data.js (world data:
+            map, rivers, realms and their documented sites and notes), site/sim.js (game state,
+            gates, fate, movement, economy, budget, shocks), site/game.js (the turn loop and the
+            card decks through the realm era) and site/events.js (the modern-era deck, event serving
+            and choice handling).
           </p>
           <p class="scope" style="margin: 0 0 14px; font-size: 14px">
             Was on Kaji:
@@ -4107,10 +4108,9 @@
         </li>
         <li>
           <p style="margin: 0 0 4px">
-            v0.9.168, 3 Dec 2026. The game rules now live in a headless core,
-            <a href="https://github.com/irvan-putra/bendang/blob/main/site/core.js">site/core.js</a
-            >: data, turn loop, cards, effects and endings, with no page code. The page loads it and
-            only draws and handles taps. Nothing about play changed, and no game number changed.
+            v0.9.168, 3 Dec 2026. The game rules now live in a headless core, site/core.js: data,
+            turn loop, cards, effects and endings, with no page code. The page loads it and only
+            draws and handles taps. Nothing about play changed, and no game number changed.
             <a href="https://github.com/irvan-putra/bendang/blob/main/tools/core_sim.js"
               >tools/core_sim.js</a
             >

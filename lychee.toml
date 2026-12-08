@@ -1,0 +1,7 @@
+# Link check: pages and README, internal and external (fragments are checked by the --include-fragments flag).
+max_retries = 3
+timeout = 20
+max_concurrency = 8
+root_dir = "site"
+# morph-test.html#next is a mode flag the page script reads, not an anchor in the page.
+exclude = ['morph-test\.html#next$']

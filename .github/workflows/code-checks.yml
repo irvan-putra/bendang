@@ -12,6 +12,7 @@ on:
       - "package-lock.json"
       - "requirements-dev.txt"
       - "ruff.toml"
+      - "lychee.toml"
       - "*.md"
       - ".github/**"
       - "eslint.config.js"
@@ -56,6 +57,12 @@ jobs:
         run: npm run yaml
       - name: Shell check
         run: npm run shell
+      - name: Install link checker
+        run: |
+          curl -sSL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz | tar xz
+          sudo mv lychee /usr/local/bin/lychee
+      - name: Link check
+        run: npm run links
       - name: Format check
         run: npm run format
       - name: Type check
