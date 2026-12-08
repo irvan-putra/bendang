@@ -18,7 +18,8 @@
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",
     "shell": "shellcheck $(git ls-files '*.sh')",
-    "links": "lychee --include-fragments --config lychee.toml $(git ls-files '*.html' '*.md')"
+    "links": "lychee --include-fragments --config lychee.toml $(git ls-files '*.html' '*.md')",
+    "size": "python3 tools/size_budget.py"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

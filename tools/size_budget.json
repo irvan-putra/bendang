@@ -1,0 +1,233 @@
+{
+  "headroom_pct": 5,
+  "files": {
+    "index.html": {
+      "raw": 20093,
+      "gzip": 4375
+    },
+    "permalink.js": {
+      "raw": 580,
+      "gzip": 348
+    },
+    "data-terrain.js": {
+      "raw": 5305,
+      "gzip": 1044
+    },
+    "data-hexes.js": {
+      "raw": 103218,
+      "gzip": 13447
+    },
+    "data-hexreg.js": {
+      "raw": 36463,
+      "gzip": 7444
+    },
+    "data-yieldprov.js": {
+      "raw": 16035,
+      "gzip": 2128
+    },
+    "data-hyde.js": {
+      "raw": 141191,
+      "gzip": 46099
+    },
+    "data-map.js": {
+      "raw": 1612,
+      "gzip": 867
+    },
+    "data-countries.js": {
+      "raw": 2027,
+      "gzip": 935
+    },
+    "data-rivers.js": {
+      "raw": 30424,
+      "gzip": 9049
+    },
+    "data-rail.js": {
+      "raw": 7344,
+      "gzip": 2172
+    },
+    "data-realms.js": {
+      "raw": 198,
+      "gzip": 173
+    },
+    "data-realm-srivijaya.js": {
+      "raw": 2340,
+      "gzip": 1082
+    },
+    "data-realm-medang.js": {
+      "raw": 3660,
+      "gzip": 1424
+    },
+    "data-realm-kutai.js": {
+      "raw": 1496,
+      "gzip": 782
+    },
+    "data-realm-majapahit.js": {
+      "raw": 1873,
+      "gzip": 941
+    },
+    "data-realm-bali.js": {
+      "raw": 2721,
+      "gzip": 1267
+    },
+    "data-realm-gowa.js": {
+      "raw": 3410,
+      "gzip": 1519
+    },
+    "data-realm-ternate-tidore.js": {
+      "raw": 3311,
+      "gzip": 1464
+    },
+    "data-realm-pasai.js": {
+      "raw": 2210,
+      "gzip": 1040
+    },
+    "data-realm-pajajaran.js": {
+      "raw": 1644,
+      "gzip": 844
+    },
+    "data-realm-raja-ampat.js": {
+      "raw": 3100,
+      "gzip": 1510
+    },
+    "data-realm-aceh.js": {
+      "raw": 1065,
+      "gzip": 604
+    },
+    "data-realm-singhasari.js": {
+      "raw": 1349,
+      "gzip": 707
+    },
+    "data-realm-demak.js": {
+      "raw": 1342,
+      "gzip": 727
+    },
+    "data-realm-pajang.js": {
+      "raw": 764,
+      "gzip": 430
+    },
+    "data-realm-mataram-sultanate.js": {
+      "raw": 1041,
+      "gzip": 544
+    },
+    "data-world.js": {
+      "raw": 2170,
+      "gzip": 934
+    },
+    "data-world-tiles.js": {
+      "raw": 10134,
+      "gzip": 5002
+    },
+    "data-world-yields.js": {
+      "raw": 92083,
+      "gzip": 23915
+    },
+    "world-tiles.js": {
+      "raw": 10823,
+      "gzip": 3797
+    },
+    "world-rules.js": {
+      "raw": 2945,
+      "gzip": 1269
+    },
+    "world-switch.js": {
+      "raw": 286,
+      "gzip": 238
+    },
+    "sim-state.js": {
+      "raw": 9258,
+      "gzip": 3773
+    },
+    "sim-routes.js": {
+      "raw": 20650,
+      "gzip": 5067
+    },
+    "sim-move.js": {
+      "raw": 7992,
+      "gzip": 2918
+    },
+    "sim-econ.js": {
+      "raw": 13482,
+      "gzip": 5197
+    },
+    "sim-districts.js": {
+      "raw": 10783,
+      "gzip": 3608
+    },
+    "sim-time.js": {
+      "raw": 19130,
+      "gzip": 6935
+    },
+    "save-text.js": {
+      "raw": 1491,
+      "gzip": 785
+    },
+    "game-start.js": {
+      "raw": 6899,
+      "gzip": 2868
+    },
+    "game-turn.js": {
+      "raw": 11495,
+      "gzip": 3952
+    },
+    "feel.js": {
+      "raw": 2208,
+      "gzip": 939
+    },
+    "game-cards.js": {
+      "raw": 45210,
+      "gzip": 12554
+    },
+    "events-modern.js": {
+      "raw": 51508,
+      "gzip": 13124
+    },
+    "events-serve.js": {
+      "raw": 44551,
+      "gzip": 12535
+    },
+    "antarctic.js": {
+      "raw": 7799,
+      "gzip": 2289
+    },
+    "events-loss.js": {
+      "raw": 6368,
+      "gzip": 2189
+    },
+    "events-conquest.js": {
+      "raw": 6179,
+      "gzip": 2238
+    },
+    "events-rivals.js": {
+      "raw": 17808,
+      "gzip": 4824
+    },
+    "sim-era.js": {
+      "raw": 2687,
+      "gzip": 1279
+    },
+    "events-fog.js": {
+      "raw": 6324,
+      "gzip": 2618
+    },
+    "selftest.js": {
+      "raw": 12340,
+      "gzip": 3517
+    },
+    "events-choose.js": {
+      "raw": 8453,
+      "gzip": 3556
+    },
+    "page-data.js": {
+      "raw": 631986,
+      "gzip": 169777
+    },
+    "page.js": {
+      "raw": 178231,
+      "gzip": 58613
+    }
+  },
+  "total": {
+    "raw": 1637062,
+    "gzip": 463250
+  }
+}
