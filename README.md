@@ -123,7 +123,7 @@ the Details page, with their check dates.
 
 ## License
 
-Code: MIT (see [LICENSE](LICENSE)). Boundary data: MIT per the
+Code: AGPL-3.0 (see [LICENSE](LICENSE)). Boundary data: MIT per the
 [GeoJson-Indonesia-38-Provinsi](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi) dataset,
 original source Badan Informasi Geospasial. Province statistics: figures as published by BPS, via
 Wikipedia's province tables.

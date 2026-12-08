@@ -32,5 +32,6 @@
     "stylelint": "18.2.0",
     "stylelint-config-recommended": "19.1.0",
     "typescript": "^7.0.2"
-  }
+  },
+  "license": "AGPL-3.0-only"
 }
