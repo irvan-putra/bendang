@@ -189,6 +189,14 @@ t("world rules: hex list, region lookup and neighbours match the game for Indone
   const bad = r.filter(x => !x.ok);
   assert.strictEqual(bad.length, 0, bad.map(x => x.name + ": " + x.detail).join("; "));
 });
+t("sea crossings: land pieces and gaps are measured, every gap is 0 to 400 km (site/sea-crossings.js)", () => {
+  const ctx = require("vm").createContext({}), fs = require("fs"), S = f => fs.readFileSync(__dirname + "/../site/" + f, "utf8");
+  require("vm").runInContext(S("data-map.js") + S("data-hexes.js") + S("data-world-tiles.js") + S("world-tiles.js") +
+    S("sea-crossings.js") + ";this.r=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),400);", ctx);
+  const r = ctx.r;
+  assert.ok(r.size.length > 50 && r.pairs.length > 100);
+  assert.ok(r.pairs.every(p => p.gap >= 0 && p.gap <= 400 && p.a !== p.b));
+});
 // Fails while any documented (golden-border) option is disabled or unusable. tools/golden_known.json
 // is only the expected list shown in the failure, not an exemption. The Pages deploy runs the unit
 // tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check (.github/workflows/golden-path.yml).

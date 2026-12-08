@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sea crossings between land pieces</title>
+<style>body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#26332e;background:#f6f5ef}main{max-width:760px;margin:auto;padding:14px}h1{font-size:22px;margin:6px 0}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}td,th{border:1px solid #cbd8d1;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e8efe9}.k{font-size:13px;color:#555}h2{font-size:17px}</style>
+</head><body><main>
+<h1>Sea crossings between land pieces</h1>
+<p class="k">Test page. Nothing here changes the game and no crossing rule is decided. A land piece is a group of world tiles joined by neighbour links. For each pair of pieces within 400 km of open water, the table shows the closest two tiles and the gap between their outlines. The step cost uses the same centre-distance price as Part 2. Whether a crossing is allowed, and what it costs, is Irvan's decision.</p>
+<p id="msg">Building...</p>
+<div id="out"></div>
+</main>
+<script src="data-map.js"></script><script src="data-hexes.js"></script><script src="data-world-tiles.js"></script><script src="world-tiles.js"></script><script src="sea-crossings.js"></script>
+<script>
+setTimeout(function(){const t0=performance.now();
+const W=worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),X=seaCrossingsBuild(W,400),ms=Math.round(performance.now()-t0);
+const f=(v,d)=>(+v).toFixed(d||0),ll=i=>f(W.lat[i],1)+", "+f(W.lon[i],1),sz=a=>X.size[a].toLocaleString()+(X.hasInd[a]?" (has Indonesia)":"");
+const bins=[[0,25],[25,50],[50,100],[100,200],[200,400.01]],hist=bins.map(b=>X.pairs.filter(p=>p.gap>=b[0]&&p.gap<b[1]).length);
+const ind=X.pairs.filter(p=>X.hasInd[p.a]||X.hasInd[p.b]).sort((a,b)=>a.gap-b.gap);
+let h='<p><b>'+X.size.length.toLocaleString()+'</b> land pieces; <b>'+X.hasInd.filter(Boolean).length+'</b> contain Indonesia tiles. <b>'+X.pairs.length+'</b> piece pairs lie within 400 km. Built in '+ms+' ms.</p>';
+h+='<h2>Gaps</h2><table><tr><th>Gap between outlines</th><th>Piece pairs</th></tr>'+bins.map((b,i)=>'<tr><td>'+b[0]+' to '+Math.min(400,Math.round(b[1]))+' km</td><td>'+hist[i]+'</td></tr>').join('')+'</table>';
+h+='<h2>Closest crossings that touch Indonesia</h2><p class="k">First 60 of '+ind.length+', closest first. Pieces are shown by tile count. Positions are the two closest tile centres (latitude, longitude).</p><table><tr><th>Gap km</th><th>Step cost (game km)</th><th>Piece A</th><th>Piece B</th><th>Tile A</th><th>Tile B</th></tr>';
+h+=ind.slice(0,60).map(p=>'<tr><td>'+f(p.gap)+'</td><td>'+f(p.d*X.perTrue)+'</td><td>'+sz(p.a)+'</td><td>'+sz(p.b)+'</td><td>'+ll(p.i)+'</td><td>'+ll(p.j)+'</td></tr>').join('')+'</table>';
+document.getElementById("out").innerHTML=h;document.getElementById("msg").textContent="Done.";},30);
+</script></body></html>
