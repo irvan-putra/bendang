@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.219</b> (8 Dec 2026). Headless core matches the page again. The parity check (same
+          seeded games in real Chrome and in Node) had been failing on all six scenarios: the page
+          stamps the save format number into the game state when a game starts (the action bar's
+          save call), and the headless core never did, so the final states differed by that one key.
+          The core now stamps the number at the same moment. Result: all six scenarios identical,
+          every step and the full final state. No game change.
+        </li>
+        <li>
           <b>v1.3.218</b> (8 Dec 2026). Saved games are now at most 100 characters wide, for review.
           A save is indented JSON (2 spaces); a string longer than 70 characters is stored as {"$s":
           [pieces of at most 60]} and joined on load (site/save-text.js). The format number is 3:

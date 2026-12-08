@@ -66,6 +66,9 @@ function play(realm, seed, policy, until, trace) {
   const idx = run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")");
   if (idx < 0) return { error: "no realm " + realm };
   run("startGame(" + idx + ")");
+  // The page saves as soon as the game starts (gameBar calls saveGame, which stamps the format
+  // number). Stamp it here too, so the final state has the same keys in the same order.
+  run("G.sv = SAVE_FORMAT");
   const out = { realm, seed, policy, snaps: {}, gates: {}, cards: 0, steps: [] };
   const marks = process.env.MARKS ? process.env.MARKS.split(",").map(Number) : [1602, 1950, 2023];
   let guard = 0;
