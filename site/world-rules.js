@@ -1,0 +1,21 @@
+// bendang world rules, Part 4 step 4a of stage C. Pure data lookups, no DOM, no game state. Not
+// loaded by the game yet: tools/world_rules_check.js proves first that every Indonesia tile
+// (index 0 to 4,504) answers exactly as the game does today. The three lookups the game rules need:
+//   hexList(level)   the tile indices, all or one size (0 = 12.5 km Indonesia, 1 = 25 km, 2 = 50 km)
+//   regionOf(i)      Indonesia tiles: {rid, reg} from the regency data the game reads today;
+//                    world tiles have no regency data yet (yields wait for Irvan's yes), so null
+//   neighbours(i)    touching tiles; indonesiaNeighbours(i) keeps only the 12.5 km Indonesia ones
+function worldRulesBuild(W, hexReg, hexRid) {
+  const n0 = W.n0, all = [];
+  for (let i = 0; i < W.n; i++) all.push(i);
+  return {
+    count: W.n, indonesiaCount: n0,
+    isIndonesia: i => i >= 0 && i < n0,
+    level: i => W.lvl[i],
+    pos: i => [W.lat[i], W.lon[i]],
+    hexList: level => level == null ? all.slice() : all.filter(i => W.lvl[i] === level),
+    regionOf: i => i >= 0 && i < n0 ? {rid: hexRid(i), reg: hexReg(i)} : null,
+    neighbours: i => W.nbr[i].slice(),
+    indonesiaNeighbours: i => i >= 0 && i < n0 ? W.nbr[i].filter(j => j < n0) : []
+  };
+}
