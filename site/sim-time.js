@@ -564,21 +564,24 @@ function idToText(t) {
 // The diary holds six line shapes; each is stored as a tuple of a template key, name ids
 // and numbers, and rebuilt with the same words on load.
 const DLOG_RX = [
-  [/^A decision off the documented course$/, () => ["d"]],
-  [/^A holding with no documented tie: (.*)$/, (m) => ["h", textToId(m[1])]],
-  [
-    /^(.*) founded in (-?\d+), long before its first written mention \((\d+)\)$/,
-    (m) => ["f", textToId(m[1]), +m[2], +m[3]],
-  ],
-  [
-    /^(.*) founded in (-?\d+), long after the realm's documented end \((\d+)\)$/,
-    (m) => ["l", textToId(m[1]), +m[2], +m[3]],
-  ],
-  [/^A hypothesized voyage: (.*)$/, (m) => ["v", textToId(m[1])]],
-  [/^The realm held together past its documented end: (.*)$/, (m) => ["e", textToId(m[1])]],
+  { rx: /^A decision off the documented course$/, f: () => ["d"] },
+  { rx: /^A holding with no documented tie: (.*)$/, f: (m) => ["h", textToId(m[1])] },
+  {
+    rx: /^(.*) founded in (-?\d+), long before its first written mention \((\d+)\)$/,
+    f: (m) => ["f", textToId(m[1]), +m[2], +m[3]],
+  },
+  {
+    rx: /^(.*) founded in (-?\d+), long after the realm's documented end \((\d+)\)$/,
+    f: (m) => ["l", textToId(m[1]), +m[2], +m[3]],
+  },
+  { rx: /^A hypothesized voyage: (.*)$/, f: (m) => ["v", textToId(m[1])] },
+  {
+    rx: /^The realm held together past its documented end: (.*)$/,
+    f: (m) => ["e", textToId(m[1])],
+  },
 ];
 function dlogToId(line) {
-  for (const [rx, f] of DLOG_RX) {
+  for (const { rx, f } of DLOG_RX) {
     const m = rx.exec(line);
     if (!m) continue;
     const tuple = f(m);
