@@ -1,17 +1,36 @@
 #!/usr/bin/env node
 // Focused unit tests on the rules core (no browser). Run: node tools/unit_tests.js
 // Each test starts from a fresh game state. Exit code 1 if any test fails.
-const vm = require("vm"), assert = require("assert");
-const {load} = require("./core_sim.js");
-const c = load(7), run = s => vm.runInContext(s, c);
-const idxOf = n => run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(n) + ")");
+const vm = require("vm"),
+  assert = require("assert");
+const { load } = require("./core_sim.js");
+const c = load(7),
+  run = (s) => vm.runInContext(s, c);
+const idxOf = (n) => run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(n) + ")");
 const PLAY = run("KINGDOMS.filter(k => !k.nostart).map(k => k.name)");
-let pass = 0, fail = 0;
-function t(name, fn) { try { fn(); pass++; console.log("ok   " + name); }
-  catch (e) { fail++; console.log("FAIL " + name + ": " + (e && e.message)); } }
-const meters = () => run("({happy: G.happy, str: G.str, tech: G.tech, food: G.food, gold: G.gold})");
-const inRange = m => m.happy >= 0 && m.happy <= 100 && m.str >= 0 && m.str <= 100 &&
-  m.tech >= 0 && m.tech <= 100 && m.food >= 0 && m.gold >= -100;
+let pass = 0,
+  fail = 0;
+function t(name, fn) {
+  try {
+    fn();
+    pass++;
+    console.log("ok   " + name);
+  } catch (e) {
+    fail++;
+    console.log("FAIL " + name + ": " + (e && e.message));
+  }
+}
+const meters = () =>
+  run("({happy: G.happy, str: G.str, tech: G.tech, food: G.food, gold: G.gold})");
+const inRange = (m) =>
+  m.happy >= 0 &&
+  m.happy <= 100 &&
+  m.str >= 0 &&
+  m.str <= 100 &&
+  m.tech >= 0 &&
+  m.tech <= 100 &&
+  m.food >= 0 &&
+  m.gold >= -100;
 
 t("realm cards: at least one option has no gate", () => {
   const bad = run("REALM_CARDS.filter(x => x.opts.every(o => o.gate)).map(x => x.id)");
@@ -19,76 +38,141 @@ t("realm cards: at least one option has no gate", () => {
 });
 t("realm cards: every option applies from extreme meters and keeps meters in range", () => {
   const ids = run("REALM_CARDS.map(x => x.id)");
-  for (const id of ids) for (const [h, s, g] of [[0, 0, 0], [100, 100, 100], [0, 100, 0]]) {
-    const n = run("REALM_CARDS.find(x => x.id === " + JSON.stringify(id) + ").opts.length");
-    for (let o = 0; o < n; o++) {
-      run("startGame(0); G.happy = " + h + "; G.str = " + s + "; G.gold = " + g);
-      run("REALM_CARDS.find(x => x.id === " + JSON.stringify(id) + ").opts[" + o + "].run()");
-      assert(inRange(meters()), id + " option " + o + " left a meter out of range");
+  for (const id of ids)
+    for (const [h, s, g] of [
+      [0, 0, 0],
+      [100, 100, 100],
+      [0, 100, 0],
+    ]) {
+      const n = run("REALM_CARDS.find(x => x.id === " + JSON.stringify(id) + ").opts.length");
+      for (let o = 0; o < n; o++) {
+        run("startGame(0); G.happy = " + h + "; G.str = " + s + "; G.gold = " + g);
+        run("REALM_CARDS.find(x => x.id === " + JSON.stringify(id) + ").opts[" + o + "].run()");
+        assert(inRange(meters()), id + " option " + o + " left a meter out of range");
+      }
     }
-  }
 });
 t("endings: with every meter at zero or max, at least one ending is open", () => {
-  for (const [v, label] of [[0, "zero"], [1, "max"]]) {
-    run("startGame(0); G.fic = true; G.era = 'modern'; G.t = 2100; G.mH = " + (v ? 9 : 0) +
-      "; G.mO = " + (v ? 9 : 0) + "; G.mD = " + (v ? 9 : 0) + "; G.fear = " + (v ? 9 : 0) +
-      "; G.greed = " + (v ? 9 : 0) + "; G.marks = " + (v ? 9 : 0) + "; G.happy = " + (v ? 100 : 0) +
-      "; G.food = " + (v ? 50 : 0));
+  for (const [v, label] of [
+    [0, "zero"],
+    [1, "max"],
+  ]) {
+    run(
+      "startGame(0); G.fic = true; G.era = 'modern'; G.t = 2100; G.mH = " +
+        (v ? 9 : 0) +
+        "; G.mO = " +
+        (v ? 9 : 0) +
+        "; G.mD = " +
+        (v ? 9 : 0) +
+        "; G.fear = " +
+        (v ? 9 : 0) +
+        "; G.greed = " +
+        (v ? 9 : 0) +
+        "; G.marks = " +
+        (v ? 9 : 0) +
+        "; G.happy = " +
+        (v ? 100 : 0) +
+        "; G.food = " +
+        (v ? 50 : 0),
+    );
     const open = run("endingOpts().filter(o => !(o.gate && o.gate.fn && o.gate.fn())).length");
     assert(open >= 1, "no open ending at " + label);
   }
 });
 t("endings: the fade ending exists when every other gate is shut", () => {
-  run("startGame(0); G.fic = true; G.era = 'modern'; G.mH = 0; G.mO = 0; G.mD = 0; G.fear = 0; G.greed = 0; G.marks = 0");
+  run(
+    "startGame(0); G.fic = true; G.era = 'modern'; G.mH = 0; G.mO = 0; G.mD = 0; G.fear = 0; G.greed = 0; G.marks = 0",
+  );
   const labels = run("endingOpts().map(o => o.label)");
-  assert(labels.some(l => /fade/i.test(l)) || run("endingOpts().some(o => !o.gate)"));
+  assert(labels.some((l) => /fade/i.test(l)) || run("endingOpts().some(o => !o.gate)"));
 });
 t("2024 card: the 'Return to the documented course' button is never offered", () => {
   run("startGame(0); G.fic = false; G.drift = 30; G.turn = 50; G.lastReturn = undefined");
-  const n = run("withReturn({cid: 'fic2024', hist: 0, opts: [['Step into the story', () => 1]]}).opts.length");
+  const n = run(
+    "withReturn({cid: 'fic2024', hist: 0, opts: [['Step into the story', () => 1]]}).opts.length",
+  );
   assert.strictEqual(n, 1);
   const n2 = run("withReturn({cid: 'other', hist: 0, opts: [['x', () => 1]]}).opts.length");
   assert.strictEqual(n2, 2, "ordinary cards still get the return option");
 });
 t("every playable realm reaches 2027 without stalling (headless turns)", () => {
-  for (const r of PLAY) { run("startGame(" + idxOf(r) + ")");
-    let n = 0; while (run("G.on && !G.realmEnded && G.t < 2027") && n++ < 3000) { run("endTurn()"); run("if (G.policyCard) { G.policyCard = null; G.pending = null; }"); }
-    assert(n < 3000, r + " ran out of turns"); }
+  for (const r of PLAY) {
+    run("startGame(" + idxOf(r) + ")");
+    let n = 0;
+    while (run("G.on && !G.realmEnded && G.t < 2027") && n++ < 3000) {
+      run("endTurn()");
+      run("if (G.policyCard) { G.policyCard = null; G.pending = null; }");
+    }
+    assert(n < 3000, r + " ran out of turns");
+  }
 });
 t("settlement loss: lossTick never removes the first town or breaks the list", () => {
-  run("startGame(" + idxOf("Srivijaya") + "); G.era = 'colonial'; G.t = 1700; G.happy = 5; G.unrest = 90; G.pressure = 90");
-  run("while (G.cities.length < 4) G.cities.push(Object.assign({}, G.cities[0], {name: 'T' + G.cities.length, hex: null, pop: 3}))");
+  run(
+    "startGame(" +
+      idxOf("Srivijaya") +
+      "); G.era = 'colonial'; G.t = 1700; G.happy = 5; G.unrest = 90; G.pressure = 90",
+  );
+  run(
+    "while (G.cities.length < 4) G.cities.push(Object.assign({}, G.cities[0], {name: 'T' + G.cities.length, hex: null, pop: 3}))",
+  );
   const first = run("G.cities[0].name");
-  for (let i = 0; i < 60; i++) { run("lossTick(false); if (G.lossCard) { const lc = G.lossCard; G.lossCard = null; if (lc.opts && lc.opts[0]) lc.opts[0][1](); }");
-    run("if (G.loss && G.loss.warn) G.loss.warn.armed = true"); }
+  for (let i = 0; i < 60; i++) {
+    run(
+      "lossTick(false); if (G.lossCard) { const lc = G.lossCard; G.lossCard = null; if (lc.opts && lc.opts[0]) lc.opts[0][1](); }",
+    );
+    run("if (G.loss && G.loss.warn) G.loss.warn.armed = true");
+  }
   assert.strictEqual(run("G.cities[0].name"), first);
   assert(run("G.cities.length") >= 1);
 });
 t("fog: the first town is known at the start of every playable realm", () => {
-  for (const r of PLAY) { run("startGame(" + idxOf(r) + "); fogEnsure()");
-    assert(run("G.cities[0].hex == null || fogKnown(G.cities[0].hex)"), r); }
+  for (const r of PLAY) {
+    run("startGame(" + idxOf(r) + "); fogEnsure()");
+    assert(run("G.cities[0].hex == null || fogKnown(G.cities[0].hex)"), r);
+  }
 });
 t("claims: no realm claims its own site; held claims are deterministic", () => {
-  for (const r of PLAY) { run("startGame(" + idxOf(r) + "); G.era = 'modern'; G.t = 2000");
-    assert.strictEqual(run("claimList().filter(cl => cl.realm === KINGDOMS[G.k].name).length"), 0, r);
-    assert(run("claimList().every(cl => claimHold(cl) === claimHold(cl))"), r); }
+  for (const r of PLAY) {
+    run("startGame(" + idxOf(r) + "); G.era = 'modern'; G.t = 2000");
+    assert.strictEqual(
+      run("claimList().filter(cl => cl.realm === KINGDOMS[G.k].name).length"),
+      0,
+      r,
+    );
+    assert(run("claimList().every(cl => claimHold(cl) === claimHold(cl))"), r);
+  }
 });
 t("fertility: towns shrink by at most one per decade and never below 2", () => {
-  run("startGame(0); G.fic = true; G.era = 'modern'; G.cities[0].pop = 12; G.t = 2030; fertilityStep()");
+  run(
+    "startGame(0); G.fic = true; G.era = 'modern'; G.cities[0].pop = 12; G.t = 2030; fertilityStep()",
+  );
   run("G.t = 2091; G.fertMark = null; G.exNote = ''; fertilityStep()");
   assert.strictEqual(run("G.cities[0].pop"), 11);
-  run("fertilityStep()"); assert.strictEqual(run("G.cities[0].pop"), 11, "twice in a decade");
-  run("G.cities[0].pop = 2; G.t = 2061; fertilityStep()"); assert(run("G.cities[0].pop") >= 2);
+  run("fertilityStep()");
+  assert.strictEqual(run("G.cities[0].pop"), 11, "twice in a decade");
+  run("G.cities[0].pop = 2; G.t = 2061; fertilityStep()");
+  assert(run("G.cities[0].pop") >= 2);
 });
 t("merge handover: merged lines draw successor cards, unmerged lines do not", () => {
-  for (const [rn, tt, must] of [["Srivijaya", 1600, "Mataram Sultanate"], ["Srivijaya", 1530, "Demak"], ["Pasai", 1530, "Aceh"]]) {
+  for (const [rn, tt, must] of [
+    ["Srivijaya", 1600, "Mataram Sultanate"],
+    ["Srivijaya", 1530, "Demak"],
+    ["Pasai", 1530, "Aceh"],
+  ]) {
     run("startGame(" + idxOf(rn) + "); G.succN = 0; G.t = " + tt);
-    assert(run("cardRealms(KINGDOMS[G.k])").includes(must), rn + " -> " + must); }
+    assert(run("cardRealms(KINGDOMS[G.k])").includes(must), rn + " -> " + must);
+  }
   run("startGame(" + idxOf("Srivijaya") + "); G.t = 1600");
   assert.strictEqual(run("cardRealms(KINGDOMS[G.k]).length"), 1);
 });
 
-function warGame(r) { run("startGame(" + idxOf(r) + "); G.era = 'war'; G.t = 1946; G.war = {score: 0, step: 0, won: 0, lost: 0}; G.happy = 40; G.str = 30; G.tech = 50"); }
+function warGame(r) {
+  run(
+    "startGame(" +
+      idxOf(r) +
+      "); G.era = 'war'; G.t = 1946; G.war = {score: 0, step: 0, won: 0, lost: 0}; G.happy = 40; G.str = 30; G.tech = 50",
+  );
+}
 t("tools: lens, lantern and compass are held only after the earned counts", () => {
   run("startGame(0)");
   assert(!run("toolHeld('lens') || toolHeld('lantern') || toolHeld('compass')"));
@@ -100,120 +184,228 @@ t("tools: a documented streak counts and any other pick resets it", () => {
   for (let i = 0; i < 3; i++) run("trackTools({hist: 0, kind: 'military'}, 0, ['x', () => 1])");
   assert.strictEqual(run("toolSt().doc"), 3);
   run("trackTools({hist: 0}, 1, ['x', () => 1, {gold: 2}])");
-  assert.strictEqual(run("toolSt().doc"), 0); assert.strictEqual(run("toolSt().best"), 3);
+  assert.strictEqual(run("toolSt().doc"), 0);
+  assert.strictEqual(run("toolSt().best"), 3);
   assert.strictEqual(run("toolSt().hard"), 1);
 });
 t("tools: lantern lifts the thinnest front by 5, only in the struggle, once per 10 years", () => {
-  warGame("Srivijaya"); run("toolSt().hard = 3");
+  warGame("Srivijaya");
+  run("toolSt().hard = 3");
   assert.strictEqual(run("G.str + 0"), 30);
-  assert(run("toolUse('lantern')")); assert.strictEqual(run("G.str"), 35);
+  assert(run("toolUse('lantern')"));
+  assert.strictEqual(run("G.str"), 35);
   assert(!run("toolUse('lantern')"), "rests");
-  run("G.t += 10.1"); assert(run("toolUse('lantern')"));
-  run("startGame(0); toolSt().hard = 3"); assert(!run("toolUse('lantern')"), "not outside the struggle");
+  run("G.t += 10.1");
+  assert(run("toolUse('lantern')"));
+  run("startGame(0); toolSt().hard = 3");
+  assert(!run("toolUse('lantern')"), "not outside the struggle");
 });
 t("tools: lens marks once per era; compass names the next front; both deterministic", () => {
-  warGame("Kutai"); run("toolSt().best = 5; toolSt().fr = {a: 1, b: 1, c: 1}; G.pending = {hist: 0, opts: []}");
-  assert(run("toolUse('lens')") && run("toolSt().lensOn")); assert(!run("toolUse('lens')"));
-  assert(run("toolUse('compass')")); assert(/diplomatic/.test(run("toolSt().msg")));
+  warGame("Kutai");
+  run("toolSt().best = 5; toolSt().fr = {a: 1, b: 1, c: 1}; G.pending = {hist: 0, opts: []}");
+  assert(run("toolUse('lens')") && run("toolSt().lensOn"));
+  assert(!run("toolUse('lens')"));
+  assert(run("toolUse('compass')"));
+  assert(/diplomatic/.test(run("toolSt().msg")));
   assert(!run("toolUse('compass')"));
 });
 t("struggle: a lost round opens a regroup card, then rests 10 years", () => {
-  warGame("Medang"); run("G.war.regroup = true; G.lastEvT = -9; G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d => d.id)");
-  const o = run("(() => { const c = ((rollEvent() || {}).choice); return c ? c.opts.length : 0 })()");
+  warGame("Medang");
+  run(
+    "G.war.regroup = true; G.lastEvT = -9; G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d => d.id)",
+  );
+  const o = run(
+    "(() => { const c = ((rollEvent() || {}).choice); return c ? c.opts.length : 0 })()",
+  );
   assert.strictEqual(o, 2);
 });
 t("struggle: 10 years past 1949 with no win, the talks ending is offered and ends the game", () => {
   let hit = 0;
-  for (const r of PLAY) { warGame(r); run("G.t = SOVEREIGNTY + 10.5; G.war.sov = true; G.lastEvT = -9; G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d => d.id)");
+  for (const r of PLAY) {
+    warGame(r);
+    run(
+      "G.t = SOVEREIGNTY + 10.5; G.war.sov = true; G.lastEvT = -9; G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d => d.id)",
+    );
     run("G.realmEnded = true; var __mc = modernCard; modernCard = () => null");
     const c = run("(rollEvent() || {}).choice");
-    if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) { hit++; c.opts[0][1](); assert.strictEqual(run("G.ended"), "talks", r); } run("modernCard = __mc"); }
+    if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) {
+      hit++;
+      c.opts[0][1]();
+      assert.strictEqual(run("G.ended"), "talks", r);
+    }
+    run("modernCard = __mc");
+  }
   assert(hit >= 1, "no realm offered the talks card");
 });
 t("struggle: happiness falls in the struggle only once a town has been lost", () => {
-  warGame("Gowa"); run("lossState(); G.loss.lost = []"); const h = run("G.happy");
-  run("G.t = 1946.5; skipAhead()"); assert(run("G.happy") >= h - 0.01 || run("G.era") !== "war");
+  warGame("Gowa");
+  run("lossState(); G.loss.lost = []");
+  const h = run("G.happy");
+  run("G.t = 1946.5; skipAhead()");
+  assert(run("G.happy") >= h - 0.01 || run("G.era") !== "war");
 });
 
 t("extra costs: every listed option exists, shows its cost and takes it", () => {
   const keys = run("Object.keys(EXTRA_COST)");
   assert.strictEqual(keys.length, 53);
-  for (const k of keys) { const [id, i] = k.split("|");
+  for (const k of keys) {
+    const [id, i] = k.split("|");
     run("startGame(0); G.gold = 50; G.prod = 50; G.happy = 50");
-    const ok = run("(() => { const rc = REALM_CARDS.find(c => c.id === " + JSON.stringify(id) + "); " +
-      "const mc = MODERN_CARDS.find(c => c.id === " + JSON.stringify(id) + "); const c = rc || mc; " +
-      "if (!c) return 'no card'; let o = c.opts; if (typeof o === 'function') o = o(KINGDOMS[0]); " +
-      "if (!o[" + i + "]) return 'no option'; const x = EXTRA_COST[" + JSON.stringify(k) + "]; " +
-      "const r = extraCost(" + JSON.stringify(id) + ", " + i + ", o[" + i + "].label, () => 'ok'); " +
-      "if (!r[0].includes('-' + x[1] + ' ')) return 'label'; const b = G[x[0]]; r[1](); " +
-      "return G[x[0]] <= b - x[1] + 0.001 ? 'fine' : 'cost not taken'; })()");
-    assert.strictEqual(ok, "fine", k + ": " + ok); }
+    const ok = run(
+      "(() => { const rc = REALM_CARDS.find(c => c.id === " +
+        JSON.stringify(id) +
+        "); " +
+        "const mc = MODERN_CARDS.find(c => c.id === " +
+        JSON.stringify(id) +
+        "); const c = rc || mc; " +
+        "if (!c) return 'no card'; let o = c.opts; if (typeof o === 'function') o = o(KINGDOMS[0]); " +
+        "if (!o[" +
+        i +
+        "]) return 'no option'; const x = EXTRA_COST[" +
+        JSON.stringify(k) +
+        "]; " +
+        "const r = extraCost(" +
+        JSON.stringify(id) +
+        ", " +
+        i +
+        ", o[" +
+        i +
+        "].label, () => 'ok'); " +
+        "if (!r[0].includes('-' + x[1] + ' ')) return 'label'; const b = G[x[0]]; r[1](); " +
+        "return G[x[0]] <= b - x[1] + 0.001 ? 'fine' : 'cost not taken'; })()",
+    );
+    assert.strictEqual(ok, "fine", k + ": " + ok);
+  }
 });
 t("extra costs: the only documented (first) options charged are the seven telling cards", () => {
-  assert(run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).every(k => /^just/.test(k))"));
+  assert(
+    run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).every(k => /^just/.test(k))"),
+  );
   assert.strictEqual(run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).length"), 7);
 });
 
-t("diplomacy: 18 of 25 plain-gain 'yes' options show a cost and take it; options with a loss are left alone", () => {
-  run("startGame(0); G.gold = 500; G.prod = 500");
-  const r = run("(() => { let n = 0, bad = []; DIPLO_CARDS.war.concat(DIPLO_CARDS.modern).forEach(d => { " +
-    "const ch = {choice: {opts: [[d.yes, () => 'ok', null]]}}; const g0 = G.gold, p0 = G.prod; " +
-    "diploCost(d, ch); const o = ch.choice.opts[0]; if (o[0] !== d.yes) { n++; o[1](); " +
-    "if (G.gold >= g0 && G.prod >= p0) bad.push(d.id); } G.gold = g0; G.prod = p0; }); " +
-    "return {n, bad}; })()");
-  assert.strictEqual(r.n, 18); assert.strictEqual(r.bad.length, 0, r.bad.join(","));
-});
+t(
+  "diplomacy: 18 of 25 plain-gain 'yes' options show a cost and take it; options with a loss are left alone",
+  () => {
+    run("startGame(0); G.gold = 500; G.prod = 500");
+    const r = run(
+      "(() => { let n = 0, bad = []; DIPLO_CARDS.war.concat(DIPLO_CARDS.modern).forEach(d => { " +
+        "const ch = {choice: {opts: [[d.yes, () => 'ok', null]]}}; const g0 = G.gold, p0 = G.prod; " +
+        "diploCost(d, ch); const o = ch.choice.opts[0]; if (o[0] !== d.yes) { n++; o[1](); " +
+        "if (G.gold >= g0 && G.prod >= p0) bad.push(d.id); } G.gold = g0; G.prod = p0; }); " +
+        "return {n, bad}; })()",
+    );
+    assert.strictEqual(r.n, 18);
+    assert.strictEqual(r.bad.length, 0, r.bad.join(","));
+  },
+);
 t("Helsinki 2005: the documented option 'Sign and keep the peace' stays open at any money", () => {
   for (const gold of [50, 4, 3, 0, -3]) {
-    run("startGame(" + idxOf("Pasai") + "); G.era = 'modern'; G.t = 2005.6; G.gold = " + gold +
-      "; G.pending = null; G.dipDone = ['tsu2004']");
-    const r = run("(() => { const mc = modernCard(1928.82); G.pending = withReturn(mc.choice); " +
-      "return {cid: G.pending.cid, hist: G.pending.hist, why: gateReason(G.pending.opts[G.pending.hist])}; })()");
-    assert.strictEqual(r.cid, "hel2005"); assert.strictEqual(r.hist, 0);
+    run(
+      "startGame(" +
+        idxOf("Pasai") +
+        "); G.era = 'modern'; G.t = 2005.6; G.gold = " +
+        gold +
+        "; G.pending = null; G.dipDone = ['tsu2004']",
+    );
+    const r = run(
+      "(() => { const mc = modernCard(1928.82); G.pending = withReturn(mc.choice); " +
+        "return {cid: G.pending.cid, hist: G.pending.hist, why: gateReason(G.pending.opts[G.pending.hist])}; })()",
+    );
+    assert.strictEqual(r.cid, "hel2005");
+    assert.strictEqual(r.hist, 0);
     assert.strictEqual(r.why, null, "disabled at money " + gold + ": " + r.why);
     assert.strictEqual(run("choose(0)"), true, "choose refused at money " + gold);
   }
 });
-t("world tiles: counts, neighbour lists and the adjacency check all pass (tools/world_tiles_check.js)", () => {
-  const r = require("./world_tiles_check.js").check();
-  const bad = r.res.filter(x => !x.ok);
-  assert.strictEqual(bad.length, 0, bad.map(x => x.name + ": " + x.detail).join("; "));
-});
-t("world movement: Indonesia steps unchanged, drift priced, journeys checked (tools/world_move_check.js)", () => {
-  const r = require("./world_move_check.js").check();
-  const bad = r.res.filter(x => !x.ok);
-  assert.strictEqual(bad.length, 0, bad.map(x => x.name + ": " + x.detail).join("; "));
-});
-t("world rules: hex list, region lookup and neighbours match the game for Indonesia (tools/world_rules_check.js)", () => {
-  const r = require("./world_rules_check.js").check();
-  const bad = r.filter(x => !x.ok);
-  assert.strictEqual(bad.length, 0, bad.map(x => x.name + ": " + x.detail).join("; "));
-});
-t("sea crossings: land pieces and gaps are measured, every gap is 0 to 400 km (site/sea-crossings.js)", () => {
-  const ctx = require("vm").createContext({}), fs = require("fs"), S = f => fs.readFileSync(__dirname + "/../site/" + f, "utf8");
-  require("vm").runInContext(S("data-map.js") + S("data-hexes.js") + S("data-world-tiles.js") + S("world-tiles.js") +
-    S("sea-crossings.js") + ";this.r=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),400);", ctx);
-  const r = ctx.r;
-  assert.ok(r.size.length > 50 && r.pairs.length > 100);
-  assert.ok(r.pairs.every(p => p.gap >= 0 && p.gap <= 400 && p.a !== p.b));
-});
-t("saves: a save without the current format number is dropped, a current one is kept (site/game-start.js)", () => {
-  const {load} = require("./core_sim.js"), vm = require("vm"), c = load(1);
-  const r = vm.runInContext("(() => { const st = {}; localStorage = {getItem: k => st[k] === undefined ? null : st[k], setItem: (k, v) => { st[k] = v; }, removeItem: k => { delete st[k]; }};" +
-    "st['bendang-save'] = JSON.stringify({on: true, k: 0}); st['bendang-slot-1'] = JSON.stringify({when: 'x', state: {on: true, sv: SAVE_FORMAT}});" +
-    "dropOldSaves(); return [st['bendang-save'] === undefined, st['bendang-slot-1'] !== undefined, oldSaveDropped]; })()", c);
-  assert.strictEqual(JSON.stringify(r), "[true,true,true]");
-});
+t(
+  "world tiles: counts, neighbour lists and the adjacency check all pass (tools/world_tiles_check.js)",
+  () => {
+    const r = require("./world_tiles_check.js").check();
+    const bad = r.res.filter((x) => !x.ok);
+    assert.strictEqual(bad.length, 0, bad.map((x) => x.name + ": " + x.detail).join("; "));
+  },
+);
+t(
+  "world movement: Indonesia steps unchanged, drift priced, journeys checked (tools/world_move_check.js)",
+  () => {
+    const r = require("./world_move_check.js").check();
+    const bad = r.res.filter((x) => !x.ok);
+    assert.strictEqual(bad.length, 0, bad.map((x) => x.name + ": " + x.detail).join("; "));
+  },
+);
+t(
+  "world rules: hex list, region lookup and neighbours match the game for Indonesia (tools/world_rules_check.js)",
+  () => {
+    const r = require("./world_rules_check.js").check();
+    const bad = r.filter((x) => !x.ok);
+    assert.strictEqual(bad.length, 0, bad.map((x) => x.name + ": " + x.detail).join("; "));
+  },
+);
+t(
+  "sea crossings: land pieces and gaps are measured, every gap is 0 to 400 km (site/sea-crossings.js)",
+  () => {
+    const ctx = require("vm").createContext({}),
+      fs = require("fs"),
+      S = (f) => fs.readFileSync(__dirname + "/../site/" + f, "utf8");
+    require("vm").runInContext(
+      S("data-map.js") +
+        S("data-hexes.js") +
+        S("data-world-tiles.js") +
+        S("world-tiles.js") +
+        S("sea-crossings.js") +
+        ";this.r=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),400);",
+      ctx,
+    );
+    const r = ctx.r;
+    assert.ok(r.size.length > 50 && r.pairs.length > 100);
+    assert.ok(r.pairs.every((p) => p.gap >= 0 && p.gap <= 400 && p.a !== p.b));
+  },
+);
+t(
+  "saves: a save without the current format number is dropped, a current one is kept (site/game-start.js)",
+  () => {
+    const { load } = require("./core_sim.js"),
+      vm = require("vm"),
+      c = load(1);
+    const r = vm.runInContext(
+      "(() => { const st = {}; localStorage = {getItem: k => st[k] === undefined ? null : st[k], setItem: (k, v) => { st[k] = v; }, removeItem: k => { delete st[k]; }};" +
+        "st['bendang-save'] = JSON.stringify({on: true, k: 0}); st['bendang-slot-1'] = JSON.stringify({when: 'x', state: {on: true, sv: SAVE_FORMAT}});" +
+        "dropOldSaves(); return [st['bendang-save'] === undefined, st['bendang-slot-1'] !== undefined, oldSaveDropped]; })()",
+      c,
+    );
+    assert.strictEqual(JSON.stringify(r), "[true,true,true]");
+  },
+);
 // Fails while any documented (golden-border) option is disabled or unusable. tools/golden_known.json
 // is only the expected list shown in the failure, not an exemption. The Pages deploy runs the unit
 // tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check (.github/workflows/golden-path.yml).
-if (!process.env.SKIP_GOLDEN_WALK) t("golden path: no documented option is disabled or unusable for the player", () => {
-  const r = require("./golden_gate_check.js").check(2, 2100);
-  console.log("     walked " + r.stats.games + " games, " + r.stats.documented + " documented options, " +
-    r.keys.length + " offenders (" + r.fresh.length + " not on the expected list)");
-  assert.strictEqual(r.keys.length, 0, r.keys.length + " documented options are disabled or unusable: " +
-    r.keys.slice(0, 12).map(k => k + " [" + Object.keys(r.found[k].how) + "]").join("; ") + (r.keys.length > 12 ? "; ..." : "") +
-    ". Full list: node tools/golden_gate_check.js");
-});
+if (!process.env.SKIP_GOLDEN_WALK)
+  t("golden path: no documented option is disabled or unusable for the player", () => {
+    const r = require("./golden_gate_check.js").check(2, 2100);
+    console.log(
+      "     walked " +
+        r.stats.games +
+        " games, " +
+        r.stats.documented +
+        " documented options, " +
+        r.keys.length +
+        " offenders (" +
+        r.fresh.length +
+        " not on the expected list)",
+    );
+    assert.strictEqual(
+      r.keys.length,
+      0,
+      r.keys.length +
+        " documented options are disabled or unusable: " +
+        r.keys
+          .slice(0, 12)
+          .map((k) => k + " [" + Object.keys(r.found[k].how) + "]")
+          .join("; ") +
+        (r.keys.length > 12 ? "; ..." : "") +
+        ". Full list: node tools/golden_gate_check.js",
+    );
+  });
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

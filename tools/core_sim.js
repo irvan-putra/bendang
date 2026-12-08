@@ -5,62 +5,116 @@
 //   node tools/core_sim.js one Srivijaya 7 first 1650      (prints the per-step trace as JSON)
 // Policies: random (any open button, in option order), first, last, doc (first, and set the
 // documented budget split at every budget moment).
-const fs = require("fs"), vm = require("vm"), path = require("path");
+const fs = require("fs"),
+  vm = require("vm"),
+  path = require("path");
 const HTML = fs.readFileSync(path.join(__dirname, "..", "site", "index.html"), "utf8");
-const SRC = [...HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)].map(m => fs.readFileSync(path.join(__dirname, "..", "site", m[1]), "utf8")).join("\n");
+const SRC = [...HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)]
+  .map((m) => fs.readFileSync(path.join(__dirname, "..", "site", m[1]), "utf8"))
+  .join("\n");
 
 function load(seed) {
-  const ctx = vm.createContext({console, Math: Object.create(Math), Date, JSON, Map, Set, performance: {now: () => 0}});
+  const ctx = vm.createContext({
+    console,
+    Math: Object.create(Math),
+    Date,
+    JSON,
+    Map,
+    Set,
+    performance: { now: () => 0 },
+  });
   let a = seed >>> 0;
-  ctx.Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  if (process.env.COVER) {   // coverage run: each script as its own file so c8 can attribute lines; same order, same result
+  ctx.Math.random = () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  if (process.env.COVER) {
+    // coverage run: each script as its own file so c8 can attribute lines; same order, same result
     for (const m of HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)) {
       const file = path.join(__dirname, "..", "site", m[1]);
-      new vm.Script(fs.readFileSync(file, "utf8"), {filename: file}).runInContext(ctx);
+      new vm.Script(fs.readFileSync(file, "utf8"), { filename: file }).runInContext(ctx);
     }
   } else vm.runInContext(SRC, ctx);
-  if (process.env.CORE_PATCH) vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx);   // what-if runs (rebalance proposal)
+  if (process.env.CORE_PATCH) vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx); // what-if runs (rebalance proposal)
   return ctx;
 }
-const snapOf = G => ({t: +G.t.toFixed(1), era: G.era, gold: Math.round(G.gold), food: Math.round(G.food), prod: Math.round(G.prod), tech: Math.round(G.tech), str: Math.round(G.str), happy: Math.round(G.happy), cities: G.cities.length});
+const snapOf = (G) => ({
+  t: +G.t.toFixed(1),
+  era: G.era,
+  gold: Math.round(G.gold),
+  food: Math.round(G.food),
+  prod: Math.round(G.prod),
+  tech: Math.round(G.tech),
+  str: Math.round(G.str),
+  happy: Math.round(G.happy),
+  cities: G.cities.length,
+});
 
 function play(realm, seed, policy, until, trace) {
-  const c = load(seed), run = s => vm.runInContext(s, c);
+  const c = load(seed),
+    run = (s) => vm.runInContext(s, c);
   const idx = run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")");
-  if (idx < 0) return {error: "no realm " + realm};
+  if (idx < 0) return { error: "no realm " + realm };
   run("startGame(" + idx + ")");
-  const out = {realm, seed, policy, snaps: {}, gates: {}, cards: 0, steps: []};
+  const out = { realm, seed, policy, snaps: {}, gates: {}, cards: 0, steps: [] };
   const marks = process.env.MARKS ? process.env.MARKS.split(",").map(Number) : [1602, 1950, 2023];
   let guard = 0;
   while (guard++ < 12000) {
-    const G = run("G"), t = G.t;
+    const G = run("G"),
+      t = G.t;
     for (const m of marks) if (t >= m && !out.snaps[m]) out.snaps[m] = snapOf(G);
     if (t >= until) break;
     if (G.pending) {
       out.cards++;
-      { const cid = G.pending.cid || "", A = out.ant = out.ant || {offers: 0, sailed: 0, reports: 0, lost: 0, firstT: null};   // Antarctic station counts
-        if (/^ant_offer/.test(cid)) A.offers++; else if (/^ant_rep/.test(cid)) A.reports++; else if (/^ant_lost/.test(cid)) A.lost++; }
-      const opts = G.pending.opts, open = [];
+      {
+        const cid = G.pending.cid || "",
+          A = (out.ant = out.ant || { offers: 0, sailed: 0, reports: 0, lost: 0, firstT: null }); // Antarctic station counts
+        if (/^ant_offer/.test(cid)) A.offers++;
+        else if (/^ant_rep/.test(cid)) A.reports++;
+        else if (/^ant_lost/.test(cid)) A.lost++;
+      }
+      const opts = G.pending.opts,
+        open = [];
       opts.forEach((o, i) => {
         const dis = !!run("gateReason(G.pending.opts[" + i + "])");
-        const lab = opts[i][0], soft = /costs \d+ more money/.test(lab);
-        if (opts[i][2] || soft) { const key = lab.replace(/\s*\(.*$/, ""), g = out.gates[key] = out.gates[key] || {offered: 0, disabled: 0, soft: 0}; g.offered++; if (dis) g.disabled++; if (soft) g.soft++; }
+        const lab = opts[i][0],
+          soft = /costs \d+ more money/.test(lab);
+        if (opts[i][2] || soft) {
+          const key = lab.replace(/\s*\(.*$/, ""),
+            g = (out.gates[key] = out.gates[key] || { offered: 0, disabled: 0, soft: 0 });
+          g.offered++;
+          if (dis) g.disabled++;
+          if (soft) g.soft++;
+        }
         if (!dis) open.push(i);
       });
-      if (!open.length) { out.stuck = snapOf(G); break; }
+      if (!open.length) {
+        out.stuck = snapOf(G);
+        break;
+      }
       let i;
-      if (policy === "first" || policy === "doc") i = open[0]; else if (policy === "last") i = open[open.length - 1];
+      if (policy === "first" || policy === "doc") i = open[0];
+      else if (policy === "last") i = open[open.length - 1];
       else i = open[Math.floor(c.Math.random() * open.length)];
-      if (/^ant_offer/.test(G.pending.cid || "") && i === 0) { out.ant.sailed++; if (out.ant.firstT == null) out.ant.firstT = +G.t.toFixed(1); }
+      if (/^ant_offer/.test(G.pending.cid || "") && i === 0) {
+        out.ant.sailed++;
+        if (out.ant.firstT == null) out.ant.firstT = +G.t.toFixed(1);
+      }
       run("choose(" + i + ")");
       if (trace) out.steps.push(i);
       continue;
     }
     if (G.era === "early" || G.era === "colonial") {
-      const opened = run("(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()");
+      const opened = run(
+        "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()",
+      );
       if (opened) continue;
     }
-    if (policy === "doc") run("if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())");
+    if (policy === "doc")
+      run("if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())");
     run("skipAhead()");
     if (trace) out.steps.push("a" + G.t.toFixed(3));
   }
@@ -68,7 +122,7 @@ function play(realm, seed, policy, until, trace) {
   out.hash = run("JSON.stringify(G, (k, v) => (k === 'look' || k === 'pv') ? undefined : v)");
   return out;
 }
-module.exports = {play, load};
+module.exports = { play, load };
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);
@@ -77,13 +131,33 @@ if (require.main === module) {
     const r = play(realm, +seed, policy, +until, true);
     console.log(JSON.stringify(r));
   } else if (cmd === "run") {
-    const get = (k, d) => { const i = rest.indexOf("--" + k); return i < 0 ? d : rest[i + 1]; };
-    const games = +get("games", 4), until = +get("until", 1650), outp = get("out", "/tmp/core.json"), seed0 = +get("seed0", 1000);
-    const only = get("realm", null), pols = get("policy", "random,first,last").split(",");
-    const ctx = load(1), realms = vm.runInContext("KINGDOMS.filter(k => !k.nostart).map(k => k.name)", ctx).filter(r => !only || only.split(",").includes(r));
-    const res = [], t0 = Date.now();
-    for (const realm of realms) for (const policy of pols) for (let s = 0; s < games; s++) { const r = play(realm, seed0 + s, policy, until, false); delete r.steps; delete r.hash; res.push(r); }
+    const get = (k, d) => {
+      const i = rest.indexOf("--" + k);
+      return i < 0 ? d : rest[i + 1];
+    };
+    const games = +get("games", 4),
+      until = +get("until", 1650),
+      outp = get("out", "/tmp/core.json"),
+      seed0 = +get("seed0", 1000);
+    const only = get("realm", null),
+      pols = get("policy", "random,first,last").split(",");
+    const ctx = load(1),
+      realms = vm
+        .runInContext("KINGDOMS.filter(k => !k.nostart).map(k => k.name)", ctx)
+        .filter((r) => !only || only.split(",").includes(r));
+    const res = [],
+      t0 = Date.now();
+    for (const realm of realms)
+      for (const policy of pols)
+        for (let s = 0; s < games; s++) {
+          const r = play(realm, seed0 + s, policy, until, false);
+          delete r.steps;
+          delete r.hash;
+          res.push(r);
+        }
     fs.writeFileSync(outp, JSON.stringify(res));
-    console.log(res.length + " games in " + ((Date.now() - t0) / 1000).toFixed(1) + " s -> " + outp);
+    console.log(
+      res.length + " games in " + ((Date.now() - t0) / 1000).toFixed(1) + " s -> " + outp,
+    );
   }
 }

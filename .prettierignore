@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+site/data-*.js
+site/_*
+site/bench/
+*.html
+*.json
+*.md
+*.yml
+site/horizon-world-vec.js

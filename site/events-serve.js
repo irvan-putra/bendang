@@ -2,22 +2,47 @@
 // behavior change.
 // The home front's shared stockpiles cost food (Irvan, 3 Dec; a design setting on Details).
 const HOME_FOOD = 8;
-function fateDue() { return !G.fic && G.drift >= 25 &&
-  G.drift < 60 && G.turn - (G.lastFate === undefined ?
-  -99 : G.lastFate) >= 4; }
+function fateDue() {
+  return (
+    !G.fic &&
+    G.drift >= 25 &&
+    G.drift < 60 &&
+    G.turn - (G.lastFate === undefined ? -99 : G.lastFate) >= 4
+  );
+}
 function fateStirs(kn) {
-  (G.seen = G.seen || []).push(kn[1]); G.lastFate = G.turn;
+  (G.seen = G.seen || []).push(kn[1]);
+  G.lastFate = G.turn;
   const tx = noteVariant(kn[1]);
-  return {kind: "people", hist: -1, text: tx, opts: [
-    ["Let it happen", () => { G.drift = Math.max(0,
-   G.drift - 8); return "It comes to pass as the chronicles say."; },
-   undefined, {noFate: true}],
-    ["Resist it (+3 strength, -3 happy)",
-   () => { G.str = Math.min(100, G.str + 3); G.happy = Math.max(0,
-   G.happy - 3); return "The realm turns it aside and stands alone: +3 strength, -3 " +
-  "happy. A fictional story, not real history."; },
-   undefined, {noFate: true}]
-  ]};
+  return {
+    kind: "people",
+    hist: -1,
+    text: tx,
+    opts: [
+      [
+        "Let it happen",
+        () => {
+          G.drift = Math.max(0, G.drift - 8);
+          return "It comes to pass as the chronicles say.";
+        },
+        undefined,
+        { noFate: true },
+      ],
+      [
+        "Resist it (+3 strength, -3 happy)",
+        () => {
+          G.str = Math.min(100, G.str + 3);
+          G.happy = Math.max(0, G.happy - 3);
+          return (
+            "The realm turns it aside and stands alone: +3 strength, -3 " +
+            "happy. A fictional story, not real history."
+          );
+        },
+        undefined,
+        { noFate: true },
+      ],
+    ],
+  };
 }
 // "Outfit an expedition": a standing action, always present in the early and colonial ages
 // (Irvan's pick, 3 Dec). No random offer timer: the player opens these choices from the panel
@@ -26,436 +51,844 @@ function fateStirs(kn) {
 // bendang/neighbor-trade):
 // other realms' sites and dated map marks count as neighbors. A call founds nothing. It pays
 // money by distance (design setting, 20 to 60), and the crews rest as after any voyage.
-const CALL_PAY = [20, 60], CALL_KM_FULL = 2500, CALL_PROD = 12, CALL_PROD_DUES = 8;
-function callNeed() { return G.boons.includes("Harbor dues") ? CALL_PROD_DUES : CALL_PROD; }
+const CALL_PAY = [20, 60],
+  CALL_KM_FULL = 2500,
+  CALL_PROD = 12,
+  CALL_PROD_DUES = 8;
+function callNeed() {
+  return G.boons.includes("Harbor dues") ? CALL_PROD_DUES : CALL_PROD;
+}
 function nearestHex(xy) {
-  let best = -1, bd = Infinity;
+  let best = -1,
+    bd = Infinity;
   for (let i = 0; i < HEXES.length; i++) {
     const d = Math.hypot(HEXES[i][0] - xy[0], HEXES[i][1] - xy[1]);
-    if (d < bd) { bd = d; best = i; }
+    if (d < bd) {
+      bd = d;
+      best = i;
+    }
   }
   return bd < 3 ? best : -1;
 }
-let callKey = "", callList = [];
+let callKey = "",
+  callList = [];
 function callPool() {
   const key = G.k + ":" + G.turn + ":" + G.cities.length + ":" + G.lastCall;
   if (key === callKey) return callList;
   hexGrid();
   const own = new Set(Object.keys(KINGDOMS[G.k].sites || {}));
-  const mine = G.cities.filter(c => c.hex != null).map(c => HEXES[c.hex]);
-  callKey = key; callList = [];
+  const mine = G.cities.filter((c) => c.hex != null).map((c) => HEXES[c.hex]);
+  callKey = key;
+  callList = [];
   if (!mine.length) return callList;
-  const o = mine[0], seen = new Set();
+  const o = mine[0],
+    seen = new Set();
   const add = (name, h, k2) => {
     if (h < 0 || !HEXES[h] || seen.has(name) || name === G.lastCall) return;
     if (fogActive() && !fogKnown(h)) return;
-    if (mine.some(m => Math.hypot(HEXES[h][0] - m[0], HEXES[h][1] - m[1]) < 8)) return;
+    if (mine.some((m) => Math.hypot(HEXES[h][0] - m[0], HEXES[h][1] - m[1]) < 8)) return;
     seen.add(name);
-    callList.push({name: name, hex: h, rf: rivalFactor(k2),
-      km: Math.hypot(HEXES[h][0] - o[0], HEXES[h][1] - o[1]) * 5 * 1.25});
+    callList.push({
+      name: name,
+      hex: h,
+      rf: rivalFactor(k2),
+      km: Math.hypot(HEXES[h][0] - o[0], HEXES[h][1] - o[1]) * 5 * 1.25,
+    });
   };
   KINGDOMS.forEach((K2, i) => {
     if (i === G.k || K2.year > G.t || (K2.end && K2.end.y < G.t)) return;
     for (const [n, s] of Object.entries(K2.sites || {}))
       if (typeof s === "number" && !own.has(n)) add(n, s, K2);
   });
-  for (const m of MARKS) if (m[2] <= G.t) add(m[0].replace(/ \d{4}$/, ""),
-   nearestHex(ll2xy(m[1][0], m[1][1])));
+  for (const m of MARKS)
+    if (m[2] <= G.t) add(m[0].replace(/ \d{4}$/, ""), nearestHex(ll2xy(m[1][0], m[1][1])));
   callList.sort((a, b) => a.km - b.km);
   return callList;
 }
 function callPlan(c) {
-  const K = KINGDOMS[G.k], u = {hex: G.cities[0].hex, target: "__call"};
-  K.sites.__call = c.hex; planUnit(u); delete K.sites.__call;
-  const pay = Math.round((CALL_PAY[0] +
-   (CALL_PAY[1] - CALL_PAY[0]) * Math.min(1, c.km / CALL_KM_FULL)) * (c.rf || 1));
-  return {days: 2 * u.total, pay: pay, path: u.path};
+  const K = KINGDOMS[G.k],
+    u = { hex: G.cities[0].hex, target: "__call" };
+  K.sites.__call = c.hex;
+  planUnit(u);
+  delete K.sites.__call;
+  const pay = Math.round(
+    (CALL_PAY[0] + (CALL_PAY[1] - CALL_PAY[0]) * Math.min(1, c.km / CALL_KM_FULL)) * (c.rf || 1),
+  );
+  return { days: 2 * u.total, pay: pay, path: u.path };
 }
 function callOpts() {
   if (G.cities[0].hex == null) return [];
-  return callPool().slice(0, 2).map(c => {
-    const pl = callPlan(c), need = callNeed();
-    return ["Send a trading party to " + c.name + " (-" + need + " production, back " +
-     whenText(pl.days / 365.25) + ", +" + pl.pay + " money)", () => {
-      if (G.prod < need) { G.expCd = 2; return "Not enough production stockpiled for the " +
-       "party (needs " + need + "). It can wait."; }
-      G.prod -= need; G.lastCall = c.name;
-      fogRoute(pl.path); fogTown(c.hex);
-      G.exp = {type: "trade", name: "a trading party to " + c.name, t0: G.t,
-       dueT: G.t + pl.days / 365.25, pay: pl.pay, hypo: false,
-       route: [[null, null]].concat(pl.path.slice(1).map(h => hexLL(h)))};
-      return "A trading party sails for " + c.name + ". Expected back " +
-       whenText(pl.days / 365.25) + ", +" + pl.pay + " money.";
-    }, {prod: need}];
-  });
+  return callPool()
+    .slice(0, 2)
+    .map((c) => {
+      const pl = callPlan(c),
+        need = callNeed();
+      return [
+        "Send a trading party to " +
+          c.name +
+          " (-" +
+          need +
+          " production, back " +
+          whenText(pl.days / 365.25) +
+          ", +" +
+          pl.pay +
+          " money)",
+        () => {
+          if (G.prod < need) {
+            G.expCd = 2;
+            return (
+              "Not enough production stockpiled for the " +
+              "party (needs " +
+              need +
+              "). It can wait."
+            );
+          }
+          G.prod -= need;
+          G.lastCall = c.name;
+          fogRoute(pl.path);
+          fogTown(c.hex);
+          G.exp = {
+            type: "trade",
+            name: "a trading party to " + c.name,
+            t0: G.t,
+            dueT: G.t + pl.days / 365.25,
+            pay: pl.pay,
+            hypo: false,
+            route: [[null, null]].concat(pl.path.slice(1).map((h) => hexLL(h))),
+          };
+          return (
+            "A trading party sails for " +
+            c.name +
+            ". Expected back " +
+            whenText(pl.days / 365.25) +
+            ", +" +
+            pl.pay +
+            " money."
+          );
+        },
+        { prod: need },
+      ];
+    });
 }
 function expeditionState() {
   if (G.era === "war" || G.era === "modern") return "expeditions belong to the earlier ages";
-  if (G.exp != null) return "an expedition is at sea, expected back " + whenText(Math.max(0,
-   (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t));
+  if (G.exp != null)
+    return (
+      "an expedition is at sea, expected back " +
+      whenText(Math.max(0, (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t))
+    );
   if (G.units.length) return "an expedition is already on its way";
   if (G.expCd > 0) return "the crews are resting (" + G.expCd + " turns)";
-  if (!nextTarget() && !nextOffmap() && !(VOYAGES[KINGDOMS[G.k].name] || []).some(v => !v.doc) &&
-   !callPool().length) return fogActive() && fogHidesTargets() ?
-   "No known place in reach" : "no site left to settle, no trade voyage on record and no " +
-   "neighbor to call on";
+  if (
+    !nextTarget() &&
+    !nextOffmap() &&
+    !(VOYAGES[KINGDOMS[G.k].name] || []).some((v) => !v.doc) &&
+    !callPool().length
+  )
+    return fogActive() && fogHidesTargets()
+      ? "No known place in reach"
+      : "no site left to settle, no trade voyage on record and no " + "neighbor to call on";
   return "";
 }
 function expeditionCard() {
   if (expeditionState()) return null;
   const K = KINGDOMS[G.k];
 
-  const settleT = nextTarget(), offT = settleT == null ? nextOffmap() : null;
+  const settleT = nextTarget(),
+    offT = settleT == null ? nextOffmap() : null;
   const voy = VOYAGES[K.name] || [];
   const opts = [];
   const needProd = () => {
-    if (G.prod >= 12) { G.prod -= 12; return true; }
-    G.expCd = 2; return false;
+    if (G.prod >= 12) {
+      G.prod -= 12;
+      return true;
+    }
+    G.expCd = 2;
+    return false;
   };
-  if (settleT) opts.push(["Encourage settlers toward " + settleT, () => {
-    if (!needProd()) return "Not enough production stockpiled for the expedition (needs " +
-  "12). It can wait.";
-    const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
-    G.units.push({hex: org.hex, target: settleT});
-    { const un = G.units[G.units.length - 1]; planUnit(un); fogRoute(un.path);
-      const sh = KINGDOMS[G.k].sites[settleT]; if (typeof sh === "number") fogTown(sh); }
-    return "An expedition set out from " +
-  org.name + " for " + settleT +
-  ", a documented historical site.";
-  }, {fn: () => landFull(settleT) || gateReason([0, 0, {prod: 12}])}]);
-  else if (offT) opts.push(["Encourage settlers toward " + offT + " overseas", () => {
-    if (!needProd()) return "Not enough production stockpiled for the expedition (needs " +
-  "12). It can wait.";
-    G.cities.push({hex: null, name: offT, pop: 1});
-    { const st = KINGDOMS[G.k].sites[offT], o0 = HEXES[G.cities[0].hex];
-      if (Array.isArray(st) && o0) {
-        const tg = ll2xy(st[0], st[1]), km = Math.hypot(tg[0] - o0[0],
-   tg[1] - o0[1]) * 5 * 1.25, tot = km / SPEED.ship;
-        ANIMS.push({pts: [[o0[0], o0[1]], tg], vehs: ["ship"], cum: [tot], total: tot});
-        G.arr = {xy: tg, pts: [[o0[0], o0[1]], tg], veh: "ship", ttl: 3, until: G.t + 1.5};
-      } }
-    try { UI.fit(); } catch (_) {}
-    if (!Array.isArray(KINGDOMS[G.k].sites[offT])) fateNudge(FATE_FX.holdingNoTie,
-   "A holding with no documented tie: " + offT);
-    return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
-  }, {prod: 12}]);
-  for (const v of voy.filter(v => !v.doc)) { const wnd = voyageWind(v);
-   opts.push(["Encourage " + v.name + " (" + wnd.note + ")", () => {
-    const pay = voyagePay(v);
-    fogRouteLL(v.routes && v.routes[0] ? v.routes[0].pts : null);
-    G.exp = {type: "trade", name: v.name,
-   t0: G.t, dueT: G.t + v.days * wnd.f / 365.25,
-   pay: pay, hypo: !!v.hypo, route: v.routes && v.routes[0] ? v.routes[0].pts : null};
-    if (v.hypo) { G.drift = Math.min(100,
-   G.drift + 60); G.dlog.push("A hypothesized voyage: " + v.name); }
-    return "The expedition sails: " +
-  v.name + ". " + wnd.note.charAt(0).toUpperCase() + wnd.note.slice(1) +
-  ". Expected back " +
-  whenText(v.days * wnd.f / 365.25) + ", +" +
-  pay + " money.";
-  }]); }
-  const nonDoc = voy.filter(v => !v.doc).length;
+  if (settleT)
+    opts.push([
+      "Encourage settlers toward " + settleT,
+      () => {
+        if (!needProd())
+          return (
+            "Not enough production stockpiled for the expedition (needs " + "12). It can wait."
+          );
+        const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
+        G.units.push({ hex: org.hex, target: settleT });
+        {
+          const un = G.units[G.units.length - 1];
+          planUnit(un);
+          fogRoute(un.path);
+          const sh = KINGDOMS[G.k].sites[settleT];
+          if (typeof sh === "number") fogTown(sh);
+        }
+        return (
+          "An expedition set out from " +
+          org.name +
+          " for " +
+          settleT +
+          ", a documented historical site."
+        );
+      },
+      { fn: () => landFull(settleT) || gateReason([0, 0, { prod: 12 }]) },
+    ]);
+  else if (offT)
+    opts.push([
+      "Encourage settlers toward " + offT + " overseas",
+      () => {
+        if (!needProd())
+          return (
+            "Not enough production stockpiled for the expedition (needs " + "12). It can wait."
+          );
+        G.cities.push({ hex: null, name: offT, pop: 1 });
+        {
+          const st = KINGDOMS[G.k].sites[offT],
+            o0 = HEXES[G.cities[0].hex];
+          if (Array.isArray(st) && o0) {
+            const tg = ll2xy(st[0], st[1]),
+              km = Math.hypot(tg[0] - o0[0], tg[1] - o0[1]) * 5 * 1.25,
+              tot = km / SPEED.ship;
+            ANIMS.push({ pts: [[o0[0], o0[1]], tg], vehs: ["ship"], cum: [tot], total: tot });
+            G.arr = { xy: tg, pts: [[o0[0], o0[1]], tg], veh: "ship", ttl: 3, until: G.t + 1.5 };
+          }
+        }
+        try {
+          UI.fit();
+        } catch (_) {}
+        if (!Array.isArray(KINGDOMS[G.k].sites[offT]))
+          fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
+        return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
+      },
+      { prod: 12 },
+    ]);
+  for (const v of voy.filter((v) => !v.doc)) {
+    const wnd = voyageWind(v);
+    opts.push([
+      "Encourage " + v.name + " (" + wnd.note + ")",
+      () => {
+        const pay = voyagePay(v);
+        fogRouteLL(v.routes && v.routes[0] ? v.routes[0].pts : null);
+        G.exp = {
+          type: "trade",
+          name: v.name,
+          t0: G.t,
+          dueT: G.t + (v.days * wnd.f) / 365.25,
+          pay: pay,
+          hypo: !!v.hypo,
+          route: v.routes && v.routes[0] ? v.routes[0].pts : null,
+        };
+        if (v.hypo) {
+          G.drift = Math.min(100, G.drift + 60);
+          G.dlog.push("A hypothesized voyage: " + v.name);
+        }
+        return (
+          "The expedition sails: " +
+          v.name +
+          ". " +
+          wnd.note.charAt(0).toUpperCase() +
+          wnd.note.slice(1) +
+          ". Expected back " +
+          whenText((v.days * wnd.f) / 365.25) +
+          ", +" +
+          pay +
+          " money."
+        );
+      },
+    ]);
+  }
+  const nonDoc = voy.filter((v) => !v.doc).length;
   const calls = callOpts();
   for (const o of calls) opts.push(o);
   if (opts.length) {
-    opts.push(["Put the crews to work on the harbor",
-   () => { G.expCd = 10; G.happy = Math.min(100,
-   G.happy + 1); return "The crews repair the harbor instead of sailing: no voyage " +
-  "and no trade for a while, but the town is pleased (+1 " +
-  "happy)."; }]);
+    opts.push([
+      "Put the crews to work on the harbor",
+      () => {
+        G.expCd = 10;
+        G.happy = Math.min(100, G.happy + 1);
+        return (
+          "The crews repair the harbor instead of sailing: no voyage " +
+          "and no trade for a while, but the town is pleased (+1 " +
+          "happy)."
+        );
+      },
+    ]);
     const hypoNote = "";
-    return {choice: {
-      exp: true, hist: (settleT || offT) ? 0 : nonDoc ? voy.findIndex(v => v.doc) : -1,
-   expLand: !!settleT, world: worldInfo(K,
-   settleT, offT, voy, calls.length ? callPool().slice(0, 2) : null),
-      text: "An expedition could set out. " +
-  (settleT || offT ? "History records a real destination to settle. " : "") +
-  (voy.length ?
-  "Trade and tribute voyages sail out and come back with money " +
-  "after some years." + hypoNote : "") + (calls.length ?
-  " A trading party could also call on a neighbor." : ""),
-      opts: opts
-    }};
+    return {
+      choice: {
+        exp: true,
+        hist: settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1,
+        expLand: !!settleT,
+        world: worldInfo(K, settleT, offT, voy, calls.length ? callPool().slice(0, 2) : null),
+        text:
+          "An expedition could set out. " +
+          (settleT || offT ? "History records a real destination to settle. " : "") +
+          (voy.length
+            ? "Trade and tribute voyages sail out and come back with money " +
+              "after some years." +
+              hypoNote
+            : "") +
+          (calls.length ? " A trading party could also call on a neighbor." : ""),
+        opts: opts,
+      },
+    };
   }
   return null;
 }
 
 function rollEvent() {
-  if (G.turn >= 6 && G.turn - G.lastEv >= 1) { const mc = modernCard(KINGDOMS[G.k].joinT ||
-  1928.82); if (mc) return mc; }
+  if (G.turn >= 6 && G.turn - G.lastEv >= 1) {
+    const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
+    if (mc) return mc;
+  }
   // In the struggle and modern eras the diplomatic queue is crowded (13 cards in the 1960s
-// alone), so its cards may follow one another the next turn; every other event keeps the 3-turn
-// gap.
-  if (G.fic) { if (G.turn - G.lastEv >= 3) { const dc = districtCard(); if (dc) { G.lastEv = G.turn;
-    return dc; } } return null; }  // the fictional era has its own cards, no generic pool
+  // alone), so its cards may follow one another the next turn; every other event keeps the 3-turn
+  // gap.
+  if (G.fic) {
+    if (G.turn - G.lastEv >= 3) {
+      const dc = districtCard();
+      if (dc) {
+        G.lastEv = G.turn;
+        return dc;
+      }
+    }
+    return null;
+  } // the fictional era has its own cards, no generic pool
   const diploEra = G.era === "war" || G.era === "modern";
   if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
   const calm = G.turn - G.lastEv >= 3;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
-  const dip = (DIPLO_CARDS[G.era] || []).slice().sort((p,
-   q) => p.y - q.y).find(d => G.t >= d.y &&
-  G.t < d.y + 6 && !(G.dipDone ||
-  []).includes(d.id) && G.t >= jt0);
-  for (const d of (DIPLO_CARDS[G.era] ||
-  [])) if (G.t >= d.y && (G.t >= d.y +
-  6 || G.t < jt0) && !(G.dipDone ||
-  []).includes(d.id)) G.dipDone = (G.dipDone ||
-  []).concat(d.id);
+  const dip = (DIPLO_CARDS[G.era] || [])
+    .slice()
+    .sort((p, q) => p.y - q.y)
+    .find((d) => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
+  for (const d of DIPLO_CARDS[G.era] || [])
+    if (G.t >= d.y && (G.t >= d.y + 6 || G.t < jt0) && !(G.dipDone || []).includes(d.id))
+      G.dipDone = (G.dipDone || []).concat(d.id);
   // A diplomatic card in the last year of its window is the more urgent last chance (one year
-// left, against two for a regional card), so it goes first.
+  // left, against two for a regional card), so it goes first.
   const dipLast = dip && G.t >= dip.y + 5;
-  const rgU = !dipLast && REGIONAL_CARDS.find(c => G.t >= c.y +
-  (c.w || 8) - 2 && G.t < c.y +
-  (c.w || 8) && !(G.dipDone || []).includes(c.id) &&
-  (!c.lateJoiners || jt0 > 1945.6));
+  const rgU =
+    !dipLast &&
+    REGIONAL_CARDS.find(
+      (c) =>
+        G.t >= c.y + (c.w || 8) - 2 &&
+        G.t < c.y + (c.w || 8) &&
+        !(G.dipDone || []).includes(c.id) &&
+        (!c.lateJoiners || jt0 > 1945.6),
+    );
   if (!dip || rgU) {
-    const rg = rgU || REGIONAL_CARDS.find(c => G.t >= c.y &&
-  G.t < c.y + (c.w || 8) && !(G.dipDone ||
-  []).includes(c.id) && (!c.lateJoiners ||
-  jt0 > 1945.6));
+    const rg =
+      rgU ||
+      REGIONAL_CARDS.find(
+        (c) =>
+          G.t >= c.y &&
+          G.t < c.y + (c.w || 8) &&
+          !(G.dipDone || []).includes(c.id) &&
+          (!c.lateJoiners || jt0 > 1945.6),
+      );
     if (rg) {
       G.dipDone = (G.dipDone || []).concat(rg.id);
       const rel = rg.lateJoiners ? "own" : reachOf(rg);
       if (rel !== "skip") {
         G.lastEv = G.turn;
         const nt = typeof rg.note === "function" ? rg.note() : rg.note;
-        if (nt || rel === "news") { fogCardDone(rg.id); return {note: (rel === "news" ?
-  "News arrives from afar - " : "") +
-  (nt || (typeof rg.text === "function" ?
-  rg.text() : rg.text))}; }
-        return {choice: {
-          cid: rg.id,
-          text: typeof rg.text === "function" ? rg.text() : rg.text, kind: "diplomacy", hist: 0,
-          opts: [
-            INLINE_COST[rg.id] ? costOpt(rg.yes, () => { G.happy = Math.min(100,
-   Math.max(0,
-   G.happy + (rg.happy || 0)));
-  return typeof rg.result === "function" ?
-  rg.result() : rg.result; }, INLINE_COST[rg.id]) :
-            [rg.yes, () => { G.happy = Math.min(100,
-   Math.max(0,
-   G.happy + (rg.happy || 0)));
-  return typeof rg.result === "function" ?
-  rg.result() : rg.result; }],
-            rg.no ? [rg.no, () => { const fx = rg.noFx || {gold: 2,
-   happy: -1}; for (const k in fx) { G[k] = Math.max(0,
-   (k === "happy" || k === "tech" || k === "str") ? Math.min(100,
-   (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } return rg.noResult; }] :
-            ["Keep the envoys' purse at home",
-   () => { G.gold += 2; G.happy = Math.max(0,
-   G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some " +
-  "feel the chance was lost (-1 happy)."; }]
-          ]
-        }};
+        if (nt || rel === "news") {
+          fogCardDone(rg.id);
+          return {
+            note:
+              (rel === "news" ? "News arrives from afar - " : "") +
+              (nt || (typeof rg.text === "function" ? rg.text() : rg.text)),
+          };
+        }
+        return {
+          choice: {
+            cid: rg.id,
+            text: typeof rg.text === "function" ? rg.text() : rg.text,
+            kind: "diplomacy",
+            hist: 0,
+            opts: [
+              INLINE_COST[rg.id]
+                ? costOpt(
+                    rg.yes,
+                    () => {
+                      G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0)));
+                      return typeof rg.result === "function" ? rg.result() : rg.result;
+                    },
+                    INLINE_COST[rg.id],
+                  )
+                : [
+                    rg.yes,
+                    () => {
+                      G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0)));
+                      return typeof rg.result === "function" ? rg.result() : rg.result;
+                    },
+                  ],
+              rg.no
+                ? [
+                    rg.no,
+                    () => {
+                      const fx = rg.noFx || { gold: 2, happy: -1 };
+                      for (const k in fx) {
+                        G[k] = Math.max(
+                          0,
+                          k === "happy" || k === "tech" || k === "str"
+                            ? Math.min(100, (G[k] || 0) + fx[k])
+                            : (G[k] || 0) + fx[k],
+                        );
+                      }
+                      return rg.noResult;
+                    },
+                  ]
+                : [
+                    "Keep the envoys' purse at home",
+                    () => {
+                      G.gold += 2;
+                      G.happy = Math.max(0, G.happy - 1);
+                      return (
+                        "The envoys' purse stays in the treasury (+2 money); some " +
+                        "feel the chance was lost (-1 happy)."
+                      );
+                    },
+                  ],
+            ],
+          },
+        };
       }
     }
   }
   if (dip) {
-    G.dipDone = (G.dipDone || []).concat(dip.id); G.lastEv = G.turn;
-    const applyFx = fx => { for (const k in fx) { if (k === "mH" || k === "mO" || k === "mD") {
-      meterAdd(k, fx[k]); continue; } G[k] = Math.max(0,
-   (k === "happy" || k === "tech" || k === "str") ? Math.min(100,
-   (G[k] || 0) + fx[k]) : (G[k] || 0) + fx[k]); } };
+    G.dipDone = (G.dipDone || []).concat(dip.id);
+    G.lastEv = G.turn;
+    const applyFx = (fx) => {
+      for (const k in fx) {
+        if (k === "mH" || k === "mO" || k === "mD") {
+          meterAdd(k, fx[k]);
+          continue;
+        }
+        G[k] = Math.max(
+          0,
+          k === "happy" || k === "tech" || k === "str"
+            ? Math.min(100, (G[k] || 0) + fx[k])
+            : (G[k] || 0) + fx[k],
+        );
+      }
+    };
     const dg = DIPLO_GATES[dip.id] || {},
-   sf = dg.soft, short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
-    return diploCost(dip, {choice: {
-      cid: dip.id,
-      text: typeof dip.text === "function" ? dip.text() : dip.text, kind: "diplomacy", hist: 0,
-      opts: [
-        [dip.yes + (short ? " (costs " +
-  sf.c + " money more: " + STAT_NAME[sf.k] +
-  " below " + statLim(sf.k,
-   sf.n) + ")" : ""), () => { G.happy = Math.max(0, Math.min(100,
-   G.happy + (dip.happy || 0))); G.tech = Math.max(0, Math.min(100,
-   G.tech + (dip.tech || 0))); G.gold = Math.max(0,
-   G.gold + (dip.gold || 0)); if (dip.seed) seedApply(dip.seed);
-   if (dip.seedAny) seedApply(dip.seedAny);
-   if (dip.yesFx) applyFx(dip.yesFx); if (short) { G.gold -= sf.c;
-  return dip.result + " The extra cost is paid (-" +
-  sf.c + " money)."; } return dip.result;
-  },
-   dg.strict],
-        dip.no ? [dip.no,
-   () => { const fx = dip.noFx || {gold: dip.noGold === undefined ? 2 : dip.noGold,
-   happy: dip.noHappy === undefined ? -2 : dip.noHappy}; applyFx(fx);
-   if (dip.seedAny) seedApply(dip.seedAny); return dip.noResult; }] :
-        ["Keep the envoys' purse at home",
-   () => { G.gold += 2; G.happy = Math.max(0,
-   G.happy - 1); return "The envoys' purse stays in the treasury (+2 money); some " +
-  "feel the chance was lost (-1 happy)."; }]
-      ]
-    }});
+      sf = dg.soft,
+      short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
+    return diploCost(dip, {
+      choice: {
+        cid: dip.id,
+        text: typeof dip.text === "function" ? dip.text() : dip.text,
+        kind: "diplomacy",
+        hist: 0,
+        opts: [
+          [
+            dip.yes +
+              (short
+                ? " (costs " +
+                  sf.c +
+                  " money more: " +
+                  STAT_NAME[sf.k] +
+                  " below " +
+                  statLim(sf.k, sf.n) +
+                  ")"
+                : ""),
+            () => {
+              G.happy = Math.max(0, Math.min(100, G.happy + (dip.happy || 0)));
+              G.tech = Math.max(0, Math.min(100, G.tech + (dip.tech || 0)));
+              G.gold = Math.max(0, G.gold + (dip.gold || 0));
+              if (dip.seed) seedApply(dip.seed);
+              if (dip.seedAny) seedApply(dip.seedAny);
+              if (dip.yesFx) applyFx(dip.yesFx);
+              if (short) {
+                G.gold -= sf.c;
+                return dip.result + " The extra cost is paid (-" + sf.c + " money).";
+              }
+              return dip.result;
+            },
+            dg.strict,
+          ],
+          dip.no
+            ? [
+                dip.no,
+                () => {
+                  const fx = dip.noFx || {
+                    gold: dip.noGold === undefined ? 2 : dip.noGold,
+                    happy: dip.noHappy === undefined ? -2 : dip.noHappy,
+                  };
+                  applyFx(fx);
+                  if (dip.seedAny) seedApply(dip.seedAny);
+                  return dip.noResult;
+                },
+              ]
+            : [
+                "Keep the envoys' purse at home",
+                () => {
+                  G.gold += 2;
+                  G.happy = Math.max(0, G.happy - 1);
+                  return (
+                    "The envoys' purse stays in the treasury (+2 money); some " +
+                    "feel the chance was lost (-1 happy)."
+                  );
+                },
+              ],
+        ],
+      },
+    });
   }
   if (!calm) return null;
-  { const dc = districtCard(); if (dc) { G.lastEv = G.turn; return dc; } }
+  {
+    const dc = districtCard();
+    if (dc) {
+      G.lastEv = G.turn;
+      return dc;
+    }
+  }
   const rc = resistCard();
-  if (rc) { G.lastEv = G.turn; return rc; }
+  if (rc) {
+    G.lastEv = G.turn;
+    return rc;
+  }
   const K = KINGDOMS[G.k];
   if (!G.alt && !G.realmEnded && K.end && G.era !== "modern" && G.t >= K.end.y) {
     G.lastEv = G.turn;
-    return {choice: {
-      text: K.end.text, kind: "people", hist: 1,
-      opts: [
-        ["Encourage the realm to hold on",
-   () => { G.dlog.push("The realm held together past its documented end: " +
-  K.name); return "The realm holds together past its documented time." ;
-  },
-   {str: 10}],
-        ["Let the realm's chapter close",
-   () => { G.realmEnded = true;
-  const ni = (G.succN == null ?
-  0 : G.succN + 1); if (K.succ &&
-  K.succ[ni]) { G.succN = ni; return K.succ[ni].text;
-  } G.succN = -2; return "The realm's chapter closes; the people's line carries on.";
-  }]
-      ]
-    }};
+    return {
+      choice: {
+        text: K.end.text,
+        kind: "people",
+        hist: 1,
+        opts: [
+          [
+            "Encourage the realm to hold on",
+            () => {
+              G.dlog.push("The realm held together past its documented end: " + K.name);
+              return "The realm holds together past its documented time.";
+            },
+            { str: 10 },
+          ],
+          [
+            "Let the realm's chapter close",
+            () => {
+              G.realmEnded = true;
+              const ni = G.succN == null ? 0 : G.succN + 1;
+              if (K.succ && K.succ[ni]) {
+                G.succN = ni;
+                return K.succ[ni].text;
+              }
+              G.succN = -2;
+              return "The realm's chapter closes; the people's line carries on.";
+            },
+          ],
+        ],
+      },
+    };
   }
   if (G.era === "colonial" && G.side && G.alt && !G.convDone && G.t >= 1800) {
     G.lastEv = G.turn;
-    return {choice: {
-      text: "The chartered company is dissolved at the end of 1799 and its holdings pass to the " +
-  "Dutch state (documented). The documented timeline calls the realm back.", kind: "diplomacy",
-      hist: -1,
-      opts: [
-        ["Return to the documented timeline (-15 money, -15 production)",
-   () => { G.gold -= 15; G.prod = Math.max(0, G.prod - 15); G.drift = 40; G.alt = false;
-  G.side = false; G.convDone = true;
-  return "The alliance ends and the realm returns to the documented timeline: -15 money, " +
-  "-15 production. What was written comes back into reach."; },
-   {gold: 15, prod: 15, soft: 5}],
-        ["Keep the realm's own course",
-   () => { G.str = Math.min(100, G.str + 4); G.happy = Math.max(0, G.happy - 2);
-  G.side = false; G.convDone = true;
-  return "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real " +
-  "history."; }]
-      ]
-    }};
+    return {
+      choice: {
+        text:
+          "The chartered company is dissolved at the end of 1799 and its holdings pass to the " +
+          "Dutch state (documented). The documented timeline calls the realm back.",
+        kind: "diplomacy",
+        hist: -1,
+        opts: [
+          [
+            "Return to the documented timeline (-15 money, -15 production)",
+            () => {
+              G.gold -= 15;
+              G.prod = Math.max(0, G.prod - 15);
+              G.drift = 40;
+              G.alt = false;
+              G.side = false;
+              G.convDone = true;
+              return (
+                "The alliance ends and the realm returns to the documented timeline: -15 money, " +
+                "-15 production. What was written comes back into reach."
+              );
+            },
+            { gold: 15, prod: 15, soft: 5 },
+          ],
+          [
+            "Keep the realm's own course",
+            () => {
+              G.str = Math.min(100, G.str + 4);
+              G.happy = Math.max(0, G.happy - 2);
+              G.side = false;
+              G.convDone = true;
+              return (
+                "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real " +
+                "history."
+              );
+            },
+          ],
+        ],
+      },
+    };
   }
-  if (G.era === "colonial" && G.pressure >= 70 &&
-  !G.war && G.t >= 1942 && (K.joinT ||
-  1928.82) <= 1945.6) {
+  if (
+    G.era === "colonial" &&
+    G.pressure >= 70 &&
+    !G.war &&
+    G.t >= 1942 &&
+    (K.joinT || 1928.82) <= 1945.6
+  ) {
     G.lastEv = G.turn;
-    return {choice: {
-      text: "Colonial pressure is at breaking point. Across the islands " +
-  "the will to resist is alive. Unify and proclaim the " +
-  "struggle?", hist: 0,
-      opts: [
-        ["Back the proclamation of the struggle",
-   () => { meterAdd("fear", 1); G.era = "war"; G.war = {score: 0,
-   step: 0}; G.warTurns = 0;
-  return "The proclamation rings out. The independence struggle " +
-  "begins. Three struggle fronts decide it: military (the " +
-  "army), diplomatic (envoys and recognition) and home (food " +
-  "and morale)."; }],
-        ["Let it wait", () => { G.pressure = Math.max(0,
-   G.pressure - 10); G.unrest = Math.min(100,
-   G.unrest + 8); return "The court waits. The pressure outside eases for now, but " +
-  "the people grow restless."; }]
-      ]
-    }};
+    return {
+      choice: {
+        text:
+          "Colonial pressure is at breaking point. Across the islands " +
+          "the will to resist is alive. Unify and proclaim the " +
+          "struggle?",
+        hist: 0,
+        opts: [
+          [
+            "Back the proclamation of the struggle",
+            () => {
+              meterAdd("fear", 1);
+              G.era = "war";
+              G.war = { score: 0, step: 0 };
+              G.warTurns = 0;
+              return (
+                "The proclamation rings out. The independence struggle " +
+                "begins. Three struggle fronts decide it: military (the " +
+                "army), diplomatic (envoys and recognition) and home (food " +
+                "and morale)."
+              );
+            },
+          ],
+          [
+            "Let it wait",
+            () => {
+              G.pressure = Math.max(0, G.pressure - 10);
+              G.unrest = Math.min(100, G.unrest + 8);
+              return (
+                "The court waits. The pressure outside eases for now, but " +
+                "the people grow restless."
+              );
+            },
+          ],
+        ],
+      },
+    };
   }
   if (G.era === "war" && G.war) {
     if (G.t - (G.lastEvT || 0) < (G.zoom ? 0.06 : 0.75)) return null;
-    G.lastEvT = G.t; G.lastEv = G.turn;
-    if (G.war.sov && G.t >= SOVEREIGNTY + TOOL_REST) return {choice: {
-      text: "Ten years after 1949 the rounds have not carried the realm. The envoys offer talks " +
-  "that set the realm's place at the table. A fictional story, not real history.",
-      kind: "diplomacy", hist: -1, opts: [["Settle the struggle at the table",
-   () => finishEnding("talks")]]}};
-    if (G.war.regroup && G.war.step === 0) return {choice: {
-      text: "The last round was lost. Regroup, or press on?", kind: "people", hist: -1,
-      opts: [["Regroup: rest and rebuild the thinnest front (+" + TOOL_GAIN + ")",
-   () => { const w = weakFront(); G[w] = Math.min(100, G[w] + TOOL_GAIN); G.war.regroup = false;
-  G.war.regT = G.t; return "The realm regroups: the " + FRONT_NAME[w] + " front gains " +
-  TOOL_GAIN + "."; }],
-        ["Press on: no rest (+0.5 to the next round)",
-   () => { G.war.regroup = false; G.war.regT = G.t; G.war.score += 0.5;
-  return "The realm presses on: +0.5 to the next round."; }]]}};
+    G.lastEvT = G.t;
+    G.lastEv = G.turn;
+    if (G.war.sov && G.t >= SOVEREIGNTY + TOOL_REST)
+      return {
+        choice: {
+          text:
+            "Ten years after 1949 the rounds have not carried the realm. The envoys offer talks " +
+            "that set the realm's place at the table. A fictional story, not real history.",
+          kind: "diplomacy",
+          hist: -1,
+          opts: [["Settle the struggle at the table", () => finishEnding("talks")]],
+        },
+      };
+    if (G.war.regroup && G.war.step === 0)
+      return {
+        choice: {
+          text: "The last round was lost. Regroup, or press on?",
+          kind: "people",
+          hist: -1,
+          opts: [
+            [
+              "Regroup: rest and rebuild the thinnest front (+" + TOOL_GAIN + ")",
+              () => {
+                const w = weakFront();
+                G[w] = Math.min(100, G[w] + TOOL_GAIN);
+                G.war.regroup = false;
+                G.war.regT = G.t;
+                return (
+                  "The realm regroups: the " + FRONT_NAME[w] + " front gains " + TOOL_GAIN + "."
+                );
+              },
+            ],
+            [
+              "Press on: no rest (+0.5 to the next round)",
+              () => {
+                G.war.regroup = false;
+                G.war.regT = G.t;
+                G.war.score += 0.5;
+                return "The realm presses on: +0.5 to the next round.";
+              },
+            ],
+          ],
+        },
+      };
     const steps = [
-      {front: "military", text: "Campaign season: commit the army to a decisive battle?",
-   odds: G.str,
-       yes: "Back a decisive campaign", no: "Counsel patience"},
-      {front: "diplomatic", text: "Envoys seek foreign recognition and supplies.",
-   odds: G.tech + 20,
-       yes: "Back the envoys", no: "Counsel self-reliance"},
-      {front: "home", text: "The people strain: keep them fed and believing? The stockpiles are " +
-   "shared, but the people's happiness has to be enough too (25 or more).",
-   odds: G.happy, food: HOME_FOOD,
-       yes: "Encourage sharing the stockpiles (-" + HOME_FOOD + " food)",
-       no: "Encourage keeping stocks for the army"}
+      {
+        front: "military",
+        text: "Campaign season: commit the army to a decisive battle?",
+        odds: G.str,
+        yes: "Back a decisive campaign",
+        no: "Counsel patience",
+      },
+      {
+        front: "diplomatic",
+        text: "Envoys seek foreign recognition and supplies.",
+        odds: G.tech + 20,
+        yes: "Back the envoys",
+        no: "Counsel self-reliance",
+      },
+      {
+        front: "home",
+        text:
+          "The people strain: keep them fed and believing? The stockpiles are " +
+          "shared, but the people's happiness has to be enough too (25 or more).",
+        odds: G.happy,
+        food: HOME_FOOD,
+        yes: "Encourage sharing the stockpiles (-" + HOME_FOOD + " food)",
+        no: "Encourage keeping stocks for the army",
+      },
     ];
     const st = steps[G.war.step % steps.length];
     const finish = () => {
       if (G.war.step < 3) return "";
       const roundWon = G.war.score >= 1;
-      if (roundWon) G.war.won = (G.war.won || 0) + 1; else { G.war.lost = (G.war.lost || 0) + 1;
-      if (G.t >= (G.war.regT || -1e9) + TOOL_REST) G.war.regroup = true; }
-      if (roundWon && G.war.sov) { resolveWar(true);
-  return " The round is won: independence at last. The nation stands " +
-  "recognized as Indonesia, and the modern era begins. " + (G.inhNow || ""); }
-      G.war.step = 0; G.war.score = 0;
+      if (roundWon) G.war.won = (G.war.won || 0) + 1;
+      else {
+        G.war.lost = (G.war.lost || 0) + 1;
+        if (G.t >= (G.war.regT || -1e9) + TOOL_REST) G.war.regroup = true;
+      }
+      if (roundWon && G.war.sov) {
+        resolveWar(true);
+        return (
+          " The round is won: independence at last. The nation stands " +
+          "recognized as Indonesia, and the modern era begins. " +
+          (G.inhNow || "")
+        );
+      }
+      G.war.step = 0;
+      G.war.score = 0;
       return " The round closes; the struggle goes on.";
     };
-    return {choice: {
-      text: "Independence struggle, " + st.front + " front: " + st.text,
-      kind: st.front === "military" ?
-  "military" : st.front === "diplomatic" ?
-  "diplomacy" : "people",
-   hist: 0,
-      opts: [
-        [st.yes,
-   () => { const win = 50 + st.odds * 0.4 >= 60; G.war.score += win ? 1 : -1; frontMove(st.front,
-   win ? 1 : -1); G.war.step++; if (st.food) G.food = Math.max(0, G.food - st.food);
-  return (win ? "It goes well." : st.food ? "The stockpiles are shared, but the people's " +
-  "happiness is not enough: it goes badly." : "It goes badly.") + finish(); },
-   st.food ? {food: st.food} : undefined],
-        [st.no, () => { G.war.score -= 0.5; frontMove(st.front,
-   -0.5); G.war.step++; return "The front holds back." + finish(); }]
-      ]
-    }};
+    return {
+      choice: {
+        text: "Independence struggle, " + st.front + " front: " + st.text,
+        kind:
+          st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people",
+        hist: 0,
+        opts: [
+          [
+            st.yes,
+            () => {
+              const win = 50 + st.odds * 0.4 >= 60;
+              G.war.score += win ? 1 : -1;
+              frontMove(st.front, win ? 1 : -1);
+              G.war.step++;
+              if (st.food) G.food = Math.max(0, G.food - st.food);
+              return (
+                (win
+                  ? "It goes well."
+                  : st.food
+                    ? "The stockpiles are shared, but the people's " +
+                      "happiness is not enough: it goes badly."
+                    : "It goes badly.") + finish()
+              );
+            },
+            st.food ? { food: st.food } : undefined,
+          ],
+          [
+            st.no,
+            () => {
+              G.war.score -= 0.5;
+              frontMove(st.front, -0.5);
+              G.war.step++;
+              return "The front holds back." + finish();
+            },
+          ],
+        ],
+      },
+    };
   }
-  { const rc = realmCard(K); if (rc) return rc; }
-  if (K.name === "Pajajaran" && G.era === "early" &&
-  G.t >= 1485 && !(G.dipDone || []).includes("paj1485")) {
-    G.dipDone = (G.dipDone || []).concat("paj1485"); G.lastEv = G.turn;
-    return {choice: {
-      text: "The king orders a dam and a lake dug beside Pakuan. The " +
-  "Batutulis stone, set up in 1533, lists them among his works.",
-      kind: "economy", hist: 0,
-      opts: [
-        ["Dig the lake (-" + PAJ_LAKE.prod + " production)",
-   () => { G.prod -= PAJ_LAKE.prod;
-  G.food += PAJ_LAKE.food; G.builds.granary += PAJ_LAKE.granary;
-  return "The dam holds and the lake fills: +" +
-  PAJ_LAKE.food + " food now, and the stores swell for good (+" +
-  2 * PAJ_LAKE.granary + " food every turn).";
-  },
-   {prod: PAJ_LAKE.prod}],
-        ["Raise the wall and moat first (-" + PAJ_WALL.prod + " production)",
-   () => { G.prod = Math.max(0, G.prod - PAJ_WALL.prod); G.str = Math.min(100,
-   G.str + PAJ_WALL.str); return "The wall and moat go up around Pakuan (+" +
-  PAJ_WALL.str + " strength). The harvest stays as thin as before.";
-  }]
-      ]
-    }};
+  {
+    const rc = realmCard(K);
+    if (rc) return rc;
+  }
+  if (
+    K.name === "Pajajaran" &&
+    G.era === "early" &&
+    G.t >= 1485 &&
+    !(G.dipDone || []).includes("paj1485")
+  ) {
+    G.dipDone = (G.dipDone || []).concat("paj1485");
+    G.lastEv = G.turn;
+    return {
+      choice: {
+        text:
+          "The king orders a dam and a lake dug beside Pakuan. The " +
+          "Batutulis stone, set up in 1533, lists them among his works.",
+        kind: "economy",
+        hist: 0,
+        opts: [
+          [
+            "Dig the lake (-" + PAJ_LAKE.prod + " production)",
+            () => {
+              G.prod -= PAJ_LAKE.prod;
+              G.food += PAJ_LAKE.food;
+              G.builds.granary += PAJ_LAKE.granary;
+              return (
+                "The dam holds and the lake fills: +" +
+                PAJ_LAKE.food +
+                " food now, and the stores swell for good (+" +
+                2 * PAJ_LAKE.granary +
+                " food every turn)."
+              );
+            },
+            { prod: PAJ_LAKE.prod },
+          ],
+          [
+            "Raise the wall and moat first (-" + PAJ_WALL.prod + " production)",
+            () => {
+              G.prod = Math.max(0, G.prod - PAJ_WALL.prod);
+              G.str = Math.min(100, G.str + PAJ_WALL.str);
+              return (
+                "The wall and moat go up around Pakuan (+" +
+                PAJ_WALL.str +
+                " strength). The harvest stays as thin as before."
+              );
+            },
+          ],
+        ],
+      },
+    };
   }
   if (G.era !== "war" && G.era !== "modern" && G.exp == null && !G.units.length) {
-    const dv = (VOYAGES[K.name] || []).find(v => v.doc && (v.from == null ||
-   G.t >= v.from) && !(G.docDone || []).includes(v.name));
+    const dv = (VOYAGES[K.name] || []).find(
+      (v) => v.doc && (v.from == null || G.t >= v.from) && !(G.docDone || []).includes(v.name),
+    );
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
-      const pay = voyagePay(dv), wnd = voyageWind(dv);
-      G.exp = {type: "trade", name: dv.name,
-   t0: G.t, dueT: G.t + dv.days * wnd.f / 365.25,
-   pay: pay, hypo: false, route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null};
+      const pay = voyagePay(dv),
+        wnd = voyageWind(dv);
+      G.exp = {
+        type: "trade",
+        name: dv.name,
+        t0: G.t,
+        dueT: G.t + (dv.days * wnd.f) / 365.25,
+        pay: pay,
+        hypo: false,
+        route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null,
+      };
       G.lastEv = G.turn;
       const sail = G.t < 1891;
-      return {note: "History records " +
-  dv.name + ". " + (sail ? "The ship sails; " + wnd.note : "It leaves on schedule") +
-  ". Expected back " +
-  whenText(dv.days * wnd.f / 365.25) + ", +" +
-  pay + " money."};
+      return {
+        note:
+          "History records " +
+          dv.name +
+          ". " +
+          (sail ? "The ship sails; " + wnd.note : "It leaves on schedule") +
+          ". Expected back " +
+          whenText((dv.days * wnd.f) / 365.25) +
+          ", +" +
+          pay +
+          " money.",
+      };
     }
   }
   // Early and colonial flavor events come on fixed slots, one per windu (8 years, the Javanese
@@ -468,165 +901,389 @@ function rollEvent() {
     if (G.slotTurn == null) G.slotTurn = 6;
     if (G.turn < G.slotTurn) return null;
     slot0 = G.slotTurn;
-    G.slotTurn = G.turn + (G.era === "early" || G.era === "colonial" ?
-      Math.max(6, Math.round(8 / baseStep())) : 12);
+    G.slotTurn =
+      G.turn +
+      (G.era === "early" || G.era === "colonial" ? Math.max(6, Math.round(8 / baseStep())) : 12);
   }
   const lastEv0 = G.lastEv;
   G.lastEv = G.turn;
   const pool = [
-    () => { G.gold += 12; return "A merchant ship docks: +12 money."; },
-    () => { G.food += 12; G.happy = Math.min(100,
-   G.happy + 2); return "A kind monsoon: +12 food, and spirits lift."; },
+    () => {
+      G.gold += 12;
+      return "A merchant ship docks: +12 money.";
+    },
+    () => {
+      G.food += 12;
+      G.happy = Math.min(100, G.happy + 2);
+      return "A kind monsoon: +12 food, and spirits lift.";
+    },
     () => {
       if (G.str >= 15) return "Raiders probe the coast; your soldiers see them off. Nothing lost.";
-      const loss = Math.min(Math.round(G.gold), 12); G.gold -= loss;
+      const loss = Math.min(Math.round(G.gold), 12);
+      G.gold -= loss;
       G.happy = Math.max(0, G.happy - 4);
-      return loss ? "Raiders strike: -" + loss +
-  " money, and the people are shaken. A larger military share " +
-  "would keep them off." : "Raiders find the coffers empty and leave, but the people are shaken.";
+      return loss
+        ? "Raiders strike: -" +
+            loss +
+            " money, and the people are shaken. A larger military share " +
+            "would keep them off."
+        : "Raiders find the coffers empty and leave, but the people are shaken.";
     },
-    () => { const loss = Math.min(G.food,
-   10); G.food -= loss; G.happy = Math.max(0,
-   G.happy - 3); return loss ? "Floods spoil the harvest: -" +
-  loss + " food." : "Floods pass; the stores were already empty.";
-  }
+    () => {
+      const loss = Math.min(G.food, 10);
+      G.food -= loss;
+      G.happy = Math.max(0, G.happy - 3);
+      return loss
+        ? "Floods spoil the harvest: -" + loss + " food."
+        : "Floods pass; the stores were already empty.";
+    },
   ];
-  pool.push({choice: {
-    text: "A spice merchant offers his cargo: 10 money for 20 food.",
-    opts: [["Buy the spices (-10 money)",
-   () => { G.gold = Math.max(0,
-   G.gold - 10); G.food += 20; return "Bought the spices: -10 money, +20 food."; },
-   {gold: 10}],
-           ["Turn the merchant away", () => { G.gold = Math.max(0,
-   G.gold - 2); G.happy = Math.min(100, G.happy + 1);
-  return "The merchant sails on to another port; his trade and its " +
-  "duties go with him (-2 money), and the town keeps its quiet " +
-  "(+1 happy)."; }]]
-  }});
-  if (!G.boons.includes("Terraced fields")) pool.push({choice: {
-    text: "Farmers ask to terrace the high fields - work now, food forever.",
-    opts: [["Back them (-8 production)",
-   () => { G.prod = Math.max(0, G.prod - 8); G.boons.push("Terraced fields");
-  return "Terraced fields cut into the slopes: +2 food every turn, a " +
-  "lasting boon."; }, {prod: 8}],
-           ["Keep the labor for the court",
-   () => { G.happy = Math.max(0, G.happy - 1); G.prod += 4;
-  return "The work crews stay on court projects (+4 production); the " +
-  "farmers grumble (-1 happy)."; }]]
-  }});
-  if (!G.boons.includes("Harbor dues")) pool.push({choice: {
-    text: "Harbor masters propose formal dues on every cargo.",
-    opts: [["Enact the dues", () => { G.boons.push("Harbor dues"); G.happy = Math.max(0,
-   G.happy - 3); return "Harbor dues enacted: +2 money every turn; some grumble (-3 happy)."; }],
-           ["Keep the harbor free", () => { G.happy = Math.min(100,
-   G.happy + 1); G.gold = Math.max(0, G.gold - 2);
-  return "The harbor stays free; more ships call (+1 happy) but the " +
-  "harbor masters take less (-2 money)."; }]]
-  }});
-  pool.push({choice: {
-    text: "Veterans offer to train village guards.",
-    opts: [["Muster them (-8 money)", () => { G.gold = Math.max(0,
-   G.gold - 8); G.str = Math.min(100,
-   G.str + 12); return "Village guards mustered: -8 money, +12 strength."; },
-   {gold: 8, soft: 3}],
-           ["Send the veterans home", () => { G.str = Math.max(0,
-   G.str - 1); G.gold += 2;
-  return "The veterans go home and the pay stays in the treasury (+2 " +
-  "money); some drift to other courts (-1 strength)."; }]]
-  }});
-  pool.push({choice: {
-    text: "A wandering scholar offers to teach at the court.",
-    opts: [["Patronize (-10 money)", () => { G.gold = Math.max(0,
-   G.gold - 10); G.tech += 10; G.happy = Math.min(100,
-   G.happy + 2); return "The scholar stays: +10 tech, +2 happy."; },
-   {gold: 10}],
-           ["Send the scholar on", () => { G.tech = Math.max(0,
-   G.tech - 1); G.gold += 3;
-  return "The scholar moves on and the fee stays in the treasury (+3 " +
-  "money); the court's name for learning dims (-1 tech)."; }]]
-  }});
+  pool.push({
+    choice: {
+      text: "A spice merchant offers his cargo: 10 money for 20 food.",
+      opts: [
+        [
+          "Buy the spices (-10 money)",
+          () => {
+            G.gold = Math.max(0, G.gold - 10);
+            G.food += 20;
+            return "Bought the spices: -10 money, +20 food.";
+          },
+          { gold: 10 },
+        ],
+        [
+          "Turn the merchant away",
+          () => {
+            G.gold = Math.max(0, G.gold - 2);
+            G.happy = Math.min(100, G.happy + 1);
+            return (
+              "The merchant sails on to another port; his trade and its " +
+              "duties go with him (-2 money), and the town keeps its quiet " +
+              "(+1 happy)."
+            );
+          },
+        ],
+      ],
+    },
+  });
+  if (!G.boons.includes("Terraced fields"))
+    pool.push({
+      choice: {
+        text: "Farmers ask to terrace the high fields - work now, food forever.",
+        opts: [
+          [
+            "Back them (-8 production)",
+            () => {
+              G.prod = Math.max(0, G.prod - 8);
+              G.boons.push("Terraced fields");
+              return (
+                "Terraced fields cut into the slopes: +2 food every turn, a " + "lasting boon."
+              );
+            },
+            { prod: 8 },
+          ],
+          [
+            "Keep the labor for the court",
+            () => {
+              G.happy = Math.max(0, G.happy - 1);
+              G.prod += 4;
+              return (
+                "The work crews stay on court projects (+4 production); the " +
+                "farmers grumble (-1 happy)."
+              );
+            },
+          ],
+        ],
+      },
+    });
+  if (!G.boons.includes("Harbor dues"))
+    pool.push({
+      choice: {
+        text: "Harbor masters propose formal dues on every cargo.",
+        opts: [
+          [
+            "Enact the dues",
+            () => {
+              G.boons.push("Harbor dues");
+              G.happy = Math.max(0, G.happy - 3);
+              return "Harbor dues enacted: +2 money every turn; some grumble (-3 happy).";
+            },
+          ],
+          [
+            "Keep the harbor free",
+            () => {
+              G.happy = Math.min(100, G.happy + 1);
+              G.gold = Math.max(0, G.gold - 2);
+              return (
+                "The harbor stays free; more ships call (+1 happy) but the " +
+                "harbor masters take less (-2 money)."
+              );
+            },
+          ],
+        ],
+      },
+    });
+  pool.push({
+    choice: {
+      text: "Veterans offer to train village guards.",
+      opts: [
+        [
+          "Muster them (-8 money)",
+          () => {
+            G.gold = Math.max(0, G.gold - 8);
+            G.str = Math.min(100, G.str + 12);
+            return "Village guards mustered: -8 money, +12 strength.";
+          },
+          { gold: 8, soft: 3 },
+        ],
+        [
+          "Send the veterans home",
+          () => {
+            G.str = Math.max(0, G.str - 1);
+            G.gold += 2;
+            return (
+              "The veterans go home and the pay stays in the treasury (+2 " +
+              "money); some drift to other courts (-1 strength)."
+            );
+          },
+        ],
+      ],
+    },
+  });
+  pool.push({
+    choice: {
+      text: "A wandering scholar offers to teach at the court.",
+      opts: [
+        [
+          "Patronize (-10 money)",
+          () => {
+            G.gold = Math.max(0, G.gold - 10);
+            G.tech += 10;
+            G.happy = Math.min(100, G.happy + 2);
+            return "The scholar stays: +10 tech, +2 happy.";
+          },
+          { gold: 10 },
+        ],
+        [
+          "Send the scholar on",
+          () => {
+            G.tech = Math.max(0, G.tech - 1);
+            G.gold += 3;
+            return (
+              "The scholar moves on and the fee stays in the treasury (+3 " +
+              "money); the court's name for learning dims (-1 tech)."
+            );
+          },
+        ],
+      ],
+    },
+  });
   if (G.era === "colonial" && !G.sideDone && !G.alt) {
-    pool.push({choice: {
-      text: "The chartered company offers the court an alliance: supplies and a seat at its " +
-  "table, in return for trade on its terms. Several courts signed contracts like it.",
-      kind: "diplomacy", hist: -1,
-      opts: [["Sign the alliance (+12 money, pressure +4)", () => { G.gold += 12;
-  G.pressure = Math.min(100, G.pressure + 4); G.side = true; G.sideDone = true; G.alt = true;
-  G.drift = Math.max(G.drift, 60);
-  return "The alliance is signed: +12 money now. Until the company is dissolved, it presses " +
-  "the court with no more posts or one-sided treaties. The realm now follows its own " +
-  "course. A fictional story, not real history."; }],
-             ["Keep the court's own contracts (+3 happy, -2 money)", () => { G.happy = Math.min(100,
-   G.happy + 3); G.gold = Math.max(0, G.gold - 2); G.sideDone = true;
-  return "The court keeps its own contracts: +3 happy, and the supplies cost the treasury " +
-  "(-2 money)."; }]]
-    }});
+    pool.push({
+      choice: {
+        text:
+          "The chartered company offers the court an alliance: supplies and a seat at its " +
+          "table, in return for trade on its terms. Several courts signed contracts like it.",
+        kind: "diplomacy",
+        hist: -1,
+        opts: [
+          [
+            "Sign the alliance (+12 money, pressure +4)",
+            () => {
+              G.gold += 12;
+              G.pressure = Math.min(100, G.pressure + 4);
+              G.side = true;
+              G.sideDone = true;
+              G.alt = true;
+              G.drift = Math.max(G.drift, 60);
+              return (
+                "The alliance is signed: +12 money now. Until the company is dissolved, it presses " +
+                "the court with no more posts or one-sided treaties. The realm now follows its own " +
+                "course. A fictional story, not real history."
+              );
+            },
+          ],
+          [
+            "Keep the court's own contracts (+3 happy, -2 money)",
+            () => {
+              G.happy = Math.min(100, G.happy + 3);
+              G.gold = Math.max(0, G.gold - 2);
+              G.sideDone = true;
+              return (
+                "The court keeps its own contracts: +3 happy, and the supplies cost the treasury " +
+                "(-2 money)."
+              );
+            },
+          ],
+        ],
+      },
+    });
   }
   if (G.era === "colonial" && !G.side) {
-    pool.push({choice: {
-      text: "A chartered company asks for a trading post on the coast.", hist: 0,
-      opts: [["Allow it", () => { G.gold += 15; G.pressure = Math.min(100,
-   G.pressure + 8); return "The post opens: +15 money now. The company's hold on the " +
-  "coast grows."; }],
-             ["Refuse", () => { G.pressure = Math.min(100,
-   G.pressure + 3); return "Refused."; },
-   {str: 10, soft: 1}]]
-    }});
-    pool.push({choice: {
-      text: "A one-sided treaty is pressed on the court.", hist: 0,
-      opts: [["Sign it", () => { G.gold = Math.max(0,
-   G.gold - 10); G.pressure = Math.min(100,
-   G.pressure + 4); return "Signed under pressure: -10 money."; }],
-             ["Tear it up", () => { G.pressure = Math.min(100,
-   G.pressure + 10); G.unrest = Math.min(100,
-   G.unrest + 6); G.happy = Math.min(100,
-   G.happy + 3); return "The treaty is torn up: the people cheer (+3 happy) and " +
-  "unrest rises (+6). The company will remember."; },
-   {str: 15, soft: 2}]]
-    }});
+    pool.push({
+      choice: {
+        text: "A chartered company asks for a trading post on the coast.",
+        hist: 0,
+        opts: [
+          [
+            "Allow it",
+            () => {
+              G.gold += 15;
+              G.pressure = Math.min(100, G.pressure + 8);
+              return "The post opens: +15 money now. The company's hold on the " + "coast grows.";
+            },
+          ],
+          [
+            "Refuse",
+            () => {
+              G.pressure = Math.min(100, G.pressure + 3);
+              return "Refused.";
+            },
+            { str: 10, soft: 1 },
+          ],
+        ],
+      },
+    });
+    pool.push({
+      choice: {
+        text: "A one-sided treaty is pressed on the court.",
+        hist: 0,
+        opts: [
+          [
+            "Sign it",
+            () => {
+              G.gold = Math.max(0, G.gold - 10);
+              G.pressure = Math.min(100, G.pressure + 4);
+              return "Signed under pressure: -10 money.";
+            },
+          ],
+          [
+            "Tear it up",
+            () => {
+              G.pressure = Math.min(100, G.pressure + 10);
+              G.unrest = Math.min(100, G.unrest + 6);
+              G.happy = Math.min(100, G.happy + 3);
+              return (
+                "The treaty is torn up: the people cheer (+3 happy) and " +
+                "unrest rises (+6). The company will remember."
+              );
+            },
+            { str: 15, soft: 2 },
+          ],
+        ],
+      },
+    });
   }
   let pick;
   if (slotted) {
     // Rotation order, most noticeable first, each with the year it can first appear (Kaji page
     // bendang/event-rotation, accepted by Irvan 3 Dec 2026). A slot shows the first unseen
     // event whose year has come; if none, the slot waits.
-    const key = x => typeof x === "function" ? {2: "raiders", 3: "floods", 0: "merchant",
-      1: "monsoon"}[pool.indexOf(x)] : (t => /^Harbor/.test(t) ? "dues" :
-      /^A spice/.test(t) ? "spice" : /^Veterans/.test(t) ? "veterans" :
-      /^Farmers/.test(t) ? "terraces" : /^A wandering/.test(t) ? "scholar" :
-      /^A chartered/.test(t) ? "company" : /^The chartered/.test(t) ? "alliance" :
-      "treaty")(x.choice.text);
-    const ORDER = ["raiders", "dues", "spice", "veterans", "terraces", "scholar", "floods",
-      "merchant", "monsoon", "company", "alliance", "treaty"];
-    const FROM = {dues: 700, terraces: 800, scholar: 650, company: 1602, alliance: 1620, treaty: 1602};
-    const seen = G.evSeen = G.evSeen || [];
+    const key = (x) =>
+      typeof x === "function"
+        ? { 2: "raiders", 3: "floods", 0: "merchant", 1: "monsoon" }[pool.indexOf(x)]
+        : ((t) =>
+            /^Harbor/.test(t)
+              ? "dues"
+              : /^A spice/.test(t)
+                ? "spice"
+                : /^Veterans/.test(t)
+                  ? "veterans"
+                  : /^Farmers/.test(t)
+                    ? "terraces"
+                    : /^A wandering/.test(t)
+                      ? "scholar"
+                      : /^A chartered/.test(t)
+                        ? "company"
+                        : /^The chartered/.test(t)
+                          ? "alliance"
+                          : "treaty")(x.choice.text);
+    const ORDER = [
+      "raiders",
+      "dues",
+      "spice",
+      "veterans",
+      "terraces",
+      "scholar",
+      "floods",
+      "merchant",
+      "monsoon",
+      "company",
+      "alliance",
+      "treaty",
+    ];
+    const FROM = {
+      dues: 700,
+      terraces: 800,
+      scholar: 650,
+      company: 1602,
+      alliance: 1620,
+      treaty: 1602,
+    };
+    const seen = (G.evSeen = G.evSeen || []);
     const ord = pool.slice().sort((p, q) => ORDER.indexOf(key(p)) - ORDER.indexOf(key(q)));
-    pick = ord.find(x => !seen.includes(key(x)) && G.t >= (FROM[key(x)] || 0));
+    pick = ord.find((x) => !seen.includes(key(x)) && G.t >= (FROM[key(x)] || 0));
     // Each event comes once; slots left over stay unused, and a slot with nothing yet in
     // window waits for the next turn.
-    if (!pick) { G.lastEv = lastEv0; G.slotTurn = slot0; return null; }
+    if (!pick) {
+      G.lastEv = lastEv0;
+      G.slotTurn = slot0;
+      return null;
+    }
     seen.push(key(pick));
   }
-  return typeof pick === "function" ? {note: pick()} : pick;
+  return typeof pick === "function" ? { note: pick() } : pick;
 }
 function skipAhead() {
   if (G.ended) return;
   if (G.bOpen) G.budgetSet = true;
   G.bOpen = false;
-  const grew = new Map(); let notes = []; G.shifts = [];
+  const grew = new Map();
+  let notes = [];
+  G.shifts = [];
   let n = 0;
   while (n < 200) {
     G.exNote = "";
     const tBefore = G.t;
-    const c = endTurn(); n++;
+    const c = endTurn();
+    n++;
     if (G.exNote) notes.push(G.exNote);
-    if (G.policyCard) { const pc = G.policyCard; G.policyCard = null; G.pending = pc; break; }
-    if (G.shockCard) { const sc = G.shockCard; G.shockCard = null; G.pending = sc; break; }
-    if (G.lossCard) { const lc = G.lossCard; G.lossCard = null; G.pending = lc; break; }
-    if (G.fateCard) { const fc = G.fateCard; G.fateCard = null; G.pending = fc; break; }
+    if (G.policyCard) {
+      const pc = G.policyCard;
+      G.policyCard = null;
+      G.pending = pc;
+      break;
+    }
+    if (G.shockCard) {
+      const sc = G.shockCard;
+      G.shockCard = null;
+      G.pending = sc;
+      break;
+    }
+    if (G.lossCard) {
+      const lc = G.lossCard;
+      G.lossCard = null;
+      G.pending = lc;
+      break;
+    }
+    if (G.fateCard) {
+      const fc = G.fateCard;
+      G.fateCard = null;
+      G.pending = fc;
+      break;
+    }
     if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
-    if (G.arr && G.arr.ttl === 2) { notes.push(G.note); break; }
-    { const ac = antarcticStep(); if (ac) { G.pending = ac.choice; break; } }
+    if (G.arr && G.arr.ttl === 2) {
+      notes.push(G.note);
+      break;
+    }
+    {
+      const ac = antarcticStep();
+      if (ac) {
+        G.pending = ac.choice;
+        break;
+      }
+    }
     // fictional era: a pause every five years, where the term cards come
     if (G.fic && Math.floor((G.t - 4) / 5) !== Math.floor((tBefore - 4) / 5)) break;
     const ev = rollEvent();
@@ -637,34 +1294,42 @@ function skipAhead() {
     }
     if (G.zoom) break;
   }
-  const stripT = p => fmtPop(p).replace(/^~/, "");
+  const stripT = (p) => fmtPop(p).replace(/^~/, "");
   const lines = [];
-  if (grew.size === 1) { const [nm,
-   pp] = [...grew.entries()][0]; lines.push(nm + " grew to about " + stripT(pp) + " people."); }
-  else if (grew.size > 1) {
+  if (grew.size === 1) {
+    const [nm, pp] = [...grew.entries()][0];
+    lines.push(nm + " grew to about " + stripT(pp) + " people.");
+  } else if (grew.size > 1) {
     const ents = [...grew.entries()];
-    const names = ents.map(e => e[0]);
-    const nums = ents.map(e => +stripT(e[1]).replace(/[^0-9]/g, ""));
+    const names = ents.map((e) => e[0]);
+    const nums = ents.map((e) => +stripT(e[1]).replace(/[^0-9]/g, ""));
     const lo = Math.min(...nums).toLocaleString("en-US"),
-   hi = Math.max(...nums).toLocaleString("en-US");
-    lines.push(names.slice(0,
-   -1).join(", ") + " and " + names[names.length - 1] +
-  " grew to about " + (lo === hi ?
-  lo : lo + " to " + hi) + " people.");
+      hi = Math.max(...nums).toLocaleString("en-US");
+    lines.push(
+      names.slice(0, -1).join(", ") +
+        " and " +
+        names[names.length - 1] +
+        " grew to about " +
+        (lo === hi ? lo : lo + " to " + hi) +
+        " people.",
+    );
   }
   if (notes.length > 6) notes = notes.slice(notes.length - 6);
   for (const t of notes) lines.push(t);
   const net = {};
-  for (const s of (G.shifts || [])) { net[s.up] = (net[s.up] ||
-  0) + 10; net[s.down] = (net[s.down] ||
-  0) - 10; }
+  for (const s of G.shifts || []) {
+    net[s.up] = (net[s.up] || 0) + 10;
+    net[s.down] = (net[s.down] || 0) - 10;
+  }
   const nz = Object.entries(net).filter(([k, v]) => v);
-  if (nz.length) lines.push("The court's needs shifted the budget over these years: net " +
-  nz.map(([k,
-   v]) => BUDGET_NAMES[k] + " " + (v > 0 ? "+" + v : v) + "%").join(", ") + ".");
-  else if ((G.shifts || []).length) lines.push(
-  "The court's needs shifted the budget back and forth, with " +
-  "no net change.");
+  if (nz.length)
+    lines.push(
+      "The court's needs shifted the budget over these years: net " +
+        nz.map(([k, v]) => BUDGET_NAMES[k] + " " + (v > 0 ? "+" + v : v) + "%").join(", ") +
+        ".",
+    );
+  else if ((G.shifts || []).length)
+    lines.push("The court's needs shifted the budget back and forth, with " + "no net change.");
   G.note = lines.join(" ") || "Time passes quietly.";
   UI.afterSkip();
 }
@@ -674,7 +1339,7 @@ function noteSets() {
   for (const n of EXT_NOTES) sets.push(["ext", n[0], n[1]]);
   for (const s of SHOCKS) sets.push(["shock", s[0], s[1]]);
   for (const w of FOCUS) for (const n of w.notes) sets.push(["focus:" + w.title, n[0], n[1]]);
-  for (const k of KINGDOMS) for (const n of (k.notes || [])) sets.push(["realm:" + k.name,
-   n[0], n[1]]);
+  for (const k of KINGDOMS)
+    for (const n of k.notes || []) sets.push(["realm:" + k.name, n[0], n[1]]);
   return sets;
 }

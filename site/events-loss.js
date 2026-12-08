@@ -1,16 +1,19 @@
 // bendang rules core: losing a settlement (Irvan's picks, 4 Dec 2026; numbers are design
 // settings, labeled on Details). Three causes, each with a 3-turn streak and a warning card first:
 // hunger, unrest and outside pressure. No dice. The first town is never lost.
-const LOSS_STREAK = 3, LOSS_CALM = 10;
+const LOSS_STREAK = 3,
+  LOSS_CALM = 10;
 const LOSS_WORDS = {
-  hunger: "The stores of NAME are empty and its people are unhappy. Without help it will go its " +
+  hunger:
+    "The stores of NAME are empty and its people are unhappy. Without help it will go its " +
     "own way.",
   unrest: "NAME has been restless for a long time. Without a settlement it will go its own way.",
-  press: "The company's ships press on the coast near NAME. Without an answer the post will be " +
-    "taken from the realm's hands."
+  press:
+    "The company's ships press on the coast near NAME. Without an answer the post will be " +
+    "taken from the realm's hands.",
 };
 function lossState() {
-  if (!G.loss) G.loss = {hunger: 0, unrest: 0, press: 0, warn: null, lost: [], back: null};
+  if (!G.loss) G.loss = { hunger: 0, unrest: 0, press: 0, warn: null, lost: [], back: null };
   return G.loss;
 }
 // The town at risk: the smallest, and the newest on a tie. Never the first town.
@@ -26,82 +29,172 @@ function lossHolds(cause, fed) {
   return G.era === "colonial" && G.pressure >= 85 && G.hid.grievance > 30;
 }
 function lossTake(cause, c) {
-  const i = G.cities.indexOf(c); if (i < 1) return;
+  const i = G.cities.indexOf(c);
+  if (i < 1) return;
   G.cities.splice(i, 1);
   const L = lossState();
-  L.lost.push({name: c.name, cause: cause, t: G.t, pop: c.pop});
-  if (cause !== "press") L.back = {name: c.name, hex: c.hex, pop: Math.max(1, c.pop - 1),
-    due: G.turn + 1, cause: cause};
+  L.lost.push({ name: c.name, cause: cause, t: G.t, pop: c.pop });
+  if (cause !== "press")
+    L.back = {
+      name: c.name,
+      hex: c.hex,
+      pop: Math.max(1, c.pop - 1),
+      due: G.turn + 1,
+      cause: cause,
+    };
 }
 function lossCardFor(cause, c) {
-  const L = lossState(), nm = c.name;
-  const keep = () => { L.warn = null; L[cause] = 0;
-    (L.calm = L.calm || {})[cause] = G.turn + LOSS_CALM; };
-  const stand = () => { L.warn = {cause: cause, name: nm, armed: true}; };
+  const L = lossState(),
+    nm = c.name;
+  const keep = () => {
+    L.warn = null;
+    L[cause] = 0;
+    (L.calm = L.calm || {})[cause] = G.turn + LOSS_CALM;
+  };
+  const stand = () => {
+    L.warn = { cause: cause, name: nm, armed: true };
+  };
   const o = [];
   if (cause === "hunger") {
-    o.push(["Open the stores to the town (-3 money, +2 food)", () => { keep();
-      G.gold = Math.max(0, G.gold - 3); G.food += 2;
-      return nm + " is fed from the realm's stores (-3 money, +2 food)."; }, {gold: 3}]);
-    o.push(["Let it stand on its own (-2 happy)", () => { stand();
-      G.happy = Math.max(0, G.happy - 2);
-      return nm + " is left to stand on its own (-2 happy). If the stores stay empty next " +
-        "turn, it goes."; }]);
+    o.push([
+      "Open the stores to the town (-3 money, +2 food)",
+      () => {
+        keep();
+        G.gold = Math.max(0, G.gold - 3);
+        G.food += 2;
+        return nm + " is fed from the realm's stores (-3 money, +2 food).";
+      },
+      { gold: 3 },
+    ]);
+    o.push([
+      "Let it stand on its own (-2 happy)",
+      () => {
+        stand();
+        G.happy = Math.max(0, G.happy - 2);
+        return (
+          nm +
+          " is left to stand on its own (-2 happy). If the stores stay empty next " +
+          "turn, it goes."
+        );
+      },
+    ]);
   } else if (cause === "unrest") {
-    o.push(["Send the court's envoys (-3 money, unrest -15)", () => { keep();
-      G.gold = Math.max(0, G.gold - 3); G.unrest = Math.max(0, G.unrest - 15);
-      return "The court's envoys reach " + nm + " (-3 money, unrest -15)."; }, {gold: 3}]);
-    o.push(["Let the elders settle it (-1 happy, unrest -5)", () => { stand();
-      G.happy = Math.max(0, G.happy - 1); G.unrest = Math.max(0, G.unrest - 5);
-      return "The elders of " + nm + " are left to settle it (-1 happy, unrest -5). If the " +
-        "unrest stays at 70 or more next turn, it goes."; }]);
+    o.push([
+      "Send the court's envoys (-3 money, unrest -15)",
+      () => {
+        keep();
+        G.gold = Math.max(0, G.gold - 3);
+        G.unrest = Math.max(0, G.unrest - 15);
+        return "The court's envoys reach " + nm + " (-3 money, unrest -15).";
+      },
+      { gold: 3 },
+    ]);
+    o.push([
+      "Let the elders settle it (-1 happy, unrest -5)",
+      () => {
+        stand();
+        G.happy = Math.max(0, G.happy - 1);
+        G.unrest = Math.max(0, G.unrest - 5);
+        return (
+          "The elders of " +
+          nm +
+          " are left to settle it (-1 happy, unrest -5). If the " +
+          "unrest stays at 70 or more next turn, it goes."
+        );
+      },
+    ]);
   } else {
-    o.push(["Give the company its post to keep the rest (-1 town, +4 money, pressure -20)",
-      () => { keep(); lossTake("press", c); G.gold += 4;
+    o.push([
+      "Give the company its post to keep the rest (-1 town, +4 money, pressure -20)",
+      () => {
+        keep();
+        lossTake("press", c);
+        G.gold += 4;
         G.pressure = Math.max(0, G.pressure - 20);
-        return nm + " is given up to the company (-1 town, +4 money, pressure -20)."; }]);
-    o.push(["Hold the coast (-4 money, -1 strength)", () => { keep();
-      G.gold = Math.max(0, G.gold - 4); G.str = Math.max(0, G.str - 1);
-      return "The coast near " + nm + " is held (-4 money, -1 strength)."; }, {gold: 4}]);
+        return nm + " is given up to the company (-1 town, +4 money, pressure -20).";
+      },
+    ]);
+    o.push([
+      "Hold the coast (-4 money, -1 strength)",
+      () => {
+        keep();
+        G.gold = Math.max(0, G.gold - 4);
+        G.str = Math.max(0, G.str - 1);
+        return "The coast near " + nm + " is held (-4 money, -1 strength).";
+      },
+      { gold: 4 },
+    ]);
   }
-  return {cid: "loss-" + cause, text: LOSS_WORDS[cause].replace("NAME", nm), kind: "people",
-    hist: -1, opts: o};
+  return {
+    cid: "loss-" + cause,
+    text: LOSS_WORDS[cause].replace("NAME", nm),
+    kind: "people",
+    hist: -1,
+    opts: o,
+  };
 }
 function lossBackCard(b) {
   const L = lossState();
-  const o = [["Win the town back (-6 money, +1 town)", () => {
-    G.gold = Math.max(0, G.gold - 6); L.back = null;
-    (L.calm = L.calm || {})[b.cause] = G.turn + LOSS_CALM;
-    G.cities.push({hex: b.hex, name: b.name, pop: b.pop});
-    fogTown(b.hex);
-    return b.name + " returns to the realm (-6 money, +1 town)."; }, {gold: 6}],
-  ["Let it go (+1 happy)", () => { L.back = null; G.happy = Math.min(100, G.happy + 1);
-    return b.name + " is let go for good (+1 happy)."; }]];
-  return {cid: "loss-back", text: b.name + " asks to come back under the realm's care.",
-    kind: "people", hist: -1, opts: o};
+  const o = [
+    [
+      "Win the town back (-6 money, +1 town)",
+      () => {
+        G.gold = Math.max(0, G.gold - 6);
+        L.back = null;
+        (L.calm = L.calm || {})[b.cause] = G.turn + LOSS_CALM;
+        G.cities.push({ hex: b.hex, name: b.name, pop: b.pop });
+        fogTown(b.hex);
+        return b.name + " returns to the realm (-6 money, +1 town).";
+      },
+      { gold: 6 },
+    ],
+    [
+      "Let it go (+1 happy)",
+      () => {
+        L.back = null;
+        G.happy = Math.min(100, G.happy + 1);
+        return b.name + " is let go for good (+1 happy).";
+      },
+    ],
+  ];
+  return {
+    cid: "loss-back",
+    text: b.name + " asks to come back under the realm's care.",
+    kind: "people",
+    hist: -1,
+    opts: o,
+  };
 }
 // Called once per ordinary turn from endTurn (not in day-by-day windows or the fictional era).
 function lossTick(fed) {
   if (G.fic || G.ended || stepNow().zoom || !G.cities.length) return;
   const L = lossState();
   if (L.warn && L.warn.armed) {
-    const w = L.warn, c = G.cities.find(x => x.name === w.name); L.warn = null;
-    if (c && lossHolds(w.cause, fed)) { lossTake(w.cause, c);
-      G.exNote = (G.exNote ? G.exNote + " " : "") + w.name +
-        " goes its own way, as warned (-1 town)."; }
-    else L[w.cause] = 0;
+    const w = L.warn,
+      c = G.cities.find((x) => x.name === w.name);
+    L.warn = null;
+    if (c && lossHolds(w.cause, fed)) {
+      lossTake(w.cause, c);
+      G.exNote =
+        (G.exNote ? G.exNote + " " : "") + w.name + " goes its own way, as warned (-1 town).";
+    } else L[w.cause] = 0;
     return;
   }
   if (L.back && G.turn >= L.back.due && !G.lossCard && !G.pending) {
-    G.lossCard = lossBackCard(L.back); return;
+    G.lossCard = lossBackCard(L.back);
+    return;
   }
   if (L.warn || G.cities.length < 2) return;
   for (const cause of ["hunger", "unrest", "press"]) {
-    if (L.calm && G.turn < (L.calm[cause] || 0)) { L[cause] = 0; continue; }
+    if (L.calm && G.turn < (L.calm[cause] || 0)) {
+      L[cause] = 0;
+      continue;
+    }
     L[cause] = lossHolds(cause, fed) ? L[cause] + 1 : 0;
     if (L[cause] >= LOSS_STREAK && !G.lossCard) {
-      const i = lossTown(); if (i < 1) continue;
-      L.warn = {cause: cause, name: G.cities[i].name, armed: false};
+      const i = lossTown();
+      if (i < 1) continue;
+      L.warn = { cause: cause, name: G.cities[i].name, armed: false };
       G.lossCard = lossCardFor(cause, G.cities[i]);
     }
   }

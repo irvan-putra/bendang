@@ -8,27 +8,71 @@
 //   node tools/build_world_yields.js <world_tile_shares.csv> > site/data-world-yields.js
 // Inputs: the shares CSV (Kaji bendang/world-tile-shares/world_tile_shares.csv) and
 // site/horizon-world-elev.js (ETOPO 2022 mean elevation, one value per tile, 20 m units).
-const fs = require("fs"), path = require("path");
-const TY = [[0,1,0],[1,2,0],[1,2,0],[1,1,0],[2,1,0],[2,1,1],[1,1,2],[0,1,1],[1,0,1],[1,0,1],[1,0,2],[3,0,1]];
-const el = fs.readFileSync(path.join(__dirname, "..", "site", "horizon-world-elev.js"), "utf8").match(/const WE = "([0-9a-z]+)"/)[1];
-const rows = fs.readFileSync(process.argv[2], "utf8").trim().split("\n").slice(1).map(l => l.split(","));
-const N0 = 4505; let s = "";
+const fs = require("fs"),
+  path = require("path");
+const TY = [
+  [0, 1, 0],
+  [1, 2, 0],
+  [1, 2, 0],
+  [1, 1, 0],
+  [2, 1, 0],
+  [2, 1, 1],
+  [1, 1, 2],
+  [0, 1, 1],
+  [1, 0, 1],
+  [1, 0, 1],
+  [1, 0, 2],
+  [3, 0, 1],
+];
+const el = fs
+  .readFileSync(path.join(__dirname, "..", "site", "horizon-world-elev.js"), "utf8")
+  .match(/const WE = "([0-9a-z]+)"/)[1];
+const rows = fs
+  .readFileSync(process.argv[2], "utf8")
+  .trim()
+  .split("\n")
+  .slice(1)
+  .map((l) => l.split(","));
+const N0 = 4505;
+let s = "";
 rows.forEach((r, k) => {
   if (+r[0] !== N0 + k) throw new Error("tile order broken at " + k);
-  const [tree, shrub, grass, crop, built, bare, ice, water, wet, mang, moss] = r.slice(4, 15).map(Number);
-  const e = parseInt(el.substr(k * 2, 2), 36) * 20, land = tree + shrub + grass + crop + built + bare + wet + mang + moss;
+  const [tree, shrub, grass, crop, built, bare, ice, water, wet, mang, moss] = r
+    .slice(4, 15)
+    .map(Number);
+  const e = parseInt(el.substr(k * 2, 2), 36) * 20,
+    land = tree + shrub + grass + crop + built + bare + wet + mang + moss;
   let y = null;
   if (land > 0) {
-    if (e >= 1500) y = TY[0].slice(); else if (e >= 600) y = TY[1].slice();
-    else { y = [0, 0, 0]; for (const [c, x] of [[2, tree], [3, shrub], [4, grass + moss], [5, crop], [6, built], [7, bare], [8, wet], [9, mang]])
-      for (let j = 0; j < 3; j++) y[j] += TY[c][j] * x / land; }
+    if (e >= 1500) y = TY[0].slice();
+    else if (e >= 600) y = TY[1].slice();
+    else {
+      y = [0, 0, 0];
+      for (const [c, x] of [
+        [2, tree],
+        [3, shrub],
+        [4, grass + moss],
+        [5, crop],
+        [6, built],
+        [7, bare],
+        [8, wet],
+        [9, mang],
+      ])
+        for (let j = 0; j < 3; j++) y[j] += (TY[c][j] * x) / land;
+    }
   }
   // one base-36 character per number: the base value in tenths (0 to 30); the settlement yield is 1 plus that.
   // "-" = closed (no land)
-  s += y ? y.map(v => Math.min(35, Math.round(v * 10)).toString(36)).join("") : "---";
+  s += y ? y.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("") : "---";
 });
-console.log("// World tile settlement yields, built by tools/build_world_yields.js. Not read by the game yet (settling outside\n" +
-  "// Indonesia is not built). Tile index 4,505 and up, 3 characters per tile: food, production, money, each the base\n" +
-  "// value in tenths in base 36 (so 'e' = 14 = 1.4 base, 2.4 settlement yield). '---' = closed (no land).\n" +
-  "// Sources: ESA WorldCover 2021 (CC BY 4.0), SCAR ADD (CC BY 4.0), Natural Earth, ETOPO 2022 (CC0).\n" +
-  "const WYIELD_N0 = " + N0 + ", WYIELD = \"" + s + "\";");
+console.log(
+  "// World tile settlement yields, built by tools/build_world_yields.js. Not read by the game yet (settling outside\n" +
+    "// Indonesia is not built). Tile index 4,505 and up, 3 characters per tile: food, production, money, each the base\n" +
+    "// value in tenths in base 36 (so 'e' = 14 = 1.4 base, 2.4 settlement yield). '---' = closed (no land).\n" +
+    "// Sources: ESA WorldCover 2021 (CC BY 4.0), SCAR ADD (CC BY 4.0), Natural Earth, ETOPO 2022 (CC0).\n" +
+    "const WYIELD_N0 = " +
+    N0 +
+    ', WYIELD = "' +
+    s +
+    '";',
+);

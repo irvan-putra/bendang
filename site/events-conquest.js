@@ -2,16 +2,16 @@
 // Irvan's picks 4 Dec 2026). Claims are other realms' documented on-map sites. Support is the
 // existing 0-100 public-support stat; the press is a deterministic strength check, no dice.
 // All numbers are design settings, labeled on the Details page.
-const CLAIM_THRESHOLD = 60;   // support needed for a clean press (Irvan, 4 Dec)
-const CLAIM_COST = 6;         // money per public campaign
-const CLAIM_GAIN = 8;         // support per public campaign
-const CLAIM_FEED = 0.3;       // support per turn from a content or discontent people
-const CLAIM_LOW_UNREST = 6;   // pressing below the threshold
-const CLAIM_LOW_HAPPY = 6;    // pressing below the threshold
-const CLAIM_LOW_DRIFT = 6;    // pressing below the threshold: a nudge off the course
-const CLAIM_STALL_SUP = 10;   // support lost when the strength falls short
+const CLAIM_THRESHOLD = 60; // support needed for a clean press (Irvan, 4 Dec)
+const CLAIM_COST = 6; // money per public campaign
+const CLAIM_GAIN = 8; // support per public campaign
+const CLAIM_FEED = 0.3; // support per turn from a content or discontent people
+const CLAIM_LOW_UNREST = 6; // pressing below the threshold
+const CLAIM_LOW_HAPPY = 6; // pressing below the threshold
+const CLAIM_LOW_DRIFT = 6; // pressing below the threshold: a nudge off the course
+const CLAIM_STALL_SUP = 10; // support lost when the strength falls short
 const CLAIM_STALL_UNREST = 8; // unrest when the strength falls short
-const CLAIM_JUST = 5;         // support from a justification event
+const CLAIM_JUST = 5; // support from a justification event
 // Every documented on-map site of the game's other realms. Off-map (lon/lat) sites stay out
 // until the world-map epilogue (backlog item 12). Modern era onward, including the fictional
 // era (Irvan, 4 Dec).
@@ -24,27 +24,39 @@ function claimList() {
     for (const nm of K2.cities) {
       const st = K2.sites[nm];
       if (st == null || Array.isArray(st)) continue;
-      out.push({key: k2 + ":" + nm, realm: K2.name, name: nm, hex: st});
+      out.push({ key: k2 + ":" + nm, realm: K2.name, name: nm, hex: st });
     }
   }
   return out;
 }
 // A claim is held while one of the realm's towns stands on its site; losing the town (the
 // settlement-loss rule) opens the claim again.
-function claimHeld(cl) { return G.cities.some(c => c.hex === cl.hex); }
-function claimsRemain() { return claimList().some(cl => !claimHeld(cl)); }
+function claimHeld(cl) {
+  return G.cities.some((c) => c.hex === cl.hex);
+}
+function claimsRemain() {
+  return claimList().some((cl) => !claimHeld(cl));
+}
 // The hold value: farther sites hold harder (design setting).
 function claimHold(cl) {
   const o = G.cities.length && G.cities[0].hex != null ? G.cities[0].hex : KINGDOMS[G.k].hex;
-  const a = hexLL(o), b = hexLL(cl.hex);
+  const a = hexLL(o),
+    b = hexLL(cl.hex);
   const km = Math.hypot((b[0] - a[0]) * 111, (b[1] - a[1]) * 111);
   return 10 + Math.min(30, Math.round(km / 120));
 }
 function claimCampaign(cl) {
   G.gold = Math.max(0, G.gold - CLAIM_COST);
   G.support = Math.min(100, G.support + CLAIM_GAIN);
-  return "The case for " + cl.name + " is made in the papers and the markets (-" +
-    CLAIM_COST + " money, +" + CLAIM_GAIN + " support).";
+  return (
+    "The case for " +
+    cl.name +
+    " is made in the papers and the markets (-" +
+    CLAIM_COST +
+    " money, +" +
+    CLAIM_GAIN +
+    " support)."
+  );
 }
 // Pressing below the threshold is allowed, with named costs (Irvan, 4 Dec). The strength
 // check decides the outcome: met, the site is held and the spent strength is gone; short,
@@ -56,49 +68,97 @@ function claimPress(cl) {
     G.unrest = Math.min(100, G.unrest + CLAIM_LOW_UNREST);
     G.happy = Math.max(0, G.happy - CLAIM_LOW_HAPPY);
     G.drift = Math.min(100, G.drift + CLAIM_LOW_DRIFT);
-    msg = "The people are not convinced: unrest rises (+" + CLAIM_LOW_UNREST +
-      "), happiness falls (-" + CLAIM_LOW_HAPPY + "), and the course bends. ";
+    msg =
+      "The people are not convinced: unrest rises (+" +
+      CLAIM_LOW_UNREST +
+      "), happiness falls (-" +
+      CLAIM_LOW_HAPPY +
+      "), and the course bends. ";
   }
   const hold = claimHold(cl);
   if (G.str >= hold) {
     G.str -= hold;
-    G.cities.push({hex: cl.hex, name: cl.name, pop: startPop(cl.hex)});
+    G.cities.push({ hex: cl.hex, name: cl.name, pop: startPop(cl.hex) });
     fogTown(cl.hex);
-    G.fear = (G.fear || 0) + 1; G.greed = (G.greed || 0) + 1;
-    return msg + cl.name + " is held: the site joins the realm's towns (-" + hold +
-      " strength, +1 town).";
+    G.fear = (G.fear || 0) + 1;
+    G.greed = (G.greed || 0) + 1;
+    return (
+      msg +
+      cl.name +
+      " is held: the site joins the realm's towns (-" +
+      hold +
+      " strength, +1 town)."
+    );
   }
   G.support = Math.max(0, G.support - CLAIM_STALL_SUP);
   G.unrest = Math.min(100, G.unrest + CLAIM_STALL_UNREST);
-  return msg + "The press on " + cl.name + " stalls: the strength is not there (-" +
-    CLAIM_STALL_SUP + " support, +" + CLAIM_STALL_UNREST + " unrest).";
+  return (
+    msg +
+    "The press on " +
+    cl.name +
+    " stalls: the strength is not there (-" +
+    CLAIM_STALL_SUP +
+    " support, +" +
+    CLAIM_STALL_UNREST +
+    " unrest)."
+  );
 }
 // Justification events: documented ties retold, raising support for free.
 const CLAIM_JUST_YEARS = [1958, 1979, 2001, 2019];
 for (let ji = 0; ji < CLAIM_JUST_YEARS.length; ji++) {
-  MODERN_CARDS.push(
-    {id: "just" + ji, era: "modern", y: CLAIM_JUST_YEARS[ji], w: 60,
-     text: () => "The old records name the realm's ties across the archipelago, and the " +
-  "school texts retell them. The case for the claims finds a hearing.",
-     opts: [
-      {label: "Let the telling spread (+" + CLAIM_JUST + " support)", run: () => {
-  G.support = Math.min(100, G.support + CLAIM_JUST);
-  return "The telling spreads (+" + CLAIM_JUST + " support)."; }},
-      {label: "Keep the records in the archive (+1 happy)", run: () => {
-  G.happy = Math.min(100, G.happy + 1);
-  return "The records stay in the archive (+1 happy)."; }}]});
+  MODERN_CARDS.push({
+    id: "just" + ji,
+    era: "modern",
+    y: CLAIM_JUST_YEARS[ji],
+    w: 60,
+    text: () =>
+      "The old records name the realm's ties across the archipelago, and the " +
+      "school texts retell them. The case for the claims finds a hearing.",
+    opts: [
+      {
+        label: "Let the telling spread (+" + CLAIM_JUST + " support)",
+        run: () => {
+          G.support = Math.min(100, G.support + CLAIM_JUST);
+          return "The telling spreads (+" + CLAIM_JUST + " support).";
+        },
+      },
+      {
+        label: "Keep the records in the archive (+1 happy)",
+        run: () => {
+          G.happy = Math.min(100, G.happy + 1);
+          return "The records stay in the archive (+1 happy).";
+        },
+      },
+    ],
+  });
 }
 const CLAIM_JUST_FIC = [2041, 2068, 2093];
 for (let ji = 0; ji < CLAIM_JUST_FIC.length; ji++) {
-  MODERN_CARDS.push(
-    {id: "justf" + ji, era: "modern", y: CLAIM_JUST_FIC[ji], w: 60,
-     text: () => ficYear(G.t) + " The archives are opened again, and the old ties of the " +
-  "archipelago are retold for a new generation." + FIC_END,
-     opts: [
-      {label: "Let the telling spread (+" + CLAIM_JUST + " support)", run: () => {
-  G.support = Math.min(100, G.support + CLAIM_JUST);
-  return "The telling spreads (+" + CLAIM_JUST + " support)."; }},
-      {label: "Keep the records in the archive (+1 happy)", run: () => {
-  G.happy = Math.min(100, G.happy + 1);
-  return "The records stay in the archive (+1 happy)."; }}]});
+  MODERN_CARDS.push({
+    id: "justf" + ji,
+    era: "modern",
+    y: CLAIM_JUST_FIC[ji],
+    w: 60,
+    text: () =>
+      ficYear(G.t) +
+      " The archives are opened again, and the old ties of the " +
+      "archipelago are retold for a new generation." +
+      FIC_END,
+    opts: [
+      {
+        label: "Let the telling spread (+" + CLAIM_JUST + " support)",
+        run: () => {
+          G.support = Math.min(100, G.support + CLAIM_JUST);
+          return "The telling spreads (+" + CLAIM_JUST + " support).";
+        },
+      },
+      {
+        label: "Keep the records in the archive (+1 happy)",
+        run: () => {
+          G.happy = Math.min(100, G.happy + 1);
+          return "The records stay in the archive (+1 happy).";
+        },
+      },
+    ],
+  });
 }

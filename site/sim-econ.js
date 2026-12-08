@@ -7,20 +7,33 @@ const DENSE_FOOD = 0.05;
 // population band (bottom, middle, top third). The exact fraction is kept in c.pop; only the
 // display rounds up (fmtPop). Realm-level population is not scaled.
 const START_POP_BAND = [0.8, 1, 1.25];
-function startPop(hex) { return hex != null ? START_POP_BAND[WR.reg(hex)[0]] : 1; }
-function denseFood(c) { return c.hex != null && WR.reg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1; }
+function startPop(hex) {
+  return hex != null ? START_POP_BAND[WR.reg(hex)[0]] : 1;
+}
+function denseFood(c) {
+  return c.hex != null && WR.reg(c.hex)[1] === 2 ? 1 + DENSE_FOOD : 1;
+}
 // Rule 3 (design setting): a settlement's money follows its regency's money, 0.7 to 1.3 of the
 // base by rank (M digit 0-6), mean about 1.0. Before 1950 the scale is an estimate.
 // Rule 4 (design setting): a regency holds 1 settlement plus 1 per 5,000 km2 of its area (A digit,
 // 0-9; since v1.3.62 the area is the Kemendagri 2025 figure, see tools/build_hexreg.js). A new expedition into a regency at its limit is not available, with that plain reason.
 function landFull(target) {
-  const h = KINGDOMS[G.k].sites[target]; if (typeof h !== "number") return null;
-  const rid = WR.rid(h); if (rid < 0) return null;
+  const h = KINGDOMS[G.k].sites[target];
+  if (typeof h !== "number") return null;
+  const rid = WR.rid(h);
+  if (rid < 0) return null;
   const cap = 1 + WR.reg(h)[3];
-  const n = G.cities.filter(c => c.hex != null && WR.rid(c.hex) === rid).length +
-    G.units.filter(u => u.hex != null && typeof KINGDOMS[G.k].sites[u.target] === "number" &&
-      WR.rid(KINGDOMS[G.k].sites[u.target]) === rid).length;
-  return n >= cap ? "Not available: this regency's land is full (" + n + " of " + cap + " settlements)" : null;
+  const n =
+    G.cities.filter((c) => c.hex != null && WR.rid(c.hex) === rid).length +
+    G.units.filter(
+      (u) =>
+        u.hex != null &&
+        typeof KINGDOMS[G.k].sites[u.target] === "number" &&
+        WR.rid(KINGDOMS[G.k].sites[u.target]) === rid,
+    ).length;
+  return n >= cap
+    ? "Not available: this regency's land is full (" + n + " of " + cap + " settlements)"
+    : null;
 }
 // Rules 7 to 9 (design settings of 6 Dec 2026, labeled on Details): the BPS province figures set a
 // settlement's yield by its province (square-root score 0 to 1, see data-yieldprov.js). Food: crop
@@ -28,44 +41,71 @@ function landFull(target) {
 // Production: manufacturing jobs, modern and fictional eras only, same size; 28 provinces without a
 // figure get the median of the top 10. Science: colleges, modern and fictional eras, a small tech
 // drip of 0.05 per settlement per turn at the top score (see sciDrip).
-const YP_SIZE = 0.2, YP_SCI = 0.05;
-function ypMult(c, i) { const q = c.hex == null ? null : hexYP(c.hex); return q ? 1 + YP_SIZE * (q[i] - YP_MEAN[i]) : 1; }
-function sciDrip() { if (G.era !== "modern") return 0; let t = 0;
-  for (const c of G.cities) { const q = c.hex == null ? null : hexYP(c.hex); if (q) t += YP_SCI * q[2]; } return t; }
-function ypSummary() { const hx = G.cities.filter(c => c.hex != null && hexYP(c.hex));
-  if (!hx.length) return null; const m = i => hx.reduce((a, c) => a + ypMult(c, i), 0) / hx.length;
-  return {food: m(0), prod: G.era === "modern" ? m(1) : 1, tech: sciDrip(), n: hx.length}; }
-function moneyRatio(c) { return c.hex == null ? 1 : 0.7 + 0.6 * WR.reg(c.hex)[2] / 6; }
+const YP_SIZE = 0.2,
+  YP_SCI = 0.05;
+function ypMult(c, i) {
+  const q = c.hex == null ? null : hexYP(c.hex);
+  return q ? 1 + YP_SIZE * (q[i] - YP_MEAN[i]) : 1;
+}
+function sciDrip() {
+  if (G.era !== "modern") return 0;
+  let t = 0;
+  for (const c of G.cities) {
+    const q = c.hex == null ? null : hexYP(c.hex);
+    if (q) t += YP_SCI * q[2];
+  }
+  return t;
+}
+function ypSummary() {
+  const hx = G.cities.filter((c) => c.hex != null && hexYP(c.hex));
+  if (!hx.length) return null;
+  const m = (i) => hx.reduce((a, c) => a + ypMult(c, i), 0) / hx.length;
+  return { food: m(0), prod: G.era === "modern" ? m(1) : 1, tech: sciDrip(), n: hx.length };
+}
+function moneyRatio(c) {
+  return c.hex == null ? 1 : 0.7 + (0.6 * WR.reg(c.hex)[2]) / 6;
+}
 // Rebalance decided by Irvan, 7 Dec 2026 (Kaji bendang/rebalance-proposal): +2 money (coast +1,
 // fish +1) on edge hexes, +1 production on the 19 ore hexes (USGS MRDS producer sites, snapped to
 // the nearest hex). Money and production only, no class or capacity change. No per-realm rates.
-const ORE_HEX = new Set([32, 583, 587, 606, 630, 930, 1143, 1151, 1218, 1231, 1336, 1397, 2009,
-  2160, 2192, 2900, 3047, 3086, 3922]);
+const ORE_HEX = new Set([
+  32, 583, 587, 606, 630, 930, 1143, 1151, 1218, 1231, 1336, 1397, 2009, 2160, 2192, 2900, 3047,
+  3086, 3922,
+]);
 function cityYield(c) {
   const b = TYIELD[cityCls(c)];
   if (c.cls || c.hex == null) return b;
   hexGrid();
-  const m = HEDGE[c.hex] ? 2 : 0, p = ORE_HEX.has(c.hex) ? 1 : 0;
+  const m = HEDGE[c.hex] ? 2 : 0,
+    p = ORE_HEX.has(c.hex) ? 1 : 0;
   return m || p ? [b[0], b[1] + p, b[2] + m] : b;
 }
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
-    if (c.hex == null) { y[2] += 2; continue; }
+    if (c.hex == null) {
+      y[2] += 2;
+      continue;
+    }
     const b = cityYield(c);
     y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0);
-    y[1] += (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1); y[2] += (b[2] + 1) * moneyRatio(c);
+    y[1] += (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1);
+    y[2] += (b[2] + 1) * moneyRatio(c);
   }
-  if (G.ant && G.ant.st === "station" && G.t >= G.ant.t0) y[2] += 1;   // Antarctic coast tile
-  y[1] += industrialCount() * 2;   // Industrial estates, per settlement
-  y[0] += G.builds.granary * 2; y[2] += G.builds.market * 2;
+  if (G.ant && G.ant.st === "station" && G.t >= G.ant.t0) y[2] += 1; // Antarctic coast tile
+  y[1] += industrialCount() * 2; // Industrial estates, per settlement
+  y[0] += G.builds.granary * 2;
+  y[2] += G.builds.market * 2;
   for (const bo of G.boons) {
     if (bo === "Terraced fields") y[0] += 2;
-    else if ((bo === "Irrigated rice fields" ||
-  bo === "Irrigated rice fields")) { y[0] += 1;
-  y[1] += 1; }
-    else if (bo === "Harbor dues") y[2] += 2;
-    else if (bo === "Merdeka") { y[0] += 1; y[2] += 2; }
+    else if (bo === "Irrigated rice fields" || bo === "Irrigated rice fields") {
+      y[0] += 1;
+      y[1] += 1;
+    } else if (bo === "Harbor dues") y[2] += 2;
+    else if (bo === "Merdeka") {
+      y[0] += 1;
+      y[2] += 2;
+    }
   }
   return y;
 }
@@ -75,138 +115,228 @@ function capOf(c) {
   let cap = CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
   cap *= eraPop(c) * depopNow();
   if (G.fic && G.t >= DEPOP_FROM && c.peak) cap = Math.min(cap, fertilityCap(c));
-  for (const bo of G.boons) { if (bo === "Terraced fields") cap += 4;
-  else if (bo === "Irrigated rice fields") cap += 6;
+  for (const bo of G.boons) {
+    if (bo === "Terraced fields") cap += 4;
+    else if (bo === "Irrigated rice fields") cap += 6;
   }
   return cap;
 }
-function eatNow() { const pop = G.cities.reduce((a,
-   c) => a + c.pop, 0); return 0.35 * pop + (G.era === "early" ? 0.1 * pop : 0); }
+function eatNow() {
+  const pop = G.cities.reduce((a, c) => a + c.pop, 0);
+  return 0.35 * pop + (G.era === "early" ? 0.1 * pop : 0);
+}
 // Economy sinks (design settings, unverified): settlement upkeep, expedition provisions, war
 // costs, colonial tribute.
 function sinksNow() {
   const pop = G.cities.reduce((a, c) => a + c.pop, 0);
-  const up = (G.era === "early" ?
-  UPKEEP_EARLY : 0.2) * pop + (G.exp ?
-  0.5 : 0) + (G.era === "war" ?
-  2 + 0.5 * G.cities.length : 0);
-  const tribute = G.era === "colonial" ? yields()[2] * 0.2 * (G.pressure || 0) / 100 : 0;
-  return {up: up, tribute: tribute};
+  const up =
+    (G.era === "early" ? UPKEEP_EARLY : 0.2) * pop +
+    (G.exp ? 0.5 : 0) +
+    (G.era === "war" ? 2 + 0.5 * G.cities.length : 0);
+  const tribute = G.era === "colonial" ? (yields()[2] * 0.2 * (G.pressure || 0)) / 100 : 0;
+  return { up: up, tribute: tribute };
 }
 // Before the modern era the budget is fixed (a design setting, labeled on Details): no document
 // gives early realms a spending split.
 // Colonial resource cards, once per colonial phase (design-setting numbers, labeled on Details;
 // policies from the sources on Details).
 const CCARDS = [
-  [1602, "c1602", "deliver", "1602: the Dutch East India Company is chartered and claims " +
-  "the right to buy the realm's produce on its own terms. The " +
-  "court must decide how much goes to the company's ships.",
-   ["java", "maluku", "sumatra", "sulawesi"]],
-  [1830, "c1830", "deliver", "1830: the Cultivation System asks the villages to grow " +
-  "export crops or give labor for the colonial treasury. The " +
-  "court must decide how much of the harvest goes to the " +
-  "colonial order.", ["java"]],
-  [1901, "c1901", "schools", "1901: the Dutch queen's speech names irrigation, education " +
-  "and emigration as the colony's duties. The court must " +
-  "decide whether to press for them."]
+  [
+    1602,
+    "c1602",
+    "deliver",
+    "1602: the Dutch East India Company is chartered and claims " +
+      "the right to buy the realm's produce on its own terms. The " +
+      "court must decide how much goes to the company's ships.",
+    ["java", "maluku", "sumatra", "sulawesi"],
+  ],
+  [
+    1830,
+    "c1830",
+    "deliver",
+    "1830: the Cultivation System asks the villages to grow " +
+      "export crops or give labor for the colonial treasury. The " +
+      "court must decide how much of the harvest goes to the " +
+      "colonial order.",
+    ["java"],
+  ],
+  [
+    1901,
+    "c1901",
+    "schools",
+    "1901: the Dutch queen's speech names irrigation, education " +
+      "and emigration as the colony's duties. The court must " +
+      "decide whether to press for them.",
+  ],
 ];
 function colonialCard(kind) {
-  if (kind === "deliver") return {
-    text: null, opts: [
-      ["Encourage the deliveries", () => { G.gold += 8; G.unrest = Math.min(100,
-   (G.unrest || 0) + 2); return "The deliveries go out (+8 money); unrest rises (+2)."; }],
-      ["Hold back part of the harvest", () => { G.food += 4; G.gold = Math.max(0,
-   G.gold - 3); return "Part of the harvest stays home (+4 food); the court's " +
-  "income falls (-3 money)."; }]]};
-  if (kind === "food") return {
-    text: "The villages ask whether the fields should feed the villages or the ships.", opts: [
-      ["Encourage the village fields", () => { G.food += 6; G.gold = Math.max(0,
-   G.gold - 4); return "The village fields come first (+6 food); the court's income " +
-  "falls (-4 money)."; }],
-      ["Favor the export fields", () => { G.gold += 6; G.food = Math.max(0,
-   G.food - 3); return "The export fields come first (+6 money); the stores run " +
-  "thinner (-3 food)."; }]]};
+  if (kind === "deliver")
+    return {
+      text: null,
+      opts: [
+        [
+          "Encourage the deliveries",
+          () => {
+            G.gold += 8;
+            G.unrest = Math.min(100, (G.unrest || 0) + 2);
+            return "The deliveries go out (+8 money); unrest rises (+2).";
+          },
+        ],
+        [
+          "Hold back part of the harvest",
+          () => {
+            G.food += 4;
+            G.gold = Math.max(0, G.gold - 3);
+            return (
+              "Part of the harvest stays home (+4 food); the court's " + "income falls (-3 money)."
+            );
+          },
+        ],
+      ],
+    };
+  if (kind === "food")
+    return {
+      text: "The villages ask whether the fields should feed the villages or the ships.",
+      opts: [
+        [
+          "Encourage the village fields",
+          () => {
+            G.food += 6;
+            G.gold = Math.max(0, G.gold - 4);
+            return (
+              "The village fields come first (+6 food); the court's income " + "falls (-4 money)."
+            );
+          },
+        ],
+        [
+          "Favor the export fields",
+          () => {
+            G.gold += 6;
+            G.food = Math.max(0, G.food - 3);
+            return (
+              "The export fields come first (+6 money); the stores run " + "thinner (-3 food)."
+            );
+          },
+        ],
+      ],
+    };
   return {
-    text: null, opts: [
-      ["Encourage the schools and irrigation",
-   () => { G.tech += 6; G.happy = Math.min(100,
-   G.happy + 2); G.gold = Math.max(0, G.gold - 8);
-  return "Schools and canals are built (+6 tech, +2 happy); the cost " +
-  "falls on the treasury (-8 money)."; }],
-      ["Leave it to the colonial office",
-   () => { G.gold += 4; G.happy = Math.max(0,
-   G.happy - 1); return "The colonial office decides (+4 money); the towns feel left " +
-  "out (-1 happy)."; }]]};
+    text: null,
+    opts: [
+      [
+        "Encourage the schools and irrigation",
+        () => {
+          G.tech += 6;
+          G.happy = Math.min(100, G.happy + 2);
+          G.gold = Math.max(0, G.gold - 8);
+          return (
+            "Schools and canals are built (+6 tech, +2 happy); the cost " +
+            "falls on the treasury (-8 money)."
+          );
+        },
+      ],
+      [
+        "Leave it to the colonial office",
+        () => {
+          G.gold += 4;
+          G.happy = Math.max(0, G.happy - 1);
+          return "The colonial office decides (+4 money); the towns feel left " + "out (-1 happy).";
+        },
+      ],
+    ],
+  };
 }
 // Modern budget moments: the split is set only at these regime boundaries, then fixed until the
 // next (design setting, labeled on Details).
 const BMOMENTS = [
-  [dateT(1950, 8, 17), "b1950",
-  "17 August 1950: the federal states dissolve into the " +
-  "unitary Republic. The young state must decide what to put " +
-  "first."],
-  [dateT(1959, 7, 5), "b1959",
-  "5 July 1959: President Sukarno issues a decree returning to " +
-  "the 1945 constitution and begins what he calls Guided " +
-  "Democracy. The state sets its priorities again."],
-  [dateT(1966, 3, 11), "b1966",
-  "11 March 1966: President Sukarno signs the Order of " +
-  "Eleventh March, Supersemar, authorizing General Suharto to " +
-  "take the measures needed to restore order. The New Order " +
-  "takes its start from it. Historians debate the " +
-  "circumstances, and the document survives in more than one " +
-  "version. Some writers, Peter Dale Scott among them, argue " +
-  "that Washington had a hand in the events of those years. " +
-  "Historians dispute this. The state sets its priorities " +
-  "again."],
-  [dateT(1998, 5, 21), "b1998",
-  "21 May 1998: President Suharto resigns after weeks of " +
-  "student protests and an economic crisis. The Reformasi era " +
-  "begins, and the state sets its priorities again."]
+  [
+    dateT(1950, 8, 17),
+    "b1950",
+    "17 August 1950: the federal states dissolve into the " +
+      "unitary Republic. The young state must decide what to put " +
+      "first.",
+  ],
+  [
+    dateT(1959, 7, 5),
+    "b1959",
+    "5 July 1959: President Sukarno issues a decree returning to " +
+      "the 1945 constitution and begins what he calls Guided " +
+      "Democracy. The state sets its priorities again.",
+  ],
+  [
+    dateT(1966, 3, 11),
+    "b1966",
+    "11 March 1966: President Sukarno signs the Order of " +
+      "Eleventh March, Supersemar, authorizing General Suharto to " +
+      "take the measures needed to restore order. The New Order " +
+      "takes its start from it. Historians debate the " +
+      "circumstances, and the document survives in more than one " +
+      "version. Some writers, Peter Dale Scott among them, argue " +
+      "that Washington had a hand in the events of those years. " +
+      "Historians dispute this. The state sets its priorities " +
+      "again.",
+  ],
+  [
+    dateT(1998, 5, 21),
+    "b1998",
+    "21 May 1998: President Suharto resigns after weeks of " +
+      "student protests and an economic crisis. The Reformasi era " +
+      "begins, and the state sets its priorities again.",
+  ],
 ];
-const FIXED_BUDGET = {pros: 30, mil: 20, sci: 20, keep: 30};
+const FIXED_BUDGET = { pros: 30, mil: 20, sci: 20, keep: 30 };
 function budgetNow() {
   if (G.era !== "modern") return FIXED_BUDGET;
-  if (!G.budgetM) { G.budget = Object.assign({}, FIXED_BUDGET); G.budgetM = true; }
+  if (!G.budgetM) {
+    G.budget = Object.assign({}, FIXED_BUDGET);
+    G.budgetM = true;
+  }
   return G.budget;
 }
 const BUDGET_HIST = {
-  "Srivijaya": {pros: 30, mil: 30, sci: 20, keep: 20},
-  "Medang": {pros: 45, mil: 15, sci: 15, keep: 25},
-  "Majapahit": {pros: 30, mil: 35, sci: 10, keep: 25},
-  "Bali": {pros: 50, mil: 10, sci: 15, keep: 25},
-  "Gowa": {pros: 30, mil: 35, sci: 10, keep: 25},
-  "Ternate & Tidore": {pros: 30, mil: 25, sci: 5, keep: 40},
-  "Kutai": {pros: 35, mil: 15, sci: 20, keep: 30},
-  "Raja Ampat": {pros: 40, mil: 15, sci: 5, keep: 40},
-  "Pasai": {pros: 35, mil: 20, sci: 25, keep: 20},
+  Srivijaya: { pros: 30, mil: 30, sci: 20, keep: 20 },
+  Medang: { pros: 45, mil: 15, sci: 15, keep: 25 },
+  Majapahit: { pros: 30, mil: 35, sci: 10, keep: 25 },
+  Bali: { pros: 50, mil: 10, sci: 15, keep: 25 },
+  Gowa: { pros: 30, mil: 35, sci: 10, keep: 25 },
+  "Ternate & Tidore": { pros: 30, mil: 25, sci: 5, keep: 40 },
+  Kutai: { pros: 35, mil: 15, sci: 20, keep: 30 },
+  "Raja Ampat": { pros: 40, mil: 15, sci: 5, keep: 40 },
+  Pasai: { pros: 35, mil: 20, sci: 25, keep: 20 },
   // Inferred from each realm's documented character, not sourced (Details says so):
-  "Pajajaran": {pros: 40, mil: 25, sci: 10, keep: 25},
-  "Aceh": {pros: 30, mil: 35, sci: 15, keep: 20},
-  "Singhasari": {pros: 25, mil: 35, sci: 15, keep: 25},
-  "Demak": {pros: 30, mil: 30, sci: 15, keep: 25},
-  "Pajang": {pros: 45, mil: 15, sci: 15, keep: 25},
-  "Mataram Sultanate": {pros: 30, mil: 35, sci: 20, keep: 15},
-  colonial: {pros: 40, mil: 10, sci: 20, keep: 30}
+  Pajajaran: { pros: 40, mil: 25, sci: 10, keep: 25 },
+  Aceh: { pros: 30, mil: 35, sci: 15, keep: 20 },
+  Singhasari: { pros: 25, mil: 35, sci: 15, keep: 25 },
+  Demak: { pros: 30, mil: 30, sci: 15, keep: 25 },
+  Pajang: { pros: 45, mil: 15, sci: 15, keep: 25 },
+  "Mataram Sultanate": { pros: 30, mil: 35, sci: 20, keep: 15 },
+  colonial: { pros: 40, mil: 10, sci: 20, keep: 30 },
 };
 // The documented split for a realm (gold strip on the budget bar; sources on Details). Only
 // realms with a documented emphasis have one.
-function budgetDoc() { return BUDGET_HIST[KINGDOMS[G.k].name] || null; }
+function budgetDoc() {
+  return BUDGET_HIST[KINGDOMS[G.k].name] || null;
+}
 // Modern-era punishment for leaving it (design setting, labeled on Details): -2 happiness per
 // turn for every 20 points the split sits away from the documented one, at most -10. Points
 // away = points that would have to move to reach the documented split (0 to 100).
-const BUDGET_PEN = {per: 2, step: 20, cap: 10};
+const BUDGET_PEN = { per: 2, step: 20, cap: 10 };
 function budgetAway(B, T) {
-  return (Math.abs(B.pros - T.pros) + Math.abs(B.mil - T.mil) + Math.abs(B.sci - T.sci) +
-   Math.abs(B.keep - T.keep)) / 2;
+  return (
+    (Math.abs(B.pros - T.pros) +
+      Math.abs(B.mil - T.mil) +
+      Math.abs(B.sci - T.sci) +
+      Math.abs(B.keep - T.keep)) /
+    2
+  );
 }
 function budgetPenalty() {
   if (G.era !== "modern" || !G.budgetSet) return 0;
   const T = budgetDoc();
   if (!T) return 0;
-  return Math.min(BUDGET_PEN.cap, budgetAway(G.budget, T) / BUDGET_PEN.step * BUDGET_PEN.per);
+  return Math.min(BUDGET_PEN.cap, (budgetAway(G.budget, T) / BUDGET_PEN.step) * BUDGET_PEN.per);
 }
-const BUDGET_NAMES = {pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept"};
+const BUDGET_NAMES = { pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept" };
 // Budget shifts are off: nothing moves the budget by itself, so there is no random draw here.
 function budgetShift() {
   return "";
