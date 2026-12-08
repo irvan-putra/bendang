@@ -1,35 +1,81 @@
 // bendang rules core: world data, realm: Srivijaya. Pure move, no behavior change.
-KINGDOMS.push({name: "Srivijaya", region: "sumatra",
-  year: 671, hex: 978, cap: "Palembang",
-  color: "#7d5b06", note: "maritime kingdom, Sumatra",
-  end: {y: 1377, text: "Srivijaya's long decline closes. Since the Chola raid of " +
-"1025 the thalassocracy faded as Melayu and the Javanese " +
-"ports rose; in 1377 Majapahit sacks Palembang, and the " +
-"strait trade passes to new harbors."},
-  succ: [{y: 1377, name: "Majapahit", text:
-"Palembang passes under Majapahit; the line of rulers " +
-"carries on under Majapahit's name."}],
+KINGDOMS.push({
+  name: "Srivijaya",
+  region: "sumatra",
+  year: 671,
+  hex: 978,
+  cap: "Palembang",
+  color: "#7d5b06",
+  note: "maritime kingdom, Sumatra",
+  end: {
+    y: 1377,
+    text:
+      "Srivijaya's long decline closes. Since the Chola raid of " +
+      "1025 the thalassocracy faded as Melayu and the Javanese " +
+      "ports rose; in 1377 Majapahit sacks Palembang, and the " +
+      "strait trade passes to new harbors.",
+  },
+  succ: [
+    {
+      y: 1377,
+      name: "Majapahit",
+      text:
+        "Palembang passes under Majapahit; the line of rulers " +
+        "carries on under Majapahit's name.",
+    },
+  ],
   notes: [
-   [dateT(960, 9, 29), "29 Sep 960: a Srivijayan embassy brings tribute to the new " +
-"Song court, the first of a run of missions the Chinese " +
-"records list down to 1095."],
-   [dateT(1003, 10, 1), "1 Oct 1003: King Chulamanivarmadeva's embassy at the Song " +
-"court asks a name and bells for the temple the realm built " +
-"for the emperor's long life."],
-   [dateT(1005, 1, 1), "1005: the Chola king Rajaraja I grants the village of " +
-"Anaimangalam to the Buddhist monastery at Nagapattinam " +
-"built by the Sailendra king of Srivijaya (the Larger Leiden " +
-"plates)."],
-   [dateT(1017, 5, 10), "10 May 1017: King Haji Samudrabhumi, king of Sumatra in the " +
-"Chinese record, sends an embassy to the Song court."],
-   [dateT(1025, 1, 1), "1025: the Chola king Rajendra I's fleet raids Srivijaya's " +
-"ports, from Palembang to Kedah, and carries off King " +
-"Sangrama Vijayatunggavarman (the Thanjavur inscriptions)."]],
-  cities: ["Palembang", "Bangka", "Melayu",
-  "Kedah", "Chaiya", "Tambralinga", "Barus",
-  "Muara Takus", "Kota Cina"],
-  sites: {"Palembang": 978, "Melayu": 825,
-  "Barus": 212, "Muara Takus": 381, "Kota Cina": 179,
-  "Bangka": 1106, Kedah: [100.45, 6.12],
-  Chaiya: [99.18, 9.39], Tambralinga: [99.97,
-  8.43]}});
+    [
+      dateT(960, 9, 29),
+      "29 Sep 960: a Srivijayan embassy brings tribute to the new " +
+        "Song court, the first of a run of missions the Chinese " +
+        "records list down to 1095.",
+    ],
+    [
+      dateT(1003, 10, 1),
+      "1 Oct 1003: King Chulamanivarmadeva's embassy at the Song " +
+        "court asks a name and bells for the temple the realm built " +
+        "for the emperor's long life.",
+    ],
+    [
+      dateT(1005, 1, 1),
+      "1005: the Chola king Rajaraja I grants the village of " +
+        "Anaimangalam to the Buddhist monastery at Nagapattinam " +
+        "built by the Sailendra king of Srivijaya (the Larger Leiden " +
+        "plates).",
+    ],
+    [
+      dateT(1017, 5, 10),
+      "10 May 1017: King Haji Samudrabhumi, king of Sumatra in the " +
+        "Chinese record, sends an embassy to the Song court.",
+    ],
+    [
+      dateT(1025, 1, 1),
+      "1025: the Chola king Rajendra I's fleet raids Srivijaya's " +
+        "ports, from Palembang to Kedah, and carries off King " +
+        "Sangrama Vijayatunggavarman (the Thanjavur inscriptions).",
+    ],
+  ],
+  cities: [
+    "Palembang",
+    "Bangka",
+    "Melayu",
+    "Kedah",
+    "Chaiya",
+    "Tambralinga",
+    "Barus",
+    "Muara Takus",
+    "Kota Cina",
+  ],
+  sites: {
+    Palembang: 978,
+    Melayu: 825,
+    Barus: 212,
+    "Muara Takus": 381,
+    "Kota Cina": 179,
+    Bangka: 1106,
+    Kedah: [100.45, 6.12],
+    Chaiya: [99.18, 9.39],
+    Tambralinga: [99.97, 8.43],
+  },
+});

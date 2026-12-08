@@ -1,17 +1,35 @@
 // bendang rules core: world data, realm: Mataram Sultanate. Pure move, no behavior change.
-KINGDOMS.push({name: "Mataram Sultanate", nostart: true,
-  region: "java", year: 1586, hex: 1422,
-  cap: "Kota Gede", color: "#7b1fa2", note:
-"The Islamic Mataram Sultanate, 1584 to 1755. Not the older " +
-"Mataram of Medang.",
-  end: {y: 1755, text: "13 Feb 1755: the Treaty of Giyanti divides the Mataram " +
-"Sultanate into the Surakarta Sunanate and the Yogyakarta " +
-"Sultanate, with Pangeran Mangkubumi recognized as the " +
-"Sultan of Yogyakarta."},
-  succ: [{y: 1755, name: "Surakarta and Yogyakarta",
-  text: "The line of rulers carries on as Surakarta and Yogyakarta."}],
+KINGDOMS.push({
+  name: "Mataram Sultanate",
+  nostart: true,
+  region: "java",
+  year: 1586,
+  hex: 1422,
+  cap: "Kota Gede",
+  color: "#7b1fa2",
+  note: "The Islamic Mataram Sultanate, 1584 to 1755. Not the older " + "Mataram of Medang.",
+  end: {
+    y: 1755,
+    text:
+      "13 Feb 1755: the Treaty of Giyanti divides the Mataram " +
+      "Sultanate into the Surakarta Sunanate and the Yogyakarta " +
+      "Sultanate, with Pangeran Mangkubumi recognized as the " +
+      "Sultan of Yogyakarta.",
+  },
+  succ: [
+    {
+      y: 1755,
+      name: "Surakarta and Yogyakarta",
+      text: "The line of rulers carries on as Surakarta and Yogyakarta.",
+    },
+  ],
   notes: [
-   [dateT(1613, 1, 1), "1613 to 1645: the reign of Sultan Agung, when the Mataram " +
-"Sultanate reaches its greatest extent."]],
+    [
+      dateT(1613, 1, 1),
+      "1613 to 1645: the reign of Sultan Agung, when the Mataram " +
+        "Sultanate reaches its greatest extent.",
+    ],
+  ],
   cities: ["Kota Gede"],
-  sites: {"Kota Gede": 1422}});
+  sites: { "Kota Gede": 1422 },
+});

@@ -1,5 +1,6 @@
 // bendang rules core: world data, terrain classes per hex. Pure move, no behavior change.
-const TERRAIN = "cccccbccccbbcccbcccckbbbccccbbcccccbbcccckbbbbccccbbbbbcccbbaabbcbbbbbab" +
+const TERRAIN =
+  "cccccbccccbbcccbcccckbbbccccbbcccccbbcccckbbbbccccbbbbbcccbbaabbcbbbbbab" +
   "cccbbbbabccccccbbbaaabcccccccbbbaaabcccccccbbabbbccccccecccbbbbccccccjcc" +
   "ccbbcbccckjccccbbbbcccccbbbbbbcccccccbbbbbbccgccbbbbbbckcccccbbbbbbbcccc" +
   "cccccccbbbbbbbcccccccccccbbbbbbbccccccccccbbbbbcbcbbcccccccccbccbbbbccec" +
