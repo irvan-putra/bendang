@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.220</b> (8 Dec 2026). Accessibility fixes from a Lighthouse run on the start page
+          (score 0.95 to 1.00): the two muted grays are darkened a step (#7d877f to #66706a and
+          #6b756f to #646e68, both now over the 4.5:1 contrast rule; the look is nearly identical)
+          and the Sound button's accessible name now starts with its visible text ("Sound on" or
+          "Sound off"). Performance measured 0.29 on the simulated phone: the weight is the map data
+          scripts, listed for a decision.
+        </li>
+        <li>
           <b>v1.3.219</b> (8 Dec 2026). Headless core matches the page again. The parity check (same
           seeded games in real Chrome and in Node) had been failing on all six scenarios: the page
           stamps the save format number into the game state when a game starts (the action bar's

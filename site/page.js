@@ -2610,7 +2610,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.219";
+const VERSION = "v1.3.220";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3628,6 +3628,8 @@ document.getElementById("zend").addEventListener("click", endGame);
   const zf = document.getElementById("zfeel");
   const paint = () => {
     zf.textContent = feel.isOn() ? "Sound on" : "Sound off";
+    // the accessible name starts with the visible text (the button's label is the state itself)
+    zf.setAttribute("aria-label", zf.textContent + ", the soft sounds and vibration");
   };
   zf.addEventListener("click", () => {
     feel.set(!feel.isOn());
