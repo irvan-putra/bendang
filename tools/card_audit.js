@@ -36,7 +36,9 @@ function setup(realm, era, t) {
   const i = run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm || "Srivijaya") + ")");
   run("startGame(" + (i < 0 ? 0 : i) + ")");
   run(
-    "G.mH = 5; G.mO = 5; G.mD = 5; G.fear = 5; G.greed = 5; G.marks = 5; G.gold = 300; G.food = 300; G.prod = 100; G.happy = 50; G.str = 50; G.tech = 50; " +
+    "G.mH = 5; G.mO = 5; G.mD = 5; G.fear = 5; G.greed = 5; G.marks " +
+      "= 5; G.gold = 300; G.food = 300; G.prod = 100; G.happy = 50; " +
+      "G.str = 50; G.tech = 50; " +
       "G.era = " +
       JSON.stringify(era) +
       "; G.t = " +

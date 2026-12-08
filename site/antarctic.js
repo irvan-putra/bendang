@@ -1,6 +1,8 @@
-// Antarctic station (Irvan's decisions, 7 Dec 2026; Kaji bendang/rebalance-proposal, #antarctic-settle
+// Antarctic station (Irvan's decisions, 7 Dec 2026; Kaji bendang/rebalance-proposal,
+// #antarctic-settle
 // and #antarctic-weather). Fixed numbers, no dice, no random timers.
-//  Offer: from 1950, when tech >= 70, production >= 300 and money >= 30. Settling pays 300 production
+// Offer: from 1950, when tech >= 70, production >= 300 and money >= 30. Settling pays 300
+// production
 //  and 30 money. Ship only, about two months one way (aircraft are kept off the route).
 //  While the station stands its coast tiles give +1 money (see yields() in sim-econ.js).
 //  Report card every 5 years after settling: +4 tech, tech capped at 100.
@@ -42,8 +44,10 @@ function antarcticStep() {
           kind: "diplomacy",
           hist: 1,
           text: antMark(
-            "The Antarctic station's winter check: its stores ran short. Winter closes it and the crew is " +
-              "brought home. The +1 money from its coast closes, and the reports stop. The realm may " +
+            "The Antarctic station's winter check: its stores ran short. " +
+              "Winter closes it and the crew is " +
+              "brought home. The +1 money from its coast closes, and the reports " +
+              "stop. The realm may " +
               "settle there again after the next 10-year mark, for the same price.",
           ),
           opts: [
@@ -53,7 +57,10 @@ function antarcticStep() {
                 A.st = "lost";
                 A.sup = false;
                 A.nextOffer = Math.max(G.t, Math.ceil((G.t + 0.001) / 10) * 10);
-                return "The Antarctic station is closed. The crew is home; the reports it sent stay.";
+                return (
+                  "The Antarctic station is closed. The crew is home; the reports " +
+                  "it sent stay."
+                );
               },
             ],
           ],
@@ -70,7 +77,8 @@ function antarcticStep() {
         text: antMark(
           "A report from the Antarctic station" +
             (check ? ", after it came through the winter check" : "") +
-            ": new measurements on the ice, ice-core and weather readings, and a method for working " +
+            ": new measurements on the ice, ice-core and weather readings," +
+            " and a method for working " +
             "in the cold. Tech +" +
             ANT.techGain +
             "." +
@@ -120,7 +128,8 @@ function antarcticStep() {
                   return (
                     "Tech +" +
                     ANT.techGain +
-                    " from the Antarctic station's report. The stores stay at home; the Antarctic station holds only if " +
+                    " from the Antarctic station's report. The stores stay at home; " +
+                    "the Antarctic station holds only if " +
                     "they still reach " +
                     ANT.keepProd +
                     " production and " +
@@ -151,7 +160,8 @@ function antarcticStep() {
       kind: "diplomacy",
       hist: 1,
       text: antMark(
-        "A ship could sail for the Antarctic coast, about two months each way, to settle a station on " +
+        "A ship could sail for the Antarctic coast, about two months " +
+          "each way, to settle a station on " +
           "the ice. The settling price is " +
           ANT.prod +
           " production and " +

@@ -16,9 +16,11 @@ function check() {
       S("world-tiles.js") +
       S("world-rules.js") +
       S("sim-move.js").split("function planUnit")[0] +
-      ";this.HEXES=HEXES;this.WLON=WLON;this.WT=WORLD_TILES;this.build=worldTilesBuild;this.rules=worldRulesBuild;" +
+      ";this.HEXES=HEXES;this.WLON=WLON;this.WT=WORLD_TILES;this.build=worldTilesBuild;this." +
+      "rules=worldRulesBuild;" +
       "this.hexReg=hexReg;this.hexRid=hexRid;this.near=near;this.hexGrid0=()=>{HGRID=new Map();" +
-      "HEXES.forEach((h,i)=>{const k=Math.floor(h[0]/6)+','+Math.floor(h[1]/6);if(!HGRID.has(k))HGRID.set(k,[]);HGRID.get(k).push(i);});};",
+      "HEXES.forEach((h,i)=>{const k=Math.floor(h[0]/6)+','+Math.floor(h[1]/6);if(!HGRID.has" +
+      "(k))HGRID.set(k,[]);HGRID.get(k).push(i);});};",
     ctx,
   );
   const W = ctx.build(ctx.HEXES, ctx.WLON, ctx.WT, 2.875),

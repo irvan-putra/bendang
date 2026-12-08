@@ -1,11 +1,15 @@
 // bendang world tiles: the whole world as hexes with neighbours. Pure data and geometry, no DOM, no
-// game state. Not loaded by the game yet (Part 1 of stage C): the test page and tools/world_tiles_check.js
-// use it. Three sizes: level 0 = the game's 4,505 Indonesia hexes (12.5 km), level 1 = 25 km, level 2 = 50 km.
-// Neighbours: tiles of the same size are neighbours by the lattice (up to six, like the game board).
+// game state. Not loaded by the game yet (Part 1 of stage C): the test page and
+// tools/world_tiles_check.js
+// use it. Three sizes: level 0 = the game's 4,505 Indonesia hexes (12.5 km), level 1 = 25 km,
+// level 2 = 50 km.
+// Neighbours: tiles of the same size are neighbours by the lattice (up to six, like the game
+// board).
 // The 25 and 50 km rows each have their own column count, so neighbouring rows drift out of step: a
 // lattice neighbour can sit up to about 1.2 tile-widths away instead of 1 and may not quite touch.
 // Distance steps (Part 2) price that by centre distance. Tiles of different sizes (12.5 with 25 km,
-// 25 with 50 km) are neighbours when their outlines touch or overlap, or are a sliver apart: at most a
+// 25 with 50 km) are neighbours when their outlines touch or overlap, or are a sliver apart: at
+// most a
 // quarter of the smaller tile's radius. Seam gaps wider than that are counted in .seam.wider.
 const WT_KM = 111.195;
 function worldTilesBuild(HEXES, WLON, WT, hexR) {
@@ -57,7 +61,8 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
       rad[base + k] = Rk;
     }),
   );
-  // outline offsets in km from the centre: level 0 flat-top (as on the game board), levels 1 and 2 pointy-top
+  // outline offsets in km from the centre: level 0 flat-top (as on the game board), levels 1
+  // and 2 pointy-top
   const off0 = (i) => {
     const cl = Math.cos(lat[i] * R),
       o = [];
@@ -144,7 +149,8 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
         nbr[j].push(i);
       }
     };
-  // same size: lattice neighbours. Level 0 by position on the board (as the game finds them), levels 1 and 2 by the lattice rows.
+  // same size: lattice neighbours. Level 0 by position on the board (as the game finds them),
+  // levels 1 and 2 by the lattice rows.
   {
     const cell = hexR,
       g = new Map(),
@@ -242,7 +248,8 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
         }
   }
   // Drawn shape: the outline cut at the line half way to each neighbour (weighted by tile size), so
-  // drifted tiles never overlap. Cell shapes only; tile counts, centres and neighbour lists are unchanged.
+  // drifted tiles never overlap. Cell shapes only; tile counts, centres and neighbour lists are
+  // unchanged.
   function shape(i) {
     let P0 = offs(i).map((q) => [q[0], q[1]]);
     for (const j of nbr[i]) {

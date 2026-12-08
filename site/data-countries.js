@@ -1,6 +1,7 @@
 // Country names shown on foreign land in the real-history era (up to 31 Dec 2023), all three views.
 // [name, lon, lat, rank]: a point on the land, rank 1 = shown first when two names collide.
-// The land outlines carry no country borders or names, so each point is placed by hand (unverified).
+// The land outlines carry no country borders or names, so each point is placed by hand
+// (unverified).
 // Not used in the fictional era, where foreign powers stay unnamed.
 const COUNTRY_LABELS = [
   ["China", 103.0, 34.5, 1],

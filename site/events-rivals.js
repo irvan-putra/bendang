@@ -347,7 +347,8 @@ newsCard(
   1628,
   10,
   "1628: word reaches the court that the Mataram Sultanate's army " +
-    "has besieged the Company's town of Batavia; the siege lasts into 1629. The court must decide " +
+    "has besieged the Company's town of Batavia; the siege lasts " +
+    "into 1629. The court must decide " +
     "what it means for the ships.",
   {
     label: "Send an envoy to Batavia to learn the terms of trade (-2 money, +1 tech)",

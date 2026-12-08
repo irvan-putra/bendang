@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Builds site/data-world-yields.js: settlement yield (food / production / money, "base plus 1" as the
+// Builds site/data-world-yields.js: settlement yield (food / production / money, "base plus 1"
+// as the
 // game counts it) for each of the 26,290 world tiles (tile index 4,505 and up). The rule is Irvan's
 // pick of 7 Dec 2026 (Kaji bendang/rebalance-proposal, section 2): elevation first (mean 1,500 m or
 // more is Mountain, 600 m or more is Hills, as in Indonesia), otherwise the mix of the land-cover
-// classes inside the tile, weighted by their ESA / SCAR / Natural Earth shares. Ice and water do not
-// count as land; a tile with no land is closed. Moss counts as Grassland. No new number is invented.
+// classes inside the tile, weighted by their ESA / SCAR / Natural Earth shares. Ice and water
+// do not
+// count as land; a tile with no land is closed. Moss counts as Grassland. No new number is
+// invented.
 //   node tools/build_world_yields.js <world_tile_shares.csv> > site/data-world-yields.js
 // Inputs: the shares CSV (Kaji bendang/world-tile-shares/world_tile_shares.csv) and
 // site/horizon-world-elev.js (ETOPO 2022 mean elevation, one value per tile, 20 m units).
@@ -61,15 +64,20 @@ rows.forEach((r, k) => {
         for (let j = 0; j < 3; j++) y[j] += (TY[c][j] * x) / land;
     }
   }
-  // one base-36 character per number: the base value in tenths (0 to 30); the settlement yield is 1 plus that.
+  // one base-36 character per number: the base value in tenths (0 to 30); the settlement yield
+  // is 1 plus that.
   // "-" = closed (no land)
   s += y ? y.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("") : "---";
 });
 console.log(
-  "// World tile settlement yields, built by tools/build_world_yields.js. Not read by the game yet (settling outside\n" +
-    "// Indonesia is not built). Tile index 4,505 and up, 3 characters per tile: food, production, money, each the base\n" +
-    "// value in tenths in base 36 (so 'e' = 14 = 1.4 base, 2.4 settlement yield). '---' = closed (no land).\n" +
-    "// Sources: ESA WorldCover 2021 (CC BY 4.0), SCAR ADD (CC BY 4.0), Natural Earth, ETOPO 2022 (CC0).\n" +
+  "// World tile settlement yields, built by tools/build_world_yields.js. " +
+    "Not read by the game yet (settling outside\n" +
+    "// Indonesia is not built). Tile index 4,505 and up, 3 characters " +
+    "per tile: food, production, money, each the base\n" +
+    "// value in tenths in base 36 (so 'e' = 14 = 1.4 base, 2.4 settlement " +
+    "yield). '---' = closed (no land).\n" +
+    "// Sources: ESA WorldCover 2021 (CC BY 4.0), SCAR ADD (CC BY " +
+    "4.0), Natural Earth, ETOPO 2022 (CC0).\n" +
     "const WYIELD_N0 = " +
     N0 +
     ', WYIELD = "' +

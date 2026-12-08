@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Checks the world tiles (site/world-tiles.js + site/data-world-tiles.js): counts, neighbour rules and
+// Checks the world tiles (site/world-tiles.js + site/data-world-tiles.js): counts, neighbour
+// rules and
 // an independent geometric adjacency check. Prints a table; exit code 1 if any check fails.
 //   node tools/world_tiles_check.js [--json]
 const fs = require("fs"),
@@ -59,11 +60,13 @@ function check(W) {
     asym + " one-way, " + self + " self, " + dup + " repeated",
   );
   add(
-    "no tile has more than 8 neighbours of its own size (6 on the lattice, a drifted row can add one or two)",
+    "no tile has more than 8 neighbours of its own size (6 on the " +
+      "lattice, a drifted row can add one or two)",
     !tooMany,
     tooMany + " tiles",
   );
-  // same-size neighbours sit about one tile-width apart (centre to centre: sqrt(3) x radius); drifted rows allow 0.8 to 1.4
+  // same-size neighbours sit about one tile-width apart (centre to centre: sqrt(3) x radius);
+  // drifted rows allow 0.8 to 1.4
   let bad = 0,
     pairs = 0;
   for (let i = 0; i < W.n; i++)
@@ -82,7 +85,8 @@ function check(W) {
     bad === 0,
     bad + " of " + pairs + " pairs outside",
   );
-  // independent check: brute-force outlines touching (within 2.5 km) must give the same same-size neighbours
+  // independent check: brute-force outlines touching (within 2.5 km) must give the same
+  // same-size neighbours
   let miss = 0,
     extra = 0,
     sample = 0;
@@ -177,7 +181,8 @@ function check(W) {
     true,
     "12.5 km tiles touching a 25 km tile: " + W.seam.pairs01 + " candidate pairs",
   );
-  // drawn shapes: no two linked tiles overlap (a point 3% in from each corner of one tile is never inside the other)
+  // drawn shapes: no two linked tiles overlap (a point 3% in from each corner of one tile is
+  // never inside the other)
   {
     let ov = 0,
       tested = 0;

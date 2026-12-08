@@ -14,7 +14,8 @@ function hexGrid() {
     HGRID.get(k).push(i);
   });
   for (const q of RIVERPTS) for (const i of near(q[0], q[1], 2.6)) HRIVER[i] = 1;
-  HEDGE = new Uint8Array(HEXES.length); // edge hexes: fewer than 6 neighbours within 5.6 units, not Coast or Mangrove
+  // edge hexes: fewer than 6 neighbours within 5.6 units, not Coast or Mangrove
+  HEDGE = new Uint8Array(HEXES.length);
   HEXES.forEach((h, i) => {
     const cl = TERRAIN.charCodeAt(i) - 97;
     if (cl !== 10 && cl !== 9 && near(h[0], h[1], 5.6).length - 1 < 6) HEDGE[i] = 1;

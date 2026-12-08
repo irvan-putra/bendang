@@ -1,12 +1,15 @@
-// Names that the game's scripts share as globals: every top-level function, class, const, let and var in
-// site/*.js and in the inline scripts of site/index.html. ESLint reads this so no-undef can catch real typos.
+// Names that the game's scripts share as globals: every top-level function, class, const, let
+// and var in
+// site/*.js and in the inline scripts of site/index.html. ESLint reads this so no-undef can
+// catch real typos.
 // Dev tool for CI only; nothing here ships.
 const fs = require("fs"),
   path = require("path"),
   espree = require("espree");
 const SITE = path.join(__dirname, "..", "site");
 function names(code, into, file) {
-  for (const m of code.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=[^=]/g)) into[m[1]] = file; // set on window, read as a global
+  // set on window, read as a global
+  for (const m of code.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=[^=]/g)) into[m[1]] = file;
   const ast = espree.parse(code, { ecmaVersion: 2022, sourceType: "script" });
   const w = (x) => {
     if (x.type === "Identifier") into[x.name] = file;

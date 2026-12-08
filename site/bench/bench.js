@@ -12,15 +12,23 @@
     C0.title +
     "</header>" +
     '<canvas id="cv" style="display:block;width:100%;touch-action:none"></canvas>' +
-    '<pre id="st" style="margin:0;padding:6px 12px;color:#cfd8dc;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap"></pre>' +
-    '<div id="bar" style="position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-top:2px solid #156c60;padding:8px 10px">' +
-    '<div id="msg" style="font:700 15px system-ui;margin-bottom:6px;color:#26332e">Tap Run test. It takes about 12 seconds.</div>' +
-    '<div style="height:18px;background:#dfe7e3;border-radius:9px;overflow:hidden;margin-bottom:8px"><div id="pbar" style="height:100%;width:0;background:#156c60"></div></div>' +
-    '<button id="auto">Run test</button> <button id="pz" class="g">Pause</button> <button id="dl" class="g" disabled>Run test first</button>' +
-    '<input id="hs" type="range" min="0" max="1000" value="650" style="width:100%;margin:6px 0 0"></div>' +
-    "<style>button{font:700 15px system-ui;padding:9px 12px;border-radius:10px;border:2px solid #156c60;background:#156c60;color:#fff}" +
+    '<pre id="st" style="margin:0;padding:6px 12px;color:#cfd8dc;font:12px/1.4 ' +
+    'ui-monospace,monospace;white-space:pre-wrap"></pre>' +
+    '<div id="bar" style="position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border' +
+    '-top:2px solid #156c60;padding:8px 10px">' +
+    '<div id="msg" style="font:700 15px system-ui;margin-bottom:6px;color:#26332e">Tap ' +
+    "Run test. It takes about 12 seconds.</div>" +
+    '<div style="height:18px;background:#dfe7e3;border-radius:9px;overflow:hidden;margin-b' +
+    'ottom:8px"><div id="pbar" style="height:100%;width:0;background:#156c60"></div></div>' +
+    '<button id="auto">Run test</button> <button id="pz" class="g">Pause</button> ' +
+    '<button id="dl" class="g" disabled>Run test first</button>' +
+    '<input id="hs" type="range" min="0" max="1000" value="650" style="width:100%;margin:6' +
+    'px 0 0"></div>' +
+    "<style>button{font:700 15px system-ui;padding:9px 12px;border-radius:10px;border:2px " +
+    "solid #156c60;background:#156c60;color:#fff}" +
     "button.g{background:#fff;color:#156c60}button:disabled{opacity:.45}</style>" +
-    '<p style="padding:0 12px 110px;color:#9fb0b8;font-size:12px;margin:0">Built with AI assistance. Not everything by Irvan.</p>';
+    '<p style="padding:0 12px 110px;color:#9fb0b8;font-size:12px;margin:0">Built ' +
+    "with AI assistance. Not everything by Irvan.</p>";
   const cv = document.getElementById("cv"),
     ctx = cv.getContext("2d"),
     st = document.getElementById("st");
@@ -199,7 +207,8 @@
     }
     let drawn = 0;
     const ext = C0.ext;
-    const dA = [C0.lod ? 0.2 : 4, C0.lod ? 0.6 : 4]; // LOD bands: angular distance from the view centre (cos)
+    // LOD bands: angular distance from the view centre (cos)
+    const dA = [C0.lod ? 0.2 : 4, C0.lod ? 0.6 : 4];
     for (let li = levels.length - 1; li >= 0; li--) {
       const L = levels[li];
       bucket.fill(0);

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Headless auto-play of bendang using the site rules core (the script files index.html loads, in order) only (no browser, no DOM).
+// Headless auto-play of bendang using the site rules core (the script files index.html loads,
+// in order) only (no browser, no DOM).
 // Same seeded RNG and policies as tools/balance_sim.py, so the two can be compared run for run.
 //   node tools/core_sim.js run --games 4 --until 1650 --out /tmp/core.json
 //   node tools/core_sim.js one Srivijaya 7 first 1650      (prints the per-step trace as JSON)
@@ -43,7 +44,8 @@ function load(seed) {
       new vm.Script(fs.readFileSync(file, "utf8"), { filename: file }).runInContext(ctx);
     }
   } else vm.runInContext(SRC, ctx);
-  if (process.env.CORE_PATCH) vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx); // what-if runs (rebalance proposal)
+  // what-if runs (rebalance proposal)
+  if (process.env.CORE_PATCH) vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx);
   return ctx;
 }
 const snapOf = (G) => ({
@@ -76,7 +78,8 @@ function play(realm, seed, policy, until, trace) {
       out.cards++;
       {
         const cid = G.pending.cid || "",
-          A = (out.ant = out.ant || { offers: 0, sailed: 0, reports: 0, lost: 0, firstT: null }); // Antarctic station counts
+          // Antarctic station counts
+          A = (out.ant = out.ant || { offers: 0, sailed: 0, reports: 0, lost: 0, firstT: null });
         if (/^ant_offer/.test(cid)) A.offers++;
         else if (/^ant_rep/.test(cid)) A.reports++;
         else if (/^ant_lost/.test(cid)) A.lost++;
@@ -114,7 +117,9 @@ function play(realm, seed, policy, until, trace) {
     }
     if (G.era === "early" || G.era === "colonial") {
       const opened = run(
-        "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()",
+        "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); " +
+          "if (!ec) return false; G.pending = withReturn(ec.choice); return " +
+          "true; })()",
       );
       if (opened) continue;
     }

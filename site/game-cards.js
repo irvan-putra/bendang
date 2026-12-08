@@ -392,8 +392,10 @@ const DIPLO_CARDS = {
       seedAny: { fear: 1 },
       y: dateT(1950, 1, 23),
       text:
-        "23 January 1950: an armed group calling itself APRA, led by a former colonial army officer, " +
-        "enters Bandung in an attempted coup against the new federal government; the attempt fails " +
+        "23 January 1950: an armed group calling itself APRA, led by " +
+        "a former colonial army officer, " +
+        "enters Bandung in an attempted coup against the new federal " +
+        "government; the attempt fails " +
         "within days.",
       yes: "Reinforce the garrisons (-2 money, +2 happy, +1 Depots)",
       result:
@@ -409,7 +411,8 @@ const DIPLO_CARDS = {
       seed: { mO: 1, greed: 1 },
       y: dateT(1957, 10, 4),
       text:
-        "4 October 1957: the Soviet Union launches Sputnik 1, the first artificial satellite; the " +
+        "4 October 1957: the Soviet Union launches Sputnik 1, the first " +
+        "artificial satellite; the " +
         "space age begins.",
       yes: "Encourage the observatories and schools (-1 money, +3 tech, +1 happy)",
       result: "The observatories and schools turn their eyes upward (-1 money, +3 tech, +1 happy).",
@@ -423,7 +426,8 @@ const DIPLO_CARDS = {
       seedAny: { fear: 1 },
       y: dateT(1958, 5, 18),
       text:
-        "18 May 1958: an American pilot flying for the regional rebels in Sulawesi is shot down over " +
+        "18 May 1958: an American pilot flying for the regional rebels " +
+        "in Sulawesi is shot down over " +
         "Ambon. United States government records, declassified and published by the State " +
         "Department, describe American support for the rebellions in Sumatra and Sulawesi.",
       yes: "Strengthen the coast watch (-2 money, +1 tech, +1 Depots)",
@@ -432,7 +436,8 @@ const DIPLO_CARDS = {
       no: "Send the envoys to the neighbors (-1 money, +1 happy, +1 Harbors)",
       noFx: { gold: -1, happy: 1, mH: 1 },
       noResult:
-        "The envoys carry the matter to the neighbors (-1 money, +1 Harbors); the towns feel heard " +
+        "The envoys carry the matter to the neighbors (-1 money, +1 Harbors); " +
+        "the towns feel heard " +
         "(+1 happy).",
     },
     {
@@ -442,7 +447,8 @@ const DIPLO_CARDS = {
       text:
         "23 February 1965: a United States memo prepared for the 303 Committee, declassified and " +
         "published by the State Department, describes a political action program to reduce the " +
-        "influence of the Communist Party of Indonesia and to support non-Communist groups in the " +
+        "influence of the Communist Party of Indonesia and to support " +
+        "non-Communist groups in the " +
         "country.",
       yes: "Tighten the ministries' own security (-2 money, +1 Depots)",
       result: "The ministries tighten their own security (-2 money, +1 Depots).",
@@ -457,8 +463,10 @@ const DIPLO_CARDS = {
       id: "imf1998",
       y: dateT(1998, 1, 15),
       text: () =>
-        "15 January 1998: during the Asian financial crisis, the government signs a new letter of " +
-        "intent with the International Monetary Fund, setting the terms of a support program. The " +
+        "15 January 1998: during the Asian financial crisis, the government " +
+        "signs a new letter of " +
+        "intent with the International Monetary Fund, setting the terms " +
+        "of a support program. The " +
         "Ledger the unknown factor has carried stands at " +
         (G.marks || 0) +
         " mark" +
@@ -477,7 +485,8 @@ const DIPLO_CARDS = {
       seed: { mO: 1, greed: 1 },
       y: dateT(1969, 7, 20),
       text:
-        "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people " +
+        "20 July 1969: Apollo 11 lands on the Moon and two astronauts " +
+        "walk on its surface; people " +
         "across the world follow it by radio and television.",
       yes: "Encourage the schools and radio rooms (-1 money, +3 tech, +2 happy)",
       result: "The schools and radio rooms gather the crowds (-1 money, +3 tech, +2 happy).",

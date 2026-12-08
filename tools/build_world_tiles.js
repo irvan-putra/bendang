@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Builds site/data-world-tiles.js: which 25 km and 50 km hex tiles of the world are land.
-// Same lattice and land test as the horizon world tiles test pages (horizon-world-tiles-5.js), so the
-// counts match: 4,505 / 5,078 / 21,212. Output is only row and column runs; site/world-tiles.js turns
+// Same lattice and land test as the horizon world tiles test pages (horizon-world-tiles-5.js),
+// so the
+// counts match: 4,505 / 5,078 / 21,212. Output is only row and column runs; site/world-tiles.js
+// turns
 // them into tiles and neighbours. Run: node tools/build_world_tiles.js
 const fs = require("fs"),
   vm = require("vm"),
@@ -142,7 +144,10 @@ for (let li = 0; li < 2; li++) {
 }
 console.log("Indonesia tiles: " + N0);
 const js =
-  "// bendang world tiles: which 25 km and 50 km hex tiles are land (row:column runs, base 36).\n// Built by tools/build_world_tiles.js. Same lattice and land test as the horizon world tiles pages.\nconst WORLD_TILES = " +
+  "// bendang world tiles: which 25 km and 50 km hex tiles are " +
+  "land (row:column runs, base 36).\n// Built by tools/build_world_tiles.js. " +
+  "Same lattice and land test as the horizon world tiles pages.\nconst " +
+  "WORLD_TILES = " +
   JSON.stringify(out) +
   ";\n";
 fs.writeFileSync(path.join(__dirname, "..", "site", "data-world-tiles.js"), js);

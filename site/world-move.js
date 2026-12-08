@@ -1,8 +1,13 @@
-// bendang world movement, Part 2 of stage C. Pure geometry, no DOM, no game state. Not loaded by the game yet.
-// A step between two touching tiles costs the distance between their centres, in "game km": the same unit
-// planUnit uses today (map units x 5 x 1.25 = 6.25 per unit). Between two 12.5 km tiles the cost is computed
-// exactly as planUnit does (from map units), so every Indonesia step is unchanged. Everywhere else the cost is
-// the true centre distance times 1.4375 (6.25 map-unit km over the 4.348 true km a map unit is worth).
+// bendang world movement, Part 2 of stage C. Pure geometry, no DOM, no game state. Not loaded
+// by the game yet.
+// A step between two touching tiles costs the distance between their centres, in "game km": the
+// same unit
+// planUnit uses today (map units x 5 x 1.25 = 6.25 per unit). Between two 12.5 km tiles the
+// cost is computed
+// exactly as planUnit does (from map units), so every Indonesia step is unchanged. Everywhere
+// else the cost is
+// the true centre distance times 1.4375 (6.25 map-unit km over the 4.348 true km a map unit is
+// worth).
 // Sea legs are not part of Part 2 (open water between tiles follows with the rules in Part 4).
 const WM_GAME_PER_TRUE = 6.25 / (12.5 / 2.875),
   WM_KM = 111.195;
@@ -19,7 +24,8 @@ function worldMoveBuild(W, WLON) {
     dl = ((dl + 540) % 360) - 180;
     return Math.hypot(dl * Math.cos(mid) * WM_KM, (W.lat[j] - W.lat[i]) * WM_KM) * WM_GAME_PER_TRUE;
   }
-  // shortest journey over land tiles. allowed(i) limits the tiles (for example Indonesia only). Returns {cost, path} or null.
+  // shortest journey over land tiles. allowed(i) limits the tiles (for example Indonesia only).
+  // Returns {cost, path} or null.
   function route(from, to, speed, allowed) {
     const dist = new Map([[from, 0]]),
       prev = new Map(),

@@ -1,7 +1,8 @@
 // bendang board views: 2.5D (isometric) and 3D (orbit) of the hex board, own canvas code, no
 // library. Display only: no rule reads it. Each hex is a prism whose height follows its mean
 // elevation (ELEV, SRTM-derived, exaggerated for the eye); colours are the Terrain view's.
-// The whole world (fictional era), cities, province outlines, rivers, unit routes, unit pawns and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
+// The whole world (fictional era), cities, province outlines, rivers, unit routes, unit pawns
+// and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
 (function () {
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined") return;
@@ -49,7 +50,8 @@
   glyph.setAttribute("aria-hidden", "true");
   glyph.style.cssText =
     "position:absolute;left:6px;top:6px;z-index:6;pointer-events:none;" +
-    "display:none;align-items:center;gap:5px;font:600 11px/1 system-ui,sans-serif;color:#156c60;white-space:nowrap;" +
+    "display:none;align-items:center;gap:5px;font:600 11px/1 system-ui," +
+    "sans-serif;color:#156c60;white-space:nowrap;" +
     "background:rgba(255,253,248,.88);border:1px solid #156c60;border-radius:8px;padding:4px 7px";
   glyph.innerHTML =
     '<svg width="18" height="14" viewBox="0 0 18 14"><path fill="#156c60" ' +
@@ -373,7 +375,8 @@
   }
   const blocker = document.createElement("div");
   blocker.style.cssText =
-    "position:absolute;left:0;top:0;width:100%;height:100%;z-index:7;display:none;touch-action:none";
+    "position:absolute;left:0;top:0;width:100%;height:100%;z-index:7;display:none;touch-ac" +
+    "tion:none";
   const ring = document.createElement("div");
   ring.id = "focusring";
   ring.style.cssText =
@@ -816,7 +819,8 @@
           }
           continue;
         }
-        // resting globe: keep only the near side. The edge crossing the horizon is cut at the rim and the
+        // resting globe: keep only the near side. The edge crossing the horizon is cut at the
+        // rim and the
         // rim is followed from where the land leaves the near side to where it comes back.
         let s0 = GS.findIndex((g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0);
         if (s0 < 0) {

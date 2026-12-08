@@ -619,7 +619,8 @@ function rollEvent() {
               G.side = false;
               G.convDone = true;
               return (
-                "The realm keeps its own course: +4 strength, -2 happy. A fictional story, not real " +
+                "The realm keeps its own course: +4 strength, -2 happy. A fictional " +
+                "story, not real " +
                 "history."
               );
             },
@@ -1098,8 +1099,10 @@ function rollEvent() {
               G.alt = true;
               G.drift = Math.max(G.drift, 60);
               return (
-                "The alliance is signed: +12 money now. Until the company is dissolved, it presses " +
-                "the court with no more posts or one-sided treaties. The realm now follows its own " +
+                "The alliance is signed: +12 money now. Until the company is " +
+                "dissolved, it presses " +
+                "the court with no more posts or one-sided treaties. The realm " +
+                "now follows its own " +
                 "course. A fictional story, not real history."
               );
             },

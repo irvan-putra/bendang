@@ -6,8 +6,10 @@
 //   zero     : disabled when money, food, production, tech and strength are all 0
 //   full     : disabled when every meter is high (caps such as "Depots 6 or more")
 //   broken   : open, but choose() refuses it, or taking it throws or leaves a meter not finite
-// tools/golden_known.json is only the list of offenders expected today (printed as "expected" in the
-// report). It is not an exemption: the check FAILS while any offender exists. Run: node tools/golden_gate_check.js [--update] [--games 2]
+// tools/golden_known.json is only the list of offenders expected today (printed as "expected"
+// in the
+// report). It is not an exemption: the check FAILS while any offender exists. Run: node
+// tools/golden_gate_check.js [--update] [--games 2]
 const vm = require("vm"),
   fs = require("fs"),
   path = require("path");
@@ -89,7 +91,9 @@ function walk(games, until) {
         }
         if (G.era === "early" || G.era === "colonial") {
           const opened = run(
-            "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()",
+            "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); " +
+              "if (!ec) return false; G.pending = withReturn(ec.choice); return " +
+              "true; })()",
           );
           if (opened) continue;
         }

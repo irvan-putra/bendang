@@ -81,17 +81,20 @@ for (const [x, y] of H) {
 }
 fs.writeFileSync(
   path.join(__dirname, "..", "site", "data-hexreg.js"),
-  "// bendang rules core: regency data per hex, built by tools/build_hexreg.js (4 digits per hex: P, D, M, A).\n" +
+  "// bendang rules core: regency data per hex, built by tools/build_hexreg.js " +
+    "(4 digits per hex: P, D, M, A).\n" +
     'const HEXREG = "' +
     out +
     '";\n' +
-    "function hexReg(h) { const o = h * 4; return h == null || h < 0 || o + 4 > HEXREG.length ? [1, 0, 3, 0] :\n" +
+    "function hexReg(h) { const o = h * 4; return h == null || h " +
+    "< 0 || o + 4 > HEXREG.length ? [1, 0, 3, 0] :\n" +
     "  [+HEXREG[o], +HEXREG[o + 1], +HEXREG[o + 2], +HEXREG[o + 3]]; }\n" +
     "// regency index per hex (3 base-36 digits, zzz = none), for the land soft cap (rule 4)\n" +
     'const HEXRID = "' +
     rid +
     '";\n' +
-    "function hexRid(h) { const o = h * 3; if (h == null || h < 0 || o + 3 > HEXRID.length) return -1;\n" +
+    "function hexRid(h) { const o = h * 3; if (h == null || h < 0 " +
+    "|| o + 3 > HEXRID.length) return -1;\n" +
     '  const t = HEXRID.slice(o, o + 3); return t === "zzz" ? -1 : parseInt(t, 36); }\n',
 );
 console.log("hexes", H.length, "in a regency", hit);

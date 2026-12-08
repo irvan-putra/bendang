@@ -13,16 +13,30 @@
     const body = document.body;
     body.style.cssText = "margin:0;background:#0c1b2b;font:14px system-ui,sans-serif;color:#26332e";
     body.innerHTML =
-      '<header style="padding:8px 12px;background:#fffdf8;border-bottom:2px solid #156c60"><strong style="color:#156c60">bendang</strong> horizon world tiles 2 (batched squares)</header>' +
+      '<header style="padding:8px 12px;background:#fffdf8;border-bottom:2px ' +
+      'solid #156c60"><strong style="color:#156c60">bendang</strong> ' +
+      "horizon world tiles 2 (batched squares)</header>" +
       '<canvas id="cv" style="display:block;width:100%;touch-action:none"></canvas>' +
-      '<pre id="st" style="margin:0;padding:6px 12px;color:#cfd8dc;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap"></pre>' +
-      '<div id="bar" style="position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-top:2px solid #156c60;padding:8px 10px">' +
-      '<div id="msg" style="font:700 15px system-ui;margin-bottom:6px">Drag to turn. Descend lowers the camera. Run test takes about 14 seconds.</div>' +
-      '<div style="height:18px;background:#dfe7e3;border-radius:9px;overflow:hidden;margin-bottom:8px"><div id="pbar" style="height:100%;width:0;background:#156c60"></div></div>' +
-      '<button id="go">Descend</button> <button id="up" class="g">Rise</button> <button id="auto">Run test</button> <button id="dl" class="g" disabled>Run test first</button>' +
-      '<input id="hs" type="range" min="0" max="1000" value="0" style="width:100%;margin:6px 0 0"></div>' +
-      "<style>button{font:700 15px system-ui;padding:9px 12px;border-radius:10px;border:2px solid #156c60;background:#156c60;color:#fff}button.g{background:#fff;color:#156c60}button:disabled{opacity:.45}</style>" +
-      '<p style="padding:0 12px 150px;color:#9fb0b8;font-size:12px;margin:0">Stand-alone test page, nothing here changes the game. Built with AI assistance. Not everything by Irvan.</p>';
+      '<pre id="st" style="margin:0;padding:6px 12px;color:#cfd8dc;font:12px/1.4 ' +
+      'ui-monospace,monospace;white-space:pre-wrap"></pre>' +
+      '<div id="bar" style="position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border' +
+      '-top:2px solid #156c60;padding:8px 10px">' +
+      '<div id="msg" style="font:700 15px system-ui;margin-bottom:6px">Drag ' +
+      "to turn. Descend lowers the camera. Run test takes about 14 " +
+      "seconds.</div>" +
+      '<div style="height:18px;background:#dfe7e3;border-radius:9px;overflow:hidden;margin-b' +
+      'ottom:8px"><div id="pbar" style="height:100%;width:0;background:#156c60"></div></div>' +
+      '<button id="go">Descend</button> <button id="up" class="g">Rise</button> ' +
+      '<button id="auto">Run test</button> <button id="dl" class="g" ' +
+      "disabled>Run test first</button>" +
+      '<input id="hs" type="range" min="0" max="1000" value="0" style="width:100%;margin:6px' +
+      ' 0 0"></div>' +
+      "<style>button{font:700 15px system-ui;padding:9px 12px;border-radius:10px;border:2px " +
+      "solid #156c60;background:#156c60;color:#fff}button.g{background:#fff;color:#156c60}bu" +
+      "tton:disabled{opacity:.45}</style>" +
+      '<p style="padding:0 12px 150px;color:#9fb0b8;font-size:12px;margin:0">Stand-alone ' +
+      "test page, nothing here changes the game. Built with AI assistance. " +
+      "Not everything by Irvan.</p>";
     const cv = document.getElementById("cv"),
       ctx = cv.getContext("2d"),
       st = document.getElementById("st");
@@ -71,7 +85,8 @@
       return o;
     });
     setProgress(0.02, "Building world tiles...");
-    // ---- build the tiles: level 0 = the game's Indonesia hexes (12.5 km, real terrain), level 1 = 25 km, level 2 = 50 km ----
+    // ---- build the tiles: level 0 = the game's Indonesia hexes (12.5 km, real terrain), level
+    // 1 = 25 km, level 2 = 50 km ----
     const tick = (() => {
       let last = performance.now();
       return async (p, t) => {
@@ -357,7 +372,8 @@
       const e = h * h * (3 - 2 * h),
         D = 3.2 - 2.18 * Math.pow(e, 0.8),
         TH_ = Math.min(1.3, e * 1.3);
-      // the point at 70 percent down the screen is (LON, LAT): the nadir sits south of it by the ground
+      // the point at 70 percent down the screen is (LON, LAT): the nadir sits south of it by
+      // the ground
       // angle between the nadir and where that view ray lands
       const TF = Math.max(0, TH_ - Math.atan((0.2 * H) / f)),
         cT0 = Math.cos(TF),
@@ -497,7 +513,8 @@
           fillCam(pts.map(cam), "#c6c8c5", "#f4f1eb");
         }
       }
-      // tiles: visible ones, far to near (fast path: no per-tile arrays, typed-array sort, tiny tiles as squares)
+      // tiles: visible ones, far to near (fast path: no per-tile arrays, typed-array sort, tiny
+      // tiles as squares)
       let m = 0,
         ns = 0;
       const tA = performance.now();

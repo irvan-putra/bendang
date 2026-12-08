@@ -85,7 +85,9 @@ function play(realm, seed, policy) {
       }
       if (G.era === "early" || G.era === "colonial") {
         const opened = run(
-          "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()",
+          "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); " +
+            "if (!ec) return false; G.pending = withReturn(ec.choice); return " +
+            "true; })()",
         );
         if (opened) continue;
       }

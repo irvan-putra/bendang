@@ -1,8 +1,12 @@
 #!/usr/bin/env node
-// Builds site/data-yieldprov.js: for every hex, three digits 0-9 (food, production, science) from the
-// province its regency lies in. Design settings of 6 Dec 2026 (labeled on Details). Square-root scale,
-// 0 to 1 against the top province. Food: 2023 tonnage of seven crops (Ministry of Agriculture book).
-// Production: 2024 manufacturing jobs, top 10 provinces only (Databoks), the rest get the median of those 10.
+// Builds site/data-yieldprov.js: for every hex, three digits 0-9 (food, production, science)
+// from the
+// province its regency lies in. Design settings of 6 Dec 2026 (labeled on Details). Square-root
+// scale,
+// 0 to 1 against the top province. Food: 2023 tonnage of seven crops (Ministry of Agriculture
+// book).
+// Production: 2024 manufacturing jobs, top 10 provinces only (Databoks), the rest get the
+// median of those 10.
 // Science: 2024 number of colleges (Databoks), a province with no figure gets the median.
 const fs = require("fs"),
   vm = require("vm"),
@@ -130,14 +134,21 @@ console.error(
 );
 fs.writeFileSync(
   path.join(__dirname, "..", "site", "data-yieldprov.js"),
-  "// bendang rules core: province yield scores per hex, built by tools/build_yieldprov.js (3 digits 0-9: food, production, science).\n" +
-    "// Design settings of 6 Dec 2026, labeled on Details. Data: Ministry of Agriculture (crops 2023), Databoks/BPS (manufacturing jobs 2024,\n" +
-    "// top 10 provinces only, others get their median; colleges 2024). A hex in no province: score 0.5 (neutral).\n" +
+  "// bendang rules core: province yield scores per hex, built " +
+    "by tools/build_yieldprov.js (3 digits 0-9: food, production," +
+    " science).\n" +
+    "// Design settings of 6 Dec 2026, labeled on Details. Data: " +
+    "Ministry of Agriculture (crops 2023), Databoks/BPS (manufacturing " +
+    "jobs 2024,\n" +
+    "// top 10 provinces only, others get their median; colleges " +
+    "2024). A hex in no province: score 0.5 (neutral).\n" +
     "const YP_MEAN = " +
     JSON.stringify(mean) +
     ';\nconst HEXYP = "' +
     s +
     '";\n' +
-    "function hexYP(h) { const o = h * 3; if (h == null || h < 0 || o + 3 > HEXYP.length) return null;\n" +
-    '  const t = HEXYP.slice(o, o + 3); return t === "zzz" ? null : [+t[0] / 9, +t[1] / 9, +t[2] / 9]; }\n',
+    "function hexYP(h) { const o = h * 3; if (h == null || h < 0 " +
+    "|| o + 3 > HEXYP.length) return null;\n" +
+    '  const t = HEXYP.slice(o, o + 3); return t === "zzz" ? null ' +
+    ": [+t[0] / 9, +t[1] / 9, +t[2] / 9]; }\n",
 );

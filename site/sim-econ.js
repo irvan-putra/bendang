@@ -16,7 +16,8 @@ function denseFood(c) {
 // Rule 3 (design setting): a settlement's money follows its regency's money, 0.7 to 1.3 of the
 // base by rank (M digit 0-6), mean about 1.0. Before 1950 the scale is an estimate.
 // Rule 4 (design setting): a regency holds 1 settlement plus 1 per 5,000 km2 of its area (A digit,
-// 0-9; since v1.3.62 the area is the Kemendagri 2025 figure, see tools/build_hexreg.js). A new expedition into a regency at its limit is not available, with that plain reason.
+// 0-9; since v1.3.62 the area is the Kemendagri 2025 figure, see tools/build_hexreg.js). A new
+// expedition into a regency at its limit is not available, with that plain reason.
 function landFull(target) {
   const h = KINGDOMS[G.k].sites[target];
   if (typeof h !== "number") return null;

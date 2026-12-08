@@ -1,4 +1,5 @@
-// bendang game page: map drawing, views, bars and start-up (moved out of index.html, same order, same globals).
+// bendang game page: map drawing, views, bars and start-up (moved out of index.html, same
+// order, same globals).
 const svgNS = "http://www.w3.org/2000/svg";
 const svg = document.createElementNS(svgNS, "svg");
 svg.setAttribute("viewBox", "-170 -330 1670 890");
@@ -2609,7 +2610,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.215";
+const VERSION = "v1.3.216";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3146,7 +3147,8 @@ function settlementPanel(y, hideRows) {
     "</span>"
   );
 }
-// 8 Dec 2026: the "Holdings abroad" line lives with the realm lines below the cards, not in the card
+// 8 Dec 2026: the "Holdings abroad" line lives with the realm lines below the cards, not in the
+// card
 function abroadLine() {
   const K = KINGDOMS[G.k],
     abroad = G.cities.filter((c) => c.hex == null);
@@ -3193,9 +3195,11 @@ function yieldNote() {
     "</div>"
   );
 }
-// 8 Dec 2026: when a new turn starts the page scrolls back to the top, so the new card is in view. Only
+// 8 Dec 2026: when a new turn starts the page scrolls back to the top, so the new card is in
+// view. Only
 // a change of turn does it, so a manual scroll within a turn and other redraws are left alone.
-// A new card within a turn (an event, a pick) does it too: the card is a new object, a redraw is not.
+// A new card within a turn (an event, a pick) does it too: the card is a new object, a redraw
+// is not.
 let scrolledTurn = null,
   scrolledCard = null;
 function gameBar() {
@@ -3812,7 +3816,8 @@ if (!EMBED)
       } catch (_) {}
     }
   } catch (_) {}
-// Test page cases (phone-checks.html): ?check=scroll, kedah or oldsave. A test game never saves, so a
+// Test page cases (phone-checks.html): ?check=scroll, kedah or oldsave. A test game never
+// saves, so a
 // real autosave is not touched.
 if (!EMBED && PARAMS.get("check"))
   try {

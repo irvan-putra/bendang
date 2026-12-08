@@ -54,7 +54,8 @@ t("regency: name and province pairs are unique", () => {
 t("regency: outline coordinates stay inside the game map", () => {
   const bad = run(
     `REGENCY.filter(r => r[3].match(/[-0-9.]+ [-0-9.]+/g).some(p => {
-      const [x, y] = p.split(" ").map(Number); return x < -50 || y < -50 || x > 3000 || y > 1500; })).map(r => r[0])`,
+      const [x, y] = p.split(" ").map(Number);
+      return x < -50 || y < -50 || x > 3000 || y > 1500; })).map(r => r[0])`,
   );
   assert.strictEqual(bad.length, 0, bad.join(","));
 });
