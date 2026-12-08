@@ -140,6 +140,7 @@ function sinksNow() {
 // gives early realms a spending split.
 // Colonial resource cards, once per colonial phase (design-setting numbers, labeled on Details;
 // policies from the sources on Details).
+/** @type {any[]} */
 const CCARDS = [
   [
     1602,

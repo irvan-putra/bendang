@@ -142,7 +142,7 @@ setTimeout(() => {
         flat = !flat;
         const t0 = performance.now(),
           gaps = [];
-        let last = t0,
+        let last = /** @type {any} */ (t0),
           n = 0;
         const span = old ? 150 : (S.morphMs || 2400) + 3200;
         const tick = (now) => {

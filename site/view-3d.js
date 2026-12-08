@@ -378,7 +378,7 @@
   function setLocked(on) {
     locked = on;
     blocker.style.display = on ? "block" : "none";
-    if (!on) ring.style.opacity = 0;
+    if (!on) ring.style.opacity = "0";
   }
   // the focus beat: a ring pulses on Indonesia for 2.6 s; input is off until 0.4 s before it ends
   function beat() {
@@ -401,7 +401,7 @@
         return;
       }
       const ph = (f * 2.5) % 1;
-      ring.style.opacity = f < 0.9 ? 0.9 * (1 - ph) : 0;
+      ring.style.opacity = String(f < 0.9 ? 0.9 * (1 - ph) : 0);
       ring.style.transform = "scale(" + (0.4 + 1.6 * ph) + ")";
       if (f > 1 - 0.4 / 2.6) locked = false; // gestures are back just before the cue ends
       setTimeout(tick, 16);
@@ -606,7 +606,7 @@
       // world-edge radius on the disc: the antipode ring at the current unroll
       const dE = Math.PI * 0.98,
         rOut = r * (Math.sin(dE) * (1 - eA) + (dE / (Math.PI / 2)) * eA) * Z;
-      for (const wp of e > 0 ? WORLD.concat(WORLD2) : WORLD) {
+      for (const wp of /** @type {any[]} */ (e > 0 ? WORLD.concat(WORLD2) : WORLD)) {
         const n = wp.length / 2,
           GS = [],
           LLS = [];
@@ -873,7 +873,9 @@
       ctx.strokeStyle = COAST;
       ctx.lineWidth = 0.6;
       ctx.beginPath();
-      for (const wp of WORLD.concat(typeof WORLD2 !== "undefined" ? WORLD2 : [])) {
+      for (const wp of /** @type {any[]} */ (
+        WORLD.concat(typeof WORLD2 !== "undefined" ? WORLD2 : [])
+      )) {
         for (let k = 0; k < wp.length; k += 2) {
           const wq =
             typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
@@ -965,7 +967,7 @@
       let pen = false;
       for (const [x, y] of pts) {
         const [z] = zAt(x, y),
-          q = prj(x, y, z + 0.04);
+          q = prj(x, y, Number(z) + 0.04);
         if (!onScr(q)) {
           pen = false;
           continue;
@@ -1295,13 +1297,15 @@
           }
         // country names on foreign land (not in the fictional era), last, so place labels win
         if (!G.fic && typeof COUNTRY_LABELS !== "undefined")
-          for (const [nm, lo, la] of COUNTRY_LABELS.slice().sort((p, q) => p[3] - q[3])) {
+          for (const [nm, lo, la] of COUNTRY_LABELS.slice().sort(
+            (p, q) => /** @type {any} */ (p)[3] - /** @type {any} */ (q)[3],
+          )) {
             const xy = ll(lo, la);
             if (!xy) continue;
             const q = prj(xy[0], xy[1], 0.3);
             if (!onScr(q)) continue;
             ctx.font = "italic 600 11px system-ui,sans-serif";
-            const w = ctx.measureText(nm).width,
+            const w = ctx.measureText(String(nm)).width,
               b = [q[0] - w / 2, q[1] - 11, q[0] + w / 2, q[1] + 3];
             if (boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))
               continue;
@@ -1309,9 +1313,9 @@
             ctx.textAlign = "center";
             ctx.lineWidth = 3;
             ctx.strokeStyle = "#c6c8c5";
-            ctx.strokeText(nm, q[0], q[1]);
+            ctx.strokeText(String(nm), q[0], q[1]);
             ctx.fillStyle = "#6c796a";
-            ctx.fillText(nm, q[0], q[1]);
+            ctx.fillText(String(nm), q[0], q[1]);
             ctx.textAlign = "start";
           }
       }

@@ -384,7 +384,7 @@
   function setLocked(on) {
     locked = on;
     blocker.style.display = on ? "block" : "none";
-    if (!on) ring.style.opacity = 0;
+    if (!on) ring.style.opacity = "0";
   }
   // the focus beat: a ring pulses on Indonesia for 2.6 s; input is off until 0.4 s before it ends
   function beat() {
@@ -407,7 +407,7 @@
         return;
       }
       const ph = (f * 2.5) % 1;
-      ring.style.opacity = f < 0.9 ? 0.9 * (1 - ph) : 0;
+      ring.style.opacity = String(f < 0.9 ? 0.9 * (1 - ph) : 0);
       ring.style.transform = "scale(" + (0.4 + 1.6 * ph) + ")";
       if (f > 1 - 0.4 / 2.6) locked = false; // gestures are back just before the cue ends
       setTimeout(tick, 16);
@@ -635,7 +635,7 @@
       // world-edge radius on the disc: the antipode ring at the current unroll
       const dE = Math.PI * 0.998,
         rOut = r * ((1 - eA) * gg(dE) + (eA * dE) / (Math.PI / 2)) * Z;
-      for (const wp of eA > 0 ? WORLD.concat(WORLD2) : WORLD) {
+      for (const wp of /** @type {any[]} */ (eA > 0 ? WORLD.concat(WORLD2) : WORLD)) {
         const n = wp.length / 2,
           GS = [],
           LLS = [];
@@ -986,7 +986,7 @@
       ctx.strokeStyle = COAST;
       ctx.lineWidth = 0.6;
       ctx.beginPath();
-      for (const wp of WORLD.concat(WORLD2)) {
+      for (const wp of /** @type {any[]} */ (WORLD.concat(WORLD2))) {
         for (let k = 0; k < wp.length; k += 2) {
           const wq =
             typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
@@ -1078,7 +1078,7 @@
       let pen = false;
       for (const [x, y] of pts) {
         const [z] = zAt(x, y),
-          q = prj(x, y, z + 0.04);
+          q = prj(x, y, Number(z) + 0.04);
         if (!onScr(q)) {
           pen = false;
           continue;

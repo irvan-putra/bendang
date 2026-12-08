@@ -189,6 +189,7 @@ function introPick(m, gold, tech, happy, food, lead) {
   if (food) parts.push((food > 0 ? "+" : "") + food + " food");
   return lead + " (" + parts.join(", ") + "). A fictional story, not real history.";
 }
+/** @type {any[]} */
 const MODERN_CARDS = [
   {
     id: "tsu2004",

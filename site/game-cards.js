@@ -788,6 +788,7 @@ const PAJ_LAKE = { prod: 8, food: 10, granary: 1 },
   PAJ_WALL = { prod: 6, str: 3 };
 // Dated realm cards (design-setting sizes, labeled on Details). Each fires once, in its window,
 // for its realm only.
+/** @type {any[]} */
 const REALM_CARDS = [
   {
     id: "ku550",

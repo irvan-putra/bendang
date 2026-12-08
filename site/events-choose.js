@@ -3,6 +3,7 @@
 function subjectOf(pend) {
   if (pend.subject) return pend.subject;
   const t = pend.text || "";
+  /** @type {any[]} */
   const T = [
     [/spice merchant/i, "The spice merchant"],
     [/Farmers/, "The farmers"],

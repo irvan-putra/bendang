@@ -907,6 +907,7 @@ function rollEvent() {
   }
   const lastEv0 = G.lastEv;
   G.lastEv = G.turn;
+  /** @type {any[]} */
   const pool = [
     () => {
       G.gold += 12;
