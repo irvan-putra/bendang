@@ -49,11 +49,12 @@ Only planned or in-review items are listed; finished items are removed. Progress
   hidden. Dev tooling stays out of the shipped site folder, and the deploy stays gated on the unit
   tests only. Making the golden-path walk block a deploy waits until the roadmap priorities have
   turned it green once.
-- **2. Planned, broader checks:** mutation testing, security (dependency audit, secret and
-  personal-data scan, code scanning), link check, spell check of docs and UI text, accessibility and
-  speed of the pages with a size budget, dead-code and duplication detection, dependency licence
-  check, and visual regression screenshots in headless Chrome. Only free tools with pinned versions;
-  nothing that bills by usage. Each is added with its existing findings fixed or listed.
+- **2. Planned, broader checks:** mutation testing, property-based interface tests, security
+  (dependency audit, secret and personal-data scan, code scanning), link check, spell check of docs
+  and UI text, accessibility and speed of the pages with a size budget, dead-code and duplication
+  detection, dependency licence check, and visual regression screenshots in headless Chrome. Only
+  free tools with pinned versions; nothing that bills by usage. Each is added with its existing
+  findings fixed or listed.
 - **3. Planned, realm first view, preview mode:** after a realm is picked, a flash forward of what
   the player should be able to see themselves: the real game map in a late state, loaded read-only
   into the real game page, with a card and a "Start from the beginning" button, shown every time.
@@ -107,6 +108,14 @@ Only planned or in-review items are listed; finished items are removed. Progress
   properties such as no stuck states and no unreachable endings, built on the written rules model of
   2.x.x. Version 2.x.x already plans the model and a graph and solver of reachable choices; formal
   proofs are not part of it.
+- **12. Idea, agent-facing tooling (from the software-factory note, nothing built):** an eval suite
+  for the agent-facing rules and prompts, so wording changes are measured against outcomes instead
+  of assumed better; a decision on a comment policy (Lauren Tan's team bans nearly all comments and
+  moves guidance into lint diagnostics; bendang keeps sparse comments today); and a feature map with
+  a small driver CLI, grown from the scripted fixture-replay proofs, listing the game's features
+  from the player's point of view so an agent can exercise the running game and capture screenshots
+  as evidence. Sources: [Software factory, made concrete](https://vanipy.com/kaji/software-factory/)
+  and [Bendang's deterministic checks](https://vanipy.com/kaji/bendang/deterministic-checks/).
 
 ## How it is built
 
