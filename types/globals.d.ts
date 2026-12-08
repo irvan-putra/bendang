@@ -37,5 +37,11 @@ interface Window {
   worldSync: any;
   [k: string]: any;
 }
-interface Document { getElementById(id: string): any; querySelector(s: string): any; }
-interface EventTarget { value?: any; [k: string]: any; }
+interface Document {
+  getElementById(id: string): any;
+  querySelector(s: string): any;
+}
+interface EventTarget {
+  value?: any;
+  [k: string]: any;
+}

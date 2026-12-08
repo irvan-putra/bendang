@@ -12,7 +12,17 @@ const load = (f) => {
   new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(ctx);
 };
 const run = (s) => vm.runInContext(s, ctx);
-["data-map.js", "data-hexes.js", "data-hexreg.js", "data-regency.js"].forEach(load);
+[
+  "data-map.js",
+  "data-hexes.js",
+  "data-hexreg.js",
+  "data-regency.js",
+  "horizon-world.js",
+  "horizon-data.js",
+  "horizon-world-elev.js",
+  "horizon-world-cover.js",
+  "horizon-world-vec.js",
+].forEach(load);
 let pass = 0,
   fail = 0;
 function t(name, fn) {
@@ -76,6 +86,43 @@ t("hexRid: every hex with a regency maps to a real regency index; others give -1
   const ids = run("Array.from({length: 4505}, (_, h) => hexRid(h))");
   assert(ids.every((r) => r === -1 || (r >= 0 && r < 514)));
   assert(ids.filter((r) => r >= 0).length > 4000, "most hexes sit in a regency");
+});
+t("horizon data: 4,505 Indonesia hexes with centre, terrain class, elevation and colour", () => {
+  assert.strictEqual(run("HX.length"), 4505 * 2);
+  assert.strictEqual(run("HT.length"), 4505);
+  assert.strictEqual(run("HE.length"), 4505);
+  assert.strictEqual(run("HC.length"), 12);
+  assert(run("HC.every(c => /^#[0-9a-f]{6}$/i.test(c))"));
+  assert(run("HX.every(Number.isFinite)"));
+  const lo = run("Math.min(...HE)"),
+    hi = run("Math.max(...HE)");
+  assert(lo > -12000 && hi < 9000 && hi > 3000, "elevation range " + lo + " to " + hi);
+  assert(run("new Set(HT).size") <= 12);
+});
+t("horizon world: 128 land polygons of x,y pairs", () => {
+  assert.strictEqual(run("WORLD.length"), 128);
+  assert(run("WORLD.every(p => p.length >= 6 && p.length % 2 === 0 && p.every(Number.isFinite))"));
+});
+t("horizon world tiles: one elevation (2 digits) and one land-cover letter per tile", () => {
+  assert.strictEqual(run("WE_N1 + WE_N2"), 26290);
+  assert.strictEqual(run("WE.length"), 2 * 26290);
+  assert(run("/^[0-9a-z]+$/.test(WE)"));
+  assert.strictEqual(run("WC_N"), 26290);
+  assert.strictEqual(run("WC.length"), 26290);
+  assert(run("/^[2-9aiz]+$/.test(WC)"));
+});
+t("horizon world lines: rivers, rail, roads and lakes are non-empty encoded strings", () => {
+  assert.strictEqual(run("WV_Q"), 20);
+  const n = run("Object.fromEntries(Object.entries(WV).map(([k, v]) => [k, v.length]))");
+  assert.strictEqual(n.rivers, 2073);
+  assert.strictEqual(n.rail, 8286);
+  assert.strictEqual(n.roads, 9898);
+  assert.strictEqual(n.lakes, 1298);
+  assert(
+    run(
+      "Object.values(WV).every(a => a.every(s => s.length > 0 && /^[-0-9a-zA-Z,;. ]+$/.test(s)))",
+    ),
+  );
 });
 t("map: ll2xy and worldProj agree at the equator and are monotonic", () => {
   const a = run("ll2xy(100, 0)"),
