@@ -209,11 +209,16 @@ function knobs(g) {
 
 // Forced states that the page refuses are misses to report, never the end of the run.
 const missed = [];
+let trace = false;
+let stateName = "";
+let mark = () => {};
 function tryRun(g, code) {
+  if (trace)
+    console.log("state:", String(code).replace(/\s+/g, " ").slice(0, 70));
   try {
     return g.run(code);
   } catch (e) {
-    missed.push(String((e && e.message) || e).slice(0, 90));
+    missed.push(stateName + ": " + String((e && e.message) || e).slice(0, 90));
   }
   return undefined;
 }
@@ -223,6 +228,8 @@ function tryRun(g, code) {
 // province fog lens, and the pure helpers called straight from the page context.
 async function forcedStates() {
   // One page for every forced state: each boot loads all 55 scripts, so they are expensive.
+  // Each state prints its name first, so a hang can be placed on the state that caused it.
+  trace = true;
   const g = boot("");
   tryRun(g, "startGame(0); drawGame()");
   tryRun(g, "fogProvUnknown().size");
@@ -288,6 +295,27 @@ async function forcedStates() {
   );
   tryRun(g, "G.t = 1990.1; drawGame()");
   tryRun(g, "G.exp = null; drawGame()");
+  // Small states with no animation: the world off mid-reprojection, the visibility nudge,
+  // every city name taken, and the "more details" toggle that only pages carrying one have.
+  tryRun(g, "PROJ.t = 1; worldOn = false; reproj()");
+  tryRun(g, "UI.ensure()");
+  tryRun(
+    g,
+    "G.cities = KINGDOMS[G.k].cities.map((n) => ({ name: n, hex: 1 })); nextCityName(0)",
+  );
+  const det = boot(
+    "",
+    null,
+    '<details class="moredetails"><summary>More details</summary>Body.</details>',
+  );
+  for (const d2 of det.doc.querySelectorAll(".moredetails")) {
+    d2.open = true;
+    d2.dispatchEvent(new det.win.Event("toggle"));
+    d2.open = false;
+    d2.dispatchEvent(new det.win.Event("toggle"));
+  }
+  det.dom.window.close();
+
   // The save dialog when the browser refuses to store anything.
   tryRun(g, "startGame(0)");
   tryRun(g, 'window.localStorage.setItem = () => { throw new Error("full"); }');
