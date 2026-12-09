@@ -308,7 +308,7 @@ async function forcedStates() {
   // The lenses repainted by hand: province fog, terrain colours, and a regency with no value.
   tryRun(
     g,
-    'view = "prov"; G.fog = "0".repeat(HEXES.length); G.t = 1650; G.era = "early"; G.fic = false; paint()',
+    'view = "prov"; G.on = true; G.fogEnd = false; G.fog = "0".repeat(HEXES.length); G.t = 1650; G.era = "early"; G.fic = false; paint()',
   );
   tryRun(g, 'view = "terrain"; paint()');
   tryRun(
@@ -356,6 +356,105 @@ async function forcedStates() {
       "G.arr = null; G.pending = null; G.t = 1900.001; drawGame()",
   );
   await sleep(60);
+  // The world map card: a tight cluster of places with long names, so the label search
+  // runs out of free spots and falls back, and a wide route, so it clamps to the frame.
+  const card = (from, dests, routes) =>
+    "worldMapEl(" +
+    JSON.stringify({ from, dests, routes: routes || [] }) +
+    ").childElementCount";
+  tryRun(
+    g,
+    card({ n: "Jakarta", ll: [106.8, -6.2] }, [
+      { n: "Palembang", ll: [104.75, -2.99] },
+      { n: "Banjarmasin", ll: [104.8, -2.95] },
+      { n: "Makassar", ll: [104.7, -3.05] },
+      { n: "Surabaya", ll: [104.78, -2.9] },
+      { n: "Semarang", ll: [104.82, -3.02] },
+      { n: "Yogyakarta", ll: [104.72, -2.92] },
+    ]),
+  );
+  tryRun(
+    g,
+    card(
+      { n: "Jakarta", ll: [106.8, -6.2] },
+      [
+        {
+          n: "A very long destination name that fills the card",
+          ll: [106.9, -6.1],
+        },
+        {
+          n: "Another very long destination name beside it",
+          ll: [106.7, -6.3],
+        },
+        {
+          n: "A third very long destination name here too",
+          ll: [106.85, -6.15],
+        },
+        {
+          n: "A fourth very long destination name as well",
+          ll: [106.75, -6.25],
+        },
+      ],
+      [
+        {
+          n: "By sea",
+          col: "#1d4e89",
+          pts: [
+            [95, -6, "Aceh"],
+            [120, 2, "Ternate"],
+            [141, -9, "Merauke"],
+            [95, -6, "Aceh"],
+          ],
+        },
+      ],
+    ),
+  );
+  // A route that spans most of the world, so the card zoom clamps to the full world view.
+  tryRun(
+    g,
+    card(
+      { n: "Jakarta", ll: [106.8, -6.2] },
+      [{ n: "Lisbon", ll: [-9, 38] }],
+      [
+        {
+          n: "Around",
+          col: "#1d4e89",
+          pts: [
+            [-9, 38],
+            [179, 0],
+            [-170, -10],
+            [106.8, -6.2],
+          ],
+        },
+      ],
+    ),
+  );
+
+  // Country names on the map with a box that follows where each name actually sits, so the
+  // edge clamp and the north-south ordering of neighbouring names both run.
+  tryRun(
+    g,
+    "SVGElement.prototype.getBBox = function () {" +
+      ' const x = +(this.getAttribute("x") || 0), y = +(this.getAttribute("y") || 0);' +
+      " return { x: x - 5, y: y - 5, width: 10, height: 10 };" +
+      " };" +
+      " vw = 400; cx = 200; cy = 100; worldLabelsFit()",
+  );
+  await sleep(80);
+  tryRun(g, "cx = 60; cy = 40; vw = 300; worldLabelsFit()");
+  await sleep(80);
+  tryRun(g, "cx = 340; cy = 170; vw = 200; worldLabelsFit()");
+  await sleep(80);
+  // The budget target outside the three eras it knows, and a realm that has lost its late towns.
+  tryRun(
+    g,
+    'G.fic = false; G.drift = 0; G.alt = false; G.era = "war"; budgetTarget()',
+  );
+  tryRun(
+    g,
+    'startGame(0); G.k = 0; G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.fic = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
+  );
+
   // An animation with nothing looping it, so it reaches its end and redraws.
   tryRun(
     g,
