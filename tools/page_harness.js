@@ -597,6 +597,24 @@ async function forcedStates() {
   await sleep(80);
   tryRun(g, "Element.prototype.getBoundingClientRect = gb0");
 
+  // A world card with no routes at all, a budget change with nothing to take from, a dotted
+  // line with fewer than two points, and the view nudge with the world view on and off.
+  tryRun(
+    g,
+    'worldMapEl({ from: { n: "Jakarta", ll: [106.8, -6.2] }, dests: [{ n: "Palembang", ll: [104.75, -2.99] }] }).childElementCount',
+  );
+  tryRun(g, 'G.budget = { pros: 5, mil: 5, keep: 5 }; adjustBudget("pros", 1)');
+  tryRun(g, 'dottedLine([[100, 50]], 1, "#000"); dottedLine(null, 1, "#000")');
+  tryRun(g, "worldOn = true; ensureVisible()");
+  tryRun(g, "worldOn = false; cx = 380; cy = 190; vw = 60; ensureVisible()");
+  tryRun(
+    g,
+    "G.on = true; G.era = 'modern'; G.t = 2005; G.units = [];" +
+      " if (typeof rivalList === 'function' && rivalList().length)" +
+      ' G.cities.push({ name: "Beside", hex: rivalList()[0].hex });' +
+      " drawGame()",
+  );
+
   // An animation with nothing looping it, so it reaches its end and redraws.
   tryRun(
     g,
