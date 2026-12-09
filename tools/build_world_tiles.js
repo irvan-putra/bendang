@@ -11,7 +11,10 @@ const fs = require("fs"),
 const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
 const ctx = vm.createContext({});
 vm.runInContext(
-  S("horizon-world.js") + "\nthis.WLON=WLON;this.WORLD=WORLD;",
+  // data-map.js first: WLON moved there from horizon-world.js in the data reorg
+  S("data-map.js") +
+    S("horizon-world.js") +
+    "\nthis.WLON=WLON;this.WORLD=WORLD;",
   ctx,
 );
 const { WLON, WORLD } = ctx;
