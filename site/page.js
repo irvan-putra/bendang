@@ -2249,7 +2249,7 @@ function drawLayers() {
     halo,
   );
 }
-function drawGame() {
+function drawGame(seed) {
   worldLabelsFit();
   gameLayer.innerHTML = "";
   moveOpts = [];
@@ -2289,7 +2289,7 @@ function drawGame() {
   const cr = 7 * uc * fit,
     ss = 9 * uc * fit,
     fs = 11 * uw;
-  placed = [];
+  placed = seed ? seed.slice() : [];
   for (const c of G.cities) {
     const aSite = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
     if (c.hex == null && !Array.isArray(aSite)) continue;
@@ -2769,7 +2769,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.252";
+const VERSION = "v1.3.253";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

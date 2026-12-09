@@ -485,15 +485,16 @@ async function forcedStates() {
     'startGame(0); G.k = 0; G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.fic = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
   );
 
-  // A mark label that only fits to the left of its dot. The real fit test reads the map's
-  // placed boxes, which the harness cannot reach, so the fit is stubbed for this one state.
-  tryRun(
-    g,
-    "const lf0 = labelFits, seen = { n: 0 };" +
-      " labelFits = (lx, ly, nm, fs) => { if (++seen.n % 4 === 0) { lastFit = fs; return true; } return false; };" +
-      ' G.t = 1900; G.era = "early"; G.fic = false; drawGame();' +
-      " labelFits = lf0",
-  );
+  // A mark label pushed to its fourth position. The draw is handed a placed list that covers
+  // the right of the map, so below, above and right are taken and only the left spot is free.
+  for (const edge of [120, 160, 200, 240, 280]) {
+    tryRun(
+      g,
+      'G.t = 1900; G.era = "early"; G.fic = false; drawGame([[' +
+        edge +
+        ", -1000, 600, 1000]])",
+    );
+  }
 
   // A unit far enough along its route to draw its vehicle on the map, and a bar that lists it.
   tryRun(
