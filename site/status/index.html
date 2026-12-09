@@ -532,6 +532,24 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.241</b> (9 Dec 2026). Irvan's call: track the debug files. The
+          32 pages and scripts that sat outside every check as
+          underscore-prefixed files now live in site/debug/ and are checked like
+          everything else: linted, formatted, type-checked, HTML and CSS
+          validated, and loaded headlessly in the coverage run (new
+          tools/debug_load.js). Lifting the covers exposed real issues, all
+          fixed: dead variables in the renderers, missing document structure,
+          missing button types, an accessible name, and a stale copy of the page
+          styles replaced with the current one. The bench sim harness is tracked
+          too (site/debug/sim.html). Nothing is excluded from coverage anymore.
+          Measured: 77.19% lines overall; the mock world is at 100%, the
+          renderers at 15% on load, since driving them further needs the
+          interaction harness in roadmap item 1. The roadmap also gains item 9,
+          fixing the golden path: for each of the 47 documented options that can
+          be disabled at fire time, decide the gate, the cost, or the documented
+          option. Game unchanged.
+        </li>
+        <li>
           <b>v1.3.240</b> (9 Dec 2026). The antarctic-test save fixtures no
           longer need a prettier exception: the test that pinned them to the
           byte-exact save layout is replaced by the check that matters, that

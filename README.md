@@ -77,12 +77,21 @@ Only planned or in-review items are listed; finished items are removed. Progress
 - **8. Planned, per-realm event checks.**
   - A check for each realm that its documented peak events can be reached and still fire in play.
   - Runs with the other tests.
-- **9. Planned, after all features and fixes are done.** Review:
+- **9. Planned, fix the golden path.** The walk is red: 47 documented card options can be
+  disabled when their card fires, and the walk says the documented (golden-border) option must
+  never be disabled (tools/golden_known.json, tools/golden_gate_check.js). The collision sits
+  between the strict modern gates (DIPLO_GATES in site/game-cards.js, design settings on
+  Details) and that invariant. For each of the 47, decide one of:
+  - relax the gate,
+  - change the cost,
+  - or change which option the card documents.
+    When the walk is green it can gate the deploy (item 1).
+- **10. Planned, after all features and fixes are done.** Review:
   [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/).
   - Remeasure the money shortage behind the grey golden-border choices (about 80 card options,
     mostly late-game money), then decide.
   - No economy numbers change without Irvan's approval.
-- **10. Planned for 2027, version 2.x.x (after the References rewrite, not started).** One written
+- **11. Planned for 2027, version 2.x.x (after the References rewrite, not started).** One written
   model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool read the same thing. A first graph prototype that only reads the game: [prototype page](https://vanipy.com/kaji/bendang/rules-graph/).
   - Stage 1: a model extractor plus a test that runs the real code and the model on the same states
     and compares them.
@@ -94,11 +103,11 @@ Only planned or in-review items are listed; finished items are removed. Progress
     modern, 25 diplomatic and 6 regional cards, about 150 to 200 card options and about 200 direct stat changes.
   - Estimated effort: stage 1 about a third of the total, all of it roughly 1.5 to 3 weeks. Unknown:
     how many options convert mechanically (guess 60 to 70 percent) and the real effort.
-- **11. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
+- **12. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
   written rules model of 2.x.x.
   - Machine-checked properties such as no stuck states and no unreachable endings.
   - Formal proofs are not part of 2.x.x; it plans the model and the graph and solver only.
-- **12. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
+- **13. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
   [Software factory, made concrete](https://vanipy.com/kaji/software-factory/) and [Bendang's deterministic checks](https://vanipy.com/kaji/bendang/deterministic-checks/).
   - An eval suite for the agent-facing rules and prompts, so wording changes are measured against
     outcomes instead of assumed better.

@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8" />
+<body>
+  <pre id="o"></pre>
+  <script src="../horizon-world.js"></script>
+  <script src="../horizon-data.js"></script>
+  <script>
+    const R = Math.PI / 180,
+      TW = 1440,
+      TH2 = 720,
+      tc = document.createElement("canvas");
+    tc.width = TW;
+    tc.height = TH2;
+    const t = tc.getContext("2d");
+    t.fillStyle = "#000";
+    t.fillRect(0, 0, TW, TH2);
+    t.fillStyle = "#fff";
+    for (const poly of WORLD) {
+      const pts = [];
+      let pl = null,
+        ux = 0;
+      for (let i = 0; i < poly.length; i += 2) {
+        const lo = (poly[i] - WLON[1]) / WLON[0],
+          la = (poly[i + 1] - WLON[3]) / WLON[2];
+        if (pl === null) ux = lo;
+        else {
+          let d = lo - pl;
+          if (d > 180) d -= 360;
+          if (d < -180) d += 360;
+          ux += d;
+        }
+        pl = lo;
+        pts.push([ux, la]);
+      }
+      for (const sh of [-360, 0, 360]) {
+        t.beginPath();
+        pts.forEach((p, k) => {
+          const x = ((p[0] + sh + 180) / 360) * TW,
+            y = ((90 - p[1]) / 180) * TH2;
+          k ? t.lineTo(x, y) : t.moveTo(x, y);
+        });
+        t.closePath();
+        t.fill();
+      }
+    }
+    const md = t.getImageData(0, 0, TW, TH2).data;
+    function lv(nLand) {
+      const est = Math.ceil(nLand / 0.29),
+        ga = Math.PI * (3 - Math.sqrt(5));
+      let n = 0,
+        idn = 0,
+        idnBox = 0,
+        jav = 0;
+      for (let i = 0; i < est; i++) {
+        const y = 1 - (2 * (i + 0.5)) / est,
+          rr = Math.sqrt(1 - y * y),
+          th = ga * i,
+          x = Math.sin(th) * rr,
+          z = Math.cos(th) * rr,
+          lat = Math.asin(y) / R,
+          lon = Math.atan2(x, z) / R;
+        const tx = Math.min(TW - 1, Math.floor(((lon + 180) / 360) * TW)),
+          ty = Math.min(TH2 - 1, Math.floor(((90 - lat) / 180) * TH2));
+        if (md[(ty * TW + tx) * 4] > 127) {
+          n++;
+          if (lon > 95 && lon < 141 && lat > -11 && lat < 6) idn++;
+        }
+      }
+      const r = Math.sqrt((4 * Math.PI) / est / 2.598) * 1.02;
+      return {
+        nLand,
+        est,
+        built: n,
+        indonesiaBox: idn,
+        radius: r,
+        radiusKm: +(r * 6371).toFixed(1),
+      };
+    }
+    const out = {};
+    for (const n of [50000, 12500, 3125, 150000, 37500, 9375])
+      out["L" + n] = lv(n);
+    // game tiles in same box
+    let g = 0;
+    for (let i = 0; i < HX.length; i += 2) {
+      g++;
+    }
+    out.game = {
+      tiles: g,
+      radiusKm: +((HEXR / Math.abs(WLON[0])) * R * 6371).toFixed(1),
+    };
+    document.getElementById("o").textContent = JSON.stringify(out);
+  </script>
+</body>

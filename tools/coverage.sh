@@ -9,6 +9,7 @@ rm -rf coverage/tmp
 export COVER=1 SKIP_GOLDEN_WALK=1 NODE_V8_COVERAGE=coverage/tmp
 node tools/unit_tests.js
 node tools/data_tests.js
+node tools/debug_load.js
 for tool in check_script_order check_types lint_globals card_audit budget_check \
   world_move_check world_tiles_check world_rules_check; do
   node "tools/$tool.js"

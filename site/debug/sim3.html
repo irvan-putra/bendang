@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/>
+<script>
+  let T = 0,
+    q = [];
+  window.requestAnimationFrame = (f) => {
+    q.push(f);
+    return q.length;
+  };
+  window.cancelAnimationFrame = () => {};
+  setTimeout(() => {
+    document.getElementById("auto").click();
+    for (let i = 0; i < 4000 && T < 25500; i++) {
+      const f = q.shift();
+      if (!f) break;
+      T += 16.7;
+      f(T);
+    }
+  }, 900);
+</script>
+<script src="../horizon-world.js"></script>
+<script src="../horizon-data.js"></script>
+<script src="../horizon-tiles-2.js" defer></script>

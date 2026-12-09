@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/>
+<script>
+  const P = new URLSearchParams(location.search),
+    JS = P.get("js");
+  let q = [];
+  window.requestAnimationFrame = (f) => {
+    q.push(f);
+    return q.length;
+  };
+  window.cancelAnimationFrame = () => {};
+  window.addEventListener("load", () => {
+    const go = () => {
+      if (
+        !document.title.startsWith("horizon world tiles,") &&
+        JS.includes("world")
+      ) {
+        setTimeout(go, 200);
+        return;
+      }
+      const out = [];
+      let T = 0;
+      for (const h of [0, 0.25, 0.6, 0.9]) {
+        const s = document.getElementById("hs");
+        s.value = h * 1000;
+        s.dispatchEvent(new Event("input"));
+        for (let i = 0; i < 3; i++) {
+          const f = q.shift();
+          T += 16;
+          f && f(T);
+        }
+        const t0 = performance.now();
+        let n = 0;
+        while (performance.now() - t0 < 1500) {
+          const f = q.shift();
+          T += 16;
+          if (f) f(T);
+          n++;
+        }
+        out.push(
+          h +
+            ": " +
+            ((performance.now() - t0) / n).toFixed(1) +
+            " ms/frame " +
+            (document
+              .getElementById("st")
+              .textContent.match(/drawn now: [^\n]*/) || [""])[0],
+        );
+      }
+      document.title = "RES " + JS + " " + out.join(" / ");
+    };
+    setTimeout(go, 300);
+  });
+</script>
+<script src="../horizon-world.js"></script>
+<script src="../horizon-data.js"></script>
+<script>
+  document.write('<script src="' + JS + '" defer><\/script>');
+</script>
