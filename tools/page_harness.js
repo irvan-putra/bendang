@@ -368,11 +368,6 @@ async function forcedStates() {
       'fitStrip("A status line that will never fit", "short");' +
       "delete Element.prototype.scrollWidth; delete Element.prototype.clientWidth;",
   );
-  // A realm whose late towns are all gone, so the bar falls back to the capital name.
-  tryRun(
-    g,
-    'startGame(0); G.fic = false; G.drift = 0; G.alt = false; G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
-  );
   // The modern claim ring, with the case for a claim actually pressed.
   tryRun(g, 'G.era = "modern"; G.ended = false; G.t = 2005; gameBar()');
   tryRun(
@@ -480,10 +475,6 @@ async function forcedStates() {
     g,
     'G.fic = false; G.drift = 0; G.alt = false; G.era = "war"; budgetTarget()',
   );
-  tryRun(
-    g,
-    'startGame(0); G.k = 0; G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.fic = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
-  );
 
   // A mark label pushed to its fourth position. The draw is handed a placed list that covers
   // the right of the map, so below, above and right are taken and only the left spot is free.
@@ -504,16 +495,13 @@ async function forcedStates() {
       ' veh: "horse", vehs: ["horse", "horse", "horse"], target: "Palembang" }];' +
       " drawGame(); gameBar()",
   );
-  // The realm name a realm falls back to when its late towns are gone. No realm in the data
-  // carries a late list, so the state adds one for the length of this call.
+  // The realm name a realm falls back to while its late towns are not founded yet.
   tryRun(
     g,
-    "const rk = KINGDOMS[G.k];" +
-      ' rk.late = ["Nowhere"];' +
+    "G.k = KINGDOMS.findIndex((k) => k.late && k.late.length);" +
       ' G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false;' +
       ' G.cities = [{ name: "zzz", hex: 1 }];' +
-      " gameBar();" +
-      " delete rk.late",
+      " gameBar()",
   );
 
   // An animation with nothing looping it, so it reaches its end and redraws.

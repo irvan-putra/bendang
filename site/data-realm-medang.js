@@ -119,8 +119,10 @@ KINGDOMS.push({
     "Wwatan",
     "Hujung Galuh",
   ],
+  late: [{ y: 1019, name: "Kahuripan", text: "1019: Kahuripan is founded." }],
   sites: {
     Medang: 1445,
+    Kahuripan: [112.45, -7.45],
     Tamwlang: 1444,
     Watugaluh: 1730,
     Wwatan: 1395,

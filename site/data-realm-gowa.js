@@ -96,5 +96,12 @@ KINGDOMS.push({
     [1962, "1962: the young republic makes Larantuka a district."],
   ],
   cities: ["Gowa", "Maros", "Bone", "Tallo"],
-  sites: { Gowa: 2822, Tallo: 2821, Maros: 2847, Bone: 2970 },
+  late: [{ y: 1600, name: "Makassar", text: "1600: Makassar grows." }],
+  sites: {
+    Gowa: 2822,
+    Tallo: 2821,
+    Maros: 2847,
+    Bone: 2970,
+    Makassar: [119.41, -5.13],
+  },
 });
