@@ -325,7 +325,10 @@ async function forcedStates() {
     'G.units = []; G.arr = { veh: "ship", xy: [100, 50] }; G.pending = null; drawGame()',
   );
   tryRun(g, "G.mon = true; G.mD = 7; G.mO = 7; meterLine().length");
-  tryRun(g, 'G.era = "early"; G.k = 0; G.t = 1500; budgetTarget()');
+  tryRun(
+    g,
+    'G.fic = false; G.drift = 0; G.alt = false; G.era = "early"; G.k = 0; G.t = 1500; budgetTarget()',
+  );
   tryRun(g, 'G.era = "colonial"; budgetTarget()');
   // A status line that cannot be made to fit, even at the smallest size.
   tryRun(
@@ -338,7 +341,7 @@ async function forcedStates() {
   // A realm whose late towns are all gone, so the bar falls back to the capital name.
   tryRun(
     g,
-    'G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
+    'startGame(0); G.fic = false; G.drift = 0; G.alt = false; G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
   );
   // The modern claim ring, with the case for a claim actually pressed.
   tryRun(g, 'G.era = "modern"; G.ended = false; G.t = 2005; gameBar()');
@@ -353,6 +356,14 @@ async function forcedStates() {
       "G.arr = null; G.pending = null; G.t = 1900.001; drawGame()",
   );
   await sleep(60);
+  // An animation with nothing looping it, so it reaches its end and redraws.
+  tryRun(
+    g,
+    "G.units = []; G.arr = null; G.pending = null;" +
+      ' ANIMS = [{ pts: [[100, 50], [110, 60], [120, 70]], vehs: ["horse", "horse"], cum: [0, 10], total: 10 }];' +
+      " drawGame()",
+  );
+  await sleep(30);
   tryRun(
     g,
     "G.units = [];" +
