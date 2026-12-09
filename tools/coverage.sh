@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# bendang JS coverage: one c8 report over the unit and data tests, the checker tools, a
+# headless auto-play and one seeded sweep. NODE_V8_COVERAGE makes every node process on the
+# run write into coverage/tmp, and the single c8 report at the end merges them all.
+# Run: npm run coverage
+set -e
+cd "$(dirname "$0")/.."
+rm -rf coverage/tmp
+export COVER=1 SKIP_GOLDEN_WALK=1 NODE_V8_COVERAGE=coverage/tmp
+node tools/unit_tests.js
+node tools/data_tests.js
+for tool in check_script_order check_types lint_globals card_audit budget_check \
+  world_move_check world_tiles_check world_rules_check; do
+  node "tools/$tool.js"
+done
+# The golden walk has 47 known pre-existing offenders and never gates a deploy; it runs
+# here only so the checker itself is covered.
+node tools/golden_gate_check.js || true
+node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
+# Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
+env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
+node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
+c8 report --reporter=text

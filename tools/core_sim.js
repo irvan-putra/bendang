@@ -48,6 +48,12 @@ function load(seed) {
         filename: file,
       }).runInContext(ctx);
     }
+    // page-data.js is pure map and world data (no DOM): it loads in the sandbox too, right
+    // where index.html puts it, so its lines count.
+    const pd = path.join(__dirname, "..", "site", "page-data.js");
+    new vm.Script(fs.readFileSync(pd, "utf8"), { filename: pd }).runInContext(
+      ctx,
+    );
   } else vm.runInContext(SRC, ctx);
   // what-if runs (rebalance proposal)
   if (process.env.CORE_PATCH)

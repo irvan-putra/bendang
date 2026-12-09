@@ -6,7 +6,7 @@
     "lint": "eslint site",
     "order": "node tools/check_script_order.js",
     "unit": "node tools/unit_tests.js && node tools/data_tests.js",
-    "coverage": "COVER=1 SKIP_GOLDEN_WALK=1 c8 npm run -s unit",
+    "coverage": "bash tools/coverage.sh",
     "types": "node tools/check_types.js",
     "data": "node tools/data_tests.js",
     "format": "prettier --check .",

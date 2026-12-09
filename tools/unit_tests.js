@@ -790,5 +790,14 @@ t(
     assert.strictEqual(r.second.hasSnap, false);
   },
 );
+t("selftest: the in-game headless self-check is green", () => {
+  const fresh = load(7);
+  const r = vm.runInContext(
+    "(() => { const r = selfTest(); return { ok: r.ok, issues: r.static.length, dynamic: r.dynamic.length, bad: r.dynamic.filter(x => !x.ok).map(x => x.realm) }; })()",
+    fresh,
+  );
+  assert.strictEqual(r.ok, true, "bad realms: " + r.bad.join(", "));
+  assert.ok(r.dynamic > 0, "the dynamic checks ran");
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
