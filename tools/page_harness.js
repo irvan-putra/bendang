@@ -70,6 +70,12 @@ function boot(search, store) {
   win.HTMLDialogElement.prototype.close = function () {
     this.removeAttribute("open");
   };
+  if ((search || "").includes("embed=1")) {
+    // the embedding pages (details/) carry the legend box the lens views fill
+    const lg = win.document.createElement("div");
+    lg.id = "legend";
+    win.document.body.appendChild(lg);
+  }
   win.addEventListener("error", (e) => errors.push(e.message));
   const ctx = dom.getInternalVMContext();
   for (const f of scripts) {
@@ -249,6 +255,23 @@ function play(g, steps, every) {
   await deepZoom(main);
   const auto = main.win.localStorage.getItem("bendang-save");
   main.dom.window.close();
+
+  // Forced states the short play never reaches: the fictional-era world view (deep-zoom
+  // projection blend) and the modern budget sliders.
+  const forced = boot("");
+  play(forced, 3, 0);
+  forced.run("G.fic = true; gameBar()");
+  for (const w of [1500, 700, 300, 120, 40, 1500]) {
+    forced.win.bendangPan.set(900, 150, w);
+    await sleep(150);
+  }
+  forced.run("G.fic = false; gameBar()");
+  forced.run(
+    "G.era = 'modern'; G.t = 2005; G.pending = null; G.bOpen = true; gameBar()",
+  );
+  knobs(forced);
+  forced.doc.querySelector("#gamebar").click();
+  forced.dom.window.close();
 
   // A reload with the autosave in place continues that game.
   const again = boot("", { "bendang-save": auto });
