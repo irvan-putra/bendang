@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.240</b> (9 Dec 2026). The antarctic-test save fixtures no
+          longer need a prettier exception: the test that pinned them to the
+          byte-exact save layout is replaced by the check that matters, that
+          each fixture loads at the current save format. The fixtures are
+          formatted like everything else.
+        </li>
+        <li>
           <b>v1.3.239</b> (9 Dec 2026). Two lint exceptions are gone: the bench
           page and the generated data files were excluded from eslint, and the
           exclusion was hiding seven real errors (dead variables in bench.js and
