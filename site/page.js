@@ -2358,7 +2358,8 @@ function drawGame(seed) {
       const hx = Array.isArray(site) ? -1 : site;
       if (typeof fogActive === "function" && fogActive()) {
         const fh = hx >= 0 ? hx : fogHexAt(projLL(site[0], site[1]));
-        if (fh >= 0 && G.fog.charAt(fh) !== "2") continue;
+        const fst = G.fog ? G.fog.charAt(fh) : "2";
+        if (fh >= 0 && fst !== "2") continue;
       }
       const [x, y] = Array.isArray(site)
         ? projLL(site[0], site[1])
@@ -2769,7 +2770,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.256";
+const VERSION = "v1.3.257";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
