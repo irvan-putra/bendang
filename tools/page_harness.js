@@ -490,7 +490,7 @@ async function forcedStates() {
   // A unit far enough along its route to draw its vehicle on the map, and a bar that lists it.
   tryRun(
     g,
-    'G.t = 1950; G.era = "early"; G.fic = false;' +
+    'G.on = true; G.t = 1950; G.era = "early"; G.fic = false;' +
       " G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1900," +
       ' veh: "horse", vehs: ["horse", "horse", "horse"], target: "Palembang" }];' +
       " drawGame(); gameBar()",
@@ -502,6 +502,31 @@ async function forcedStates() {
       ' G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false;' +
       ' G.cities = [{ name: "zzz", hex: 1 }];' +
       " gameBar()",
+  );
+
+  // Branch states: each one takes an arm the play never reaches, all through real calls.
+  tryRun(g, "startGame(0); view = 'hex'; applyView()");
+  tryRun(
+    g,
+    "G.cities = []; nextCityName(KINGDOMS[G.k].sites[KINGDOMS[G.k].cities[0]])",
+  );
+  tryRun(g, "G.money = 0; adjustBudget('pros', 1)");
+  tryRun(g, "runAnims(1, 12)");
+  tryRun(g, "vehicleIcon('boat', 10, 10, 12).childNodes.length");
+  tryRun(
+    g,
+    'G.units = [{ hex: 12, x: 100, y: 50, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1000, vehs: ["horse", "horse", "horse"], target: "Palembang" }]; drawGame()',
+  );
+  tryRun(g, "openSlots('load')");
+  tryRun(g, "eraYear(0) + ' / ' + eraYear(500)");
+  tryRun(
+    g,
+    'stampName("bendang-diagnostics.json"); stampName("bendang-diagnostics.json")',
+  );
+  tryRun(g, "G.on = false; JSON.stringify(diagnostics()).length");
+  tryRun(
+    g,
+    'G.on = true; G.pending = { text: "Card", opts: [] }; JSON.stringify(diagnostics()).length',
   );
 
   // An animation with nothing looping it, so it reaches its end and redraws.
