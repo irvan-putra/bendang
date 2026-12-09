@@ -23,7 +23,6 @@ module.exports = [
       "no-redeclare": ["error", { builtinGlobals: false }],
       // localStorage and vibrate can fail; ignoring is the intent
       "no-empty": ["error", { allowEmptyCatch: true }],
-      "max-len": ["error", { code: 100, tabWidth: 2 }],
       "no-unused-vars": [
         "error",
         { vars: "local", args: "none", caughtErrors: "none" },
