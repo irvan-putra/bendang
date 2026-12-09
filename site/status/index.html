@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.242</b> (9 Dec 2026). Fix: v1.3.241 moved the debug pages one
+          folder down and 15 of their links still pointed at details/ and
+          bench.js as seen from the old spot; the link check on GitHub caught it
+          right away. The links now go one level up. The local link check is
+          back in the pre-push routine. Game unchanged.
+        </li>
+        <li>
           <b>v1.3.241</b> (9 Dec 2026). Irvan's call: track the debug files. The
           32 pages and scripts that sat outside every check as
           underscore-prefixed files now live in site/debug/ and are checked like
