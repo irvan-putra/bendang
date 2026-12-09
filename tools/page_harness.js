@@ -40,6 +40,12 @@ function boot(search, store) {
     addEventListener() {},
     addListener() {},
   });
+  // a seeded Math.random in the page, so every run covers the same lines
+  let rs = 987654321;
+  win.Math.random = () => {
+    rs = (rs * 1103515245 + 12345) & 0x7fffffff;
+    return rs / 0x7fffffff;
+  };
   win.scrollTo = () => {};
   win.SVGElement.prototype.getBBox = () => ({
     x: 0,
