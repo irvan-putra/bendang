@@ -152,7 +152,6 @@
   };
   const bucket = new Int32Array(64),
     order = levels.map((l) => new Int32Array(l.n));
-  let camC, camF, camE, camU;
   function frame(now) {
     const t0 = performance.now();
     const e = h * h * (3 - 2 * h),
@@ -194,8 +193,7 @@
     };
     // sea: the horizon circle
     {
-      const cl = D,
-        ch = 1 / D,
+      const ch = 1 / D,
         rad = Math.sqrt(1 - ch * ch),
         ax = A,
         b1 = E,
@@ -219,7 +217,6 @@
     let drawn = 0;
     const ext = C0.ext;
     // LOD bands: angular distance from the view centre (cos)
-    const dA = [C0.lod ? 0.2 : 4, C0.lod ? 0.6 : 4];
     for (let li = levels.length - 1; li >= 0; li--) {
       const L = levels[li];
       bucket.fill(0);

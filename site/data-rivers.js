@@ -520,7 +520,7 @@ const RIVERS = [
 ];
 const RIVERPTS = (() => {
   const out = [];
-  for (const [nm, str] of RIVERS) {
+  for (const [, str] of RIVERS) {
     const pts = str.split(";").map((q) => {
       const [lo, la] = q.split(",").map(Number);
       return ll2xy(lo, la);

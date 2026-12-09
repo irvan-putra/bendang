@@ -12,7 +12,8 @@ const shared = Object.fromEntries(
 module.exports = [
   {
     files: ["site/**/*.js"],
-    ignores: ["site/**/_*", "site/bench/**", "site/data-*.js"],
+    // _-prefixed files are untracked local debug harnesses; everything tracked is linted
+    ignores: ["site/**/_*"],
     languageOptions: {
       sourceType: "script",
       ecmaVersion: 2022,

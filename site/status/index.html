@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.239</b> (9 Dec 2026). Two lint exceptions are gone: the bench
+          page and the generated data files were excluded from eslint, and the
+          exclusion was hiding seven real errors (dead variables in bench.js and
+          data-rivers.js, now removed). Every tracked script is linted. The
+          antarctic-test save fixtures stay prettier-ignored, now with the
+          reason written down: the unit tests require the game's own exact save
+          layout there.
+        </li>
+        <li>
           <b>v1.3.238</b> (9 Dec 2026). build_world_yields.js runs again: the
           elevation string in horizon-world-elev.js is now chunked into
           80-character pieces and the builder still expected one line. It
