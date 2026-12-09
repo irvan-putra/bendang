@@ -529,6 +529,37 @@ async function forcedStates() {
     'G.on = true; G.pending = { text: "Card", opts: [] }; JSON.stringify(diagnostics()).length',
   );
 
+  // More branch arms through real calls: fate colours, the years-ahead wording, a page with no
+  // date card, negative numbers, holdings abroad, the realm picker and the succession name.
+  tryRun(g, "G.on = true; G.alt = false; G.drift = 70; fateBar().length");
+  tryRun(g, "G.drift = 30; G.dpeak = 40; fateLine() + fateBar().length");
+  tryRun(g, "yearsAhead(0.1) + yearsAhead(50)");
+  tryRun(g, "bigNum(-5) + bigNum(0)");
+  tryRun(
+    g,
+    "G.cities.push({ name: KINGDOMS[G.k].cities[0], hex: null }); abroadLine().length",
+  );
+  tryRun(
+    g,
+    'G.cities.push({ name: "Elsewhere", hex: null }, { name: "Far", hex: null }); abroadLine().length',
+  );
+  tryRun(
+    g,
+    'document.getElementById("datecard") && document.getElementById("datecard").remove(); focusEffects()',
+  );
+  tryRun(g, "G.on = false; gameBar()");
+  tryRun(
+    g,
+    'const T2 = TRAITS["Raja Ampat"]; delete TRAITS["Raja Ampat"]; gameBar(); TRAITS["Raja Ampat"] = T2',
+  );
+  tryRun(
+    g,
+    "G.on = true; G.k = KINGDOMS.findIndex((k) => k.succ && k.succ.length);" +
+      " G.succN = 0; G.realmEnded = false; G.t = 1400; gameBar()",
+  );
+  tryRun(g, "G.realmEnded = true; gameBar()");
+  tryRun(g, 'G.seen = ["one", "two"]; JSON.stringify(diagnostics()).length');
+
   // An animation with nothing looping it, so it reaches its end and redraws.
   tryRun(
     g,

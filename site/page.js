@@ -2769,7 +2769,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.255";
+const VERSION = "v1.3.256";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
