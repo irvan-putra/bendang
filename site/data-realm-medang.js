@@ -7,7 +7,9 @@ KINGDOMS.push({
   cap: "Medang",
   color: "#8a3b12",
   lab: [0, 3.4],
-  note: "Medang, the older Mataram kingdom of Java (before the " + "sultanate of the same name)",
+  note:
+    "Medang, the older Mataram kingdom of Java (before the " +
+    "sultanate of the same name)",
   end: {
     y: 1042,
     text:
@@ -88,7 +90,10 @@ KINGDOMS.push({
       "5 Sep 1945: the Sultan and Paku Alam VIII declare their " +
         "lands special regions of the Republic.",
     ],
-    [dateT(1949, 6, 30), "1949: Dutch troops withdraw from Yogyakarta by mid-year."],
+    [
+      dateT(1949, 6, 30),
+      "1949: Dutch troops withdraw from Yogyakarta by mid-year.",
+    ],
     [
       dateT(1949, 12, 27),
       "27 Dec 1949: sovereignty is transferred, and Yogyakarta's " +
@@ -106,7 +111,14 @@ KINGDOMS.push({
         "Pakualaman's part in the Republic's founding.",
     ],
   ],
-  cities: ["Medang", "Poh Pitu", "Tamwlang", "Watugaluh", "Wwatan", "Hujung Galuh"],
+  cities: [
+    "Medang",
+    "Poh Pitu",
+    "Tamwlang",
+    "Watugaluh",
+    "Wwatan",
+    "Hujung Galuh",
+  ],
   sites: {
     Medang: 1445,
     Tamwlang: 1444,

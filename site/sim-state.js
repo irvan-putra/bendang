@@ -48,7 +48,8 @@ const METERS = [
 function meterAdd(k, n) {
   const old = G[k] || 0;
   let v = Math.max(0, Math.min(10, old + n));
-  if (k === "mO" && n > 0 && (G.mD || 0) >= 6) v = Math.min(v, Math.max(old, 6));
+  if (k === "mO" && n > 0 && (G.mD || 0) >= 6)
+    v = Math.min(v, Math.max(old, 6));
   G[k] = v;
 }
 // The Depots toll, paid on each term card: 1 money per Depots point above 2, and Orbit -1 at
@@ -60,7 +61,13 @@ function depotsToll() {
     o = d >= 5 ? 1 : 0;
   G.gold = Math.max(0, G.gold - m);
   if (o) meterAdd("mO", -1);
-  return " The stores cost the Treasury (-" + m + " money" + (o ? ", -1 Orbit" : "") + ").";
+  return (
+    " The stores cost the Treasury (-" +
+    m +
+    " money" +
+    (o ? ", -1 Orbit" : "") +
+    ")."
+  );
 }
 function seedApply(s) {
   for (const k in s) meterAdd(k, s[k]);
@@ -80,7 +87,8 @@ function markTick() {
 }
 function normalizeG() {
   if (typeof G.marks !== "number") G.marks = 0;
-  for (const k of ["mH", "mO", "mD", "fear", "greed"]) if (typeof G[k] !== "number") G[k] = 0;
+  for (const k of ["mH", "mO", "mD", "fear", "greed"])
+    if (typeof G[k] !== "number") G[k] = 0;
   if (G.mon === undefined) G.mon = false;
   if (typeof G.biak !== "number") {
     G.biak = 0;
@@ -100,7 +108,8 @@ function normalizeG() {
   if (G.indT === undefined) G.indT = G.era === "modern" ? G.turn : null;
   if (G.alt === undefined) G.alt = false;
   if (G.fic === undefined) G.fic = false;
-  if (typeof G.t !== "number") G.t = Math.max(KINGDOMS[G.k].year, legacyYear(G.turn));
+  if (typeof G.t !== "number")
+    G.t = Math.max(KINGDOMS[G.k].year, legacyYear(G.turn));
   if (typeof G.drift !== "number") G.drift = G.alt ? 60 : 0;
   if (typeof G.dpeak !== "number") G.dpeak = G.drift;
   if (!Array.isArray(G.dlog)) G.dlog = [];
@@ -131,7 +140,13 @@ const STAT_NAME = {
 // (display layer in index.html); other stats stay plain numbers.
 function statLim(k, n) {
   if (typeof fmtMoney !== "function") return n;
-  return k === "gold" ? fmtMoney(n) : k === "food" ? fmtFood(n) : k === "prod" ? fmtProd(n) : n;
+  return k === "gold"
+    ? fmtMoney(n)
+    : k === "food"
+      ? fmtFood(n)
+      : k === "prod"
+        ? fmtProd(n)
+        : n;
 }
 function gateReason(o) {
   const g = o && o[2];

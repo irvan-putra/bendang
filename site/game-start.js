@@ -116,7 +116,12 @@ function dropOldSaves() {
       const s = JSON.parse(localStorage.getItem(k) || "null");
       return !!s && (s.state || s).sv !== SAVE_FORMAT;
     };
-    for (const k of ["bendang-save", "bendang-slot-1", "bendang-slot-2", "bendang-slot-3"])
+    for (const k of [
+      "bendang-save",
+      "bendang-slot-1",
+      "bendang-slot-2",
+      "bendang-slot-3",
+    ])
       if (old(k)) {
         localStorage.removeItem(k);
         oldSaveDropped = true;
@@ -194,7 +199,10 @@ function foundCity(u) {
   G.arr = {
     hex: u.hex,
     veh: u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "horse",
-    pts: u.path && u.path.length > 1 ? u.path.map((h) => [HEXES[h][0], HEXES[h][1]]) : null,
+    pts:
+      u.path && u.path.length > 1
+        ? u.path.map((h) => [HEXES[h][0], HEXES[h][1]])
+        : null,
     ttl: 2,
     until: G.t + 1.5,
   };
@@ -202,7 +210,9 @@ function foundCity(u) {
     UI.ensure();
   } catch (_) {}
   G.note =
-    u.target + " founded at its historical site. Its terrain feeds the " + "stockpile every turn.";
+    u.target +
+    " founded at its historical site. Its terrain feeds the " +
+    "stockpile every turn.";
 }
 // Consistency with chosen options (Details): later notes and cards adapt to the option the
 // player picked, keyed by G.picks (card id to option number).
@@ -218,7 +228,10 @@ function noteVariant(t) {
       "In documented history Yogyakarta is the capital until 27 " +
       "Dec 1949. Here the government stayed in Jakarta."
     );
-  if (t === "2024: the new capital's zone opens to the government." && P.cap2022 === 1)
+  if (
+    t === "2024: the new capital's zone opens to the government." &&
+    P.cap2022 === 1
+  )
     return (
       "In documented history the new capital's zone opens to the " +
       "government in 2024. Here the new capital is not built; the " +
@@ -228,7 +241,10 @@ function noteVariant(t) {
 }
 function noteSkip(t) {
   const P = G.picks || {};
-  if (t === "2024: the new capital's zone opens to the government." && P.cap2022 === undefined)
+  if (
+    t === "2024: the new capital's zone opens to the government." &&
+    P.cap2022 === undefined
+  )
     return true;
   return false;
 }

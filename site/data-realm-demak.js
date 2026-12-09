@@ -37,7 +37,8 @@ KINGDOMS.push({
     ],
     [
       dateT(1527, 6, 22),
-      "1527: Demak's forces take Sunda Kelapa from Sunda; the port " + "is renamed Jayakarta.",
+      "1527: Demak's forces take Sunda Kelapa from Sunda; the port " +
+        "is renamed Jayakarta.",
     ],
   ],
   cities: ["Demak", "Jepara", "Tuban", "Semarang"],

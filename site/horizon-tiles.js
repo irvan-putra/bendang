@@ -10,7 +10,8 @@
     return [c * Math.sin(lo * R), Math.sin(la * R), c * Math.cos(lo * R)];
   };
   const body = document.body;
-  body.style.cssText = "margin:0;background:#0c1b2b;font:14px system-ui,sans-serif;color:#26332e";
+  body.style.cssText =
+    "margin:0;background:#0c1b2b;font:14px system-ui,sans-serif;color:#26332e";
   body.innerHTML =
     '<header style="padding:8px 12px;background:#fffdf8;border-bottom:2px ' +
     'solid #156c60"><strong style="color:#156c60">bendang</strong> ' +
@@ -74,7 +75,11 @@
   const shade = (hex, k) => {
     const n = parseInt(hex.slice(1), 16);
     return (
-      "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k)).join(",") + ")"
+      "rgb(" +
+      [n >> 16, (n >> 8) & 255, n & 255]
+        .map((v) => Math.round(v * k))
+        .join(",") +
+      ")"
     );
   };
   const SIDE = HC.map((c) => shade(c, 0.62)),
@@ -126,7 +131,8 @@
       sT0 = Math.sin(TF),
       disc = D * D * cT0 * cT0 - D * D + 1;
     const sh = disc >= 0 ? D * cT0 - Math.sqrt(disc) : -1,
-      dl = sh > 0 ? Math.atan2(sh * sT0, D - sh * cT0) / R : Math.acos(1 / D) / R;
+      dl =
+        sh > 0 ? Math.atan2(sh * sT0, D - sh * cT0) / R : Math.acos(1 / D) / R;
     const A = ll(LON, Math.max(-89, LAT - dl));
     let E = [A[2], 0, -A[0]];
     const el = Math.hypot(...E) || 1;
@@ -238,7 +244,11 @@
           } else out.push([null, ang(a)]); // hidden vertex rides the horizon circle
           if (sa >= 0 !== sb >= 0) {
             const t = sa / (sa - sb),
-              p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+              p = [
+                a[0] + (b[0] - a[0]) * t,
+                a[1] + (b[1] - a[1]) * t,
+                a[2] + (b[2] - a[2]) * t,
+              ];
             out.push([null, ang(p)]);
           }
         }
@@ -253,7 +263,8 @@
             while (d > Math.PI) d -= 2 * Math.PI;
             while (d < -Math.PI) d += 2 * Math.PI;
             const n = Math.floor(Math.abs(d) / 0.1);
-            for (let k = 1; k <= n; k++) pts.push(onC(it[1] + (d * k) / (n + 1)));
+            for (let k = 1; k <= n; k++)
+              pts.push(onC(it[1] + (d * k) / (n + 1)));
           }
         }
         fillCam(pts.map(cam), "#c6c8c5", "#f4f1eb");
@@ -269,7 +280,13 @@
       const sx = W / 2 + (f * q[0]) / q[2],
         sy = H / 2 - (f * q[1]) / q[2],
         pr = (f * rT * 1.4) / q[2];
-      if (sx < -pr - 30 || sx > W + pr + 30 || sy < -pr - 60 || sy > H + pr + 30) continue;
+      if (
+        sx < -pr - 30 ||
+        sx > W + pr + 30 ||
+        sy < -pr - 60 ||
+        sy > H + pr + 30
+      )
+        continue;
       depth[m] = q[2];
       order[m++] = i;
     }
@@ -287,7 +304,11 @@
       const top = [],
         bot = [];
       for (let s = 0; s < 6; s++) {
-        const p = [TK[18 * i + 3 * s], TK[18 * i + 3 * s + 1], TK[18 * i + 3 * s + 2]];
+        const p = [
+          TK[18 * i + 3 * s],
+          TK[18 * i + 3 * s + 1],
+          TK[18 * i + 3 * s + 2],
+        ];
         bot.push(cam(p));
         top.push(cam([p[0] * hh, p[1] * hh, p[2] * hh]));
       }
@@ -301,7 +322,8 @@
         const mx = (TK[18 * i + 3 * s] + TK[18 * i + 3 * s2]) / 2 - cx,
           my = (TK[18 * i + 3 * s + 1] + TK[18 * i + 3 * s2 + 1]) / 2 - cy,
           mz = (TK[18 * i + 3 * s + 2] + TK[18 * i + 3 * s2 + 2]) / 2 - cz;
-        if (mx * (C[0] - cx) + my * (C[1] - cy) + mz * (C[2] - cz) <= 0) continue;
+        if (mx * (C[0] - cx) + my * (C[1] - cy) + mz * (C[2] - cz) <= 0)
+          continue;
         fillCam([bot[s], bot[s2], top[s2], top[s]], SIDE[cl]);
       }
       fillCam(top, TOP[cl], "rgba(0,0,0,.18)");
@@ -319,7 +341,11 @@
     const b = document.getElementById("dl");
     b.disabled = s !== "ready";
     b.textContent =
-      s === "ready" ? "Download results" : s === "running" ? "Wait..." : "Run test first";
+      s === "ready"
+        ? "Download results"
+        : s === "running"
+          ? "Wait..."
+          : "Run test first";
   }
   function show(avg, cam) {
     st.textContent =
@@ -345,7 +371,15 @@
         ? "\n" +
           results
             .map(
-              (r) => "h" + r.h + ": " + r.fps + " fps, worst " + r.worst + " ms, tiles " + r.drawn,
+              (r) =>
+                "h" +
+                r.h +
+                ": " +
+                r.fps +
+                " fps, worst " +
+                r.worst +
+                " ms, tiles " +
+                r.drawn,
             )
             .join("\n")
         : "");
@@ -442,7 +476,10 @@
     dlLast = "";
   document.getElementById("dl").onclick = () => {
     if (!done || test) {
-      setProgress(0, "The test is not finished. Tap Run test and wait for 100%.");
+      setProgress(
+        0,
+        "The test is not finished. Tap Run test and wait for 100%.",
+      );
       return;
     }
     const d = new Date(),
@@ -492,6 +529,7 @@
   cv.addEventListener("pointerup", () => {
     drag = null;
   });
-  if (qs.get("auto")) setTimeout(() => document.getElementById("auto").click(), 500);
+  if (qs.get("auto"))
+    setTimeout(() => document.getElementById("auto").click(), 500);
   requestAnimationFrame(loop);
 })();

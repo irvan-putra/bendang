@@ -16,7 +16,9 @@ def run_merge(tmp_path, features, e24, e25):
         paths[key] = tmp_path / f"{key}.json"
         paths[key].write_text(json.dumps(data))
     gdp, rep = tmp_path / "gdp.json", tmp_path / "rep.json"
-    out = run_script("regency_merge.py", [paths["kab"], paths["e24"], paths["e25"], gdp, rep])
+    out = run_script(
+        "regency_merge.py", [paths["kab"], paths["e24"], paths["e25"], gdp, rep]
+    )
     return out, json.loads(gdp.read_text()), json.loads(rep.read_text())
 
 

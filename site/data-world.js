@@ -1,9 +1,17 @@
 // bendang rules core: world data, helpers: UI stub and the site pickers. Pure move, no behavior
 // change.
 // bendang game core: data and rules, no DOM. Loaded by index.html and by tools/core_sim.js.
-const UI = { version: "core", fit() {}, ensure() {}, started() {}, ended() {}, afterSkip() {} };
+const UI = {
+  version: "core",
+  fit() {},
+  ensure() {},
+  started() {},
+  ended() {},
+  afterSkip() {},
+};
 function worldInfo(K, settleT, offT, voy, calls) {
-  const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
+  const o =
+    G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
   if (!o) return null;
   const dests = [],
     stLL = (nm) => {
@@ -17,7 +25,8 @@ function worldInfo(K, settleT, offT, voy, calls) {
     }
   for (const c of calls || []) dests.push({ n: c.name, ll: hexLL(c.hex) });
   for (const v of voy)
-    if (v.to) dests.push({ n: v.to[0], ll: [v.to[1], v.to[2]], noLine: !!v.routes });
+    if (v.to)
+      dests.push({ n: v.to[0], ll: [v.to[1], v.to[2]], noLine: !!v.routes });
   const routes = voy
     .flatMap((v) => v.routes || [])
     .map((r) => ({
@@ -26,7 +35,10 @@ function worldInfo(K, settleT, offT, voy, calls) {
       pts: r.pts.map((q) => (q[0] === null ? [o[0], o[1]] : q)),
     }));
   return {
-    from: { n: K.caps && G.cities.length > 1 ? K.name : G.cities[0].name, ll: o },
+    from: {
+      n: K.caps && G.cities.length > 1 ? K.name : G.cities[0].name,
+      ll: o,
+    },
     dests,
     routes,
   };
@@ -42,13 +54,22 @@ function nextTarget() {
   const K = KINGDOMS[G.k];
   const used = G.cities.map((c) => c.name).concat(G.units.map((u) => u.target));
   for (const nm of K.cities)
-    if (!used.includes(nm) && K.sites[nm] != null && !Array.isArray(K.sites[nm])) return nm;
+    if (
+      !used.includes(nm) &&
+      K.sites[nm] != null &&
+      !Array.isArray(K.sites[nm])
+    )
+      return nm;
   return null;
 }
 function nextOffmap() {
   const K = KINGDOMS[G.k];
   const used = G.cities.map((c) => c.name).concat(G.units.map((u) => u.target));
   for (const nm of K.cities)
-    if (!used.includes(nm) && (K.sites[nm] == null || Array.isArray(K.sites[nm]))) return nm;
+    if (
+      !used.includes(nm) &&
+      (K.sites[nm] == null || Array.isArray(K.sites[nm]))
+    )
+      return nm;
   return null;
 }

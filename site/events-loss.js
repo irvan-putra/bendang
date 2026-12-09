@@ -7,13 +7,22 @@ const LOSS_WORDS = {
   hunger:
     "The stores of NAME are empty and its people are unhappy. Without help it will go its " +
     "own way.",
-  unrest: "NAME has been restless for a long time. Without a settlement it will go its own way.",
+  unrest:
+    "NAME has been restless for a long time. Without a settlement it will go its own way.",
   press:
     "The company's ships press on the coast near NAME. Without an answer the post will be " +
     "taken from the realm's hands.",
 };
 function lossState() {
-  if (!G.loss) G.loss = { hunger: 0, unrest: 0, press: 0, warn: null, lost: [], back: null };
+  if (!G.loss)
+    G.loss = {
+      hunger: 0,
+      unrest: 0,
+      press: 0,
+      warn: null,
+      lost: [],
+      back: null,
+    };
   return G.loss;
 }
 // The town at risk: the smallest, and the newest on a tie. Never the first town.
@@ -111,7 +120,9 @@ function lossCardFor(cause, c) {
         lossTake("press", c);
         G.gold += 4;
         G.pressure = Math.max(0, G.pressure - 20);
-        return nm + " is given up to the company (-1 town, +4 money, pressure -20).";
+        return (
+          nm + " is given up to the company (-1 town, +4 money, pressure -20)."
+        );
       },
     ]);
     o.push([
@@ -176,7 +187,9 @@ function lossTick(fed) {
     if (c && lossHolds(w.cause, fed)) {
       lossTake(w.cause, c);
       G.exNote =
-        (G.exNote ? G.exNote + " " : "") + w.name + " goes its own way, as warned (-1 town).";
+        (G.exNote ? G.exNote + " " : "") +
+        w.name +
+        " goes its own way, as warned (-1 town).";
     } else L[w.cause] = 0;
     return;
   }

@@ -45,7 +45,9 @@ def ring_km2(r):
     R = 6371.0088
     s = 0
     for (x1, y1), (x2, y2) in zip(r, r[1:], strict=False):
-        s += math.radians(x2 - x1) * (2 + math.sin(math.radians(y1)) + math.sin(math.radians(y2)))
+        s += math.radians(x2 - x1) * (
+            2 + math.sin(math.radians(y1)) + math.sin(math.radians(y2))
+        )
     return abs(s) * R * R / 2
 
 
@@ -61,7 +63,8 @@ pop = {}
 popn = {}
 if len(sys.argv) > 2:
     for m in re.finditer(
-        r"\('(\d\d\.\d\d)','([^']*)','(\d+)','(\d+)','(\d+)'\)", open(sys.argv[2]).read()
+        r"\('(\d\d\.\d\d)','([^']*)','(\d+)','(\d+)','(\d+)'\)",
+        open(sys.argv[2]).read(),
     ):
         pop[m[1]] = int(m[5])
         popn[(base(m[2]), m[2].startswith("Kota"))] = int(m[5])
@@ -86,12 +89,16 @@ for f in json.load(open(sys.argv[1]))["features"]:
             s = rdp(q, TOL)
             if len(s) < 4:
                 continue
-            segs.append("M" + "L".join("{:.1f} {:.1f}".format(*c) for c in s[:-1]) + "Z")
+            segs.append(
+                "M" + "L".join("{:.1f} {:.1f}".format(*c) for c in s[:-1]) + "Z"
+            )
     if not segs:  # only tiny islands (Kepulauan Seribu): keep them unsimplified
         for poly in polys(g):
             q = [xy(*c[:2]) for c in poly[0]]
             if len(q) >= 4:
-                segs.append("M" + "L".join("{:.1f} {:.1f}".format(*c) for c in q[:-1]) + "Z")
+                segs.append(
+                    "M" + "L".join("{:.1f} {:.1f}".format(*c) for c in q[:-1]) + "Z"
+                )
     if not segs:
         continue
     code = p["KDPKAB"]

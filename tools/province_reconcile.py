@@ -22,7 +22,9 @@ ALIAS = {
 }
 kem_prov = {}
 kem_reg = {}
-for m in re.finditer(r"\('(\d\d(?:\.\d\d)?)','([^']*)','(\d+)','(\d+)','(\d+)'\)", pend):
+for m in re.finditer(
+    r"\('(\d\d(?:\.\d\d)?)','([^']*)','(\d+)','(\d+)','(\d+)'\)", pend
+):
     (kem_prov if len(m[1]) == 2 else kem_reg)[m[1]] = (m[2], int(m[5]))
 pcode = {ALIAS.get(n, n): c for c, (n, _) in kem_prov.items()}
 node = """const fs=require('fs');
@@ -36,7 +38,9 @@ for i, line in enumerate(txt):
     if m:
         prov = None
         if int(m[1]) <= 38:
-            mm = re.match(r"PDRB Provinsi (.+?) Atas Dasar Harga Berlaku", txt[i + 1].strip())
+            mm = re.match(
+                r"PDRB Provinsi (.+?) Atas Dasar Harga Berlaku", txt[i + 1].strip()
+            )
             if mm:
                 prov = ALIAS.get(mm[1], mm[1])
                 bps[prov] = {}
@@ -56,7 +60,11 @@ for i, line in enumerate(txt):
             if key not in bps[prov]:
                 if len(n) >= 5:
                     bps[prov][key] = int(n[4].replace(".", ""))
-                elif n1 and len(re.findall(r"[\d\u2013-]+", line.split("Province")[-1])) >= 5:
+                elif (
+                    n1
+                    and len(re.findall(r"[\d\u2013-]+", line.split("Province")[-1]))
+                    >= 5
+                ):
                     bps[prov][key] = int(n1[-1].replace(".", ""))
 rows = []
 for p, d in P.items():

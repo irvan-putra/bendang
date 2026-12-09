@@ -14,7 +14,11 @@ function selfTest() {
     if (!mm) {
       const dec = st[2].match(/(?<!\d)(\d{4})s\b/);
       if (dec && Math.abs(+dec[1] + 5 - st[1]) <= 6) continue;
-      out.static.push({ src: st[0], issue: "no leading year", text: st[2].slice(0, 80) });
+      out.static.push({
+        src: st[0],
+        issue: "no leading year",
+        text: st[2].slice(0, 80),
+      });
       continue;
     }
     const yr = +mm[3];
@@ -74,7 +78,9 @@ function selfTest() {
         n++;
         if (G.t < t0) {
           rec.ok = false;
-          rec.issues.push("clock moved backward: " + t0.toFixed(4) + " -> " + G.t.toFixed(4));
+          rec.issues.push(
+            "clock moved backward: " + t0.toFixed(4) + " -> " + G.t.toFixed(4),
+          );
           break;
         }
         if (G.t === t0) {
@@ -115,7 +121,9 @@ function selfTest() {
       }
       if (G.on && !G.realmEnded && !(G.t >= 2026)) {
         rec.ok = false;
-        rec.issues.push("stopped at " + G.t.toFixed(2) + " after " + n + " turns");
+        rec.issues.push(
+          "stopped at " + G.t.toFixed(2) + " after " + n + " turns",
+        );
       }
     } catch (e) {
       rec.ok = false;
@@ -135,7 +143,11 @@ function selfTest() {
       for (const cl of claimList()) {
         if (cl.realm === own.name) {
           out.ok = false;
-          out.static.push({ src: "claims", issue: "own-realm claim", text: cl.key });
+          out.static.push({
+            src: "claims",
+            issue: "own-realm claim",
+            text: cl.key,
+          });
         }
         if (!HEXES[cl.hex]) {
           out.ok = false;
@@ -143,7 +155,11 @@ function selfTest() {
         }
         if (claimHold(cl) !== claimHold(cl)) {
           out.ok = false;
-          out.static.push({ src: "claims", issue: "hold not deterministic", text: cl.key });
+          out.static.push({
+            src: "claims",
+            issue: "hold not deterministic",
+            text: cl.key,
+          });
         }
       }
       if (claimList().length && !END_GATES.arch.fn()) {
@@ -157,7 +173,11 @@ function selfTest() {
     }
   } catch (e) {
     out.ok = false;
-    out.static.push({ src: "claims", issue: "exception: " + (e && e.message), text: "" });
+    out.static.push({
+      src: "claims",
+      issue: "exception: " + (e && e.message),
+      text: "",
+    });
   }
   // Rivals: documented only (backlog item 10, Irvan's picks 4 Dec).
   try {
@@ -170,7 +190,11 @@ function selfTest() {
         for (const rv of rivalList())
           if (rv.realm === KINGDOMS[ki].name) {
             out.ok = false;
-            out.static.push({ src: "rivals", issue: "own-realm rival", text: rv.realm });
+            out.static.push({
+              src: "rivals",
+              issue: "own-realm rival",
+              text: rv.realm,
+            });
           }
         for (const K2 of KINGDOMS) {
           const f = rivalFactor(K2);
@@ -187,30 +211,50 @@ function selfTest() {
     }
   } catch (e) {
     out.ok = false;
-    out.static.push({ src: "rivals", issue: "exception: " + (e && e.message), text: "" });
+    out.static.push({
+      src: "rivals",
+      issue: "exception: " + (e && e.message),
+      text: "",
+    });
   }
   // Rival towns and conflict cards (follow-up to rivals, Irvan's 4 Dec 12:33 directions).
   try {
-    startGame(KINGDOMS.findIndex((k) => (k.name === "Majapahit" || k.nostart ? false : true)));
+    startGame(
+      KINGDOMS.findIndex((k) =>
+        k.name === "Majapahit" || k.nostart ? false : true,
+      ),
+    );
     G.era = "early";
     G.t = 1400;
     const rl = rivalList(),
       caps = new Set(rl.map((r) => r.realm));
     if (!(rl.length > caps.size)) {
       out.ok = false;
-      out.static.push({ src: "rivals", issue: "only capitals", text: rl.length + "" });
+      out.static.push({
+        src: "rivals",
+        issue: "only capitals",
+        text: rl.length + "",
+      });
     }
     for (const K2 of KINGDOMS)
       for (const nm of K2.cities || []) {
         if (nm !== K2.cap && SITE_DOC[nm] == null) {
           out.ok = false;
-          out.static.push({ src: "rivals", issue: "no first mention", text: K2.name + " " + nm });
+          out.static.push({
+            src: "rivals",
+            issue: "no first mention",
+            text: K2.name + " " + nm,
+          });
         }
       }
     for (const [nm, w] of Object.entries(RIVAL_HEIGHT))
       if (!(w[1] > w[0])) {
         out.ok = false;
-        out.static.push({ src: "rivals", issue: "bad height window", text: nm });
+        out.static.push({
+          src: "rivals",
+          issue: "bad height window",
+          text: nm,
+        });
       }
     for (const id of [
       "ba1343",
@@ -236,17 +280,29 @@ function selfTest() {
         (K2.end && c.y >= K2.end.y)
       ) {
         out.ok = false;
-        out.static.push({ src: "rivals", issue: "bad conflict card", text: id });
+        out.static.push({
+          src: "rivals",
+          issue: "bad conflict card",
+          text: id,
+        });
       }
     }
     for (const c2 of REALM_CARDS)
       if (c2.opts.every((o) => o.gate)) {
         out.ok = false;
-        out.static.push({ src: "rivals", issue: "no open option", text: c2.id });
+        out.static.push({
+          src: "rivals",
+          issue: "no open option",
+          text: c2.id,
+        });
       }
   } catch (e) {
     out.ok = false;
-    out.static.push({ src: "rivals", issue: "exception: " + (e && e.message), text: "" });
+    out.static.push({
+      src: "rivals",
+      issue: "exception: " + (e && e.message),
+      text: "",
+    });
   }
   // Fertility decline: towns above the eased cap shrink by one per decade mark, never below 2.
   try {
@@ -263,13 +319,21 @@ function selfTest() {
     fertilityStep();
     if (c0.pop !== 11 || capOf(c0) > 12 * depopNow() + 1e-9) {
       out.ok = false;
-      out.static.push({ src: "fertility", issue: "no shrink", text: c0.pop + " " + capOf(c0) });
+      out.static.push({
+        src: "fertility",
+        issue: "no shrink",
+        text: c0.pop + " " + capOf(c0),
+      });
     }
     const p1 = c0.pop;
     fertilityStep();
     if (c0.pop !== p1) {
       out.ok = false;
-      out.static.push({ src: "fertility", issue: "twice in a decade", text: "" });
+      out.static.push({
+        src: "fertility",
+        issue: "twice in a decade",
+        text: "",
+      });
     }
     c0.pop = 2;
     G.t = 2061;
@@ -285,7 +349,11 @@ function selfTest() {
     G.fic = false;
   } catch (e) {
     out.ok = false;
-    out.static.push({ src: "fertility", issue: "exception: " + (e && e.message), text: "" });
+    out.static.push({
+      src: "fertility",
+      issue: "exception: " + (e && e.message),
+      text: "",
+    });
   }
   // Merge handover: a merged line draws the successors' cards.
   try {
@@ -300,18 +368,30 @@ function selfTest() {
       G.t = t;
       if (!cardRealms(KINGDOMS[G.k]).includes(must)) {
         out.ok = false;
-        out.static.push({ src: "handover", issue: "missing successor", text: rn + " " + must });
+        out.static.push({
+          src: "handover",
+          issue: "missing successor",
+          text: rn + " " + must,
+        });
       }
     }
     startGame(KINGDOMS.findIndex((k) => k.name === "Srivijaya"));
     G.t = 1600;
     if (cardRealms(KINGDOMS[G.k]).length !== 1) {
       out.ok = false;
-      out.static.push({ src: "handover", issue: "unmerged line borrows cards", text: "" });
+      out.static.push({
+        src: "handover",
+        issue: "unmerged line borrows cards",
+        text: "",
+      });
     }
   } catch (e) {
     out.ok = false;
-    out.static.push({ src: "handover", issue: "exception: " + (e && e.message), text: "" });
+    out.static.push({
+      src: "handover",
+      issue: "exception: " + (e && e.message),
+      text: "",
+    });
   }
   // HYDE era pattern: every factor stays in its clamp, no hex is zero, the data is whole.
   try {
@@ -327,7 +407,11 @@ function selfTest() {
       for (const row of tab) {
         if (row.length !== HEXES.length) {
           out.ok = false;
-          out.static.push({ src: "hyde", issue: "row length", text: row.length + "" });
+          out.static.push({
+            src: "hyde",
+            issue: "row length",
+            text: row.length + "",
+          });
         }
       }
     for (const t of [500, 700, 850, 1300, 1650, 1950, 2020, 2060]) {
@@ -359,7 +443,11 @@ function selfTest() {
     G.fic = false;
   } catch (e) {
     out.ok = false;
-    out.static.push({ src: "hyde", issue: "exception: " + (e && e.message), text: "" });
+    out.static.push({
+      src: "hyde",
+      issue: "exception: " + (e && e.message),
+      text: "",
+    });
   }
   try {
     endGame();

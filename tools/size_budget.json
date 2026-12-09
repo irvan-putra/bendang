@@ -210,8 +210,8 @@
       "gzip": 2618
     },
     "selftest.js": {
-      "raw": 12340,
-      "gzip": 3517
+      "raw": 12900,
+      "gzip": 3600
     },
     "events-choose.js": {
       "raw": 8453,

@@ -22,11 +22,19 @@ for (const realm of realms) {
     const r = play(realm, 7, policy, 2025, false);
     const G = JSON.parse(r.hash);
     row.push(
-      policy + " penalty total " + (G.penTotal || 0).toFixed(1) + ", happy " + Math.round(G.happy),
+      policy +
+        " penalty total " +
+        (G.penTotal || 0).toFixed(1) +
+        ", happy " +
+        Math.round(G.happy),
     );
     if (policy === "doc" && (G.penTotal || 0) !== 0) bad++;
   }
   console.log(row.join(" | "));
 }
-console.log(bad ? "FAIL: documented split cost happiness" : "OK: documented split costs nothing");
+console.log(
+  bad
+    ? "FAIL: documented split cost happiness"
+    : "OK: documented split costs nothing",
+);
 process.exit(bad ? 1 : 0);

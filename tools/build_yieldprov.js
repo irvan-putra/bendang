@@ -23,7 +23,10 @@ vm.runInContext(
   c,
 );
 const csv = fs
-  .readFileSync("/downloads/kaji/site/bendang/yields-data/crops-by-province.csv", "utf8")
+  .readFileSync(
+    "/downloads/kaji/site/bendang/yields-data/crops-by-province.csv",
+    "utf8",
+  )
   .trim()
   .split("\n")
   .slice(1);
@@ -89,7 +92,9 @@ const med = (o) => {
   return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2;
 };
 const provs = [
-  ...new Set(c.R.map((r) => r[1].replace("Daerah Istimewa Yogyakarta", "DI Yogyakarta"))),
+  ...new Set(
+    c.R.map((r) => r[1].replace("Daerah Istimewa Yogyakarta", "DI Yogyakarta")),
+  ),
 ];
 const miss = {};
 function score(tab, name) {

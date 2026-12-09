@@ -11,7 +11,8 @@ const FERT_MIN_POP = 2; // ... and never goes below this
 function hydeAt(tab, h, t) {
   const Y = HYDE_Y,
     n = Y.length;
-  const q = (i) => HYDE_LO + (HYDE_AL.indexOf(tab[i][h]) / 63) * (HYDE_HI - HYDE_LO);
+  const q = (i) =>
+    HYDE_LO + (HYDE_AL.indexOf(tab[i][h]) / 63) * (HYDE_HI - HYDE_LO);
   if (t <= Y[0]) return q(0);
   if (t >= Y[n - 1]) return q(n - 1);
   let i = 0;
@@ -26,7 +27,9 @@ function eraPop(c) {
   return c.hex == null ? 1 : hydeAt(HYDE_POP, c.hex, G.t);
 }
 function eraGraz(c) {
-  return c.hex == null ? 1 : 1 + (hydeAt(HYDE_GRAZ, c.hex, G.t) - 1) * ERA_GRAZ_SHARE;
+  return c.hex == null
+    ? 1
+    : 1 + (hydeAt(HYDE_GRAZ, c.hex, G.t) - 1) * ERA_GRAZ_SHARE;
 }
 function depopNow() {
   if (!G.fic || G.t <= DEPOP_FROM) return 1;
@@ -55,5 +58,6 @@ function fertilityStep() {
   }
   if (n)
     G.exNote =
-      (G.exNote ? G.exNote + " " : "") + "Fewer children are born; the towns grow smaller.";
+      (G.exNote ? G.exNote + " " : "") +
+      "Fewer children are born; the towns grow smaller.";
 }

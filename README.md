@@ -40,9 +40,8 @@ Only planned or in-review items are listed; finished items are removed. Progress
   none blocking the deploy. Goal: 100% test coverage on all JavaScript with real tests, no ignore
   comments.
   - Already in: lint, type check and formatting cover every JavaScript file, plus HTML, JSON, CSS,
-    YAML and docs; HTML, CSS, Markdown, workflow, shell and Python checks; a link check (internal
-    and external, with #fragments); a 100-character line check on every tracked text file; Python
-    tool tests at 100% coverage.
+    YAML and docs; HTML, CSS, Markdown, workflow and Python checks; a link check (internal
+    and external, with #fragments); Python tool tests at 100% coverage.
   - Coverage order: rules and game files, tools, then the drawing and page code through a headless
     browser (measured in Chrome and merged into the same report).
   - Code that cannot be reached is listed for a decision, never hidden.

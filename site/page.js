@@ -29,7 +29,12 @@ function worldLandD() {
 function landPt(x, y) {
   const b = worldProj(x, y);
   if (PROJ.t <= 0) return b;
-  return projBlend(b[0], b[1], (x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]);
+  return projBlend(
+    b[0],
+    b[1],
+    (x - WLON[1]) / WLON[0],
+    (y - WLON[3]) / WLON[2],
+  );
 }
 {
   const wd = worldLandD();
@@ -90,7 +95,11 @@ cell.setAttribute(
       [-HEXR / 2, h * -1],
       [HEXR / 2, h * -1],
     ];
-    return "M" + pts.map((p) => p[0].toFixed(2) + "," + p[1].toFixed(2)).join("L") + "Z";
+    return (
+      "M" +
+      pts.map((p) => p[0].toFixed(2) + "," + p[1].toFixed(2)).join("L") +
+      "Z"
+    );
   })(),
 );
 const cellD = cell.getAttribute("d");
@@ -136,7 +145,11 @@ for (const [hx, hy, pi] of HEXES) {
   {
     const t = document.createElementNS(svgNS, "title");
     const k = hexEls.length;
-    t.textContent = TCLASS[TERRAIN.charCodeAt(k) - 97] + ", mean elevation about " + ELEV[k] + " m";
+    t.textContent =
+      TCLASS[TERRAIN.charCodeAt(k) - 97] +
+      ", mean elevation about " +
+      ELEV[k] +
+      " m";
     u.appendChild(t);
   }
   u.style.cursor = "pointer";
@@ -164,7 +177,10 @@ function riverPath(pl, str) {
     const [lo, la] = q.split(",").map(Number);
     return projLL(lo, la);
   });
-  pl.setAttribute("d", "M" + pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L"));
+  pl.setAttribute(
+    "d",
+    "M" + pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L"),
+  );
 }
 svg.appendChild(riverLayer);
 
@@ -277,11 +293,23 @@ function applyVB() {
   // the map repeats east, so it pans freely
   if (worldOn) cx = Math.min(WORLD_X1 - hw, Math.max(WORLD_X0 + hw, cx));
   else
-    cx = vw >= VB0.w ? VB0.x + VB0.w / 2 : Math.min(VB0.x + VB0.w - hw, Math.max(VB0.x + hw, cx));
-  cy = h >= VB0.h ? VB0.y + VB0.h / 2 : Math.min(VB0.y + VB0.h - hh, Math.max(VB0.y + hh, cy));
+    cx =
+      vw >= VB0.w
+        ? VB0.x + VB0.w / 2
+        : Math.min(VB0.x + VB0.w - hw, Math.max(VB0.x + hw, cx));
+  cy =
+    h >= VB0.h
+      ? VB0.y + VB0.h / 2
+      : Math.min(VB0.y + VB0.h - hh, Math.max(VB0.y + hh, cy));
   svg.setAttribute(
     "viewBox",
-    (cx - hw).toFixed(1) + " " + (cy - hh).toFixed(1) + " " + vw.toFixed(1) + " " + h.toFixed(1),
+    (cx - hw).toFixed(1) +
+      " " +
+      (cy - hh).toFixed(1) +
+      " " +
+      vw.toFixed(1) +
+      " " +
+      h.toFixed(1),
   );
   try {
     drawStart();
@@ -302,7 +330,8 @@ function worldSync() {
   if (want === worldOn) return;
   worldOn = want;
   Object.assign(VB0, want ? VB_WORLD : VB_ID);
-  for (const r of svg.querySelectorAll(".vbgrid")) r.style.display = want ? "none" : "";
+  for (const r of svg.querySelectorAll(".vbgrid"))
+    r.style.display = want ? "none" : "";
   vw = VB0.w;
   cx = VB0.x + VB0.w / 2;
   cy = VB0.y + VB0.h / 2;
@@ -335,7 +364,10 @@ function aziXY(lon, lat) {
   return [
     PROJ.cx0 + (k * cl * Math.sin(lo) * WLON[0]) / R2D,
     PROJ.cy0 +
-      (k * (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * cl * Math.cos(lo)) * WLON[2]) / R2D,
+      (k *
+        (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * cl * Math.cos(lo)) *
+        WLON[2]) /
+        R2D,
   ];
 }
 function projBlend(bx, by, lon, lat) {
@@ -358,7 +390,12 @@ function reprojApply() {
     let x = HEXB[i][0],
       y = HEXB[i][1];
     if (PROJ.t > 0) {
-      const q = projBlend(x, y, (x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]);
+      const q = projBlend(
+        x,
+        y,
+        (x - WLON[1]) / WLON[0],
+        (y - WLON[3]) / WLON[2],
+      );
       x = q[0];
       y = q[1];
     }
@@ -398,7 +435,8 @@ function reproj() {
   const lat0 = Math.max(-80, Math.min(80, (cy - WLON[3]) / WLON[2]));
   if (
     Math.abs(t - PROJ.t) < 0.004 &&
-    (t === 0 || (Math.abs(lon0 - PROJ.lon0) < 0.5 && Math.abs(lat0 - PROJ.lat0) < 0.5))
+    (t === 0 ||
+      (Math.abs(lon0 - PROJ.lon0) < 0.5 && Math.abs(lat0 - PROJ.lat0) < 0.5))
   )
     return;
   PROJ.t = t;
@@ -515,7 +553,9 @@ function cityHexes() {
       }
     if (x0 < 1e9) a.push([x0, y0], [x1, y1]);
   }
-  if (G.cities) for (const c of G.cities) if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
+  if (G.cities)
+    for (const c of G.cities)
+      if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
   if (G.cities && G.k != null)
     for (const c of G.cities)
       if (c.hex == null) {
@@ -547,13 +587,20 @@ function fitCities() {
   }
   y0 -= Math.max(6, (y1 - y0) * 0.06);
   if (G.on && G.era && G.era !== "early") {
-    const w = G.era === "colonial" ? Math.min(1, Math.max(0, (G.t - 1602) / (1945.62 - 1602))) : 1;
+    const w =
+      G.era === "colonial"
+        ? Math.min(1, Math.max(0, (G.t - 1602) / (1945.62 - 1602)))
+        : 1;
     x0 += (VB0.x - x0) * w;
     x1 += (VB0.x + VB0.w - x1) * w;
     y0 += (VB0.y - y0) * w;
     y1 += (VB0.y + VB0.h - y1) * w;
   }
-  vw = Math.max(80, (x1 - x0) * 1.6 + 20, (((y1 - y0) * 1.6 + 20) * r.width) / r.height);
+  vw = Math.max(
+    80,
+    (x1 - x0) * 1.6 + 20,
+    (((y1 - y0) * 1.6 + 20) * r.width) / r.height,
+  );
   cx = (x0 + x1) / 2;
   cy = (y0 + y1) / 2;
   applyVB();
@@ -711,7 +758,11 @@ function paint() {
   }
 }
 
-const REGLENS = { regency: "area", "regency-pop": "pop", "regency-gold": "gold" };
+const REGLENS = {
+  regency: "area",
+  "regency-pop": "pop",
+  "regency-gold": "gold",
+};
 let view = "terrain";
 const PARAMS = new URLSearchParams(location.search);
 const EMBED = PARAMS.get("embed") === "1";
@@ -749,7 +800,9 @@ function regDraw() {
     const v = REGENCY.map((r) => r[REGCOL[k]])
       .filter((x) => x != null)
       .sort((a, b) => Number(a) - Number(b));
-    regBreaks[k] = v.length ? [1, 2, 3, 4].map((i) => v[Math.floor((v.length * i) / 5)]) : null;
+    regBreaks[k] = v.length
+      ? [1, 2, 3, 4].map((i) => v[Math.floor((v.length * i) / 5)])
+      : null;
   }
   REGENCY.forEach((r) => {
     const el = document.createElementNS(svgNS, "path");
@@ -760,7 +813,12 @@ function regDraw() {
     el.__r = r;
     const t = document.createElementNS(svgNS, "title");
     t.textContent =
-      r[0] + ", " + r[1] + ": " + Math.round(Number(r[2])).toLocaleString("en-US") + " km²";
+      r[0] +
+      ", " +
+      r[1] +
+      ": " +
+      Math.round(Number(r[2])).toLocaleString("en-US") +
+      " km²";
     el.appendChild(t);
     regLayer.appendChild(el);
   });
@@ -843,7 +901,8 @@ function nextCityName(hex) {
   const K = KINGDOMS[G.k];
   const used = G.cities.map((c) => c.name);
   if (hex != null)
-    for (const nm of K.cities) if (!used.includes(nm) && K.sites[nm] === hex) return nm;
+    for (const nm of K.cities)
+      if (!used.includes(nm) && K.sites[nm] === hex) return nm;
   for (const nm of K.cities) if (!used.includes(nm)) return nm;
   return K.cap + " " + (G.cities.length + 1);
 }
@@ -851,7 +910,8 @@ function adjustBudget(key, d) {
   const B = G.budget;
   if (d > 0) {
     let src = null;
-    for (const k in B) if (k !== key && B[k] >= 10 && (src == null || B[k] > B[src])) src = k;
+    for (const k in B)
+      if (k !== key && B[k] >= 10 && (src == null || B[k] > B[src])) src = k;
     if (src == null) return;
     B[src] -= 10;
     B[key] += 10;
@@ -1534,7 +1594,9 @@ function worldMapEl(w) {
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", vx + " " + vy + " " + vw + " " + vh);
   svg.style.cssText =
-    "width:100%;height:auto;background:#cfe6f2;border-radius:6px;" + "display:bloc" + "k";
+    "width:100%;height:auto;background:#cfe6f2;border-radius:6px;" +
+    "display:bloc" +
+    "k";
   const land = document.createElementNS(ns, "path");
   land.setAttribute("d", WORLD_D);
   land.style.cssText = "fill:#e7e2cf;stroke:#9b9578;stroke-width:" + 0.4 * K;
@@ -1549,7 +1611,10 @@ function worldMapEl(w) {
   );
   for (const r of w.routes || []) {
     const pl = document.createElementNS(ns, "polyline");
-    pl.setAttribute("points", r.pts.map((q) => W(q[0]) + "," + H(q[1])).join(" "));
+    pl.setAttribute(
+      "points",
+      r.pts.map((q) => W(q[0]) + "," + H(q[1])).join(" "),
+    );
     pl.style.cssText =
       "fill:none;stroke:" +
       r.col +
@@ -1560,7 +1625,8 @@ function worldMapEl(w) {
       " " +
       2 * K;
     svg.appendChild(pl);
-    for (const q of r.pts) if (q[2]) pts.push([{ n: q[2], ll: [q[0], q[1]] }, r.col, "wp"]);
+    for (const q of r.pts)
+      if (q[2]) pts.push([{ n: q[2], ll: [q[0], q[1]] }, r.col, "wp"]);
   }
   for (const [p, , home] of pts) {
     if (home === false) {
@@ -1570,7 +1636,12 @@ function worldMapEl(w) {
       ln.setAttribute("x2", W(p.ll[0]));
       ln.setAttribute("y2", H(p.ll[1]));
       ln.style.cssText =
-        "stroke:#1d4e89;stroke-width:" + 0.8 * K + ";stroke-dasharray:" + 3 * K + " " + 2 * K;
+        "stroke:#1d4e89;stroke-width:" +
+        0.8 * K +
+        ";stroke-dasharray:" +
+        3 * K +
+        " " +
+        2 * K;
       svg.appendChild(ln);
     }
   }
@@ -1590,10 +1661,13 @@ function worldMapEl(w) {
     y0: H(p.ll[1]) - 4 * K,
     y1: H(p.ll[1]) + 4 * K,
   }));
-  const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  const hit = (a, b) =>
+    a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const order = pts
     .map((_, k) => k)
-    .sort((a, b) => (pts[b][2] === true ? 1 : 0) - (pts[a][2] === true ? 1 : 0));
+    .sort(
+      (a, b) => (pts[b][2] === true ? 1 : 0) - (pts[a][2] === true ? 1 : 0),
+    );
   const lx0 = vx + 2 * K,
     lx1 = vx + vw - 2 * K,
     ly0 = vy + 2 * K,
@@ -1628,8 +1702,18 @@ function worldMapEl(w) {
     for (const dd of [6, 13, 22, 32]) {
       const dist = dd * K;
       for (const [sx, sy] of cand) {
-        let bx = sx > 0 ? px + dist * 0.8 : sx < 0 ? px - dist * 0.8 - tw : px - tw / 2;
-        const by = sy > 0 ? py + dist * 0.7 + th : sy < 0 ? py - dist * 0.7 : py + th / 2 - K;
+        let bx =
+          sx > 0
+            ? px + dist * 0.8
+            : sx < 0
+              ? px - dist * 0.8 - tw
+              : px - tw / 2;
+        const by =
+          sy > 0
+            ? py + dist * 0.7 + th
+            : sy < 0
+              ? py - dist * 0.7
+              : py + th / 2 - K;
         if (bx < lx0) bx = lx0;
         if (bx + tw > lx1) bx = lx1 - tw;
         const b = { x0: bx, x1: bx + tw, y0: by - th, y1: by };
@@ -1679,7 +1763,8 @@ function worldMapEl(w) {
   if (w.routes && w.routes.length) {
     const lg = document.createElement("div");
     lg.style.cssText =
-      "font-size:12px;margin-top:4px;display:flex;flex-wrap:wrap;ga" + "p:2px 14px";
+      "font-size:12px;margin-top:4px;display:flex;flex-wrap:wrap;ga" +
+      "p:2px 14px";
     lg.innerHTML = w.routes
       .map(
         (r) =>
@@ -1732,9 +1817,12 @@ function worldLabelsFit() {
       for (const g of [gameLayer, startLayer])
         for (const e of g.children) {
           const q = e.getBBox();
-          if (q.width && q.width < vw * 0.4) taken.push([q.x, q.y, q.x + q.width, q.y + q.height]);
+          if (q.width && q.width < vw * 0.4)
+            taken.push([q.x, q.y, q.x + q.width, q.y + q.height]);
         }
-      const els = worldLabelEls.map((a) => a[0]).sort((p, q) => p.dataset.rank - q.dataset.rank);
+      const els = worldLabelEls
+        .map((a) => a[0])
+        .sort((p, q) => p.dataset.rank - q.dataset.rank);
       const vh = (vw * r.height) / r.width,
         x0 = cx - vw / 2,
         y0 = cy - vh / 2,
@@ -1748,7 +1836,12 @@ function worldLabelsFit() {
         shown = {};
       const orderOk = (t, b) =>
         SOUTH.every(([s, n]) => {
-          const o = t.textContent === s ? shown[n] : t.textContent === n ? shown[s] : null;
+          const o =
+            t.textContent === s
+              ? shown[n]
+              : t.textContent === n
+                ? shown[s]
+                : null;
           if (!o) return true;
           const cy = (b[1] + b[3]) / 2,
             oy = (o[1] + o[3]) / 2;
@@ -1759,7 +1852,9 @@ function worldLabelsFit() {
         b[2] <= x0 + vw - pad &&
         b[1] >= y0 + pad &&
         b[3] <= y0 + vh - pad &&
-        !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+        !taken.some(
+          (o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1],
+        );
       for (const t of els) {
         t.setAttribute("font-size", fs.toFixed(2));
         t.setAttribute("stroke-width", (fs * 0.25).toFixed(2));
@@ -1865,7 +1960,10 @@ function hexNeighbors(i) {
 function dottedLine(pts, uw, col) {
   if (!pts || pts.length < 2) return;
   const pl = document.createElementNS(svgNS, "polyline");
-  pl.setAttribute("points", pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" "));
+  pl.setAttribute(
+    "points",
+    pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" "),
+  );
   pl.style.cssText =
     "fill:none;stroke:" +
     (col || "#7a1f1f") +
@@ -1877,9 +1975,12 @@ function dottedLine(pts, uw, col) {
   gameLayer.appendChild(pl);
 }
 function voyagePts(e) {
-  if (!e || !e.route || !G.cities.length || G.cities[0].hex == null) return null;
+  if (!e || !e.route || !G.cities.length || G.cities[0].hex == null)
+    return null;
   const o = HEXES[G.cities[0].hex];
-  return e.route.map((q) => (q[0] === null ? [o[0], o[1]] : projLL(q[0], q[1])));
+  return e.route.map((q) =>
+    q[0] === null ? [o[0], o[1]] : projLL(q[0], q[1]),
+  );
 }
 function alongPts(P, f) {
   let tot = 0;
@@ -1896,7 +1997,10 @@ function alongPts(P, f) {
     i++;
   }
   const g = L[i] > 0 ? Math.min(1, r / L[i]) : 0;
-  return [P[i][0] + (P[i + 1][0] - P[i][0]) * g, P[i][1] + (P[i + 1][1] - P[i][1]) * g];
+  return [
+    P[i][0] + (P[i + 1][0] - P[i][0]) * g,
+    P[i][1] + (P[i + 1][1] - P[i][1]) * g,
+  ];
 }
 const VEH_P = {
   horse:
@@ -1925,7 +2029,10 @@ const VEH_P = {
 window.VEH_P = VEH_P;
 function vehicleIcon(veh, x, y, s) {
   const g = document.createElementNS(svgNS, "g");
-  g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + s * 0.5 + ")");
+  g.setAttribute(
+    "transform",
+    "translate(" + x + "," + y + ") scale(" + s * 0.5 + ")",
+  );
   const P = VEH_P;
   const ink = veh === "horse";
   const path = document.createElementNS(svgNS, "path");
@@ -1954,7 +2061,8 @@ function vehicleIcon(veh, x, y, s) {
       w.setAttribute("cx", cx);
       w.setAttribute("cy", 0.5);
       w.setAttribute("r", 0.27);
-      w.style.cssText = "fill:#202b29;stroke:#ffffff;stroke-width:0.1;opacity:1";
+      w.style.cssText =
+        "fill:#202b29;stroke:#ffffff;stroke-width:0.1;opacity:1";
       g.appendChild(w);
     }
   return g;
@@ -2070,7 +2178,10 @@ function runAnims(uw, fs, extra) {
   for (const a of list) {
     let L = 0;
     for (let i = 0; i < a.pts.length - 1; i++)
-      L += Math.hypot(a.pts[i + 1][0] - a.pts[i][0], a.pts[i + 1][1] - a.pts[i][1]);
+      L += Math.hypot(
+        a.pts[i + 1][0] - a.pts[i][0],
+        a.pts[i + 1][1] - a.pts[i][1],
+      );
     dur = Math.max(dur, Math.min(24000, L * 450));
   }
 
@@ -2114,7 +2225,10 @@ function drawLayers() {
       const el = document.createElementNS(svgNS, "path");
       el.setAttribute(
         "d",
-        "M" + p.hs.map((h) => HEXES[h][0].toFixed(1) + "," + HEXES[h][1].toFixed(1)).join("L"),
+        "M" +
+          p.hs
+            .map((h) => HEXES[h][0].toFixed(1) + "," + HEXES[h][1].toFixed(1))
+            .join("L"),
       );
       el.setAttribute("pointer-events", "none");
       el.style.cssText = css;
@@ -2126,7 +2240,8 @@ function drawLayers() {
       gameLayer.appendChild(el);
     }
   };
-  const halo = "fill:none;stroke:#ffffff;stroke-width:2.8;opacity:0.9;stroke-linejoin:round";
+  const halo =
+    "fill:none;stroke:#ffffff;stroke-width:2.8;opacity:0.9;stroke-linejoin:round";
   mk(ROADPATHS, "fill:none;stroke:#e0a030;stroke-width:1.2;opacity:1", halo);
   mk(
     RAILPATHS,
@@ -2161,7 +2276,8 @@ function drawGame() {
       if (st == null || G.cities.some((c) => c.name === nm)) continue;
       mp.push(Array.isArray(st) ? projLL(st[0], st[1]) : HEXES[st]);
     }
-    if (typeof rivalList === "function") for (const rv of rivalList()) mp.push(HEXES[rv.hex]);
+    if (typeof rivalList === "function")
+      for (const rv of rivalList()) mp.push(HEXES[rv.hex]);
   }
   let dmin = 1e9;
   for (let i = 0; i < mp.length; i++)
@@ -2177,7 +2293,10 @@ function drawGame() {
   for (const c of G.cities) {
     const aSite = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
     if (c.hex == null && !Array.isArray(aSite)) continue;
-    const [x, y] = c.hex == null ? projLL(aSite[0], aSite[1]) : [HEXES[c.hex][0], HEXES[c.hex][1]];
+    const [x, y] =
+      c.hex == null
+        ? projLL(aSite[0], aSite[1])
+        : [HEXES[c.hex][0], HEXES[c.hex][1]];
     const dot = hexDot(x, y, cr, KINGDOMS[G.k].color);
     dot.setAttribute("stroke", "#202b29");
     dot.setAttribute("stroke-width", 1.6 * uc * fit);
@@ -2198,7 +2317,9 @@ function drawGame() {
     if (G.t < m[2]) continue;
     if (typeof fogActive === "function" && fogActive()) {
       const mh =
-        MARKHX[mi] === undefined ? (MARKHX[mi] = fogHexAt(projLL(m[1][0], m[1][1]))) : MARKHX[mi];
+        MARKHX[mi] === undefined
+          ? (MARKHX[mi] = fogHexAt(projLL(m[1][0], m[1][1])))
+          : MARKHX[mi];
       if (mh >= 0 && G.fog.charAt(mh) !== "2") continue;
     }
     const [x, y] = projLL(m[1][0], m[1][1]);
@@ -2239,7 +2360,9 @@ function drawGame() {
         const fh = hx >= 0 ? hx : fogHexAt(projLL(site[0], site[1]));
         if (fh >= 0 && G.fog.charAt(fh) !== "2") continue;
       }
-      const [x, y] = Array.isArray(site) ? projLL(site[0], site[1]) : [HEXES[hx][0], HEXES[hx][1]];
+      const [x, y] = Array.isArray(site)
+        ? projLL(site[0], site[1])
+        : [HEXES[hx][0], HEXES[hx][1]];
       const ring = document.createElementNS(svgNS, "circle");
       ring.setAttribute("cx", x);
       ring.setAttribute("cy", y);
@@ -2250,7 +2373,9 @@ function drawGame() {
       ring.setAttribute("stroke-dasharray", 2.4 * uc + " " + 1.7 * uc);
       gameLayer.appendChild(ring);
       const occupied =
-        hx >= 0 && (G.units.some((u) => u.hex === hx) || G.cities.some((c) => c.hex === hx));
+        hx >= 0 &&
+        (G.units.some((u) => u.hex === hx) ||
+          G.cities.some((c) => c.hex === hx));
       const ang = si * 2.4;
       const lx = occupied ? x - r * 6.5 : x + Math.cos(ang) * r * 3.2;
       const ly = occupied ? y + fs * 0.5 : y + Math.sin(ang) * r * 3.2;
@@ -2296,7 +2421,12 @@ function drawGame() {
     let ci = 0;
     for (const cl of claimList()) {
       if (claimHeld(cl)) continue;
-      if (typeof fogActive === "function" && fogActive() && G.fog.charAt(cl.hex) !== "2") continue;
+      if (
+        typeof fogActive === "function" &&
+        fogActive() &&
+        G.fog.charAt(cl.hex) !== "2"
+      )
+        continue;
       const x = HEXES[cl.hex][0],
         y = HEXES[cl.hex][1];
       const ring = document.createElementNS(svgNS, "circle");
@@ -2322,7 +2452,12 @@ function drawGame() {
       ci++;
     }
   }
-  if (G.pending && G.pending.exp && G.cities.length && G.cities[0].hex != null) {
+  if (
+    G.pending &&
+    G.pending.exp &&
+    G.cities.length &&
+    G.cities[0].hex != null
+  ) {
     const o = HEXES[G.cities[0].hex];
     if (!G.pending.pv) {
       const mix = G.pending.expLand ? landMix(G.t) : seaMix(G.t);
@@ -2330,7 +2465,9 @@ function drawGame() {
     }
     // deterministic: the era's commonest mode (Irvan, 3 Dec),
     // until the Expedition Design review picks the full rules
-    gameLayer.appendChild(vehicleIcon(G.pending.pv, o[0] + 16 * uw, o[1] - 9 * uw, fs));
+    gameLayer.appendChild(
+      vehicleIcon(G.pending.pv, o[0] + 16 * uw, o[1] - 9 * uw, fs),
+    );
   }
   for (const u of G.units) {
     if (!u.path) planUnit(u);
@@ -2344,15 +2481,26 @@ function drawGame() {
     const vp = voyagePts(G.exp);
     if (vp) {
       dottedLine(vp, uw);
-      const f = Math.min(1, Math.max(0, (G.t - G.exp.t0) / Math.max(1e-6, G.exp.dueT - G.exp.t0))),
+      const f = Math.min(
+          1,
+          Math.max(0, (G.t - G.exp.t0) / Math.max(1e-6, G.exp.dueT - G.exp.t0)),
+        ),
         g = f < 0.5 ? f * 2 : (1 - f) * 2,
         q = alongPts(vp, g);
-      if (f >= 0.05) gameLayer.appendChild(vehicleIcon("ship", q[0] + 16 * uw, q[1] - 9 * uw, fs));
+      if (f >= 0.05)
+        gameLayer.appendChild(
+          vehicleIcon("ship", q[0] + 16 * uw, q[1] - 9 * uw, fs),
+        );
     }
   }
   const dep = [];
   for (const u of G.units) {
-    if (u.path && u.cum && u.total > 0 && (G.t - u.t0) * 365.25 < 0.05 * u.total)
+    if (
+      u.path &&
+      u.cum &&
+      u.total > 0 &&
+      (G.t - u.t0) * 365.25 < 0.05 * u.total
+    )
       dep.push({
         pts: u.path.map((h) => [HEXES[h][0], HEXES[h][1]]),
         vehs: u.vehs.slice(),
@@ -2376,7 +2524,9 @@ function drawGame() {
   {
     const ap = G.arr && (G.arr.xy || HEXES[G.arr.hex]);
     if (!ANIMS.length && ap)
-      gameLayer.appendChild(vehicleIcon(G.arr.veh, ap[0] + 16 * uw, ap[1] - 9 * uw, fs));
+      gameLayer.appendChild(
+        vehicleIcon(G.arr.veh, ap[0] + 16 * uw, ap[1] - 9 * uw, fs),
+      );
   }
   for (const u of G.units) {
     if (!u.path) planUnit(u);
@@ -2385,7 +2535,9 @@ function drawGame() {
       y = u.y != null ? u.y : HEXES[u.hex][1];
     if (
       G.cities.some(
-        (c) => c.hex === u.hex && Math.hypot(HEXES[c.hex][0] - x, HEXES[c.hex][1] - y) < 1,
+        (c) =>
+          c.hex === u.hex &&
+          Math.hypot(HEXES[c.hex][0] - x, HEXES[c.hex][1] - y) < 1,
       )
     ) {
       x += 16 * uw;
@@ -2400,12 +2552,14 @@ function toolRow(bar) {
     T = toolSt();
   if (!names.length) return;
   const row = document.createElement("div");
-  row.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;width:100%;flex:0 0 100%";
+  row.style.cssText =
+    "display:flex;flex-wrap:wrap;gap:6px;width:100%;flex:0 0 100%";
   names.forEach((n) => {
     const why = toolWhy(n),
       b = document.createElement("button");
     b.type = "button";
-    b.textContent = n[0].toUpperCase() + n.slice(1) + (why ? " (" + why + ")" : "");
+    b.textContent =
+      n[0].toUpperCase() + n.slice(1) + (why ? " (" + why + ")" : "");
     b.disabled = !!why;
     b.style.cssText =
       "font-size:.8rem;padding:4px 8px;background:#ece8dd;" +
@@ -2467,7 +2621,8 @@ function budgetBar() {
       "s:center;justify-content:center";
     const g = document.createElement("div");
     g.style.cssText =
-      "width:6px;height:34px;border-radius:3px;background:#fff;box-" + "shadow:0 0 0 2px #1d1d1d";
+      "width:6px;height:34px;border-radius:3px;background:#fff;box-" +
+      "shadow:0 0 0 2px #1d1d1d";
     h.appendChild(g);
     track.appendChild(h);
     return h;
@@ -2513,7 +2668,8 @@ function budgetBar() {
               r[0],
               r[1],
               r[0] === "money"
-                ? (Number(r[2]) >= 0 ? "+" : "-") + fmtMoney(Math.abs(Number(r[2])), true)
+                ? (Number(r[2]) >= 0 ? "+" : "-") +
+                    fmtMoney(Math.abs(Number(r[2])), true)
                 : "+" + f1(r[2]),
             ) +
             "</span>",
@@ -2531,7 +2687,10 @@ function budgetBar() {
     ).join(" &nbsp; ");
     const T = budgetTarget(),
       away = T ? budgetAway(B, T) : 0;
-    const pen = Math.min(BUDGET_PEN.cap, (away / BUDGET_PEN.step) * BUDGET_PEN.per);
+    const pen = Math.min(
+      BUDGET_PEN.cap,
+      (away / BUDGET_PEN.step) * BUDGET_PEN.per,
+    );
     pn.style.color = pen ? "#b3261e" : "#1b6e34";
     pn.textContent = !T
       ? ""
@@ -2610,7 +2769,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.231";
+const VERSION = "v1.3.232";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -2681,7 +2840,8 @@ function refitView() {
       G.era && G.era !== "early" ? fitCities() : ensureVisible();
     } catch (_) {}
   };
-  if (window.bendangView && bendangView.mode() !== "2d" && !G.fic) bendangView.refit(f);
+  if (window.bendangView && bendangView.mode() !== "2d" && !G.fic)
+    bendangView.refit(f);
   else f();
 }
 let fogFitVer = -1;
@@ -2700,7 +2860,11 @@ function yearBand(y, s) {
     const yy = Math.floor(y),
       dt = new Date(Date.UTC(yy, 0, 1) + (y - yy) * 365.25 * 86400000);
     return (
-      (s < 0.01 ? dt.getUTCDate() + " " : "") + MON[dt.getUTCMonth()] + " " + yy + " common era"
+      (s < 0.01 ? dt.getUTCDate() + " " : "") +
+      MON[dt.getUTCMonth()] +
+      " " +
+      yy +
+      " common era"
     );
   }
   return "~" + eraYear(Math.floor(y));
@@ -2708,7 +2872,10 @@ function yearBand(y, s) {
 function fateLine() {
   const d = G.drift;
   if (d >= 60 || G.alt) return "Fate: diverged";
-  if (d >= 25) return "Fate: drifting" + (G.dpeak > d + 0.5 ? ", history pulling back" : "");
+  if (d >= 25)
+    return (
+      "Fate: drifting" + (G.dpeak > d + 0.5 ? ", history pulling back" : "")
+    );
   return "Fate: history holds";
 }
 // The five named eras (display only, design settings on Details): the name follows the clock year,
@@ -2752,7 +2919,18 @@ const ERA_REALM = {
 function eraIdx(rn, y) {
   if (G.era === "modern") return G.fic ? 8 : y < 1999 ? 6 : 7;
   if (G.era === "war") return y < 1945.62 ? 5 : 6;
-  let i = y < 1200 ? 0 : y < 1527 ? 1 : y < 1602 ? 2 : y < 1830 ? 3 : y < 1901 ? 4 : 5;
+  let i =
+    y < 1200
+      ? 0
+      : y < 1527
+        ? 1
+        : y < 1602
+          ? 2
+          : y < 1830
+            ? 3
+            : y < 1901
+              ? 4
+              : 5;
   const b = ERA_REALM[rn];
   if (b != null) i = b === 2 && y >= 1602 && y < 1700 ? 2 : Math.max(i, b);
   return i;
@@ -2793,12 +2971,23 @@ function meterLine() {
     '</span><strong style="font-size:16px">' +
     v +
     "</strong>" +
-    (note ? '<span style="display:block;font-size:10px;color:#8a5a14">' + note + "</span>" : "") +
+    (note
+      ? '<span style="display:block;font-size:10px;color:#8a5a14">' +
+        note +
+        "</span>"
+      : "") +
     "</span>";
   const row = (cells) =>
-    '<span style="display:flex;gap:6px;width:100%">' + cells.join("") + "</span>";
+    '<span style="display:flex;gap:6px;width:100%">' +
+    cells.join("") +
+    "</span>";
   const top = METERS.map((m) =>
-    cell(m[1], G[m[0]] || 0, m[0] === "mO" && capped ? "capped by Depots" : "", "#eef3ea"),
+    cell(
+      m[1],
+      G[m[0]] || 0,
+      m[0] === "mO" && capped ? "capped by Depots" : "",
+      "#eef3ea",
+    ),
   );
   const low = [
     cell("Fear", G.fear || 0, "", "#f6efe4"),
@@ -2947,8 +3136,10 @@ function ic(k, label, n) {
 }
 function fitStrip(full, core) {
   const el = document.getElementById("statstrip");
-  const mk = (x) => "<div style='white-space:nowrap;overflow:hidden'>" + x + "</div>";
-  const over = () => [...el.children].some((c) => c.scrollWidth > c.clientWidth + 1);
+  const mk = (x) =>
+    "<div style='white-space:nowrap;overflow:hidden'>" + x + "</div>";
+  const over = () =>
+    [...el.children].some((c) => c.scrollWidth > c.clientWidth + 1);
   el.style.fontSize = "";
   el.innerHTML = mk(full);
   const base = parseFloat(getComputedStyle(el).fontSize) || 12.5;
@@ -3033,9 +3224,21 @@ function focusEffects() {
 // Real-number display layer. Internal numbers stay small; what the player reads is scaled by
 // era (design settings, documented on Details).
 function eraKey() {
-  return G.era === "war" ? (G.t < 1946.83 ? "japan" : "ori") : G.era === "early" ? "early" : G.era;
+  return G.era === "war"
+    ? G.t < 1946.83
+      ? "japan"
+      : "ori"
+    : G.era === "early"
+      ? "early"
+      : G.era;
 }
-const MONEYK = { early: 100, colonial: 1e6, japan: 1e7, ori: 1e7, modern: 2e12 };
+const MONEYK = {
+  early: 100,
+  colonial: 1e6,
+  japan: 1e7,
+  ori: 1e7,
+  modern: 2e12,
+};
 const FOODK = { early: 60, colonial: 400, japan: 600, ori: 600, modern: 20000 };
 function bigNum(v, compact) {
   const a = Math.abs(v),
@@ -3053,7 +3256,12 @@ function bigNum(v, compact) {
       const r = x >= 100 ? Math.round(x) : Math.round(x * 10) / 10;
       return sg + r + (compact ? c : " " + w);
     }
-  return sg + (a >= 1000 ? Math.round(a / 10) * 10 : Math.round(a)).toLocaleString("en-US");
+  return (
+    sg +
+    (a >= 1000 ? Math.round(a / 10) * 10 : Math.round(a)).toLocaleString(
+      "en-US",
+    )
+  );
 }
 function fmtMoney(n, compact) {
   const k = eraKey(),
@@ -3104,7 +3312,11 @@ function settlementPanel(y, hideRows) {
             " " +
             ic("prod", "Production", "+" + fmtProd(b[1] + 1, true)) +
             " " +
-            ic("money", "Treasury", "+" + fmtMoney((b[2] + 1) * moneyRatio(c), true)) +
+            ic(
+              "money",
+              "Treasury",
+              "+" + fmtMoney((b[2] + 1) * moneyRatio(c), true),
+            ) +
             "</div>"
           );
         })
@@ -3139,8 +3351,12 @@ function settlementPanel(y, hideRows) {
     (netR >= 0 ? "+" : "-") +
     fmtMoney(Math.abs(netR), true) +
     " a turn after upkeep and drains)</div>" +
-    (G.boons.length ? '<div style="margin-top:3px">Boons: ' + G.boons.join(", ") + ".</div>" : "") +
-    (districtLines() ? '<div style="margin-top:3px">' + realText(districtLines()) + "</div>" : "") +
+    (G.boons.length
+      ? '<div style="margin-top:3px">Boons: ' + G.boons.join(", ") + ".</div>"
+      : "") +
+    (districtLines()
+      ? '<div style="margin-top:3px">' + realText(districtLines()) + "</div>"
+      : "") +
     abroadLine() +
     regencyNote() +
     yieldNote() +
@@ -3153,12 +3369,18 @@ function abroadLine() {
   const K = KINGDOMS[G.k],
     abroad = G.cities.filter((c) => c.hex == null);
   if (!abroad.length) return "";
-  const real = abroad.filter((c) => K.cities.includes(c.name)).map((c) => c.name);
+  const real = abroad
+    .filter((c) => K.cities.includes(c.name))
+    .map((c) => c.name);
   const minor = abroad.length - real.length;
   let txt = "Holdings abroad: ";
   if (real.length) txt += real.join(", ");
   if (minor)
-    txt += (real.length ? " and " : "") + minor + " minor holding" + (minor > 1 ? "s" : "");
+    txt +=
+      (real.length ? " and " : "") +
+      minor +
+      " minor holding" +
+      (minor > 1 ? "s" : "");
   txt += " (off the map, +2 money each).";
   return '<div style="margin-top:3px">' + realText(txt) + "</div>";
 }
@@ -3183,7 +3405,8 @@ function regencyNote() {
 function yieldNote() {
   const s = ypSummary();
   if (!s) return "";
-  const pc = (x) => (x >= 1 ? "+" : "-") + Math.abs((x - 1) * 100).toFixed(1) + "%";
+  const pc = (x) =>
+    (x >= 1 ? "+" : "-") + Math.abs((x - 1) * 100).toFixed(1) + "%";
   return (
     '<div style="margin-top:3px;opacity:.8">Province data: food ' +
     pc(s.food) +
@@ -3222,7 +3445,8 @@ function gameBar() {
           "Your old game can't continue here.</span> "
         : "") + "<span class='gstat'>Choose a realm by its name below</span>";
     const tl = document.createElement("div");
-    tl.style.cssText = "width:100%;flex:0 0 100%;margin-top:8px;font-size:13px;line-height:1.35";
+    tl.style.cssText =
+      "width:100%;flex:0 0 100%;margin-top:8px;font-size:13px;line-height:1.35";
     [
       "Pasai",
       "Kutai",
@@ -3249,7 +3473,9 @@ function gameBar() {
           startGame(i);
         });
         row.appendChild(a2);
-        row.appendChild(document.createTextNode(" \u00b7 " + (INTROS[k.name] || "")));
+        row.appendChild(
+          document.createTextNode(" \u00b7 " + (INTROS[k.name] || "")),
+        );
         const tr = document.createElement("div");
         tr.style.cssText = "color:#555;font-size:12.5px";
         tr.textContent = TRAITS[k.name];
@@ -3257,9 +3483,12 @@ function gameBar() {
         tl.appendChild(row);
       });
     const fs = document.createElement("div");
-    fs.style.cssText = "width:100%;flex:0 0 100%;margin-top:6px;font-size:12.5px;color:#555";
+    fs.style.cssText =
+      "width:100%;flex:0 0 100%;margin-top:6px;font-size:12.5px;color:#555";
     fs.textContent =
-      "Every realm starts with a small treasury: 20 for each " + "starting settlemen" + "t.";
+      "Every realm starts with a small treasury: 20 for each " +
+      "starting settlemen" +
+      "t.";
     tl.appendChild(fs);
     bar.appendChild(tl);
     return;
@@ -3273,7 +3502,8 @@ function gameBar() {
         ? K.succ[G.succN].name
         : G.realmEnded
           ? "Pre-Indonesia"
-          : K.late && !K.late.every((L) => G.cities.some((c) => c.name === L.name))
+          : K.late &&
+              !K.late.every((L) => G.cities.some((c) => c.name === L.name))
             ? K.cap
             : K.name;
   const col = G.era === "colonial",
@@ -3302,8 +3532,14 @@ function gameBar() {
     yearBand(gameYear(G.turn)) +
     " · " +
     ERAS[eraNow] +
-    (G.fic ? " · fictional" : war && eraNow === 6 ? " · independence struggle" : "") +
-    (G.alt ? " · " + ic("alt", "Alternative timeline") + " alternative timeline" : "");
+    (G.fic
+      ? " · fictional"
+      : war && eraNow === 6
+        ? " · independence struggle"
+        : "") +
+    (G.alt
+      ? " · " + ic("alt", "Alternative timeline") + " alternative timeline"
+      : "");
   let html =
     "<span>" +
     headLine +
@@ -3316,13 +3552,19 @@ function gameBar() {
     frontBars()
       .map(
         (x) =>
-          '<span style="display:flex;align-items:center;' + 'gap:8px;width:100%">' + x + "</span>",
+          '<span style="display:flex;align-items:center;' +
+          'gap:8px;width:100%">' +
+          x +
+          "</span>",
       )
       .join("");
   {
     const rp = document.getElementById("realmpanel");
     if (rp) {
-      rp.innerHTML = settlementPanel(y, G.era === "modern" || G.t >= (K.joinT || 1928.82));
+      rp.innerHTML = settlementPanel(
+        y,
+        G.era === "modern" || G.t >= (K.joinT || 1928.82),
+      );
       rp.style.display = "block";
     }
   }
@@ -3335,9 +3577,15 @@ function gameBar() {
       if (c.pop >= cap) continue;
       anyRoom = true;
       const need = (6 + 4 * c.pop) * (1 + c.pop / cap);
-      const t = Math.max(1, Math.ceil((need - G.food) / Math.max(0.1, y[0] - eatNow())));
+      const t = Math.max(
+        1,
+        Math.ceil((need - G.food) / Math.max(0.1, y[0] - eatNow())),
+      );
       if (!best || t < best.t)
-        best = { name: K.cities.includes(c.name) ? c.name : "holdings abroad", t: t };
+        best = {
+          name: K.cities.includes(c.name) ? c.name : "holdings abroad",
+          t: t,
+        };
     }
     if (best)
       etas.push(
@@ -3345,9 +3593,12 @@ function gameBar() {
           best.name +
           " grows " +
           yearsAhead(best.t) +
-          (stepNow().zoom ? ", at the usual pace (this moment runs a day at a time)" : ""),
+          (stepNow().zoom
+            ? ", at the usual pace (this moment runs a day at a time)"
+            : ""),
       );
-    else if (!anyRoom) etas.push("growth: the land supports no more people here");
+    else if (!anyRoom)
+      etas.push("growth: the land supports no more people here");
   }
   if (G.exp)
     etas.push(
@@ -3375,7 +3626,10 @@ function gameBar() {
         order = ids.slice().sort(() => uiRand() - 0.5);
         if (!lastLook || n < 2 || order[0] !== lastLook[0]) break;
       }
-      G.pending.look = order.map((i) => [i, KIND_COLOR[kindOf(G.pending, G.pending.opts[i][0])]]);
+      G.pending.look = order.map((i) => [
+        i,
+        KIND_COLOR[kindOf(G.pending, G.pending.opts[i][0])],
+      ]);
       lastLook = order;
       try {
         localStorage.setItem("bendang-look", JSON.stringify(order));
@@ -3450,17 +3704,30 @@ function gameBar() {
   }
   if (G.units.length) {
     const wk = document.createElement("span");
-    wk.textContent = "Expeditions on the way: " + G.units.map((u) => u.target).join(", ") + ".";
+    wk.textContent =
+      "Expeditions on the way: " +
+      G.units.map((u) => u.target).join(", ") +
+      ".";
     bar.appendChild(wk);
   }
-  if (!stepNow().zoom && G.era === "modern" && !G.ended && typeof claimList === "function") {
+  if (
+    !stepNow().zoom &&
+    G.era === "modern" &&
+    !G.ended &&
+    typeof claimList === "function"
+  ) {
     const cls = claimList().filter((cl) => !claimHeld(cl));
     if (cls.length) {
       const box = document.createElement("div");
       box.style.cssText = "margin-top:6px";
       const hd = document.createElement("div");
       hd.style.cssText = "font-size:13px;font-weight:700";
-      hd.textContent = "Claims (support " + Math.round(G.support) + " of " + CLAIM_THRESHOLD + "):";
+      hd.textContent =
+        "Claims (support " +
+        Math.round(G.support) +
+        " of " +
+        CLAIM_THRESHOLD +
+        "):";
       box.appendChild(hd);
       // 8 Dec 2026: the button wording that was the same on every row is said once here, and
       // each row carries two short icon buttons. Display only; the same actions and numbers.
@@ -3496,15 +3763,18 @@ function gameBar() {
       box.appendChild(key);
       for (const cl of cls) {
         const row = document.createElement("div");
-        row.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:4px";
+        row.style.cssText =
+          "display:flex;gap:6px;align-items:center;margin-top:4px";
         const short = G.str < claimHold(cl);
         const nm = document.createElement("span");
         nm.style.cssText = "font-size:13px;flex:1;min-width:0;line-height:1.3";
         const n1 = document.createElement("div"),
           n2 = document.createElement("div");
-        n1.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+        n1.style.cssText =
+          "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
         n1.textContent = cl.name + " (" + cl.realm + ")";
-        n2.textContent = "hold " + claimHold(cl) + (!weak && short ? ", will stall" : "");
+        n2.textContent =
+          "hold " + claimHold(cl) + (!weak && short ? ", will stall" : "");
         n2.style.cssText = "opacity:.8;white-space:nowrap";
         nm.append(n1, n2);
         row.appendChild(nm);
@@ -3521,7 +3791,10 @@ function gameBar() {
           });
         if (!poor) {
           cb.style.cssText =
-            "background:" + FX_COLOR.invest + ";color:#fff;border-color:" + FX_COLOR.invest;
+            "background:" +
+            FX_COLOR.invest +
+            ";color:#fff;border-color:" +
+            FX_COLOR.invest;
         }
         row.appendChild(cb);
         const pb = document.createElement("button");
@@ -3535,14 +3808,18 @@ function gameBar() {
           drawGame();
         });
         pb.style.cssText =
-          "background:" + FX_COLOR.swap + ";color:#fff;border-color:" + FX_COLOR.swap;
+          "background:" +
+          FX_COLOR.swap +
+          ";color:#fff;border-color:" +
+          FX_COLOR.swap;
         row.appendChild(pb);
         box.appendChild(row);
       }
       bar.appendChild(box);
     }
   }
-  if (!stepNow().zoom && G.era === "modern" && G.bOpen) bar.appendChild(budgetBar());
+  if (!stepNow().zoom && G.era === "modern" && G.bOpen)
+    bar.appendChild(budgetBar());
   else if (!stepNow().zoom) {
     const gl = document.createElement("div"),
       mm = yields()[2],
@@ -3565,7 +3842,8 @@ function gameBar() {
               r[0],
               r[1],
               r[0] === "money"
-                ? (Number(r[2]) >= 0 ? "+" : "-") + fmtMoney(Math.abs(Number(r[2])), true)
+                ? (Number(r[2]) >= 0 ? "+" : "-") +
+                    fmtMoney(Math.abs(Number(r[2])), true)
                 : "+" + f1(r[2]),
             ) +
             "</span>",
@@ -3604,7 +3882,8 @@ function gameBar() {
         eb.title = why;
       } else {
         eb.textContent = "Outfit an expedition";
-        eb.title = "Settle the next documented site, a holding abroad, or a trade voyage";
+        eb.title =
+          "Settle the next documented site, a holding abroad, or a trade voyage";
         eb.addEventListener("click", () => {
           const ec = expeditionCard();
           if (ec) {
@@ -3629,7 +3908,10 @@ document.getElementById("zend").addEventListener("click", endGame);
   const paint = () => {
     zf.textContent = feel.isOn() ? "Sound on" : "Sound off";
     // the accessible name starts with the visible text (the button's label is the state itself)
-    zf.setAttribute("aria-label", zf.textContent + ", the soft sounds and vibration");
+    zf.setAttribute(
+      "aria-label",
+      zf.textContent + ", the soft sounds and vibration",
+    );
   };
   zf.addEventListener("click", () => {
     feel.set(!feel.isOn());
@@ -3639,7 +3921,9 @@ document.getElementById("zend").addEventListener("click", endGame);
 }
 function downloadSave() {
   saveGame();
-  const blob = new Blob([saveText(saveStateFor(G))], { type: "application/json" });
+  const blob = new Blob([saveText(saveStateFor(G))], {
+    type: "application/json",
+  });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download =
@@ -3676,7 +3960,8 @@ document.body.appendChild(dlg);
 function openSlots(mode) {
   dlg.innerHTML = "";
   const h = document.createElement("p");
-  h.textContent = mode === "save" ? "Save to a browser slot:" : "Load from a browser slot:";
+  h.textContent =
+    mode === "save" ? "Save to a browser slot:" : "Load from a browser slot:";
   dlg.appendChild(h);
   SLOTS.forEach((n) => {
     const info = slotInfo(n);
@@ -3745,13 +4030,17 @@ function openSlots(mode) {
   dlg.appendChild(cb);
   dlg.showModal();
 }
-document.getElementById("zsave").addEventListener("click", () => openSlots("save"));
+document
+  .getElementById("zsave")
+  .addEventListener("click", () => openSlots("save"));
 const loadInput = document.createElement("input");
 loadInput.type = "file";
 loadInput.accept = "application/json,.json";
 loadInput.style.display = "none";
 document.body.appendChild(loadInput);
-document.getElementById("zload").addEventListener("click", () => openSlots("load"));
+document
+  .getElementById("zload")
+  .addEventListener("click", () => openSlots("load"));
 loadInput.addEventListener("change", () => {
   const f = loadInput.files && loadInput.files[0];
   if (!f) return;
@@ -3762,7 +4051,13 @@ loadInput.addEventListener("change", () => {
       if (s && s.on && s.sv !== SAVE_FORMAT) {
         G.note = "That file is from an older version and cannot be loaded.";
         gameBar();
-      } else if (s && s.on && KINGDOMS[s.k] && Array.isArray(s.cities) && s.cities.length) {
+      } else if (
+        s &&
+        s.on &&
+        KINGDOMS[s.k] &&
+        Array.isArray(s.cities) &&
+        s.cities.length
+      ) {
         Object.assign(G, s);
         normalizeG();
         view = "terrain";
@@ -3773,7 +4068,11 @@ loadInput.addEventListener("change", () => {
         cy = HEXES[G.cities[0].hex][1];
         applyVB();
         G.note =
-          "Save file loaded: " + KINGDOMS[G.k].name + ", " + yearBand(gameYear(G.turn)) + ".";
+          "Save file loaded: " +
+          KINGDOMS[G.k].name +
+          ", " +
+          yearBand(gameYear(G.turn)) +
+          ".";
         saveGame();
         drawGame();
         gameBar();
@@ -3832,7 +4131,8 @@ if (!EMBED && PARAMS.get("check"))
     } else if (chk === "scroll" || chk === "kedah") {
       G.on = false;
       startGame(si);
-      if (chk === "kedah") G.cities.push({ name: "Kedah", hex: null, pop: 300 });
+      if (chk === "kedah")
+        G.cities.push({ name: "Kedah", hex: null, pop: 300 });
       view = "terrain";
       applyView();
       document.body.classList.add("playing");
@@ -3851,7 +4151,9 @@ function diagnostics() {
   return {
     version: VERSION,
     generatedAt: new Date().toISOString(),
-    clock: G.on ? { t: G.t, display: yearBand(G.t), turn: G.turn, era: G.era } : null,
+    clock: G.on
+      ? { t: G.t, display: yearBand(G.t), turn: G.turn, era: G.era }
+      : null,
     realm: G.on && G.k != null ? KINGDOMS[G.k].name : null,
     drift: G.drift,
     alt: G.alt,
@@ -3924,9 +4226,12 @@ function downloadJSON(obj, name) {
 {
   const db = document.getElementById("diagbtn");
   if (db)
-    db.addEventListener("click", () => downloadJSON(diagnostics(), "bendang-diagnostics.json"));
+    db.addEventListener("click", () =>
+      downloadJSON(diagnostics(), "bendang-diagnostics.json"),
+    );
 }
-if (location.search.indexOf("selftest") >= 0) downloadJSON(selfTest(), "bendang-selftest.json");
+if (location.search.indexOf("selftest") >= 0)
+  downloadJSON(selfTest(), "bendang-selftest.json");
 applyView();
 drawGame();
 gameBar();

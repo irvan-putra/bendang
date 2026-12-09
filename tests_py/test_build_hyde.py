@@ -23,7 +23,11 @@ def test_builds_the_hyde_data_file(tmp_path):
     for n, y in enumerate(YEARS):
         # index 0..4 sit on hexes 0..4; index 839 is far from every hex; the grazing layer is empty
         cells = [(i, 10.0 + i * (n + 1)) for i in range(5)] + [(839, 5.0)]
-        raw = {"popc": layer(cells), "cropland": layer(cells[::-1]), "grazing": layer([])}
+        raw = {
+            "popc": layer(cells),
+            "cropland": layer(cells[::-1]),
+            "grazing": layer([]),
+        }
         (hy / f"{y}.json").write_text(json.dumps(raw))
     out = run_script("build_hyde.py", [hy], cwd=tmp_path)
     lines = out.splitlines()
@@ -35,5 +39,9 @@ def test_builds_the_hyde_data_file(tmp_path):
         body = lines[start + 1 : end]
         # 9 years, each 100 characters cut at 90: two lines per year
         assert len(body) == 18
-        assert body[0].endswith(" +") and body[1].endswith(",") and body[-1].endswith('"')
-        assert all(len(ln.strip().strip(",").strip("+ ").strip('"')) in (90, 10) for ln in body)
+        assert (
+            body[0].endswith(" +") and body[1].endswith(",") and body[-1].endswith('"')
+        )
+        assert all(
+            len(ln.strip().strip(",").strip("+ ").strip('"')) in (90, 10) for ln in body
+        )

@@ -4,7 +4,10 @@
 const js = require("@eslint/js"),
   globals = require("globals");
 const shared = Object.fromEntries(
-  Object.keys(require("./tools/lint_globals.js").collect()).map((k) => [k, "writable"]),
+  Object.keys(require("./tools/lint_globals.js").collect()).map((k) => [
+    k,
+    "writable",
+  ]),
 );
 module.exports = [
   {
@@ -21,7 +24,10 @@ module.exports = [
       // localStorage and vibrate can fail; ignoring is the intent
       "no-empty": ["error", { allowEmptyCatch: true }],
       "max-len": ["error", { code: 100, tabWidth: 2 }],
-      "no-unused-vars": ["error", { vars: "local", args: "none", caughtErrors: "none" }],
+      "no-unused-vars": [
+        "error",
+        { vars: "local", args: "none", caughtErrors: "none" },
+      ],
     },
   },
 ];

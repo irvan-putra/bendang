@@ -4370,7 +4370,14 @@ const REGENCY = [
     41036,
     2420,
   ],
-  ["Kota Pariaman", "Sumatera Barat", 49, "M141.3 171.9L143.0 174.5L143.5 172.8Z", 103835, 7285],
+  [
+    "Kota Pariaman",
+    "Sumatera Barat",
+    49,
+    "M141.3 171.9L143.0 174.5L143.5 172.8Z",
+    103835,
+    7285,
+  ],
   [
     "Padang Pariaman",
     "Sumatera Barat",

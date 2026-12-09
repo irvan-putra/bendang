@@ -2,7 +2,8 @@
 // Source: Klein Goldewijk et al., HYDE 3.3 (Utrecht University, 2024), CC-BY-4.0;
 // method paper doi:10.5194/essd-9-927-2017. Modelled estimates, relative patterns only.
 const HYDE_Y = [700, 800, 900, 1300, 1600, 1800, 1900, 1950, 2020];
-const HYDE_AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-";
+const HYDE_AL =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-";
 const HYDE_LO = 0.75,
   HYDE_HI = 1.25;
 const HYDE_CROP = [

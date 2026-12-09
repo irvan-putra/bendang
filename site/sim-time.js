@@ -6,7 +6,8 @@ function legacyYear(turn) {
   const S = KINGDOMS[G.k].year;
   if (G.era === "colonial") return 1602 + 298 * Math.min(1, G.pressure / 70);
   if (G.era === "war") return 1900 + 45 * Math.min(1, G.warTurns / 24);
-  if (G.era === "modern") return 1945 + Math.max(0, turn - (G.indT == null ? turn : G.indT));
+  if (G.era === "modern")
+    return 1945 + Math.max(0, turn - (G.indT == null ? turn : G.indT));
   return S + (1602 - S) * Math.min(1, (turn - 1) / 119);
 }
 const FOCUS = [
@@ -19,7 +20,8 @@ const FOCUS = [
     notes: [
       [
         dateT(1945, 8, 15),
-        "15 Aug 1945: Japan's emperor announces the surrender by " + "radio, at noon Tokyo time.",
+        "15 Aug 1945: Japan's emperor announces the surrender by " +
+          "radio, at noon Tokyo time.",
       ],
       [
         dateT(1945, 8, 17),
@@ -319,7 +321,10 @@ const SHOCKS = [
         (g) => {
           g.food = Math.max(0, g.food - 6);
           g.happy = Math.min(100, g.happy + 4);
-          return "The barns open for the coast (-6 food); the hungry are fed " + "(+4 happy).";
+          return (
+            "The barns open for the coast (-6 food); the hungry are fed " +
+            "(+4 happy)."
+          );
         },
       ],
       [
@@ -409,7 +414,8 @@ const SHOCKS = [
   ],
   [
     dateT(1944, 6, 1),
-    "1944-45: under the occupation, famine and forced labour " + "take a terrible toll.",
+    "1944-45: under the occupation, famine and forced labour " +
+      "take a terrible toll.",
     (g) => {
       g.food = 0;
       g.happy = Math.max(0, g.happy - 12);
@@ -481,12 +487,28 @@ function stepNow() {
     const d = G.t < w.a ? w.a - G.t : G.t > w.b ? G.t - w.b : 0;
     if (d < 1) {
       zoom = true;
-      step = Math.min(step, d === 0 ? w.step : d < 0.01 ? w.step : Math.max(w.step, d / 2));
+      step = Math.min(
+        step,
+        d === 0 ? w.step : d < 0.01 ? w.step : Math.max(w.step, d / 2),
+      );
     }
   }
   return { base: base, step: step, zoom: zoom && step < base };
 }
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MON = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 function frontMove(front, d) {
   const W = G.war;
   W.f = W.f || { military: 0, diplomatic: 0, home: 0 };
@@ -520,8 +542,10 @@ function popK() {
 // people-units are kept as exact fractions; the display rounds up to a whole unit
 function fmtPop(pop) {
   const v = Math.ceil(pop - 1e-9) * popK();
-  if (G.t < 1800) return "~" + (Math.round(v / 500) * 500).toLocaleString("en-US");
-  const rounded = v >= 100000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100;
+  if (G.t < 1800)
+    return "~" + (Math.round(v / 500) * 500).toLocaleString("en-US");
+  const rounded =
+    v >= 100000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100;
   return rounded.toLocaleString("en-US");
 }
 // Fair start (design setting, Details): every realm starts with the same treasury per starting
@@ -565,7 +589,10 @@ function idToText(t) {
 // and numbers, and rebuilt with the same words on load.
 const DLOG_RX = [
   { rx: /^A decision off the documented course$/, f: () => ["d"] },
-  { rx: /^A holding with no documented tie: (.*)$/, f: (m) => ["h", textToId(m[1])] },
+  {
+    rx: /^A holding with no documented tie: (.*)$/,
+    f: (m) => ["h", textToId(m[1])],
+  },
   {
     rx: /^(.*) founded in (-?\d+), long before its first written mention \((\d+)\)$/,
     f: (m) => ["f", textToId(m[1]), +m[2], +m[3]],
@@ -585,7 +612,10 @@ function dlogToId(line) {
     const m = rx.exec(line);
     if (!m) continue;
     const tuple = f(m);
-    if (tuple.every((x) => typeof x !== "string" || x.length <= 2 || x[0] === "t")) return tuple;
+    if (
+      tuple.every((x) => typeof x !== "string" || x.length <= 2 || x[0] === "t")
+    )
+      return tuple;
     return line; // a name the tables do not know: keep the whole line
   }
   return line;
@@ -614,7 +644,8 @@ function dlogToText(x) {
       ")"
     );
   if (k === "v") return "A hypothesized voyage: " + idToText(x[1]);
-  if (k === "e") return "The realm held together past its documented end: " + idToText(x[1]);
+  if (k === "e")
+    return "The realm held together past its documented end: " + idToText(x[1]);
   return x.join(" ");
 }
 // The state as it goes into a save: table text as ids, transient notes left out.
@@ -625,7 +656,9 @@ function saveStateFor(G) {
   if (out.exp && out.exp.name)
     out.exp = Object.assign({}, out.exp, { name: textToId(out.exp.name) });
   if (out.lastCall) out.lastCall = textToId(out.lastCall);
-  out.cities = (G.cities || []).map((c) => Object.assign({}, c, { name: textToId(c.name) }));
+  out.cities = (G.cities || []).map((c) =>
+    Object.assign({}, c, { name: textToId(c.name) }),
+  );
   if (G.inhSnap) delete out.inhNow;
   delete out.exNote;
   delete out.note;
@@ -637,8 +670,15 @@ function loadSavedStrings(G) {
   if (Array.isArray(G.dlog)) G.dlog = G.dlog.map(dlogToText);
   if (G.exp && G.exp.name) G.exp.name = idToText(G.exp.name);
   if (G.lastCall) G.lastCall = idToText(G.lastCall);
-  if (Array.isArray(G.cities)) for (const c of G.cities) c.name = idToText(c.name);
-  if (G.inhSnap) G.inhNow = inheritText(G.inhSnap[0], G.inhSnap[1], G.inhSnap[2], G.inhSnap[3]);
+  if (Array.isArray(G.cities))
+    for (const c of G.cities) c.name = idToText(c.name);
+  if (G.inhSnap)
+    G.inhNow = inheritText(
+      G.inhSnap[0],
+      G.inhSnap[1],
+      G.inhSnap[2],
+      G.inhSnap[3],
+    );
   if (typeof G.exNote !== "string") G.exNote = "";
   if (typeof G.note !== "string") G.note = "";
 }

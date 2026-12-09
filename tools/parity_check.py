@@ -126,7 +126,9 @@ def main():
                     ]
                 )
             )
-            ok = page.get("steps") == node.get("steps") and page.get("hash") == node.get("hash")
+            ok = page.get("steps") == node.get("steps") and page.get(
+                "hash"
+            ) == node.get("hash")
             if not ok:
                 bad += 1
                 ps, ns = page.get("steps") or [], node.get("steps") or []

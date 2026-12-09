@@ -24,14 +24,23 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
       const [rs, runs] = row.split(":"),
         r = parseInt(rs, 36),
         lat = rowLat(r);
-      const ncol = Math.max(3, Math.round((360 * Math.cos(lat * R) * WT_KM) / (SQ3 * Rk))),
+      const ncol = Math.max(
+          3,
+          Math.round((360 * Math.cos(lat * R) * WT_KM) / (SQ3 * Rk)),
+        ),
         dLon = 360 / ncol;
       for (const run of runs.split(",")) {
         const [c0, len] = run.split("+"),
           a = parseInt(c0, 36),
           m = len ? parseInt(len, 36) : 1;
         for (let k = 0; k < m; k++)
-          out.push({ lat, lon: -180 + (a + k + 0.5 * (r & 1)) * dLon, r, c: a + k, ncol });
+          out.push({
+            lat,
+            lon: -180 + (a + k + 0.5 * (r & 1)) * dLon,
+            r,
+            c: a + k,
+            ncol,
+          });
       }
     }
     return out;
@@ -102,7 +111,8 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
     const k = cellKey(P[3 * i], P[3 * i + 1], P[3 * i + 2]);
     (grid.get(k) || grid.set(k, []).get(k)).push(i);
   }
-  const cross = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  const cross = (ax, ay, bx, by, cx, cy) =>
+    (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
   const segHit = (a, b, c, d) => {
     const d1 = cross(a[0], a[1], b[0], b[1], c[0], c[1]),
       d2 = cross(a[0], a[1], b[0], b[1], d[0], d[1]),
@@ -125,18 +135,29 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
   const ptSeg = (p, a, b) => {
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
-      t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+      t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy),
+        ),
+      );
     return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
   };
   function polyDist(A, B) {
     // convex hexagons: 0 when they overlap or cross, else the shortest gap
     for (let s = 0; s < 6; s++)
-      for (let t = 0; t < 6; t++) if (segHit(A[s], A[(s + 1) % 6], B[t], B[(t + 1) % 6])) return 0;
+      for (let t = 0; t < 6; t++)
+        if (segHit(A[s], A[(s + 1) % 6], B[t], B[(t + 1) % 6])) return 0;
     if (inside(A[0], B) || inside(B[0], A)) return 0;
     let d = 1e9;
     for (let s = 0; s < 6; s++)
       for (let t = 0; t < 6; t++) {
-        d = Math.min(d, ptSeg(A[s], B[t], B[(t + 1) % 6]), ptSeg(B[t], A[s], A[(s + 1) % 6]));
+        d = Math.min(
+          d,
+          ptSeg(A[s], B[t], B[(t + 1) % 6]),
+          ptSeg(B[t], A[s], A[(s + 1) % 6]),
+        );
       }
     return d;
   }
@@ -188,7 +209,10 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
     T.forEach((t, k) => map.set(t.r * 100003 + t.c, k));
     const rowInfo = (r) => {
       const la = (r * 1.5 * Rk) / WT_KM,
-        ncol = Math.max(3, Math.round((360 * Math.cos(la * R) * WT_KM) / (SQ3 * Rk)));
+        ncol = Math.max(
+          3,
+          Math.round((360 * Math.cos(la * R) * WT_KM) / (SQ3 * Rk)),
+        );
       return { ncol, dLon: 360 / ncol };
     };
     T.forEach((t, k) => {
@@ -199,7 +223,9 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
           nlon = t.lon + (SQ3 * Rk * Math.cos(b)) / (WT_KM * cl);
         const nr = Math.round(nlat / ((1.5 * Rk) / WT_KM)),
           ri = rowInfo(nr);
-        let nc = Math.round(((((nlon + 180) % 360) + 360) % 360) / ri.dLon - 0.5 * (nr & 1));
+        let nc = Math.round(
+          ((((nlon + 180) % 360) + 360) % 360) / ri.dLon - 0.5 * (nr & 1),
+        );
         nc = ((nc % ri.ncol) + ri.ncol) % ri.ncol;
         const j = map.get(nr * 100003 + nc);
         if (j !== undefined && j !== k) link(base + k, base + j);
@@ -215,14 +241,19 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
     for (let u = -1; u <= 1; u++)
       for (let v = -1; v <= 1; v++)
         for (let w = -1; w <= 1; w++) {
-          const l = grid.get(((cx + u + 100) * 256 + cy + v + 100) * 256 + cz + w + 100);
+          const l = grid.get(
+            ((cx + u + 100) * 256 + cy + v + 100) * 256 + cz + w + 100,
+          );
           if (!l) continue;
           for (const j of l) {
             if (j <= i || lvl[j] === lvl[i]) continue;
             const dx3 = P[3 * i] - P[3 * j],
               dy3 = P[3 * i + 1] - P[3 * j + 1],
               dz3 = P[3 * i + 2] - P[3 * j + 2];
-            if (Math.sqrt(dx3 * dx3 + dy3 * dy3 + dz3 * dz3) > rad[i] + rad[j] + 5 + SEAM_MAX)
+            if (
+              Math.sqrt(dx3 * dx3 + dy3 * dy3 + dz3 * dz3) >
+              rad[i] + rad[j] + 5 + SEAM_MAX
+            )
               continue;
             const mid = ((lat[i] + lat[j]) / 2) * R;
             let dl = lon[j] - lon[i];
@@ -276,5 +307,21 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
     }
     return P0;
   }
-  return { n, n0, n1, n2, lat, lon, lvl, rad, nbr, T1, T2, seam, polyDist, offs, shape };
+  return {
+    n,
+    n0,
+    n1,
+    n2,
+    lat,
+    lon,
+    lvl,
+    rad,
+    nbr,
+    T1,
+    T2,
+    seam,
+    polyDist,
+    offs,
+    shape,
+  };
 }

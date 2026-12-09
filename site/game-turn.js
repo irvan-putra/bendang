@@ -23,11 +23,18 @@ function endTurn() {
     G.happy = Math.max(0, G.happy - Math.min(3, -G.gold * 0.5) * f);
     G.gold = 0;
   }
-  G.str = Math.min(100, Math.max(0, G.str + (((m * B.mil) / 100) * 0.3 - G.str * 0.02) * f));
+  G.str = Math.min(
+    100,
+    Math.max(0, G.str + (((m * B.mil) / 100) * 0.3 - G.str * 0.02) * f),
+  );
   if (claimsRemain())
     G.support = Math.min(
       100,
-      Math.max(0, G.support + (G.happy > 60 ? CLAIM_FEED : G.happy < 30 ? -CLAIM_FEED : 0) * f),
+      Math.max(
+        0,
+        G.support +
+          (G.happy > 60 ? CLAIM_FEED : G.happy < 30 ? -CLAIM_FEED : 0) * f,
+      ),
     );
   G.tech += ((m * B.sci) / 100) * 0.3 * f;
   G.tech = Math.max(Math.min(G.tech, 20), G.tech * (1 - 0.01 * f));
@@ -76,7 +83,9 @@ function endTurn() {
     }
   if (G.era === "colonial" && !G.policyCard) {
     const rgn = KINGDOMS[G.k].region;
-    const dueC = CCARDS.filter((c) => G.t >= c[0] && !(G.ccDone || []).includes(c[1]));
+    const dueC = CCARDS.filter(
+      (c) => G.t >= c[0] && !(G.ccDone || []).includes(c[1]),
+    );
     G.ccDone = (G.ccDone || []).concat(dueC.map((x) => x[1]));
     const c = dueC.filter((x) => !x[4] || x[4].includes(rgn)).pop();
     if (c) {
@@ -99,7 +108,9 @@ function endTurn() {
     }
   }
   if (G.era === "modern" && !G.policyCard) {
-    const due = BMOMENTS.filter((b) => G.t >= b[0] && !(G.bmDone || []).includes(b[1]));
+    const due = BMOMENTS.filter(
+      (b) => G.t >= b[0] && !(G.bmDone || []).includes(b[1]),
+    );
     if (due.length) {
       const b = due[due.length - 1];
       G.bmDone = (G.bmDone || []).concat(due.map((x) => x[1]));
@@ -110,7 +121,10 @@ function endTurn() {
             "Set the priorities",
             () => {
               G.bOpen = true;
-              return "The ministers lay out the choices: set the split below, " + "then advance.";
+              return (
+                "The ministers lay out the choices: set the split below, " +
+                "then advance."
+              );
             },
           ],
         ],
@@ -159,7 +173,12 @@ function endTurn() {
         G.exNote = (G.exNote ? G.exNote + " " : "") + n[1];
       }
   for (const n of KINGDOMS[G.k].notes || [])
-    if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1]) && !noteSkip(n[1])) {
+    if (
+      t0 < n[0] &&
+      G.t >= n[0] &&
+      !(G.seen || []).includes(n[1]) &&
+      !noteSkip(n[1])
+    ) {
       if (!G.fateCard && fateDue()) {
         G.fateCard = fateStirs(n);
         continue;
@@ -198,7 +217,11 @@ function endTurn() {
     100,
     Math.max(
       0,
-      H.attn + G.tech / 400 + (G.exp ? 0.05 : 0) + (G.era === "colonial" ? 0.1 : 0) - 0.05,
+      H.attn +
+        G.tech / 400 +
+        (G.exp ? 0.05 : 0) +
+        (G.era === "colonial" ? 0.1 : 0) -
+        0.05,
     ),
   );
   if (H.grievance > 60) G.unrest = Math.min(100, G.unrest + 1.5);
@@ -222,10 +245,17 @@ function endTurn() {
   lossTick(fed);
   fogTick();
   if (G.era === "war") {
-    if (G.loss && G.loss.lost && G.loss.lost.length) G.happy = Math.max(0, G.happy - 0.5);
+    if (G.loss && G.loss.lost && G.loss.lost.length)
+      G.happy = Math.max(0, G.happy - 0.5);
     G.warTurns += sn.step / 0.25;
   }
-  if (G.era === "war" && G.war && !G.war.sov && t0 < SOVEREIGNTY && G.t >= SOVEREIGNTY) {
+  if (
+    G.era === "war" &&
+    G.war &&
+    !G.war.sov &&
+    t0 < SOVEREIGNTY &&
+    G.t >= SOVEREIGNTY
+  ) {
     G.war.sov = true;
     const won = G.war.won || 0,
       lost = G.war.lost || 0;
@@ -254,7 +284,11 @@ function endTurn() {
     if (G.era === "colonial" && jt && G.t >= jt) {
       G.era = "modern";
       if (G.indT == null) G.indT = G.turn;
-      G.exNote = (G.exNote ? G.exNote + " " : "") + K0.joinNote + " " + inherit("modern");
+      G.exNote =
+        (G.exNote ? G.exNote + " " : "") +
+        K0.joinNote +
+        " " +
+        inherit("modern");
     } else if (G.era === "colonial" && G.t >= 1950 && (!jt || jt <= 1950)) {
       G.era = "modern";
       G.exNote =
@@ -295,7 +329,9 @@ function endTurn() {
     // next town's need and it would not pass the town that just grew, both grow in the same turn,
     // so neither seat visibly comes before the other.
     const cs = KINGDOMS[G.k].caps
-      ? [...G.cities].sort((a, b) => a.pop - b.pop || G.cities.indexOf(a) - G.cities.indexOf(b))
+      ? [...G.cities].sort(
+          (a, b) => a.pop - b.pop || G.cities.indexOf(a) - G.cities.indexOf(b),
+        )
       : G.cities;
     const grown = [];
     for (const c of cs) {

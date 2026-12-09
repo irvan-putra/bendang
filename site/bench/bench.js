@@ -5,7 +5,8 @@
   const C0 = window.CFG,
     R = Math.PI / 180;
   const root = document.body;
-  root.style.cssText = "margin:0;background:#0c1b2b;font:14px system-ui,sans-serif;color:#26332e";
+  root.style.cssText =
+    "margin:0;background:#0c1b2b;font:14px system-ui,sans-serif;color:#26332e";
   root.innerHTML =
     '<header style="padding:8px 12px;background:#fffdf8;border-bottom:2px solid #156c60">' +
     '<a href="./" style="color:#156c60;font-weight:700">bendang bench</a> · ' +
@@ -132,13 +133,23 @@
     test = null,
     results = [];
   const f = W / 2 / Math.tan(30 * R),
-    HEX = [0, 1, 2, 3, 4, 5].map((i) => [Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3)]);
+    HEX = [0, 1, 2, 3, 4, 5].map((i) => [
+      Math.cos((i * Math.PI) / 3),
+      Math.sin((i * Math.PI) / 3),
+    ]);
   const COL = [
     ["#5f9a53", "#4a7d41", "#3b6434"],
     ["#c9b273", "#a8935b", "#8a784a"],
     ["#7a8f58", "#657847", "#51623a"],
   ];
-  const stats = { frames: 0, drawSum: 0, worst: 0, last: performance.now(), win: [], drawn: 0 };
+  const stats = {
+    frames: 0,
+    drawSum: 0,
+    worst: 0,
+    last: performance.now(),
+    win: [],
+    drawn: 0,
+  };
   const bucket = new Int32Array(64),
     order = levels.map((l) => new Int32Array(l.n));
   let camC, camF, camE, camU;
@@ -232,7 +243,9 @@
         bucket.fill(0);
         for (let q = 0; q < m; q++) {
           const i = keep[q],
-            d = (L.x[i] * Cc[0] + L.y[i] * Cc[1] + L.z[i] * Cc[2] - 1) / (D - 1 + 0.001);
+            d =
+              (L.x[i] * Cc[0] + L.y[i] * Cc[1] + L.z[i] * Cc[2] - 1) /
+              (D - 1 + 0.001);
           const b = Math.max(0, Math.min(63, Math.floor(d * 63)));
           key[q] = b;
           bucket[b]++;
@@ -260,7 +273,8 @@
           e0 = ex / en,
           e2 = ez / en; // east
         const c = P(x, y, z);
-        if (c[0] < -20 || c[0] > W + 20 || c[1] < -40 || c[1] > H + 40) continue;
+        if (c[0] < -20 || c[0] > W + 20 || c[1] < -40 || c[1] > H + 40)
+          continue;
         // north in the tangent plane = p x east
         const nx = y * e2,
           ny = z * e0 - x * e2,
@@ -272,7 +286,10 @@
           ay = pe[1] - c[1],
           bx = pn[0] - c[0],
           by = pn[1] - c[1];
-        if (Math.abs(ax) + Math.abs(bx) < 0.3 && Math.abs(ay) + Math.abs(by) < 0.3) {
+        if (
+          Math.abs(ax) + Math.abs(bx) < 0.3 &&
+          Math.abs(ay) + Math.abs(by) < 0.3
+        ) {
           ctx.fillStyle = COL[0][0];
           ctx.fillRect(c[0], c[1], 1, 1);
           drawn++;
@@ -293,10 +310,22 @@
               oy = mx * ay + my * by;
             if (ox * sx + oy * sy < 0) {
               ctx.beginPath();
-              ctx.moveTo(c[0] + a[0] * ax + a[1] * bx, c[1] + a[0] * ay + a[1] * by);
-              ctx.lineTo(c[0] + b2[0] * ax + b2[1] * bx, c[1] + b2[0] * ay + b2[1] * by);
-              ctx.lineTo(c[0] + sx + b2[0] * ax + b2[1] * bx, c[1] + sy + b2[0] * ay + b2[1] * by);
-              ctx.lineTo(c[0] + sx + a[0] * ax + a[1] * bx, c[1] + sy + a[0] * ay + a[1] * by);
+              ctx.moveTo(
+                c[0] + a[0] * ax + a[1] * bx,
+                c[1] + a[0] * ay + a[1] * by,
+              );
+              ctx.lineTo(
+                c[0] + b2[0] * ax + b2[1] * bx,
+                c[1] + b2[0] * ay + b2[1] * by,
+              );
+              ctx.lineTo(
+                c[0] + sx + b2[0] * ax + b2[1] * bx,
+                c[1] + sy + b2[0] * ay + b2[1] * by,
+              );
+              ctx.lineTo(
+                c[0] + sx + a[0] * ax + a[1] * bx,
+                c[1] + sy + a[0] * ay + a[1] * by,
+              );
               ctx.closePath();
               ctx.fillStyle = pal[2];
               ctx.fill();
@@ -394,7 +423,11 @@
     const b = document.getElementById("dl");
     b.disabled = state !== "ready";
     b.textContent =
-      state === "ready" ? "Download results" : state === "running" ? "Wait..." : "Run test first";
+      state === "ready"
+        ? "Download results"
+        : state === "running"
+          ? "Wait..."
+          : "Run test first";
   }
   function stepTest(now) {
     if (!test.t0) {
@@ -432,7 +465,9 @@
       done = results.length === 3;
       setProgress(
         1,
-        done ? "100%. Test finished. Now tap Download results." : "Test ended early, run it again.",
+        done
+          ? "100%. Test finished. Now tap Download results."
+          : "Test ended early, run it again.",
       );
       setDl(done ? "ready" : "idle");
       document.getElementById("pbar").style.width = "100%";
@@ -469,7 +504,10 @@
   };
   document.getElementById("dl").onclick = () => {
     if (!done || test) {
-      setProgress(0, "The test is not finished. Tap Run test and wait for 100%.");
+      setProgress(
+        0,
+        "The test is not finished. Tap Run test and wait for 100%.",
+      );
       return;
     }
     const d = new Date(),

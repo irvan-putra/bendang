@@ -56,7 +56,8 @@ const INTROS = {
 const TRAITS = {
   Bali: "Island farm kingdom: no documented voyages, good food, little spare money.",
   Gowa: "Sea trader with good food: two documented voyages.",
-  Kutai: "River kingdom: no documented voyages, thin records, quiet money and food.",
+  Kutai:
+    "River kingdom: no documented voyages, thin records, quiet money and food.",
   Medang:
     "Rice and temples: two documented Ming-era voyages in its later " +
     "centuries, almost no spare money.",
@@ -64,9 +65,12 @@ const TRAITS = {
     "Highland kingdom: no documented voyages, steady money, but " +
     "its towns can outgrow the food.",
   Pasai: "Port town: one documented trading voyage, little food, a small army.",
-  "Raja Ampat": "Island chiefs under a larger lord: no documented voyages, very thin records.",
-  Srivijaya: "Strait trader: three documented voyages bring the money, the home fields are thin.",
-  "Ternate & Tidore": "Spice islands: one clove voyage, and two starting towns to pay for.",
+  "Raja Ampat":
+    "Island chiefs under a larger lord: no documented voyages, very thin records.",
+  Srivijaya:
+    "Strait trader: three documented voyages bring the money, the home fields are thin.",
+  "Ternate & Tidore":
+    "Spice islands: one clove voyage, and two starting towns to pay for.",
 };
 const VOYAGES = {
   Srivijaya: [
@@ -153,7 +157,14 @@ const VOYAGES = {
         {
           n: "To Nanjing",
           col: "#2e7d32",
-          pts: [[null], [110, -4], [109, 6], [114, 16], [118, 24], [118.8, 32.06]],
+          pts: [
+            [null],
+            [110, -4],
+            [109, 6],
+            [114, 16],
+            [118, 24],
+            [118.8, 32.06],
+          ],
         },
       ],
       days: 730,
@@ -325,7 +336,14 @@ const VOYAGES = {
         {
           n: "To Nagapattinam",
           col: "#6a3d9a",
-          pts: [[null], [110, -8], [102, -6], [94, -2], [86, 4], [79.84, 10.77]],
+          pts: [
+            [null],
+            [110, -8],
+            [102, -6],
+            [94, -2],
+            [86, 4],
+            [79.84, 10.77],
+          ],
         },
       ],
       days: 600,
@@ -340,7 +358,11 @@ const VOYAGES = {
       name: "a long voyage north toward Luzon",
       to: ["Luzon", 121.0, 14.6],
       routes: [
-        { n: "To Luzon", col: "#6a3d9a", pts: [[null], [118, 5], [119.5, 10], [121, 14.6]] },
+        {
+          n: "To Luzon",
+          col: "#6a3d9a",
+          pts: [[null], [118, 5], [119.5, 10], [121, 14.6]],
+        },
       ],
       days: 540,
       pay: [40, 90],
@@ -350,7 +372,11 @@ const VOYAGES = {
       name: "a long voyage east to the Spice Islands",
       to: ["the Spice Islands", 128.0, 0.0],
       routes: [
-        { n: "To the Spice Islands", col: "#6a3d9a", pts: [[null], [121, 0], [125, 0], [128, 0]] },
+        {
+          n: "To the Spice Islands",
+          col: "#6a3d9a",
+          pts: [[null], [121, 0], [125, 0], [128, 0]],
+        },
       ],
       days: 420,
       pay: [40, 90],
@@ -380,7 +406,15 @@ const VOYAGES = {
         {
           n: "Overland, then to Nagapattinam",
           col: "#6a3d9a",
-          pts: [[null], [114, -1], [110, -2], [100, -4], [88, 2], [82, 8], [79.84, 10.77]],
+          pts: [
+            [null],
+            [114, -1],
+            [110, -2],
+            [100, -4],
+            [88, 2],
+            [82, 8],
+            [79.84, 10.77],
+          ],
         },
       ],
       days: 660,
@@ -393,7 +427,11 @@ const VOYAGES = {
       name: "a trepang voyage to Marege', the northern Australian coast",
       to: ["Marege'", 134.0, -12.5],
       routes: [
-        { n: "To Marege'", col: "#b3261e", pts: [[null], [124, -9], [130, -11.5], [134, -12.5]] },
+        {
+          n: "To Marege'",
+          col: "#b3261e",
+          pts: [[null], [124, -9], [130, -11.5], [134, -12.5]],
+        },
       ],
       days: 240,
       pay: [25, 45],
@@ -431,7 +469,11 @@ const VOYAGES = {
       name: "a long voyage north toward Luzon",
       to: ["Luzon", 121.0, 14.6],
       routes: [
-        { n: "To Luzon", col: "#6a3d9a", pts: [[null], [119.5, 0], [120.5, 8], [121, 14.6]] },
+        {
+          n: "To Luzon",
+          col: "#6a3d9a",
+          pts: [[null], [119.5, 0], [120.5, 8], [121, 14.6]],
+        },
       ],
       days: 540,
       pay: [40, 90],
@@ -458,7 +500,13 @@ const VOYAGES = {
     {
       name: "a run west to the spice markets of Ternate",
       to: ["Ternate", 127.4, 0.8],
-      routes: [{ n: "To Ternate", col: "#a0522d", pts: [[null], [129, 0.2], [127.4, 0.8]] }],
+      routes: [
+        {
+          n: "To Ternate",
+          col: "#a0522d",
+          pts: [[null], [129, 0.2], [127.4, 0.8]],
+        },
+      ],
       days: 120,
       pay: [20, 40],
     },
@@ -467,7 +515,11 @@ const VOYAGES = {
       name: "a long voyage north into the open Pacific",
       to: ["the open Pacific", 135.0, 8.0],
       routes: [
-        { n: "To the open Pacific", col: "#6a3d9a", pts: [[null], [132, 3], [134, 6], [135, 8]] },
+        {
+          n: "To the open Pacific",
+          col: "#6a3d9a",
+          pts: [[null], [132, 3], [134, 6], [135, 8]],
+        },
       ],
       days: 420,
       pay: [40, 90],
@@ -477,7 +529,11 @@ const VOYAGES = {
       name: "a long voyage south into the Arafura Sea",
       to: ["the Arafura Sea", 137.0, -7.0],
       routes: [
-        { n: "To the Arafura Sea", col: "#6a3d9a", pts: [[null], [133, -2], [135, -5], [137, -7]] },
+        {
+          n: "To the Arafura Sea",
+          col: "#6a3d9a",
+          pts: [[null], [133, -2], [135, -5], [137, -7]],
+        },
       ],
       days: 300,
       pay: [25, 50],
@@ -543,7 +599,13 @@ const VOYAGES = {
       name: "a trading run to Malacca, in the strait traffic",
       to: ["Malacca", 102.25, 2.19],
       days: 240,
-      routes: [{ n: "To Malacca", col: "#a0522d", pts: [[null], [99.5, 4], [102.25, 2.19]] }],
+      routes: [
+        {
+          n: "To Malacca",
+          col: "#a0522d",
+          pts: [[null], [99.5, 4], [102.25, 2.19]],
+        },
+      ],
       pay: [20, 40],
     },
     // Ibn Battuta's pattern: Pasai sat on the Coromandel run across the strait.
@@ -551,7 +613,11 @@ const VOYAGES = {
       name: "a trading run west to the Coromandel coast",
       to: ["Nagapattinam", 79.84, 10.77],
       routes: [
-        { n: "To Nagapattinam", col: "#a0522d", pts: [[null], [94, 6], [86, 7], [79.84, 10.77]] },
+        {
+          n: "To Nagapattinam",
+          col: "#a0522d",
+          pts: [[null], [94, 6], [86, 7], [79.84, 10.77]],
+        },
       ],
       days: 270,
       pay: [25, 50],
@@ -561,7 +627,11 @@ const VOYAGES = {
       name: "a long voyage north into the Bay of Bengal",
       to: ["the Bay of Bengal", 90.0, 15.0],
       routes: [
-        { n: "To the Bay of Bengal", col: "#6a3d9a", pts: [[null], [96, 9], [93, 12], [90, 15]] },
+        {
+          n: "To the Bay of Bengal",
+          col: "#6a3d9a",
+          pts: [[null], [96, 9], [93, 12], [90, 15]],
+        },
       ],
       days: 300,
       pay: [25, 50],
@@ -585,7 +655,15 @@ const VOYAGES = {
     },
   ],
 };
-const SPEED = { horse: 30, train: 500, car: 450, ship: 150, river: 60, steam: 450, plane: 10000 };
+const SPEED = {
+  horse: 30,
+  train: 500,
+  car: 450,
+  ship: 150,
+  river: 60,
+  steam: 450,
+  plane: 10000,
+};
 // Each mix holds one vehicle, so the pick is fixed: no random draw.
 function pick(mix) {
   return mix[0][0];
@@ -618,13 +696,16 @@ function windSail(t, dLon, dLat) {
   const w = monsoon(t);
   const len = Math.hypot(dLon, dLat) || 1;
   const dot = ((w.v[0] * dLon) / len + (w.v[1] * dLat) / len) / Math.SQRT2;
-  if (dot > 0.25) return { f: 0.85, note: "the " + w.name + " is with the ship" };
-  if (dot < -0.25) return { f: 1.25, note: "the " + w.name + " is against the ship" };
+  if (dot > 0.25)
+    return { f: 0.85, note: "the " + w.name + " is with the ship" };
+  if (dot < -0.25)
+    return { f: 1.25, note: "the " + w.name + " is against the ship" };
   return { f: 1, note: w.name };
 }
 // Wind on a voyage's outward leg, from the home port toward the destination.
 function voyageWind(v) {
-  const o = G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
+  const o =
+    G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;
   if (!o || !v.to) return { f: 1, note: "light and variable winds" };
   // Steam (from 1891, the KPM ships) keeps a timetable: the monsoon no longer rules the run.
   if (G.t >= 1891) return { f: 1, note: "no wind to wait for" };

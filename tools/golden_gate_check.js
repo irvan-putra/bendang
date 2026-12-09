@@ -23,12 +23,19 @@ function walk(games, until) {
     found[key] = found[key] || { how: {}, detail };
     found[key].how[how] = 1;
   };
-  const realms = vm.runInContext("KINGDOMS.filter(k => !k.nostart).map(k => k.name)", load(1));
+  const realms = vm.runInContext(
+    "KINGDOMS.filter(k => !k.nostart).map(k => k.name)",
+    load(1),
+  );
   for (const realm of realms)
     for (let s = 0; s < games; s++) {
       const c = load(100 + s),
         run = (x) => vm.runInContext(x, c);
-      run("startGame(KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + "))");
+      run(
+        "startGame(KINGDOMS.findIndex(k => k.name === " +
+          JSON.stringify(realm) +
+          "))",
+      );
       stats.games++;
       for (let guard = 0; guard < 30000; guard++) {
         const G = run("G");
@@ -74,11 +81,19 @@ function walk(games, until) {
           }
           try {
             if (!run("choose(" + pick + ")"))
-              note((p.cid || "card") + "|" + pick, "broken", "choose() refused an open option");
+              note(
+                (p.cid || "card") + "|" + pick,
+                "broken",
+                "choose() refused an open option",
+              );
             else
               for (const k of METERS)
                 if (!Number.isFinite(run("G." + k)))
-                  note((p.cid || "card") + "|" + pick, "broken", k + " not finite");
+                  note(
+                    (p.cid || "card") + "|" + pick,
+                    "broken",
+                    k + " not finite",
+                  );
           } catch (e) {
             note(
               (p.cid || "card") + "|" + pick,

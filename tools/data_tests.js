@@ -41,15 +41,21 @@ t("regency: 514 regencies and cities in 38 provinces, none missing", () => {
   assert.strictEqual(run("REGENCY_MISSING.length"), 0);
   assert.strictEqual(run("new Set(REGENCY.map(r => r[1])).size"), 38);
 });
-t("regency: every row is name, province, area, outline path, population, PDRB", () => {
-  const bad = run(
-    `REGENCY.filter(r => r.length !== 6 || typeof r[0] !== "string" || typeof r[1] !== "string" ||
+t(
+  "regency: every row is name, province, area, outline path, population, PDRB",
+  () => {
+    const bad = run(
+      `REGENCY.filter(r => r.length !== 6 || typeof r[0] !== "string" || typeof r[1] !== "string" ||
       !(r[2] > 0) || !/^M[0-9. -]+L/.test(r[3]) || !(r[4] > 0) || !(r[5] > 0)).map(r => r[0])`,
-  );
-  assert.strictEqual(bad.length, 0, bad.join(","));
-});
+    );
+    assert.strictEqual(bad.length, 0, bad.join(","));
+  },
+);
 t("regency: name and province pairs are unique", () => {
-  assert.strictEqual(run("new Set(REGENCY.map(r => r[0] + '|' + r[1])).size"), 514);
+  assert.strictEqual(
+    run("new Set(REGENCY.map(r => r[0] + '|' + r[1])).size"),
+    514,
+  );
 });
 t("regency: outline coordinates stay inside the game map", () => {
   const bad = run(
@@ -61,12 +67,19 @@ t("regency: outline coordinates stay inside the game map", () => {
 });
 t("hexes: 4,505 game hexes, each a pair of finite numbers", () => {
   assert.strictEqual(run("HEXES.length"), 4505);
-  assert(run("HEXES.every(h => h.length >= 2 && Number.isFinite(h[0]) && Number.isFinite(h[1]))"));
+  assert(
+    run(
+      "HEXES.every(h => h.length >= 2 && Number.isFinite(h[0]) && Number.isFinite(h[1]))",
+    ),
+  );
 });
-t("hex regency data: 4 digits per hex (province, density, money rank, area)", () => {
-  assert.strictEqual(run("HEXREG.length"), 4505 * 4);
-  assert(run("/^[0-9]+$/.test(HEXREG)"));
-});
+t(
+  "hex regency data: 4 digits per hex (province, density, money rank, area)",
+  () => {
+    assert.strictEqual(run("HEXREG.length"), 4505 * 4);
+    assert(run("/^[0-9]+$/.test(HEXREG)"));
+  },
+);
 t(
   "hexReg: reads 4 digits per hex, and gives the default row for a missing or out-of-range hex",
   () => {
@@ -80,51 +93,75 @@ t(
     );
   },
 );
-t("hexRid: every hex with a regency maps to a real regency index; others give -1", () => {
-  assert.strictEqual(run("hexRid(null)"), -1);
-  assert.strictEqual(run("hexRid(-1)"), -1);
-  assert.strictEqual(run("hexRid(4505)"), -1);
-  const ids = run("Array.from({length: 4505}, (_, h) => hexRid(h))");
-  assert(ids.every((r) => r === -1 || (r >= 0 && r < 514)));
-  assert(ids.filter((r) => r >= 0).length > 4000, "most hexes sit in a regency");
-});
-t("horizon data: 4,505 Indonesia hexes with centre, terrain class, elevation and colour", () => {
-  assert.strictEqual(run("HX.length"), 4505 * 2);
-  assert.strictEqual(run("HT.length"), 4505);
-  assert.strictEqual(run("HE.length"), 4505);
-  assert.strictEqual(run("HC.length"), 12);
-  assert(run("HC.every(c => /^#[0-9a-f]{6}$/i.test(c))"));
-  assert(run("HX.every(Number.isFinite)"));
-  const lo = run("Math.min(...HE)"),
-    hi = run("Math.max(...HE)");
-  assert(lo > -12000 && hi < 9000 && hi > 3000, "elevation range " + lo + " to " + hi);
-  assert(run("new Set(HT).size") <= 12);
-});
+t(
+  "hexRid: every hex with a regency maps to a real regency index; others give -1",
+  () => {
+    assert.strictEqual(run("hexRid(null)"), -1);
+    assert.strictEqual(run("hexRid(-1)"), -1);
+    assert.strictEqual(run("hexRid(4505)"), -1);
+    const ids = run("Array.from({length: 4505}, (_, h) => hexRid(h))");
+    assert(ids.every((r) => r === -1 || (r >= 0 && r < 514)));
+    assert(
+      ids.filter((r) => r >= 0).length > 4000,
+      "most hexes sit in a regency",
+    );
+  },
+);
+t(
+  "horizon data: 4,505 Indonesia hexes with centre, terrain class, elevation and colour",
+  () => {
+    assert.strictEqual(run("HX.length"), 4505 * 2);
+    assert.strictEqual(run("HT.length"), 4505);
+    assert.strictEqual(run("HE.length"), 4505);
+    assert.strictEqual(run("HC.length"), 12);
+    assert(run("HC.every(c => /^#[0-9a-f]{6}$/i.test(c))"));
+    assert(run("HX.every(Number.isFinite)"));
+    const lo = run("Math.min(...HE)"),
+      hi = run("Math.max(...HE)");
+    assert(
+      lo > -12000 && hi < 9000 && hi > 3000,
+      "elevation range " + lo + " to " + hi,
+    );
+    assert(run("new Set(HT).size") <= 12);
+  },
+);
 t("horizon world: 128 land polygons of x,y pairs", () => {
   assert.strictEqual(run("WORLD.length"), 128);
-  assert(run("WORLD.every(p => p.length >= 6 && p.length % 2 === 0 && p.every(Number.isFinite))"));
-});
-t("horizon world tiles: one elevation (2 digits) and one land-cover letter per tile", () => {
-  assert.strictEqual(run("WE_N1 + WE_N2"), 26290);
-  assert.strictEqual(run("WE.length"), 2 * 26290);
-  assert(run("/^[0-9a-z]+$/.test(WE)"));
-  assert.strictEqual(run("WC_N"), 26290);
-  assert.strictEqual(run("WC.length"), 26290);
-  assert(run("/^[2-9aiz]+$/.test(WC)"));
-});
-t("horizon world lines: rivers, rail, roads and lakes are non-empty encoded strings", () => {
-  assert.strictEqual(run("WV_Q"), 20);
-  const n = run("Object.fromEntries(Object.entries(WV).map(([k, v]) => [k, v.length]))");
-  assert.strictEqual(n.rivers, 2073);
-  assert.strictEqual(n.rail, 8286);
-  assert.strictEqual(n.roads, 9898);
-  assert.strictEqual(n.lakes, 1298);
   assert(
     run(
-      "Object.values(WV).every(a => a.every(s => s.length > 0 && /^[-0-9a-zA-Z,;. ]+$/.test(s)))",
+      "WORLD.every(p => p.length >= 6 && p.length % 2 === 0 && p.every(Number.isFinite))",
     ),
   );
 });
+t(
+  "horizon world tiles: one elevation (2 digits) and one land-cover letter per tile",
+  () => {
+    assert.strictEqual(run("WE_N1 + WE_N2"), 26290);
+    assert.strictEqual(run("WE.length"), 2 * 26290);
+    assert(run("/^[0-9a-z]+$/.test(WE)"));
+    assert.strictEqual(run("WC_N"), 26290);
+    assert.strictEqual(run("WC.length"), 26290);
+    assert(run("/^[2-9aiz]+$/.test(WC)"));
+  },
+);
+t(
+  "horizon world lines: rivers, rail, roads and lakes are non-empty encoded strings",
+  () => {
+    assert.strictEqual(run("WV_Q"), 20);
+    const n = run(
+      "Object.fromEntries(Object.entries(WV).map(([k, v]) => [k, v.length]))",
+    );
+    assert.strictEqual(n.rivers, 2073);
+    assert.strictEqual(n.rail, 8286);
+    assert.strictEqual(n.roads, 9898);
+    assert.strictEqual(n.lakes, 1298);
+    assert(
+      run(
+        "Object.values(WV).every(a => a.every(s => s.length > 0 && /^[-0-9a-zA-Z,;. ]+$/.test(s)))",
+      ),
+    );
+  },
+);
 t("map: ll2xy and worldProj agree at the equator and are monotonic", () => {
   const a = run("ll2xy(100, 0)"),
     b = run("ll2xy(110, 0)");

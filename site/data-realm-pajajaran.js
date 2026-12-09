@@ -37,7 +37,8 @@ KINGDOMS.push({
     ],
     [
       dateT(1961, 12, 31),
-      "1961: Presidential Decree 2 of 1961 makes Jakarta a special " + "capital region.",
+      "1961: Presidential Decree 2 of 1961 makes Jakarta a special " +
+        "capital region.",
     ],
     [
       dateT(2007, 12, 31),

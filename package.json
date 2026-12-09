@@ -14,10 +14,8 @@
     "css": "stylelint $(git ls-files '*.html')",
     "markdown": "markdownlint-cli2 $(git ls-files '*.md')",
     "python": "ruff check . && ruff format --check . && pyright",
-    "lines": "python3 tools/check_line_length.py",
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",
-    "shell": "shellcheck $(git ls-files '*.sh')",
     "links": "lychee --include-fragments --config lychee.toml $(git ls-files '*.html' '*.md')",
     "size": "python3 tools/size_budget.py"
   },

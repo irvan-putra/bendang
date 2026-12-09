@@ -85,7 +85,9 @@ setTimeout(() => {
           build: typeof VERSION === "undefined" ? null : VERSION,
           staged: location.hash === "#next",
           url: location.href,
-          direction: flat ? "globe to flat (last tapped)" : "flat to globe (last tapped)",
+          direction: flat
+            ? "globe to flat (last tapped)"
+            : "flat to globe (last tapped)",
           lastRun: last,
           instantSwap: !!S.instant,
           speed: speeds[spd][1] + " (" + S.morphMs + " ms)",
@@ -113,10 +115,16 @@ setTimeout(() => {
             typeof HEXB === "undefined"
               ? null
               : HEXES.reduce(
-                  (n, h, i) => n + (h[0] !== HEXB[i][0] || h[1] !== HEXB[i][1] ? 1 : 0),
+                  (n, h, i) =>
+                    n + (h[0] !== HEXB[i][0] || h[1] !== HEXB[i][1] ? 1 : 0),
                   0,
                 ),
-          canvas: c ? { pixels: [c.width, c.height], css: [c.clientWidth, c.clientHeight] } : null,
+          canvas: c
+            ? {
+                pixels: [c.width, c.height],
+                css: [c.clientWidth, c.clientHeight],
+              }
+            : null,
           devicePixelRatio: window.devicePixelRatio,
           viewport: [innerWidth, innerHeight],
           userAgent: navigator.userAgent,

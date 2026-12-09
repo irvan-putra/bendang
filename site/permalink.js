@@ -3,7 +3,8 @@ document.addEventListener("click", async (event) => {
   const button = event.target.closest(".permalink");
   if (!button) return;
   const original = button.textContent;
-  const url = location.origin + location.pathname + "#" + button.dataset.section;
+  const url =
+    location.origin + location.pathname + "#" + button.dataset.section;
   try {
     await navigator.clipboard.writeText(url);
     button.textContent = "Copied";

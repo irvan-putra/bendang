@@ -13,12 +13,14 @@ function hexGrid() {
     if (!HGRID.has(k)) HGRID.set(k, []);
     HGRID.get(k).push(i);
   });
-  for (const q of RIVERPTS) for (const i of near(q[0], q[1], 2.6)) HRIVER[i] = 1;
+  for (const q of RIVERPTS)
+    for (const i of near(q[0], q[1], 2.6)) HRIVER[i] = 1;
   // edge hexes: fewer than 6 neighbours within 5.6 units, not Coast or Mangrove
   HEDGE = new Uint8Array(HEXES.length);
   HEXES.forEach((h, i) => {
     const cl = TERRAIN.charCodeAt(i) - 97;
-    if (cl !== 10 && cl !== 9 && near(h[0], h[1], 5.6).length - 1 < 6) HEDGE[i] = 1;
+    if (cl !== 10 && cl !== 9 && near(h[0], h[1], 5.6).length - 1 < 6)
+      HEDGE[i] = 1;
   });
   HRAIL = new Uint16Array(HEXES.length);
   HROAD = new Uint16Array(HEXES.length);
@@ -160,7 +162,8 @@ function planUnit(u) {
         d2 = dx * dx + dy * dy,
         km = Math.sqrt(d2) * 5 * 1.25;
       let cost, veh;
-      const lk = d2 < 30 ? null : LINKS.get(Math.min(a, b) + "," + Math.max(a, b));
+      const lk =
+        d2 < 30 ? null : LINKS.get(Math.min(a, b) + "," + Math.max(a, b));
       if (lk && lk.y <= G.t && (lk.kind === "rail" || G.t >= CAR_FROM)) {
         veh = lk.kind === "rail" ? "train" : "car";
         cost = km / SPEED[veh];
@@ -168,8 +171,15 @@ function planUnit(u) {
         // rail: a train leg needs an open rail hex at one end at least, so a train may step one hex
         // off the line at a station. Road: both hexes on an open road and cars on the road.
         veh = lv;
-        if ((HRAIL[a] && HRAIL[a] <= G.t) || (HRAIL[b] && HRAIL[b] <= G.t)) veh = "train";
-        else if (G.t >= CAR_FROM && HROAD[a] && HROAD[a] <= G.t && HROAD[b] && HROAD[b] <= G.t)
+        if ((HRAIL[a] && HRAIL[a] <= G.t) || (HRAIL[b] && HRAIL[b] <= G.t))
+          veh = "train";
+        else if (
+          G.t >= CAR_FROM &&
+          HROAD[a] &&
+          HROAD[a] <= G.t &&
+          HROAD[b] &&
+          HROAD[b] <= G.t
+        )
           veh = "car";
         cost = km / SPEED[veh];
         if (HRIVER[a] && HRIVER[b] && km / SPEED.river < cost) {
@@ -197,7 +207,12 @@ function planUnit(u) {
     path.push(u.hex, th);
     vehs.push(sv);
     const km =
-      Math.hypot(HEXES[th][0] - HEXES[u.hex][0], HEXES[th][1] - HEXES[u.hex][1]) * 5 * 1.25;
+      Math.hypot(
+        HEXES[th][0] - HEXES[u.hex][0],
+        HEXES[th][1] - HEXES[u.hex][1],
+      ) *
+      5 *
+      1.25;
     u.cum = [km / SPEED[sv]];
     u.total = u.cum[0];
     u.path = path;
@@ -222,7 +237,13 @@ function planUnit(u) {
       ) *
       5 *
       1.25;
-    tot += km / SPEED[vehs[k] === "ship" && HRIVERLEG(path[k], path[k + 1]) ? "river" : vehs[k]];
+    tot +=
+      km /
+      SPEED[
+        vehs[k] === "ship" && HRIVERLEG(path[k], path[k + 1])
+          ? "river"
+          : vehs[k]
+      ];
     u.cum.push(tot);
   }
   u.total = tot;

@@ -9,15 +9,18 @@
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
-const HTML = fs.readFileSync(path.join(__dirname, "..", "site", "index.html"), "utf8");
+const HTML = fs.readFileSync(
+  path.join(__dirname, "..", "site", "index.html"),
+  "utf8",
+);
 // The game page files draw into the DOM; the headless core is the rules scripts only.
 const PAGE_ONLY = ["permalink.js", "page-data.js", "page.js"];
 const SCRIPTS = [...HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)]
   .map((m) => m[1])
   .filter((f) => !PAGE_ONLY.includes(f));
-const SRC = SCRIPTS.map((f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8")).join(
-  "\n",
-);
+const SRC = SCRIPTS.map((f) =>
+  fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8"),
+).join("\n");
 
 function load(seed) {
   const ctx = vm.createContext({
@@ -41,11 +44,14 @@ function load(seed) {
     // coverage run: each script as its own file so c8 can attribute lines; same order, same result
     for (const f of SCRIPTS) {
       const file = path.join(__dirname, "..", "site", f);
-      new vm.Script(fs.readFileSync(file, "utf8"), { filename: file }).runInContext(ctx);
+      new vm.Script(fs.readFileSync(file, "utf8"), {
+        filename: file,
+      }).runInContext(ctx);
     }
   } else vm.runInContext(SRC, ctx);
   // what-if runs (rebalance proposal)
-  if (process.env.CORE_PATCH) vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx);
+  if (process.env.CORE_PATCH)
+    vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx);
   return ctx;
 }
 const snapOf = (G) => ({
@@ -63,26 +69,45 @@ const snapOf = (G) => ({
 function play(realm, seed, policy, until, trace) {
   const c = load(seed),
     run = (s) => vm.runInContext(s, c);
-  const idx = run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")");
+  const idx = run(
+    "KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")",
+  );
   if (idx < 0) return { error: "no realm " + realm };
   run("startGame(" + idx + ")");
   // The page saves as soon as the game starts (gameBar calls saveGame, which stamps the format
   // number). Stamp it here too, so the final state has the same keys in the same order.
   run("G.sv = SAVE_FORMAT");
-  const out = { realm, seed, policy, snaps: {}, gates: {}, cards: 0, steps: [] };
-  const marks = process.env.MARKS ? process.env.MARKS.split(",").map(Number) : [1602, 1950, 2023];
+  const out = {
+    realm,
+    seed,
+    policy,
+    snaps: {},
+    gates: {},
+    cards: 0,
+    steps: [],
+  };
+  const marks = process.env.MARKS
+    ? process.env.MARKS.split(",").map(Number)
+    : [1602, 1950, 2023];
   let guard = 0;
   while (guard++ < 12000) {
     const G = run("G"),
       t = G.t;
-    for (const m of marks) if (t >= m && !out.snaps[m]) out.snaps[m] = snapOf(G);
+    for (const m of marks)
+      if (t >= m && !out.snaps[m]) out.snaps[m] = snapOf(G);
     if (t >= until) break;
     if (G.pending) {
       out.cards++;
       {
         const cid = G.pending.cid || "",
           // Antarctic station counts
-          A = (out.ant = out.ant || { offers: 0, sailed: 0, reports: 0, lost: 0, firstT: null });
+          A = (out.ant = out.ant || {
+            offers: 0,
+            sailed: 0,
+            reports: 0,
+            lost: 0,
+            firstT: null,
+          });
         if (/^ant_offer/.test(cid)) A.offers++;
         else if (/^ant_rep/.test(cid)) A.reports++;
         else if (/^ant_lost/.test(cid)) A.lost++;
@@ -95,7 +120,11 @@ function play(realm, seed, policy, until, trace) {
           soft = /costs \d+ more money/.test(lab);
         if (opts[i][2] || soft) {
           const key = lab.replace(/\s*\(.*$/, ""),
-            g = (out.gates[key] = out.gates[key] || { offered: 0, disabled: 0, soft: 0 });
+            g = (out.gates[key] = out.gates[key] || {
+              offered: 0,
+              disabled: 0,
+              soft: 0,
+            });
           g.offered++;
           if (dis) g.disabled++;
           if (soft) g.soft++;
@@ -127,12 +156,16 @@ function play(realm, seed, policy, until, trace) {
       if (opened) continue;
     }
     if (policy === "doc")
-      run("if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())");
+      run(
+        "if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())",
+      );
     run("skipAhead()");
     if (trace) out.steps.push("a" + G.t.toFixed(3));
   }
   out.final = snapOf(run("G"));
-  out.hash = run("JSON.stringify(G, (k, v) => (k === 'look' || k === 'pv') ? undefined : v)");
+  out.hash = run(
+    "JSON.stringify(G, (k, v) => (k === 'look' || k === 'pv') ? undefined : v)",
+  );
   return out;
 }
 module.exports = { play, load };
@@ -170,7 +203,11 @@ if (require.main === module) {
         }
     fs.writeFileSync(outp, JSON.stringify(res));
     console.log(
-      res.length + " games in " + ((Date.now() - t0) / 1000).toFixed(1) + " s -> " + outp,
+      res.length +
+        " games in " +
+        ((Date.now() - t0) / 1000).toFixed(1) +
+        " s -> " +
+        outp,
     );
   }
 }

@@ -34,7 +34,9 @@ def handler(method, params):
 @pytest.fixture
 def fake(monkeypatch):
     install_fake_chrome(monkeypatch, handler)
-    monkeypatch.setattr("subprocess.check_output", lambda cmd: json.dumps(NODE).encode())
+    monkeypatch.setattr(
+        "subprocess.check_output", lambda cmd: json.dumps(NODE).encode()
+    )
 
 
 def test_default_games_all_match(fake):
@@ -45,7 +47,12 @@ def test_default_games_all_match(fake):
 
 def test_differences_are_reported(fake, monkeypatch):
     buf = io.StringIO()
-    games = ["Same:1:first:1650", "Diff:1:first:1650", "Short:1:first:1650", "Err:1:last:1650"]
+    games = [
+        "Same:1:first:1650",
+        "Diff:1:first:1650",
+        "Short:1:first:1650",
+        "Err:1:last:1650",
+    ]
     games.append("Broken:1:random:1650")
     monkeypatch.setattr("sys.argv", ["x", *games])
     with redirect_stdout(buf), pytest.raises(SystemExit) as stop:

@@ -75,28 +75,34 @@
     <main>
       <h1>World tiles and neighbours</h1>
       <p class="k">
-        Test page. Nothing here changes the game. It builds the 30,795 world tiles from
-        data-world-tiles.js and finds neighbours with site/world-tiles.js, then checks them.
+        Test page. Nothing here changes the game. It builds the 30,795 world
+        tiles from data-world-tiles.js and finds neighbours with
+        site/world-tiles.js, then checks them.
       </p>
       <p id="msg">Building...</p>
       <table id="res"></table>
       <h2 style="font-size: 17px">Where the sizes meet</h2>
       <p class="k">
-        12.5 km (green), 25 km (gold), 50 km (blue). Lines join neighbours. Pick a place.
+        12.5 km (green), 25 km (gold), 50 km (blue). Lines join neighbours. Pick
+        a place.
       </p>
       <p>
         <button type="button" class="g" data-ll="116,-1,9">Borneo north</button
         ><button type="button" class="g" data-ll="124,-9,5">Timor</button
-        ><button type="button" class="g" data-ll="141,-4,6">New Guinea east</button
-        ><button type="button" class="g" data-ll="80,10,6">Sri Lanka and India</button
-        ><button type="button" class="g" data-ll="104,5,6">Malay peninsula</button>
+        ><button type="button" class="g" data-ll="141,-4,6">
+          New Guinea east</button
+        ><button type="button" class="g" data-ll="80,10,6">
+          Sri Lanka and India</button
+        ><button type="button" class="g" data-ll="104,5,6">
+          Malay peninsula
+        </button>
       </p>
       <canvas id="cv"></canvas>
       <p id="cap" class="k"></p>
       <h2 style="font-size: 17px">Movement prices (Part 2)</h2>
       <p class="k">
-        A step between touching tiles costs the distance between their centres. Nothing here changes
-        the game.
+        A step between touching tiles costs the distance between their centres.
+        Nothing here changes the game.
       </p>
       <table id="mv"></table>
     </main>
@@ -151,13 +157,20 @@
               const mid = ((W.lat[i] + W.lat[j]) / 2) * R;
               let dl = W.lon[j] - W.lon[i];
               dl = ((dl + 540) % 360) - 180;
-              const d = Math.hypot(dl * Math.cos(mid) * KM, (W.lat[j] - W.lat[i]) * KM),
+              const d = Math.hypot(
+                  dl * Math.cos(mid) * KM,
+                  (W.lat[j] - W.lat[i]) * KM,
+                ),
                 w = Math.sqrt(3) * W.rad[i];
               if (d < 0.8 * w || d > 1.4 * w) bad++;
             }
           }
         }
-        add("Neighbour lists match both ways", asym === 0, asym + " one-way links");
+        add(
+          "Neighbour lists match both ways",
+          asym === 0,
+          asym + " one-way links",
+        );
         add(
           "Same-size neighbours are 0.8 to 1.4 tile-widths apart",
           bad === 0,
@@ -218,7 +231,11 @@
             "; single tiles: " +
             size.filter((x) => x === 1).length,
         );
-        add("Build time on this device", true, ms + " ms (tiles and neighbours)");
+        add(
+          "Build time on this device",
+          true,
+          ms + " ms (tiles and neighbours)",
+        );
         document.getElementById("res").innerHTML =
           "<tr><th>Check</th><th></th><th>Result</th></tr>" + rows.join("");
         document.getElementById("msg").textContent =
@@ -232,7 +249,11 @@
           for (const j of W.nbr[i])
             if (j > i && j < W.n0) {
               pr++;
-              const o = Math.hypot(HEXES[i][0] - HEXES[j][0], HEXES[i][1] - HEXES[j][1]) * 6.25;
+              const o =
+                Math.hypot(
+                  HEXES[i][0] - HEXES[j][0],
+                  HEXES[i][1] - HEXES[j][1],
+                ) * 6.25;
               if (Math.abs(M.stepKm(i, j) - o) > 1e-9) bd++;
             }
         mr.push([
@@ -247,7 +268,8 @@
             if (W.lvl[i] !== L) continue;
             for (const j of W.nbr[i])
               if (j > i && W.lvl[j] === L) {
-                const r = M.stepKm(i, j) / (Math.sqrt(3) * W.rad[i] * M.perTrue);
+                const r =
+                  M.stepKm(i, j) / (Math.sqrt(3) * W.rad[i] * M.perTrue);
                 h[r < 0.9 ? 0 : r < 1.1 ? 1 : r < 1.25 ? 2 : 3]++;
                 t++;
               }
@@ -300,17 +322,23 @@
             const o = W.shape(i),
               cl = Math.cos(W.lat[i] * R),
               p = [];
-            for (const q of o) p.push([X(W.lon[i] + q[0] / (KM * cl)), Y(W.lat[i] + q[1] / KM)]);
+            for (const q of o)
+              p.push([X(W.lon[i] + q[0] / (KM * cl)), Y(W.lat[i] + q[1] / KM)]);
             return p;
           };
           let n = 0;
           for (let i = 0; i < W.n; i++) {
-            if (Math.abs(W.lon[i] - cx) > span / 2 + 1 || Math.abs(W.lat[i] - cy) > span / 2 + 1)
+            if (
+              Math.abs(W.lon[i] - cx) > span / 2 + 1 ||
+              Math.abs(W.lat[i] - cy) > span / 2 + 1
+            )
               continue;
             n++;
             const p = hex(i);
             ctx.beginPath();
-            p.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+            p.forEach((q, k) =>
+              k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]),
+            );
             ctx.closePath();
             ctx.fillStyle = COL[W.lvl[i]] + "55";
             ctx.fill();
@@ -320,7 +348,11 @@
           }
           ctx.lineWidth = 0.8;
           for (let i = 0; i < W.n; i++) {
-            if (Math.abs(W.lon[i] - cx) > span / 2 || Math.abs(W.lat[i] - cy) > span / 2) continue;
+            if (
+              Math.abs(W.lon[i] - cx) > span / 2 ||
+              Math.abs(W.lat[i] - cy) > span / 2
+            )
+              continue;
             for (const j of W.nbr[i]) {
               if (j < i) continue;
               ctx.strokeStyle = W.lvl[i] !== W.lvl[j] ? "#fff" : "#ffffff55";
@@ -332,7 +364,8 @@
             }
           }
           document.getElementById("cap").textContent =
-            n.toLocaleString() + " tiles drawn. White thick lines: links between different sizes.";
+            n.toLocaleString() +
+            " tiles drawn. White thick lines: links between different sizes.";
         }
         document.querySelectorAll("button[data-ll]").forEach(
           (b) =>

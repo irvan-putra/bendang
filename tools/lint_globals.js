@@ -9,17 +9,21 @@ const fs = require("fs"),
 const SITE = path.join(__dirname, "..", "site");
 function names(code, into, file) {
   // set on window, read as a global
-  for (const m of code.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=[^=]/g)) into[m[1]] = file;
+  for (const m of code.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=[^=]/g))
+    into[m[1]] = file;
   const ast = espree.parse(code, { ecmaVersion: 2022, sourceType: "script" });
   const w = (x) => {
     if (x.type === "Identifier") into[x.name] = file;
-    else if (x.type === "ObjectPattern") x.properties.forEach((p) => w(p.value || p.argument));
+    else if (x.type === "ObjectPattern")
+      x.properties.forEach((p) => w(p.value || p.argument));
     else if (x.type === "ArrayPattern") x.elements.forEach((e) => e && w(e));
     else if (x.type === "AssignmentPattern") w(x.left);
   };
   for (const n of ast.body) {
-    if (n.type === "FunctionDeclaration" || n.type === "ClassDeclaration") into[n.id.name] = file;
-    if (n.type === "VariableDeclaration") n.declarations.forEach((d) => w(d.id));
+    if (n.type === "FunctionDeclaration" || n.type === "ClassDeclaration")
+      into[n.id.name] = file;
+    if (n.type === "VariableDeclaration")
+      n.declarations.forEach((d) => w(d.id));
   }
 }
 function collect() {
@@ -29,9 +33,12 @@ function collect() {
     names(fs.readFileSync(path.join(SITE, f), "utf8"), g, f);
   }
   const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-  for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g))
+  for (const m of html.matchAll(
+    /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g,
+  ))
     names(m[1], g, "index.html");
   return g;
 }
 module.exports = { collect };
-if (require.main === module) console.log(Object.keys(collect()).length + " shared names");
+if (require.main === module)
+  console.log(Object.keys(collect()).length + " shared names");

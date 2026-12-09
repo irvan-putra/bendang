@@ -6,7 +6,8 @@ const vm = require("vm"),
 const { load } = require("./core_sim.js");
 const c = load(7),
   run = (s) => vm.runInContext(s, c);
-const idxOf = (n) => run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(n) + ")");
+const idxOf = (n) =>
+  run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(n) + ")");
 const PLAY = run("KINGDOMS.filter(k => !k.nostart).map(k => k.name)");
 let pass = 0,
   fail = 0;
@@ -21,7 +22,9 @@ function t(name, fn) {
   }
 }
 const meters = () =>
-  run("({happy: G.happy, str: G.str, tech: G.tech, food: G.food, gold: G.gold})");
+  run(
+    "({happy: G.happy, str: G.str, tech: G.tech, food: G.food, gold: G.gold})",
+  );
 const inRange = (m) =>
   m.happy >= 0 &&
   m.happy <= 100 &&
@@ -33,69 +36,109 @@ const inRange = (m) =>
   m.gold >= -100;
 
 t("realm cards: at least one option has no gate", () => {
-  const bad = run("REALM_CARDS.filter(x => x.opts.every(o => o.gate)).map(x => x.id)");
+  const bad = run(
+    "REALM_CARDS.filter(x => x.opts.every(o => o.gate)).map(x => x.id)",
+  );
   assert.strictEqual(bad.length, 0, bad.join(","));
 });
-t("realm cards: every option applies from extreme meters and keeps meters in range", () => {
-  const ids = run("REALM_CARDS.map(x => x.id)");
-  for (const id of ids)
-    for (const [h, s, g] of [
-      [0, 0, 0],
-      [100, 100, 100],
-      [0, 100, 0],
-    ]) {
-      const n = run("REALM_CARDS.find(x => x.id === " + JSON.stringify(id) + ").opts.length");
-      for (let o = 0; o < n; o++) {
-        run("startGame(0); G.happy = " + h + "; G.str = " + s + "; G.gold = " + g);
-        run("REALM_CARDS.find(x => x.id === " + JSON.stringify(id) + ").opts[" + o + "].run()");
-        assert(inRange(meters()), id + " option " + o + " left a meter out of range");
+t(
+  "realm cards: every option applies from extreme meters and keeps meters in range",
+  () => {
+    const ids = run("REALM_CARDS.map(x => x.id)");
+    for (const id of ids)
+      for (const [h, s, g] of [
+        [0, 0, 0],
+        [100, 100, 100],
+        [0, 100, 0],
+      ]) {
+        const n = run(
+          "REALM_CARDS.find(x => x.id === " +
+            JSON.stringify(id) +
+            ").opts.length",
+        );
+        for (let o = 0; o < n; o++) {
+          run(
+            "startGame(0); G.happy = " +
+              h +
+              "; G.str = " +
+              s +
+              "; G.gold = " +
+              g,
+          );
+          run(
+            "REALM_CARDS.find(x => x.id === " +
+              JSON.stringify(id) +
+              ").opts[" +
+              o +
+              "].run()",
+          );
+          assert(
+            inRange(meters()),
+            id + " option " + o + " left a meter out of range",
+          );
+        }
       }
+  },
+);
+t(
+  "endings: with every meter at zero or max, at least one ending is open",
+  () => {
+    for (const [v, label] of [
+      [0, "zero"],
+      [1, "max"],
+    ]) {
+      run(
+        "startGame(0); G.fic = true; G.era = 'modern'; G.t = 2100; G.mH = " +
+          (v ? 9 : 0) +
+          "; G.mO = " +
+          (v ? 9 : 0) +
+          "; G.mD = " +
+          (v ? 9 : 0) +
+          "; G.fear = " +
+          (v ? 9 : 0) +
+          "; G.greed = " +
+          (v ? 9 : 0) +
+          "; G.marks = " +
+          (v ? 9 : 0) +
+          "; G.happy = " +
+          (v ? 100 : 0) +
+          "; G.food = " +
+          (v ? 50 : 0),
+      );
+      const open = run(
+        "endingOpts().filter(o => !(o.gate && o.gate.fn && o.gate.fn())).length",
+      );
+      assert(open >= 1, "no open ending at " + label);
     }
-});
-t("endings: with every meter at zero or max, at least one ending is open", () => {
-  for (const [v, label] of [
-    [0, "zero"],
-    [1, "max"],
-  ]) {
-    run(
-      "startGame(0); G.fic = true; G.era = 'modern'; G.t = 2100; G.mH = " +
-        (v ? 9 : 0) +
-        "; G.mO = " +
-        (v ? 9 : 0) +
-        "; G.mD = " +
-        (v ? 9 : 0) +
-        "; G.fear = " +
-        (v ? 9 : 0) +
-        "; G.greed = " +
-        (v ? 9 : 0) +
-        "; G.marks = " +
-        (v ? 9 : 0) +
-        "; G.happy = " +
-        (v ? 100 : 0) +
-        "; G.food = " +
-        (v ? 50 : 0),
-    );
-    const open = run("endingOpts().filter(o => !(o.gate && o.gate.fn && o.gate.fn())).length");
-    assert(open >= 1, "no open ending at " + label);
-  }
-});
+  },
+);
 t("endings: the fade ending exists when every other gate is shut", () => {
   run(
     "startGame(0); G.fic = true; G.era = 'modern'; G.mH = 0; G.mO " +
       "= 0; G.mD = 0; G.fear = 0; G.greed = 0; G.marks = 0",
   );
   const labels = run("endingOpts().map(o => o.label)");
-  assert(labels.some((l) => /fade/i.test(l)) || run("endingOpts().some(o => !o.gate)"));
-});
-t("2024 card: the 'Return to the documented course' button is never offered", () => {
-  run("startGame(0); G.fic = false; G.drift = 30; G.turn = 50; G.lastReturn = undefined");
-  const n = run(
-    "withReturn({cid: 'fic2024', hist: 0, opts: [['Step into the story', () => 1]]}).opts.length",
+  assert(
+    labels.some((l) => /fade/i.test(l)) ||
+      run("endingOpts().some(o => !o.gate)"),
   );
-  assert.strictEqual(n, 1);
-  const n2 = run("withReturn({cid: 'other', hist: 0, opts: [['x', () => 1]]}).opts.length");
-  assert.strictEqual(n2, 2, "ordinary cards still get the return option");
 });
+t(
+  "2024 card: the 'Return to the documented course' button is never offered",
+  () => {
+    run(
+      "startGame(0); G.fic = false; G.drift = 30; G.turn = 50; G.lastReturn = undefined",
+    );
+    const n = run(
+      "withReturn({cid: 'fic2024', hist: 0, opts: [['Step into the story', () => 1]]}).opts.length",
+    );
+    assert.strictEqual(n, 1);
+    const n2 = run(
+      "withReturn({cid: 'other', hist: 0, opts: [['x', () => 1]]}).opts.length",
+    );
+    assert.strictEqual(n2, 2, "ordinary cards still get the return option");
+  },
+);
 t("every playable realm reaches 2027 without stalling (headless turns)", () => {
   for (const r of PLAY) {
     run("startGame(" + idxOf(r) + ")");
@@ -107,27 +150,30 @@ t("every playable realm reaches 2027 without stalling (headless turns)", () => {
     assert(n < 3000, r + " ran out of turns");
   }
 });
-t("settlement loss: lossTick never removes the first town or breaks the list", () => {
-  run(
-    "startGame(" +
-      idxOf("Srivijaya") +
-      "); G.era = 'colonial'; G.t = 1700; G.happy = 5; G.unrest = 90; G.pressure = 90",
-  );
-  run(
-    "while (G.cities.length < 4) G.cities.push(Object.assign({}, " +
-      "G.cities[0], {name: 'T' + G.cities.length, hex: null, pop: 3}))",
-  );
-  const first = run("G.cities[0].name");
-  for (let i = 0; i < 60; i++) {
+t(
+  "settlement loss: lossTick never removes the first town or breaks the list",
+  () => {
     run(
-      "lossTick(false); if (G.lossCard) { const lc = G.lossCard; G.lossCard " +
-        "= null; if (lc.opts && lc.opts[0]) lc.opts[0][1](); }",
+      "startGame(" +
+        idxOf("Srivijaya") +
+        "); G.era = 'colonial'; G.t = 1700; G.happy = 5; G.unrest = 90; G.pressure = 90",
     );
-    run("if (G.loss && G.loss.warn) G.loss.warn.armed = true");
-  }
-  assert.strictEqual(run("G.cities[0].name"), first);
-  assert(run("G.cities.length") >= 1);
-});
+    run(
+      "while (G.cities.length < 4) G.cities.push(Object.assign({}, " +
+        "G.cities[0], {name: 'T' + G.cities.length, hex: null, pop: 3}))",
+    );
+    const first = run("G.cities[0].name");
+    for (let i = 0; i < 60; i++) {
+      run(
+        "lossTick(false); if (G.lossCard) { const lc = G.lossCard; G.lossCard " +
+          "= null; if (lc.opts && lc.opts[0]) lc.opts[0][1](); }",
+      );
+      run("if (G.loss && G.loss.warn) G.loss.warn.armed = true");
+    }
+    assert.strictEqual(run("G.cities[0].name"), first);
+    assert(run("G.cities.length") >= 1);
+  },
+);
 t("fog: the first town is known at the start of every playable realm", () => {
   for (const r of PLAY) {
     run("startGame(" + idxOf(r) + "); fogEnsure()");
@@ -157,18 +203,24 @@ t("fertility: towns shrink by at most one per decade and never below 2", () => {
   run("G.cities[0].pop = 2; G.t = 2061; fertilityStep()");
   assert(run("G.cities[0].pop") >= 2);
 });
-t("merge handover: merged lines draw successor cards, unmerged lines do not", () => {
-  for (const [rn, tt, must] of [
-    ["Srivijaya", 1600, "Mataram Sultanate"],
-    ["Srivijaya", 1530, "Demak"],
-    ["Pasai", 1530, "Aceh"],
-  ]) {
-    run("startGame(" + idxOf(rn) + "); G.succN = 0; G.t = " + tt);
-    assert(run("cardRealms(KINGDOMS[G.k])").includes(must), rn + " -> " + must);
-  }
-  run("startGame(" + idxOf("Srivijaya") + "); G.t = 1600");
-  assert.strictEqual(run("cardRealms(KINGDOMS[G.k]).length"), 1);
-});
+t(
+  "merge handover: merged lines draw successor cards, unmerged lines do not",
+  () => {
+    for (const [rn, tt, must] of [
+      ["Srivijaya", 1600, "Mataram Sultanate"],
+      ["Srivijaya", 1530, "Demak"],
+      ["Pasai", 1530, "Aceh"],
+    ]) {
+      run("startGame(" + idxOf(rn) + "); G.succN = 0; G.t = " + tt);
+      assert(
+        run("cardRealms(KINGDOMS[G.k])").includes(must),
+        rn + " -> " + must,
+      );
+    }
+    run("startGame(" + idxOf("Srivijaya") + "); G.t = 1600");
+    assert.strictEqual(run("cardRealms(KINGDOMS[G.k]).length"), 1);
+  },
+);
 
 function warGame(r) {
   run(
@@ -178,42 +230,60 @@ function warGame(r) {
       "0, lost: 0}; G.happy = 40; G.str = 30; G.tech = 50",
   );
 }
-t("tools: lens, lantern and compass are held only after the earned counts", () => {
-  run("startGame(0)");
-  assert(!run("toolHeld('lens') || toolHeld('lantern') || toolHeld('compass')"));
-  run("toolSt().best = 5; toolSt().hard = 3; toolSt().fr = {a: 1, b: 1, c: 1}");
-  assert(run("toolHeld('lens') && toolHeld('lantern') && toolHeld('compass')"));
-});
+t(
+  "tools: lens, lantern and compass are held only after the earned counts",
+  () => {
+    run("startGame(0)");
+    assert(
+      !run("toolHeld('lens') || toolHeld('lantern') || toolHeld('compass')"),
+    );
+    run(
+      "toolSt().best = 5; toolSt().hard = 3; toolSt().fr = {a: 1, b: 1, c: 1}",
+    );
+    assert(
+      run("toolHeld('lens') && toolHeld('lantern') && toolHeld('compass')"),
+    );
+  },
+);
 t("tools: a documented streak counts and any other pick resets it", () => {
   run("startGame(0)");
-  for (let i = 0; i < 3; i++) run("trackTools({hist: 0, kind: 'military'}, 0, ['x', () => 1])");
+  for (let i = 0; i < 3; i++)
+    run("trackTools({hist: 0, kind: 'military'}, 0, ['x', () => 1])");
   assert.strictEqual(run("toolSt().doc"), 3);
   run("trackTools({hist: 0}, 1, ['x', () => 1, {gold: 2}])");
   assert.strictEqual(run("toolSt().doc"), 0);
   assert.strictEqual(run("toolSt().best"), 3);
   assert.strictEqual(run("toolSt().hard"), 1);
 });
-t("tools: lantern lifts the thinnest front by 5, only in the struggle, once per 10 years", () => {
-  warGame("Srivijaya");
-  run("toolSt().hard = 3");
-  assert.strictEqual(run("G.str + 0"), 30);
-  assert(run("toolUse('lantern')"));
-  assert.strictEqual(run("G.str"), 35);
-  assert(!run("toolUse('lantern')"), "rests");
-  run("G.t += 10.1");
-  assert(run("toolUse('lantern')"));
-  run("startGame(0); toolSt().hard = 3");
-  assert(!run("toolUse('lantern')"), "not outside the struggle");
-});
-t("tools: lens marks once per era; compass names the next front; both deterministic", () => {
-  warGame("Kutai");
-  run("toolSt().best = 5; toolSt().fr = {a: 1, b: 1, c: 1}; G.pending = {hist: 0, opts: []}");
-  assert(run("toolUse('lens')") && run("toolSt().lensOn"));
-  assert(!run("toolUse('lens')"));
-  assert(run("toolUse('compass')"));
-  assert(/diplomatic/.test(run("toolSt().msg")));
-  assert(!run("toolUse('compass')"));
-});
+t(
+  "tools: lantern lifts the thinnest front by 5, only in the struggle, once per 10 years",
+  () => {
+    warGame("Srivijaya");
+    run("toolSt().hard = 3");
+    assert.strictEqual(run("G.str + 0"), 30);
+    assert(run("toolUse('lantern')"));
+    assert.strictEqual(run("G.str"), 35);
+    assert(!run("toolUse('lantern')"), "rests");
+    run("G.t += 10.1");
+    assert(run("toolUse('lantern')"));
+    run("startGame(0); toolSt().hard = 3");
+    assert(!run("toolUse('lantern')"), "not outside the struggle");
+  },
+);
+t(
+  "tools: lens marks once per era; compass names the next front; both deterministic",
+  () => {
+    warGame("Kutai");
+    run(
+      "toolSt().best = 5; toolSt().fr = {a: 1, b: 1, c: 1}; G.pending = {hist: 0, opts: []}",
+    );
+    assert(run("toolUse('lens')") && run("toolSt().lensOn"));
+    assert(!run("toolUse('lens')"));
+    assert(run("toolUse('compass')"));
+    assert(/diplomatic/.test(run("toolSt().msg")));
+    assert(!run("toolUse('compass')"));
+  },
+);
 t("struggle: a lost round opens a regroup card, then rests 10 years", () => {
   warGame("Medang");
   run(
@@ -225,73 +295,92 @@ t("struggle: a lost round opens a regroup card, then rests 10 years", () => {
   );
   assert.strictEqual(o, 2);
 });
-t("struggle: 10 years past 1949 with no win, the talks ending is offered and ends the game", () => {
-  let hit = 0;
-  for (const r of PLAY) {
-    warGame(r);
-    run(
-      "G.t = SOVEREIGNTY + 10.5; G.war.sov = true; G.lastEvT = -9; " +
-        "G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d " +
-        "=> d.id)",
-    );
-    run("G.realmEnded = true; var __mc = modernCard; modernCard = () => null");
-    const c = run("(rollEvent() || {}).choice");
-    if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) {
-      hit++;
-      c.opts[0][1]();
-      assert.strictEqual(run("G.ended"), "talks", r);
+t(
+  "struggle: 10 years past 1949 with no win, the talks ending is offered and ends the game",
+  () => {
+    let hit = 0;
+    for (const r of PLAY) {
+      warGame(r);
+      run(
+        "G.t = SOVEREIGNTY + 10.5; G.war.sov = true; G.lastEvT = -9; " +
+          "G.turn = 50; G.lastEv = 0; G.dipDone = DIPLO_CARDS.war.map(d " +
+          "=> d.id)",
+      );
+      run(
+        "G.realmEnded = true; var __mc = modernCard; modernCard = () => null",
+      );
+      const c = run("(rollEvent() || {}).choice");
+      if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) {
+        hit++;
+        c.opts[0][1]();
+        assert.strictEqual(run("G.ended"), "talks", r);
+      }
+      run("modernCard = __mc");
     }
-    run("modernCard = __mc");
-  }
-  assert(hit >= 1, "no realm offered the talks card");
-});
-t("struggle: happiness falls in the struggle only once a town has been lost", () => {
-  warGame("Gowa");
-  run("lossState(); G.loss.lost = []");
-  const h = run("G.happy");
-  run("G.t = 1946.5; skipAhead()");
-  assert(run("G.happy") >= h - 0.01 || run("G.era") !== "war");
-});
+    assert(hit >= 1, "no realm offered the talks card");
+  },
+);
+t(
+  "struggle: happiness falls in the struggle only once a town has been lost",
+  () => {
+    warGame("Gowa");
+    run("lossState(); G.loss.lost = []");
+    const h = run("G.happy");
+    run("G.t = 1946.5; skipAhead()");
+    assert(run("G.happy") >= h - 0.01 || run("G.era") !== "war");
+  },
+);
 
-t("extra costs: every listed option exists, shows its cost and takes it", () => {
-  const keys = run("Object.keys(EXTRA_COST)");
-  assert.strictEqual(keys.length, 53);
-  for (const k of keys) {
-    const [id, i] = k.split("|");
-    run("startGame(0); G.gold = 50; G.prod = 50; G.happy = 50");
-    const ok = run(
-      "(() => { const rc = REALM_CARDS.find(c => c.id === " +
-        JSON.stringify(id) +
-        "); " +
-        "const mc = MODERN_CARDS.find(c => c.id === " +
-        JSON.stringify(id) +
-        "); const c = rc || mc; " +
-        "if (!c) return 'no card'; let o = c.opts; if (typeof o === 'function') " +
-        "o = o(KINGDOMS[0]); " +
-        "if (!o[" +
-        i +
-        "]) return 'no option'; const x = EXTRA_COST[" +
-        JSON.stringify(k) +
-        "]; " +
-        "const r = extraCost(" +
-        JSON.stringify(id) +
-        ", " +
-        i +
-        ", o[" +
-        i +
-        "].label, () => 'ok'); " +
-        "if (!r[0].includes('-' + x[1] + ' ')) return 'label'; const b = G[x[0]]; r[1](); " +
-        "return G[x[0]] <= b - x[1] + 0.001 ? 'fine' : 'cost not taken'; })()",
+t(
+  "extra costs: every listed option exists, shows its cost and takes it",
+  () => {
+    const keys = run("Object.keys(EXTRA_COST)");
+    assert.strictEqual(keys.length, 53);
+    for (const k of keys) {
+      const [id, i] = k.split("|");
+      run("startGame(0); G.gold = 50; G.prod = 50; G.happy = 50");
+      const ok = run(
+        "(() => { const rc = REALM_CARDS.find(c => c.id === " +
+          JSON.stringify(id) +
+          "); " +
+          "const mc = MODERN_CARDS.find(c => c.id === " +
+          JSON.stringify(id) +
+          "); const c = rc || mc; " +
+          "if (!c) return 'no card'; let o = c.opts; if (typeof o === 'function') " +
+          "o = o(KINGDOMS[0]); " +
+          "if (!o[" +
+          i +
+          "]) return 'no option'; const x = EXTRA_COST[" +
+          JSON.stringify(k) +
+          "]; " +
+          "const r = extraCost(" +
+          JSON.stringify(id) +
+          ", " +
+          i +
+          ", o[" +
+          i +
+          "].label, () => 'ok'); " +
+          "if (!r[0].includes('-' + x[1] + ' ')) return 'label'; const b = G[x[0]]; r[1](); " +
+          "return G[x[0]] <= b - x[1] + 0.001 ? 'fine' : 'cost not taken'; })()",
+      );
+      assert.strictEqual(ok, "fine", k + ": " + ok);
+    }
+  },
+);
+t(
+  "extra costs: the only documented (first) options charged are the seven telling cards",
+  () => {
+    assert(
+      run(
+        "Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).every(k => /^just/.test(k))",
+      ),
     );
-    assert.strictEqual(ok, "fine", k + ": " + ok);
-  }
-});
-t("extra costs: the only documented (first) options charged are the seven telling cards", () => {
-  assert(
-    run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).every(k => /^just/.test(k))"),
-  );
-  assert.strictEqual(run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).length"), 7);
-});
+    assert.strictEqual(
+      run("Object.keys(EXTRA_COST).filter(k => +k.split('|')[1] === 0).length"),
+      7,
+    );
+  },
+);
 
 t(
   "diplomacy: 18 of 25 plain-gain 'yes' options show a cost and " +
@@ -310,33 +399,48 @@ t(
     assert.strictEqual(r.bad.length, 0, r.bad.join(","));
   },
 );
-t("Helsinki 2005: the documented option 'Sign and keep the peace' stays open at any money", () => {
-  for (const gold of [50, 4, 3, 0, -3]) {
-    run(
-      "startGame(" +
-        idxOf("Pasai") +
-        "); G.era = 'modern'; G.t = 2005.6; G.gold = " +
-        gold +
-        "; G.pending = null; G.dipDone = ['tsu2004']",
-    );
-    const r = run(
-      "(() => { const mc = modernCard(1928.82); G.pending = withReturn(mc.choice); " +
-        "return {cid: G.pending.cid, hist: G.pending.hist, why: gateReason(G.pending.opts[G.pe" +
-        "nding.hist])}; })()",
-    );
-    assert.strictEqual(r.cid, "hel2005");
-    assert.strictEqual(r.hist, 0);
-    assert.strictEqual(r.why, null, "disabled at money " + gold + ": " + r.why);
-    assert.strictEqual(run("choose(0)"), true, "choose refused at money " + gold);
-  }
-});
+t(
+  "Helsinki 2005: the documented option 'Sign and keep the peace' stays open at any money",
+  () => {
+    for (const gold of [50, 4, 3, 0, -3]) {
+      run(
+        "startGame(" +
+          idxOf("Pasai") +
+          "); G.era = 'modern'; G.t = 2005.6; G.gold = " +
+          gold +
+          "; G.pending = null; G.dipDone = ['tsu2004']",
+      );
+      const r = run(
+        "(() => { const mc = modernCard(1928.82); G.pending = withReturn(mc.choice); " +
+          "return {cid: G.pending.cid, hist: G.pending.hist, why: gateReason(G.pending.opts[G.pe" +
+          "nding.hist])}; })()",
+      );
+      assert.strictEqual(r.cid, "hel2005");
+      assert.strictEqual(r.hist, 0);
+      assert.strictEqual(
+        r.why,
+        null,
+        "disabled at money " + gold + ": " + r.why,
+      );
+      assert.strictEqual(
+        run("choose(0)"),
+        true,
+        "choose refused at money " + gold,
+      );
+    }
+  },
+);
 t(
   "world tiles: counts, neighbour lists and the adjacency check " +
     "all pass (tools/world_tiles_check.js)",
   () => {
     const r = require("./world_tiles_check.js").check();
     const bad = r.res.filter((x) => !x.ok);
-    assert.strictEqual(bad.length, 0, bad.map((x) => x.name + ": " + x.detail).join("; "));
+    assert.strictEqual(
+      bad.length,
+      0,
+      bad.map((x) => x.name + ": " + x.detail).join("; "),
+    );
   },
 );
 t(
@@ -345,7 +449,11 @@ t(
   () => {
     const r = require("./world_move_check.js").check();
     const bad = r.res.filter((x) => !x.ok);
-    assert.strictEqual(bad.length, 0, bad.map((x) => x.name + ": " + x.detail).join("; "));
+    assert.strictEqual(
+      bad.length,
+      0,
+      bad.map((x) => x.name + ": " + x.detail).join("; "),
+    );
   },
 );
 t(
@@ -354,7 +462,11 @@ t(
   () => {
     const r = require("./world_rules_check.js").check();
     const bad = r.filter((x) => !x.ok);
-    assert.strictEqual(bad.length, 0, bad.map((x) => x.name + ": " + x.detail).join("; "));
+    assert.strictEqual(
+      bad.length,
+      0,
+      bad.map((x) => x.name + ": " + x.detail).join("; "),
+    );
   },
 );
 t(
@@ -403,15 +515,19 @@ const saveTextApi = () => {
     fs = require("fs"),
     file = require("path").join(__dirname, "..", "site", "save-text.js"),
     c = vm.createContext({});
-  vm.runInContext(fs.readFileSync(file, "utf8") + ";this.api={saveText,loadText,savePieces};", c, {
-    filename: file,
-  });
+  vm.runInContext(
+    fs.readFileSync(file, "utf8") + ";this.api={saveText,loadText};",
+    c,
+    {
+      filename: file,
+    },
+  );
   return c.api;
 };
 t(
-  "saved text: long strings are stored in pieces and read back unchanged (site/save-text.js)",
+  "saved text: saves are indented JSON with strings whole (site/save-text.js)",
   () => {
-    const { saveText, loadText, savePieces } = saveTextApi();
+    const { saveText, loadText } = saveTextApi();
     const long = "word ".repeat(80);
     const state = {
       a: 1,
@@ -421,42 +537,26 @@ t(
       deep: { deep: { long } },
     };
     const text = saveText(state);
-    assert.ok(text.split("\n").every((l) => l.length <= 100));
-    assert.ok(text.includes('"$s"') && text.includes('"' + "x".repeat(70) + '"'));
+    assert.strictEqual(text, JSON.stringify(state, null, 2));
+    assert.ok(!text.includes('"$s"'));
     assert.strictEqual(JSON.stringify(loadText(text)), JSON.stringify(state));
-    // a pair of characters that is one symbol is never cut in two
     const emoji = "a".repeat(59) + "\u{1F600}" + "b".repeat(40);
-    assert.deepStrictEqual(savePieces(emoji).join(""), emoji);
-    assert.ok(savePieces(emoji).every((p) => !/[\ud800-\udbff]$/.test(p)));
     assert.strictEqual(loadText(saveText({ s: emoji })).s, emoji);
-    // pieces break after a space, so words stay whole
-    const prose = "the quick brown fox jumps over the lazy dog again and ".repeat(6);
-    for (const piece of savePieces(prose).slice(0, -1)) {
-      assert.ok(piece.length <= 60 && piece.endsWith(" "));
-    }
-    assert.deepStrictEqual(savePieces(prose).join(""), prose);
-    // a word longer than the limit is the only case cut mid-word
-    const giant = "x".repeat(200);
-    assert.strictEqual(
-      savePieces(giant)
-        .map((p) => p.length)
-        .join(","),
-      "60,60,60,20",
-    );
-    assert.deepStrictEqual(savePieces(giant).join(""), giant);
-    // a space at the window edge still ends its piece
-    const edged = "a".repeat(59) + " " + "b".repeat(80);
-    assert.deepStrictEqual(savePieces(edged)[0], "a".repeat(59) + " ");
+    // a save written with strings in pieces (8 Dec 2026) reads back the same
+    assert.strictEqual(loadText('{"$s":["ab","cd"]}'), "abcd");
     // an object with a $s key and other keys is data, not a string
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(loadText('{"$s":["a"],"b":1}'))), {
-      $s: ["a"],
-      b: 1,
-    });
+    assert.deepStrictEqual(
+      JSON.parse(JSON.stringify(loadText('{"$s":["a"],"b":1}'))),
+      {
+        $s: ["a"],
+        b: 1,
+      },
+    );
     assert.strictEqual(loadText("null"), null);
   },
 );
 t(
-  "saved text: the stored test saves are in the game's own layout, 100 wide, current number",
+  "saved text: the stored test saves are in the game's own layout, current number",
   () => {
     const fs = require("fs"),
       { saveText, loadText } = saveTextApi(),
@@ -466,12 +566,16 @@ t(
       )[1];
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
       const text = fs.readFileSync(dir + f, "utf8");
-      assert.strictEqual(saveText(loadText(text)) + "\n", text, f + " is not in the save layout");
-      assert.ok(
-        text.split("\n").every((l) => l.length <= 100),
-        f + " has a line over 100",
+      assert.strictEqual(
+        saveText(loadText(text)) + "\n",
+        text,
+        f + " is not in the save layout",
       );
-      assert.strictEqual(loadText(text).sv, fmt, f + " is not the current save format");
+      assert.strictEqual(
+        loadText(text).sv,
+        fmt,
+        f + " is not the current save format",
+      );
     }
   },
 );
@@ -481,32 +585,35 @@ t(
 // tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check
 // (.github/workflows/golden-path.yml).
 if (!process.env.SKIP_GOLDEN_WALK)
-  t("golden path: no documented option is disabled or unusable for the player", () => {
-    const r = require("./golden_gate_check.js").check(2, 2100);
-    console.log(
-      "     walked " +
-        r.stats.games +
-        " games, " +
-        r.stats.documented +
-        " documented options, " +
+  t(
+    "golden path: no documented option is disabled or unusable for the player",
+    () => {
+      const r = require("./golden_gate_check.js").check(2, 2100);
+      console.log(
+        "     walked " +
+          r.stats.games +
+          " games, " +
+          r.stats.documented +
+          " documented options, " +
+          r.keys.length +
+          " offenders (" +
+          r.fresh.length +
+          " not on the expected list)",
+      );
+      assert.strictEqual(
+        r.keys.length,
+        0,
         r.keys.length +
-        " offenders (" +
-        r.fresh.length +
-        " not on the expected list)",
-    );
-    assert.strictEqual(
-      r.keys.length,
-      0,
-      r.keys.length +
-        " documented options are disabled or unusable: " +
-        r.keys
-          .slice(0, 12)
-          .map((k) => k + " [" + Object.keys(r.found[k].how) + "]")
-          .join("; ") +
-        (r.keys.length > 12 ? "; ..." : "") +
-        ". Full list: node tools/golden_gate_check.js",
-    );
-  });
+          " documented options are disabled or unusable: " +
+          r.keys
+            .slice(0, 12)
+            .map((k) => k + " [" + Object.keys(r.found[k].how) + "]")
+            .join("; ") +
+          (r.keys.length > 12 ? "; ..." : "") +
+          ". Full list: node tools/golden_gate_check.js",
+      );
+    },
+  );
 t("save ids: every table text has an id and decodes back to itself", () => {
   const bad = JSON.parse(
     JSON.stringify(
@@ -532,10 +639,12 @@ t("save ids: every table text has an id and decodes back to itself", () => {
   );
   assert.deepStrictEqual(bad, []);
 });
-t("save ids: state strings encode to ids and decode to the same content", () => {
-  const r = JSON.parse(
-    JSON.stringify(
-      run(`(function () {
+t(
+  "save ids: state strings encode to ids and decode to the same content",
+  () => {
+    const r = JSON.parse(
+      JSON.stringify(
+        run(`(function () {
     const site = Object.keys(KINGDOMS[0].sites)[0],
       voy = VOYAGES[Object.keys(VOYAGES)[0]][0].name;
     const G2 = {
@@ -589,31 +698,37 @@ t("save ids: state strings encode to ids and decode to the same content", () => 
     };
     return { shape, back, want: G2 };
   })()`),
-    ),
-  );
-  assert.ok(r.shape.seenId, "seen text became an id");
-  assert.strictEqual(r.shape.seenFree, "a line of free text");
-  assert.deepStrictEqual(r.shape.d, ["d"]);
-  assert.strictEqual(r.shape.h[0], "h");
-  assert.ok(/^t\d+$/.test(r.shape.h[1]));
-  assert.deepStrictEqual(r.shape.f.slice(0, 1), ["f"]);
-  assert.deepStrictEqual(r.shape.f.slice(2), [100, 1290]);
-  assert.deepStrictEqual(r.shape.l.slice(2), [1900, 1524]);
-  assert.strictEqual(r.shape.v[0], "v");
-  assert.strictEqual(r.shape.e[0], "e");
-  assert.strictEqual(r.shape.free, "a diary line in free words");
-  assert.ok(/^t\d+$/.test(r.shape.cityName) && /^t\d+$/.test(r.shape.expName));
-  assert.ok(/^t\d+$/.test(r.shape.lastCall));
-  assert.ok(r.shape.dropped, "transient notes and inhNow left out, inhSnap kept");
-  assert.deepStrictEqual(r.back.seen, r.want.seen);
-  assert.deepStrictEqual(r.back.dlog, r.want.dlog);
-  assert.deepStrictEqual(r.back.cities, r.want.cities);
-  assert.deepStrictEqual(r.back.exp, r.want.exp);
-  assert.strictEqual(r.back.lastCall, r.want.lastCall);
-  assert.strictEqual(r.back.inhNow, r.want.inhNow);
-  assert.strictEqual(r.back.note, "");
-  assert.strictEqual(r.back.exNote, "");
-});
+      ),
+    );
+    assert.ok(r.shape.seenId, "seen text became an id");
+    assert.strictEqual(r.shape.seenFree, "a line of free text");
+    assert.deepStrictEqual(r.shape.d, ["d"]);
+    assert.strictEqual(r.shape.h[0], "h");
+    assert.ok(/^t\d+$/.test(r.shape.h[1]));
+    assert.deepStrictEqual(r.shape.f.slice(0, 1), ["f"]);
+    assert.deepStrictEqual(r.shape.f.slice(2), [100, 1290]);
+    assert.deepStrictEqual(r.shape.l.slice(2), [1900, 1524]);
+    assert.strictEqual(r.shape.v[0], "v");
+    assert.strictEqual(r.shape.e[0], "e");
+    assert.strictEqual(r.shape.free, "a diary line in free words");
+    assert.ok(
+      /^t\d+$/.test(r.shape.cityName) && /^t\d+$/.test(r.shape.expName),
+    );
+    assert.ok(/^t\d+$/.test(r.shape.lastCall));
+    assert.ok(
+      r.shape.dropped,
+      "transient notes and inhNow left out, inhSnap kept",
+    );
+    assert.deepStrictEqual(r.back.seen, r.want.seen);
+    assert.deepStrictEqual(r.back.dlog, r.want.dlog);
+    assert.deepStrictEqual(r.back.cities, r.want.cities);
+    assert.deepStrictEqual(r.back.exp, r.want.exp);
+    assert.strictEqual(r.back.lastCall, r.want.lastCall);
+    assert.strictEqual(r.back.inhNow, r.want.inhNow);
+    assert.strictEqual(r.back.note, "");
+    assert.strictEqual(r.back.exNote, "");
+  },
+);
 t("save ids: names the tables do not know stay as whole text", () => {
   const r = JSON.parse(
     JSON.stringify(
@@ -634,16 +749,21 @@ t("save ids: names the tables do not know stay as whole text", () => {
     ),
   );
   assert.strictEqual(r.seen, "Nowhere At All");
-  assert.strictEqual(r.line, "A holding with no documented tie: Nowhere At All");
+  assert.strictEqual(
+    r.line,
+    "A holding with no documented tie: Nowhere At All",
+  );
   assert.strictEqual(r.unknown, "unknown shape 1");
   assert.strictEqual(r.plain, "plain");
   assert.strictEqual(r.inhKept, "kept when there is no snap");
   assert.strictEqual(r.inhAfterLoad, "kept when there is no snap");
 });
-t("save ids: a won war stores the inheritance numbers, a repeat stores nothing", () => {
-  const r = JSON.parse(
-    JSON.stringify(
-      run(`(function () {
+t(
+  "save ids: a won war stores the inheritance numbers, a repeat stores nothing",
+  () => {
+    const r = JSON.parse(
+      JSON.stringify(
+        run(`(function () {
     const bak = JSON.parse(JSON.stringify(G));
     G.war = { x: 1 };
     G.gold = 70;
@@ -660,14 +780,15 @@ t("save ids: a won war stores the inheritance numbers, a repeat stores nothing",
     Object.assign(G, bak);
     return { first, second, text: inheritText(70, 21, 33, 12) };
   })()`),
-    ),
-  );
-  assert.strictEqual(r.first.era, "modern");
-  assert.deepStrictEqual(r.first.inhSnap, [70, 21, 33, 12]);
-  assert.strictEqual(r.first.inhNow, r.text);
-  assert.strictEqual(r.first.happy, 50 + 20 + 2);
-  assert.strictEqual(r.second.inhNow, "");
-  assert.strictEqual(r.second.hasSnap, false);
-});
+      ),
+    );
+    assert.strictEqual(r.first.era, "modern");
+    assert.deepStrictEqual(r.first.inhSnap, [70, 21, 33, 12]);
+    assert.strictEqual(r.first.inhNow, r.text);
+    assert.strictEqual(r.first.happy, 50 + 20 + 2);
+    assert.strictEqual(r.second.inhNow, "");
+    assert.strictEqual(r.second.hasSnap, false);
+  },
+);
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

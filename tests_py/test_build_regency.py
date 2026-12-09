@@ -42,17 +42,28 @@ KAB = {
             "Kota Beta",
             "Aceh",
             "11.71",
-            {"type": "MultiPolygon", "coordinates": [[sq(102, 0, 1)], [sq(105, 5, 0.01)]]},
+            {
+                "type": "MultiPolygon",
+                "coordinates": [[sq(102, 0, 1)], [sq(105, 5, 0.01)]],
+            },
         ),
         # only tiny islands: kept unsimplified
         feat(
             "Kepulauan Seribu",
             "DKI Jakarta",
             "31.01",
-            {"type": "MultiPolygon", "coordinates": [[sq(106, -5, 0.01)], [sq(106.1, -5, 0.01)]]},
+            {
+                "type": "MultiPolygon",
+                "coordinates": [[sq(106, -5, 0.01)], [sq(106.1, -5, 0.01)]],
+            },
         ),
         # a thin sliver that simplifies to two points: falls back to the raw outline
-        feat("Sliver", "Aceh", "11.02", poly([[107, 1], [107.001, 1], [107, 1.001], [107, 1]])),
+        feat(
+            "Sliver",
+            "Aceh",
+            "11.02",
+            poly([[107, 1], [107.001, 1], [107, 1.001], [107, 1]]),
+        ),
         # only tiny islands with too few points: nothing to draw, dropped
         feat(
             "Dot",
@@ -60,7 +71,10 @@ KAB = {
             "11.03",
             {
                 "type": "MultiPolygon",
-                "coordinates": [[[[108, 1], [108.01, 1], [108, 1]]], [sq(109, 1, 0.01)[:3]]],
+                "coordinates": [
+                    [[[108, 1], [108.01, 1], [108, 1]]],
+                    [sq(109, 1, 0.01)[:3]],
+                ],
             },
         ),
     ]

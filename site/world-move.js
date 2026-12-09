@@ -22,7 +22,10 @@ function worldMoveBuild(W, WLON) {
     const mid = ((W.lat[i] + W.lat[j]) / 2) * R;
     let dl = W.lon[j] - W.lon[i];
     dl = ((dl + 540) % 360) - 180;
-    return Math.hypot(dl * Math.cos(mid) * WM_KM, (W.lat[j] - W.lat[i]) * WM_KM) * WM_GAME_PER_TRUE;
+    return (
+      Math.hypot(dl * Math.cos(mid) * WM_KM, (W.lat[j] - W.lat[i]) * WM_KM) *
+      WM_GAME_PER_TRUE
+    );
   }
   // shortest journey over land tiles. allowed(i) limits the tiles (for example Indonesia only).
   // Returns {cost, path} or null.

@@ -51,11 +51,12 @@
     <main>
       <h1>Sea crossings between land pieces</h1>
       <p class="k">
-        Test page. Nothing here changes the game and no crossing rule is decided. A land piece is a
-        group of world tiles joined by neighbour links. For each pair of pieces within 400 km of
-        open water, the table shows the closest two tiles and the gap between their outlines. The
-        step cost uses the same centre-distance price as Part 2. Whether a crossing is allowed, and
-        what it costs, is Irvan's decision.
+        Test page. Nothing here changes the game and no crossing rule is
+        decided. A land piece is a group of world tiles joined by neighbour
+        links. For each pair of pieces within 400 km of open water, the table
+        shows the closest two tiles and the gap between their outlines. The step
+        cost uses the same centre-distance price as Part 2. Whether a crossing
+        is allowed, and what it costs, is Irvan's decision.
       </p>
       <p id="msg">Building...</p>
       <div id="out"></div>
@@ -73,7 +74,9 @@
           ms = Math.round(performance.now() - t0);
         const f = (v, d) => (+v).toFixed(d || 0),
           ll = (i) => f(W.lat[i], 1) + ", " + f(W.lon[i], 1),
-          sz = (a) => X.size[a].toLocaleString() + (X.hasInd[a] ? " (has Indonesia)" : "");
+          sz = (a) =>
+            X.size[a].toLocaleString() +
+            (X.hasInd[a] ? " (has Indonesia)" : "");
         const bins = [
             [0, 25],
             [25, 50],
@@ -81,7 +84,9 @@
             [100, 200],
             [200, 400.01],
           ],
-          hist = bins.map((b) => X.pairs.filter((p) => p.gap >= b[0] && p.gap < b[1]).length);
+          hist = bins.map(
+            (b) => X.pairs.filter((p) => p.gap >= b[0] && p.gap < b[1]).length,
+          );
         const ind = X.pairs
           .filter((p) => X.hasInd[p.a] || X.hasInd[p.b])
           .sort((a, b) => a.gap - b.gap);

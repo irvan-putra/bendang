@@ -7,7 +7,9 @@ KINGDOMS.push({
   hex: 1422,
   cap: "Kota Gede",
   color: "#7b1fa2",
-  note: "The Islamic Mataram Sultanate, 1584 to 1755. Not the older " + "Mataram of Medang.",
+  note:
+    "The Islamic Mataram Sultanate, 1584 to 1755. Not the older " +
+    "Mataram of Medang.",
   end: {
     y: 1755,
     text:

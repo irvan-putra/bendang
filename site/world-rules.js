@@ -16,8 +16,10 @@ function worldRulesBuild(W, hexReg, hexRid) {
     isIndonesia: (i) => i >= 0 && i < n0,
     level: (i) => W.lvl[i],
     pos: (i) => [W.lat[i], W.lon[i]],
-    hexList: (level) => (level == null ? all.slice() : all.filter((i) => W.lvl[i] === level)),
-    regionOf: (i) => (i >= 0 && i < n0 ? { rid: hexRid(i), reg: hexReg(i) } : null),
+    hexList: (level) =>
+      level == null ? all.slice() : all.filter((i) => W.lvl[i] === level),
+    regionOf: (i) =>
+      i >= 0 && i < n0 ? { rid: hexRid(i), reg: hexReg(i) } : null,
     // settlement yield [food, production, money] of a world tile from data-world-yields.js;
     // null for an
     // Indonesia tile (the game's class table decides there) and for a closed tile (no land)
@@ -32,7 +34,8 @@ function worldRulesBuild(W, hexReg, hexRid) {
       ];
     },
     neighbours: (i) => W.nbr[i].slice(),
-    indonesiaNeighbours: (i) => (i >= 0 && i < n0 ? W.nbr[i].filter((j) => j < n0) : []),
+    indonesiaNeighbours: (i) =>
+      i >= 0 && i < n0 ? W.nbr[i].filter((j) => j < n0) : [],
   };
 }
 // The game's own copy. Indonesia answers need no world build, so they cost nothing at start; the
@@ -54,10 +57,13 @@ function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
     get: get,
     reg: (i) => hexReg(i),
     rid: (i) => hexRid(i),
-    regionOf: (i) => (i >= 0 && i < n0 ? { rid: hexRid(i), reg: hexReg(i) } : null),
+    regionOf: (i) =>
+      i >= 0 && i < n0 ? { rid: hexRid(i), reg: hexReg(i) } : null,
     yieldOf: (i) => get().yieldOf(i),
     neighbours: (i) => get().neighbours(i),
     hexList: (level) =>
-      level === 0 ? Array.from({ length: n0 }, (_, i) => i) : get().hexList(level),
+      level === 0
+        ? Array.from({ length: n0 }, (_, i) => i)
+        : get().hexList(level),
   };
 }

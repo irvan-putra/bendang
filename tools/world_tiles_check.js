@@ -76,7 +76,10 @@ function check(W) {
         const mid = ((W.lat[i] + W.lat[j]) / 2) * R;
         let dl = W.lon[j] - W.lon[i];
         dl = ((dl + 540) % 360) - 180;
-        const d = Math.hypot(dl * Math.cos(mid) * KM, (W.lat[j] - W.lat[i]) * KM),
+        const d = Math.hypot(
+            dl * Math.cos(mid) * KM,
+            (W.lat[j] - W.lat[i]) * KM,
+          ),
           want = Math.sqrt(3) * W.rad[i];
         if (d < 0.8 * want || d > 1.4 * want) bad++;
       }
@@ -179,7 +182,9 @@ function check(W) {
   add(
     "Indonesia hexes link to the world at a few places only",
     true,
-    "12.5 km tiles touching a 25 km tile: " + W.seam.pairs01 + " candidate pairs",
+    "12.5 km tiles touching a 25 km tile: " +
+      W.seam.pairs01 +
+      " candidate pairs",
   );
   // drawn shapes: no two linked tiles overlap (a point 3% in from each corner of one tile is
   // never inside the other)
@@ -196,7 +201,8 @@ function check(W) {
       for (let s = 0; s < Q.length; s++) {
         const a = Q[s],
           b = Q[(s + 1) % Q.length];
-        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < 0) return false;
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < 0)
+          return false;
       }
       return true;
     };
@@ -229,7 +235,10 @@ function check(W) {
 module.exports = { load, check };
 if (require.main === module) {
   const { res, W, deg } = check();
-  for (const r of res) console.log((r.ok ? "ok   " : "FAIL ") + r.name + ": " + r.detail);
-  console.log("built in " + W.buildMs + " ms; neighbours per tile " + JSON.stringify(deg));
+  for (const r of res)
+    console.log((r.ok ? "ok   " : "FAIL ") + r.name + ": " + r.detail);
+  console.log(
+    "built in " + W.buildMs + " ms; neighbours per tile " + JSON.stringify(deg),
+  );
   process.exit(res.some((r) => !r.ok) ? 1 : 0);
 }

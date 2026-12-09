@@ -63,8 +63,18 @@ def check(site_dir, config_path, out=sys.stdout):
             continue
         rows.append((name, raw, cap["raw"], gz, cap["gzip"]))
         if raw > cap["raw"] or gz > cap["gzip"]:
-            over.append(f"{name}: {raw} raw / {gz} gzip over {cap['raw']} / {cap['gzip']}")
-    rows.append(("TOTAL", total_raw, config["total"]["raw"], total_gzip, config["total"]["gzip"]))
+            over.append(
+                f"{name}: {raw} raw / {gz} gzip over {cap['raw']} / {cap['gzip']}"
+            )
+    rows.append(
+        (
+            "TOTAL",
+            total_raw,
+            config["total"]["raw"],
+            total_gzip,
+            config["total"]["gzip"],
+        )
+    )
     if total_raw > config["total"]["raw"] or total_gzip > config["total"]["gzip"]:
         over.append(f"total: {total_raw} raw / {total_gzip} gzip over budget")
     print(f"{'file':<34}{'raw':>9}{'budget':>9}{'gzip':>9}{'budget':>9}", file=out)
@@ -75,7 +85,9 @@ def check(site_dir, config_path, out=sys.stdout):
 
 def main(argv):
     if "--write" in argv:
-        sizes = {name: measure(ROOT / "site" / name) for name in loaded_files(ROOT / "site")}
+        sizes = {
+            name: measure(ROOT / "site" / name) for name in loaded_files(ROOT / "site")
+        }
         CONFIG.write_text(json.dumps(budgets(sizes, HEADROOM_PCT), indent=2) + "\n")
         print(f"wrote {CONFIG} with {HEADROOM_PCT}% headroom")
         return 0

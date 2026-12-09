@@ -39,5 +39,10 @@ KINGDOMS.push({
     ],
   ],
   cities: ["Singhasari", "Tumapel", "Ganter", "Tuban"],
-  sites: { Singhasari: 1826, Tumapel: 1826, Ganter: [112.75, -8.0], Tuban: 1696 },
+  sites: {
+    Singhasari: 1826,
+    Tumapel: 1826,
+    Ganter: [112.75, -8.0],
+    Tuban: 1696,
+  },
 });

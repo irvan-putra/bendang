@@ -86,7 +86,10 @@ function callPool() {
   const add = (name, h, k2) => {
     if (h < 0 || !HEXES[h] || seen.has(name) || name === G.lastCall) return;
     if (fogActive() && !fogKnown(h)) return;
-    if (mine.some((m) => Math.hypot(HEXES[h][0] - m[0], HEXES[h][1] - m[1]) < 8)) return;
+    if (
+      mine.some((m) => Math.hypot(HEXES[h][0] - m[0], HEXES[h][1] - m[1]) < 8)
+    )
+      return;
     seen.add(name);
     callList.push({
       name: name,
@@ -101,7 +104,8 @@ function callPool() {
       if (typeof s === "number" && !own.has(n)) add(n, s, K2);
   });
   for (const m of MARKS)
-    if (m[2] <= G.t) add(m[0].replace(/ \d{4}$/, ""), nearestHex(ll2xy(m[1][0], m[1][1])));
+    if (m[2] <= G.t)
+      add(m[0].replace(/ \d{4}$/, ""), nearestHex(ll2xy(m[1][0], m[1][1])));
   callList.sort((a, b) => a.km - b.km);
   return callList;
 }
@@ -112,7 +116,9 @@ function callPlan(c) {
   planUnit(u);
   delete K.sites.__call;
   const pay = Math.round(
-    (CALL_PAY[0] + (CALL_PAY[1] - CALL_PAY[0]) * Math.min(1, c.km / CALL_KM_FULL)) * (c.rf || 1),
+    (CALL_PAY[0] +
+      (CALL_PAY[1] - CALL_PAY[0]) * Math.min(1, c.km / CALL_KM_FULL)) *
+      (c.rf || 1),
   );
   return { days: 2 * u.total, pay: pay, path: u.path };
 }
@@ -171,7 +177,8 @@ function callOpts() {
     });
 }
 function expeditionState() {
-  if (G.era === "war" || G.era === "modern") return "expeditions belong to the earlier ages";
+  if (G.era === "war" || G.era === "modern")
+    return "expeditions belong to the earlier ages";
   if (G.exp != null)
     return (
       "an expedition is at sea, expected back " +
@@ -187,7 +194,8 @@ function expeditionState() {
   )
     return fogActive() && fogHidesTargets()
       ? "No known place in reach"
-      : "no site left to settle, no trade voyage on record and no " + "neighbor to call on";
+      : "no site left to settle, no trade voyage on record and no " +
+          "neighbor to call on";
   return "";
 }
 function expeditionCard() {
@@ -212,7 +220,8 @@ function expeditionCard() {
       () => {
         if (!needProd())
           return (
-            "Not enough production stockpiled for the expedition (needs " + "12). It can wait."
+            "Not enough production stockpiled for the expedition (needs " +
+            "12). It can wait."
           );
         const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
         G.units.push({ hex: org.hex, target: settleT });
@@ -239,7 +248,8 @@ function expeditionCard() {
       () => {
         if (!needProd())
           return (
-            "Not enough production stockpiled for the expedition (needs " + "12). It can wait."
+            "Not enough production stockpiled for the expedition (needs " +
+            "12). It can wait."
           );
         G.cities.push({ hex: null, name: offT, pop: 1 });
         {
@@ -249,16 +259,34 @@ function expeditionCard() {
             const tg = ll2xy(st[0], st[1]),
               km = Math.hypot(tg[0] - o0[0], tg[1] - o0[1]) * 5 * 1.25,
               tot = km / SPEED.ship;
-            ANIMS.push({ pts: [[o0[0], o0[1]], tg], vehs: ["ship"], cum: [tot], total: tot });
-            G.arr = { xy: tg, pts: [[o0[0], o0[1]], tg], veh: "ship", ttl: 3, until: G.t + 1.5 };
+            ANIMS.push({
+              pts: [[o0[0], o0[1]], tg],
+              vehs: ["ship"],
+              cum: [tot],
+              total: tot,
+            });
+            G.arr = {
+              xy: tg,
+              pts: [[o0[0], o0[1]], tg],
+              veh: "ship",
+              ttl: 3,
+              until: G.t + 1.5,
+            };
           }
         }
         try {
           UI.fit();
         } catch (_) {}
         if (!Array.isArray(KINGDOMS[G.k].sites[offT]))
-          fateNudge(FATE_FX.holdingNoTie, "A holding with no documented tie: " + offT);
-        return "An expedition sailed beyond the map: " + offT + " is now a holding abroad.";
+          fateNudge(
+            FATE_FX.holdingNoTie,
+            "A holding with no documented tie: " + offT,
+          );
+        return (
+          "An expedition sailed beyond the map: " +
+          offT +
+          " is now a holding abroad."
+        );
       },
       { prod: 12 },
     ]);
@@ -319,16 +347,26 @@ function expeditionCard() {
         exp: true,
         hist: settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1,
         expLand: !!settleT,
-        world: worldInfo(K, settleT, offT, voy, calls.length ? callPool().slice(0, 2) : null),
+        world: worldInfo(
+          K,
+          settleT,
+          offT,
+          voy,
+          calls.length ? callPool().slice(0, 2) : null,
+        ),
         text:
           "An expedition could set out. " +
-          (settleT || offT ? "History records a real destination to settle. " : "") +
+          (settleT || offT
+            ? "History records a real destination to settle. "
+            : "") +
           (voy.length
             ? "Trade and tribute voyages sail out and come back with money " +
               "after some years." +
               hypoNote
             : "") +
-          (calls.length ? " A trading party could also call on a neighbor." : ""),
+          (calls.length
+            ? " A trading party could also call on a neighbor."
+            : ""),
         opts: opts,
       },
     };
@@ -361,9 +399,19 @@ function rollEvent() {
   const dip = (DIPLO_CARDS[G.era] || [])
     .slice()
     .sort((p, q) => p.y - q.y)
-    .find((d) => G.t >= d.y && G.t < d.y + 6 && !(G.dipDone || []).includes(d.id) && G.t >= jt0);
+    .find(
+      (d) =>
+        G.t >= d.y &&
+        G.t < d.y + 6 &&
+        !(G.dipDone || []).includes(d.id) &&
+        G.t >= jt0,
+    );
   for (const d of DIPLO_CARDS[G.era] || [])
-    if (G.t >= d.y && (G.t >= d.y + 6 || G.t < jt0) && !(G.dipDone || []).includes(d.id))
+    if (
+      G.t >= d.y &&
+      (G.t >= d.y + 6 || G.t < jt0) &&
+      !(G.dipDone || []).includes(d.id)
+    )
       G.dipDone = (G.dipDone || []).concat(d.id);
   // A diplomatic card in the last year of its window is the more urgent last chance (one year
   // left, against two for a regional card), so it goes first.
@@ -412,16 +460,26 @@ function rollEvent() {
                 ? costOpt(
                     rg.yes,
                     () => {
-                      G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0)));
-                      return typeof rg.result === "function" ? rg.result() : rg.result;
+                      G.happy = Math.min(
+                        100,
+                        Math.max(0, G.happy + (rg.happy || 0)),
+                      );
+                      return typeof rg.result === "function"
+                        ? rg.result()
+                        : rg.result;
                     },
                     INLINE_COST[rg.id],
                   )
                 : [
                     rg.yes,
                     () => {
-                      G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0)));
-                      return typeof rg.result === "function" ? rg.result() : rg.result;
+                      G.happy = Math.min(
+                        100,
+                        Math.max(0, G.happy + (rg.happy || 0)),
+                      );
+                      return typeof rg.result === "function"
+                        ? rg.result()
+                        : rg.result;
                     },
                   ],
               rg.no
@@ -504,7 +562,9 @@ function rollEvent() {
               if (dip.yesFx) applyFx(dip.yesFx);
               if (short) {
                 G.gold -= sf.c;
-                return dip.result + " The extra cost is paid (-" + sf.c + " money).";
+                return (
+                  dip.result + " The extra cost is paid (-" + sf.c + " money)."
+                );
               }
               return dip.result;
             },
@@ -552,7 +612,13 @@ function rollEvent() {
     return rc;
   }
   const K = KINGDOMS[G.k];
-  if (!G.alt && !G.realmEnded && K.end && G.era !== "modern" && G.t >= K.end.y) {
+  if (
+    !G.alt &&
+    !G.realmEnded &&
+    K.end &&
+    G.era !== "modern" &&
+    G.t >= K.end.y
+  ) {
     G.lastEv = G.turn;
     return {
       choice: {
@@ -563,7 +629,9 @@ function rollEvent() {
           [
             "Encourage the realm to hold on",
             () => {
-              G.dlog.push("The realm held together past its documented end: " + K.name);
+              G.dlog.push(
+                "The realm held together past its documented end: " + K.name,
+              );
               return "The realm holds together past its documented time.";
             },
             { str: 10 },
@@ -687,7 +755,9 @@ function rollEvent() {
             "that set the realm's place at the table. A fictional story, not real history.",
           kind: "diplomacy",
           hist: -1,
-          opts: [["Settle the struggle at the table", () => finishEnding("talks")]],
+          opts: [
+            ["Settle the struggle at the table", () => finishEnding("talks")],
+          ],
         },
       };
     if (G.war.regroup && G.war.step === 0)
@@ -698,14 +768,20 @@ function rollEvent() {
           hist: -1,
           opts: [
             [
-              "Regroup: rest and rebuild the thinnest front (+" + TOOL_GAIN + ")",
+              "Regroup: rest and rebuild the thinnest front (+" +
+                TOOL_GAIN +
+                ")",
               () => {
                 const w = weakFront();
                 G[w] = Math.min(100, G[w] + TOOL_GAIN);
                 G.war.regroup = false;
                 G.war.regT = G.t;
                 return (
-                  "The realm regroups: the " + FRONT_NAME[w] + " front gains " + TOOL_GAIN + "."
+                  "The realm regroups: the " +
+                  FRONT_NAME[w] +
+                  " front gains " +
+                  TOOL_GAIN +
+                  "."
                 );
               },
             ],
@@ -772,7 +848,11 @@ function rollEvent() {
       choice: {
         text: "Independence struggle, " + st.front + " front: " + st.text,
         kind:
-          st.front === "military" ? "military" : st.front === "diplomatic" ? "diplomacy" : "people",
+          st.front === "military"
+            ? "military"
+            : st.front === "diplomatic"
+              ? "diplomacy"
+              : "people",
         hist: 0,
         opts: [
           [
@@ -859,9 +939,17 @@ function rollEvent() {
       },
     };
   }
-  if (G.era !== "war" && G.era !== "modern" && G.exp == null && !G.units.length) {
+  if (
+    G.era !== "war" &&
+    G.era !== "modern" &&
+    G.exp == null &&
+    !G.units.length
+  ) {
     const dv = (VOYAGES[K.name] || []).find(
-      (v) => v.doc && (v.from == null || G.t >= v.from) && !(G.docDone || []).includes(v.name),
+      (v) =>
+        v.doc &&
+        (v.from == null || G.t >= v.from) &&
+        !(G.docDone || []).includes(v.name),
     );
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
@@ -904,7 +992,9 @@ function rollEvent() {
     slot0 = G.slotTurn;
     G.slotTurn =
       G.turn +
-      (G.era === "early" || G.era === "colonial" ? Math.max(6, Math.round(8 / baseStep())) : 12);
+      (G.era === "early" || G.era === "colonial"
+        ? Math.max(6, Math.round(8 / baseStep()))
+        : 12);
   }
   const lastEv0 = G.lastEv;
   G.lastEv = G.turn;
@@ -920,7 +1010,8 @@ function rollEvent() {
       return "A kind monsoon: +12 food, and spirits lift.";
     },
     () => {
-      if (G.str >= 15) return "Raiders probe the coast; your soldiers see them off. Nothing lost.";
+      if (G.str >= 15)
+        return "Raiders probe the coast; your soldiers see them off. Nothing lost.";
       const loss = Math.min(Math.round(G.gold), 12);
       G.gold -= loss;
       G.happy = Math.max(0, G.happy - 4);
@@ -979,7 +1070,8 @@ function rollEvent() {
               G.prod = Math.max(0, G.prod - 8);
               G.boons.push("Terraced fields");
               return (
-                "Terraced fields cut into the slopes: +2 food every turn, a " + "lasting boon."
+                "Terraced fields cut into the slopes: +2 food every turn, a " +
+                "lasting boon."
               );
             },
             { prod: 8 },
@@ -1134,7 +1226,10 @@ function rollEvent() {
             () => {
               G.gold += 15;
               G.pressure = Math.min(100, G.pressure + 8);
-              return "The post opens: +15 money now. The company's hold on the " + "coast grows.";
+              return (
+                "The post opens: +15 money now. The company's hold on the " +
+                "coast grows."
+              );
             },
           ],
           [
@@ -1185,7 +1280,9 @@ function rollEvent() {
     // event whose year has come; if none, the slot waits.
     const key = (x) =>
       typeof x === "function"
-        ? { 2: "raiders", 3: "floods", 0: "merchant", 1: "monsoon" }[pool.indexOf(x)]
+        ? { 2: "raiders", 3: "floods", 0: "merchant", 1: "monsoon" }[
+            pool.indexOf(x)
+          ]
         : ((t) =>
             /^Harbor/.test(t)
               ? "dues"
@@ -1225,8 +1322,12 @@ function rollEvent() {
       treaty: 1602,
     };
     const seen = (G.evSeen = G.evSeen || []);
-    const ord = pool.slice().sort((p, q) => ORDER.indexOf(key(p)) - ORDER.indexOf(key(q)));
-    pick = ord.find((x) => !seen.includes(key(x)) && G.t >= (FROM[key(x)] || 0));
+    const ord = pool
+      .slice()
+      .sort((p, q) => ORDER.indexOf(key(p)) - ORDER.indexOf(key(q)));
+    pick = ord.find(
+      (x) => !seen.includes(key(x)) && G.t >= (FROM[key(x)] || 0),
+    );
     // Each event comes once; slots left over stay unused, and a slot with nothing yet in
     // window waits for the next turn.
     if (!pick) {
@@ -1276,7 +1377,8 @@ function skipAhead() {
       G.pending = fc;
       break;
     }
-    if (c) for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
+    if (c)
+      for (const g2 of Array.isArray(c) ? c : [c]) grew.set(g2.name, g2.pop);
     if (G.arr && G.arr.ttl === 2) {
       notes.push(G.note);
       break;
@@ -1289,7 +1391,8 @@ function skipAhead() {
       }
     }
     // fictional era: a pause every five years, where the term cards come
-    if (G.fic && Math.floor((G.t - 4) / 5) !== Math.floor((tBefore - 4) / 5)) break;
+    if (G.fic && Math.floor((G.t - 4) / 5) !== Math.floor((tBefore - 4) / 5))
+      break;
     const ev = rollEvent();
     if (ev) {
       if (ev.note) notes.push(ev.note);
@@ -1329,11 +1432,16 @@ function skipAhead() {
   if (nz.length)
     lines.push(
       "The court's needs shifted the budget over these years: net " +
-        nz.map(([k, v]) => BUDGET_NAMES[k] + " " + (v > 0 ? "+" + v : v) + "%").join(", ") +
+        nz
+          .map(([k, v]) => BUDGET_NAMES[k] + " " + (v > 0 ? "+" + v : v) + "%")
+          .join(", ") +
         ".",
     );
   else if ((G.shifts || []).length)
-    lines.push("The court's needs shifted the budget back and forth, with " + "no net change.");
+    lines.push(
+      "The court's needs shifted the budget back and forth, with " +
+        "no net change.",
+    );
   G.note = lines.join(" ") || "Time passes quietly.";
   UI.afterSkip();
 }
@@ -1342,7 +1450,8 @@ function noteSets() {
   const sets = [];
   for (const n of EXT_NOTES) sets.push(["ext", n[0], n[1]]);
   for (const s of SHOCKS) sets.push(["shock", s[0], s[1]]);
-  for (const w of FOCUS) for (const n of w.notes) sets.push(["focus:" + w.title, n[0], n[1]]);
+  for (const w of FOCUS)
+    for (const n of w.notes) sets.push(["focus:" + w.title, n[0], n[1]]);
   for (const k of KINGDOMS)
     for (const n of k.notes || []) sets.push(["realm:" + k.name, n[0], n[1]]);
   return sets;

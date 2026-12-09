@@ -5,7 +5,8 @@
 // and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
 (function () {
   const mapEl = document.getElementById("map");
-  if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined") return;
+  if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined")
+    return;
   const R = HEXR,
     N = HEXES.length;
   // One tile source for every canvas view (globe, disc, 2.5D, 3D). HEXES is the 2D SVG
@@ -16,7 +17,9 @@
   const HB = typeof HEXB !== "undefined" ? HEXB : HEXES;
   const ZK = 1.6; // height per 1000 m, in hex radii units of the board
   const hz = (i) =>
-    TERRAIN.charCodeAt(i) - 97 === 10 ? 0.12 : 0.3 + (Math.max(0, ELEV[i]) / 1000) * ZK;
+    TERRAIN.charCodeAt(i) - 97 === 10
+      ? 0.12
+      : 0.3 + (Math.max(0, ELEV[i]) / 1000) * ZK;
   const cv = document.createElement("canvas");
   cv.style.cssText =
     "position:absolute;left:0;top:0;width:100%;height:100%;display:none;" +
@@ -66,11 +69,17 @@
       .querySelector("path")
       .setAttribute(
         "d",
-        "M9," + (7 - h).toFixed(1) + "L16.5,7L9," + (7 + h).toFixed(1) + "L1.5,7Z",
+        "M9," +
+          (7 - h).toFixed(1) +
+          "L16.5,7L9," +
+          (7 + h).toFixed(1) +
+          "L1.5,7Z",
       );
-    glyph.querySelector("span").textContent = { "2d": "2D", "25d": "2.5D", "3d": "3D" }[
-      nearest(S.tilt)
-    ];
+    glyph.querySelector("span").textContent = {
+      "2d": "2D",
+      "25d": "2.5D",
+      "3d": "3D",
+    }[nearest(S.tilt)];
     glyph.style.display = live() && glyphOn ? "flex" : "none";
   }
   function showCanvas(on) {
@@ -206,7 +215,8 @@
   function focusPts() {
     const a = [];
     if (typeof G !== "undefined" && G && G.on && G.cities)
-      for (const c of G.cities) if (c.hex != null && HB[c.hex]) a.push(HB[c.hex]);
+      for (const c of G.cities)
+        if (c.hex != null && HB[c.hex]) a.push(HB[c.hex]);
     return a;
   }
   function focusStart() {
@@ -241,7 +251,8 @@
     }
   }
   const hexV = [];
-  for (let k = 0; k < 6; k++) hexV.push([Math.cos((k * Math.PI) / 3), Math.sin((k * Math.PI) / 3)]);
+  for (let k = 0; k < 6; k++)
+    hexV.push([Math.cos((k * Math.PI) / 3), Math.sin((k * Math.PI) / 3)]);
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
     const r = Math.min(255, Math.round((n >> 16) * f)),
@@ -255,7 +266,8 @@
   function buildGrid() {
     grid = new Map();
     for (let i = 0; i < N; i++) {
-      const k = Math.floor(HB[i][0] / CELL) * 100000 + Math.floor(HB[i][1] / CELL);
+      const k =
+        Math.floor(HB[i][0] / CELL) * 100000 + Math.floor(HB[i][1] / CELL);
       const a = grid.get(k);
       if (a) a.push(i);
       else grid.set(k, [i]);
@@ -292,7 +304,8 @@
   const ez = () => (S.zoom * 5100) / S.span; // zoom relative to the world frame
   let lock = false,
     locked = false; // lock: a morph or beat is running; locked: input is off
-  const isGlobe = () => mode !== "2d" && live() && !!G.fic && (lock ? wasGlobe : ez() < GZ);
+  const isGlobe = () =>
+    mode !== "2d" && live() && !!G.fic && (lock ? wasGlobe : ez() < GZ);
   let wasGlobe = false,
     mt = 0;
   // the morph between globe (0) and flat world (1): the camera rises to top-down, the globe
@@ -319,7 +332,8 @@
       t0 = performance.now(),
       ms = S.morphMs || 2400;
     // land on the longitude the globe was looking at (180 W to 540 E is drawn, so 0 to 360)
-    if (target === 1) WORLD_VIEW.cx = WLON[1] + WLON[0] * (((S.glon % 360) + 360) % 360);
+    if (target === 1)
+      WORLD_VIEW.cx = WLON[1] + WLON[0] * (((S.glon % 360) + 360) % 360);
     const v0 = {
       cx: S.cx,
       cy: S.cy,
@@ -456,7 +470,9 @@
       const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
       const A = p(a),
         B = p(b);
-      return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")";
+      return (
+        "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"
+      );
     };
     const gr = Math.min(W * 0.92 * ez(), W * 0.55),
       r = gr,
@@ -480,7 +496,10 @@
     // and the flat map takes over.
     const eA = ss((e - 0.15) / 0.35);
     // Dive zoom: matches the disc's scale to the flat landing view (px per radian).
-    const EZF = ((W / WORLD_VIEW.span) * WORLD_VIEW.zoom * WLON[0]) / D2R / (r / (Math.PI / 2)),
+    const EZF =
+        ((W / WORLD_VIEW.span) * WORLD_VIEW.zoom * WLON[0]) /
+        D2R /
+        (r / (Math.PI / 2)),
       Z = 1 + (EZF - 1) * ss((e - 0.55) / 0.3),
       eF = ss((e - 0.9) / 0.1);
     // Last stretch: the flat map's own polygons fade in over the dived disc at the landing view
@@ -493,7 +512,10 @@
       const q = worldProj(...ll2xy(lo, la)),
         dx = q[0] - WORLD_VIEW.cx,
         dy = q[1] - WORLD_VIEW.cy;
-      return [W / 2 + dx * fSc, H * 0.55 + dy * fSt * fSc - 0.3 * R * fCt * fSc * 0.55];
+      return [
+        W / 2 + dx * fSc,
+        H * 0.55 + dy * fSt * fSc - 0.3 * R * fCt * fSc * 0.55,
+      ];
     };
     // The dive is also a camera pan: the disc's centre (the anchor) glides to where the flat
     // landing view puts the anchor. The landing view is centred on the anchor's own longitude
@@ -555,19 +577,25 @@
     // gg extends sin past 90 degrees because the plain orthographic radius folds back there,
     // which mirrored the far hemisphere over the near one ("grey land isn't exactly the world
     // few frames before"). With no pitch at eA = 0 this reduces to the resting globe's map.
-    const gg = (d) => (d <= Math.PI / 2 ? Math.sin(d) : 1 + (d - Math.PI / 2) * 0.7);
+    const gg = (d) =>
+      d <= Math.PI / 2 ? Math.sin(d) : 1 + (d - Math.PI / 2) * 0.7;
     const ae = (lo, la) => {
       const dl = lo * D2R - l0,
         p = la * D2R,
         cp = Math.cos(p),
         sp = Math.sin(p);
       const dA = Math.min(
-          Math.acos(Math.max(-1, Math.min(1, sp0 * sp + cp0 * cp * Math.cos(dl)))),
+          Math.acos(
+            Math.max(-1, Math.min(1, sp0 * sp + cp0 * cp * Math.cos(dl))),
+          ),
           Math.PI * 0.998,
         ),
         bA = Math.atan2(cp * Math.sin(dl), cp0 * sp - sp0 * cp * Math.cos(dl)),
         rr = r * ((1 - eA) * gg(dA) + (eA * dA) / (Math.PI / 2));
-      return [cx0 + rr * Math.sin(bA) * Z + panx, cy0 - rr * Math.cos(bA) * Z + pany];
+      return [
+        cx0 + rr * Math.sin(bA) * Z + panx,
+        cy0 - rr * Math.cos(bA) * Z + pany,
+      ];
     };
     ctx.fillStyle = mixc(SPACE, SEA, e);
     ctx.fillRect(0, 0, W, H);
@@ -638,7 +666,9 @@
       // world-edge radius on the disc: the antipode ring at the current unroll
       const dE = Math.PI * 0.998,
         rOut = r * ((1 - eA) * gg(dE) + (eA * dE) / (Math.PI / 2)) * Z;
-      for (const wp of /** @type {any[]} */ (eA > 0 ? WORLD.concat(WORLD2) : WORLD)) {
+      for (const wp of /** @type {any[]} */ (
+        eA > 0 ? WORLD.concat(WORLD2) : WORLD
+      )) {
         const n = wp.length / 2,
           GS = [],
           LLS = [];
@@ -666,10 +696,14 @@
                 const db = ll[1] - pl[1],
                   ce =
                     Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
-                    Math.cos(pl[1] * D2R) * Math.cos(ll[1] * D2R) * Math.cos(dl * D2R),
+                    Math.cos(pl[1] * D2R) *
+                      Math.cos(ll[1] * D2R) *
+                      Math.cos(dl * D2R),
                   steps = Math.max(
                     1,
-                    Math.ceil(Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R)),
+                    Math.ceil(
+                      Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R),
+                    ),
                   );
                 for (let m = 1; m < steps; m++)
                   dd.push([pl[0] + (dl * m) / steps, pl[1] + (db * m) / steps]);
@@ -728,7 +762,10 @@
               const gx = bp[0] - prevP[0],
                 gy = bp[1] - prevP[1];
               if (gx * gx + gy * gy > 576) {
-                emit([(prevLL[0] + ll[0]) / 2, (prevLL[1] + ll[1]) / 2], depth + 1);
+                emit(
+                  [(prevLL[0] + ll[0]) / 2, (prevLL[1] + ll[1]) / 2],
+                  depth + 1,
+                );
                 emit(ll, depth + 1);
                 return;
               }
@@ -768,7 +805,8 @@
           // the anchor (ray casting over the cached unwrapped coast). Then fill the ring
           // between the coast and the world edge instead.
           let anchorIn = false;
-          if (wp._umax - wp._umin >= 360) anchorIn = S.glat >= wp._lamin && S.glat <= wp._lamax;
+          if (wp._umax - wp._umin >= 360)
+            anchorIn = S.glat >= wp._lamin && S.glat <= wp._lamax;
           else {
             let aUx = S.glon;
             while (aUx < wp._umin) aUx += 360;
@@ -779,7 +817,10 @@
               for (let k = 0, m = DU.length - 1; k < DU.length; m = k++) {
                 const ay = DV[m] - S.glat,
                   by = DV[k] - S.glat;
-                if (ay > 0 !== by > 0 && DU[m] + ((DU[k] - DU[m]) * -ay) / (by - ay) > aUx)
+                if (
+                  ay > 0 !== by > 0 &&
+                  DU[m] + ((DU[k] - DU[m]) * -ay) / (by - ay) > aUx
+                )
                   anchorIn = !anchorIn;
               }
             }
@@ -790,7 +831,8 @@
           // rim by the clamp above; its true image is a hairline ring at the world edge, so
           // drawing nothing is truer than a ring fill of the whole disc (Irvan, 6 Dec 2026:
           // the grey flood came back when the globe was spun away from Indonesia).
-          const speck = anti && wp._umax - wp._umin < 1 && wp._lamax - wp._lamin < 1;
+          const speck =
+            anti && wp._umax - wp._umin < 1 && wp._lamax - wp._lamin < 1;
           if (speck) {
             /* skip */
           } else if (!anti) {
@@ -822,7 +864,9 @@
         // resting globe: keep only the near side. The edge crossing the horizon is cut at the
         // rim and the
         // rim is followed from where the land leaves the near side to where it comes back.
-        let s0 = GS.findIndex((g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0);
+        let s0 = GS.findIndex(
+          (g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0,
+        );
         if (s0 < 0) {
           if (GS[0][2] > 0) s0 = 0;
           else continue;
@@ -844,7 +888,10 @@
           while (da < -Math.PI) da += 2 * Math.PI;
           const nn = Math.ceil(Math.abs(da) / 0.15);
           for (let m = 1; m < nn; m++)
-            out(cx0 + r * Math.cos(a0 + (da * m) / nn), cy0 + r * Math.sin(a0 + (da * m) / nn));
+            out(
+              cx0 + r * Math.cos(a0 + (da * m) / nn),
+              cy0 + r * Math.sin(a0 + (da * m) / nn),
+            );
           exitP = null;
         };
         const cross = (a, b) => {
@@ -881,7 +928,9 @@
         g = sph(ll[0], ll[1]);
       if (g[2] <= 0.02 && e < 0.5) continue;
       ctx.fillStyle =
-        fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
+        fogOn && G.fog.charAt(i) === "0"
+          ? "#8f9895"
+          : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       if (eA <= 0) {
         ctx.globalAlpha = 1;
         ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz);
@@ -985,7 +1034,13 @@
         dy = y - S.cy;
       return [dx * cy - dy * sy, dx * sy + dy * cy];
     };
-    if (typeof G !== "undefined" && G && G.on && G.fic && typeof WORLD !== "undefined") {
+    if (
+      typeof G !== "undefined" &&
+      G &&
+      G.on &&
+      G.fic &&
+      typeof WORLD !== "undefined"
+    ) {
       ctx.fillStyle = LAND;
       ctx.strokeStyle = COAST;
       ctx.lineWidth = 0.6;
@@ -993,7 +1048,9 @@
       for (const wp of /** @type {any[]} */ (WORLD.concat(WORLD2))) {
         for (let k = 0; k < wp.length; k += 2) {
           const wq =
-            typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
+            typeof worldProj === "function"
+              ? worldProj(wp[k], wp[k + 1])
+              : [wp[k], wp[k + 1]];
           const p = px(wq[0], wq[1]),
             qx = W / 2 + S.ox + p[0] * sc,
             qy = H * 0.55 + S.oy + p[1] * st * sc - 0.3 * R * ct * sc * 0.55;
@@ -1044,7 +1101,9 @@
         const wy = nx * sy + ny * cy,
           wx = nx * cy - ny * sy;
         if (wy <= 0.01) continue;
-        const f = 0.62 + 0.38 * Math.max(0, (wx * light[0] + wy * light[1]) / 1.7 + 0.5);
+        const f =
+          0.62 +
+          0.38 * Math.max(0, (wx * light[0] + wy * light[1]) / 1.7 + 0.5);
         const p0 = top[k],
           p1 = top[(k + 1) % 6];
         ctx.beginPath();
@@ -1075,9 +1134,13 @@
     };
     const prj = (x, y, z) => {
       const p = px(x, y);
-      return [W / 2 + S.ox + p[0] * sc, H * 0.55 + S.oy + p[1] * st * sc - z * R * ct * sc * 0.55];
+      return [
+        W / 2 + S.ox + p[0] * sc,
+        H * 0.55 + S.oy + p[1] * st * sc - z * R * ct * sc * 0.55,
+      ];
     };
-    const onScr = (q) => q[0] > -30 && q[0] < W + 30 && q[1] > -60 && q[1] < H + 60;
+    const onScr = (q) =>
+      q[0] > -30 && q[0] < W + 30 && q[1] > -60 && q[1] < H + 60;
     function poly(pts, close) {
       let pen = false;
       for (const [x, y] of pts) {
@@ -1117,7 +1180,8 @@
       for (const pts of riverPts) poly(pts);
       ctx.stroke();
     }
-    const units = typeof G !== "undefined" && G && G.on && G.units ? G.units : [];
+    const units =
+      typeof G !== "undefined" && G && G.on && G.units ? G.units : [];
     for (const u of units) {
       try {
         if (!u.path && typeof planUnit === "function") planUnit(u);
@@ -1134,8 +1198,10 @@
     }
     const paw = [];
     for (const u of units) {
-      const x = u.x != null ? u.x : u.hex != null && HB[u.hex] ? HB[u.hex][0] : null,
-        y = u.y != null ? u.y : u.hex != null && HB[u.hex] ? HB[u.hex][1] : null;
+      const x =
+          u.x != null ? u.x : u.hex != null && HB[u.hex] ? HB[u.hex][0] : null,
+        y =
+          u.y != null ? u.y : u.hex != null && HB[u.hex] ? HB[u.hex][1] : null;
       if (x == null) continue;
       const [z, fg] = zAt(x, y);
       if (fg) continue;
@@ -1151,8 +1217,18 @@
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(q[0] - ps * 0.7, q[1]);
-      ctx.quadraticCurveTo(q[0] - ps * 0.3, q[1] - ps * 1.5, q[0], q[1] - ps * 1.7);
-      ctx.quadraticCurveTo(q[0] + ps * 0.3, q[1] - ps * 1.5, q[0] + ps * 0.7, q[1]);
+      ctx.quadraticCurveTo(
+        q[0] - ps * 0.3,
+        q[1] - ps * 1.5,
+        q[0],
+        q[1] - ps * 1.7,
+      );
+      ctx.quadraticCurveTo(
+        q[0] + ps * 0.3,
+        q[1] - ps * 1.5,
+        q[0] + ps * 0.7,
+        q[1],
+      );
       ctx.closePath();
       ctx.fillStyle = "#b8501c";
       ctx.fill();
@@ -1257,7 +1333,10 @@
           return;
         }
         if (mode !== "2d" && wasGlobe) {
-          const r = Math.min(mapEl.clientWidth * 0.92 * ez(), mapEl.clientWidth * 0.55);
+          const r = Math.min(
+            mapEl.clientWidth * 0.92 * ez(),
+            mapEl.clientWidth * 0.55,
+          );
           S.glon -= dx / r / D2R / Math.max(0.2, Math.cos(S.glat * D2R));
           S.glat = Math.max(-80, Math.min(80, S.glat + dy / r / D2R));
           draw();
@@ -1306,7 +1385,10 @@
     (e) => {
       e.preventDefault();
       if (locked) return;
-      S.zoom = Math.max(0.25, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      S.zoom = Math.max(
+        0.25,
+        Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)),
+      );
       draw();
     },
     { passive: false },
@@ -1353,7 +1435,8 @@
 // land (Irvan's screenshot, 6 Dec 2026). On the world view only rings inside Indonesia's box
 // keep their outline; the polygon coast alone marks the rest of the world.
 (function () {
-  if (typeof outlineEls === "undefined" || typeof outlinePath !== "function") return;
+  if (typeof outlineEls === "undefined" || typeof outlinePath !== "function")
+    return;
   const inIdn = (rings) => {
     const q = rings[0][0],
       lo = (q[0] - WLON[1]) / WLON[0],

@@ -33,7 +33,11 @@ function check() {
       R.hexList(0).length === 4505 &&
       R.hexList(1).length === 5078 &&
       R.hexList(2).length === 21212,
-    R.hexList(0).length + " / " + R.hexList(1).length + " / " + R.hexList(2).length,
+    R.hexList(0).length +
+      " / " +
+      R.hexList(1).length +
+      " / " +
+      R.hexList(2).length,
   );
   let bad = 0;
   const H = ctx.HEXES,
@@ -86,7 +90,8 @@ function check() {
       if (!nr.has(j)) notNear++;
     }
     // a hex the game treats as a neighbour at 5 map units or less must be linked
-    for (const j of ctx.near(H[i][0], H[i][1], 5.0)) if (j !== i && !nb.includes(j)) missed++;
+    for (const j of ctx.near(H[i][0], H[i][1], 5.0))
+      if (j !== i && !nb.includes(j)) missed++;
   }
   add(
     "every Indonesia neighbour link is within the game's own reach (5.6 map units)",
@@ -98,7 +103,11 @@ function check() {
     missed === 0,
     missed + " missing",
   );
-  add("no Indonesia tile has more than 8 Indonesia neighbours", tooMany === 0, tooMany + " tiles");
+  add(
+    "no Indonesia tile has more than 8 Indonesia neighbours",
+    tooMany === 0,
+    tooMany + " tiles",
+  );
   {
     let bad = 0,
       closed = 0,
@@ -125,7 +134,8 @@ function check() {
     "neighbours are symmetric over all tiles",
     (() => {
       for (let i = 0; i < W.n; i++)
-        for (const j of R.neighbours(i)) if (!R.neighbours(j).includes(i)) return false;
+        for (const j of R.neighbours(i))
+          if (!R.neighbours(j).includes(i)) return false;
       return true;
     })(),
     "checked all 30,795",

@@ -12,7 +12,9 @@ KINGDOMS.push({
   cap: "Ternate",
   caps: ["Ternate", "Tidore"],
   color: "#6a3d9a",
-  note: "two rival clove sultanates sharing the Moluccan spice " + "islands, medieval era",
+  note:
+    "two rival clove sultanates sharing the Moluccan spice " +
+    "islands, medieval era",
   end: {
     y: 1683,
     text:
@@ -82,5 +84,11 @@ KINGDOMS.push({
     ],
   ],
   cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Waigeo"],
-  sites: { Ternate: 3380, Tidore: 3387, Jailolo: 3379, Bacan: 3389, Waigeo: 3500 },
+  sites: {
+    Ternate: 3380,
+    Tidore: 3387,
+    Jailolo: 3379,
+    Bacan: 3389,
+    Waigeo: 3500,
+  },
 });

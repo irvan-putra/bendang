@@ -28,7 +28,9 @@ function antMark(s) {
 }
 function antarcticStep() {
   if (G.t < ANT.from) return null;
-  const A = G.ant || (G.ant = { st: "none", nextOffer: ANT.from, k: 0, t0: 0, sup: false });
+  const A =
+    G.ant ||
+    (G.ant = { st: "none", nextOffer: ANT.from, k: 0, t0: 0, sup: false });
   if (A.st === "station") {
     const due = A.t0 + A.k * ANT.rep;
     if (G.t < due || A.k < 1) return null;
@@ -37,7 +39,10 @@ function antarcticStep() {
       gain = () => {
         G.tech = Math.min(100, G.tech + ANT.techGain);
       };
-    if (check && !(A.sup || (G.prod >= ANT.keepProd && G.gold >= ANT.keepGold))) {
+    if (
+      check &&
+      !(A.sup || (G.prod >= ANT.keepProd && G.gold >= ANT.keepGold))
+    ) {
       return {
         choice: {
           cid: "ant_lost" + k,
@@ -144,7 +149,11 @@ function antarcticStep() {
                 "Read the Antarctic report",
                 () => {
                   gain();
-                  return "Tech +" + ANT.techGain + " from the Antarctic station's report.";
+                  return (
+                    "Tech +" +
+                    ANT.techGain +
+                    " from the Antarctic station's report."
+                  );
                 },
               ],
             ],
@@ -152,7 +161,13 @@ function antarcticStep() {
     };
   }
   // none or lost: the offer
-  if (G.t < A.nextOffer || G.tech < ANT.tech || G.prod < ANT.prod || G.gold < ANT.gold) return null;
+  if (
+    G.t < A.nextOffer ||
+    G.tech < ANT.tech ||
+    G.prod < ANT.prod ||
+    G.gold < ANT.gold
+  )
+    return null;
   if (G.pending) return null;
   return {
     choice: {
@@ -174,7 +189,11 @@ function antarcticStep() {
       ),
       opts: [
         [
-          "Sail for the Antarctic coast (-" + ANT.prod + " production, -" + ANT.gold + " money)",
+          "Sail for the Antarctic coast (-" +
+            ANT.prod +
+            " production, -" +
+            ANT.gold +
+            " money)",
           () => {
             G.prod -= ANT.prod;
             G.gold -= ANT.gold;

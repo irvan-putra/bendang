@@ -78,7 +78,10 @@ KINGDOMS.push({
         "Francisco, and the crown's staff is yielded to the statue " +
         "of the rosary queen; Larantuka stands as a Catholic kingdom.",
     ],
-    [1749, "1749: at Penfui near Kupang the Topasses' power on Timor breaks against the Dutch."],
+    [
+      1749,
+      "1749: at Penfui near Kupang the Topasses' power on Timor breaks against the Dutch.",
+    ],
     [
       1859,
       "1859: Portugal sells its rights over Larantuka to the " +

@@ -33,7 +33,11 @@ const snap = () =>
       "o.pop = G.cities.reduce((a, t) => a + (t.pop || 0), 0); return o; })()",
   );
 function setup(realm, era, t) {
-  const i = run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm || "Srivijaya") + ")");
+  const i = run(
+    "KINGDOMS.findIndex(k => k.name === " +
+      JSON.stringify(realm || "Srivijaya") +
+      ")",
+  );
   run("startGame(" + (i < 0 ? 0 : i) + ")");
   run(
     "G.mH = 5; G.mO = 5; G.mD = 5; G.fear = 5; G.greed = 5; G.marks " +
@@ -60,7 +64,9 @@ function measure(realm, era, t, fnSrc) {
   }
   const b = snap(),
     d = {};
-  for (const k in a) if (Math.abs(b[k] - a[k]) > 1e-9) d[k] = Math.round((b[k] - a[k]) * 100) / 100;
+  for (const k in a)
+    if (Math.abs(b[k] - a[k]) > 1e-9)
+      d[k] = Math.round((b[k] - a[k]) * 100) / 100;
   return { d, err, text };
 }
 const out = [];

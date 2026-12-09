@@ -16,19 +16,26 @@ const shard = +get("shard", 0),
   until = +get("until", 2200);
 const seed0 = +get("seed0", 5000),
   outp = get("out", "/tmp/sweep.json");
-const POL = get("policy", "first,last,random,mix70f,mix70l,cheap,rich,doc,strict").split(",");
+const POL = get(
+  "policy",
+  "first,last,random,mix70f,mix70l,cheap,rich,doc,strict",
+).split(",");
 function costOf(lab) {
   const m = /\(-(\d+) money/.exec(lab);
   return m ? +m[1] : 0;
 }
 function pick(policy, open, opts, rnd, hist) {
-  if (policy === "strict") return hist != null && hist >= 0 && open.includes(hist) ? hist : open[0];
+  if (policy === "strict")
+    return hist != null && hist >= 0 && open.includes(hist) ? hist : open[0];
   if (policy === "first" || policy === "doc") return open[0];
   if (policy === "last") return open[open.length - 1];
   if (policy === "random") return open[Math.floor(rnd() * open.length)];
-  if (policy === "mix70f") return rnd() < 0.7 ? open[0] : open[Math.floor(rnd() * open.length)];
+  if (policy === "mix70f")
+    return rnd() < 0.7 ? open[0] : open[Math.floor(rnd() * open.length)];
   if (policy === "mix70l")
-    return rnd() < 0.7 ? open[open.length - 1] : open[Math.floor(rnd() * open.length)];
+    return rnd() < 0.7
+      ? open[open.length - 1]
+      : open[Math.floor(rnd() * open.length)];
   const cs = open.map((i) => costOf(opts[i][0]));
   const best = policy === "cheap" ? Math.min(...cs) : Math.max(...cs);
   return open[cs.indexOf(best)];
@@ -36,7 +43,8 @@ function pick(policy, open, opts, rnd, hist) {
 function inv(G) {
   for (const k of ["gold", "food", "prod", "tech", "str", "happy"])
     if (!Number.isFinite(G[k])) return k + " not finite";
-  if (G.happy < -1e-9 || G.happy > 100 + 1e-9) return "happy out of range " + G.happy;
+  if (G.happy < -1e-9 || G.happy > 100 + 1e-9)
+    return "happy out of range " + G.happy;
   if (G.str < -1e-9 || G.str > 100 + 1e-9) return "str out of range " + G.str;
   if (G.food < -1e-9) return "food negative " + G.food;
   for (const c of G.cities || [])
@@ -46,7 +54,9 @@ function inv(G) {
 function play(realm, seed, policy) {
   const c = load(seed),
     run = (s) => vm.runInContext(s, c);
-  const idx = run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")");
+  const idx = run(
+    "KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")",
+  );
   run("startGame(" + idx + ")");
   const out = { realm, seed, policy, cards: 0 };
   let guard = 0;
@@ -80,7 +90,11 @@ function play(realm, seed, policy) {
           };
           break;
         }
-        run("choose(" + pick(policy, open, opts, c.Math.random, G.pending.hist) + ")");
+        run(
+          "choose(" +
+            pick(policy, open, opts, c.Math.random, G.pending.hist) +
+            ")",
+        );
         continue;
       }
       if (G.era === "early" || G.era === "colonial") {
@@ -92,7 +106,9 @@ function play(realm, seed, policy) {
         if (opened) continue;
       }
       if (policy === "doc")
-        run("if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())");
+        run(
+          "if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())",
+        );
       run("skipAhead()");
     }
     if (guard >= 30000) out.guardOut = true;
@@ -107,13 +123,24 @@ function play(realm, seed, policy) {
   return out;
 }
 const ctx = load(1);
-const realms = vm.runInContext("KINGDOMS.filter(k => !k.nostart).map(k => k.name)", ctx);
+const realms = vm.runInContext(
+  "KINGDOMS.filter(k => !k.nostart).map(k => k.name)",
+  ctx,
+);
 const jobs = [];
 for (const r of realms)
-  for (const p of POL) for (let s = 0; s < games; s++) jobs.push([r, seed0 + s, p]);
+  for (const p of POL)
+    for (let s = 0; s < games; s++) jobs.push([r, seed0 + s, p]);
 const mine = jobs.filter((_, i) => i % of === shard),
   res = [],
   t0 = Date.now();
 for (const j of mine) res.push(play(...j));
 fs.writeFileSync(outp, JSON.stringify(res));
-console.log(shard + ": " + res.length + " runs in " + ((Date.now() - t0) / 1000).toFixed(0) + " s");
+console.log(
+  shard +
+    ": " +
+    res.length +
+    " runs in " +
+    ((Date.now() - t0) / 1000).toFixed(0) +
+    " s",
+);

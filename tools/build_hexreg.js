@@ -12,7 +12,10 @@ const fs = require("fs"),
 const S = (p) => fs.readFileSync(path.join(__dirname, "..", "site", p), "utf8");
 const c = vm.createContext({});
 vm.runInContext(
-  S("data-hexes.js") + ";" + S("data-regency.js") + ";this.H=HEXES;this.R=REGENCY",
+  S("data-hexes.js") +
+    ";" +
+    S("data-regency.js") +
+    ";this.H=HEXES;this.R=REGENCY",
   c,
 );
 const H = c.H,
@@ -50,7 +53,8 @@ function inRing(x, y, ring) {
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [xi, yi] = ring[i],
       [xj, yj] = ring[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ins = !ins;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
+      ins = !ins;
   }
   return ins;
 }

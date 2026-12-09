@@ -33,7 +33,11 @@ function landFull(target) {
         WR.rid(KINGDOMS[G.k].sites[u.target]) === rid,
     ).length;
   return n >= cap
-    ? "Not available: this regency's land is full (" + n + " of " + cap + " settlements)"
+    ? "Not available: this regency's land is full (" +
+        n +
+        " of " +
+        cap +
+        " settlements)"
     : null;
 }
 // Rules 7 to 9 (design settings of 6 Dec 2026, labeled on Details): the BPS province figures set a
@@ -61,7 +65,12 @@ function ypSummary() {
   const hx = G.cities.filter((c) => c.hex != null && hexYP(c.hex));
   if (!hx.length) return null;
   const m = (i) => hx.reduce((a, c) => a + ypMult(c, i), 0) / hx.length;
-  return { food: m(0), prod: G.era === "modern" ? m(1) : 1, tech: sciDrip(), n: hx.length };
+  return {
+    food: m(0),
+    prod: G.era === "modern" ? m(1) : 1,
+    tech: sciDrip(),
+    n: hx.length,
+  };
 }
 function moneyRatio(c) {
   return c.hex == null ? 1 : 0.7 + (0.6 * WR.reg(c.hex)[2]) / 6;
@@ -70,8 +79,8 @@ function moneyRatio(c) {
 // fish +1) on edge hexes, +1 production on the 19 ore hexes (USGS MRDS producer sites, snapped to
 // the nearest hex). Money and production only, no class or capacity change. No per-realm rates.
 const ORE_HEX = new Set([
-  32, 583, 587, 606, 630, 930, 1143, 1151, 1218, 1231, 1336, 1397, 2009, 2160, 2192, 2900, 3047,
-  3086, 3922,
+  32, 583, 587, 606, 630, 930, 1143, 1151, 1218, 1231, 1336, 1397, 2009, 2160,
+  2192, 2900, 3047, 3086, 3922,
 ]);
 function cityYield(c) {
   const b = TYIELD[cityCls(c)];
@@ -113,9 +122,11 @@ function yields() {
 const CAPT = [2, 4, 6, 4, 6, 10, 14, 2, 3, 2, 4, 16];
 function capOf(c) {
   if (c.hex == null) return 6;
-  let cap = CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
+  let cap =
+    CAPT[cityCls(c)] * (G.era === "modern" ? 3 : G.era === "early" ? 1 : 1.5);
   cap *= eraPop(c) * depopNow();
-  if (G.fic && G.t >= DEPOP_FROM && c.peak) cap = Math.min(cap, fertilityCap(c));
+  if (G.fic && G.t >= DEPOP_FROM && c.peak)
+    cap = Math.min(cap, fertilityCap(c));
   for (const bo of G.boons) {
     if (bo === "Terraced fields") cap += 4;
     else if (bo === "Irrigated rice fields") cap += 6;
@@ -134,7 +145,8 @@ function sinksNow() {
     (G.era === "early" ? UPKEEP_EARLY : 0.2) * pop +
     (G.exp ? 0.5 : 0) +
     (G.era === "war" ? 2 + 0.5 * G.cities.length : 0);
-  const tribute = G.era === "colonial" ? (yields()[2] * 0.2 * (G.pressure || 0)) / 100 : 0;
+  const tribute =
+    G.era === "colonial" ? (yields()[2] * 0.2 * (G.pressure || 0)) / 100 : 0;
   return { up: up, tribute: tribute };
 }
 // Before the modern era the budget is fixed (a design setting, labeled on Details): no document
@@ -190,7 +202,8 @@ function colonialCard(kind) {
             G.food += 4;
             G.gold = Math.max(0, G.gold - 3);
             return (
-              "Part of the harvest stays home (+4 food); the court's " + "income falls (-3 money)."
+              "Part of the harvest stays home (+4 food); the court's " +
+              "income falls (-3 money)."
             );
           },
         ],
@@ -206,7 +219,8 @@ function colonialCard(kind) {
             G.food += 6;
             G.gold = Math.max(0, G.gold - 4);
             return (
-              "The village fields come first (+6 food); the court's income " + "falls (-4 money)."
+              "The village fields come first (+6 food); the court's income " +
+              "falls (-4 money)."
             );
           },
         ],
@@ -216,7 +230,8 @@ function colonialCard(kind) {
             G.gold += 6;
             G.food = Math.max(0, G.food - 3);
             return (
-              "The export fields come first (+6 money); the stores run " + "thinner (-3 food)."
+              "The export fields come first (+6 money); the stores run " +
+              "thinner (-3 food)."
             );
           },
         ],
@@ -242,7 +257,10 @@ function colonialCard(kind) {
         () => {
           G.gold += 4;
           G.happy = Math.max(0, G.happy - 1);
-          return "The colonial office decides (+4 money); the towns feel left " + "out (-1 happy).";
+          return (
+            "The colonial office decides (+4 money); the towns feel left " +
+            "out (-1 happy)."
+          );
         },
       ],
     ],
@@ -336,9 +354,17 @@ function budgetPenalty() {
   if (G.era !== "modern" || !G.budgetSet) return 0;
   const T = budgetDoc();
   if (!T) return 0;
-  return Math.min(BUDGET_PEN.cap, (budgetAway(G.budget, T) / BUDGET_PEN.step) * BUDGET_PEN.per);
+  return Math.min(
+    BUDGET_PEN.cap,
+    (budgetAway(G.budget, T) / BUDGET_PEN.step) * BUDGET_PEN.per,
+  );
 }
-const BUDGET_NAMES = { pros: "Prosperity", mil: "Military", sci: "Science", keep: "Kept" };
+const BUDGET_NAMES = {
+  pros: "Prosperity",
+  mil: "Military",
+  sci: "Science",
+  keep: "Kept",
+};
 // Budget shifts are off: nothing moves the budget by itself, so there is no random draw here.
 function budgetShift() {
   return "";

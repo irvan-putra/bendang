@@ -520,17 +520,38 @@
         >
       </p>
       <fieldset class="mv">
-        <legend style="font-size: 14px">Modern map (2021 land cover) - pick a view:</legend>
-        <label><input type="radio" name="mview" value="terrain" checked /> Terrain</label>
-        <label><input type="radio" name="mview" value="pop" /> Population</label>
-        <label><input type="radio" name="mview" value="area" /> Land area</label>
-        <label><input type="radio" name="mview" value="density" /> Density</label>
+        <legend style="font-size: 14px">
+          Modern map (2021 land cover) - pick a view:
+        </legend>
+        <label
+          ><input type="radio" name="mview" value="terrain" checked />
+          Terrain</label
+        >
+        <label
+          ><input type="radio" name="mview" value="pop" /> Population</label
+        >
+        <label
+          ><input type="radio" name="mview" value="area" /> Land area</label
+        >
+        <label
+          ><input type="radio" name="mview" value="density" /> Density</label
+        >
         <label><input type="radio" name="mview" value="gold" /> Money</label>
-        <label><input type="radio" name="mview" value="regency" /> Regency area</label>
-        <label><input type="radio" name="mview" value="regency-pop" /> Regency population</label>
-        <label><input type="radio" name="mview" value="regency-gold" /> Regency money</label>
+        <label
+          ><input type="radio" name="mview" value="regency" /> Regency
+          area</label
+        >
+        <label
+          ><input type="radio" name="mview" value="regency-pop" /> Regency
+          population</label
+        >
+        <label
+          ><input type="radio" name="mview" value="regency-gold" /> Regency
+          money</label
+        >
         <label class="switch"
-          ><input type="checkbox" id="legtoggle" /><span class="track"></span> Map legend</label
+          ><input type="checkbox" id="legtoggle" /><span class="track"></span>
+          Map legend</label
         >
       </fieldset>
       <iframe
@@ -563,33 +584,52 @@
           </h3>
           <div class="legend">
             <strong style="width: 100%"
-              >Terrain (25 km hex; elevation: Mapzen terrain tiles on AWS (USGS SRTM and GMTED2010,
-              NOAA ETOPO1); land cover: ESA WorldCover 2021, CC BY 4.0)</strong
-            ><span><span class="sw" style="background: #8a7f73"></span> Mountain</span
-            ><span><span class="sw" style="background: #b9a77a"></span> Hills</span
+              >Terrain (25 km hex; elevation: Mapzen terrain tiles on AWS (USGS
+              SRTM and GMTED2010, NOAA ETOPO1); land cover: ESA WorldCover 2021,
+              CC BY 4.0)</strong
             ><span
-              ><span class="sw" style="background: #2f7a45"></span> Tree cover (jungle, forest,
-              gardens)</span
-            ><span><span class="sw" style="background: #8fae5c"></span> Scrub</span
-            ><span><span class="sw" style="background: #d9cf7a"></span> Grassland (savanna)</span
+              ><span class="sw" style="background: #8a7f73"></span>
+              Mountain</span
             ><span
-              ><span class="sw" style="background: #e3c35a"></span> Cropland (dryland, upland)</span
-            ><span><span class="sw" style="background: #b4545a"></span> Urban</span
-            ><span><span class="sw" style="background: #d8c9b0"></span> Bare ground</span
-            ><span><span class="sw" style="background: #6fb3a0"></span> Wetland</span
-            ><span><span class="sw" style="background: #2a8f7b"></span> Mangrove</span
-            ><span><span class="sw" style="background: #7fc4d8"></span> Coast and water</span
+              ><span class="sw" style="background: #b9a77a"></span> Hills</span
             ><span
-              ><span class="sw" style="background: #9ccb4f"></span> Crop field (sawah, lowland; rule
-              of thumb, unverified)</span
+              ><span class="sw" style="background: #2f7a45"></span> Tree cover
+              (jungle, forest, gardens)</span
+            ><span
+              ><span class="sw" style="background: #8fae5c"></span> Scrub</span
+            ><span
+              ><span class="sw" style="background: #d9cf7a"></span> Grassland
+              (savanna)</span
+            ><span
+              ><span class="sw" style="background: #e3c35a"></span> Cropland
+              (dryland, upland)</span
+            ><span
+              ><span class="sw" style="background: #b4545a"></span> Urban</span
+            ><span
+              ><span class="sw" style="background: #d8c9b0"></span> Bare
+              ground</span
+            ><span
+              ><span class="sw" style="background: #6fb3a0"></span>
+              Wetland</span
+            ><span
+              ><span class="sw" style="background: #2a8f7b"></span>
+              Mangrove</span
+            ><span
+              ><span class="sw" style="background: #7fc4d8"></span> Coast and
+              water</span
+            ><span
+              ><span class="sw" style="background: #9ccb4f"></span> Crop field
+              (sawah, lowland; rule of thumb, unverified)</span
             ><span style="width: 100%"
-              >Classes are rules over per-hex samples: mountain = mean elevation 1,500 m or more,
-              hills = 600 m or more; otherwise the dominant land cover. Crop field = cropland below
-              100 m mean elevation (WorldCover has no rice-field class, so this is a rule of thumb
-              and unverified; upland and dryland crops stay cropland). WorldCover counts tree
-              gardens as tree cover, so Java still reads greener than its farmland suggests. (c) ESA
-              WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by
-              ESA WorldCover consortium.</span
+              >Classes are rules over per-hex samples: mountain = mean elevation
+              1,500 m or more, hills = 600 m or more; otherwise the dominant
+              land cover. Crop field = cropland below 100 m mean elevation
+              (WorldCover has no rice-field class, so this is a rule of thumb
+              and unverified; upland and dryland crops stay cropland).
+              WorldCover counts tree gardens as tree cover, so Java still reads
+              greener than its farmland suggests. (c) ESA WorldCover project /
+              Contains modified Copernicus Sentinel data (2021) processed by ESA
+              WorldCover consortium.</span
             >
           </div>
         </div>
@@ -606,11 +646,22 @@
           </h3>
           <div class="legend">
             <strong style="width: 100%">Population (mid-2025 est.)</strong
-            ><span><span class="sw" style="background: #e8f0fb"></span> &lt; 1,484,900</span
-            ><span><span class="sw" style="background: #c3d7f0"></span> 1,484,900 – 2,836,700</span
-            ><span><span class="sw" style="background: #8ab5e3"></span> 2,836,700 – 4,461,300</span
-            ><span><span class="sw" style="background: #4a86c8"></span> 4,461,300 – 9,522,900</span
-            ><span><span class="sw" style="background: #1d4e89"></span> ≥ 9,522,900</span>
+            ><span
+              ><span class="sw" style="background: #e8f0fb"></span> &lt;
+              1,484,900</span
+            ><span
+              ><span class="sw" style="background: #c3d7f0"></span> 1,484,900 –
+              2,836,700</span
+            ><span
+              ><span class="sw" style="background: #8ab5e3"></span> 2,836,700 –
+              4,461,300</span
+            ><span
+              ><span class="sw" style="background: #4a86c8"></span> 4,461,300 –
+              9,522,900</span
+            ><span
+              ><span class="sw" style="background: #1d4e89"></span> ≥
+              9,522,900</span
+            >
           </div>
         </div>
         <div class="legendview" data-view="area">
@@ -626,14 +677,22 @@
           </h3>
           <div class="legend">
             <strong style="width: 100%">Land area</strong
-            ><span><span class="sw" style="background: #f0eaf7"></span> &lt; 16,591 km²</span
             ><span
-              ><span class="sw" style="background: #d9cdea"></span> 16,591 km² – 37,053 km²</span
+              ><span class="sw" style="background: #f0eaf7"></span> &lt; 16,591
+              km²</span
             ><span
-              ><span class="sw" style="background: #b3a0d6"></span> 37,053 km² – 48,056 km²</span
+              ><span class="sw" style="background: #d9cdea"></span> 16,591 km² –
+              37,053 km²</span
             ><span
-              ><span class="sw" style="background: #8468b8"></span> 48,056 km² – 72,438 km²</span
-            ><span><span class="sw" style="background: #5b3a8e"></span> ≥ 72,438 km²</span>
+              ><span class="sw" style="background: #b3a0d6"></span> 37,053 km² –
+              48,056 km²</span
+            ><span
+              ><span class="sw" style="background: #8468b8"></span> 48,056 km² –
+              72,438 km²</span
+            ><span
+              ><span class="sw" style="background: #5b3a8e"></span> ≥ 72,438
+              km²</span
+            >
           </div>
         </div>
         <div class="legendview" data-view="density">
@@ -648,12 +707,23 @@
             Density
           </h3>
           <div class="legend">
-            <strong style="width: 100%">Density (people per km², mid-2025)</strong
-            ><span><span class="sw" style="background: #fdeee4"></span> &lt; 29</span
-            ><span><span class="sw" style="background: #f9d3b8"></span> 29 – 78</span
-            ><span><span class="sw" style="background: #f0a871"></span> 78 – 116</span
-            ><span><span class="sw" style="background: #d96f32"></span> 116 – 291</span
-            ><span><span class="sw" style="background: #8a3b12"></span> ≥ 291</span>
+            <strong style="width: 100%"
+              >Density (people per km², mid-2025)</strong
+            ><span
+              ><span class="sw" style="background: #fdeee4"></span> &lt;
+              29</span
+            ><span
+              ><span class="sw" style="background: #f9d3b8"></span> 29 –
+              78</span
+            ><span
+              ><span class="sw" style="background: #f0a871"></span> 78 –
+              116</span
+            ><span
+              ><span class="sw" style="background: #d96f32"></span> 116 –
+              291</span
+            ><span
+              ><span class="sw" style="background: #8a3b12"></span> ≥ 291</span
+            >
           </div>
         </div>
         <div class="legendview" data-view="regency">
@@ -669,12 +739,14 @@
           </h3>
           <div class="legend">
             <strong style="width: 100%"
-              >Land area of each regency (kabupaten and kota). Boundaries: BIG data via the
-              MIT-licensed ardian28/GeoJson-Indonesia-38-Provinsi file, simplified for the map; area
-              computed from the polygons, so it can differ a little from official figures. Breaks
-              are quintiles over the 514 regencies drawn (all 514 have an outline; the 4 entries
-              once counted as blank were border fragments, not regencies). 7 outlines from
-              geoBoundaries (BPS, WFP and OCHA data, CC BY 3.0 IGO).</strong
+              >Land area of each regency (kabupaten and kota). Boundaries: BIG
+              data via the MIT-licensed ardian28/GeoJson-Indonesia-38-Provinsi
+              file, simplified for the map; area computed from the polygons, so
+              it can differ a little from official figures. Breaks are quintiles
+              over the 514 regencies drawn (all 514 have an outline; the 4
+              entries once counted as blank were border fragments, not
+              regencies). 7 outlines from geoBoundaries (BPS, WFP and OCHA data,
+              CC BY 3.0 IGO).</strong
             >
           </div>
         </div>
@@ -691,12 +763,14 @@
           </h3>
           <div class="legend">
             <strong style="width: 100%"
-              >Population of each regency (kabupaten and kota). Source: Kemendagri administrative
-              population (Kepmendagri 2025) in the MIT-licensed cahyadsn/wilayah file, matched to
-              the outlines by regency code. This is not the BPS mid-2025 estimate the province view
-              uses, so the two will not add up exactly. Breaks are quintiles over the 514 regencies
-              drawn (none blank: all 514 have an outline). Outlines for 7 of them: geoBoundaries, CC
-              BY 3.0 IGO.</strong
+              >Population of each regency (kabupaten and kota). Source:
+              Kemendagri administrative population (Kepmendagri 2025) in the
+              MIT-licensed cahyadsn/wilayah file, matched to the outlines by
+              regency code. This is not the BPS mid-2025 estimate the province
+              view uses, so the two will not add up exactly. Breaks are
+              quintiles over the 514 regencies drawn (none blank: all 514 have
+              an outline). Outlines for 7 of them: geoBoundaries, CC BY 3.0
+              IGO.</strong
             >
           </div>
         </div>
@@ -713,12 +787,13 @@
           </h3>
           <div class="legend">
             <strong style="width: 100%"
-              >Money of each regency (kabupaten and kota): BPS PDRB at current prices, billion
-              rupiah. 2025 from the 2021-2025 edition (released 2026); the 2020-2024 edition only
-              fills a gap. The province view uses PDRB 2025 too; BPS's province figure is not the
-              sum of its regencies, see the check section. Breaks are quintiles over the 514
-              regencies drawn (none blank: all 514 have an outline). Outlines for 7 of them:
-              geoBoundaries, CC BY 3.0 IGO.</strong
+              >Money of each regency (kabupaten and kota): BPS PDRB at current
+              prices, billion rupiah. 2025 from the 2021-2025 edition (released
+              2026); the 2020-2024 edition only fills a gap. The province view
+              uses PDRB 2025 too; BPS's province figure is not the sum of its
+              regencies, see the check section. Breaks are quintiles over the
+              514 regencies drawn (none blank: all 514 have an outline).
+              Outlines for 7 of them: geoBoundaries, CC BY 3.0 IGO.</strong
             >
           </div>
         </div>
@@ -735,13 +810,22 @@
           </h3>
           <div class="legend">
             <strong style="width: 100%">Money</strong
-            ><span><span class="sw" style="background: #fdf6dd"></span> &lt; Rp 90.5 T</span
-            ><span><span class="sw" style="background: #f7e39b"></span> Rp 90.5 T – Rp 204.3 T</span
             ><span
-              ><span class="sw" style="background: #eec54f"></span> Rp 204.3 T – Rp 328.6 T</span
+              ><span class="sw" style="background: #fdf6dd"></span> &lt; Rp 90.5
+              T</span
             ><span
-              ><span class="sw" style="background: #c9930b"></span> Rp 328.6 T – Rp 889.1 T</span
-            ><span><span class="sw" style="background: #7d5b06"></span> ≥ Rp 889.1 T</span>
+              ><span class="sw" style="background: #f7e39b"></span> Rp 90.5 T –
+              Rp 204.3 T</span
+            ><span
+              ><span class="sw" style="background: #eec54f"></span> Rp 204.3 T –
+              Rp 328.6 T</span
+            ><span
+              ><span class="sw" style="background: #c9930b"></span> Rp 328.6 T –
+              Rp 889.1 T</span
+            ><span
+              ><span class="sw" style="background: #7d5b06"></span> ≥ Rp 889.1
+              T</span
+            >
           </div>
         </div>
       </div>
@@ -806,7 +890,8 @@
       </h2>
       <p>
         The roadmap lives in the README so there is one copy:
-        <a href="https://github.com/irvan-putra/bendang#roadmap">Roadmap in the bendang README</a
+        <a href="https://github.com/irvan-putra/bendang#roadmap"
+          >Roadmap in the bendang README</a
         >.<span id="v2"></span>
       </p>
       <h2 id="references">
@@ -822,19 +907,28 @@
       </h2>
       <ul>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/how-the-game-plays/">Rules, code and tests</a> -
-          How a turn plays, the status strip, budget, fate, and the code and tests.
+          <a href="https://vanipy.com/kaji/bendang/how-the-game-plays/"
+            >Rules, code and tests</a
+          >
+          - How a turn plays, the status strip, budget, fate, and the code and
+          tests.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/fate-time-and-eras/">Eras and fate</a> - Era
-          names by realm, how time and fate work.
+          <a href="https://vanipy.com/kaji/bendang/fate-time-and-eras/"
+            >Eras and fate</a
+          >
+          - Era names by realm, how time and fate work.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/economy-resources/">Money, costs and yields</a>
+          <a href="https://vanipy.com/kaji/bendang/economy-resources/"
+            >Money, costs and yields</a
+          >
           - Budget, gates, treasury, costs and yields.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/cards-realms-events/">Card and realm rules</a>
+          <a href="https://vanipy.com/kaji/bendang/cards-realms-events/"
+            >Card and realm rules</a
+          >
           - What the cards do as built: realm lines, rivals, endings.
         </li>
         <li>
@@ -856,89 +950,113 @@
           - Regency and province figures, reconciliation and sources.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/map-views-interface/">Map views and interface</a>
+          <a href="https://vanipy.com/kaji/bendang/map-views-interface/"
+            >Map views and interface</a
+          >
           - Globe, 2D, 2.5D and 3D map views and the interface.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/world-map-plan/">World hex map</a> - The plan for
-          a playable world hex map and the stage C decisions.
+          <a href="https://vanipy.com/kaji/bendang/world-map-plan/"
+            >World hex map</a
+          >
+          - The plan for a playable world hex map and the stage C decisions.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/if-commercial/">If Bendang becomes commercial</a>
-          - Every data source, font and library, its licence, and what to replace if Bendang is
-          sold.
+          <a href="https://vanipy.com/kaji/bendang/if-commercial/"
+            >If Bendang becomes commercial</a
+          >
+          - Every data source, font and library, its licence, and what to
+          replace if Bendang is sold.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/balance-review/">Balance review</a> - Seeded-game
-          balance measurements of the Node core.
+          <a href="https://vanipy.com/kaji/bendang/balance-review/"
+            >Balance review</a
+          >
+          - Seeded-game balance measurements of the Node core.
         </li>
         <li>
           <a href="https://vanipy.com/kaji/bendang/rebalance-proposal/"
             >Rebalance proposal and decisions</a
           >
-          - Stage C Part 3 economy proposal, with Irvan's recorded decisions and walk tests.
+          - Stage C Part 3 economy proposal, with Irvan's recorded decisions and
+          walk tests.
         </li>
         <li>
           <a href="https://vanipy.com/kaji/bendang/world-tile-shares/"
             >World tile shares, all 26,290 tiles (data, picture, sources)</a
           >
-          - Land-cover shares for all 26,290 world tiles, polar picture, sources and credits.
+          - Land-cover shares for all 26,290 world tiles, polar picture, sources
+          and credits.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/rules-graph/">Rules graph prototype</a>
-          - A graph of reachable choices for one realm, with what was proven and what was only
-          searched.
+          <a href="https://vanipy.com/kaji/bendang/rules-graph/"
+            >Rules graph prototype</a
+          >
+          - A graph of reachable choices for one realm, with what was proven and
+          what was only searched.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/randomness-review/">Randomness review</a> - What
-          chance is left in the game and fixed replacements to choose from.
+          <a href="https://vanipy.com/kaji/bendang/randomness-review/"
+            >Randomness review</a
+          >
+          - What chance is left in the game and fixed replacements to choose
+          from.
         </li>
         <li>
           <a href="https://vanipy.com/kaji/bendang/districts-wonders/"
             >Districts and wonders review</a
           >
-          - Prices and effects Irvan chose for two districts and the wonder cards, and the walks of
-          them.
+          - Prices and effects Irvan chose for two districts and the wonder
+          cards, and the walks of them.
         </li>
         <li>
           <a href="https://vanipy.com/kaji/bendang/wonder-landmarks/"
             >Wonder landmarks and no limit</a
           >
-          - Real landmarks by game settlement with sources, and how no limit on wonders could work,
-          to choose from.
+          - Real landmarks by game settlement with sources, and how no limit on
+          wonders could work, to choose from.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/button-colors/">Button colours review</a>
-          - Colouring choice buttons by what they do (gain, invest, swap, cost, wait), with phone
-          screenshots, to choose from.
+          <a href="https://vanipy.com/kaji/bendang/button-colors/"
+            >Button colours review</a
+          >
+          - Colouring choice buttons by what they do (gain, invest, swap, cost,
+          wait), with phone screenshots, to choose from.
         </li>
         <li>
-          <a href="https://vanipy.com/bendang/phone-checks.html">Phone checks (live)</a> - Buttons
-          that open the game ready to look at: fixed map while scrolling, the Holdings abroad line,
-          the new-game notice.
+          <a href="https://vanipy.com/bendang/phone-checks.html"
+            >Phone checks (live)</a
+          >
+          - Buttons that open the game ready to look at: fixed map while
+          scrolling, the Holdings abroad line, the new-game notice.
         </li>
         <li>
           <a href="https://vanipy.com/kaji/bendang/far-settlement-names/"
             >Far settlement names review</a
           >
-          - Options for real names from Wikidata, OSM and Wikipedia, invented names for the rest,
-          and a name collision check.
+          - Options for real names from Wikidata, OSM and Wikipedia, invented
+          names for the rest, and a name collision check.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/far-settlement-rules/">Far settlements review</a>
-          - Open options for settling ice and water, ships, who holds a far tile, and conflict and
-          merging.
+          <a href="https://vanipy.com/kaji/bendang/far-settlement-rules/"
+            >Far settlements review</a
+          >
+          - Open options for settling ice and water, ships, who holds a far
+          tile, and conflict and merging.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/first-view-review/">Realm first view review</a>
-          - Options for a view of the realm shown after picking it and before the game starts.
+          <a href="https://vanipy.com/kaji/bendang/first-view-review/"
+            >Realm first view review</a
+          >
+          - Options for a view of the realm shown after picking it and before
+          the game starts.
         </li>
         <li>
           <a href="https://vanipy.com/kaji/bendang/first-view-srivijaya/"
             >Realm first view: Srivijaya</a
           >
-          - A first look prototype for one realm, with sourced research and three candidate peak
-          years.
+          - A first look prototype for one realm, with sourced research and
+          three candidate peak years.
         </li>
         <li>
           <a href="https://vanipy.com/kaji/bendang/settling-outside/"
@@ -950,27 +1068,42 @@
           <a href="https://vanipy.com/kaji/bendang/golden-border-money/"
             >Golden-border money shortage review</a
           >
-          - Measured fixes for choices that lock when money runs short, to choose from.
+          - Measured fixes for choices that lock when money runs short, to
+          choose from.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/rivals/">Rivals and fog of war</a> - Rival
-          realms, hollow rings and fog of war.
+          <a href="https://vanipy.com/kaji/bendang/rivals/"
+            >Rivals and fog of war</a
+          >
+          - Rival realms, hollow rings and fog of war.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/game-design/">How to design a game that flows</a>
-          - Research note on mechanics, loops and decisions that make a game flow.
+          <a href="https://vanipy.com/kaji/bendang/game-design/"
+            >How to design a game that flows</a
+          >
+          - Research note on mechanics, loops and decisions that make a game
+          flow.
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/usaciv/">usaciv: where bendang started</a> -
-          Notes on Karpathy's US strategy map build, where Bendang started.
-        </li>
-        <li><a href="https://github.com/irvan-putra/bendang/blob/main/README.md">README</a></li>
-        <li>
-          <a href="https://github.com/irvan-putra/bendang/blob/main/LICENSE">LICENSE</a> (code:
-          AGPL-3.0; data keeps its own licenses, listed below)
+          <a href="https://vanipy.com/kaji/bendang/usaciv/"
+            >usaciv: where bendang started</a
+          >
+          - Notes on Karpathy's US strategy map build, where Bendang started.
         </li>
         <li>
-          <a href="https://github.com/irvan-putra/bendang/blob/main/docs/realm-picker.png"
+          <a href="https://github.com/irvan-putra/bendang/blob/main/README.md"
+            >README</a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/irvan-putra/bendang/blob/main/LICENSE"
+            >LICENSE</a
+          >
+          (code: AGPL-3.0; data keeps its own licenses, listed below)
+        </li>
+        <li>
+          <a
+            href="https://github.com/irvan-putra/bendang/blob/main/docs/realm-picker.png"
             >Realm picker screenshot</a
           >
         </li>
@@ -980,8 +1113,8 @@
           >
         </li>
         <li>
-          <a href="https://vanipy.com/kaji/bendang/test-pages/">Test pages</a> - Every test and lab
-          page for Bendang in one place.
+          <a href="https://vanipy.com/kaji/bendang/test-pages/">Test pages</a> -
+          Every test and lab page for Bendang in one place.
         </li>
       </ul>
       <h2 id="credits">
@@ -997,79 +1130,97 @@
       </h2>
       <ul>
         <li>
-          Ore hexes in use since v1.3.137: 19 producer sites from USGS MRDS (US government data,
-          public domain). The fish rule uses no fish data, so no fish source is in use.
+          Ore hexes in use since v1.3.137: 19 producer sites from USGS MRDS (US
+          government data, public domain). The fish rule uses no fish data, so
+          no fish source is in use.
         </li>
         <li>
           Planned, not yet in use: river data from
-          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; OpenStreetMap
-          contributors, ODbL, for Sulawesi, Maluku and Nusa Tenggara. The derived river file will be
-          offered under ODbL. More on the
-          <a href="https://vanipy.com/kaji/bendang/if-commercial/">commercial page</a>.
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>,
+          &copy; OpenStreetMap contributors, ODbL, for Sulawesi, Maluku and Nusa
+          Tenggara. The derived river file will be offered under ODbL. More on
+          the
+          <a href="https://vanipy.com/kaji/bendang/if-commercial/"
+            >commercial page</a
+          >.
         </li>
         <li>
-          Antarctic and Arctic edge shares (data page; the game uses only the +1 money for the
-          station coast, no data file): SCAR Antarctic Digital Database, British Antarctic Survey,
-          CC BY 4.0 (rock outcrop v7.10, coastline v7.12), and Natural Earth land and glaciated
-          areas, public domain. See the
-          <a href="https://vanipy.com/kaji/bendang/world-tile-shares/">world tile shares page</a>.
+          Antarctic and Arctic edge shares (data page; the game uses only the +1
+          money for the station coast, no data file): SCAR Antarctic Digital
+          Database, British Antarctic Survey, CC BY 4.0 (rock outcrop v7.10,
+          coastline v7.12), and Natural Earth land and glaciated areas, public
+          domain. See the
+          <a href="https://vanipy.com/kaji/bendang/world-tile-shares/"
+            >world tile shares page</a
+          >.
         </li>
         <li>
-          Land cover: &copy; <a href="https://esa-worldcover.org/">ESA WorldCover project</a> 2021,
-          CC BY 4.0. Contains modified Copernicus Sentinel data (2021) processed by the ESA
-          WorldCover consortium. Sampled per hex.
+          Land cover: &copy;
+          <a href="https://esa-worldcover.org/">ESA WorldCover project</a> 2021,
+          CC BY 4.0. Contains modified Copernicus Sentinel data (2021) processed
+          by the ESA WorldCover consortium. Sampled per hex.
         </li>
         <li>
           Elevation:
           <a href="https://registry.opendata.aws/terrain-tiles/"
             >Mapzen terrain tiles on AWS Open Data</a
           >
-          (terrarium tiles, zoom 8). Global GMTED2010 and SRTM terrain data courtesy of the U.S.
-          Geological Survey; global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric
-          Administration. Used for the flat, hill and mountain classes and the 3D view.
+          (terrarium tiles, zoom 8). Global GMTED2010 and SRTM terrain data
+          courtesy of the U.S. Geological Survey; global ETOPO1 terrain data,
+          U.S. National Oceanic and Atmospheric Administration. Used for the
+          flat, hill and mountain classes and the 3D view.
         </li>
         <li>
           Rivers and the world outline:
-          <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain.
+          <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public
+          domain.
         </li>
         <li>
           Province and regency boundaries:
           <a href="https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi"
             >GeoJson-Indonesia-38-Provinsi</a
           >
-          (MIT), original source Badan Informasi Geospasial. Simplified for the map.
+          (MIT), original source Badan Informasi Geospasial. Simplified for the
+          map.
         </li>
         <li>
-          Outlines for 7 regencies (Sibolga, Tebing Tinggi, Padang Panjang, Bukittinggi, Kepulauan
-          Seribu, Magelang, Mojokerto):
-          <a href="https://www.geoboundaries.org/">geoBoundaries</a> gbOpen Indonesia level 2,
-          boundary year 2020 (data from BPS, WFP and OCHA), CC BY 3.0 IGO. Simplified for the map.
+          Outlines for 7 regencies (Sibolga, Tebing Tinggi, Padang Panjang,
+          Bukittinggi, Kepulauan Seribu, Magelang, Mojokerto):
+          <a href="https://www.geoboundaries.org/">geoBoundaries</a> gbOpen
+          Indonesia level 2, boundary year 2020 (data from BPS, WFP and OCHA),
+          CC BY 3.0 IGO. Simplified for the map.
         </li>
         <li>
           Regency area: Kemendagri figures via the MIT-licensed
-          <a href="https://github.com/cahyadsn/wilayah">cahyadsn/wilayah</a> file.
+          <a href="https://github.com/cahyadsn/wilayah">cahyadsn/wilayah</a>
+          file.
         </li>
         <li>
-          Province population, area, density and PDRB: figures published by BPS, read from
-          Wikipedia's province tables.
+          Province population, area, density and PDRB: figures published by BPS,
+          read from Wikipedia's province tables.
         </li>
         <li>
-          Province yield scores: Ministry of Agriculture (crops, 2023) and Databoks/BPS
-          (manufacturing jobs 2024, colleges 2024). Design settings, not measurements.
+          Province yield scores: Ministry of Agriculture (crops, 2023) and
+          Databoks/BPS (manufacturing jobs 2024, colleges 2024). Design
+          settings, not measurements.
         </li>
         <li>
-          Land and people patterns by era: HYDE 3.3 (Klein Goldewijk et al., Utrecht University,
-          2024), CC BY 4.0. Method paper: Klein Goldewijk et al. 2017, Earth System Science Data,
-          <a href="https://doi.org/10.5194/essd-9-927-2017">doi:10.5194/essd-9-927-2017</a>.
-          Modelled estimates, relative patterns only.
+          Land and people patterns by era: HYDE 3.3 (Klein Goldewijk et al.,
+          Utrecht University, 2024), CC BY 4.0. Method paper: Klein Goldewijk et
+          al. 2017, Earth System Science Data,
+          <a href="https://doi.org/10.5194/essd-9-927-2017"
+            >doi:10.5194/essd-9-927-2017</a
+          >. Modelled estimates, relative patterns only.
         </li>
         <li>
-          Era text: public histories (Wikipedia and the sources it cites), rewritten in our own
-          words. Wikipedia text is CC BY-SA.
+          Era text: public histories (Wikipedia and the sources it cites),
+          rewritten in our own words. Wikipedia text is CC BY-SA.
         </li>
         <li>
-          Licences for every source and what would change if Bendang became commercial:
-          <a href="https://vanipy.com/kaji/bendang/if-commercial/">If Bendang becomes commercial</a
+          Licences for every source and what would change if Bendang became
+          commercial:
+          <a href="https://vanipy.com/kaji/bendang/if-commercial/"
+            >If Bendang becomes commercial</a
           >.
         </li>
       </ul>
@@ -1093,37 +1244,57 @@
         var M = {
           "regency-rule-list":
             "https://vanipy.com/kaji/bendang/regency-province-data/#regency-rule-list",
-          "why-east": "https://vanipy.com/kaji/bendang/conquest-endings/#why-east",
-          "monsoon-sailing": "https://vanipy.com/kaji/bendang/conquest-endings/#monsoon-sailing",
-          interface: "https://vanipy.com/kaji/bendang/map-views-interface/#interface",
-          "details-page": "https://vanipy.com/kaji/bendang/how-the-game-plays/#m-code-tools",
-          "code-tools": "https://vanipy.com/kaji/bendang/how-the-game-plays/#code-tools",
+          "why-east":
+            "https://vanipy.com/kaji/bendang/conquest-endings/#why-east",
+          "monsoon-sailing":
+            "https://vanipy.com/kaji/bendang/conquest-endings/#monsoon-sailing",
+          interface:
+            "https://vanipy.com/kaji/bendang/map-views-interface/#interface",
+          "details-page":
+            "https://vanipy.com/kaji/bendang/how-the-game-plays/#m-code-tools",
+          "code-tools":
+            "https://vanipy.com/kaji/bendang/how-the-game-plays/#code-tools",
           sources:
             "https://vanipy.com/kaji/bendang/regency-province-data/#all-38-provinces-sources",
-          "all-provinces": "https://vanipy.com/kaji/bendang/regency-province-data/#all-provinces",
-          provtable: "https://vanipy.com/kaji/bendang/regency-province-data/#provtable",
-          ptnums: "https://vanipy.com/kaji/bendang/regency-province-data/#ptnums",
-          ptnames: "https://vanipy.com/kaji/bendang/regency-province-data/#ptnames",
+          "all-provinces":
+            "https://vanipy.com/kaji/bendang/regency-province-data/#all-provinces",
+          provtable:
+            "https://vanipy.com/kaji/bendang/regency-province-data/#provtable",
+          ptnums:
+            "https://vanipy.com/kaji/bendang/regency-province-data/#ptnums",
+          ptnames:
+            "https://vanipy.com/kaji/bendang/regency-province-data/#ptnames",
           "realm-successions":
             "https://vanipy.com/kaji/bendang/cards-realms-events/#realm-successions",
           arr: "https://vanipy.com/kaji/bendang/cards-realms-events/#arr",
-          "succ-review": "https://vanipy.com/kaji/bendang/cards-realms-events/#succ-review",
-          "succ-copy": "https://vanipy.com/kaji/bendang/cards-realms-events/#succ-copy",
-          "succ-copied": "https://vanipy.com/kaji/bendang/cards-realms-events/#succ-copied",
+          "succ-review":
+            "https://vanipy.com/kaji/bendang/cards-realms-events/#succ-review",
+          "succ-copy":
+            "https://vanipy.com/kaji/bendang/cards-realms-events/#succ-copy",
+          "succ-copied":
+            "https://vanipy.com/kaji/bendang/cards-realms-events/#succ-copied",
           "from-usaciv": "https://vanipy.com/kaji/bendang/usaciv/#from-usaciv",
           "game-rules": "https://vanipy.com/kaji/bendang/how-the-game-plays/",
-          "how-it-plays": "https://vanipy.com/kaji/bendang/how-the-game-plays/#how-it-plays",
-          "fate-time": "https://vanipy.com/kaji/bendang/fate-time-and-eras/#fate-time",
+          "how-it-plays":
+            "https://vanipy.com/kaji/bendang/how-the-game-plays/#how-it-plays",
+          "fate-time":
+            "https://vanipy.com/kaji/bendang/fate-time-and-eras/#fate-time",
           economy: "https://vanipy.com/kaji/bendang/economy-resources/#economy",
           cards: "https://vanipy.com/kaji/bendang/cards-realms-events/#cards",
-          "resistance-cards": "https://vanipy.com/kaji/bendang/conquest-endings/#resistance-cards",
-          expeditions: "https://vanipy.com/kaji/bendang/expeditions-voyages/#expeditions",
-          "map-views": "https://vanipy.com/kaji/bendang/map-views-interface/#map-views",
-          "regency-rules": "https://vanipy.com/kaji/bendang/regency-province-data/#regency-rules",
+          "resistance-cards":
+            "https://vanipy.com/kaji/bendang/conquest-endings/#resistance-cards",
+          expeditions:
+            "https://vanipy.com/kaji/bendang/expeditions-voyages/#expeditions",
+          "map-views":
+            "https://vanipy.com/kaji/bendang/map-views-interface/#map-views",
+          "regency-rules":
+            "https://vanipy.com/kaji/bendang/regency-province-data/#regency-rules",
           "province-yields":
             "https://vanipy.com/kaji/bendang/regency-province-data/#province-yields",
-          "data-overlap": "https://vanipy.com/kaji/bendang/regency-province-data/#data-overlap",
-          "regency-check": "https://vanipy.com/kaji/bendang/regency-province-data/#regency-check",
+          "data-overlap":
+            "https://vanipy.com/kaji/bendang/regency-province-data/#data-overlap",
+          "regency-check":
+            "https://vanipy.com/kaji/bendang/regency-province-data/#regency-check",
           regency: "https://vanipy.com/kaji/bendang/regency-province-data/",
         };
         var h = decodeURIComponent(location.hash.slice(1));
@@ -1135,7 +1306,8 @@
         const button = event.target.closest(".permalink");
         if (!button) return;
         const original = button.textContent;
-        const url = location.origin + location.pathname + "#" + button.dataset.section;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
         try {
           await navigator.clipboard.writeText(url);
           button.textContent = "Copied";

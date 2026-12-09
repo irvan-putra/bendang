@@ -32,7 +32,8 @@ function seaCrossingsBuild(W, maxGapKm) {
   }
   const CELL = 5,
     grid = new Map(),
-    key = (la, lo) => Math.floor((la + 90) / CELL) * 1000 + Math.floor((lo + 180) / CELL);
+    key = (la, lo) =>
+      Math.floor((la + 90) / CELL) * 1000 + Math.floor((lo + 180) / CELL);
   for (let i = 0; i < n; i++) {
     const k = key(W.lat[i], W.lon[i]);
     if (!grid.has(k)) grid.set(k, []);
@@ -64,9 +65,16 @@ function seaCrossingsBuild(W, maxGapKm) {
             cb = Math.max(comp[i], comp[j]),
             k = ca + "," + cb,
             o = best.get(k);
-          if (!o || gap < o.gap) best.set(k, { a: comp[i], b: comp[j], gap, d, i, j });
+          if (!o || gap < o.gap)
+            best.set(k, { a: comp[i], b: comp[j], gap, d, i, j });
         }
       }
   }
-  return { comp, size, hasInd, pairs: [...best.values()], perTrue: 6.25 / (12.5 / 2.875) };
+  return {
+    comp,
+    size,
+    hasInd,
+    pairs: [...best.values()],
+    perTrue: 6.25 / (12.5 / 2.875),
+  };
 }

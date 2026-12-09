@@ -43,7 +43,9 @@ function rivalList() {
     if (i === G.k) continue;
     const K2 = KINGDOMS[i];
     if (!rivalAlive(K2, G.t)) continue;
-    for (const nm of [K2.cap].concat((K2.cities || []).filter((n) => n !== K2.cap))) {
+    for (const nm of [K2.cap].concat(
+      (K2.cities || []).filter((n) => n !== K2.cap),
+    )) {
       const hx = nm === K2.cap ? K2.hex : (K2.sites || {})[nm];
       if (typeof hx !== "number" || !HEXES[hx] || seen.has(hx)) continue;
       if (G.t < rivalTownYear(K2, nm)) continue;
@@ -60,7 +62,10 @@ function rivalFactor(K2) {
   const h = RIVAL_HEIGHT[K2.name];
   if (h && G.t >= h[0] && G.t < h[1]) return RIVAL_HEIGHT_X;
   if (K2.end && K2.end.y - G.t < RIVAL_FADE_YEARS && K2.end.y > G.t)
-    return RIVAL_FADE_MIN + ((1 - RIVAL_FADE_MIN) * (K2.end.y - G.t)) / RIVAL_FADE_YEARS;
+    return (
+      RIVAL_FADE_MIN +
+      ((1 - RIVAL_FADE_MIN) * (K2.end.y - G.t)) / RIVAL_FADE_YEARS
+    );
   return 1;
 }
 // Documented conflict cards (playable realms only): Majapahit takes Bali in 1343, and the
@@ -79,7 +84,8 @@ REALM_CARDS.push(
       "before they land.",
     opts: [
       {
-        label: "Receive Majapahit's envoys and take its terms (+5 money, -2 happy)",
+        label:
+          "Receive Majapahit's envoys and take its terms (+5 money, -2 happy)",
         run: () => {
           G.gold += 5;
           G.happy = Math.max(0, G.happy - 2);
@@ -116,7 +122,8 @@ REALM_CARDS.push(
         },
       },
       {
-        label: "Trade there on agreed terms, without a garrison (+3 money, +1 happy)",
+        label:
+          "Trade there on agreed terms, without a garrison (+3 money, +1 happy)",
         run: () => {
           G.gold += 3;
           G.happy = Math.min(100, G.happy + 1);
@@ -144,7 +151,8 @@ REALM_CARDS.push(
         },
       },
       {
-        label: "Take Sumbawa's submission and let it keep its court (+2 money, +1 strength)",
+        label:
+          "Take Sumbawa's submission and let it keep its court (+2 money, +1 strength)",
         run: () => {
           G.gold += 2;
           G.str = Math.min(100, G.str + 1);
@@ -164,7 +172,8 @@ REALM_CARDS.push(
       "falls to the Dutch. The court must decide what the fleet does next.",
     opts: [
       {
-        label: "Burn the harbor and sail home with its stores (+5 money, -2 happy)",
+        label:
+          "Burn the harbor and sail home with its stores (+5 money, -2 happy)",
         run: () => {
           G.gold += 5;
           G.happy = Math.max(0, G.happy - 2);
@@ -172,7 +181,8 @@ REALM_CARDS.push(
         },
       },
       {
-        label: "Call the fleet back to guard the sea lanes (-2 money, +1 strength)",
+        label:
+          "Call the fleet back to guard the sea lanes (-2 money, +1 strength)",
         gate: { gold: 2 },
         run: () => {
           G.gold = Math.max(0, G.gold - 2);
@@ -222,7 +232,8 @@ REALM_CARDS.push(
       "Berkat into exile. The court must decide whom to turn to.",
     opts: [
       {
-        label: "Send to the Dutch for help against the fleet (-3 money, +2 strength)",
+        label:
+          "Send to the Dutch for help against the fleet (-3 money, +2 strength)",
         gate: { gold: 3 },
         run: () => {
           G.gold = Math.max(0, G.gold - 3);
@@ -259,7 +270,8 @@ REALM_CARDS.push(
         },
       },
       {
-        label: "Leave the towns to their own lords for tribute (+2 money, +1 happy)",
+        label:
+          "Leave the towns to their own lords for tribute (+2 money, +1 happy)",
         run: () => {
           G.gold += 2;
           G.happy = Math.min(100, G.happy + 1);
@@ -288,7 +300,8 @@ REALM_CARDS.push(
         },
       },
       {
-        label: "Send gifts to the Chola court to ease the strait trade (+1 happy)",
+        label:
+          "Send gifts to the Chola court to ease the strait trade (+1 happy)",
         run: () => {
           G.happy = Math.min(100, G.happy + 1);
           return "Gifts go to the Chola court (+1 happy).";
@@ -316,7 +329,8 @@ REALM_CARDS.push(
         },
       },
       {
-        label: "Send envoys to the Portuguese at Sunda Kelapa for a treaty (+1 happy)",
+        label:
+          "Send envoys to the Portuguese at Sunda Kelapa for a treaty (+1 happy)",
         run: () => {
           G.happy = Math.min(100, G.happy + 1);
           return "Envoys go to Sunda Kelapa (+1 happy).";
@@ -351,7 +365,8 @@ newsCard(
     "into 1629. The court must decide " +
     "what it means for the ships.",
   {
-    label: "Send an envoy to Batavia to learn the terms of trade (-2 money, +1 tech)",
+    label:
+      "Send an envoy to Batavia to learn the terms of trade (-2 money, +1 tech)",
     gate: { gold: 2 },
     run: () => {
       G.gold = Math.max(0, G.gold - 2);
@@ -375,7 +390,8 @@ newsCard(
     "siege to Portuguese Malacca from June to December and been turned back. The court must " +
     "decide how to read the straits.",
   {
-    label: "Send an envoy to Aceh's court to hear its plans (-2 money, +1 tech)",
+    label:
+      "Send an envoy to Aceh's court to hear its plans (-2 money, +1 tech)",
     gate: { gold: 2 },
     run: () => {
       G.gold = Math.max(0, G.gold - 2);
@@ -384,7 +400,8 @@ newsCard(
     },
   },
   {
-    label: "Trade quietly with both sides of the straits (+2 money, -1 strength)",
+    label:
+      "Trade quietly with both sides of the straits (+2 money, -1 strength)",
     run: () => {
       G.gold += 2;
       G.str = Math.max(0, G.str - 1);
@@ -403,7 +420,8 @@ REALM_CARDS.push({
     "toward Melayu. The court must decide how to receive it.",
   opts: [
     {
-      label: "Send gifts and envoys to meet the expedition (-3 money, +2 happy)",
+      label:
+        "Send gifts and envoys to meet the expedition (-3 money, +2 happy)",
       gate: { gold: 3 },
       run: () => {
         G.gold = Math.max(0, G.gold - 3);

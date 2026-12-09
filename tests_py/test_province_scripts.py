@@ -102,5 +102,7 @@ def test_province_reconcile(tmp_path):
     assert rows["Aceh"]["n"] == 2 and rows["Aceh"]["pop_sum"] == 400
     bb = rows["Bangka Belitung"]
     assert bb["gold_bps_jml"] == 8000 and bb["gold_bps_prov"] == 2000
-    assert rows["Jakarta"]["pop_kem"] is None and rows["Jakarta"]["gold_bps_jml"] is None
+    assert (
+        rows["Jakarta"]["pop_kem"] is None and rows["Jakarta"]["gold_bps_jml"] is None
+    )
     assert "Aceh" in out

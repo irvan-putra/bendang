@@ -111,7 +111,9 @@ function diploCost(dip, ch) {
 function costOpt(label, fn, x) {
   const t = "-" + x[1] + " " + COST_NAME[x[0]];
   return [
-    /\)$/.test(label) ? label.slice(0, -1) + ", " + t + ")" : label + " (" + t + ")",
+    /\)$/.test(label)
+      ? label.slice(0, -1) + ", " + t + ")"
+      : label + " (" + t + ")",
     () => {
       const m = G[x[0]];
       G[x[0]] = Math.max(0, m - x[1]);
@@ -138,7 +140,9 @@ function realmCard(K) {
       text: c.text,
       kind: c.kind || "economy",
       hist: 0,
-      opts: c.opts.map((o, i) => extraCost(c.id, i, o.label, () => o.run()).concat([o.gate])),
+      opts: c.opts.map((o, i) =>
+        extraCost(c.id, i, o.label, () => o.run()).concat([o.gate]),
+      ),
     },
   };
 }
@@ -152,9 +156,12 @@ function voyagePay(v) {
 // Each fires once, in its window, on the listed realm lines (or on all when "realms" is left out).
 const CAP_LINE = {
   Srivijaya:
-    "Srivijaya's heartland lay on the Musi river in South " + "Sumatra, far from the new capital.",
-  Medang: "Medang lay in central Java, on the island the move is meant to relieve.",
-  Pajajaran: "Pajajaran lay in West Java, close to Jakarta, the city the capital leaves.",
+    "Srivijaya's heartland lay on the Musi river in South " +
+    "Sumatra, far from the new capital.",
+  Medang:
+    "Medang lay in central Java, on the island the move is meant to relieve.",
+  Pajajaran:
+    "Pajajaran lay in West Java, close to Jakarta, the city the capital leaves.",
   Bali: "Bali lay east of Java.",
   Gowa:
     "Gowa lay in South Sulawesi, across the Makassar Strait, " +
@@ -182,12 +189,15 @@ function introPick(m, gold, tech, happy, food, lead) {
   G.happy = Math.max(0, Math.min(100, G.happy + happy));
   G.food = Math.max(0, G.food + food);
   const parts = [];
-  for (const [k, n] of METERS) if (m[k]) parts.push((m[k] > 0 ? "+" : "") + m[k] + " " + n);
+  for (const [k, n] of METERS)
+    if (m[k]) parts.push((m[k] > 0 ? "+" : "") + m[k] + " " + n);
   if (gold) parts.push((gold > 0 ? "+" : "") + gold + " money");
   if (tech) parts.push((tech > 0 ? "+" : "") + tech + " tech");
   if (happy) parts.push((happy > 0 ? "+" : "") + happy + " happy");
   if (food) parts.push((food > 0 ? "+" : "") + food + " food");
-  return lead + " (" + parts.join(", ") + "). A fictional story, not real history.";
+  return (
+    lead + " (" + parts.join(", ") + "). A fictional story, not real history."
+  );
 }
 /** @type {any[]} */
 const MODERN_CARDS = [
@@ -335,21 +345,46 @@ const MODERN_CARDS = [
     opts: [
       {
         label: "Fill the Harbors (+2 money, -1 tech)",
-        run: () => introPick({ mH: 2 }, 2, -1, 0, 0, "The ships and the trade come first"),
+        run: () =>
+          introPick(
+            { mH: 2 },
+            2,
+            -1,
+            0,
+            0,
+            "The ships and the trade come first",
+          ),
       },
       {
         label: "Reach for the Orbit (+2 tech, -2 money)",
         gate: { gold: 2 },
-        run: () => introPick({ mO: 2 }, -2, 2, 0, 0, "The schools and the sky come first"),
+        run: () =>
+          introPick(
+            { mO: 2 },
+            -2,
+            2,
+            0,
+            0,
+            "The schools and the sky come first",
+          ),
       },
       {
         label: "Stock the Depots (-2 money, -1 happy)",
         gate: { gold: 2 },
-        run: () => introPick({ mD: 2 }, -2, 0, -1, 0, "The stores are filled against the ledger"),
+        run: () =>
+          introPick(
+            { mD: 2 },
+            -2,
+            0,
+            -1,
+            0,
+            "The stores are filled against the ledger",
+          ),
       },
       {
         label: "Keep to the villages (+2 happy, +2 food)",
-        run: () => introPick({}, 0, 0, 2, 2, "The villages come first; no meter moves"),
+        run: () =>
+          introPick({}, 0, 0, 2, 2, "The villages come first; no meter moves"),
       },
     ],
   },
@@ -360,7 +395,8 @@ const MODERN_CARDS = [
     y: 2024.0,
     w: 300,
     text: () =>
-      "The documented record ends here. What follows is a fictional story, not real " + "history.",
+      "The documented record ends here. What follows is a fictional story, not real " +
+      "history.",
     opts: [
       {
         label: "Step into the story",
@@ -716,7 +752,9 @@ const MODERN_CARDS = [
     realms: ["Raja Ampat"],
     y: 2023.7,
     w: 3.0,
-    text: "2023: UNESCO names Raja Ampat a Global Geopark, for its " + "reefs and karst islands.",
+    text:
+      "2023: UNESCO names Raja Ampat a Global Geopark, for its " +
+      "reefs and karst islands.",
     opts: [
       {
         label: "Protect the reefs and karst (-4 production)",
@@ -826,7 +864,9 @@ const MODERN_CARDS = [
     realms: ["Pasai"],
     y: 2000.0,
     w: 3.0,
-    text: "Today the tomb of Sultan Malikussaleh, the realm's founder, " + "stands in Aceh Utara.",
+    text:
+      "Today the tomb of Sultan Malikussaleh, the realm's founder, " +
+      "stands in Aceh Utara.",
     opts: [
       {
         label: "Tend the tomb (-2 production)",
@@ -861,7 +901,9 @@ const MODERN_CARDS = [
     realms: ["Pajajaran"],
     y: 2000.0,
     w: 3.0,
-    text: "Today the Batutulis inscription of 1533 stands in Bogor, on " + "the old Pakuan site.",
+    text:
+      "Today the Batutulis inscription of 1533 stands in Bogor, on " +
+      "the old Pakuan site.",
     opts: [
       {
         label: "Guard the stone (-2 production)",
@@ -1038,7 +1080,8 @@ const MODERN_CARDS = [
           G.gold += 6;
           G.happy = Math.max(0, G.happy - 3);
           return (
-            "The government stays in Jakarta under guard: -4 production, " + "+6 money, -3 happy."
+            "The government stays in Jakarta under guard: -4 production, " +
+            "+6 money, -3 happy."
           );
         },
       },
@@ -1124,40 +1167,62 @@ function termOpts() {
   const o = [
     {
       label: "Fill the Harbors (+2 Harbors, +2 money, -1 tech)",
-      run: () => introPick({ mH: 2 }, 2, -1, 0, 0, "The ships and the trade come first"),
+      run: () =>
+        introPick({ mH: 2 }, 2, -1, 0, 0, "The ships and the trade come first"),
     },
     {
       label: "Reach for the Orbit (+2 Orbit, +2 tech, -2 money)",
       gate: { gold: 2 },
-      run: () => introPick({ mO: 2 }, -2, 2, 0, 0, "The schools and the sky come first"),
+      run: () =>
+        introPick({ mO: 2 }, -2, 2, 0, 0, "The schools and the sky come first"),
     },
     {
       label: "Stock the Depots (+2 Depots, -2 money, -1 happy)",
       gate: { gold: 2 },
-      run: () => introPick({ mD: 2 }, -2, 0, -1, 0, "The stores are filled against the ledger"),
+      run: () =>
+        introPick(
+          { mD: 2 },
+          -2,
+          0,
+          -1,
+          0,
+          "The stores are filled against the ledger",
+        ),
     },
     {
       label: "Keep to the villages (+2 happy, +2 food)",
-      run: () => introPick({}, 0, 0, 2, 2, "The villages come first; no meter moves"),
+      run: () =>
+        introPick({}, 0, 0, 2, 2, "The villages come first; no meter moves"),
     },
   ];
   if ((G.mD || 0) >= 3)
     o.push({
-      label: "Open the stores to the villages (-1 Depots, +1 happy, " + "-2 money)",
+      label:
+        "Open the stores to the villages (-1 Depots, +1 happy, " + "-2 money)",
       gate: { gold: 2 },
-      run: () => introPick({ mD: -1 }, -2, 0, 1, 0, "The stores open to the villages"),
+      run: () =>
+        introPick({ mD: -1 }, -2, 0, 1, 0, "The stores open to the villages"),
     });
   if ((G.fear || 0) >= 5)
     o.push({
       label: "Keep a share back for the barracks (+3 Depots, " + "-3 money)",
       gate: { gold: 3 },
-      run: () => introPick({ mD: 3 }, -3, 0, 0, 0, "A share is kept back for the barracks"),
+      run: () =>
+        introPick(
+          { mD: 3 },
+          -3,
+          0,
+          0,
+          0,
+          "A share is kept back for the barracks",
+        ),
     });
   if ((G.greed || 0) >= 5)
     o.push({
       label: "Fund the space launch yards (+3 Orbit, -3 money)",
       gate: { gold: 3 },
-      run: () => introPick({ mO: 3 }, -3, 0, 0, 0, "The space launch yards are funded"),
+      run: () =>
+        introPick({ mO: 3 }, -3, 0, 0, 0, "The space launch yards are funded"),
     });
   return o;
 }
@@ -1166,8 +1231,17 @@ const FIC_CRISES = [
     text: "A storm season closes the strait ports for weeks. The ships wait.",
     opts: [
       {
-        label: "Open the reserve stores to the waiting crews (-2 food, +1 Harbors)",
-        run: () => introPick({ mH: 1 }, 0, 0, 0, -2, "The reserve stores feed the waiting crews"),
+        label:
+          "Open the reserve stores to the waiting crews (-2 food, +1 Harbors)",
+        run: () =>
+          introPick(
+            { mH: 1 },
+            0,
+            0,
+            0,
+            -2,
+            "The reserve stores feed the waiting crews",
+          ),
       },
       {
         label: "Let the ships wait it out (-2 money)",
@@ -1183,7 +1257,9 @@ const FIC_CRISES = [
         label: "Build the new labs (-2 money, +1 Orbit)",
         gate: {
           fn: () =>
-            gD() >= 6 ? "Not available: Depots 6 or more" : gateReason([0, 0, { gold: 2 }]),
+            gD() >= 6
+              ? "Not available: Depots 6 or more"
+              : gateReason([0, 0, { gold: 2 }]),
         },
         run: () => introPick({ mO: 1 }, -2, 0, 0, 0, "The new labs open"),
       },
@@ -1203,7 +1279,8 @@ const FIC_CRISES = [
       },
       {
         label: "Open them to the villages (+2 food, -1 Depots)",
-        run: () => introPick({ mD: -1 }, 0, 0, 0, 2, "The depots open to the villages"),
+        run: () =>
+          introPick({ mD: -1 }, 0, 0, 0, 2, "The depots open to the villages"),
       },
     ],
   },
@@ -1232,7 +1309,11 @@ for (let y = 2030, n = 0; y <= 2090; y += 10, n++) {
     w: 10,
     cond: () => G.fic,
     text: () => ficYear(y) + " " + c.text + FIC_END,
-    opts: c.opts.map((o) => ({ label: o.label, gate: o.gate, run: () => o.run() })),
+    opts: c.opts.map((o) => ({
+      label: o.label,
+      gate: o.gate,
+      run: () => o.run(),
+    })),
   });
 }
 // Biak (fictional project): three linked cards. The next one needs the last one funded or
@@ -1267,14 +1348,28 @@ MODERN_CARDS.push(
         gate: { gold: 3 },
         run: () => {
           biakDone(1);
-          return introPick({ mO: 2 }, -3, 0, 0, 0, "The equatorial yard is funded");
+          return introPick(
+            { mO: 2 },
+            -3,
+            0,
+            0,
+            0,
+            "The equatorial yard is funded",
+          );
         },
       },
       {
         label: "Keep the funds for the ministries (+2 money, -1 tech)",
         run: () => {
           biakDone(-1);
-          return introPick({}, 2, -1, 0, 0, "The funds stay with the ministries");
+          return introPick(
+            {},
+            2,
+            -1,
+            0,
+            0,
+            "The funds stay with the ministries",
+          );
         },
       },
     ],
@@ -1296,14 +1391,28 @@ MODERN_CARDS.push(
         gate: { gold: 2 },
         run: () => {
           biakDone(2);
-          return introPick({ mO: 1 }, -2, 0, 2, 0, "The yard is shared with the island");
+          return introPick(
+            { mO: 1 },
+            -2,
+            0,
+            2,
+            0,
+            "The yard is shared with the island",
+          );
         },
       },
       {
         label: "Keep the yard to the capital (+2 Orbit, -2 happy)",
         run: () => {
           biakDone(2);
-          return introPick({ mO: 2 }, 0, 0, -2, 0, "The yard stays with the capital");
+          return introPick(
+            { mO: 2 },
+            0,
+            0,
+            -2,
+            0,
+            "The yard stays with the capital",
+          );
         },
       },
     ],
@@ -1332,7 +1441,14 @@ MODERN_CARDS.push(
         label: "Hold the ship at the pad (+2 tech, -1 Orbit)",
         run: () => {
           biakDone(3);
-          return introPick({ mO: -1 }, 0, 2, 0, 0, "The ship is held at the pad");
+          return introPick(
+            { mO: -1 },
+            0,
+            2,
+            0,
+            0,
+            "The ship is held at the pad",
+          );
         },
       },
     ],
@@ -1376,8 +1492,10 @@ function endGate(rules) {
     fn: () => {
       for (const [name, get, min, max] of rules) {
         const v = get();
-        if (min !== undefined && v < min) return "Not available: " + name + " below " + min;
-        if (max !== undefined && v > max) return "Not available: " + name + " above " + max;
+        if (min !== undefined && v < min)
+          return "Not available: " + name + " below " + min;
+        if (max !== undefined && v > max)
+          return "Not available: " + name + " above " + max;
       }
       return null;
     },
@@ -1401,7 +1519,12 @@ const END_GATES = {
     ["Fear", gF, 5],
     ["Ledger", gM, 5],
   ]),
-  space: endGate([["Orbit", gO, 8], ["Depots", gD, undefined, 2], ["Greed", gG, 5], ...FLOOR]),
+  space: endGate([
+    ["Orbit", gO, 8],
+    ["Depots", gD, undefined, 2],
+    ["Greed", gG, 5],
+    ...FLOOR,
+  ]),
   terms: endGate([["Harbors", gH, 6], ["Ledger", gM, 3], ...FLOOR]),
   sea: endGate([["Harbors", gH, 4], ...FLOOR]),
   garden: endGate([
@@ -1446,8 +1569,13 @@ function finishEnding(k, extra) {
   return (extra || "") + ENDING_TXT[k] + FIC_END + " The long game ends here.";
 }
 function endingOpts() {
-  const any = ["invade", "space", "terms", "sea", "garden", "arch"].some(endingOpen);
-  if (!any) return [{ label: "Let the long game fade", run: () => finishEnding("fade") }];
+  const any = ["invade", "space", "terms", "sea", "garden", "arch"].some(
+    endingOpen,
+  );
+  if (!any)
+    return [
+      { label: "Let the long game fade", run: () => finishEnding("fade") },
+    ];
   return [
     {
       label: "Let the Reserve move",
@@ -1457,11 +1585,31 @@ function endingOpts() {
         return "The depots wait for a word." + FIC_END;
       },
     },
-    { label: "Light the engines", gate: END_GATES.space, run: () => finishEnding("space") },
-    { label: "Settle the terms", gate: END_GATES.terms, run: () => finishEnding("terms") },
-    { label: "Keep the crossroads open", gate: END_GATES.sea, run: () => finishEnding("sea") },
-    { label: "Tend the garden", gate: END_GATES.garden, run: () => finishEnding("garden") },
-    { label: "One archipelago", gate: END_GATES.arch, run: () => finishEnding("arch") },
+    {
+      label: "Light the engines",
+      gate: END_GATES.space,
+      run: () => finishEnding("space"),
+    },
+    {
+      label: "Settle the terms",
+      gate: END_GATES.terms,
+      run: () => finishEnding("terms"),
+    },
+    {
+      label: "Keep the crossroads open",
+      gate: END_GATES.sea,
+      run: () => finishEnding("sea"),
+    },
+    {
+      label: "Tend the garden",
+      gate: END_GATES.garden,
+      run: () => finishEnding("garden"),
+    },
+    {
+      label: "One archipelago",
+      gate: END_GATES.arch,
+      run: () => finishEnding("arch"),
+    },
   ];
 }
 MODERN_CARDS.push(
@@ -1472,7 +1620,11 @@ MODERN_CARDS.push(
     w: 200,
     cond: () => G.fic && G.endStage !== "invade",
     text: () =>
-      ficYear(2100) + " The long game ends. " + endStats() + " Choose how it ends." + FIC_END,
+      ficYear(2100) +
+      " The long game ends. " +
+      endStats() +
+      " Choose how it ends." +
+      FIC_END,
     opts: endingOpts,
   },
   {
@@ -1483,12 +1635,17 @@ MODERN_CARDS.push(
     cond: () => G.fic && G.endStage === "invade",
     text: () => FIC_END.trim() + " " + ENDING_TXT.invade,
     opts: () => [
-      { label: "Open the depots", run: () => finishEnding("invade", "The depots open. ") },
+      {
+        label: "Open the depots",
+        run: () => finishEnding("invade", "The depots open. "),
+      },
       {
         label: "Close the ledger",
         run: () => {
           G.endStage = null;
-          G.dipDone = (G.dipDone || []).filter((x) => x !== "end2100" && x !== "endInvade");
+          G.dipDone = (G.dipDone || []).filter(
+            (x) => x !== "end2100" && x !== "endInvade",
+          );
           return "The ledger stays closed for now." + FIC_END;
         },
       },
@@ -1520,7 +1677,9 @@ function modernCard(jt0) {
       text: typeof c.text === "function" ? c.text(K) : c.text,
       kind: "diplomacy",
       hist: 0,
-      opts: ol.map((o, i) => extraCost(c.id, i, o.label, () => o.run(K)).concat([o.gate])),
+      opts: ol.map((o, i) =>
+        extraCost(c.id, i, o.label, () => o.run(K)).concat([o.gate]),
+      ),
     },
   };
 }

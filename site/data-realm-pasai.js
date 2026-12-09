@@ -9,14 +9,17 @@ KINGDOMS.push({
   lab: [-4.4, 0.6],
   end: {
     y: 1524,
-    text: "1524: Aceh takes Pasai; the first sultanate's port passes " + "under Acehnese rule.",
+    text:
+      "1524: Aceh takes Pasai; the first sultanate's port passes " +
+      "under Acehnese rule.",
   },
   succ: [
     {
       y: 1524,
       name: "Aceh",
       text:
-        "The line of rulers carries on under Aceh, the rising power " + "of the northern strait.",
+        "The line of rulers carries on under Aceh, the rising power " +
+        "of the northern strait.",
     },
   ],
   notes: [
@@ -47,15 +50,23 @@ KINGDOMS.push({
       "~1345: Ibn Battuta visits Samudra under Sultan al-Malik " +
         "az-Zahir and describes its court, scholars and ships.",
     ],
-    [dateT(1950, 1, 1), "1 Jan 1950: Aceh is set up as a province of the Republic."],
-    [dateT(1999, 12, 31), "1999: Act 44 of 1999, an Act of Parliament, gives Aceh special status."],
+    [
+      dateT(1950, 1, 1),
+      "1 Jan 1950: Aceh is set up as a province of the Republic.",
+    ],
+    [
+      dateT(1999, 12, 31),
+      "1999: Act 44 of 1999, an Act of Parliament, gives Aceh special status.",
+    ],
     [
       dateT(2001, 12, 31),
-      "2001: Act 18 of 2001, an Act of Parliament, gives Aceh " + "special autonomy.",
+      "2001: Act 18 of 2001, an Act of Parliament, gives Aceh " +
+        "special autonomy.",
     ],
     [
       dateT(2006, 12, 31),
-      "2006: Act 11 of 2006, an Act of Parliament, sets out the " + "Governing of Aceh.",
+      "2006: Act 11 of 2006, an Act of Parliament, sets out the " +
+        "Governing of Aceh.",
     ],
   ],
   note:

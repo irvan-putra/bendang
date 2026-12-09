@@ -31,8 +31,20 @@ KINGDOMS.push({
         "Kartanegara, the new Kutai nearer the river's mouth.",
     },
   ],
-  notes: [[dateT(2024, 8, 1), "2024: the new capital's zone opens to the government."]],
-  cities: ["Muara Kaman", "Kutai Lama", "Pemarangan", "Samarenda", "Tepian Pandan", "Muara Badak"],
+  notes: [
+    [
+      dateT(2024, 8, 1),
+      "2024: the new capital's zone opens to the government.",
+    ],
+  ],
+  cities: [
+    "Muara Kaman",
+    "Kutai Lama",
+    "Pemarangan",
+    "Samarenda",
+    "Tepian Pandan",
+    "Muara Badak",
+  ],
   sites: {
     "Muara Kaman": 2566,
     "Kutai Lama": 2658,

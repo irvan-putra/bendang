@@ -5,12 +5,15 @@
 // and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
 (function () {
   const mapEl = document.getElementById("map");
-  if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined") return;
+  if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined")
+    return;
   const R = HEXR,
     N = HEXES.length;
   const ZK = 1.6; // height per 1000 m, in hex radii units of the board
   const hz = (i) =>
-    TERRAIN.charCodeAt(i) - 97 === 10 ? 0.12 : 0.3 + (Math.max(0, ELEV[i]) / 1000) * ZK;
+    TERRAIN.charCodeAt(i) - 97 === 10
+      ? 0.12
+      : 0.3 + (Math.max(0, ELEV[i]) / 1000) * ZK;
   const cv = document.createElement("canvas");
   cv.style.cssText =
     "position:absolute;left:0;top:0;width:100%;height:100%;display:none;" +
@@ -60,11 +63,17 @@
       .querySelector("path")
       .setAttribute(
         "d",
-        "M9," + (7 - h).toFixed(1) + "L16.5,7L9," + (7 + h).toFixed(1) + "L1.5,7Z",
+        "M9," +
+          (7 - h).toFixed(1) +
+          "L16.5,7L9," +
+          (7 + h).toFixed(1) +
+          "L1.5,7Z",
       );
-    glyph.querySelector("span").textContent = { "2d": "2D", "25d": "2.5D", "3d": "3D" }[
-      nearest(S.tilt)
-    ];
+    glyph.querySelector("span").textContent = {
+      "2d": "2D",
+      "25d": "2.5D",
+      "3d": "3D",
+    }[nearest(S.tilt)];
     glyph.style.display = live() && glyphOn ? "flex" : "none";
   }
   function showCanvas(on) {
@@ -200,7 +209,8 @@
   function focusPts() {
     const a = [];
     if (typeof G !== "undefined" && G && G.on && G.cities)
-      for (const c of G.cities) if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
+      for (const c of G.cities)
+        if (c.hex != null && HEXES[c.hex]) a.push(HEXES[c.hex]);
     return a;
   }
   function focusStart() {
@@ -235,7 +245,8 @@
     }
   }
   const hexV = [];
-  for (let k = 0; k < 6; k++) hexV.push([Math.cos((k * Math.PI) / 3), Math.sin((k * Math.PI) / 3)]);
+  for (let k = 0; k < 6; k++)
+    hexV.push([Math.cos((k * Math.PI) / 3), Math.sin((k * Math.PI) / 3)]);
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
     const r = Math.min(255, Math.round((n >> 16) * f)),
@@ -249,7 +260,9 @@
   function buildGrid() {
     grid = new Map();
     for (let i = 0; i < N; i++) {
-      const k = Math.floor(HEXES[i][0] / CELL) * 100000 + Math.floor(HEXES[i][1] / CELL);
+      const k =
+        Math.floor(HEXES[i][0] / CELL) * 100000 +
+        Math.floor(HEXES[i][1] / CELL);
       const a = grid.get(k);
       if (a) a.push(i);
       else grid.set(k, [i]);
@@ -286,7 +299,8 @@
   const ez = () => (S.zoom * 5100) / S.span; // zoom relative to the world frame
   let lock = false,
     locked = false; // lock: a morph or beat is running; locked: input is off
-  const isGlobe = () => mode !== "2d" && live() && !!G.fic && (lock ? wasGlobe : ez() < GZ);
+  const isGlobe = () =>
+    mode !== "2d" && live() && !!G.fic && (lock ? wasGlobe : ez() < GZ);
   let wasGlobe = false,
     mt = 0;
   // the morph between globe (0) and flat world (1): the camera rises to top-down, the globe
@@ -313,7 +327,8 @@
       t0 = performance.now(),
       ms = S.morphMs || 2400;
     // land on the longitude the globe was looking at (180 W to 540 E is drawn, so 0 to 360)
-    if (target === 1) WORLD_VIEW.cx = WLON[1] + WLON[0] * (((S.glon % 360) + 360) % 360);
+    if (target === 1)
+      WORLD_VIEW.cx = WLON[1] + WLON[0] * (((S.glon % 360) + 360) % 360);
     const v0 = {
       cx: S.cx,
       cy: S.cy,
@@ -445,7 +460,9 @@
       const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
       const A = p(a),
         B = p(b);
-      return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")";
+      return (
+        "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"
+      );
     };
     const gr = Math.min(W * 0.92 * ez(), W * 0.55),
       r = gr,
@@ -469,7 +486,10 @@
     // and the flat map takes over.
     const eA = ss((e - 0.15) / 0.35);
     // Dive zoom: matches the disc's scale to the flat landing view (px per radian).
-    const EZF = ((W / WORLD_VIEW.span) * WORLD_VIEW.zoom * WLON[0]) / D2R / (r / (Math.PI / 2)),
+    const EZF =
+        ((W / WORLD_VIEW.span) * WORLD_VIEW.zoom * WLON[0]) /
+        D2R /
+        (r / (Math.PI / 2)),
       Z = 1 + (EZF - 1) * ss((e - 0.55) / 0.3),
       eF = ss((e - 0.86) / 0.14);
     // Last stretch: the flat map's own polygons fade in over the dived disc at the landing view
@@ -482,7 +502,10 @@
       const q = worldProj(...ll2xy(lo, la)),
         dx = q[0] - WORLD_VIEW.cx,
         dy = q[1] - WORLD_VIEW.cy;
-      return [W / 2 + dx * fSc, H * 0.55 + dy * fSt * fSc - 0.3 * R * fCt * fSc * 0.55];
+      return [
+        W / 2 + dx * fSc,
+        H * 0.55 + dy * fSt * fSc - 0.3 * R * fCt * fSc * 0.55,
+      ];
     };
     // True tilt on the ball (his pick B from the Kaji 3D-globe review, approved 6 Dec 2026,
     // default on since v1.3.35; set window.BENDANG_TILTBALL = false to switch it off): the
@@ -529,7 +552,9 @@
         cp = Math.cos(p),
         sp = Math.sin(p);
       const dA = Math.min(
-          Math.acos(Math.max(-1, Math.min(1, sp0 * sp + cp0 * cp * Math.cos(dl)))),
+          Math.acos(
+            Math.max(-1, Math.min(1, sp0 * sp + cp0 * cp * Math.cos(dl))),
+          ),
           Math.PI * 0.98,
         ),
         bA = Math.atan2(cp * Math.sin(dl), cp0 * sp - sp0 * cp * Math.cos(dl)),
@@ -609,7 +634,9 @@
       // world-edge radius on the disc: the antipode ring at the current unroll
       const dE = Math.PI * 0.98,
         rOut = r * (Math.sin(dE) * (1 - eA) + (dE / (Math.PI / 2)) * eA) * Z;
-      for (const wp of /** @type {any[]} */ (e > 0 ? WORLD.concat(WORLD2) : WORLD)) {
+      for (const wp of /** @type {any[]} */ (
+        e > 0 ? WORLD.concat(WORLD2) : WORLD
+      )) {
         const n = wp.length / 2,
           GS = [],
           LLS = [];
@@ -637,10 +664,14 @@
                 const db = ll[1] - pl[1],
                   ce =
                     Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
-                    Math.cos(pl[1] * D2R) * Math.cos(ll[1] * D2R) * Math.cos(dl * D2R),
+                    Math.cos(pl[1] * D2R) *
+                      Math.cos(ll[1] * D2R) *
+                      Math.cos(dl * D2R),
                   steps = Math.max(
                     1,
-                    Math.ceil(Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R)),
+                    Math.ceil(
+                      Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R),
+                    ),
                   );
                 for (let m = 1; m < steps; m++)
                   dd.push([pl[0] + (dl * m) / steps, pl[1] + (db * m) / steps]);
@@ -675,7 +706,8 @@
             const k2 = (k + 1) % n;
             datA += (wp[2 * k] - wp[2 * k2]) * (wp[2 * k + 1] + wp[2 * k2 + 1]);
           }
-          const anti = datA > 0 !== mapA > 0 && Math.abs(mapA) > rOut * rOut * 0.25;
+          const anti =
+            datA > 0 !== mapA > 0 && Math.abs(mapA) > rOut * rOut * 0.25;
           if (eF > 0) ctx.globalAlpha = 1 - eF;
           if (!anti) {
             ctx.fill(dPath);
@@ -706,7 +738,9 @@
         // resting globe: keep only the near side. The edge crossing the horizon is cut at the
         // rim and the
         // rim is followed from where the land leaves the near side to where it comes back.
-        let s0 = GS.findIndex((g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0);
+        let s0 = GS.findIndex(
+          (g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0,
+        );
         if (s0 < 0) {
           if (GS[0][2] > 0) s0 = 0;
           else continue;
@@ -728,7 +762,10 @@
           while (da < -Math.PI) da += 2 * Math.PI;
           const nn = Math.ceil(Math.abs(da) / 0.15);
           for (let m = 1; m < nn; m++)
-            out(cx0 + r * Math.cos(a0 + (da * m) / nn), cy0 + r * Math.sin(a0 + (da * m) / nn));
+            out(
+              cx0 + r * Math.cos(a0 + (da * m) / nn),
+              cy0 + r * Math.sin(a0 + (da * m) / nn),
+            );
           exitP = null;
         };
         const cross = (a, b) => {
@@ -766,7 +803,9 @@
         g = sph(ll[0], ll[1]);
       if (g[2] <= 0.02 && e < 0.5) continue;
       ctx.fillStyle =
-        fogOn && G.fog.charAt(i) === "0" ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
+        fogOn && G.fog.charAt(i) === "0"
+          ? "#8f9895"
+          : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       if (e <= 0) {
         ctx.globalAlpha = 1;
         ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz);
@@ -882,7 +921,9 @@
       )) {
         for (let k = 0; k < wp.length; k += 2) {
           const wq =
-            typeof worldProj === "function" ? worldProj(wp[k], wp[k + 1]) : [wp[k], wp[k + 1]];
+            typeof worldProj === "function"
+              ? worldProj(wp[k], wp[k + 1])
+              : [wp[k], wp[k + 1]];
           const p = px(wq[0], wq[1]),
             qx = W / 2 + S.ox + p[0] * sc,
             qy = H * 0.55 + S.oy + p[1] * st * sc - 0.3 * R * ct * sc * 0.55;
@@ -933,7 +974,9 @@
         const wy = nx * sy + ny * cy,
           wx = nx * cy - ny * sy;
         if (wy <= 0.01) continue;
-        const f = 0.62 + 0.38 * Math.max(0, (wx * light[0] + wy * light[1]) / 1.7 + 0.5);
+        const f =
+          0.62 +
+          0.38 * Math.max(0, (wx * light[0] + wy * light[1]) / 1.7 + 0.5);
         const p0 = top[k],
           p1 = top[(k + 1) % 6];
         ctx.beginPath();
@@ -964,9 +1007,13 @@
     };
     const prj = (x, y, z) => {
       const p = px(x, y);
-      return [W / 2 + S.ox + p[0] * sc, H * 0.55 + S.oy + p[1] * st * sc - z * R * ct * sc * 0.55];
+      return [
+        W / 2 + S.ox + p[0] * sc,
+        H * 0.55 + S.oy + p[1] * st * sc - z * R * ct * sc * 0.55,
+      ];
     };
-    const onScr = (q) => q[0] > -30 && q[0] < W + 30 && q[1] > -60 && q[1] < H + 60;
+    const onScr = (q) =>
+      q[0] > -30 && q[0] < W + 30 && q[1] > -60 && q[1] < H + 60;
     function poly(pts, close) {
       let pen = false;
       for (const [x, y] of pts) {
@@ -1007,10 +1054,16 @@
       ctx.stroke();
     }
     // roads (amber) and rail (dashed crimson) open at the current year, same data as the 2D map
-    if (typeof G !== "undefined" && G && G.on && typeof ROADPATHS !== "undefined") {
+    if (
+      typeof G !== "undefined" &&
+      G &&
+      G.on &&
+      typeof ROADPATHS !== "undefined"
+    ) {
       const lay = (paths, col, wd, dash) => {
         ctx.beginPath();
-        for (const p of paths) if (p.y <= G.t && p.hs.length > 1) poly(p.hs.map((h) => HEXES[h]));
+        for (const p of paths)
+          if (p.y <= G.t && p.hs.length > 1) poly(p.hs.map((h) => HEXES[h]));
         ctx.lineWidth = wd + 2;
         ctx.strokeStyle = "rgba(255,255,255,.85)";
         ctx.setLineDash([]);
@@ -1025,7 +1078,8 @@
       lay(ROADPATHS, "#e0a030", lw, []);
       lay(RAILPATHS, "#d6336c", lw, [5, 3]);
     }
-    const units = typeof G !== "undefined" && G && G.on && G.units ? G.units : [];
+    const units =
+      typeof G !== "undefined" && G && G.on && G.units ? G.units : [];
     for (const u of units) {
       try {
         if (!u.path && typeof planUnit === "function") planUnit(u);
@@ -1045,8 +1099,18 @@
       u.path && u.cum && u.total > 0 && (G.t - u.t0) * 365.25 < 0.05 * u.total;
     for (const u of units) {
       if (departing(u)) continue; // animated instead, on the overlay canvas
-      const x = u.x != null ? u.x : u.hex != null && HEXES[u.hex] ? HEXES[u.hex][0] : null,
-        y = u.y != null ? u.y : u.hex != null && HEXES[u.hex] ? HEXES[u.hex][1] : null;
+      const x =
+          u.x != null
+            ? u.x
+            : u.hex != null && HEXES[u.hex]
+              ? HEXES[u.hex][0]
+              : null,
+        y =
+          u.y != null
+            ? u.y
+            : u.hex != null && HEXES[u.hex]
+              ? HEXES[u.hex][1]
+              : null;
       if (x == null) continue;
       const [z, fg] = zAt(x, y);
       if (fg) continue;
@@ -1098,7 +1162,12 @@
     }
     try {
       const o =
-        typeof G !== "undefined" && G && G.on && G.cities && G.cities[0] && G.cities[0].hex != null
+        typeof G !== "undefined" &&
+        G &&
+        G.on &&
+        G.cities &&
+        G.cities[0] &&
+        G.cities[0].hex != null
           ? HEXES[G.cities[0].hex]
           : null;
       if (o && G.pending && G.pending.exp) {
@@ -1110,7 +1179,10 @@
         if (vp) {
           const f = Math.min(
               1,
-              Math.max(0, (G.t - G.exp.t0) / Math.max(1e-6, G.exp.dueT - G.exp.t0)),
+              Math.max(
+                0,
+                (G.t - G.exp.t0) / Math.max(1e-6, G.exp.dueT - G.exp.t0),
+              ),
             ),
             q = at3(alongPts(vp, f < 0.5 ? f * 2 : (1 - f) * 2));
           if (q && f >= 0.05) veh("ship", q);
@@ -1122,7 +1194,9 @@
         if (q) veh(G.arr.veh, q);
       }
     } catch (e) {}
-    const pinBox = new Map(pins.map(([i, cx0, cy0]) => [i, [cx0 - 8, cy0 - 22, cx0 + 8, cy0 + 2]])),
+    const pinBox = new Map(
+        pins.map(([i, cx0, cy0]) => [i, [cx0 - 8, cy0 - 22, cx0 + 8, cy0 + 2]]),
+      ),
       cityBoxes = [...pinBox.values()];
     for (const [i, cx0, cy0] of pins) {
       const kc =
@@ -1143,7 +1217,10 @@
       for (let k = 0; k < 10; k++) {
         const r = k % 2 ? cr * 0.32 : cr * 0.72,
           an = -Math.PI / 2 + (k * Math.PI) / 5;
-        ctx[k ? "lineTo" : "moveTo"](cx0 + r * Math.cos(an), cy1 + r * Math.sin(an));
+        ctx[k ? "lineTo" : "moveTo"](
+          cx0 + r * Math.cos(an),
+          cy1 + r * Math.sin(an),
+        );
       }
       ctx.closePath();
       ctx.fill();
@@ -1164,7 +1241,12 @@
         const b = [x - 2, y - 12, x + w + 2, y + 3];
         if (
           cityBoxes.some(
-            (o) => o !== pinBox.get(i) && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1],
+            (o) =>
+              o !== pinBox.get(i) &&
+              b[0] < o[2] &&
+              b[2] > o[0] &&
+              b[1] < o[3] &&
+              b[3] > o[1],
           )
         )
           continue;
@@ -1181,7 +1263,10 @@
     try {
       if (typeof G !== "undefined" && G && G.on) {
         const boxes = [];
-        const kc = typeof KINGDOMS !== "undefined" && KINGDOMS[G.k] ? KINGDOMS[G.k] : null;
+        const kc =
+          typeof KINGDOMS !== "undefined" && KINGDOMS[G.k]
+            ? KINGDOMS[G.k]
+            : null;
         for (const b of cityBoxes) boxes.push(b);
         const fgOn = typeof fogActive === "function" && fogActive() && G.fog;
         const fgc = (h) => (fgOn && h >= 0 ? G.fog.charAt(h) : "2");
@@ -1190,8 +1275,10 @@
           const q = prj(xy[0], xy[1], z);
           return onScr(q) ? q : null;
         };
-        const ll = (lo, la) => (typeof projLL === "function" ? projLL(lo, la) : null);
-        const fgHex = (xy) => (typeof fogHexAt === "function" ? fogHexAt(xy) : -1);
+        const ll = (lo, la) =>
+          typeof projLL === "function" ? projLL(lo, la) : null;
+        const fgHex = (xy) =>
+          typeof fogHexAt === "function" ? fogHexAt(xy) : -1;
         const label = (t, q, col) => {
           if (S.span / S.zoom > 1500) return;
           ctx.font = "700 11px system-ui,sans-serif";
@@ -1200,7 +1287,8 @@
             y = q[1] - 4,
             b = [x - 2, y - 12, x + w + 2, y + 3];
           for (const o of boxes)
-            if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return;
+            if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
+              return;
           boxes.push(b);
           ctx.lineWidth = 3;
           ctx.strokeStyle = "#f4f1eb";
@@ -1311,7 +1399,11 @@
             ctx.font = "italic 600 11px system-ui,sans-serif";
             const w = ctx.measureText(String(nm)).width,
               b = [q[0] - w / 2, q[1] - 11, q[0] + w / 2, q[1] + 3];
-            if (boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))
+            if (
+              boxes.some(
+                (o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1],
+              )
+            )
               continue;
             boxes.push(b);
             ctx.textAlign = "center";
@@ -1342,7 +1434,12 @@
     const list = (typeof ANIMS !== "undefined" ? ANIMS : []).slice(),
       dep = [];
     for (const u of G.units || [])
-      if (u.path && u.cum && u.total > 0 && (G.t - u.t0) * 365.25 < 0.05 * u.total)
+      if (
+        u.path &&
+        u.cum &&
+        u.total > 0 &&
+        (G.t - u.t0) * 365.25 < 0.05 * u.total
+      )
         dep.push({
           pts: u.path.map((h) => HEXES[h]),
           vehs: u.vehs.slice(),
@@ -1359,7 +1456,10 @@
       }
       dep.push({ pts: vp, vehs: vp.slice(1).map(() => "ship"), cum, total: c });
     }
-    return { list: list.concat(dep), loop: (!!G.arr && !G.pending) || dep.length > 0 };
+    return {
+      list: list.concat(dep),
+      loop: (!!G.arr && !G.pending) || dep.length > 0,
+    };
   }
   function kickAnim() {
     if (animOn || mode === "2d" || !live()) return;
@@ -1397,7 +1497,10 @@
     for (const q of a.list) {
       let L = 0;
       for (let i = 0; i < q.pts.length - 1; i++)
-        L += Math.hypot(q.pts[i + 1][0] - q.pts[i][0], q.pts[i + 1][1] - q.pts[i][1]);
+        L += Math.hypot(
+          q.pts[i + 1][0] - q.pts[i][0],
+          q.pts[i + 1][1] - q.pts[i][1],
+        );
       dur = Math.max(dur, Math.min(24000, L * 450));
     }
     const raw = (now - animT0) / dur,
@@ -1512,7 +1615,10 @@
           return;
         }
         if (mode !== "2d" && wasGlobe) {
-          const r = Math.min(mapEl.clientWidth * 0.92 * ez(), mapEl.clientWidth * 0.55);
+          const r = Math.min(
+            mapEl.clientWidth * 0.92 * ez(),
+            mapEl.clientWidth * 0.55,
+          );
           S.glon -= dx / r / D2R / Math.max(0.2, Math.cos(S.glat * D2R));
           S.glat = Math.max(-80, Math.min(80, S.glat + dy / r / D2R));
           draw();
@@ -1561,7 +1667,10 @@
     (e) => {
       e.preventDefault();
       if (locked) return;
-      S.zoom = Math.max(0.25, Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      S.zoom = Math.max(
+        0.25,
+        Math.min(8, S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)),
+      );
       draw();
     },
     { passive: false },

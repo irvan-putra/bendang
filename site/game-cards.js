@@ -55,7 +55,8 @@ const RESIST = [
     text:
       "Java, 20 May 1908: Budi Utomo, an early native nationalist " +
       "society, is founded in the Dutch East Indies.",
-    outcome: "Documented: Budi Utomo was dissolved on 25 December 1935 and succeeded by Parindra.",
+    outcome:
+      "Documented: Budi Utomo was dissolved on 25 December 1935 and succeeded by Parindra.",
   },
   {
     id: "ip",
@@ -182,7 +183,9 @@ const REGIONAL_CARDS = [
       "Guinea (Papua) until administration passes to Indonesia on " +
       "1 May 1963.",
     yes: "Encourage the transfer",
-    result: "The agreement holds; the transfer of administration is set " + "for 1 May 1963.",
+    result:
+      "The agreement holds; the transfer of administration is set " +
+      "for 1 May 1963.",
     happy: 1,
     no: "Press the claim by mobilising",
     noFx: { gold: -4, str: 4, happy: -2 },
@@ -216,14 +219,17 @@ const REGIONAL_CARDS = [
     y: 1969.55,
     only: "papua",
     text: () =>
-      ((G.picks || {}).nya1962 === 1 ? "In documented history, Papua: July" : "Papua: July") +
+      ((G.picks || {}).nya1962 === 1
+        ? "In documented history, Papua: July"
+        : "Papua: July") +
       "-August 1969, the Act of Free Choice is held; the " +
       "representatives of Western New Guinea (Papua), about a " +
       "thousand chosen for the process, vote for integration with " +
       "Indonesia, and the UN takes note of the result. Historians " +
       "note the process as contested." +
       ((G.picks || {}).nya1962 === 1
-        ? " The claim pressed in 1962 stays open, as a call for a real " + "say at home."
+        ? " The claim pressed in 1962 stays open, as a call for a real " +
+          "say at home."
         : ""),
     yes: "Encourage the process",
     result: () =>
@@ -263,13 +269,18 @@ const REGIONAL_CARDS = [
 ];
 function resistCard() {
   if (G.era !== "colonial" || G.war) return null;
-  const c = RESIST.find((r) => G.t >= r.y0 && G.t <= r.y1 + 30 && !G.seenCards.includes(r.id));
+  const c = RESIST.find(
+    (r) => G.t >= r.y0 && G.t <= r.y1 + 30 && !G.seenCards.includes(r.id),
+  );
   if (!c) return null;
   G.seenCards.push(c.id);
   const rel = reachOf(c);
   if (rel === "skip") return null;
   if (rel === "news")
-    return { note: "News arrives from afar - " + c.name + ": " + c.text + " " + c.outcome };
+    return {
+      note:
+        "News arrives from afar - " + c.name + ": " + c.text + " " + c.outcome,
+    };
   const fx = (k, extra) => {
     const f = RESIST_FX[k],
       H = G.hid;
@@ -339,7 +350,8 @@ const DIPLO_CARDS = {
         "forces hold much of the ground.",
       yes: "Encourage the talks",
       result:
-        "The agreement is signed; for a season the struggle shifts " + "to the conference table.",
+        "The agreement is signed; for a season the struggle shifts " +
+        "to the conference table.",
       happy: 2,
       no: "Hold the army ready instead",
       noFx: { gold: -3, str: 4, happy: -2 },
@@ -377,7 +389,8 @@ const DIPLO_CARDS = {
         "recognized independence.",
       yes: "Encourage the envoys",
       result:
-        "The envoys take the seat; the nation speaks for itself in " + "the world's assembly.",
+        "The envoys take the seat; the nation speaks for itself in " +
+        "the world's assembly.",
       happy: 3,
       tech: 3,
       no: "Build the regional case first",
@@ -415,11 +428,13 @@ const DIPLO_CARDS = {
         "artificial satellite; the " +
         "space age begins.",
       yes: "Encourage the observatories and schools (-1 money, +3 tech, +1 happy)",
-      result: "The observatories and schools turn their eyes upward (-1 money, +3 tech, +1 happy).",
+      result:
+        "The observatories and schools turn their eyes upward (-1 money, +3 tech, +1 happy).",
       yesFx: { gold: -1, tech: 3, happy: 1 },
       no: "Keep the funds for the granaries (+6 food, -2 tech)",
       noFx: { food: 6, tech: -2 },
-      noResult: "The funds stay in the granaries (+6 food); the sky must wait (-2 tech).",
+      noResult:
+        "The funds stay in the granaries (+6 food); the sky must wait (-2 tech).",
     },
     {
       id: "ambon1958",
@@ -451,7 +466,8 @@ const DIPLO_CARDS = {
         "non-Communist groups in the " +
         "country.",
       yes: "Tighten the ministries' own security (-2 money, +1 Depots)",
-      result: "The ministries tighten their own security (-2 money, +1 Depots).",
+      result:
+        "The ministries tighten their own security (-2 money, +1 Depots).",
       yesFx: { gold: -2, mD: 1 },
       no: "Fund the schools and the radio (-1 money, +2 tech, +1 happy)",
       noFx: { gold: -1, tech: 2, happy: 1 },
@@ -489,11 +505,13 @@ const DIPLO_CARDS = {
         "walk on its surface; people " +
         "across the world follow it by radio and television.",
       yes: "Encourage the schools and radio rooms (-1 money, +3 tech, +2 happy)",
-      result: "The schools and radio rooms gather the crowds (-1 money, +3 tech, +2 happy).",
+      result:
+        "The schools and radio rooms gather the crowds (-1 money, +3 tech, +2 happy).",
       yesFx: { gold: -1, tech: 3, happy: 2 },
       no: "Keep the funds for the granaries (+6 food, -2 tech)",
       noFx: { food: 6, tech: -2 },
-      noResult: "The funds stay in the granaries (+6 food); the sky must wait (-2 tech).",
+      noResult:
+        "The funds stay in the granaries (+6 food); the sky must wait (-2 tech).",
     },
     {
       id: "bandung1955",
@@ -504,7 +522,9 @@ const DIPLO_CARDS = {
         "Bandung; twenty-nine newly independent nations meet to " +
         "speak for themselves.",
       yes: "Encourage the conference",
-      result: "Bandung hosts the conference; the nation's standing among " + "nations rises.",
+      result:
+        "Bandung hosts the conference; the nation's standing among " +
+        "nations rises.",
       happy: 3,
       tech: 4,
       no: "Host a small meeting of the sponsors at home",
@@ -523,12 +543,15 @@ const DIPLO_CARDS = {
         "Aeronautics and Space Institute, LAPAN, to study flight and " +
         "the sky.",
       yes: "Encourage the new institute",
-      result: "The institute opens its doors; the nation begins to study the sky.",
+      result:
+        "The institute opens its doors; the nation begins to study the sky.",
       happy: 1,
       tech: 3,
       no: "Keep the funds for the granaries",
       noFx: { food: 6, tech: -2 },
-      noResult: "The funds stay in the granaries (+6 food); the sky must " + "wait (-2 tech).",
+      noResult:
+        "The funds stay in the granaries (+6 food); the sky must " +
+        "wait (-2 tech).",
     },
     {
       id: "kartika1964",
@@ -560,7 +583,8 @@ const DIPLO_CARDS = {
         "developing country to run its own domestic satellite system.",
       yes: "Encourage the satellite crews",
       result:
-        "The crews learn the new craft; the islands are tied " + "together by a signal from above.",
+        "The crews learn the new craft; the islands are tied " +
+        "together by a signal from above.",
       happy: 2,
       tech: 3,
       no: "Keep the lines to the telegraph",
@@ -621,13 +645,16 @@ const DIPLO_CARDS = {
         "10 August 1995: the N-250, a turboprop airliner designed in " +
         "Indonesia, makes its first flight at Bandung.",
       yes: "Encourage the aircraft workshops",
-      result: "The N-250 climbs out over Bandung; the nation's own " + "airliner is in the air.",
+      result:
+        "The N-250 climbs out over Bandung; the nation's own " +
+        "airliner is in the air.",
       happy: 1,
       tech: 3,
       no: "Keep the airfields to the old fleet",
       noFx: { gold: 3, tech: -3 },
       noResult:
-        "The old fleet keeps the airfields (+3 money); the workshops " + "lose heart (-3 tech).",
+        "The old fleet keeps the airfields (+3 money); the workshops " +
+        "lose heart (-3 tech).",
     },
     {
       id: "tubsat2007",
@@ -638,12 +665,16 @@ const DIPLO_CARDS = {
         "launched into orbit from India aboard an Indian rocket, " +
         "with three other satellites.",
       yes: "Encourage the satellite workshops",
-      result: "The satellite circles the Earth; the nation has a craft of " + "its own in orbit.",
+      result:
+        "The satellite circles the Earth; the nation has a craft of " +
+        "its own in orbit.",
       happy: 1,
       tech: 3,
       no: "Keep the satellite funds for the ministries",
       noFx: { gold: 1, tech: -2 },
-      noResult: "The ministries keep the funds (+1 money); the workshops " + "wait (-2 tech).",
+      noResult:
+        "The ministries keep the funds (+1 money); the workshops " +
+        "wait (-2 tech).",
     },
     {
       id: "b2p1990",
@@ -654,7 +685,9 @@ const DIPLO_CARDS = {
         "revenue it was expected to; on 5 December Thailand's Samart " +
         "Telecoms signs a five-year lease on part of its capacity.",
       yes: "Encourage the satellite lease crews",
-      result: "The lease is signed and the satellite pays its way (+2 " + "money, +1 tech).",
+      result:
+        "The lease is signed and the satellite pays its way (+2 " +
+        "money, +1 tech).",
       gold: 2,
       tech: 1,
       no: "Keep the capacity for home lines",
@@ -676,7 +709,8 @@ const DIPLO_CARDS = {
       tech: 1,
       no: "Keep the satellite funds for the ministries",
       noResult:
-        "The ministries keep the funds (+1 happy); the satellites " + "earn less (-2 money).",
+        "The ministries keep the funds (+1 happy); the satellites " +
+        "earn less (-2 money).",
       noGold: -2,
       noHappy: 1,
     },
@@ -690,13 +724,15 @@ const DIPLO_CARDS = {
         "Yudhoyono defeats President Megawati Sukarnoputri.",
       yes: "Encourage the new voters' rolls",
       result:
-        "The rolls are drawn up; for the first time the whole nation " + "votes for its president.",
+        "The rolls are drawn up; for the first time the whole nation " +
+        "votes for its president.",
       happy: 3,
       tech: 2,
       no: "Keep the old assembly vote",
       noFx: { gold: 3, happy: -3 },
       noResult:
-        "The old assembly keeps the choice (+3 money); many feel " + "shut out of it (-3 happy).",
+        "The old assembly keeps the choice (+3 money); many feel " +
+        "shut out of it (-3 happy).",
     },
     {
       id: "vote2014",
@@ -745,7 +781,8 @@ const DIPLO_CARDS = {
         "Security Council.",
       yes: "Encourage the withdrawal",
       result:
-        "The letter goes to the Secretary-General; the nation steps " + "out of the assembly.",
+        "The letter goes to the Secretary-General; the nation steps " +
+        "out of the assembly.",
       happy: 2,
       gold: -2,
       no: "Keep the seat at the assembly",
@@ -762,7 +799,9 @@ const DIPLO_CARDS = {
         "19 September 1966: Indonesia announces that it will resume " +
         "full cooperation with the United Nations.",
       yes: "Encourage the return",
-      result: "The telegram goes out; the nation takes its seat in the " + "assembly again.",
+      result:
+        "The telegram goes out; the nation takes its seat in the " +
+        "assembly again.",
       happy: 2,
       tech: 2,
       no: "Keep away from the assembly",
@@ -812,7 +851,10 @@ const REALM_CARDS = [
         run: () => {
           G.gold += 8;
           G.happy = Math.max(0, G.happy - 1);
-          return "The landing is opened: +8 money; the strangers crowd the " + "bank (-1 happy).";
+          return (
+            "The landing is opened: +8 money; the strangers crowd the " +
+            "bank (-1 happy)."
+          );
         },
       },
       {
@@ -840,7 +882,10 @@ const REALM_CARDS = [
         run: () => {
           G.gold += 10;
           G.happy = Math.max(0, G.happy - 1);
-          return "The traders are welcomed: +10 money; the harbors are " + "crowded (-1 happy).";
+          return (
+            "The traders are welcomed: +10 money; the harbors are " +
+            "crowded (-1 happy)."
+          );
         },
       },
       {
@@ -989,7 +1034,8 @@ const REALM_CARDS = [
           G.gold += 12;
           G.happy = Math.max(0, G.happy - 1);
           return (
-            "The port stays open: +12 money; the crowded quays strain " + "the town (-1 happy)."
+            "The port stays open: +12 money; the crowded quays strain " +
+            "the town (-1 happy)."
           );
         },
       },
@@ -1114,7 +1160,8 @@ const REALM_CARDS = [
           G.gold += 12;
           G.happy = Math.max(0, G.happy - 2);
           return (
-            "The boats bring back the tribute: +12 money; the crews are " + "long away (-2 happy)."
+            "The boats bring back the tribute: +12 money; the crews are " +
+            "long away (-2 happy)."
           );
         },
         gate: { prod: 6, soft: 1 },
@@ -1180,7 +1227,10 @@ const REALM_CARDS = [
         run: () => {
           G.prod -= 6;
           G.gold += 12;
-          return "Guards and rest-houses line the roads: +12 money from the " + "merchants' dues.";
+          return (
+            "Guards and rest-houses line the roads: +12 money from the " +
+            "merchants' dues."
+          );
         },
         gate: { prod: 6 },
       },

@@ -18,7 +18,8 @@ KINGDOMS.push({
   notes: [
     [
       dateT(1524, 1, 1),
-      "1524: Sultan Ali Mughayat Syah takes Pasai; Aceh holds the " + "northern strait.",
+      "1524: Sultan Ali Mughayat Syah takes Pasai; Aceh holds the " +
+        "northern strait.",
     ],
     [
       dateT(1607, 1, 1),

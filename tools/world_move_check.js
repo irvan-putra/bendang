@@ -33,7 +33,9 @@ function check() {
     for (const j of W.nbr[i])
       if (j > i && j < W.n0) {
         pairs++;
-        const old = Math.hypot(HEXES[i][0] - HEXES[j][0], HEXES[i][1] - HEXES[j][1]) * 6.25;
+        const old =
+          Math.hypot(HEXES[i][0] - HEXES[j][0], HEXES[i][1] - HEXES[j][1]) *
+          6.25;
         if (Math.abs(M.stepKm(i, j) - old) > 1e-9) bad++;
       }
   add(
@@ -54,7 +56,8 @@ function check() {
         h[b]++;
         W.lvl[i] === 1 ? tot1++ : tot2++;
       }
-  const pc = (h, t) => h.map((x) => ((100 * x) / t).toFixed(1) + "%").join(" / ");
+  const pc = (h, t) =>
+    h.map((x) => ((100 * x) / t).toFixed(1) + "%").join(" / ");
   add(
     "drift price, same-size links (under 0.9, 0.9 to 1.1, 1.1 to " +
       "1.25, over 1.25 of one ideal step)",
@@ -94,7 +97,8 @@ function check() {
     t2 = [];
   for (let i = W.n0 + W.n1; i < W.n; i++) if (comp[i] === big) t2.push(i);
   let seed = 12345;
-  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const rnd = () =>
+    (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   const diffs = [];
   for (let k = 0; k < 60; k++) {
     const a = t2[Math.floor(rnd() * t2.length)],
@@ -174,6 +178,7 @@ function check() {
 module.exports = { load, check };
 if (require.main === module) {
   const { res } = check();
-  for (const r of res) console.log((r.ok ? "ok   " : "FAIL ") + r.name + ": " + r.detail);
+  for (const r of res)
+    console.log((r.ok ? "ok   " : "FAIL ") + r.name + ": " + r.detail);
   process.exit(res.some((r) => !r.ok) ? 1 : 0);
 }

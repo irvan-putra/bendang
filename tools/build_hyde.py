@@ -84,7 +84,9 @@ for name, var in (("CROP", "cropland"), ("POP", "popc"), ("GRAZ", "grazing")):
     rows = []
     for y in YEARS:
         base = sums[(2020, var)]
-        fs = level([(sums[(y, var)][i] + EPS) / (base[i] + EPS) for i in range(len(cen))])
+        fs = level(
+            [(sums[(y, var)][i] + EPS) / (base[i] + EPS) for i in range(len(cen))]
+        )
         rows.append("".join(enc(f) for f in fs))
     out.append(f"const HYDE_{name} = [")
     for k, rw in enumerate(rows):

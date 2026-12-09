@@ -71,15 +71,25 @@ def install_fake_chrome(monkeypatch, handler, tabs=None):
 
     import websocket
 
-    tabs = tabs if tabs is not None else [{"type": "page", "webSocketDebuggerUrl": "ws://fake"}]
+    tabs = (
+        tabs
+        if tabs is not None
+        else [{"type": "page", "webSocketDebuggerUrl": "ws://fake"}]
+    )
     monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/chromium")
     monkeypatch.setattr("subprocess.Popen", lambda *a, **k: FakeProcess())
-    monkeypatch.setattr("urllib.request.urlopen", lambda url: io.BytesIO(json.dumps(tabs).encode()))
-    monkeypatch.setattr(websocket, "create_connection", lambda url, timeout: FakeWebSocket(handler))
+    monkeypatch.setattr(
+        "urllib.request.urlopen", lambda url: io.BytesIO(json.dumps(tabs).encode())
+    )
+    monkeypatch.setattr(
+        websocket, "create_connection", lambda url, timeout: FakeWebSocket(handler)
+    )
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(http.server, "ThreadingHTTPServer", FakeServer)
     if "balance_sim" in sys.modules:  # already imported, so it holds the real class
-        monkeypatch.setattr(sys.modules["balance_sim"], "ThreadingHTTPServer", FakeServer)
+        monkeypatch.setattr(
+            sys.modules["balance_sim"], "ThreadingHTTPServer", FakeServer
+        )
 
 
 def load_tool(relpath):

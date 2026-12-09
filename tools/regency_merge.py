@@ -36,7 +36,9 @@ def lookup(ed, prov, name, kota):
             if k.startswith("Kota ") == kota:
                 cands.append(
                     (
-                        difflib.SequenceMatcher(None, nk, norm(k[5:] if kota else k[4:])).ratio(),
+                        difflib.SequenceMatcher(
+                            None, nk, norm(k[5:] if kota else k[4:])
+                        ).ratio(),
                         k,
                         v,
                     )
@@ -46,7 +48,9 @@ def lookup(ed, prov, name, kota):
             if k.startswith("Kota ") == kota:
                 cands.append(
                     (
-                        difflib.SequenceMatcher(None, nk, norm(k[5:] if kota else k[4:])).ratio()
+                        difflib.SequenceMatcher(
+                            None, nk, norm(k[5:] if kota else k[4:])
+                        ).ratio()
                         - 0.1,
                         k,
                         v,
@@ -88,7 +92,9 @@ for f in kab:
     else:
         gdp[code] = round(val)
     if v24n and v24o and abs(v24n - v24o) / v24o > 0.001:
-        rep["revised"].append([p["WADMKK"], prov, v24o, v24n, round((v24n - v24o) / v24o * 100, 1)])
+        rep["revised"].append(
+            [p["WADMKK"], prov, v24o, v24n, round((v24n - v24o) / v24o * 100, 1)]
+        )
     rep["rows"].append([code, p["WADMKK"], prov, v24o, v24n, v25])
 json.dump(gdp, open(sys.argv[4], "w"))
 json.dump(rep, open(sys.argv[5], "w"))

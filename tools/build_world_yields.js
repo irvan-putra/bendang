@@ -28,7 +28,10 @@ const TY = [
   [3, 0, 1],
 ];
 const el = fs
-  .readFileSync(path.join(__dirname, "..", "site", "horizon-world-elev.js"), "utf8")
+  .readFileSync(
+    path.join(__dirname, "..", "site", "horizon-world-elev.js"),
+    "utf8",
+  )
   .match(/const WE = "([0-9a-z]+)"/)[1];
 const rows = fs
   .readFileSync(process.argv[2], "utf8")
@@ -67,7 +70,9 @@ rows.forEach((r, k) => {
   // one base-36 character per number: the base value in tenths (0 to 30); the settlement yield
   // is 1 plus that.
   // "-" = closed (no land)
-  s += y ? y.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("") : "---";
+  s += y
+    ? y.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("")
+    : "---";
 });
 console.log(
   "// World tile settlement yields, built by tools/build_world_yields.js. " +

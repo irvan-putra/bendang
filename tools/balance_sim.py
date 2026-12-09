@@ -194,14 +194,17 @@ class Chrome:
         tabs = None
         for _ in range(50):
             try:
-                tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json"))
+                tabs = json.load(
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/json")
+                )
                 break
             except Exception:
                 time.sleep(0.2)
         if tabs is None:
             raise RuntimeError("Chrome did not open a debugging port")
         self.ws = websocket.create_connection(
-            next(t for t in tabs if t["type"] == "page")["webSocketDebuggerUrl"], timeout=300
+            next(t for t in tabs if t["type"] == "page")["webSocketDebuggerUrl"],
+            timeout=300,
         )
         self.i = 0
 
@@ -296,10 +299,14 @@ def run(args):
     ch.close()
     realms = [n for n in names if not args.realm or n in args.realm]
     policies = args.policy.split(",")
-    jobs = [(r, 1000 + s, p) for r in realms for p in policies for s in range(args.games)]
+    jobs = [
+        (r, 1000 + s, p) for r in realms for p in policies for s in range(args.games)
+    ]
     chunks = [jobs[i :: args.workers] for i in range(args.workers)]
     with ThreadPoolExecutor(args.workers) as ex:
-        parts = list(ex.map(lambda x: worker(args, http_port, x[0], x[1]), enumerate(chunks)))
+        parts = list(
+            ex.map(lambda x: worker(args, http_port, x[0], x[1]), enumerate(chunks))
+        )
     allres = [r for p in parts for r in p]
     json.dump(allres, open(args.out, "w"), indent=1)
     print(f"\n{len(allres)} games -> {args.out}")
@@ -325,7 +332,9 @@ def report(args):
             f"\n=== {f}  label={rs[0].get('label') if rs else ''}  games={len(ok)} "
             f"(errors {len(rs) - len(ok)})"
         )
-        print("Treasury at 1602 by realm (min / median / max), food and tech medians, stuck games:")
+        print(
+            "Treasury at 1602 by realm (min / median / max), food and tech medians, stuck games:"
+        )
         for realm in sorted({r["realm"] for r in ok}):
             g = [r for r in ok if r["realm"] == realm and "1602" in r["snaps"]]
             if not g:

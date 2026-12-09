@@ -11,7 +11,8 @@
       return [c * Math.sin(lo * R), Math.sin(la * R), c * Math.cos(lo * R)];
     };
     const body = document.body;
-    body.style.cssText = "margin:0;background:#0c1b2b;font:14px system-ui,sans-serif;color:#26332e";
+    body.style.cssText =
+      "margin:0;background:#0c1b2b;font:14px system-ui,sans-serif;color:#26332e";
     body.innerHTML =
       '<header style="padding:8px 12px;background:#fffdf8;border-bottom:2px ' +
       'solid #156c60"><strong style="color:#156c60">bendang</strong> ' +
@@ -195,7 +196,10 @@
     const rowInfo = (L, r) => {
       const dLat = (1.5 * L.R) / KM,
         lat = r * dLat,
-        ncol = Math.max(3, Math.round((360 * Math.cos(lat * R) * KM) / (SQ3 * L.R)));
+        ncol = Math.max(
+          3,
+          Math.round((360 * Math.cos(lat * R) * KM) / (SQ3 * L.R)),
+        );
       return { lat, ncol, dLon: 360 / ncol };
     };
     for (let li = 0; li < 2; li++) {
@@ -218,7 +222,11 @@
         if (r % 6 === 0)
           await tick(
             0.05 + 0.9 * ((li + (r - rA) / (rB - rA + 1)) / 2),
-            "Building world tiles, level " + (li + 1) + " of 2 (" + L.R + " km)...",
+            "Building world tiles, level " +
+              (li + 1) +
+              " of 2 (" +
+              L.R +
+              " km)...",
           );
       }
     }
@@ -234,12 +242,18 @@
     const shade = (hex, k) => {
       const n = parseInt(hex.slice(1), 16);
       return (
-        "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k)).join(",") + ")"
+        "rgb(" +
+        [n >> 16, (n >> 8) & 255, n & 255]
+          .map((v) => Math.round(v * k))
+          .join(",") +
+        ")"
       );
     };
     const TINT = new URLSearchParams(location.search).get("lv");
     const TOP = HC.concat(
-        TINT ? ["#d9a066", "#6f9bd1", "#e6eef0"] : ["#aab78f", "#aab78f", "#e6eef0"],
+        TINT
+          ? ["#d9a066", "#6f9bd1", "#e6eef0"]
+          : ["#aab78f", "#aab78f", "#e6eef0"],
       ),
       SIDE = TOP.map((c) => shade(c, 0.62));
     for (let i = 0; i < N0; i++) {
@@ -311,7 +325,10 @@
         CLS[i] = Math.abs(lat) > 66.5 ? 14 : 12 + li;
         for (let s = 0; s < 6; s++) {
           const a = (30 + 60 * s) * R,
-            q = ll(lon + (L.R * Math.cos(a)) / (KM * cl), lat + (L.R * Math.sin(a)) / KM);
+            q = ll(
+              lon + (L.R * Math.cos(a)) / (KM * cl),
+              lat + (L.R * Math.sin(a)) / KM,
+            );
           TK[18 * i + 3 * s] = q[0];
           TK[18 * i + 3 * s + 1] = q[1];
           TK[18 * i + 3 * s + 2] = q[2];
@@ -320,7 +337,9 @@
             nlon = lon + (SQ3 * L.R * Math.cos(b)) / (KM * cl);
           const nr = Math.round(nlat / ((1.5 * L.R) / KM)),
             ri = rowInfo(L, nr);
-          let nc = Math.round(((((nlon + 180) % 360) + 360) % 360) / ri.dLon - 0.5 * (nr & 1));
+          let nc = Math.round(
+            ((((nlon + 180) % 360) + 360) % 360) / ri.dLon - 0.5 * (nr & 1),
+          );
           nc = ((nc % ri.ncol) + ri.ncol) % ri.ncol;
           const j = L.map.get(nr * 100003 + nc);
           if (j !== undefined) NB[6 * i + s] = base + j;
@@ -380,7 +399,10 @@
         sT0 = Math.sin(TF),
         disc = D * D * cT0 * cT0 - D * D + 1;
       const sh = disc >= 0 ? D * cT0 - Math.sqrt(disc) : -1,
-        dl = sh > 0 ? Math.atan2(sh * sT0, D - sh * cT0) / R : Math.acos(1 / D) / R;
+        dl =
+          sh > 0
+            ? Math.atan2(sh * sT0, D - sh * cT0) / R
+            : Math.acos(1 / D) / R;
       const A = ll(LON, Math.max(-89, LAT - dl));
       let E = [A[2], 0, -A[0]];
       const el = Math.hypot(...E) || 1;
@@ -492,7 +514,11 @@
             } else out.push([null, ang(a)]); // hidden vertex rides the horizon circle
             if (sa >= 0 !== sb >= 0) {
               const t = sa / (sa - sb),
-                p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+                p = [
+                  a[0] + (b[0] - a[0]) * t,
+                  a[1] + (b[1] - a[1]) * t,
+                  a[2] + (b[2] - a[2]) * t,
+                ];
               out.push([null, ang(p)]);
             }
           }
@@ -507,7 +533,8 @@
               while (d > Math.PI) d -= 2 * Math.PI;
               while (d < -Math.PI) d += 2 * Math.PI;
               const n = Math.floor(Math.abs(d) / 0.1);
-              for (let k = 1; k <= n; k++) pts.push(onC(it[1] + (d * k) / (n + 1)));
+              for (let k = 1; k <= n; k++)
+                pts.push(onC(it[1] + (d * k) / (n + 1)));
             }
           }
           fillCam(pts.map(cam), "#c6c8c5", "#f4f1eb");
@@ -543,7 +570,13 @@
           pr = (f * RT[i] * 1.4) / qz,
           sx = W / 2 + (f * qx) / qz,
           sy = H / 2 - (f * qy) / qz;
-        if (sx < -pr - 30 || sx > W + pr + 30 || sy < -pr - 60 || sy > H + pr + 30) continue;
+        if (
+          sx < -pr - 30 ||
+          sx > W + pr + 30 ||
+          sy < -pr - 60 ||
+          sy > H + pr + 30
+        )
+          continue;
         const tw0 = (f * RT[i]) / qz;
         if (tw0 < 1.6) {
           // tiny: collected into a batch, drawn later with its colour class
@@ -651,7 +684,8 @@
             const mx = (TK[18 * i + 3 * s] + TK[18 * i + 3 * s2]) / 2 - cx,
               my = (TK[18 * i + 3 * s + 1] + TK[18 * i + 3 * s2 + 1]) / 2 - cy,
               mz = (TK[18 * i + 3 * s + 2] + TK[18 * i + 3 * s2 + 2]) / 2 - cz;
-            if (mx * (C[0] - cx) + my * (C[1] - cy) + mz * (C[2] - cz) <= 0) continue;
+            if (mx * (C[0] - cx) + my * (C[1] - cy) + mz * (C[2] - cz) <= 0)
+              continue;
             const j = opt.walls === 2 ? -1 : NB[6 * i + s];
             let hn = 1;
             if (j >= 0) hn = Math.max(1, 1 + TH[j]);
@@ -666,8 +700,14 @@
             }
             if ((wall * 0.5 * (hh - hn)) / (hh - 1) < 0.7) continue; // the drop is under a pixel
             const k = (hn - 1) / (hh - 1); // the lower edge sits on the neighbour's top
-            ctx.moveTo(STX[s] + (SBX[s] - STX[s]) * k, STY[s] + (SBY[s] - STY[s]) * k);
-            ctx.lineTo(STX[s2] + (SBX[s2] - STX[s2]) * k, STY[s2] + (SBY[s2] - STY[s2]) * k);
+            ctx.moveTo(
+              STX[s] + (SBX[s] - STX[s]) * k,
+              STY[s] + (SBY[s] - STY[s]) * k,
+            );
+            ctx.lineTo(
+              STX[s2] + (SBX[s2] - STX[s2]) * k,
+              STY[s2] + (SBY[s2] - STY[s2]) * k,
+            );
             ctx.lineTo(STX[s2], STY[s2]);
             ctx.lineTo(STX[s], STY[s]);
             any = true;
@@ -705,7 +745,11 @@
       const b = document.getElementById("dl");
       b.disabled = s !== "ready";
       b.textContent =
-        s === "ready" ? "Download results" : s === "running" ? "Wait..." : "Run test first";
+        s === "ready"
+          ? "Download results"
+          : s === "running"
+            ? "Wait..."
+            : "Run test first";
     }
     function show(avg, cam) {
       st.textContent =
@@ -751,7 +795,14 @@
             results
               .map(
                 (r) =>
-                  "h" + r.h + ": " + r.fps + " fps, worst " + r.worst + " ms, tiles " + r.drawn,
+                  "h" +
+                  r.h +
+                  ": " +
+                  r.fps +
+                  " fps, worst " +
+                  r.worst +
+                  " ms, tiles " +
+                  r.drawn,
               )
               .join("\n")
           : "");
@@ -834,7 +885,8 @@
     function phase() {
       const s = test.samples.slice(5),
         ac = test.acc.slice(5),
-        av = (j) => (ac.length ? ac.reduce((x, y) => x + y[j], 0) / ac.length : 0);
+        av = (j) =>
+          ac.length ? ac.reduce((x, y) => x + y[j], 0) / ac.length : 0;
       if (!s.length) return;
       const a = s.reduce((x, y) => x + y, 0) / s.length;
       results.push({
@@ -869,7 +921,10 @@
       dlLast = "";
     document.getElementById("dl").onclick = () => {
       if (!done || test) {
-        setProgress(0, "The test is not finished. Tap Run test and wait for 100%.");
+        setProgress(
+          0,
+          "The test is not finished. Tap Run test and wait for 100%.",
+        );
         return;
       }
       const d = new Date(),
@@ -922,7 +977,8 @@
     cv.addEventListener("pointerup", () => {
       drag = null;
     });
-    if (qs.get("auto")) setTimeout(() => document.getElementById("auto").click(), 500);
+    if (qs.get("auto"))
+      setTimeout(() => document.getElementById("auto").click(), 500);
     requestAnimationFrame(loop);
   } catch (e) {
     document.getElementById("msg").textContent = "Error: " + e.message;

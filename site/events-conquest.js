@@ -39,7 +39,10 @@ function claimsRemain() {
 }
 // The hold value: farther sites hold harder (design setting).
 function claimHold(cl) {
-  const o = G.cities.length && G.cities[0].hex != null ? G.cities[0].hex : KINGDOMS[G.k].hex;
+  const o =
+    G.cities.length && G.cities[0].hex != null
+      ? G.cities[0].hex
+      : KINGDOMS[G.k].hex;
   const a = hexLL(o),
     b = hexLL(cl.hex);
   const km = Math.hypot((b[0] - a[0]) * 111, (b[1] - a[1]) * 111);

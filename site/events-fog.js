@@ -148,7 +148,8 @@ function fogHidesTargets() {
   const used = G.cities.map((c) => c.name).concat(G.units.map((u) => u.target));
   for (const nm of K.cities) {
     const s = K.sites[nm];
-    if (!used.includes(nm) && typeof s === "number" && !fogKnown(s)) return true;
+    if (!used.includes(nm) && typeof s === "number" && !fogKnown(s))
+      return true;
   }
   const own = new Set(Object.keys(K.sites || {}));
   for (let i = 0; i < KINGDOMS.length; i++) {

@@ -55,7 +55,11 @@ const LANDMARKS = [
   { id: "kasepuhan", n: "Keraton Kasepuhan", at: ["Cirebon"] },
   { id: "singosari", n: "Candi Singosari", at: ["Singhasari"] },
   { id: "trowulan", n: "the Trowulan site", at: ["Wilwatikta"] },
-  { id: "kotagede", n: "the Kotagede royal cemetery and mosque", at: ["Kota Gede"] },
+  {
+    id: "kotagede",
+    n: "the Kotagede royal cemetery and mosque",
+    at: ["Kota Gede"],
+  },
   { id: "jambi", n: "the Muaro Jambi temple compound", at: ["Melayu"] },
   { id: "takus", n: "the Muara Takus temple compound", at: ["Muara Takus"] },
   { id: "chaiya", n: "Phra Borommathat Chaiya", at: ["Chaiya"] },
@@ -103,7 +107,8 @@ function fk() {
 function districtOffer(kind, c) {
   const nm = kind === "ind" ? "Industrial estate" : "Campus",
     cost = kind === "ind" ? IND_COST : CAM_COST,
-    gain = kind === "ind" ? "+2 production every turn" : "+1 tech every 12 turns",
+    gain =
+      kind === "ind" ? "+2 production every turn" : "+1 tech every 12 turns",
     id = "dist-" + kind + "-" + c.name;
   return {
     choice: {
@@ -147,7 +152,13 @@ function districtOffer(kind, c) {
           cost,
         ],
         [
-          "Not now: the " + nm + " at " + c.name + " waits " + DIST_WAIT + " turns",
+          "Not now: the " +
+            nm +
+            " at " +
+            c.name +
+            " waits " +
+            DIST_WAIT +
+            " turns",
           () => {
             (G.dd = G.dd || {})[id] = G.turn + DIST_WAIT;
             return (
@@ -189,7 +200,11 @@ function wonderRaise(nm, at, lm) {
 function wonderOffer(pl) {
   const id = pl.id,
     wait = [
-      "Not now: the offer for " + (pl.lm ? pl.lm.n : pl.nm) + " waits " + WONDER_GAP + " turns",
+      "Not now: the offer for " +
+        (pl.lm ? pl.lm.n : pl.nm) +
+        " waits " +
+        WONDER_GAP +
+        " turns",
       () => {
         (G.dd = G.dd || {})[id] = G.turn + WONDER_GAP;
         G.lastWonder = G.turn;
@@ -276,7 +291,8 @@ function wonderPlan(ok) {
   const n = cnt(best),
     id = "wonder-" + best.name + "-" + n;
   if (!ok(id)) return null;
-  const ord = n >= WTYPES.length ? ORD[Math.floor(n / WTYPES.length)] || "later " : "";
+  const ord =
+    n >= WTYPES.length ? ORD[Math.floor(n / WTYPES.length)] || "later " : "";
   return {
     id: id,
     at: best.name,
@@ -289,9 +305,11 @@ function districtCard() {
   const dd = G.dd || {},
     ok = (id) => (dd[id] || 0) <= G.turn;
   for (const c of G.cities)
-    if (!c.ind && ok("dist-ind-" + c.name) && canPay(IND_COST)) return districtOffer("ind", c);
+    if (!c.ind && ok("dist-ind-" + c.name) && canPay(IND_COST))
+      return districtOffer("ind", c);
   for (const c of G.cities)
-    if (!c.cam && ok("dist-cam-" + c.name) && canPay(CAM_COST)) return districtOffer("cam", c);
+    if (!c.cam && ok("dist-cam-" + c.name) && canPay(CAM_COST))
+      return districtOffer("cam", c);
   const gap = G.turn - (G.lastWonder === undefined ? -99 : G.lastWonder);
   if (gap >= WONDER_GAP && canPay(WON_COST)) {
     const pl = wonderPlan(ok);
@@ -303,12 +321,18 @@ function districtLines() {
   if (!distLive()) return "";
   const a = [];
   for (const c of G.cities) {
-    if (c.ind) a.push("Industrial estate at " + c.name + " (+2 production every turn)");
+    if (c.ind)
+      a.push("Industrial estate at " + c.name + " (+2 production every turn)");
     if (c.cam) a.push("Campus at " + c.name + " (+1 tech every 12 turns)");
   }
   for (const w of G.wonders || [])
     a.push(
-      cap1(w.n) + " at " + w.at + " (+2 " + (w.k === "happy" ? "happy" : "tech") + " every turn)",
+      cap1(w.n) +
+        " at " +
+        w.at +
+        " (+2 " +
+        (w.k === "happy" ? "happy" : "tech") +
+        " every turn)",
     );
   return a.length ? "Districts and wonders: " + a.join("; ") + "." : "";
 }

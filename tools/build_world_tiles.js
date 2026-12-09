@@ -10,7 +10,10 @@ const fs = require("fs"),
   path = require("path");
 const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
 const ctx = vm.createContext({});
-vm.runInContext(S("horizon-world.js") + "\nthis.WLON=WLON;this.WORLD=WORLD;", ctx);
+vm.runInContext(
+  S("horizon-world.js") + "\nthis.WLON=WLON;this.WORLD=WORLD;",
+  ctx,
+);
 const { WLON, WORLD } = ctx;
 const hexes = vm.runInContext(S("data-hexes.js") + ";HEXES", ctx);
 const R = Math.PI / 180,
@@ -63,7 +66,10 @@ function isLand(lon, lat) {
       for (let i = 0, j = p.n - 1; i < p.n; j = i++) {
         const yi = p.la[i],
           yj = p.la[j];
-        if (yi > lat !== yj > lat && x < ((p.lo[j] - p.lo[i]) * (lat - yi)) / (yj - yi) + p.lo[i])
+        if (
+          yi > lat !== yj > lat &&
+          x < ((p.lo[j] - p.lo[i]) * (lat - yi)) / (yj - yi) + p.lo[i]
+        )
           ins = !ins;
       }
       if (ins) return true;
@@ -98,7 +104,8 @@ const nearL0 = (lon, lat, km) => {
   return false;
 };
 const BOX = { lat0: -25, lat1: 25, lon0: 80, lon1: 160 },
-  inBox = (lon, lat) => lat >= BOX.lat0 && lat <= BOX.lat1 && lon >= BOX.lon0 && lon <= BOX.lon1;
+  inBox = (lon, lat) =>
+    lat >= BOX.lat0 && lat <= BOX.lat1 && lon >= BOX.lon0 && lon <= BOX.lon1;
 const rowInfo = (Rk, r) => {
   const dLat = (1.5 * Rk) / KM,
     lat = r * dLat,
@@ -134,12 +141,25 @@ for (let li = 0; li < 2; li++) {
       rows.push(
         r.toString(36) +
           ":" +
-          runs.map((x) => x[0].toString(36) + (x[1] > 1 ? "+" + x[1].toString(36) : "")).join(","),
+          runs
+            .map(
+              (x) =>
+                x[0].toString(36) + (x[1] > 1 ? "+" + x[1].toString(36) : ""),
+            )
+            .join(","),
       );
   }
   out["L" + (li + 1)] = { R: Rk, n: count, rows: rows.join(";") };
   console.log(
-    "level " + (li + 1) + " (" + Rk + " km): " + count + " tiles, " + rows.length + " rows",
+    "level " +
+      (li + 1) +
+      " (" +
+      Rk +
+      " km): " +
+      count +
+      " tiles, " +
+      rows.length +
+      " rows",
   );
 }
 console.log("Indonesia tiles: " + N0);

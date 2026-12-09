@@ -27,7 +27,17 @@ for _n, pv, a, po, g in R:
     s[3] += 1
     s[4] += g is None
 rows = [
-    [pv, d["en"], d["area"], S[pv][0], d["pop"], S[pv][1], d["gold"], S[pv][2], S[pv][3]]
+    [
+        pv,
+        d["en"],
+        d["area"],
+        S[pv][0],
+        d["pop"],
+        S[pv][1],
+        d["gold"],
+        S[pv][2],
+        S[pv][3],
+    ]
     for pv, d in P.items()
 ]
 json.dump(rows, open(sys.argv[1], "w"))

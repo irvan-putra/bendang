@@ -61,7 +61,9 @@ const ESTIMATE_OPTS = {
 function estMark(s) {
   const k = " A fictional story, not real history.",
     j = s.indexOf(k);
-  return j >= 0 ? s.slice(0, j) + " (estimate)" + s.slice(j) : s + " (estimate)";
+  return j >= 0
+    ? s.slice(0, j) + " (estimate)" + s.slice(j)
+    : s + " (estimate)";
 }
 // bendang detective tools (Irvan's picks, 4 Dec 2026). Deterministic, no dice. The numbers are
 // design settings, labeled estimates on Details: lens after a 5-choice documented streak,
@@ -90,7 +92,13 @@ const FX_COLOR = {
   cost: "#a3281f",
   wait: "#3d5a80",
 };
-const FX_NAME = { gain: "Gain", invest: "Invest", swap: "Swap", cost: "Cost", wait: "Wait" };
+const FX_NAME = {
+  gain: "Gain",
+  invest: "Invest",
+  swap: "Swap",
+  cost: "Cost",
+  wait: "Wait",
+};
 const FX_MEAN = {
   gain: "you receive",
   invest: "spend now, gain later",
@@ -106,18 +114,36 @@ const FX_ICON = {
   wait: "M5 3v10M11 3v10",
 };
 function fxOf(pend, label) {
-  if (/^(Let it (pass|wait)|Pass|Not now|Wait|Postpone)\b|^Leave .* for now/.test(label))
+  if (
+    /^(Let it (pass|wait)|Pass|Not now|Wait|Postpone)\b|^Leave .* for now/.test(
+      label,
+    )
+  )
     return "wait";
-  if (/^(Refuse|Tear it up|Sell|Give|Pay|Cede|Surrender|Abandon)\b/.test(label)) return "cost";
-  if (/^(Build|Raise|Enact|Back them|Patronize|Fund|Buy|Outfit)\b/.test(label) || /\(-/.test(label))
+  if (/^(Refuse|Tear it up|Sell|Give|Pay|Cede|Surrender|Abandon)\b/.test(label))
+    return "cost";
+  if (
+    /^(Build|Raise|Enact|Back them|Patronize|Fund|Buy|Outfit)\b/.test(label) ||
+    /\(-/.test(label)
+  )
     return "invest";
-  if (/^(Accept|Take|Claim|Allow it|Collect|Welcome|Read)\b/.test(label)) return "gain";
+  if (/^(Accept|Take|Claim|Allow it|Collect|Welcome|Read)\b/.test(label))
+    return "gain";
   return "swap";
 }
 function toolSt() {
   return (
     G.tl ||
-    (G.tl = { doc: 0, best: 0, hard: 0, fr: {}, used: {}, lantT: -1e9, msg: null, lensOn: false })
+    (G.tl = {
+      doc: 0,
+      best: 0,
+      hard: 0,
+      fr: {},
+      used: {},
+      lantT: -1e9,
+      msg: null,
+      lensOn: false,
+    })
   );
 }
 function weakFront() {
@@ -157,7 +183,9 @@ function toolWhy(n) {
         : "";
   if (n === "compass") return T.used.compass === G.era ? "used this era" : "";
   if (G.era !== "war" || !G.war) return "only in the struggle";
-  return G.t < T.lantT + TOOL_REST ? "rests until " + Math.ceil(T.lantT + TOOL_REST) : "";
+  return G.t < T.lantT + TOOL_REST
+    ? "rests until " + Math.ceil(T.lantT + TOOL_REST)
+    : "";
 }
 function toolUse(n) {
   const why = toolHeld(n) && toolWhy(n);
@@ -175,12 +203,15 @@ function toolUse(n) {
         ? "The compass: the next round is on the " +
           FRONT_NAME[["str", "tech", "happy"][(G.war.step + 1) % 3]] +
           " front."
-        : "The compass: the realm is thinnest on the " + FRONT_NAME[weakFront()] + " front.";
+        : "The compass: the realm is thinnest on the " +
+          FRONT_NAME[weakFront()] +
+          " front.";
   } else {
     const w = weakFront();
     G[w] = Math.min(100, G[w] + TOOL_GAIN);
     T.lantT = G.t;
-    m = "The lantern lights the " + FRONT_NAME[w] + " front: +" + TOOL_GAIN + ".";
+    m =
+      "The lantern lights the " + FRONT_NAME[w] + " front: +" + TOOL_GAIN + ".";
   }
   T.msg = m;
   return true;
@@ -192,7 +223,13 @@ function choose(i) {
   const sf = softShort(o);
   trackTools(pend, i, o);
   if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
-  if (pend && !pend.exp && pend.hist != null && pend.hist >= 0 && !(o[3] && o[3].noFate))
+  if (
+    pend &&
+    !pend.exp &&
+    pend.hist != null &&
+    pend.hist >= 0 &&
+    !(o[3] && o[3].noFate)
+  )
     fateNudge(
       pend.hist === i ? FATE_FX.follow : FATE_FX.deviate,
       "A decision off the documented course",
@@ -204,7 +241,9 @@ function choose(i) {
     const tl = depotsToll(),
       fk0 = " A fictional story";
     const j0 = G.note.indexOf(fk0);
-    if (tl) G.note = j0 >= 0 ? G.note.slice(0, j0) + tl + G.note.slice(j0) : G.note + tl;
+    if (tl)
+      G.note =
+        j0 >= 0 ? G.note.slice(0, j0) + tl + G.note.slice(j0) : G.note + tl;
   }
   if (sf) {
     G.gold -= sf.c;
@@ -213,7 +252,8 @@ function choose(i) {
       j = G.note.indexOf(fk);
     G.note = j >= 0 ? G.note.slice(0, j) + x + G.note.slice(j) : G.note + x;
   }
-  if (pend.cid && (ESTIMATE_OPTS[pend.cid] || []).includes(i)) G.note = estMark(G.note);
+  if (pend.cid && (ESTIMATE_OPTS[pend.cid] || []).includes(i))
+    G.note = estMark(G.note);
   G.note += " " + memoryCue(pend);
   G.pending = null;
   // A dated modern-era card whose documented year has already come arrives right after the one

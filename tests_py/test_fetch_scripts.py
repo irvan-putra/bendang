@@ -66,7 +66,11 @@ def test_fetch_elevation(tmp_files, monkeypatch):
     assert "hexes with elevation: 3" in out
     result = json.load(open("/tmp/hex_elev.json"))
     assert result["1"] == [512.0, 512.0]
-    assert result["2"] == [512.0, 512.0] and result["4"] == [256.0, 256.0] and "3" not in result
+    assert (
+        result["2"] == [512.0, 512.0]
+        and result["4"] == [256.0, 256.0]
+        and "3" not in result
+    )
     assert "mean>250: 3  max>250: 3" in out and "mean>500: 2  max>500: 2" in out
     assert "fail (200, 127) no tile" in out
 

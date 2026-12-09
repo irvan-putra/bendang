@@ -38,11 +38,18 @@ for key in tiles[start:end]:
     try:
         with rasterio.open(url) as ds:
             for i, lon, lat in bytile[key]:
-                w = from_bounds(lon - Rlon, lat - Rlat, lon + Rlon, lat + Rlat, ds.transform)
-                a = ds.read(1, window=w, out_shape=(16, 16), resampling=Resampling.nearest)
+                w = from_bounds(
+                    lon - Rlon, lat - Rlat, lon + Rlon, lat + Rlat, ds.transform
+                )
+                a = ds.read(
+                    1, window=w, out_shape=(16, 16), resampling=Resampling.nearest
+                )
                 cnt = Counter(a.flatten().tolist())
                 maj = cnt.most_common(1)[0][0]
-                cx, cy = int((lon - (blon)) / 3 * 36000), int(((blat + 3) - lat) / 3 * 36000)
+                cx, cy = (
+                    int((lon - (blon)) / 3 * 36000),
+                    int(((blat + 3) - lat) / 3 * 36000),
+                )
                 cx = max(0, min(35999, cx))
                 cy = max(0, min(35999, cy))
                 cc = int(ds.read(1, window=((cy, cy + 1), (cx, cx + 1)))[0, 0])

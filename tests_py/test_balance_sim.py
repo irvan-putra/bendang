@@ -6,7 +6,15 @@ import urllib.request
 import pytest
 from conftest import install_fake_chrome, load_tool, run_script
 
-SNAP = {"t": 1602, "era": "early", "gold": 10, "food": 5, "prod": 1, "tech": 2, "str": 3}
+SNAP = {
+    "t": 1602,
+    "era": "early",
+    "gold": 10,
+    "food": 5,
+    "prod": 1,
+    "tech": 2,
+    "str": 3,
+}
 
 
 def play_result(realm, seed):
@@ -32,7 +40,17 @@ def handler(method, params):
 def test_run_and_report(tmp_path, monkeypatch):
     install_fake_chrome(monkeypatch, handler)
     out_file = tmp_path / "out.json"
-    argv = ["run", "--out", out_file, "--games", "2", "--label", "t", "--policy", "random,first"]
+    argv = [
+        "run",
+        "--out",
+        out_file,
+        "--games",
+        "2",
+        "--label",
+        "t",
+        "--policy",
+        "random,first",
+    ]
     out = run_script("balance_sim.py", argv)
     results = json.loads(out_file.read_text())
     assert f"{len(results)} games -> {out_file}" in out and len(results) == 12
@@ -40,7 +58,9 @@ def test_run_and_report(tmp_path, monkeypatch):
     assert sum("error" in r for r in results) == 4
     # a realm filter keeps only the named realm
     only = tmp_path / "only.json"
-    run_script("balance_sim.py", ["run", "--out", only, "--games", "1", "--realm", "Gamma"])
+    run_script(
+        "balance_sim.py", ["run", "--out", only, "--games", "1", "--realm", "Gamma"]
+    )
     assert {r["realm"] for r in json.loads(only.read_text())} == {"Gamma"}
     rep = run_script("balance_sim.py", ["report", out_file])
     assert "games=8 (errors 4)" in rep and "Gate A" in rep and "at 1950: n=8" in rep
@@ -48,7 +68,14 @@ def test_run_and_report(tmp_path, monkeypatch):
 
 
 def test_report_handles_missing_data(tmp_path):
-    no_1602 = {"realm": "R", "seed": 1, "snaps": {}, "gates": {}, "label": "x", "stuck": 1}
+    no_1602 = {
+        "realm": "R",
+        "seed": 1,
+        "snaps": {},
+        "gates": {},
+        "label": "x",
+        "stuck": 1,
+    }
     path = tmp_path / "a.json"
     path.write_text(json.dumps([no_1602]))
     empty = tmp_path / "b.json"

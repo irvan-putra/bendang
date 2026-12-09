@@ -27,7 +27,12 @@ for i, ln in enumerate(txt):
     if prov is None:
         continue
     h = re.findall(r"\b(20\d\d)\*{0,2}(?=\s|$)", ln)
-    if len(h) >= 4 and "Menurut" not in ln and "GRDP" not in ln and "by Regency" not in ln:
+    if (
+        len(h) >= 4
+        and "Menurut" not in ln
+        and "GRDP" not in ln
+        and "by Regency" not in ln
+    ):
         years = h
     m = re.match(r"\s*(\d\d)\.\s+(Kab\.?|Kota)\s+(.+?)(?:\s{2,}(.*))?$", ln)
     if m and years:
@@ -41,7 +46,9 @@ for i, ln in enumerate(txt):
             buf += "  " + txt[j]
             j += 1
         buf = re.sub(r"[A-Za-z]+", " ", buf)
-        vals = re.findall(r"(?<!\d)(?:\d{1,3}(?:\.\d{3})+|\d{1,3})(?![\d])|[\u2013-](?=\s|$)", buf)
+        vals = re.findall(
+            r"(?<!\d)(?:\d{1,3}(?:\.\d{3})+|\d{1,3})(?![\d])|[\u2013-](?=\s|$)", buf
+        )
         if len(vals) >= len(years):
             vals = vals[: len(years)]
 

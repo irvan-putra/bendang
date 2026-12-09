@@ -4,7 +4,9 @@ const fs = require("fs"),
   g = require("./lint_globals.js").collect();
 const SITE = path.join(__dirname, "..", "site");
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-const order = [...html.matchAll(/<script src="([a-z0-9-]+\.js)"/g)].map((m) => m[1]);
+const order = [...html.matchAll(/<script src="([a-z0-9-]+\.js)"/g)].map(
+  (m) => m[1],
+);
 const pos = {};
 order.forEach((f, i) => (pos[f] = i));
 let issues = [],
@@ -40,7 +42,9 @@ for (const f of order) {
       g[n.name] in pos &&
       pos[g[n.name]] > pos[f]
     )
-      issues.push(`${f}:${n.loc.start.line} uses ${n.name} (defined later in ${g[n.name]})`);
+      issues.push(
+        `${f}:${n.loc.start.line} uses ${n.name} (defined later in ${g[n.name]})`,
+      );
     for (const k in n) {
       if (k === "loc" || k === "type") continue;
       if (
@@ -69,9 +73,14 @@ const all = fs
     fs
       .readdirSync(__dirname)
       .filter((f) => f.endsWith(".js"))
-      .map((f) => ["tools/" + f, fs.readFileSync(path.join(__dirname, f), "utf8")]),
+      .map((f) => [
+        "tools/" + f,
+        fs.readFileSync(path.join(__dirname, f), "utf8"),
+      ]),
   );
-const orphans = [...notloaded].filter((f) => !all.some(([n, t]) => n !== f && t.includes(f)));
+const orphans = [...notloaded].filter(
+  (f) => !all.some(([n, t]) => n !== f && t.includes(f)),
+);
 console.log(
   orphans.length +
     " script files that define globals and are referenced by no page or tool" +
