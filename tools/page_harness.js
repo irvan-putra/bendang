@@ -22,8 +22,9 @@ const rnd = () => (
 );
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
-// One page load. `search` is the query string (?embed=1&view=...).
-function boot(search, store) {
+// One page load. `search` is the query string (?embed=1&view=...); `extra` is HTML added to
+// the body before the page scripts run, for markup only some pages carry.
+function boot(search, store, extra) {
   const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), {
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -76,6 +77,11 @@ function boot(search, store) {
   win.HTMLDialogElement.prototype.close = function () {
     this.removeAttribute("open");
   };
+  if (extra) {
+    const box = win.document.createElement("div");
+    box.innerHTML = extra;
+    while (box.firstChild) win.document.body.appendChild(box.firstChild);
+  }
   if ((search || "").includes("embed=1")) {
     // the embedding pages (details/) carry the legend box the lens views fill
     const lg = win.document.createElement("div");
@@ -201,6 +207,97 @@ function knobs(g) {
   }
 }
 
+// Forced states that the page refuses are misses to report, never the end of the run.
+const missed = [];
+function tryRun(g, code) {
+  try {
+    return g.run(code);
+  } catch (e) {
+    missed.push(String((e && e.message) || e).slice(0, 90));
+  }
+  return undefined;
+}
+
+// A started game in the states the short play never reaches: years when rival towns are
+// alive, the modern era with open claims, a pending expedition by land and by sea, the
+// province fog lens, and the pure helpers called straight from the page context.
+async function forcedStates() {
+  // One page for every forced state: each boot loads all 55 scripts, so they are expensive.
+  const g = boot("");
+  tryRun(g, "startGame(0); drawGame()");
+  tryRun(g, "fogProvUnknown().size");
+  for (const t of [1350, 1650])
+    tryRun(
+      g,
+      'G.fog = "2".repeat(HEXES.length); G.t = ' +
+        t +
+        '; G.era = "early"; G.fic = false; drawGame()',
+    );
+  tryRun(g, 'G.era = "modern"; G.t = 2005; drawGame()');
+  tryRun(
+    g,
+    'G.pending = { exp: true, expLand: true, text: "Expedition", opts: [] }; drawGame()',
+  );
+  tryRun(
+    g,
+    'G.pending = { exp: true, expLand: false, text: "Voyage", opts: [] }; drawGame()',
+  );
+  tryRun(g, "G.pending = null; drawGame()");
+  // Fog everywhere, so the province lens has unknown provinces to report.
+  tryRun(
+    g,
+    'G.fog = "0".repeat(HEXES.length); G.fogEnd = false; fogProvUnknown().size',
+  );
+  // The pure helpers nothing in a short play reaches.
+  tryRun(g, 'hexRing(0, 0, "#000", 1).getAttribute("stroke")');
+  tryRun(g, "hexNeighbors(0).length");
+  tryRun(g, 'hexFlag(0, 0, "#000", 2).children.length');
+  tryRun(g, "nextCityName(0)");
+  tryRun(g, "nextCityName(null)");
+  tryRun(g, "adjustBudget('sci', 1)");
+  tryRun(g, "adjustBudget('sci', -1)");
+  tryRun(g, "adjustBudget('keep', -1)");
+  tryRun(g, "bendangPan.get()");
+  tryRun(g, 'vehicleIcon("train", 0, 0, 10).children.length');
+  tryRun(g, 'vehicleIcon("car", 0, 0, 10).children.length');
+  tryRun(g, "alongPts([[0, 0], [10, 0], [10, 10]], 0.75)");
+  tryRun(g, "alongPts([[0, 0], [0, 0]], 0.5)");
+  tryRun(g, "G.drift = 30; G.dpeak = 40; fateLine()");
+  tryRun(g, 'G.cities.push({ hex: null, name: "Elsewhere" }); abroadLine()');
+  tryRun(g, "G.mon = true; G.mD = 7; meterLine()");
+  for (const era of ["early", "colonial", "war"])
+    tryRun(g, 'G.era = "' + era + '"; budgetTarget()');
+  // The status strip shrink loop: pretend every line is wider than the strip.
+  tryRun(
+    g,
+    'const st = document.getElementById("statstrip");' +
+      "if (st) [...st.children].forEach((c) => {" +
+      'Object.defineProperty(c, "scrollWidth", { value: 100, configurable: true });' +
+      'Object.defineProperty(c, "clientWidth", { value: 10, configurable: true });' +
+      "});",
+  );
+  tryRun(
+    g,
+    'fitStrip("A long status line that will not fit anywhere", "short")',
+  );
+  // A voyage under way: part way along its route, then at its start, then gone.
+  tryRun(
+    g,
+    "G.exp = { route: [[null, null], [110, -6], [120, -8]], t0: 1990, dueT: 1996 };" +
+      'G.era = "modern"; G.t = 1993; drawGame()',
+  );
+  tryRun(g, "G.t = 1990.1; drawGame()");
+  tryRun(g, "G.exp = null; drawGame()");
+  // The save dialog when the browser refuses to store anything.
+  tryRun(g, "startGame(0)");
+  tryRun(g, 'window.localStorage.setItem = () => { throw new Error("full"); }');
+  const slot = [...g.doc.querySelectorAll("#savedlg button")].find(
+    (b) => !b.disabled,
+  );
+  if (slot) slot.click();
+  g.dom.window.close();
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Zoom deep into the map and back, waiting for the projection timer each time.
 async function deepZoom(g) {
@@ -311,6 +408,9 @@ function play(g, steps, every) {
     g.dom.window.close();
   }
   boot("?selftest").dom.window.close();
+
+  await forcedStates();
+
   console.log(
     "scripts",
     scripts.length,
@@ -319,6 +419,7 @@ function play(g, steps, every) {
     "views",
     lenses.length,
   );
+  if (missed.length) console.log("missed", missed.length, missed.slice(0, 10));
   if (errors.length) {
     console.log("errors", errors.length, errors.slice(0, 8));
     process.exit(1);
