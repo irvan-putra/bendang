@@ -88,7 +88,11 @@ function boot(search, store, extra) {
     lg.id = "legend";
     win.document.body.appendChild(lg);
   }
-  win.addEventListener("error", (e) => errors.push(e.message));
+  win.addEventListener("error", (e) =>
+    errors.push(
+      e.message + " @ " + (e.filename || "") + ":" + (e.lineno || ""),
+    ),
+  );
   const ctx = dom.getInternalVMContext();
   for (const f of scripts) {
     const p = path.join(SITE, f);
@@ -218,7 +222,13 @@ function tryRun(g, code) {
   try {
     return g.run(code);
   } catch (e) {
-    missed.push(stateName + ": " + String((e && e.message) || e).slice(0, 90));
+    missed.push(
+      stateName +
+        ": " +
+        String((e && e.message) || e).slice(0, 90) +
+        " <- " +
+        String(code).replace(/\s+/g, " ").slice(0, 60),
+    );
   }
   return undefined;
 }
@@ -295,6 +305,71 @@ async function forcedStates() {
   );
   tryRun(g, "G.t = 1990.1; drawGame()");
   tryRun(g, "G.exp = null; drawGame()");
+  // The lenses repainted by hand: province fog, terrain colours, and a regency with no value.
+  tryRun(
+    g,
+    'view = "prov"; G.fog = "0".repeat(HEXES.length); G.t = 1650; G.era = "early"; G.fic = false; paint()',
+  );
+  tryRun(g, 'view = "terrain"; paint()');
+  tryRun(
+    g,
+    'regDraw(); view = "reg"; applyView(); if (regLayer) [...regLayer.children].forEach((el) => (el.__r = {})); paint()',
+  );
+  // A unit with a planned path, the arrival icon, and a meter that reports a cap.
+  tryRun(
+    g,
+    "G.units = [{ path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1900, veh: 'horse', vehs: ['horse', 'horse', 'horse'] }]; cityHexes().length",
+  );
+  tryRun(
+    g,
+    'G.units = []; G.arr = { veh: "ship", xy: [100, 50] }; G.pending = null; drawGame()',
+  );
+  tryRun(g, "G.mon = true; G.mD = 7; G.mO = 7; meterLine().length");
+  tryRun(g, 'G.era = "early"; G.k = 0; G.t = 1500; budgetTarget()');
+  tryRun(g, 'G.era = "colonial"; budgetTarget()');
+  // A status line that cannot be made to fit, even at the smallest size.
+  tryRun(
+    g,
+    'Object.defineProperty(Element.prototype, "scrollWidth", { get() { return 100; }, configurable: true });' +
+      'Object.defineProperty(Element.prototype, "clientWidth", { get() { return 10; }, configurable: true });' +
+      'fitStrip("A status line that will never fit", "short");' +
+      "delete Element.prototype.scrollWidth; delete Element.prototype.clientWidth;",
+  );
+  // A realm whose late towns are all gone, so the bar falls back to the capital name.
+  tryRun(
+    g,
+    'G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
+  );
+  // The modern claim ring, with the case for a claim actually pressed.
+  tryRun(g, 'G.era = "modern"; G.ended = false; G.t = 2005; gameBar()');
+  tryRun(
+    g,
+    'const ccb = [...document.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || "").startsWith("Make the case for")); if (ccb) ccb.click()',
+  );
+  // An animation that runs to its end instead of looping.
+  tryRun(
+    g,
+    'G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1900, veh: "horse", vehs: ["horse", "horse", "horse"], target: "Palembang" }];' +
+      "G.arr = null; G.pending = null; G.t = 1900.001; drawGame()",
+  );
+  await sleep(60);
+  tryRun(
+    g,
+    "G.units = [];" +
+      " let rn = 0;" +
+      " window.requestAnimationFrame = (cb) => {" +
+      " if (rn++ < 3) setTimeout(() => cb(performance.now() + 30000 * rn), 0);" +
+      " return rn;" +
+      " };",
+  );
+  await sleep(120);
+  // Storage that refuses every write, so the save dialog has to report the failure.
+  tryRun(
+    g,
+    'openSlots("save"); Object.defineProperty(Storage.prototype, "setItem", { value() { throw new Error("full"); }, configurable: true });' +
+      'const sb = [...document.querySelectorAll("#savedlg button")].find((b) => !b.disabled); if (sb) sb.click(); delete Storage.prototype.setItem;',
+  );
+
   // Small states with no animation: the world off mid-reprojection, the visibility nudge,
   // every city name taken, and the "more details" toggle that only pages carrying one have.
   tryRun(g, "PROJ.t = 1; worldOn = false; reproj()");
