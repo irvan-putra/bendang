@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.238</b> (9 Dec 2026). build_world_yields.js runs again: the
+          elevation string in horizon-world-elev.js is now chunked into
+          80-character pieces and the builder still expected one line. It
+          reassembles the chunks. Its regenerated yields are verified identical
+          to the committed file, value for value. Its input CSV never went
+          missing; it just needs the file as an argument. build_yieldprov.js
+          runs too, with its crops CSV restored in Kaji.
+        </li>
+        <li>
           <b>v1.3.237</b> (9 Dec 2026). build_world_tiles.js runs again: WLON
           moved to data-map.js in the data reorg and the builder still expected
           it in horizon-world.js. Its regenerated data is verified identical to

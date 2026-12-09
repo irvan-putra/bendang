@@ -32,7 +32,9 @@ const el = fs
     path.join(__dirname, "..", "site", "horizon-world-elev.js"),
     "utf8",
   )
-  .match(/const WE = "([0-9a-z]+)"/)[1];
+  // WE is one long string split into 80-character chunks: reassemble it
+  .match(/const WE =\s*((?:"[0-9a-z]+"\s*\+?\s*)+);/)[1]
+  .replace(/["+\s]/g, "");
 const rows = fs
   .readFileSync(process.argv[2], "utf8")
   .trim()
