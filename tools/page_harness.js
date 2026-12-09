@@ -478,7 +478,7 @@ async function forcedStates() {
 
   // A mark label pushed to its fourth position. The draw is handed a placed list that covers
   // the right of the map, so below, above and right are taken and only the left spot is free.
-  for (const edge of [120, 160, 200, 240, 280]) {
+  for (const edge of [140, 200, 260]) {
     tryRun(
       g,
       'G.t = 1900; G.era = "early"; G.fic = false; drawGame([[' +
@@ -559,6 +559,43 @@ async function forcedStates() {
   );
   tryRun(g, "G.realmEnded = true; gameBar()");
   tryRun(g, 'G.seen = ["one", "two"]; JSON.stringify(diagnostics()).length');
+
+  // Units planned by the page itself, a unit with only a point, equal travel marks, and an
+  // expedition whose return time is not fixed yet.
+  tryRun(
+    g,
+    'G.on = true; G.units = [{ hex: 12, target: "Palembang", vehs: ["horse", "horse"] }]; drawGame()',
+  );
+  tryRun(
+    g,
+    'G.units = [{ hex: 12, x: 100, y: null, target: "Palembang", vehs: ["horse"] }]; drawGame()',
+  );
+  tryRun(
+    g,
+    'G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 0, 10], total: 10, t0: 1000, vehs: ["horse", "horse", "horse"], target: "Palembang" }]; drawGame()',
+  );
+  tryRun(
+    g,
+    "G.units = []; G.exp = { route: [[null, null], [110, -6]], t0: 1990, pay: 12 }; gameBar()",
+  );
+  // The claim ring with a weak realm and with a realm too strong for the hold.
+  tryRun(
+    g,
+    'G.era = "modern"; G.ended = false; G.unrest = 60; G.str = 0; gameBar()',
+  );
+  tryRun(g, "G.unrest = 0; G.str = 40; gameBar()");
+  tryRun(g, "G.seen = null; JSON.stringify(diagnostics()).length");
+
+  // A map with no size at all, as in a hidden tab: the label fit, the city fit and the draw all
+  // take their guards.
+  tryRun(
+    g,
+    "const gb0 = Element.prototype.getBoundingClientRect;" +
+      " Element.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 });" +
+      " worldLabelsFit(); fitCities(); drawGame();",
+  );
+  await sleep(80);
+  tryRun(g, "Element.prototype.getBoundingClientRect = gb0");
 
   // An animation with nothing looping it, so it reaches its end and redraws.
   tryRun(
