@@ -473,16 +473,16 @@ t(
   "sea crossings: land pieces and gaps are measured, every gap " +
     "is 0 to 400 km (site/sea-crossings.js)",
   () => {
-    const ctx = require("vm").createContext({}),
-      fs = require("fs"),
-      S = (f) => fs.readFileSync(__dirname + "/../site/" + f, "utf8");
+    const ctx = require("vm").createContext({});
+    require("./core_sim.js").loadFiles(ctx, [
+      "data-map.js",
+      "data-hexes.js",
+      "data-world-tiles.js",
+      "world-tiles.js",
+      "sea-crossings.js",
+    ]);
     require("vm").runInContext(
-      S("data-map.js") +
-        S("data-hexes.js") +
-        S("data-world-tiles.js") +
-        S("world-tiles.js") +
-        S("sea-crossings.js") +
-        ";this.r=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),400);",
+      ";this.r=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),400);",
       ctx,
     );
     const r = ctx.r;

@@ -5,16 +5,18 @@
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
-const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
+const { loadFiles } = require("./core_sim.js");
 function load() {
   const ctx = vm.createContext({});
+  loadFiles(ctx, [
+    "data-map.js",
+    "data-hexes.js",
+    "data-world-tiles.js",
+    "world-tiles.js",
+    "world-move.js",
+  ]);
   vm.runInContext(
-    S("data-map.js") +
-      S("data-hexes.js") +
-      S("data-world-tiles.js") +
-      S("world-tiles.js") +
-      S("world-move.js") +
-      ";this.HEXES=HEXES;this.WLON=WLON;this.WT=WORLD_TILES;this.build=worldTilesBuild;this." +
+    ";this.HEXES=HEXES;this.WLON=WLON;this.WT=WORLD_TILES;this.build=worldTilesBuild;this." +
       "mv=worldMoveBuild;",
     ctx,
   );

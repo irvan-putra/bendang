@@ -22,6 +22,28 @@ const SRC = SCRIPTS.map((f) =>
   fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8"),
 ).join("\n");
 
+// Load site scripts into ctx: as separate named scripts under COVER, so c8 attributes
+// lines to the real files; concatenated otherwise (same behavior, one compile).
+function loadFiles(ctx, files) {
+  if (process.env.COVER) {
+    for (const f of files) {
+      const p = path.join(__dirname, "..", "site", f);
+      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
+        ctx,
+      );
+    }
+  } else {
+    vm.runInContext(
+      files
+        .map((f) =>
+          fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8"),
+        )
+        .join("\n"),
+      ctx,
+    );
+  }
+}
+
 function load(seed) {
   const ctx = vm.createContext({
     console,
@@ -40,21 +62,11 @@ function load(seed) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  if (process.env.COVER) {
-    // coverage run: each script as its own file so c8 can attribute lines; same order, same result
-    for (const f of SCRIPTS) {
-      const file = path.join(__dirname, "..", "site", f);
-      new vm.Script(fs.readFileSync(file, "utf8"), {
-        filename: file,
-      }).runInContext(ctx);
-    }
-    // page-data.js is pure map and world data (no DOM): it loads in the sandbox too, right
-    // where index.html puts it, so its lines count.
-    const pd = path.join(__dirname, "..", "site", "page-data.js");
-    new vm.Script(fs.readFileSync(pd, "utf8"), { filename: pd }).runInContext(
-      ctx,
-    );
-  } else vm.runInContext(SRC, ctx);
+  if (process.env.COVER)
+    // coverage run: each script as its own named file so c8 attributes lines; page-data.js
+    // is pure map and world data (no DOM) and loads too, right where index.html puts it
+    loadFiles(ctx, SCRIPTS.concat("page-data.js"));
+  else vm.runInContext(SRC, ctx);
   // what-if runs (rebalance proposal)
   if (process.env.CORE_PATCH)
     vm.runInContext(fs.readFileSync(process.env.CORE_PATCH, "utf8"), ctx);
@@ -174,7 +186,7 @@ function play(realm, seed, policy, until, trace) {
   );
   return out;
 }
-module.exports = { play, load };
+module.exports = { play, load, loadFiles };
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);
