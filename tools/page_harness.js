@@ -1,0 +1,297 @@
+#!/usr/bin/env node
+// Loads the real game page (site/index.html and every script it names, in order) into jsdom
+// and drives it the way a player does, so site/page.js is measured by c8 like the rules
+// core. Each script runs as a named vm.Script, so coverage lands on the real files.
+// Scenarios: a seeded auto-play through the game bar, map drag, pinch and wheel, the save
+// and load dialogs, the sound and diagnostics buttons, the embed views and the test-page
+// check cases. Exits 1 on any error thrown by the page. Run: node tools/page_harness.js
+const fs = require("fs"),
+  vm = require("vm"),
+  path = require("path");
+const { JSDOM } = require("jsdom");
+const SITE = path.join(__dirname, "..", "site");
+const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+const scripts = [
+  ...html.matchAll(/<script src="([a-z0-9-]+\.js)"><\/script>/g),
+].map((m) => m[1]);
+const errors = [];
+let seed = 12345;
+const rnd = () => (
+  (seed = (seed * 1103515245 + 12345) & 0x7fffffff),
+  seed / 0x7fffffff
+);
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+
+// One page load. `search` is the query string (?embed=1&view=...).
+function boot(search, store) {
+  const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), {
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+    url: "http://localhost/" + (search || ""),
+    beforeParse(w) {
+      for (const k of Object.keys(store || {}))
+        w.localStorage.setItem(k, store[k]);
+    },
+  });
+  const win = dom.window;
+  // jsdom lacks these browser APIs; the page only needs plausible answers.
+  win.matchMedia = () => ({
+    matches: false,
+    addEventListener() {},
+    addListener() {},
+  });
+  win.scrollTo = () => {};
+  win.SVGElement.prototype.getBBox = () => ({
+    x: 0,
+    y: 0,
+    width: 10,
+    height: 10,
+  });
+  win.Element.prototype.scrollIntoView = () => {};
+  win.Element.prototype.setPointerCapture = () => {};
+  win.Element.prototype.getBoundingClientRect = () => ({
+    left: 0,
+    top: 0,
+    width: 411,
+    height: 300,
+    right: 411,
+    bottom: 300,
+  });
+  win.URL.createObjectURL = () => "blob:x";
+  win.URL.revokeObjectURL = () => {};
+  const aClick = win.HTMLAnchorElement.prototype.click;
+  win.HTMLAnchorElement.prototype.click = function () {
+    // a download link would navigate; jsdom cannot, so skip only those
+    if (!this.download) aClick.call(this);
+  };
+  win.HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  win.HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+  };
+  win.addEventListener("error", (e) => errors.push(e.message));
+  const ctx = dom.getInternalVMContext();
+  for (const f of scripts) {
+    const p = path.join(SITE, f);
+    try {
+      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
+        ctx,
+      );
+    } catch (e) {
+      errors.push(search + " " + f + ": " + e.message);
+    }
+  }
+  win.dispatchEvent(new win.Event("load"));
+  return {
+    dom,
+    win,
+    doc: win.document,
+    ctx,
+    run: (s) => vm.runInContext(s, ctx),
+  };
+}
+
+function ptr(win, el, type, id, x, y) {
+  const e = new win.MouseEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    clientX: x,
+    clientY: y,
+  });
+  e.pointerId = id;
+  el.dispatchEvent(e);
+}
+// Map gestures: drag, pinch, wheel, tap.
+function gestures(g) {
+  const svg = g.doc.querySelector("#map svg") || g.doc.querySelector("svg");
+  ptr(g.win, svg, "pointerdown", 1, 100, 100);
+  ptr(g.win, svg, "pointermove", 1, 140, 120);
+  ptr(g.win, svg, "pointerup", 1, 140, 120);
+  ptr(g.win, svg, "pointerdown", 1, 100, 100);
+  ptr(g.win, svg, "pointerdown", 2, 200, 100);
+  ptr(g.win, svg, "pointermove", 2, 260, 100);
+  ptr(g.win, svg, "pointermove", 1, 90, 100);
+  ptr(g.win, svg, "pointerup", 2, 260, 100);
+  ptr(g.win, svg, "pointercancel", 1, 90, 100);
+  for (const dy of [-120, -120, 120, 120, -120]) {
+    svg.dispatchEvent(
+      new g.win.WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaY: dy,
+        clientX: 200,
+        clientY: 150,
+      }),
+    );
+  }
+  const box = g.doc.getElementById("map");
+  if (box) box.dispatchEvent(new g.win.MouseEvent("click", { bubbles: true }));
+  for (const p of [...svg.querySelectorAll("path,polygon")].slice(0, 60))
+    p.dispatchEvent(new g.win.MouseEvent("click", { bubbles: true }));
+}
+// Save, load and the sound and diagnostics buttons.
+function chrome(g) {
+  const byId = (i) => g.doc.getElementById(i);
+  const dlgButtons = () => [...g.doc.querySelectorAll("#savedlg button")];
+  for (const open of ["zsave", "zload"]) {
+    for (let n = 0; n < 5; n++) {
+      byId(open).click();
+      const b = dlgButtons().filter((x) => !x.disabled);
+      if (!b.length) break;
+      // slots in turn, then the file button, then Cancel
+      b[n % b.length].click();
+    }
+  }
+  byId("zsave").click();
+  dlgButtons()
+    .find((x) => x.textContent === "Save file")
+    .click();
+  byId("zload").click();
+  dlgButtons()
+    .find((x) => x.textContent === "Load file")
+    .click();
+  byId("zload").click();
+  dlgButtons()
+    .find((x) => x.textContent === "Cancel")
+    .click();
+  byId("zfeel").click();
+  byId("zfeel").click();
+  byId("diagbtn").click();
+  for (const d of g.doc.querySelectorAll(".moredetails")) {
+    d.open = true;
+    d.dispatchEvent(new g.win.Event("toggle"));
+    d.open = false;
+    d.dispatchEvent(new g.win.Event("toggle"));
+  }
+}
+// Load a save file through the file input: a real one, then two broken ones.
+function fileLoads(g, goodText) {
+  const input = [...g.doc.querySelectorAll("input[type=file]")].pop();
+  const give = (text) => {
+    const f = new g.win.File([text], "s.json", { type: "application/json" });
+    Object.defineProperty(input, "files", { value: [f], configurable: true });
+    input.dispatchEvent(new g.win.Event("change"));
+  };
+  give(goodText);
+  give("{}");
+  give("not json");
+  give(JSON.stringify({ on: true, sv: -1 }));
+  Object.defineProperty(input, "files", { value: [], configurable: true });
+  input.dispatchEvent(new g.win.Event("change"));
+}
+// Budget slider knobs: drag each along its track.
+function knobs(g) {
+  for (const k of g.doc.querySelectorAll("[style*='touch-action']")) {
+    ptr(g.win, k, "pointerdown", 1, 50, 10);
+    ptr(g.win, k, "pointermove", 1, 150, 10);
+    ptr(g.win, k, "pointerup", 1, 150, 10);
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Zoom deep into the map and back, waiting for the projection timer each time.
+async function deepZoom(g) {
+  const svg = g.doc.querySelector("svg");
+  for (const dy of [
+    -120, -120, -120, -120, -120, -120, 120, 120, 120, 120, 120, 120,
+  ]) {
+    svg.dispatchEvent(
+      new g.win.WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaY: dy,
+        clientX: 200,
+        clientY: 150,
+      }),
+    );
+    await sleep(140);
+  }
+}
+// Seeded play through the game bar until `steps` clicks are used.
+function play(g, steps, every) {
+  const bar = () => g.doc.getElementById("gamebar");
+  let games = 0;
+  for (let i = 0; i < steps; i++) {
+    const links = [...bar().querySelectorAll("a")];
+    if (links.length) {
+      links[games++ % links.length].click();
+      continue;
+    }
+    const bs = [...bar().querySelectorAll("button")].filter((b) => !b.disabled);
+    if (!bs.length) {
+      g.doc.getElementById("zend").click();
+      if (!bar().querySelectorAll("a").length) break;
+      continue;
+    }
+    pick(bs).click();
+    if (every && !process.env.NOG && i % every === 0) {
+      knobs(g);
+      gestures(g);
+    }
+  }
+  return games;
+}
+
+(async () => {
+  const main = boot("");
+  const STEPS = +(process.env.STEPS || 800);
+  let games = play(main, 400, 400);
+  chrome(main);
+  const saved = main.win.localStorage.getItem("bendang-slot-1") || "";
+  let good = "";
+  try {
+    good = JSON.stringify(JSON.parse(saved).state);
+  } catch (_) {}
+  fileLoads(main, good);
+  await sleep(150);
+  games += play(main, STEPS, 400);
+  await deepZoom(main);
+  const auto = main.win.localStorage.getItem("bendang-save");
+  main.dom.window.close();
+
+  // A reload with the autosave in place continues that game.
+  const again = boot("", { "bendang-save": auto });
+  play(again, 40, 0);
+  again.dom.window.close();
+
+  const lenses = JSON.parse(
+    boot("?embed=1").run(
+      "JSON.stringify(Object.keys(LENSES).concat(Object.keys(REGLENS)))",
+    ),
+  );
+  for (const v of lenses) {
+    const g = boot("?embed=1&view=" + v);
+    // the regency views load their data file by script tag; do what the browser would
+    const sc = g.doc.querySelector("script[src='data-regency.js']");
+    if (sc) {
+      new vm.Script(
+        fs.readFileSync(path.join(SITE, "data-regency.js"), "utf8"),
+        {
+          filename: path.join(SITE, "data-regency.js"),
+        },
+      ).runInContext(g.ctx);
+      sc.onload();
+    }
+    gestures(g);
+    g.dom.window.close();
+  }
+  for (const c of ["scroll", "kedah", "oldsave"]) {
+    const g = boot("?check=" + c);
+    await sleep(450);
+    g.dom.window.close();
+  }
+  boot("?selftest").dom.window.close();
+  console.log(
+    "scripts",
+    scripts.length,
+    "games",
+    games,
+    "views",
+    lenses.length,
+  );
+  if (errors.length) {
+    console.log("errors", errors.length, errors.slice(0, 8));
+    process.exit(1);
+  }
+})();

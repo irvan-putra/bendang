@@ -532,6 +532,17 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.243</b> (9 Dec 2026). Tooling: site/page.js was at 0% in the
+          coverage report because no test loaded it. A new headless harness
+          (tools/page_harness.js, using jsdom as a dev-only tool) loads the real
+          game page and plays it through its own buttons, map drag, pinch and
+          wheel, the save and load dialogs, the embed views and the test-page
+          cases. page.js is now at 89.3% of lines and the whole report went from
+          77.19% to 81.26%. Still uncovered in page.js: the deep-zoom projection
+          blend, parts of the regency views and the budget sliders. Game
+          unchanged.
+        </li>
+        <li>
           <b>v1.3.242</b> (9 Dec 2026). Fix: v1.3.241 moved the debug pages one
           folder down and 15 of their links still pointed at details/ and
           bench.js as seen from the old spot; the link check on GitHub caught it
