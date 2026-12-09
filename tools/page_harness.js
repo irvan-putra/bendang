@@ -306,6 +306,36 @@ async function forcedStates() {
   tryRun(g, "G.t = 1990.1; drawGame()");
   tryRun(g, "G.exp = null; drawGame()");
   // The lenses repainted by hand: province fog, terrain colours, and a regency with no value.
+  // A province outside the fog (everything explored) takes the other branch of the same paint.
+  tryRun(
+    g,
+    'view = "prov"; G.on = true; G.fogEnd = false; G.fic = false; G.fog = "2".repeat(HEXES.length); paint()',
+  );
+  tryRun(
+    g,
+    'view = "hex"; G.on = true; G.fogEnd = false; G.fic = false;' +
+      ' G.fog = "0".repeat(HEXES.length); hexGrid(); paint()',
+  );
+  tryRun(g, "G.units = [{ hex: 12 }]; cityHexes().length");
+  tryRun(
+    g,
+    "worldMapEl(" +
+      JSON.stringify({
+        from: { n: "Jakarta", ll: [106.8, -6.2] },
+        dests: [{ n: "Lisbon", ll: [-9, 38] }],
+        routes: [
+          {
+            n: "Around",
+            col: "#1d4e89",
+            pts: [
+              [-65, 0],
+              [294, 0],
+            ],
+          },
+        ],
+      }) +
+      ").childElementCount",
+  );
   tryRun(
     g,
     'view = "prov"; G.on = true; G.fogEnd = false; G.fog = "0".repeat(HEXES.length); G.t = 1650; G.era = "early"; G.fic = false; paint()',
@@ -453,6 +483,36 @@ async function forcedStates() {
   tryRun(
     g,
     'startGame(0); G.k = 0; G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false; G.fic = false; G.cities = [{ name: "zzz", hex: 1 }]; gameBar()',
+  );
+
+  // A mark label that only fits to the left of its dot. The real fit test reads the map's
+  // placed boxes, which the harness cannot reach, so the fit is stubbed for this one state.
+  tryRun(
+    g,
+    "const lf0 = labelFits, seen = { n: 0 };" +
+      " labelFits = (lx, ly, nm, fs) => { if (++seen.n % 4 === 0) { lastFit = fs; return true; } return false; };" +
+      ' G.t = 1900; G.era = "early"; G.fic = false; drawGame();' +
+      " labelFits = lf0",
+  );
+
+  // A unit far enough along its route to draw its vehicle on the map, and a bar that lists it.
+  tryRun(
+    g,
+    'G.t = 1950; G.era = "early"; G.fic = false;' +
+      " G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1900," +
+      ' veh: "horse", vehs: ["horse", "horse", "horse"], target: "Palembang" }];' +
+      " drawGame(); gameBar()",
+  );
+  // The realm name a realm falls back to when its late towns are gone. No realm in the data
+  // carries a late list, so the state adds one for the length of this call.
+  tryRun(
+    g,
+    "const rk = KINGDOMS[G.k];" +
+      ' rk.late = ["Nowhere"];' +
+      ' G.era = "early"; G.t = 1500; G.succN = null; G.realmEnded = false;' +
+      ' G.cities = [{ name: "zzz", hex: 1 }];' +
+      " gameBar();" +
+      " delete rk.late",
   );
 
   // An animation with nothing looping it, so it reaches its end and redraws.
@@ -611,6 +671,16 @@ function play(g, steps, every) {
         },
       ).runInContext(g.ctx);
       sc.onload();
+    }
+    {
+      // a regency whose column has no value: the layer paints it neutral and moves on
+      g.run(
+        'view = "reg"; applyView();' +
+          " if (regLayer) {" +
+          " [...regLayer.children].forEach((el) => (el.__r = {}));" +
+          " paint();" +
+          " }",
+      );
     }
     gestures(g);
     g.dom.window.close();
