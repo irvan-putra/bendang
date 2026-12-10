@@ -10,7 +10,9 @@
     return q.length;
   };
   window.cancelAnimationFrame = () => {};
-  setTimeout(() => {
+  // The target script loads after this one, so wait until it has queued a frame.
+  const go = () => {
+    if (!q.length) return setTimeout(go, 50);
     document.getElementById("auto").click();
     for (let i = 0; i < 4000 && T < 25500; i++) {
       const f = q.shift();
@@ -18,7 +20,8 @@
       T += 16.7;
       f(T);
     }
-  }, 900);
+  };
+  setTimeout(go, 900);
 </script>
 <script src="../horizon-world.js"></script>
 <script src="../horizon-data.js"></script>
