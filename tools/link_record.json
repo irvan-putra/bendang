@@ -418,13 +418,12 @@
       }
     },
     "site/notes/expeditions-voyages/index.html": {
-      "sha": "e6ecf915131ce4fd2dfcbdfe6a716ac7c3e09c91a3e86c9bebc067ebde18a37d",
+      "sha": "31022aa18d302249ace460cdb67f6197d79dd472d1432bb8e44ac841bc70de95",
       "links": {
         "http://etd.repository.ugm.ac.id/home/detail_pencarian/159176": "2026-12-10",
         "http://repo.unand.ac.id/37133/1/2020-08-04%20Jalan%20Raya%20di%20Sumatera.pdf": "2026-12-10",
         "http://web.archive.org/web/20240712092117/https://sejarah-nusantara.anri.go.id/hartakarun/category/5/": "2026-12-10",
         "http://web.archive.org/web/20260117202128/https://repositori.kemendikdasmen.go.id/26779/1/INDONESIA%20MY%20HOME%20THE%20ISLANDS%20MY%20YARD%20THE%20SEA.pdf": "2026-12-10",
-        "http://web.archive.org/web/20260410230343/https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07049.pdf": "2026-12-10",
         "http://web.archive.org/web/20260719223707/https://kembangkuning.com/pembangunan-infrastruktur-kolonial-jalan-raya-dan-jaringan-komunikasi-di-bali-utara": "2026-12-10",
         "http://www.kpm1888.nl/": "2026-12-10",
         "https://anri.go.id/download/naskah-sumber-arsip-seri-moda-transportasi-tradisional-1586396016": "2026-12-10",
@@ -457,10 +456,9 @@
       "links": {}
     },
     "site/notes/fate-time-and-eras/index.html": {
-      "sha": "f03dc732d722639b12b6c6edaf8a8973a3f1efec5585a2b85ac1e9f3bb89824e",
+      "sha": "9f79f85889a716dade8583d9c54ff294ebd0108158ec923d76fddbdbd2547852",
       "links": {
         "http://web.archive.org/web/20210728081143/https://www.tandfonline.com/doi/abs/10.1080/00438243.1973.9979566": "2026-12-10",
-        "http://web.archive.org/web/20231125190920/https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07075.pdf": "2026-12-10",
         "https://distanpangan.baliprov.go.id/the-origin-of-the-balinese-subak-system": "2026-12-10",
         "https://en.wikipedia.org/wiki/Balinese_saka_calendar": "2026-12-10",
         "https://en.wikipedia.org/wiki/Dutch_East_India_Company": "2026-12-10",
@@ -567,16 +565,15 @@
       }
     },
     "site/notes/index.html": {
-      "sha": "0e468bf7edbb90311e21818d21d850d2f00ecfd22111e9644c9fe5a831448730",
+      "sha": "1f92863ac14f05cae3e310d17af9ff437825b78fb9f0f84f9ef20cad58230970",
       "links": {
         "https://vanipy.com/kaji/test-honesty/": "2026-12-10"
       }
     },
     "site/notes/map-views-interface/index.html": {
-      "sha": "ec299f9eca86cbe28f7fcced0ab4fb7a5e0dce52fea96d1baaef75b209f685cc",
+      "sha": "377d79b45d589cef8eafb4d90d05ed4c607096a09c7609922c71ab325f42ceca",
       "links": {
         "http://web.archive.org/web/20210227181609/https://forums.civfanatics.com/threads/solution-the-globe-in-civ-v-a-really-spherical-map-with-only-hexagonal-tiles.356334/page-3": "2026-12-10",
-        "http://web.archive.org/web/20240613213527/https://gamedev.stackexchange.com/questions/6878/rts-on-a-3d-map-e-g-a-globe": "2026-12-10",
         "https://conceptstudio3d.gumroad.com/l/concept-studio-osm": "2026-12-10",
         "https://en.wikipedia.org/wiki/Azimuthal_equidistant_projection": "2026-12-10",
         "https://github.com/arscan/hexasphere.js": "2026-12-10",
@@ -661,6 +658,10 @@
     },
     "site/notes/six-open-items/index.html": {
       "sha": "4a09208bffacc1649c9e887b2fcdb74908500398015625e3c4dba1e90bf4d169",
+      "links": {}
+    },
+    "site/notes/source-copies/index.html": {
+      "sha": "fd3b1a0e303b771565ec18f3f07933899b992d664af81ba175e3048d94c2f0bd",
       "links": {}
     },
     "site/notes/test-pages/index.html": {
@@ -846,7 +847,7 @@
       "links": {}
     },
     "site/status/index.html": {
-      "sha": "0cb2dd6ef3e5a0fb3cf71fcfa59e7e10457edffdda7e7d365c4d1f1a5a39bc70",
+      "sha": "1ea5c0e02f132d5b1664cd65348b52bd33cce21c676ea33990152e5906efedbc",
       "links": {
         "https://en.wikipedia.org/wiki/Sri_Baduga_Maharaja": "2026-12-10",
         "https://github.com/irvan-putra/bendang": "2026-12-10",
