@@ -148,6 +148,14 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - A feature map with a small driver CLI, grown from the scripted fixture-replay proofs, listing
     the game's features from the player's point of view so an agent can exercise the running game and capture screenshots as evidence.
 
+- **15. Planned, no date: view parity.** Compare the 2D, 2.5D and 3D views and bring over what one
+  view has and the others lack, such as the animated expedition journey in 2D (Irvan, 7 December:
+  "Put into Bendang Roadmap"). It went on the roadmap that day and is not on it now, and the Status
+  page has no entry saying it was finished or dropped.
+- **16. Idea, no date: a real tiled 3D sphere.** Irvan, 6 December, on where the world map goes
+  next: "I want C, but B is okay for now". The horizon world-tile labs are the prototype, and a 3D
+  terrain review is booked for 5 January 2027.
+
 ## How it is built
 
 A single static page (`site/index.html`, with its script in `site/page.js` and its data in `site/page-data.js`) and a headless rules core, split by topic into small files (`site/data-*.js` world data, `site/sim-*.js` simulation, `site/game-*.js` turn loop and realm-era decks, `site/events-*.js` modern deck, event serving and choices, `site/selftest.js`), loaded in the order `site/index.html` names them and also run in Node for tests and balance runs (`tools/`). No server, no accounts. Numbers shown to the player scale by era (treasury units, guilders, ORI, rupiah); the internal numbers stay small. The rules, the design settings and the sources behind each card are on the Details page, with their check dates.
