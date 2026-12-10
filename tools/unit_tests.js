@@ -1284,5 +1284,44 @@ t("every dated realm card has a turn that lands inside its window", () => {
   assert.equal(missed.join(", "), "", "unreachable dated cards: " + missed);
 });
 
+// Stage 5: the waiting years. A realm that enters the Republic without a struggle sits at full
+// colonial pressure with nothing to spend it on, so from 1942 it can take a petition once every
+// five years, at a cost.
+t("waiting years: the outlet opens only for a realm that waits", () => {
+  const i = idxOf("Kutai");
+  run("startGame(" + i + "); G.era='colonial'; G.pressure=100; G.t=1945");
+  assert.equal(run("waitingDue()"), true, "Kutai had no outlet in 1945");
+  run("G.outT=1945; G.t=1947");
+  assert.equal(run("waitingDue()"), false, "it came back inside five years");
+  run("G.t=1950");
+  assert.equal(run("waitingDue()"), true, "it never came back");
+  run("G.pressure=60");
+  assert.equal(run("waitingDue()"), false, "it opened below the threshold");
+  run(
+    "startGame(" +
+      idxOf("Bali") +
+      "); G.era='colonial'; G.pressure=100; G.t=1945",
+  );
+  assert.equal(run("waitingDue()"), false, "a realm that fights was handed it");
+  run("startGame(" + i + "); G.era='colonial'; G.pressure=100; G.t=1930");
+  assert.equal(run("waitingDue()"), false, "it opened before 1942");
+});
+t("waiting years: the petition eases pressure at a cost", () => {
+  run("startGame(" + idxOf("Kutai") + ")");
+  run(
+    "G.era='colonial'; G.pressure=100; G.gold=50; G.food=50; G.happy=50; G.t=1945",
+  );
+  run("globalThis.__w = waitingCard()");
+  assert.equal(run("__w.opts.length"), 2, "the petition needs two answers");
+  const note = run("__w.opts[0][1]()");
+  assert.ok(/-20 pressure/.test(note), note);
+  assert.equal(run("G.pressure"), 80, "the petition did not ease pressure");
+  assert.equal(run("G.gold"), 47, "the petition cost no money");
+  const note2 = run("__w.opts[1][1]()");
+  assert.ok(/-12 pressure/.test(note2), note2);
+  assert.equal(run("G.pressure"), 68, "the feast days did not ease pressure");
+  assert.equal(run("G.food"), 46, "the feast days cost no food");
+  assert.equal(run("G.happy"), 52, "the feast days gave no happiness");
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
