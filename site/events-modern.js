@@ -121,13 +121,14 @@ function costOpt(label, fn, x) {
     },
   ];
 }
-function realmCard(K) {
+function realmCard(K, outsideOnly) {
   if (G.era === "war" || G.era === "modern") return null;
   const pool = cardRealms(K);
   const c = REALM_CARDS.find(
     (c) =>
       pool.includes(c.realm) &&
-      G.t >= c.y &&
+      (!outsideOnly || c.outside) &&
+      G.t + 1e-9 >= c.y &&
       G.t < c.y + (c.w || 40) &&
       !(G.dipDone || []).includes(c.id),
   );
