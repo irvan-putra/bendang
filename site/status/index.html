@@ -532,6 +532,11 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.360</b> (11 Dec 2026). The retry loop in the link record step
+          counted with a variable it never read, which the workflow check flags,
+          so it counts without naming one now.
+        </li>
+        <li>
           <b>v1.3.359</b> (11 Dec 2026). The check that saves the record of
           verified links can fail on a conflict when two runs finish close
           together: both rewrite the same file, and the second one lost the
