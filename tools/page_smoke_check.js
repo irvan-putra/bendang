@@ -46,6 +46,14 @@ const PAGES = [
   { page: "debug/tn9.html", mode: "write" },
   { page: "debug/tn5.html", mode: "write" },
   { page: "debug/tn6.html", mode: "write" },
+  { page: "debug/f.html", mode: "write" },
+  { page: "debug/t_rr.html", mode: "write" },
+  { page: "debug/cnt.html" },
+  { page: "debug/mock.html" },
+  { page: "debug/sim.html" },
+  { page: "debug/sim2.html" },
+  { page: "debug/sim3.html" },
+  { page: "debug/sim4.html" },
 ];
 
 // One page by name, for working on it: node tools/page_smoke_check.js debug/tn5.html
@@ -89,6 +97,12 @@ const fake2d = (canvas, ink) =>
         if (k === "createPattern") return () => ({});
         if (k === "getImageData")
           return (x, y, w, h) => ({
+            data: new Uint8ClampedArray(Math.max(4, w * h * 4)),
+            width: w,
+            height: h,
+          });
+        if (k === "createImageData")
+          return (w, h) => ({
             data: new Uint8ClampedArray(Math.max(4, w * h * 4)),
             width: w,
             height: h,
