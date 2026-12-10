@@ -1116,5 +1116,19 @@ t(
   },
 );
 
+t("roadmap check: a date in the body but not the marker fails", () => {
+  const out = roadmap.check(
+    rm([
+      "- **1. Idea, no date: a sphere.**\n  A review of the 3D look is booked for 5 January 2027.",
+    ]),
+    RM_LINKS,
+    "5 January 2027",
+  );
+  assert.ok(
+    out.errors.some((e) => /its marker does not/.test(e)),
+    out.errors.join("; "),
+  );
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

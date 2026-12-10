@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.300</b> (10 Dec 2026). The roadmap check gains the rule for
+          the exact error that started this: a date in an item's body while its
+          marker says something else, which is how the 3D sphere item read "no
+          date" and "review booked for 5 January 2027" at the same time. An item
+          whose body carries a date its marker does not now fails the check. The
+          roadmap passes it with 0 problems, and a seventh unit test covers it.
+        </li>
+        <li>
           <b>v1.3.299</b> (10 Dec 2026). The roadmap gets a check, because three
           of today's errors were the same shape and Irvan caught every one of
           them: a line naming work that is not there.

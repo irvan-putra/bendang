@@ -16,14 +16,18 @@ const DEP =
 
 function items(readme) {
   const body = readme.split("## Roadmap")[1].split("\n## ")[0];
-  const out = [];
-  const re = /^- \*\*(\d+)\. ([\s\S]*?)(?=^- \*\*|$)/gm;
-  let m;
-  while ((m = re.exec(body))) {
-    const text = m[2].replace(/\s+/g, " ").trim();
-    out.push({ n: Number(m[1]), marker: text, text });
-  }
-  return out;
+  return body
+    .split(/^- \*\*/m)
+    .slice(1)
+    .map((chunk) => {
+      const n = Number((chunk.match(/^(\d+)\./) || [])[1]);
+      return {
+        n,
+        marker: (chunk.split("\n")[0] || "").trim(),
+        text: chunk.replace(/\s+/g, " ").trim(),
+      };
+    })
+    .filter((it) => it.n);
 }
 
 // Every date the marker carries: "5 January 2027", "January 2027", "2027".
@@ -99,7 +103,20 @@ function check(readme, links, status) {
       );
   }
 
-  // 4. A date in an item's marker must be backed by the Status page.
+  // 4. A date the item's body carries belongs in its marker: a booked review in the body while the
+  // marker says "no date" is exactly the error Irvan caught on 10 December.
+  for (const it of list)
+    for (const d of markerDates(it.text))
+      if (!markerDates(it.marker).includes(d))
+        errors.push(
+          "item " +
+            it.n +
+            " carries the date " +
+            d +
+            " in its body, but its marker does not",
+        );
+
+  // 5. A date in an item's marker must be backed by the Status page.
   const statusFlat = status.replace(/\s+/g, " ");
   for (const it of list)
     for (const d of markerDates(it.marker))
