@@ -1,7 +1,9 @@
 # Link check: pages and README, internal and external (fragments are checked by the
 # --include-fragments flag).
 no_progress = true
-max_retries = 3
+# Give transient failures more time before retrying. Lychee sets this for all hosts.
+max_retries = 4
+retry_wait_time = 5
 timeout = 20
 max_concurrency = 8
 # Many sources answer a HEAD request with 403 or 404 and the page fine on GET, so check with GET.
@@ -69,4 +71,15 @@ exclude = [
   # consecutive runs, while the same page answers 200 from elsewhere. The citation stays and
   # is read by hand. Irvan, 10 December 2026, on the same plan as kompas.com.
   '^https?://([a-z0-9-]+\.)*sumbarprov\.go\.id',
+  # Acehnese War (Britannica): Wayback returned 403 Forbidden in CI run 48593081622.
+  '^http://web\.archive\.org/web/20261210150856/https://kids\.britannica\.com/scholars/article/Acehnese-War/3538$',
+  # manufacturing indicators (BPS): Wayback returned 403 Forbidden in CI run 48593081622.
+  '^http://web\.archive\.org/web/20261210150829/https://www\.bps\.go\.id/assets/publication/2024/06/28/7aafa20c1a5d8739a0e9f380/indikator-industri-manufaktur-indonesia-2022\.html$',
+  # higher education statistics (BPS): Wayback returned 403 Forbidden in CI run 48593081622.
+  '^http://web\.archive\.org/web/20261210150843/https://www\.bps\.go\.id/id/statistics-table/3/Y21kVGRHNXZVMEl3S3pCRlIyMHJRbnB1WkVZemR6MDkjMyMwMDAw/jumlah-perguruan-tinggi-sup-1-sup-dosen-dan-mahasiswa-negeri-dan-swasta-di-bawah-kementerian-riset-teknologi-dan-pendidikan-tinggi-kementerian-pendidikan-dan-kebudayaan-menurut-provinsi\.html\?year=2024$',
 ]
+
+# Check one Wayback URL at a time and leave a pause between requests.
+[hosts."web.archive.org"]
+concurrency = 1
+request_interval = "1s"
