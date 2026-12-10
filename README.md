@@ -42,7 +42,25 @@ Known gaps come first, then planned or in-review items; finished items are remov
     set a no-numbers rule that the ending screen breaks by printing "Not available: Orbit below 8";
     and they say these numbers are on Details, where none of them are.
 
-- **2. In progress, code checks.** A separate CI workflow runs the checks and a coverage report,
+- **2. Planned, no date: realm-merge review view.** Irvan, 10 December, picked the map view: on
+  Details, pick a year and see which realms exist, Tuju-style, with the merge lines drawn, plus a
+  table of every realm's merge date and the card that fires it. The merges themselves already
+  play as cards and a merge handover is unit-tested; what is missing is the view.
+  - Before building: page.js has about 5 KB of headroom under the size budget, so this needs a
+    trim or a split file first, and that is a separate decision.
+
+- **3. Planned, world tiles as real hexes.** Irvan picked "b) Playable: world tiles become real
+  hexes the rules use" on 6 December, and the layer is drawn but not playable yet. The same answer
+  kept today's per-level tile counts (4,505 / 5,078 / 21,212), made touching tiles neighbours with a
+  step cost equal to the distance between their centres, and let old saves stop working rather than
+  migrate. This is the base layer; the settling rules are the far settlements below.
+
+- **4. Planned, walk gap: the Antarctic station.** The Antarctic expedition, its report cards and
+  its winter check are built and reachable in play, but the golden-path walk never reaches
+  them, so the walk's record says nothing about that part of the game (Irvan, 10 December: put
+  a line on the roadmap so the gap is visible, without building a walk leg for it yet).
+
+- **5. In progress, code checks.** A separate CI workflow runs the checks and a coverage report,
   none blocking the deploy. Goal: 100% test coverage on all JavaScript with real tests, no ignore comments.
   - Already in: lint, type check and formatting cover every JavaScript file, plus HTML, JSON, CSS,
     YAML and docs; HTML, CSS, Markdown, workflow and Python checks; a link check (internal and external, with #fragments); Python tool tests at 100% coverage.
@@ -52,7 +70,7 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - Dev tooling stays out of the shipped site folder; the deploy stays gated on the unit tests only.
     Making the golden-path walk block a deploy waits until the roadmap priorities have turned it green once.
 
-- **3. Planned, broader checks.** Only free tools with pinned versions; nothing that bills by usage.
+- **6. Planned, broader checks.** Only free tools with pinned versions; nothing that bills by usage.
   Each is added with its existing findings fixed or listed.
   - Mutation testing.
   - Property-based interface tests.
@@ -63,21 +81,21 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - Dependency licence check.
   - Visual regression screenshots in headless Chrome.
 
-- **4. Planned, realm first view, preview mode.** Irvan picked this. Display only first.
+- **7. Planned, realm first view, preview mode.** Irvan picked this. Display only first.
   [Review page](https://vanipy.com/kaji/bendang/first-view-review/).
   - Sourced research for each of the 9 realms.
   - A look prototype for him to judge.
   - After a realm is picked: a flash forward of what the player should be able to see themselves,
     the real game map in a late state loaded read-only into the real game page, with a card and a "Start from the beginning" button, shown every time.
 
-- **5. Planned, stored playthrough and replay test.**
+- **8. Planned, stored playthrough and replay test.**
   - Each realm's previewed state comes from a stored playthrough: the choices are stored and
     replayed by the real rules, no separate drawing.
   - A test replays it in the headless rules core, fails if the state cannot be reached, and re-runs
     whenever rules or data change. Sample play-throughs alone would not catch a lost path.
   - The game must also gain the features that make the documented peak of each realm reachable.
 
-- **6. Planned, far settlements (stage C, what remains).** Settling outside Indonesia on the world
+- **9. Planned, far settlements (stage C, what remains).** Settling outside Indonesia on the world
   map. Not built; no date. Decisions: [settling review](https://vanipy.com/kaji/bendang/settling-outside/), [names review](https://vanipy.com/kaji/bendang/far-settlement-names/). Tests: [test pages](https://vanipy.com/kaji/bendang/test-pages/).
   - Approved shape: any land tile, open from the start, new journeys with distance steps, the stored
     world-tile yield. Distance steps for world journeys arrive with it.
@@ -92,20 +110,20 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - Antarctica stays the one holding on a world tile for now.
   - Later: the world epilogue (conquering other powers in the fictional era).
 
-- **7. Planned, documented places per realm.**
+- **10. Planned, documented places per realm.**
   - Found the realm's documented places that the map does not hold yet (for example Tambralinga for
     Srivijaya), using their real names from the sources.
   - Off-map towns on world tiles go through the far-settlement rules above.
 
-- **8. Planned, owned-area display.**
+- **11. Planned, owned-area display.**
   - A realm-wide owned area shown in play.
   - Display only: no yield effect until its numbers are designed and approved.
 
-- **9. Planned, per-realm event checks.**
+- **12. Planned, per-realm event checks.**
   - A check for each realm that its documented peak events can be reached and still fire in play.
   - Runs with the other tests.
 
-- **10. Planned, fix the golden path.** The walk is red: 47 documented card options can be
+- **13. Planned, fix the golden path.** The walk is red: 47 documented card options can be
   disabled when their card fires, and the walk says the documented (golden-border) option must
   never be disabled (tools/golden_known.json, tools/golden_gate_check.js). The collision sits
   between the strict modern gates (DIPLO_GATES in site/game-cards.js, design settings on
@@ -113,18 +131,31 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - relax the gate,
   - change the cost,
   - or change which option the card documents.
-    When the walk is green it can gate the deploy (item 2).
+    When the walk is green it can gate the deploy (item 5).
   - The walkthrough page is built (v1.3.285): 221 clicks and 72 steps for Srivijaya, 243 and 87
     for Gowa. Its step list is still long; three ways to shorten it were offered on 10 December and
     Irvan has not picked one.
 
-- **11. Planned, after all features and fixes are done.** Review:
+- **14. Planned, no date: view parity.** Compare the 2D, 2.5D and 3D views and bring over what one
+  view has and the others lack, such as the animated expedition journey in 2D (Irvan, 7 December:
+  "Put into Bendang Roadmap"). It went on the roadmap that day and is not on it now, and the Status
+  page has no entry saying it was finished or dropped.
+
+- **15. Planned, entry shapes at card level.** Irvan approved all five on 10 December, with the
+  numbers as proposed: armed (already built for Pasai, Pajajaran, Bali, Gowa and Srivijaya), capital
+  (Medang), split (Ternate and Tidore), federal (Kutai) and transfer (Raja Ampat). Sketches, numbers
+  and costs: [five entry shapes](https://vanipy.com/kaji/bendang/entry-shapes-deep/).
+  - Each shape keeps its own "numbers to overrule first" list on that page, so a later change knows
+    what to change.
+  - The realm-end finding rides with it: Kutai's 1950 handover card needs its own one-time flag.
+
+- **16. Planned, after all features and fixes are done.** Review:
   [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/).
   - Remeasure the money shortage behind the grey golden-border choices (about 80 card options,
     mostly late-game money), then decide.
   - No economy numbers change without Irvan's approval.
 
-- **12. Planned for 2027, version 2.x.x (after the References rewrite, not started).** One written
+- **17. Planned for 2027, version 2.x.x (after the References rewrite, not started).** One written
   model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool read the same thing. A first graph prototype that only reads the game: [prototype page](https://vanipy.com/kaji/bendang/rules-graph/).
   - Stage 1: a model extractor plus a test that runs the real code and the model on the same states
     and compares them.
@@ -137,12 +168,12 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - Estimated effort: stage 1 about a third of the total, all of it roughly 1.5 to 3 weeks. Unknown:
     how many options convert mechanically (guess 60 to 70 percent) and the real effort.
 
-- **13. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
+- **18. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
   written rules model of 2.x.x.
   - Machine-checked properties such as no stuck states and no unreachable endings.
   - Formal proofs are not part of 2.x.x; it plans the model and the graph and solver only.
 
-- **14. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
+- **19. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
   [Software factory, made concrete](https://vanipy.com/kaji/software-factory/) and [Bendang's deterministic checks](https://vanipy.com/kaji/bendang/deterministic-checks/).
   - An eval suite for the agent-facing rules and prompts, so wording changes are measured against
     outcomes instead of assumed better.
@@ -151,21 +182,9 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - A feature map with a small driver CLI, grown from the scripted fixture-replay proofs, listing
     the game's features from the player's point of view so an agent can exercise the running game and capture screenshots as evidence.
 
-- **15. Planned, no date: view parity.** Compare the 2D, 2.5D and 3D views and bring over what one
-  view has and the others lack, such as the animated expedition journey in 2D (Irvan, 7 December:
-  "Put into Bendang Roadmap"). It went on the roadmap that day and is not on it now, and the Status
-  page has no entry saying it was finished or dropped.
-- **16. Idea, no date: a real tiled 3D sphere.** Irvan, 6 December, on where the world map goes
+- **20. Idea, no date: a real tiled 3D sphere.** Irvan, 6 December, on where the world map goes
   next: "I want C, but B is okay for now". The horizon world-tile labs are the prototype, and a 3D
   terrain review is booked for 5 January 2027.
-
-- **17. Planned, entry shapes at card level.** Irvan approved all five on 10 December, with the
-  numbers as proposed: armed (already built for Pasai, Pajajaran, Bali, Gowa and Srivijaya), capital
-  (Medang), split (Ternate and Tidore), federal (Kutai) and transfer (Raja Ampat). Sketches, numbers
-  and costs: [five entry shapes](https://vanipy.com/kaji/bendang/entry-shapes-deep/).
-  - Each shape keeps its own "numbers to overrule first" list on that page, so a later change knows
-    what to change.
-  - The realm-end finding rides with it: Kutai's 1950 handover card needs its own one-time flag.
 
 ## How it is built
 
