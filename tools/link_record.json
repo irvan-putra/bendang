@@ -102,6 +102,10 @@
       "sha": "a73c92bfc75e2e1fd95d30c6fd8fac324512f2faf898f15280594177b15cee7c",
       "links": {}
     },
+    "site/debug/pf.html": {
+      "sha": "3342cd9f19c10fd86e3d5df9680a122da33e36bb7f3691b80f800ad04852871d",
+      "links": {}
+    },
     "site/debug/sim.html": {
       "sha": "707bff39bfa33056bb9cf88b06ceed7af14c89ecac84e8d43648e952f5273570",
       "links": {}
@@ -839,7 +843,7 @@
       "links": {}
     },
     "site/status/index.html": {
-      "sha": "f1dd955fca54e30b9ba14431da5154317b72b04dbf1524b360b07199877dcf48",
+      "sha": "cd7caa166206344106f0da81236b8ee3c55eba3a53e64e5d9710248250a11b9e",
       "links": {
         "https://en.wikipedia.org/wiki/Sri_Baduga_Maharaja": "2026-12-10",
         "https://github.com/irvan-putra/bendang": "2026-12-10",
