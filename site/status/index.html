@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.338</b> (10 Dec 2026). The archived copies are now actually
+          checked. The link checker's list of sites it cannot reach was written
+          as loose patterns, and a loose pattern for a site also matched that
+          site's name inside an archive.org address, so 30 of the 31 archived
+          copies were skipped instead of checked. Each pattern now has to match
+          from the start of the address, which can only be the site itself. No
+          site came off the list and no reason changed.
+        </li>
+        <li>
           <b>v1.3.337</b> (10 Dec 2026). A deploy that fails can now be picked
           up by re-running the same run. The build was uploaded under the name
           github-pages, and a re-run uploads a second copy of that name, which
