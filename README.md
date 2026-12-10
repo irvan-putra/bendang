@@ -132,7 +132,12 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   "Put into Bendang Roadmap"). It went on the roadmap that day and is not on it now, and the Status
   page has no entry saying it was finished or dropped.
 
-- **13. Planned, entry shapes at card level.** Irvan approved all five on 10 December, with the
+- **13. Planned, the References rewrite. Irvan asked for it on 7 December: the References pages
+  rewritten for first-time readers, so a newcomer can follow what each source is for without
+  already knowing the game (Status entry v1.3.100, "Nothing is built yet"). It is not a small edit:
+  every page's description and order is being reconsidered. It sits here because the rules model
+  waits for it.
+- **14. Planned, entry shapes at card level.** Irvan approved all five on 10 December, with the
   numbers as proposed: armed (already built for Pasai, Pajajaran, Bali, Gowa and Srivijaya), capital
   (Medang), split (Ternate and Tidore), federal (Kutai) and transfer (Raja Ampat). Sketches, numbers
   and costs: [five entry shapes](https://vanipy.com/kaji/bendang/entry-shapes-deep/).
@@ -140,13 +145,13 @@ Order: known gaps, then work in progress, then planned work in the order it has 
     what to change.
   - The realm-end finding rides with it: Kutai's 1950 handover card needs its own one-time flag.
 
-- **14. Planned, after all features and fixes are done.** Review:
+- **15. Planned, after all features and fixes are done.** Review:
   [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/).
   - Remeasure the money shortage behind the grey golden-border choices (about 80 card options,
     mostly late-game money), then decide.
   - No economy numbers change without Irvan's approval.
 
-- **15. Planned for 2027, version 2.x.x (after the References rewrite, not started).** One written
+- **16. Planned for 2027, version 2.x.x (after the References rewrite at item 13, not started).** One written
   model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool read the same thing. A first graph prototype that only reads the game: [prototype page](https://vanipy.com/kaji/bendang/rules-graph/).
   - Stage 1: a model extractor plus a test that runs the real code and the model on the same states
     and compares them.
@@ -159,21 +164,22 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   - Estimated effort: stage 1 about a third of the total, all of it roughly 1.5 to 3 weeks. Unknown:
     how many options convert mechanically (guess 60 to 70 percent) and the real effort.
 
-- **16. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
+- **17. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
   written rules model of 2.x.x.
   - Machine-checked properties such as no stuck states and no unreachable endings.
   - Formal proofs are not part of 2.x.x; it plans the model and the graph and solver only.
 
-- **17. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
+- **18. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
   [Software factory, made concrete](https://vanipy.com/kaji/software-factory/) and [Bendang's deterministic checks](https://vanipy.com/kaji/bendang/deterministic-checks/).
   - An eval suite for the agent-facing rules and prompts, so wording changes are measured against
     outcomes instead of assumed better.
   - A decision on a comment policy (Lauren Tan's team bans nearly all comments and moves guidance
     into lint diagnostics; bendang keeps sparse comments today).
-  - A feature map with a small driver CLI, grown from the scripted fixture-replay proofs, listing
+  - A feature map with a small driver CLI, grown from the scripted proofs that already run the game headless
+    (tools/page_harness.js, tools/playthrough_check.js), listing
     the game's features from the player's point of view so an agent can exercise the running game and capture screenshots as evidence.
 
-- **18. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** Irvan, 6 December, on
+- **19. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** Irvan, 6 December, on
   where the world map goes next: "I want C, but B is okay for now". The horizon world-tile labs are
   the prototype, and the review that decides the 3D look, this idea included, is booked for 5
   January 2027.
