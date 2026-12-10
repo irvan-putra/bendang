@@ -841,5 +841,46 @@ t("war entry: the table covers exactly the playable realms", () => {
   assert.deepStrictEqual(rows.slice().sort(), PLAY.slice().sort());
 });
 
+t("realm end: asked once, closes or diverges, and never comes back", () => {
+  const setup = () =>
+    run(
+      "G.k = " +
+        idxOf("Bali") +
+        "; G.era = 'colonial'; G.t = 1908.5; G.endDone = false; " +
+        "G.realmEnded = false; G.alt = false; G.drift = 0; G.succN = null; " +
+        "G.str = 50; G.happy = 60; G.pressure = 30; G.dlog = []",
+    );
+  const opt = (label) =>
+    run(
+      "realmEndCard().choice.opts.find(o => o[0].indexOf(" +
+        JSON.stringify(label) +
+        ") === 0)[1]()",
+    );
+  setup();
+  const card = run("realmEndCard()");
+  assert(card && card.choice.opts.length === 2, "the card is offered");
+  assert(
+    card.choice.text.indexOf("What does the court do?") > 0,
+    "the documented line keeps its question",
+  );
+  opt("Let the chapter close");
+  assert.strictEqual(run("G.realmEnded"), true, "closing ends the realm");
+  assert.strictEqual(run("G.endDone"), true, "closing is recorded");
+  assert.strictEqual(run("G.alt"), false, "closing does not diverge");
+  assert.strictEqual(run("G.happy"), 60, "closing costs nothing");
+  assert.strictEqual(run("realmEndCard()"), null, "asked once, closed");
+  setup();
+  opt("Refuse the record");
+  assert.strictEqual(run("G.alt"), true, "refusing diverges");
+  assert.strictEqual(run("G.endDone"), true, "refusing is recorded");
+  assert.strictEqual(run("G.realmEnded"), false, "the realm runs on");
+  assert.strictEqual(run("G.str"), 60, "+10 strength");
+  assert.strictEqual(run("G.happy"), 52, "-8 happy");
+  assert.strictEqual(run("G.pressure"), 40, "+10 pressure");
+  assert(run("G.drift") >= 60, "drift reaches the diverged mark");
+  assert.strictEqual(run("G.dlog.length"), 1, "the log records it");
+  assert.strictEqual(run("realmEndCard()"), null, "asked once, refused");
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

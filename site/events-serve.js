@@ -458,6 +458,61 @@ function warStartCard() {
     },
   };
 }
+function realmEndCard() {
+  // The realm's documented end is asked once and never comes back (Irvan, 10 Dec 2026): either
+  // the chapter closes as the record has it, or the court refuses the record and the realm runs
+  // on off it. The refusal is the alternate-timeline door, so it marks the game and costs the
+  // court dear; a realm that has already diverged never sees this card again.
+  const K = KINGDOMS[G.k];
+  if (G.endDone || G.alt || G.realmEnded) return null;
+  if (!K.end || G.era === "modern" || G.t < K.end.y) return null;
+  return {
+    choice: {
+      text:
+        K.end.text + " The record ends the realm here. What does the court do?",
+      kind: "people",
+      hist: 0,
+      opts: [
+        [
+          "Let the chapter close, as the record has it",
+          () => {
+            G.endDone = true;
+            G.realmEnded = true;
+            const ni = G.succN == null ? 0 : G.succN + 1;
+            if (K.succ && K.succ[ni]) {
+              G.succN = ni;
+              return K.succ[ni].text;
+            }
+            G.succN = -2;
+            return "The realm's chapter closes; the people's line carries on.";
+          },
+        ],
+        [
+          "Refuse the record and take the realm off it (+10 strength, " +
+            "-8 happy, +10 pressure)",
+          () => {
+            G.endDone = true;
+            G.alt = true;
+            G.drift = Math.max(G.drift, 60);
+            G.str = Math.min(100, G.str + 10);
+            G.happy = Math.max(0, G.happy - 8);
+            G.pressure = Math.min(100, G.pressure + 10);
+            G.dlog.push(
+              "The realm refused its documented end and left the record: " +
+                K.name,
+            );
+            return (
+              "The court refuses the record. The realm now follows its own " +
+              "course: its own name and its own court, past the year the " +
+              "record gives it. A fictional story, not real history."
+            );
+          },
+          { str: 10, happy: -8, pressure: 10 },
+        ],
+      ],
+    },
+  };
+}
 function rollEvent() {
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) {
     const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
@@ -698,46 +753,10 @@ function rollEvent() {
     return rc;
   }
   const K = KINGDOMS[G.k];
-  if (
-    !G.alt &&
-    !G.realmEnded &&
-    K.end &&
-    G.era !== "modern" &&
-    G.t >= K.end.y
-  ) {
+  const ec = realmEndCard();
+  if (ec) {
     G.lastEv = G.turn;
-    return {
-      choice: {
-        text: K.end.text,
-        kind: "people",
-        hist: 1,
-        opts: [
-          [
-            "Encourage the realm to hold on",
-            () => {
-              G.dlog.push(
-                "The realm held together past its documented end: " + K.name,
-              );
-              return "The realm holds together past its documented time.";
-            },
-            { str: 10 },
-          ],
-          [
-            "Let the realm's chapter close",
-            () => {
-              G.realmEnded = true;
-              const ni = G.succN == null ? 0 : G.succN + 1;
-              if (K.succ && K.succ[ni]) {
-                G.succN = ni;
-                return K.succ[ni].text;
-              }
-              G.succN = -2;
-              return "The realm's chapter closes; the people's line carries on.";
-            },
-          ],
-        ],
-      },
-    };
+    return ec;
   }
   if (G.era === "colonial" && G.side && G.alt && !G.convDone && G.t >= 1800) {
     G.lastEv = G.turn;

@@ -39,6 +39,7 @@ function startGame(i) {
   G.docDone = [];
   G.dipDone = [];
   G.realmEnded = false;
+  G.endDone = false;
   G.pending = null;
   G.note = "";
   G.era = "early";

@@ -118,6 +118,7 @@ function normalizeG() {
   if (!Array.isArray(G.seenCards)) G.seenCards = [];
   if (!Array.isArray(G.dipDone)) G.dipDone = [];
   if (G.realmEnded === undefined) G.realmEnded = false;
+  if (G.endDone === undefined) G.endDone = false;
   if (!G.builds) G.builds = { granary: 0, market: 0, fort: 0 };
   if (typeof G.pressure !== "number") G.pressure = 0;
   if (typeof G.unrest !== "number") G.unrest = 0;
