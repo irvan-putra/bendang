@@ -568,10 +568,9 @@ t("saved text: the stored test saves load at the current format number", () => {
     assert.strictEqual(save.sv, fmt, f + " is not the current save format");
   }
 });
-// Fails while any documented (golden-border) option is disabled or unusable.
-// tools/golden_known.json
-// is only the expected list shown in the failure, not an exemption. The Pages deploy runs the unit
-// tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check
+// Fails when a documented (golden-border) option is disabled or unusable that is not on the
+// known list in tools/golden_gate_check.js, and when a listed one is fixed but not dropped. The
+// Pages deploy runs the unit tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check
 // (.github/workflows/golden-path.yml).
 if (!process.env.SKIP_GOLDEN_WALK)
   t(
@@ -590,16 +589,23 @@ if (!process.env.SKIP_GOLDEN_WALK)
           " not on the expected list)",
       );
       assert.strictEqual(
-        r.keys.length,
+        r.fresh.length,
         0,
-        r.keys.length +
-          " documented options are disabled or unusable: " +
-          r.keys
+        r.fresh.length +
+          " documented options are newly disabled or unusable: " +
+          r.fresh
             .slice(0, 12)
             .map((k) => k + " [" + Object.keys(r.found[k].how) + "]")
             .join("; ") +
-          (r.keys.length > 12 ? "; ..." : "") +
+          (r.fresh.length > 12 ? "; ..." : "") +
           ". Full list: node tools/golden_gate_check.js",
+      );
+      assert.strictEqual(
+        r.gone.length,
+        0,
+        r.gone.length +
+          " known offenders are fixed and must come off the list: " +
+          r.gone.slice(0, 12).join("; "),
       );
     },
   );

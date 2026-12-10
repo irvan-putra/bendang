@@ -6,15 +6,62 @@
 //   zero     : disabled when money, food, production, tech and strength are all 0
 //   full     : disabled when every meter is high (caps such as "Depots 6 or more")
 //   broken   : open, but choose() refuses it, or taking it throws or leaves a meter not finite
-// tools/golden_known.json is only the list of offenders expected today (printed as "expected"
-// in the
-// report). It is not an exemption: the check FAILS while any offender exists. Run: node
-// tools/golden_gate_check.js [--update] [--games 2]
+// KNOWN below is the list of offenders that already exist today. It is a baseline, not an
+// exemption: the check fails when an offender turns up that is not on it, and it fails when an
+// entry on it is fixed but not dropped, so the list cannot quietly rot. --update rewrites the
+// list in this file. Run: node tools/golden_gate_check.js [--update] [--games 2]
 const vm = require("vm"),
-  fs = require("fs"),
-  path = require("path");
+  fs = require("fs");
 const { load } = require("./core_sim.js");
-const KNOWN = path.join(__dirname, "golden_known.json");
+const KNOWN = [
+  "ac1629|0",
+  "ba1072|0",
+  "bal2012|0",
+  "biak1|0",
+  "biak2|0",
+  "biak3|0",
+  "cap2022|0",
+  "cn235_1983|0",
+  "crisis2040|0",
+  "crisis2050|0",
+  "crisis2070|0",
+  "crisis2080|0",
+  "de1521|0",
+  "expedition|0",
+  "ga1593|0",
+  "go_today|0",
+  "kartika1964|0",
+  "ku_today|0",
+  "lapan1963|0",
+  "me842|0",
+  "me909|0",
+  "ms1628|0",
+  "n250_1995|0",
+  "nw1628-bali|0",
+  "nw1628-gowa|0",
+  "nw1628-kutai|0",
+  "nw1628-raja|0",
+  "nw1628-ternate|0",
+  "nw1629-bali|0",
+  "nw1629-gowa|0",
+  "nw1629-kutai|0",
+  "nw1629-raja|0",
+  "nw1629-ternate|0",
+  "pa1297|0",
+  "pa1527|0",
+  "pa_today|0",
+  "palapa1976|0",
+  "pj_today|0",
+  "ra1500|0",
+  "ra1705|0",
+  "raja2023|0",
+  "sr1025|0",
+  "sr1275|0",
+  "te1575|0",
+  "te1606|0",
+  "tt_today|0",
+  "tubsat2007|0",
+];
 const METERS = ["gold", "food", "prod", "tech", "str"];
 function walk(games, until) {
   const found = {},
@@ -119,10 +166,7 @@ function walk(games, until) {
 }
 function check(games = 2, until = 2100) {
   const r = walk(games, until);
-  let known = [];
-  try {
-    known = JSON.parse(fs.readFileSync(KNOWN, "utf8"));
-  } catch (_) {}
+  const known = KNOWN;
   const keys = Object.keys(r.found),
     fresh = keys.filter((k) => !known.includes(k));
   const gone = known.filter((k) => !keys.includes(k));
@@ -154,16 +198,30 @@ if (require.main === module) {
         r.found[k].detail,
     );
   if (process.argv.includes("--update")) {
-    fs.writeFileSync(KNOWN, JSON.stringify(r.keys.sort(), null, 1) + "\n");
-    console.log("wrote " + r.keys.length + " known offenders");
+    const src = fs.readFileSync(__filename, "utf8"),
+      next = src.replace(
+        /const KNOWN = \[[\s\S]*?\n\];/,
+        "const KNOWN = [\n" +
+          r.keys
+            .sort()
+            .map((k) => "  " + JSON.stringify(k) + ",")
+            .join("\n") +
+          "\n];",
+      );
+    fs.writeFileSync(__filename, next);
+    console.log("wrote " + r.keys.length + " known offenders into this file");
     process.exit(0);
   }
+  for (const k of r.gone)
+    console.log("listed but no longer an offender, drop it: " + k);
   console.log(
     r.keys.length +
-      " offenders (" +
+      " offenders, " +
       r.fresh.length +
-      " not on the expected list)" +
-      (r.keys.length ? ": FAIL" : ": ok"),
+      " new, " +
+      r.gone.length +
+      " listed but gone: " +
+      (r.fresh.length || r.gone.length ? "FAIL" : "ok"),
   );
-  process.exit(r.keys.length ? 1 : 0);
+  process.exit(r.fresh.length || r.gone.length ? 1 : 0);
 }

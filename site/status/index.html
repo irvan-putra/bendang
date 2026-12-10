@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.268</b> (10 Dec 2026). Tooling: the golden-path walk gates
+          again. The 47 offenders that already exist are now a list inside the
+          checker itself, and the check fails when a new one appears or when a
+          listed one is fixed and not dropped, so the list cannot rot. The
+          coverage script no longer swallows its exit code and no longer skips
+          the walk, and the golden-path unit test passes instead of failing on
+          the same 47.
+        </li>
+        <li>
           <b>v1.3.267</b> (10 Dec 2026). Tooling: the page harness runs on a
           fake clock now. The page's timers are queued and only run when the
           harness flushes them, so the same clicks happen in the same order on

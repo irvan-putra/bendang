@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")/.."
 rm -rf coverage/tmp
-export COVER=1 SKIP_GOLDEN_WALK=1 NODE_V8_COVERAGE=coverage/tmp
+export COVER=1 NODE_V8_COVERAGE=coverage/tmp
 node tools/unit_tests.js
 node tools/data_tests.js
 node tools/debug_load.js
@@ -16,9 +16,6 @@ for tool in check_script_order check_types lint_globals card_audit budget_check 
   world_move_check world_tiles_check world_rules_check; do
   node "tools/$tool.js"
 done
-# The golden walk has 47 known pre-existing offenders and never gates a deploy; it runs
-# here only so the checker itself is covered.
-node tools/golden_gate_check.js || true
 node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
 # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
 env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
