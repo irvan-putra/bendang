@@ -224,6 +224,14 @@ const html = `<!doctype html>
         main {
           padding: 28px 16px 80px;
         }
+        table {
+          font-size: 13px;
+        }
+        th,
+        td {
+          white-space: normal;
+          padding: 6px 7px;
+        }
       }
     </style>
   </head>
