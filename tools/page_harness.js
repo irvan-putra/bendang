@@ -25,6 +25,13 @@ const resetSeed = () => {
 // The fake clock's start, so two pages in one run can see different wall clocks. A page that
 // reads the clock into what it draws shows up as a difference between them.
 let clockStart = 0;
+// Closing a page is not enough on a small machine: the run keeps a dozen jsdom windows alive
+// at once, each with every script loaded, so a closed page is collected right away when the
+// harness is started with --expose-gc.
+const drop = (g) => {
+  g.dom.window.close();
+  if (global.gc) global.gc();
+};
 const rnd = () => (
   (seed = (seed * 1103515245 + 12345) & 0x7fffffff),
   seed / 0x7fffffff
@@ -919,7 +926,219 @@ function play(g, steps, every) {
   return games;
 }
 
+// The playthrough: whole games through the real interface, and the card order proofs that go
+// with them. It runs as its own process (PLAYTHROUGH=1) because the pages it opens would push
+// the main harness over the heap on a small machine; coverage.sh runs both under the same
+// NODE_V8_COVERAGE, so the report still merges them.
+async function playthroughRun() {
+  const errors = [];
+  // A whole game through the real interface: the realm's link in the bar starts it, then the
+  // first open option on every card and Advance in between, to 2023 or the end. Each run gets
+  // its own wall clock and the first realm runs twice, so the same clicks at two different
+  // clocks have to end in the same save. The end state of each run is recorded below.
+  const fullGame = (g, realm, cap) => {
+    const bar = () => g.doc.getElementById("gamebar");
+    const eras = [];
+    let clicks = 0;
+    const link = [...bar().querySelectorAll("a")].find(
+      (a) => a.textContent.trim() === realm,
+    );
+    if (!link)
+      return {
+        error:
+          "no start link for " +
+          realm +
+          ", the bar offers " +
+          [...bar().querySelectorAll("a")].map((a) => a.textContent).join("/"),
+      };
+    link.click();
+    clicks++;
+    for (; clicks <= cap; clicks++) {
+      const G = g.run("G");
+      const era = g.run("G.era");
+      if (era !== eras[eras.length - 1]) eras.push(era);
+      if (G.ended || G.realmEnded || G.t >= 2023) break;
+      const bs = [...bar().querySelectorAll("button")];
+      const adv = (b) => /^(Advance|Approve Budget)/.test(b.textContent);
+      if (G.pending) {
+        // The first option the card drew that is open, then the button whose label is exactly
+        // what the page renders for it.
+        const i = g.run(
+          "(() => { const p = G.pending; for (const [j] of p.look || [])" +
+            " if (!gateReason(p.opts[j])) return j; return -1; })()",
+        );
+        if (i < 0)
+          return { error: "card with no open option", t: G.t, clicks: clicks };
+        const want = g.run(
+          "realText(G.pending.opts[" +
+            i +
+            "][0] + softSuffix(G.pending.opts[" +
+            i +
+            "]))",
+        );
+        const b = bs.find((x) => !x.disabled && x.textContent === want);
+        if (!b) return { error: "no button for " + want, t: G.t, clicks };
+        b.click();
+      } else {
+        const b = bs.find(adv);
+        if (!b) return { error: "no Advance button", t: G.t, clicks };
+        b.click();
+      }
+    }
+    return {
+      clicks: clicks,
+      eras: eras.join(">"),
+      ended: g.run("!!(G.ended || G.realmEnded)"),
+      save: g.run("saveText(saveStateFor(G))"),
+      snap: JSON.parse(
+        g.run(
+          "JSON.stringify({ era: G.era, t: +G.t.toFixed(1), cities: G.cities.length," +
+            " gold: Math.round(G.gold), food: Math.round(G.food)," +
+            " prod: Math.round(G.prod), tech: Math.round(G.tech)," +
+            " str: Math.round(G.str), happy: Math.round(G.happy) })",
+        ),
+      ),
+    };
+  };
+  // The end state of a full game, recorded from the build that first ran it: a rules change
+  // that moves any of these numbers shows up as a failure here.
+  const EXPECT = {
+    Srivijaya: {
+      era: "modern",
+      t: 2024.9,
+      cities: 1,
+      gold: 20,
+      food: 117,
+      prod: 110,
+      tech: 58,
+      str: 25,
+      happy: 100,
+    },
+    Gowa: {
+      era: "modern",
+      t: 2024.8,
+      cities: 2,
+      gold: 7,
+      food: 78,
+      prod: 1002,
+      tech: 58,
+      str: 27,
+      happy: 43,
+    },
+  };
+  const runs = [];
+  for (const [realm, clock] of [
+    ["Srivijaya", 0],
+    ["Srivijaya", 600000],
+    ["Gowa", 0],
+  ]) {
+    clockStart = clock;
+    const g = boot("");
+    const t0 = Date.now();
+    const r = fullGame(g, realm, +(process.env.CAP || 500));
+    drop(g);
+    runs.push(Object.assign({ realm: realm, clock: clock }, r));
+    if (r.error) {
+      errors.push("playthrough " + realm + ": " + r.error + " at " + r.t);
+      continue;
+    }
+    console.log(
+      "playthrough",
+      realm,
+      "clock " + clock,
+      r.clicks + " clicks",
+      ((Date.now() - t0) / 1000).toFixed(1) + "s",
+      r.eras,
+      JSON.stringify(r.snap),
+    );
+    // The war era only comes if a war does, so the order is checked as a run: early, then
+    // colonial, then modern, with war optional in between.
+    const want = ["early", "colonial", "modern"];
+    let k = 0;
+    for (const e of r.eras.split(">")) if (e === want[k]) k++;
+    if (k !== want.length)
+      errors.push("playthrough " + realm + ": eras ran " + r.eras);
+    if (r.snap.t < 2023)
+      errors.push("playthrough " + realm + ": stopped at " + r.snap.t);
+    for (const m of ["gold", "food", "prod", "tech", "str", "happy"])
+      if (!Number.isFinite(r.snap[m]))
+        errors.push("playthrough " + realm + ": " + m + " is " + r.snap[m]);
+    for (const m of ["tech", "str", "happy"])
+      if (r.snap[m] < 0 || r.snap[m] > 100)
+        errors.push(
+          "playthrough " + realm + ": " + m + " out of range " + r.snap[m],
+        );
+    if (r.snap.cities < 1)
+      errors.push("playthrough " + realm + ": no cities left");
+    if (JSON.stringify(r.snap) !== JSON.stringify(EXPECT[realm]))
+      errors.push(
+        "playthrough " + realm + ": end state " + JSON.stringify(r.snap),
+      );
+  }
+  clockStart = 0;
+  // The same realm played twice with the same clicks at two different wall clocks: same save,
+  // byte for byte, or something in the game is reading the clock.
+  const a = runs[0],
+    b = runs[1];
+  if (a && b && !a.error && !b.error) {
+    console.log(
+      "playthrough determinism",
+      a.save === b.save ? "identical" : "DIFFERENT",
+      a.save.length,
+      "bytes",
+    );
+    if (a.save !== b.save)
+      errors.push(
+        "playthrough: the same clicks at two clocks ended differently",
+      );
+  }
+
+  // The same card draws the same order in two separate pages, and a saved card keeps the order
+  // it was saved with, so a reload never reshuffles the buttons under the player.
+  const cardOrder = (g) =>
+    g.run(
+      "JSON.stringify(((G.pending && G.pending.look) || []).map(([i]) => G.pending.opts[i][0]))",
+    );
+  const card =
+    "startGame(0); G.pending = withReturn(expeditionCard().choice); gameBar()";
+  clockStart = 0;
+  const one = boot("");
+  one.run(card);
+  const orderOne = cardOrder(one);
+  clockStart = 600000;
+  const two = boot("");
+  clockStart = 0;
+  two.run(card);
+  const orderTwo = cardOrder(two);
+  drop(two);
+  if (orderOne === "[]") errors.push("order: the card drew no options");
+  if (orderOne !== orderTwo)
+    errors.push("order: the same card drew a different order in a second page");
+  // An order another build could have drawn: the save has to keep it, not compute a new one.
+  const flipped = one.run(
+    "G.pending.look = G.pending.look.slice().reverse();" +
+      " JSON.stringify(G.pending.look.map(([i]) => G.pending.opts[i][0]))",
+  );
+  const savedCard = one.run("saveText(saveStateFor(G))");
+  drop(one);
+  const back = boot("", { "bendang-save": savedCard });
+  const orderBack = cardOrder(back);
+  drop(back);
+  console.log("card order", orderOne, "reload", orderBack);
+  if (orderBack !== flipped)
+    errors.push("reload: the saved card order was not kept");
+
+  if (errors.length) {
+    console.log("playthrough errors", errors.length, errors);
+    return 1;
+  }
+  return 0;
+}
+
 (async () => {
+  if (process.env.PLAYTHROUGH) {
+    process.exit(await playthroughRun());
+  }
   const main = boot("");
   const STEPS = +(process.env.STEPS || 800);
   let games = play(main, 400, 400);
@@ -970,66 +1189,6 @@ function play(g, steps, every) {
   const again = boot("", { "bendang-save": auto });
   play(again, 40, 0);
   again.dom.window.close();
-
-  // Determinism, twice in one run: the same game with the same clicks has to end in the same
-  // state. The card order is drawn from the realm and the card, never the clock, so a page
-  // that seeds its shuffle from Date.now() shows up here as two different saves.
-  clockStart = 0;
-  const detA = boot("");
-  resetSeed();
-  play(detA, 60, 0);
-  const detTextA = detA.run("saveText(saveStateFor(G))");
-  detA.dom.window.close();
-  clockStart = 600000;
-  const detB = boot("");
-  clockStart = 0;
-  resetSeed();
-  play(detB, 60, 0);
-  const detTextB = detB.run("saveText(saveStateFor(G))");
-  detB.dom.window.close();
-  console.log(
-    "determinism",
-    detTextA === detTextB ? "identical" : "DIFFERENT",
-    detTextA.length,
-    "bytes",
-  );
-  if (detTextA !== detTextB)
-    errors.push("determinism: the same clicks ended in a different state");
-
-  // The same card draws the same order in two separate pages, and a saved card keeps the order
-  // it was saved with, so a reload never reshuffles the buttons under the player.
-  const cardOrder = (g) =>
-    g.run(
-      "JSON.stringify(((G.pending && G.pending.look) || []).map(([i]) => G.pending.opts[i][0]))",
-    );
-  const card =
-    "startGame(0); G.pending = withReturn(expeditionCard().choice); gameBar()";
-  clockStart = 0;
-  const one = boot("");
-  one.run(card);
-  const orderOne = cardOrder(one);
-  clockStart = 600000;
-  const two = boot("");
-  clockStart = 0;
-  two.run(card);
-  const orderTwo = cardOrder(two);
-  two.dom.window.close();
-  if (orderOne === "[]") errors.push("order: the card drew no options");
-  if (orderOne !== orderTwo)
-    errors.push("order: the same card drew a different order in a second page");
-  // An order another build could have drawn: the save has to keep it, not compute a new one.
-  const flipped = one.run(
-    "G.pending.look = G.pending.look.slice().reverse();" +
-      " JSON.stringify(G.pending.look.map(([i]) => G.pending.opts[i][0]))",
-  );
-  const savedCard = one.run("saveText(saveStateFor(G))");
-  one.dom.window.close();
-  const back = boot("", { "bendang-save": savedCard });
-  const orderBack = cardOrder(back);
-  back.dom.window.close();
-  console.log("card order", orderOne, "reload", orderBack);
-  if (orderBack !== flipped)
-    errors.push("reload: the saved card order was not kept");
 
   const lenses = JSON.parse(
     boot("?embed=1").run(
