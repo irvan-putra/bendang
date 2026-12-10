@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Far settlements: no-land tiles, ships, conflict and merging</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <h1>Far settlements: no-land tiles, ships, conflict and merging</h1>
+      <p>
+        Irvan's answers (8 Dec 2026): far tiles stay open "but just let it be
+        Alternate timelines"; "Draw a conflict resolution and merging checks by
+        trading, cooperation, and conquest"; and on tiles with no land: "seems
+        like humans can settle anywhere, including living on ship for water and
+        icebreaker ships, let's enable that for our players". So players can
+        settle ice and water tiles too. Nothing is built. This page lists what
+        is still open. It invents no number: every option reuses a rule or
+        number the game already has, or says a number would be proposed later
+        for his yes. Any option that changes income is still an economy change
+        and waits for his yes.
+      </p>
+      <h2 id="decided">
+        Decided by Irvan, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="decided"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His review: no-land yield Z4 (a new number, later), ships S3 (the player
+        chooses: anchored or voyaging), who holds H2 with this note: "but i want
+        unnamed (but let's invite the name according to real countries
+        characteristics) foreign power in fictional era too", conflict X4
+        (trading, cooperation and conquest as three choices on one card),
+        merging G2 (both settlements keep their yield). Notes: none. Scope:
+        decision only. <b>Built:</b> nothing. <b>Proposed only:</b> the plan
+        below. No economy number moves without his yes.
+      </p>
+      <h2 id="g2yes">
+        G2 income approved by Irvan, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="g2yes"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His words: "yes for many yields means more incomes". Read as a yes to G2
+        only: merged settlements keep both yields, so income on a merged tile
+        rises, and that is intended.
+        <b>Not approved:</b> the no-land yield number (Z4, still goes through
+        the measurement step above) and the hold value for conquest. Any economy
+        change still gets the walk results reported before it is pushed.
+        <b>Built:</b> nothing.
+      </p>
+      <h2 id="plan">
+        Build plan, and what it changes (proposed, not built)<button
+          class="permalink"
+          type="button"
+          data-section="plan"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ol>
+        <li>
+          <b>Settling on any tile</b> (already decided on the settling page).
+          Every tile is open: ice and water too, no tile is closed (Irvan, 8
+          Dec). A settlement record gets a world tile index and a kind: land,
+          ship or ice camp. Save format bumps again.
+        </li>
+        <li>
+          <b>Ships (S3).</b> When founding on water, the player picks anchored
+          or voyaging. Anchored stays put. Voyaging uses the journey rule with
+          distance steps. Two cards, no labels on the buttons beyond what the
+          colour legend says.
+        </li>
+        <li>
+          <b>Holders (H2).</b> Unnamed local peoples hold some far tiles in
+          every era (needs a public source for which tiles; unverified until
+          sourced). In the fictional era, unnamed foreign powers hold some tiles
+          too. See the note question below.
+        </li>
+        <li>
+          <b>One conflict card (X4).</b> When two holders meet on a tile:
+          trading, cooperation and conquest as three choices, none labelled.
+          Trading names the exchange in the card. Conquest reuses the claims
+          rule (support, strength against a hold). Cooperation leads to a merge.
+        </li>
+        <li>
+          <b>Merging (G2).</b> The five yes or no checks on this page, then the
+          older name is kept and both settlements keep their yield, shown as two
+          linked settlements.
+        </li>
+        <li>
+          <b>Tests.</b> Unit tests for each check and each card path; the
+          72-game walk and the 324-run sweep. Bots would need a far-settling
+          policy, so I report exact numbers before any push.
+        </li>
+      </ol>
+      <p>
+        <b>What it changes in play:</b> a realm can hold ice camps and ships
+        anywhere, far holders can meet it, and every merge keeps both yields.
+        <b>Economy:</b> G2 doubles the income on a merged tile, so it is an
+        economy change. Z4 means no-land tiles get a new yield later. A hold
+        value for far settlements (conquest) is also a new number. None of these
+        is set now. They need his yes after the measurement below.
+      </p>
+      <h2 id="measure">
+        Z4: how I would measure the number later<button
+          class="permalink"
+          type="button"
+          data-section="measure"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>No number is invented now. Proposal, for his yes before any build:</p>
+      <ol>
+        <li>
+          Build the far settlements switched off in play, so the walk and the
+          sweep stay identical.
+        </li>
+        <li>
+          Run the 72-game walk with a policy that founds one ice camp or ship
+          for each realm at a set turn, with the no-land yield at each of the
+          existing class values (Coast and water for water, Bare for ice), and
+          once at base only. Report the medians of production, money, tech and
+          happiness for each, next to today\'s (production 376, money 6, tech
+          99, happiness 96).
+        </li>
+        <li>
+          Show him those results. He picks the yield, or asks for another run.
+          The number is his to set.
+        </li>
+      </ol>
+      <h2 id="namedecided">
+        Names for foreign powers: decided, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="namedecided"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Irvan's answer to what "invite the name" means: "name and type". So each
+        unnamed foreign power in the fictional era gets a name and a type label,
+        both modelled on real-country characteristics. <b>Built:</b> nothing.
+        The naming rule below is a proposal, not built, for his yes.
+      </p>
+      <p>
+        <b>Proposed naming rule.</b> (1) The name is invented by the game, never
+        a real country, city, ruler, politician or company. (2) The type label
+        says what the power is like, from a short list built on real traits
+        (size, geography, trade, how it is ruled): for example trading republic,
+        island empire, mountain kingdom, river state. It names no country. (3) A
+        test checks every invented name against Wikidata labels of countries,
+        capitals and large cities, companies and heads of state, and fails on a
+        match. (4) No leader names, no real flags or symbols. (5) The same power
+        keeps the same name and type in a game. <b>Open for him:</b> whether the
+        name sounds like a region (a made-up name with a regional sound), or is
+        neutral; and the type list itself. I would write the list and the name
+        pattern as options for his pick, before any build.
+      </p>
+      <h2 id="nameyes">
+        Naming rule approved by Irvan, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="nameyes"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His words: "agree, regional sounding". Approved: the naming rule above
+        (invented names that never match a real country, city, ruler, politician
+        or company; a type label from a short list; a Wikidata collision test;
+        no leaders, flags or symbols), and the names sound regional. The
+        standing rule that foreign powers stay unnamed in fiction is relaxed for
+        these powers only, as proposed. <b>Still open:</b> the type list (he has
+        not picked it). <b>Built:</b> nothing.
+      </p>
+      <h2 id="typedecided">
+        Type list decided by Irvan, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="typedecided"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        All ten types approved as listed, changes none: sea-trading state,
+        island kingdom, river kingdom, inland kingdom, mountain realm, steppe or
+        desert confederation, merchant league, raiding fleet, forest or jungle
+        realm, polar or ice-edge camp-state. Scope: decision only; live
+        behaviour unchanged. With the naming rule, names picks and this list,
+        the naming design is complete; nothing is built.
+      </p>
+      <h2 id="typelist">
+        Proposed type list for foreign powers (tick any)<button
+          class="permalink"
+          type="button"
+          data-section="typelist"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Each invented foreign power gets a name and one type from this list,
+        picked by what its tiles are like (coast, river, mountain, ice). Generic
+        words only: no real country, people or ruler is named, and no symbols or
+        flags. Tick the ones to keep. Add your own or remove any in the box.
+        Nothing is built.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input
+            class="tp"
+            type="checkbox"
+            value="Sea-trading state"
+          />Sea-trading state</label
+        >
+        <p>ports and shipping lanes; fits coasts and islands.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input class="tp" type="checkbox" value="Island kingdom" />Island
+          kingdom</label
+        >
+        <p>one or a few islands, a sea of its own.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input class="tp" type="checkbox" value="River kingdom" />River
+          kingdom</label
+        >
+        <p>farming along a big river.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input class="tp" type="checkbox" value="Inland kingdom" />Inland
+          kingdom</label
+        >
+        <p>plains and hills away from the sea.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input class="tp" type="checkbox" value="Mountain realm" />Mountain
+          realm</label
+        >
+        <p>high ground, passes and herding.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            class="tp"
+            type="checkbox"
+            value="Steppe or desert confederation"
+          />Steppe or desert confederation</label
+        >
+        <p>moving peoples, no fixed capital.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input class="tp" type="checkbox" value="Merchant league" />Merchant
+          league</label
+        >
+        <p>trading towns allied by agreement.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input class="tp" type="checkbox" value="Raiding fleet" />Raiding
+          fleet</label
+        >
+        <p>ships that take rather than trade.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            class="tp"
+            type="checkbox"
+            value="Forest or jungle realm"
+          />Forest or jungle realm</label
+        >
+        <p>small holdings in thick cover.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            class="tp"
+            type="checkbox"
+            value="Polar or ice-edge camp-state"
+          />Polar or ice-edge camp-state</label
+        >
+        <p>for the ice tiles: stations, sledge and ship crews.</p>
+      </section>
+      <p>
+        <label
+          >Your changes<br /><textarea
+            id="tpnotes"
+            rows="3"
+            style="width: 100%; box-sizing: border-box"
+          ></textarea>
+        </label>
+      </p>
+      <p>
+        <button id="tpcopy" type="button">Copy my type list as text</button>
+        <span id="tpstatus"></span>
+      </p>
+      <h2 id="names">
+        What "invite the name" could mean<button
+          class="permalink"
+          type="button"
+          data-section="names"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His note: unnamed foreign powers in the fictional era, with names
+        invited "according to real countries characteristics". I am not sure
+        what "invite the name" means, so I list what I take it to mean. The
+        standing rules stay: no real politicians or companies, and foreign
+        powers stay unnamed in fiction unless he says otherwise.
+      </p>
+      <ul>
+        <li>
+          <b>N1. Archetype labels:</b> a power is shown by what it is like, for
+          example "a distant trading republic" or "an island empire", chosen
+          from the traits of real countries (size, geography, trade, how it is
+          ruled). No country name, no leader names.
+        </li>
+        <li>
+          <b>N2. Invented place names:</b> a made-up name with a regional sound
+          (for example an invented harbour name), not matching any real country.
+          Easy to read, but risks looking like a real country by accident.
+        </li>
+        <li>
+          <b>N3. No names, no labels:</b> "a foreign power" everywhere, with
+          different behaviour (it trades, cooperates or presses) learned from
+          its card choices.
+        </li>
+        <li>
+          <b>N4. He supplies or picks the names:</b> the game offers a short
+          list and he chooses. Needs his time and a check for real people or
+          companies.
+        </li>
+      </ul>
+      <p class="muted">
+        Not decided and not asked of him here; I list it so he can pick when he
+        is ready.
+      </p>
+      <h2 id="known">
+        What is already known<button
+          class="permalink"
+          type="button"
+          data-section="known"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Measured: 1,817 of the 50 km world tiles have no land: 1,775 ice (1,576
+        Antarctic, 199 Greenland) and 42 water (32 lakes and inland seas, 10
+        coastal Antarctic). The stored yield for them is "closed", because the
+        rule counts land only. A Wikidata check found documented research sites
+        near 17 of them (for example Vostok, Kohnen and Taishan stations, NEEM
+        Camp); that is verified as Wikidata items only, and the OSM check is
+        still unverified. The game already has a claims rule with "support",
+        "strength" and a "hold" (Claims rows: make the case, or press the claim)
+        and an expedition card. Those are the rules the options below reuse.
+      </p>
+      <p class="muted">
+        Not measured: how any option plays. Nothing is prototyped.
+      </p>
+      <h2 id="yield">
+        1. Yield of a tile with no land<button
+          class="permalink"
+          type="button"
+          data-section="yield"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="yield" value="Z1" />Z1. Use the game's
+          existing "Coast and water" class for water tiles and "Bare" for
+          ice</label
+        >
+        <p>
+          Existing class numbers, no new number. A ship or an ice camp then
+          yields like those classes do on land today. Still an income change, so
+          it needs his yes.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="yield" value="Z2" />Z2. No tile yield: only
+          the settlement's own base, like a holding with nothing around
+          it</label
+        >
+        <p>
+          Existing rule, smallest effect. A far camp or ship is a foothold, not
+          a producer.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="yield" value="Z3" />Z3. Fixed holding
+          income, like the off-map holdings today</label
+        >
+        <p>
+          One simple rule, no land read. Ignores whether it is a ship or an ice
+          camp.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="yield" value="Z4" />Z4. A new yield for
+          ships and ice camps</label
+        >
+        <p>Needs a number I would propose later, after your yes to the idea.</p>
+      </section>
+      <h2 id="ship">
+        2. Does a ship settlement move?<button
+          class="permalink"
+          type="button"
+          data-section="ship"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ship" value="S1" />S1. It stays where it
+          was founded</label
+        >
+        <p>
+          Simplest. A floating base at one tile; an icebreaker camp likewise.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ship" value="S2" />S2. It moves, as a
+          journey with distance steps</label
+        >
+        <p>
+          Same journey rule as expeditions. A settlement that moves needs a rule
+          for its yield at each tile.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ship" value="S3" />S3. You choose when
+          founding: anchored (stays) or voyaging (moves)</label
+        >
+        <p>Most choice, most rules. Needs a card for each.</p>
+      </section>
+      <h2 id="held">
+        3. Who can already hold a far tile?<button
+          class="permalink"
+          type="button"
+          data-section="held"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="held" value="H1" />H1. Nobody: far tiles
+          start empty, in every era</label
+        >
+        <p>
+          Simplest, and an alternate timeline. No real peoples or powers are
+          named.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="held" value="H2" />H2. Unnamed local
+          peoples hold some tiles</label
+        >
+        <p>
+          Gives conflict a reason to exist. Needs a source for which tiles, and
+          the sensitive-content rules apply.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="held" value="H3" />H3. In the fictional era
+          only, unnamed foreign powers hold some tiles</label
+        >
+        <p>
+          Matches the rule that foreign powers stay unnamed in fiction.
+          Real-history eras stay empty.
+        </p>
+      </section>
+      <h2 id="conflict">
+        4. When two holders meet on one tile: trading, cooperation,
+        conquest<button
+          class="permalink"
+          type="button"
+          data-section="conflict"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Three ways to settle it. Each is a card choice, and every decline
+        changes something. The options below say which existing rule each would
+        use.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="conflict" value="X1" />X1. Trading: both
+          keep their settlements and the realms make an exchange, named in the
+          card</label
+        >
+        <p>
+          Uses the card system as it is. What is exchanged is named in the card;
+          no price invented here.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="conflict" value="X2" />X2. Cooperation: the
+          two settlements become one, shared</label
+        >
+        <p>
+          Needs a rule for who gets the yield (see question 5). Not allowed
+          between a player and a rival that is at war with them.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="conflict" value="X3" />X3. Conquest: the
+          existing claims rule (support, strength against the hold), through a
+          Press action</label
+        >
+        <p>
+          Reuses what the game has for claims. Needs a hold value for a far
+          settlement; a new number, proposed later.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="conflict" value="X4" />X4. All three,
+          offered as three choices on one card</label
+        >
+        <p>
+          Most choice. The player can see all three; the card must never label
+          them or show hidden mechanics.
+        </p>
+      </section>
+      <h2 id="merge">
+        5. Merging checks<button
+          class="permalink"
+          type="button"
+          data-section="merge"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        When two settlements merge, the game checks these, in order. Each check
+        is a yes or no, no number:
+      </p>
+      <ol>
+        <li>Same tile or adjacent tile.</li>
+        <li>Neither side is in the middle of a journey.</li>
+        <li>No war between the two realms.</li>
+        <li>
+          The tile can hold a settlement (land, ice or water, now that all are
+          open).
+        </li>
+        <li>The merged settlement keeps one name: the older one.</li>
+      </ol>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="merge" value="G1" />G1. The older
+          settlement keeps the yield; the newer one gets a named benefit</label
+        >
+        <p>No new number. The benefit is chosen per card.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="merge" value="G2" />G2. Both yields are
+          kept, side by side, as two linked settlements</label
+        >
+        <p>
+          Easy to read on the map. Doubles the income on that tile, so it is an
+          economy change.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="merge" value="G3" />G3. No merging at this
+          stage: only trading and conquest</label
+        >
+        <p>Smaller build. Cooperation comes later.</p>
+      </section>
+      <h2 id="review">
+        6. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Adjustments or your own idea</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own candidate here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A choice covers only these decisions; no
+        game number changes until you answer.
+      </p>
+      <p class="muted">
+        AI-written proposal, 8 Dec 2026. Counts are measured from the world tile
+        shares; the Wikidata findings are verified as Wikidata items only.
+        Nothing is built.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input:not(.tp),#notes")];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-far-settlement-rules-review-v1") ||
+            "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio" || e.type === "checkbox")
+            e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Far settlements: no-land tiles, ships, conflict and merging" +
+          "\nNo-land yield: " +
+          pick("yield") +
+          "\nShips: " +
+          pick("ship") +
+          "\nWho holds: " +
+          pick("held") +
+          "\nConflict: " +
+          pick("conflict") +
+          "\nMerging: " +
+          pick("merge") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back"
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-far-settlement-rules-review-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" || e.type === "checkbox"
+                    ? e.checked
+                    : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      function tpText() {
+        const v = [...document.querySelectorAll(".tp:checked")].map(
+          (e) => e.value,
+        );
+        return (
+          "Foreign power types: " +
+          (v.length ? v.join("; ") : "None ticked") +
+          "\nChanges: " +
+          (document.querySelector("#tpnotes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back"
+        );
+      }
+      function tpSave() {
+        try {
+          localStorage.setItem(
+            "bendang-far-types-v1",
+            JSON.stringify({
+              c: [...document.querySelectorAll(".tp")].map((e) => e.checked),
+              n: document.querySelector("#tpnotes").value,
+            }),
+          );
+        } catch (e) {}
+      }
+      try {
+        const s = JSON.parse(
+          localStorage.getItem("bendang-far-types-v1") || "{}",
+        );
+        document
+          .querySelectorAll(".tp")
+          .forEach((e, i) => (e.checked = !!(s.c && s.c[i])));
+        document.querySelector("#tpnotes").value = s.n || "";
+      } catch (e) {}
+      document
+        .querySelectorAll(".tp,#tpnotes")
+        .forEach((e) => e.addEventListener("input", tpSave));
+      document.querySelector("#tpcopy").onclick = async () => {
+        tpSave();
+        try {
+          await navigator.clipboard.writeText(tpText());
+          document.querySelector("#tpstatus").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#tpstatus").textContent =
+            "Copy failed: " + tpText();
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

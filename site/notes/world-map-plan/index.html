@@ -1,0 +1,3888 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>World hex map</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      .choice {
+        display: flex;
+        gap: 8px;
+        font-weight: 600;
+        align-items: start;
+        margin: 6px 0;
+        font-size: 0.85rem;
+      }
+      .choice input {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        margin-top: 2px;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: white;
+        cursor: pointer;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 110px;
+      }
+      .muted {
+        font-size: 0.9rem;
+        color: #596967;
+      }
+
+      th,
+      td {
+        border: 1px solid #cbd8d1;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #eef3ee;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      footer {
+        font-size: 0.85rem;
+        margin-top: 32px;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        cursor: pointer;
+        font: inherit;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .opt {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        border: 1px solid #cbd8d1;
+        border-radius: 10px;
+        padding: 10px;
+        margin: 8px 0;
+        cursor: pointer;
+      }
+      .opt input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 2px;
+      }
+      .opt:has(input:checked) {
+        border-color: #176b60;
+        background: #eaf4f0;
+      }
+      .rec {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-style: normal;
+        font-weight: 700;
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        max-width: 900px;
+        margin: auto;
+        padding: 24px;
+      }
+      h1 {
+        font:
+          2.3rem/1.1 Georgia,
+          serif;
+      }
+      h2 {
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #5b6b6f;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        margin: 10px 0 0;
+      }
+
+      .note {
+        background: #eef4f1;
+        border-left: 4px solid #176b60;
+        padding: 4px 14px;
+        margin: 14px 0;
+      }
+      .dead {
+        background: #fbf1ec;
+        border-left: 4px solid #b8501c;
+        padding: 4px 14px;
+        margin: 14px 0;
+      }
+      blockquote {
+        margin: 10px 0;
+        padding-left: 14px;
+        border-left: 3px solid #c9c6b9;
+        color: #33433f;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.84rem;
+        margin: 10px 0;
+        min-width: 0;
+        display: block;
+        overflow-x: auto;
+        max-width: 100%;
+      }
+      main table,
+      body > table {
+        display: block;
+        overflow-x: auto;
+        max-width: 100%;
+      }
+      pre,
+      img {
+        max-width: 100%;
+      }
+      pre {
+        overflow-x: auto;
+      }
+
+      .card {
+        background: #fff;
+        border: 1px solid #d9d6cb;
+        border-radius: 12px;
+        padding: 6px 16px;
+        margin: 12px 0;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="../../">Bendang</a> /
+      <a href="../../details/">Details</a>
+    </nav>
+    <h1>World hex map</h1>
+    <h2 id="now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <b>Answered 6 Dec 2026.</b> Stage C picks: playable world tiles (1b),
+        keep counts 4,505 / 5,078 / 21,212 (2a), distance steps everywhere (3a),
+        start fresh so old saves stop working (4c). Land cap: read Kemendagri
+        areas, approved; 7 of 506 regencies move by one settlement, and the
+        Padang Lawas duplicate-area source error is flagged. Indonesia journey
+        times may change. The Kemendagri cap version is built; stage C comes
+        next in Parts 1 to 5; Part 3, yields, still needs Irvan's approval.
+        Nothing of stage C is built yet.
+      </p>
+    </div>
+    <h2 id="d1">
+      1. Land soft cap: which area does it read?<button
+        class="permalink"
+        type="button"
+        data-section="d1"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <b>Background.</b> Our outlines total 1,847,288 km2 and Kemendagri 2025
+        totals 1,850,615 (-0.18%). The six regencies you asked about are all
+        within 2.1%, so nothing is wrong there. The cap is how many settlements
+        a regency may hold, set by land area.
+      </p>
+      <p>
+        <b
+          >If Kemendagri areas were used, 7 of 506 regencies move by one
+          settlement:</b
+        >
+        down: Tanjung Jabung Timur, Barito Utara, Tolikara, Pegunungan Bintang.
+        Up: Asmat, Yahukimo, Seram Bagian Barat. Padang Lawas and Padang Lawas
+        Utara carry the same area in the Kemendagri file, which looks like a
+        copy error in that source.
+      </p>
+    </div>
+    <h2 id="d2">
+      2. Indonesia journey times under distance steps (3a)<button
+        class="permalink"
+        type="button"
+        data-section="d2"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <b>The conflict.</b> You picked 3a: touching tiles are neighbours and a
+        step costs the distance between centres, everywhere. You have also said
+        Indonesia must keep behaving as it does now. Today Indonesia moves one
+        12.5 km hex per step. If distance steps apply there too, most Indonesia
+        journeys stay the same, but any move that crosses a larger tile or an
+        edge tile would cost a different amount, so some journey times shift.
+      </p>
+    </div>
+    <h2 id="plan">
+      3. The stage C plan (read only)<button
+        class="permalink"
+        type="button"
+        data-section="plan"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        Playable world tiles at full scope. Counts stay 4,505 / 5,078 / 21,212.
+        Each part is its own version with a live link and 411px screenshots, and
+        I stop at each one for your look.
+      </p>
+      <ol>
+        <li>
+          <b>Part 1, tiles and neighbours.</b> World tiles become real hexes
+          with touching-tile neighbours. Test page with counts and an adjacency
+          check (see
+          <a href="https://vanipy.com/bendang/notes/test-pages/">Test pages</a
+          >). Indonesia map untouched.
+        </li>
+        <li>
+          <b>Part 2, movement.</b> Step cost by distance between centres (per
+          your answer to 2 above). Old versus new journey times side by side.
+        </li>
+        <li>
+          <b>Part 3, yields.</b> World tiles need yields. That is an economy
+          change, so I propose the numbers on a page and wait for your yes. No
+          per-realm rates, population scaling stays off.
+        </li>
+        <li>
+          <b>Part 4, rules and tests.</b> The rules (hex list, region lookup,
+          yields, neighbours) read the world tiles. The 324-run sweep must show
+          0 stuck, 0 invariant breaks, 0 errors, and Indonesia must match today
+          unless you chose otherwise. A24 timing re-measured.
+        </li>
+        <li>
+          <b>Part 5, saves.</b> Old saves stop working (your pick to start
+          fresh). Before that, a button downloads the old save as a file you
+          keep. On first load of the new version the player sees: "This version
+          starts a new game. Your old game can't continue here. Download it
+          first if you want to keep a copy." Screenshots at 411px.
+        </li>
+      </ol>
+      <p>
+        The Roadmap on Details is updated after every part. The Indonesia map,
+        its card text and its fictional-era labels stay as they are.
+      </p>
+    </div>
+    <h2 id="m-world-game-gates">
+      The four game changes: one yes or no each<button
+        class="permalink"
+        type="button"
+        data-section="m-world-game-gates"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <h3 id="world-game-gates-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="world-game-gates-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Answered 6 Dec 2026.</b> The four game changes were settled in the
+        stage C picks: distance steps everywhere, a fresh start for saves, and
+        the world tiles. See the
+        <a href="https://vanipy.com/bendang/notes/world-map-plan/"
+          >stage C page</a
+        >
+        for the current plan. Nothing here is built yet.
+      </p>
+    </div>
+    <h3 id="g1">
+      1. Game integration: put the layered world into the real game map<button
+        class="permalink"
+        type="button"
+        data-section="g1"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>What it is.</b> Today the game map is Indonesia only: 4,505 hexes of
+        12.5 km. Integration means the real game would load and draw the extra
+        world tiles (5,078 at 25 km and 21,212 at 50 km, 30,795 in all) and the
+        new layers. The test pages already show the look runs at 60 fps on your
+        A24.
+      </p>
+      <p class="muted">
+        Pick one. Each option shows what it does and its limit.
+      </p>
+      <label class="opt"
+        ><input
+          type="radio"
+          name="g1"
+          value="a) Show only: world tiles are scenery you can look at, behind a switch"
+        /><span
+          ><b
+            >a) Show only: world tiles are scenery you can look at, behind a
+            switch</b
+          >
+          <em class="rec"
+            >Recommended. Safest, and gives you the real map to look at while
+            you decide the rest.</em
+          ><br /><span class="muted"
+            >Cannot settle, move or trade on them. No rule or economy change.
+            Limit: items 2 to 4 have nothing to attach to, so they wait.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g1"
+          value="b) Playable: world tiles become real hexes the rules use"
+        /><span
+          ><b>b) Playable: world tiles become real hexes the rules use</b>
+          <em class="rec">Biggest change, most work, not measured in play.</em
+          ><br /><span class="muted"
+            >Needs items 2 to 4 answered, yields for each tile (land cover would
+            set them) and its own yes from you, because it changes the economy.
+            Limit: no per-realm rate changes, population scaling stays
+            off.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g1"
+          value="c) Not yet: world stays on the test pages"
+        /><span
+          ><b>c) Not yet: world stays on the test pages</b><br /><span
+            class="muted"
+            >Nothing changes in the game. Limit: nothing in this list is
+            built.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g1"
+          value="d) No: do not put the world in the game"
+        /><span
+          ><b>d) No: do not put the world in the game</b><br /><span
+            class="muted"
+            >The world stays on the test pages for good. Items 2 to 4 become
+            moot.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input type="radio" name="g1" value="Other (written in notes)" /><span
+          ><b>Other</b><br /><span class="muted"
+            >Write what you want in the notes at the bottom.</span
+          ></span
+        ></label
+      >
+    </div>
+    <h3 id="g2">
+      2. Per-level tile counts: how many tiles at each size the game uses<button
+        class="permalink"
+        type="button"
+        data-section="g2"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>What it is.</b> The world is built in three sizes: 12.5 km
+        (Indonesia), 25 km (nearby seas and neighbours) and 50 km (everywhere
+        else). The counts today are 4,505 / 5,078 / 21,212. More small tiles
+        near Indonesia means more detail and more work for the phone; fewer
+        means a coarser map.
+      </p>
+      <p class="muted">
+        Pick one. Each option shows what it does and its limit.
+      </p>
+      <label class="opt"
+        ><input
+          type="radio"
+          name="g2"
+          value="a) Keep today&#x27;s counts (4,505 / 5,078 / 21,212)"
+        /><span
+          ><b>a) Keep today&#x27;s counts (4,505 / 5,078 / 21,212)</b>
+          <em class="rec">Recommended. Measured and looks right.</em><br /><span
+            class="muted"
+            >Measured: 60 / 60 / 60 / 59 fps on your A24. Limit: none, nothing
+            changes.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g2"
+          value="b) Widen the 25 km zone (more detail around Indonesia)"
+        /><span
+          ><b>b) Widen the 25 km zone (more detail around Indonesia)</b
+          ><br /><span class="muted"
+            >More tiles to draw and more saved data per game (item 4). Limit:
+            not measured, so I would re-run the A24 test before it goes
+            in.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g2"
+          value="c) Shrink the 25 km zone (faster, coarser)"
+        /><span
+          ><b>c) Shrink the 25 km zone (faster, coarser)</b><br /><span
+            class="muted"
+            >Fewer tiles, less saved data, coarser coast and neighbours. Limit:
+            not measured, same re-test first.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input type="radio" name="g2" value="d) Not yet, ask me later" /><span
+          ><b>d) Not yet, ask me later</b><br /><span class="muted"
+            >Counts stay as on the test pages; nothing is lost.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input type="radio" name="g2" value="Other (written in notes)" /><span
+          ><b>Other</b><br /><span class="muted"
+            >Write what you want in the notes at the bottom.</span
+          ></span
+        ></label
+      >
+    </div>
+    <h3 id="g3">
+      3. Neighbour rules: how tiles of different sizes touch<button
+        class="permalink"
+        type="button"
+        data-section="g3"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>What it is.</b> The game moves, trades and spreads by hex neighbours
+        (six per hex). When a 50 km tile sits next to 12.5 km tiles, one big
+        tile touches several small ones. The rules must say which pairs count as
+        neighbours, how far a step is, and what a border crossing costs.
+      </p>
+      <p class="muted">
+        Pick one. Each option shows what it does and its limit.
+      </p>
+      <label class="opt"
+        ><input
+          type="radio"
+          name="g3"
+          value="a) Distance steps everywhere: touching tiles are neighbours, a step costs the distance between centres"
+        /><span
+          ><b
+            >a) Distance steps everywhere: touching tiles are neighbours, a step
+            costs the distance between centres</b
+          ><br /><span class="muted"
+            >A big tile takes longer to cross, as in real life. Limit: it
+            changes Indonesia journey times, which touch your balance, so it
+            needs the existing balance runs first.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g3"
+          value="b) One step per tile everywhere"
+        /><span
+          ><b>b) One step per tile everywhere</b><br /><span class="muted"
+            >Simple, but a 50 km tile costs the same as a 12.5 km one. Limit:
+            also changes Indonesia journeys, and short and long hops feel the
+            same.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g3"
+          value="c) Indonesia untouched, distance steps only for world tiles"
+        /><span
+          ><b>c) Indonesia untouched, distance steps only for world tiles</b>
+          <em class="rec">Recommended.</em><br /><span class="muted"
+            >Indonesia plays exactly as now and I test that against the balance
+            runs. Limit: two rule sets to keep in step.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input type="radio" name="g3" value="d) Not yet, ask me later" /><span
+          ><b>d) Not yet, ask me later</b><br /><span class="muted"
+            >World tiles stay unreachable in play; fine for show only (item
+            1a).</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input type="radio" name="g3" value="Other (written in notes)" /><span
+          ><b>Other</b><br /><span class="muted"
+            >Write what you want in the notes at the bottom.</span
+          ></span
+        ></label
+      >
+    </div>
+    <h3 id="g4">
+      4. Save migration: what happens to games you already saved<button
+        class="permalink"
+        type="button"
+        data-section="g4"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>What it is.</b> A save is the game state written as text in the
+        phone's browser storage (the main save and the slots). It refers to
+        tiles by their number and keeps one fog-of-war character per tile. If
+        the world tiles are added after the existing 4,505 numbers, an old save
+        still points at the right Indonesian tiles. What it lacks is fog values
+        for the new tiles.
+      </p>
+      <p class="muted">
+        Pick one. Each option shows what it does and its limit.
+      </p>
+      <label class="opt"
+        ><input
+          type="radio"
+          name="g4"
+          value="a) Upgrade old saves on load, with a backup"
+        /><span
+          ><b>a) Upgrade old saves on load, with a backup</b>
+          <em class="rec">Recommended if item 1 is playable.</em><br /><span
+            class="muted"
+            >New tiles start hidden, old saves keep working, a version number
+            records the upgrade. Limit: I back up the old save text first and
+            test on real saves of different ages; I have not yet checked every
+            old save version.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g4"
+          value="b) Old saves stay Indonesia-only, new games get the full world"
+        /><span
+          ><b>b) Old saves stay Indonesia-only, new games get the full world</b
+          ><br /><span class="muted"
+            >No migration risk. Limit: old games never see the world.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g4"
+          value="c) Start fresh: old saves stop working"
+        /><span
+          ><b>c) Start fresh: old saves stop working</b><br /><span
+            class="muted"
+            >Simplest code. Limit: you lose every existing save. I would not do
+            this without a separate yes.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input
+          type="radio"
+          name="g4"
+          value="d) No change needed (item 1 is show only) or not yet"
+        /><span
+          ><b>d) No change needed (item 1 is show only) or not yet</b>
+          <em class="rec">Right pick if item 1 is show only.</em><br /><span
+            class="muted"
+            >Saves untouched.</span
+          ></span
+        ></label
+      ><label class="opt"
+        ><input type="radio" name="g4" value="Other (written in notes)" /><span
+          ><b>Other</b><br /><span class="muted"
+            >Write what you want in the notes at the bottom.</span
+          ></span
+        ></label
+      >
+    </div>
+
+    <h2 id="earlier-corrections">
+      Earlier correction and scope<button
+        class="permalink"
+        type="button"
+        data-section="earlier-corrections"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <b
+          >E. An earlier table said "item 12 not started, he answered
+          nothing".</b
+        >
+      </p>
+      <p>
+        Wrong. You answered on Dec 4 at 12:24 ("1. right 2. possibly unlock 3.
+        yes 4. as is"). The older world plan of 2 Dec is built except its last
+        part, the world epilogue (conquering other powers in the fictional era).
+        That part is not today's stage C.
+      </p>
+    </div>
+    <h3>World game gates and stage C scope, answered</h3>
+    <div class="card">
+      <p>
+        <b>Answered 6 Dec 2026, 21:33:</b> "Bigger: playable world tiles as in
+        the stage C plan (answer the gates page items too)". The four gate items
+        were settled in the stage C picks below. Show-only was smaller than the
+        plan approved on Dec 4, and the bigger scope was chosen.
+      </p>
+    </div>
+    <h2 id="m-world-hex-proposal">
+      Tile sizes, counts, layers and phone tests<button
+        class="permalink"
+        type="button"
+        data-section="m-world-hex-proposal"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <h3 id="world-hex-proposal-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="world-hex-proposal-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Status:</b> a proposal that became test pages only. The horizon world
+        tiles pages draw the whole world as layered hexes with real heights,
+        land cover, lakes, rivers, rail and roads. They change no game data,
+        saves or rules. In the game, the fictional-era world is drawn on the map
+        in 2D, 2.5D and 3D (Robinson projection); it is not a hex world.
+      </p>
+      <p><b>Open:</b> a world hex layer in the game needs a separate yes.</p>
+    </div>
+    <h3 id="sizes">
+      1. What "25 km" means<button
+        type="button"
+        class="permalink"
+        data-section="sizes"
+        aria-label="Copy link to sizes"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>
+        Two different measures were mixed up in earlier notes, so here they are
+        side by side. A regular hex with radius R (centre to corner) has an area
+        of 2.598 x R squared and is 1.732 x R across the flats.
+      </p>
+      <table style="border-collapse: collapse; width: 100%">
+        <tbody>
+          <tr>
+            <th style="text-align: left">Tile</th>
+            <th style="text-align: left">Radius</th>
+            <th style="text-align: left">Across flats</th>
+            <th style="text-align: left">Area</th>
+          </tr>
+          <tr>
+            <td>Game tile (Indonesia)</td>
+            <td>12.5 km</td>
+            <td>21.7 km</td>
+            <td>406 km2</td>
+          </tr>
+          <tr>
+            <td>Neighbour level on the test page</td>
+            <td>25 km</td>
+            <td>43.3 km</td>
+            <td>1,624 km2</td>
+          </tr>
+          <tr>
+            <td>Rest of the world on the test page</td>
+            <td>50 km</td>
+            <td>86.6 km</td>
+            <td>6,495 km2</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The earlier line on the bench results page ("a 25 km hex is about 540
+        km2, so about 275,000 land tiles") used 25 km across the flats, a radius
+        of about 14.4 km. That arithmetic holds for that size. This page uses
+        radius throughout, because that is how the game's 12.5 km is measured.
+      </p>
+    </section>
+    <h3 id="counts">
+      2. Land tile counts<button
+        type="button"
+        class="permalink"
+        data-section="counts"
+        aria-label="Copy link to counts"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>
+        <b>By arithmetic</b> (land area about 149 million km2 including
+        Antarctica, to verify; tiles = land area / hex area):
+      </p>
+      <table style="border-collapse: collapse; width: 100%">
+        <tbody>
+          <tr>
+            <th style="text-align: left">Whole world at one radius</th>
+            <th style="text-align: left">Land tiles</th>
+          </tr>
+          <tr>
+            <td>12.5 km (the game's size)</td>
+            <td>about 367,000</td>
+          </tr>
+          <tr>
+            <td>14.4 km (25 km across)</td>
+            <td>about 276,000</td>
+          </tr>
+          <tr>
+            <td>25 km</td>
+            <td>about 92,000</td>
+          </tr>
+          <tr>
+            <td>50 km</td>
+            <td>about 23,000</td>
+          </tr>
+          <tr>
+            <td>100 km</td>
+            <td>about 5,700</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Check on the method: Indonesia is about 1.8 million km2, and 1.8 million
+        / 406 is about 4,450, against the game's 4,505.
+      </p>
+      <p>
+        <b>Counted on the test page</b> (a tile is land when its centre is
+        inside a coastline polygon; the polygons are coarse, so these are not
+        exact):
+      </p>
+      <table style="border-collapse: collapse; width: 100%">
+        <tbody>
+          <tr>
+            <th style="text-align: left">Level</th>
+            <th style="text-align: left">Where</th>
+            <th style="text-align: left">Tiles</th>
+          </tr>
+          <tr>
+            <td>12.5 km</td>
+            <td>
+              Indonesia, the game's own tiles with real terrain and elevation
+            </td>
+            <td>4,505</td>
+          </tr>
+          <tr>
+            <td>25 km</td>
+            <td>
+              land inside latitude -25 to 25, longitude 80 to 160, except within
+              30 km of a game tile
+            </td>
+            <td>5,078</td>
+          </tr>
+          <tr>
+            <td>50 km</td>
+            <td>all other land, including Antarctica</td>
+            <td>21,212</td>
+          </tr>
+          <tr>
+            <td><b>Total</b></td>
+            <td></td>
+            <td><b>30,795</b></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The 50 km count is within about 8 percent of the arithmetic (about
+        23,000), which is the check that the polygon test is sane. The land mask
+        on his phone differed slightly from mine in the bench (he saw about
+        66,477 where I computed 65,971), so expect small differences.
+      </p>
+    </section>
+    <h3 id="budget">
+      3. What the A24 can afford<button
+        type="button"
+        class="permalink"
+        data-section="budget"
+        aria-label="Copy link to budget"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <ul>
+        <li>
+          <b>The old close-in cost was walls.</b> His run of horizon tiles 2 at
+          height 0.9: 31 fps normal, 60 fps with no walls, and no change from
+          removing the coast, the sea or lowering the canvas scale. Horizon
+          tiles 3 draws only the exposed part of each wall.
+        </li>
+        <li>
+          <b>Bench context.</b> At the whole-globe view, stacked tiles without
+          levels of detail ran 22 fps at 15,000 and 8 fps at 50,000. With levels
+          of detail, 50,000 ran 35 fps. Far tiles on the new pages are drawn as
+          flat squares, not prisms, which is much cheaper.
+        </li>
+        <li>
+          <b>The test page has 30,795 tiles.</b> Only the near half faces the
+          camera, and tiles beyond the horizon or off screen are skipped before
+          drawing. Its real frame rate on the A24 is not known until he runs it
+          (a 14 second test with four heights: whole globe, 0.25, 0.6, 0.9). On
+          my desktop, which only measures script cost, a frame took 8 ms at the
+          whole-globe view and about 6 ms close in.
+        </li>
+        <li>
+          <b>Build time</b> at load is about 0.3 seconds on my desktop; the page
+          shows a loading bar and prints the real time on his phone in the
+          results file.
+        </li>
+      </ul>
+    </section>
+    <h3 id="a24">
+      3b. Measured on the A24<button
+        class="permalink"
+        type="button"
+        data-section="a24"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>
+        Irvan's runs on his Samsung A24, 6 Dec 2026, as relayed in chat (one run
+        each). Frames per second at camera height 0 (whole globe), 0.25, 0.6 and
+        0.9, with tiles drawn per step.
+      </p>
+      <table style="border-collapse: collapse; width: 100%">
+        <tbody>
+          <tr>
+            <th style="text-align: left">Page</th>
+            <th style="text-align: left">fps at 0 / 0.25 / 0.6 / 0.9</th>
+            <th style="text-align: left">Tiles drawn</th>
+          </tr>
+          <tr>
+            <td>
+              <a href="https://vanipy.com/bendang/horizon-world-tiles.html"
+                >World tiles</a
+              >
+              (30,795 tiles, built in 821 ms)
+            </td>
+            <td>48 / 39 / 59 / 60</td>
+            <td>15,369 / 14,500 / 7,476 / 2,095</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="https://vanipy.com/bendang/horizon-world-tiles-2.html"
+                >World tiles 2</a
+              >
+              (far tiles batched)
+            </td>
+            <td>60 / 60 / 59 / 60</td>
+            <td>same</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="https://vanipy.com/bendang/horizon-world-tiles-3.html"
+                >World tiles 3</a
+              >
+              (small world tiles as flat squares)
+            </td>
+            <td>60 / 60 / 60 / 59</td>
+            <td>same, prisms at 0.6 down to 201</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="https://vanipy.com/bendang/horizon-world-tiles-4.html"
+                >World tiles 4</a
+              >
+              (real heights for world tiles, NOAA ETOPO 2022)
+            </td>
+            <td>60 / 60 / 60 / 58 (worst frame 33 / 17 / 17 / 50 ms)</td>
+            <td>
+              draw 3.9 / 3.6 / 2.9 / 7.1 ms. Heights cost nothing measurable
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <a href="https://vanipy.com/bendang/horizon-world-tiles-5.html"
+                >World tiles 5</a
+              >
+              (land cover, lakes, rivers, rail, roads; lines on)
+            </td>
+            <td>60 / 60 / 60 / 59 (worst frame 17 / 17 / 33 / 33 ms)</td>
+            <td>
+              draw 4.7 / 6.8 / 7.2 / 8.7 ms, 30,795 tiles, build 1.1 s. The
+              lines cost about 1 to 4 ms of draw per frame, no visible fps loss
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Page 2 time split per frame (ms): project 2.3 / 2.2 / 1 / 0.5, sort 0 /
+        0 / 0.2 / 0.2, draw 4.2 / 4 / 4.8 / 6.4. Page 3 draw: 3.6 / 3.7 / 3 /
+        6.4. Reading: the far-view cost was one canvas call per tiny tile plus a
+        depth sort; batching fixed it, and the 100 km distance swap I proposed
+        is not needed. Page 3 is the base for the terrain step. Earlier, on the
+        horizon tiles pages, the close-in cost was walls (31 fps normal, 60 with
+        no walls); horizon tiles 3 with exposed-wall drawing ran 60 / 60 / 60.
+      </p>
+      <p>
+        <b>World terrain:</b>
+        <a href="https://vanipy.com/bendang/horizon-world-tiles-4.html"
+          >world tiles 4</a
+        >
+        gives the 25 km and 50 km tiles real heights (NOAA ETOPO 2022, CC0, mean
+        of 13 points per tile) and colours them by height only. Run on the A24
+        (table above): no measurable cost. Data: NOAA National Centers for
+        Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global Relief
+        Model.
+        <a href="https://doi.org/10.25921/fd45-gt74">doi:10.25921/fd45-gt74</a>
+        (CC0).
+      </p>
+    </section>
+    <h3 id="what">
+      4. What the test page does and does not show<button
+        type="button"
+        class="permalink"
+        data-section="what"
+        aria-label="Copy link to what"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>
+        <b>It shows:</b> the whole world as stacked hexes in three sizes, under
+        the same horizon camera and the same timed test as before.
+      </p>
+      <p><b>It does not have, and a game version would need:</b></p>
+      <ul>
+        <li>
+          Terrain or elevation outside Indonesia. World tiles are one flat
+          colour (white north of 66.5 degrees), all the same low height.
+        </li>
+        <li>
+          Levels chosen by camera distance. The three levels are fixed regions
+          on the globe; a level does not swap as the camera moves. A seam is
+          visible at the edge of the 25 km region on the tinted view (add ?lv=1
+          to the link to tint the levels).
+        </li>
+        <li>
+          Any link to game rules: no neighbours for movement, no ownership, no
+          save fields.
+        </li>
+        <li>
+          A true sphere lattice. Rows run along latitude, with the number of
+          tiles per row set by the circumference, so tiles stay about the same
+          size but the rows are not a perfect hex grid, and the pole needs
+          special handling (the pole itself is a small hole).
+        </li>
+        <li>
+          Exact coastlines. A tile is land by its centre, so thin coasts and
+          small islands can be missing or oversized at 50 km.
+        </li>
+      </ul>
+    </section>
+    <h3 id="unverified">
+      6. Unverified<button
+        type="button"
+        class="permalink"
+        data-section="unverified"
+        aria-label="Copy link to unverified"
+      >
+        #
+      </button>
+    </h3>
+    <ul>
+      <li>All A24 figures above are one run each on one phone.</li>
+      <li>
+        Land area figure (149 million km2) is from memory and marked to verify;
+        the counts do not depend on it beyond the arithmetic table.
+      </li>
+      <li>
+        Seam handling at region edges is not tuned, tiles of different sizes
+        overlap by up to one coarse tile there.
+      </li>
+    </ul>
+
+    <h3 id="m-world-hex-decisions">
+      World as hexes: elevation and direction<button
+        class="permalink"
+        type="button"
+        data-section="m-world-hex-decisions"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <h3 id="world-hex-decisions-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="world-hex-decisions-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Answered and done (6 Dec 2026).</b> Decision 1: yes, the world
+        elevation (NOAA ETOPO 2022) was downloaded once; the page gets a 52,891
+        byte file. Decision 2: yes, plan around the layered world as direction
+        only.
+      </p>
+      <p>
+        <b>Still needs a separate yes, not started:</b> the layered world in the
+        game, tile counts per level, neighbour and movement rules, save
+        migration.
+      </p>
+    </div>
+    <h3 id="world-hex-proposal-d1">
+      Decision 1: may I download world elevation data once?<button
+        class="permalink"
+        type="button"
+        data-section="world-hex-proposal-d1"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>What it is.</b> Right now every tile outside Indonesia is one flat
+        colour at one height. To give the world tiles real mountains and
+        lowlands, I need a global elevation map. I would turn it into one small
+        file (a height and a terrain type for each of about 31,000 tiles) and
+        add it to the test page.
+      </p>
+      <ul>
+        <li>
+          <b>Source:</b> NOAA ETOPO 2022, 60 arc-second global surface model (a
+          single GeoTIFF;
+          <a
+            href="https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/"
+            >NOAA download folder</a
+          >).
+        </li>
+        <li>
+          <b>Size:</b> about 444 MB, downloaded once onto my build machine. It
+          does not go to your phone or into the repo. The file added to the page
+          would be small (my estimate: 100 to 200 KB, not yet measured).
+        </li>
+        <li>
+          <b>Licence:</b> NOAA lists it as CC0 1.0 (public domain dedication),
+          with a request to cite it (<a
+            href="https://data.noaa.gov/metaview/page?header=none&view=getDataView&xml=NOAA%2FNESDIS%2FNGDC%2FMGG%2FDEM%2Fiso%2Fxml%2Fetopo_2022.xml"
+            >NOAA metadata</a
+          >).
+        </li>
+        <li>
+          <b>Terrain type</b> for world tiles would be a simple rule from height
+          and latitude (for example snow in the far north and south, rock when
+          high). It would not be real land cover, and I would say so on the
+          page.
+        </li>
+      </ul>
+      <p>
+        <b>My recommendation: yes.</b> It is a one-time download, CC0, and it
+        makes the world view look like the Indonesia view.
+      </p>
+      <p>
+        <b>If you say no or wait:</b> the world tiles stay flat and one colour.
+        The speed tests and the layer work carry on as they are. Nothing else is
+        blocked.
+      </p>
+    </div>
+    <h3 id="world-hex-proposal-d2">
+      Decision 2: should the layered world be the plan for the real game
+      map?<button
+        class="permalink"
+        type="button"
+        data-section="world-hex-proposal-d2"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>What it is.</b> The test page draws the world as three sizes of
+        hexes: Indonesia at 12.5 km (the game's real tiles), the neighbours at
+        25 km, the rest at 50 km. This decision is only about <b>direction</b>:
+        whether I should plan the game around this layered world. It does not
+        start any game change. Putting it in the game would still need your
+        separate yes later.
+      </p>
+      <p>
+        <b>Where the speed stands on your A24:</b> whole globe 48 fps, 0.25 39
+        fps, 0.6 59 fps, 0.9 60 fps. I am building follow-up test pages to make
+        the far views faster; you have not run them yet.
+      </p>
+      <p>
+        <b>My recommendation: wait for those results first.</b> If the far views
+        reach about 60 fps, say yes then. If they do not, we would change the
+        layers before planning anything.
+      </p>
+      <p>
+        <b>If you say no:</b> the game keeps the Indonesia-only tiles and the
+        world stays as a test page. <b>If you wait:</b> nothing is lost; the
+        game is not touched either way.
+      </p>
+    </div>
+    <h3 id="later">
+      Nothing needed from you now<button
+        class="permalink"
+        type="button"
+        data-section="later"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <ul>
+        <li>
+          <b>The new speed pages.</b> Open them and tap Run test. That is a
+          test, not a decision. I will send the links.
+        </li>
+        <li>
+          <b>Tile counts per level for the game</b> (now 4,505 / 5,078 /
+          21,212). I will only ask once Decision 2 is a yes.
+        </li>
+        <li>
+          <b>Neighbour and movement rules</b> on the world tiles. Not started. I
+          will only ask after Decision 2.
+        </li>
+        <li>
+          <b>Save migration.</b> Not started. Asked only if the world map goes
+          into the game.
+        </li>
+        <li>
+          <b>A 100 km level and the seam at the edge of the 25 km area.</b> My
+          own tuning work on the test pages.
+        </li>
+        <li>
+          <b>The <a href="#m-world-hex-proposal">world as hexes</a> section.</b>
+          Background reading only, no choices on it.
+        </li>
+      </ul>
+    </div>
+    <h3 id="m-world-layers-decisions">
+      Map layers for the world: what the game has and what the world could
+      get<button
+        class="permalink"
+        type="button"
+        data-section="m-world-layers-decisions"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <h3 id="world-layers-decisions-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="world-layers-decisions-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Answered and done (6 Dec 2026).</b> WorldCover read once into a 26.7
+        KB summary (2,926 tiles, 379 MB read over the network); Natural Earth
+        rivers, lakes, rail and roads (public domain) downloaded; roads outside
+        Indonesia included. All on the horizon world tiles 5 test page.
+      </p>
+      <p>
+        <b>Open:</b> the assumed opening years for undated rail and roads
+        (labelled as an assumption) belong to game integration, which needs a
+        separate yes. Downloads were one-time and are finished.
+      </p>
+    </div>
+    <h3 id="today">
+      1. What the game map shows today<button
+        class="permalink"
+        type="button"
+        data-section="today"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card scroll">
+      <table>
+        <tbody>
+          <tr>
+            <th>Layer</th>
+            <th>What you see</th>
+            <th>Where it comes from</th>
+            <th>Licence</th>
+            <th>Size in the game</th>
+          </tr>
+          <tr>
+            <td>Land cover colour</td>
+            <td>
+              Per 25 km hex: mountain, hills, tree cover, scrub, grassland,
+              cropland, urban, bare ground, wetland, mangrove, coast and water,
+              plus crop field (my own rule: cropland below 100 m)
+            </td>
+            <td>
+              ESA WorldCover 2021 (10 m), sampled per hex; height from Mapzen
+              terrain tiles on AWS (USGS and NOAA data)
+            </td>
+            <td>CC BY 4.0 (WorldCover)</td>
+            <td>5 KB for all hexes</td>
+          </tr>
+          <tr>
+            <td>Rivers</td>
+            <td>Blue lines. Boats are faster along them</td>
+            <td>
+              Natural Earth 10 m rivers for Kalimantan, Papua, Indragiri and
+              Asahan. Seven more (Musi, Batang Hari, Kampar, Siak, Brantas,
+              Bengawan Solo, Citarum) traced by hand, approximate
+            </td>
+            <td>Natural Earth: public domain</td>
+            <td>27 KB, 37 line pieces</td>
+          </tr>
+          <tr>
+            <td>Lakes</td>
+            <td>
+              No lake layer. Water shows only as the "coast and water" colour.
+              The one lake in the game is a card (Pajajaran, about 1485)
+            </td>
+            <td>none</td>
+            <td>none</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td>Rail</td>
+            <td>Dashed crimson line, appears in the year the segment opens</td>
+            <td>
+              62 town-to-town segments, hand-collected with sources per row on
+              the
+              <a
+                href="https://vanipy.com/bendang/notes/expeditions-voyages/#m-rail-road-layers"
+                >rail and road page</a
+              >. Straight lines between towns, not surveyed tracks
+            </td>
+            <td>My own compilation from cited sources</td>
+            <td>about 7 KB with roads</td>
+          </tr>
+          <tr>
+            <td>Roads</td>
+            <td>Amber line, appears in the year it opens</td>
+            <td>
+              24 segments (for example the Post Road, Anyer to Batavia), same
+              method as rail
+            </td>
+            <td>as above</td>
+            <td>(in the 7 KB above)</td>
+          </tr>
+          <tr>
+            <td>Also on the map</td>
+            <td>
+              Province and regency outlines, population and money per regency,
+              era patterns of farmland and people per hex, the world outline
+            </td>
+            <td>
+              BIG boundaries via a MIT-licensed file; BPS and Kemendagri
+              figures; HYDE 3.3; Natural Earth 110 m land
+            </td>
+            <td>MIT, CC BY 4.0, public domain</td>
+            <td>regency 257 KB, HYDE 132 KB</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">
+        Source: the game files data-terrain.js, data-rivers.js, data-rail.js,
+        data-regency.js, data-hyde.js, tools/fetch_landcover.py,
+        tools/fetch_elevation.py, and the Details page notes on terrain and
+        rivers. Size is the file size in the repo.
+      </p>
+    </div>
+    <h3 id="world">
+      2. What a world-wide version needs<button
+        class="permalink"
+        type="button"
+        data-section="world"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card scroll">
+      <table>
+        <tbody>
+          <tr>
+            <th>Layer</th>
+            <th>World source</th>
+            <th>Licence</th>
+            <th>Download size</th>
+            <th>One time?</th>
+            <th>Fits in the layered world tiles?</th>
+          </tr>
+          <tr>
+            <td>Land cover colour</td>
+            <td>
+              ESA WorldCover 2021, the same product the game uses: 2,631 files
+            </td>
+            <td>CC BY 4.0, credit needed</td>
+            <td>
+              about 124 GB (ESA's figure). Output for the page: one byte per
+              tile, about 26 KB for the 26,290 world tiles
+            </td>
+            <td>Yes, once, build machine only</td>
+            <td>
+              Yes. Colour only, no new tile data. Not checked: I believe it
+              stops near 60 S, so Antarctica would stay height-only
+            </td>
+          </tr>
+          <tr>
+            <td>Land cover, lighter option</td>
+            <td>Copernicus Global Land Cover 100 m (2019)</td>
+            <td>CC BY 4.0 (to confirm)</td>
+            <td>
+              Not checked yet. Coarser (100 m), probably far smaller than 124 GB
+            </td>
+            <td>Yes, once</td>
+            <td>
+              Yes, same as above. Different class list, so colours may differ
+              slightly from Indonesia
+            </td>
+          </tr>
+          <tr>
+            <td>Rivers</td>
+            <td>
+              Natural Earth 10 m rivers and lake centerlines (the same source as
+              the game rivers)
+            </td>
+            <td>Public domain</td>
+            <td>
+              about 4 MB (the shapefile). Output after simplifying: my estimate
+              150 to 300 KB, not measured
+            </td>
+            <td>Yes, once</td>
+            <td>
+              Yes as lines drawn over the tiles. At 25 and 50 km tiles only big
+              rivers would read well
+            </td>
+          </tr>
+          <tr>
+            <td>Lakes</td>
+            <td>Natural Earth 10 m lakes and reservoirs</td>
+            <td>Public domain</td>
+            <td>about 2.2 MB. Output: my estimate under 100 KB</td>
+            <td>Yes, once</td>
+            <td>
+              Yes: a tile whose area is mostly lake takes the water colour.
+              Small lakes would not show. The game has no lake layer today, so
+              this would be new for Indonesia too
+            </td>
+          </tr>
+          <tr>
+            <td>Rail</td>
+            <td>
+              Natural Earth 10 m railroads (or OpenStreetMap, which is much
+              larger and has share-alike terms)
+            </td>
+            <td>Natural Earth: public domain. OpenStreetMap: ODbL</td>
+            <td>Natural Earth about 14 MB</td>
+            <td>Yes, once</td>
+            <td>
+              Lines can be drawn. Problem: it shows today's network with no
+              opening years. The game rail opens year by year, so a world
+              network would be wrong for every era before now
+            </td>
+          </tr>
+          <tr>
+            <td>Roads</td>
+            <td>
+              Natural Earth 10 m roads (size not checked), or OpenStreetMap
+            </td>
+            <td>Natural Earth: public domain</td>
+            <td>not checked</td>
+            <td>Yes, once</td>
+            <td>Same problem as rail: no dates</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">
+        Sources: ESA WorldCover data page on GitHub (2631 files, about 124 GB);
+        Natural Earth download pages for rivers, lakes and railroads (file sizes
+        as listed there). The Copernicus licence and size, the Natural Earth
+        roads size and the Antarctica gap are not checked.
+      </p>
+    </div>
+    <h3 id="why">
+      Why Indonesia and the rest of the world look different<button
+        class="permalink"
+        type="button"
+        data-section="why"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Cause.</b> Indonesia tiles carry the game's real terrain type per hex
+        (ESA WorldCover land cover plus height: jungle, crop field, mangrove,
+        savanna and so on). The world tiles only have height (from the NOAA
+        file), so they get a height palette: green lowland, tan, brown, grey,
+        white. Two different inputs, two different palettes. Nothing is wrong in
+        either; the world just has no land cover yet.
+      </p>
+      <p>
+        <b>A: world land cover from a global source, one palette everywhere.</b>
+        Needs Pick 1 below (WorldCover about 124 GB once, or the lighter
+        Copernicus file after I check its size and licence; CC BY 4.0, credit
+        needed). Output about 26 KB. Indonesia keeps its real terrain colours
+        unchanged. The world gets jungle, savanna, cropland and the rest, except
+        where the source has no data (I believe south of about 60 S, so
+        Antarctica would stay height-only; not checked).
+      </p>
+      <p>
+        <b>B: interim, the height palette on Indonesia too.</b> No download,
+        quick, only the look becomes uniform. Cost: Indonesia loses its real
+        land cover colours (jungle, rice, mangrove, wetland would all become
+        height bands), so it is less accurate than today. I would only do this
+        on a test page, never in the game, and would not recommend it.
+      </p>
+      <p>
+        <b>C: leave as is.</b> No download, Indonesia stays accurate, the world
+        is height-only. The two look different.
+      </p>
+      <p>
+        <b>My recommendation: A, and C until you decide on the download.</b> If
+        you pick A, Pick 1 is the matching download yes.
+      </p>
+    </div>
+    <h3 id="picks">
+      3. Your picks<button
+        class="permalink"
+        type="button"
+        data-section="picks"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Pick 1: land cover colour for the world tiles.</b> My recommendation:
+        the 124 GB WorldCover download, once, on the build machine only, because
+        it is the same product the Indonesia tiles use, so the world looks the
+        same everywhere. It is large, so the alternative is that I check the
+        smaller Copernicus file first and come back with its size and licence.
+        If you say no, the world stays coloured by height only.
+      </p>
+      <p>
+        <b>Disk, checked 6 Dec 2026.</b> My build machine has 28 GB in total, 16
+        GB free. So 124 GB would not fit, and I would never hold it. Not needed:
+        the WorldCover files are plain files on ESA's server that allow partial
+        reads (checked on three: each answers byte-range requests, sizes 20.8,
+        33.4 and 58.4 MB). The Indonesia step already worked this way, reading
+        only a small window around each hex. A world run would go tile by tile,
+        keep only one colour class per 12.5, 25 or 50 km tile (about 26 KB), and
+        delete nothing because nothing big is stored. Expected disk use: under 1
+        GB (my estimate). Not checked: how much data a full world pass moves
+        over the network (up to the full 124 GB in the worst case, less if the
+        files carry reduced-size copies inside, which I have not tested), how
+        long it takes, and whether this machine can run the reader today (the
+        Python package it needs is not installed right now; I have not tried
+        installing it). Also checked: one tile name near 60 S (S60E060) does not
+        exist on the server, which fits my belief that coverage stops near
+        there. Lighter options (Copernicus 100 m, a coarser WorldCover) are
+        still unchecked for size and licence.
+      </p>
+    </div>
+    <div class="card">
+      <p>
+        <b>Pick 2: rivers and lakes for the world tiles.</b> My recommendation:
+        yes. Two small public-domain files (about 6 MB together), the same
+        source as the game rivers. If you say no, the world has no rivers or
+        lakes, and Indonesia keeps what it has.
+      </p>
+    </div>
+    <div class="card">
+      <p>
+        <b>Pick 3: rail and roads outside Indonesia.</b> My recommendation: not
+        now. There are no opening years for a world network, so it would show
+        today's rails in 1600. Indonesia keeps its dated rail and roads. If you
+        do want them, the option is today's Natural Earth rail only (about 14
+        MB), shown in the 20th century onward, with a note that it is not dated.
+      </p>
+    </div>
+    <h3 id="none">
+      Nothing needed from you now<button
+        class="permalink"
+        type="button"
+        data-section="none"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <ul>
+        <li>No download starts until you answer.</li>
+        <li>
+          The game, its saves and its rules are not touched. These layers would
+          be on test pages first.
+        </li>
+        <li>
+          Putting any of this into the real game still needs your separate yes,
+          as agreed on the
+          <a href="https://vanipy.com/kaji/world-hex-decisions/"
+            >decisions page</a
+          >.
+        </li>
+      </ul>
+    </div>
+    <h3 id="m-muted-world-plan">
+      The muted world layer: first plan (2 Dec 2026)<button
+        class="permalink"
+        type="button"
+        data-section="m-muted-world-plan"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        Built. The world is on the map in the fictional era in 2D, 2.5D and 3D,
+        and the layered hex world is covered above.
+      </p>
+      <p>
+        <b>What Irvan asked (2 Dec):</b> show the rest of the world on the map,
+        muted, with Indonesia as the vivid focus, which also gives off-map
+        holdings such as Kedah a home. Full world-conquest mechanics stay
+        epilogue-phase. The multiplanetary path is reachable without conquering
+        anyone on Earth, and the conquest path is optional beside it (see the
+        six endings on
+        <a href="../conquest-endings/#m-endings-review"
+          >Colonial history and endings</a
+        >).
+      </p>
+      <p>
+        <b>Plan:</b> a flat grey world land layer behind the archipelago, no
+        labels, no interaction; then the conquest items; then the epilogue, with
+        foreign powers unnamed.
+      </p>
+      <p>
+        <b>Data and cost notes:</b> Natural Earth (public domain) coastlines,
+        simplified for the phone (estimate: a few hundred KB, to verify), one
+        approved download. The world layer is drawn once and stays static (no
+        per-turn redraw). A view check confirms Indonesia does not distort when
+        the world layer stretches the map fit.
+      </p>
+    </div>
+    <h3 id="m-phone-bench">
+      Phone bench results and tile budget<button
+        class="permalink"
+        type="button"
+        data-section="m-phone-bench"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <h3 id="phone-bench-results-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="phone-bench-results-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Measured once</b> on a Samsung A24 (Chrome, 4G), 6 Dec 2026, one run
+        per page. The result drove the plan: Indonesia's 4,505 tiles at full
+        detail fit the budget, a whole-world tile set at 25 km (about 275,000
+        land tiles, to verify) is not affordable, and only the level-of-detail
+        version was usable at overview.
+      </p>
+      <p>
+        <b>Open:</b> re-run the bench on the real renderer. Real game frame
+        rates will be lower than the bench, which has no fog, units or labels.
+      </p>
+    </div>
+    <h3 id="results">
+      1. Results<button
+        type="button"
+        class="permalink"
+        data-section="results"
+        aria-label="Copy link to results"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <table style="border-collapse: collapse; width: 100%">
+        <tbody>
+          <tr>
+            <th style="text-align: left">Page</th>
+            <th style="text-align: left">
+              fps at camera height 0.25 / 0.6 / 0.9
+            </th>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/flat-1.5k.html"
+                >flat-1.5k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">60 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/flat-5k.html"
+                >flat-5k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">60 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/flat-15k.html"
+                >flat-15k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">57 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/flat-50k.html"
+                >flat-50k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">26 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/flat-150k.html"
+                >flat-150k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">9 / 40 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-1.5k.html"
+                >stack-1.5k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">60 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-5k.html"
+                >stack-5k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">52 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-15k.html"
+                >stack-15k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">22 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-15k-sharp.html"
+                >stack-15k-sharp</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">22 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-50k.html"
+                >stack-50k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">8 / 33 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-50k-sharp.html"
+                >stack-50k-sharp</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">7 / 32 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-150k.html"
+                >stack-150k</a
+              >
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">2 / 9 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-lod-50k.html"
+                >stack-lod-50k</a
+              >
+              (finest 50k, built about 66k)
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">35 / 60 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a href="https://vanipy.com/bendang/bench/stack-lod-150k.html"
+                >stack-lod-150k</a
+              >
+              (finest 150k, built about 197k)
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">13 / 46 / 60</td>
+          </tr>
+          <tr>
+            <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <a
+                href="https://vanipy.com/bendang/bench/stack-lod-150k-sharp.html"
+                >stack-lod-150k-sharp</a
+              >
+              (finest 150k, built about 197k)
+            </td>
+            <td style="border-top: 1px solid #d9d6cb">13 / 58 / 60</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Camera height 0.25 is the whole globe in view (most tiles on screen),
+        0.6 is a mid view, 0.9 is the lowest camera (few tiles on screen). Not
+        run yet: the flat pages at sharp 3x. The plain pages draw at 1x and the
+        sharp ones at the phone's pixel density (up to 3x). The tiles are a
+        stand-in grid built to measure drawing cost, not the game's grid.
+        <b>No bench tile matched the game's hex size</b> (radius 12.5 km): the
+        finest bench tiles were about 34 km at 50k and 20 km at 150k, so
+        Indonesia got about 739 and 2,226 tiles instead of the game's 4,505.
+        Page names give the finest level only; the LOD pages add two coarser
+        levels (a quarter and a sixteenth as many), so they build about 1.31
+        times the name.
+      </p>
+    </section>
+    <h3 id="reading">
+      2. What the numbers say<button
+        type="button"
+        class="permalink"
+        data-section="reading"
+        aria-label="Copy link to reading"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <ul>
+        <li>
+          <b>Stacking is the cost, not sharpness.</b> stack-15k and
+          stack-15k-sharp both ran 22 fps at the whole-globe view; flat-15k ran
+          57. Stack-50k ran 8 and stack-50k-sharp 7. At equal tile count, sharp
+          cost nothing measurable. Extruded tiles draw several shapes each (side
+          faces plus the top), so here they cost roughly 2.5 times a flat tile.
+        </li>
+        <li>
+          <b>Levels of detail pay off at the whole-globe view.</b> Stacked 50k
+          with LOD ran 35 fps against 8 without (about four times). Stacked 150k
+          with LOD ran 13 against 2 without (about six times).
+        </li>
+        <li>
+          <b>A lower camera is cheap.</b> At height 0.9 every page ran 60 fps,
+          including 150k tiles. At 0.6 the stacked pages without LOD fell from
+          60 (up to 15k) to 33 (50k) and 9 (150k); with LOD, 150k held 46 to 58.
+        </li>
+        <li>
+          <b>The expensive moment is the overview.</b> Every slow result is at
+          height 0.25, where roughly the near half of all tiles is on screen (my
+          inference from the geometry; desktop counts: stacked 150k drew about
+          30,900 tiles at that height, the LOD version about 4,900).
+        </li>
+      </ul>
+    </section>
+    <h3 id="recommendation">
+      3. Recommendation (proposal only)<button
+        type="button"
+        class="permalink"
+        data-section="recommendation"
+        aria-label="Copy link to recommendation"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>
+        <b>Draw budget:</b> keep stacked tiles on screen to about 5,000
+        (stack-5k held 52 to 60 fps; stack-15k fell to 22 at overview). Flat
+        tiles can go to roughly 15,000 (flat-15k 57 fps). These are on his A24;
+        an older phone would need less.
+      </p>
+      <p><b>Camera height sets the style:</b></p>
+      <ul>
+        <li>
+          <b>Low and mid camera:</b> stacked hex tiles with levels of detail,
+          fine tiles near the view centre and coarser ones farther out. Even
+          150k land tiles with LOD held 46 to 60 fps at mid and 60 at low.
+        </li>
+        <li>
+          <b>Overview and whole globe:</b> do not draw stacked tiles. Use the
+          coast polygons (the horizon lab) or flat tiles, and fade stacked tiles
+          in as the camera descends. That avoids the 2 to 22 fps cases.
+        </li>
+      </ul>
+      <p>
+        <b>Sharpness:</b> draw at full pixel density by default, since it cost
+        nothing measurable at equal tile count. Lower the resolution only as a
+        fallback if frame time goes over budget.
+      </p>
+      <p>
+        <b>Whole world as tiles:</b> not needed and not affordable. My
+        arithmetic: a hex 25 km across the flats (radius about 14.4 km) is about
+        540 km2, Earth's land about 149 million km2, so a world of that size is
+        roughly 275,000 land tiles (verify). Sizes by radius, the game's
+        measure, are on the
+        <a href="#m-world-hex-proposal">world as hexes</a> section. The tested
+        range tops out at 150k, and only the LOD version was usable at overview.
+        Suggested: Indonesia's 4,505 tiles at full detail (they fit the budget
+        easily), the rest of the world as coarser LOD tiles or polygons, so the
+        full-detail level stays near the anchor.
+      </p>
+      <p>
+        <b>Still to decide, each needing Irvan's explicit OK:</b> the tiled
+        sphere itself and its tile counts per level, neighbour and movement
+        rules on it, and the save migration. None is started. The next safe step
+        is the polygon-clip horizon camera with the existing 4,505 tiles, staged
+        on #next, and re-running this bench on the real renderer.
+      </p>
+    </section>
+    <h3 id="phone-bench-results-unverified">
+      4. Unverified<button
+        type="button"
+        class="permalink"
+        data-section="phone-bench-results-unverified"
+        aria-label="Copy link to phone-bench-results-unverified"
+      >
+        #
+      </button>
+    </h3>
+    <ul>
+      <li>One phone, one run per page, no repeats.</li>
+      <li>
+        The bench grid is not the game grid, and the game adds fog, units,
+        labels and rivers on top, so real frame rates will be lower than these.
+      </li>
+      <li>Flat pages at sharp 3x were not run.</li>
+      <li>
+        Results were relayed through the chat, not read from his downloaded
+        files.
+      </li>
+    </ul>
+
+    <h3 id="m-globe-tiles">
+      Globe, tiles and horizon<button
+        class="permalink"
+        type="button"
+        data-section="m-globe-tiles"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <h3 id="globe-tiles-decisions-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="globe-tiles-decisions-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Built in the game:</b> the globe-to-flat morph follows the globe lab:
+        the far-hemisphere mirroring and the hex smear on the way back to flat
+        were fixed. <b>Not in the game:</b> the layered world tiles. They exist
+        only as test pages (horizon world tiles).
+      </p>
+      <p>
+        <b>Open:</b> putting a tiled sphere in the game needs Irvan's separate
+        yes: tile counts per level, neighbour and movement rules, save
+        migration. Nothing is started. See the roadmap on
+        <a href="https://vanipy.com/bendang/details/#roadmap">Details</a>.
+      </p>
+    </div>
+    <h3 id="how-it-started">
+      1. How it started: the morph kept breaking<button
+        type="button"
+        class="permalink"
+        data-section="how-it-started"
+        aria-label="Copy link to how-it-started"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>The target feel, in his words:</p>
+      <blockquote>
+        "i was expecting it feels like if i have a real globe in my hand and i
+        just make it closer to my eyes and then i open the globe skin into flat,
+        the Wikipedia globe page we made feels like that"
+      </blockquote>
+      <p>
+        The reference is the
+        <a href="https://vanipy.com/bendang/globe-lab.html">globe lab</a>. His
+        diagnostic test: spin the globe away from Indonesia, then morph. It was
+        still wrong:
+      </p>
+      <blockquote>
+        "i even spin the globe and do the morph while not looking at Indonesia
+        and it is still wrong, so the problem isn't really our hex tiles"
+      </blockquote>
+      <p>
+        That test found the real fault. From a spun globe the old position blend
+        mirrored the far hemisphere over the near one past 90 degrees, so far
+        land swept across the map (the grey flash), and the hexes smeared in
+        long arcs. Fixes shipped to the staged page
+        <a href="https://vanipy.com/bendang/morph-test.html#next"
+          >morph-test #next</a
+        >
+        in
+        <a href="https://github.com/irvan-putra/bendang/commit/5dc3c87"
+          >commit 5dc3c87</a
+        >,
+        <a href="https://github.com/irvan-putra/bendang/commit/43b87a9"
+          >commit 43b87a9</a
+        >
+        and
+        <a href="https://github.com/irvan-putra/bendang/commit/82051b8"
+          >commit 82051b8</a
+        >. The live game morph is unchanged until he confirms the staged one.
+      </p>
+      <p>
+        The smear on the way back from flat to globe had a second, separate
+        cause: the 2D map rewrites the hex positions in place with its own
+        azimuthal blend, and the globe read those rewritten positions as plain
+        longitude and latitude.
+      </p>
+    </section>
+    <h3 id="four-reps">
+      2. His diagnosis: four representations, and what is really one tile
+      set<button
+        type="button"
+        class="permalink"
+        data-section="four-reps"
+        aria-label="Copy link to four-reps"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <blockquote>
+        "i think most of our problems is because we have globe skin, 3D hex
+        tiles, 2.5D hex tiles, and 2D hex tiles"
+      </blockquote>
+      <p>
+        He is half right. Read from the code (bendang
+        <code>site/index.html</code> and <code>site/view-3d-next.js</code>, 6
+        Dec 2026):
+      </p>
+      <ul>
+        <li>
+          <b>One tile list.</b> <code>HEXES</code>: the 4,505 land cells, laid
+          on a flat Robinson-style grid, with terrain, elevation and fog per
+          tile. 2D, 2.5D and 3D do not have separate tile sets. They draw the
+          same tiles at different tilt: the 2D map is an SVG drawing, the 2.5D
+          and 3D board is a canvas drawing.
+        </li>
+        <li>
+          <b>A second copy of the same positions.</b> <code>HEXB</code> is the
+          untouched base. The 2D map rewrites <code>HEXES</code> in place when
+          it blends toward an azimuthal projection at wide zoom
+          (<code>reprojApply</code>). That "same data, two positions" trap
+          caused the smear.
+        </li>
+        <li>
+          <b>A different land source.</b> The coastlines are 128 polygons
+          (<code>WORLD</code>, plus a 360-degree copy), drawn as vector
+          outlines. They are not made from the tiles, so land and tiles agree
+          only approximately.
+        </li>
+        <li>
+          <b>Four renderers:</b> the SVG 2D map, the canvas 2.5D and 3D board,
+          the canvas globe (orthographic) and the canvas disc (the middle stage
+          of the morph).
+        </li>
+      </ul>
+      <p>
+        So the faults came from where one renderer hands over to another, and
+        from two sources of land, not from four tile sets.
+      </p>
+      <p>
+        What could merge cheaply: stop mutating tile positions, and give every
+        canvas view one projection over the same tile list. That is Step 1
+        below. What cannot merge cheaply: replacing polygon coasts with coasts
+        made of tiles (coasts get blocky at globe scale unless there are many
+        more tiles), and the 2D map's own units and routes, which use their own
+        blended coordinates.
+      </p>
+    </section>
+    <h3 id="horizon-camera">
+      3. Decision: one camera over the globe, with the horizon visible<button
+        type="button"
+        class="permalink"
+        data-section="horizon-camera"
+        aria-label="Copy link to horizon-camera"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <blockquote>
+        "yeah, i am beginning to see tilted globe as the wrong way, maybe just a
+        zoomed in globe with sphere horizon can be seen mode is what we need"
+      </blockquote>
+      <p>
+        <b>Target (his steer, not built yet):</b> drop the three tilt states and
+        the faked tilted ball. Use one camera over the sphere with a height and
+        a pitch. Far out is the whole globe. Lower is a cap of the globe with a
+        curved horizon against the sky. Lowest, looking straight down, is
+        effectively the flat map around the anchor. The morph becomes the camera
+        descending, with no unroll stage, no disc and no fade between two sets
+        of coastlines.
+      </p>
+      <p>
+        <b>What it removes:</b> the 3D, 2.5D and 2D mode tween, the tilt
+        dressing (squash-free lift, shadow, rim light), the world-copy and
+        landing-view maths, and the disc stage where the fold and flood faults
+        lived.
+      </p>
+      <p><b>What it costs, as assessed on 6 Dec 2026:</b></p>
+      <ul>
+        <li>
+          The flat grid the game is built on is never shown by a camera over a
+          sphere. Close to the ground you see a curved patch, so the tiles must
+          live on the sphere (or be projected onto it). That makes this the same
+          road as the tiled sphere, not a separate project.
+        </li>
+        <li>
+          Low cameras show little of the world. For a strategy map, getting an
+          overview means pulling the camera up, which is the globe. How he wants
+          to play zoomed in is his design call and is not settled.
+        </li>
+        <li>
+          Rendering: the mock below ray-casts every pixel, which is correct at
+          the horizon but too slow for a 4G phone in JavaScript. A real version
+          would extend the current polygon projection with a proper horizon clip
+          (the resting globe already clips at the rim), or use WebGL, which adds
+          weight on a Galaxy A24. Polygons with horizon clipping first is the
+          recommendation. Not tested on his phone.
+        </li>
+        <li>
+          Tiles near the horizon squash to slivers and need a fade or a level of
+          detail.
+        </li>
+      </ul>
+      <p>
+        <img
+          src="horizon-mock.png"
+          alt="Five phone-sized frames of a camera over the globe above Indonesia: whole globe, then lower cameras with the horizon curving across the top, and a last frame that is just too close for the mock's texture"
+        /><br /><em
+          >Scratch mock, not part of the game and not deployed: one perspective
+          camera at 3, 1.6, 1.25, 1.1 and 1.03 globe radii, pitch easing up as
+          it drops. The last frame only shows the mock running out of texture
+          detail. The sky is a placeholder.</em
+        >
+      </p>
+    </section>
+    <h3 id="order">
+      4. Agreed order<button
+        type="button"
+        class="permalink"
+        data-section="order"
+        aria-label="Copy link to order"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>Irvan answered "yes, do it that way" to this order:</p>
+      <ol>
+        <li>
+          <b
+            >Step 1, shipped to #next as
+            <a href="https://github.com/irvan-putra/bendang/commit/82051b8"
+              >commit 82051b8</a
+            >:</b
+          >
+          immutable tiles and one projection for the canvas views. No change to
+          how anything looks. Checked by replaying the full spun-globe morph and
+          diffing every frame against the previous build: frames were
+          pixel-identical or differed by under 2 percent jitter.
+        </li>
+        <li>
+          <b>Next:</b> a horizon lab page, a perspective camera over the real
+          polygons with a horizon clip, so he can feel the descent on his phone
+          before the game changes.
+        </li>
+        <li>
+          <b>Only with his separate yes:</b> the tiled sphere, and any change to
+          game logic or the save format.
+        </li>
+      </ol>
+    </section>
+    <h3 id="pentagons">
+      5. Pentagons go in the ocean<button
+        type="button"
+        class="permalink"
+        data-section="pentagons"
+        aria-label="Copy link to pentagons"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <p>
+        A sphere cannot be tiled with hexagons alone. A geodesic hex grid has
+        exactly twelve pentagons. Decision (6 Dec 2026): the pentagons go in the
+        ocean. The
+        <a
+          href="https://vanipy.com/bendang/notes/map-views-interface/#m-3d-globe"
+          >3D globe research page</a
+        >
+        records that Uber's H3 grid does the same, rotating the sphere so its
+        twelve pentagons land in the sea, and that he wrote there "I want C" (a
+        real tiled sphere one day), with true tilt on the ball as the stop-gap.
+        That "one day" is now the road described above. Choosing where the
+        twelve pentagons go is part of the tiled-sphere work, not done yet.
+      </p>
+    </section>
+    <h3 id="dead-ends">
+      7. Dead ends from this round<button
+        type="button"
+        class="permalink"
+        data-section="dead-ends"
+        aria-label="Copy link to dead-ends"
+      >
+        #
+      </button>
+    </h3>
+    <div class="dead">
+      <p>
+        <b>Dead end: signed-area test for inside-out land.</b> It misread polar
+        coasts. Replaced by the winding of the drawn path around the centre plus
+        a point-in-polygon test for the anchor.
+      </p>
+      <p>
+        <b>Dead end: per-point antipode unwrap.</b> It tore coasts at the wrap.
+      </p>
+      <p>
+        <b
+          >Dead end: gliding the disc centre home to Indonesia during the
+          dive.</b
+        >
+        It looked right in the fraction-replay harness, but that harness never
+        moved the landing view. On the real page the landing view is centred on
+        the spun anchor, so the glide pushed the disc a full world width off
+        screen. Removed later. Lesson: test through the real button clicks, not
+        only a frozen-fraction replay.
+      </p>
+      <p>
+        <b>Dead end: explaining the grey flash as a hand-off mismatch</b>. The
+        cause was the position blend folding the far hemisphere past 90 degrees.
+      </p>
+    </div>
+    <h3 id="globe-tiles-decisions-unverified">
+      8. Unverified<button
+        type="button"
+        class="permalink"
+        data-section="globe-tiles-decisions-unverified"
+        aria-label="Copy link to globe-tiles-decisions-unverified"
+      >
+        #
+      </button>
+    </h3>
+    <ul>
+      <li>
+        Whether the staged morph is right on his phone. His last test, which he
+        called still broken, was of an earlier build; the two newer builds were
+        checked only in a desktop headless browser with the real buttons.
+      </li>
+      <li>
+        Phone speed of a horizon camera with polygon clipping. The mock is a
+        ray-cast, which is the slow way.
+      </li>
+      <li>
+        How playable a low camera is for a strategy map. That is his call after
+        he feels the lab page.
+      </li>
+      <li>
+        The 2D map's units and routes still use the rewritten positions; they
+        were left alone in Step 1.
+      </li>
+    </ul>
+
+    <footer>
+      AI-written. Rewritten 6 Dec 2026; the dated review above is kept as
+      evidence, with its pick boxes removed. Current rules:
+      <a href="https://vanipy.com/bendang/notes/how-the-game-plays/"
+        >how the game plays</a
+      >.
+    </footer>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+    <p
+      class="ai-disclosure"
+      style="
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+        padding: 12px 16px;
+        margin: 20px auto;
+        max-width: 70ch;
+      "
+    >
+      Built with AI assistance (Instinct and others). Not everything has been
+      reviewed by Irvan.
+    </p>
+    <h2 id="m-world-tile-yields">
+      Stage C Part 3: world tile yields (decided 7 Dec 2026)<button
+        class="permalink"
+        type="button"
+        data-section="m-world-tile-yields"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <b>Irvan's review, 7 Dec 2026, verbatim:</b> "Bendang world tile yields
+        review / Yield by tile size: E / Mountains and hills: elev / Ice tiles:
+        output / Coastal and river output: data / Recalculate Indonesia: recalc
+        / Modifiers: coarse / Notes: None / Scope: decision only; nothing
+        changes until this comes back."
+      </p>
+      <p><b>How I read each value</b> (readings, not his words):</p>
+      <ul>
+        <li>
+          <b>E:</b> a big world tile yields the weighted mix of the land-cover
+          classes inside it. Needs a one-time ESA share pass, not done, and his
+          OK first.
+        </li>
+        <li>
+          <b>elev:</b> world tiles use the Indonesia elevation-first rule (1,500
+          m or more Mountain, 600 m or more Hills).
+        </li>
+        <li>
+          <b>output:</b> ice and no-data tiles are not simply closed. Coast and
+          ore tiles can give output from other data (fish, ore). Inland ice
+          sheets stay closed; Antarctic land stays closed, with only offshore
+          fish, research and tourism as possible output.
+        </li>
+        <li>
+          <b>data:</b> coast and river tiles get sea and river output from data
+          (fish catch, ports, rivers, ore), not by reusing the Coast numbers.
+        </li>
+        <li>
+          <b>recalc:</b> Indonesia tiles are to be recalculated with the same
+          rule. This comes to him as a proposal on the rebalance page, with
+          numbers and walk-tests, before anything changes.
+        </li>
+        <li>
+          <b>coarse:</b> world modifiers use coarse world data with the crop
+          score simulated from latitude, elevation and land cover, labelled as a
+          simulation. GAEZ is not used. The seven GAEZ files were downloaded for
+          a test only, are not in the repo and are not credited.
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <p><b>Still open.</b></p>
+      <ul>
+        <li>
+          <b>River flow cut:</b> decided as rank within each island (next card).
+          The rank cut-off itself is not set.
+        </li>
+        <li>
+          <b>Economy numbers:</b> sea, river, ice-coast and ore output sizes,
+          the 0.9 to 1.1 crop-score mapping, and every Indonesia recalculation
+          are numbers I have not set. All need his approval, and the Indonesia
+          ones go on the rebalance proposal.
+        </li>
+        <li>
+          <b>Data and licences:</b> fish catch (Sea Around Us is
+          non-commercial), ports and ore sites are not chosen or read.
+          HydroRIVERS: only derived per-hex values, with the end-user agreement
+          question open (next card). The ESA share pass for option E is done
+          (his OK, 7 Dec), numbers on the page below.
+        </li>
+        <li>
+          <b>Not yet decided:</b> what the simulated crop score and colleges
+          exactly use (latitude, elevation, land cover weights), a design step.
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <p>
+        <b>Decided later on 7 Dec 2026 (Irvan, verbatim):</b> "1. rank within
+        each island / 2. yes, but maybe make it obscure enough to fuilfil the
+        license obligation"
+      </p>
+      <ul>
+        <li>
+          <b>River flow cut = rank within each island</b> (my reading: a hex
+          counts as near a major river by that river's flow rank among the
+          rivers of its own island, so small islands are judged against their
+          own rivers). The rank cut-off and any yield number are not set.
+        </li>
+        <li>
+          <b>HydroRIVERS-derived data may go in the repo,</b> only in a form
+          that fits the licence. My reading: ship per-hex derived values (such
+          as an island rank number), not the river lines. This is not scrambling
+          data to evade the licence. The licence says the data may only be
+          distributed built into a derived work with an end-user licence
+          agreement at least as protective as the HydroSHEDS terms (section
+          2.1.2), never as a stand-alone product, with the fixed WWF credit.
+          Whether a free public repo could meet the end-user agreement part was
+          unclear, so Irvan chose OpenStreetMap instead (next card). HydroRIVERS
+          is now an unused option.
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <p>
+        <b>ESA share pass for option E, measured 7 Dec 2026</b> (ESA WorldCover
+        2021, CC BY 4.0, read in /tmp, nothing committed). Sampled at about 600
+        m inside each big tile, from 2,139 map files; tiles north of 82.7 N and
+        south of 60 S are not covered by ESA, so Antarctica and the far Arctic
+        have no share.
+      </p>
+      <ul>
+        <li>
+          24,363 of the 26,290 big tiles got a share. 5,078 are the smaller big
+          tiles; 1,113 of those (22%) have no class above 60%. Of the 19,285
+          larger ones, 6,333 (33%) have none. So a single class would
+          misdescribe a third of the large tiles.
+        </li>
+        <li>
+          World average share of a big tile: tree 34.5%, grass 24.6%, bare
+          14.1%, crop 10.0%, shrub 6.7%, water 4.9%, snow/ice 1.5%, wetland
+          1.3%, built 0.5%.
+        </li>
+        <li>
+          The game's current single class agrees with the data on average:
+          forest-class tiles are 74% tree, grass-class 61% grass, bare-class 86%
+          bare, crop-class 60% crop, ice-class 88% snow/ice. Scrub-class is the
+          loosest (60% shrub).
+        </li>
+        <li>
+          Not viewed on a map. Class codes follow the ESA legend; the 600 m
+          sampling can miss small features such as towns.
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <p>
+        <b>Rivers from OpenStreetMap for specific areas: DECIDED, 7 Dec 2026</b>
+        (Irvan, verbatim: "how about getting the same data of specific area from
+        OSM? So not all tiles" then "let's do the OSM"). Rule stays rank within
+        each island. HydroRIVERS stays an unused option.
+      </p>
+      <p><b>The three options, compared:</b></p>
+      <ul>
+        <li>
+          <b>HydroRIVERS per hex with an end-user terms page.</b> Free for
+          commercial use, all islands, has flow numbers. But distribution needs
+          an end-user agreement at least as protective as the HydroSHEDS terms,
+          no stand-alone data, and a fixed WWF credit. Unclear for a free public
+          repo. Not chosen.
+        </li>
+        <li>
+          <b>OpenStreetMap for specific areas (chosen).</b> ODbL licence (<a
+            href="https://www.openstreetmap.org/copyright"
+            >openstreetmap.org/copyright</a
+          >,
+          <a href="https://opendatacommons.org/licenses/odbl/summary/"
+            >ODbL summary</a
+          >): free for commercial use, credit "&copy; OpenStreetMap
+          contributors", and share-alike: if the game publishes a derived
+          database (for example a per-hex river table), that table must be
+          offered under ODbL. The OSM Foundation guidelines (<a
+            href="https://wiki.osmfoundation.org/wiki/Licence/Community_Guidelines"
+            >Community Guidelines</a
+          >) say a regional cut, where one data type in an area is wholly OSM,
+          stays independent from other sources. So my reading is: the river
+          table is a separate ODbL file with its own credit, and the game code
+          and the rest of the data are not pulled into it. This is my reading of
+          those pages, not legal advice, and I have not read the full ODbL text.
+          It needs no end-user agreement. No flow numbers, so the island rank
+          must come from river length.
+        </li>
+        <li>
+          <b>Keep Natural Earth.</b> No licence problem, but nothing on
+          Sulawesi, Maluku or Nusa Tenggara. Not chosen for those islands.
+        </li>
+      </ul>
+      <p>
+        <b>Measured today</b> (Geofabrik extracts of 6 Dec 2026, in /tmp only,
+        nothing committed; sizes: Maluku 27 MB, Nusa Tenggara 178 MB, Sulawesi
+        159 MB; Sumatra, Kalimantan, Papua and Java were not pulled because
+        Natural Earth already has rivers there):
+      </p>
+      <ul>
+        <li>
+          <b>Sulawesi:</b> 10,670 waterway pieces (5,838 river, 4,028 stream,
+          804 canal), 36,000 km. 250 named rivers; the longest are Salo Lariang
+          (313 km), Walennae (199), Sampala (137). Of 452 hexes, 426 are within
+          12.5 km of any waterway, 218 of a named river, 88 of the top 20 named
+          rivers by length.
+        </li>
+        <li>
+          <b>Maluku:</b> 8,667 pieces (7,170 river, 1,395 stream), 14,500 km. 65
+          named rivers; longest Wae Masiwang and Ake Lamo (84 km each). Of 430
+          hexes only 165 are within 12.5 km of any waterway, 49 of a named
+          river, 19 of the top 10. Many Maluku interiors look sparsely mapped.
+        </li>
+        <li>
+          <b>Nusa Tenggara:</b> 22,223 pieces (6,013 river, 15,662 stream),
+          36,400 km. 370 named, but names like "Rio" and "Linha de água" are
+          East Timor labels, so the longest named river (84 km) is not a
+          reliable rank. Of 168 hexes all 168 are near a waterway, 88 near a
+          named river, 15 near the top 10.
+        </li>
+        <li>
+          OSM lengths are lower than HydroRIVERS (Sulawesi 26,000 km of river
+          against 56,800, Maluku 11,700 against 21,800), so the OSM set is
+          thinner. Not viewed on a map. The island boxes I used to count hexes
+          are rough rectangles, and East Timor sits inside the Nusa Tenggara
+          box.
+        </li>
+      </ul>
+      <p>
+        <b>What ships, when approved:</b> nothing yet. Only a per-hex river flag
+        and island rank, in its own file, with the ODbL credit on Details
+        Credits and the commercial page. Raw OSM stays in /tmp. The cut-off rank
+        and every yield number come on the rebalance proposal.
+      </p>
+    </div>
+    <div class="card">
+      <p>
+        <b>Approved, 7 Dec 2026 (Irvan, verbatim: "it's fine"):</b> an ODbL
+        river file in the repo, a per-hex flag and island rank, with its own
+        credit and no raw lines. It ships only when the rebalance proposal calls
+        for it. No numbers change before he approves them.
+      </p>
+    </div>
+    <div class="card">
+      <p>
+        <b
+          >Fish, port and ore sources: licences read and one-time downloads, 7
+          Dec 2026</b
+        >
+        (files in /tmp only, nothing committed).
+      </p>
+      <ul>
+        <li>
+          <b>Ore: USGS Mineral Resources Data System.</b> The USGS says
+          USGS-made data are U.S. public domain (<a
+            href="https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+            >copyrights page</a
+          >). The MRDS page itself states no licence, so I treat public domain
+          as likely, not verified. Downloaded the 23 MB CSV: 304,632 records,
+          266,599 of them in the United States. Indonesia has only 107 (nickel
+          17, tin 16, gold 13, manganese 10, aluminium 10), 33 marked producer.
+          Papua New Guinea 82, Australia 1,195, Antarctica 2. USGS stopped
+          systematic updates in 2011. So it is thin outside the US and old;
+          usable for a rough ore flag, not a full map.
+        </li>
+        <li>
+          <b>Ports: NGA World Port Index.</b> A copy on ArcGIS says "released
+          into Public Domain" (<a
+            href="https://www.arcgis.com/home/item.html?id=b04b76b94059436e93757c301c10026c"
+            >ArcGIS item</a
+          >); the NGA page itself states no licence. NGA's CSV address returned
+          a bot-block page twice, so I have no ports data. OpenStreetMap harbour
+          tags (ODbL, already approved for rivers) are the fallback.
+        </li>
+        <li>
+          <b>Fish: usable now, replace if sold</b> (Irvan, 7 Dec: "i already
+          said bendang is non commercial"). Bendang is non-commercial, so a
+          non-commercial licence is fine. <b>Sea Around Us</b> is CC BY-NC 4.0
+          (<a href="https://www.seaaroundus.org/citation-policy/"
+            >citation policy</a
+          >). Its 0.5 degree cell catch is the best per-tile fish data, but I
+          could not get it: the site says cell data cannot be downloaded from
+          the page, its API answers only an area list on the routes I could
+          reach, and the R package repository it points to is gone. The next
+          step would be to ask Sea Around Us directly, not done.
+          <b>FAO capture statistics</b> (CC BY 4.0,
+          <a href="https://www.fao.org/contact-us/terms/db-terms-of-use/en/"
+            >FAO terms</a
+          >; the terms also bar use in promoting a commercial product) were
+          downloaded (5.8 MB, in /tmp). Latest year 2024, live weight: Indonesia
+          7.81 million tonnes, second in the world after China (13.26 million),
+          of the world 93.23 million. By area: Western Central Pacific 5.57
+          million, Eastern Indian Ocean 1.76 million, inland 0.48 million.
+          Largest species group: unspecified fish (0.55 million), then skipjack
+          (0.41 million), yellowfin (0.28 million). Neighbours: Vietnam 3.43,
+          Philippines 1.63, Thailand 1.54, Malaysia 1.40 million tonnes. FAO
+          gives country and ocean area, not tile.
+        </li>
+        <li>
+          <b>Fish output per coast tile, option:</b> share a country's marine
+          catch among its coast tiles. Measured scale only: Indonesia marine
+          catch 7.33 million tonnes over the 1,696 edge and river hexes would be
+          about 4,300 tonnes each; over only the 31 Coast hexes about 236,000
+          each. That shows the answer depends on which hexes count as coast, so
+          the size per tile is a number for the rebalance proposal, not set
+          here. Not viewed on a map.
+        </li>
+        <li>
+          <b>Antarctic: CCAMLR and IAATO.</b> The CCAMLR terms page could not be
+          fetched, and the IAATO page shows no licence text. Both stay unread,
+          so not used.
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <p>
+        <b
+          >Ore: thin is okay (Irvan, 7 Dec 2026); Wikipedia and Wikidata checked
+          as a secondary, unverified source.</b
+        >
+      </p>
+      <ul>
+        <li>
+          <b>MRDS gap:</b> it has no coal at all in Indonesia (0 of 107
+          records), though Indonesia has many coal mines (the Wikipedia list
+          below names 11). USGS data is thin but accepted for nickel, tin, gold,
+          copper and bauxite.
+        </li>
+        <li>
+          <b>Wikipedia, List of mines in Indonesia</b> (<a
+            href="https://en.wikipedia.org/wiki/List_of_mines_in_Indonesia"
+            >page</a
+          >): 32 entries, names and product only, no coordinates, marked as
+          unreferenced and incomplete on the page. 11 of the 32 are coal (such
+          as Ombilin, Sangatta, Senakin, Satui). By a rough name match, 13 of
+          the 32 appear in MRDS and 19 do not, so it adds mostly coal, petroleum
+          and gas sites, plus a few gold, nickel and bauxite names. The name
+          match is crude and not checked by hand.
+        </li>
+        <li>
+          <b>Wikidata</b> (the data side of Wikipedia): 54,811 mines in the
+          world have coordinates. Indonesia has 45 mine items, 24 with
+          coordinates (Grasberg, Batu Hijau, Martabe, Sorowako, Sangatta,
+          Ombilin and several small gold sites). 20 of those 24 are more than 10
+          km from every MRDS Indonesia point. That includes Grasberg (24 km) and
+          Sorowako (17 km), which are in MRDS by name, so MRDS positions are
+          rough. Some Wikidata items are not mines (a mining museum, an export
+          item, a company), so a hand check is needed. Counts for other
+          countries timed out and were not measured.
+        </li>
+        <li>
+          <b>Licence consequence:</b> Wikipedia text is CC BY-SA 4.0 (and GFDL)
+          per the
+          <a href="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+            >Wikimedia terms</a
+          >: credit and share-alike. A list of names probably carries little
+          copyright, but I am not sure, so I would not copy the table. Wikidata
+          structured data is CC0, public domain (<a
+            href="https://www.wikidata.org/wiki/Wikidata:Licensing"
+            >Wikidata licensing</a
+          >), so coordinates from Wikidata need no credit and no share-alike,
+          and are the cleaner route. Not legal advice. Wikipedia is a secondary
+          source and unverified; coordinates would need a check against a map
+          before use.
+        </li>
+        <li>
+          <b>My suggestion, his call:</b> USGS MRDS for metals, Wikidata
+          coordinates to add coal and the big named mines, each site marked
+          unverified. Nothing is used or shipped yet.
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <p>
+        <b>Decided, 7 Dec 2026 (Irvan: "yes"):</b> ore comes from USGS MRDS for
+        metals, plus Wikidata (CC0) coordinates for coal and big mines, every
+        site marked unverified. Nothing is shipped yet and no numbers are set.
+      </p>
+    </div>
+    <h3 id="wy-evidence">
+      Evidence and options considered<button
+        class="permalink"
+        type="button"
+        data-section="wy-evidence"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <p class="muted">
+      Kept as the record. The radios are gone; the chosen option is marked, the
+      others are labelled not chosen by their absence of that mark.
+    </p>
+
+    <p>
+      Stage C Part 3. When the world tiles become playable, a settlement on a
+      world tile needs yields of food, production and money. Decided by Irvan on
+      7 Dec 2026 (see above); the game has not changed yet. No per-realm rates,
+      and population scaling stays off.
+    </p>
+    <div class="note">
+      <b>How yields work today.</b> A settlement's yield comes from the terrain
+      class of its tile: each class has a base [food, production, money], and a
+      settlement yields base + 1 of each, then the era and province modifiers
+      apply. The classes are the 12 in the game legend (Mountain, Hills, Tree
+      cover, Scrub, Grassland, Cropland, Urban, Bare ground, Wetland, Mangrove,
+      Coast and water, Crop field). An average Indonesia settlement yields about
+      2.0 food, 2.9 production and 1.1 money before modifiers (measured over the
+      4,505 hexes by script).
+    </div>
+    <h3 id="data">
+      What the world tiles have<button
+        type="button"
+        class="permalink"
+        data-section="data"
+        aria-label="Copy link to data"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>How Indonesia gets Mountain and Hills today.</b> Each hex has an
+        elevation sample (Mapzen terrain tiles, USGS SRTM based) and a
+        land-cover sample (ESA WorldCover 2021). The game legend states the
+        rule: mean elevation 1,500 m or more is Mountain, 600 m or more is
+        Hills, otherwise the dominant land cover. Elevation comes first. It
+        gives 140 Mountain hexes, 711 Hills hexes by that rule, and 23 more
+        Hills hexes whose mean is under 600 m (the ones I looked at have a peak
+        above 1,500 m; I did not find that second rule in the code). Crop field
+        is cropland below 100 m. I checked all 4,505 hexes: none with mean
+        elevation 1,500 m or more is anything but Mountain.
+      </p>
+      <p>
+        <b>The world tiles have the same ingredients.</b> Land cover (ESA, the
+        majority of 7 points per tile) and an elevation file
+        (site/horizon-world-elev.js, mean of 13 points per tile). That elevation
+        file is NOAA ETOPO 2022 at 1 arc minute, not Mapzen. The top 1% of 25 km
+        tiles is above 1,760 m and of 50 km tiles above 4,620 m, so the data has
+        real mountains. My first draft left them out because I only looked at
+        the land-cover file. That was a miss on my side.
+      </p>
+      <p>
+        <b>Counts by class if world tiles use the same elevation-first rule.</b>
+        The 12.5 km column is Indonesia today. Script count over the real files.
+        Ice sheets (2,237 tiles) are left out, see section 3.
+      </p>
+      <table>
+        <tbody>
+          <tr>
+            <th>Class</th>
+            <th>Base</th>
+            <th class="n">12.5 km</th>
+            <th class="n">25 km</th>
+            <th class="n">50 km</th>
+          </tr>
+          <tr>
+            <td>Mountain</td>
+            <td>0/1/0</td>
+            <td class="n">140</td>
+            <td class="n">113</td>
+            <td class="n">1,810</td>
+          </tr>
+          <tr>
+            <td>Hills</td>
+            <td>1/2/0</td>
+            <td class="n">734</td>
+            <td class="n">666</td>
+            <td class="n">4,905</td>
+          </tr>
+          <tr>
+            <td>Tree cover</td>
+            <td>1/2/0</td>
+            <td class="n">3,380</td>
+            <td class="n">1,971</td>
+            <td class="n">4,920</td>
+          </tr>
+          <tr>
+            <td>Scrub</td>
+            <td>1/1/0</td>
+            <td class="n">4</td>
+            <td class="n">173</td>
+            <td class="n">699</td>
+          </tr>
+          <tr>
+            <td>Grassland</td>
+            <td>2/1/0</td>
+            <td class="n">56</td>
+            <td class="n">1,523</td>
+            <td class="n">2,882</td>
+          </tr>
+          <tr>
+            <td>Cropland</td>
+            <td>2/1/1</td>
+            <td class="n">10</td>
+            <td class="n">510</td>
+            <td class="n">1,488</td>
+          </tr>
+          <tr>
+            <td>Urban</td>
+            <td>1/1/2</td>
+            <td class="n">13</td>
+            <td class="n">16</td>
+            <td class="n">21</td>
+          </tr>
+          <tr>
+            <td>Bare ground</td>
+            <td>0/1/1</td>
+            <td class="n">1</td>
+            <td class="n">39</td>
+            <td class="n">1,804</td>
+          </tr>
+          <tr>
+            <td>Wetland</td>
+            <td>1/0/1</td>
+            <td class="n">11</td>
+            <td class="n">2</td>
+            <td class="n">240</td>
+          </tr>
+          <tr>
+            <td>Mangrove</td>
+            <td>1/0/1</td>
+            <td class="n">54</td>
+            <td class="n">15</td>
+            <td class="n">5</td>
+          </tr>
+          <tr>
+            <td>Coast and water</td>
+            <td>1/0/2</td>
+            <td class="n">31</td>
+            <td class="n">50</td>
+            <td class="n">201</td>
+          </tr>
+          <tr>
+            <td>Crop field</td>
+            <td>3/0/1</td>
+            <td class="n">71</td>
+            <td class="n">0</td>
+            <td class="n">0</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">
+        Base is food/production/money. 25 km: 5,078 tiles. 50 km: 18,975 tiles
+        (21,212 minus the ice sheets). Land cover only (no elevation rule), the
+        50 km tiles would have 3,444 Bare ground and no Hills or Mountain. One
+        caution: a 50 km tile averages a wide area, so its mean elevation is
+        lower than its peaks, as with the 25 km hexes in Indonesia. Another
+        note: 539 world Cropland tiles are below 100 m and would be Crop field
+        under the Indonesia rule. I left them as Cropland in the table. Say if
+        you want the Crop field rule too.
+      </p>
+    </div>
+    <div class="note">
+      <b>Modifiers.</b> Indonesia settlements also get province and regency
+      modifiers on top of the class yield. Whether world tiles get them too, and
+      from what data, is decision 4. I first wrote that they stay neutral. You
+      asked whether the world has this data, so I looked.
+    </div>
+    <h3 id="scale">
+      1. Does a bigger tile yield more?<button
+        type="button"
+        class="permalink"
+        data-section="scale"
+        aria-label="Copy link to scale"
+      >
+        #
+      </button>
+    </h3>
+    <p>
+      A 25 km tile covers 4 times the area of a 12.5 km hex, and a 50 km tile 16
+      times. Average settlement yield (food / production / money), by option,
+      measured by script over the real class counts. D and E keep today's scale,
+      so the averages barely move; what they change is how mixed a settlement
+      is. In D the spread of production between settlements (standard deviation)
+      falls from 0.43 to 0.23 at 12.5 km, and from 0.53 to 0.43 at 25 km, and
+      does not move at 50 km because a 50 km tile covers only itself. E for 50
+      km tiles is a stand-in, see below.
+    </p>
+    <table>
+      <tbody>
+        <tr>
+          <th>Option</th>
+          <th>12.5 km</th>
+          <th>25 km</th>
+          <th>50 km</th>
+        </tr>
+        <tr>
+          <td>A. Same everywhere</td>
+          <td>2.0 / 2.9 / 1.1</td>
+          <td>2.4 / 2.5 / 1.1</td>
+          <td>2.0 / 2.5 / 1.2</td>
+        </tr>
+        <tr>
+          <td>B. Square root of area (x2, x4)</td>
+          <td>2.0 / 2.9 / 1.1</td>
+          <td>4.8 / 5.0 / 2.2</td>
+          <td>8.0 / 10.0 / 4.8</td>
+        </tr>
+        <tr>
+          <td>D. Covers neighbours, average of the area</td>
+          <td>2.0 / 2.9 / 1.0</td>
+          <td>2.4 / 2.5 / 1.1</td>
+          <td>2.0 / 2.5 / 1.2</td>
+        </tr>
+        <tr>
+          <td>E. One class, or a mix of classes (needs shares)</td>
+          <td>2.0 / 2.9 / 1.1</td>
+          <td>2.4 / 2.5 / 1.1</td>
+          <td>2.0 / 2.5 / 1.2</td>
+        </tr>
+        <tr>
+          <td>C. By area (x4, x16)</td>
+          <td>2.0 / 2.9 / 1.1</td>
+          <td>9.6 / 10.0 / 4.4</td>
+          <td>32 / 40 / 19</td>
+        </tr>
+      </tbody>
+    </table>
+    <section class="card">
+      <label class="choice"
+        >A. A settlement is a settlement: the same yield at any tile size</label
+      >
+      <p>
+        <b>How:</b> yield comes from the terrain class only. Tile size matters
+        for movement and the map, not for what a settlement makes.
+      </p>
+      <p>
+        <b>Limits:</b> conquering a 50 km tile is worth the same as a 12.5 km
+        hex. The world economy stays on today's scale, so no existing balance
+        moves. It adds no new number, but every settlement stays one class.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"
+        >B. Bigger tile, bigger settlement: x2 at 25 km, x4 at 50 km</label
+      >
+      <p>
+        <b>How:</b> multiply the yield by the square root of the area ratio.
+      </p>
+      <p>
+        <b>Limits:</b> a settlement on a 50 km Cropland tile makes 12 food, 8
+        production and 8 money, more than any Indonesia settlement can. Upkeep
+        and costs would need a look, which is a rebalance. It adds two new
+        numbers (2 and 4) that I made up for this page, not from a source.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice">C. By area: x4 at 25 km, x16 at 50 km</label>
+      <p>
+        <b>How:</b> yield grows with the area, so yield per km2 is the same
+        everywhere.
+      </p>
+      <p>
+        <b>Limits:</b> one settlement on a 50 km tile out-earns about 16 average
+        Indonesia settlements. That swamps the economy in the fictional era. Not
+        recommended.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"
+        >D. A settlement covers neighbouring tiles, so every size covers the
+        same area</label
+      >
+      <p>
+        <b>How:</b> your idea. The covered area equals one 50 km tile (16 hex
+        units): a 12.5 km hex takes itself and its 15 nearest hexes, a 25 km
+        tile takes itself and its 3 nearest, a 50 km tile only itself. The
+        settlement yields the average of the classes it covers, so it is mixed
+        by itself and stays on today's scale. Needs no new data: the neighbours
+        are already in the repo. I measured it by script.
+      </p>
+      <p>
+        <b>New numbers:</b> none that I made up (16, 4 and 1 come from the area
+        ratio 1 : 4 : 16). If you want the settlement to yield the sum instead,
+        that is the by-area option C with its x16 swamp, so it would need a
+        scale number I would have to invent.
+      </p>
+      <p>
+        <b>Limits:</b> it changes Indonesia too. Today one hex is one
+        settlement; under D it would draw from 16 hexes, which changes the feel
+        of every Indonesia city and the balance work already done. Covered tiles
+        shared by two settlements need a rule (first come first served, or
+        split). Ice sheet tiles inside the area are skipped.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"
+        ><span class="tag">CHOSEN BY IRVAN</span> E. Same yield per settlement,
+        but a big tile is a mix of classes</label
+      >
+      <p>
+        <b>How:</b> a 25 or 50 km tile yields the weighted mix of the land-cover
+        classes inside it, not one class. Indonesia hexes stay single class, so
+        nothing existing changes.
+      </p>
+      <p>
+        <b>Data check:</b> the cover file keeps only the majority class per tile
+        (7 points), so there are no shares yet. Mixing needs a one-time pass
+        over the ESA WorldCover data to store the share per class for 26,290
+        tiles. Built data stays small (about 3 characters per tile, under 100
+        KB). The ESA read size is not checked, and I have downloaded nothing. It
+        needs your OK first.
+      </p>
+      <p>
+        <b>Stand-in measured now:</b> in Indonesia, for every hex I took the 16
+        nearest hexes, which is a 50 km tile. The majority class yields 2.0 /
+        2.9 / 1.0 and the mix 2.0 / 2.9 / 1.1 (food / production / money), so
+        the average barely moves. In 338 of 4,505 windows (7.5%) no class covers
+        half the area, which is where a mix makes a real difference. Indonesia
+        is mostly forest, so the world, with desert, steppe and farmland side by
+        side, may be more mixed. That is a guess until the shares exist.
+      </p>
+      <p>
+        <b>New numbers:</b> none. The weights are the shares from the data.
+        <b>Why I recommend it:</b> it answers "a big settlement should not make
+        one thing", touches only world tiles, and adds no number. D is the
+        bigger redesign.
+      </p>
+    </section>
+    <h3 id="gaps">
+      2. Mountains and hills on world tiles<button
+        type="button"
+        class="permalink"
+        data-section="gaps"
+        aria-label="Copy link to gaps"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <label class="choice"
+        ><span class="tag">CHOSEN BY IRVAN</span> Same rule as Indonesia:
+        elevation first</label
+      >
+      <p>
+        <b>How:</b> mean elevation 1,500 m or more is Mountain, 600 m or more is
+        Hills, otherwise land cover. No new numbers: these are the two cut-offs
+        the game already uses. Result: 113 Mountain and 666 Hills at 25 km,
+        1,810 Mountain and 4,905 Hills at 50 km. Average yield at 50 km becomes
+        2.0 / 2.5 / 1.2 (food, production, money).
+      </p>
+      <p>
+        <b>Limits:</b> the world file is ETOPO, not Mapzen, so the two sources
+        differ a little. A tile is classed on its average height, so a narrow
+        range inside a flat 50 km tile can be missed.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice">Land cover only</label>
+      <p>
+        <b>How:</b> world tiles ignore elevation and use the cover class, as in
+        my first draft.
+      </p>
+      <p>
+        <b>Limits:</b> no Hills or Mountain anywhere in the world, while
+        Indonesia has 874. The Himalaya would be Bare ground. This is why I
+        changed my recommendation.
+      </p>
+    </section>
+    <h3 id="ice">
+      3. Ice and no-data tiles<button
+        type="button"
+        class="permalink"
+        data-section="ice"
+        aria-label="Copy link to ice"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Snow and ice in Indonesia.</b> Papua does have it. But in the game
+        data no hex is classed as snow: the ESA sample for the hexes around
+        Puncak Jaya (about 137.2 E, 4.1 S, mean elevation 2,600 to 3,650 m,
+        peaks about 4,300 m) reads tree cover or other, and none of the 4,505
+        hexes has snow as its majority or centre pixel. So those hexes are
+        Mountain today, by the elevation rule. The game has no snow class, and
+        the 25 km hex is too big to show a few small glaciers. I read the data,
+        I did not look at the map view.
+      </p>
+      <p>
+        <b>Snow tiles in the world.</b> 334 tiles. 18 of them are mountains
+        within 60 degrees of the equator (Karakoram, Himalaya, Pamir, a few in
+        the Andes and Alaska). With the elevation rule those become Mountain,
+        like Papua. The other 316 are ice sheets and high Arctic land beyond 60
+        degrees.
+      </p>
+      <p id="no-data-tiles">
+        <b>The 1,922 no-data tiles.</b> I found the cause and it is not a bug in
+        the join. All 1,922 are beyond the source: ESA WorldCover covers 60 S to
+        82.5 N. Every one is south of 60 S (Antarctica: 1,921 tiles, from 60 S
+        to 87.7 S) or north of 82.5 N (1 tile). The 1,921 Antarctic tiles are
+        the ice sheet, and their mean elevation is about 2,100 m. The one tile
+        in the north is a 50 km tile centred at 82.96 N, 31.58 W, in north
+        Greenland, on the coast side of Peary Land (<a
+          href="https://www.google.com/maps?q=82.9624,-31.5789&amp;t=k"
+          >Google Maps</a
+        >; split: 1,921 Antarctic plus this 1). Its mean elevation is 680 m, and
+        all four of its neighbours are Bare ground (360 to 840 m), so it is not
+        an ice sheet tile. It is only 0.5 degrees past the ESA limit. I class it
+        by the elevation rule, so Hills. Treating them all as Bare ground would
+        have been wrong.
+      </p>
+    </div>
+    <section class="card">
+      <label class="choice">Ice sheets cannot be settled</label>
+      <p>
+        <b>How:</b> 2,237 tiles (the 1,921 Antarctic no-data tiles plus the 316
+        snow tiles beyond 60 degrees) show "Not available: ice" with a reason on
+        the button. Snow tiles within 60 degrees follow the elevation rule and
+        are Mountain. Papua's mountains stay Mountain, not ice.
+      </p>
+      <p>
+        <b>Limits:</b> Greenland and Antarctica cannot be taken. 215 of the 316
+        snow tiles are above 1,500 m, so a Mountain rule would also fit them.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"
+        >Ice sheets above 1,500 m count as Mountain, the rest as Bare
+        ground</label
+      >
+      <p>
+        <b>How:</b> same elevation rule everywhere, the sheet is only a surface.
+        Low ice is Bare ground.
+      </p>
+      <p>
+        <b>Limits:</b> a settlement on the Antarctic plateau would be possible.
+        Simple, but odd in play.
+      </p>
+    </section>
+    <section class="card" id="ice-output">
+      <label class="choice"
+        ><span class="tag">CHOSEN BY IRVAN</span> Open the coast and ore tiles,
+        with output from other data (Greenland and Antarctica)</label
+      >
+      <p>
+        <b>Why:</b> no crop data does not mean no output. Greenland sells fish
+        and shellfish (95% of its goods exports, per
+        <a
+          href="https://trap.gl/en/samfund-og-erhverv/erhverv-og-arbejdsmarked/"
+          >Greenland's Arctic encyclopedia</a
+        >), and Statistics Greenland says fishing makes more than a third of
+        company value added (<a
+          href="https://stat.gl/publ/en/GF/2026/pdf/Greenland%20in%20Figures%202026.pdf"
+          >Greenland in Figures 2026</a
+        >). Mining is the third pillar (<a
+          href="https://pub.norden.org/temanord2026-538/in-focus---greenland.html"
+          >Nordic Council, In focus: Greenland</a
+        >). Search excerpts only; I did not read the full pages.
+      </p>
+      <p>
+        <b>How:</b> an ice or no-data tile stays closed if it is inland ice. A
+        tile touching the sea could give money from fish, and a tile with a
+        known mine could give production from ore. Two data ideas: fish catch
+        per sea area, and a world mine list. The inland ice sheet and most of
+        Antarctica stay closed.
+      </p>
+      <p>
+        <b>Sources, licence and what I have not checked:</b> Sea Around Us catch
+        data is CC BY-NC 4.0, non-commercial (<a
+          href="https://www.seaaroundus.org/citation-policy/"
+          >citation policy</a
+        >), so it is usable now and goes on the commercial page as replace if
+        sold. The USGS Mineral Resources Data System is a world list of mineral
+        sites (<a href="https://mrdata.usgs.gov/mrds/">mrdata.usgs.gov</a>); I
+        did not read its licence or check how complete it is outside the US, so
+        treat it as unverified. Nothing is downloaded.
+      </p>
+      <p>
+        <b>Antarctica:</b> no farming. Mining is banned: Article 7 of the
+        Protocol on Environmental Protection to the Antarctic Treaty
+        (international treaty, signed 1991, in force 1998) says any activity
+        relating to mineral resources other than scientific research is
+        prohibited, with no time limit (<a
+          href="https://www.antarctica.gov.au/about-antarctica/law-and-treaty/the-madrid-protocol/"
+          >Australian Antarctic Division</a
+        >; text on
+        <a
+          href="https://documents.ats.aq/keydocs/vol_1/vol1_4_at_protocol_on_ep_e.pdf"
+          >ats.aq</a
+        >). So no ore for Antarctic tiles. What exists: research stations,
+        licensed krill and toothfish fisheries in the sea around it (<a
+          href="https://fmc.ccamlr.org/en/fisheries/krill"
+          >CCAMLR krill</a
+        >,
+        <a href="https://fmc.ccamlr.org/en/fisheries/toothfish-fisheries"
+          >CCAMLR toothfish</a
+        >), and ship tourism (<a
+          href="https://iaato.org/news-room/data-statistics"
+          >IAATO statistics</a
+        >). Under this option an Antarctic tile could give only research output,
+        offshore fish money and tourism money, and the land stays closed to
+        settling in the usual way. Which of these the game models, and how much
+        each gives, would be your call; I have not invented numbers. The CCAMLR
+        and IAATO licences and catch tables are not read; treat them as
+        unverified.
+      </p>
+      <p>
+        <b>Limits:</b> the yields would be numbers I make up and need your
+        approval; no per-realm rates. Fish and ore need a rule for how much a
+        tile gives. It also makes sea tiles matter, which Part 4 (sea crossings)
+        handles.
+      </p>
+    </section>
+    <div class="card" id="coastal-output">
+      <p>
+        <b>Where a crop-only score undervalues the coast (Irvan's point).</b>
+        The GAEZ crop score measures how well land grows crops. A harbour town,
+        a fishing coast or a mining coast can be rich with poor farmland, so a
+        crop score alone puts them near the bottom. Measured by script over the
+        world tiles, as a lower bound: 955 world tiles have sea inside their
+        sampling window (about 9 km grid, so many true coastal tiles are
+        missed). 460 of those 955 score under 0.2 on crops, and their mean is
+        0.26 against 0.32 for inland tiles. For the 50 km tiles it is worse: 434
+        of 772 coastal tiles score under 0.2 (mean 0.22 against 0.31 inland).
+        The 25 km tiles do not show it (coastal mean 0.40). So the loss falls on
+        the big 50 km tiles. I have not listed which places they are.<br /><b
+          >Rivers too (Irvan: "near rivers").</b
+        >
+        My reading: a settlement on or next to a river also gets more than its
+        crop score says, from water, trade, fishing and floodplain soil, the
+        same way a coast does. So the option below treats coast and river tiles
+        together.
+        <span id="river-coverage"
+          >The game has 61 river line pieces for about 25 named rivers
+          (data-rivers.js). Counted by script from where each piece lies, not
+          only Borneo: Kalimantan and Sarawak 22 pieces (Mahakam, Barito,
+          Kapuas, Baram and others); Sumatra and the Malay peninsula 17
+          (Indragiri, Asahan, Musi, Batang Hari, Kampar, Siak, Pahang); Papua
+          and the New Guinea border 17 (Mamberamo, Digul, Baliem, Fly, Sepik);
+          Java 3 (Brantas, Bengawan Solo, Citarum, only 15 points in all). Two
+          unnamed pieces lie in Mindanao (Philippines) and six unnamed ones on
+          the Malay peninsula and New Guinea side, which are counted in those
+          groups. Sulawesi, Bali, Nusa Tenggara and Maluku have none. Checked a
+          second way (Irvan: "Maluku none seems suspect"): I listed all 61
+          pieces with their own longitude and latitude ranges, not a midpoint
+          rule. No piece has any point between 117.5 E and 124.2 E (Sulawesi,
+          Bali, Nusa Tenggara), and none between 124.9 E and 137.8 E (Maluku,
+          including Halmahera, Seram and Buru, and the Raja Ampat area). The
+          only pieces east of 124 E and south of 7 N are the Papua ones, from
+          137.8 E. So zero is real, not a mis-assignment. Why: per the
+          how-the-game-plays page, the lines for Kalimantan, Papua, the
+          Indragiri and the Asahan come from Natural Earth (public domain, 10 m
+          scale), which has no Musi, Batang Hari, Kampar, Siak, Brantas,
+          Bengawan Solo or Citarum at that scale, so those seven were traced by
+          hand from towns and river mouths, approximate and unverified. I found
+          no record of why Sulawesi, Bali, Nusa Tenggara and Maluku were left
+          out, and I did not open the Natural Earth files to check what they
+          hold there. So "Indonesia and Borneo" was misleading: it is a patchy
+          list of big rivers, not a Borneo-only one.<br /><b
+            >What would cover every island:</b
+          >
+          three public sources. Natural Earth is public domain (<a
+            href="https://www.naturalearthdata.com/about/terms-of-use/"
+            >terms</a
+          >) but its 10 m rivers are a coarse set of big rivers. HydroRIVERS is
+          a global line network of all rivers with a catchment of at least 10
+          square km (<a href="https://www.hydrosheds.org/products/hydrorivers"
+            >HydroSHEDS</a
+          >); I have not read its licence, so its commercial use is unverified.
+          OpenStreetMap waterways are the most detailed but uneven in places (<a
+            href="https://hydrological.org/datasets/osm-waterways/"
+            >hydrological.org</a
+          >), licensed ODbL, which asks for credit and has conditions on sharing
+          derived databases (<a href="https://www.openstreetmap.org/copyright"
+            >openstreetmap.org/copyright</a
+          >). Nothing is downloaded; I would read the HydroRIVERS licence first,
+          and any download needs your yes. A river layer would also need the hex
+          rule for how far from a line counts as "on" a river.</span
+        ><br /><b
+          >Real river line data, measured (Irvan: "waiting for Real Line
+          data").</b
+        >
+        Licence read first (see the
+        <a href="https://vanipy.com/bendang/notes/if-commercial/"
+          >commercial page</a
+        >): HydroRIVERS is free for commercial use, but not to be distributed as
+        a stand-alone product, and needs a fixed attribution text. The
+        HydroSHEDS host blocks command-line downloads, so Irvan downloaded the
+        Asia and Australasia files himself and sent them cut to the Indonesia
+        region: 342,880 river segments (HydroRIVERS version 10, every river with
+        a catchment of at least 10 square km or a flow of at least 0.1 m3/s).
+        Raw data stays in a temporary folder, nothing is committed. The OSM
+        route (Overpass servers, Geofabrik extract) was started and stopped once
+        this arrived; OSM was not measured.<br /><b
+          >Per island, assigned by the nearest game hex island (not by
+          boxes):</b
+        >
+        284,396 segments lie within 30 km of a game hex; 58,484 lie outside
+        (Philippines, Malaysia, New Guinea east of the game map and so on).
+        River km and segments by island: Kalimantan 94,004 segments, 222,115 km;
+        Sumatra 64,902, 175,993 km; Papua 73,884, 169,627 km; Sulawesi 19,192,
+        56,839 km; Java 19,665, 56,639 km; Maluku 7,169, 21,785 km; Nusa
+        Tenggara including Bali 5,160, 18,775 km. So Maluku, Sulawesi and Nusa
+        Tenggara are not empty at all; the earlier zero was the Natural Earth
+        set, not the land. The Maluku and Nusa Tenggara rivers are small: their
+        largest mean flow is about 46 and 53 m3/s, Sulawesi about 281, Java
+        about 465, against Sumatra about 3,054, Papua about 3,692 and Kalimantan
+        about 5,680.<br /><b
+          >Hexes near a river, re-run (12.5 km from a river vertex of the 4,505
+          Indonesia hexes):</b
+        >
+        with every HydroRIVERS river it is 4,502 hexes (99.9%), so "near a
+        river" would mean everywhere and cannot be a rule as it stands. By mean
+        flow: at least 1 m3/s 4,424 (98.2%); at least 10 m3/s 3,485 (77.4%); at
+        least 30 m3/s 2,229 (49.5%); at least 100 m3/s 1,183 (26.3%); at least
+        300 m3/s 559 (12.4%); at least 1,000 m3/s 200 (4.4%). At 6 km instead of
+        12.5 km: 30 m3/s 1,196 (26.5%); 100 m3/s 616 (13.7%); 300 m3/s 286
+        (6.3%). For comparison the Natural Earth set gave 332 hexes (7.4%). At
+        100 m3/s and 12.5 km the split by island is Kalimantan 477, Papua 308,
+        Sumatra 288, Java 64, Sulawesi 46, Maluku 0, Nusa Tenggara 0; at 30 m3/s
+        Maluku has 6 and Nusa Tenggara 8. So any single flow cut favours the big
+        islands, and a rule that is fair to small islands would need a cut per
+        island or a rank within the island, which is a design choice for you.
+        Vertex distances only, so a hex a few km from a long straight stretch
+        between vertices can be missed (small effect, vertices are about every 1
+        km on average here). Region names for small island groups use my own
+        centroid rules (Raja Ampat and Biak counted with Papua, Aru and Tanimbar
+        with Maluku). HydroRIVERS has no river names, so I could not match it to
+        the Wikipedia lists.<br /><b
+          >Indonesia has the same gap (Irvan: "seems like we need to recalculate
+          Indonesia tiles?").</b
+        >
+        Measured by script over the 4,505 Indonesia hexes, nothing changed. Only
+        31 hexes are in the Coast class and 2 in Mangrove, so the existing Coast
+        base [food 1, production 0, money 2] reaches almost no coast: the land
+        cover rule gives most coastal hexes Tree cover or another class. By hex
+        count, 1,477 hexes have fewer than 6 neighbours (edge of the island
+        data, so they touch sea), and 1,393 of them are not Coast or Mangrove.
+        332 hexes lie within 12.5 km of one of those river lines (265 of them
+        Tree cover, 40 Hills), 303 of which are not coastal. Edge or river, and
+        not already Coast or Mangrove: 1,696 hexes, 37.6%. If the Coast base
+        were added to each of them, mean food would rise about 0.38 (+19%) and
+        mean money about 0.75 (+68%), with production unchanged. That is a large
+        move, so the rule would need to be smaller or rebalanced. The edge test
+        is rough (it also catches the map's own boundary), and river lines are
+        only the named rivers, so the true counts are higher for rivers.
+      </p>
+    </div>
+    <div class="card" id="wikipedia-rivers">
+      <p>
+        <b>Wikipedia comparison (Irvan: "also check Wikipedia").</b> Wikipedia
+        is an unverified secondary source, and the lists are by name only, with
+        no line data, so they cannot be loaded into the game. I read the text of
+        <a href="https://en.wikipedia.org/wiki/List_of_rivers_of_Indonesia"
+          >List of rivers of Indonesia</a
+        >,
+        <a href="https://en.wikipedia.org/wiki/List_of_rivers_of_Sulawesi"
+          >Sulawesi</a
+        >,
+        <a
+          href="https://en.wikipedia.org/wiki/List_of_rivers_of_Maluku_(province)"
+          >Maluku (province)</a
+        >
+        and
+        <a
+          href="https://en.wikipedia.org/wiki/List_of_rivers_of_Lesser_Sunda_Islands"
+          >the Lesser Sunda Islands</a
+        >, and matched names by eye and by script. So the zero for Maluku,
+        Sulawesi and Nusa Tenggara is a real gap: Wikipedia names rivers there,
+        the game has none.
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Island</th>
+              <th>Wikipedia lists</th>
+              <th>Game has</th>
+              <th>Game lacks</th>
+            </tr>
+            <tr>
+              <td>Maluku (Ambon, Buru, Seram)</td>
+              <td>
+                8: Sikula, Waeapo, Eti, Kawa, Masiwang, Sapalewa, Salawai, Tala
+              </td>
+              <td>0</td>
+              <td>all 8</td>
+            </tr>
+            <tr>
+              <td>Sulawesi</td>
+              <td>
+                18: Bongka, Jeneberang, Kalaena, Karama, Laa, Lariang, Lasolo,
+                Lalindu, Manado, Marisa, Paguyaman, Palu, Pangkajene, Poso,
+                Sadang, Mamasa, Sampara, Walanae
+              </td>
+              <td>0</td>
+              <td>all 18</td>
+            </tr>
+            <tr>
+              <td>Nusa Tenggara</td>
+              <td>
+                20: Bali 3 (Ayung, Sungi, Telaga Waja), Lombok 3 (Babak,
+                Dodokan, Jangkok), Sumbawa 2 (Brang Biji, Moyo), Flores 2
+                (Sissa, Wera), Sumba 6, West Timor 4
+              </td>
+              <td>0</td>
+              <td>all 20</td>
+            </tr>
+            <tr>
+              <td>Java</td>
+              <td>
+                50, including Serayu, Progo, Ci Manuk, Madiun, Comal, Pemali, Ci
+                Tanduy, Ci Liwung
+              </td>
+              <td>
+                3: Brantas, Bengawan Solo (Wikipedia: Solo), Citarum (Wikipedia:
+                Ci Tarum)
+              </td>
+              <td>47</td>
+            </tr>
+            <tr>
+              <td>Sumatra</td>
+              <td>
+                45, including Rokan, Barumun, Komering, Ogan, Tulangbawang,
+                Tamiang, Singkil (major table)
+              </td>
+              <td>6: Asahan, Indragiri, Musi, Batang Hari, Kampar, Siak</td>
+              <td>
+                39, among them Rokan, Barumun, Singkil, Ogan, Komering,
+                Tulangbawang
+              </td>
+            </tr>
+            <tr>
+              <td>Kalimantan</td>
+              <td>
+                33, including Kahayan, Mendawai, Berau, Sembakung, Sesayap,
+                Sampit, Seruyan, Kotawaringin, Martapura
+              </td>
+              <td>5: Barito, Kapuas, Kayan, Mahakam, Pembuang</td>
+              <td>
+                28, among them Kahayan, Mendawai, Berau, Sembakung, Seruyan,
+                Sesayap
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Papua (island list is empty on the page; the major table has 12
+                New Guinea rivers)
+              </td>
+              <td>
+                Mamberamo, Digul, Sepik, Fly, Bian, Eilanden, Maro, Momats,
+                Kamundan, Derewo, Kumbe, Lorentz
+              </td>
+              <td>Mamberamo, Digul, Sepik, Fly, plus Baliem and Taritatu</td>
+              <td>
+                Bian, Eilanden, Maro, Momats, Kamundan, Derewo, Kumbe, Lorentz
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Not on Wikipedia's Indonesian lists but in the game: Baram, Bajang
+        (probably Rajang), Igan (Sarawak), Pahang (Malaysia), Baliem, Taritatu,
+        and "Masi" in south Sumatra, which I could not match to a Wikipedia
+        name. Maluku Utara (Halmahera) has no list on the pages I read. Counts
+        are of list entries, which include tributaries listed as separate lines,
+        so they overstate how many separate river lines are needed.
+      </p>
+    </div>
+    <section class="card">
+      <label class="choice"
+        ><span
+          >A. Coast and river tiles reuse the existing Coast numbers</span
+        ></label
+      >
+      <p>
+        <b>How:</b> a tile that touches the sea or a river gets the Coast base
+        from the game, on top of its class. No new numbers, but see the
+        Indonesia measure above: used as is it adds about 68% money in
+        Indonesia, so it would need a smaller version. Ice and no-data coast
+        tiles from the option above would follow it.
+      </p>
+      <p>
+        <b>Limits:</b> it treats every coast alike (a fishing coast and a bare
+        cliff). Which tiles count as coast needs a sea mask; the one I used is
+        rough.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"
+        ><span class="tag">CHOSEN BY IRVAN</span>
+        <span
+          >B. Sea and river output from data: fish catch, ports, rivers,
+          ore</span
+        ></label
+      >
+      <p>
+        <b>How:</b> money from fish catch per sea area and from port size,
+        production from ore sites, as in the ice-output option. Fish catch data
+        is non-commercial (Sea Around Us, CC BY-NC 4.0); port and ore data
+        licences are not read.
+      </p>
+      <p>
+        <b>Limits:</b> more data, more licence work and yields I would make up
+        for your approval. Part 4 (sea crossings) also needs sea tiles.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"><span>C. Crop score only, as proposed</span></label>
+      <p>
+        <b>How:</b> nothing changes. Coastal and ice tiles keep their crop-based
+        yield.
+      </p>
+      <p><b>Limits:</b> undervalues coasts worldwide, as measured above.</p>
+    </section>
+    <h3 id="recalc">
+      Recalculate Indonesia?<button
+        type="button"
+        class="permalink"
+        data-section="recalc"
+        aria-label="Copy link to recalc"
+      >
+        #
+      </button>
+    </h3>
+    <section class="card">
+      <label class="choice"><span>A. Keep Indonesia as it is</span></label>
+      <p>
+        <b>How:</b> Indonesia tile values stay. Any coast and river rule is for
+        world tiles only. No Indonesia number moves.
+      </p>
+      <p>
+        <b>Limits:</b> the same coast earns less in Indonesia than abroad, and
+        the 1,696 hexes above stay undervalued.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"
+        ><span class="tag">CHOSEN BY IRVAN</span>
+        <span>B. Recalculate Indonesia with the same rule</span></label
+      >
+      <p>
+        <b>How:</b> one rule for everywhere. It touches about 1,696 hexes
+        (37.6%), mostly Tree cover (1,421), Hills (152) and Crop field (42).
+        Measured, not applied.
+      </p>
+      <p>
+        <b>Limits:</b> it changes economy numbers, so it waits for your yes and
+        feeds the rebalance proposal. Walk-tests would be rerun on the new
+        numbers first.
+      </p>
+    </section>
+
+    <h3 id="mods">
+      4. Modifiers on world tiles<button
+        type="button"
+        class="permalink"
+        data-section="mods"
+        aria-label="Copy link to mods"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        What Indonesia has today, and what the world could use instead. I read
+        the catalog pages and the game code. Only the seven GAEZ crop files were
+        downloaded and tested (see the GAEZ test below); the others are not
+        opened, so their contents and fit are not tested.
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Modifier (Indonesia today)</th>
+              <th>Effect size</th>
+              <th>World source, coarse</th>
+              <th>Missing? Labelled simulation</th>
+            </tr>
+            <tr>
+              <td>Crop score: 2023 crop tonnage by province</td>
+              <td>Food about 0.9 to 1.1</td>
+              <td>
+                FAO GAEZ v4 crop suitability, about 9 km, GeoTIFF files. Licence
+                CC BY-NC-SA (non-commercial, see the licence table). Or HYDE 3.3
+                cropland share per tile (CC BY 4.0)
+              </td>
+              <td>
+                Not needed if GAEZ is used. Otherwise from data already in the
+                repo: warmth from latitude and elevation plus land cover
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Industry: 2024 manufacturing jobs by province, top 10 only
+              </td>
+              <td>Production 0.9 to 1.1, modern era only</td>
+              <td>
+                Kummu et al. gridded GDP (PPP), 5 arc minutes, 1990 to 2015. GDP
+                per capita file is 12.26 MB, total GDP file 134 MB (Dryad page).
+                No world manufacturing-jobs grid found
+              </td>
+              <td>
+                GDP per capita times HYDE people, labelled "output proxy, not
+                factories". Another proxy: VIIRS night lights (Earth Observation
+                Group, CC BY 4.0), size not checked
+              </td>
+            </tr>
+            <tr>
+              <td>Colleges: 2024 count by province</td>
+              <td>Tiny tech drip, modern era</td>
+              <td>
+                No gridded world source found. I did not look up national
+                tertiary-enrolment tables
+              </td>
+              <td>Simulated from GDP per capita and city size, labelled</td>
+            </tr>
+            <tr>
+              <td>Money ratio: regency GDP rank</td>
+              <td>Money x0.7 to x1.3</td>
+              <td>
+                Kummu GDP per capita (same 12.26 MB file), ranked across world
+                tiles. Dataset is CC0 1.0 (Dryad record and Aalto page, read 7
+                Dec 2026), paper CC BY 4.0
+              </td>
+              <td>Not needed if the file is used</td>
+            </tr>
+            <tr>
+              <td>Density: HYDE people per hex</td>
+              <td>Food +5% on dense hexes</td>
+              <td>
+                HYDE 3.3 is global (CC BY 4.0), already used for Indonesia, same
+                files. I did not check the world file sizes. Check before any
+                download
+              </td>
+              <td>Not needed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <b>Licences, and what changes if Bendang ever earns money.</b> Bendang
+        is free and non-commercial today, so a non-commercial licence is
+        acceptable. I first held GAEZ back for that reason alone. That was a
+        wrong assumption on my side, so it is back as an equal option.
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Source</th>
+              <th>Licence</th>
+              <th>Condition</th>
+              <th>If Bendang goes commercial</th>
+            </tr>
+            <tr>
+              <td>FAO GAEZ v4</td>
+              <td>
+                CC BY-NC-SA 4.0 (FAO catalog page); the user guide says CC
+                BY-NC-SA 3.0 IGO
+              </td>
+              <td>
+                Credit FAO and IIASA. Non-commercial only. Share-alike: anything
+                built from it must carry the same licence
+              </td>
+              <td>
+                Usable now, replace if sold. Not used here because Irvan chose
+                the simulation
+              </td>
+            </tr>
+            <tr>
+              <td>Kummu et al. gridded GDP</td>
+              <td>
+                Dataset CC0 1.0 (Dryad API record and Aalto page). Paper CC BY
+                4.0
+              </td>
+              <td>
+                None required. Crediting the authors is good practice
+                (Scientific Data 2018, Dryad doi 10.5061/dryad.dk1j0)
+              </td>
+              <td>No change. Commercial use is allowed</td>
+            </tr>
+            <tr>
+              <td>HYDE 3.3</td>
+              <td>CC BY 4.0 (also stated in the repo's build script)</td>
+              <td>Credit HYDE, Utrecht University</td>
+              <td>No change</td>
+            </tr>
+            <tr>
+              <td>VIIRS night lights</td>
+              <td>CC BY 4.0 (Earth Observation Group PDF)</td>
+              <td>
+                Credit the Earth Observation Group, Colorado School of Mines
+              </td>
+              <td>No change</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Credits for any source go in the Credits section on Details when it is
+        used. Nothing is used yet, so nothing is added there now. I searched all
+        Bendang Kaji pages for other data skipped for commercial reasons and
+        found none: the other hits are about 3D tools and real-world revenue
+        figures, not data dropped for licence.
+      </p>
+      <p class="muted">
+        Limits: Kummu stops at 2015, so earlier eras reuse the modern rank, as
+        Indonesia already does for the money ratio. World ranks and Indonesia
+        ranks would be separate scales, so Indonesia is not pulled up or down.
+        Built data stays small: a few characters per tile, under 100 KB for all
+        26,290 tiles. Downloads are one-time and only with your OK, and I have
+        downloaded nothing.
+      </p>
+    </div>
+    <div class="note">
+      <b
+        >GAEZ test, measured 7 Dec 2026 (approved download, 7 files, 14.6 MB,
+        kept out of the repo).</b
+      >
+      Files sxHr0_whe, mze, rcw, rcd, soy, ban, cof from the GAEZ S3 bucket,
+      4320 x 2160 cells. Values run 0 to 10000 and -9 is sea or ice; the FAO
+      guide says the suitability index runs from 10000 (no constraint) to 0
+      (full constraint). The guide does not decode the name sxHr0, so reading it
+      as suitability index, high input, rain-fed is the common convention, not
+      confirmed from a legend. The Hi0 (irrigated) names do not exist in this
+      folder. Score used: the best of the seven crops, averaged over each tile.
+      Result on the 26,290 world tiles: 1,972 have no value (sea or ice); of the
+      rest the mean is 0.32, a third are exactly 0 (deserts, polar land) and the
+      10th, 50th and 90th percentiles are 0, 0.25 and 0.78. By tile class it
+      behaves sensibly: Cropland 0.66, Grassland 0.41, Bare ground 0.01, Snow
+      0.0. Sanity points: Iowa 0.99 for maize and soy, Netherlands 0.92 wheat,
+      Sahara 0 for all, Riau 0.71 for wet rice. On the 4,357 Indonesia hexes
+      that sit in a province the mean is 0.49, but the match with today's
+      province crop score is weak (correlation 0.07). They measure different
+      things: the province score is how much of a crop a province grows, GAEZ is
+      how suited the land is. So it fits as a world-only land score, not as a
+      replacement for the Indonesia one. It would map to the modifier range with
+      a rule like 0.9 + 0.2 x score, which I have not applied anywhere. Sampled
+      one 3 by 3 or 5 by 5 cell window per tile, so edge tiles are rough.
+      Licence stays non-commercial (see the commercial page).
+    </div>
+    <section class="card">
+      <label class="choice">Coarse world data, crop score from GAEZ</label>
+      <p>
+        <b>How:</b> money ratio, density and the output proxy from Kummu (12.26
+        MB) and HYDE; crop score from FAO GAEZ crop suitability; colleges
+        simulated and labelled. No new economy numbers: same sizes as Indonesia
+        (0.9 to 1.1, 0.7 to 1.3, +5%).
+      </p>
+      <p>
+        <b>Limits:</b> real crop data beats a simulation. GAEZ is non-commercial
+        and share-alike (see the licence table), and the files are small. I
+        measured the size with header-only requests on 7 Dec 2026, nothing
+        downloaded: each global 5 arc-minute file is 0.45 to 3.0 MB (the GAEZ S3
+        data bucket, folder res05/CRUTS32/Hist/6190H). Seven crops I tried
+        (wheat, maize, wet rice, dryland rice, soy, banana, coffee) come to
+        about 15 MB for the suitability-index files. The sizes are measured.
+        Which file name is the right crop score I took from the file names and
+        the GAEZr docs example, so that choice is not confirmed. A download
+        still needs your OK. The world still gets no real factories or campuses.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice"
+        ><span class="tag">CHOSEN BY IRVAN</span> Coarse world data, simulate
+        the crop score and colleges</label
+      >
+      <p>
+        <b>How:</b> as above, but the crop score is simulated from latitude,
+        elevation and land cover and labelled as simulation. No GAEZ.
+      </p>
+      <p>
+        <b>Limits:</b> no licence limit, and nothing extra to download. The crop
+        score is less true than GAEZ.
+      </p>
+    </section>
+    <section class="card">
+      <label class="choice">Neutral on world tiles</label>
+      <p><b>How:</b> no modifiers, as in my first draft.</p>
+      <p>
+        <b>Limits:</b> a settlement in Sahara-edge desert and one in a rich
+        river delta make the same, beyond their class.
+      </p>
+    </section>
+
+    <script src="../phone-fit.js" defer></script>
+  </body>
+</html>

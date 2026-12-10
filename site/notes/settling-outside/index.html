@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Settling outside Indonesia: open design questions</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <h1>Settling outside Indonesia: open design questions</h1>
+      <p>
+        Irvan said "yes" (8 Dec 2026) to having settling outside Indonesia on
+        the plan. Nothing is built, and nothing will be until he picks. This
+        page only lists the questions that are still open, with the choices I
+        can see. It invents no number and no date.
+      </p>
+      <h2 id="decided">
+        Decided by Irvan, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="decided"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His review: where P2 (any land tile, reached step by step), when T1
+        (from the start, in every era), reach R2 (a new journey with distance
+        steps), yield Y1 (the stored world-tile yield). Note: "wait, what tile
+        with no land?" Scope: decision only. <b>Built:</b> nothing.
+        <b>Proposed only:</b> the build plan below. No economy number moves
+        without his yes.
+      </p>
+      <h2 id="closed">
+        What is a tile with no land?<button
+          class="permalink"
+          type="button"
+          data-section="closed"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Measured from the shares file. 1,817 of the 21,212 50 km tiles have no
+        land at all. None are 25 km tiles. 1,775 of them are ice and 42 are
+        water.
+      </p>
+      <ul>
+        <li>
+          <b>Ice, 1,775:</b> 1,576 in Antarctica (for example tile 9583 near the
+          South Pole, 87.7 S, which is 100% ice) and 199 on the Greenland ice
+          sheet (for example tile 30762 at 80.9 N, 37 W, which has an ice share
+          and no land class). Ice does not count as land because nothing grows
+          or is dug there.
+        </li>
+        <li>
+          <b>Water, 42:</b> 32 are big lakes and inland seas away from the
+          poles, by coordinates the Caspian Sea (about 37 to 47 N, 47 to 54 E),
+          one near Lake Victoria (about 1 S, 33 E) and one in the Great Lakes
+          (about 48 N, 88 W). The names are my reading of the coordinates, not
+          in the data. The other 10 are in Antarctica, tiles mostly or all open
+          water along the coast, for example tile 10676 at 74.9 S, 59.5 W.
+        </li>
+      </ul>
+      <p>
+        Open sea is not in these counts: the map has no tiles over the open
+        ocean, so a tile is never "ocean" in this data. Under Y1 as first
+        written a closed tile cannot be settled; the double check below says
+        that is too strong for ice. A realm could still reach the coast next to
+        it.
+      </p>
+      <h2 id="plan">
+        Build plan for P2, T1, R2, Y1 (proposed, not built)<button
+          class="permalink"
+          type="button"
+          data-section="plan"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Each step would ship as its own version, with a walk and sweep first.
+        Steps 2 and 5 hold the open questions.
+      </p>
+      <ol>
+        <li>
+          <b>Rules.</b> A settlement can sit on any land world tile. Its yield
+          is read from the stored world-tile yield (already built and tested).
+          No-land tiles can be settled too (ships, icebreakers, camps). A
+          settlement record gets a world tile index. Old saves would be dropped
+          again with a new save format number, as in v1.3.164.
+        </li>
+        <li>
+          <b>Journeys (R2).</b> A new journey made of distance steps. Open: how
+          long a step is, how a journey crosses water beyond the 400 km gap
+          measured on the test page, how long it takes in each era, and what it
+          costs.
+          <b>The cost and speed are economy numbers and need his yes.</b>
+        </li>
+        <li>
+          <b>Map.</b> Far settlements drawn on the world map and globe. A far
+          settlement is outside the Indonesia hex grid, so this is the largest
+          display change.
+        </li>
+        <li>
+          <b>Cards and wording.</b> Journey and settle cards. Real-history rules
+          apply: no real politicians or companies, 1965 and 1998 neutral, no
+          invented facts.
+        </li>
+        <li>
+          <b>Tests.</b> Bots in the walk and the 324-run sweep would need a
+          policy for far settling. Until they use it the numbers stay identical;
+          once they do, I report exact numbers before any push.
+        </li>
+      </ol>
+      <p>
+        <b>What it would change in play:</b> a realm could hold land far from
+        home, so income, happiness and unrest from distance would all change. Y1
+        as measured gives far tiles a mean of 2.4 food, 2.5 production and 1.1
+        money on 25 km tiles and 2.0, 2.5 and 1.2 on 50 km tiles, so any
+        settlement gains yield. That is an economy change by itself. Population
+        scaling stays off and there are no per-realm rates.
+      </p>
+      <p>
+        <b
+          >Two things I need from him, because T1 and P2 together reach further
+          than the page showed:</b
+        >
+        (a) T1 lets a realm in 671 or 1300 found a settlement anywhere on Earth,
+        including places other peoples already lived. Do far tiles stay open in
+        the real-history era, or is that era limited to what the history
+        supports? (b) What happens when the far tile is already held by another
+        power in the fictional era (foreign powers stay unnamed)? Neither has an
+        answer yet, and I will not guess.
+      </p>
+      <h2 id="decided2">
+        Decided by Irvan, 8 Dec 2026 (second answer)<button
+          class="permalink"
+          type="button"
+          data-section="decided2"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His answers to the two open questions: 1. "Stay open but just let it be
+        Alternate timelines" (far tiles stay open in the real-history era,
+        framed as alternate timelines). 2. "Draw a conflict resolution and
+        merging checks by trading, cooperation, and conquest." Also: "ice and
+        water actually need a double check on Wikipedia/Wikidata/OSM if a
+        settlement exist".
+        <b>Built:</b> nothing. <b>Owed:</b> the conflict and merging proposal
+        page, and the rest of the double check.
+      </p>
+      <h2 id="decided3">
+        Decided by Irvan, 8 Dec 2026 (closed tiles)<button
+          class="permalink"
+          type="button"
+          data-section="decided3"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His words: "seems like humans can settle anywhere, including living on
+        ship for water and icebreaker ships, let's enable that for our players".
+        So ice and water tiles are not refused: players can settle them (ships
+        on water, icebreakers or camps on ice). This replaces the earlier line
+        that a closed tile cannot be settled, and step 1 of the plan below.
+        <b>Built:</b> nothing.
+        <b
+          >Open, on the
+          <a href="../far-settlement-rules/">far settlements review page</a>:</b
+        >
+        the yield of a tile with no land, whether ship settlements move, who can
+        already hold a far tile, and conflict and merging.
+      </p>
+      <h2 id="osmcheck">
+        OSM check of the closed tiles (Geofabrik extracts, read 8 Dec
+        2026)<button
+          class="permalink"
+          type="button"
+          data-section="osmcheck"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Method: the Antarctica and Greenland extracts from Geofabrik
+        (https://download.geofabrik.de/antarctica.html and
+        https://download.geofabrik.de/north-america/greenland.html, files dated
+        7 Dec 2026, 33 MB and 26 MB), read with pyosmium for places, research
+        institutes, aerodromes, huts, camp sites and named stations, matched to
+        closed tiles within 35 km of the tile centre. Verified as existing OSM
+        features; locations are OSM's.
+      </p>
+      <ul>
+        <li>
+          <b>Antarctica:</b> 10 closed tiles have an OSM feature: Union Glacier
+          Camp (tile 9825, 35 km, edge), Kunlun Station (10076), WAIS Divide
+          Camp (10103), Vostok Station with its skiway (10301), Mid Point skiway
+          (10647), Kohnen Station (10682), Sitry skiway (11119), Neumayer
+          Station III (11206, 29 km), D85 skiway (11252), Wilkins Runway
+          (11478). Seven of these match the Wikidata items; Union Glacier Camp,
+          Neumayer III, Wilkins Runway and the skiways are new to the list.
+        </li>
+        <li>
+          <b>Greenland:</b> 3 closed tiles: Camp Raven (29588, edge), North GRIP
+          ice landing strip (30547), EastGRIP (30582, 10 km). NEEM Camp is in
+          Wikidata but not found in the OSM extract within 35 km.
+        </li>
+        <li>
+          <b>Lakes (32 tiles) and the 10 coastal Antarctic water tiles:</b> not
+          checked. The lake extracts (Caspian, Lake Victoria, Great Lakes) are
+          country-sized files, and the Overpass query servers were at capacity
+          or limited; mirrors tested: overpass-api.de and its z and lz4 hosts
+          (at capacity), overpass.kumi.systems and overpass.private.coffee (no
+          database), overpass.openstreetmap.fr (403, white-listed only),
+          overpass.osm.ch (works, Switzerland only), overpass.openstreetmap.ru
+          and overpass.nchc.org.tw (no answer). Unverified, and still to do: the
+          lake and coastal tiles are part of the naming check.
+        </li>
+      </ul>
+      <h2 id="decided4">
+        Decided by Irvan, 8 Dec 2026: no tile is closed, and the
+        documented-places check is for naming<button
+          class="permalink"
+          type="button"
+          data-section="decided4"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His words: "actually i am okay with players can settle anywhere, so
+        don't close them", then, correcting that: "documented sites checks need
+        to be picked so we can name the settlement if there is any, if not,
+        let's invent a name by the surrounding area characteristics". So: no
+        tile is closed. The documented-places check stays, including the lake
+        and coastal tiles, but its purpose is naming: if a documented settlement
+        exists the tile uses its real name; otherwise the game invents a name
+        from the surrounding area. <b>Built:</b> nothing. <b>Proposed:</b> the
+        order of sources, how a tile with no hit is named, and a name collision
+        check, on <a href="../far-settlement-names/">the names review page</a>.
+        A short earlier note here that the check was dropped was wrong and is
+        undone. The stored yield is still "no land" for the 1,817 tiles; the
+        number for them is a later pick (Z4).
+      </p>
+      <h2 id="doublecheck">
+        Documented places on the no-land tiles (Wikidata and OSM), for
+        naming<button
+          class="permalink"
+          type="button"
+          data-section="doublecheck"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <b>Update 8 Dec 2026:</b> the documented-places check now runs GeoNames
+        first, then Wikidata, then OpenStreetMap, with counts on the
+        <a href="../far-settlement-names/#sourcechange">names review page</a>.
+        Of the 1,817 earlier no-land tiles in this section the new run finds 24
+        with a place (GeoNames, Wikidata or OpenStreetMap), 318 with a GeoNames
+        feature and 1,713 with none (the land cover cut differs slightly, so the
+        totals differ).
+      </p>
+      <p>
+        <b
+          >Wikidata, read live on 8 Dec 2026 (verified as existing items,
+          coordinates are Wikidata's):</b
+        >
+        17 of the 1,817 closed tiles have a settlement-type item within 35 km of
+        the tile centre (a 50 km tile is about 35 km from centre to corner, so
+        this means inside or at the edge, not proof of inside).
+      </p>
+      <ul>
+        <li>
+          <b>Antarctica:</b> Vostok Station (tile 10301, 26 km), Kunlun Station
+          (10076, 25 km), Kohnen Station (10682, 15 km), Mizuho Station (11150,
+          23 km), Taishan Station (10865, 11 km), WAIS Divide (10103, 19 km),
+          Siple Dome Field Camp (9919, 24 km), Upstream Delta Camp (9976, 12
+          km). Byrd Station is 45 km from the nearest closed tile, so outside.
+        </li>
+        <li>
+          <b>Greenland ice sheet:</b> NEEM Camp (30698, 33 km, edge) and Camp
+          Raven (29588, 32 km, edge). Eismitte is 39 km away, outside.
+        </li>
+        <li>
+          <b>Lakes (32 tiles) and the 10 coastal Antarctic water tiles:</b> not
+          yet checked in any source. Unverified, and still to do: the lake and
+          coastal tiles are part of the naming check.
+        </li>
+      </ul>
+      <p>
+        <b>OSM:</b> unverified. The Overpass servers answered "at capacity" on
+        every try, so no OSM result is claimed.
+      </p>
+      <p>
+        <b>What this means:</b> "cannot be settled" was too strong for ice, and
+        it is no longer a rule. People live and work on some of these tiles,
+        seasonally or all year. Tiles are not closed (Irvan, 8 Dec). These
+        places are the real names a settlement on the tile would use.
+      </p>
+      <h2 id="known">
+        What is already known<button
+          class="permalink"
+          type="button"
+          data-section="known"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Measured: the world map has 26,290 world tiles (5,078 at 25 km and
+        21,212 at 50 km). 1,817 of the 50 km tiles have no land and are closed.
+        A yield is already stored for every land tile, by the mixed-class rule
+        Irvan picked, but the game does not read it yet. A test page measured
+        152 land pieces and 453 pairs of pieces with a sea gap of 400 km or less
+        (<a href="../test-pages/">test pages</a>). Today the only holdings
+        abroad are the named off-map ones and Antarctica.
+      </p>
+      <p class="muted">
+        Not measured: how a realm would reach a far tile, what settling would do
+        to the balance, and how the card text should read. Those wait for your
+        picks.
+      </p>
+      <h2 id="where">
+        1. Where can a realm settle?<button
+          class="permalink"
+          type="button"
+          data-section="where"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="where" value="P1" />P1. Only on land pieces
+          within a short sea gap of Indonesia</label
+        >
+        <p>
+          The 400 km gap measured on the test page is the natural limit. Keeps
+          the game near its centre. Far tiles stay unreachable.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="where" value="P2" />P2. Any land tile,
+          reached step by step</label
+        >
+        <p>
+          A realm can grow anywhere, by chaining settlements. Needs the distance
+          steps for world journeys. Largest change.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="where" value="P3" />P3. Keep the off-map
+          holdings as they are, and add no new settling</label
+        >
+        <p>The same as today. This would take the item off the roadmap.</p>
+      </section>
+      <h2 id="when">
+        2. When is it open?<button
+          class="permalink"
+          type="button"
+          data-section="when"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="when" value="T1" />T1. From the start, in
+          every era</label
+        >
+        <p>Simple. A realm in the early era could settle far away.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="when" value="T2" />T2. Only after a set era
+          arrives</label
+        >
+        <p>
+          The era is your pick; later eras give the realm the means to cross.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="when" value="T3" />T3. Only in the
+          fictional era (2024 to 2100, labelled fictional story)</label
+        >
+        <p>
+          Keeps real history to Indonesia. Fits the rule that foreign powers
+          stay unnamed in fiction.
+        </p>
+      </section>
+      <h2 id="reach">
+        3. How does a realm get there?<button
+          class="permalink"
+          type="button"
+          data-section="reach"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="reach" value="R1" />R1. An expedition card,
+          like the existing expeditions</label
+        >
+        <p>Reuses what the game has. One card per crossing.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="reach" value="R2" />R2. A new journey with
+          distance steps</label
+        >
+        <p>More like the world epilogue. Needs a design of its own.</p>
+      </section>
+      <h2 id="yield">
+        4. Which numbers does a far settlement use?<button
+          class="permalink"
+          type="button"
+          data-section="yield"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="yield" value="Y1" />Y1. The stored
+          world-tile yield, as measured</label
+        >
+        <p>No new number. A tile with no land cannot be settled.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="yield" value="Y2" />Y2. Fixed holding
+          income, like the off-map holdings</label
+        >
+        <p>One simple rule everywhere. Ignores the land.</p>
+      </section>
+      <h2 id="review">
+        5. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Adjustments or your own idea</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own candidate here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A choice covers only these decisions; no
+        game number changes until you answer.
+      </p>
+      <p class="muted">
+        AI-written proposal, 8 Dec 2026. Counts come from the world-tile shares
+        and the sea-crossings test page. Nothing is built for this.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(
+            "bendang-settling-outside-indonesia-review-v1",
+          ) || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio" || e.type === "checkbox")
+            e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Settling outside Indonesia: open design questions" +
+          "\nWhere: " +
+          pick("where") +
+          "\nWhen: " +
+          pick("when") +
+          "\nReach: " +
+          pick("reach") +
+          "\nYield: " +
+          pick("yield") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back"
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-settling-outside-indonesia-review-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" || e.type === "checkbox"
+                    ? e.checked
+                    : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2362 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rebalance proposal</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <p class="tag">PROPOSAL ONLY · NO GAME NUMBER HAS CHANGED</p>
+      <h1>Rebalance proposal: world tile yields and the coast rule</h1>
+      <p>
+        This is the stage C Part 3 economy proposal. It puts concrete numbers on
+        the decisions you already made (see
+        <a href="../world-map-plan/#m-world-tile-yields">world tile yields</a>)
+        and asks for your yes or a change before any game number moves. Nothing
+        in the live game uses these numbers. No per-realm rates, population
+        scaling stays off, and the Indonesia map, card text and fictional-era
+        labels stay as they are.
+      </p>
+      <div class="note">
+        <b>Measured vs not.</b> Everything below is measured by script from the
+        game code, the ESA land-cover shares (24,363 of 26,290 big world tiles
+        read), the ETOPO elevation file and 72 seeded games per variant. I have
+        not played any of it in a browser, and the world tiles are not in the
+        game yet (that is Part 4), so the walk tests run on Indonesia only.
+        Rivers: the Indonesia river rule you chose (OSM, rank within each
+        island) is not built, so the river part here uses the game's existing
+        Natural Earth lines and is marked as a stand-in.
+      </div>
+      <h2 id="decisions">
+        Decisions recorded, 7 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="decisions"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <div class="card">
+        <p>
+          Irvan's review, in his words: "Bendang rebalance review. World mix
+          rule: A. Indonesia coast rule: 4. World coast tiles: yes. Fish: F2.
+          Ports: P0. Ore: O1. Antarctica: A2. Notes: None."
+        </p>
+        <p><b>What each code means, in numbers:</b></p>
+        <ul>
+          <li>
+            <b>A</b>: world tiles use the weighted land-cover mix as measured.
+            No new number. Moss counts as Grassland.
+          </li>
+          <li>
+            <b>4</b>: Indonesia gets +1 money per settlement on the 1,393 edge
+            hexes. Rivers are not included yet. Money only, no class or capacity
+            change. Walk test: treasury 284/127/41 becomes 321/171/90
+            (1602/1950/2023), production unchanged, 37 of 72 runs end 2023 under
+            5 money.
+          </li>
+          <li>
+            <b>Yes</b>: world tiles with at least 10% open water get the same +1
+            money.
+          </li>
+          <li>
+            <b>F2</b>: this is the same rule as 4, +1 money on the edge hexes.
+            It is applied once, not twice.
+          </li>
+          <li><b>P0</b>: no port rule.</li>
+          <li>
+            <b>O1</b>: +1 production on the 19 ore hexes (USGS producer sites).
+            Treasury unchanged. Production stock at 2023 goes 2,422 to 2,447,
+            mostly Pajajaran.
+          </li>
+          <li>
+            <b>Update, 7 Dec 2026, answer 1</b>, his word: "Stacked". Coast 4
+            and F2 stack: +2 money on the 1,393 edge hexes (+1 coast, +1 fish).
+            Measured below in <a href="#stacked">the stacked rule</a>. World
+            coast tiles take the same +2.
+          </li>
+          <li>
+            <b>A2, his answer 2</b>: "B, i guess having settlments on Antartica
+            will be nice event bonus. But maybe just consider the cost of
+            expeditions and how hard it is to journey there." Then: "The tech
+            bonus should be regular event cards as if they have report from that
+            settlements, and make sure it is big enough to reward curious
+            players, but hard enough to achieve so it won't be freebies." The
+            design proposal is in
+            <a href="#antarctic-settle">Antarctic settlement and reports</a>.
+            Nothing in it is decided.
+          </li>
+        </ul>
+        <p>
+          <b>Second review, 7 Dec 2026, his words:</b> "Bendang rebalance
+          review. World mix rule: A. Indonesia coast rule: 4. World coast tiles:
+          yes. Fish: F2. Ports: P0. Ore: O1. Antarctica: A2. Antarctic gate: S2.
+          Antarctic report cards: C3. Antarctic weather loss: W1. Notes: None."
+        </p>
+        <p><b>The new codes, in numbers (all from the sections below):</b></p>
+        <ul>
+          <li>
+            <b>S2</b>: from 1950 a realm can send an Antarctic expedition if it
+            has tech 70 or more, 300 production and 30 money at that moment. The
+            trip goes by ship only, about 55 to 66 days one way. 33 of 72 test
+            games could afford it, mostly Kutai, Bali, Gowa, Pajajaran and Raja
+            Ampat.
+          </li>
+          <li>
+            <b>C3</b>: once settled, a report card from the station arrives
+            every 5 years and gives +4 tech. By 2023 that is about 12 cards and
+            about 9 tech on average (capped at 100 tech).
+          </li>
+          <li>
+            <b>W1</b>: a winter check every 10 years after settling. The station
+            holds if the realm has at least 60 production and 6 money then;
+            otherwise it is lost, its +1 money tiles close and the reports stop.
+            A warning card comes 5 years before each check offering a supply
+            ship (60 production and 6 money, the station then holds the next
+            check) or trusting the stores. No dice. In the test 4 of 33 stations
+            were lost.
+          </li>
+          <li>
+            With the stacked rule, edge hexes pay +2 money (coast +1, fish +1).
+            Build order: stacked +2 and ore first, then world tiles, then the
+            Antarctic expedition, report cards and winter check.
+          </li>
+          <li>
+            Antarctic gate, answered later the same day: "pay". The settling
+            price (300 production and 30 money) is paid, not only checked. And
+            "enough": the rich realms settling early and reaching the tech cap
+            is fine, no harder gate. Built in v1.3.139.
+          </li>
+        </ul>
+        <div class="note">
+          <b>Correction to A2.</b> I first wrote that 0.05 tech is a science
+          drip the game already uses for rich regencies. That was wrong: the
+          game has no per-turn tech from tiles; tech moves only through event
+          cards. Irvan's answer (recurring report cards) fits that.
+        </div>
+      </div>
+      <h2 id="today">
+        1. How a settlement makes money today<button
+          class="permalink"
+          type="button"
+          data-section="today"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The game reads one terrain class per hex. Each class has a base yield
+        (food, production, money) in <code>site/sim-state.js</code>, and a
+        settlement makes base plus 1 in each, times era factors. Money also
+        scales with how rich the regency is (0.7 to 1.3). Class capacity (how
+        many people it holds) is a separate table. The twelve classes:
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Base food / production / money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mountain</td>
+              <td>0 / 1 / 0</td>
+            </tr>
+            <tr>
+              <td>Hills</td>
+              <td>1 / 2 / 0</td>
+            </tr>
+            <tr>
+              <td>Tree cover</td>
+              <td>1 / 2 / 0</td>
+            </tr>
+            <tr>
+              <td>Scrub</td>
+              <td>1 / 1 / 0</td>
+            </tr>
+            <tr>
+              <td>Grassland</td>
+              <td>2 / 1 / 0</td>
+            </tr>
+            <tr>
+              <td>Cropland (dryland)</td>
+              <td>2 / 1 / 1</td>
+            </tr>
+            <tr>
+              <td>Urban</td>
+              <td>1 / 1 / 2</td>
+            </tr>
+            <tr>
+              <td>Bare ground</td>
+              <td>0 / 1 / 1</td>
+            </tr>
+            <tr>
+              <td>Wetland</td>
+              <td>1 / 0 / 1</td>
+            </tr>
+            <tr>
+              <td>Mangrove</td>
+              <td>1 / 0 / 1</td>
+            </tr>
+            <tr>
+              <td>Coast and water</td>
+              <td>1 / 0 / 2</td>
+            </tr>
+            <tr>
+              <td>Crop field (sawah)</td>
+              <td>3 / 0 / 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Source: the class table in <code>site/sim-state.js</code>, read 7 Dec
+        2026. Only 31 Indonesia hexes are Coast and 2 are Mangrove today, so the
+        Coast base reaches almost no coast (measured earlier on the
+        world-map-plan page).
+      </p>
+      <h2 id="world-mix">
+        2. World tiles: the mixed-class rule, with numbers<button
+          class="permalink"
+          type="button"
+          data-section="world-mix"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        As you decided: a big tile yields the weighted mix of the land-cover
+        classes inside it, elevation first (mean elevation 1,500 m or more is
+        Mountain, 600 m or more is Hills, as in Indonesia). No new number: the
+        weights are the shares measured from ESA WorldCover. Ice and open water
+        do not count as land. Land-cover codes map to classes the same way the
+        world cover file was built (tree to Tree cover, shrub to Scrub, grass
+        and moss to Grassland, crop to Cropland, built to Urban, bare to Bare
+        ground, wetland to Wetland, mangrove to Mangrove). That
+        moss-to-Grassland choice is an old pick of mine, not a source fact.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Settlement yield (food / production / money)</th>
+              <th>25 km tiles</th>
+              <th>50 km tiles</th>
+              <th>Indonesia hexes today</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Tiles measured</td>
+              <td>5,078 of 5,078</td>
+              <td>19,285 of 21,212</td>
+              <td>4,505</td>
+            </tr>
+            <tr>
+              <td>Mean, base plus 1</td>
+              <td>2.4 / 2.5 / 1.1</td>
+              <td>2.0 / 2.5 / 1.2</td>
+              <td>2.0 / 2.9 / 1.1</td>
+            </tr>
+            <tr>
+              <td>Food, 10th to 90th percentile</td>
+              <td>2.0 to 2.9</td>
+              <td>1.0 to 2.8</td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td>Production, 10th to 90th percentile</td>
+              <td>2.0 to 3.0</td>
+              <td>2.0 to 3.0</td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td>Money, 10th to 90th percentile</td>
+              <td>1.0 to 1.6</td>
+              <td>1.0 to 1.9</td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td>No land at all (closed)</td>
+              <td>0</td>
+              <td>230 (199 ice sheet)</td>
+              <td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Reading: the world sits on today's scale, so no existing balance moves.
+        The 1,927 50 km tiles without shares are mostly open ocean or missing
+        cover tiles; they stay closed until measured. The Indonesia mean above
+        is from the earlier page and was not re-run here.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="mix" value="A" />A. Use the mix rule as
+          measured <span class="tag">MY PICK</span></label
+        >
+        <p>No invented number. Moss counts as Grassland.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="mix" value="B" />B. Use the mix rule but
+          tell me a different class for moss, built or bare ground</label
+        >
+        <p>Write it in the notes below.</p>
+      </section>
+      <h2 id="coast-rule">
+        3. The coast and river rule for Indonesia: five options with walk
+        tests<button
+          class="permalink"
+          type="button"
+          data-section="coast-rule"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Your pick was to recalculate Indonesia with the same rule as the world.
+        Measured by script on the 4,505 hexes: 1,393 hexes touch the edge of the
+        island data (fewer than 6 neighbours) and are not already Coast or
+        Mangrove. 327 hexes sit near a Natural Earth river line (the game's own
+        river test, about 6.6 km, a stand-in for the OSM rule); 300 of them are
+        not already counted. Together 1,693 hexes (37.6%). The earlier page said
+        1,696; this run counts 1,693, a small gap from the river distance test.
+        Natural Earth has no river on Sulawesi, Maluku or Nusa Tenggara, so the
+        river part favours Kalimantan, Sumatra and Papua. That is why one option
+        leaves rivers out.
+      </p>
+      <p>
+        <b>Walk test, what I ran.</b> The same rules core the live game uses
+        (<code>tools/core_sim.js</code>), each variant on the same 72 games:
+        nine realms, four play styles (first, last, random, documented budget),
+        two seeds, to 2023. I changed only the hex class or money for the chosen
+        hexes. Averages across the 72 games. Treasury is the money left at that
+        year, after upkeep.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Hexes touched</th>
+              <th>Mean treasury 1602 / 1950 / 2023</th>
+              <th>Mean production stock 1602 / 1950 / 2023</th>
+              <th>Runs ending 2023 with under 5 money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0. No change (today)</td>
+              <td>0</td>
+              <td>284 / 127 / 41</td>
+              <td>742 / 1,865 / 2,422</td>
+              <td>51 of 72</td>
+            </tr>
+            <tr>
+              <td>1. Full Coast base on edge and river hexes</td>
+              <td>1,693</td>
+              <td>374 / 237 / 168</td>
+              <td>458 / 1,131 / 1,469</td>
+              <td>32 of 72</td>
+            </tr>
+            <tr>
+              <td>2. Coast base on edge hexes only</td>
+              <td>1,393</td>
+              <td>346 / 203 / 128</td>
+              <td>513 / 1,280 / 1,662</td>
+              <td>35 of 72</td>
+            </tr>
+            <tr>
+              <td>3. +1 money on edge and river hexes</td>
+              <td>1,693</td>
+              <td>334 / 184 / 105</td>
+              <td>743 / 1,864 / 2,422</td>
+              <td>37 of 72</td>
+            </tr>
+            <tr>
+              <td>4. +1 money on edge hexes only</td>
+              <td>1,393</td>
+              <td>321 / 171 / 90</td>
+              <td>743 / 1,865 / 2,424</td>
+              <td>37 of 72</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        The 2023 columns average the games that reached 2023: 70, 70, 72, 69 and
+        71 of 72 for options 0 to 4 (the others were still in the war era when
+        the run stopped). All five: 0 stuck, 0 errors, 0 invariant breaks in the
+        72 games (a smaller set than the 324-run sweep; the full sweep reruns in
+        Part 4). Food and city counts barely moved (food 24, 8, 34 against 24, 7
+        to 8, 27 to 32; cities 3.3 to 3.6 in every variant).
+      </p>
+      <p>
+        <b>What it does to money, upkeep and income.</b> Options 1 and 2 replace
+        the class, so they also swap capacity (how many people the hex holds)
+        and cut production by 39% (option 1) and 31% (option 2) at 2023, because
+        Coast has 0 production and the classes it replaces (mostly Tree cover at
+        2) have more. Treasury rises 3 to 4 times by 2023 because Coast money is
+        2. Options 3 and 4 touch money only: +1 money per settlement on those
+        hexes, production and capacity unchanged. Treasury at 2023 rises from 41
+        to 105 and 90, still low. Upkeep and costs are not changed in any
+        option. At today's numbers 51 of 72 runs end 2023 with almost no money,
+        so even option 3 leaves 37 of 72 there.
+      </p>
+      <p>
+        <b>Per realm, mean treasury at 2023</b> (today, then options 1, 2, 3, 4;
+        two seeds, four styles):
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Today</th>
+              <th>1</th>
+              <th>2</th>
+              <th>3</th>
+              <th>4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Srivijaya</td>
+              <td>24</td>
+              <td>20</td>
+              <td>8</td>
+              <td>30</td>
+              <td>29</td>
+            </tr>
+            <tr>
+              <td>Medang</td>
+              <td>0</td>
+              <td>18</td>
+              <td>0</td>
+              <td>2</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>Kutai</td>
+              <td>161</td>
+              <td>675</td>
+              <td>339</td>
+              <td>398</td>
+              <td>249</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>1</td>
+              <td>160</td>
+              <td>160</td>
+              <td>114</td>
+              <td>114</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>17</td>
+              <td>177</td>
+              <td>177</td>
+              <td>54</td>
+              <td>54</td>
+            </tr>
+            <tr>
+              <td>Ternate &amp; Tidore</td>
+              <td>1</td>
+              <td>2</td>
+              <td>2</td>
+              <td>1</td>
+              <td>-</td>
+            </tr>
+            <tr>
+              <td>Pasai</td>
+              <td>34</td>
+              <td>42</td>
+              <td>42</td>
+              <td>38</td>
+              <td>38</td>
+            </tr>
+            <tr>
+              <td>Pajajaran</td>
+              <td>123</td>
+              <td>140</td>
+              <td>140</td>
+              <td>204</td>
+              <td>204</td>
+            </tr>
+            <tr>
+              <td>Raja Ampat</td>
+              <td>10</td>
+              <td>252</td>
+              <td>252</td>
+              <td>104</td>
+              <td>104</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Kutai, Bali, Gowa and Raja Ampat gain most (they sit on edge hexes);
+        Srivijaya and Ternate &amp; Tidore barely move or fall, because their
+        settlements are not on affected hexes or lose production. No realm gets
+        a special rate: this is one rule everywhere, but it does move some
+        realms more than others, which you should see before you say yes.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="coast" value="0" />0. No change to
+          Indonesia</label
+        >
+        <p>
+          The world then differs from Indonesia: the same coast earns more
+          abroad than at home once the world gets the coast rule. Undervalued
+          Indonesia coast stays undervalued.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="coast" value="1" />1. Full Coast base on
+          edge and river hexes</label
+        >
+        <p>
+          Biggest move. Production falls about 39% and treasury rises 4 times.
+          Not recommended.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="coast" value="2" />2. Coast base on edge
+          hexes only</label
+        >
+        <p>Still changes production by about 31%. Not recommended.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="coast" value="3" />3. +1 money on edge and
+          river hexes</label
+        >
+        <p>
+          Money only. Uses the Natural Earth lines, which skip three island
+          groups, until the OSM river rule exists.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="coast" value="4" />4. +1 money on edge
+          hexes only, add rivers later <span class="tag">MY PICK</span></label
+        >
+        <p>
+          One new number (+1 money), money only, no class or capacity change,
+          fair across islands. Rivers join when the OSM rank-within-island rule
+          is built, and I come back with the walk test for that.
+        </p>
+      </section>
+      <h2 id="world-coast">
+        4. The same rule on world tiles<button
+          class="permalink"
+          type="button"
+          data-section="world-coast"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        For world tiles the coast test uses ESA open-water share: a tile with at
+        least 10% water inside it counts as coast. That is 546 of the 5,078
+        tiles at 25 km and 2,549 of the 19,285 measured tiles at 50 km. Mean
+        base money on those is 0.25 and 0.24 against 0.13 and 0.20 inland, so
+        the data gives the coast only a little more than inland. The 10% cut-off
+        is my choice, not a source value. If you pick option 4, the world rule
+        is +1 money on those tiles, the same number.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="worldcoast" value="yes" />Apply the same +1
+          money to world tiles with at least 10% water
+          <span class="tag">MY PICK</span></label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="worldcoast" value="no" />Leave world coast
+          tiles at their crop-based yield</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="worldcoast" value="cut" />Yes, but with a
+          different water cut-off (write it in the notes)</label
+        >
+      </section>
+      <h2 id="outputs">
+        5. Fish, ports, ore and Antarctic output: my candidate numbers<button
+          class="permalink"
+          type="button"
+          data-section="outputs"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <b>These numbers are my proposals, not data.</b> The sources say where
+        fish, ports and ore are, not how much a tile should give, so every
+        number below is one I chose to test. Each option was run through the
+        same what-if hook as section 3: 72 games, to 2023, on the Indonesia map
+        (the world tiles are not in the game yet). Averages over the games that
+        reached 2023: 70 of 72 for today, 70 to 71 for the options. Every
+        variant: 0 stuck, 0 errors.
+      </p>
+      <div class="note">
+        <b>Finding that changes how to read the tables.</b> A settlement only
+        ever sits on a named site, about 50 hexes of the 4,505. So a rule on
+        "coast hexes" or "ore hexes" changes only the settlements that happen to
+        be on such a hex. The 30 coastal named sites are the same hexes whether
+        I call the rule fish or port, so fish +1 and port +1 give nearly the
+        same result (treasury 90 at 2023 for both; the small gaps in other
+        columns are play noise) and stack to +2 if both are chosen. Ore touches
+        only 19 hexes, and in these runs only two realms (Pajajaran, Ternate
+        &amp; Tidore) have a settlement on one. Fish +1 on coast hexes is the
+        same rule as option 4 in section 3.
+      </div>
+      <h2 id="fish">
+        Fish: money on coast hexes<button
+          class="permalink"
+          type="button"
+          data-section="fish"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Basis: FAO says Indonesia's 2024 capture was 7.81 million tonnes (read,
+        see world tile yields), but there is no per-tile catch, so a flat number
+        per coast hex is the only version I can test. Coast hex = edge of the
+        island data and not already Coast or Mangrove (1,393 hexes).
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Mean treasury 1602 / 1950 / 2023</th>
+              <th>Mean production stock 1602 / 1950 / 2023</th>
+              <th>Runs ending 2023 under 5 money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>F0. No fish rule (today)</td>
+              <td>284 / 127 / 41</td>
+              <td>743 / 1865 / 2422</td>
+              <td>51 of 72</td>
+            </tr>
+            <tr>
+              <td>F1. +0.5 money</td>
+              <td>302 / 149 / 60</td>
+              <td>743 / 1865 / 2435</td>
+              <td>42 of 72</td>
+            </tr>
+            <tr>
+              <td>F2. +1 money</td>
+              <td>321 / 171 / 90</td>
+              <td>743 / 1865 / 2423</td>
+              <td>37 of 72</td>
+            </tr>
+            <tr>
+              <td>F3. +2 money</td>
+              <td>358 / 217 / 153</td>
+              <td>743 / 1865 / 2424</td>
+              <td>35 of 72</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Production does not move in F2 and F3 (2,424 against 2,422 today). F1
+        shows 2,435 because half a point of money changes the order of choices
+        in the card games; that is play noise, not a real production effect. F2
+        and F3 raise treasury 2.2 and 3.8 times by 2023.
+      </p>
+      <p><b>Per realm, mean treasury at 2023:</b></p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Today</th>
+              <th>F1</th>
+              <th>F2</th>
+              <th>F3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Srivijaya</td>
+              <td>24</td>
+              <td>27</td>
+              <td>29</td>
+              <td>34</td>
+            </tr>
+            <tr>
+              <td>Medang</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>Kutai</td>
+              <td>161</td>
+              <td>205</td>
+              <td>249</td>
+              <td>338</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>1</td>
+              <td>43</td>
+              <td>114</td>
+              <td>257</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>17</td>
+              <td>26</td>
+              <td>54</td>
+              <td>169</td>
+            </tr>
+            <tr>
+              <td>Ternate &amp; Tidore</td>
+              <td>1</td>
+              <td>1</td>
+              <td>1</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <td>Pasai</td>
+              <td>34</td>
+              <td>36</td>
+              <td>38</td>
+              <td>42</td>
+            </tr>
+            <tr>
+              <td>Pajajaran</td>
+              <td>123</td>
+              <td>162</td>
+              <td>204</td>
+              <td>283</td>
+            </tr>
+            <tr>
+              <td>Raja Ampat</td>
+              <td>10</td>
+              <td>45</td>
+              <td>104</td>
+              <td>232</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="fish" value="F0" />F0. No fish rule</label
+        >
+        <p>Coast earns only its crop-based yield.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="fish" value="F1" />F1. +0.5 money on
+          coast</label
+        >
+        <p>Smallest move: treasury 41 to 60 by 2023.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="fish" value="F2" />F2. +1 money on coast
+          <span class="tag">MY PICK</span></label
+        >
+        <p>Same as option 4 in section 3. One number, money only.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="fish" value="F3" />F3. +2 money on
+          coast</label
+        >
+        <p>
+          Treasury 41 to 153 by 2023; Bali, Gowa and Raja Ampat gain 20 times or
+          more.
+        </p>
+      </section>
+      <h2 id="ports">
+        Ports: money on port hexes<button
+          class="permalink"
+          type="button"
+          data-section="ports"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Port data is not sourced yet: the NGA port list returned a bot-block
+        page twice and OSM harbours are not loaded. So the test uses a proxy:
+        the 30 named realm sites that sit on a coast hex. When real port data
+        arrives the set changes, not the number. Because these 30 sites are also
+        coast hexes, port +1 on its own gave nearly the same figures as fish +1.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Mean treasury 1602 / 1950 / 2023</th>
+              <th>Mean production stock 1602 / 1950 / 2023</th>
+              <th>Runs ending 2023 under 5 money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>P0. No port rule (today)</td>
+              <td>284 / 127 / 41</td>
+              <td>743 / 1865 / 2422</td>
+              <td>51 of 72</td>
+            </tr>
+            <tr>
+              <td>P1. +1 money</td>
+              <td>323 / 171 / 90</td>
+              <td>743 / 1865 / 2423</td>
+              <td>35 of 72</td>
+            </tr>
+            <tr>
+              <td>P2. +2 money</td>
+              <td>362 / 224 / 154</td>
+              <td>743 / 1865 / 2424</td>
+              <td>35 of 72</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="port" value="P0" />P0. No port rule now,
+          wait for port data <span class="tag">MY PICK</span></label
+        >
+        <p>
+          Avoids paying coast sites twice before the data says which are ports.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="port" value="P1" />P1. +1 money on port
+          hexes</label
+        >
+        <p>On top of fish F2 it makes a coast port +2 in all.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="port" value="P2" />P2. +2 money on port
+          hexes</label
+        >
+        <p>Treasury 41 to 154 by 2023 alone, about the same as fish F3.</p>
+      </section>
+      <h2 id="ore">
+        Ore: production on mine hexes<button
+          class="permalink"
+          type="button"
+          data-section="ore"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Basis: the 44 producer and past-producer records among the 107 Indonesia
+        records in USGS MRDS, snapped to the nearest hex within 0.15 degrees: 19
+        hexes. No coal (MRDS has none) and Wikidata's 24 mines were not added to
+        this test. Unverified: MRDS completeness and my snap rule.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Mean treasury 1602 / 1950 / 2023</th>
+              <th>Mean production stock 1602 / 1950 / 2023</th>
+              <th>Runs ending 2023 under 5 money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>O0. No ore rule (today)</td>
+              <td>284 / 127 / 41</td>
+              <td>743 / 1865 / 2422</td>
+              <td>51 of 72</td>
+            </tr>
+            <tr>
+              <td>O1. +1 production</td>
+              <td>284 / 127 / 41</td>
+              <td>751 / 1886 / 2447</td>
+              <td>51 of 72</td>
+            </tr>
+            <tr>
+              <td>O2. +2 production</td>
+              <td>284 / 127 / 41</td>
+              <td>759 / 1907 / 2472</td>
+              <td>51 of 72</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><b>Per realm, mean production stock at 2023:</b></p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Today</th>
+              <th>O1</th>
+              <th>O2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Srivijaya</td>
+              <td>3013</td>
+              <td>3013</td>
+              <td>3013</td>
+            </tr>
+            <tr>
+              <td>Medang</td>
+              <td>2915</td>
+              <td>2915</td>
+              <td>2915</td>
+            </tr>
+            <tr>
+              <td>Kutai</td>
+              <td>2791</td>
+              <td>2791</td>
+              <td>2791</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>2264</td>
+              <td>2264</td>
+              <td>2264</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>1699</td>
+              <td>1699</td>
+              <td>1699</td>
+            </tr>
+            <tr>
+              <td>Ternate &amp; Tidore</td>
+              <td>3668</td>
+              <td>3668</td>
+              <td>3668</td>
+            </tr>
+            <tr>
+              <td>Pasai</td>
+              <td>1807</td>
+              <td>1807</td>
+              <td>1807</td>
+            </tr>
+            <tr>
+              <td>Pajajaran</td>
+              <td>1588</td>
+              <td>1835</td>
+              <td>2082</td>
+            </tr>
+            <tr>
+              <td>Raja Ampat</td>
+              <td>2012</td>
+              <td>2012</td>
+              <td>2012</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Only Pajajaran has a settlement on an ore hex (+16% production at O1,
+        +31% at O2). Ternate &amp; Tidore moves only when ore stacks with fish
+        and ports (3,668 to 3,781). Treasury does not move.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ore" value="O0" />O0. No ore rule</label
+        >
+        <p>Ore sites are not used.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ore" value="O1" />O1. +1 production on ore
+          hexes <span class="tag">MY PICK</span></label
+        >
+        <p>Tiny overall (+1% production), clear for the realm that has one.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ore" value="O2" />O2. +2 production on ore
+          hexes</label
+        >
+        <p>Pajajaran production +31% by 2023.</p>
+      </section>
+      <p>
+        <b>All three together</b> (fish F2 + port P1 + ore O1): treasury 360 /
+        220 / 153 and production 751 / 1886 / 2451; 0 stuck, 0 errors. It nearly
+        equals fish F3 on treasury (153) because fish and port hit the same
+        hexes.
+      </p>
+      <h2 id="antarctica">
+        Antarctic output<button
+          class="permalink"
+          type="button"
+          data-section="antarctica"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Not walk-testable: no Antarctic tile is in the game yet, so these are
+        measured counts and my candidate numbers only. Measured: 1,921 world
+        tiles of 50 km lie south of 59.5 S, 1,913 of them above sea level in the
+        ETOPO file, 1,354 with mean elevation of 1,500 m or more (Mountain under
+        the elevation rule) and 1,691 at 600 m or more. Coastal tiles: I cannot
+        count them reliably from the tile list alone; at one neighbour radius I
+        tried, about 355 had fewer than 6 neighbours, which is a rough estimate
+        that depends on the radius. A coastline file would give the real count.
+        Mining is banned by the Antarctic Treaty protocol (see world tile
+        yields), so there is no ore option.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ant" value="A0" />A0. Antarctica stays
+          closed <span class="tag">MY PICK</span></label
+        >
+        <p>No output. The only Antarctic option that needs no number.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ant" value="A1" />A1. Coast tiles give +1
+          money (krill and toothfish fishing, ship tourism)</label
+        >
+        <p>
+          Same +1 as fish. Land stays closed to settling; only the coast tiles
+          are open.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="ant" value="A2" />A2. Superseded by his
+          answer B, see Antarctic settlement and reports</label
+        >
+        <p>
+          The 0.05 is a number I made up. I first wrote that the game already
+          uses it for rich regencies; that was wrong, there is no tile-based
+          tech in the game today (see Decisions recorded).
+        </p>
+      </section>
+      <h2 id="stacked">
+        The stacked rule: +2 money on edge hexes, ore +1 production<button
+          class="permalink"
+          type="button"
+          data-section="stacked"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Walk test of what he decided: +2 money on the 1,393 edge hexes (coast
+        and fish stacked) and +1 production on the 19 ore hexes. 72 games, to
+        2023, Indonesia map. 0 errors, 0 stuck, all 72 games finished their run.
+        Averages over the games that reached 2023: 71 of 72 (70 today).
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Mean treasury 1602 / 1950 / 2023</th>
+              <th>Mean production stock 1602 / 1950 / 2023</th>
+              <th>Runs ending 2023 under 5 money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Today (no rule)</td>
+              <td>284 / 127 / 41</td>
+              <td>743 / 1,865 / 2,422</td>
+              <td>51 of 72</td>
+            </tr>
+            <tr>
+              <td>Coast 4 only (+1)</td>
+              <td>321 / 171 / 90</td>
+              <td>743 / 1,865 / 2,424</td>
+              <td>37 of 72</td>
+            </tr>
+            <tr>
+              <td>Stacked +2, plus ore +1 (decided)</td>
+              <td>358 / 217 / 153</td>
+              <td>751 / 1,886 / 2,451</td>
+              <td>35 of 72</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <b
+          >Per realm at 2023, treasury today to decided, then production today
+          to decided:</b
+        >
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Treasury 2023</th>
+              <th>Production 2023</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Srivijaya</td>
+              <td>24 to 34</td>
+              <td>3,013 to 3,014</td>
+            </tr>
+            <tr>
+              <td>Medang</td>
+              <td>0 to 0</td>
+              <td>2,915 to 2,915</td>
+            </tr>
+            <tr>
+              <td>Kutai</td>
+              <td>161 to 338</td>
+              <td>2,791 to 2,791</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>1 to 257</td>
+              <td>2,264 to 2,264</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>17 to 169</td>
+              <td>1,699 to 1,699</td>
+            </tr>
+            <tr>
+              <td>Ternate &amp; Tidore</td>
+              <td>1 to 2</td>
+              <td>3,668 to 3,781</td>
+            </tr>
+            <tr>
+              <td>Pasai</td>
+              <td>34 to 42</td>
+              <td>1,807 to 1,807</td>
+            </tr>
+            <tr>
+              <td>Pajajaran</td>
+              <td>123 to 283</td>
+              <td>1,588 to 1,837</td>
+            </tr>
+            <tr>
+              <td>Raja Ampat</td>
+              <td>10 to 232</td>
+              <td>2,012 to 2,012</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Treasury is flat for Medang and for Ternate &amp; Tidore, so the rule
+        does not rescue them; I did not add a special rate, as you ruled out
+        per-realm rates. World coast tiles (water at least 10%): 546 at 25 km,
+        2,549 at 50 km, and 76 of the 1,921 Antarctic tiles; the world is not in
+        the game, so this is a count, not a walk test.
+      </p>
+      <h2 id="antarctic-settle">
+        Antarctic settlement and report cards: a proposal<button
+          class="permalink"
+          type="button"
+          data-section="antarctic-settle"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <b
+          >All numbers here are my proposals. Nothing is decided and nothing is
+          in the game.</b
+        >
+        His brief: settling Antarctica should be hard to reach and costly, and
+        then pay recurring tech reports that feel worth it, not a freebie. Coast
+        tiles there give +1 money (76 tiles with at least 10% water, same rule
+        as the world).
+      </p>
+      <div class="note">
+        <b>What the game does today, measured from code.</b> Expeditions are
+        blocked in the war and modern eras ("expeditions belong to the earlier
+        ages"), so a modern Antarctic expedition needs a new option. A settling
+        expedition costs 12 production. Travel time is distance times 1.25
+        divided by speed (ship 150, steam 450, plane 10,000 per day). From
+        Indonesia the nearest Antarctic coast tile is 6,600 to 7,900 km away, so
+        about 8,300 to 9,900 km of route: 55 to 66 days by ship one way, 18 to
+        22 by steam, under 1 by plane. So journey time alone makes it easy: a
+        plane from 1950 makes it a day. The difficulty has to come from gates
+        and costs, and by keeping aircraft off the route (ice airstrips are my
+        assumption).
+      </div>
+      <p>
+        <b>Gates (my numbers)</b>, tried on the 72 stacked-rule games with stock
+        snapshots every 5 years from 1950. "Can afford" means production stock,
+        money and tech all met the gate at the same snapshot. Ship only, so
+        about 2 months one way.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Gate</th>
+              <th>Needs</th>
+              <th>Runs that ever afford it by 2020</th>
+              <th>By realm (of 8 runs each)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>S1</td>
+              <td>tech 50, 100 production, 15 money</td>
+              <td>42 of 72</td>
+              <td>
+                Srivijaya 2, Medang 0, Kutai 6, Bali 6, Gowa 6, Ternate &amp;
+                Tidore 5, Pasai 5, Pajajaran 6, Raja Ampat 6
+              </td>
+            </tr>
+            <tr>
+              <td>S2</td>
+              <td>tech 70, 300 production, 30 money</td>
+              <td>33 of 72</td>
+              <td>
+                Srivijaya 0, Medang 0, Kutai 4, Bali 6, Gowa 6, Ternate &amp;
+                Tidore 4, Pasai 1, Pajajaran 6, Raja Ampat 6
+              </td>
+            </tr>
+            <tr>
+              <td>S3</td>
+              <td>tech 85, 600 production, 60 money</td>
+              <td>22 of 72</td>
+              <td>
+                Srivijaya 0, Medang 0, Kutai 4, Bali 5, Gowa 4, Ternate &amp;
+                Tidore 0, Pasai 0, Pajajaran 5, Raja Ampat 4
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Findings. Production stock is large (median 1,768 at 1950), so the
+        production price hardly binds; tech and money do the gating. The first
+        affordable snapshot is 1950 for most runs that qualify (median 1950 for
+        S1 and S2, 1960 for S3), so the gate year of 1950 is what holds them
+        back, not the price. The gates favour rich realms by themselves (Kutai,
+        Bali, Gowa, Pajajaran, Raja Ampat) while Srivijaya and Medang almost
+        never qualify; this is not a per-realm rate, but you should know it. At
+        today's money, only 12 of 72 runs could afford S1 at 1950 and none S2 or
+        S3, so the coast rule is what makes this reachable.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antgate" value="S0" />S0. Antarctica
+          closed</label
+        >
+        <p>No expedition, no cards.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antgate" value="S1" />S1. tech 50, 100
+          production, 15 money, from 1950</label
+        >
+        <p>42 of 72 runs can afford it. Closest to a freebie.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antgate" value="S2" />S2. tech 70, 300
+          production, 30 money, from 1950
+          <span class="tag">MY PICK</span></label
+        >
+        <p>33 of 72. Rich realms mostly.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antgate" value="S3" />S3. tech 85, 600
+          production, 60 money, from 1950</label
+        >
+        <p>
+          22 of 72. Rare; the report cards then reach a quarter of players at
+          most.
+        </p>
+      </section>
+      <p>
+        <b>Report cards.</b> After settling, a regular event card arrives as a
+        report from the Antarctic station every R years, each paying tech.
+        Tested on the same runs: from the first affordable snapshot, cards
+        counted until 2023, tech gain capped at 100 and measured against each
+        run's own 2023 tech (mean 70; 20 of 71 runs are at 100 already, so they
+        gain nothing). Existing modern cards pay +2 to +5 tech, so these sit in
+        that range.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Cards</th>
+              <th>Mean cards by 2023 (S1 / S2 / S3)</th>
+              <th>Mean tech gained by 2023 (S1 / S2 / S3)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>C1. every 10 years, +2 tech</td>
+              <td>6.6 / 5.8 / 5.8</td>
+              <td>6.1 / 4.5 / 2.6</td>
+            </tr>
+            <tr>
+              <td>C2. every 10 years, +4 tech</td>
+              <td>6.6 / 5.8 / 5.8</td>
+              <td>9.8 / 6.5 / 3.5</td>
+            </tr>
+            <tr>
+              <td>C3. every 5 years, +4 tech</td>
+              <td>13.3 / 11.8 / 11.8</td>
+              <td>12.7 / 9.0 / 3.6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        The gain is averaged over the runs that could settle and is capped by
+        the tech ceiling. Of those, 12 (S1), 9 (S2) and 8 (S3) gained nothing
+        because tech was already 100. So the reward is small for strong players
+        however big the card; it matters most for a realm that settles early
+        with tech under 70. To make it feel bigger for them I would pair the
+        tech with a small happiness gain (not tested), your call.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antcard" value="C0" />C0. No report cards,
+          only +1 money</label
+        >
+        <p>Antarctica is a small money bonus.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antcard" value="C1" />C1. Report every 10
+          years, +2 tech</label
+        >
+        <p>About 6 tech by 2023 at S1; 2.6 at S3.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antcard" value="C2" />C2. Report every 10
+          years, +4 tech</label
+        >
+        <p>About 10 at S1, 3.5 at S3.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antcard" value="C3" />C3. Report every 5
+          years, +4 tech <span class="tag">MY PICK</span></label
+        >
+        <p>About 13 at S1, 3.6 at S3. Most cards, most reward.</p>
+      </section>
+      <p class="muted">
+        Not measured: the cards themselves are not in the game, so I tested only
+        who can afford the expedition and how many cards fit before 2023. I did
+        not test what the reports do to the rest of play, and the card text is
+        not written. The era window: real history ends 31 Dec 2023, so cards
+        after that fall in the fictional era and would carry the fictional
+        label.
+      </p>
+      <h2 id="antarctic-weather">
+        Losing the station to harsh weather<button
+          class="permalink"
+          type="button"
+          data-section="antarctic-weather"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His word: "i guess we can lose the settlements there too due to harsh
+        weather condition".
+        <b>Numbers are my proposals.</b> Your standing rule is no dice and no
+        random timers, so I made the loss a fixed check with no chance in it.
+      </p>
+      <div class="card">
+        <p>
+          <b>The rule.</b> Every 10 years after settling there is a winter
+          check. The station holds if, at that moment, the realm has at least
+          the stores in the table below in production and money. One report card
+          before each check (5 years after the last check) is a warning: it
+          states the stores needed and offers two choices. "Send a supply ship"
+          costs that production and money now and the station holds the next
+          check whatever the stock is then. "Trust the stores" costs nothing,
+          and the station holds only if the stock is still enough at the check.
+          A lost station closes its +1 money tiles and stops its reports;
+          reports already received stay. It can be settled again after the next
+          10-year mark by paying the gate again.
+        </p>
+      </div>
+      <p>
+        <b>Measured on the 72 stacked-rule games.</b> Settling at the first
+        affordable snapshot (gates from the previous section), a check every 10
+        years, report cards every 5 years (C3, +4 tech) until the station is
+        lost or 2023.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Gate</th>
+              <th>Stations settled</th>
+              <th>Lost by 2023</th>
+              <th>Mean tech gained with loss</th>
+              <th>Without loss rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>S1</td>
+              <td>42</td>
+              <td>10</td>
+              <td>10.0</td>
+              <td>12.7</td>
+            </tr>
+            <tr>
+              <td>S2</td>
+              <td>33</td>
+              <td>4</td>
+              <td>6.4</td>
+              <td>9.0</td>
+            </tr>
+            <tr>
+              <td>S3</td>
+              <td>22</td>
+              <td>0</td>
+              <td>3.6</td>
+              <td>3.6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        The result did not change at all across the stores I tried: 30 to 120
+        production with 3 to 30 money gave the same losses. Treasuries are
+        either large or near zero at the checks, so the price level never
+        decides it; only realms whose treasury has collapsed lose the station.
+        That means the rule punishes mismanaged money, not distance or cold. Not
+        modelled: the supply ship payments were not subtracted from stock in
+        this test, snapshots are every 5 years so check years are rounded to
+        them, and the warning card is not built. So treat the loss counts as a
+        rough lower bound for a strict rule.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antwx" value="W0" />W0. No weather
+          loss</label
+        >
+        <p>The station stays once settled.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antwx" value="W1" />W1. 10-year winter
+          check: 60 production and 6 money
+          <span class="tag">MY PICK</span></label
+        >
+        <p>
+          Lost only by realms with an empty treasury (S1 10 of 42, S2 4 of 33,
+          S3 0 of 22).
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="antwx" value="W2" />W2. 10-year winter
+          check: 120 production and 30 money</label
+        >
+        <p>
+          Same measured result as W1 in this test; a higher number only matters
+          if your treasuries grow later.
+        </p>
+      </section>
+      <h2 id="review">
+        6. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Adjustments or your own idea</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own candidate here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A choice covers only these decisions; no
+        game number changes until you answer.
+      </p>
+      <p class="muted">
+        AI-written proposal, 7 Dec 2026. Scripts:
+        <code>tools/core_sim.js</code> with a what-if patch hook (committed),
+        the variant patches and world-tile script were run from /tmp and are not
+        committed.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-rebalance-review-v1") || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio" || e.type === "checkbox")
+            e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Bendang rebalance review\nWorld mix rule: " +
+          pick("mix") +
+          "\nIndonesia coast rule: " +
+          pick("coast") +
+          "\nWorld coast tiles: " +
+          pick("worldcoast") +
+          "\nFish: " +
+          pick("fish") +
+          "\nPorts: " +
+          pick("port") +
+          "\nOre: " +
+          pick("ore") +
+          "\nAntarctica: " +
+          pick("ant") +
+          "\nAntarctic gate: " +
+          pick("antgate") +
+          "\nAntarctic report cards: " +
+          pick("antcard") +
+          "\nAntarctic weather loss: " +
+          pick("antwx") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; no game number changes until this comes back."
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-rebalance-review-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" || e.type === "checkbox"
+                    ? e.checked
+                    : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2927 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>World tile shares, complete</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> / <a href="../../details/">Details</a> /
+        <a href="../world-map-plan/#m-world-tile-yields">World map plan</a>
+      </nav>
+      <p class="tag">DATA · NO GAME NUMBER HAS CHANGED</p>
+      <h1>World tile shares: all 26,290 tiles</h1>
+      <p>
+        Land-cover shares for every world tile of the map plan, so no tile is
+        left without a class. Irvan asked for the picture and the data to be
+        published here. The shares are measured from the sources below; the game
+        does not use them yet.
+      </p>
+      <div class="note">
+        <b>Coverage, measured:</b> 24,363 tiles from ESA WorldCover, 1,921
+        Antarctic tiles from SCAR ADD, 6 Arctic edge tiles from Natural Earth.
+        Total 26,290 of 26,290, 0 missing, 0 duplicated against the tile list.
+      </div>
+      <h2 id="picture">
+        Picture<button
+          class="permalink"
+          type="button"
+          data-section="picture"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <img
+          src="ant_shares.png"
+          alt="Antarctica tiles coloured by ice, rock and water share"
+          width="671"
+        />
+      </p>
+      <p>
+        Gaps are places with no tile: the tile set is sparser than the 50 km
+        size. The thin slivers near the pole come from how I shrank tile
+        footprints at high latitude (width divided by the cosine of latitude,
+        floor 0.2); that is my footprint rule, not the land.
+      </p>
+      <p>
+        <img
+          src="arc_shares.png"
+          alt="Six Arctic edge tiles: share of rock, ice and water"
+          width="675"
+        />
+      </p>
+      <h2 id="sources">
+        Sources, licences and credit<button
+          class="permalink"
+          type="button"
+          data-section="sources"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <div class="card">
+        <p>
+          <b>ESA WorldCover 10 m 2021 v200</b> (24,363 tiles). Licence: Creative
+          Commons Attribution 4.0 (read on esa-worldcover.org/en/data-access).
+          Credit: contains ESA WorldCover data, doi 10.5281/zenodo.7254221 (<a
+            href="https://doi.org/10.5281/zenodo.7254221"
+            >link</a
+          >). It has no pixels south of 60 S or north of about 82.75 N (tested),
+          so it cannot cover the poles.
+        </p>
+        <p>
+          <b>SCAR Antarctic Digital Database, British Antarctic Survey</b>
+          (1,921 tiles south of 59.5 S): medium resolution rock outcrop v7.10
+          (<a
+            href="https://data.bas.ac.uk/items/4b179c31-9515-49f2-9859-542f4f0b0854/"
+            >item</a
+          >, Gerrish, Fretwell and Cooper 2024) and coastline polygons v7.12 (<a
+            href="https://data.bas.ac.uk/items/c9c6d671-ad19-4a78-96b2-7d47e9bac46a/"
+            >item</a
+          >). Licence: Creative Commons Attribution 4.0. Credit: SCAR Antarctic
+          Digital Database, British Antarctic Survey / NERC EDS UK Polar Data
+          Centre.
+        </p>
+        <p>
+          <b>Natural Earth</b> 1:10m land and glaciated areas (6 Arctic tiles at
+          82.96 N). Public domain (<a
+            href="https://www.naturalearthdata.com/about/terms-of-use/"
+            >terms</a
+          >); credit given anyway: Natural Earth.
+        </p>
+      </div>
+      <h2 id="method">
+        How the polar shares were measured<button
+          class="permalink"
+          type="button"
+          data-section="method"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Each tile footprint was projected to a polar map and overlaid on the
+        polygons. Antarctica: rock outcrop = bare, land, ice shelf, ice tongue
+        and rumple = ice, outside the coastline = water. Arctic: glaciated area
+        = ice, other land = bare, rest = water. Results are stored in the same
+        11 class columns as ESA, scaled to 5,000 units per tile, so the file
+        reads like the other rows.
+      </p>
+      <p>
+        Antarctic result, mean shares: ice 97.6%, water 1.8%, bare 0.5%. 1,894
+        tiles mostly ice, 27 mostly water, 90 mixed, 71 with over 5% rock.
+        Cross-check: an independent elevation file says 8 tiles are at sea level
+        and the overlay finds exactly 8 tiles over 90% water.
+      </p>
+      <h2 id="unverified">
+        Unverified<button
+          class="permalink"
+          type="button"
+          data-section="unverified"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          The medium resolution rock layer is mostly a 1993 compilation; the
+          item page says its quality is uncertain.
+        </li>
+        <li>
+          Sea ice is not modelled. Water means open ocean outside the mapped
+          coastline.
+        </li>
+        <li>Natural Earth 1:10m is coarse for the north Greenland coast.</li>
+        <li>
+          ESA pixel counts were read from a reduced-size read of each 3 degree
+          tile, so they are shares, not exact areas.
+        </li>
+        <li>
+          I have not checked the shares against any second source for tiles away
+          from the poles.
+        </li>
+      </ul>
+      <h2 id="download">
+        Full data<button
+          class="permalink"
+          type="button"
+          data-section="download"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <a href="world_tile_shares.csv">world_tile_shares.csv</a> (all 26,290
+        tiles, about 1836 KB). Columns: tile number, level (1 = 25 km, 2 = 50
+        km), latitude, longitude, then ESA class counts: tree, shrub, grass,
+        crop, built, bare, ice, water, wetland, mangrove, moss, and the source.
+      </p>
+      <h2 id="polar-table">
+        Polar tiles as a table (1,927)<button
+          class="permalink"
+          type="button"
+          data-section="polar-table"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Columns: tile, latitude, longitude, then ice, bare and water in percent
+        of the tile.
+      </p>
+      <pre
+        style="
+          max-height: 480px;
+          overflow: auto;
+          background: #fffdf8;
+          border: 1px solid #cbd8d1;
+          padding: 10px;
+          font-size: 13px;
+        "
+      >
+tile    lat      lon     ice bare water
+9583    -87.684  -161.053 100   0    0
+9584    -87.684  -142.105 100   0    0
+9585    -87.684  -123.158 100   0    0
+9586    -87.684  -104.211 100   0    0
+9587    -87.684  -85.263  100   0    0
+9588    -87.684  -66.316  100   0    0
+9589    -87.684  -47.368  100   0    0
+9590    -87.684  -28.421  100   0    0
+9591    -87.684  -9.474   100   0    0
+9592    -87.684  9.474    100   0    0
+9593    -87.684  28.421   100   0    0
+9594    -87.684  47.368   100   0    0
+9595    -87.684  66.316   100   0    0
+9596    -87.684  85.263   100   0    0
+9597    -87.684  104.211  100   0    0
+9598    -87.684  123.158  100   0    0
+9599    -87.684  142.105  100   0    0
+9600    -87.684  161.053  100   0    0
+9601    -87.009  -172.500 100   0    0
+9602    -87.009  -157.500 100   0    0
+9603    -87.009  -142.500  99   1    0
+9604    -87.009  -127.500 100   0    0
+9605    -87.009  -112.500 100   0    0
+9606    -87.009  -97.500  100   0    0
+9607    -87.009  -82.500  100   0    0
+9608    -87.009  -67.500  100   0    0
+9609    -87.009  -52.500  100   0    0
+9610    -87.009  -37.500  100   0    0
+9611    -87.009  -22.500  100   0    0
+9612    -87.009  -7.500   100   0    0
+9613    -87.009  7.500    100   0    0
+9614    -87.009  22.500   100   0    0
+9615    -87.009  37.500   100   0    0
+9616    -87.009  52.500   100   0    0
+9617    -87.009  67.500   100   0    0
+9618    -87.009  82.500   100   0    0
+9619    -87.009  97.500   100   0    0
+9620    -87.009  112.500  100   0    0
+9621    -87.009  127.500  100   0    0
+9622    -87.009  142.500  100   0    0
+9623    -87.009  157.500  100   0    0
+9624    -87.009  172.500  100   0    0
+9625    -86.335  -168.000 100   0    0
+9626    -86.335  -156.000  83  17    0
+9627    -86.335  -144.000  96   4    0
+9628    -86.335  -132.000  92   8    0
+9629    -86.335  -120.000 100   0    0
+9630    -86.335  -108.000 100   0    0
+9631    -86.335  -96.000  100   0    0
+9632    -86.335  -84.000  100   0    0
+9633    -86.335  -72.000  100   0    0
+9634    -86.335  -60.000  100   0    0
+9635    -86.335  -48.000  100   0    0
+9636    -86.335  -36.000  100   0    0
+9637    -86.335  -24.000  100   0    0
+9638    -86.335  -12.000  100   0    0
+9639    -86.335  0.000    100   0    0
+9640    -86.335  12.000   100   0    0
+9641    -86.335  24.000   100   0    0
+9642    -86.335  36.000   100   0    0
+9643    -86.335  48.000   100   0    0
+9644    -86.335  60.000   100   0    0
+9645    -86.335  72.000   100   0    0
+9646    -86.335  84.000   100   0    0
+9647    -86.335  96.000   100   0    0
+9648    -86.335  108.000  100   0    0
+9649    -86.335  120.000  100   0    0
+9650    -86.335  132.000  100   0    0
+9651    -86.335  144.000  100   0    0
+9652    -86.335  156.000  100   0    0
+9653    -86.335  168.000  100   0    0
+9654    -85.660  -174.857  92   8    0
+9655    -85.660  -164.571  97   3    0
+9656    -85.660  -154.286  81  19    0
+9657    -85.660  -144.000  95   5    0
+9658    -85.660  -133.714  94   6    0
+9659    -85.660  -123.429  97   3    0
+9660    -85.660  -113.143 100   0    0
+9661    -85.660  -102.857 100   0    0
+9662    -85.660  -92.571  100   0    0
+9663    -85.660  -82.286  100   0    0
+9664    -85.660  -72.000  100   0    0
+9665    -85.660  -61.714  100   0    0
+9666    -85.660  -51.429  100   0    0
+9667    -85.660  -41.143  100   0    0
+9668    -85.660  -30.857  100   0    0
+9669    -85.660  -20.571  100   0    0
+9670    -85.660  -10.286  100   0    0
+9671    -85.660  0.000    100   0    0
+9672    -85.660  10.286   100   0    0
+9673    -85.660  20.571   100   0    0
+9674    -85.660  30.857   100   0    0
+9675    -85.660  41.143   100   0    0
+9676    -85.660  51.429   100   0    0
+9677    -85.660  61.714   100   0    0
+9678    -85.660  72.000   100   0    0
+9679    -85.660  82.286   100   0    0
+9680    -85.660  92.571   100   0    0
+9681    -85.660  102.857  100   0    0
+9682    -85.660  113.143  100   0    0
+9683    -85.660  123.429  100   0    0
+9684    -85.660  133.714  100   0    0
+9685    -85.660  144.000  100   0    0
+9686    -85.660  154.286  100   0    0
+9687    -85.660  164.571   98   2    0
+9688    -85.660  174.857   97   3    0
+9689    -84.986  -171.000  80  20    0
+9690    -84.986  -135.000 100   0    0
+9691    -84.986  -126.000 100   0    0
+9692    -84.986  -117.000  97   3    0
+9693    -84.986  -108.000 100   0    0
+9694    -84.986  -99.000  100   0    0
+9695    -84.986  -90.000   98   2    0
+9696    -84.986  -81.000  100   0    0
+9697    -84.986  -72.000  100   0    0
+9698    -84.986  -63.000   94   6    0
+9699    -84.986  -54.000  100   0    0
+9700    -84.986  -45.000  100   0    0
+9701    -84.986  -36.000  100   0    0
+9702    -84.986  -27.000  100   0    0
+9703    -84.986  -18.000  100   0    0
+9704    -84.986  -9.000   100   0    0
+9705    -84.986  0.000    100   0    0
+9706    -84.986  9.000    100   0    0
+9707    -84.986  18.000   100   0    0
+9708    -84.986  27.000   100   0    0
+9709    -84.986  36.000   100   0    0
+9710    -84.986  45.000   100   0    0
+9711    -84.986  54.000   100   0    0
+9712    -84.986  63.000   100   0    0
+9713    -84.986  72.000   100   0    0
+9714    -84.986  81.000   100   0    0
+9715    -84.986  90.000   100   0    0
+9716    -84.986  99.000   100   0    0
+9717    -84.986  108.000  100   0    0
+9718    -84.986  117.000  100   0    0
+9719    -84.986  126.000  100   0    0
+9720    -84.986  135.000  100   0    0
+9721    -84.986  144.000  100   0    0
+9722    -84.986  153.000  100   0    0
+9723    -84.986  162.000   97   3    0
+9724    -84.986  171.000   83  17    0
+9725    -84.311  -176.087  94   6    0
+9726    -84.311  -144.783 100   0    0
+9727    -84.311  -136.957 100   0    0
+9728    -84.311  -129.130 100   0    0
+9729    -84.311  -121.304 100   0    0
+9730    -84.311  -113.478 100   0    0
+9731    -84.311  -105.652 100   0    0
+9732    -84.311  -97.826  100   0    0
+9733    -84.311  -90.000  100   0    0
+9734    -84.311  -82.174  100   0    0
+9735    -84.311  -74.348  100   0    0
+9736    -84.311  -66.522   97   3    0
+9737    -84.311  -58.696   99   1    0
+9738    -84.311  -50.870  100   0    0
+9739    -84.311  -43.043  100   0    0
+9740    -84.311  -35.217  100   0    0
+9741    -84.311  -27.391  100   0    0
+9742    -84.311  -19.565  100   0    0
+9743    -84.311  -11.739  100   0    0
+9744    -84.311  -3.913   100   0    0
+9745    -84.311  3.913    100   0    0
+9746    -84.311  11.739   100   0    0
+9747    -84.311  19.565   100   0    0
+9748    -84.311  27.391   100   0    0
+9749    -84.311  35.217   100   0    0
+9750    -84.311  43.043   100   0    0
+9751    -84.311  50.870   100   0    0
+9752    -84.311  58.696   100   0    0
+9753    -84.311  66.522   100   0    0
+9754    -84.311  74.348   100   0    0
+9755    -84.311  82.174   100   0    0
+9756    -84.311  90.000   100   0    0
+9757    -84.311  97.826   100   0    0
+9758    -84.311  105.652  100   0    0
+9759    -84.311  113.478  100   0    0
+9760    -84.311  121.304  100   0    0
+9761    -84.311  129.130  100   0    0
+9762    -84.311  136.957  100   0    0
+9763    -84.311  144.783  100   0    0
+9764    -84.311  152.609  100   0    0
+9765    -84.311  160.435   91   9    0
+9766    -84.311  168.261   89  11    0
+9767    -84.311  176.087   97   3    0
+9768    -83.637  -151.765 100   0    0
+9769    -83.637  -144.706 100   0    0
+9770    -83.637  -137.647 100   0    0
+9771    -83.637  -130.588 100   0    0
+9772    -83.637  -123.529 100   0    0
+9773    -83.637  -116.471 100   0    0
+9774    -83.637  -109.412 100   0    0
+9775    -83.637  -102.353 100   0    0
+9776    -83.637  -95.294  100   0    0
+9777    -83.637  -88.235  100   0    0
+9778    -83.637  -81.176  100   0    0
+9779    -83.637  -74.118  100   0    0
+9780    -83.637  -67.059  100   0    0
+9781    -83.637  -60.000   99   1    0
+9782    -83.637  -52.941   98   2    0
+9783    -83.637  -45.882  100   0    0
+9784    -83.637  -38.824  100   0    0
+9785    -83.637  -31.765  100   0    0
+9786    -83.637  -24.706  100   0    0
+9787    -83.637  -17.647  100   0    0
+9788    -83.637  -10.588  100   0    0
+9789    -83.637  -3.529   100   0    0
+9790    -83.637  3.529    100   0    0
+9791    -83.637  10.588   100   0    0
+9792    -83.637  17.647   100   0    0
+9793    -83.637  24.706   100   0    0
+9794    -83.637  31.765   100   0    0
+9795    -83.637  38.824   100   0    0
+9796    -83.637  45.882   100   0    0
+9797    -83.637  52.941   100   0    0
+9798    -83.637  60.000   100   0    0
+9799    -83.637  67.059   100   0    0
+9800    -83.637  74.118   100   0    0
+9801    -83.637  81.176   100   0    0
+9802    -83.637  88.235   100   0    0
+9803    -83.637  95.294   100   0    0
+9804    -83.637  102.353  100   0    0
+9805    -83.637  109.412  100   0    0
+9806    -83.637  116.471  100   0    0
+9807    -83.637  123.529  100   0    0
+9808    -83.637  130.588  100   0    0
+9809    -83.637  137.647  100   0    0
+9810    -83.637  144.706  100   0    0
+9811    -83.637  151.765  100   0    0
+9812    -83.637  158.824   92   8    0
+9813    -83.637  165.882   94   6    0
+9814    -82.962  -151.579 100   0    0
+9815    -82.962  -145.263 100   0    0
+9816    -82.962  -138.947 100   0    0
+9817    -82.962  -132.632 100   0    0
+9818    -82.962  -126.316 100   0    0
+9819    -82.962  -120.000 100   0    0
+9820    -82.962  -113.684 100   0    0
+9821    -82.962  -107.368 100   0    0
+9822    -82.962  -101.053 100   0    0
+9823    -82.962  -94.737  100   0    0
+9824    -82.962  -88.421  100   0    0
+9825    -82.962  -82.105  100   0    0
+9826    -82.962  -75.789  100   0    0
+9827    -82.962  -69.474  100   0    0
+9828    -82.962  -63.158  100   0    0
+9829    -82.962  -56.842   99   1    0
+9830    -82.962  -50.526   98   2    0
+9831    -82.962  -44.211  100   0    0
+9832    -82.962  -37.895  100   0    0
+9833    -82.962  -31.579  100   0    0
+9834    -82.962  -25.263  100   0    0
+9835    -82.962  -18.947  100   0    0
+9836    -82.962  -12.632  100   0    0
+9837    -82.962  -6.316   100   0    0
+9838    -82.962  0.000    100   0    0
+9839    -82.962  6.316    100   0    0
+9840    -82.962  12.632   100   0    0
+9841    -82.962  18.947   100   0    0
+9842    -82.962  25.263   100   0    0
+9843    -82.962  31.579   100   0    0
+9844    -82.962  37.895   100   0    0
+9845    -82.962  44.211   100   0    0
+9846    -82.962  50.526   100   0    0
+9847    -82.962  56.842   100   0    0
+9848    -82.962  63.158   100   0    0
+9849    -82.962  69.474   100   0    0
+9850    -82.962  75.789   100   0    0
+9851    -82.962  82.105   100   0    0
+9852    -82.962  88.421   100   0    0
+9853    -82.962  94.737   100   0    0
+9854    -82.962  101.053  100   0    0
+9855    -82.962  107.368  100   0    0
+9856    -82.962  113.684  100   0    0
+9857    -82.962  120.000  100   0    0
+9858    -82.962  126.316  100   0    0
+9859    -82.962  132.632  100   0    0
+9860    -82.962  138.947  100   0    0
+9861    -82.962  145.263  100   0    0
+9862    -82.962  151.579  100   0    0
+9863    -82.962  157.895   86  14    0
+9864    -82.962  164.211   85  15    0
+9865    -82.288  -150.968 100   0    0
+9866    -82.288  -145.161 100   0    0
+9867    -82.288  -139.355 100   0    0
+9868    -82.288  -133.548 100   0    0
+9869    -82.288  -127.742 100   0    0
+9870    -82.288  -121.935 100   0    0
+9871    -82.288  -116.129 100   0    0
+9872    -82.288  -110.323 100   0    0
+9873    -82.288  -104.516 100   0    0
+9874    -82.288  -98.710  100   0    0
+9875    -82.288  -92.903  100   0    0
+9876    -82.288  -87.097  100   0    0
+9877    -82.288  -81.290  100   0    0
+9878    -82.288  -75.484  100   0    0
+9879    -82.288  -69.677  100   0    0
+9880    -82.288  -63.871  100   0    0
+9881    -82.288  -52.258   97   3    0
+9882    -82.288  -46.452  100   0    0
+9883    -82.288  -40.645  100   0    0
+9884    -82.288  -34.839  100   0    0
+9885    -82.288  -29.032  100   0    0
+9886    -82.288  -23.226  100   0    0
+9887    -82.288  -17.419  100   0    0
+9888    -82.288  -11.613  100   0    0
+9889    -82.288  -5.806   100   0    0
+9890    -82.288  0.000    100   0    0
+9891    -82.288  5.806    100   0    0
+9892    -82.288  11.613   100   0    0
+9893    -82.288  17.419   100   0    0
+9894    -82.288  23.226   100   0    0
+9895    -82.288  29.032   100   0    0
+9896    -82.288  34.839   100   0    0
+9897    -82.288  40.645   100   0    0
+9898    -82.288  46.452   100   0    0
+9899    -82.288  52.258   100   0    0
+9900    -82.288  58.065   100   0    0
+9901    -82.288  63.871   100   0    0
+9902    -82.288  69.677   100   0    0
+9903    -82.288  75.484   100   0    0
+9904    -82.288  81.290   100   0    0
+9905    -82.288  87.097   100   0    0
+9906    -82.288  92.903   100   0    0
+9907    -82.288  98.710   100   0    0
+9908    -82.288  104.516  100   0    0
+9909    -82.288  110.323  100   0    0
+9910    -82.288  116.129  100   0    0
+9911    -82.288  121.935  100   0    0
+9912    -82.288  127.742  100   0    0
+9913    -82.288  133.548  100   0    0
+9914    -82.288  139.355  100   0    0
+9915    -82.288  145.161  100   0    0
+9916    -82.288  150.968  100   0    0
+9917    -82.288  156.774   95   5    0
+9918    -82.288  162.581   94   6    0
+9919    -81.613  -150.448 100   0    0
+9920    -81.613  -145.075 100   0    0
+9921    -81.613  -139.701 100   0    0
+9922    -81.613  -134.328 100   0    0
+9923    -81.613  -128.955 100   0    0
+9924    -81.613  -123.582 100   0    0
+9925    -81.613  -118.209 100   0    0
+9926    -81.613  -112.836 100   0    0
+9927    -81.613  -107.463 100   0    0
+9928    -81.613  -102.090 100   0    0
+9929    -81.613  -96.716  100   0    0
+9930    -81.613  -91.343  100   0    0
+9931    -81.613  -85.970  100   0    0
+9932    -81.613  -80.597  100   0    0
+9933    -81.613  -75.224  100   0    0
+9934    -81.613  -69.851  100   0    0
+9935    -81.613  -64.478  100   0    0
+9936    -81.613  -59.104  100   0    0
+9937    -81.613  -37.612  100   0    0
+9938    -81.613  -32.239  100   0    0
+9939    -81.613  -26.866  100   0    0
+9940    -81.613  -21.493  100   0    0
+9941    -81.613  -16.119  100   0    0
+9942    -81.613  -10.746  100   0    0
+9943    -81.613  -5.373   100   0    0
+9944    -81.613  0.000    100   0    0
+9945    -81.613  5.373    100   0    0
+9946    -81.613  10.746   100   0    0
+9947    -81.613  16.119   100   0    0
+9948    -81.613  21.493   100   0    0
+9949    -81.613  26.866   100   0    0
+9950    -81.613  32.239   100   0    0
+9951    -81.613  37.612   100   0    0
+9952    -81.613  42.985   100   0    0
+9953    -81.613  48.358   100   0    0
+9954    -81.613  53.731   100   0    0
+9955    -81.613  59.104   100   0    0
+9956    -81.613  64.478   100   0    0
+9957    -81.613  69.851   100   0    0
+9958    -81.613  75.224   100   0    0
+9959    -81.613  80.597   100   0    0
+9960    -81.613  85.970   100   0    0
+9961    -81.613  91.343   100   0    0
+9962    -81.613  96.716   100   0    0
+9963    -81.613  102.090  100   0    0
+9964    -81.613  107.463  100   0    0
+9965    -81.613  112.836  100   0    0
+9966    -81.613  118.209  100   0    0
+9967    -81.613  123.582  100   0    0
+9968    -81.613  128.955  100   0    0
+9969    -81.613  134.328  100   0    0
+9970    -81.613  139.701  100   0    0
+9971    -81.613  145.075  100   0    0
+9972    -81.613  150.448  100   0    0
+9973    -81.613  155.821   99   1    0
+9974    -81.613  161.194   95   5    0
+9975    -80.939  -145.479 100   0    0
+9976    -80.939  -140.548 100   0    0
+9977    -80.939  -135.616 100   0    0
+9978    -80.939  -130.685 100   0    0
+9979    -80.939  -125.753 100   0    0
+9980    -80.939  -120.822 100   0    0
+9981    -80.939  -115.890 100   0    0
+9982    -80.939  -110.959 100   0    0
+9983    -80.939  -106.027 100   0    0
+9984    -80.939  -101.096 100   0    0
+9985    -80.939  -96.164  100   0    0
+9986    -80.939  -91.233  100   0    0
+9987    -80.939  -86.301  100   0    0
+9988    -80.939  -81.370  100   0    0
+9989    -80.939  -76.438  100   0    0
+9990    -80.939  -71.507  100   0    0
+9991    -80.939  -66.575  100   0    0
+9992    -80.939  -61.644  100   0    0
+9993    -80.939  -51.781  100   0    0
+9994    -80.939  -32.055  100   0    0
+9995    -80.939  -27.123   98   2    0
+9996    -80.939  -22.192   98   2    0
+9997    -80.939  -17.260  100   0    0
+9998    -80.939  -12.329  100   0    0
+9999    -80.939  -7.397   100   0    0
+10000   -80.939  -2.466   100   0    0
+10001   -80.939  2.466    100   0    0
+10002   -80.939  7.397    100   0    0
+10003   -80.939  12.329   100   0    0
+10004   -80.939  17.260   100   0    0
+10005   -80.939  22.192   100   0    0
+10006   -80.939  27.123   100   0    0
+10007   -80.939  32.055   100   0    0
+10008   -80.939  36.986   100   0    0
+10009   -80.939  41.918   100   0    0
+10010   -80.939  46.849   100   0    0
+10011   -80.939  51.781   100   0    0
+10012   -80.939  56.712   100   0    0
+10013   -80.939  61.644   100   0    0
+10014   -80.939  66.575   100   0    0
+10015   -80.939  71.507   100   0    0
+10016   -80.939  76.438   100   0    0
+10017   -80.939  81.370   100   0    0
+10018   -80.939  86.301   100   0    0
+10019   -80.939  91.233   100   0    0
+10020   -80.939  96.164   100   0    0
+10021   -80.939  101.096  100   0    0
+10022   -80.939  106.027  100   0    0
+10023   -80.939  110.959  100   0    0
+10024   -80.939  115.890  100   0    0
+10025   -80.939  120.822  100   0    0
+10026   -80.939  125.753  100   0    0
+10027   -80.939  130.685  100   0    0
+10028   -80.939  135.616  100   0    0
+10029   -80.939  140.548  100   0    0
+10030   -80.939  145.479  100   0    0
+10031   -80.939  150.411  100   0    0
+10032   -80.939  155.342   98   2    0
+10033   -80.264  -145.385 100   0    0
+10034   -80.264  -140.769 100   0    0
+10035   -80.264  -136.154 100   0    0
+10036   -80.264  -131.538 100   0    0
+10037   -80.264  -126.923 100   0    0
+10038   -80.264  -122.308 100   0    0
+10039   -80.264  -117.692 100   0    0
+10040   -80.264  -113.077 100   0    0
+10041   -80.264  -108.462 100   0    0
+10042   -80.264  -103.846 100   0    0
+10043   -80.264  -99.231  100   0    0
+10044   -80.264  -94.615  100   0    0
+10045   -80.264  -90.000  100   0    0
+10046   -80.264  -85.385  100   0    0
+10047   -80.264  -80.769   97   3    0
+10048   -80.264  -76.154  100   0    0
+10049   -80.264  -71.538  100   0    0
+10050   -80.264  -66.923  100   0    0
+10051   -80.264  -62.308  100   0    0
+10052   -80.264  -53.077  100   0    0
+10053   -80.264  -48.462  100   0    0
+10054   -80.264  -25.385   98   2    0
+10055   -80.264  -20.769   99   1    0
+10056   -80.264  -16.154  100   0    0
+10057   -80.264  -11.538  100   0    0
+10058   -80.264  -6.923   100   0    0
+10059   -80.264  -2.308   100   0    0
+10060   -80.264  2.308    100   0    0
+10061   -80.264  6.923    100   0    0
+10062   -80.264  11.538   100   0    0
+10063   -80.264  16.154   100   0    0
+10064   -80.264  20.769   100   0    0
+10065   -80.264  25.385   100   0    0
+10066   -80.264  30.000   100   0    0
+10067   -80.264  34.615   100   0    0
+10068   -80.264  39.231   100   0    0
+10069   -80.264  43.846   100   0    0
+10070   -80.264  48.462   100   0    0
+10071   -80.264  53.077   100   0    0
+10072   -80.264  57.692   100   0    0
+10073   -80.264  62.308   100   0    0
+10074   -80.264  66.923   100   0    0
+10075   -80.264  71.538   100   0    0
+10076   -80.264  76.154   100   0    0
+10077   -80.264  80.769   100   0    0
+10078   -80.264  85.385   100   0    0
+10079   -80.264  90.000   100   0    0
+10080   -80.264  94.615   100   0    0
+10081   -80.264  99.231   100   0    0
+10082   -80.264  103.846  100   0    0
+10083   -80.264  108.462  100   0    0
+10084   -80.264  113.077  100   0    0
+10085   -80.264  117.692  100   0    0
+10086   -80.264  122.308  100   0    0
+10087   -80.264  126.923  100   0    0
+10088   -80.264  131.538  100   0    0
+10089   -80.264  136.154  100   0    0
+10090   -80.264  140.769  100   0    0
+10091   -80.264  145.385  100   0    0
+10092   -80.264  150.000  100   0    0
+10093   -80.264  154.615   91   9    0
+10094   -80.264  159.231   93   7    0
+10095   -79.590  -145.714 100   0    0
+10096   -79.590  -141.429 100   0    0
+10097   -79.590  -137.143 100   0    0
+10098   -79.590  -132.857 100   0    0
+10099   -79.590  -128.571 100   0    0
+10100   -79.590  -124.286 100   0    0
+10101   -79.590  -120.000 100   0    0
+10102   -79.590  -115.714 100   0    0
+10103   -79.590  -111.429 100   0    0
+10104   -79.590  -107.143 100   0    0
+10105   -79.590  -102.857 100   0    0
+10106   -79.590  -98.571  100   0    0
+10107   -79.590  -94.286  100   0    0
+10108   -79.590  -90.000  100   0    0
+10109   -79.590  -85.714   94   6    0
+10110   -79.590  -81.429   93   7    0
+10111   -79.590  -77.143  100   0    0
+10112   -79.590  -72.857  100   0    0
+10113   -79.590  -68.571  100   0    0
+10114   -79.590  -64.286  100   0    0
+10115   -79.590  -60.000  100   0    0
+10116   -79.590  -47.143  100   0    0
+10117   -79.590  -25.714  100   0    0
+10118   -79.590  -21.429  100   0    0
+10119   -79.590  -17.143  100   0    0
+10120   -79.590  -12.857  100   0    0
+10121   -79.590  -8.571   100   0    0
+10122   -79.590  -4.286   100   0    0
+10123   -79.590  0.000    100   0    0
+10124   -79.590  4.286    100   0    0
+10125   -79.590  8.571    100   0    0
+10126   -79.590  12.857   100   0    0
+10127   -79.590  17.143   100   0    0
+10128   -79.590  21.429   100   0    0
+10129   -79.590  25.714   100   0    0
+10130   -79.590  30.000   100   0    0
+10131   -79.590  34.286   100   0    0
+10132   -79.590  38.571   100   0    0
+10133   -79.590  42.857   100   0    0
+10134   -79.590  47.143   100   0    0
+10135   -79.590  51.429   100   0    0
+10136   -79.590  55.714   100   0    0
+10137   -79.590  60.000   100   0    0
+10138   -79.590  64.286   100   0    0
+10139   -79.590  68.571   100   0    0
+10140   -79.590  72.857   100   0    0
+10141   -79.590  77.143   100   0    0
+10142   -79.590  81.429   100   0    0
+10143   -79.590  85.714   100   0    0
+10144   -79.590  90.000   100   0    0
+10145   -79.590  94.286   100   0    0
+10146   -79.590  98.571   100   0    0
+10147   -79.590  102.857  100   0    0
+10148   -79.590  107.143  100   0    0
+10149   -79.590  111.429  100   0    0
+10150   -79.590  115.714  100   0    0
+10151   -79.590  120.000  100   0    0
+10152   -79.590  124.286  100   0    0
+10153   -79.590  128.571  100   0    0
+10154   -79.590  132.857  100   0    0
+10155   -79.590  137.143  100   0    0
+10156   -79.590  141.429  100   0    0
+10157   -79.590  145.714  100   0    0
+10158   -79.590  150.000  100   0    0
+10159   -79.590  154.286   96   4    0
+10160   -79.590  158.571   85  15    0
+10161   -78.915  -161.798  98   0    2
+10162   -78.915  -153.708 100   0    0
+10163   -78.915  -149.663 100   0    0
+10164   -78.915  -145.618 100   0    0
+10165   -78.915  -141.573 100   0    0
+10166   -78.915  -137.528 100   0    0
+10167   -78.915  -133.483 100   0    0
+10168   -78.915  -129.438 100   0    0
+10169   -78.915  -125.393 100   0    0
+10170   -78.915  -121.348 100   0    0
+10171   -78.915  -117.303 100   0    0
+10172   -78.915  -113.258 100   0    0
+10173   -78.915  -109.213 100   0    0
+10174   -78.915  -105.169 100   0    0
+10175   -78.915  -101.124 100   0    0
+10176   -78.915  -97.079  100   0    0
+10177   -78.915  -93.034  100   0    0
+10178   -78.915  -88.989  100   0    0
+10179   -78.915  -84.944   90  10    0
+10180   -78.915  -80.899  100   0    0
+10181   -78.915  -76.854  100   0    0
+10182   -78.915  -72.809  100   0    0
+10183   -78.915  -68.764  100   0    0
+10184   -78.915  -64.719  100   0    0
+10185   -78.915  -60.674  100   0    0
+10186   -78.915  -48.539  100   0    0
+10187   -78.915  -44.494  100   0    0
+10188   -78.915  -32.360  100   0    0
+10189   -78.915  -28.315   99   1    0
+10190   -78.915  -24.270  100   0    0
+10191   -78.915  -20.225  100   0    0
+10192   -78.915  -16.180  100   0    0
+10193   -78.915  -12.135  100   0    0
+10194   -78.915  -8.090   100   0    0
+10195   -78.915  -4.045   100   0    0
+10196   -78.915  0.000    100   0    0
+10197   -78.915  4.045    100   0    0
+10198   -78.915  8.090    100   0    0
+10199   -78.915  12.135   100   0    0
+10200   -78.915  16.180   100   0    0
+10201   -78.915  20.225   100   0    0
+10202   -78.915  24.270   100   0    0
+10203   -78.915  28.315   100   0    0
+10204   -78.915  32.360   100   0    0
+10205   -78.915  36.404   100   0    0
+10206   -78.915  40.449   100   0    0
+10207   -78.915  44.494   100   0    0
+10208   -78.915  48.539   100   0    0
+10209   -78.915  52.584   100   0    0
+10210   -78.915  56.629   100   0    0
+10211   -78.915  60.674   100   0    0
+10212   -78.915  64.719   100   0    0
+10213   -78.915  68.764   100   0    0
+10214   -78.915  72.809   100   0    0
+10215   -78.915  76.854   100   0    0
+10216   -78.915  80.899   100   0    0
+10217   -78.915  84.944   100   0    0
+10218   -78.915  88.989   100   0    0
+10219   -78.915  93.034   100   0    0
+10220   -78.915  97.079   100   0    0
+10221   -78.915  101.124  100   0    0
+10222   -78.915  105.169  100   0    0
+10223   -78.915  109.213  100   0    0
+10224   -78.915  113.258  100   0    0
+10225   -78.915  117.303  100   0    0
+10226   -78.915  121.348  100   0    0
+10227   -78.915  125.393  100   0    0
+10228   -78.915  129.438  100   0    0
+10229   -78.915  133.483  100   0    0
+10230   -78.915  137.528  100   0    0
+10231   -78.915  141.573  100   0    0
+10232   -78.915  145.618  100   0    0
+10233   -78.915  149.663  100   0    0
+10234   -78.915  153.708  100   0    0
+10235   -78.915  157.753   97   3    0
+10236   -78.915  161.798   97   3    0
+10237   -78.241  -157.021 100   0    0
+10238   -78.241  -153.191 100   0    0
+10239   -78.241  -149.362 100   0    0
+10240   -78.241  -145.532 100   0    0
+10241   -78.241  -141.702 100   0    0
+10242   -78.241  -137.872 100   0    0
+10243   -78.241  -134.043 100   0    0
+10244   -78.241  -130.213 100   0    0
+10245   -78.241  -126.383 100   0    0
+10246   -78.241  -122.553 100   0    0
+10247   -78.241  -118.723 100   0    0
+10248   -78.241  -114.894 100   0    0
+10249   -78.241  -111.064 100   0    0
+10250   -78.241  -107.234 100   0    0
+10251   -78.241  -103.404 100   0    0
+10252   -78.241  -99.574  100   0    0
+10253   -78.241  -95.745  100   0    0
+10254   -78.241  -91.915  100   0    0
+10255   -78.241  -88.085   98   2    0
+10256   -78.241  -84.255   89  11    0
+10257   -78.241  -80.426  100   0    0
+10258   -78.241  -76.596  100   0    0
+10259   -78.241  -72.766  100   0    0
+10260   -78.241  -68.936  100   0    0
+10261   -78.241  -65.106  100   0    0
+10262   -78.241  -61.277  100   0    0
+10263   -78.241  -45.957   95   0    5
+10264   -78.241  -34.468   92   0    8
+10265   -78.241  -30.638  100   0    0
+10266   -78.241  -26.809  100   0    0
+10267   -78.241  -22.979  100   0    0
+10268   -78.241  -19.149  100   0    0
+10269   -78.241  -15.319  100   0    0
+10270   -78.241  -11.489  100   0    0
+10271   -78.241  -7.660   100   0    0
+10272   -78.241  -3.830   100   0    0
+10273   -78.241  0.000    100   0    0
+10274   -78.241  3.830    100   0    0
+10275   -78.241  7.660    100   0    0
+10276   -78.241  11.489   100   0    0
+10277   -78.241  15.319   100   0    0
+10278   -78.241  19.149   100   0    0
+10279   -78.241  22.979   100   0    0
+10280   -78.241  26.809   100   0    0
+10281   -78.241  30.638   100   0    0
+10282   -78.241  34.468   100   0    0
+10283   -78.241  38.298   100   0    0
+10284   -78.241  42.128   100   0    0
+10285   -78.241  45.957   100   0    0
+10286   -78.241  49.787   100   0    0
+10287   -78.241  53.617   100   0    0
+10288   -78.241  57.447   100   0    0
+10289   -78.241  61.277   100   0    0
+10290   -78.241  65.106   100   0    0
+10291   -78.241  68.936   100   0    0
+10292   -78.241  72.766   100   0    0
+10293   -78.241  76.596   100   0    0
+10294   -78.241  80.426   100   0    0
+10295   -78.241  84.255   100   0    0
+10296   -78.241  88.085   100   0    0
+10297   -78.241  91.915   100   0    0
+10298   -78.241  95.745   100   0    0
+10299   -78.241  99.574   100   0    0
+10300   -78.241  103.404  100   0    0
+10301   -78.241  107.234  100   0    0
+10302   -78.241  111.064  100   0    0
+10303   -78.241  114.894  100   0    0
+10304   -78.241  118.723  100   0    0
+10305   -78.241  122.553  100   0    0
+10306   -78.241  126.383  100   0    0
+10307   -78.241  130.213  100   0    0
+10308   -78.241  134.043  100   0    0
+10309   -78.241  137.872  100   0    0
+10310   -78.241  141.702  100   0    0
+10311   -78.241  145.532  100   0    0
+10312   -78.241  149.362  100   0    0
+10313   -78.241  153.191  100   0    0
+10314   -78.241  157.021   98   2    0
+10315   -78.241  160.851   90  10    0
+10316   -78.241  164.681   68  28    3
+10317   -77.566  -156.600  97   0    3
+10318   -77.566  -153.000  96   0    4
+10319   -77.566  -149.400 100   0    0
+10320   -77.566  -145.800 100   0    0
+10321   -77.566  -142.200 100   0    0
+10322   -77.566  -138.600 100   0    0
+10323   -77.566  -135.000 100   0    0
+10324   -77.566  -131.400 100   0    0
+10325   -77.566  -127.800 100   0    0
+10326   -77.566  -124.200 100   0    0
+10327   -77.566  -120.600 100   0    0
+10328   -77.566  -117.000 100   0    0
+10329   -77.566  -113.400 100   0    0
+10330   -77.566  -109.800 100   0    0
+10331   -77.566  -106.200 100   0    0
+10332   -77.566  -102.600 100   0    0
+10333   -77.566  -99.000  100   0    0
+10334   -77.566  -95.400  100   0    0
+10335   -77.566  -91.800  100   0    0
+10336   -77.566  -88.200   98   2    0
+10337   -77.566  -84.600   96   4    0
+10338   -77.566  -81.000  100   0    0
+10339   -77.566  -77.400  100   0    0
+10340   -77.566  -73.800  100   0    0
+10341   -77.566  -70.200  100   0    0
+10342   -77.566  -66.600  100   0    0
+10343   -77.566  -63.000  100   0    0
+10344   -77.566  -59.400  100   0    0
+10345   -77.566  -30.600  100   0    0
+10346   -77.566  -27.000  100   0    0
+10347   -77.566  -23.400  100   0    0
+10348   -77.566  -19.800  100   0    0
+10349   -77.566  -16.200  100   0    0
+10350   -77.566  -12.600  100   0    0
+10351   -77.566  -9.000   100   0    0
+10352   -77.566  -5.400   100   0    0
+10353   -77.566  -1.800   100   0    0
+10354   -77.566  1.800    100   0    0
+10355   -77.566  5.400    100   0    0
+10356   -77.566  9.000    100   0    0
+10357   -77.566  12.600   100   0    0
+10358   -77.566  16.200   100   0    0
+10359   -77.566  19.800   100   0    0
+10360   -77.566  23.400   100   0    0
+10361   -77.566  27.000   100   0    0
+10362   -77.566  30.600   100   0    0
+10363   -77.566  34.200   100   0    0
+10364   -77.566  37.800   100   0    0
+10365   -77.566  41.400   100   0    0
+10366   -77.566  45.000   100   0    0
+10367   -77.566  48.600   100   0    0
+10368   -77.566  52.200   100   0    0
+10369   -77.566  55.800   100   0    0
+10370   -77.566  59.400   100   0    0
+10371   -77.566  63.000   100   0    0
+10372   -77.566  66.600   100   0    0
+10373   -77.566  70.200   100   0    0
+10374   -77.566  73.800   100   0    0
+10375   -77.566  77.400   100   0    0
+10376   -77.566  81.000   100   0    0
+10377   -77.566  84.600   100   0    0
+10378   -77.566  88.200   100   0    0
+10379   -77.566  91.800   100   0    0
+10380   -77.566  95.400   100   0    0
+10381   -77.566  99.000   100   0    0
+10382   -77.566  102.600  100   0    0
+10383   -77.566  106.200  100   0    0
+10384   -77.566  109.800  100   0    0
+10385   -77.566  113.400  100   0    0
+10386   -77.566  117.000  100   0    0
+10387   -77.566  120.600  100   0    0
+10388   -77.566  124.200  100   0    0
+10389   -77.566  127.800  100   0    0
+10390   -77.566  131.400  100   0    0
+10391   -77.566  135.000  100   0    0
+10392   -77.566  138.600  100   0    0
+10393   -77.566  142.200  100   0    0
+10394   -77.566  145.800  100   0    0
+10395   -77.566  149.400  100   0    0
+10396   -77.566  153.000  100   0    0
+10397   -77.566  156.600  100   0    0
+10398   -77.566  160.200   66  34    0
+10399   -77.566  163.800   30  23   46
+10400   -76.892  -145.714  96   4    0
+10401   -76.892  -142.286  99   1    0
+10402   -76.892  -138.857 100   0    0
+10403   -76.892  -135.429 100   0    0
+10404   -76.892  -132.000 100   0    0
+10405   -76.892  -128.571  99   1    0
+10406   -76.892  -125.143  99   1    0
+10407   -76.892  -121.714 100   0    0
+10408   -76.892  -118.286 100   0    0
+10409   -76.892  -114.857 100   0    0
+10410   -76.892  -111.429 100   0    0
+10411   -76.892  -108.000 100   0    0
+10412   -76.892  -104.571 100   0    0
+10413   -76.892  -101.143 100   0    0
+10414   -76.892  -97.714  100   0    0
+10415   -76.892  -94.286  100   0    0
+10416   -76.892  -90.857  100   0    0
+10417   -76.892  -87.429  100   0    0
+10418   -76.892  -84.000  100   0    0
+10419   -76.892  -80.571  100   0    0
+10420   -76.892  -77.143  100   0    0
+10421   -76.892  -73.714  100   0    0
+10422   -76.892  -70.286  100   0    0
+10423   -76.892  -66.857  100   0    0
+10424   -76.892  -63.429  100   0    0
+10425   -76.892  -60.000  100   0    0
+10426   -76.892  -29.143   92   0    8
+10427   -76.892  -25.714  100   0    0
+10428   -76.892  -22.286  100   0    0
+10429   -76.892  -18.857  100   0    0
+10430   -76.892  -15.429  100   0    0
+10431   -76.892  -12.000  100   0    0
+10432   -76.892  -8.571   100   0    0
+10433   -76.892  -5.143   100   0    0
+10434   -76.892  -1.714   100   0    0
+10435   -76.892  1.714    100   0    0
+10436   -76.892  5.143    100   0    0
+10437   -76.892  8.571    100   0    0
+10438   -76.892  12.000   100   0    0
+10439   -76.892  15.429   100   0    0
+10440   -76.892  18.857   100   0    0
+10441   -76.892  22.286   100   0    0
+10442   -76.892  25.714   100   0    0
+10443   -76.892  29.143   100   0    0
+10444   -76.892  32.571   100   0    0
+10445   -76.892  36.000   100   0    0
+10446   -76.892  39.429   100   0    0
+10447   -76.892  42.857   100   0    0
+10448   -76.892  46.286   100   0    0
+10449   -76.892  49.714   100   0    0
+10450   -76.892  53.143   100   0    0
+10451   -76.892  56.571   100   0    0
+10452   -76.892  60.000   100   0    0
+10453   -76.892  63.429   100   0    0
+10454   -76.892  66.857   100   0    0
+10455   -76.892  70.286   100   0    0
+10456   -76.892  73.714   100   0    0
+10457   -76.892  77.143   100   0    0
+10458   -76.892  80.571   100   0    0
+10459   -76.892  84.000   100   0    0
+10460   -76.892  87.429   100   0    0
+10461   -76.892  90.857   100   0    0
+10462   -76.892  94.286   100   0    0
+10463   -76.892  97.714   100   0    0
+10464   -76.892  101.143  100   0    0
+10465   -76.892  104.571  100   0    0
+10466   -76.892  108.000  100   0    0
+10467   -76.892  111.429  100   0    0
+10468   -76.892  114.857  100   0    0
+10469   -76.892  118.286  100   0    0
+10470   -76.892  121.714  100   0    0
+10471   -76.892  125.143  100   0    0
+10472   -76.892  128.571  100   0    0
+10473   -76.892  132.000  100   0    0
+10474   -76.892  135.429  100   0    0
+10475   -76.892  138.857  100   0    0
+10476   -76.892  142.286  100   0    0
+10477   -76.892  145.714  100   0    0
+10478   -76.892  149.143  100   0    0
+10479   -76.892  152.571  100   0    0
+10480   -76.892  156.000  100   0    0
+10481   -76.892  159.429   87  13    0
+10482   -76.892  162.857   40  11   49
+10483   -76.217  -145.636  97   3    0
+10484   -76.217  -142.364 100   0    0
+10485   -76.217  -139.091 100   0    0
+10486   -76.217  -135.818 100   0    0
+10487   -76.217  -132.545 100   0    0
+10488   -76.217  -129.273 100   0    0
+10489   -76.217  -126.000 100   0    0
+10490   -76.217  -122.727 100   0    0
+10491   -76.217  -119.455 100   0    0
+10492   -76.217  -116.182 100   0    0
+10493   -76.217  -112.909 100   0    0
+10494   -76.217  -109.636 100   0    0
+10495   -76.217  -106.364 100   0    0
+10496   -76.217  -103.091 100   0    0
+10497   -76.217  -99.818  100   0    0
+10498   -76.217  -96.545  100   0    0
+10499   -76.217  -93.273  100   0    0
+10500   -76.217  -90.000  100   0    0
+10501   -76.217  -86.727  100   0    0
+10502   -76.217  -83.455  100   0    0
+10503   -76.217  -80.182  100   0    0
+10504   -76.217  -76.909  100   0    0
+10505   -76.217  -73.636  100   0    0
+10506   -76.217  -70.364   99   1    0
+10507   -76.217  -67.091  100   0    0
+10508   -76.217  -63.818  100   0    0
+10509   -76.217  -60.545  100   0    0
+10510   -76.217  -21.273  100   0    0
+10511   -76.217  -18.000  100   0    0
+10512   -76.217  -14.727  100   0    0
+10513   -76.217  -11.455  100   0    0
+10514   -76.217  -8.182   100   0    0
+10515   -76.217  -4.909   100   0    0
+10516   -76.217  -1.636   100   0    0
+10517   -76.217  1.636    100   0    0
+10518   -76.217  4.909    100   0    0
+10519   -76.217  8.182    100   0    0
+10520   -76.217  11.455   100   0    0
+10521   -76.217  14.727   100   0    0
+10522   -76.217  18.000   100   0    0
+10523   -76.217  21.273   100   0    0
+10524   -76.217  24.545   100   0    0
+10525   -76.217  27.818   100   0    0
+10526   -76.217  31.091   100   0    0
+10527   -76.217  34.364   100   0    0
+10528   -76.217  37.636   100   0    0
+10529   -76.217  40.909   100   0    0
+10530   -76.217  44.182   100   0    0
+10531   -76.217  47.455   100   0    0
+10532   -76.217  50.727   100   0    0
+10533   -76.217  54.000   100   0    0
+10534   -76.217  57.273   100   0    0
+10535   -76.217  60.545   100   0    0
+10536   -76.217  63.818   100   0    0
+10537   -76.217  67.091   100   0    0
+10538   -76.217  70.364   100   0    0
+10539   -76.217  73.636   100   0    0
+10540   -76.217  76.909   100   0    0
+10541   -76.217  80.182   100   0    0
+10542   -76.217  83.455   100   0    0
+10543   -76.217  86.727   100   0    0
+10544   -76.217  90.000   100   0    0
+10545   -76.217  93.273   100   0    0
+10546   -76.217  96.545   100   0    0
+10547   -76.217  99.818   100   0    0
+10548   -76.217  103.091  100   0    0
+10549   -76.217  106.364  100   0    0
+10550   -76.217  109.636  100   0    0
+10551   -76.217  112.909  100   0    0
+10552   -76.217  116.182  100   0    0
+10553   -76.217  119.455  100   0    0
+10554   -76.217  122.727  100   0    0
+10555   -76.217  126.000  100   0    0
+10556   -76.217  129.273  100   0    0
+10557   -76.217  132.545  100   0    0
+10558   -76.217  135.818  100   0    0
+10559   -76.217  139.091  100   0    0
+10560   -76.217  142.364  100   0    0
+10561   -76.217  145.636  100   0    0
+10562   -76.217  148.909  100   0    0
+10563   -76.217  152.182  100   0    0
+10564   -76.217  155.455  100   0    0
+10565   -76.217  158.727   98   2    0
+10566   -76.217  162.000   69   5   26
+10567   -75.543  -145.565  59   0   41
+10568   -75.543  -142.435  66   0   33
+10569   -75.543  -139.304  90   0    9
+10570   -75.543  -136.174 100   0    0
+10571   -75.543  -133.043 100   0    0
+10572   -75.543  -129.913 100   0    0
+10573   -75.543  -126.783 100   0    0
+10574   -75.543  -123.652 100   0    0
+10575   -75.543  -120.522 100   0    0
+10576   -75.543  -117.391 100   0    0
+10577   -75.543  -114.261 100   0    0
+10578   -75.543  -111.130  99   1    0
+10579   -75.543  -108.000  90   0   10
+10580   -75.543  -104.870 100   0    0
+10581   -75.543  -101.739  98   0    2
+10582   -75.543  -98.609  100   0    0
+10583   -75.543  -95.478  100   0    0
+10584   -75.543  -92.348  100   0    0
+10585   -75.543  -89.217  100   0    0
+10586   -75.543  -86.087  100   0    0
+10587   -75.543  -82.957  100   0    0
+10588   -75.543  -79.826  100   0    0
+10589   -75.543  -76.696  100   0    0
+10590   -75.543  -73.565   99   1    0
+10591   -75.543  -70.435   99   1    0
+10592   -75.543  -67.304   98   2    0
+10593   -75.543  -64.174   99   1    0
+10594   -75.543  -61.043   97   0    3
+10595   -75.543  -17.217  100   0    0
+10596   -75.543  -14.087  100   0    0
+10597   -75.543  -10.957  100   0    0
+10598   -75.543  -7.826   100   0    0
+10599   -75.543  -4.696   100   0    0
+10600   -75.543  -1.565   100   0    0
+10601   -75.543  1.565    100   0    0
+10602   -75.543  4.696    100   0    0
+10603   -75.543  7.826    100   0    0
+10604   -75.543  10.957   100   0    0
+10605   -75.543  14.087   100   0    0
+10606   -75.543  17.217   100   0    0
+10607   -75.543  20.348   100   0    0
+10608   -75.543  23.478   100   0    0
+10609   -75.543  26.609   100   0    0
+10610   -75.543  29.739   100   0    0
+10611   -75.543  32.870   100   0    0
+10612   -75.543  36.000   100   0    0
+10613   -75.543  39.130   100   0    0
+10614   -75.543  42.261   100   0    0
+10615   -75.543  45.391   100   0    0
+10616   -75.543  48.522   100   0    0
+10617   -75.543  51.652   100   0    0
+10618   -75.543  54.783   100   0    0
+10619   -75.543  57.913   100   0    0
+10620   -75.543  61.043   100   0    0
+10621   -75.543  64.174   100   0    0
+10622   -75.543  67.304   100   0    0
+10623   -75.543  70.435   100   0    0
+10624   -75.543  73.565   100   0    0
+10625   -75.543  76.696   100   0    0
+10626   -75.543  79.826   100   0    0
+10627   -75.543  82.957   100   0    0
+10628   -75.543  86.087   100   0    0
+10629   -75.543  89.217   100   0    0
+10630   -75.543  92.348   100   0    0
+10631   -75.543  95.478   100   0    0
+10632   -75.543  98.609   100   0    0
+10633   -75.543  101.739  100   0    0
+10634   -75.543  104.870  100   0    0
+10635   -75.543  108.000  100   0    0
+10636   -75.543  111.130  100   0    0
+10637   -75.543  114.261  100   0    0
+10638   -75.543  117.391  100   0    0
+10639   -75.543  120.522  100   0    0
+10640   -75.543  123.652  100   0    0
+10641   -75.543  126.783  100   0    0
+10642   -75.543  129.913  100   0    0
+10643   -75.543  133.043  100   0    0
+10644   -75.543  136.174  100   0    0
+10645   -75.543  139.304  100   0    0
+10646   -75.543  142.435  100   0    0
+10647   -75.543  145.565  100   0    0
+10648   -75.543  148.696  100   0    0
+10649   -75.543  151.826  100   0    0
+10650   -75.543  154.957  100   0    0
+10651   -75.543  158.087   98   2    0
+10652   -75.543  161.217   96   3    1
+10653   -74.868  -136.860  47   1   52
+10654   -74.868  -133.884  97   1    2
+10655   -74.868  -130.909 100   0    0
+10656   -74.868  -127.934 100   0    0
+10657   -74.868  -124.959 100   0    0
+10658   -74.868  -121.983 100   0    0
+10659   -74.868  -119.008 100   0    0
+10660   -74.868  -116.033 100   0    0
+10661   -74.868  -113.058  99   1    0
+10662   -74.868  -110.083  77   0   23
+10663   -74.868  -98.182   99   1    0
+10664   -74.868  -95.207  100   0    0
+10665   -74.868  -92.231  100   0    0
+10666   -74.868  -89.256  100   0    0
+10667   -74.868  -86.281  100   0    0
+10668   -74.868  -83.306  100   0    0
+10669   -74.868  -80.331  100   0    0
+10670   -74.868  -77.355  100   0    0
+10671   -74.868  -74.380  100   0    0
+10672   -74.868  -71.405   99   1    0
+10673   -74.868  -68.430   99   1    0
+10674   -74.868  -65.455   94   6    0
+10675   -74.868  -62.479   86   1   13
+10676   -74.868  -59.504    4   0   96
+10677   -74.868  -14.876  100   0    0
+10678   -74.868  -11.901   98   2    0
+10679   -74.868  -8.926   100   0    0
+10680   -74.868  -5.950   100   0    0
+10681   -74.868  -2.975   100   0    0
+10682   -74.868  0.000    100   0    0
+10683   -74.868  2.975    100   0    0
+10684   -74.868  5.950    100   0    0
+10685   -74.868  8.926    100   0    0
+10686   -74.868  11.901   100   0    0
+10687   -74.868  14.876   100   0    0
+10688   -74.868  17.851   100   0    0
+10689   -74.868  20.826   100   0    0
+10690   -74.868  23.802   100   0    0
+10691   -74.868  26.777   100   0    0
+10692   -74.868  29.752   100   0    0
+10693   -74.868  32.727   100   0    0
+10694   -74.868  35.702   100   0    0
+10695   -74.868  38.678   100   0    0
+10696   -74.868  41.653   100   0    0
+10697   -74.868  44.628   100   0    0
+10698   -74.868  47.603   100   0    0
+10699   -74.868  50.579   100   0    0
+10700   -74.868  53.554   100   0    0
+10701   -74.868  56.529   100   0    0
+10702   -74.868  59.504   100   0    0
+10703   -74.868  62.479   100   0    0
+10704   -74.868  65.455   100   0    0
+10705   -74.868  68.430   100   0    0
+10706   -74.868  71.405   100   0    0
+10707   -74.868  74.380   100   0    0
+10708   -74.868  77.355   100   0    0
+10709   -74.868  80.331   100   0    0
+10710   -74.868  83.306   100   0    0
+10711   -74.868  86.281   100   0    0
+10712   -74.868  89.256   100   0    0
+10713   -74.868  92.231   100   0    0
+10714   -74.868  95.207   100   0    0
+10715   -74.868  98.182   100   0    0
+10716   -74.868  101.157  100   0    0
+10717   -74.868  104.132  100   0    0
+10718   -74.868  107.107  100   0    0
+10719   -74.868  110.083  100   0    0
+10720   -74.868  113.058  100   0    0
+10721   -74.868  116.033  100   0    0
+10722   -74.868  119.008  100   0    0
+10723   -74.868  121.983  100   0    0
+10724   -74.868  124.959  100   0    0
+10725   -74.868  127.934  100   0    0
+10726   -74.868  130.909  100   0    0
+10727   -74.868  133.884  100   0    0
+10728   -74.868  136.860  100   0    0
+10729   -74.868  139.835  100   0    0
+10730   -74.868  142.810  100   0    0
+10731   -74.868  145.785  100   0    0
+10732   -74.868  148.760  100   0    0
+10733   -74.868  151.736  100   0    0
+10734   -74.868  154.711  100   0    0
+10735   -74.868  157.686  100   0    0
+10736   -74.868  160.661   98   2    0
+10737   -74.868  163.636   50  10   41
+10738   -74.194  -117.143  77   0   23
+10739   -74.194  -114.286  71   0   29
+10740   -74.194  -100.000  99   0    0
+10741   -74.194  -97.143  100   0    0
+10742   -74.194  -94.286  100   0    0
+10743   -74.194  -91.429  100   0    0
+10744   -74.194  -88.571  100   0    0
+10745   -74.194  -85.714  100   0    0
+10746   -74.194  -82.857  100   0    0
+10747   -74.194  -80.000  100   0    0
+10748   -74.194  -77.143  100   0    0
+10749   -74.194  -74.286  100   0    0
+10750   -74.194  -71.429  100   0    0
+10751   -74.194  -68.571  100   0    0
+10752   -74.194  -65.714   98   2    0
+10753   -74.194  -62.857   92   8    0
+10754   -74.194  -60.000   21   0   79
+10755   -74.194  -14.286  100   0    0
+10756   -74.194  -11.429  100   0    0
+10757   -74.194  -8.571   100   0    0
+10758   -74.194  -5.714    99   1    0
+10759   -74.194  -2.857   100   0    0
+10760   -74.194  0.000    100   0    0
+10761   -74.194  2.857    100   0    0
+10762   -74.194  5.714    100   0    0
+10763   -74.194  8.571    100   0    0
+10764   -74.194  11.429   100   0    0
+10765   -74.194  14.286   100   0    0
+10766   -74.194  17.143   100   0    0
+10767   -74.194  20.000   100   0    0
+10768   -74.194  22.857   100   0    0
+10769   -74.194  25.714   100   0    0
+10770   -74.194  28.571   100   0    0
+10771   -74.194  31.429   100   0    0
+10772   -74.194  34.286   100   0    0
+10773   -74.194  37.143   100   0    0
+10774   -74.194  40.000   100   0    0
+10775   -74.194  42.857   100   0    0
+10776   -74.194  45.714   100   0    0
+10777   -74.194  48.571   100   0    0
+10778   -74.194  51.429   100   0    0
+10779   -74.194  54.286   100   0    0
+10780   -74.194  57.143   100   0    0
+10781   -74.194  60.000   100   0    0
+10782   -74.194  62.857   100   0    0
+10783   -74.194  65.714    96   4    0
+10784   -74.194  68.571    98   2    0
+10785   -74.194  71.429   100   0    0
+10786   -74.194  74.286   100   0    0
+10787   -74.194  77.143   100   0    0
+10788   -74.194  80.000   100   0    0
+10789   -74.194  82.857   100   0    0
+10790   -74.194  85.714   100   0    0
+10791   -74.194  88.571   100   0    0
+10792   -74.194  91.429   100   0    0
+10793   -74.194  94.286   100   0    0
+10794   -74.194  97.143   100   0    0
+10795   -74.194  100.000  100   0    0
+10796   -74.194  102.857  100   0    0
+10797   -74.194  105.714  100   0    0
+10798   -74.194  108.571  100   0    0
+10799   -74.194  111.429  100   0    0
+10800   -74.194  114.286  100   0    0
+10801   -74.194  117.143  100   0    0
+10802   -74.194  120.000  100   0    0
+10803   -74.194  122.857  100   0    0
+10804   -74.194  125.714  100   0    0
+10805   -74.194  128.571  100   0    0
+10806   -74.194  131.429  100   0    0
+10807   -74.194  134.286  100   0    0
+10808   -74.194  137.143  100   0    0
+10809   -74.194  140.000  100   0    0
+10810   -74.194  142.857  100   0    0
+10811   -74.194  145.714  100   0    0
+10812   -74.194  148.571  100   0    0
+10813   -74.194  151.429  100   0    0
+10814   -74.194  154.286  100   0    0
+10815   -74.194  157.143  100   0    0
+10816   -74.194  160.000  100   0    0
+10817   -74.194  162.857   81  19    0
+10818   -74.194  165.714   34   3   62
+10819   -73.519  -126.412  57   0   42
+10820   -73.519  -101.679  73   0   27
+10821   -73.519  -98.931  100   0    0
+10822   -73.519  -93.435   99   1    0
+10823   -73.519  -90.687  100   0    0
+10824   -73.519  -87.939  100   0    0
+10825   -73.519  -85.191   65   0   35
+10826   -73.519  -79.695   88   0   12
+10827   -73.519  -71.450   95   0    5
+10828   -73.519  -68.702  100   0    0
+10829   -73.519  -65.954  100   0    0
+10830   -73.519  -63.206   94   6    0
+10831   -73.519  -60.458   50   1   49
+10832   -73.519  -13.740   99   1    0
+10833   -73.519  -10.992  100   0    0
+10834   -73.519  -8.244   100   0    0
+10835   -73.519  -5.496   100   0    0
+10836   -73.519  -2.748   100   0    0
+10837   -73.519  0.000    100   0    0
+10838   -73.519  2.748    100   0    0
+10839   -73.519  5.496    100   0    0
+10840   -73.519  8.244    100   0    0
+10841   -73.519  10.992   100   0    0
+10842   -73.519  13.740   100   0    0
+10843   -73.519  16.489   100   0    0
+10844   -73.519  19.237   100   0    0
+10845   -73.519  21.985   100   0    0
+10846   -73.519  24.733   100   0    0
+10847   -73.519  27.481   100   0    0
+10848   -73.519  30.229   100   0    0
+10849   -73.519  32.977   100   0    0
+10850   -73.519  35.725   100   0    0
+10851   -73.519  38.473   100   0    0
+10852   -73.519  41.221   100   0    0
+10853   -73.519  43.969   100   0    0
+10854   -73.519  46.718   100   0    0
+10855   -73.519  49.466   100   0    0
+10856   -73.519  52.214   100   0    0
+10857   -73.519  54.962   100   0    0
+10858   -73.519  57.710   100   0    0
+10859   -73.519  60.458    95   5    0
+10860   -73.519  63.206    94   6    0
+10861   -73.519  65.954    93   7    0
+10862   -73.519  68.702    94   6    0
+10863   -73.519  71.450   100   0    0
+10864   -73.519  74.198   100   0    0
+10865   -73.519  76.947   100   0    0
+10866   -73.519  79.695   100   0    0
+10867   -73.519  82.443   100   0    0
+10868   -73.519  85.191   100   0    0
+10869   -73.519  87.939   100   0    0
+10870   -73.519  90.687   100   0    0
+10871   -73.519  93.435   100   0    0
+10872   -73.519  96.183   100   0    0
+10873   -73.519  98.931   100   0    0
+10874   -73.519  101.679  100   0    0
+10875   -73.519  104.427  100   0    0
+10876   -73.519  107.176  100   0    0
+10877   -73.519  109.924  100   0    0
+10878   -73.519  112.672  100   0    0
+10879   -73.519  115.420  100   0    0
+10880   -73.519  118.168  100   0    0
+10881   -73.519  120.916  100   0    0
+10882   -73.519  123.664  100   0    0
+10883   -73.519  126.412  100   0    0
+10884   -73.519  129.160  100   0    0
+10885   -73.519  131.908  100   0    0
+10886   -73.519  134.656  100   0    0
+10887   -73.519  137.405  100   0    0
+10888   -73.519  140.153  100   0    0
+10889   -73.519  142.901  100   0    0
+10890   -73.519  145.649  100   0    0
+10891   -73.519  148.397  100   0    0
+10892   -73.519  151.145  100   0    0
+10893   -73.519  153.893  100   0    0
+10894   -73.519  156.641  100   0    0
+10895   -73.519  159.389  100   0    0
+10896   -73.519  162.137   92   8    0
+10897   -73.519  164.885   92   6    2
+10898   -73.519  167.634   54   2   44
+10899   -72.845  -103.235  47   0   53
+10900   -72.845  -100.588 100   0    0
+10901   -72.845  -66.176  100   0    0
+10902   -72.845  -63.529   95   5    0
+10903   -72.845  -60.882   84   3   13
+10904   -72.845  -13.235  100   0    0
+10905   -72.845  -10.588  100   0    0
+10906   -72.845  -7.941   100   0    0
+10907   -72.845  -5.294   100   0    0
+10908   -72.845  -2.647    97   3    0
+10909   -72.845  0.000     99   1    0
+10910   -72.845  2.647    100   0    0
+10911   -72.845  5.294    100   0    0
+10912   -72.845  7.941    100   0    0
+10913   -72.845  10.588   100   0    0
+10914   -72.845  13.235   100   0    0
+10915   -72.845  15.882   100   0    0
+10916   -72.845  18.529   100   0    0
+10917   -72.845  21.176   100   0    0
+10918   -72.845  23.824   100   0    0
+10919   -72.845  26.471   100   0    0
+10920   -72.845  29.118   100   0    0
+10921   -72.845  31.765    99   1    0
+10922   -72.845  34.412   100   0    0
+10923   -72.845  37.059   100   0    0
+10924   -72.845  39.706   100   0    0
+10925   -72.845  42.353   100   0    0
+10926   -72.845  45.000   100   0    0
+10927   -72.845  47.647   100   0    0
+10928   -72.845  50.294   100   0    0
+10929   -72.845  52.941   100   0    0
+10930   -72.845  55.588   100   0    0
+10931   -72.845  58.235   100   0    0
+10932   -72.845  60.882    98   2    0
+10933   -72.845  63.529    98   2    0
+10934   -72.845  66.176    96   4    0
+10935   -72.845  68.824    90  10    0
+10936   -72.845  71.471   100   0    0
+10937   -72.845  74.118    99   1    0
+10938   -72.845  76.765   100   0    0
+10939   -72.845  79.412   100   0    0
+10940   -72.845  82.059   100   0    0
+10941   -72.845  84.706   100   0    0
+10942   -72.845  87.353   100   0    0
+10943   -72.845  90.000   100   0    0
+10944   -72.845  92.647   100   0    0
+10945   -72.845  95.294   100   0    0
+10946   -72.845  97.941   100   0    0
+10947   -72.845  100.588  100   0    0
+10948   -72.845  103.235  100   0    0
+10949   -72.845  105.882  100   0    0
+10950   -72.845  108.529  100   0    0
+10951   -72.845  111.176  100   0    0
+10952   -72.845  113.824  100   0    0
+10953   -72.845  116.471  100   0    0
+10954   -72.845  119.118  100   0    0
+10955   -72.845  121.765  100   0    0
+10956   -72.845  124.412  100   0    0
+10957   -72.845  127.059  100   0    0
+10958   -72.845  129.706  100   0    0
+10959   -72.845  132.353  100   0    0
+10960   -72.845  135.000  100   0    0
+10961   -72.845  137.647  100   0    0
+10962   -72.845  140.294  100   0    0
+10963   -72.845  142.941  100   0    0
+10964   -72.845  145.588  100   0    0
+10965   -72.845  148.235  100   0    0
+10966   -72.845  150.882  100   0    0
+10967   -72.845  153.529  100   0    0
+10968   -72.845  156.176  100   0    0
+10969   -72.845  158.824  100   0    0
+10970   -72.845  161.471   96   4    0
+10971   -72.845  164.118   97   3    0
+10972   -72.845  166.765   93   7    0
+10973   -72.845  169.412   59   7   34
+10974   -72.171  -100.141  89   0   10
+10975   -72.171  -97.606   95   0    4
+10976   -72.171  -69.718   98   2    0
+10977   -72.171  -64.648   99   1    0
+10978   -72.171  -62.113   95   5    0
+10979   -72.171  -59.577   22   0   78
+10980   -72.171  -11.408  100   0    0
+10981   -72.171  -8.873   100   0    0
+10982   -72.171  -6.338   100   0    0
+10983   -72.171  -3.803    99   1    0
+10984   -72.171  -1.268    99   1    0
+10985   -72.171  1.268     97   3    0
+10986   -72.171  3.803     95   5    0
+10987   -72.171  6.338     96   4    0
+10988   -72.171  8.873     96   4    0
+10989   -72.171  11.408    98   2    0
+10990   -72.171  13.944    99   1    0
+10991   -72.171  16.479   100   0    0
+10992   -72.171  19.014   100   0    0
+10993   -72.171  21.549    98   2    0
+10994   -72.171  24.085    86  14    0
+10995   -72.171  26.620    88  12    0
+10996   -72.171  29.155   100   0    0
+10997   -72.171  31.690   100   0    0
+10998   -72.171  34.225   100   0    0
+10999   -72.171  36.761   100   0    0
+11000   -72.171  39.296   100   0    0
+11001   -72.171  41.831   100   0    0
+11002   -72.171  44.366   100   0    0
+11003   -72.171  46.901   100   0    0
+11004   -72.171  49.437   100   0    0
+11005   -72.171  51.972   100   0    0
+11006   -72.171  54.507   100   0    0
+11007   -72.171  57.042   100   0    0
+11008   -72.171  59.577   100   0    0
+11009   -72.171  62.113   100   0    0
+11010   -72.171  64.648   100   0    0
+11011   -72.171  67.183    99   1    0
+11012   -72.171  72.254   100   0    0
+11013   -72.171  74.789   100   0    0
+11014   -72.171  77.324   100   0    0
+11015   -72.171  79.859   100   0    0
+11016   -72.171  82.394   100   0    0
+11017   -72.171  84.930   100   0    0
+11018   -72.171  87.465   100   0    0
+11019   -72.171  90.000   100   0    0
+11020   -72.171  92.535   100   0    0
+11021   -72.171  95.070   100   0    0
+11022   -72.171  97.606   100   0    0
+11023   -72.171  100.141  100   0    0
+11024   -72.171  102.676  100   0    0
+11025   -72.171  105.211  100   0    0
+11026   -72.171  107.746  100   0    0
+11027   -72.171  110.282  100   0    0
+11028   -72.171  112.817  100   0    0
+11029   -72.171  115.352  100   0    0
+11030   -72.171  117.887  100   0    0
+11031   -72.171  120.423  100   0    0
+11032   -72.171  122.958  100   0    0
+11033   -72.171  125.493  100   0    0
+11034   -72.171  128.028  100   0    0
+11035   -72.171  130.563  100   0    0
+11036   -72.171  133.099  100   0    0
+11037   -72.171  135.634  100   0    0
+11038   -72.171  138.169  100   0    0
+11039   -72.171  140.704  100   0    0
+11040   -72.171  143.239  100   0    0
+11041   -72.171  145.775  100   0    0
+11042   -72.171  148.310  100   0    0
+11043   -72.171  150.845  100   0    0
+11044   -72.171  153.380  100   0    0
+11045   -72.171  155.915  100   0    0
+11046   -72.171  158.451  100   0    0
+11047   -72.171  160.986   97   3    0
+11048   -72.171  163.521   94   6    0
+11049   -72.171  166.056   93   7    0
+11050   -72.171  168.592   90  10    0
+11051   -71.496  -72.245   95   0    5
+11052   -71.496  -69.796   97   3    0
+11053   -71.496  -67.347   94   6    0
+11054   -71.496  -64.898   99   1    0
+11055   -71.496  -62.449   96   4    0
+11056   -71.496  -60.000   22   0   78
+11057   -71.496  -6.122   100   0    0
+11058   -71.496  -3.673   100   0    0
+11059   -71.496  -1.224   100   0    0
+11060   -71.496  1.224    100   0    0
+11061   -71.496  3.673    100   0    0
+11062   -71.496  6.122     99   1    0
+11063   -71.496  8.571     99   1    0
+11064   -71.496  11.020    92   8    0
+11065   -71.496  13.469    92   8    0
+11066   -71.496  15.918   100   0    0
+11067   -71.496  18.367   100   0    0
+11068   -71.496  20.816   100   0    0
+11069   -71.496  23.265   100   0    0
+11070   -71.496  25.714    97   3    0
+11071   -71.496  28.163   100   0    0
+11072   -71.496  30.612   100   0    0
+11073   -71.496  33.061   100   0    0
+11074   -71.496  35.510    99   1    0
+11075   -71.496  37.959   100   0    0
+11076   -71.496  40.408   100   0    0
+11077   -71.496  42.857   100   0    0
+11078   -71.496  45.306   100   0    0
+11079   -71.496  47.755   100   0    0
+11080   -71.496  50.204   100   0    0
+11081   -71.496  52.653   100   0    0
+11082   -71.496  55.102   100   0    0
+11083   -71.496  57.551   100   0    0
+11084   -71.496  60.000   100   0    0
+11085   -71.496  62.449   100   0    0
+11086   -71.496  64.898   100   0    0
+11087   -71.496  67.347    93   7    0
+11088   -71.496  72.245   100   0    0
+11089   -71.496  74.694   100   0    0
+11090   -71.496  77.143   100   0    0
+11091   -71.496  79.592   100   0    0
+11092   -71.496  82.041   100   0    0
+11093   -71.496  84.490   100   0    0
+11094   -71.496  86.939   100   0    0
+11095   -71.496  89.388   100   0    0
+11096   -71.496  91.837   100   0    0
+11097   -71.496  94.286   100   0    0
+11098   -71.496  96.735   100   0    0
+11099   -71.496  99.184   100   0    0
+11100   -71.496  101.633  100   0    0
+11101   -71.496  104.082  100   0    0
+11102   -71.496  106.531  100   0    0
+11103   -71.496  108.980  100   0    0
+11104   -71.496  111.429  100   0    0
+11105   -71.496  113.878  100   0    0
+11106   -71.496  116.327  100   0    0
+11107   -71.496  118.776  100   0    0
+11108   -71.496  121.224  100   0    0
+11109   -71.496  123.673  100   0    0
+11110   -71.496  126.122  100   0    0
+11111   -71.496  128.571  100   0    0
+11112   -71.496  131.020  100   0    0
+11113   -71.496  133.469  100   0    0
+11114   -71.496  135.918  100   0    0
+11115   -71.496  138.367  100   0    0
+11116   -71.496  140.816  100   0    0
+11117   -71.496  143.265  100   0    0
+11118   -71.496  145.714  100   0    0
+11119   -71.496  148.163  100   0    0
+11120   -71.496  150.612  100   0    0
+11121   -71.496  153.061  100   0    0
+11122   -71.496  155.510  100   0    0
+11123   -71.496  157.959  100   0    0
+11124   -71.496  160.408   97   3    0
+11125   -71.496  162.857   90  10    0
+11126   -71.496  165.306   94   6    0
+11127   -71.496  167.755   91   6    3
+11128   -71.496  170.204   28   8   64
+11129   -70.822  -69.868   94   6    0
+11130   -70.822  -67.500   95   5    0
+11131   -70.822  -65.132   99   1    0
+11132   -70.822  -62.763   95   5    0
+11133   -70.822  -60.395   43   0   57
+11134   -70.822  5.921    100   0    0
+11135   -70.822  8.289    100   0    0
+11136   -70.822  10.658    99   1    0
+11137   -70.822  13.026   100   0    0
+11138   -70.822  15.395   100   0    0
+11139   -70.822  17.763   100   0    0
+11140   -70.822  20.132   100   0    0
+11141   -70.822  22.500   100   0    0
+11142   -70.822  24.868   100   0    0
+11143   -70.822  27.237   100   0    0
+11144   -70.822  29.605   100   0    0
+11145   -70.822  31.974   100   0    0
+11146   -70.822  34.342   100   0    0
+11147   -70.822  36.711   100   0    0
+11148   -70.822  39.079   100   0    0
+11149   -70.822  41.447   100   0    0
+11150   -70.822  43.816   100   0    0
+11151   -70.822  46.184   100   0    0
+11152   -70.822  48.553   100   0    0
+11153   -70.822  50.921   100   0    0
+11154   -70.822  53.289   100   0    0
+11155   -70.822  55.658   100   0    0
+11156   -70.822  58.026   100   0    0
+11157   -70.822  60.395   100   0    0
+11158   -70.822  62.763   100   0    0
+11159   -70.822  65.132    97   3    0
+11160   -70.822  67.500    83  17    0
+11161   -70.822  74.605   100   0    0
+11162   -70.822  76.974   100   0    0
+11163   -70.822  79.342   100   0    0
+11164   -70.822  81.711   100   0    0
+11165   -70.822  84.079   100   0    0
+11166   -70.822  86.447   100   0    0
+11167   -70.822  88.816   100   0    0
+11168   -70.822  91.184   100   0    0
+11169   -70.822  93.553   100   0    0
+11170   -70.822  95.921   100   0    0
+11171   -70.822  98.289   100   0    0
+11172   -70.822  100.658  100   0    0
+11173   -70.822  103.026  100   0    0
+11174   -70.822  105.395  100   0    0
+11175   -70.822  107.763  100   0    0
+11176   -70.822  110.132  100   0    0
+11177   -70.822  112.500  100   0    0
+11178   -70.822  114.868  100   0    0
+11179   -70.822  117.237  100   0    0
+11180   -70.822  119.605  100   0    0
+11181   -70.822  121.974  100   0    0
+11182   -70.822  124.342  100   0    0
+11183   -70.822  126.711  100   0    0
+11184   -70.822  129.079  100   0    0
+11185   -70.822  131.447  100   0    0
+11186   -70.822  133.816  100   0    0
+11187   -70.822  136.184  100   0    0
+11188   -70.822  138.553  100   0    0
+11189   -70.822  140.921  100   0    0
+11190   -70.822  143.289  100   0    0
+11191   -70.822  145.658  100   0    0
+11192   -70.822  148.026  100   0    0
+11193   -70.822  150.395  100   0    0
+11194   -70.822  152.763  100   0    0
+11195   -70.822  155.132  100   0    0
+11196   -70.822  157.500  100   0    0
+11197   -70.822  159.868   99   1    0
+11198   -70.822  162.237   94   3    3
+11199   -70.822  164.605   84   2   14
+11200   -70.822  166.974   55   3   42
+11201   -70.147  -69.936   86   5    9
+11202   -70.147  -67.643   88   6    7
+11203   -70.147  -65.350   99   1    0
+11204   -70.147  -63.057   98   2    0
+11205   -70.147  -60.764   40   0   60
+11206   -70.147  8.025     64   0   36
+11207   -70.147  17.197   100   0    0
+11208   -70.147  19.490    81   0   19
+11209   -70.147  30.955   100   0    0
+11210   -70.147  33.248   100   0    0
+11211   -70.147  35.541   100   0    0
+11212   -70.147  37.834    95   0    5
+11213   -70.147  40.127    99   0    1
+11214   -70.147  42.420   100   0    0
+11215   -70.147  44.713   100   0    0
+11216   -70.147  47.006   100   0    0
+11217   -70.147  49.299   100   0    0
+11218   -70.147  51.592   100   0    0
+11219   -70.147  53.885   100   0    0
+11220   -70.147  56.178   100   0    0
+11221   -70.147  58.471   100   0    0
+11222   -70.147  60.764   100   0    0
+11223   -70.147  63.057   100   0    0
+11224   -70.147  65.350    95   5    0
+11225   -70.147  67.643    99   1    0
+11226   -70.147  74.522   100   0    0
+11227   -70.147  76.815   100   0    0
+11228   -70.147  79.108   100   0    0
+11229   -70.147  81.401   100   0    0
+11230   -70.147  83.694   100   0    0
+11231   -70.147  85.987   100   0    0
+11232   -70.147  88.280   100   0    0
+11233   -70.147  90.573   100   0    0
+11234   -70.147  92.866   100   0    0
+11235   -70.147  95.159   100   0    0
+11236   -70.147  97.452   100   0    0
+11237   -70.147  99.745   100   0    0
+11238   -70.147  102.038  100   0    0
+11239   -70.147  104.331  100   0    0
+11240   -70.147  106.624  100   0    0
+11241   -70.147  108.917  100   0    0
+11242   -70.147  111.210  100   0    0
+11243   -70.147  113.503  100   0    0
+11244   -70.147  115.796  100   0    0
+11245   -70.147  118.089  100   0    0
+11246   -70.147  120.382  100   0    0
+11247   -70.147  122.675  100   0    0
+11248   -70.147  124.968  100   0    0
+11249   -70.147  127.261  100   0    0
+11250   -70.147  129.554  100   0    0
+11251   -70.147  131.847  100   0    0
+11252   -70.147  134.140  100   0    0
+11253   -70.147  136.433  100   0    0
+11254   -70.147  138.726  100   0    0
+11255   -70.147  141.019  100   0    0
+11256   -70.147  143.312  100   0    0
+11257   -70.147  145.605  100   0    0
+11258   -70.147  147.898  100   0    0
+11259   -70.147  150.191  100   0    0
+11260   -70.147  152.484  100   0    0
+11261   -70.147  154.777  100   0    0
+11262   -70.147  157.070  100   0    0
+11263   -70.147  159.363   97   1    1
+11264   -69.473  -70.000   61   6   33
+11265   -69.473  -67.778   58   1   41
+11266   -69.473  -65.556   99   1    0
+11267   -69.473  -63.333   97   3    0
+11268   -69.473  -61.111   46   0   54
+11269   -69.473  -58.889    0   0  100
+11270   -69.473  34.444   100   0    0
+11271   -69.473  36.667    81   0   19
+11272   -69.473  41.111   100   0    0
+11273   -69.473  43.333   100   0    0
+11274   -69.473  45.556   100   0    0
+11275   -69.473  47.778   100   0    0
+11276   -69.473  50.000   100   0    0
+11277   -69.473  52.222   100   0    0
+11278   -69.473  54.444   100   0    0
+11279   -69.473  56.667   100   0    0
+11280   -69.473  58.889   100   0    0
+11281   -69.473  61.111   100   0    0
+11282   -69.473  63.333   100   0    0
+11283   -69.473  65.556   100   0    0
+11284   -69.473  67.778   100   0    0
+11285   -69.473  78.889   100   0    0
+11286   -69.473  81.111   100   0    0
+11287   -69.473  83.333   100   0    0
+11288   -69.473  85.556   100   0    0
+11289   -69.473  87.778   100   0    0
+11290   -69.473  90.000   100   0    0
+11291   -69.473  92.222   100   0    0
+11292   -69.473  94.444   100   0    0
+11293   -69.473  96.667   100   0    0
+11294   -69.473  98.889   100   0    0
+11295   -69.473  101.111  100   0    0
+11296   -69.473  103.333  100   0    0
+11297   -69.473  105.556  100   0    0
+11298   -69.473  107.778  100   0    0
+11299   -69.473  110.000  100   0    0
+11300   -69.473  112.222  100   0    0
+11301   -69.473  114.444  100   0    0
+11302   -69.473  116.667  100   0    0
+11303   -69.473  118.889  100   0    0
+11304   -69.473  121.111  100   0    0
+11305   -69.473  123.333  100   0    0
+11306   -69.473  125.556  100   0    0
+11307   -69.473  127.778  100   0    0
+11308   -69.473  130.000  100   0    0
+11309   -69.473  132.222  100   0    0
+11310   -69.473  134.444  100   0    0
+11311   -69.473  136.667  100   0    0
+11312   -69.473  138.889  100   0    0
+11313   -69.473  141.111  100   0    0
+11314   -69.473  143.333  100   0    0
+11315   -69.473  145.556  100   0    0
+11316   -69.473  147.778  100   0    0
+11317   -69.473  150.000  100   0    0
+11318   -69.473  152.222  100   0    0
+11319   -69.473  154.444  100   0    0
+11320   -69.473  156.667   97   0    3
+11321   -68.798  -65.749   96   3    0
+11322   -68.798  -63.593   98   2    0
+11323   -68.798  -61.437   71   0   29
+11324   -68.798  -59.281    0   0  100
+11325   -68.798  33.413    57   0   43
+11326   -68.798  42.036    97   0    3
+11327   -68.798  44.192   100   0    0
+11328   -68.798  46.347   100   0    0
+11329   -68.798  48.503   100   0    0
+11330   -68.798  50.659   100   0    0
+11331   -68.798  52.814   100   0    0
+11332   -68.798  54.970   100   0    0
+11333   -68.798  57.126   100   0    0
+11334   -68.798  59.281   100   0    0
+11335   -68.798  61.437   100   0    0
+11336   -68.798  63.593   100   0    0
+11337   -68.798  65.749   100   0    0
+11338   -68.798  67.904   100   0    0
+11339   -68.798  78.683    78   6   16
+11340   -68.798  80.838   100   0    0
+11341   -68.798  82.994   100   0    0
+11342   -68.798  85.150   100   0    0
+11343   -68.798  87.305   100   0    0
+11344   -68.798  89.461   100   0    0
+11345   -68.798  91.617   100   0    0
+11346   -68.798  93.772   100   0    0
+11347   -68.798  95.928   100   0    0
+11348   -68.798  98.084   100   0    0
+11349   -68.798  100.240  100   0    0
+11350   -68.798  102.395  100   0    0
+11351   -68.798  104.551  100   0    0
+11352   -68.798  106.707  100   0    0
+11353   -68.798  108.862  100   0    0
+11354   -68.798  111.018  100   0    0
+11355   -68.798  113.174  100   0    0
+11356   -68.798  115.329  100   0    0
+11357   -68.798  117.485  100   0    0
+11358   -68.798  119.641  100   0    0
+11359   -68.798  121.796  100   0    0
+11360   -68.798  123.952  100   0    0
+11361   -68.798  126.108  100   0    0
+11362   -68.798  128.263  100   0    0
+11363   -68.798  130.419  100   0    0
+11364   -68.798  132.575  100   0    0
+11365   -68.798  134.731  100   0    0
+11366   -68.798  136.886  100   0    0
+11367   -68.798  139.042  100   0    0
+11368   -68.798  141.198  100   0    0
+11369   -68.798  143.353  100   0    0
+11370   -68.798  145.509  100   0    0
+11371   -68.798  147.665  100   0    0
+11372   -68.798  149.820  100   0    0
+11373   -68.798  151.976   94   0    6
+11374   -68.798  154.132   90   0    9
+11375   -68.124  -65.930   92   5    3
+11376   -68.124  -63.837  100   0    0
+11377   -68.124  -61.744   66   0   34
+11378   -68.124  -59.651    0   0  100
+11379   -68.124  45.000    91   0    8
+11380   -68.124  47.093   100   0    0
+11381   -68.124  49.186    97   3    0
+11382   -68.124  51.279   100   0    0
+11383   -68.124  53.372   100   0    0
+11384   -68.124  55.465    99   1    0
+11385   -68.124  57.558   100   0    0
+11386   -68.124  59.651   100   0    0
+11387   -68.124  61.744   100   0    0
+11388   -68.124  63.837   100   0    0
+11389   -68.124  65.930   100   0    0
+11390   -68.124  68.023    91   0    9
+11391   -68.124  80.581    80   0   20
+11392   -68.124  82.674   100   0    0
+11393   -68.124  84.767   100   0    0
+11394   -68.124  86.860   100   0    0
+11395   -68.124  88.953   100   0    0
+11396   -68.124  91.047   100   0    0
+11397   -68.124  93.140   100   0    0
+11398   -68.124  95.233   100   0    0
+11399   -68.124  97.326   100   0    0
+11400   -68.124  99.419   100   0    0
+11401   -68.124  101.512  100   0    0
+11402   -68.124  103.605  100   0    0
+11403   -68.124  105.698  100   0    0
+11404   -68.124  107.791  100   0    0
+11405   -68.124  109.884  100   0    0
+11406   -68.124  111.977  100   0    0
+11407   -68.124  114.070  100   0    0
+11408   -68.124  116.163  100   0    0
+11409   -68.124  118.256  100   0    0
+11410   -68.124  120.349  100   0    0
+11411   -68.124  122.442  100   0    0
+11412   -68.124  124.535  100   0    0
+11413   -68.124  126.628  100   0    0
+11414   -68.124  128.721  100   0    0
+11415   -68.124  130.814  100   0    0
+11416   -68.124  132.907  100   0    0
+11417   -68.124  135.000  100   0    0
+11418   -68.124  137.093  100   0    0
+11419   -68.124  139.186  100   0    0
+11420   -68.124  141.279  100   0    0
+11421   -68.124  143.372  100   0    0
+11422   -68.124  145.465  100   0    0
+11423   -68.124  147.558   40   0   60
+11424   -67.449  -66.102   84   5   11
+11425   -67.449  -64.068   99   1    0
+11426   -67.449  -62.034   86   0   14
+11427   -67.449  -60.000    2   0   98
+11428   -67.449  49.831    86   8    6
+11429   -67.449  51.864    98   2    0
+11430   -67.449  53.898   100   0    0
+11431   -67.449  55.932   100   0    0
+11432   -67.449  57.966    97   0    3
+11433   -67.449  60.000    56   2   42
+11434   -67.449  64.068    32   0   68
+11435   -67.449  82.373    83   0   17
+11436   -67.449  84.407   100   0    0
+11437   -67.449  86.441   100   0    0
+11438   -67.449  88.475   100   0    0
+11439   -67.449  90.508   100   0    0
+11440   -67.449  92.542   100   0    0
+11441   -67.449  94.576   100   0    0
+11442   -67.449  96.610   100   0    0
+11443   -67.449  98.644    99   1    0
+11444   -67.449  100.678  100   0    0
+11445   -67.449  102.712  100   0    0
+11446   -67.449  104.746  100   0    0
+11447   -67.449  106.780  100   0    0
+11448   -67.449  108.814  100   0    0
+11449   -67.449  110.847  100   0    0
+11450   -67.449  112.881  100   0    0
+11451   -67.449  114.915  100   0    0
+11452   -67.449  116.949  100   0    0
+11453   -67.449  118.983  100   0    0
+11454   -67.449  121.017  100   0    0
+11455   -67.449  123.051  100   0    0
+11456   -67.449  125.085  100   0    0
+11457   -67.449  127.119  100   0    0
+11458   -67.449  129.153  100   0    0
+11459   -67.449  131.186  100   0    0
+11460   -67.449  133.220  100   0    0
+11461   -67.449  135.254  100   0    0
+11462   -67.449  137.288  100   0    0
+11463   -67.449  139.322  100   0    0
+11464   -67.449  141.356  100   0    0
+11465   -67.449  143.390  100   0    0
+11466   -67.449  145.424   69   0   31
+11467   -66.775  -66.264   51   3   46
+11468   -66.775  -64.286   97   3    0
+11469   -66.775  -62.308  100   0    0
+11470   -66.775  -60.330   52   0   48
+11471   -66.775  52.418    98   2    0
+11472   -66.775  54.396    99   1    0
+11473   -66.775  56.374    86   1   13
+11474   -66.775  88.022    84   0   16
+11475   -66.775  101.868  100   0    0
+11476   -66.775  103.846  100   0    0
+11477   -66.775  109.780   61   0   38
+11478   -66.775  111.758  100   0    0
+11479   -66.775  113.736  100   0    0
+11480   -66.775  115.714   73   0   27
+11481   -66.775  123.626   67   0   33
+11482   -66.775  125.604   91   0    9
+11483   -66.775  127.582   52   0   48
+11484   -66.775  129.560   58   0   42
+11485   -66.775  131.538  100   0    0
+11486   -66.775  133.516  100   0    0
+11487   -66.775  135.495  100   0    0
+11488   -66.100  -64.492   79   4   18
+11489   -66.100  -62.567   97   3    0
+11490   -66.100  -60.642   44   0   56
+11491   -66.100  -58.717    0   0  100
+11492   -66.100  52.941    75   0   25
+11493   -66.100  54.866    74   0   26
+11494   -66.100  102.995   79   0   21
+11495   -66.100  135.722   36   0   64
+11496   -65.426  -62.812   82  10    8
+11497   -65.426  -60.938    6   0   93
+11498   -65.426  -59.062    3   0   97
+11499   -64.751  -63.046   46   6   47
+11500   -64.751  -61.218   61   8   31
+11501   -64.751  -59.391    9   2   90
+11502   -64.077  -59.703   70   8   22
+11503   -63.402  -58.261   35   3   62
+30789   82.962   -75.789    9  42   49
+30790   82.962   -69.474   21  38   41
+30791   82.962   -44.211   29  32   38
+30792   82.962   -37.895   63  20   17
+30793   82.962   -31.579   37  54    9
+30794   82.962   -25.263    5  57   38</pre>
+      <script>
+        const inputs = [...document.querySelectorAll("input,#notes")];
+        try {
+          const saved = JSON.parse(
+            localStorage.getItem("bendang-rebalance-review-v1") || "{}",
+          );
+          inputs.forEach((e, i) => {
+            if (e.type === "radio" || e.type === "checkbox")
+              e.checked = saved[i] === true;
+            else e.value = saved[i] || "";
+          });
+        } catch (e) {}
+        function pick(n) {
+          const s = document.querySelector("input[name=" + n + "]:checked");
+          return s ? s.value : "Not selected";
+        }
+        function text() {
+          return (
+            "Bendang rebalance review\nWorld mix rule: " +
+            pick("mix") +
+            "\nIndonesia coast rule: " +
+            pick("coast") +
+            "\nWorld coast tiles: " +
+            pick("worldcoast") +
+            "\nFish: " +
+            pick("fish") +
+            "\nPorts: " +
+            pick("port") +
+            "\nOre: " +
+            pick("ore") +
+            "\nAntarctica: " +
+            pick("ant") +
+            "\nNotes: " +
+            (document.querySelector("#notes").value || "None") +
+            "\nScope: decision only; no game number changes until this comes back."
+          );
+        }
+        function update() {
+          document.querySelector("#result").value = text();
+          try {
+            localStorage.setItem(
+              "bendang-rebalance-review-v1",
+              JSON.stringify(
+                Object.fromEntries(
+                  inputs.map((e, i) => [
+                    i,
+                    e.type === "radio" || e.type === "checkbox"
+                      ? e.checked
+                      : e.value,
+                  ]),
+                ),
+              ),
+            );
+          } catch (e) {}
+        }
+        inputs.forEach((e) => e.addEventListener("input", update));
+        update();
+        document.querySelector("#copy").onclick = async () => {
+          update();
+          try {
+            await navigator.clipboard.writeText(text());
+            document.querySelector("#status").textContent = "Copied.";
+          } catch (e) {
+            document.querySelector("#result").select();
+            document.querySelector("#status").textContent =
+              "Select and copy the text below.";
+          }
+        };
+        document.addEventListener("click", async (event) => {
+          const button = event.target.closest(".permalink");
+          if (!button) return;
+          const original = button.textContent;
+          const url =
+            location.origin + location.pathname + "#" + button.dataset.section;
+          try {
+            await navigator.clipboard.writeText(url);
+            button.textContent = "Copied";
+          } catch (e) {
+            button.textContent = "Copy failed";
+          }
+          window.setTimeout(() => {
+            button.textContent = original;
+          }, 1600);
+        });
+      </script>
+    </main>
+  </body>
+</html>

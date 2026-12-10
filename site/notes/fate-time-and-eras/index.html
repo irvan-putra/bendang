@@ -1,0 +1,2154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Eras and fate</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      td,
+      th {
+        border: 1px solid #cbd8d1;
+        padding: 4px 8px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        border-bottom: 1px solid #e6e3d6;
+      }
+
+      th {
+        background: #eef3ee;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: white;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 1.05rem;
+        margin-top: 1.4rem;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      h1 {
+        font:
+          2.1rem/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+        font-size: 1.35rem;
+        margin-top: 2.2rem;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 12px 18px;
+        background: #fff8e8;
+      }
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 600;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 110px;
+      }
+
+      .scroll {
+        overflow-x: auto;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #d9d6c8;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin: 16px 0;
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 0.86rem;
+        width: 100%;
+        margin: 10px 0;
+      }
+      .tag {
+        color: #176b60;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      .muted {
+        font-size: 0.9rem;
+        color: #5b676b;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Eras and fate</h1>
+      <h2 id="fate-time">
+        Era names by realm<button
+          class="permalink"
+          type="button"
+          data-section="fate-time"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>Display only: no rule, number or card changed.</li>
+        <li>
+          By realm (Irvan's pick): the name follows the year (Early before 1200,
+          Classical 1200 to 1527, Sultanates 1527 to 1602, Colonial from 1602
+          until the game's independence struggle, then Independence and modern),
+          but a realm of a later era starts in it.
+        </li>
+        <li>
+          Irvan's confirmed pick (7 Dec 2026, a design setting): Singhasari and
+          Majapahit are Classical; Pasai, Demak, Pajang, Mataram Sultanate,
+          Aceh, Banten, Gowa, Ternate and Tidore and Raja Ampat are Sultanates,
+          and stay Sultanates until 1700 (the plan's end year) even after 1602.
+        </li>
+        <li>
+          The game's independence struggle starts in 1942, a few years before
+          the 1945 of the plan.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          Design settings, checked against current developed-world trends (all
+          secondary reporting of official figures): the world's size cap holds
+          its plateau until 2040, then eases down 0.7% of its start a year,
+          about 58% by 2100, floor 55%.
+        </li>
+        <li>
+          That pace is Japan's official projection, 126.2 million in 2020 to 87
+          million in 2070, about minus 30% in 50 years (IPSS 2023,
+          nippon.com/en/articles/-/18462).
+        </li>
+        <li>
+          It is steeper than the world forecasts, which are mild by comparison
+          (UN World Population Prospects 2024: peak about 10.3 billion in the
+          mid-2080s,
+          un.org/en/UN-projects-world-population-to-peak-within-this-century;
+          Lancet/IHME 2020: peak 9.7 billion in 2064, 8.8 billion by 2100,
+          healthdata.org news release) and slower than South Korea's record low
+          fertility of 0.72 in 2023 (Statistics Korea, reported by Reuters), a
+          pace that no projection assumes for a century and would empty towns
+          inside the game.
+        </li>
+        <li>
+          Each town remembers its largest size; growth stops at that size times
+          the falling share, and at each decade mark from 2040 a town above it
+          gets one smaller (never below 2).
+        </li>
+        <li>
+          The only text is one line, "Fewer children are born; the towns grow
+          smaller.", at most once a decade.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          Source: Klein Goldewijk et al., HYDE 3.3, Utrecht University 2024,
+          CC-BY-4.0, method paper doi:10.5194/essd-9-927-2017; one download, no
+          repeats.
+        </li>
+        <li>
+          Unverified: HYDE is a model, so every value is an estimate and only
+          the pattern is used.
+        </li>
+        <li>
+          Each hex gets, per anchor, its share of the map that year against its
+          share in 2020, clamped to 0.75 to 1.25 and levelled so the map average
+          stays 1.
+        </li>
+        <li>
+          Cropland moves a town's food, population moves its size cap, and
+          grazing moves production by half as much (the grazing use is my
+          addition to the draft).
+        </li>
+        <li>
+          Early towns can therefore read stronger or weaker than the modern
+          terrain class says; where HYDE puts little cropland in a core area
+          that pattern shows as it is.
+        </li>
+        <li>All of it is design settings.</li>
+        <li>
+          The fictional era keeps the 2020 pattern, with the world population on
+          a plateau until 2040 and then a falling size cap, 0.25% a year down to
+          85% in 2100 (design settings; towns stop growing, they do not shrink).
+        </li>
+      </ul>
+      <ul>
+        <li>
+          Settle lists now follow documented first-mention order in every realm,
+          so a player who keeps up never founds a site late: Poh Pitu (732) now
+          follows the founding city for Medang, Samarenda (1668) before Tepian
+          Pandan (1782) for Kutai, Sembiran and Julah (955) before Tampaksiring
+          (962) for Bali, Maros and Bone (1300) before Tallo (1450) for Gowa,
+          Pedir (1250) before Lamuri (1292) for Pasai, Banten Girang (950) and
+          Cirebon (1445) before Sunda Kelapa (1513) for Pajajaran, Pasai (1267)
+          and Lamuri (1292) before Daya (1450) for Aceh, Tuban (1293) before
+          Semarang (1547) for Demak, and for Srivijaya Bangka (the Kota Kapur
+          inscription, 686) goes ahead of Melayu, on Irvan's pick.
+        </li>
+        <li>
+          Seeded check: gold paths from all nine realms take zero lateness
+          nudges, every documented card still fires inside its window, parity
+          and self-test green.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Earlier:</strong> Wording: "line" now reads "timeline" only for
+        the documented timeline, and the older ambiguous uses are made plain
+        (approved list). Succession texts say "the line of rulers carries on as
+        ...", dynasty names use "dynasty" (Warmadewa, Bedahulu, Singhasari, "his
+        dynasty's copper-plate charters"), and the picker and this page say
+        "nine realms", "eleven dynasties" and "join the chain by documented
+        succession" where "line" meant the chain of rulers. Unambiguous uses
+        stay: ceasefire line, behind the lines, telegraph lines.
+      </p>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. The alternative timeline is no
+        longer always permanent (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >, all design settings). While a realm is on an alternative timeline, a
+        convergence card appears at the next anchor date, 17 Aug 1945 (the
+        Proclamation) or the 2022 capital law, once per game: "Return to the
+        documented timeline" costs 15 money and 15 production, sets the drift to
+        40 and clears the alternative-timeline mark; "Keep the realm's own
+        course" gives +4 strength and -2 happy, is marked as a fictional story,
+        and the realm stays on its own timeline for good.
+      </p>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. Two ways back toward the
+        documented course (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >, all design settings). Player-driven: while the drift is 15 to 59, a
+        card with a documented course offers "Return to the documented course",
+        costing 6 money or 6 production (whichever the player can pay) and
+        taking 10 off the drift, at most once every 5 turns; it does nothing at
+        60 or more.
+      </p>
+      <ul>
+        <li>
+          Fate-driven: while the drift is 25 to 59, at a documented date in the
+          realm's own history the event presents itself as a card: "Let it
+          happen" takes 8 off the drift, "Resist it" leaves the drift unchanged
+          for +3 strength and -3 happy and is marked as a fictional story, at
+          most once every 4 turns.
+        </li>
+        <li>Neither card names the meter in its text.</li>
+        <li>
+          The alternative timeline at 60 is unchanged (the convergence card
+          follows once its wording is settled).
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. Later cards and notes stay
+        consistent with the options the player already chose (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >). The game now records each answered card (card id and option number,
+        no new numbers), and text adapts: if the government stayed in Jakarta in
+        1946, the 1948 Yogyakarta card says so and offers "Send help to the
+        Sultan" or "Keep the government's guard", and the 1949 note reads "In
+        documented history Yogyakarta is the capital until 27 Dec 1949.
+      </p>
+      <ul>
+        <li>
+          Here the government stayed in Jakarta." The Helsinki 2005 text adds
+          "after a recovery with foreign help" or "after a recovery the realm
+          carried by itself", following the 2004 tsunami choice.
+        </li>
+        <li>
+          On the Kutai line a 2024 note follows the 2022 capital choice: backed,
+          the zone opens to the government; rejected, "the new capital is not
+          built; the zone stays forest" (wording as approved; the variant
+          effects are design settings).
+        </li>
+      </ul>
+
+      <h2 id="m-eras-review">
+        The era ladder<button
+          class="permalink"
+          type="button"
+          data-section="m-eras-review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="eras-review-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="eras-review-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built as picked.</b> The game has nine named eras, by year and by
+          realm: Early, Classical, Sultanates, Trading-Company Age, Cultivation
+          Age, Awakening Age, Independence Era, Reform Era, and the Unwritten
+          Era (2024 to 2100, fictional story, not real history). Eras are names
+          and notes only and change no numbers (Irvan, 5 Dec 2026). The title
+          line shows the era name.
+        </p>
+      </div>
+      <h3 id="eras-review-now-2">
+        1. What the game has today (from the code)<button
+          class="permalink"
+          type="button"
+          data-section="eras-review-now-2"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          The title line shows the realm, the year, and one of four words:
+          nothing before 1602 (the early age), "colonial age" (from 1602, driven
+          by the pressure meter), "independence struggle", "modern era", and in
+          the fictional era "fictional era". There is no ladder of named eras.
+          The engine has four stages (early, colonial, struggle, modern) and the
+          fictional era is a flag inside modern.
+        </p>
+      </div>
+      <h3 id="fit">
+        1b. Does a named-era ladder still make sense? (my answer,
+        analysis)<button
+          class="permalink"
+          type="button"
+          data-section="fit"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Yes, as labels over the game as built, with two limits.</b> The
+          game already flows era by era: an early age to 1602, a colonial age
+          driven by the pressure meter, the independence struggle from 1942, the
+          modern era from 1950, and the fictional era 2024 to 2100 inside
+          modern. Five named eras map onto that without touching a rule: Early
+          kingdoms and Classical empires and Sultanates are all the "early"
+          stage today, so the first three names would be chosen by the year on
+          the clock; Colonial and Independence and modern map to the colonial
+          and the struggle/modern stages. Nothing in the colonial pressure, the
+          fate line or the fictional era has to change.
+        </p>
+        <p>
+          <b>Limit 1.</b> The plan gave years that overlap (Classical empires c.
+          1200-1527, Sultanates c. 1400-1700, Colonial c. 1600-1945), and the
+          game cannot show two names at once. By year, a name must change at a
+          fixed year, so Sultanates would run only about 1527 to 1602, and Aceh
+          or Mataram playing after 1602 would read as "Colonial". By realm is
+          more accurate but is more to build (pick 4).
+        </p>
+        <p>
+          <b>Limit 2.</b> The plan said eras gate techs and units. The game has
+          neither by era, so the ladder is names and one-line notes. If you want
+          an era to change play (yields, costs, gates), that is a separate pick
+          later, labeled a design setting on Details.
+        </p>
+        <p>
+          <b>How I would fit the labels.</b> A row of the era names under the
+          title with the current one in bold (picks 1 and 6), the name chosen
+          from the year (pick 4), and one line when the clock enters a new era
+          (pick 5). No rule, number or card changes. This is a display change
+          only.
+        </p>
+      </div>
+      <h3 id="five">
+        2. The five eras (picked, from the plan page of 30 Nov)<button
+          class="permalink"
+          type="button"
+          data-section="five"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Era</th>
+              <th>Years (approximate, overlapping in the plan)</th>
+              <th>Realms the plan named</th>
+            </tr>
+            <tr>
+              <td>Early kingdoms</td>
+              <td>c. 400-1200</td>
+              <td>Kutai, Tarumanagara, Srivijaya, Medang</td>
+            </tr>
+            <tr>
+              <td>Classical empires</td>
+              <td>c. 1200-1527</td>
+              <td>Singhasari, Majapahit</td>
+            </tr>
+            <tr>
+              <td>Sultanates</td>
+              <td>c. 1400-1700</td>
+              <td>Demak, Mataram, Ternate-Tidore, Gowa-Tallo</td>
+            </tr>
+            <tr>
+              <td>Colonial</td>
+              <td>c. 1600-1945</td>
+              <td>VOC, Dutch East Indies</td>
+            </tr>
+            <tr>
+              <td>Independence and modern</td>
+              <td>1945 onward</td>
+              <td>the Republic</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        The plan says dates overlap because the kingdoms overlapped, and that
+        eras gate techs and units, not exact calendar years. Today the game has
+        no techs or units by era, so the ladder starts as names.
+      </p>
+      <h3 id="more">
+        3. More eras (my proposals, analysis)<button
+          class="permalink"
+          type="button"
+          data-section="more"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Step</th>
+              <th>Seven eras</th>
+              <th>Nine eras</th>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>First kingdoms, c. 400-700 (Kutai, Tarumanagara)</td>
+              <td>same</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Sea and temple kingdoms, c. 700-1200 (Srivijaya, Medang)</td>
+              <td>same</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Classical empires, c. 1200-1527</td>
+              <td>same</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>
+                Sultanates, c. 1527-1602 (before the colonial age starts in the
+                game)
+              </td>
+              <td>same</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Colonial, 1602-1941</td>
+              <td>
+                Company age 1602-1829; Colony age 1830-1900; Awakening age
+                1901-1941
+              </td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>Independence struggle, 1942-1949</td>
+              <td>same</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Independence and modern, 1950 to 2100</td>
+              <td>Republic, 1950-2023; fictional era, 2024-2100</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Years follow the game: the colonial age starts at 1602 and the struggle
+        at 1942 (code marks). Irvan confirmed on 7 Dec 2026 to keep the
+        "Independence struggle" label from 1942. The ladder here is one
+        proposal; the Sultanates years differ from the plan (1400-1700) because
+        the game puts the colonial age from 1602 on.
+      </p>
+      <h3 id="side">
+        3b. Side switch as an alternate timeline (design options, nothing
+        built)<button
+          class="permalink"
+          type="button"
+          data-section="side"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          Your steer of 4 Dec, 19:44: a side switch, as an alternate timeline.
+          Draft ideas below are analysis. The existing mechanism (from the code
+          and Details): a fate line tracks drift from the documented course; at
+          60 the tag "alternative timeline" turns on, and a convergence card at
+          17 Aug 1945 (or the 2022 capital law) can bring a realm back, once per
+          game. A side switch would reuse exactly that: the switch is a decision
+          that sets the tag, and the convergence card is how it ends.
+        </p>
+        <p>
+          <b>Rules it must keep</b> (from the colonial-framing page): violence
+          is a stated fact and never a mechanic; no command orders an attack or
+          reprisal; nothing earns points or money by killing; no casualty
+          figures or wording on the cards; the player stays "the unknown factor"
+          nudging, not a ruler; whose sources are named; wording stays neutral
+          ("the colonial government", "the Dutch East India Company or the Dutch
+          state"); every number is a design setting. Plus your rules: no dice,
+          and no card labels that expose the mechanism.
+        </p>
+        <p><b>What the switch could be:</b></p>
+        <ul>
+          <li>
+            <b>S1. Viewpoint switch.</b> At the start of the colonial age (1602)
+            you may keep nudging the Indonesian realms or take the Company's
+            viewpoint: its cards are about trade, treaties, supplies and who is
+            backed, never fighting. The colonial pressure meter becomes the
+            thing you raise instead of the thing that rises on you. Sets the
+            alternative timeline tag.
+          </li>
+          <li>
+            <b>S2. Alliance switch.</b> You stay in your realm but it allies
+            with the Company (many documented realms signed treaties and
+            contracts with it), which changes which cards appear and how
+            pressure moves. Smaller, closer to the documented record, and no
+            change of viewpoint. Sets the tag.
+          </li>
+          <li>
+            <b>S3. A window.</b> Either of the above, open for a set period (for
+            example 1602 to 1800), then a convergence card asks whether to
+            return, as the 1945 card does today.
+          </li>
+          <li>
+            <b>S4. Not now.</b> Keep the colonial age as it is; revisit after
+            the eras ship.
+          </li>
+        </ul>
+        <p>
+          <b>Open design questions</b> (my notes): the Company's side has little
+          to do with hex founding, so S1 needs its own map actions (a big
+          build); S2 reuses the realm and the cards. The ending of the alternate
+          timeline is also open: it can converge on 17 Aug 1945 as the tag does
+          today, or play on to its own modern era.
+        </p>
+      </div>
+      <h3>1. How many named eras on the ladder</h3>
+      <div class="card">
+        <p>
+          The plan page you picked (A, five eras) names: Early kingdoms,
+          Classical empires, Sultanates, Colonial, Independence and modern. You
+          asked for more eras, so this is the main pick.
+        </p>
+      </div>
+      <h3>2. Colonial sub-ages</h3>
+      <div class="card">
+        <p>
+          The code already counts the colonial years with marks at 1602, 1830,
+          1901 and 1942 (from the code). They could become named sub-ages:
+          1602-1829, 1830-1900, 1901-1941 (names are my proposal: Company age,
+          Colony age, Awakening age).
+        </p>
+      </div>
+      <h3>3. The modern end of the ladder</h3>
+      <div class="card">
+        <p>
+          Real history ends 31 Dec 2023 and the fictional era runs 2024 to 2100
+          (your pick of 4 Dec). The ladder could show the fictional era as its
+          own last step. Names stay neutral: no event is named as a verdict
+          (rule: 1965 and 1998 stay neutral one-liners).
+        </p>
+      </div>
+      <h3>4. How an era is chosen: by year or by realm</h3>
+      <div class="card">
+        <p>
+          By year: every realm shows the same era name for the same year. By
+          realm: a realm that starts late (Demak, Aceh) begins in the era it
+          belongs to, and the overlap years (Classical empires and Sultanates
+          overlap c. 1400-1527 in the plan) show the realm's own era.
+        </p>
+      </div>
+      <h3>5. What an era change does</h3>
+      <div class="card">
+        <p>
+          Nothing in the numbers unless you pick it. Names only is the default.
+          An era note is one short line when the clock enters a new era (for
+          example the name and the years). Era effects on game numbers (yields,
+          costs, gates) would be design settings labeled on Details, and each
+          needs its own pick later; I have drafted none.
+        </p>
+      </div>
+      <h3>6. Where the ladder shows</h3>
+      <div class="card">
+        <p>
+          On a 411px phone the strip is crowded. Options: five or more short
+          labels in a wrapped row under the title with the current one in bold,
+          or only the current era name in the title line.
+        </p>
+      </div>
+      <h3>7. Sequencing of the eras (ladder now, finer eras after)</h3>
+      <div class="card">
+        <p>
+          The five-name ladder is a small, display-only step. Finer eras need
+          the answers above. Proposed order: ship the five-era ladder now, then
+          the finer eras you pick here as a second step. Or hold everything
+          until all picks are in.
+        </p>
+      </div>
+      <h3 id="irvan-picks">
+        Irvan's picks for this page<button
+          class="permalink"
+          type="button"
+          data-section="irvan-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <strong>Game-layer plan</strong> (30 Nov 09:05): era ladder A, five
+          eras; colonial B, a playable colonial phase; start B, pick-a-kingdom;
+          phasing A, phased releases. On 4 Dec 19:39 he pasted phasing B, all at
+          once; on 4 Dec 19:44 he replaced that with "ship in phases" (A again).
+          Same message: colonial B now means a side switch as an alternate
+          timeline, and he wants named eras. Design options for both are on the
+          era ladder review; nothing was built from them yet at the time (the
+          nine named eras are built now, see the box at the top).
+        </p>
+        <p>
+          <strong>Era ladder review</strong> (4 Dec 19:58): nine eras in the end
+          (seven plus the colonial split into three sub-ages, 1602-1829,
+          1830-1900, 1901-1941); the modern end split at 1998/1999 with neutral
+          names, plus the fictional era as its own step; era chosen by realm;
+          names, notes and a later page where he picks effects; the ladder shown
+          in both places (a row under the title and the era name in the title
+          line); ship the five-era ladder now and the finer eras after; side
+          switch S3, a window then a convergence card to return, playing on to
+          its own modern era, built in a later phase; ship in phases.
+        </p>
+        <p>
+          <strong>Wrap-up answers</strong> (5 Dec 17:45), eras and side switch:
+          eras stay names and notes only, with no effect on numbers; the side
+          switch window stays as it is (1602 to 1800).
+        </p>
+      </div>
+      <h2 id="m-fate-and-cards-review">
+        Fate recovery, consistent cards, second options and throwback
+        cards<button
+          class="permalink"
+          type="button"
+          data-section="m-fate-and-cards-review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="fate-and-cards-review-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="fate-and-cards-review-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Approved and built</b> (Irvan, 3 Dec 2026, "approve all"). Fate
+          recovery, consistent later cards, real second options and throwback
+          cards are in the game. Current Fate rules: the bar holds under 25,
+          drifts 25 to 59 and is diverged at 60 or more (permanent, with an
+          alternative-timeline tag). See
+          <a href="https://vanipy.com/bendang/details/#fate-time"
+            >Details, Fate, time and eras</a
+          >.
+        </p>
+      </div>
+      <p class="scope">Sizes here were design settings.</p>
+      <h3 id="how">
+        How Fate works today<button
+          class="permalink"
+          type="button"
+          data-section="how"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          A meter <code>drift</code> from 0 to 100. A documented option takes
+          0.5 off, an off-course option adds 5, a few events add 4 or 5, and it
+          fades by 0.15 a turn. Under 25 the bar reads full. At 60 the realm
+          becomes an alternative timeline, and that never reverses today.
+        </p>
+      </div>
+      <h3 id="r1">1a. Player-driven: "return to the documented course"</h3>
+      <div class="card">
+        <p>
+          <b>What.</b> While drift is 15 to 59, a card whose documented course
+          the player skipped gets one extra option: "Return to the documented
+          course". <b>Cost and gain.</b> 6 money or 6 production (whichever the
+          player can pay), and it takes 10 off drift. At most once every 5
+          turns. The button names the choice it undoes, so it reads as a trade.
+          <b>Limit.</b> Does nothing at 60 or more.
+        </p>
+      </div>
+      <h3 id="r2">1b. Fate-driven: the documented course returns on its own</h3>
+      <div class="card">
+        <p>
+          <b>What.</b> While drift is 25 to 59, at a documented date on the
+          realm line, a card says plainly which documented event happened
+          anyway. <b>Options.</b> "Let it happen": the event's usual effect and
+          8 off drift. "Resist it": drift unchanged, +3 strength, -3 happy, text
+          marked fictional story. <b>How often.</b> At most once every 4 turns.
+          <b>When it is asked.</b> The offer is its own card, shown in the same
+          turn straight after the card the player just answered, and the clock
+          does not move between the two. The cooldown is recorded when the offer
+          is made, so resisting carries exactly the same one as letting it
+          happen and the offer cannot come back on the next card; the 2024
+          card's return button was removed for the same reason (see
+          how-the-game-plays). The text never says "Fate", it says what
+          happened.
+        </p>
+      </div>
+      <h3 id="r3">1c. Coming back from the alternative timeline</h3>
+      <div class="card">
+        <p>
+          Today it is permanent. <b>Option.</b> One Fate-driven convergence card
+          per realm, on an anchor date (17 Aug 1945, and the 2022 capital law):
+          "Return to the documented timeline" costs 15 money and 15 production,
+          sets drift to 40 and clears the alternative-timeline mark.
+          <b>Limit.</b> Only offered once per game.
+        </p>
+      </div>
+      <h3 id="cons">
+        2. Later cards stay consistent with chosen options<button
+          class="permalink"
+          type="button"
+          data-section="cons"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>What carries over.</b> One new record, <code>picks</code>: card id
+          and option number for every card answered (one line in the choice
+          code). Notes and cards can then have a condition. No new numbers.
+          <b>Adapts first (about 8 variant lines).</b>
+        </p>
+        <ul>
+          <li>
+            Yogyakarta: if the player stayed in Jakarta in 1946, the 1948 card
+            says the Dutch take Yogyakarta "while the government sits in
+            Jakarta" and offers "Send help to the Sultan (-5 money)" or "Keep
+            the government's guard". The 1949 note "years as capital end"
+            becomes "In documented history Yogyakarta is the capital until 27
+            Dec 1949. Here the government stayed in Jakarta."
+          </li>
+          <li>
+            Capital 2022: if the player rejects, no later Nusantara note appears
+            and the Kutai card becomes "The new capital is not built; the zone
+            stays forest". If backed, a later note says the zone opens to the
+            government (no figures).
+          </li>
+          <li>
+            Tsunami then Helsinki: the Helsinki text adds "after a recovery the
+            realm carried by itself" or "after a recovery with foreign help".
+            Text only.
+          </li>
+          <li>
+            After any off-course pick, later documented notes on the same thread
+            start "In documented history,", the wording the game already uses at
+            the 1949 sovereignty note.
+          </li>
+        </ul>
+      </div>
+      <h3 id="audit">
+        3. Existing cards: real second options<button
+          class="permalink"
+          type="button"
+          data-section="audit"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Earlier audit: 9 cards have one real button plus the generic "Keep the
+        envoys' purse at home" (+2 money, -1 happy); 9 more have a named decline
+        with the same flat +2 money, -2 happy; 5 shocks have no choice.
+        Off-course options below are imaginative, and the card text marks them
+        as fictional story.
+      </p>
+      <h3 id="c">3a. Cards with the generic decline: new second option</h3>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Card</th>
+              <th>Now</th>
+              <th>Proposed second option</th>
+              <th>Cost</th>
+              <th>Gain</th>
+            </tr>
+            <tr>
+              <td>Linggadjati 1947</td>
+              <td>Keep the envoys' purse (+2 money, -1 happy)</td>
+              <td>Hold the army ready instead</td>
+              <td>-3 money</td>
+              <td>+4 strength, -2 happy</td>
+            </tr>
+            <tr>
+              <td>Renville 1948</td>
+              <td>same</td>
+              <td>Keep the units behind the lines</td>
+              <td>-4 food</td>
+              <td>+3 strength, +2 happy</td>
+            </tr>
+            <tr>
+              <td>UN 1950</td>
+              <td>same</td>
+              <td>Build the regional case first</td>
+              <td>-2 money</td>
+              <td>+3 tech, +2 happy</td>
+            </tr>
+            <tr>
+              <td>Bandung 1955</td>
+              <td>same</td>
+              <td>Host a small meeting of the sponsors at home</td>
+              <td>-2 money</td>
+              <td>+2 happy, +2 tech</td>
+            </tr>
+            <tr>
+              <td>Non-Aligned 1961</td>
+              <td>same</td>
+              <td>Court both blocs for aid</td>
+              <td>-3 happy</td>
+              <td>+6 money</td>
+            </tr>
+            <tr>
+              <td>ASEAN 1967</td>
+              <td>same</td>
+              <td>Open talks with the neighbours' rivals first</td>
+              <td>-2 happy</td>
+              <td>+4 money</td>
+            </tr>
+            <tr>
+              <td>Free Choice 1969</td>
+              <td>same</td>
+              <td>Ask for a wider vote</td>
+              <td>-3 money</td>
+              <td>+3 happy</td>
+            </tr>
+            <tr>
+              <td>Konfrontasi 1963</td>
+              <td>same</td>
+              <td>Seek talks early</td>
+              <td>-2 money</td>
+              <td>+3 happy, -1 production</td>
+            </tr>
+            <tr>
+              <td><b>New York Agreement 1962 (HELD)</b></td>
+              <td>same</td>
+              <td>
+                Press the claim by mobilising (-4 money; +4 strength, -2 happy)
+              </td>
+              <td></td>
+              <td>
+                <b
+                  >Held: touches the modern-conflict gate. Not built until
+                  cleared.</b
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="d">3b. Named declines with the same flat effect: tune each</h3>
+      <p>
+        Each keeps its label and gets its own cost and gain, so no two look
+        alike. Today all of them are +2 money and -2 happy.
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Card</th>
+              <th>Decline label (unchanged)</th>
+              <th>Now</th>
+              <th>Proposed</th>
+            </tr>
+            <tr>
+              <td>LAPAN 1963</td>
+              <td>Keep the funds for the granaries</td>
+              <td>+2 money, -2 happy</td>
+              <td>+6 food, -2 tech</td>
+            </tr>
+            <tr>
+              <td>Kartika 1964</td>
+              <td>Keep the workshops to the air force</td>
+              <td>+2 money, -2 happy</td>
+              <td>+3 strength, -2 tech</td>
+            </tr>
+            <tr>
+              <td>Palapa 1976</td>
+              <td>Keep the lines to the telegraph</td>
+              <td>+2 money, -2 happy</td>
+              <td>+4 money, -2 tech</td>
+            </tr>
+            <tr>
+              <td>CN235 1983</td>
+              <td>Keep the hangars to imported aircraft</td>
+              <td>+2 money, -2 happy</td>
+              <td>+4 money, -2 tech</td>
+            </tr>
+            <tr>
+              <td>N250 1995</td>
+              <td>Keep the airfields to the old fleet</td>
+              <td>+2 money, -2 happy</td>
+              <td>+3 money, -3 tech</td>
+            </tr>
+            <tr>
+              <td>TUBSAT 2007</td>
+              <td>Keep the satellite funds for the ministries</td>
+              <td>+2 money, -2 happy</td>
+              <td>+3 money, -2 tech</td>
+            </tr>
+            <tr>
+              <td>Vote 2004</td>
+              <td>Keep the old assembly vote</td>
+              <td>+2 money, -2 happy</td>
+              <td>+3 money, -3 happy</td>
+            </tr>
+            <tr>
+              <td>Vote 2014</td>
+              <td>Keep the budget for the ministries</td>
+              <td>+2 money, -2 happy</td>
+              <td>+2 money, -4 happy</td>
+            </tr>
+            <tr>
+              <td>UN 1966</td>
+              <td>Keep away from the assembly</td>
+              <td>+2 money, -2 happy</td>
+              <td>+3 money, -3 happy</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Cards 3a and 3b change only their own decline. The Philippines 1967, B2P
+        1990, Telkom 2020 and UN 1965 declines are already tuned and stay.
+      </p>
+      <h3 id="s">3c. The five shocks get two options each</h3>
+      <p>
+        Today a shock applies a fixed effect with no choice. Proposed: the shock
+        happens as now, then the player picks one of two. No death figures.
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Shock</th>
+              <th>Option A</th>
+              <th>Option B</th>
+            </tr>
+            <tr>
+              <td>Samalas 1257</td>
+              <td>Share the stored grain (-5 food): +3 happy</td>
+              <td>Send foragers to the hills (-4 production): +6 food</td>
+            </tr>
+            <tr>
+              <td>Tambora 1815</td>
+              <td>Open the barns to the coast (-6 food): +4 happy</td>
+              <td>Move the villages inland (-5 production): +5 food</td>
+            </tr>
+            <tr>
+              <td>Krakatau 1883</td>
+              <td>
+                Build warning drums on the coast (-4 production): +3 happy
+              </td>
+              <td>Move the harbors upriver (-5 money): +4 food</td>
+            </tr>
+            <tr>
+              <td>Influenza 1918</td>
+              <td>Close the markets for a season (-4 money): +4 happy</td>
+              <td>Keep the markets open (-3 happy): +4 money</td>
+            </tr>
+            <tr>
+              <td>Famine 1944</td>
+              <td>Share the stores with the villages (-6 food): +3 happy</td>
+              <td>Hold the stores for the towns (-3 happy): +4 production</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="tb">
+        4. Throwback cards: each realm and its place today<button
+          class="permalink"
+          type="button"
+          data-section="tb"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Each card has a real option and a second option; the second may be
+        imaginative and is marked as fictional story. All fire in the modern
+        era. Facts come from UNESCO and the places themselves.
+      </p>
+      <h3 id="t1">4a. Four realms with a documented dated link</h3>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Realm</th>
+              <th>Card text</th>
+              <th>Option 1</th>
+              <th>Option 2</th>
+              <th>Source</th>
+            </tr>
+            <tr>
+              <td>Medang</td>
+              <td>
+                1991: UNESCO inscribes Borobudur on the World Heritage List.
+              </td>
+              <td>Fund the temple's care (-4 money): +5 happy, +4 tech</td>
+              <td>
+                Keep it closed to outsiders (-3 happy): +4 production (fictional
+                story)
+              </td>
+              <td>UNESCO list entry 592</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>
+                2012: UNESCO inscribes the subak water-temple landscape of Bali.
+              </td>
+              <td>
+                Back the farmers' associations (-4 production): +4 happy, +4
+                food
+              </td>
+              <td>
+                Keep the water to each village (-2 food): +3 money (fictional
+                story)
+              </td>
+              <td>
+                UNESCO Cultural Landscape of Bali Province; year to re-check
+                before build
+              </td>
+            </tr>
+            <tr>
+              <td>Srivijaya</td>
+              <td>
+                2009: Indonesia puts the Muarajambi temple compounds on UNESCO's
+                tentative list, a site some scholars suggest as an early centre
+                of Srivijaya.
+              </td>
+              <td>Support the excavations (-4 money): +5 tech, +2 happy</td>
+              <td>
+                Leave the ground to the villages (-2 tech): +4 food (fictional
+                story)
+              </td>
+              <td>
+                UNESCO tentative list 5465 (6 Oct 2009); en.wikipedia Muaro
+                Jambi
+              </td>
+            </tr>
+            <tr>
+              <td>Raja Ampat</td>
+              <td>2023: UNESCO names Raja Ampat a Global Geopark.</td>
+              <td>
+                Protect the reefs and karst (-4 production): +5 happy, +3 food
+              </td>
+              <td>
+                Open the islands to more visitors (-3 happy): +6 money
+                (fictional story)
+              </td>
+              <td>
+                unesco.org Raja Ampat Global Geopark; Papua Barat Daya
+                certificate note, Sept 2023
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="t2">
+        4b. Five realms with a place today but no dated event I have verified
+      </h3>
+      <p>
+        Kutai: the Yupa stones (National Museum, and the Muara Kaman museum).
+        Gowa: the ruins of Fort Somba Opu, built by Gowa's ninth king in the
+        16th century, in Makassar. Pasai: the tomb of Sultan Malikussaleh in
+        Aceh Utara. Pajajaran: the Batutulis inscription of 1533 in Bogor, on
+        the old Pakuan site. Ternate and Tidore: the Kedaton palace museum
+        (built 1813) in Ternate; the 2025 spice-route tentative list is after
+        the real-history cutoff, so it is out.
+      </p>
+      <p>
+        <b>Question.</b> A "Today" card without a date (shown once, around 2000,
+        text "Today the ... stands at ...", two options like those above) is a
+        new kind of card. Allow it, or leave these five without a throwback
+        until a dated event is found?
+      </p>
+      <h3 id="fate-and-cards-review-irvan-picks">
+        Irvan's picks for this page<button
+          class="permalink"
+          type="button"
+          data-section="fate-and-cards-review-irvan-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <strong>fate and cards</strong> (3 Dec 05:37, approve all): answered
+          and built as picked.
+        </p>
+      </div>
+
+      <h2 id="m-event-rotation">
+        Calendars of the early realms and a natural event rotation<button
+          class="permalink"
+          type="button"
+          data-section="m-event-rotation"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="event-rotation-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="event-rotation-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Research record, current.</b> Early-era events follow the calendars
+          of the early realms; documented cards stay on their dates and no
+          economy number changed. Kept as the evidence for where each early
+          event sits.
+        </p>
+      </div>
+      <h3 id="s1-what-the-calendars-say-sourced">
+        1. What the calendars say (sourced)<button
+          class="permalink"
+          type="button"
+          data-section="s1-what-the-calendars-say-sourced"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>
+            <b>Saka (Javanese-Hindu era).</b> Lunisolar, epoch 78 CE. The
+            Javanese used it before 1633 CE.
+            <a href="https://en.wikipedia.org/wiki/Javanese_calendar"
+              >Javanese calendar</a
+            >
+          </li>
+          <li>
+            <b>Sultan Agung's reform, 1633 CE.</b> Keeps Saka year counting but
+            follows the Islamic lunar year. The native cycles carry on: the
+            five-day pasaran (Legi, Pahing, Pon, Wage, Kliwon) meshes with the
+            seven-day week into the 35-day wetonan; 8 years make a windu and 120
+            years a kurup. Same source.
+          </li>
+          <li>
+            <b>Pawukon (Bali).</b> A 210-day cycle with 10 concurrent weeks and
+            30 named wuku weeks, not tied to moon or sun.
+            <a href="https://en.wikipedia.org/wiki/Pawukon_calendar">Pawukon</a>
+          </li>
+          <li>
+            <b>Balinese Saka.</b> Lunisolar, 12 months of 30 days with
+            adjustments, 78 years behind the Gregorian count; Nyepi marks the
+            new year.
+            <a href="https://en.wikipedia.org/wiki/Balinese_saka_calendar"
+              >Balinese Saka</a
+            >
+          </li>
+          <li>
+            <b
+              >Islamic calendar (Pasai, Aceh, Demak, Pajang, Mataram
+              Sultanate).</b
+            >
+            12 lunar months of 354 or 355 days, epoch 622 CE, about 10.9 days
+            shorter than the solar year.
+            <a href="https://en.wikipedia.org/wiki/Islamic_calendar"
+              >Islamic calendar</a
+            >
+          </li>
+        </ul>
+        <p class="muted">
+          Analysis, not a sourced claim: the sources do not say which calendar
+          each early realm used for court events. The pairing of realms to
+          calendars below is an inference from religion and region.
+        </p>
+      </div>
+      <h3 id="s2-how-the-game-moves-through-time-today-from-v0-9-253-source">
+        2. How the game moves through time today<button
+          class="permalink"
+          type="button"
+          data-section="s2-how-the-game-moves-through-time-today-from-v0-9-253-source"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          An early-era turn lasts (1602 minus the realm's start year) divided by
+          119 years, so every realm reaches 1602 after 119 turns. After a
+          settling period of five turns, a flavor event arrives with a fixed 7%
+          chance per turn, and at least three turns apart. The pool has nine
+          early events (merchant ship, kind monsoon, raiders, floods, spice
+          offer, terraced fields, harbor dues, veteran guards, scholar), plus
+          two colonial ones.
+        </p>
+        <table>
+          <tbody>
+            <tr>
+              <th>Realm</th>
+              <th>Starts</th>
+              <th>One turn</th>
+              <th>8-year cycles (windu) in span</th>
+            </tr>
+            <tr>
+              <td>Kutai</td>
+              <td>400</td>
+              <td>10.10 y</td>
+              <td>150.2</td>
+            </tr>
+            <tr>
+              <td>Srivijaya</td>
+              <td>671</td>
+              <td>7.82 y</td>
+              <td>116.4</td>
+            </tr>
+            <tr>
+              <td>Medang</td>
+              <td>732</td>
+              <td>7.31 y</td>
+              <td>108.8</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>914</td>
+              <td>5.78 y</td>
+              <td>86.0</td>
+            </tr>
+            <tr>
+              <td>Singhasari</td>
+              <td>1222</td>
+              <td>3.19 y</td>
+              <td>47.5</td>
+            </tr>
+            <tr>
+              <td>Pasai</td>
+              <td>1267</td>
+              <td>2.82 y</td>
+              <td>41.9</td>
+            </tr>
+            <tr>
+              <td>Ternate &amp; Tidore</td>
+              <td>1257</td>
+              <td>2.90 y</td>
+              <td>43.1</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>1300</td>
+              <td>2.54 y</td>
+              <td>37.8</td>
+            </tr>
+            <tr>
+              <td>Majapahit</td>
+              <td>1293</td>
+              <td>2.60 y</td>
+              <td>38.6</td>
+            </tr>
+            <tr>
+              <td>Demak</td>
+              <td>1478</td>
+              <td>1.04 y</td>
+              <td>15.5</td>
+            </tr>
+            <tr>
+              <td>Pajajaran</td>
+              <td>1482</td>
+              <td>1.01 y</td>
+              <td>15.0</td>
+            </tr>
+            <tr>
+              <td>Raja Ampat</td>
+              <td>1500</td>
+              <td>0.86 y</td>
+              <td>12.8</td>
+            </tr>
+            <tr>
+              <td>Aceh</td>
+              <td>1514</td>
+              <td>0.74 y</td>
+              <td>11.0</td>
+            </tr>
+            <tr>
+              <td>Pajang</td>
+              <td>1568</td>
+              <td>0.29 y</td>
+              <td>4.2</td>
+            </tr>
+            <tr>
+              <td>Mataram Sultanate</td>
+              <td>1586</td>
+              <td>0.13 y</td>
+              <td>2.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="s4-built-and-what-is-left">
+        4. Built, and what is left<button
+          class="permalink"
+          type="button"
+          data-section="s4-built-and-what-is-left"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          Built in bendang: 8-year slots, first at turn 6, at least one every 6
+          turns, fixed order (raiders, harbor dues, spice offer, veterans,
+          terraces, scholar, floods, merchant ship, monsoon, then the two
+          colonial events). Irvan's later steer (3 Dec 2026): no need to use
+          every slot. Each event now comes once, and slots left after all nine
+          have been seen stay unused. In seeded runs each of the nine playable
+          realms sees all nine early events once; Pajang and Mataram Sultanate
+          see only the first few.
+        </p>
+        <p>
+          Irvan's follow-up steer (3 Dec 2026): encounters with merchants,
+          teachers and raiders could follow calendar events. The slots are
+          already calendar-based (the 8-year windu cycle). Tying each encounter
+          to a named season or festival (monsoon winds for the merchant ship,
+          the rainy season for floods) needs its own pass, because a turn lasts
+          years and cannot land on a season. Not built yet.
+        </p>
+      </div>
+      <h3
+        id="s5-year-and-age-characteristics-instead-of-seasons-analysis-not-built"
+      >
+        5. Year and age characteristics instead of seasons (analysis, not
+        built)<button
+          class="permalink"
+          type="button"
+          data-section="s5-year-and-age-characteristics-instead-of-seasons-analysis-not-built"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          Irvan's follow-up (3 Dec 2026): encounters could follow the year or
+          age of the realm instead of named seasons.
+        </p>
+        <p>
+          <b>How it would work with the 8-year slots.</b> The slots decide
+          <i>when</i> an encounter comes (one per 8-year cycle). The year band
+          decides <i>which</i> one: each encounter gets a window of years where
+          it fits, and a slot picks the earliest not-yet-seen encounter whose
+          window contains the current year. Still deterministic, still once
+          each. Examples of the kind of window (design settings to source before
+          building): the merchant ship and spice offer in the trading ages, the
+          scholar after a realm's court religion is documented, colonial
+          encounters only from 1602, raiders any time. The realm's own age
+          (turns since its start) can open or close a window too.
+        </p>
+        <p>
+          <b>Does it cover what he means?</b> Yes for "encounters follow the
+          calendar and age", because years are the calendar here. No for
+          festival or season timing, because a turn lasts years. It replaces
+          today's fixed order (raiders, harbor dues, spice, and so on) with
+          windows, so it changes which encounter a given slot shows, never the
+          slot times and never any number.
+        </p>
+        <p>
+          <b>What it needs first.</b> A source or a labeled design setting for
+          each window, which is a short research pass like the transport page.
+          Not built; waiting on Irvan.
+        </p>
+      </div>
+      <h3>Year windows, researched (3 Dec 2026)</h3>
+      <div class="card">
+        <div class="scroll">
+          <table>
+            <tbody>
+              <tr>
+                <th>Encounter</th>
+                <th>Window</th>
+                <th>Source or label</th>
+              </tr>
+              <tr>
+                <td>Raiders strike the coast</td>
+                <td>from the realm's start</td>
+                <td>
+                  Documented: piracy in the archipelago, in the Melaka Strait,
+                  since about the 5th century, and many pirates in the Srivijaya
+                  period (7th to 12th century).
+                  <a
+                    href="https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07075.pdf"
+                    >E3S Web of Conferences 2020</a
+                  >. Window start is a design setting.
+                </td>
+              </tr>
+              <tr>
+                <td>Harbor masters propose dues</td>
+                <td>from 700, formal harbor master from 1400</td>
+                <td>
+                  Documented: Srivijaya taxed traders in return for protection
+                  (<a
+                    href="https://factsanddetails.com/indonesia/History_and_Religion/sub6_1a/entry-3940.html"
+                    >Facts and Details</a
+                  >, a secondary source). The syahbandar (harbor master) is
+                  documented in the Malacca Sultanate, 15th century (<a
+                    href="https://en.wikipedia.org/wiki/Shahbandar"
+                    >Shahbandar</a
+                  >). The two start years are my reading of those sources.
+                </td>
+              </tr>
+              <tr>
+                <td>A spice merchant offers his cargo</td>
+                <td>from the realm's start</td>
+                <td>
+                  Documented: cloves and nutmeg come from the Maluku and were
+                  sought far away, with Ternate the main trading port (<a
+                    href="https://www.sil.si.edu/DigitalCollections/anthropology/ternate/introduction.pdf"
+                    >Smithsonian, Ternate history</a
+                  >). Earliest dated evidence: unverified here. Window start is
+                  a design setting.
+                </td>
+              </tr>
+              <tr>
+                <td>Veterans offer to train village guards</td>
+                <td>from the realm's start</td>
+                <td>
+                  No source found in this pass. Inference: any age with an army.
+                </td>
+              </tr>
+              <tr>
+                <td>Farmers ask to terrace the high fields</td>
+                <td>from 800</td>
+                <td>
+                  Documented: irrigated rice and water management in Bali by the
+                  9th century, with inscriptions of 881, 882 and 896 (<a
+                    href="https://whc.unesco.org/en/list/1194/"
+                    >UNESCO, Cultural Landscape of Bali</a
+                  >
+                  and
+                  <a
+                    href="https://distanpangan.baliprov.go.id/the-origin-of-the-balinese-subak-system"
+                    >Bali provincial agriculture office</a
+                  >). For realms before 800 the event waits until 800, which
+                  makes Kutai, Srivijaya and Medang see it later.
+                </td>
+              </tr>
+              <tr>
+                <td>A wandering scholar teaches at the court</td>
+                <td>from 650</td>
+                <td>
+                  Documented: Srivijaya was a center of Buddhist learning,
+                  dominant 7th to 11th century (<a
+                    href="https://www.asiasocietymuseum.org/buddhist_trade/seasia_shrivijayan.html"
+                    >Asia Society Museum</a
+                  >). The 650 start is my reading, and I did not verify the
+                  pilgrim Yijing's stay here.
+                </td>
+              </tr>
+              <tr>
+                <td>Floods spoil the harvest</td>
+                <td>from the realm's start</td>
+                <td>
+                  Documented: Indonesia has two main seasons, dry and wet (<a
+                    href="https://scholarspace.manoa.hawaii.edu/server/api/core/bitstreams/1accf800-195a-41f6-a9c3-b07199a65926/content"
+                    >University of Hawaii, Indonesian geography text</a
+                  >). Any age.
+                </td>
+              </tr>
+              <tr>
+                <td>A merchant ship docks</td>
+                <td>from the realm's start</td>
+                <td>
+                  Seasonal winds shaped the archipelago's trade (<a
+                    href="https://doi.org/10.1080/00438243.1973.9979566"
+                    >World Archaeology, 1973</a
+                  >). Any age.
+                </td>
+              </tr>
+              <tr>
+                <td>A kind monsoon</td>
+                <td>from the realm's start</td>
+                <td>Same source as the floods. Any age.</td>
+              </tr>
+              <tr>
+                <td>A chartered company asks for a trading post</td>
+                <td>from 1602</td>
+                <td>
+                  Documented: the Dutch East India Company was founded on 20
+                  March 1602 (<a
+                    href="https://en.wikipedia.org/wiki/Dutch_East_India_Company"
+                    >VOC</a
+                  >).
+                </td>
+              </tr>
+              <tr>
+                <td>A one-sided treaty is pressed on the court</td>
+                <td>from 1602</td>
+                <td>
+                  Colonial age only. Inference: follows the company's founding.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <b>Reading it (analysis).</b> Only the 1602 start and the Bali rice
+          dates are firm anchors. Every other window start is a design setting
+          built on a looser source, and the veterans event has no source. Where
+          a window is "from the realm's start" it does no filtering, so the year
+          bands mostly change the order for the early realms: Kutai (400) would
+          see raiders, spice offer, veterans, floods, merchant ship and monsoon
+          first, then dues, scholar and terraces as the years pass. Realms from
+          the 1400s on see every window open at once, so they would still get
+          the order above.
+        </p>
+        <p class="muted">
+          Nothing is built. If Irvan accepts these windows, the game change is a
+          small ordering rule on top of the 8-year slots.
+        </p>
+      </div>
+
+      <p style="max-width: 70ch; margin: 20px 0">
+        Built with AI assistance. Not everything by Irvan.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>
