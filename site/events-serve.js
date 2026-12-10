@@ -436,6 +436,8 @@ function warStartCard() {
           "the will to resist is alive. Unify and proclaim the " +
           "struggle?",
         hist: 0,
+        // An outside event: no way back to the record on it (10 Dec 2026).
+        noReturn: true,
         opts: [
           ["Back the proclamation of the struggle", proclaim],
           [
@@ -460,6 +462,7 @@ function warStartCard() {
         "The islands will not wait for the court. The struggle begins " +
         "whether the realm is ready or not.",
       hist: 0,
+      noReturn: true,
       opts: [
         ["Proclaim it and lead", proclaim],
         [

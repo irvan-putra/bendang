@@ -915,5 +915,24 @@ t("war start: each realm enters on its own documented date", () => {
   }
 });
 
+t("war start: the proclamation offers only its own two options", () => {
+  // The fate line's way back to the record belongs on ordinary cards, not on an outside event:
+  // with drift in the return window it used to be appended here too, so a walk could take it
+  // instead of the card's own options and the struggle would start years late.
+  run(
+    "G.k = " +
+      idxOf("Srivijaya") +
+      "; G.era = 'colonial'; G.war = null; G.warDefer = 0; G.t = dateT(1947, 1, 5);" +
+      " G.drift = 20; G.turn = 100; G.lastReturn = -99; G.pending = null",
+  );
+  const labels = run(
+    "JSON.stringify(withReturn(warStartCard().choice).opts.map((o) => o[0]))",
+  );
+  const opts = JSON.parse(labels);
+  assert.strictEqual(opts.length, 2, "two options: " + labels);
+  assert.strictEqual(opts[0], "Back the proclamation of the struggle");
+  assert.strictEqual(opts[1], "Let it wait");
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

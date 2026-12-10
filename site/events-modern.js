@@ -1686,7 +1686,8 @@ function modernCard(jt0) {
 // Fate recovery (approved design settings, Details): 1a player-driven return, 1b Fate-driven
 // return.
 function withReturn(ch) {
-  if (!ch || ch.hist !== 0 || G.fic || ch.cid === "fic2024") return ch;
+  if (!ch || ch.hist !== 0 || ch.noReturn || G.fic || ch.cid === "fic2024")
+    return ch;
   if (G.drift < 15 || G.drift >= 60) return ch;
   if (G.turn - (G.lastReturn === undefined ? -99 : G.lastReturn) < 5) return ch;
   ch.opts.push([
