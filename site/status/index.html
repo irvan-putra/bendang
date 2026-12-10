@@ -532,6 +532,17 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.350</b> (11 Dec 2026). The test and prototype pages are now
+          loaded and run by the checks, so their drawing code is measured
+          instead of sitting at 0%. Twenty-one pages run in a headless browser:
+          the horizon tile pages, the world tile pages, the morph test, the
+          realms page, two bench pages and the eleven debug pages. A page that
+          throws fails the check by name. The bench pages were broken: they load
+          site/horizon-world.js but the map offset they need moved to
+          site/data-map.js, so every one of them threw in a browser too. They
+          load it again.
+        </li>
+        <li>
           <b>v1.3.349</b> (11 Dec 2026). The data files now have a drift check,
           and the generators behind them are measured by the coverage report.
           Each of the four generators can write its output elsewhere, and a new

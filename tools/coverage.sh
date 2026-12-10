@@ -12,6 +12,8 @@ node tools/data_tests.js
 node tools/debug_load.js
 # Loads the real game page in jsdom and plays it, so site/page.js is measured too.
 node tools/page_harness.js
+# The standalone test and prototype pages, so their drawing code is measured as well.
+node tools/page_smoke_check.js
 # Whole games through the same interface, in their own process so the heap stays small.
 node tools/playthrough_check.js
 for tool in check_script_order check_types lint_globals card_audit budget_check \
