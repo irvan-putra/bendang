@@ -399,10 +399,8 @@ function expeditionCard() {
 }
 
 function warStartCard() {
-  // The struggle arrives on the realm's own documented date from the nine-realm table: an
-  // outside event, not a consequence of pressure, and it cannot be waved away. It is asked
-  // before the realm's own dated cards, so no realm's backlog can hold it back, and a deferral
-  // only postpones the court's answer, never the war (Irvan, 10 Dec 2026: per-realm clock).
+  // The struggle arrives on the realm's own documented date: an outside event, asked before the
+  // realm's own cards, and a deferral only postpones the court's answer (Irvan, 10 Dec 2026).
   const e = warEntryFor(KINGDOMS[G.k].name);
   if (
     G.era !== "colonial" ||
@@ -481,6 +479,10 @@ function warStartCard() {
     },
   };
 }
+// Kutai's handover chapter: an outside event on the documented date, asked before the backlog.
+function outsideNow() {
+  return G.fic ? null : realmCard(KINGDOMS[G.k], 1);
+}
 function realmEndCard() {
   // The realm's documented end is asked once and never comes back (Irvan, 10 Dec 2026): either
   // the chapter closes as the record has it, or the court refuses the record and the realm runs
@@ -541,7 +543,7 @@ function rollEvent() {
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
   // 2026). A fictional game has no struggle.
   if (!G.fic) {
-    const wc0 = warStartCard();
+    const wc0 = warStartCard() || outsideNow();
     if (wc0) return wc0;
   }
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) {
@@ -1453,6 +1455,11 @@ function skipAhead() {
     const c = endTurn();
     n++;
     if (G.exNote) notes.push(G.exNote);
+    const oc = outsideNow();
+    if (oc) {
+      G.pending = oc.choice;
+      break;
+    }
     if (G.policyCard) {
       const pc = G.policyCard;
       G.policyCard = null;
