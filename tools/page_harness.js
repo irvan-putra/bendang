@@ -24,7 +24,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 // One page load. `search` is the query string (?embed=1&view=...); `extra` is HTML added to
 // the body before the page scripts run, for markup only some pages carry.
-function boot(search, store, extra) {
+function boot(search, store, extra, pageSeed) {
   const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), {
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -107,13 +107,18 @@ function boot(search, store, extra) {
     addEventListener() {},
     addListener() {},
   });
-  // a seeded Math.random in the page, so every run covers the same lines
-  let rs = 987654321;
+  // A seeded Math.random in the page, so every run covers the same lines. A boot can be given
+  // another seed on purpose, which is how the run exercises the same code on a second stream.
+  let rs = pageSeed || 987654321;
   win.Math.random = () => {
     rs = (rs * 1103515245 + 12345) & 0x7fffffff;
     return rs / 0x7fffffff;
   };
   win.scrollTo = () => {};
+  // Synthetic geometry. jsdom does no layout, so every box below is a number the harness makes
+  // up: a text box is 10 by 10 and the map is 411 by 300, the width of the phone frame the page
+  // is drawn for. Anything the page decides from a box (label fit, edge clamps, the status strip
+  // shrink) is therefore tested against these numbers and not against real text metrics.
   win.SVGElement.prototype.getBBox = () => ({
     x: 0,
     y: 0,
@@ -130,12 +135,22 @@ function boot(search, store, extra) {
     right: 411,
     bottom: 300,
   });
-  win.URL.createObjectURL = () => "blob:x";
+  // Downloads. jsdom cannot follow a blob link, so a click on a download link is recorded here
+  // instead of followed, together with the blob it points at, and the run then checks what the
+  // player would actually have received. A link without a download attribute behaves normally.
+  const blobs = new Map();
+  const downloads = [];
+  let blobN = 0;
+  win.URL.createObjectURL = (b) => {
+    const u = "blob:harness-" + ++blobN;
+    blobs.set(u, b);
+    return u;
+  };
   win.URL.revokeObjectURL = () => {};
   const aClick = win.HTMLAnchorElement.prototype.click;
   win.HTMLAnchorElement.prototype.click = function () {
-    // a download link would navigate; jsdom cannot, so skip only those
-    if (!this.download) aClick.call(this);
+    if (!this.download) return aClick.call(this);
+    downloads.push({ name: this.download, href: this.href });
   };
   // jsdom 31 ships HTMLDialogElement with neither method, and the page calls both to show
   // and dismiss its cards, so these two stand in for the browser's and touch nothing but the
@@ -179,6 +194,8 @@ function boot(search, store, extra) {
     win,
     doc: win.document,
     ctx,
+    downloads,
+    blobs,
     run: (s) => vm.runInContext(s, ctx),
   };
 }
@@ -390,6 +407,7 @@ async function forcedStates() {
   for (const era of ["early", "colonial", "war"])
     tryRun(g, 'G.era = "' + era + '"; budgetTarget()');
   // The status strip shrink loop: pretend every line is wider than the strip.
+  // Override: scrollWidth and clientWidth on each strip child, so the shrink loop runs.
   tryRun(
     g,
     'const st = document.getElementById("statstrip");' +
@@ -466,6 +484,7 @@ async function forcedStates() {
   );
   tryRun(g, 'G.era = "colonial"; budgetTarget()');
   // A status line that cannot be made to fit, even at the smallest size.
+  // Override: Element.prototype.scrollWidth and clientWidth for every element, removed after.
   tryRun(
     g,
     'Object.defineProperty(Element.prototype, "scrollWidth", { get() { return 100; }, configurable: true });' +
@@ -488,6 +507,9 @@ async function forcedStates() {
   await settle(g, 60);
   // The world map card: a tight cluster of places with long names, so the label search
   // runs out of free spots and falls back, and a wide route, so it clamps to the frame.
+  // The names and coordinates below are synthetic. They are chosen to crowd the card and to
+  // stretch a route past the frame, and they are not real places or real geography; Jakarta is
+  // the only real anchor, used as the origin.
   const card = (from, dests, routes) =>
     "worldMapEl(" +
     JSON.stringify({ from, dests, routes: routes || [] }) +
@@ -539,7 +561,8 @@ async function forcedStates() {
       ],
     ),
   );
-  // A route that spans most of the world, so the card zoom clamps to the full world view.
+  // A route that spans most of the world, so the card zoom clamps to the full world view. Its
+  // points are synthetic too, drawn to cross the frame in both directions.
   tryRun(
     g,
     card(
@@ -562,6 +585,7 @@ async function forcedStates() {
 
   // Country names on the map with a box that follows where each name actually sits, so the
   // edge clamp and the north-south ordering of neighbouring names both run.
+  // Override: SVGElement.prototype.getBBox, a 10 by 10 box around each label's own x and y.
   tryRun(
     g,
     "SVGElement.prototype.getBBox = function () {" +
@@ -709,6 +733,7 @@ async function forcedStates() {
 
   // A map with no size at all, as in a hidden tab: the label fit, the city fit and the draw all
   // take their guards.
+  // Override: Element.prototype.getBoundingClientRect, forced to a zero box, then put back.
   tryRun(
     g,
     "const gb0 = Element.prototype.getBoundingClientRect;" +
@@ -753,6 +778,8 @@ async function forcedStates() {
       " drawGame()",
   );
   await settle(g, 30);
+  // An animation frame the harness hands out itself.
+  // Override: window.requestAnimationFrame, so the animation callback runs a few times on demand.
   tryRun(
     g,
     "G.units = [];" +
@@ -764,6 +791,7 @@ async function forcedStates() {
   );
   await settle(g, 120);
   // Storage that refuses every write, so the save dialog has to report the failure.
+  // Override: Storage.prototype.setItem, which throws while the save button is pressed.
   tryRun(
     g,
     'openSlots("save"); Object.defineProperty(Storage.prototype, "setItem", { value() { throw new Error("full"); }, configurable: true });' +
@@ -855,6 +883,19 @@ function play(g, steps, every) {
   const STEPS = +(process.env.STEPS || 800);
   let games = play(main, 400, 400);
   chrome(main);
+  // What the player would actually receive from the diagnostics button: a JSON file with the
+  // report in it, not an empty blob and not some other download.
+  // The diagnostics file is deliberately stamped rather than named: d<stamp>.json.
+  const diag = main.downloads.find((d) => /^d[\w-]*\.json$/.test(d.name));
+  if (!diag) errors.push("download: the diagnostics button produced no file");
+  else {
+    let obj = null;
+    try {
+      obj = JSON.parse(await main.blobs.get(diag.href).text());
+    } catch (_) {}
+    if (!obj || typeof obj !== "object" || Object.keys(obj).length < 3)
+      errors.push("download: " + diag.name + " is not the diagnostics report");
+  }
   const saved = main.win.localStorage.getItem("bendang-slot-1") || "";
   let good = "";
   try {
@@ -926,6 +967,13 @@ function play(g, steps, every) {
     g.dom.window.close();
   }
   boot("?selftest").dom.window.close();
+
+  // A second page on a different random stream: the same code paths with other numbers, so a
+  // branch that only works for one seed cannot pass unnoticed.
+  const alt = boot("", null, null, 20260101);
+  play(alt, 200, 0);
+  alt.run("G.on = true; drawGame()");
+  alt.dom.window.close();
 
   await forcedStates();
 
