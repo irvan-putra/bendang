@@ -532,6 +532,16 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.349</b> (11 Dec 2026). The data files now have a drift check,
+          and the generators behind them are measured by the coverage report.
+          Each of the four generators can write its output elsewhere, and a new
+          check builds the file from the sources in the repo and compares it
+          with the committed copy: the regency, province, world-tile and
+          walkthrough data. It runs in CI and in the coverage script. The world
+          yields generator is left out because its input CSV lives outside the
+          repo.
+        </li>
+        <li>
           <b>v1.3.348</b> (11 Dec 2026). The golden-path walk now gates the
           Pages deploy. The deploy job runs the rules tests with the walk
           included, so a documented choice that is disabled or unusable stops

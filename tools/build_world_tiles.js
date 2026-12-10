@@ -173,5 +173,10 @@ const js =
   "WORLD_TILES = " +
   JSON.stringify(out) +
   ";\n";
-fs.writeFileSync(path.join(__dirname, "..", "site", "data-world-tiles.js"), js);
-console.log("wrote site/data-world-tiles.js, " + js.length + " bytes");
+// BENDANG_BUILD_OUT lets a check write the output somewhere else, so it can compare what the
+// generator makes today with the file that is committed.
+const dest =
+  process.env.BENDANG_BUILD_OUT ||
+  path.join(__dirname, "..", "site", "data-world-tiles.js");
+fs.writeFileSync(dest, js);
+console.log("wrote " + dest + ", " + js.length + " bytes");

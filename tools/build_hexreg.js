@@ -83,8 +83,11 @@ for (const [x, y] of H) {
     A = Math.min(9, Math.floor(areaA(R[ri]) / 5000));
   out += P + "" + D + M + A;
 }
+// BENDANG_BUILD_OUT lets a check write the output somewhere else, so it can compare what the
+// generator makes today with the file that is committed.
 fs.writeFileSync(
-  path.join(__dirname, "..", "site", "data-hexreg.js"),
+  process.env.BENDANG_BUILD_OUT ||
+    path.join(__dirname, "..", "site", "data-hexreg.js"),
   "// bendang rules core: regency data per hex, built by tools/build_hexreg.js " +
     "(4 digits per hex: P, D, M, A).\n" +
     'const HEXREG = "' +
