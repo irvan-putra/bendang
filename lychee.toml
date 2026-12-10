@@ -59,4 +59,8 @@ exclude = [
   # protection refuses the checker, the links are not dead. The citations stay and are read
   # by hand. Irvan, 10 December 2026.
   'kompas\.com',
+  # sumbarprov.go.id answers 502 Bad Gateway to the checker from GitHub's runners, on three
+  # consecutive runs, while the same page answers 200 from elsewhere. The citation stays and
+  # is read by hand. Irvan, 10 December 2026, on the same plan as kompas.com.
+  'sumbarprov\.go\.id',
 ]
