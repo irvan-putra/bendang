@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/>
+<title>bendang frame time</title>
+<!-- A thin harness. It used to load a page's script into itself, which no page allows now, so it
+     fetches the page it measures instead and writes it in the way the debug pages do. ?page= names
+     the target. Frames are queued rather than run, so the harness steps them and times each one;
+     the result goes in the title. -->
+<script>
+  const P = new URLSearchParams(location.search),
+    TARGET = P.get("page") || "../horizon-tiles.html",
+    q = [];
+  window.__q = q;
+  window.requestAnimationFrame = (f) => {
+    q.push(f);
+    return q.length;
+  };
+  window.cancelAnimationFrame = () => {};
+  fetch(TARGET)
+    .then((r) => r.text())
+    .then((t) => {
+      t = t.replace(/^(<!doctype html>)/i, '$1<base href="../" />');
+      t +=
+        '<script>window.addEventListener("load", () => { const q = window.__q, out = []; let T = 0; for (const h of [0, 0.25, 0.6, 0.9]) { const s = document.getElementById("hs"); if (s) { s.value = h * 1000; s.dispatchEvent(new Event("input")); } for (let i = 0; i < 3; i++) { const f = q.shift(); T += 16; f && f(T); } const t0 = performance.now(); let n = 0; while (performance.now() - t0 < 300) { const f = q.shift(); T += 16; if (f) f(T); n++; } const st = document.getElementById("st"); out.push(h + ": " + ((performance.now() - t0) / n).toFixed(1) + " ms/frame " + ((st && st.textContent.match(/drawn now: .*/)) || [""])[0]); } document.title = "RES " + out.join(" / "); });<\/script>';
+      document.open();
+      document.write(t);
+      document.close();
+    });
+</script>

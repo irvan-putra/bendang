@@ -48,6 +48,7 @@ const PAGES = [
   { page: "debug/tn6.html", mode: "write" },
   { page: "debug/f.html", mode: "write" },
   { page: "debug/t_rr.html", mode: "write" },
+  { page: "debug/cmp.html", mode: "write" },
   { page: "debug/cnt.html" },
   { page: "debug/mock.html" },
   { page: "debug/sim.html" },
