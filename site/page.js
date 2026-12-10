@@ -2771,21 +2771,29 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.271";
+const VERSION = "v1.3.272";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
 }
-let uiRand = (() => {
-  let a = (Date.now() ^ 0x9e3779b9) >>> 0;
+// The order a card draws its options in comes from the card, never from the clock: the realm
+// and the card id seed a small generator, so the same card always draws the same order and two
+// playthroughs with the same clicks end in the same state.
+function lookRand(key) {
+  let a = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++)
+    a = Math.imul(a ^ key.charCodeAt(i), 0x01000193) >>> 0;
   return () => {
-    a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-})();
+}
+function lookKey(p) {
+  const k = KINGDOMS[G.k];
+  return (k ? k.name : "") + "|" + (p.exp || !p.cid ? "expedition" : p.cid);
+}
 Object.assign(UI, {
   version: VERSION,
   fit() {
@@ -3197,11 +3205,7 @@ const KIND_COLOR = {
   learning: "#6a4c93",
   rest: "#455a64",
 };
-let focusOn = false,
-  lastLook = null;
-try {
-  lastLook = JSON.parse(localStorage.getItem("bendang-look") || "null");
-} catch (_) {}
+let focusOn = false;
 function focusEffects() {
   const m = document.getElementById("map"),
     dc = document.getElementById("datecard");
@@ -3618,24 +3622,22 @@ function gameBar() {
     p.textContent = realText(G.pending.text);
     p.style.cssText = "display:block;width:100%;flex:0 0 100%";
     bar.appendChild(p);
-    // Order is shuffled per card (never starting with the same option as last time). Color
-    // shows the type of decision.
+    // Order is drawn from the realm and the card, never from the clock: the same card always
+    // draws the same order, so the same clicks end in the same state and a reload shows the
+    // buttons where they were. Color shows the type of decision.
     if (!G.pending.look) {
-      const n = G.pending.opts.length,
-        ids = G.pending.opts.map((o, i) => i);
-      let order = ids;
-      for (let t = 0; t < 40; t++) {
-        order = ids.slice().sort(() => uiRand() - 0.5);
-        if (!lastLook || n < 2 || order[0] !== lastLook[0]) break;
+      const ids = G.pending.opts.map((o, i) => i),
+        rnd = lookRand(lookKey(G.pending));
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1)),
+          sw = ids[i];
+        ids[i] = ids[j];
+        ids[j] = sw;
       }
-      G.pending.look = order.map((i) => [
+      G.pending.look = ids.map((i) => [
         i,
         KIND_COLOR[kindOf(G.pending, G.pending.opts[i][0])],
       ]);
-      lastLook = order;
-      try {
-        localStorage.setItem("bendang-look", JSON.stringify(order));
-      } catch (_) {}
     }
     G.pending.look.forEach(([i]) => {
       const o = G.pending.opts[i];

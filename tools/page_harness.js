@@ -15,7 +15,16 @@ const scripts = [
   ...html.matchAll(/<script src="([a-z0-9-]+\.js)"><\/script>/g),
 ].map((m) => m[1]);
 const errors = [];
-let seed = 12345;
+const SEED_START = 12345;
+let seed = SEED_START;
+// The click stream is a module-level sequence, so a second page only sees the same clicks if
+// the sequence starts over.
+const resetSeed = () => {
+  seed = SEED_START;
+};
+// The fake clock's start, so two pages in one run can see different wall clocks. A page that
+// reads the clock into what it draws shows up as a difference between them.
+let clockStart = 0;
 const rnd = () => (
   (seed = (seed * 1103515245 + 12345) & 0x7fffffff),
   seed / 0x7fffffff
@@ -39,7 +48,7 @@ function boot(search, store, extra, pageSeed) {
   // so a run does the same clicks in the same order every time instead of depending on how many
   // callbacks happened to fire during a wall-clock wait. The page still calls the same timer
   // functions; only the harness decides when they run, and nothing outside the harness changes.
-  let now = 0,
+  let now = clockStart,
     seq = 0;
   const queue = [];
   const add = (fn, ms, every, args) => {
@@ -826,10 +835,7 @@ async function forcedStates() {
       " Storage.prototype.setItem = si; Storage.prototype.getItem = gi; dn",
     isCount,
   );
-  const corrupt = boot("", {
-    "bendang-look": "{not json",
-    "bendang-slot-1": "not a save",
-  });
+  const corrupt = boot("", { "bendang-slot-1": "not a save" });
   corrupt.run("openSlots('load')");
   corrupt.dom.window.close();
 
@@ -964,6 +970,66 @@ function play(g, steps, every) {
   const again = boot("", { "bendang-save": auto });
   play(again, 40, 0);
   again.dom.window.close();
+
+  // Determinism, twice in one run: the same game with the same clicks has to end in the same
+  // state. The card order is drawn from the realm and the card, never the clock, so a page
+  // that seeds its shuffle from Date.now() shows up here as two different saves.
+  clockStart = 0;
+  const detA = boot("");
+  resetSeed();
+  play(detA, 60, 0);
+  const detTextA = detA.run("saveText(saveStateFor(G))");
+  detA.dom.window.close();
+  clockStart = 600000;
+  const detB = boot("");
+  clockStart = 0;
+  resetSeed();
+  play(detB, 60, 0);
+  const detTextB = detB.run("saveText(saveStateFor(G))");
+  detB.dom.window.close();
+  console.log(
+    "determinism",
+    detTextA === detTextB ? "identical" : "DIFFERENT",
+    detTextA.length,
+    "bytes",
+  );
+  if (detTextA !== detTextB)
+    errors.push("determinism: the same clicks ended in a different state");
+
+  // The same card draws the same order in two separate pages, and a saved card keeps the order
+  // it was saved with, so a reload never reshuffles the buttons under the player.
+  const cardOrder = (g) =>
+    g.run(
+      "JSON.stringify(((G.pending && G.pending.look) || []).map(([i]) => G.pending.opts[i][0]))",
+    );
+  const card =
+    "startGame(0); G.pending = withReturn(expeditionCard().choice); gameBar()";
+  clockStart = 0;
+  const one = boot("");
+  one.run(card);
+  const orderOne = cardOrder(one);
+  clockStart = 600000;
+  const two = boot("");
+  clockStart = 0;
+  two.run(card);
+  const orderTwo = cardOrder(two);
+  two.dom.window.close();
+  if (orderOne === "[]") errors.push("order: the card drew no options");
+  if (orderOne !== orderTwo)
+    errors.push("order: the same card drew a different order in a second page");
+  // An order another build could have drawn: the save has to keep it, not compute a new one.
+  const flipped = one.run(
+    "G.pending.look = G.pending.look.slice().reverse();" +
+      " JSON.stringify(G.pending.look.map(([i]) => G.pending.opts[i][0]))",
+  );
+  const savedCard = one.run("saveText(saveStateFor(G))");
+  one.dom.window.close();
+  const back = boot("", { "bendang-save": savedCard });
+  const orderBack = cardOrder(back);
+  back.dom.window.close();
+  console.log("card order", orderOne, "reload", orderBack);
+  if (orderBack !== flipped)
+    errors.push("reload: the saved card order was not kept");
 
   const lenses = JSON.parse(
     boot("?embed=1").run(
