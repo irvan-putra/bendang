@@ -179,10 +179,6 @@ function endTurn() {
       !(G.seen || []).includes(n[1]) &&
       !noteSkip(n[1])
     ) {
-      if (!G.fateCard && fateDue()) {
-        G.fateCard = fateStirs(n);
-        continue;
-      }
       (G.seen = G.seen || []).push(n[1]);
       G.exNote = (G.exNote ? G.exNote + " " : "") + noteVariant(n[1]);
     }

@@ -267,5 +267,13 @@ function choose(i) {
     const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
     if (mc) G.pending = withReturn(mc.choice);
   }
+  // A fate stir is its own card in the same turn, with no advance; the note is marked seen there
+  // and the cooldown is recorded at the offer, so a decline carries the same one (Irvan, 10 Dec).
+  if (!G.pending && fateDue()) {
+    const nd = (KINGDOMS[G.k].notes || []).find(
+      (x) => x[0] <= G.t && !(G.seen || []).includes(x[1]),
+    );
+    if (nd) G.pending = fateStirs(nd);
+  }
   return true;
 }

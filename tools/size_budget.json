@@ -214,8 +214,8 @@
       "gzip": 3600
     },
     "events-choose.js": {
-      "raw": 8453,
-      "gzip": 3556
+      "raw": 9060,
+      "gzip": 3763
     },
     "page-data.js": {
       "raw": 631986,

@@ -794,5 +794,47 @@ t("selftest: the in-game headless self-check is green", () => {
   assert.strictEqual(r.ok, true, "bad realms: " + r.bad.join(", "));
   assert.ok(r.dynamic > 0, "the dynamic checks ran");
 });
+t(
+  "fate: the offer is its own card in the same turn, the note is not shown twice, and a decline carries the same cooldown",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    run("G.turn = 20; G.t = 1700; G.drift = 30; G.seen = []; G.lastFate = -99");
+    const key = run(
+      "(KINGDOMS[G.k].notes || []).filter(x => x[0] <= G.t)[0][1]",
+    );
+    run(
+      "G.pending = {text: 'A dated card', hist: 0, opts: [['yes', () => 'done'], ['no', () => 'done']]}",
+    );
+    assert.strictEqual(run("choose(0)"), true);
+    // its own card, in the same turn, with no clock advance
+    assert.strictEqual(run("G.turn"), 20, "no turn advanced");
+    assert.strictEqual(run("G.pending && G.pending.kind"), "people");
+    assert.strictEqual(run("G.pending.hist"), -1);
+    assert.strictEqual(run("G.pending.opts.length"), 2);
+    // the dated note that stirred it is marked seen, so it is not shown again as a plain note
+    assert(
+      run("(G.seen || []).indexOf(" + JSON.stringify(key) + ") >= 0"),
+      "note marked seen",
+    );
+    assert.strictEqual(run("G.lastFate"), 20, "cooldown recorded on the offer");
+    // declining keeps the same cooldown as accepting and does not stir again
+    const drift = run("G.drift");
+    assert.strictEqual(run("choose(1)"), true);
+    assert.strictEqual(run("G.drift"), drift, "resist leaves drift alone");
+    assert.strictEqual(run("G.lastFate"), 20, "decline keeps the cooldown");
+    assert.strictEqual(run("G.pending"), null, "no second offer");
+    assert.strictEqual(run("fateDue()"), false, "offer cannot return at once");
+    // accepting carries the same cooldown
+    run("G.lastFate = -99; G.turn = 30");
+    run(
+      "G.pending = {text: 'Another dated card', hist: 0, opts: [['yes', () => 'done'], ['no', () => 'done']]}",
+    );
+    assert.strictEqual(run("choose(0)"), true);
+    assert.strictEqual(run("G.pending && G.pending.hist"), -1, "offer again");
+    assert.strictEqual(run("choose(0)"), true);
+    assert.strictEqual(run("G.lastFate"), 30, "accepting keeps the cooldown");
+    assert.strictEqual(run("fateDue()"), false, "cannot return at once");
+  },
+);
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
