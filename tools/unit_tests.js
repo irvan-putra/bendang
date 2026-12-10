@@ -193,6 +193,46 @@ t("claims: no realm claims its own site; held claims are deterministic", () => {
     assert(run("claimList().every(cl => claimHold(cl) === claimHold(cl))"), r);
   }
 });
+// The seventh ending needs every documented claim held, so the whole claim set has to be
+// payable inside the modern era. A press spends a share of the claim's hold value, not the
+// whole hold: at the full hold the set costs about ten full strength pools and no realm can
+// finish it, at a third it costs under four. Five pools is the ceiling the test guards.
+t(
+  "claims: a press spends a share of the hold and the whole set is payable",
+  () => {
+    run("startGame(0); G.era = 'modern'; G.t = 2000; G.support = 100");
+    const hold = run("claimHold(claimList()[0])"),
+      spend = run("claimSpend(claimList()[0])");
+    assert.ok(
+      spend >= 3 && spend < hold,
+      "a press spends " + spend + " of a hold of " + hold,
+    );
+    const total = run("claimList().reduce((a, cl) => a + claimSpend(cl), 0)");
+    assert.ok(
+      total <= 5 * 100,
+      "the claim set costs " + total + " strength, over five pools of 100",
+    );
+    run("G.str = 100; globalThis.__p = claimPress(claimList()[0])");
+    assert.strictEqual(
+      run("G.str"),
+      100 - spend,
+      "the press spent the wrong amount",
+    );
+    assert.ok(/is held/.test(run("__p")), run("__p"));
+    assert.strictEqual(run("claimHeld(claimList()[0])"), true, "not held");
+    run("for (const cl of claimList()) { G.str = 100; claimPress(cl); }");
+    assert.strictEqual(
+      run("claimList().filter(cl => !claimHeld(cl)).length"),
+      0,
+      "claims left unheld",
+    );
+    assert.strictEqual(
+      run("END_GATES.arch.fn()"),
+      null,
+      "the arch ending stayed shut",
+    );
+  },
+);
 t("fertility: towns shrink by at most one per decade and never below 2", () => {
   run(
     "startGame(0); G.fic = true; G.era = 'modern'; G.cities[0].pop " +

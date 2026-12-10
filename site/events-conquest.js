@@ -1,7 +1,6 @@
 // bendang rules core: modern-era conquest gating and the seventh ending (backlog item 8,
-// Irvan's picks 4 Dec 2026). Claims are other realms' documented on-map sites. Support is the
-// existing 0-100 public-support stat; the press is a deterministic strength check, no dice.
-// All numbers are design settings, labeled on the Details page.
+// Irvan's picks 4 Dec 2026). Claims are other realms' documented on-map sites; the press is a
+// deterministic strength check, no dice. All numbers are design settings, on the Details page.
 const CLAIM_THRESHOLD = 60; // support needed for a clean press (Irvan, 4 Dec)
 const CLAIM_COST = 6; // money per public campaign
 const CLAIM_GAIN = 8; // support per public campaign
@@ -12,9 +11,10 @@ const CLAIM_LOW_DRIFT = 6; // pressing below the threshold: a nudge off the cour
 const CLAIM_STALL_SUP = 10; // support lost when the strength falls short
 const CLAIM_STALL_UNREST = 8; // unrest when the strength falls short
 const CLAIM_JUST = 5; // support from a justification event
-// Every documented on-map site of the game's other realms. Off-map (lon/lat) sites stay out
-// until the world-map epilogue (backlog item 12). Modern era onward, including the fictional
-// era (Irvan, 4 Dec).
+const CLAIM_SPEND_DIV = 3; // a press spends a third of the claim's hold value
+const CLAIM_SPEND_MIN = 3; // and never less than this
+// Every documented on-map site of the other realms; off-map sites wait for the world-map
+// epilogue (item 12). Modern era onward, including the fictional era (Irvan, 4 Dec).
 function claimList() {
   if (G.era !== "modern") return [];
   const out = [];
@@ -29,8 +29,7 @@ function claimList() {
   }
   return out;
 }
-// A claim is held while one of the realm's towns stands on its site; losing the town (the
-// settlement-loss rule) opens the claim again.
+// A claim is held while a town stands on its site; the settlement-loss rule opens it again.
 function claimHeld(cl) {
   return G.cities.some((c) => c.hex === cl.hex);
 }
@@ -48,6 +47,10 @@ function claimHold(cl) {
   const km = Math.hypot((b[0] - a[0]) * 111, (b[1] - a[1]) * 111);
   return 10 + Math.min(30, Math.round(km / 120));
 }
+// What a press costs: a share of the hold, so a realm can finish its claims (design note).
+function claimSpend(cl) {
+  return Math.max(CLAIM_SPEND_MIN, Math.round(claimHold(cl) / CLAIM_SPEND_DIV));
+}
 function claimCampaign(cl) {
   G.gold = Math.max(0, G.gold - CLAIM_COST);
   G.support = Math.min(100, G.support + CLAIM_GAIN);
@@ -62,7 +65,7 @@ function claimCampaign(cl) {
   );
 }
 // Pressing below the threshold is allowed, with named costs (Irvan, 4 Dec). The strength
-// check decides the outcome: met, the site is held and the spent strength is gone; short,
+// check decides: met, the site is held and a third of the hold (at least 3) is spent; short,
 // the attempt stalls, support drops and unrest rises. Each pressed claim adds Fear +1 and
 // Greed +1, so a conquering path drifts toward the Invasion ending without any new meter.
 function claimPress(cl) {
@@ -80,7 +83,7 @@ function claimPress(cl) {
   }
   const hold = claimHold(cl);
   if (G.str >= hold) {
-    G.str -= hold;
+    G.str -= claimSpend(cl);
     G.cities.push({ hex: cl.hex, name: cl.name, pop: startPop(cl.hex) });
     fogTown(cl.hex);
     G.fear = (G.fear || 0) + 1;
@@ -89,7 +92,7 @@ function claimPress(cl) {
       msg +
       cl.name +
       " is held: the site joins the realm's towns (-" +
-      hold +
+      claimSpend(cl) +
       " strength, +1 town)."
     );
   }
