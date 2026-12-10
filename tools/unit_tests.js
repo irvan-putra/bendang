@@ -1208,5 +1208,81 @@ t("modern-era gate: the clock lands on the sovereignty date", () => {
   }
 });
 
+// Stage 4: Kutai's political route. The realm's chapter opens on the day the residency handed its
+// authority to the Republic, as an outside event that a policy card cannot hold back.
+t(
+  "political-route card: Kutai's handover card fires once on its documented date",
+  () => {
+    const i = idxOf("Kutai");
+    run("startGame(" + i + ")");
+    let n = 0,
+      hits = 0,
+      at = null,
+      era = null,
+      cid = null;
+    while (n++ < 4000 && run("G.t") < 1960) {
+      run("endTurn()");
+      const c = run("outsideNow()");
+      if (c) {
+        hits++;
+        cid = c.choice.cid;
+        at = run("G.t");
+        era = run("G.era");
+      }
+    }
+    assert.equal(hits, 1, "Kutai saw the handover card " + hits + " times");
+    assert.equal(cid, "ku1950", "the handover card carries the wrong id");
+    assert.equal(
+      era,
+      "colonial",
+      "the card came after the realm was Indonesia",
+    );
+    assert.ok(
+      at >= 1950.27 - 1e-6 && at < 1950.62,
+      "the card fired at " + at + ", after the handover date",
+    );
+  },
+);
+t("political-route card: Kutai is the only realm with one", () => {
+  assert.equal(
+    run("JSON.stringify(REALM_CARDS.filter(c => c.outside).map(c => c.realm))"),
+    '["Kutai"]',
+    "a realm other than Kutai carries an outside card",
+  );
+  for (const r of PLAY) {
+    if (r === "Kutai") continue;
+    run("startGame(" + idxOf(r) + ")");
+    assert.equal(run("outsideNow()"), null, r + " was handed one too");
+  }
+});
+// A dated card the clock can step over is a card nobody reads. Every realm's colonial-era cards
+// must have a turn that lands inside their window.
+t("every dated realm card has a turn that lands inside its window", () => {
+  const cards = JSON.parse(
+    run(
+      "JSON.stringify(REALM_CARDS.map(c => [c.id, c.realm, c.y, c.w || 40]))",
+    ),
+  );
+  const missed = [];
+  for (const r of run("KINGDOMS.map(k => k.name)")) {
+    const sov = run("sovereigntyT(KINGDOMS[" + idxOf(r) + "])");
+    run("startGame(" + idxOf(r) + ")");
+    const lands = [];
+    let n = 0;
+    while (run("G.t") < sov - 1e-9 && n++ < 4000) {
+      run("endTurn()");
+      lands.push(run("G.t"));
+    }
+    for (const [id, realm, y, w] of cards)
+      if (
+        realm === r &&
+        y < sov &&
+        !lands.some((t) => t >= y - 1e-9 && t < y + w)
+      )
+        missed.push(id + " in " + r);
+  }
+  assert.equal(missed.join(", "), "", "unreachable dated cards: " + missed);
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
