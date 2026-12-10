@@ -224,10 +224,14 @@
     "page.js": {
       "raw": 178275,
       "gzip": 58623
+    },
+    "data-war-entry.js": {
+      "raw": 2402,
+      "gzip": 1100
     }
   },
   "total": {
-    "raw": 1642163,
-    "gzip": 464938
+    "raw": 1644565,
+    "gzip": 466038
   }
 }

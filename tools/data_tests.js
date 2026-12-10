@@ -171,5 +171,30 @@ t("map: ll2xy and worldProj agree at the equator and are monotonic", () => {
   assert(run("robTab(ROB_X, 0)") === 1 && run("robTab(ROB_Y, 90)") === 1);
 });
 
+load("data-war-entry.js");
+t(
+  "war entry: nine rows, one per realm, in date order, kinds from the set",
+  () => {
+    const rows = run("WAR_ENTRY");
+    assert.strictEqual(rows.length, 9);
+    assert.strictEqual(new Set(rows.map((r) => r.realm)).size, 9);
+    const kinds = new Set(["armed", "capital", "split", "federal", "transfer"]);
+    for (const r of rows) {
+      assert(kinds.has(r.kind), r.realm + " kind " + r.kind);
+      assert(r.y > 1945 && r.y < 1963.5, r.realm + " year " + r.y);
+      assert(typeof r.src === "string" && r.src.length > 10, r.realm + " src");
+    }
+    for (let i = 1; i < rows.length; i++)
+      assert(rows[i].y >= rows[i - 1].y, "rows out of date order at " + i);
+    const kutai = rows.find((r) => r.realm === "Kutai");
+    assert.strictEqual(kutai.kind, "federal");
+    assert.strictEqual(
+      kutai.y,
+      run("dateT(1950, 4, 10)"),
+      "Kutai is 10 April 1950",
+    );
+  },
+);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

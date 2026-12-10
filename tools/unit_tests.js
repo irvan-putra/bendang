@@ -836,5 +836,10 @@ t(
     assert.strictEqual(run("fateDue()"), false, "cannot return at once");
   },
 );
+t("war entry: the table covers exactly the playable realms", () => {
+  const rows = run("WAR_ENTRY.map(r => r.realm)");
+  assert.deepStrictEqual(rows.slice().sort(), PLAY.slice().sort());
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
