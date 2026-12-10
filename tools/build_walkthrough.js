@@ -122,14 +122,12 @@ const expectRows = Object.keys(rec.expect)
 
 // One followable sequence per realm, from the first run recorded for it. Advance clicks are not
 // in the record: a person presses Advance until the next card appears, so the list is the cards.
-const short = (t) => {
-  const one = String(t || "")
+// Irvan, 10 December 2026, on the step list: "make it as detailed as possible". So a card is
+// quoted in full, with only its runs of whitespace collapsed: nothing is cut short.
+const one = (t) =>
+  String(t || "")
     .replace(/\s+/g, " ")
     .trim();
-  return one.length > 120
-    ? one.slice(0, 117).replace(/[,;:. ]+$/, "") + "..."
-    : one;
-};
 const slug = (t) =>
   String(t)
     .toLowerCase()
@@ -163,7 +161,7 @@ const followHtml = rec.runs
       n++;
       const text = st.card
         ? '<span class="q">' +
-          esc(short(st.card)) +
+          esc(one(st.card)) +
           "</span> then <b>" +
           esc(st.pick) +
           "</b>"
@@ -383,9 +381,10 @@ const html = `<!doctype html>
         <a href="https://vanipy.com/bendang/">vanipy.com/bendang</a>. Pick the
         realm from the realm bar, then take each option below when its card
         appears. Between two steps you press Advance until the next card shows.
-        The year beside each step is the year the run was in when it took that
-        decision, so a card that arrives at a different year means the game has
-        changed since this page was generated.
+        Each card is quoted in full, exactly as the game shows it, with only its
+        line breaks closed up. The year beside each step is the year the run was
+        in when it took that decision, so a card that arrives at a different year
+        means the game has changed since this page was generated.
       </p>
 ${followHtml}      <h2>What each run did</h2>
       <div class="ptable">
