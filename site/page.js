@@ -2771,7 +2771,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.295";
+const VERSION = "v1.3.296";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3509,7 +3509,7 @@ function gameBar() {
   const K = KINGDOMS[G.k];
   const y = yields();
   const rname =
-    G.era === "modern" || G.t >= (K.joinT || 1928.82)
+    G.era === "modern" || G.t >= sovereigntyT(K)
       ? "Indonesia"
       : K.succ && G.succN != null && G.succN >= 0 && K.succ[G.succN]
         ? K.succ[G.succN].name
@@ -3582,7 +3582,7 @@ function gameBar() {
     if (rp) {
       rp.innerHTML = settlementPanel(
         y,
-        G.era === "modern" || G.t >= (K.joinT || 1928.82),
+        G.era === "modern" || G.t >= sovereigntyT(K),
       );
       rp.style.display = "block";
     }

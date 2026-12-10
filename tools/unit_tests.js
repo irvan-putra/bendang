@@ -1000,5 +1000,32 @@ t("realm view: the merge list carries the 1377 handover", () => {
   assert.strictEqual(m.y, 1377);
 });
 
+t("sovereignty: the realms the Republic held take 27 December 1949", () => {
+  for (const n of ["Pasai", "Pajajaran", "Medang", "Srivijaya"])
+    assert.strictEqual(
+      run("sovereigntyT(KINGDOMS[" + idxOf(n) + "])"),
+      run("SOVEREIGNTY"),
+      n,
+    );
+});
+
+t("sovereignty: the realms that joined later take their own date", () => {
+  for (const n of ["Bali", "Gowa", "Kutai", "Ternate & Tidore"])
+    assert.strictEqual(
+      run("sovereigntyT(KINGDOMS[" + idxOf(n) + "])"),
+      run("KINGDOMS[" + idxOf(n) + "].joinT"),
+      n,
+    );
+  assert.ok(
+    run("sovereigntyT(KINGDOMS[" + idxOf("Raja Ampat") + "])") > 1963,
+    "Raja Ampat should become Indonesia in 1963, not 1949",
+  );
+});
+
+t("sovereignty: no realm becomes Indonesia before the Republic did", () => {
+  for (const K of run("KINGDOMS.map(k => [k.name, sovereigntyT(k)])"))
+    assert.ok(K[1] >= run("SOVEREIGNTY"), K[0] + " at " + K[1]);
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

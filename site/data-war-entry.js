@@ -70,3 +70,9 @@ const WAR_ENTRY = [
     src: "Dutch New Guinea (1949-1962); the handover itself is 1 May 1963",
   },
 ];
+
+// When this realm becomes part of Indonesia: the national transfer of 27 Dec 1949, or its own
+// joining date (Bali, Gowa, Kutai, Ternate & Tidore 1950; Raja Ampat 1 May 1963). Option B.
+function sovereigntyT(K) {
+  return K && K.joinT ? K.joinT : SOVEREIGNTY;
+}
