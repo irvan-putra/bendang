@@ -2312,6 +2312,7 @@ function drawGame(seed) {
       gameLayer.appendChild(lb);
     }
   }
+  if (typeof drawHints === "function") drawHints(cr, cr);
   for (let mi = 0; mi < MARKS.length; mi++) {
     const m = MARKS[mi];
     if (G.t < m[2]) continue;
@@ -2771,7 +2772,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.327";
+const VERSION = "v1.3.328";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3564,6 +3565,7 @@ function gameBar() {
     headLine +
     "</span>" +
     eraLadder(eraNow) +
+    (typeof hintCaptionHTML === "function" ? hintCaptionHTML() : "") +
     '<span style="display:flex;align-items:center;gap:8px;width:100%">' +
     (G.fic ? "" : fateBar()) +
     "</span>" +
@@ -3630,6 +3632,19 @@ function gameBar() {
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = realText(html);
+  if (typeof hintsOn === "function") {
+    const hb = document.createElement("button");
+    hb.type = "button";
+    hb.textContent = hintsOn() ? "Hints off" : "Hints on";
+    hb.setAttribute("aria-label", "Show or hide the ending hints on the map");
+    hb.addEventListener("click", () => {
+      hintsOff = !hintsOff;
+      feel.pick();
+      drawGame();
+      gameBar();
+    });
+    bar.appendChild(hb);
+  }
   if (G.pending) {
     const p = document.createElement("span");
     p.textContent = realText(G.pending.text);

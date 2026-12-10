@@ -2,12 +2,12 @@
   "headroom_pct": 5,
   "files": {
     "index.html": {
-      "raw": 20093,
-      "gzip": 4375
+      "raw": 20282,
+      "gzip": 4414
     },
     "permalink.js": {
-      "raw": 580,
-      "gzip": 348
+      "raw": 584,
+      "gzip": 350
     },
     "data-terrain.js": {
       "raw": 5305,
@@ -26,24 +26,24 @@
       "gzip": 2128
     },
     "data-hyde.js": {
-      "raw": 141191,
-      "gzip": 46099
+      "raw": 141193,
+      "gzip": 46101
     },
     "data-map.js": {
-      "raw": 1612,
-      "gzip": 867
+      "raw": 1626,
+      "gzip": 874
     },
     "data-countries.js": {
       "raw": 2027,
       "gzip": 935
     },
     "data-rivers.js": {
-      "raw": 30424,
-      "gzip": 9049
+      "raw": 30527,
+      "gzip": 9023
     },
     "data-rail.js": {
-      "raw": 7344,
-      "gzip": 2172
+      "raw": 7630,
+      "gzip": 2233
     },
     "data-realms.js": {
       "raw": 198,
@@ -54,12 +54,12 @@
       "gzip": 1082
     },
     "data-realm-medang.js": {
-      "raw": 3660,
-      "gzip": 1424
+      "raw": 3835,
+      "gzip": 1478
     },
     "data-realm-kutai.js": {
-      "raw": 1496,
-      "gzip": 782
+      "raw": 1556,
+      "gzip": 788
     },
     "data-realm-majapahit.js": {
       "raw": 2040,
@@ -70,36 +70,36 @@
       "gzip": 1267
     },
     "data-realm-gowa.js": {
-      "raw": 3410,
-      "gzip": 1519
+      "raw": 3558,
+      "gzip": 1571
     },
     "data-realm-ternate-tidore.js": {
-      "raw": 3311,
-      "gzip": 1464
+      "raw": 3344,
+      "gzip": 1465
     },
     "data-realm-pasai.js": {
-      "raw": 2210,
-      "gzip": 1040
+      "raw": 2287,
+      "gzip": 1034
     },
     "data-realm-pajajaran.js": {
-      "raw": 1644,
-      "gzip": 844
+      "raw": 1652,
+      "gzip": 839
     },
     "data-realm-raja-ampat.js": {
       "raw": 3100,
       "gzip": 1510
     },
     "data-realm-aceh.js": {
-      "raw": 1065,
-      "gzip": 604
+      "raw": 1074,
+      "gzip": 606
     },
     "data-realm-singhasari.js": {
-      "raw": 1349,
-      "gzip": 707
+      "raw": 1369,
+      "gzip": 710
     },
     "data-realm-demak.js": {
-      "raw": 1342,
-      "gzip": 727
+      "raw": 1351,
+      "gzip": 726
     },
     "data-realm-pajang.js": {
       "raw": 764,
@@ -109,9 +109,13 @@
       "raw": 1168,
       "gzip": 594
     },
+    "data-war-entry.js": {
+      "raw": 2484,
+      "gzip": 1151
+    },
     "data-world.js": {
-      "raw": 2170,
-      "gzip": 934
+      "raw": 2268,
+      "gzip": 953
     },
     "data-world-tiles.js": {
       "raw": 10134,
@@ -122,120 +126,120 @@
       "gzip": 23915
     },
     "world-tiles.js": {
-      "raw": 10823,
-      "gzip": 3797
+      "raw": 11235,
+      "gzip": 3866
     },
     "world-rules.js": {
-      "raw": 2945,
-      "gzip": 1269
+      "raw": 2978,
+      "gzip": 1271
     },
     "world-switch.js": {
       "raw": 286,
       "gzip": 238
     },
     "sim-state.js": {
-      "raw": 9750,
-      "gzip": 3946
+      "raw": 9930,
+      "gzip": 3989
     },
     "sim-routes.js": {
-      "raw": 20650,
-      "gzip": 5067
+      "raw": 21420,
+      "gzip": 5073
     },
     "sim-move.js": {
-      "raw": 7992,
-      "gzip": 2918
+      "raw": 8174,
+      "gzip": 2939
     },
     "sim-econ.js": {
-      "raw": 13482,
-      "gzip": 5197
+      "raw": 13656,
+      "gzip": 5218
+    },
+    "events-waiting.js": {
+      "raw": 1789,
+      "gzip": 835
     },
     "sim-districts.js": {
-      "raw": 10783,
-      "gzip": 3608
+      "raw": 10965,
+      "gzip": 3629
     },
     "sim-time.js": {
-      "raw": 23512,
-      "gzip": 8366
+      "raw": 24524,
+      "gzip": 8676
     },
     "save-text.js": {
-      "raw": 1491,
-      "gzip": 785
+      "raw": 553,
+      "gzip": 365
     },
     "game-start.js": {
-      "raw": 7083,
-      "gzip": 2942
+      "raw": 7228,
+      "gzip": 2960
     },
     "game-turn.js": {
-      "raw": 11495,
-      "gzip": 3952
+      "raw": 12008,
+      "gzip": 4136
     },
     "feel.js": {
       "raw": 2208,
       "gzip": 939
     },
     "game-cards.js": {
-      "raw": 45210,
-      "gzip": 12554
+      "raw": 47247,
+      "gzip": 12898
     },
     "events-modern.js": {
-      "raw": 51508,
-      "gzip": 13124
+      "raw": 54064,
+      "gzip": 13620
+    },
+    "events-hints.js": {
+      "raw": 10707,
+      "gzip": 3568
     },
     "events-serve.js": {
-      "raw": 48698,
-      "gzip": 13661
+      "raw": 51063,
+      "gzip": 14334
     },
     "antarctic.js": {
-      "raw": 7799,
-      "gzip": 2289
+      "raw": 7988,
+      "gzip": 2312
     },
     "events-loss.js": {
-      "raw": 6368,
-      "gzip": 2189
+      "raw": 6459,
+      "gzip": 2196
     },
     "events-conquest.js": {
-      "raw": 6179,
-      "gzip": 2238
+      "raw": 6422,
+      "gzip": 2308
     },
     "events-rivals.js": {
-      "raw": 17808,
-      "gzip": 4824
+      "raw": 17965,
+      "gzip": 4861
     },
     "sim-era.js": {
-      "raw": 2687,
-      "gzip": 1279
+      "raw": 2706,
+      "gzip": 1291
     },
     "events-fog.js": {
-      "raw": 6324,
-      "gzip": 2618
+      "raw": 6330,
+      "gzip": 2621
     },
     "selftest.js": {
-      "raw": 12900,
-      "gzip": 3600
+      "raw": 13143,
+      "gzip": 3588
     },
     "events-choose.js": {
       "raw": 9060,
       "gzip": 3763
     },
     "page-data.js": {
-      "raw": 631986,
-      "gzip": 169777
+      "raw": 633015,
+      "gzip": 170000
     },
     "page.js": {
-      "raw": 178275,
-      "gzip": 58623
-    },
-    "data-war-entry.js": {
-      "raw": 2402,
-      "gzip": 1100
-    },
-    "events-waiting.js": {
-      "raw": 1789,
-      "gzip": 835
+      "raw": 182182,
+      "gzip": 59509
     }
   },
   "total": {
-    "raw": 1644565,
-    "gzip": 466038
+    "raw": 1679492,
+    "gzip": 475261
   }
 }
