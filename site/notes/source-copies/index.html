@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Source copies and licences</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      img {
+        display: block;
+        width: 100%;
+        border-radius: 16px;
+        margin: 30px 0;
+      }
+
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      blockquote {
+        border-left: 4px solid #597269;
+        margin: 24px 0;
+        padding: 4px 22px;
+        color: #40514a;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+      table {
+        table-layout: fixed;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        background: #fff;
+      }
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 6px 10px;
+        border-bottom: 1px solid #d9dfda;
+        border: 1px solid #e0e0e0;
+        white-space: nowrap;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 6px 10px;
+        border-bottom: 1px solid #d9dfda;
+        border: 1px solid #e0e0e0;
+        white-space: nowrap;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      td,
+      th {
+        border: 1px solid #bbc8c0;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      @media (max-width: 650px) {
+        td[data-l]::before {
+          content: attr(data-l) ": ";
+          font-weight: 600;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><a href="../../">Home</a> / <a href="../">Notes</a></nav>
+      <h1>Source copies and licences</h1>
+      <p>
+        Irvan asked to depend on the Internet Archive less. Each source the
+        Notes pages pointed at an archived copy for was put in one bucket, on 10
+        December 2026: (1) copy the page into the repo, only where the licence
+        clearly allows redistribution; (2) copy only the data, where the data is
+        small and its licence allows it; (3) keep the archive link. A missing
+        licence is not permission, so anything unclear stays in bucket 3. The
+        licence evidence is what the Internet Archive captured on the snapshot
+        date shown, which may differ from the live site today.
+      </p>
+      <p>
+        Result: 3 sources copied into the repo (all bucket 1), no source
+        qualified for bucket 2, 28 keep their archive link. The notes pages
+        point at the repo copy for the three copied sources.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Bucket</th>
+            <th>Licence and exact terms</th>
+            <th>Size</th>
+            <th>Snapshot</th>
+            <th>Reasoning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-l="Source">
+              E3S Web of Conferences 2020, 07049 (railway nationalisation)<br /><small
+                >https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07049.pdf</small
+              >
+            </td>
+            <td data-l="Bucket">1 copy the page</td>
+            <td data-l="Licence and exact terms">
+              CC BY 4.0. The first page says: &quot;This is an open access
+              article distributed under the terms of the Creative Commons
+              Attribution License 4.0&quot;.
+            </td>
+            <td data-l="Size">355,108 bytes (PDF)</td>
+            <td data-l="Snapshot">2026-04-10</td>
+            <td data-l="Reasoning">
+              Copied, whole PDF, unchanged. Attribution kept inside the PDF.
+              Copy:
+              <a href="e3s-icenis2020-07049.pdf">e3s-icenis2020-07049.pdf</a>
+              (sha256
+              da2fb2e0e5aa63c7e26fbff6f7ff5e3a89c94197c3013d3a06ead4bc724acb79).
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              E3S Web of Conferences 2020, 07075 (pirates, Malacca Strait)<br /><small
+                >https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07075.pdf</small
+              >
+            </td>
+            <td data-l="Bucket">1 copy the page</td>
+            <td data-l="Licence and exact terms">
+              CC BY 4.0. Same wording on the first page.
+            </td>
+            <td data-l="Size">227,984 bytes (PDF)</td>
+            <td data-l="Snapshot">2023-11-25</td>
+            <td data-l="Reasoning">
+              Copied, whole PDF, unchanged. Copy:
+              <a href="e3s-icenis2020-07075.pdf">e3s-icenis2020-07075.pdf</a>
+              (sha256
+              2b845e3b739d3ad6c96776fcaebf5f518479c44ec0f31ba0960dcefad4701e9d).
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              GameDev Stack Exchange: RTS on a 3D map<br /><small
+                >https://gamedev.stackexchange.com/questions/6878/rts-on-a-3d-map-e-g-a-globe</small
+              >
+            </td>
+            <td data-l="Bucket">1 copy the page</td>
+            <td data-l="Licence and exact terms">
+              CC BY-SA 2.5 on every post (question and three answers, all posted
+              December 2010), as the share dialog on the page states. Footer:
+              &quot;user contributions licensed under CC BY-SA&quot;.
+            </td>
+            <td data-l="Size">
+              43,664 bytes (snapshot HTML); the copy is the text of 4 posts
+            </td>
+            <td data-l="Snapshot">2024-06-13</td>
+            <td data-l="Reasoning">
+              Copied as text with each author, date and licence named, and a
+              link to the original. Shared on the same licence. Copy:
+              <a href="gamedev-stackexchange-6878/"
+                >gamedev-stackexchange-6878</a
+              >.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              ANRI Sejarah Nusantara (Hartakarun)<br /><small
+                >https://sejarah-nusantara.anri.go.id/hartakarun/category/5/</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Footer has a &quot;Copyright Disclaimer&quot; link, text not
+              captured.
+            </td>
+            <td data-l="Size">3,874 bytes (snapshot)</td>
+            <td data-l="Snapshot">2024-07-12</td>
+            <td data-l="Reasoning">Stays an archive link.</td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              BPS: higher education table<br /><small
+                >https://www.bps.go.id/id/statistics-table/3/Y21kVGRHNXZVMEl3S3pCRlIyMHJRbnB1WkVZemR6MDkjMyMwMDAw/jumlah-perguruan-tinggi-sup-1-sup-dosen-dan-mahasiswa-negeri-dan-swasta-di-bawah-kementerian-riset-teknologi-dan-pendidikan-tinggi-kementerian-pendidikan-dan-kebudayaan-menurut-provinsi.html?year=2024</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              BPS: manufacturing indicators 2022<br /><small
+                >https://www.bps.go.id/assets/publication/2024/06/28/7aafa20c1a5d8739a0e9f380/indikator-industri-manufaktur-indonesia-2022.html</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              BPS: rice harvest and production 2023<br /><small
+                >https://www.bps.go.id/id/publication/2024/08/01/cacb2de135ee840211c7e95e/luas-panen-dan-produksi-padi-di-indonesia-2023.html</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-10-27</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Britannica Kids: Acehnese War<br /><small
+                >https://kids.britannica.com/scholars/article/Acehnese-War/3538</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot could not be read from here (403 from the Internet
+              Archive).
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              No licence evidence. Encyclopaedia content is not open. Stays an
+              archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              CivFanatics forum thread<br /><small
+                >https://forums.civfanatics.com/threads/solution-the-globe-in-civ-v-a-really-spherical-map-with-only-hexagonal-tiles.356334/page-3</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              &quot;(c) 2000-2020 CivFanatics&quot;.
+            </td>
+            <td data-l="Size">29,946 bytes (snapshot)</td>
+            <td data-l="Snapshot">2021-02-27</td>
+            <td data-l="Reasoning">
+              Forum posts belong to their authors under site terms. Stays an
+              archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              DJKN Kemenkeu: the birth of ORI<br /><small
+                >https://www.djkn.kemenkeu.go.id/kanwil-kaltim/baca-artikel/18913/Di-Balik-Lahirnya-ORI-Jejak-Kementerian-Keuangan-Membangun-Kedaulatan-Republik.html</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Education Enthusiast journal article 3121 (Universitas Jabal
+              Ghafur)<br /><small
+                >https://journal.unigha.ac.id/index.php/EE/article/view/3121</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Page metadata: &quot;Copyright (c) 2025 Education
+              Enthusiast&quot;. A Copyright Notice page exists but was not
+              captured.
+            </td>
+            <td data-l="Size">5,417 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              Copyright is claimed, no open licence seen. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Gianyar tourism office: Tirta Empul<br /><small
+                >https://diparda.gianyarkab.go.id/destinasi/tirta-empul-temple</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              &quot;2025 (c) Kabupaten Gianyar&quot;.
+            </td>
+            <td data-l="Size">12,087 bytes (snapshot)</td>
+            <td data-l="Snapshot">2025-08-04</td>
+            <td data-l="Reasoning">No open licence. Stays an archive link.</td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Google Maps view<br /><small
+                >https://www.google.com/maps?q=82.9624,-31.5789&amp;t=k</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              HYDE portal (Utrecht University)<br /><small
+                >https://hyde-portal.geo.uu.nl/</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              The captured page is a JavaScript shell with no licence text.
+            </td>
+            <td data-l="Size">994 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-08-17</td>
+            <td data-l="Reasoning">
+              The HYDE data is published elsewhere under its own terms; this
+              portal page has none that was read. The data is also far too large
+              for the repo. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              IMF letter of intent<br /><small
+                >https://www.imf.org/external/np/loi/011598.htm</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-06</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Jurnal Pendidikan article by Samingan (Universitas Flores)<br /><small
+                >https://e-journal.uniflor.ac.id/index.php/JPE/article/download/132/100</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              No licence statement in the PDF.
+            </td>
+            <td data-l="Size">99,415 bytes (snapshot)</td>
+            <td data-l="Snapshot">2024-09-06</td>
+            <td data-l="Reasoning">Stays an archive link.</td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Kebudayaan Kemdikbud: Leubok Tuwe tomb complex<br /><small
+                >https://kebudayaan.kemdikbud.go.id/dpk/kompleks-makam-kuno-leubok-tuwe-makam-syuhada-awal-samudra-pasai/</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              No licence statement found in the captured page.
+            </td>
+            <td data-l="Size">27,464 bytes (snapshot)</td>
+            <td data-l="Snapshot">2024-12-22</td>
+            <td data-l="Reasoning">Stays an archive link.</td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Kembang Kuning: colonial roads in North Bali<br /><small
+                >https://kembangkuning.com/pembangunan-infrastruktur-kolonial-jalan-raya-dan-jaringan-komunikasi-di-bali-utara</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              &quot;(c) 2025 Kembang Kuning. Semua Hak Dilindungi&quot; (all
+              rights reserved).
+            </td>
+            <td data-l="Size">33,433 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-07-19</td>
+            <td data-l="Reasoning">
+              Explicitly reserved. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Kementerian Pertanian: Statistik Pertanian 2024<br /><small
+                >https://satudata.pertanian.go.id/assets/docs/publikasi/STATISTIK_PERTANIAN_2024_c.pdf</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              No licence found in the first pages. 5 MB PDF.
+            </td>
+            <td data-l="Size">5,122,248 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-11-19</td>
+            <td data-l="Reasoning">
+              Large and no licence. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Nordic Council of Ministers: Competitiveness in a Nordic
+              perspective, Greenland<br /><small
+                >https://pub.norden.org/temanord2026-538/in-focus---greenland.html</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              No licence statement on the captured page.
+            </td>
+            <td data-l="Size">17,243 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-10-14</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              OUP chapter (Srivijaya)<br /><small
+                >https://academic.oup.com/book/39071/chapter-abstract/338392642</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot could not be read from here (403 from the Internet
+              Archive).
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              No licence evidence. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              PBL: HYDE history database<br /><small
+                >https://www.pbl.nl/en/hyde-history-database-of-the-global-environment</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              No licence statement on the captured page (an image credit only).
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2025-11-19</td>
+            <td data-l="Reasoning">
+              Snapshot of the PBL page could not be re-read tonight. Stays an
+              archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Repositori Kemendikdasmen item 27536 (revolution in Aceh)<br /><small
+                >https://repositori.kemendikdasmen.go.id/27536/</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              &quot;Copyright All Rights Reserved&quot; on the item record.
+            </td>
+            <td data-l="Size">6,072 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-01-16</td>
+            <td data-l="Reasoning">
+              Explicitly reserved. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Repositori Kemendikdasmen: Indonesia My Home, the Islands My Yard,
+              the Sea<br /><small
+                >https://repositori.kemendikdasmen.go.id/26779/1/INDONESIA%20MY%20HOME%20THE%20ISLANDS%20MY%20YARD%20THE%20SEA.pdf</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              No licence in the first pages of the PDF. The snapshot read here
+              was cut at 5 MiB.
+            </td>
+            <td data-l="Size">5,242,880 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-01-17</td>
+            <td data-l="Reasoning">
+              Too large for the repo and no licence. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              ResearchGate: Tombstones, Texts and Typologies<br /><small
+                >https://www.researchgate.net/publication/233699953_Tombstones_Texts_and_Typologies_Seeing_Sources_for_the_Early_History_of_Islam_in_Southeast_Asia</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Statistics Greenland: Greenland in Figures 2026<br /><small
+                >https://stat.gl/publ/EN/GF/2026/pdf/Greenland%20in%20Figures%202026.pdf</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              &quot;Quotations from this leaflet are permitted if the source is
+              acknowledged.&quot; (copyright page)
+            </td>
+            <td data-l="Size">3,955,812 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-11-20</td>
+            <td data-l="Reasoning">
+              That permits quotation, not redistribution of the whole leaflet.
+              Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              TRAP Greenland (Arctic Statistics)<br /><small
+                >https://trap.gl/en/samfund-og-erhverv/erhverv-og-arbejdsmarked/</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              No licence statement on the captured page.
+            </td>
+            <td data-l="Size">36,904 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-10-21</td>
+            <td data-l="Reasoning">Stays an archive link.</td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              Taylor and Francis: Tombstones paper<br /><small
+                >https://www.tandfonline.com/doi/abs/10.1080/00438243.1973.9979566</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot not re-read tonight (the Internet Archive refused the
+              request). No licence evidence in hand.
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2021-07-28</td>
+            <td data-l="Reasoning">
+              A missing licence is not permission. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              The New Stack: Karpathy Claude Code map<br /><small
+                >https://thenewstack.io/karpathy-claude-code-map/</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              &quot;(c) The New Stack 2026&quot;, Terms of Use.
+            </td>
+            <td data-l="Size">260,683 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-12-07</td>
+            <td data-l="Reasoning">
+              Commercial publisher, all rights reserved. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              West Java roads office: road history<br /><small
+                >https://dbmpr.jabarprov.go.id/sejarah-jalan</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              Snapshot could not be read from here (403 from the Internet
+              Archive).
+            </td>
+            <td data-l="Size">not read</td>
+            <td data-l="Snapshot">2026-12-10</td>
+            <td data-l="Reasoning">
+              No licence evidence. Stays an archive link.
+            </td>
+          </tr>
+          <tr>
+            <td data-l="Source">
+              papermoney-indonesia.com<br /><small
+                >http://papermoney-indonesia.com/?p=302</small
+              >
+            </td>
+            <td data-l="Bucket">3 keep the archive link</td>
+            <td data-l="Licence and exact terms">
+              &quot;Copyright (c) 2026 papermoney All Rights Reserved&quot;.
+            </td>
+            <td data-l="Size">17,409 bytes (snapshot)</td>
+            <td data-l="Snapshot">2026-07-13</td>
+            <td data-l="Reasoning">
+              Explicitly reserved. Stays an archive link.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <footer>
+        Evidence for the licence column comes from the Internet Archive snapshot
+        of each page, read on 10 December 2026. Where a snapshot could not be
+        read, the row says so and the source stays an archive link. Added in
+        v1.3.343.
+      </footer>
+    </main>
+  </body>
+</html>

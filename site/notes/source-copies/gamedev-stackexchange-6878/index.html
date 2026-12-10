@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RTS on a 3D map e.g. a globe (copy)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      img {
+        display: block;
+        width: 100%;
+        border-radius: 16px;
+        margin: 30px 0;
+      }
+
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      blockquote {
+        border-left: 4px solid #597269;
+        margin: 24px 0;
+        padding: 4px 22px;
+        color: #40514a;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+      table {
+        table-layout: fixed;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        background: #fff;
+      }
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 6px 10px;
+        border-bottom: 1px solid #d9dfda;
+        border: 1px solid #e0e0e0;
+        white-space: nowrap;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 6px 10px;
+        border-bottom: 1px solid #d9dfda;
+        border: 1px solid #e0e0e0;
+        white-space: nowrap;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../../">Home</a> / <a href="../../">Notes</a> /
+        <a href="../">Source copies</a>
+      </nav>
+      <h1>RTS on a 3D map e.g. a globe (copy)</h1>
+      <p>
+        A copy of a GameDev Stack Exchange question and its three answers, kept
+        here so the Notes pages do not depend on the Internet Archive. The text
+        is the page as the Internet Archive captured it on 2024-06-13. The
+        original is at
+        <a
+          href="https://gamedev.stackexchange.com/questions/6878/rts-on-a-3d-map-e-g-a-globe"
+          >https://gamedev.stackexchange.com/questions/6878/rts-on-a-3d-map-e-g-a-globe</a
+        >, with its full revision history.
+      </p>
+      <p>
+        Licence: every post below is licensed CC BY-SA 2.5 (<a
+          href="https://creativecommons.org/licenses/by-sa/2.5/"
+          >creativecommons.org/licenses/by-sa/2.5</a
+        >), as the page showed for each post. Attribution: the authors are named
+        on each post and link to their profiles. Changes: only the markup was
+        simplified and the styling replaced; the words are unchanged. This copy
+        is shared on the same licence. Votes, comments and the site chrome are
+        left out.
+      </p>
+      <h2>Question</h2>
+      <p>
+        <small
+          >Asked 2010-12-28 by
+          <a href="https://gamedev.stackexchange.com/users/4129/will">Will</a>.
+          CC BY-SA 2.5.
+          <a
+            href="https://gamedev.stackexchange.com/questions/6878/rts-on-a-3d-map-e-g-a-globe"
+            >Original post</a
+          >.</small
+        >
+      </p>
+      <p>
+        How can you 'tile' a 3D globe if your existing artwork and maps are
+        simple 2D grids?
+      </p>
+
+      <p>Are there approaches that can re-use much of the artwork and such?</p>
+      <h2>Answer</h2>
+      <p>
+        <small
+          >Answered 2010-12-29 by
+          <a href="https://gamedev.stackexchange.com/users/4296/leniency"
+            >Leniency</a
+          >. CC BY-SA 2.5.
+          <a href="https://gamedev.stackexchange.com/a/6922">Original post</a
+          >.</small
+        >
+      </p>
+      <p>
+        I've built something like what you're looking for. I used this site
+        mostly as a reference for the map build process.
+        <a href="http://kiwi.atmos.colostate.edu/BUGS/geodesic/"
+          >BUGS Geodesic Map</a
+        >
+      </p>
+
+      <p>The basic steps:</p>
+
+      <ul>
+        <li>
+          Create an icosahedron. Each 'cell' will be one of the vertices on the
+          mesh. Subdivide to desired resolution.
+        </li>
+        <li>
+          Treat each icosahedron vertex as the cell center - the geogrid's cell
+          vertices are the midpoints of each icosahedron triangle face.
+        </li>
+        <li>
+          Using the indices of the icosahedron mesh, you can lookup cell
+          neighbors and built up their correct order - this will let you build
+          the cell faces correctly.
+        </li>
+        <li>
+          You will have 12 pentagons and the rest will be hexagons - there's no
+          way around this.
+        </li>
+        <li>
+          Some people I've seen like to try and convert down to a 2d grid
+          (examples of the process on the BUGS site), and it's possible. I never
+          did this because it's hard and can be worked around.
+        </li>
+      </ul>
+
+      <p>
+        In mine, the whole grid is one giant mesh, not repeated cell models
+        (http://blog.chronoclast.com/search/label/OTD). For lower mesh
+        resolutions this runs okay. If you're looking at tens of thousands of
+        cells, you'll want to explore more dynamic mesh building - mine is all
+        pre-built. Cells are textured off a page-map (2/9/16... textures per
+        image) and can blend uv's (that was hard, took forever, still kind of
+        meh).
+      </p>
+      <h2>Answer</h2>
+      <p>
+        <small
+          >Answered 2010-12-28 by
+          <a href="https://gamedev.stackexchange.com/users/154/wkerslake"
+            >wkerslake</a
+          >. CC BY-SA 2.5.
+          <a href="https://gamedev.stackexchange.com/a/6893">Original post</a
+          >.</small
+        >
+      </p>
+      <p>Here are a couple of articles from Spore</p>
+
+      <p>Creating Spherical Worlds</p>
+
+      <ul>
+        <li>
+          <a href="http://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf"
+            >Abstract</a
+          >
+        </li>
+        <li>
+          <a
+            href="http://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf"
+            >Slides</a
+          >
+        </li>
+        <li>
+          And
+          <a href="http://www.youtube.com/watch?v=oLwkEwHJpW4">YouTube Clip</a>
+        </li>
+      </ul>
+      <h2>Answer</h2>
+      <p>
+        <small
+          >Answered 2010-12-28 by
+          <a href="https://gamedev.stackexchange.com/users/3794/notabene"
+            >Notabene</a
+          >. CC BY-SA 2.5.
+          <a href="https://gamedev.stackexchange.com/a/6892">Original post</a
+          >.</small
+        >
+      </p>
+      <p>
+        Our game "Save Us!" used that. It is pretty fun to have rts on planet
+        and control it.
+        <a href="http://www.youtube.com/watch?v=_GuvrorF60Q"
+          >Save us gameplay</a
+        >
+        (but the game is not fun at all :-))
+      </p>
+
+      <p>
+        Save Us! Uses regular 2D heightmap which is transformed to a sphere. It
+        is easy to do, but has problem on sphere's poles. We just have there
+        ocean. Not really nice solution, but works. Problem of non rectangular
+        tiles is not big. It looks quite ok. For determining which tile is
+        clicked we use color picking.
+      </p>
+
+      <p>
+        This is old project and the solution is not the best, but it is very
+        very easy and quite good looking.
+      </p>
+
+      <p>Much better solution should be usage of <strong>icosphere</strong>.</p>
+    </main>
+  </body>
+</html>
