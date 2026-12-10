@@ -120,6 +120,75 @@ const expectRows = Object.keys(rec.expect)
   })
   .join("\n");
 
+// One followable sequence per realm, from the first run recorded for it. Advance clicks are not
+// in the record: a person presses Advance until the next card appears, so the list is the cards.
+const short = (t) => {
+  const one = String(t || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return one.length > 120
+    ? one.slice(0, 117).replace(/[,;:. ]+$/, "") + "..."
+    : one;
+};
+const slug = (t) =>
+  String(t)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
+const seen = new Set();
+const followHtml = rec.runs
+  .filter((r) => !seen.has(r.realm) && seen.add(r.realm))
+  .map((r) => {
+    const steps = r.steps || [];
+    let out = "";
+    let n = 0;
+    let era = null;
+    let opened = false;
+    for (const st of steps) {
+      if (st.era !== era) {
+        if (opened) out += "        </ol>\n";
+        era = st.era;
+        out +=
+          '        <h4 id="' +
+          slug(r.realm) +
+          "-" +
+          slug(era) +
+          '">' +
+          esc(eraLabel(era)) +
+          "</h4>\n" +
+          '        <ol class="steps" start="' +
+          (n + 1) +
+          '">\n';
+        opened = true;
+      }
+      n++;
+      const text = st.card
+        ? '<span class="q">' +
+          esc(short(st.card)) +
+          "</span> then <b>" +
+          esc(st.pick) +
+          "</b>"
+        : "Pick <b>" + esc(st.pick) + "</b> from the realm bar";
+      out +=
+        '          <li><span class="yr">' +
+        st.year.toFixed(1) +
+        "</span> " +
+        text +
+        "</li>\n";
+    }
+    if (opened) out += "        </ol>\n";
+    return (
+      '      <h3 id="follow-' +
+      slug(r.realm) +
+      '">' +
+      esc(r.realm) +
+      ", " +
+      steps.length +
+      " steps</h3>\n" +
+      out
+    );
+  })
+  .join("");
+
 const html = `<!doctype html>
 <html lang="en">
   <head>
@@ -214,6 +283,39 @@ const html = `<!doctype html>
         color: #455a64;
         font-weight: 600;
       }
+      h3 {
+        font:
+          600 18px/1.35 system-ui,
+          sans-serif;
+        margin: 26px 0 6px;
+        color: #2d423c;
+      }
+      h4 {
+        font:
+          600 14px/1.4 system-ui,
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #5d6b64;
+        margin: 18px 0 4px;
+      }
+      ol.steps {
+        padding-left: 1.7rem;
+        margin: 0 0 12px;
+      }
+      ol.steps li {
+        margin: 7px 0;
+        font-size: 15px;
+      }
+      ol.steps .yr {
+        color: #5d6b64;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        margin-right: 4px;
+      }
+      ol.steps .q {
+        color: #455a64;
+      }
       footer {
         border-top: 1px solid #bbc8c0;
         margin-top: 46px;
@@ -274,7 +376,18 @@ const html = `<!doctype html>
           quietly.
         </li>
       </ul>
-      <h2>What each run did</h2>
+      <h2 id="follow">Follow it yourself</h2>
+      <p>
+        The same sequence the test plays, in order, so a person can follow it on
+        the live game at
+        <a href="https://vanipy.com/bendang/">vanipy.com/bendang</a>. Pick the
+        realm from the realm bar, then take each option below when its card
+        appears. Between two steps you press Advance until the next card shows.
+        The year beside each step is the year the run was in when it took that
+        decision, so a card that arrives at a different year means the game has
+        changed since this page was generated.
+      </p>
+${followHtml}      <h2>What each run did</h2>
       <div class="ptable">
         <table>
           <thead>

@@ -944,6 +944,10 @@ async function playthroughRun() {
     // run answered, and which ending it reached. Recorded from the run, never typed in.
     let warEntry = null,
       warCards = 0;
+    // Every decision in order, with the year it was taken at, so the page can print a sequence a
+    // person can follow on the live game (Irvan, 10 Dec 2026). Advance clicks are not decisions
+    // and are left out; the click count still counts them.
+    const steps = [];
     const link = [...bar().querySelectorAll("a")].find(
       (a) => a.textContent.trim() === realm,
     );
@@ -957,6 +961,12 @@ async function playthroughRun() {
       };
     link.click();
     clicks++;
+    steps.push({
+      year: +g.run("G.t").toFixed(2),
+      era: g.run("G.era"),
+      card: "",
+      pick: realm,
+    });
     for (; clicks <= cap; clicks++) {
       const G = g.run("G");
       const era = g.run("G.era");
@@ -984,6 +994,12 @@ async function playthroughRun() {
         );
         const b = bs.find((x) => !x.disabled && x.textContent === want);
         if (!b) return { error: "no button for " + want, t: G.t, clicks };
+        steps.push({
+          year: +G.t.toFixed(2),
+          era: era,
+          card: g.run("realText(G.pending.text)"),
+          pick: want,
+        });
         b.click();
       } else {
         const b = bs.find(adv);
@@ -998,6 +1014,7 @@ async function playthroughRun() {
       warEntry: warEntry,
       warCards: warCards,
       ending: g.run("G.ended || ''"),
+      steps: steps,
       save: g.run("saveText(saveStateFor(G))"),
       snap: JSON.parse(
         g.run(
@@ -1162,6 +1179,7 @@ async function playthroughRun() {
             warEntry: r.warEntry,
             warCards: r.warCards,
             ending: r.ending,
+            steps: r.steps,
             snap: r.snap,
           })),
           expect: EXPECT,
