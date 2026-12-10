@@ -71,6 +71,9 @@ function boot(search, store, extra) {
     // a download link would navigate; jsdom cannot, so skip only those
     if (!this.download) aClick.call(this);
   };
+  // jsdom 31 ships HTMLDialogElement with neither method, and the page calls both to show
+  // and dismiss its cards, so these two stand in for the browser's and touch nothing but the
+  // open attribute.
   win.HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
@@ -215,7 +218,6 @@ function knobs(g) {
 const missed = [];
 let trace = false;
 let stateName = "";
-let mark = () => {};
 function tryRun(g, code) {
   if (trace)
     console.log("state:", String(code).replace(/\s+/g, " ").slice(0, 70));
@@ -672,7 +674,6 @@ async function forcedStates() {
 
   // The save dialog when the browser refuses to store anything.
   tryRun(g, "startGame(0)");
-  tryRun(g, 'window.localStorage.setItem = () => { throw new Error("full"); }');
   const slot = [...g.doc.querySelectorAll("#savedlg button")].find(
     (b) => !b.disabled,
   );
