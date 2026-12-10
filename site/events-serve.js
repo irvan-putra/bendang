@@ -2,6 +2,18 @@
 // behavior change.
 // The home front's shared stockpiles cost food (Irvan, 3 Dec; a design setting on Details).
 const HOME_FOOD = 8;
+// The struggle's two levers from Irvan's ruling of 10 Dec 2026. Mobilisation: the military front
+// gains 2 a year after the war starts, so the early rounds stay hard and the late rounds open up.
+// Front tilt: the three front meters record the whole struggle (each clamped to -5..5), and they
+// move a round by at most one point either way. Both are design settings, unverified.
+const MOB_PER_YEAR = 2,
+  WAR_START = 1942,
+  FRONT_TILT = 6;
+// The war's own toll (Irvan, 10 Dec 2026): the colonial pressure meter is spent when the struggle
+// begins, the struggle itself moves it (a round lost adds, a round won eases), and the home front
+// reads happiness minus pressure. Design settings, unverified.
+const WAR_TOLL = 25,
+  WAR_EASE = 10;
 function fateDue() {
   return (
     !G.fic &&
@@ -374,6 +386,78 @@ function expeditionCard() {
   return null;
 }
 
+function warStartCard() {
+  // The war arrives on the historical clock for every realm: it is an outside event, not a
+  // consequence of pressure or of when a realm is documented to join, and it cannot be waved
+  // away. It is asked before the realm's own dated cards, so no realm's backlog can hold it
+  // back, and a deferral only postpones the court's answer, never the war (Irvan, 10 Dec 2026).
+  if (G.era !== "colonial" || G.war || G.t < WAR_START) return null;
+  const start = (note) => {
+    meterAdd("fear", 1);
+    G.era = "war";
+    G.war = { score: 0, step: 0 };
+    G.warTurns = 0;
+    G.pressure = 0;
+    return note;
+  };
+  const proclaim = () =>
+    start(
+      "The proclamation rings out. The independence struggle " +
+        "begins. Three struggle fronts decide it: military (the " +
+        "army), diplomatic (envoys and recognition) and home (food " +
+        "and morale).",
+    );
+  G.lastEv = G.turn;
+  if (!G.warDefer) {
+    return {
+      choice: {
+        text:
+          "Colonial pressure is at breaking point. Across the islands " +
+          "the will to resist is alive. Unify and proclaim the " +
+          "struggle?",
+        hist: 0,
+        opts: [
+          ["Back the proclamation of the struggle", proclaim],
+          [
+            "Let it wait",
+            () => {
+              G.warDefer = 1;
+              G.pressure = Math.max(0, G.pressure - 10);
+              G.unrest = Math.min(100, G.unrest + 8);
+              return (
+                "The court waits. The pressure outside eases for now, but " +
+                "the people grow restless. The islands will not wait long."
+              );
+            },
+          ],
+        ],
+      },
+    };
+  }
+  return {
+    choice: {
+      text:
+        "The islands will not wait for the court. The struggle begins " +
+        "whether the realm is ready or not.",
+      hist: 0,
+      opts: [
+        ["Proclaim it and lead", proclaim],
+        [
+          "Let it begin without the court's word",
+          () => {
+            G.str = Math.min(100, G.str + 4);
+            G.happy = Math.max(0, G.happy - 3);
+            return start(
+              "The struggle begins without the court's word: +4 " +
+                "strength, -3 happy. Three fronts decide it: military, " +
+                "diplomatic and home.",
+            );
+          },
+        ],
+      ],
+    },
+  };
+}
 function rollEvent() {
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) {
     const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
@@ -393,6 +477,8 @@ function rollEvent() {
     return null;
   } // the fictional era has its own cards, no generic pool
   const diploEra = G.era === "war" || G.era === "modern";
+  const wc = warStartCard();
+  if (wc) return wc;
   if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
   const calm = G.turn - G.lastEv >= 3;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
@@ -697,49 +783,6 @@ function rollEvent() {
       },
     };
   }
-  // The war arrives on the historical clock for every realm: it is an outside event, not a
-  // consequence of pressure or of when a realm is documented to join. What the realm built shows
-  // up in how the struggle goes, not in whether it comes (Irvan, 10 Dec 2026).
-  if (G.era === "colonial" && !G.war && G.t >= 1942) {
-    G.lastEv = G.turn;
-    return {
-      choice: {
-        text:
-          "Colonial pressure is at breaking point. Across the islands " +
-          "the will to resist is alive. Unify and proclaim the " +
-          "struggle?",
-        hist: 0,
-        opts: [
-          [
-            "Back the proclamation of the struggle",
-            () => {
-              meterAdd("fear", 1);
-              G.era = "war";
-              G.war = { score: 0, step: 0 };
-              G.warTurns = 0;
-              return (
-                "The proclamation rings out. The independence struggle " +
-                "begins. Three struggle fronts decide it: military (the " +
-                "army), diplomatic (envoys and recognition) and home (food " +
-                "and morale)."
-              );
-            },
-          ],
-          [
-            "Let it wait",
-            () => {
-              G.pressure = Math.max(0, G.pressure - 10);
-              G.unrest = Math.min(100, G.unrest + 8);
-              return (
-                "The court waits. The pressure outside eases for now, but " +
-                "the people grow restless."
-              );
-            },
-          ],
-        ],
-      },
-    };
-  }
   if (G.era === "war" && G.war) {
     if (G.t - (G.lastEvT || 0) < (G.zoom ? 0.06 : 0.75)) return null;
     G.lastEvT = G.t;
@@ -798,7 +841,9 @@ function rollEvent() {
       {
         front: "military",
         text: "Campaign season: commit the army to a decisive battle?",
-        odds: G.str,
+        // Mobilisation: the struggle builds its own army, +2 a year after 1942, so the early
+        // rounds stay hard and the late rounds open up. Design setting (Irvan, 10 Dec 2026).
+        odds: G.str + MOB_PER_YEAR * Math.max(0, G.t - WAR_START),
         yes: "Back a decisive campaign",
         no: "Counsel patience",
       },
@@ -814,7 +859,7 @@ function rollEvent() {
         text:
           "The people strain: keep them fed and believing? The stockpiles are " +
           "shared, but the people's happiness has to be enough too (25 or more).",
-        odds: G.happy,
+        odds: Math.max(0, G.happy - G.pressure),
         food: HOME_FOOD,
         yes: "Encourage sharing the stockpiles (-" + HOME_FOOD + " food)",
         no: "Encourage keeping stocks for the army",
@@ -823,10 +868,20 @@ function rollEvent() {
     const st = steps[G.war.step % steps.length];
     const finish = () => {
       if (G.war.step < 3) return "";
-      const roundWon = G.war.score >= 1;
-      if (roundWon) G.war.won = (G.war.won || 0) + 1;
-      else {
+      // The front meters are a record of the whole struggle, not of one round: they keep their
+      // value across rounds (each clamped to -5..5). They tilt the round by at most one point,
+      // so a realm that has won its fronts can carry a level round and a realm at the floor can
+      // still win one.
+      const F = G.war.f || {},
+        fsum = (F.military || 0) + (F.diplomatic || 0) + (F.home || 0),
+        tilt = Math.max(-1, Math.min(1, fsum / FRONT_TILT)),
+        roundWon = G.war.score + tilt >= 1;
+      if (roundWon) {
+        G.war.won = (G.war.won || 0) + 1;
+        G.pressure = Math.max(0, G.pressure - WAR_EASE);
+      } else {
         G.war.lost = (G.war.lost || 0) + 1;
+        G.pressure = Math.min(100, G.pressure + WAR_TOLL);
         if (G.t >= (G.war.regT || -1e9) + TOOL_REST) G.war.regroup = true;
       }
       if (roundWon && G.war.sov) {
