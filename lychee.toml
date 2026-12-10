@@ -6,6 +6,8 @@ timeout = 20
 max_concurrency = 8
 # Many sources answer a HEAD request with 403 or 404 and the page fine on GET, so check with GET.
 method = "get"
+# A 429 is a server asking for less traffic, not a broken link, so it does not fail the check.
+accept = ["200..=299", "429"]
 # A browser user agent, because several publishers refuse the checker's default one.
 user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 root_dir = "site"
