@@ -20,9 +20,14 @@ on:
       - "types/**"
       - ".github/workflows/code-checks.yml"
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Fetch every link again (manual only, never scheduled)"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   checks:
@@ -66,6 +71,8 @@ jobs:
           curl -sSL "$base/lychee-x86_64-unknown-linux-musl.tar.gz" | tar xz -C "$RUNNER_TEMP"
           sudo mv "$RUNNER_TEMP/lychee-x86_64-unknown-linux-musl/lychee" /usr/local/bin/lychee
       - name: Link check
+        env:
+          LINKS_FULL: ${{ inputs.full && '1' || '0' }}
         run: npm run links
       - name: Format check
         run: npm run format
@@ -75,3 +82,19 @@ jobs:
         run: npm run coverage
       - name: Size budget
         run: npm run size
+      # Keep the record of verified links in the repository, so the next run fetches only what
+      # is new or changed. Runs even when another link failed: the files that passed are kept.
+      - name: Save the record of verified links
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- tools/link_record.json; then
+            echo "The link record is unchanged."
+            exit 0
+          fi
+          git config user.name irvan-putra
+          git config user.email irvan.putra@gmail.com
+          git add tools/link_record.json
+          git commit -q -m "Record the links verified by the link check" -m "Written with AI assistance."
+          git pull -q --rebase origin main
+          git push origin HEAD:main
