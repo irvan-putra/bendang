@@ -91,6 +91,7 @@ function startGame(i) {
   G.biak = 0;
   G.biakT = 0;
   G.pressure = 0;
+  G.outT = -99;
   G.unrest = 0;
   G.war = null;
   G.warTurns = 0;
