@@ -250,20 +250,24 @@ function endTurn() {
     G.war &&
     !G.war.sov &&
     t0 < SOVEREIGNTY &&
-    G.t >= SOVEREIGNTY
+    G.t >= SOVEREIGNTY - 1e-9
   ) {
     G.war.sov = true;
     const won = G.war.won || 0,
       lost = G.war.lost || 0;
     if (won >= lost) {
       resolveWar(true);
+      // A realm that joined later keeps its own date: the gate below waits for it.
+      const joinedNow = sovereigntyT(KINGDOMS[G.k]) <= SOVEREIGNTY + 1e-9;
       G.exNote =
         (G.exNote ? G.exNote + " " : "") +
         "27 Dec 1949: the Netherlands transfers sovereignty. Here " +
         "too the struggle has carried the nation: independent " +
-        "Indonesia is recognized, and the modern era begins. " +
+        "Indonesia is recognized." +
+        (joinedNow ? " The modern era begins." : "") +
+        " " +
         (G.inhNow || "");
-      G.era = "modern";
+      if (joinedNow) G.era = "modern";
     } else {
       G.drift = Math.min(100, G.drift + 60);
       G.exNote =
@@ -275,22 +279,18 @@ function endTurn() {
     }
   }
   {
-    const K0 = KINGDOMS[G.k],
-      jt = K0.joinT;
-    if (G.era === "colonial" && jt && G.t >= jt) {
+    // The modern-era gate: one rule for every realm, on its own documented date (Irvan, 10 Dec
+    // 2026). A realm that joined in 1950, or in 1963, stays colonial until that day.
+    const K0 = KINGDOMS[G.k];
+    if (G.era === "colonial" && G.t >= sovereigntyT(K0) - 1e-9) {
       G.era = "modern";
       if (G.indT == null) G.indT = G.turn;
       G.exNote =
         (G.exNote ? G.exNote + " " : "") +
-        K0.joinNote +
+        (K0.joinNote ||
+          "The modern era begins; independence has come through the " +
+            "long struggle of the islands.") +
         " " +
-        inherit("modern");
-    } else if (G.era === "colonial" && G.t >= 1950 && (!jt || jt <= 1950)) {
-      G.era = "modern";
-      G.exNote =
-        (G.exNote ? G.exNote + " " : "") +
-        "The modern era begins; independence has come through the " +
-        "long struggle of the islands. " +
         inherit("modern");
     }
   }

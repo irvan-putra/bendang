@@ -505,6 +505,11 @@ function stepNow() {
     G.t + step > we.y
   )
     step = Math.max(0.06, we.y - G.t);
+  // The clock stops on the realm's own sovereignty date too, so the modern era begins on the day
+  // the record gives (Irvan, 10 Dec 2026).
+  const sovT = sovereigntyT(KINGDOMS[G.k]);
+  if (G.era !== "modern" && G.t < sovT && G.t + step > sovT)
+    step = Math.min(step, Math.max(0.06, sovT - G.t));
   return { base: base, step: step, zoom: zoom && step < base };
 }
 const MON = [

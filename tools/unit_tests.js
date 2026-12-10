@@ -1155,5 +1155,58 @@ t("roadmap check: two items sharing one issue fails", () => {
   );
 });
 
+// The modern-era gate (stage 3): every realm enters the modern era on its own documented date,
+// and the clock stops there rather than stepping past it. The turn that crosses the date is the
+// turn the era changes, so no modern card can reach a realm before it is Indonesia.
+t("modern-era gate: each realm enters the modern era on its own date", () => {
+  for (const r of PLAY) {
+    const sov = run("sovereigntyT(KINGDOMS[" + idxOf(r) + "])");
+    run("startGame(" + idxOf(r) + ")");
+    let n = 0,
+      flippedAt = null;
+    while (run("G.era !== 'modern' && G.t < 2050") && n++ < 4000) {
+      run("endTurn()");
+      if (run("G.era") === "modern") flippedAt = run("G.t");
+    }
+    assert.ok(flippedAt != null, r + " never reached the modern era");
+    assert.ok(
+      Math.abs(flippedAt - sov) < 1e-6,
+      r + " enters the modern era at " + flippedAt + ", its date is " + sov,
+    );
+  }
+});
+t("modern-era gate: no realm is modern before its sovereignty date", () => {
+  for (const r of PLAY) {
+    const sov = run("sovereigntyT(KINGDOMS[" + idxOf(r) + "])");
+    run("startGame(" + idxOf(r) + ")");
+    let n = 0;
+    while (run("G.t") < sov - 1e-6 && n++ < 4000) {
+      run("endTurn()");
+      if (run("G.era") === "modern")
+        assert.ok(
+          run("G.t") >= sov - 1e-6,
+          r + " is modern at " + run("G.t") + ", before " + sov,
+        );
+    }
+  }
+});
+t("modern-era gate: the clock lands on the sovereignty date", () => {
+  for (const r of PLAY) {
+    const sov = run("sovereigntyT(KINGDOMS[" + idxOf(r) + "])");
+    run("startGame(" + idxOf(r) + ")");
+    let n = 0,
+      before = null;
+    while (run("G.era !== 'modern' && G.t < 2050") && n++ < 4000) {
+      before = run("G.t");
+      run("endTurn()");
+    }
+    assert.ok(before != null && before < sov, r + " was already past its date");
+    assert.ok(
+      run("G.t") - before <= 2.64 + 1e-6,
+      r + " jumped " + (run("G.t") - before) + " years across its date",
+    );
+  }
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
