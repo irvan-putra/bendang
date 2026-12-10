@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.337</b> (10 Dec 2026). A deploy that fails can now be picked
+          up by re-running the same run. The build was uploaded under the name
+          github-pages, and a re-run uploads a second copy of that name, which
+          the deploy step refuses, so the re-run could never work. The upload
+          now carries the attempt number in its name, the deploy is given that
+          name, and it is tried a second time inside the run after a short wait,
+          so one failed deploy no longer needs a new commit to get the site up.
+        </li>
+        <li>
           <b>v1.3.336</b> (10 Dec 2026). The Pages deploy no longer races its
           own upload. On 10 December a deploy failed with "No artifacts named
           github-pages were found for this workflow run" while the build itself
