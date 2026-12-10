@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How to design a game that flows: mechanics and loops</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+      }
+      p {
+        max-width: 950px;
+      }
+      table {
+        table-layout: fixed;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        background: #fffdf8;
+      }
+      th,
+      td {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 18px;
+        border-bottom: 1px solid #d9dfda;
+      }
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>How to design a game that flows: mechanics, loops and decisions</h1>
+      <p>
+        Irvan said bendang's mechanics and loop do not make a flow for him and
+        asked to research how a game gets designed. This note reads a handful of
+        public sources on game design (the MDA paper, Daniel Cook on loops and
+        arcs, Sid Meier on interesting decisions, Joris Dormans on feedback, and
+        two histories of Civilization), then looks at what bendang v0.5.18 does
+        today and ends with changes to try.
+      </p>
+      <div class="callout">
+        <b>Proven vs not.</b> The design ideas come from the sources listed at
+        the end, read on 2 Dec 2026; they are other people's models, not laws.
+        The reading of bendang is ours, from its public page source
+        (site/index.html) and Irvan's messages, and we have not run a play-test
+        with a stopwatch. Every number in the guidance (costs, turn counts) is a
+        starting guess to tune, not a result. Open items are under "Unverified".
+      </div>
+      <h2 id="vocabulary">
+        Three words to keep straight<button
+          class="permalink"
+          type="button"
+          data-section="vocabulary"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The MDA paper (Hunicke, LeBlanc and Zubek) splits a game into three
+        layers that cause each other in order.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>What it is</th>
+            <th>In bendang</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Layer">Mechanics</td>
+            <td data-label="What it is">
+              The rules and data: what you can do, what things cost.
+            </td>
+            <td data-label="In bendang">
+              Move the settler, found a city, yields per hex, build costs, end
+              turn.
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Layer">Dynamics</td>
+            <td data-label="What it is">
+              What happens when players use the rules over time.
+            </td>
+            <td data-label="In bendang">
+              Food piles up, cities grow, you wait for a build, you end turns
+              quickly.
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Layer">Aesthetics</td>
+            <td data-label="What it is">
+              What the player feels. The paper lists eight kinds: sensation,
+              fantasy, narrative, challenge, fellowship, discovery, expression,
+              submission.
+            </td>
+            <td data-label="In bendang">
+              Fantasy (leading a kingdom), discovery (the map), and ideally
+              challenge. Today challenge and narrative are thin.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The paper's point is that designers build the first layer but players
+        only meet the third, so a flow problem is felt as an aesthetic ("nothing
+        pulls me on") and has to be traced back through dynamics to a rule. That
+        is the order this note follows.
+      </p>
+      <h2 id="loops">
+        Loops, arcs and clocks<button
+          class="permalink"
+          type="button"
+          data-section="loops"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Daniel Cook (Lostgarden, 2012) describes a loop as: the player holds a
+        mental model, applies an action, the system responds, the player gets
+        feedback and updates the model, then goes round again. Loops are
+        fractal: the same shape repeats at short and long time scales. An arc is
+        the opposite, a path you go through once, like a story or a tutorial.
+        Games usually mix both, and Cook's test for telling them apart is "what
+        repeats and what does not?"
+      </p>
+      <ul>
+        <li>
+          <b>Loops build skill.</b> Repeated action with clear cause and effect
+          teaches the player how the system behaves. Cook calls the result
+          wisdom.
+        </li>
+        <li>
+          <b>Arcs deliver a payload.</b> A scripted event or era change is an
+          arc. It is good once, and players burn out on a diet of arcs only.
+        </li>
+        <li>
+          <b>Nested loops make depth.</b> A game feels deep when a short loop
+          feeds a medium loop that feeds a long one.
+        </li>
+      </ul>
+      <p>
+        Civilization is the standard example. A Historical Games Network essay
+        describes the 4X pattern as linked, escalating loops: explore to expand
+        to explore further, and exploit territory to fund more growth. A Game
+        Developer history of the game says the "one more turn" pull comes from
+        there always being something cooking: in the next move a unit, building
+        or technology could finish. Our reading is that Civ runs three clocks at
+        once, and a player is never more than a turn or two from the end of one
+        of them.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Clock</th>
+            <th>Typical length in Civ</th>
+            <th>What finishes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Clock">Short</td>
+            <td data-label="Typical length in Civ">1 to 5 turns</td>
+            <td data-label="What finishes">
+              A unit, a building, a city growing, a tile improved.
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Clock">Medium</td>
+            <td data-label="Typical length in Civ">10 to 30 turns</td>
+            <td data-label="What finishes">
+              A new city is up and paying back, a technology, a border held.
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Clock">Long</td>
+            <td data-label="Typical length in Civ">The whole game</td>
+            <td data-label="What finishes">
+              An era, a wonder, the win condition.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h2 id="decisions">
+        What makes a decision interesting<button
+          class="permalink"
+          type="button"
+          data-section="decisions"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Sid Meier's GDC 2012 talk, as reported by Game Developer, repeats his
+        line that a game is a series of interesting decisions. His tests, in
+        plain words:
+      </p>
+      <ul>
+        <li>
+          <b>A tradeoff.</b> The option costs something. If one choice is always
+          best, or the player always picks the first, or the pick is random, it
+          is not a decision.
+        </li>
+        <li>
+          <b>Situational.</b> The right answer depends on what is happening in
+          this game, so the same menu is a different question each time.
+        </li>
+        <li>
+          <b>Persistent.</b> The choice still matters later, and the player can
+          see what it will cost.
+        </li>
+        <li>
+          <b>Short against long.</b> A chariot now or a wonder in twenty turns.
+          Civ always offers both.
+        </li>
+        <li>
+          <b>Style.</b> A cautious player and an aggressive player should both
+          have a way to play.
+        </li>
+        <li>
+          <b>Informed.</b> He advises erring on the side of showing too much
+          information, and says the worst thing a game can do after a decision
+          is just move on, with no response.
+        </li>
+      </ul>
+      <h2 id="feedback">
+        Feedback loops and the economy<button
+          class="permalink"
+          type="button"
+          data-section="feedback"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Joris Dormans (Game Mechanics: Advanced Game Design, 2012) separates two
+        kinds of loop inside a game economy.
+      </p>
+      <ul>
+        <li>
+          <b>Positive feedback</b> makes more of the same: interest on savings,
+          a city that pays for the settler that founds the next one. It produces
+          exponential growth, amplifies small early differences, and ends games
+          quickly if left alone.
+        </li>
+        <li>
+          <b>Negative feedback</b> pushes back toward balance: upkeep, raiders
+          that come for the richest city, unrest in a big empire. It stabilizes
+          the game and keeps choices alive.
+        </li>
+      </ul>
+      <p>
+        A game that flows usually has both: growth that feels good, and a brake
+        that makes the player stop and choose. A game with only positive
+        feedback is a button to press. Dormans also warns that mutually
+        dependent positive loops can deadlock (his example is StarCraft, where
+        minerals need workers and workers need minerals).
+      </p>
+      <h2 id="bendang-today">
+        What bendang does today (our reading)<button
+          class="permalink"
+          type="button"
+          data-section="bendang-today"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        From the public page source of bendang 2 Dec 2026. Unverified by play,
+        as noted above.
+      </p>
+      <ol>
+        <li>
+          <b>The loop.</b> Pick a kingdom, move the settler, found the capital,
+          press end turn. Each turn the city's hex yields food, production and
+          gold into three global stockpiles. A city grows by itself when food
+          reaches 6 plus 4 times its size. You can spend production on a granary
+          (8), market (8), palisade (8) or settler (12). From turn 8 a random
+          event may fire.
+        </li>
+        <li>
+          <b>Goals.</b> None are shown. The game layer plan of 2 Dec described
+          eras, a tech ladder and event cards, but the build has no science, era
+          or end state yet, so the only long clock is missing.
+        </li>
+        <li>
+          <b>Decisions.</b> Where to found the capital is a real one. After
+          that, the three buildings are all good, cost the same and unlock in
+          one order, so the player buys them in turn. The settler is the only
+          option with a tradeoff, and only because it competes with the others
+          for production.
+        </li>
+        <li>
+          <b>Feedback.</b> The bar shows a stockpile line and a "Next up" line.
+          Irvan could not tell which text showed turns left (his message, 2 Dec
+          10:37 WIB), which is Meier's informed-choice problem in a plain form.
+        </li>
+        <li>
+          <b>Brakes.</b> There is almost no negative feedback. Raiders take gold
+          only if there is no palisade, and events are random rather than set up
+          by anything the player did.
+        </li>
+        <li>
+          <b>Map.</b> After the first city the map matters little, because each
+          city is worth the yield of one hex plus a flat bonus, so nothing
+          differs between a good second site and a bad one except one hex.
+        </li>
+      </ol>
+      <p>
+        Seen through the vocabulary above: the short clock (a build, a growth)
+        exists but is hard to read, the medium clock (a second city paying back)
+        is weak, and the long clock (an era) does not exist. That matches "it
+        does not flow": there is nothing to want in ten turns and nothing to
+        decide this turn.
+      </p>
+      <h2 id="guidance">
+        Guidance for bendang<button
+          class="permalink"
+          type="button"
+          data-section="guidance"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Ten changes, grouped by the loop (clocks, decisions, readability,
+        teaching). See the open questions for a suggested build order. All
+        numbers are starting guesses to tune in play.
+      </p>
+      <ol>
+        <li>
+          <b>Write the loop in one sentence and name its three clocks.</b> For
+          example: "Each turn, I spend my city's output on what the kingdom
+          needs next, to reach the next era before raiders or famine stop me."
+          Short clock: a build or growth finishes (1 to 4 turns). Medium: a new
+          city is paying back, or a tech lands (10 to 20 turns). Long: the next
+          era (40 or more turns). If a clock has nothing on it, build that
+          first.
+        </li>
+        <li>
+          <b>Add the long clock: eras with a visible meter.</b> Use the era
+          ladder already chosen in the plan (early kingdoms, classical empires,
+          sultanates, colonial, independence). Put a bar at the top: "Early
+          kingdoms, 12 of 30 culture to Classical empires". Culture or science
+          comes from buildings and from sites, so every build decision feeds it.
+          Reaching an era is an arc: show a short card about the real period and
+          unlock something visible (a unit, a building, a bigger map reveal).
+        </li>
+        <li>
+          <b>Make every build a tradeoff, not a checklist.</b> Give each option
+          a different cost and a different clock. For example, a granary is
+          cheap and speeds growth, a market is mid-priced and pays later, a
+          palisade is cheap but only matters if raiders are coming, a candi or
+          temple is expensive and feeds the era meter, a settler is the most
+          expensive and costs the city population. Meier's tests apply: the
+          answer should depend on the situation (low food, raiders warned, era
+          meter behind).
+        </li>
+        <li>
+          <b
+            >Show turns left on every timer, in the same place, in the same
+            words.</b
+          >
+          A "Cooking" panel with one row per active item: name, a progress bar,
+          and a large "3 turns". Growth, the current build, and the era meter
+          all use it. Put the number last and bigger than the label, and use the
+          same wording everywhere. This is the direct fix for Irvan's question.
+        </li>
+        <li>
+          <b>Always keep something about to finish.</b> The Civ pull is that the
+          next turn may complete something. If the nearest finish is more than
+          about 3 turns away, offer a quick one (a small free action, a cheap
+          build, a short event choice). This 3-turn figure is our guess.
+        </li>
+        <li>
+          <b>Make where you settle matter.</b> Give each hex a clear role: coast
+          gives gold, river plain gives food, hills give production and defence,
+          and the historical sites highlighted on the map give culture. Then the
+          second and third settler are decisions with a map in them, and the
+          highlight Irvan asked for has a reason to exist. Block settling on an
+          existing city (already requested).
+        </li>
+        <li>
+          <b>Add a brake that the player can read in advance.</b> Raiders arrive
+          when a city's gold passes a stated number and it has no palisade, and
+          the game says so a few turns before ("scouts report raiders near
+          Palembang"). That turns a random loss into a decision. Add upkeep
+          (each city costs a little gold) so that expansion has a price, which
+          is negative feedback against runaway growth.
+        </li>
+        <li>
+          <b>Say what changed after every action.</b> A one-line result under
+          the action: "Palisade built. Raiders will turn back." or "Founded
+          Palembang: +2 food, +1 gold a turn." Meier's rule is that the worst
+          thing a game can do is move on after a choice.
+        </li>
+        <li>
+          <b>Teach by the first ten turns, not by text.</b> Script the opening
+          as an arc, then let the loop run. Turn 1: found the capital. By turn
+          3: the first build finishes. By turn 8: a second settler is possible.
+          The Kaji note on
+          <a href="https://vanipy.com/kaji/mario-1-1/">World 1-1</a> describes
+          the same idea, a level that teaches by being played.
+        </li>
+        <li>
+          <b>Pick an end.</b> A session needs a finish line so the arc closes:
+          for example, reach the Classical era with three cities in 60 turns,
+          then show a score card (cities, culture, years survived). This is a
+          choice for Irvan, not a default; see open questions.
+        </li>
+        <li>
+          <b>Play-test with three numbers.</b> Play ten turns with a stopwatch
+          and count: (a) decisions per turn where the options really differ, (b)
+          turns between finishes of any timer, (c) the share of turns where you
+          just pressed end turn. Our targets to try: one real decision on most
+          turns, a finish at least every 3 turns, and at most a quarter of turns
+          ending with no choice made.
+        </li>
+      </ol>
+      <h2 id="open">
+        Open questions for Irvan<button
+          class="permalink"
+          type="button"
+          data-section="open"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          <b>End condition.</b> A timed target (era reached by turn N), an open
+          sandbox with a score, or no end for now?
+        </li>
+        <li>
+          <b>Era meter source.</b> Culture from buildings and sites (our
+          suggestion), science from a separate tech list as in the plan, or
+          both?
+        </li>
+        <li>
+          <b>Colonial pressure.</b> The plan has scripted pressure rather than a
+          playable colonial phase. Does the brake in item 7 stay generic raiders
+          until then?
+        </li>
+        <li>
+          <b>Order of work.</b> Our suggestion is items 4 and 8 first
+          (readability), then 3 and 2 (decisions and the era clock), then 6 and
+          7.
+        </li>
+      </ul>
+      <h2 id="unverified">
+        Unverified<button
+          class="permalink"
+          type="button"
+          data-section="unverified"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          That bendang's flow problem comes from the causes listed above. We
+          read the code and Irvan's messages but did not run a play-test.
+        </li>
+        <li>
+          All numbers in the guidance (costs, 3-turn gap, test targets). They
+          are starting values.
+        </li>
+        <li>
+          Civilization's actual clock lengths in the clock table are our summary
+          of typical play, not a figure from a source.
+        </li>
+        <li>
+          The sources were read as web pages and one PDF on 2 Dec 2026. We did
+          not read the full MDA paper figures, Dormans's book beyond the free
+          sample chapter, or Meier's slides, only the article about the talk.
+        </li>
+        <li>
+          The Game Developer history was read for its "one more turn"
+          description only.
+        </li>
+      </ul>
+      <h2 id="sources">
+        Sources<button
+          class="permalink"
+          type="button"
+          data-section="sources"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          Robin Hunicke, Marc LeBlanc, Robert Zubek. MDA: A Formal Approach to
+          Game Design and Game Research.
+          <a href="https://users.cs.northwestern.edu/~hunicke/pubs/MDA.pdf"
+            >users.cs.northwestern.edu/~hunicke/pubs/MDA.pdf</a
+          >
+        </li>
+        <li>
+          Daniel Cook. Loops and Arcs, Lostgarden, 30 Apr 2012.
+          <a href="https://lostgarden.com/2012/04/30/loops-and-arcs/"
+            >lostgarden.com/2012/04/30/loops-and-arcs/</a
+          >
+        </li>
+        <li>
+          Leigh Alexander. GDC 2012: Sid Meier on how to see games as sets of
+          interesting decisions, Game Developer, 7 Mar 2012.
+          <a
+            href="https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions"
+            >gamedeveloper.com</a
+          >
+        </li>
+        <li>
+          Joris Dormans. Game Mechanics: Advanced Game Design, sample chapter
+          (positive and negative feedback).
+          <a
+            href="https://ptgmedia.pearsoncmg.com/images/9780321820273/samplepages/0321820274.pdf"
+            >ptgmedia.pearsoncmg.com</a
+          >
+        </li>
+        <li>
+          The History of Civilization (Game Developer, 2007), the "one more
+          turn" section.
+          <a
+            href="https://www.gamedeveloper.com/design/the-history-of-civilization"
+            >gamedeveloper.com/design/the-history-of-civilization</a
+          >
+        </li>
+        <li>
+          Gameplay loops and other politics: Musings on Civilization, ideology
+          and game development, Historical Games Network, 29 Oct 2021, for the
+          4X loop description.
+          <a
+            href="https://www.historicalgames.net/gameplay-loops-and-other-politics-musings-on-civilization-ideology-and-game-development/"
+            >historicalgames.net</a
+          >
+        </li>
+        <li>
+          bendang v0.5.18 page source:
+          <a
+            href="https://github.com/irvan-putra/bendang/blob/main/site/index.html"
+            >github.com/irvan-putra/bendang</a
+          >. Live: <a href="https://vanipy.com/bendang/">vanipy.com/bendang/</a>
+        </li>
+        <li>
+          Related Kaji notes:
+          <a
+            href="https://vanipy.com/bendang/notes/map-views-interface/#m-data-sources"
+            >terrain data sources</a
+          >, <a href="../usaciv/">usaciv</a>,
+          <a href="https://vanipy.com/kaji/mario-1-1/"
+            >Super Mario Bros. World 1-1</a
+          >.
+        </li>
+      </ul>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <p
+      class="ai-disclosure"
+      style="
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+        padding: 12px 16px;
+        margin: 20px auto;
+        max-width: 70ch;
+      "
+    >
+      Built with AI assistance (Instinct and others). Not everything has been
+      reviewed by Irvan.
+    </p>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

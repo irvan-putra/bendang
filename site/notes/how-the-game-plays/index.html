@@ -1,0 +1,1839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rules, code and tests</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+      }
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+      }
+      th {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Rules, code and tests</h1>
+      <h2 id="how-it-plays">
+        Playing, budget and fate<button
+          class="permalink"
+          type="button"
+          data-section="how-it-plays"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Playing the game
+      </h3>
+      <p class="scope">
+        <strong>Status strip legend:</strong>
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <circle cx="8" cy="8" r="6.2" />
+          <path d="M5 9.5c.8 1.4 2 2 3 2s2.2-.6 3-2" />
+          <circle cx="5.8" cy="6.3" r=".6" fill="currentColor" />
+          <circle cx="10.2" cy="6.3" r=".6" fill="currentColor" />
+        </svg>
+        happiness;
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <path
+            d="M8 1.5 13.5 3.5v4c0 3.2-2.3 5.7-5.5 7-3.2-1.3-5.5-3.8-5.5-7v-4z"
+          />
+        </svg>
+        strength;
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <path
+            d="M5.2 10.3A4.5 4.5 0 1 1 10.8 10.3c-.6.5-.8 1-.8 1.7H6c0-.7-.2-1.2-.8-1.7z"
+          />
+          <path d="M6.2 14h3.6" />
+        </svg>
+        tech;
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <path d="M8 1.8 14.5 13.5h-13z" />
+          <path d="M8 6.5v3.2" />
+          <circle cx="8" cy="11.6" r=".6" fill="currentColor" />
+        </svg>
+        unrest (colonial age and independence struggle only);
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <path d="M8 14V6" />
+          <path
+            d="M8 6c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 6c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2zM8 10c-2.2 0-3-1.6-3-3.2 2.2 0 3 1.6 3 3.2zM8 10c2.2 0 3-1.6 3-3.2-2.2 0-3 1.6-3 3.2z"
+          />
+        </svg>
+        food;
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <path d="M2.5 13.5h11M4 13.5V8l4-3 4 3v5.5" />
+          <path d="M7 13.5v-3h2v3" />
+        </svg>
+        production;
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <circle cx="8" cy="8" r="6.2" />
+          <path
+            d="M8 4.5v7M6.2 6.2c0-.9.8-1.4 1.8-1.4s1.8.5 1.8 1.4c0 2-3.6 1-3.6 3 0 .9.8 1.4 1.8 1.4s1.8-.5 1.8-1.4"
+          />
+        </svg>
+        treasury. The strip is one line of icons and numbers; on a very narrow
+        screen or at large text it keeps only the first four meters and the rest
+        stay in the first line of the panel below.
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="vertical-align: -2px"
+        >
+          <path d="M2 8h4l3-4.5h4.5M6 8l3 4.5h4.5" />
+          <path d="M12 2l1.8 1.5L12 5M12 11l1.8 1.5L12 14" />
+        </svg>
+        alternative timeline (you took a voyage that history does not document)
+        appears in the panel, together with the realm name, the year range and
+        the era. Every icon also carries a text label for screen readers.
+      </p>
+      <p class="scope">
+        <strong>Years in the game:</strong> the status strip shows years spelled
+        out, for example "~650-700 common era" (the ~ means approximate; years
+        before year 1 read "before common era"). Each realm starts near a
+        documented date (for example Srivijaya about 671, from the Chinese monk
+        Yijing's visit; Majapahit 1293) and time runs steadily from there, never
+        jumping: about 1602 the colonial age begins, and the struggle can only
+        be proclaimed from the realm's own documented entry date onward, from 17
+        August 1945 for Pasai, Pajajaran, and Ternate and Tidore to 1 January
+        1947 for Srivijaya. Kutai and Raja Ampat have no struggle card: their
+        record shows a handover, so they run to their joining date instead. Pace
+        by era is a design setting (unverified): under 11 years a turn early (it
+        depends on the realm), under 3 in the colonial age, a quarter year in
+        the struggle, one in the modern era. Start dates for Kutai, Gowa,
+        Ternate &amp; Tidore, Pasai and Raja Ampat are traditional or rounded
+        (unverified).
+      </p>
+      <p class="scope">
+        <strong>Map controls in a game:</strong> touch gestures only: drag to
+        pan, pinch or scroll to zoom (no plus or minus buttons, by Irvan's
+        request). When a new settlement is founded far outside the view, the map
+        zooms out by itself to fit all settlements. Settlements overseas, beyond
+        the map, are not drawn.
+      </p>
+      <p class="scope">
+        <strong>The three struggle fronts:</strong> military (the army's
+        campaigns, helped by the military share of the budget), diplomatic
+        (envoys seeking recognition and supplies, helped by tech) and home
+        (feeding the people and keeping morale, helped by happiness).
+      </p>
+      <ul>
+        <li>Each is a decision.</li>
+        <li>
+          The struggle has no forced end: after each round of the three struggle
+          fronts it goes on.
+        </li>
+        <li>
+          On 27 December 1949, the date of the transfer of sovereignty, the
+          struggle is won if the rounds won at least match those lost:
+          independent Indonesia is recognized and the modern era begins.
+        </li>
+        <li>
+          If not, the struggle goes on in another timeline (fate: diverged), and
+          the first round won after that ends it.
+        </li>
+        <li>
+          (The name Indonesia itself comes earlier: the line carries it from the
+          Youth Pledge of 28 October 1928, or from its own documented joining.)
+          The struggle is balanced to be mostly won, as in documented history:
+          there is no roll, each front decision succeeds when its helping number
+          is 25 or more (military front: strength 25;
+        </li>
+        <li>home front: happiness 25;</li>
+        <li>
+          the diplomatic front has a 20-point head start, so tech 5 is enough),
+          and a round is won with a score of 1 or more (a win counts 1, a
+          setback minus 1, choosing the cautious option minus a half). The three
+          front meters also keep a record of the whole struggle and tilt each
+          round by up to one point either way, and the military front gains 2 a
+          year from the realm's own entry date as the realm mobilises.
+        </li>
+        <li>
+          Pressure does two jobs in sequence. Up to 1942 it is colonial
+          pressure, the outside control itself, and its saturating is the
+          colonial age doing its job. The struggle arrives as the occupation on
+          the realm's own entry date, and the meter resets to zero there and
+          reads as the war's toll: a round lost adds 25, a round won eases 10,
+          and the home front's helping number is happiness minus that toll. The
+          reading sits in the status strip all the time, at zero included, and
+          its label follows the era: colonial pressure before the struggle, war
+          toll from it.
+        </li>
+        <li>
+          Poor choices, such as cautious options on every front or neglected
+          stats, lose rounds; the struggle then lasts longer or, if the rounds
+          lost outnumber those won by 27 December 1949, goes on in another
+          timeline.
+        </li>
+        <li>All front decisions must be answered before time moves on.</li>
+        <li>
+          The round counts and these numbers are design settings (unverified).
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Focus window effects:</strong> while the clock is zoomed into a
+        window of real days (so far 15 to 17 August 1945), the map gets a clear
+        edge vignette and a date title (white text on a dark panel, so it reads
+        over the map) shows for about two seconds. With reduced motion on,
+        nothing fades. Windows marked sober get no effects at all: 30 September
+        1965 and 21 May 1998, where the clock still slows to the day and the
+        note shows plainly. Sound and haptics are not included.
+      </p>
+      <p class="scope">
+        <strong>Easy to play, hard to master:</strong> a simple surface (a few
+        buttons, one status strip, no required complexity) with depth
+        underneath: mastery comes from learning the hidden factors and from
+        reading the fate bar. New features are reviewed against this. Current
+        features that pull against it: the budget dividers (four shares to
+        balance), the many small icons in the strip, and the three struggle
+        fronts. Each has a plain default and can be ignored.
+      </p>
+      <p class="scope">
+        <strong>Letting something pass, and the memory cue:</strong> letting a
+        resistance card pass is never a free action. It changes hidden factors
+        (grievance up, support down, pressure up), adds a small lingering
+        grievance that grows with each pass (capped), and that card does not
+        come back. Every decision, a pass included, ends with a short line that
+        someone will remember it, worded by the card's subject ("The farmers
+        will remember this."). It appears only after a choice, never on the
+        card, and never marks which option matters. The numbers are design
+        settings (unverified).
+      </p>
+      <p class="scope">
+        <strong>Decision buttons:</strong> the order of the options is shuffled
+        every time a card appears (it never starts with the same option as the
+        last card, and this holds across reloads). The color of a button shows
+        the type of the decision: red for military, blue for diplomacy, brown
+        for economy, green for the people (support, settlers, the home front),
+        purple for learning, grey for letting something pass. The same type
+        always has the same color, and a color never means "right" or "wrong".
+        All have white text. The types are design settings (unverified).
+      </p>
+      <p class="scope">
+        <strong>Card text principle:</strong> a card never tells the player what
+        is or is not a choice, and never exposes the fate or forcing mechanics.
+        Event cards state only the event. Moments that history fixes should
+        still feel shaped by the player's nudges and the hidden factors, in how
+        they play out. The "Fate" status in the panel is a bar like a boss
+        health bar: full while documented history holds, draining as the drift
+        from it grows, with zones for holds (green), drifting (amber) and
+        diverged (red). The zone thresholds (drift 25 and 60) are design
+        settings (unverified). It has no text, only a label.
+      </p>
+      <p class="scope">
+        <strong>Dated events from outside the realm:</strong> shown when the
+        clock passes their date: 8 Mar 1942, the Dutch surrender at Kalijati
+        (the campaign ran 11 Jan to 9 Mar 1942); 10 Nov 1945, the Battle of
+        Surabaya (27 Oct to 2 Dec 1945); 15 Nov 1946, the Linggadjati Agreement;
+        21 Jul 1947, the first Dutch military aggression, Operation Product (the
+        advance halted 4 Aug 1947); 17 Jan 1948, the Renville Agreement; 19 Dec
+        1948, the second Dutch military aggression, Operation Kraai (Yogyakarta
+        captured; guerrilla war into 1949); 7 May 1949, the Roem-Van Roijen
+        Agreement; 2 Nov 1949, the end of the Round Table Conference (23 Aug
+        1949 start); 27 Dec 1949, the transfer of sovereignty.
+      </p>
+      <ul>
+        <li>
+          Sources (Wikipedia, checked 2 Dec 2026):
+          <a
+            href="https://en.wikipedia.org/wiki/Japanese_occupation_of_the_Dutch_East_Indies"
+            >Japanese occupation</a
+          >,
+          <a href="https://en.wikipedia.org/wiki/Battle_of_Surabaya"
+            >Battle of Surabaya</a
+          >,
+          <a href="https://en.wikipedia.org/wiki/Linggadjati_Agreement"
+            >Linggadjati</a
+          >,
+          <a href="https://en.wikipedia.org/wiki/Renville_Agreement">Renville</a
+          >,
+          <a
+            href="https://en.wikipedia.org/wiki/Roem%E2%80%93Van_Roijen_Agreement"
+            >Roem-Van Roijen</a
+          >,
+          <a
+            href="https://en.wikipedia.org/wiki/Dutch%E2%80%93Indonesian_Round_Table_Conference"
+            >Round Table Conference</a
+          >,
+          <a href="https://en.wikipedia.org/wiki/Operation_Product"
+            >Operation Product</a
+          >,
+          <a href="https://en.wikipedia.org/wiki/Operation_Kraai"
+            >Operation Kraai</a
+          >.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Nationalist era cards:</strong> Budi Utomo (20 May 1908,
+        <a href="https://en.wikipedia.org/wiki/Budi_Utomo">source</a>), Indische
+        Partij (25 Dec 1912,
+        <a href="https://en.wikipedia.org/wiki/Indische_Party">source</a>) and
+        the Youth Pledge (28 Oct 1928,
+        <a href="https://en.wikipedia.org/wiki/Youth_Pledge">source</a>) appear
+        as cards like the earlier resistance cards. The Ethical Policy joins the
+        dated events at its declaration of 17 September 1901 (<a
+          href="https://en.wikipedia.org/wiki/Ethical_Policy"
+          >source</a
+        >). The PKI rising of 12 November 1926 joins the dated events (<a
+          href="https://en.wikipedia.org/wiki/Communist_Party_of_Indonesia"
+          >source</a
+        >).
+      </p>
+      <p class="scope">
+        <strong>Dated decision cards:</strong> dated moments from the documented
+        timeline appear once each, in their window, as cards with real options:
+        the war-era talks (Linggadjati 1947, Renville 1948), the modern-era
+        moments (the UN seat in 1950, Bandung 1955, the space-launch line from
+        LAPAN 1963 on, the New York Agreement 1962, Konfrontasi, the Act of Free
+        Choice 1969, the direct elections of 2004 and 2014, the 2022 capital and
+        new-provinces Acts) and each realm's own dated cards.
+      </p>
+      <ul>
+        <li>
+          One option follows the documented course; the alternative is a
+          documented possibility or is marked "A fictional story, not real
+          history".
+        </li>
+        <li>
+          Every option changes something, with the cost or gain named on the
+          button.
+        </li>
+        <li>
+          When several cards share a stretch of years they go in order of their
+          start year; a card pre-empts the queue in the last two years of its
+          window, except that a dated card in the last year of its own window
+          goes first.
+        </li>
+        <li>
+          In the struggle and modern eras these cards may follow one another the
+          next turn, since so many share the same years; every other event keeps
+          a three-turn gap.
+        </li>
+        <li>
+          And when the modern clock moves a year at a turn, a dated card whose
+          documented year has already come arrives right after the card just
+          answered, without the clock advancing, so a cluster like 2022-2023
+          keeps its documented order and years instead of being pushed one year
+          per card (Irvan's call, 3 Dec 2026).
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Option minimums (gates):</strong> some options carry a minimum
+        of a stock or a stat, all design settings. Two kinds. Strict: below the
+        minimum the button is disabled and says why ("Not available: Treasury
+        below Rp 4 trillion"). Soft: the button still works below the minimum
+        and says it costs more ("costs Rp 6 trillion more: Treasury below Rp 4
+        trillion"); the extra comes out of the Treasury, which can run into
+        debt, and debt lowers happiness by up to 3 the next turn before the debt
+        is cleared. When a food or production cost is more than the stock, the
+        option takes what there is and the stock stops at 0. Each change of a
+        minimum or a surcharge is in the change log below.
+      </p>
+      <p class="scope">
+        <strong>Rivers:</strong> the blue lines are major rivers. Those in
+        Kalimantan and Papua, plus the Indragiri and Asahan, come from
+        <a
+          href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/"
+          >Natural Earth</a
+        >
+        (public domain, 10 m scale), simplified. Natural Earth has no Musi,
+        Batang Hari, Kampar, Siak, Brantas, Bengawan Solo or Citarum at this
+        scale, so those seven are traced by hand from the positions of their
+        main towns and mouths: approximate and unverified. Journeys can use a
+        river wherever hexes sit on one, which makes boats faster than horses
+        along it.
+      </p>
+      <p class="scope">
+        <strong>Gold border:</strong> while the Fate bar is in its green zone
+        (drift under 25), the button for the decision that matches documented
+        history has a gold border; its fill still shows the decision type.
+      </p>
+      <ul>
+        <li>
+          Marked cards: the proclamation of the struggle (back it), the three
+          front decisions (the active option), the chartered company (allow it)
+          and the one-sided treaty (sign it), which follow the documented
+          course.
+        </li>
+        <li>
+          The resistance and nationalist cards are marked by how broad the
+          historical support was (design settings, approximate, open to
+          revision): Pattimura rising, 1817, "Encourage support" - the kapitans
+          of Ambon, Haruku, Nusalaut, Seram and Saparua gathered to join it (<a
+            href="https://id.wikipedia.org/wiki/Pattimura"
+            >id.wikipedia: Pattimura</a
+          >);
+        </li>
+        <li>
+          Youth Pledge, 1928, "Encourage support" - delegates of many regional
+          youth organisations (Jong Java, Jong Sumatra, Jong Ambon, Jong Celebes
+          and others) agreed it, 77 attendees on the official list (<a
+            href="https://www.detik.com/jabar/berita/d-8727174/mengenal-9-organisasi-pemuda-di-balik-sumpah-pemuda-1928"
+            >detikJabar, citing the Sumpah Pemuda Museum</a
+          >);
+        </li>
+        <li>
+          Budi Utomo, 1908, "Encourage talks and petitions" - about 10,000
+          members by the end of 1909, mostly educated Javanese, with an
+          education and petition approach (<a
+            href="https://en.wikipedia.org/wiki/Budi_Utomo"
+            >Wikipedia: Budi Utomo</a
+          >);
+        </li>
+        <li>
+          Indische Partij, 1912, "Encourage talks and petitions" - about 7,000
+          to 7,300 members in about 30 branches before it was dissolved in 1913
+          (<a href="https://en.wikipedia.org/wiki/Indische_Party"
+            >Wikipedia: Indische Partij</a
+          >,
+          <a
+            href="https://e-journal.uniflor.ac.id/index.php/JPE/article/download/132/100"
+            >Uniflor journal</a
+          >).
+        </li>
+        <li>
+          Expedition card: the option that settles the documented destination
+          (the next site in the realm's documented list, such as Melayu for
+          Srivijaya) is marked, because the historical record names that place;
+          trade and tribute voyages and any hypothesized voyage are not marked,
+          and a card with no documented destination has no mark (a judgment
+          call, design setting).
+        </li>
+        <li>
+          Padri War, 1803 onward, "Encourage talks and petitions" - a judgment
+          call, because support was contested: the Padri movement had a wide
+          following in the highlands and the Adat leaders opposed it, and the
+          conflict became a joint front against Dutch rule only after the Adat
+          leaders and the Padri reconciled (<a
+            href="https://id.wikipedia.org/wiki/Perang_Padri"
+            >id.wikipedia: Perang Padri</a
+          >,
+          <a
+            href="https://sumbarprov.go.id/home/news/335-dari-perang-padri-sampai-perang-belasting"
+            >West Sumatra provincial government</a
+          >), so the talks option is the one nearest the documented turn.
+        </li>
+        <li>
+          Java War, 1825, "Encourage support" - a judgment call: the rising
+          under Diponegoro drew many social groups under one banner and santri
+          came from across Java (<a
+            href="https://library.oapen.org/rest/bitstreams/7533103e-9bd0-4f8e-b8eb-de2e2756938f/retrieve"
+            >OAPEN text</a
+          >,
+          <a
+            href="https://id.wikipedia.org/wiki/Perang_Jawa_(1825%E2%80%931830)"
+            >id.wikipedia: Perang Jawa</a
+          >);
+        </li>
+        <li>
+          Aceh War, 1873, "Encourage support" - a judgment call: Acehnese
+          resistance is described as broad and lasting, led by nobles and ulama,
+          over 1873 to 1912 (<a href="https://repository.ummat.ac.id/6890/"
+            >Universitas Muhammadiyah Mataram thesis</a
+          >, a student thesis and so a weak source,
+          <a href="https://journal.unigha.ac.id/index.php/EE/article/view/3121"
+            >Unigha journal</a
+          >).
+        </li>
+        <li>
+          Stronger historical sources for Aceh:
+          <a href="https://www.persee.fr/doc/arch_0044-8613_2014_num_87_1_4455"
+            >Archipel (Persée), 2014</a
+          >, which notes that the local nobility (uleebalang) were largely
+          coopted by the Dutch while the resistance was carried by others, and
+          <a
+            href="https://kids.britannica.com/scholars/article/Acehnese-War/3538"
+            >Britannica: Acehnese War</a
+          >; an ulama-led, broad-based resistance is also described in the
+          <a href="https://pure.uva.nl/ws/files/2740171/179000_02_Part_II.pdf"
+            >University of Amsterdam dissertation</a
+          >.
+        </li>
+        <li>
+          The student thesis stays as a supporting source (accepted for now)
+          Other cards carry no documented decision and have no border.
+        </li>
+        <li>
+          Once Fate leaves the green zone or the timeline is alternative, no
+          border shows.
+        </li>
+        <li>
+          These choices of which option is historical are design settings, open
+          to revision.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Zoom:</strong> near a densely documented moment the clock slows
+        smoothly, by halving the step each turn, down to a single day, then
+        eases back out. Only documented dates are shown to the day. Stage 1 has
+        one such window: 15 and 17 August 1945 (Japan's surrender broadcast,
+        then the proclamation of independence), shown as plain notes. The game
+        never goes finer than a day. Approve Budget stops while the clock is
+        zoomed and becomes "Advance a day".
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Expeditions
+      </h3>
+      <p class="scope">
+        <strong>Expedition travel:</strong> an expedition now takes the time the
+        journey would really take, not a count of hexes or turns, and arrives on
+        the first turn after that time has passed. Settlement journeys follow
+        the map in real kilometres (a hex is about 25 km).
+      </p>
+      <ul>
+        <li>
+          Each journey is routed over land hexes, rivers and open water (the
+          route with the shortest travel time wins; ships sail only on water or
+          rivers, never across land).
+        </li>
+        <li>
+          Older vehicles stay in use after newer ones appear, so each journey
+          draws its vehicles from a mix that depends on the era: horse only
+          before 1880;
+        </li>
+        <li>horse 65 percent and train 35 percent from 1880 to 1945;</li>
+        <li>horse 35, car 45 and train 20 from 1945 to 1980;</li>
+        <li>horse 30, car 50 and train 20 after;</li>
+        <li>
+          on water, sailing ship only before 1850, ship 50 and steamship 50 from
+          1850 to 1950, then ship 30, steamship 40 and aircraft 30.
+        </li>
+        <li>The mixes and cutoffs are plain defaults, unverified.</li>
+        <li>
+          The speeds (horse 30 km a day, river boat 60, train 500, car 600,
+          sailing ship 150, steamship 450, aircraft about 10,000) are plain
+          defaults, not sourced; trains and cars travel in a straight line, not
+          along real rails or roads.
+        </li>
+        <li>
+          The sailing speed is anchored on Yijing's voyage from Guangzhou to
+          Srivijaya in about 20 days in 671, roughly 3,000 km (<a
+            href="https://www.historia.id/article/tujuan-perjalanan-i-tsing-biksu-dari-tiongkok-dowkx"
+            >historia.id</a
+          >,
+          <a href="https://en.m.wikipedia.org/wiki/Yijing_(monk)">Wikipedia</a
+          >).
+        </li>
+        <li>
+          Trade voyages return after a set number of days: China mission, India
+          voyage and the clove mission 365 days (a round trip tied to the
+          monsoon: northeast from about November to March, southwest from about
+          May to September,
+          <a
+            href="https://osakawire.com/en/atlas/indian_ocean_monsoon_trade_700/"
+            >source</a
+          >), the Majapahit mission to Ming China 730 days (Zheng He's fleet
+          voyages took about two years,
+          <a
+            href="https://civilizationsincontact.org/1_themes/mingvoy/sevenvoy.html"
+            >source</a
+          >, though a fleet voyage is not a tribute mission), the Malindi voyage
+          with the Ming fleets 730 days (the fifth treasure-fleet voyage ran
+          1417 to 1419 and called at Java, Mogadishu, Brava and Malindi,
+          <a
+            href="https://civilizationsincontact.org/1_themes/mingvoy/5thvoy.html"
+            >source</a
+          >), the Madagascar voyage 540 days (hypothesized), the Marege' trepang
+          voyage and the Pasai run 240 days, and the Makassar to Malacca run 270
+          days.
+        </li>
+        <li>Those last four are defaults without a source read.</li>
+        <li>
+          Faxian expected 50 days from Java to Guangzhou in 413 (<a
+            href="https://www.cambridge.org/core/journals/journal-of-the-royal-asiatic-society/article/abs/maritime-routes-between-china-and-the-indian-ocean-during-the-second-to-ninth-centuries-ce/6B910958FAD988CAC56C376EEABC0C3F"
+            >Journal of the Royal Asiatic Society</a
+          >), a second check on the sailing speed.
+        </li>
+        <li>
+          Documented voyages sail only once their documented years arrive, so
+          the Ming missions cannot leave centuries early (Nanjing from 1368,
+          Malindi from 1417).
+        </li>
+        <li>
+          Because a turn before 1602 is years long, every journey arrives on the
+          next turn there; the days matter in finer-step windows.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Ships to holdings abroad and skipping ahead:</strong> an
+        expedition to a holding abroad now sails visibly from the origin to the
+        holding (about 3.5 seconds) and its ship stays at the holding for the
+        next turns, as other arrivals do.
+      </p>
+      <ul>
+        <li>
+          The arrival animation now loops while the arrival is current, until
+          the next decision or turn clears it.
+        </li>
+        <li>
+          The per-settlement lines and the realm summary now sit below the
+          decision card, above the icon legend, instead of inside it.
+        </li>
+        <li>Route legend entries no longer break in the middle of a name.</li>
+        <li>
+          Explanations now say "people" after population figures and "treasury
+          units" for early-era money; status lines stay compact.
+        </li>
+        <li>
+          The status strip (happiness, strength, tech, food, production,
+          treasury) now sits above the map instead of over it, so nothing on the
+          map is covered.
+        </li>
+        <li>
+          Early-game budget stops: in the early era the Approve Budget advance
+          runs longer.
+        </li>
+        <li>
+          Expeditions are player-triggered, before the struggle era only: an
+          always-present Outfit an expedition button opens the same choices
+          (settle the next documented site for 12 production, a holding abroad,
+          a trade or tribute voyage, or harbor work), and it shows a golden
+          border when a documented destination waits.
+        </li>
+        <li>
+          The generic random events (merchant, scholar, raiders) are off until
+          the colonial era.
+        </li>
+        <li>
+          Historical decisions, settlements arriving and resistance cards still
+          stop the advance.
+        </li>
+        <li>
+          Srivijaya's settling order now puts Bangka right after Melayu: the
+          Kota Kapur inscription on Bangka dates to 686 common era, among the
+          realm's earliest records, and Bangka had been last only because of
+          list order, not history.
+        </li>
+        <li>
+          Text audit: six sentences in event and aftermath text now name what
+          they refer to instead of "it" or "this" (Budi Utomo, Indische Partij,
+          Youth Pledge, Java War, the Padri conflict, the realm).
+        </li>
+        <li>The budget line reads "Gains per turn:".</li>
+        <li>
+          The ship animation is slower, scaled to the length of the route (8 to
+          24 seconds per loop), so it reads as sailing.
+        </li>
+        <li>
+          The top padding above the header row is trimmed while a game is
+          running.
+        </li>
+        <li>
+          Documented tribute missions (Srivijaya to Guangzhou, Majapahit to
+          Nanjing) now happen as stated facts early in the realm's window, with
+          no choice and no Fate effect; their dates are not known, so they are
+          placed early.
+        </li>
+        <li>Trade runs and hypothesized voyages stay optional offers.</li>
+        <li>
+          The empty strip above the realm picker, left by moving the status
+          strip, is gone.
+        </li>
+        <li>
+          An expedition that has just set out no longer sits at its origin:
+          until a twentieth of its journey has passed on the game clock, its
+          ship loops along the dotted route; after that it stands at its clock
+          position.
+        </li>
+        <li>
+          Declining a routine expedition or tribute offer no longer moves Fate;
+          only a choice that departs from a documented event does.
+        </li>
+        <li>
+          The generic random events happen about half as often as they once did.
+        </li>
+        <li>
+          Ship legs across open water are now checked along the whole stretch,
+          not only the middle, so a sea leg can no longer cut across a headland;
+          ships keep to open water and the drawn rivers.
+        </li>
+        <li>
+          Expedition journeys are drawn as a dotted line on the main map while
+          they are under way: settlement walks and sails along their planned
+          path, and trade or tribute voyages along their route, with the ship
+          moving out and back.
+        </li>
+        <li>
+          Approve Budget (the advance) now stops on the turn an expedition
+          arrives, so the arrival is seen instead of passing inside a multi-turn
+          skip.
+        </li>
+        <li>
+          The view refits to include every holding after a skip, after a
+          decision and when a saved game is loaded.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>View fit and arrival icon:</strong> the map view now leaves
+        extra room at the top so a holding abroad (such as Kedah) is not hidden
+        under the status strip, and refits as soon as a holding abroad is
+        founded. The arrival icon of an expedition now stays at the target for
+        at least two further turns (and about a year and a half of game time)
+        instead of vanishing on the next step, and the arrival slide takes about
+        3.5 seconds.
+      </p>
+      <p class="scope">
+        <strong>Mini map zoom:</strong> the mini map zooms to the region the
+        card needs (every place and route point with some margin), so crowded
+        cards such as the Ternate routes are readable; a card whose places span
+        the world keeps the whole-world view. Text and line sizes stay the same
+        on screen at any zoom.
+      </p>
+      <p class="scope">
+        <strong>Routes on the mini map:</strong> where the sources document
+        several routes, all are drawn, not one pick. Ternate shows the three
+        routes to the North Moluccas described by Roderick Ptak in
+        <a href="https://www.persee.fr/doc/arch_0044-8613_1992_num_43_1_2804"
+          >Archipel 1992</a
+        >: the Java route (northern Java, southern Borneo and Sulawesi, the
+        Banda Sea), the Borneo route (South China Sea, Borneo coast, perhaps
+        Brunei, then the Sulu Sea) and the northern route (China to Luzon and
+        Mindoro, then the Sulu Sea).
+      </p>
+      <ul>
+        <li>Waypoints are my approximate placements.</li>
+        <li>
+          Every other voyage (Srivijaya to Guangzhou, Nagapattinam and
+          Madagascar; Majapahit to Nanjing and Malindi; Gowa to Marege' and
+          Malacca; Pasai to Malacca) is also drawn as a route, but those routes
+          are my estimates: I found no source for them, so I traced plausible
+          sea lanes through the straits and along the coasts.
+        </li>
+        <li>They are drawings for orientation, not records.</li>
+        <li>Settlement targets keep a straight dotted line.</li>
+      </ul>
+      <p class="scope">
+        <strong>Ternate clove run:</strong> the mission now names its
+        destination, Gresik on the north coast of Java, and the map match shows
+        that port. Basis: clove was carried from the North Moluccas by the "Java
+        route" (<a
+          href="https://www.persee.fr/doc/arch_0044-8613_1992_num_43_1_2804"
+          >Archipel 1992, Persée</a
+        >), and Gresik and Tuban were the two largest ports on the Java north
+        coast in Tomé Pires's account of 1512 to 1515 (cited in
+        <a
+          href="https://kasetsartjournal.ku.ac.th/downloadFile.aspx?param=bWVkaWFJRD05MTE4"
+          >this article</a
+        >). Choosing Gresik over Tuban or Malacca is my judgment. The mission is
+        not gold-marked, since it is a trade run.
+      </p>
+      <p class="scope">
+        <strong>Tribute mission mark:</strong> a documented tribute mission
+        (Srivijaya to China, Majapahit to Ming China, Majapahit with the Ming
+        fleets to East Africa) gets the gold border only when the decision has
+        no documented settlement option, so a settlement site always wins. Trade
+        runs and the hypothesized voyage stay unmarked. Judgment call, same Fate
+        rules as the other marks. <strong>Fix:</strong> a new game no longer
+        inherits the arrival icon of an autosaved one.
+      </p>
+      <p class="scope">
+        <strong
+          >Trading calls (design settings, not documented figures):</strong
+        >
+        a call costs 12 production (8 once Harbor dues are enacted) and pays 20
+        to 60 money by straight-line distance from the realm's first town (full
+        pay at about 2,500 km). Most neighbor pairs have no trade record we
+        could cite, so the card says only "a trading party", never a named
+        historical voyage. Estimate: the pay scale and the production cost.
+      </p>
+      <p class="scope">
+        <strong>Expedition icon position:</strong> an expedition icon is now
+        placed from the game clock every time the map is drawn, so it stays on
+        its route between turns, and the map view follows it, instead of waiting
+        at the origin until the next turn ends.
+        <strong>Expedition labels:</strong> every voyage button now names its
+        destination, matching the mini world map.
+      </p>
+      <p class="scope">
+        <strong>Expedition icon in motion:</strong> when a turn ends and an
+        expedition arrives in that step, its vehicle icon now slides along the
+        planned route (about 1.8 seconds, drawn only; the elapsed time is still
+        the real journey time) and then rests at the target. Before the step the
+        icon sits at the origin, because no time has passed yet; in the early
+        eras a turn lasts years, so a whole journey fits inside one step.
+      </p>
+      <p class="scope">
+        <strong>Expedition world map:</strong> while an expedition card is open,
+        a small world outline is always shown under the buttons (no link to open
+        it) with your origin settlement and every destination the card could
+        send you to, joined by dotted lines. It marks no option as right. Labels
+        are placed so they do not cover each other or another point, moving
+        farther out with a short leader line when places are close. Destination
+        coordinates for trade and tribute voyages are approximate port or region
+        positions (Guangzhou, Nanjing, Nagapattinam, Malacca, Madagascar,
+        northern Australia at Marege') chosen by me and unverified; the outline
+        is simplified Natural Earth 110m land, cut to longitude -20 to 180 and
+        latitude 60 to -45. Voyages without a named place (Ternate's clove
+        mission) show no destination.
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Budget and money
+      </h3>
+      <p class="scope">
+        <strong>The budget does not stay put:</strong> a new game starts with a
+        random split (every share at least 10%). Then every 12 to 20 turns the
+        court's needs move 10 points from one share to another, and the note
+        always says which ("Military +10%, Kept -10%"). So leaving the dividers
+        alone is a choice with a visible result, never a hidden penalty. The
+        interval and the step size are design settings (unverified).
+      </p>
+      <p class="scope">
+        <strong>Budget feedback and front bars:</strong> under the budget split,
+        one line shows the gains per turn at the current split (happiness,
+        strength, tech and money), updating as the dividers move. It shows gains
+        before the small fixed losses (for example, strength decays slowly).
+        During the independence struggle, three bars (military, diplomatic,
+        home) show how each front is going: the middle mark is even, and each
+        decision moves its front. The bars are capped at five steps either way
+        (a design setting, unverified).
+      </p>
+      <p class="scope">
+        <strong>Budget target band:</strong> a gold-bordered strip under the
+        budget bar shows a target split (Prosperity, Military, Science, Kept)
+        while the Fate bar is in its green zone. It is a design judgment, not a
+        record: no historian gives a budget split for these realms, so each
+        target is drawn from what is documented about the realm's emphasis.
+      </p>
+      <ul>
+        <li>
+          Targets (prosperity/military/science/kept, percent): Srivijaya
+          30/30/20/20, maritime and trade power over the straits and Buddhist
+          learning (<a href="https://en.wikipedia.org/wiki/Srivijaya"
+            >Wikipedia</a
+          >);
+        </li>
+        <li>
+          Medang 45/15/15/25, temple and agrarian state (<a
+            href="https://en.wikipedia.org/wiki/Medang_Kingdom"
+            >Wikipedia</a
+          >);
+        </li>
+        <li>
+          Majapahit 30/35/10/25, naval expansion and the Nagarakretagama court
+          record (<a href="https://en.wikipedia.org/wiki/Majapahit">Wikipedia</a
+          >);
+        </li>
+        <li>
+          Bali 50/10/15/25, the subak irrigation system (<a
+            href="https://whc.unesco.org/en/list/1194"
+            >UNESCO</a
+          >) and the
+          <a href="https://en.wikipedia.org/wiki/Warmadewa_dynasty"
+            >Warmadewa</a
+          >
+          rule;
+        </li>
+        <li>
+          Gowa 30/35/10/25, fortified trading port (<a
+            href="https://en.wikipedia.org/wiki/Sultanate_of_Gowa"
+            >Wikipedia</a
+          >);
+        </li>
+        <li>
+          Ternate &amp; Tidore 30/25/5/40, clove trade income (<a
+            href="https://en.wikipedia.org/wiki/Sultanate_of_Ternate"
+            >Wikipedia</a
+          >);
+        </li>
+        <li>
+          Pasai 35/20/25/20, trade and Islamic learning (<a
+            href="https://en.wikipedia.org/wiki/Samudera_Pasai_Sultanate"
+            >Wikipedia</a
+          >);
+        </li>
+        <li>
+          colonial era 40/10/20/30, the Ethical Policy emphasis on welfare and
+          education from 1901 (<a
+            href="https://en.wikipedia.org/wiki/Ethical_Policy"
+            >Wikipedia</a
+          >).
+        </li>
+        <li>
+          Kutai 35/15/20/30 and Raja Ampat 40/15/5/40 have no documented
+          emphasis, so these two are judgment from realm character only: Kutai
+          as a small inland river kingdom whose Yupa inscriptions record ritual
+          gifts and learned Brahmins, Raja Ampat as a set of small island
+          chiefdoms living on sea produce and tribute with little standing
+          military.
+        </li>
+        <li>
+          The struggle and independence eras get one when later stages bring
+          dated budget facts.
+        </li>
+        <li>The band marks what history suggests.</li>
+        <li>In the modern era, leaving it costs happiness.</li>
+        <li>
+          Aceh, Singhasari, Demak, Pajang, Mataram Sultanate and Pajajaran have
+          inferred targets, not sourced ones.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Budget and finer steps:</strong> the budget split is only shown,
+        and its random shifts only count down, in normal-time steps. In day-step
+        and small-step windows the panel is hidden and the split stays as set.
+        In-game text carries no verified or unverified labels; they live on this
+        page and on the Kaji pages. The terrain class "Crop field" (sawah) is a
+        rule of thumb, unverified.
+      </p>
+      <p class="scope">
+        <strong>Real numbers:</strong> the game keeps small internal numbers,
+        and shows them scaled by era. Money is now called treasury, with a unit
+        per era: abstract units before 1602, guilders (written with the guilder
+        sign) in the colonial age, Japanese money from 1942 to 30 October 1946
+        and ORI after that (the date of the first ORI issue is taken from the
+        Bank Indonesia museum page and the DJKN article; the NICA guilder -
+        notes printed in the United States in 1942, dated 1943, and issued in
+        the eastern islands as the Dutch retook them from 1944 - circulated in
+        the Dutch-held areas, while the game shows ORI because the player steers
+        the Republic; source: Wikipedia, "Netherlands Indies gulden"), and
+        rupiah in the modern era.
+      </p>
+      <ul>
+        <li>
+          Scale per internal point: treasury 100 units, 1 million guilders, 10
+          million Japanese money or ORI, 2 trillion rupiah; food 60, 400, 600
+          and 20,000 tonnes; production half of that in work-years; population
+          per settlement point 1,200 (before 1000), 2,000 (to 1500), 3,000 (to
+          1800), 8,000 (to 1942), 15,000 (to 1950) and 60,000 after.
+        </li>
+        <li>Before 1800, population is shown with "~" and rounded to 500.</li>
+        <li>
+          All of these are design-scale estimates, not census or budget figures,
+          and unverified.
+        </li>
+        <li>
+          Each settlement shows its own population, food, production and
+          treasury per turn; the realm line is the sum.
+        </li>
+        <li>
+          Sources for currency history:
+          <a
+            href="https://www.bi.go.id/id/layanan/museum-bi/uang-pemerintahan-dan-bank-indonesia.aspx"
+            >Bank Indonesia museum</a
+          >,
+          <a
+            href="https://www.djkn.kemenkeu.go.id/kanwil-kaltim/baca-artikel/18913/Di-Balik-Lahirnya-ORI-Jejak-Kementerian-Keuangan-Membangun-Kedaulatan-Republik.html"
+            >DJKN on ORI</a
+          >.
+        </li>
+        <li>
+          Dated currency events (the 1959 sanering, the 1965 redenomination, the
+          1971, 1978, 1983 and 1986 devaluations) come with the later stages.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Treasury anchors (verified, 3 Dec 2026):</strong> the documented
+        figures the treasury scale now sits against (Irvan's picks on the
+        <a
+          href="https://vanipy.com/bendang/notes/economy-resources/#m-units-anchor"
+          >Kaji anchors review</a
+        >; the scale stays a design choice, the anchors are the documented
+        part).
+      </p>
+      <ul>
+        <li>
+          VOC age: founding capital in 1602 was 6,440,200 guilders; Golden Age
+          (1630-70) revenues ran about 12 million guilders a year (profits about
+          2.1 million a year, about 18% of revenues; source:
+          <a href="https://en.wikipedia.org/wiki/Dutch_East_India_Company"
+            >Dutch East India Company</a
+          >, citing Gelderblom, de Jong and Jonker).
+        </li>
+        <li>
+          Colonial state: central-government revenue of the Netherlands Indies
+          ran about 608 million guilders a year in the 1930s (about 166 million
+          a year in 1900-09, about 770 million a year in the 1920s; source:
+          <a
+            href="https://content.csbs.utah.edu/~mli/Economies%205430-6430/Gordon-How%20Big%20Was%20Indonesia%27s%20Real%20Colonial%20Surplus.pdf"
+            >Gordon, Table 5</a
+          >, from Mellegers 2005b).
+        </li>
+        <li>
+          Money in circulation: 230 million guilders in March 1941 (Javasche
+          Bank), 367 million at the March 1942 landing, swelling to about 8
+          billion by 1945-46 with Japanese and unauthorized issues (source:
+          <a href="https://papermoney-indonesia.com/?p=302">van Weeren, 2009</a
+          >).
+        </li>
+        <li>ORI, Announcement Nr.</li>
+        <li>
+          19 of 25 October 1946: 50 Japanese guilders to 1 ORI on Java, 100 to 1
+          in the outer territories.
+        </li>
+        <li>
+          Modern: realized state spending 2023 was Rp 3,121.9 trillion (<a
+            href="https://money.kompas.com/read/2024/01/02/181500926/lampaui-target-belanja-negara-tembus-rp-3.121-9-triliun-sepanjang-2023"
+            >Kompas, 2 Jan 2024</a
+          >, citing the Finance Ministry).
+        </li>
+        <li>
+          At typical play the kept treasury reads about 1 to 1.3 points a year
+          in the colonial age (about 0.2% of the documented Indies revenue) and
+          about 2.4 to 4.8 points a year in the modern era (about 0.2 to 0.3% of
+          the APBN at 2 trillion a point); the treasury is the court's
+          discretionary reserve, not the state budget.
+        </li>
+        <li>Game-side figures measured with tools/core_sim.js.</li>
+      </ul>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Fate and the fictional era
+      </h3>
+      <p class="scope">
+        <strong>The unknown factor:</strong> you are not a ruler giving orders.
+        You are the unknown factor, a quiet nudge on events, so decisions read
+        "Encourage..." or name the path kept instead (such as "Keep the old
+        map"), and what follows is not guaranteed.
+      </p>
+      <p class="scope">
+        <strong>Fate and timelines:</strong> a fate line shows how far the world
+        has drifted from the documented course. "History holds" (drift under
+        25), "drifting" (25 to 59, and it slowly pulls back if left alone) and
+        "diverged" (60 or more, which is permanent and turns on the alternative
+        timeline tag). The hypothesized voyage west toward Madagascar adds about
+        60. The thresholds and rates are design settings (unverified), not
+        historical data.
+      </p>
+      <p class="scope">
+        <strong>A realm's documented end:</strong> asked once, and it does not
+        come back. One path lets the chapter close as the record has it, at no
+        cost, and the line carries on under a documented successor's name or as
+        Pre-Indonesia. The other refuses the record and takes the realm off it:
+        the realm keeps its own name and court, the game turns on the
+        alternative timeline tag, and the court pays +10 strength for -8
+        happiness and +10 pressure.
+      </p>
+      <p class="scope">
+        <strong>Fate settings table (settlements and decisions):</strong> all
+        values are design settings (unverified) and open to revision. Drift is
+        added to the Fate drift number (0 to 100; 25 and 60 remain the
+        thresholds).
+      </p>
+      <table class="wrap">
+        <tbody>
+          <tr>
+            <th>Event</th>
+            <th>Drift</th>
+          </tr>
+          <tr>
+            <td>
+              Choosing the option that matches documented history (gold border)
+            </td>
+            <td>-0.5 extra, on top of the normal fall of 0.15 per turn</td>
+          </tr>
+          <tr>
+            <td>
+              Choosing another option on a card that has a documented option
+            </td>
+            <td>+5</td>
+          </tr>
+          <tr>
+            <td>Founding a settlement at a documented site</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td>
+              Founding a settlement well before its first written mention (over
+              150 years early; the arrival founding is exempt)
+            </td>
+            <td>
+              +4. Each settle site carries its first-written-mention year (one
+              source each; tradition-based years are approximate). Founding late
+              is not penalised: offer pacing is the game's, not the player's, so
+              lateness would punish luck.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Holding abroad with a documented tie (Kedah, Chaiya, Tambralinga)
+            </td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td>Holding abroad with no documented tie</td>
+            <td>+5</td>
+          </tr>
+          <tr>
+            <td>Losing a settlement</td>
+            <td>
+              +4 each (set, not yet applied: settlements cannot be lost yet)
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Hypothesized voyage; reaching 27 Dec 1949 without the struggle
+              having carried the realm
+            </td>
+            <td>+60 (unchanged)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="scope">
+        <strong>Hidden factors:</strong> three numbers run behind the scenes and
+        are never shown in the game. Grievance grows when people are unhappy and
+        as outside control builds, shrinks when they are content, and above 60
+        adds unrest every turn. Outside attention grows with technology,
+        expeditions and the colonial age, and above 50 makes colonial pressure
+        rise faster. Colonial pressure is the outside control itself: it rises
+        every turn in the colonial age, is nudged by decisions and cards, and
+        above 85 with grievance above 30 it adds unrest; at 70 or more, from
+        1942, it lets the struggle be proclaimed. It used to show in the panel
+        and was hidden later. All values and rates are design settings
+        (unverified).
+      </p>
+
+      <p class="scope">
+        <strong>The fictional era (fictional story, not real history):</strong>
+        it begins on 1 January 2024, after the last documented card. Real
+        history stops before the 2024 election, so no result is shown.
+        Everything in it is invented; no real person, party or company appears,
+        and foreign powers stay unnamed. The era runs to 2100, where the endings
+        open.
+      </p>
+
+      <h2 id="m-code-tools">
+        Code, tools and testing<button
+          class="permalink"
+          type="button"
+          data-section="m-code-tools"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="code-tools">
+        Code, tools and testing<button
+          class="permalink"
+          type="button"
+          data-section="code-tools"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          The lens marks the documented option with the golden border at any
+          drift level, once per era.
+        </li>
+        <li>
+          The lantern, in the struggle only, adds 5 to the thinnest front, once
+          per 10 years.
+        </li>
+        <li>The compass names the next front, once per era.</li>
+        <li>
+          After a lost round a regroup card offers the same +5, or pressing on
+          for +0.5 to the next round, at most once per 10 years.
+        </li>
+        <li>
+          The struggle's happiness loss now pauses while the realm has lost no
+          town.
+        </li>
+        <li>
+          If the struggle is still unresolved 10 years after 27 Dec 1949, a
+          talks card ends it with a new ending, "talks" (a fictional story).
+        </li>
+        <li>
+          Numbers 5, 3, 3, 5, 10, 0.5 and 10 are design settings, estimates and
+          not history.
+        </li>
+        <li>
+          Sweep after the change: 316 runs of 7 play styles in all 9 realms,
+          none stuck, none without an ending, 29 ended by talks.
+        </li>
+        <li>The pre-change sweep of 2,520 runs had 145 never-ending runs.</li>
+      </ul>
+      <ul>
+        <li>
+          Fix one: on the 2024 card ("the documented record ends here") a realm
+          that had drifted from the record was offered "Return to the documented
+          course"; pressing it used the card up, so the fictional era never
+          began and the game never ended.
+        </li>
+        <li>That button is no longer offered there.</li>
+        <li>
+          Fix two: one diplomacy card could push happiness to -1; it now stops
+          at 0.
+        </li>
+        <li>
+          Result: 2,520 runs before the fixes, 630 re-run after them; no stuck
+          screens, no errors, no happiness out of range after the fixes.
+        </li>
+        <li>
+          Open design question, not changed: when a realm loses more rounds of
+          the independence struggle than it wins, the struggle goes on;
+        </li>
+        <li>
+          with happiness at 0 and strength falling it cannot be won, so about
+          13% of runs of the three careless styles (random, mostly-first,
+          mostly-last) never leave it. tools/unit_tests.js tests the core pieces
+          directly (card pricing, endings, town loss, fog, claims, fertility,
+          merge handover).
+        </li>
+        <li>This is analysis of simulated play, not history.</li>
+      </ul>
+      <ul>
+        <li>
+          <strong
+            >Tests and the deploy (Irvan, 7 Dec 2026: "we don't block deploys,
+            since it will be easier for you to test in production, this is just
+            a hobby for me").</strong
+          >
+          The golden-path walk (<code>tools/golden_gate_check.js</code>) plays
+          all nine realms and fails while any golden-border choice is disabled
+          or unusable. It runs as its own GitHub check, "Golden-path walk", and
+          a red result never stops the site from publishing. The other unit
+          tests run before every deploy and do block it: they pass today, and a
+          failure there means a rule broke. Either can be changed on request.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          Loaded in that order; the Node test loader reads the order from
+          index.html itself.
+        </li>
+        <li>Parity and self-test green.</li>
+      </ul>
+      <ul>
+        <li>
+          The only code that moved beyond the split itself: the date helper
+          <code>dateT</code> (and its <code>DAY</code> constant) now sits in
+          data.js, because the realm tables call it at load time.
+        </li>
+        <li>
+          The parity check (same seeded games through the page and through the
+          core, every choice and final state identical) and the self-test across
+          all nine realms pass as before.
+        </li>
+      </ul>
+
+      <p style="max-width: 70ch; margin: 20px 0">
+        Built with AI assistance. Not everything by Irvan.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

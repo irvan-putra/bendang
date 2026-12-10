@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Golden-border money shortage: fixes</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <h1>Golden-border money shortage: fixes</h1>
+      <p>
+        Irvan asked for a fix to the money shortage at the golden-border cards.
+        A golden-border choice is one the game promises is always possible. The
+        check found 46 choices that can be disabled for lack of a stock. Nothing
+        live changes until you pick.
+      </p>
+      <h2 id="measured">
+        What I measured<button
+          class="permalink"
+          type="button"
+          data-section="measured"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The golden gate check (tools/golden_gate_check.js) found 46 offenders.
+        12 are real: 11 modern "Encourage ..." cards that cost 2 or 3 money, the
+        crisis cards of 2040, 2050, 2070 and 2080, and the 1500 tribute card
+        ("Send the tribute", 5 food). The other 34 are disabled only when every
+        meter is 0, so extra income cannot fix them.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Variant (72 games to 2023)</th>
+              <th>Median money at 1950</th>
+              <th>Median money at 2023</th>
+              <th>Games under 5 money at 2023</th>
+              <th>Median tech</th>
+              <th>Real cases left</th>
+              <th>Gate offenders</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Today</td>
+              <td>88.5</td>
+              <td>12.5</td>
+              <td>34</td>
+              <td>71.9</td>
+              <td>12</td>
+              <td>46</td>
+            </tr>
+            <tr>
+              <td>M15: money income x1.5 in the war and modern eras</td>
+              <td>110.5</td>
+              <td>107</td>
+              <td>22</td>
+              <td>76.2</td>
+              <td>12</td>
+              <td>not run</td>
+            </tr>
+            <tr>
+              <td>M2: money income x2 in the war and modern eras</td>
+              <td>157</td>
+              <td>347.5</td>
+              <td>12</td>
+              <td>77.9</td>
+              <td>10</td>
+              <td>not run</td>
+            </tr>
+            <tr>
+              <td>S1: the documented option is never disabled</td>
+              <td>86.5</td>
+              <td>12.5</td>
+              <td>33</td>
+              <td>74.1</td>
+              <td>0 (check passes)</td>
+              <td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Finding: more income barely removes the 12 real cases (12 down to 10 at
+        x2) and does not touch the 34 zero cases. The soft gate removes all 46,
+        but does not give the realm any more money. Also, x2 makes the treasury
+        large (median 347 at 2023), which changes the whole late game.
+      </p>
+      <p class="muted">
+        Not measured: a mix of income and the soft gate, and the "floor" option
+        below. The M1.25 test (x1.25) left 13 real cases, so I dropped it.
+      </p>
+      <h2 id="income">
+        1. Money income in the war and modern eras<button
+          class="permalink"
+          type="button"
+          data-section="income"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="income" value="A1" />A1. Leave as it
+          is</label
+        >
+        <p>Median 12 money at 2023, 34 of 72 games under 5.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="income" value="A2" />A2. x1.5 (M15)</label
+        >
+        <p>Median 107 at 2023, 22 games under 5. Tech 76.2.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="income" value="A3" />A3. x2 (M2)</label
+        >
+        <p>
+          Median 347 at 2023, 12 games under 5. Tech 77.9. Biggest change to the
+          late game.
+        </p>
+      </section>
+      <h2 id="gate">
+        2. The golden-border promise<button
+          class="permalink"
+          type="button"
+          data-section="gate"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B1" />B1. Leave as it
+          is</label
+        >
+        <p>46 offenders stay.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B2" />B2. Soft gate (S1): the
+          documented option is never disabled</label
+        >
+        <p>
+          Like the existing soft gate. If the stock is short, the choice still
+          works and the stock goes to 0, with a named cost in the text. Passes
+          the check, 46 to 0.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B3" />B3. Lower the 11 modern
+          "Encourage ..." costs from 2 or 3 money to 1</label
+        >
+        <p>
+          Removes most of the 12 real cases without a rule change. Not measured;
+          it changes card numbers.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B4" />B4. Floor: the card is
+          offered only when the realm can pay, otherwise it is skipped</label
+        >
+        <p>
+          Never shows a disabled button. Fewer cards come in poor games. Not
+          measured.
+        </p>
+      </section>
+      <h2 id="review">
+        3. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Adjustments or your own idea</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own candidate here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A choice covers only these decisions; no
+        game number changes until you answer.
+      </p>
+      <p class="muted">
+        AI-written proposal, 8 Dec 2026. Counts come from the 72-game walk and
+        the golden gate check, run from /tmp, not committed.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-golden-border-money-review-v1") || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio" || e.type === "checkbox")
+            e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Golden-border money shortage: fixes" +
+          "\nMoney income: " +
+          pick("income") +
+          "\nGolden-border promise: " +
+          pick("gate") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back"
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-golden-border-money-review-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" || e.type === "checkbox"
+                    ? e.checked
+                    : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

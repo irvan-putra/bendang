@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Balance review</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+      body {
+        max-width: 980px;
+        margin: auto;
+        padding: 24px;
+      }
+      h1 {
+        font:
+          2.1rem/1.15 Georgia,
+          serif;
+      }
+      h2 {
+        font-size: 1.35rem;
+        margin-top: 2.2rem;
+      }
+      h3 {
+        font-size: 1.05rem;
+        margin-top: 1.4rem;
+      }
+      a {
+        color: #176b60;
+      }
+      .card {
+        background: white;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 18px;
+        margin: 16px 0;
+      }
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 12px 18px;
+        background: #fff8e8;
+      }
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 600;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: white;
+        cursor: pointer;
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 110px;
+      }
+      .muted {
+        font-size: 0.9rem;
+        color: #596967;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.86rem;
+        margin: 10px 0;
+      }
+      th,
+      td {
+        border: 1px solid #cbd8d1;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #eef3ee;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      footer {
+        font-size: 0.85rem;
+        margin-top: 32px;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="../../">Bendang</a> /
+      <a href="../../details/">Details</a>
+    </nav>
+    <h1>Balance review</h1>
+    <h2 id="now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <b>Built and measured.</b> The Node core (site/core.js,
+        tools/core_sim.js) runs 27,000 seeded games (nine realms, three play
+        styles). Findings below stay valid as shape; numbers moved after later
+        versions. Current code facts: budget random shifts are off, fixed budget
+        before modern is 30/20/20/30, the modern split starts 25/25/25/25 and is
+        set at 1950-08-17, 1959-07-05, 1966-03-11 and 1998-05-21, the penalty is
+        2 happy per 20 points away (cap 10), upkeep is 0.15 early and 0.2 later.
+      </p>
+      <p>
+        <b>Open:</b> a fresh sweep after the Kemendagri land cap version and
+        stage C.
+      </p>
+    </div>
+    <h2 id="research">
+      1. How a Python script finds numbers for a game loop<button
+        type="button"
+        class="permalink"
+        data-section="research"
+        aria-label="Copy link to research"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>The method that shows up everywhere is the same, whatever the game:</p>
+      <ol>
+        <li>
+          <b>Make one playthrough a pure, seeded function.</b> Same seed in,
+          same result out, nothing saved to disk. Then one game is a unit you
+          can run tens of thousands of times.
+          <a
+            href="https://marcindudek.dev/blog/balancing-games-with-monte-carlo/"
+            >Dudek, "Balancing Games with Monte Carlo"</a
+          >
+          (16 Jun 2026; read in part).
+        </li>
+        <li>
+          <b>Let an automatic player play it, with several play styles</b>
+          (random, greedy, cautious), because a balance that only holds for one
+          style is not balance. Surveys and papers on automated playtesting and
+          balancing agents are
+          <a href="https://arxiv.org/pdf/2202.12777v2.pdf"
+            >"Towards Automated Video Game Testing: Still a Long Way to Go"</a
+          >
+          and
+          <a href="https://doi.org/10.1109/gas59301.2023.00011"
+            >"Assessing Video Game Balance using Autonomous Agents"</a
+          >
+          (both from excerpts only, unverified).
+        </li>
+        <li>
+          <b>Read the distribution, not the average.</b> Dudek's economy game
+          had a median knight with 99 gold, a 95th percentile of 20,604 and a
+          richest of 565,216; the mean and the median both missed the exploit
+          and only the percentiles caught it. In bendang the same shape appears:
+          see the Srivijaya row below.
+        </li>
+        <li>
+          <b>Change one setting at a time and re-run</b> (a parameter sweep).
+          Dudek swept a damage number and a guard-pierce number separately and
+          found the pierce, not the damage, was the problem.
+        </li>
+        <li>
+          <b>Cut the number of runs with active learning</b> once the loop is
+          big:
+          <a href="https://arxiv.org/abs/1908.01417"
+            >Zook, Fruchter, Riedl, "Automatic Playtesting for Game Parameter
+            Tuning via Active Learning"</a
+          >
+          (2019) picks the next setting to test from the last results instead of
+          testing every setting.
+        </li>
+        <li>
+          <b>Measure difficulty as survival</b> (how long a player lasts, not
+          only whether they win):
+          <a href="https://www.nealen.net/papers/08030128.pdf"
+            >"Exploring Game Space of Minimal Action Games via Parameter Tuning
+            and Survival Analysis"</a
+          >
+          (abstract only).
+        </li>
+        <li>
+          <b>Draw sources, sinks and feedback loops first.</b>
+          <a href="https://machinations.io/game-economy-designers"
+            >Machinations</a
+          >
+          and its
+          <a
+            href="https://www.gamedeveloper.com/design/the-designer-s-notebook-machinations-a-new-way-to-design-game-mechanics"
+            >Designer's Notebook article</a
+          >
+          map where a currency comes from, where it drains, and what feeds back.
+          That is the diagram bendang's economy never had (excerpts only).
+        </li>
+        <li>
+          <b>Balance against the bot, not against people.</b> Dudek calls it a
+          flashlight, not an oracle. A bot cannot tell whether a card is boring,
+          so the engagement tests below are proxies, and Irvan's own play is the
+          final check.
+        </li>
+      </ol>
+    </div>
+    <h3>Balance targets that fit bendang</h3>
+    <div class="card">
+      <p>
+        Irvan's rule from 2:33am: realms should differ in a readable way, and
+        none should be hopeless or dominant. As numbers a script can check:
+      </p>
+      <ul>
+        <li>
+          <b>Not hopeless:</b> in at least 8 of 10 runs, every realm can afford
+          at least one gated button by 1602 (a Treasury or a food or a strength
+          gate it can reach).
+        </li>
+        <li>
+          <b>Not dominant:</b> no realm's median Treasury at 1602 is more than
+          about 3 times the median of the other realms, and the 95th percentile
+          is no more than about 6 times the median.
+        </li>
+        <li>
+          <b>Different, not equal:</b> each realm leads in a different stat. A
+          realm with a documented trade record leads in Treasury, a farm realm
+          in food, a coast realm in strength.
+        </li>
+        <li>
+          <b>Engagement proxies:</b> cards per 100 years (a stretch with no card
+          is a dead stretch), share of cards where a button was closed (gates
+          matter, 10 to 40 percent is a start), share of runs where a stat sits
+          at zero or at its cap for a long time (a stat that never moves is a
+          dead stat), runs that get stuck.
+        </li>
+        <li>
+          <b>Ending shares</b> (share of runs reaching each ending) need the
+          fictional era built; today the game has no ending to measure.
+        </li>
+      </ul>
+    </div>
+
+    <h2 id="concerns">
+      4. The five design concerns<button
+        type="button"
+        class="permalink"
+        data-section="concerns"
+        aria-label="Copy link to concerns"
+      >
+        #
+      </button>
+    </h2>
+    <p>
+      For each: what the game does today (from the code), the gap, options, and
+      a pick. The test for every option is the player's engagement: is there
+      something to decide, can the player see why, does what they did last turn
+      change what they see next.
+    </p>
+
+    <h3 id="c1">
+      Concern 1. Why early realms rise and fall, and what resources do<button
+        type="button"
+        class="permalink"
+        data-section="c1"
+        aria-label="Copy link to c1"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Today.</b> A realm runs on six numbers that carry through every age.
+        Income is about 1 money a turn against about 2 upkeep; the documented
+        voyages decide who has money. Early gates make the numbers matter on
+        eight early buttons. Each realm ends at its documented year with a card
+        (hold on or close the chapter). Happy sits near 100, so it drives
+        nothing. The realm does not "rise": it simply has more cities.
+      </p>
+      <p>
+        <b>Gap.</b> Resources do not tell a story: no rising phase the player
+        can see, and no documented cause before the end (section 3).
+      </p>
+      <p class="muted">
+        Limits: A adds one number to the bar; B is the drain Irvan asked for but
+        needs the sweep to tune; C is the smallest change.
+      </p>
+    </div>
+
+    <h3 id="c2">
+      Concern 2. Pre-Indonesia<button
+        type="button"
+        class="permalink"
+        data-section="c2"
+        aria-label="Copy link to c2"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Today.</b> After a realm ends, the headline reads "Pre-Indonesia" and
+        the realm's successor line carries on through the documented successions
+        (for example Srivijaya, then Majapahit under the line); the colonial age
+        begins at 1602. Test games ran 8 to 12 cards to about 1650, so a card
+        comes about every century or two.
+      </p>
+      <p>
+        <b>Gap.</b> Long stretches have nothing to decide, and "Pre-Indonesia"
+        is a label, not a place.
+      </p>
+      <p class="muted">
+        Limits: A is the most writing and each card needs a source; B changes
+        history only inside the game's own choices; C is cheapest but does not
+        fix the dead stretch.
+      </p>
+    </div>
+
+    <h3 id="c3">
+      Concern 3. The three fronts of the independence struggle<button
+        type="button"
+        class="permalink"
+        data-section="c3"
+        aria-label="Copy link to c3"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Today.</b> Three fronts (military, diplomatic, home) repeat as a
+        cycle. Each step is a two-button card: the "yes" button wins with chance
+        50 plus 0.4 times a stat (capped at 92 percent), the other loses half a
+        point. A round is won when its score is at least 1. The 1947 and 1948
+        diplomatic cards (Linggadjati, Renville) are separate.
+      </p>
+      <p>
+        <b>Gap.</b> The odds are hidden, each step is a coin toss, and the stat
+        that decides it is not shown on the card.
+      </p>
+      <p class="muted">
+        Limits: A is small and quick; B is a bigger rewrite of the struggle era
+        and needs a source per event.
+      </p>
+    </div>
+
+    <h3 id="c4">
+      Concern 4. The modern era preparing the fictional era<button
+        type="button"
+        class="permalink"
+        data-section="c4"
+        aria-label="Copy link to c4"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Today.</b> Modern cards only write stats (happy, money, tech).
+        Nothing in the real era reads Harbors, Orbit, Depots, Fear or Greed,
+        because those are not built. Approved but unbuilt: seeds on the space
+        and profit cards (+1 Orbit, +1 Greed) and on the military and CIA notes
+        (+1 Fear), an intro card at 26 Jul 1950, and the fictional era after
+        2023.
+      </p>
+      <p>
+        <b>Gap.</b> The seeds are invisible until the fictional era exists, so
+        the modern era feels like a different game from the end.
+      </p>
+      <p class="muted">
+        Limits: A is more work through the modern era but the seeds are already
+        approved; B alone shows the result without the build-up.
+      </p>
+    </div>
+
+    <h3 id="c5">
+      Concern 5. Does the player deserve the ending?<button
+        type="button"
+        class="permalink"
+        data-section="c5"
+        aria-label="Copy link to c5"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Today.</b> No ending reads any stat. Approved endings (invasion,
+        peaceful space, settled terms, maritime crossroads, island garden,
+        fading) are listed with gates from the meters and are chosen by the
+        player from those that are open.
+      </p>
+      <p>
+        <b>Gap.</b> The player may not see why an ending was open or closed. The
+        rule is not to expose fate mechanics in card text.
+      </p>
+      <p class="muted">
+        Limits: A is cheap and fits the existing "plain reason" rule; B asks
+        more of the player and needs the sim to check that every ending can
+        still be reached.
+      </p>
+    </div>
+    <h2 id="irvan-picks">
+      Irvan's picks for this page<button
+        class="permalink"
+        type="button"
+        data-section="irvan-picks"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <strong>Balance review</strong> (3 Dec 03:48): answered and built as
+        picked.
+      </p>
+    </div>
+    <h2 id="m-stuck-tools">
+      Stuck runs, play styles and detective tools<button
+        class="permalink"
+        type="button"
+        data-section="m-stuck-tools"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <h3 id="stuck-and-tools-review-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="stuck-and-tools-review-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Decided 4 Dec 2026 and built.</b> The sweep found 145 of 2,520 runs
+        never ended (struggle unresolved at 2200). The safety net and the tools
+        were decided on 4 Dec and are in the game.
+      </p>
+      <p><b>Open:</b> nothing.</p>
+    </div>
+    <h3 id="data">
+      What the sweep found<button
+        class="permalink"
+        type="button"
+        data-section="data"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        2,520 simulated runs: 9 playable realms, 7 button styles, 40 seeds each,
+        played to the year 2200 with no browser. 145 runs (5.8%) never ended.
+        All were in the independence struggle at 2200. A 630-run re-run after
+        the bug fixes gave the same pattern (34 of 630). This is analysis of
+        simulated play, not history.
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Style (how the simulated player picks)</th>
+              <th>Runs</th>
+              <th>Never ended</th>
+              <th>Where</th>
+            </tr>
+            <tr>
+              <td>Random buttons</td>
+              <td>360</td>
+              <td>40</td>
+              <td>Srivijaya 15, Pasai 10, Pajajaran 15</td>
+            </tr>
+            <tr>
+              <td>Mostly first button (70%)</td>
+              <td>360</td>
+              <td>11</td>
+              <td>Pajajaran 7, Pasai 4</td>
+            </tr>
+            <tr>
+              <td>Mostly last button (70%)</td>
+              <td>360</td>
+              <td>94</td>
+              <td>Srivijaya 20, Medang 25, Pasai 19, Pajajaran 30</td>
+            </tr>
+            <tr>
+              <td>Always first, always last, cheapest, dearest</td>
+              <td>1,440</td>
+              <td>0</td>
+              <td>none</td>
+            </tr>
+            <tr>
+              <td>
+                Documented split, and exactly the documented option every card
+                (270 runs each)
+              </td>
+              <td>540</td>
+              <td>0</td>
+              <td>none (they end by invasion, terms or fade)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <b>Why.</b> Each struggle round needs a win: strength of about 25 or
+        more on the military front, technology on the diplomatic front,
+        happiness of 25 or more at home. Happiness falls 0.5 every turn in the
+        struggle, and each lost round lowers its front. On 27 Dec 1949, if
+        rounds lost exceed rounds won, the game says the struggle goes on in
+        another timeline, and after that nothing ever resolves it. Nothing in
+        the struggle restores happiness or strength, so it is a one-way slide.
+        Nobody is punished; the game just does not end. Gowa, Bali, Kutai,
+        Ternate and Tidore and Raja Ampat were never affected.
+      </p>
+    </div>
+    <h3 id="n">2a. What happens when the struggle cannot be won</h3>
+    <div class="card">
+      <p>
+        <b>Option A, terms.</b> If the struggle has gone 10 years past 1949 with
+        no round won, the existing "terms" ending (a negotiated settlement)
+        fires. One rule, no new cards. <b>Cost.</b> Some players get an ending
+        they did not aim for. <b>Option B, reprieve card.</b> After each lost
+        round, one card offers a free step that rebuilds the weakest front by a
+        small amount, so the slide can be reversed. More play, no forced ending.
+        <b>Option C, both.</b> The reprieve card first; terms as the last
+        backstop after 10 years. <b>Limit.</b> Any of these changes game numbers
+        or rules, so none ships until picked.
+      </p>
+    </div>
+    <h3 id="styles">
+      3. By play style<button
+        class="permalink"
+        type="button"
+        data-section="styles"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <p>
+      Each style gets an option for a fair reward or a better handling, not only
+      a stuck fix.
+    </p>
+    <h3 id="s1">
+      3a. Players who wander between aims (random: 40 stuck, mostly-first: 11)
+    </h3>
+    <div class="card">
+      <p>
+        They enter the struggle unprepared because no plan built the three
+        fronts.
+        <b>Option A.</b> Compass tool (section 4): shows what a choice opens
+        next, so a wanderer can find the exit. <b>Option B.</b> A "regroup" card
+        in the struggle, offered once per decade, that restores the weakest
+        front by a small amount. <b>Option C.</b> Nothing for this style; the
+        safety net is enough.
+      </p>
+    </div>
+    <h3 id="s2">
+      3b. Players who keep taking the costly or hard option (94 stuck, the
+      biggest group)
+    </h3>
+    <div class="card">
+      <p>
+        They spend strength and happiness early and reach the struggle drained.
+        This is the style that most deserves a reward for sacrifice.
+        <b>Option A.</b> Lantern tool (section 4): a one-time front boost in the
+        struggle, sized by how many hard choices were made. <b>Option B.</b> The
+        struggle's happiness loss pauses while the realm still holds at least
+        one town it never gave up. <b>Option C.</b> Both.
+      </p>
+    </div>
+    <h3 id="s3">3c. Players who follow the documented course (never stuck)</h3>
+    <div class="card">
+      <p>
+        No fix needed. <b>Option A.</b> The lens tool (section 4) keeps the
+        documented option readable after drift passes 25, when the golden border
+        goes away. <b>Option B.</b> Nothing extra: the golden border is already
+        their reward.
+      </p>
+    </div>
+    <h3 id="tools">
+      4. Detective tools<button
+        class="permalink"
+        type="button"
+        data-section="tools"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="note">
+      <p>
+        Irvan's idea: something like the magical tools in detective games. This
+        is one concrete direction, not built. All three tools are deterministic
+        (no dice), show plain English, and carry no casualty wording. Each can
+        be used once per era. A disabled tool always shows a plain reason.
+      </p>
+    </div>
+    <div class="card">
+      <p>
+        <b>How a style earns them.</b> Counted from choices the game already
+        records: a streak of documented choices earns the lens; a count of hard
+        (costly) choices earns the lantern; the number of different fronts tried
+        earns the compass. A tool row sits under the card text, with the tools
+        the player holds.
+      </p>
+      <p>
+        <b>Tie to golden marks.</b> The golden border shows the documented
+        option only while drift is under 25. The lens extends the same
+        information to any drift level, as a lit card note, never as a button
+        label. It never shows fate mechanics.
+      </p>
+      <p>
+        <b>Tie to the stuck cases.</b> The lantern and compass are the way out
+        of the struggle loop, so a stuck run becomes one the player can recover.
+      </p>
+    </div>
+    <h3 id="t1">4a. The lens (earned by following the documented course)</h3>
+    <div class="card">
+      <p>
+        Reveals which option is the documented one, with its cost and gain, on
+        the current card, at any drift level. <b>Limit.</b> Once per era. Only
+        on cards that have a documented option.
+      </p>
+    </div>
+    <h3 id="t2">4b. The lantern (earned by costly or hard choices)</h3>
+    <div class="card">
+      <p>
+        In the struggle, once per decade, shows the weakest front and gives one
+        free rebuild step to it (about +5 on that front: an estimate, a design
+        setting). <b>Limit.</b> Needs at least 3 hard choices on record.
+      </p>
+    </div>
+    <h3 id="t3">4c. The compass (earned by trying many fronts or wandering)</h3>
+    <div class="card">
+      <p>
+        Shows what a choice opens next (which front the next card will be on)
+        without showing results or fate mechanics. <b>Limit.</b> Once per era.
+        Needs at least 3 different fronts tried.
+      </p>
+    </div>
+    <h3 id="t4">4d. The tool row itself</h3>
+    <div class="card">
+      <p>
+        A small row under the card text on a phone (411 px) with up to three
+        tool buttons, hidden when you hold none. Tools are earned per game and
+        not carried to the next one.
+      </p>
+    </div>
+    <h3 id="stuck-and-tools-review-irvan-picks">
+      Irvan's picks for this page<button
+        class="permalink"
+        type="button"
+        data-section="stuck-and-tools-review-irvan-picks"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <strong>stuck runs and tools</strong> (4 Dec 14:12): answered and built
+        as picked.
+      </p>
+    </div>
+    <h2 id="m-strategy-exploration">
+      More strategy, less choose-your-own-adventure<button
+        class="permalink"
+        type="button"
+        data-section="m-strategy-exploration"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <h3 id="strategy-exploration-now">
+      Where this stands now<button
+        class="permalink"
+        type="button"
+        data-section="strategy-exploration-now"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        <b>Analysis page.</b> It compared ways to make the game more strategic
+        and recorded Irvan's answers. Irvan's picks are listed on the pages they
+        belong to. Nothing here changes rules by itself.
+      </p>
+    </div>
+    <h3 id="what-already-carries-across-turns-checked-in-the-code">
+      What already carries across turns (checked in the code)<button
+        class="permalink"
+        type="button"
+        data-section="what-already-carries-across-turns-checked-in-the-code"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        The game already keeps real state: the budget with its documented split,
+        public support, strength with its decay and upkeep, fear, greed, the
+        ledger, technology, food/production/gold/happiness yields, holdings and
+        cities, pressure, and the six endings with their gates. Choices already
+        touch these, and every decline already has a named cost. So the bones of
+        a strategy game exist.
+      </p>
+    </div>
+    <h3 id="why-it-can-still-read-as-choose-your-own-adventure-analysis">
+      Why it can still read as choose-your-own-adventure (analysis)<button
+        class="permalink"
+        type="button"
+        data-section="why-it-can-still-read-as-choose-your-own-adventure-analysis"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <ul>
+        <li>
+          <b>Consequences are short-range.</b> A card changes numbers now; few
+          choices change what the game looks like three turns later. Strategy
+          needs decisions that compound.
+        </li>
+        <li>
+          <b>No stance to build around.</b> The player reacts to what is served
+          each turn rather than steering a course. There is nothing like civ's
+          civics or doctrines that the player sets and then lives with.
+        </li>
+        <li>
+          <b>The endings are gates, not goals.</b> The six endings exist, but
+          the player cannot plan toward one because nothing shows progress along
+          the way. That is partly deliberate: your rule says fate mechanics stay
+          hidden.
+        </li>
+        <li>
+          <b>No opposition with its own plan.</b> The pressure cards push, but
+          nothing in the world pursues its own interests across turns. (The
+          rivals draft aims at exactly this.)
+        </li>
+      </ul>
+    </div>
+    <h3 id="directions-worth-exploring">
+      Directions worth exploring<button
+        class="permalink"
+        type="button"
+        data-section="directions-worth-exploring"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <h3>A. Compounding development</h3>
+      <p>
+        Give provinces (or holdings) development levels that persist, grow
+        through choices and yields, and gate later options: a province developed
+        early opens better cards in the modern era. This is the most direct fix
+        for short-range consequences, and it reuses the yields work already
+        shipped. Cost: new per-holding state and a readability burden on the
+        map.
+      </p>
+    </div>
+    <div class="card">
+      <h3>B. Player-set stances</h3>
+      <p>
+        A small set of stances (two to four) the player picks at era boundaries,
+        which then shape what cards and options appear: a trade-leaning stance
+        surfaces more trade calls, a defensive stance changes the pressure deck.
+        This gives the player a course to steer instead of only reacting. It
+        also risks the budgeting problem you flagged as boring if it turns into
+        sliders; it must stay coarse.
+      </p>
+    </div>
+    <div class="card">
+      <h3>C. Ending paths you can plan toward</h3>
+      <p>
+        Show qualitative progress toward endings (never the numbers or the
+        gates), so the player can intend an ending and work for it. This
+        conflicts with your rule that fate mechanics stay hidden, so it needs
+        your explicit word before I touch it.
+      </p>
+    </div>
+    <div class="card">
+      <h3>D. Deeper cards, same count</h3>
+      <p>
+        Make each card touch two or more systems, so no option is free: every
+        gain taxes something you care about later. Many cards already do this;
+        the exploration would measure how many do not, and tighten them.
+        Cheapest direction, least new machinery.
+      </p>
+    </div>
+    <div class="card">
+      <h3>E. The simulation probe</h3>
+      <p>
+        Before building any of the above, run automated playthroughs (the seeded
+        sim we already use for checks) under a few simple bot policies, and
+        report which choices dominate. Strategy games reveal their flat spots in
+        simulation faster than in reading. The findings would sharpen whichever
+        direction you pick.
+      </p>
+    </div>
+    <h3 id="how-these-meet-the-items-already-drafted">
+      How these meet the items already drafted<button
+        class="permalink"
+        type="button"
+        data-section="how-these-meet-the-items-already-drafted"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        Rivals supply the opposition. Conquest gating adds the long-range
+        commitment. HYDE and the regency level are data, not strategy, so they
+        are neutral here. None of the directions above is blocked by them, and
+        none blocks them.
+      </p>
+    </div>
+    <h3 id="your-answers-4-dec-12-26-and-what-changes">
+      Your answers (4 Dec, 12:26) and what changes<button
+        class="permalink"
+        type="button"
+        data-section="your-answers-4-dec-12-26-and-what-changes"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <ul>
+        <li>
+          <b>Directions:</b> "cheapest first, but I want to try everything". So
+          all five, in cost order (below).
+        </li>
+        <li>
+          <b>Map hints for the endings:</b> "I am okay with removing that rule".
+          Recorded as your explicit word: hidden fate is no longer absolute, so
+          qualitative progress toward endings may be shown. Design setting,
+          labeled on Details when built: the player sees a word-level hint (for
+          example "the harbors are filling") and never the numbers, gates or
+          fate mechanics.
+        </li>
+        <li>
+          <b>Extra steer:</b> "need more pawns moving on board, just like
+          expeditions". Drafted below as a pawn set.
+        </li>
+      </ul>
+    </div>
+    <h3 id="order-and-cost-estimates-analysis">
+      Order and cost (estimates, analysis)<button
+        class="permalink"
+        type="button"
+        data-section="order-and-cost-estimates-analysis"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>#</th>
+              <th>Direction</th>
+              <th>Effort</th>
+              <th>Why here</th>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>E. Simulation probe</td>
+              <td>
+                Small. No player-facing change; bot runs on the existing seeded
+                sim, one report.
+              </td>
+              <td>Cheapest, and it shows which of the others matter most.</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>D. Deeper cards, same count</td>
+              <td>
+                Small to medium. An audit of every card for a second cost, then
+                text and number edits (numbers need your approval).
+              </td>
+              <td>
+                Least new machinery; the probe tells which cards are flat.
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>C. Ending paths</td>
+              <td>
+                Small to medium. One quiet hint line per ending, driven by gates
+                that already exist.
+              </td>
+              <td>
+                Now allowed, and it makes every later direction readable as
+                progress.
+              </td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>B. Player-set stances</td>
+              <td>
+                Medium. Two to four stances at era boundaries, each changing
+                which cards surface; stays coarse, no sliders.
+              </td>
+              <td>Gives a course to steer. Needs the card audit first.</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>A. Compounding development</td>
+              <td>
+                Large. New persistent state per holding, map readability work,
+                and it lines up with the regency level.
+              </td>
+              <td>Most invasive; best built on the regency data.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Each direction ships as its own version with its own picks page first,
+        as with the other items. Nothing starts until you pick a direction to
+        open.
+      </p>
+    </div>
+    <h3 id="pawns-more-things-you-send-out-and-watch-move-draft">
+      Pawns: more things you send out and watch move (draft)<button
+        class="permalink"
+        type="button"
+        data-section="pawns-more-things-you-send-out-and-watch-move-draft"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        Today the only unit you send is the expedition, one at a time. The draft
+        adds pawn types that follow the same rules: sent by a button (the map
+        only duplicates buttons), deterministic (a fixed arrival date from
+        distance and an era speed, no random timers), shown on the map while
+        moving, and each with a named cost and gain.
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Pawn</th>
+              <th>Sent to</th>
+              <th>Does on arrival (design settings, to be drafted per pick)</th>
+              <th>Eras</th>
+            </tr>
+            <tr>
+              <td>Envoy</td>
+              <td>a rival's capital</td>
+              <td>
+                opens a documented relation (trade terms, or a conflict card's
+                second option), costs money
+              </td>
+              <td>all, once rivals exist</td>
+            </tr>
+            <tr>
+              <td>Caravan</td>
+              <td>a town you hold or a documented site by land</td>
+              <td>
+                carries food or goods between regions; the route follows the
+                road and rail layers where they exist
+              </td>
+              <td>early to modern</td>
+            </tr>
+            <tr>
+              <td>Fleet</td>
+              <td>a harbor or a strait</td>
+              <td>
+                sea trade and escort; the speed follows the sea routes already
+                in the data
+              </td>
+              <td>all</td>
+            </tr>
+            <tr>
+              <td>Settlers</td>
+              <td>an empty hex in range</td>
+              <td>
+                found a town (replaces the instant founding button with a trip
+                you can watch)
+              </td>
+              <td>early to colonial</td>
+            </tr>
+            <tr>
+              <td>Army</td>
+              <td>a rival town or a claim (modern era)</td>
+              <td>
+                takes part in a conflict card or a claim; costs strength upkeep
+                while out
+              </td>
+              <td>colonial onward</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Limits so the phone stays readable (design settings): at most four pawns
+        out at once, one marker style per type, and a pawn's trip is one line in
+        the card text, not a log. Build order if you want it: envoy and caravan
+        first (reuse the call and route code), fleet next, settlers and army
+        last, because they touch founding and conflict.
+      </p>
+      <p>
+        Judgment (analysis): pawns are the right answer to "short-range
+        consequences", because a pawn you send has a result later that you wait
+        for, which is the compounding the page opens with. They also depend on
+        rivals (envoys, armies) and the regency data (where a caravan may go),
+        so I suggest they come after C and B.
+      </p>
+    </div>
+    <h3
+      id="direction-c-map-hints-for-the-endings-draft-your-12-45-steer-more-map-hints"
+    >
+      Map hints for the endings (draft, your 12:45 steer: "more map
+      hints")<button
+        class="permalink"
+        type="button"
+        data-section="direction-c-map-hints-for-the-endings-draft-your-12-45-steer-more-map-hints"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        You asked for hints mainly on the map, so the draft makes the map the
+        main carrier and keeps the quiet text line as a caption. Hidden fate
+        stays at word and picture level: no numbers, no gates, no bar. Only the
+        ending the realm leans toward shows, in two strengths (faint, clear), so
+        the map never turns into a scoreboard. One cue per ending, all drawn on
+        the existing map canvas, none over fogged hexes:
+      </p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr>
+              <th>Ending</th>
+              <th>Map cue (design setting)</th>
+            </tr>
+            <tr>
+              <td>Peaceful space</td>
+              <td>
+                a small launch-tower glyph at the equatorial yard that brightens
+                as the lean grows
+              </td>
+            </tr>
+            <tr>
+              <td>Settled terms</td>
+              <td>
+                thin dashed lines between your capital and the harbors that
+                carry foreign trade, like treaty routes
+              </td>
+            </tr>
+            <tr>
+              <td>Maritime crossroads</td>
+              <td>
+                small ship marks gathering around your harbors, more of them as
+                the lean grows
+              </td>
+            </tr>
+            <tr>
+              <td>Island garden</td>
+              <td>
+                your village hexes take a soft green wash and no ship marks show
+                at sea
+              </td>
+            </tr>
+            <tr>
+              <td>Fading</td>
+              <td>
+                your town markers draw smaller and the colour of your hexes
+                thins toward grey
+              </td>
+            </tr>
+            <tr>
+              <td>One archipelago</td>
+              <td>
+                each held claim gets a small flag and a faint outline joins
+                them, so the map shows what is still missing
+              </td>
+            </tr>
+            <tr>
+              <td>Invasion</td>
+              <td>
+                depot marks with a faint arrow pointing at the open sea, dim
+                until the lean is clear
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Rules: the cue follows the same lean the text line uses (one source of
+        truth), it changes as the lean changes, and a footer button "Hints off"
+        next to the fog toggle hides all of it for a plain map. The caption line
+        under the realm summary says it in words ("the harbors are filling").
+        The estimates mark is not needed because nothing here is a number. Cost:
+        small to medium, one drawing routine per cue in the map code plus the
+        lean function; the cues for Invasion and Fading are the delicate ones,
+        since both are endings the player may not want to see coming, so they
+        start dim (design setting).
+      </p>
+    </div>
+    <h3 id="your-picks">
+      Your picks<button
+        class="permalink"
+        type="button"
+        data-section="your-picks"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h3>
+    <div class="card">
+      <p>
+        1. The order above (E, D, C, B, A), or a different order? Where do pawns
+        go: after B as suggested, or earlier?
+      </p>
+      <p>
+        2. Pawn set: keep all five types, or start with envoy, caravan and
+        fleet?
+      </p>
+      <p>
+        3. Map-hint style: the map cues in the table (with the caption line and
+        a Hints off button), or change any cue? Should Invasion and Fading show
+        at all before the lean is clear?
+      </p>
+    </div>
+
+    <h2 id="m-grey-golden">
+      Golden-border choices that go grey<button
+        class="permalink"
+        type="button"
+        data-section="m-grey-golden"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        <b>Decision (Irvan, 7 Dec 2026):</b> fix it by option C, the root cause:
+        along the golden path the realm runs out of resources, mostly money, so
+        the fix goes through the rebalance. The gates and the golden-border
+        rules stay as they are. The expedition 12-production gate stays. No
+        economy number has changed; the rebalance is a proposal for his
+        approval.
+      </p>
+    </div>
+    <p>
+      On a card, the golden border marks the option history documents. A test
+      play of all nine start realms (1,060 cards, 814 with a documented option)
+      found about 80 card options where that option is a grey button because the
+      player is short of something. The Helsinki 2005 card is not one of them:
+      its "Sign and keep the peace" stays open and takes 2 extra money.
+    </p>
+    <div class="note">
+      <b>Examples by what runs short.</b><br /><b>Production:</b> "Encourage
+      settlers toward Jailolo" (needs 12 production, one card per expedition
+      target); "Dig the lake (-8 production)"; "Restore the walls (-4
+      production)"; "Strike the gold coins (-4 production)".<br /><b>Money:</b>
+      "Send to the Dutch for help against the fleet (-3 money)"; "Encourage the
+      new institute (-2 money)" (1963); "Fortify the passes toward Pakuan (-3
+      money)"; "Send an envoy to Batavia to learn the terms of trade (-2
+      money)".<br /><b>Food:</b> "Send the tribute (-5 food)"; "Encourage
+      sharing the stockpiles (-8 food)".<br /><b>Other:</b> "Build the new labs"
+      (2040, greyed at 6 or more Depots); "Encourage the new voters' rolls"
+      (2004, needs happy 30); one settlement card where the regency land is
+      full.
+    </div>
+    <p>
+      Read from the rules core by auto-playing the golden path (the documented
+      choice at every card, the documented budget at every budget moment), 9
+      realms, 2 seeds. The test play is by script only; I have not played it by
+      hand or in a browser.
+    </p>
+    <div class="note">
+      <b>Money is the main shortage, and it is a balance problem.</b> About a
+      third of the grey golden choices are money gates (about half are
+      production, see below), and the money ones fall late in the game. Treasury
+      at 1900, first year it hits 0 afterwards, and money in 2000:<br />
+      Medang 0, Pasai 0, Ternate and Tidore 0: empty from 1903 and never
+      back.<br />Srivijaya 37: 0 from 1929.<br />Gowa 141: 0 from 1984.<br />Bali
+      259: 0 from 2013 (35 to 45 left in 2000).<br />Raja Ampat 209: 0 from
+      about 2020.<br />Kutai 286: 0 from about 2050.<br />Pajajaran 446: never
+      empty (about 205 in 2000).<br />
+      So the realms that arrive in 1900 with the least money cannot take most of
+      the documented "(-N money)" choices of the 1900s and 2000s. Pajajaran
+      never hits a money gate, Medang, Pasai and Ternate hit 8 or 9 of them.
+    </div>
+    <div class="note">
+      <b>Which earlier choices drain it: mostly none.</b> Following the golden
+      path, all card choices together cost about 170 to 230 money over the whole
+      game, and later cards pay some back. The big drops are not choices.
+      Example, Medang: one Advance tap from 1617 to 1805 (188 years, no card in
+      between) takes the treasury from about 490 to about 5. Ternate and Pasai
+      lose 150 to 180 in the same way in the 1630s. After 1900 the treasury
+      falls by about 20 to 40 per decade in the realms that still have money
+      (upkeep is higher than income), and the cost shows up at the next card.
+    </div>
+    <div class="note">
+      <b>Production is an early-game gap.</b> The 12-production settler gate
+      greys the documented option only in each realm's first centuries
+      (production 0 to 8 when the realm starts). By 1900 production is in the
+      thousands, so no production gate blocks the modern cards. Food gates (5 or
+      8) hit only a few times, in the 1500s and 1945 to 1949, with food at 1 to
+      4. Other gates: Depots 6 (2040, 2070), happy 30 (2004), regency land full
+      (one settlement card).
+    </div>
+    <div class="note">
+      <b>What this means.</b> The grey buttons are the symptom. The cause is
+      that income does not keep up with upkeep in many realms, and a long quiet
+      jump can empty the treasury with no choice to stop it. That links straight
+      to your planned rebalance. No number was changed.
+    </div>
+    <p>
+      <b>Options that were on the table.</b> A: keep the documented option open
+      and let the shortfall cost extra (a rule change). B: keep the gates and
+      draw the golden border only on an open option. C, chosen: investigate and
+      fix through the rebalance, with the walk test listing the known cases
+      until the rebalance clears them.
+    </p>
+    <p>
+      <b>Test.</b> The golden-path walk
+      (<code>tools/golden_gate_check.js</code>) plays all nine realms and fails
+      while any documented option is disabled or unusable (47 cases today). It
+      runs as its own GitHub check and never blocks publishing (Irvan, 7 Dec
+      2026). See
+      <a href="https://vanipy.com/bendang/notes/how-the-game-plays/"
+        >Rules, code and tests</a
+      >.
+    </p>
+
+    <footer>
+      AI-written. Rewritten 6 Dec 2026; the dated review above is kept as
+      evidence, with its pick boxes removed. Current rules:
+      <a href="https://vanipy.com/bendang/notes/how-the-game-plays/"
+        >how the game plays</a
+      >.
+    </footer>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+    <p
+      class="ai-disclosure"
+      style="
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+        padding: 12px 16px;
+        margin: 20px auto;
+        max-width: 70ch;
+      "
+    >
+      Built with AI assistance (Instinct and others). Not everything has been
+      reviewed by Irvan.
+    </p>
+    <script src="../phone-fit.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The revolution years, realm by realm</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+      }
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+      }
+      th {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>The revolution years, realm by realm</h1>
+      <p class="scope">
+        <strong>What this page is.</strong> A record, not a decision. It sets
+        down what the sources say each of the nine realms was doing between 1945
+        and 1949, with dates and a link for every row, so a choice about how the
+        game handles the war can be made on the record instead of on memory. The
+        choice itself belongs on the review page, which links here.
+      </p>
+      <p class="scope">
+        <strong>Why it matters for the game.</strong> The war layer currently
+        gives every realm the same 1942 start on the historical clock. The
+        record below does not support that for all nine: some realms fought an
+        armed struggle, some went the political and federal route, one split
+        between a federalist court and republican politicians, and one was not
+        in the Republic at all until 1962-63. Nothing in the game has changed.
+      </p>
+      <h2 id="r-table">
+        The nine realms at a glance<button
+          class="permalink"
+          type="button"
+          data-section="r-table"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Realm</th>
+            <th>What the record shows</th>
+            <th>Key dates</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pasai (Aceh)</td>
+            <td>
+              Armed and political struggle, treated as a province-wide
+              revolution
+            </td>
+            <td>1945-1949</td>
+            <td>
+              <a href="https://repositori.kemendikdasmen.go.id/27536/"
+                >Direktorat Sejarah, Sejarah revolusi kemerdekaan Daerah
+                Istimewa Aceh (1983)</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Srivijaya (Palembang)</td>
+            <td>Armed struggle in the city and its oil country</td>
+            <td>1-5 January 1947</td>
+            <td>
+              <a
+                href="https://tirto.id/sejarah-pertempuran-5-hari-palembang-awal-kronologi-akhir-perang-giLm"
+                >Tirto, Pertempuran 5 Hari 5 Malam di Palembang</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Pajajaran (West Java)</td>
+            <td>
+              Armed and irregular struggle, with republican, Dutch and Islamic
+              forces all in play
+            </td>
+            <td>1945-1949</td>
+            <td>
+              <a
+                href="https://www.cambridge.org/core/journals/journal-of-southeast-asian-studies/article/abs/why-did-kartosuwiryo-start-shooting-an-account-of-dutchrepublicanislamic-forces-interaction-in-west-java-194549/BFFFDA99B2D2E1C3C361A173AF06A9D4"
+                >Journal of Southeast Asian Studies, Why did Kartosuwiryo start
+                shooting? (1945-49)</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Medang (Yogyakarta)</td>
+            <td>The Republic's capital for almost the whole revolution</td>
+            <td>4 January 1946 to 27 December 1949</td>
+            <td>
+              <a
+                href="https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949"
+                >ANRI, Arsip Yogyakarta sebagai Ibu Kota Republik Indonesia
+                1946-1949</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Bali</td>
+            <td>Armed struggle, ending in a last stand</td>
+            <td>20 November 1946</td>
+            <td>
+              <a href="https://en.wikipedia.org/wiki/Battle_of_Margarana"
+                >Battle of Margarana</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Kutai (East Kalimantan)</td>
+            <td>
+              Political and federal route: an autonomous region of RIS, then
+              into the Republic
+            </td>
+            <td>27 December 1949, then 10 April 1950</td>
+            <td>
+              <a
+                href="https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya"
+                >Kaltim Kece, Kaltim jadi daerah pertama di luar Jawa-Sumatra
+                yang bergabung NKRI</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Gowa (South Sulawesi)</td>
+            <td>Armed struggle, then a Dutch campaign that broke it</td>
+            <td>10 December 1946 to 21 February 1947</td>
+            <td>
+              <a
+                href="https://en.wikipedia.org/wiki/South_Sulawesi_campaign_of_1946%E2%80%931947"
+                >South Sulawesi campaign of 1946-1947</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Ternate and Tidore (Maluku)</td>
+            <td>
+              Split elite: republican politicians against a federalist court
+            </td>
+            <td>1945-1950</td>
+            <td>
+              <a href="https://etd.repository.ugm.ac.id/penelitian/detail/70804"
+                >UGM thesis, Kesultanan Ternate pada masa revolusi 1945-1950</a
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Raja Ampat (Papua)</td>
+            <td>Outside the Republic entirely: Dutch New Guinea</td>
+            <td>1949 to 1962, handover 1 May 1963</td>
+            <td>
+              <a href="https://en.wikipedia.org/wiki/Dutch_New_Guinea"
+                >Dutch New Guinea (1949-1962)</a
+              >
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h2 id="r-detail">
+        What each row rests on<button
+          class="permalink"
+          type="button"
+          data-section="r-detail"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="scope">
+        <strong>Pasai, read as Aceh.</strong> The provincial revolution history
+        covers Aceh under the Japanese occupation, the months after the
+        proclamation and the struggle in the province. It is the standard
+        regional account and it is a book, not a summary, so the exact military
+        position of Aceh in the last two years of the revolution is
+        <em>unverified</em> here; what is documented is a sustained struggle
+        through the period.
+      </p>
+      <p class="scope">
+        <strong>Srivijaya, read as Palembang.</strong> The five days and nights
+        of fighting in Palembang ran from 1 to 5 January 1947, after Allied and
+        Dutch troops landed in October 1945 and began searching houses for
+        weapons.
+      </p>
+      <p class="scope">
+        <strong>Pajajaran, read as West Java.</strong> West Java is the case
+        where the struggle was not one-sided: republican, Dutch and Islamic
+        forces all acted there between 1945 and 1949, and the Darul Islam rising
+        grew out of that interaction. The journal article cited above is the
+        account used here.
+      </p>
+      <p class="scope">
+        <strong>Medang, read as Yogyakarta.</strong> The Republican government
+        moved to Yogyakarta on 4 January 1946 and stayed until the transfer of
+        sovereignty on 27 December 1949, which makes the city the political
+        centre of the revolution rather than a battlefield only.
+      </p>
+      <p class="scope">
+        <strong>Bali.</strong> The Battle of Margarana on 20 November 1946 was
+        fought between NICA and I Gusti Ngurah Rai's Ciung Wanara battalion,
+        which fought a last stand at Marga; the Denpasar Conference that
+        followed set up the State of East Indonesia.
+      </p>
+      <p class="scope">
+        <strong>Kutai, read as East Kalimantan.</strong> East Kalimantan was an
+        autonomous region inside RIS from 27 December 1949, and on 10 April 1950
+        the residency handed authority to the Republic's government, the first
+        region outside Java and Sumatra to join. Local movement ran on two
+        tracks, political and armed.
+      </p>
+      <p class="scope">
+        <strong>Gowa, read as South Sulawesi.</strong> The Dutch campaign of 10
+        December 1946 to 21 February 1947 is the documented armed phase, and it
+        ended in a Dutch victory.
+      </p>
+      <p class="scope">
+        <strong>Ternate and Tidore, read as Maluku.</strong> The revolution
+        years split the local elite: republican politicians took the unitary
+        side and the court took the federal side inside the State of East
+        Indonesia, and Ternate was drawn into integration after the Round Table
+        Conference.
+      </p>
+      <p class="scope">
+        <strong>Raja Ampat, read as Papua.</strong> Dutch New Guinea stayed a
+        Dutch colony from 27 December 1949 and an overseas territory from 1954
+        to 1 October 1962. Administration passed to Indonesia on 1 May 1963
+        after the New York Agreement, and the Act of Free Choice in 1969
+        confirmed integration, a process historians note as contested.
+      </p>
+      <h2 id="r-thin">
+        Where the record is thin<button
+          class="permalink"
+          type="button"
+          data-section="r-thin"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          <strong
+            >Raja Ampat and Misool at the island level, 1945-1949:
+            <em>unverified</em>.</strong
+          >
+          The territory-level record is clear; I found no island-level account
+          of those years.
+        </li>
+        <li>
+          <strong
+            >Armed republican activity inside Kutai's own territory:
+            <em>unverified</em>.</strong
+          >
+          The political and federal route is documented; an armed republican
+          presence in Kutai itself is not, beyond the general two-track movement
+          the source describes.
+        </li>
+        <li>
+          <strong>The Aceh position in 1948-1949: <em>unverified</em>.</strong>
+          The provincial history covers the struggle, but I have not read a
+          source that states the military position in one line.
+        </li>
+      </ul>
+      <h2 id="r-kutai-date">
+        One date to settle<button
+          class="permalink"
+          type="button"
+          data-section="r-kutai-date"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="scope">
+        Kaji's realm joining rule says Bali, Gowa, Ternate and Kutai join at the
+        dissolution of the federal states into the unitary Republic on 17 August
+        1950. The East Kalimantan record puts the handover of the residency to
+        the Republic's government on 10 April 1950, months earlier. Both can be
+        true in different senses, a regional handover against the formal
+        dissolution, but the page currently says only the later date. This needs
+        one decision on which date the game shows, and it is not changed yet.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Five entry shapes at card level</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 48px 0 14px;
+      }
+      h3 {
+        font:
+          600 17px/1.35 system-ui,
+          sans-serif;
+        margin: 26px 0 8px;
+        color: #2d423c;
+      }
+      p,
+      li {
+        max-width: 900px;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 7px 0;
+      }
+      .permalink {
+        font: inherit;
+        font-size: 15px;
+        border: 0;
+        background: none;
+        color: #156c60;
+        cursor: pointer;
+        padding: 0 4px;
+        opacity: 0.55;
+      }
+      .permalink:hover,
+      .permalink:focus-visible {
+        opacity: 1;
+      }
+      .scope {
+        background: #eef2ec;
+        border-left: 4px solid #156c60;
+        padding: 14px 18px;
+        border-radius: 6px;
+        font-size: 15.5px;
+      }
+      .muted {
+        color: #5d6b64;
+        font-size: 14.5px;
+      }
+      .card {
+        background: #fffdf8;
+        border: 1px solid #dcd8cc;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin: 16px 0;
+      }
+      .ptable {
+        overflow-x: auto;
+        margin: 14px 0;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+        width: 100%;
+      }
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 7px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th {
+        background: #f0ece2;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+      }
+      td:first-child {
+        font-weight: 500;
+        white-space: normal;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 1px 7px;
+        border-radius: 999px;
+        vertical-align: 1px;
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .tag.built {
+        background: #dcefe4;
+        color: #1c5b45;
+        border: 1px solid #9ecbb4;
+      }
+      .tag.inv {
+        background: #f6e9d8;
+        color: #8a5a1c;
+        border: 1px solid #dcbc8f;
+      }
+      .tag.est {
+        background: #e6e6f2;
+        color: #44436b;
+        border: 1px solid #b7b6d2;
+      }
+      .say {
+        font-family: Georgia, serif;
+        background: #f3efe6;
+        border-left: 3px solid #bbc8c0;
+        padding: 10px 14px;
+        border-radius: 4px;
+        font-size: 15px;
+        color: #33413b;
+        margin: 10px 0;
+      }
+      label.choice {
+        display: block;
+        padding: 5px 0;
+        font-size: 15px;
+      }
+      label.choice input {
+        margin-right: 8px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 84px;
+        font: inherit;
+        font-size: 15px;
+        padding: 10px;
+        border: 1px solid #bbc8c0;
+        border-radius: 8px;
+        background: #fffdf8;
+        margin-top: 6px;
+      }
+      #result {
+        min-height: 210px;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+      button.copybtn {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 28px 16px 80px;
+        }
+        body {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../entry-shapes/">Five entry shapes</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Five ways in, taken to card level</h1>
+
+      <p class="scope">
+        <strong>What this page is.</strong> The second pass on
+        <a href="../entry-shapes/">the shapes sketch</a>. One readable section
+        per shape, with the detail needed to judge whether a shape is worth
+        building: its cards, the state it adds, the round rule with real
+        numbers, what winning, losing and failing forward look like, and what
+        the pressure meter and the fate line do inside it. Nothing gets built
+        from this page. It is still a reaction page.
+      </p>
+      <p class="scope">
+        <strong>Which numbers are real.</strong> Armed is the shape the game has
+        today, so its numbers are read off the code at v1.3.281 and can be
+        checked. The other four are invented, because the record gives a date
+        and a handover, not a set of moves. Every invented figure carries the
+        <span class="tag inv">invented</span> tag, and each shape ends with the
+        numbers to overrule first. Costs carry the
+        <span class="tag est">estimate</span> tag: they are counts of the code
+        that exists today, not measurements.
+      </p>
+      <h2 id="limits">
+        What a shape may not change<button
+          class="permalink"
+          type="button"
+          data-section="limits"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          No dice, no random timers, no hidden forcing mechanic. Every option
+          names what it moves.
+        </li>
+        <li>
+          The pressure meter stays one reading with two names, colonial pressure
+          and then the struggle's cost.
+        </li>
+        <li>
+          The fate line moves only through an explicit choice, and the
+          alternative-timeline tag goes on when it does.
+        </li>
+        <li>
+          The documented date of a handover or a joining does not move. A shape
+          may make the years before it harder or easier; it may not reschedule
+          the record.
+        </li>
+        <li>A realm's documented end is asked once and never comes back.</li>
+      </ul>
+      <h2 id="armed">
+        1. Armed, built: Pasai, Pajajaran, Bali, Gowa, Srivijaya<button
+          class="permalink"
+          type="button"
+          data-section="armed"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        This one is in the game today, so it is the yardstick. Everything below
+        is read from the code, not proposed.
+      </p>
+      <h3>The state it adds</h3>
+      <p>
+        <code>G.war = { score, step, won, lost, sov, regroup, regT, f }</code>,
+        where <code>f</code> holds the three front meters, each kept between -5
+        and 5 across the whole struggle. <code>G.warDefer</code> records a
+        deferred proclamation and <code>G.warTurns</code> counts the time spent
+        in the struggle.
+      </p>
+      <h3>The cards</h3>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th>When it fires</th>
+              <th>First option</th>
+              <th>Second option</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Proclaim the struggle</td>
+              <td>
+                From the realm's own entry date, once, asked before the realm's
+                other dated cards
+              </td>
+              <td>
+                Back the proclamation: the struggle begins, the meter resets to
+                zero
+              </td>
+              <td>
+                Let it wait: pressure -10, unrest +8, the card comes back at
+                once and the struggle begins anyway
+              </td>
+            </tr>
+            <tr>
+              <td>Military front: campaign season</td>
+              <td>First card of every round</td>
+              <td>
+                Back a decisive campaign: odds are strength plus 2 for each year
+                since the entry date; a win moves the round score +1 and the
+                front +1
+              </td>
+              <td>Counsel patience: round score -0.5, front -0.5</td>
+            </tr>
+            <tr>
+              <td>Diplomatic front: envoys</td>
+              <td>Second card of every round</td>
+              <td>
+                Back the envoys: odds are technology + 20; a win moves the round
+                score +1 and the front +1
+              </td>
+              <td>Counsel self-reliance: round score -0.5, front -0.5</td>
+            </tr>
+            <tr>
+              <td>Home front: the people strain</td>
+              <td>Third card of every round</td>
+              <td>
+                Share the stockpiles: costs 8 food, odds are happiness minus the
+                toll; a win moves the round score +1 and the front +1
+              </td>
+              <td>
+                Keep the stocks for the army: round score -0.5, front -0.5
+              </td>
+            </tr>
+            <tr>
+              <td>Regroup</td>
+              <td>After a lost round, at most once every 10 years</td>
+              <td>Regroup: the thinnest front gains 5</td>
+              <td>Press on: +0.5 to the next round's score</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>The round rule</h3>
+      <p>
+        A round is those three cards. An option is won when 50 plus 0.4 times
+        its odds reaches 60, which is an odds of 25 or more. The round is won
+        when the round score plus a tilt reaches 1, and the tilt is the three
+        front meters added together, divided by 6 and held between -1 and 1. A
+        won round eases the toll by 10. A lost round adds 25 and offers the
+        regroup card.
+      </p>
+      <h3>The three branches</h3>
+      <ul>
+        <li>
+          <strong>Win.</strong> On 27 December 1949, with at least as many
+          rounds won as lost, sovereignty passes as the record has it: the
+          modern era begins, the toll and the unrest reset to zero, the boon
+          Merdeka goes on, and happiness gains 20.
+        </li>
+        <li>
+          <strong>Lose.</strong> With more rounds lost than won, the struggle
+          goes on in another timeline: drift rises by 60 and the era stays as it
+          was.
+        </li>
+        <li>
+          <strong>Fail forward.</strong> Ten years after 1949 the envoys offer
+          one table, with one option:
+          <span class="say"
+            >After years of rounds that neither side could close, the envoys sit
+            down and the realm's place is set at the table. The long game ends
+            with a signature.</span
+          >
+        </li>
+      </ul>
+      <h3>Pressure, fate, and the realm-end card</h3>
+      <p>
+        Pressure is the outside control until the struggle, then the war's toll,
+        which only the rounds move. Fate does not move here: the struggle cards
+        are the documented path. The realm-end card fires at the realm's own
+        documented end, which for these five realms is centuries before the
+        struggle, so in practice it has already been answered by the time the
+        struggle arrives. If the court refused it, the realm is already off the
+        record, and the struggle cards carry the alternative-timeline tag.
+      </p>
+      <h3>Cost <span class="tag est">estimate</span></h3>
+      <p>
+        Built. About 160 lines in events-serve.js for the start card, the round
+        generator, the regroup card and the talks ending, plus the front
+        helpers, five unit tests and the golden-path walk. This is the 1.0 the
+        other four are measured against.
+      </p>
+      <h2 id="capital">
+        2. Capital, sketch: Medang, the seat of the Republic<button
+          class="permalink"
+          type="button"
+          data-section="capital"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>The record.</strong> The Republic's capital for almost the whole
+        revolution, from 4 January 1946 to 27 December 1949 (<a
+          href="https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949"
+          >ANRI</a
+        >). The realm's part is not a fight of its own: it is carrying a
+        government, a city and a market through the years the state has no
+        money.
+      </p>
+      <h3>The state it adds</h3>
+      <p>
+        <code>G.cap = { trust, strain, step, rounds }</code> with
+        <code>G.capHost</code> for whether the realm took the seat in at all.
+        <code>trust</code> and <code>strain</code> run 0 to 10.
+      </p>
+      <h3>The cards</h3>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th>When it fires</th>
+              <th>First option</th>
+              <th>Second option</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The seat comes to the realm</td>
+              <td>4 January 1946, once</td>
+              <td>
+                Take the seat in: trust +1, happiness +4, pressure +8, food -10
+              </td>
+              <td>
+                Keep the court at arm's length: pressure -4, technology -3,
+                happiness -2, and no seasons at all
+              </td>
+            </tr>
+            <tr>
+              <td>The city asks the realm to carry it</td>
+              <td>First card of each season</td>
+              <td>Carry it: gold -12, trust +1, strain +2</td>
+              <td>
+                Ask the other realms to share the cost: trust -0.5, strain -1,
+                technology +2
+              </td>
+            </tr>
+            <tr>
+              <td>A delegation comes to be shown the realm</td>
+              <td>Second card of each season</td>
+              <td>Show them the works: happiness +3, trust +1, gold -6</td>
+              <td>
+                Keep the books closed: trust -1, technology -1, pressure -2
+              </td>
+            </tr>
+            <tr>
+              <td>The city and the realm share one market</td>
+              <td>Third card of each season</td>
+              <td>Open the granaries: food -8, happiness +4, strain -1</td>
+              <td>Keep the granaries: happiness -3, strain +2, food +4</td>
+            </tr>
+            <tr>
+              <td>The city asks to move</td>
+              <td>Opens the season after a lost one</td>
+              <td>Escort it out: pressure +10, happiness -6</td>
+              <td>Ask it to stay: trust +2, pressure +15</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        The costs and gains above are invented. The date in the first row is the
+        record's.
+      </p>
+      <h3>The round rule</h3>
+      <p>
+        A season is the three middle cards. A first option scores +1 and a
+        second option scores -0.5 <span class="tag inv">invented</span>. The
+        season is won when the score plus a tilt reaches 1, with the tilt being
+        trust minus strain, divided by 6 and held between -1 and 1
+        <span class="tag inv">invented</span>. A won season adds trust +1 and
+        eases pressure by 10; a lost one takes trust -1 and adds 25.
+      </p>
+      <h3>The three branches</h3>
+      <ul>
+        <li>
+          <strong>Win.</strong> On 27 December 1949 with trust at 5 or more, the
+          seat goes home and the realm keeps its name in the record: the boon
+          Seat of the Republic, happiness +10, the modern era on the realm's own
+          joining date.
+        </li>
+        <li>
+          <strong>Lose.</strong> Under 5, the city moves before 1949. The realm
+          plays on to its joining date with happiness -6 and no boon.
+        </li>
+        <li>
+          <strong>Fail forward.</strong> The realm may spend one more season
+          after the city leaves, at a cost in pressure, and then closes with:
+          <span class="say"
+            >The seat moves on. The realm keeps its own ledger, and the record
+            keeps its name.</span
+          >
+        </li>
+      </ul>
+      <h3>Pressure, fate, and the realm-end card</h3>
+      <p>
+        Pressure is the city's strain, with the same 25 in and 10 out as the
+        armed shape. Fate does not move: carrying a government is the documented
+        path. Medang's documented end is 1042, so the realm-end card has already
+        been answered long before 1946; if the court refused it, the capital
+        cards carry the alternative-timeline tag and the drift stays where the
+        refusal left it.
+      </p>
+      <h3>Cost <span class="tag est">estimate</span></h3>
+      <p>
+        About 120 lines in events-serve.js and 3 unit tests, because the season
+        runner is the armed shape's round runner with two meters instead of
+        three.
+      </p>
+      <h3>Overrule first</h3>
+      <ul>
+        <li>Trust 5 as the pass mark.</li>
+        <li>Gold -12 and food -10 as the price of taking the seat in.</li>
+        <li>
+          Whether refusing the seat should end the shape outright, as proposed,
+          or leave a smaller version of it running.
+        </li>
+      </ul>
+      <h2 id="split">
+        3. Split, sketch: Ternate and Tidore<button
+          class="permalink"
+          type="button"
+          data-section="split"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>The record.</strong> Two courts in one archipelago, both with
+        their own claim and their own line of descent, both inside the same
+        entry date of 17 August 1945 (the table in
+        <a href="../revolution-record/">the record</a>).
+      </p>
+      <h3>The state it adds</h3>
+      <p>
+        <code>G.split = { t, d, step, rounds }</code>: the willingness of each
+        court, 0 to 10 <span class="tag inv">invented</span>.
+      </p>
+      <h3>The cards</h3>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th>When it fires</th>
+              <th>First option</th>
+              <th>Second option</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Two courts, one archipelago</td>
+              <td>17 August 1945, once</td>
+              <td>Answer with one voice: both courts +1, pressure +8</td>
+              <td>
+                Let each court answer for itself: the first court +2, the second
+                -1, unrest +6
+              </td>
+            </tr>
+            <tr>
+              <td>The first court calls for men</td>
+              <td>First card of each season</td>
+              <td>Send the men: that court +1, happiness -3, pressure +2</td>
+              <td>Hold them back: that court -1, the other +1, happiness +2</td>
+            </tr>
+            <tr>
+              <td>The second court asks for the same</td>
+              <td>Second card of each season</td>
+              <td>Send the men: that court +1, happiness -3, pressure +2</td>
+              <td>Hold them back: that court -1, the other +1, happiness +2</td>
+            </tr>
+            <tr>
+              <td>The two courts must send one envoy</td>
+              <td>Third card of each season</td>
+              <td>
+                One envoy, both seals: both courts +0.5, technology +2, gold -8
+              </td>
+              <td>
+                Two envoys, one each: both courts -0.5, technology +3, pressure
+                -2
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>The round rule</h3>
+      <p>
+        A season is those three cards. The season is won when the weaker court
+        stands at 2 or more and the score plus a tilt reaches 1, with the tilt
+        being the two courts added together minus 4, divided by 6 and held
+        between -1 and 1 <span class="tag inv">invented</span>. A won season
+        raises both courts by 1 and eases pressure by 10; a lost one drops the
+        stronger court by 1 and adds 25.
+      </p>
+      <h3>The three branches</h3>
+      <ul>
+        <li>
+          <strong>Win.</strong> On 27 December 1949 with both courts at 5 or
+          more and no more than 2 apart, the two courts sign together: the boon
+          Two Courts One Signature, happiness +8, the modern era.
+        </li>
+        <li>
+          <strong>Lose, and this is the divergence door.</strong> Otherwise the
+          stronger court signs and the other keeps its own course. That is a
+          marked choice with the approved cost, +10 strength, -8 happiness, +10
+          pressure, the alternative-timeline tag and drift 60.
+        </li>
+        <li>
+          <strong>Fail forward.</strong> Ten years after 1949 the two courts are
+          offered one table:
+          <span class="say"
+            >The two courts sit at one table at last, and the realm's place is
+            set in two hands.</span
+          >
+        </li>
+      </ul>
+      <h3>Pressure, fate, and the realm-end card</h3>
+      <p>
+        One shared meter, 25 in and 10 out; a lost season is the two courts
+        pulling apart, which is exactly what the meter reads. Fate moves only
+        through the door above, never on its own. Ternate and Tidore's
+        documented end falls before the struggle, so the realm-end card has
+        already been answered; a refusal there means the two-courts card carries
+        the alternative-timeline tag from the start.
+      </p>
+      <h3>Cost <span class="tag est">estimate</span></h3>
+      <p>
+        About 180 lines and 4 unit tests: two counters, a second divergence door
+        and its ending.
+      </p>
+      <h3>Overrule first</h3>
+      <ul>
+        <li>
+          The pass mark of 5 for both courts, and the 2-point gap allowed.
+        </li>
+        <li>
+          Whether the court that does not sign should keep its own course as an
+          automatic outcome or, as proposed, only as an explicit choice.
+        </li>
+        <li>The half-point moves, which are fussy on a card face.</li>
+      </ul>
+      <h2 id="federal">
+        4. Federal, sketch: Kutai, 10 April 1950<button
+          class="permalink"
+          type="button"
+          data-section="federal"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>The record.</strong> East Kalimantan joined as a federated
+        territory on 10 April 1950, the first area outside Java and Sumatra to
+        join the Republic (<a
+          href="https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya"
+          >Kaltim Kece</a
+        >). The record gives a negotiation, a set of terms and a date. It gives
+        no moves.
+      </p>
+      <h3>The state it adds</h3>
+      <p>
+        <code>G.fed = { terms, levy, seat, step, sessions, deadlock }</code>.
+        The terms and the levy run 0 to 10, the seat is a flag for which town
+        holds the council <span class="tag inv">invented</span>.
+      </p>
+      <h3>The cards</h3>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th>When it fires</th>
+              <th>First option</th>
+              <th>Second option</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The terms of the union</td>
+              <td>First card of each session</td>
+              <td>Ask for a wide autonomy: terms +2, pressure +8</td>
+              <td>Accept the standard terms: terms -1, happiness +3</td>
+            </tr>
+            <tr>
+              <td>The levy the union asks for</td>
+              <td>Second card of each session</td>
+              <td>Pay it in produce: levy +2, food -12</td>
+              <td>Pay it in coin: levy +1, gold -15</td>
+            </tr>
+            <tr>
+              <td>Where the council sits</td>
+              <td>Third card of each session</td>
+              <td>
+                In the old capital: the seat is here, happiness +4, technology
+                -2
+              </td>
+              <td>
+                Where the roads meet: the seat is here, technology +2, happiness
+                -2
+              </td>
+            </tr>
+            <tr>
+              <td>The talks resume with less on the table</td>
+              <td>Opens the session after a deadlock</td>
+              <td>Take what is offered: terms +1, pressure -5</td>
+              <td>Ask again next year: pressure +10, deadlock +1</td>
+            </tr>
+            <tr>
+              <td>The handover</td>
+              <td>10 April 1950, once, after the sessions</td>
+              <td>Sign the record as it stands: the chapter closes</td>
+              <td>
+                Refuse the record: +10 strength, -8 happiness, +10 pressure,
+                drift 60
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>The round rule</h3>
+      <p>
+        A session is the first three cards. The session is won when terms plus
+        levy reaches 4 <span class="tag inv">invented</span>. A won session adds
+        terms +1 and eases pressure by 10; a deadlocked session adds 25 and
+        counts a deadlock. Two deadlocks do not move the date, because the date
+        is the record; they decide the terms the realm ends up with.
+      </p>
+      <h3>The three branches</h3>
+      <ul>
+        <li>
+          <strong>Win.</strong> On 10 April 1950 with terms at 6 or more, the
+          realm joins with its own council kept: the boon Own Council, happiness
+          +8, the modern era on the documented date.
+        </li>
+        <li>
+          <strong>Lose.</strong> Under 6 it joins on the same documented date
+          but centralised: technology +4, happiness -8, no boon. This is a hard
+          outcome for a realm whose whole entry was a negotiation, which is the
+          thing to check.
+        </li>
+        <li>
+          <strong>Fail forward.</strong> The handover still happens on the day,
+          and the record says so:
+          <span class="say"
+            >The talks ran long and the day came anyway. The realm joined with
+            the terms on the table, not the ones it asked for.</span
+          >
+        </li>
+      </ul>
+      <h3>Pressure, fate, and the realm-end card</h3>
+      <p>
+        Pressure is the negotiation's strain, 25 in and 10 out. No session moves
+        fate. Kutai's documented end is 1635, so the realm-end card was answered
+        centuries earlier; the handover card at 1950 is a second record card and
+        needs its own one-time flag, or it will ask again every turn. That flag
+        is the one new thing this shape forces on the code.
+      </p>
+      <h3>Cost <span class="tag est">estimate</span></h3>
+      <p>
+        About 200 lines and 4 unit tests, the largest of the five, and the one
+        most likely to need a second pass.
+      </p>
+      <h3>Overrule first</h3>
+      <ul>
+        <li>The 4 to win a session and the 6 to keep the council.</li>
+        <li>
+          Three sessions before the handover, or two. Three is a guess about how
+          long a negotiation should feel.
+        </li>
+        <li>
+          Whether the seat deserves to be a counter at all, or should be a plain
+          either-or.
+        </li>
+        <li>
+          Whether joining centralised should cost happiness, since the record
+          does not say the realm was worse off for it.
+        </li>
+      </ul>
+      <h2 id="transfer">
+        5. Transfer, sketch: Raja Ampat, 15 August 1962<button
+          class="permalink"
+          type="button"
+          data-section="transfer"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>The record.</strong> The territory changed hands between outside
+        powers, agreed on 15 August 1962 and administered under the United
+        Nations before the handover on 1 May 1963 (<a
+          href="https://en.wikipedia.org/wiki/Dutch_New_Guinea"
+          >Dutch New Guinea</a
+        >). The realm had no seat at the table. That is the shape: years of
+        waiting while others decide.
+      </p>
+      <h3>The state it adds</h3>
+      <p>
+        <code>G.trans = { voice, wait, step, rounds }</code>: how far the
+        council is heard, and how much the villages are asked to wait
+        <span class="tag inv">invented</span>.
+      </p>
+      <h3>The cards</h3>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th>When it fires</th>
+              <th>First option</th>
+              <th>Second option</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The two powers meet about the territory</td>
+              <td>First card of each season</td>
+              <td>
+                Send a petition under the council's seal: voice +1, gold -8
+              </td>
+              <td>
+                Keep the villages calm and say nothing: wait +2, happiness +2
+              </td>
+            </tr>
+            <tr>
+              <td>A survey party comes ashore</td>
+              <td>Second card of each season</td>
+              <td>
+                Show them the villages and the gardens: voice +1, technology +2,
+                pressure +4
+              </td>
+              <td>
+                Keep them to the coast: wait +2, pressure -2, technology -2
+              </td>
+            </tr>
+            <tr>
+              <td>The handover is announced</td>
+              <td>Third card of each season</td>
+              <td>
+                Ask for the council to be recognised: voice +2, pressure +6
+              </td>
+              <td>
+                Prepare the villages for a new flag: wait +2, happiness +3
+              </td>
+            </tr>
+            <tr>
+              <td>The handover</td>
+              <td>15 August 1962, once</td>
+              <td>Accept it as the record has it: the chapter closes</td>
+              <td>
+                Refuse the record: +10 strength, -8 happiness, +10 pressure,
+                drift 60
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>The round rule</h3>
+      <p>
+        A season is those three cards. The season is won when voice stands at 3
+        or more at the end <span class="tag inv">invented</span>; a won season
+        adds voice +1 and eases pressure by 10, a lost one adds 25 and adds wait
+        +1.
+      </p>
+      <h3>The three branches</h3>
+      <ul>
+        <li>
+          <strong>Win.</strong> At the handover with voice at 6 or more, the
+          council is recognised in the transfer: the boon Own Council, happiness
+          +10, the modern era on the documented date.
+        </li>
+        <li>
+          <strong>Lose.</strong> Under 6 the handover happens anyway and the
+          realm enters as a district: technology +3, happiness -8. The realm
+          never fights here, so nothing can be won by force.
+        </li>
+        <li>
+          <strong>Fail forward.</strong> One petition card in the modern era
+          after the handover:
+          <span class="say"
+            >The council petitions the new capital, and the file is
+            opened.</span
+          >
+        </li>
+      </ul>
+      <h3>Pressure, fate, and the realm-end card</h3>
+      <p>
+        Pressure is the waiting, and the meter is the realm's patience: 25 in
+        and 10 out. This is where the pressure outlet for the waiting years
+        belongs. Fate does not move; there is no struggle to lose here, so the
+        only door is refusing the handover. Raja Ampat's documented end is 1911,
+        so the realm-end card has already been answered.
+      </p>
+      <h3>Cost <span class="tag est">estimate</span></h3>
+      <p>About 150 lines and 3 unit tests.</p>
+      <h3>Overrule first</h3>
+      <ul>
+        <li>The 3 to win a season and the 6 to be recognised.</li>
+        <li>
+          Whether waiting should be a counter at all, or just a happiness cost.
+        </li>
+        <li>
+          Whether entering as a district is too harsh for a realm that was never
+          consulted.
+        </li>
+      </ul>
+      <h2 id="shared">
+        What the five share<button
+          class="permalink"
+          type="button"
+          data-section="shared"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        All five run the same runner: a season or a round of three cards, a
+        score with a tilt from two or three meters, a won round easing the toll
+        by 10, a lost round adding 25, one regroup or recovery card after a
+        loss, and one record card at the documented date with the plain option
+        first. That runner is about 60 lines moved out of events-serve.js
+        <span class="tag est">estimate</span>, and sharing it is why the four
+        estimates above are small. Building any shape without the refactor would
+        copy the armed code four times, which is worse than the estimates
+        suggest.
+      </p>
+      <h2 id="costs">
+        Cost, side by side<button
+          class="permalink"
+          type="button"
+          data-section="costs"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Shape</th>
+              <th>Lines, estimate</th>
+              <th>Tests, estimate</th>
+              <th>What is genuinely new</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Armed</td>
+              <td>160, built</td>
+              <td>5, built</td>
+              <td>Nothing; it is the yardstick</td>
+            </tr>
+            <tr>
+              <td>Capital</td>
+              <td>120</td>
+              <td>3</td>
+              <td>
+                Two meters instead of three, and a shape that can be declined
+              </td>
+            </tr>
+            <tr>
+              <td>Split</td>
+              <td>180</td>
+              <td>4</td>
+              <td>
+                Two courts, a second divergence door, an ending of its own
+              </td>
+            </tr>
+            <tr>
+              <td>Federal</td>
+              <td>200</td>
+              <td>4</td>
+              <td>A second record card at 1950 with its own one-time flag</td>
+            </tr>
+            <tr>
+              <td>Transfer</td>
+              <td>150</td>
+              <td>3</td>
+              <td>A shape with no struggle in it at all, only waiting</td>
+            </tr>
+            <tr>
+              <td>Shared runner</td>
+              <td>60</td>
+              <td>2</td>
+              <td>Moved out of the armed code, not added</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Every figure in this table is a count of today's code, not a measurement
+        of anything built. The tests count unit tests, not the golden-path walk.
+      </p>
+      <h2 id="review">
+        Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="muted">
+        One answer per shape: the numbers as proposed, change these numbers, or
+        leave the shape out. Nothing is built from this page, so a shape marked
+        as proposed still comes back as its own proposal with its numbers before
+        any code changes.
+      </p>
+      <section class="card">
+        <p>
+          <strong
+            >Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya)</strong
+          >
+        </p>
+        <label class="choice"
+          ><input
+            type="radio"
+            name="armed"
+            value="Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya): numbers as proposed"
+          />Numbers as proposed</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="armed"
+            value="Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya): change these numbers"
+          />Change these numbers</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="armed"
+            value="Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya): leave it out"
+          />Leave it out</label
+        >
+      </section>
+      <section class="card">
+        <p><strong>Capital (Medang)</strong></p>
+        <label class="choice"
+          ><input
+            type="radio"
+            name="capital"
+            value="Capital (Medang): numbers as proposed"
+          />Numbers as proposed</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="capital"
+            value="Capital (Medang): change these numbers"
+          />Change these numbers</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="capital"
+            value="Capital (Medang): leave it out"
+          />Leave it out</label
+        >
+      </section>
+      <section class="card">
+        <p><strong>Split (Ternate and Tidore)</strong></p>
+        <label class="choice"
+          ><input
+            type="radio"
+            name="split"
+            value="Split (Ternate and Tidore): numbers as proposed"
+          />Numbers as proposed</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="split"
+            value="Split (Ternate and Tidore): change these numbers"
+          />Change these numbers</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="split"
+            value="Split (Ternate and Tidore): leave it out"
+          />Leave it out</label
+        >
+      </section>
+      <section class="card">
+        <p><strong>Federal (Kutai)</strong></p>
+        <label class="choice"
+          ><input
+            type="radio"
+            name="federal"
+            value="Federal (Kutai): numbers as proposed"
+          />Numbers as proposed</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="federal"
+            value="Federal (Kutai): change these numbers"
+          />Change these numbers</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="federal"
+            value="Federal (Kutai): leave it out"
+          />Leave it out</label
+        >
+      </section>
+      <section class="card">
+        <p><strong>Transfer (Raja Ampat)</strong></p>
+        <label class="choice"
+          ><input
+            type="radio"
+            name="transfer"
+            value="Transfer (Raja Ampat): numbers as proposed"
+          />Numbers as proposed</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="transfer"
+            value="Transfer (Raja Ampat): change these numbers"
+          />Change these numbers</label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="transfer"
+            value="Transfer (Raja Ampat): leave it out"
+          />Leave it out</label
+        >
+      </section>
+      <label for="notes">Notes, or the numbers you would change</label
+      ><textarea
+        id="notes"
+        placeholder="Optional: which numbers, and to what"
+      ></textarea>
+      <p>
+        <button id="copy" class="copybtn" type="button">
+          Copy my review as text
+        </button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready.
+      </p>
+      <footer>
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan. Deeper sketch, 10 December 2026, from the record on
+        the revolution years and the code at v1.3.281. Nothing here is built or
+        approved.
+      </footer>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      const KINDS = [
+        ["armed", "Armed"],
+        ["capital", "Capital"],
+        ["split", "Split"],
+        ["federal", "Federal"],
+        ["transfer", "Transfer"],
+      ];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-entry-shapes-deep-v1") || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio") e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Bendang entry shapes, card level review\n" +
+          KINDS.map(([k, label]) => label + ": " + pick(k)).join("\n") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: reaction only; nothing built and nothing approved."
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-entry-shapes-deep-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" ? e.checked : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,3329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Regency and province data</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th,
+      td {
+        border: 1px solid #cbd8d1;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+
+      th {
+        background: #eef3ee;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: white;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 1.05rem;
+        margin-top: 1.4rem;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 980px;
+        padding: 24px;
+      }
+      h1 {
+        font:
+          2.1rem/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+        font-size: 1.35rem;
+        margin-top: 2.2rem;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+      .card {
+        background: white;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 18px;
+        margin: 16px 0;
+      }
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 12px 18px;
+        background: #fff8e8;
+      }
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 600;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 110px;
+      }
+      .muted {
+        font-size: 0.9rem;
+        color: #596967;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 0.86rem;
+        width: 100%;
+        margin: 10px 0;
+      }
+
+      .scroll {
+        overflow-x: auto;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      main table,
+      body > table {
+        display: block;
+        overflow-x: auto;
+        max-width: 100%;
+      }
+      pre,
+      img {
+        max-width: 100%;
+      }
+      pre {
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Regency and province data</h1>
+      <h2 id="regency-check">
+        Regency totals against the provinces<button
+          class="permalink"
+          type="button"
+          data-section="regency-check"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="scope">
+        <strong>Reconciled, unverified.</strong> An earlier check compared the
+        regency sums with the province figures and found gaps. This version
+        splits each gap into its causes, using only the files already
+        downloaded. Nothing the game reads changed, and no province figure was
+        replaced. Before: the largest gaps were area -19.7% (Kepulauan Riau),
+        +3.8% (Papua Pegunungan) and -2.5% (Papua Barat); population up to -8.3%
+        (Papua Tengah); money -4.8% (Sumatera Barat). After: money and
+        population are fully explained, and 7 of the 11 missing outlines are now
+        drawn (see below). The area gaps are traced to the source outlines.
+      </p>
+      <p class="scope">
+        <strong>Money.</strong> The province view's money is exactly the BPS
+        province PDRB 2025 (all 38 match). BPS itself publishes a "sum of
+        regencies" that differs from the province figure, because some output is
+        booked to the province and not to a regency (Aceh: province 257,502,
+        regencies 254,470 billion Rp). That "BPS own gap" is not an error here.
+        Our regency sums equal BPS's sum of regencies to within 0.05% in 33 of
+        38 provinces. Sumatera Barat, Sumatera Utara, Jawa Tengah, Jawa Timur
+        and Jakarta were the exceptions until the 7 outlines below were added;
+        the leftover in them is the two merged entries and Pohuwato. Regency
+        money is 2025 from the 2021-2025 edition.
+      </p>
+      <div style="overflow-x: auto">
+        <table class="nums">
+          <thead>
+            <tr>
+              <th>Province</th>
+              <th>Province PDRB 2025</th>
+              <th>BPS sum of its regencies</th>
+              <th>BPS own gap</th>
+              <th>Regencies drawn</th>
+              <th>Still missing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Aceh</td>
+              <td>257,502</td>
+              <td>254,470</td>
+              <td>-1.2%</td>
+              <td>254,471</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>324,149</td>
+              <td>325,183</td>
+              <td>+0.3%</td>
+              <td>325,183</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Bangka Belitung</td>
+              <td>116,812</td>
+              <td>116,909</td>
+              <td>+0.1%</td>
+              <td>116,908</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Banten</td>
+              <td>936,204</td>
+              <td>944,581</td>
+              <td>+0.9%</td>
+              <td>944,582</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Bengkulu</td>
+              <td>111,829</td>
+              <td>111,448</td>
+              <td>-0.3%</td>
+              <td>111,446</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Gorontalo</td>
+              <td>58,978</td>
+              <td>58,910</td>
+              <td>-0.1%</td>
+              <td>58,910</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jakarta</td>
+              <td>3,926,153</td>
+              <td>3,959,146</td>
+              <td>+0.8%</td>
+              <td>3,959,145</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Jambi</td>
+              <td>349,663</td>
+              <td>345,802</td>
+              <td>-1.1%</td>
+              <td>345,801</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Jawa Barat</td>
+              <td>3,038,668</td>
+              <td>3,070,252</td>
+              <td>+1.0%</td>
+              <td>3,070,255</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jawa Tengah</td>
+              <td>1,943,188</td>
+              <td>1,942,320</td>
+              <td>-0.0%</td>
+              <td>1,942,323</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jawa Timur</td>
+              <td>3,403,167</td>
+              <td>3,406,329</td>
+              <td>+0.1%</td>
+              <td>3,406,327</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Barat</td>
+              <td>328,570</td>
+              <td>326,620</td>
+              <td>-0.6%</td>
+              <td>326,620</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Selatan</td>
+              <td>305,127</td>
+              <td>304,392</td>
+              <td>-0.2%</td>
+              <td>304,390</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Tengah</td>
+              <td>241,056</td>
+              <td>241,036</td>
+              <td>-0.0%</td>
+              <td>241,038</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Timur</td>
+              <td>889,073</td>
+              <td>889,659</td>
+              <td>+0.1%</td>
+              <td>889,659</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Utara</td>
+              <td>156,026</td>
+              <td>158,774</td>
+              <td>+1.8%</td>
+              <td>158,773</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Kepulauan Riau</td>
+              <td>381,730</td>
+              <td>383,731</td>
+              <td>+0.5%</td>
+              <td>383,732</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Lampung</td>
+              <td>523,847</td>
+              <td>528,255</td>
+              <td>+0.8%</td>
+              <td>528,256</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Maluku</td>
+              <td>66,313</td>
+              <td>67,331</td>
+              <td>+1.5%</td>
+              <td>67,330</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Maluku Utara</td>
+              <td>133,620</td>
+              <td>133,798</td>
+              <td>+0.1%</td>
+              <td>133,798</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Nusa Tenggara Barat</td>
+              <td>192,952</td>
+              <td>193,486</td>
+              <td>+0.3%</td>
+              <td>193,486</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Nusa Tenggara Timur</td>
+              <td>148,373</td>
+              <td>149,829</td>
+              <td>+1.0%</td>
+              <td>149,828</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua</td>
+              <td>90,513</td>
+              <td>90,293</td>
+              <td>-0.2%</td>
+              <td>90,294</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Barat</td>
+              <td>81,808</td>
+              <td>82,397</td>
+              <td>+0.7%</td>
+              <td>82,397</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Barat Daya</td>
+              <td>39,220</td>
+              <td>39,435</td>
+              <td>+0.5%</td>
+              <td>39,435</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Pegunungan</td>
+              <td>28,378</td>
+              <td>28,661</td>
+              <td>+1.0%</td>
+              <td>28,661</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Selatan</td>
+              <td>35,688</td>
+              <td>35,720</td>
+              <td>+0.1%</td>
+              <td>35,721</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Tengah</td>
+              <td>160,519</td>
+              <td>161,606</td>
+              <td>+0.7%</td>
+              <td>161,607</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Riau</td>
+              <td>1,201,384</td>
+              <td>1,192,057</td>
+              <td>-0.8%</td>
+              <td>1,192,056</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Barat</td>
+              <td>71,162</td>
+              <td>71,592</td>
+              <td>+0.6%</td>
+              <td>71,591</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Selatan</td>
+              <td>753,077</td>
+              <td>753,680</td>
+              <td>+0.1%</td>
+              <td>753,680</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Tengah</td>
+              <td>415,477</td>
+              <td>415,524</td>
+              <td>+0.0%</td>
+              <td>415,523</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Tenggara</td>
+              <td>204,334</td>
+              <td>205,191</td>
+              <td>+0.4%</td>
+              <td>205,194</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Utara</td>
+              <td>204,747</td>
+              <td>205,373</td>
+              <td>+0.3%</td>
+              <td>205,374</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Barat</td>
+              <td>352,189</td>
+              <td>352,624</td>
+              <td>+0.1%</td>
+              <td>352,623</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Selatan</td>
+              <td>720,205</td>
+              <td>734,571</td>
+              <td>+2.0%</td>
+              <td>734,573</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Utara</td>
+              <td>1,236,194</td>
+              <td>1,238,394</td>
+              <td>+0.2%</td>
+              <td>1,238,394</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Yogyakarta</td>
+              <td>208,134</td>
+              <td>207,933</td>
+              <td>-0.1%</td>
+              <td>207,934</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td><strong>All 38</strong></td>
+              <td>23,636,029</td>
+              <td>23,727,312</td>
+              <td>+0.4%</td>
+              <td>23,664,652</td>
+              <td>-0.3%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scope">
+        <strong>Population.</strong> The Kemendagri administrative count and the
+        BPS mid-2025 estimate are two different official counts, so the "base
+        gap" is real and stays. It runs from -8.3% to +4.2% by province and is
+        +0.2% over all 38. Inside the Kemendagri file the regency rows add up to
+        the province total exactly, so the only loss on our side is the
+        regencies still without an outline.
+      </p>
+      <div style="overflow-x: auto">
+        <table class="nums">
+          <thead>
+            <tr>
+              <th>Province</th>
+              <th>BPS mid-2025 (province view)</th>
+              <th>Kemendagri 2025, province total</th>
+              <th>Base gap</th>
+              <th>Kemendagri, regencies drawn</th>
+              <th>Still missing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Aceh</td>
+              <td>5,626,000</td>
+              <td>5,623,479</td>
+              <td>-0.0%</td>
+              <td>5,623,479</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>4,461,300</td>
+              <td>4,375,263</td>
+              <td>-1.9%</td>
+              <td>4,375,263</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Bangka Belitung</td>
+              <td>1,550,800</td>
+              <td>1,549,562</td>
+              <td>-0.1%</td>
+              <td>1,549,562</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Banten</td>
+              <td>12,537,400</td>
+              <td>12,881,374</td>
+              <td>+2.7%</td>
+              <td>12,881,374</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Bengkulu</td>
+              <td>2,138,000</td>
+              <td>2,127,957</td>
+              <td>-0.5%</td>
+              <td>2,127,957</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Gorontalo</td>
+              <td>1,242,200</td>
+              <td>1,250,960</td>
+              <td>+0.7%</td>
+              <td>1,250,960</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jakarta</td>
+              <td>10,678,000</td>
+              <td>11,038,216</td>
+              <td>+3.4%</td>
+              <td>11,038,216</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jambi</td>
+              <td>3,768,500</td>
+              <td>3,834,439</td>
+              <td>+1.7%</td>
+              <td>3,834,439</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jawa Barat</td>
+              <td>50,759,000</td>
+              <td>51,316,378</td>
+              <td>+1.1%</td>
+              <td>51,316,378</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jawa Tengah</td>
+              <td>38,233,900</td>
+              <td>38,430,645</td>
+              <td>+0.5%</td>
+              <td>38,430,645</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Jawa Timur</td>
+              <td>42,089,300</td>
+              <td>41,919,906</td>
+              <td>-0.4%</td>
+              <td>41,919,906</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Barat</td>
+              <td>5,766,000</td>
+              <td>5,646,268</td>
+              <td>-2.1%</td>
+              <td>5,646,268</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Selatan</td>
+              <td>4,323,300</td>
+              <td>4,305,281</td>
+              <td>-0.4%</td>
+              <td>4,305,281</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Tengah</td>
+              <td>2,845,000</td>
+              <td>2,825,290</td>
+              <td>-0.7%</td>
+              <td>2,825,290</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Timur</td>
+              <td>4,267,600</td>
+              <td>4,123,303</td>
+              <td>-3.4%</td>
+              <td>4,123,303</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Utara</td>
+              <td>749,400</td>
+              <td>770,627</td>
+              <td>+2.8%</td>
+              <td>770,627</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Kepulauan Riau</td>
+              <td>2,213,500</td>
+              <td>2,271,890</td>
+              <td>+2.6%</td>
+              <td>2,271,890</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Lampung</td>
+              <td>9,522,900</td>
+              <td>9,144,263</td>
+              <td>-4.0%</td>
+              <td>9,144,263</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Maluku</td>
+              <td>1,970,600</td>
+              <td>1,935,586</td>
+              <td>-1.8%</td>
+              <td>1,935,586</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Maluku Utara</td>
+              <td>1,373,800</td>
+              <td>1,394,231</td>
+              <td>+1.5%</td>
+              <td>1,394,231</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Nusa Tenggara Barat</td>
+              <td>5,731,100</td>
+              <td>5,751,295</td>
+              <td>+0.4%</td>
+              <td>5,751,295</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Nusa Tenggara Timur</td>
+              <td>5,742,600</td>
+              <td>5,700,772</td>
+              <td>-0.7%</td>
+              <td>5,700,772</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua</td>
+              <td>1,073,600</td>
+              <td>1,102,360</td>
+              <td>+2.7%</td>
+              <td>1,102,360</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Barat</td>
+              <td>587,600</td>
+              <td>576,255</td>
+              <td>-1.9%</td>
+              <td>576,255</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Barat Daya</td>
+              <td>636,400</td>
+              <td>623,186</td>
+              <td>-2.1%</td>
+              <td>623,186</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Pegunungan</td>
+              <td>1,484,900</td>
+              <td>1,470,518</td>
+              <td>-1.0%</td>
+              <td>1,470,518</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Selatan</td>
+              <td>549,700</td>
+              <td>562,220</td>
+              <td>+2.3%</td>
+              <td>562,220</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Tengah</td>
+              <td>1,492,300</td>
+              <td>1,369,112</td>
+              <td>-8.3%</td>
+              <td>1,369,112</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Riau</td>
+              <td>6,811,200</td>
+              <td>7,099,297</td>
+              <td>+4.2%</td>
+              <td>7,099,297</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Barat</td>
+              <td>1,525,300</td>
+              <td>1,466,741</td>
+              <td>-3.8%</td>
+              <td>1,466,741</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Selatan</td>
+              <td>9,563,100</td>
+              <td>9,528,276</td>
+              <td>-0.4%</td>
+              <td>9,528,276</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Tengah</td>
+              <td>3,156,100</td>
+              <td>3,219,494</td>
+              <td>+2.0%</td>
+              <td>3,219,494</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Tenggara</td>
+              <td>2,836,700</td>
+              <td>2,824,589</td>
+              <td>-0.4%</td>
+              <td>2,824,589</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Utara</td>
+              <td>2,721,400</td>
+              <td>2,645,291</td>
+              <td>-2.8%</td>
+              <td>2,645,291</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Barat</td>
+              <td>5,914,300</td>
+              <td>5,820,359</td>
+              <td>-1.6%</td>
+              <td>5,820,359</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Selatan</td>
+              <td>8,928,500</td>
+              <td>9,064,690</td>
+              <td>+1.5%</td>
+              <td>9,064,690</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Utara</td>
+              <td>15,785,800</td>
+              <td>15,640,905</td>
+              <td>-0.9%</td>
+              <td>15,640,905</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td>Yogyakarta</td>
+              <td>3,781,500</td>
+              <td>3,743,365</td>
+              <td>-1.0%</td>
+              <td>3,743,365</td>
+              <td>+0.0%</td>
+            </tr>
+            <tr>
+              <td><strong>All 38</strong></td>
+              <td>284,438,600</td>
+              <td>284,973,643</td>
+              <td>+0.2%</td>
+              <td>284,182,283</td>
+              <td>-0.3%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scope">
+        <strong>Area.</strong> Not reconciled. Cause found for two groups.
+        First, the source outlines leave out most small islands: Natuna has 3
+        polygon parts in the source, and Kepulauan Riau is 19.7% short. Maluku
+        (-3.1%), Maluku Utara (-2.4%) and Sulawesi Utara (-2.3%) are also island
+        provinces, and Jakarta was short by the Thousand Islands, now drawn.
+        Second, across the six Papua provinces the total gap is only -299 km²
+        (-0.07%), while Papua Pegunungan is +1,992 and Papua Barat -1,498. So
+        land is not missing there; the province boundaries in the source and in
+        the province table differ somewhat. I cannot name the exact border from
+        this data.
+      </p>
+      <p class="scope">
+        <strong>Area, checked against Kemendagri 2025 (6 Dec 2026).</strong> The
+        Kemendagri file (cahyadsn/wilayah, wilayah_luas, regency areas that cite
+        a BIG letter of 16 Dec 2024) was read once and compared with our outline
+        areas, regency by regency (506 matched by name and type; 8 with
+        different spellings were left out). Across the 506, our outlines add up
+        to 1,847,288 km2 against 1,850,615 km2 (-0.18%). The six regencies named
+        in the area question (Aceh Singkil -1.4%, Labuhanbatu +1.4%, Padang
+        Lawas Utara +2.1%, Kepulauan Meranti -0.8%, Sarmi +0.8%, Mamberamo Raya
+        +0.9%) are all close, so none needed a fill. The real gaps are two
+        kinds. Island regencies: our outlines leave out small islands (Kepulauan
+        Anambas -49.7%, Karimun -32.9%, Batam -24.5%, Wakatobi -28.3%). Papua
+        highlands: the outlines and the 2025 regency boundaries differ
+        (Pegunungan Bintang +1,742 km2, Tolikara +1,531, Intan Jaya +1,225,
+        Yahukimo -1,454, Puncak -982 against Kemendagri). The province gaps
+        shown above equal the sums of these regency gaps, so they are not wrong
+        province assignments. Gorontalo's regencies match within about 1% (the
+        province gap there comes from the province table, not the regencies).
+        Note: Padang Lawas and Padang Lawas Utara carry the same figure
+        (3,914.413 km2) in the Kemendagri file, which looks like a copy in the
+        source; our outlines give 3,931 and 3,996. What changes if the land soft
+        cap used the Kemendagri areas instead of the outlines: 7 of 506
+        regencies move by one settlement (Tanjung Jabung Timur, Barito Utara,
+        Tolikara and Pegunungan Bintang down; Asmat, Yahukimo and Seram Bagian
+        Barat up). Nothing was switched: the game still reads the outline areas.
+        Which area the soft cap should read is Irvan's call.
+      </p>
+      <div style="overflow-x: auto">
+        <table class="nums">
+          <thead>
+            <tr>
+              <th>Province</th>
+              <th>Province table (km²)</th>
+              <th>Regency outlines</th>
+              <th>Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Aceh</td>
+              <td>56,835</td>
+              <td>56,820</td>
+              <td>-0.0%</td>
+            </tr>
+            <tr>
+              <td>Bali</td>
+              <td>5,583</td>
+              <td>5,568</td>
+              <td>-0.3%</td>
+            </tr>
+            <tr>
+              <td>Bangka Belitung</td>
+              <td>16,690</td>
+              <td>16,652</td>
+              <td>-0.2%</td>
+            </tr>
+            <tr>
+              <td>Banten</td>
+              <td>9,356</td>
+              <td>9,345</td>
+              <td>-0.1%</td>
+            </tr>
+            <tr>
+              <td>Bengkulu</td>
+              <td>20,122</td>
+              <td>20,228</td>
+              <td>+0.5%</td>
+            </tr>
+            <tr>
+              <td>Gorontalo</td>
+              <td>12,025</td>
+              <td>12,007</td>
+              <td>-0.1%</td>
+            </tr>
+            <tr>
+              <td>Jakarta</td>
+              <td>662</td>
+              <td>656</td>
+              <td>-0.8%</td>
+            </tr>
+            <tr>
+              <td>Jambi</td>
+              <td>49,023</td>
+              <td>49,244</td>
+              <td>+0.5%</td>
+            </tr>
+            <tr>
+              <td>Jawa Barat</td>
+              <td>37,053</td>
+              <td>37,149</td>
+              <td>+0.3%</td>
+            </tr>
+            <tr>
+              <td>Jawa Tengah</td>
+              <td>34,347</td>
+              <td>34,452</td>
+              <td>+0.3%</td>
+            </tr>
+            <tr>
+              <td>Jawa Timur</td>
+              <td>48,056</td>
+              <td>47,989</td>
+              <td>-0.1%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Barat</td>
+              <td>147,018</td>
+              <td>147,123</td>
+              <td>+0.1%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Selatan</td>
+              <td>37,125</td>
+              <td>37,201</td>
+              <td>+0.2%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Tengah</td>
+              <td>153,430</td>
+              <td>154,163</td>
+              <td>+0.5%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Timur</td>
+              <td>126,952</td>
+              <td>126,537</td>
+              <td>-0.3%</td>
+            </tr>
+            <tr>
+              <td>Kalimantan Utara</td>
+              <td>69,901</td>
+              <td>70,017</td>
+              <td>+0.2%</td>
+            </tr>
+            <tr>
+              <td>Kepulauan Riau</td>
+              <td>8,170</td>
+              <td>6,564</td>
+              <td>-19.7%</td>
+            </tr>
+            <tr>
+              <td>Lampung</td>
+              <td>33,571</td>
+              <td>33,470</td>
+              <td>-0.3%</td>
+            </tr>
+            <tr>
+              <td>Maluku</td>
+              <td>46,134</td>
+              <td>44,685</td>
+              <td>-3.1%</td>
+            </tr>
+            <tr>
+              <td>Maluku Utara</td>
+              <td>31,466</td>
+              <td>30,721</td>
+              <td>-2.4%</td>
+            </tr>
+            <tr>
+              <td>Nusa Tenggara Barat</td>
+              <td>19,632</td>
+              <td>19,584</td>
+              <td>-0.2%</td>
+            </tr>
+            <tr>
+              <td>Nusa Tenggara Timur</td>
+              <td>46,378</td>
+              <td>46,165</td>
+              <td>-0.5%</td>
+            </tr>
+            <tr>
+              <td>Papua</td>
+              <td>81,383</td>
+              <td>81,191</td>
+              <td>-0.2%</td>
+            </tr>
+            <tr>
+              <td>Papua Barat</td>
+              <td>60,309</td>
+              <td>58,811</td>
+              <td>-2.5%</td>
+            </tr>
+            <tr>
+              <td>Papua Barat Daya</td>
+              <td>39,103</td>
+              <td>38,700</td>
+              <td>-1.0%</td>
+            </tr>
+            <tr>
+              <td>Papua Pegunungan</td>
+              <td>52,509</td>
+              <td>54,501</td>
+              <td>+3.8%</td>
+            </tr>
+            <tr>
+              <td>Papua Selatan</td>
+              <td>117,859</td>
+              <td>117,424</td>
+              <td>-0.4%</td>
+            </tr>
+            <tr>
+              <td>Papua Tengah</td>
+              <td>61,080</td>
+              <td>61,316</td>
+              <td>+0.4%</td>
+            </tr>
+            <tr>
+              <td>Riau</td>
+              <td>89,901</td>
+              <td>90,060</td>
+              <td>+0.2%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Barat</td>
+              <td>16,591</td>
+              <td>16,635</td>
+              <td>+0.3%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Selatan</td>
+              <td>45,324</td>
+              <td>45,205</td>
+              <td>-0.3%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Tengah</td>
+              <td>61,497</td>
+              <td>61,421</td>
+              <td>-0.1%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Tenggara</td>
+              <td>36,139</td>
+              <td>35,831</td>
+              <td>-0.9%</td>
+            </tr>
+            <tr>
+              <td>Sulawesi Utara</td>
+              <td>14,488</td>
+              <td>14,162</td>
+              <td>-2.3%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Barat</td>
+              <td>42,108</td>
+              <td>42,356</td>
+              <td>+0.6%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Selatan</td>
+              <td>86,772</td>
+              <td>87,108</td>
+              <td>+0.4%</td>
+            </tr>
+            <tr>
+              <td>Sumatera Utara</td>
+              <td>72,438</td>
+              <td>72,527</td>
+              <td>+0.1%</td>
+            </tr>
+            <tr>
+              <td>Yogyakarta</td>
+              <td>3,170</td>
+              <td>3,204</td>
+              <td>+1.1%</td>
+            </tr>
+            <tr>
+              <td><strong>All 38</strong></td>
+              <td>1,890,200</td>
+              <td>1,886,650</td>
+              <td>-0.2%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scope">
+        <strong>Outlines added, and area against a second source.</strong> 7 of
+        the 11 regencies without an outline now have one from geoBoundaries
+        (Indonesia, level 2, boundary year 2020, data from BPS, WFP and OCHA;
+        licence CC BY 3.0 IGO): Sibolga, Tebing Tinggi, Padang Panjang,
+        Bukittinggi, Kepulauan Seribu, Magelang and Mojokerto.
+      </p>
+      <ul>
+        <li>
+          The other 4 were never regencies (corrected 4 Dec): they are tiny
+          shapes with no geometry in the source file, a Pohuwato fragment of
+          0.02 km2, a fragment shared by Sumbawa and Sumbawa Barat, one shared
+          by Minahasa Selatan and Bolaang Mongondow Timur, and one unnamed Jawa
+          Timur piece.
+        </li>
+        <li>Pohuwato, Sumbawa and Minahasa Selatan themselves are drawn.</li>
+        <li>
+          A cross-check against the BIG 2026 regency file confirmed all 514
+          regency codes exist there too; nothing from it is used.
+        </li>
+        <li>
+          The Kemendagri file (MIT, cahyadsn/wilayah) also gives an area (luas)
+          per regency.
+        </li>
+        <li>
+          Summed by province it matches the province table within 0.5% in 31 of
+          37 provinces, Kepulauan Riau included.
+        </li>
+        <li>
+          So the Kepulauan Riau gap above comes from the source outlines (Natuna
+          and other islands cut short), not from the province table.
+        </li>
+        <li>
+          Against the drawn outlines, the median regency differs from its
+          Kemendagri luas by 1.0%; 91 of 501 differ by more than 5% and 21 by
+          more than 20%, mostly island regencies and cities whose outlines stop
+          at the coast.
+        </li>
+        <li>
+          The 6 provinces that do not match are explained by 6 regencies with no
+          luas in that file (Aceh Singkil, Labuhanbatu, Padang Lawas Utara,
+          Kepulauan Meranti, Sarmi, Mamberamo Raya) and by Papua and Gorontalo
+          regencies listed under different provinces; I did not resolve those
+          two (unverified).
+        </li>
+        <li>
+          The luas values are display data only and nothing here feeds the game.
+        </li>
+        <li>
+          The two population bases still differ (the Kemendagri count against
+          the BPS estimate), and the table notes above stay.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Two BPS editions.</strong> The regency money comes from "Produk
+        Domestik Regional Bruto Kabupaten/Kota di Indonesia 2020-2024" (released
+        10 Jun 2025) and the newer 2021-2025 edition (released 10 Jun 2026),
+        both at current prices. The 2024 figure was revised between them for 81
+        of 507 regencies (more than 0.1%). The map uses the newer edition's 2025
+        figure for every regency; the older edition only fills a gap. The
+        largest revisions to 2024:
+      </p>
+      <div style="overflow-x: auto">
+        <table class="nums">
+          <thead>
+            <tr>
+              <th>Regency</th>
+              <th>Province</th>
+              <th>2024 in old edition</th>
+              <th>2024 in new edition</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Halmahera Selatan</td>
+              <td>Maluku Utara</td>
+              <td>21,048</td>
+              <td>22,028</td>
+              <td>+4.7%</td>
+            </tr>
+            <tr>
+              <td>Tebo</td>
+              <td>Jambi</td>
+              <td>23,909</td>
+              <td>22,794</td>
+              <td>-4.7%</td>
+            </tr>
+            <tr>
+              <td>Tanjung Jabung Timur</td>
+              <td>Jambi</td>
+              <td>27,296</td>
+              <td>28,101</td>
+              <td>+2.9%</td>
+            </tr>
+            <tr>
+              <td>Sabu Raijua</td>
+              <td>Nusa Tenggara Timur</td>
+              <td>1,733</td>
+              <td>1,772</td>
+              <td>+2.3%</td>
+            </tr>
+            <tr>
+              <td>Kupang</td>
+              <td>Nusa Tenggara Timur</td>
+              <td>9,868</td>
+              <td>10,075</td>
+              <td>+2.1%</td>
+            </tr>
+            <tr>
+              <td>Halmahera Tengah</td>
+              <td>Maluku Utara</td>
+              <td>32,302</td>
+              <td>32,880</td>
+              <td>+1.8%</td>
+            </tr>
+            <tr>
+              <td>Lembata</td>
+              <td>Nusa Tenggara Timur</td>
+              <td>2,255</td>
+              <td>2,290</td>
+              <td>+1.6%</td>
+            </tr>
+            <tr>
+              <td>Sawahlunto</td>
+              <td>Sumatera Barat</td>
+              <td>5,058</td>
+              <td>5,138</td>
+              <td>+1.6%</td>
+            </tr>
+            <tr>
+              <td>Tana Tidung</td>
+              <td>Kalimantan Utara</td>
+              <td>9,297</td>
+              <td>9,439</td>
+              <td>+1.5%</td>
+            </tr>
+            <tr>
+              <td>Boven Digoel</td>
+              <td>Papua Selatan</td>
+              <td>5,867</td>
+              <td>5,785</td>
+              <td>-1.4%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="data-overlap">
+        Overlapping data: regency and province<button
+          class="permalink"
+          type="button"
+          data-section="data-overlap"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="scope">
+        <strong>Method note.</strong> Some quantities exist at both levels. We
+        do not mix or reconcile them. Each feature uses whichever level is
+        convenient for it, and never blends the two: the rules that look at a
+        regency read the regency data, the province views and the province yield
+        scores read the province data. The comparison below is for information,
+        from the reconcile checks above.
+      </p>
+      <div style="overflow-x: auto">
+        <table style="border-collapse: collapse; width: 100%; min-width: 900px">
+          <thead>
+            <tr>
+              <th
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  text-align: left;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                "
+              >
+                Data
+              </th>
+              <th
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  text-align: left;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                "
+              >
+                Source
+              </th>
+              <th
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  text-align: left;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                "
+              >
+                Level
+              </th>
+              <th
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  text-align: left;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                "
+              >
+                Gap between levels
+              </th>
+              <th
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  text-align: left;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                "
+              >
+                Which one the game reads
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Population
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province: BPS mid-2025 estimate. Regency: Kemendagri 2025
+                administrative count.
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province and regency (514)
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province BPS vs Kemendagri: -8.3% (Papua Tengah) to +4.2%, +0.2%
+                over all 38. Regency rows add up to the Kemendagri province
+                total exactly.
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Rules read regency (start size by population band). The province
+                map view shows BPS.
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Money (PDRB)
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                BPS PDRB at current prices; province 2025, regency 2025 from the
+                2021-2025 edition, 2020-2024 edition fills gaps.
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province and regency
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Regency sums match BPS's own sum of regencies within 0.05% in 33
+                of 38 provinces. BPS's own gap to the province figure is real
+                (Aceh -1.2%).
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Rules read regency (money rank, x0.7 to x1.3). The province map
+                view shows province PDRB.
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Area
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province: Wikipedia table citing BPS. Regency: polygon area from
+                BIG outlines.
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province and regency
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Not reconciled: Kepulauan Riau -19.7% (small islands missing),
+                Maluku -3.1%, Maluku Utara -2.4%, Sulawesi Utara -2.3%; Papua
+                Pegunungan +1,992 km2 and Papua Barat -1,498 km2 (Papua total
+                -0.07%).
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Now the land soft cap reads the Kemendagri 2025 area (outline
+                area is the fallback); density reads the outline area. The 7
+                regencies that moved by one settlement are listed in the
+                paragraph on the Padang Lawas duplicate. Sweep test for the cap
+                change: 243 seeded runs (nine policies, all realms) are
+                identical before and after, and the 21 unit tests pass; per hex
+                only the allowance digit changed, on 187 hexes in those 7
+                regencies (3 up, 4 down by one).
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Density
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Worked out from population and area at each level.
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province and regency
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Carries both gaps above.
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Rules read regency density band (dense regencies: +5% food,
+                wider sight). The province map view shows province density.
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Crops, jobs, colleges
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Crops: Ministry of Agriculture 2023, seven crops. Jobs: BPS via
+                Databoks 2024, top 10 provinces. Colleges: BPS via Databoks
+                2024.
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Province only
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                No regency version loaded, so nothing to compare. Jobs missing
+                for 28 provinces (median of the 10); colleges missing for Papua
+                Selatan (median).
+              </td>
+              <td
+                style="
+                  border: 1px solid #cbd8d1;
+                  padding: 6px 8px;
+                  vertical-align: top;
+                  font-size: 0.85rem;
+                  white-space: normal;
+                  min-width: 170px;
+                "
+              >
+                Rules read the province score (food, production, science).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="regency-rules">
+        Regency data in the rules<button
+          class="permalink"
+          type="button"
+          data-section="regency-rules"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="scope">
+        His six picks of 6 Dec 2026 (<a
+          href="https://vanipy.com/bendang/notes/regency-province-data/#m-data-review"
+          >review page</a
+        >), each a <strong>design setting</strong>, not a documented figure. The
+        regency a settlement sits in comes from its hex center (4,357 of 4,505
+        hexes lie inside a regency; the others get neutral values). Data: BPS
+        population and money, regency areas from the outlines (see "Regency
+        totals" above). No realm has its own rate, and realm population is still
+        not scaled.
+      </p>
+      <ul id="regency-rule-list">
+        <li>
+          <strong>1. Dense regencies, food:</strong> a settlement whose regency
+          is in the top third by people per km² grows 5% more food. Value: 0.05
+          (<code>DENSE_FOOD</code>).
+        </li>
+        <li>
+          <strong>2. Settlement start size:</strong> a new settlement in a
+          regency in the top third by population starts with 2 people-units
+          instead of 1. Value: 2 (<code>START_POP_BIG</code>).
+        </li>
+        <li>
+          Gestures replace the 2D/2.5D/3D buttons (his picks of 6 Dec 2026).
+          Rule 2: settlements start at size 2 in the top-third population
+          regencies, else 1 (superseded: x0.8/x1.0/x1.25 with exact fractions).
+        </li>
+        <li>
+          <strong>Money by regency:</strong> a settlement's money is its base
+          times 0.7 to 1.3, by the regency's money rank among Indonesian
+          regencies (BPS money data; seven ranks, mean about 1.0). Used in every
+          era. Before 1950 the scale is an <strong>estimate</strong> (no regency
+          money figures exist), after 1950 it is the same shape applied to
+          modern ranks. Design setting, not a documented figure. 81-run check:
+          78 of 81 runs still reach 2100 as before; average treasury in 1602 is
+          about 16% higher and in 1950 higher too, because the early settlements
+          sit in money-rich regencies (the mean of 1.0 holds across all
+          regencies, not across where realms start). Irvan kept this 0.7 to 1.3
+          range as built on 6 Dec 2026, with no recentring.
+        </li>
+        <li id="province-yields">
+          <strong>Province yields from BPS data, design settings:</strong> each
+          province gets a score from 0 to 1 by square root against the top
+          province, and a settlement uses its province's score.
+          <em>Food:</em> 2023 tonnage of seven crops (Ministry of Agriculture,
+          Statistik Pertanian 2024), every era, settlement food x(1 + 0.2 x
+          (score minus the average)), so about 0.9 to 1.1 with a mean of 1.0.
+          <em>Production:</em> 2024 manufacturing jobs (BPS via Databoks, medium
+          and large firms), modern and fictional eras only, same size. Databoks
+          lists only the top 10 provinces, so the other 28 provinces get the
+          median of those 10 and are marked as estimates here.
+          <em>Science:</em> 2024 number of colleges (BPS via Databoks), modern
+          and fictional eras: a settlement adds 0.05 tech per turn at the top
+          score, scaled down by its province score; tech stays capped at 100.
+          Figures are not live reads; no BPS table is re-read in the game or on
+          a schedule. Not changed: no per-realm rates, no population scaling.
+        </li>
+        <li>
+          <strong>Land soft cap:</strong> a regency holds 1 settlement plus 1
+          per 5,000 km² of its area (regency area from the outlines, up to 10).
+          When a regency is at its limit, an expedition toward another site in
+          it shows as not available with the reason "this regency's land is
+          full". It only closes new expeditions; settlements already there stay,
+          and the automatic late settlements are not capped. Design setting.
+          81-run check: 78 of 81 still reach 2100, 6 runs differ.
+        </li>
+        <li>
+          <strong>Density and fog:</strong> a new settlement in a dense regency
+          (top third of people per km², from the BPS data) shows one extra ring
+          of Seen hexes around it (the tech rings already in the game, 5.1 hexes
+          wide). Nothing else changes: no rule reads it, so the 81-run sim is
+          identical (78 of 81 reach 2100). Design setting.
+        </li>
+        <li>
+          <strong>Realm summary note:</strong> the realm summary ends with one
+          line, for example "Regency data: 1 of 3 dense (+5% food, wider sight),
+          2 money-rich", with a link to this section. The per-settlement money
+          shown in the summary now includes the regency money ratio. With this,
+          all six of his picks of 6 Dec 2026 are in.
+        </li>
+        <li>
+          <strong
+            >Settlement size, final form (replaces the earlier size 2 / size 1
+            split):</strong
+          >
+          a new settlement starts at 0.8, 1.0 or 1.25 of one people-unit by its
+          regency's population band (bottom, middle, top third). The exact
+          fraction is stored in the rules; the screen shows the number rounded
+          up to a whole unit (a settlement at 1.25 shows as 2 units, the realm
+          total is rounded up once). Realm-level population is still not scaled.
+          81-run check: 79 of 81 reach 2100 (was 78), 1602 treasury +3%, 1950
+          treasury +3%.
+        </li>
+        <li>
+          <strong>Footer buttons:</strong> the Fog button is gone and fog of war
+          is always on; the Tilt glyph button is gone and the glyph stays hidden
+          (the tilt gestures stay). Sound now starts off (a saved choice still
+          wins). A page cannot read a real sound permission, so a short note by
+          the Sound button says so instead of guessing. Navigation tips for the
+          map sit at the bottom of the game page.
+        </li>
+        <li>
+          <strong>Globe morph:</strong> zooming across the globe seam is now
+          animated: every coastline point and hex glides between its place on
+          the sphere and its place on the flat map, with the grid fading out and
+          the sea filling the frame, in both directions. Display only. Also kept
+          by his decision of 6 Dec 2026: the money lift of rule 3 (about +16%
+          early treasury) stays as it is.
+        </li>
+        <li>
+          <strong>Rounding display (settled):</strong> each settlement row shows
+          its exact population rounded up to a whole unit, and the realm total
+          is rounded up once from the exact sum, so the rows can add to a little
+          less or more than the total. Kept as is by his decision.
+        </li>
+        <li>
+          <strong>Morph test page:</strong>
+          <a href="https://vanipy.com/bendang/morph-test.html"
+            >morph-test.html</a
+          >
+          plays a throwaway game into the fictional era and adds a big Morph
+          button, a normal/slow speed switch and a frame-time readout, so the
+          globe/flat morph can be judged on a phone. It never saves, and its
+          Save, Load and End game buttons are hidden, so a real saved game is
+          not touched.
+        </li>
+        <li>
+          <strong>Whole world outline:</strong> the globe, the 2D world and the
+          2.5D/3D world now draw all of
+          <a
+            href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/"
+            >Natural Earth 110m land</a
+          >
+          (public domain, one-time download approved by him, 6 Dec 2026) instead
+          of only longitude -20 to 180 and latitude 60 to -45. Points near
+          Indonesia keep one decimal; far away they are whole board units. The
+          outline data went from about 29 KB to about 66 KB. The small
+          expedition map keeps its own cut. 2D world view now frames the whole
+          world.
+        </li>
+        <li>
+          Morph (6 Dec 2026): a design setting. Globe and flat map share one
+          palette; after the morph the flat map lands untilted, a ring pulses on
+          Indonesia for about 2.6 seconds, and touch gestures come back 0.4
+          seconds before it ends.
+        </li>
+        <li>
+          Map framing (6 Dec 2026): a design setting. The whole world is framed
+          with Indonesia (115 E) in the middle; the west of the map is repeated
+          at the east edge so nothing is cut. Settlement circles are drawn at a
+          fixed size on the map, with a small on-screen floor on the whole-world
+          view.
+        </li>
+        <li>
+          Circle size (6 Dec 2026): a design setting. Circles keep one size on
+          the map; on the whole-world view they shrink to small dots, with a
+          floor of about 1.4 screen pixels of radius.
+        </li>
+        <li>
+          No-overlap circles (6 Dec 2026): a design setting. The cap is 0.45 of
+          the nearest-neighbour gap, so on the whole-world view the dots are
+          very small; tapping them is not needed because map taps only duplicate
+          the option buttons.
+        </li>
+        <li>
+          Labels (6 Dec 2026): a design setting. A label shrinks in steps of 10
+          percent from 11 px down to 6 px, and is hidden if it still touches
+          another label at 6 px.
+        </li>
+        <li>
+          The flat map lands on the longitude the globe was viewing; panning is
+          free across the repeated world.
+        </li>
+        <li>
+          Deep zoom on the world view blends into an azimuthal projection
+          centred on the frame (2x to 4x).
+        </li>
+        <li>
+          The globe-to-flat morph unrolls through the azimuthal-equidistant
+          disc, then flattens; the globe view follows the 2.5D and 3D tilts.
+        </li>
+        <li>
+          East Africa added: Malindi with the Ming treasure fleets (1417-1419);
+          documented voyages now gated by their documented years.
+        </li>
+        <li>
+          Why east is empty: wind against, the Pacific already settled in
+          prehistory, markets west and north.
+        </li>
+        <li>
+          Details restructured: short leads and bullet lists, every fact and
+          source intact.
+        </li>
+        <li>
+          Monsoon sailing section on Details; wind factor on every voyage option
+          and documented voyage, shown on the card.
+        </li>
+        <li>
+          Earlier notes always visible; page split into subsections for
+          scanning.
+        </li>
+        <li>
+          Hypothesized east voyage for Ternate &amp; Tidore: the open Pacific,
+          labelled like Madagascar.
+        </li>
+        <li>
+          Status notes filed under top-level theme categories, newest first
+          within each.
+        </li>
+        <li>
+          Big sections split into subsections: Economy (budget, gates,
+          estimates, wealth), Cards (realm lines, costs, scheduling, Papua and
+          the modern record, dated realm cards), Map and views (globe and morph,
+          whole world, labels, board views, regency views).
+        </li>
+        <li>East voyage extended to Gowa and Raja Ampat.</li>
+        <li>
+          Every playable realm sails every direction it can reach; the modern
+          era gains four documented diplomatic missions east (1986, 2002, 2015,
+          2019); the monsoon rules sail only.
+        </li>
+      </ul>
+      <h2 id="regency-outlines">
+        Regency outlines and areas<button
+          class="permalink"
+          type="button"
+          data-section="regency-outlines"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          Outlines for 7 regencies (Sibolga, Tebing Tinggi, Padang Panjang,
+          Bukittinggi, Kepulauan Seribu, Magelang, Mojokerto):
+          <a href="https://www.geoboundaries.org/">geoBoundaries</a> gbOpen
+          Indonesia level 2 (boundary year 2020; data from BPS, WFP and OCHA),
+          licence CC BY 3.0 IGO, simplified for the map.
+        </li>
+        <li>
+          Regency area (luas): Kemendagri via the MIT-licensed cahyadsn/wilayah
+          file, used only for the comparison.
+        </li>
+      </ul>
+
+      <h2 id="m-regency-level">
+        The regency level<button
+          class="permalink"
+          type="button"
+          data-section="m-regency-level"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="regency-level-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="regency-level-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built.</b> The regency level is in the rules: a settlement takes
+          the regency its hex sits in, and regency data change start size, food,
+          money, sight and the land soft cap (1 settlement plus 1 per 5,000 km2,
+          at most 10). Now the cap reads Kemendagri areas (7 of 506 regencies
+          moved by one settlement). See
+          <a href="https://vanipy.com/bendang/details/#regency-rules"
+            >Details, Regency and province data</a
+          >.
+        </p>
+      </div>
+      <h3 id="what-is-in-the-game-now-v0-9-282">
+        What is in the game now<button
+          class="permalink"
+          type="button"
+          data-section="what-is-in-the-game-now-v0-9-282"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>
+            Province boundaries come from the GeoJson-Indonesia-38-Provinsi
+            dataset (MIT, original source Badan Informasi Geospasial), credited
+            in the README.
+          </li>
+          <li>
+            Province statistics (population, area, density, PDRB) feed the map
+            lenses and the gold yield; the new crop, college and manufacturing
+            data is also province-level.
+          </li>
+          <li>
+            Hexes carry terrain only; a hex knows its province, not its regency.
+          </li>
+        </ul>
+      </div>
+      <h3 id="what-a-regency-level-could-add">
+        What a regency level could add<button
+          class="permalink"
+          type="button"
+          data-section="what-a-regency-level-could-add"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>(a) A finer lens layer.</b> Regency boundaries on the map, with
+          regency-level population and PDRB lenses where province lenses sit
+          today. Java especially gains: province lenses flatten Jakarta against
+          West Java's farmland, and a regency lens shows the real texture. No
+          gameplay change.
+        </p>
+        <p>
+          <b>(b) A finer data key.</b> Each hex learns its regency (centroid
+          lookup at build time). Modern yields can then read regency figures
+          instead of province averages where BPS publishes them, and the Details
+          tables can name the regency a settlement sits in.
+        </p>
+        <p>
+          <b>(c) A gameplay level.</b> Settlements, claims and yields all keyed
+          to regencies. This is the full version and it changes balance
+          everywhere; it belongs with the full game layer, not on its own.
+        </p>
+      </div>
+      <div class="note">
+        <b>Cost warning.</b> About 514 polygons is roughly 13 times the province
+        count. Raw boundary data runs to several megabytes (estimate);
+        simplified for the phone it must stay near the size of the current
+        province file or the page slows down. Simplification also eats small
+        islands, so the rule would be: simplify hard, keep the province layer as
+        the fallback, and never let a regency line change what the hex map says.
+      </div>
+      <h3 id="sources">
+        Sources<button
+          class="permalink"
+          type="button"
+          data-section="sources"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>
+            <b>Boundaries:</b> Badan Informasi Geospasial publishes the official
+            regency boundaries; several repackaged GeoJSON sets exist (the same
+            style as the 38-province set already used). The exact set and
+            license need verifying before use; a one-time download with your OK,
+            same pattern as before.
+          </li>
+          <li>
+            <b>Statistics:</b> BPS publishes regency-level population and PDRB.
+            Per your rule there are no routine BPS reads; one approved read, or
+            the figures stay province-level and the regency level is
+            boundaries-only.
+          </li>
+          <li>
+            <b>History:</b> regency boundaries are modern; they mean nothing for
+            Srivijaya. The regency layer would be a modern lens, like the
+            province statistics, labeled with its year.
+          </li>
+        </ul>
+      </div>
+      <h3 id="your-picks">
+        Your picks<button
+          class="permalink"
+          type="button"
+          data-section="your-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          1. Scope: <b>(a)</b> lens layer only (my suggestion: real gain,
+          contained cost), <b>(b)</b> lenses plus the hex-to-regency data key,
+          <b>(c)</b> the full gameplay level, folded into the full game layer
+          instead.
+        </p>
+        <p>
+          2. Statistics: province-level figures kept, or one approved BPS read
+          for regency population and PDRB?
+        </p>
+        <p>
+          3. The simplification budget: hard simplification with the province
+          layer as fallback, as drafted?
+        </p>
+      </div>
+      <h3 id="what-it-would-cost-to-build">
+        What it would cost to build<button
+          class="permalink"
+          type="button"
+          data-section="what-it-would-cost-to-build"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Medium for (a): verify and download a boundary set, simplify it, add the
+        regency paths and one or two lenses, Details text, visual checks on the
+        phone. Add medium for (b): the hex-to-regency key at build time and the
+        data reads. Option (c) is large and belongs to the full game layer.
+      </p>
+      <h2 id="m-all-38-provinces">
+        All 38 provinces<button
+          class="permalink"
+          type="button"
+          data-section="m-all-38-provinces"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="all-provinces">
+        All 38 provinces<button
+          class="permalink"
+          type="button"
+          data-section="all-provinces"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Sorted by the mid-2025 population estimate. The same numbers the map
+        colors; the last row totals the country.
+      </p>
+      <div id="provtable">
+        <p class="tsplit">The numbers</p>
+        <div class="ptable" id="ptnums"></div>
+        <p class="tsplit">Names and places</p>
+        <div class="ptable" id="ptnames"></div>
+        <script>
+          const TABLE = [
+            {
+              id: "Jawa Barat",
+              en: "West Java",
+              capital: "Bandung",
+              region: "Java",
+              area: 37053.33,
+              pop: 50759000,
+              density: 1370.0,
+              gold: 3038668,
+            },
+            {
+              id: "Jawa Timur",
+              en: "East Java",
+              capital: "Surabaya",
+              region: "Java",
+              area: 48055.88,
+              pop: 42089300,
+              density: 876.0,
+              gold: 3403167,
+            },
+            {
+              id: "Jawa Tengah",
+              en: "Central Java",
+              capital: "Semarang",
+              region: "Java",
+              area: 34347.43,
+              pop: 38233900,
+              density: 1113.0,
+              gold: 1943188,
+            },
+            {
+              id: "Sumatera Utara",
+              en: "North Sumatra",
+              capital: "Medan",
+              region: "Sumatra",
+              area: 72437.76,
+              pop: 15785800,
+              density: 218.0,
+              gold: 1236194,
+            },
+            {
+              id: "Banten",
+              en: "Banten",
+              capital: "Serang",
+              region: "Java",
+              area: 9355.88,
+              pop: 12537400,
+              density: 1341.0,
+              gold: 936204,
+            },
+            {
+              id: "Jakarta",
+              en: "Jakarta",
+              capital: "Central Jakarta (de facto)",
+              region: "Java",
+              area: 661.53,
+              pop: 10678000,
+              density: 16155.0,
+              gold: 3926153,
+            },
+            {
+              id: "Sulawesi Selatan",
+              en: "South Sulawesi",
+              capital: "Makassar",
+              region: "Sulawesi",
+              area: 45323.98,
+              pop: 9563100,
+              density: 211.0,
+              gold: 753077,
+            },
+            {
+              id: "Lampung",
+              en: "Lampung",
+              capital: "Bandar Lampung",
+              region: "Sumatra",
+              area: 33570.76,
+              pop: 9522900,
+              density: 284.0,
+              gold: 523847,
+            },
+            {
+              id: "Sumatera Selatan",
+              en: "South Sumatra",
+              capital: "Palembang",
+              region: "Sumatra",
+              area: 86771.92,
+              pop: 8928500,
+              density: 103.0,
+              gold: 720205,
+            },
+            {
+              id: "Riau",
+              en: "Riau",
+              capital: "Pekanbaru",
+              region: "Sumatra",
+              area: 89900.78,
+              pop: 6811200,
+              density: 76.0,
+              gold: 1201384,
+            },
+            {
+              id: "Sumatera Barat",
+              en: "West Sumatra",
+              capital: "Padang",
+              region: "Sumatra",
+              area: 42107.67,
+              pop: 5914300,
+              density: 140.0,
+              gold: 352189,
+            },
+            {
+              id: "Kalimantan Barat",
+              en: "West Kalimantan",
+              capital: "Pontianak",
+              region: "Kalimantan",
+              area: 147018.06,
+              pop: 5766000,
+              density: 39.0,
+              gold: 328570,
+            },
+            {
+              id: "Nusa Tenggara Timur",
+              en: "East Nusa Tenggara",
+              capital: "Kupang",
+              region: "Lesser Sunda Islands",
+              area: 46378.11,
+              pop: 5742600,
+              density: 124.0,
+              gold: 148373,
+            },
+            {
+              id: "Nusa Tenggara Barat",
+              en: "West Nusa Tenggara",
+              capital: "Mataram",
+              region: "Lesser Sunda Islands",
+              area: 19631.99,
+              pop: 5731100,
+              density: 291.0,
+              gold: 192952,
+            },
+            {
+              id: "Aceh",
+              en: "Aceh",
+              capital: "Banda Aceh",
+              region: "Sumatra",
+              area: 56835.02,
+              pop: 5626000,
+              density: 99.0,
+              gold: 257502,
+            },
+            {
+              id: "Bali",
+              en: "Bali",
+              capital: "Denpasar",
+              region: "Lesser Sunda Islands",
+              area: 5582.83,
+              pop: 4461300,
+              density: 798.0,
+              gold: 324149,
+            },
+            {
+              id: "Kalimantan Selatan",
+              en: "South Kalimantan",
+              capital: "Banjarbaru",
+              region: "Kalimantan",
+              area: 37125.43,
+              pop: 4323300,
+              density: 116.0,
+              gold: 305127,
+            },
+            {
+              id: "Kalimantan Timur",
+              en: "East Kalimantan",
+              capital: "Samarinda",
+              region: "Kalimantan",
+              area: 126951.76,
+              pop: 4267600,
+              density: 34.0,
+              gold: 889073,
+            },
+            {
+              id: "Yogyakarta",
+              en: "Yogyakarta",
+              capital: "Yogyakarta",
+              region: "Java",
+              area: 3170.36,
+              pop: 3781500,
+              density: 1193.0,
+              gold: 208134,
+            },
+            {
+              id: "Jambi",
+              en: "Jambi",
+              capital: "Jambi",
+              region: "Sumatra",
+              area: 49023.04,
+              pop: 3768500,
+              density: 77.0,
+              gold: 349663,
+            },
+            {
+              id: "Sulawesi Tengah",
+              en: "Central Sulawesi",
+              capital: "Palu",
+              region: "Sulawesi",
+              area: 61496.98,
+              pop: 3156100,
+              density: 51.0,
+              gold: 415477,
+            },
+            {
+              id: "Kalimantan Tengah",
+              en: "Central Kalimantan",
+              capital: "Palangka Raya",
+              region: "Kalimantan",
+              area: 153430.36,
+              pop: 2845000,
+              density: 19.0,
+              gold: 241056,
+            },
+            {
+              id: "Sulawesi Tenggara",
+              en: "Southeast Sulawesi",
+              capital: "Kendari",
+              region: "Sulawesi",
+              area: 36139.3,
+              pop: 2836700,
+              density: 78.0,
+              gold: 204334,
+            },
+            {
+              id: "Sulawesi Utara",
+              en: "North Sulawesi",
+              capital: "Manado",
+              region: "Sulawesi",
+              area: 14488.43,
+              pop: 2721400,
+              density: 188.0,
+              gold: 204747,
+            },
+            {
+              id: "Kepulauan Riau",
+              en: "Riau Islands",
+              capital: "Tanjung Pinang",
+              region: "Sumatra",
+              area: 8170.38,
+              pop: 2213500,
+              density: 268.0,
+              gold: 381730,
+            },
+            {
+              id: "Bengkulu",
+              en: "Bengkulu",
+              capital: "Bengkulu",
+              region: "Sumatra",
+              area: 20122.21,
+              pop: 2138000,
+              density: 106.0,
+              gold: 111829,
+            },
+            {
+              id: "Maluku",
+              en: "Maluku",
+              capital: "Ambon",
+              region: "Maluku Islands",
+              area: 46133.83,
+              pop: 1970600,
+              density: 43.0,
+              gold: 66313,
+            },
+            {
+              id: "Bangka Belitung",
+              en: "Bangka Belitung",
+              capital: "Pangkal Pinang",
+              region: "Sumatra",
+              area: 16690.23,
+              pop: 1550800,
+              density: 93.0,
+              gold: 116812,
+            },
+            {
+              id: "Sulawesi Barat",
+              en: "West Sulawesi",
+              capital: "Mamuju",
+              region: "Sulawesi",
+              area: 16590.67,
+              pop: 1525300,
+              density: 92.0,
+              gold: 71162,
+            },
+            {
+              id: "Papua Tengah",
+              en: "Central Papua",
+              capital: "Nabire",
+              region: "Western New Guinea",
+              area: 61079.59,
+              pop: 1492300,
+              density: 24.0,
+              gold: 160519,
+            },
+            {
+              id: "Papua Pegunungan",
+              en: "Highland Papua",
+              capital: "Jayawijaya",
+              region: "Western New Guinea",
+              area: 52508.66,
+              pop: 1484900,
+              density: 29.0,
+              gold: 28378,
+            },
+            {
+              id: "Maluku Utara",
+              en: "North Maluku",
+              capital: "Sofifi",
+              region: "Maluku Islands",
+              area: 31465.98,
+              pop: 1373800,
+              density: 42.0,
+              gold: 133620,
+            },
+            {
+              id: "Gorontalo",
+              en: "Gorontalo",
+              capital: "Gorontalo",
+              region: "Sulawesi",
+              area: 12024.98,
+              pop: 1242200,
+              density: 103.0,
+              gold: 58978,
+            },
+            {
+              id: "Papua",
+              en: "Papua",
+              capital: "Jayapura",
+              region: "Western New Guinea",
+              area: 81383.32,
+              pop: 1073600,
+              density: 13.0,
+              gold: 90513,
+            },
+            {
+              id: "Kalimantan Utara",
+              en: "North Kalimantan",
+              capital: "Tanjung Selor",
+              region: "Kalimantan",
+              area: 69900.89,
+              pop: 749400,
+              density: 11.0,
+              gold: 156026,
+            },
+            {
+              id: "Papua Barat Daya",
+              en: "Southwest Papua",
+              capital: "Sorong",
+              region: "Western New Guinea",
+              area: 39103.06,
+              pop: 636400,
+              density: 16.0,
+              gold: 39220,
+            },
+            {
+              id: "Papua Barat",
+              en: "West Papua",
+              capital: "Manokwari",
+              region: "Western New Guinea",
+              area: 60308.59,
+              pop: 587600,
+              density: 10.0,
+              gold: 81808,
+            },
+            {
+              id: "Papua Selatan",
+              en: "South Papua",
+              capital: "Merauke",
+              region: "Western New Guinea",
+              area: 117858.97,
+              pop: 549700,
+              density: 5.0,
+              gold: 35688,
+            },
+          ];
+          (function buildTable() {
+            const nums =
+              TABLE.map(
+                (r) =>
+                  "<tr><td data-label='Province'>" +
+                  r.id +
+                  "</td>" +
+                  "<td data-label='Area (km²)'>" +
+                  Math.round(r.area).toLocaleString("en-US") +
+                  "</td>" +
+                  "<td data-label='Population'>" +
+                  r.pop.toLocaleString("en-US") +
+                  "</td>" +
+                  "<td data-label='Density'>" +
+                  Math.round(r.density).toLocaleString("en-US") +
+                  "</td>" +
+                  "<td data-label='PDRB 2025'>Rp " +
+                  (r.gold / 1000).toLocaleString("en-US", {
+                    maximumFractionDigits: 1,
+                  }) +
+                  " T</td></tr>",
+              ).join("") +
+              "<tr style='font-weight:600'><td>Indonesia</td><td>1,890,200</td><td>284,438,600</td><td>150</td><td>Rp 23,821.0 T</td></tr>";
+            document.getElementById("ptnums").innerHTML =
+              "<table class='nums'><thead><tr><th>Province</th><th>Area (km²)</th><th>Population</th><th>Density</th><th>PDRB 2025</th></tr></thead><tbody>" +
+              nums +
+              "</tbody></table>";
+            const names = TABLE.map(
+              (r) =>
+                "<tr><td data-label='Province'>" +
+                r.id +
+                "</td>" +
+                "<td data-label='English'>" +
+                r.en +
+                "</td>" +
+                "<td data-label='Capital'>" +
+                r.capital +
+                "</td>" +
+                "<td data-label='Region'>" +
+                r.region +
+                "</td></tr>",
+            ).join("");
+            document.getElementById("ptnames").innerHTML =
+              "<table><thead><tr><th>Province</th><th>English</th><th>Capital</th><th>Region</th></tr></thead><tbody>" +
+              names +
+              "</tbody></table>";
+          })();
+        </script>
+      </div>
+
+      <h3 id="all-38-provinces-sources">
+        Sources<button
+          class="permalink"
+          type="button"
+          data-section="all-38-provinces-sources"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          Province boundaries: Badan Informasi Geospasial
+          (geoservice.big.go.id), via the MIT-licensed
+          <a href="https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi"
+            >GeoJson-Indonesia-38-Provinsi</a
+          >
+          dataset (38 provinces), simplified for the web on 29 Nov 2026.
+        </li>
+        <li>
+          Population, land area and density:
+          <a href="https://en.wikipedia.org/wiki/Provinces_of_Indonesia"
+            >Wikipedia's Provinces of Indonesia table</a
+          >, which cites BPS mid-2025 estimates; read 29 Nov 2026.
+        </li>
+        <li>
+          Gross regional domestic product (PDRB) per province, 2025, in billion
+          Rp:
+          <a
+            href="https://en.wikipedia.org/wiki/List_of_Indonesian_provinces_by_GDP"
+            >Wikipedia's List of Indonesian provinces by GDP</a
+          >, which cites BPS; read 29 Nov 2026.
+        </li>
+      </ul>
+      <h2 id="m-data-review">
+        Details data in the game rules<button
+          class="permalink"
+          type="button"
+          data-section="m-data-review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="details-data-review-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="details-data-review-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Partly built.</b> Regency data now feed rules (see
+          <a href="https://vanipy.com/bendang/details/#regency-rules">Details</a
+          >). Map layers for population, area, density and money remain display
+          only. Realm population is not scaled, and population scaling stays
+          off.
+        </p>
+      </div>
+      <p class="scope">
+        Its "what the rules use today" section describes the game before the
+        regency rules.
+      </p>
+      <h3 id="details-data-review-now-2">
+        What the rules use today (from the code)<button
+          class="permalink"
+          type="button"
+          data-section="details-data-review-now-2"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          Terrain sets hex yields. The data lenses for population, area, density
+          and money are display only (map mode). Realm population is not scaled
+          to real figures. Nothing from the regency level feeds a rule.
+        </p>
+      </div>
+      <h3>1. Hex yields from land cover</h3>
+      <div class="card">
+        <p>
+          Today a hex yield comes from its terrain class (the Terrain lens: ESA
+          WorldCover classes). The rules already use that. The question is
+          whether the regency population lens (BPS 2020 census, 514 regencies)
+          should also set how much a hex around a town gives.
+        </p>
+      </div>
+      <h3>2. Settlement size from regency population</h3>
+      <div class="card">
+        <p>
+          A settlement could start with a size set by the population of the
+          regency it sits in, scaled down. Population scaling of the realm stays
+          OFF, so this only sets a settlement's label and starting yield, not
+          the realm's real-scale population.
+        </p>
+      </div>
+      <h3>3. Money from regency money</h3>
+      <div class="card">
+        <p>
+          The Regency money lens (regency economic output) could set a
+          settlement's money yield, instead of one flat design number. It is a
+          display of today's output, so an early-age settlement would need a
+          scaled-down or era-adjusted figure, labeled as an estimate.
+        </p>
+      </div>
+      <h3>4. Land area for founding and expansion</h3>
+      <div class="card">
+        <p>
+          The land-area lens (Kemendagri figures; six provinces have a known
+          mismatch, labeled unverified) could cap how many settlements a realm
+          can hold or how far it can expand.
+        </p>
+      </div>
+      <h3>5. Density and the fog of war</h3>
+      <div class="card">
+        <p>
+          Density could decide how fast fog lifts around a settlement (dense
+          regencies are better known).
+        </p>
+      </div>
+      <h3>6. How a data-based rule is announced</h3>
+      <div class="card">
+        <p>
+          Rule: every change to a number is labeled a design setting on Details
+          with the date, and no card exposes the mechanism.
+        </p>
+      </div>
+      <h3 id="irvan-picks">
+        Irvan's picks for this page<button
+          class="permalink"
+          type="button"
+          data-section="irvan-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <strong>Wrap-up answers</strong> (5 Dec 17:45), Details data: the Kaji
+          page on using Details data in the game rules stays in scope.
+          <strong>Still waiting on him:</strong> the Kaji page on using Details
+          data in the game rules (not yet written; the page is this one, and it
+          is partly built).
+        </p>
+      </div>
+
+      <h2 id="corrections">
+        Corrections and rule sizes<button
+          class="permalink"
+          type="button"
+          data-section="corrections"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <div class="card">
+        <p><b>C. The regency check was reported with the wrong number.</b></p>
+        <p>
+          You were told "within about 0.2%". The Details page says our regency
+          sums equal BPS's sum of regencies to within 0.05% in 33 of 38
+          provinces. The five exceptions are Sumatera Barat, Sumatera Utara,
+          Jawa Tengah, Jawa Timur and Jakarta. The leftover there is two merged
+          entries and Pohuwato. The check itself is solid.
+        </p>
+      </div>
+      <div class="card">
+        <p><b>G. The "4 blank regencies" were never regencies.</b></p>
+        <p>
+          On Dec 4 at 19:25 you were told four regencies were blank (Pohuwato,
+          merged Sumbawa and Minahasa Selatan, one unnamed Jawa Timur) and might
+          need a third boundary source. The same evening (commit a0f6c5f, 21:52)
+          this was corrected on Details: the four were tiny border fragments
+          with no geometry, not regencies. Pohuwato, Sumbawa and Minahasa
+          Selatan themselves are drawn, and all 514 regencies have an outline.
+          No third source is needed. I could not find that this correction was
+          sent to you in chat, so it may be new to you.
+        </p>
+      </div>
+      <div class="card">
+        <p>
+          <b>F. The rule sizes were never confirmed when I first said so.</b>
+        </p>
+        <p>
+          Your Dec 6 4:29 picks approved the six regency rules. The sizes (5%
+          food bonus, start-size bands x0.8 / x1.0 / x1.25, the land-area soft
+          cap) were my defaults. You have now answered: kept (Dec 6, 20:57, with
+          the money lift of x0.7 to x1.3 and no recentring).
+        </p>
+      </div>
+      <h3>2. Rule sizes</h3>
+      <div class="card">
+        <p>
+          <b>Answered.</b> You kept the rule sizes on Dec 6 at 20:57: 5% food
+          bonus for dense regencies, start-size bands x0.8 / x1.0 / x1.25, the
+          land-area soft cap, and the money lift of x0.7 to x1.3. Nothing to
+          decide. Change it here only if you want to.
+        </p>
+      </div>
+      <h3>Six-province area mismatch, answered</h3>
+      <div class="card">
+        <p>
+          <b>Answered 6 Dec 2026, 21:33:</b> "a) Chase it: resolve the province
+          assignments and fill the six areas".
+          <b>Done in v1.3.48 (Details only, no data or rule change):</b> the
+          Kemendagri area comparison is written up under Regency totals against
+          the provinces. The six named regencies are within 2.1%. The gaps are
+          small islands and Papua highland boundaries, so no fix was needed. The
+          land soft cap reads the Kemendagri areas (approved; 7 of 506 regencies
+          move by one settlement). Nothing is open.
+        </p>
+      </div>
+      <p style="max-width: 70ch; margin: 20px 0">
+        Built with AI assistance. Not everything by Irvan.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

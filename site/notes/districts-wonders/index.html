@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Districts and wonders: prices and effects</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <h1>Districts and wonders: prices and effects</h1>
+      <p>
+        Irvan decided the design on 7 Dec 2026: districts are lasting boons, two
+        of them, and wonders are cards. This page proposes the prices and
+        effects. Nothing is built. Every price is a number I chose, so each one
+        is an option for you to pick or change.
+      </p>
+      <h2 id="decision">
+        Decision, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="decision"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Irvan's review, in his words: "Industrial estate: I3 / Campus: K1 /
+        Wonders: W3 / Wonder limit: L1 / Notes: None / Scope: decision only;
+        live behaviour unchanged until this comes back". In plain words:
+        Industrial estate costs 300 production and 10 money and gives +2
+        production every turn. Campus gives +1 tech every 12 turns while it
+        stands and costs 300 production. Wonders are priced in production plus
+        10 money and give +2 on the matching stock. Any number of wonders.
+        Irvan's answers to my three open points, 8 Dec 2026, 07:08: each
+        district is bought once per settlement (not per realm); the wonder
+        production price is 600; the tech wonder boon is every turn. Nothing is
+        built yet. First the second walk below must be confirmed with Irvan.
+      </p>
+      <h2 id="facts">
+        What I measured<button
+          class="permalink"
+          type="button"
+          data-section="facts"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        In 72 seeded games, the middle game holds about 1,700 production at 1950
+        (the lower quarter 828, the upper quarter 2,448) and about 1,860 at
+        2023. Money is the scarce stock: the middle game holds 88 at 1950 and 12
+        at 2023 today. Tech is already near the top: the middle game is at 70 in
+        1950 and 99 in 2023. Source: the 72-game walk with tools/walk.js, run
+        from /tmp, not committed.
+      </p>
+      <p>
+        So production is the natural price for a district. Money would make it a
+        rare buy. And Campus cannot add much tech in the modern era, because
+        tech is near the top already. It only matters if the fictional era, 2024
+        to 2100, lets tech go on.
+      </p>
+      <p class="muted">
+        Not measured: how tech behaves inside the fictional era. I have not
+        checked it, so the Campus options below are a design choice, not a
+        measured need.
+      </p>
+      <h2 id="industrial">
+        1. Industrial estate: price and effect<button
+          class="permalink"
+          type="button"
+          data-section="industrial"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="industrial" value="I1" />I1. 300
+          production, +2 production every turn</label
+        >
+        <p>
+          The same size as Terraced fields (+2 food). Costs about a sixth of the
+          middle game stock at 1950.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="industrial" value="I2" />I2. 600
+          production, +3 production every turn</label
+        >
+        <p>A bigger boon at a higher price. Pays back in 200 turns at +3.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="industrial" value="I3" />I3. 300 production
+          and 10 money, +2 production every turn</label
+        >
+        <p>
+          Same as I1, with a small money cost. Money is scarce, so it is a real
+          choice.
+        </p>
+      </section>
+      <h2 id="campus">
+        2. Campus: what it does<button
+          class="permalink"
+          type="button"
+          data-section="campus"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The game has no per-turn tech from settlements; tech moves only through
+        event cards. So Campus needs a new rule. The options:
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="campus" value="K1" />K1. +1 tech every 12
+          turns while the Campus stands, price 300 production</label
+        >
+        <p>
+          A steady trickle, the same beat as the war and modern cards. Largest
+          change to the rules.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="campus" value="K2" />K2. Each science card
+          gives +1 extra tech, price 300 production</label
+        >
+        <p>
+          No new timer; it only strengthens cards already in the game. Does
+          nothing if no science card comes.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="campus" value="K3" />K3. No Campus. The
+          second district is Harbor works (+2 money every turn, price 300
+          production)</label
+        >
+        <p>
+          Drops the science idea. Money is the scarce stock, and this is the
+          same size as Harbor dues. Overlaps with Harbor dues.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="campus" value="K4" />K4. Campus only in the
+          fictional era, +1 tech every 12 turns, price 300 production</label
+        >
+        <p>
+          Avoids changing the modern era where tech is near the top already.
+        </p>
+      </section>
+      <h2 id="wonders">
+        3. Wonders: price and boon<button
+          class="permalink"
+          type="button"
+          data-section="wonders"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Wonders are era cards with a cost and a lasting boon. The candidates are
+        on the
+        <a href="../economy-resources/#wonder-candidates">economy page</a>:
+        Borobudur, Prambanan, Demak Great Mosque, Baiturrahman Grand Mosque, the
+        Bandung engineering college and the Bosscha Observatory. Their dates
+        come from search excerpts and need a second source before any card uses
+        them. Every decline names a specific alternative and changes something.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="wonders" value="W1" />W1. One size: 400
+          production, +2 happiness every turn</label
+        >
+        <p>
+          One price and one effect for all of them. Easy to learn. Does not tell
+          the landmarks apart.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="wonders" value="W2" />W2. Two sizes: 300
+          production and a +1 boon, or 600 production and a +2 boon</label
+        >
+        <p>
+          Older and larger landmarks take the larger size. The boon matches the
+          landmark (temples and mosques give happiness, the college and the
+          observatory give tech).
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="wonders" value="W3" />W3. Price in
+          production plus 10 money, +2 on the matching stock</label
+        >
+        <p>Same as W2 but with a money cost, so wonders stay rare.</p>
+      </section>
+      <h2 id="limit">
+        4. How many can one realm own?<button
+          class="permalink"
+          type="button"
+          data-section="limit"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="limit" value="L1" />L1. No limit</label
+        >
+        <p>Production is plentiful, so a rich realm could take every wonder.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="limit" value="L2" />L2. One wonder per
+          era</label
+        >
+        <p>A card each era; the decline option names the next era's wonder.</p>
+      </section>
+      <h2 id="walk">
+        Walk of the chosen numbers (not live)<button
+          class="permalink"
+          type="button"
+          data-section="walk"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        I ran the chosen numbers through the 72-game walk, only in the game's
+        modern era (it ends in 2023, so the fictional era is not covered). A
+        district or wonder was bought as soon as it could be paid. These are my
+        assumptions where the review left a gap: a wonder price of 600
+        production plus 10 money, one wonder every 12 turns at most, up to six
+        (four of the happiness kind, two of the tech kind). Irvan has since
+        answered the three open points (see the second walk below); the first
+        table assumed one of each district per realm. No game number was changed
+        live.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Case (72 games, 2023)</th>
+              <th>Median production</th>
+              <th>Median money</th>
+              <th>Median tech</th>
+              <th>Median happiness</th>
+              <th>Games under 5 money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Today</td>
+              <td>1,858</td>
+              <td>12.5</td>
+              <td>99</td>
+              <td>92</td>
+              <td>33</td>
+            </tr>
+            <tr>
+              <td>Two districts only (I3 and K1)</td>
+              <td>1,472</td>
+              <td>6</td>
+              <td>99</td>
+              <td>93</td>
+              <td>33</td>
+            </tr>
+            <tr>
+              <td>Districts and wonders, tech wonders +2 every 12 turns</td>
+              <td>401</td>
+              <td>6</td>
+              <td>99</td>
+              <td>100</td>
+              <td>34</td>
+            </tr>
+            <tr>
+              <td>Districts and wonders, tech wonders +2 every turn</td>
+              <td>401</td>
+              <td>6</td>
+              <td>99</td>
+              <td>100</td>
+              <td>34</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        What it shows. The two districts cost 600 production and lower the
+        median production at 2023 by about 390, so the Industrial estate's +2 a
+        turn has not paid itself back by 2023. The Campus changes nothing
+        measurable because tech is already about 99 before the modern era ends.
+        Wonders spend most of the production left (median 401) and lift
+        happiness to 100. The 10 money per purchase lowers the median money from
+        12.5 to 6. The two tech wonder versions give the same result because
+        tech is already full. Not measured: the fictional era, where tech may
+        keep going and the Campus might matter.
+      </p>
+      <h3 id="walk2">
+        Second walk, 8 Dec 2026, with Irvan's answers<button
+          class="permalink"
+          type="button"
+          data-section="walk2"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Irvan answered: each district is bought once per settlement, not once
+        per realm; the wonder price is 600 production; the tech wonder boon is
+        every turn. I re-ran the walk with those rules. Every settlement buys
+        its own Industrial estate (300 production and 10 money, +2 production
+        every turn) and its own Campus (300 production, +1 tech every 12 turns).
+        Medians at 2023 over the games that reached 2023 (70 of 72). Nothing is
+        built and no number changed live.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Case (2023)</th>
+              <th>Median production</th>
+              <th>Median money</th>
+              <th>Median tech</th>
+              <th>Median happiness</th>
+              <th>Games under 5 money</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Once per realm, districts and wonders (first walk)</td>
+              <td>401</td>
+              <td>6</td>
+              <td>99</td>
+              <td>100</td>
+              <td>34</td>
+            </tr>
+            <tr>
+              <td>Once per settlement, districts only</td>
+              <td>388</td>
+              <td>5</td>
+              <td>99</td>
+              <td>90</td>
+              <td>35</td>
+            </tr>
+            <tr>
+              <td>
+                Once per settlement, districts and wonders (600 production, tech
+                wonders every turn)
+              </td>
+              <td>335</td>
+              <td>5</td>
+              <td>99</td>
+              <td>90</td>
+              <td>35</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        What it shows. The median game has 4 settlements, so the districts cost
+        up to 2,400 production and 40 money, and every settlement drains money,
+        not only one. Production ends close to the per-realm result because both
+        cases spend nearly everything. Wonders are rarely affordable once the
+        districts are bought, so happiness stays at 90 instead of 100 and the
+        wonder adds only a small further drop in production (388 to 335). Money
+        falls from 12.5 today to 5, the edge of the shortage line. Tech is
+        already full, so the tech boons change nothing measurable. At 1950 the
+        three cases match today, since purchases start in the modern era. Not
+        measured: the fictional era.
+      </p>
+      <h3 id="built">
+        Built, v1.3.155, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="built"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Irvan approved building the walked rules (his words: as it, 8 Dec 2026,
+        07:13). Live as
+        <a href="https://vanipy.com/bendang/">Bendang v1.3.155</a>, modern and
+        fictional eras only. Each district or wonder arrives as a card that
+        names it and its settlement, shows the price on the buy button (a button
+        that cannot be paid shows its reason), and the realm panel lists what
+        each gives and where it comes from. Declining ("Not now") puts the offer
+        off for 12 turns; it changes nothing else, so no new number was added. A
+        card is only offered when the realm can pay it, at most one card at a
+        time, after at least 3 quiet turns.
+      </p>
+      <p>
+        <b>Built against walked.</b> Same prices, per-settlement estates and
+        Campuses, wonders at 600 production and 10 money with +2 every turn, one
+        wonder per 12 turns, up to six. Differences: (1) the walk bought the
+        moment it could pay; the game offers a card, so a purchase waits for the
+        card and for 3 quiet turns. (2) Wonder cards have six fixed slots (four
+        happiness, two tech), so "no limit" is in practice six; more would need
+        more names. (3) Wonder names are placeholders (Grand Hall, National
+        Observatory, Festival Square, Institute of Science, Memorial Garden,
+        Founders' Gate), not documented landmarks. (4) Wonders rise at the first
+        settlement. (5) The Campus counts 12 turns from the turn it is built.
+        (6) The fictional era gets the same cards, text marked "A fictional
+        story, not real history", and is not measured.
+      </p>
+      <p>
+        Walk on the built version, 72 games, medians at 2023 (70 games reached
+        2023): production 376, money 6, tech 99, happiness 96, 34 games under 5
+        money. Walked per-settlement result for comparison: production 335 to
+        388, money 5, happiness 90, 35 under 5 money. In the 43 games where the
+        buy counts were captured, the median game had 4 settlements, 0 estates,
+        2 campuses and 0 wonders at 2023: the 10 money is the binding price,
+        since the median treasury is only about 6.
+      </p>
+      <p class="muted">
+        Source: the 72-game walk with a patch run from /tmp, not committed. The
+        walk bought one of each as soon as it was affordable, which a real
+        player may not do.
+      </p>
+      <h2 id="review">
+        5. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Adjustments or your own idea</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own candidate here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A choice covers only these decisions; no
+        game number changes until you answer.
+      </p>
+      <p class="muted">
+        AI-written proposal, 8 Dec 2026. Counts come from the 72-game walk run
+        from /tmp, not committed. Prices are my numbers, not measured needs.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-districts-wonders-review-v1") || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio" || e.type === "checkbox")
+            e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Districts and wonders: prices and effects" +
+          "\nIndustrial estate: " +
+          pick("industrial") +
+          "\nCampus: " +
+          pick("campus") +
+          "\nWonders: " +
+          pick("wonders") +
+          "\nWonder limit: " +
+          pick("limit") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back"
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-districts-wonders-review-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" || e.type === "checkbox"
+                    ? e.checked
+                    : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bendang's deterministic checks against Lauren Tan's list</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(28px, 4.5vw, 48px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+      }
+      p {
+        max-width: 950px;
+      }
+      table {
+        table-layout: fixed;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        background: #fffdf8;
+      }
+      th,
+      td {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 18px;
+        border-bottom: 1px solid #d9dfda;
+      }
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      ol {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> / <a href="../">Bendang on Kaji</a>
+      </nav>
+      <h1>
+        Bendang's deterministic checks, measured against Lauren Tan's list
+      </h1>
+      <p>
+        Bendang note, 8 Dec 2026. This page moved out of
+        <a href="https://vanipy.com/kaji/software-factory/"
+          >Software factory, made concrete</a
+        >, the Kaji note on Lauren Tan's "All Code Is Slop (Except Mine)" list,
+        so that note stays project-neutral and shareable. Her seven groups are
+        the yardstick; the
+        <a href="https://github.com/irvan-putra/bendang">bendang</a> repo's
+        current gates are the measurement.
+      </p>
+      <h2 id="what-bendang-already-does">
+        What Bendang already does, and what it does not<button
+          class="permalink"
+          type="button"
+          data-section="what-bendang-already-does"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Measured against the seven groups, from the
+        <a href="https://github.com/irvan-putra/bendang">bendang</a> repo's
+        current gates:
+      </p>
+      <ul>
+        <li>
+          Group 2 (static analysis): type checking over 12 programs, ruff and
+          pyright for Python, prettier, htmlhint, yaml lint, lychee link
+          checking with fragments, and a per-file size budget in JSON that fails
+          CI when a file grows past its budget.
+        </li>
+        <li>
+          No line-length limit runs in bendang, Kaji or cetakan. Irvan, 9
+          December: "line length of course leave out, add comments on that it is
+          bikeshedding", so it stays out of the checks and out of the
+          recommendations.
+        </li>
+        <li>
+          Group 3 (testing): unit and data tests, golden save fixtures in four
+          scenarios (a golden test per her list), a parity check between the
+          game and its data, and JavaScript coverage measured in a real Chrome
+          (55.66% and climbing toward 100% at writing time). Python coverage
+          sits at 100% line and branch.
+        </li>
+        <li>
+          Group 6 (feedback loop): CI gates on every push (code checks, CodeQL,
+          a golden-path walk that stays red by design until the full game path
+          is implemented), and the local gate list mirrors CI.
+        </li>
+        <li>
+          Group 7 (agent judgment): roadmap and economy-number decisions stay
+          with Irvan; agents propose with measured numbers.
+        </li>
+      </ul>
+      <p>
+        What implementing these ideas at Bendang surfaced, written back as
+        lessons:
+      </p>
+      <ul>
+        <li>
+          Local gates must mirror CI exactly. CI caught a type error that every
+          local gate missed; the type check was added to the local list the same
+          day.
+        </li>
+        <li>
+          Staleness checks on generated files earn their keep. The Kaji gallery
+          check failed a commit that renamed folders before regenerating the
+          index, forcing the correct two-commit order (content, then
+          regeneration).
+        </li>
+        <li>
+          Golden fixtures pay twice. The save-format codec (every save string
+          derivable from an id) halved fixture sizes, and the same fixtures
+          served as replay proofs loaded in a real browser.
+        </li>
+        <li>
+          Encode lessons in structure, her phrase for it: each miss above became
+          a new check, not a note to remember.
+        </li>
+      </ul>
+      <p>
+        Not yet done at Bendang: an eval suite for the agent-facing rules and
+        prompts (group 7's homework), mutation testing, property-based UI tests,
+        any formal methods, and a comment ban (Bendang keeps sparse comments).
+        Closest to her feature map and driver CLI: the scripted fixture-replay
+        proofs.
+      </p>
+      <footer>
+        <a href="../../">Bendang</a> &middot; <a href="../">Bendang on Kaji</a>.
+        Public destinations are source references, not endorsements.
+      </footer>
+    </main>
+    <p
+      class="ai-disclosure"
+      style="
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+        padding: 12px 16px;
+        margin: 20px auto;
+        max-width: 70ch;
+      "
+    >
+      Built with AI assistance (Instinct and others). Not everything has been
+      reviewed by Irvan.
+    </p>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

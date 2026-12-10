@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The simulations, and what each one can answer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 48px 0 14px;
+      }
+      h3 {
+        font:
+          600 17px/1.35 system-ui,
+          sans-serif;
+        margin: 26px 0 8px;
+        color: #2d423c;
+      }
+      p,
+      li {
+        max-width: 900px;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 7px 0;
+      }
+      .permalink {
+        font: inherit;
+        font-size: 15px;
+        border: 0;
+        background: none;
+        color: #156c60;
+        cursor: pointer;
+        padding: 0 4px;
+        opacity: 0.55;
+      }
+      .permalink:hover,
+      .permalink:focus-visible {
+        opacity: 1;
+      }
+      .scope {
+        background: #eef2ec;
+        border-left: 4px solid #156c60;
+        padding: 14px 18px;
+        border-radius: 6px;
+        font-size: 15.5px;
+      }
+      .muted {
+        color: #5d6b64;
+        font-size: 14.5px;
+      }
+      .card {
+        background: #fffdf8;
+        border: 1px solid #dcd8cc;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin: 16px 0;
+      }
+      .ptable {
+        overflow-x: auto;
+        margin: 14px 0;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+        width: 100%;
+      }
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 7px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th {
+        background: #f0ece2;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+      }
+      td:first-child {
+        font-weight: 500;
+        white-space: normal;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 1px 7px;
+        border-radius: 999px;
+        vertical-align: 1px;
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .tag.built {
+        background: #dcefe4;
+        color: #1c5b45;
+        border: 1px solid #9ecbb4;
+      }
+      .tag.inv {
+        background: #f6e9d8;
+        color: #8a5a1c;
+        border: 1px solid #dcbc8f;
+      }
+      .tag.est {
+        background: #e6e6f2;
+        color: #44436b;
+        border: 1px solid #b7b6d2;
+      }
+      .say {
+        font-family: Georgia, serif;
+        background: #f3efe6;
+        border-left: 3px solid #bbc8c0;
+        padding: 10px 14px;
+        border-radius: 4px;
+        font-size: 15px;
+        color: #33413b;
+        margin: 10px 0;
+      }
+      label.choice {
+        display: block;
+        padding: 5px 0;
+        font-size: 15px;
+      }
+      label.choice input {
+        margin-right: 8px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 84px;
+        font: inherit;
+        font-size: 15px;
+        padding: 10px;
+        border: 1px solid #bbc8c0;
+        border-radius: 8px;
+        background: #fffdf8;
+        margin-top: 6px;
+      }
+      #result {
+        min-height: 210px;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+      button.copybtn {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 28px 16px 80px;
+        }
+        body {
+          font-size: 16px;
+        }
+      }
+    </style>
+    <style>
+      /* phone: let long table cells wrap instead of pushing the table sideways */
+      table {
+        table-layout: fixed;
+      }
+      th,
+      td {
+        overflow-wrap: anywhere;
+        white-space: normal;
+        hyphens: auto;
+      }
+      th {
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> / <a href="../">Notes</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>The simulations, and what each one can answer</h1>
+
+      <p class="scope">
+        <strong>What this page is.</strong> The answer to item 2 of the six open
+        items: one place listing every simulator in the bendang repo, what
+        question each answers, how to run it, and what it cannot do. Written 10
+        December 2026 at v1.3.291. Nothing here is a new tool; it is a map of
+        the ones that exist.
+      </p>
+      <p class="scope">
+        <strong>How to read it.</strong> Every tool below runs the real game
+        code, not a second copy of the rules, so a number it prints is a number
+        the game would produce. What differs is how much of the game each one
+        drives: some play only the rules core, some click the real page in a
+        browser.
+      </p>
+
+      <h2 id="core">
+        The rules core, headless<button
+          class="permalink"
+          type="button"
+          data-section="core"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Answers</th>
+            <th>Run it</th>
+            <th>Cannot do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>tools/core_sim.js</code></td>
+            <td>
+              How one seeded game plays out, with a per-step trace of every card
+              and choice.
+            </td>
+            <td>
+              <code>node tools/core_sim.js one Srivijaya 7 first 1650</code>
+            </td>
+            <td>
+              Anything on the page: no map, no buttons, no drawing. It also does
+              not press claims or move units, so conquest is invisible to it.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tools/sweep.js</code></td>
+            <td>
+              Which endings happen, how often, and whether any run gets stuck or
+              breaks an invariant, across realms, policies and seeds.
+            </td>
+            <td>
+              <code
+                >node tools/sweep.js --shard 0 --of 3 --games 3 --out
+                /tmp/sw0.json</code
+              >
+            </td>
+            <td>
+              The same two blind spots as the core, and it is slow: about 45
+              seconds per 81 runs.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tools/balance_sim.py</code></td>
+            <td>
+              Balance numbers: money, food, production, tech and support over
+              time, with knobs patched in from outside so the game file is never
+              edited.
+            </td>
+            <td><code>python3 tools/balance_sim.py --help</code></td>
+            <td>
+              Needs headless Chrome. It reads the page, so it is slower than the
+              core and its numbers can drift if the page changes.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tools/card_audit.js</code></td>
+            <td>
+              Which systems each card option touches, from one mid-range state.
+              That is the "deeper cards" question: does an option cost something
+              the player will feel later.
+            </td>
+            <td><code>node tools/card_audit.js /tmp/audit.json</code></td>
+            <td>
+              One state, not many, so it says what an option can touch, not how
+              it plays out.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="page">
+        The real page, in a browser<button
+          class="permalink"
+          type="button"
+          data-section="page"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Answers</th>
+            <th>Run it</th>
+            <th>Cannot do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>tools/page_harness.js</code></td>
+            <td>
+              Does the page itself work: the game bar, map drag, pinch and
+              wheel, save and load, sound, diagnostics, embed views. Also the
+              coverage measurement for page code.
+            </td>
+            <td><code>npm run coverage</code></td>
+            <td>
+              It is a test harness, not a balance tool: it does not tell you
+              whether a run was fair, only that the page did what it was told.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tools/playthrough_check.js</code></td>
+            <td>
+              Does a whole game play through the interface, in the right era
+              order, ending in the recorded state, and the same at two different
+              wall clocks.
+            </td>
+            <td><code>node tools/playthrough_check.js</code></td>
+            <td>
+              A few fixed paths, not every realm and policy. It proves a path
+              exists, not that the path is good.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tools/golden_gate_check.js</code></td>
+            <td>
+              Whether the documented (golden-border) option of every card is
+              ever disabled when its card fires.
+            </td>
+            <td><code>node tools/golden_gate_check.js</code></td>
+            <td>
+              It reports the collision; it does not decide whether the gate, the
+              cost or the documented option should change.
+            </td>
+          </tr>
+          <tr>
+            <td><code>tools/parity_check.py</code></td>
+            <td>
+              Whether the browser game and the headless core give the same
+              result for the same seed, choice by choice.
+            </td>
+            <td><code>python3 tools/parity_check.py</code></td>
+            <td>Only proves the two agree; if both are wrong, it passes.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="writing">
+        The tool that writes a page<button
+          class="permalink"
+          type="button"
+          data-section="writing"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <code>tools/build_walkthrough.js</code> turns the golden-path record
+        into the
+        <a href="https://vanipy.com/bendang/walkthrough/">walkthrough page</a>.
+        Nothing on that page is typed by hand, and the workflow fails if the
+        page and the record disagree. It cannot say whether the documented path
+        is the right one; only that the page matches what was played.
+      </p>
+
+      <h2 id="limits">
+        What none of them can answer<button
+          class="permalink"
+          type="button"
+          data-section="limits"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          Anything a person does that no bot does. The sweep presses no claims
+          and moves no units, so the conquest ending is invisible to it; that is
+          how the "One archipelago" gap stayed hidden until the
+          <a href="../design-audit/">design audit</a> measured it by hand.
+        </li>
+        <li>
+          Whether a run is fun, readable or fair. These tools count what
+          happened, not what it felt like.
+        </li>
+        <li>
+          Whether an ending is reachable by a player who plays well, as opposed
+          to a policy that picks the first or last open option. Answering that
+          needs a bot written for the question, which is what the audit did for
+          claims.
+        </li>
+      </ul>
+
+      <footer>
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan. Simulations map, 10 December 2026, from the tools in
+        the repo at v1.3.291. Nothing here is new.
+      </footer>
+    </main>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+    <script src="../phone-fit.js" defer></script>
+  </body>
+</html>

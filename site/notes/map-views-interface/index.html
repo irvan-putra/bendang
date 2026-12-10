@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Map views and interface</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: white;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 12px 18px;
+        background: #fff8e8;
+      }
+
+      .muted {
+        font-size: 0.9rem;
+        color: #596967;
+      }
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 130px;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 20px;
+        margin: 16px 0;
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Map views and interface</h1>
+      <h2 id="map-views">
+        Globe, world and board views<button
+          class="permalink"
+          type="button"
+          data-section="map-views"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        The globe and the morph
+      </h3>
+      <p class="scope">
+        <strong>Older notes:</strong> the earlier morph designs and the globe
+        lab build history held only version numbers, so they were dropped. The
+        live morph is described on this page. The design record and agreed plan
+        (one camera over the globe, tiles on the sphere) are on
+        <a href="https://vanipy.com/bendang/notes/world-map-plan/#m-globe-tiles"
+          >globe, tiles and horizon decisions</a
+        >.
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        The whole world and its projections
+      </h3>
+      <p class="scope" id="map-colour">
+        <strong>Map colour, 4 to 5 Dec:</strong> the earlier map-colour notes
+        were replaced by the world views. Land outside Indonesia stays neutral
+        grey, and the fictional era shows the whole world in every view.
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Board views and gestures
+      </h3>
+      <ul>
+        <li>
+          Unknown hexes are dark on the terrain view; on the other views they
+          keep an outline instead of a colour, so the map stays readable without
+          giving the values away.
+        </li>
+        <li>
+          Fog ends at the declaration: a game that takes the alternative
+          timeline keeps the fog until the fictional era, and a declaration that
+          never comes lifts the fog with the fictional era too, so the modern
+          map is never played blind.
+        </li>
+        <li>
+          Expeditions can only aim at Known places, a founding reveals its ring
+          and route, and the toggle (Fog on / Fog off) sits in the footer; the
+          choice is kept for the next visit.
+        </li>
+        <li>
+          The reveal sizes are design settings, not records: about 25 km out
+          from a first town (the town hex and its ring, about 50 km across),
+          about 145 km wide along an expedition route, a wider ring per 25
+          technology.
+        </li>
+        <li>
+          Drafted on the
+          <a href="https://vanipy.com/bendang/notes/rivals/#m-fog-of-war"
+            >fog-of-war page</a
+          >.
+        </li>
+        <li>Self-test and parity green.</li>
+        <li>Next: the crop forecasts, then the remaining backlog.</li>
+      </ul>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Regency views
+      </h3>
+      <p class="scope">
+        <strong>Hex grid:</strong> generated 30 Nov 2026 from the same province
+        boundary dataset (center-point assignment, coastline simplified to about
+        1 km). Boundary sources are listed on
+        <a
+          href="https://vanipy.com/bendang/notes/regency-province-data/#all-38-provinces-sources"
+          >All 38 provinces</a
+        >.
+      </p>
+      <h2 id="m-view-parity">
+        Views compared: what each view shows<button
+          class="permalink"
+          type="button"
+          data-section="m-view-parity"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <div class="card">
+        <p>
+          <b
+            >7 Dec 2026, read from the code and tried at phone size in a desktop
+            browser.</b
+          >
+          2.5D and 3D are one drawing at two tilts, so they always match each
+          other. The flat 2D map had six things they lacked, and the animated
+          journeys. All were added, display only; no rule or number changed.
+        </p>
+        <ul>
+          <li>
+            Named places, city sites not yet founded, rival realms and modern
+            claims (ring and label, same fog rules as 2D).
+          </li>
+          <li>Cities placed by latitude and longitude rather than on a hex.</li>
+          <li>The dotted voyage and arrival routes.</li>
+          <li>
+            The animated expedition and unit journeys: a light second canvas
+            over the board moves the vehicles, so the board is not redrawn every
+            frame.
+          </li>
+        </ul>
+        <p>
+          <b>Correction, 7 Dec 2026:</b> an earlier line here said the flat map
+          has "tap to pick or move". That was wrong. The only map tap was the
+          realm picker before a game, and on Irvan's yes it is now list-only:
+          the dots stay as labels and the realm names below the map start the
+          game. Everything in a running game is a button. Tilt, turn and zoom
+          are gestures, not taps. The tilted views never had a tap action.
+          Labels in the tilted views skip a name that would overlap another, so
+          a crowded map shows fewer names than 2D.
+        </p>
+        <p>
+          <b>Not checked:</b> the claims ring (modern era) and the arrival route
+          were not drawn in my test, and I have not tried it on a phone. Tilted
+          views only show terrain colour; the province and regency views stay
+          2D.
+        </p>
+      </div>
+      <h2 id="interface">
+        Interface and display<button
+          class="permalink"
+          type="button"
+          data-section="interface"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. Display fix, no numbers changed. A
+        disabled button's reason ("Not available: Treasury below ...") now shows
+        the limit in the same unit as the button's cost (for example Japanese
+        money in 1946, Rupiah in the modern era), and food and production limits
+        and costs read in tonnes and work-years like the rest of the card.
+        Before, the reason printed the raw game number beside a converted cost,
+        so the two looked unrelated. The conversion itself (game unit to
+        displayed currency) is a design setting, not a historical figure; a
+        draft for anchoring each era to documented figures is on the Kaji review
+        page.
+      </p>
+
+      <h2 id="m-data-sources">
+        Data sources and licences for the terrain<button
+          class="permalink"
+          type="button"
+          data-section="m-data-sources"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <div class="card" style="overflow-x: auto">
+        <p>
+          The terrain, rivers and world outline come from free datasets, baked
+          into the static page by one offline script under tools/ in the bendang
+          repo. Plan of 30 Nov and 2 Dec 2026; the terrain pass is built (see
+          Rules, code and tests). Anything without a dataset behind it is
+          labelled illustrative.
+        </p>
+        <table style="display: block; overflow-x: auto; max-width: 100%">
+          <tbody>
+            <tr>
+              <th>Need</th>
+              <th>Source</th>
+              <th>License</th>
+              <th>Used for</th>
+            </tr>
+            <tr>
+              <td>
+                Elevation (tiles at zoom 8, about 600 m per pixel, sampled per
+                hex)
+              </td>
+              <td>
+                Mapzen terrain tiles on AWS Open Data (terrarium), made from
+                USGS SRTM and GMTED2010 and NOAA ETOPO1
+              </td>
+              <td>Free; attribution required, see Details, Credits</td>
+              <td>Per-hex flat / hill / mountain classes</td>
+            </tr>
+            <tr>
+              <td>Land cover (10 m)</td>
+              <td>ESA WorldCover 2021</td>
+              <td>CC BY 4.0, free, attribution line in footer and README</td>
+              <td>
+                Jungle / forest, cropland (sawah), mangrove, urban, water per
+                hex
+              </td>
+            </tr>
+            <tr>
+              <td>Major rivers</td>
+              <td>Natural Earth</td>
+              <td>Public domain</td>
+              <td>
+                Kapuas, Mahakam, Barito, Musi, Solo, Brantas and friends as
+                fresh-water bonus tiles
+              </td>
+            </tr>
+            <tr>
+              <td>Era content</td>
+              <td>
+                Public histories (Wikipedia and sources it cites), rewritten in
+                own words
+              </td>
+              <td>CC BY-SA, attributed in repo</td>
+              <td>Tech names, units, buildings, event cards</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <b>Picks of 30 Nov 2026:</b> base look A (terrain tiles), with city
+          markers, units, fog of war and Civ-style interface chrome. Eras, the
+          colonial phase and the start setup are on
+          <a href="../fate-time-and-eras/">Eras and fate</a> and
+          <a href="../conquest-endings/">Colonial history and endings</a>.
+        </p>
+      </div>
+      <h2 id="m-view-switching">
+        Switching 2D, 2.5D and 3D without buttons<button
+          class="permalink"
+          type="button"
+          data-section="m-view-switching"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="view-switching-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="view-switching-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built.</b> 2D, 2.5D and 3D switch by gesture: a two-finger drag up
+          or down tilts and snaps to 2D, 2.5D or 3D on release, and a twist
+          turns the view. Views are display only. See Map, views and interface
+          on
+          <a href="https://vanipy.com/bendang/details/#map-views">Details</a>.
+        </p>
+        <p><b>Tested</b> on Irvan's phone (7 Dec 2026).</p>
+      </div>
+      <p class="scope">Text below describes the buttons as they were then.</p>
+      <h3 id="today">
+        How view switching works today<button
+          class="permalink"
+          type="button"
+          data-section="today"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          Three buttons set the view: 2D, 2.5D, 3D. A game opens in 3D,
+          including a loaded game. The realm picker before a game stays 2D,
+          since the realm list sits under the flat map. Now the 2.5D and 3D
+          views show the whole world in the fictional era, so the view stays in
+          3D; that came from your "yes 3d global view" of the same day.
+        </p>
+      </div>
+      <h3 id="catches">
+        Catches and limits<button
+          class="permalink"
+          type="button"
+          data-section="catches"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>
+            <strong>Gesture map.</strong> One finger pans, pinch zooms, two
+            fingers drag up or down to tilt. A pinch that starts as a vertical
+            drag can read as a tilt, so tilting needs a small movement threshold
+            before it starts, as Google Maps does. Real phone touch was
+            unverified when this was written; Irvan has since tested it on his
+            phone (7 Dec 2026).
+          </li>
+          <li>
+            <strong>Tilt and the world.</strong> The whole world also tilts in
+            the fictional era. A zoom-driven rule (flat when fully zoomed out)
+            would keep the world flat by itself.
+          </li>
+          <li>
+            <strong>Rotation has a cost.</strong> When the map turns, labels and
+            the 2.5D and 3D pawns must turn to face the camera.
+          </li>
+          <li>
+            <strong>Desktop has no pinch.</strong> The common map convention is
+            the wheel to zoom and right-drag or Ctrl-drag to tilt.
+          </li>
+          <li>
+            <strong>Buttons as fallback.</strong> The three view buttons can
+            stay during a trial, out of the way, until the gestures prove
+            themselves on a real phone.
+          </li>
+        </ul>
+      </div>
+      <h3>1. The main switching gesture</h3>
+      <div class="card">
+        <p>How the view changes between 2D, 2.5D and 3D on a phone.</p>
+      </div>
+      <h3>2. Between views: snap or free</h3>
+      <div class="card">
+        <p>
+          When you let go between two views, does the board snap to the nearest
+          one or stay at the angle you left it?
+        </p>
+      </div>
+      <h3>3. Rotation</h3>
+      <div class="card">
+        <p>
+          Should a two-finger twist rotate the camera, so one gesture set covers
+          the whole camera?
+        </p>
+      </div>
+      <h3>4. Desktop</h3>
+      <div class="card">
+        <p>There is no pinch on a desktop. Which tilt control?</p>
+      </div>
+      <h3>5. Feedback</h3>
+      <div class="card">
+        <p>With no buttons, how do you see which view you are in?</p>
+      </div>
+      <h3>6. The 2D / 2.5D / 3D buttons</h3>
+      <div class="card"><p>When do the three view buttons go away?</p></div>
+      <h3>7. When to build</h3>
+      <div class="card">
+        <p>
+          The 3D and 2.5D world views shipped. Where does the gesture work fit?
+        </p>
+      </div>
+      <h3 id="irvan-picks">
+        Irvan's picks for this page<button
+          class="permalink"
+          type="button"
+          data-section="irvan-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <strong>View modes</strong> (5 Dec 08:57, updated 17:40): the game
+          gets three view modes: 2D (what exists now), 2.5D (isometric) and 3D.
+          At 17:40 he said "let's do it now, not January" about the 3D mode, so
+          the January plan is dropped: the 3D terrain review picks were never
+          returned, so I took the review's own route (in the game, hex prisms on
+          the real per-hex elevation, a prototype behind a switch) with one
+          change: my own canvas code instead of three.js, so nothing is
+          downloaded and there is no new library (a judgment call; three.js
+          stays possible later for nicer lighting). Shipped.
+        </p>
+      </div>
+
+      <h2 id="m-3d-terrain">
+        3D terrain<button
+          class="permalink"
+          type="button"
+          data-section="m-3d-terrain"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="s3d-terrain-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="s3d-terrain-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built.</b> The 3D board view is in the game: hex prisms on real
+          per-hex elevation, drawn with own canvas code (Irvan, 5 Dec 2026:
+          "let's do it now, not January"). The paid Blender plugins in this
+          review were not used. A review of the 3D look is scheduled for 5 Jan
+          2027.
+        </p>
+      </div>
+      <p class="scope">
+        Concept Studio OSM costs $49; blosm base and BlenderGIS are free.
+      </p>
+      <h3 id="s3d-terrain-irvan-picks">
+        Irvan's picks for this page<button
+          class="permalink"
+          type="button"
+          data-section="s3d-terrain-irvan-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <strong>View modes</strong> (5 Dec 08:57, updated 17:40): the game
+          gets three view modes: 2D (what exists now), 2.5D (isometric) and 3D.
+          At 17:40 he said "let's do it now, not January" about the 3D mode, so
+          the January plan is dropped: the 3D terrain review picks were never
+          returned, so I took the review's own route (in the game, hex prisms on
+          the real per-hex elevation, a prototype behind a switch) with one
+          change: my own canvas code instead of three.js, so nothing is
+          downloaded and there is no new library (a judgment call; three.js
+          stays possible later for nicer lighting). Shipped.
+        </p>
+        <p>
+          <strong>Wrap-up answers</strong> (5 Dec 17:45), 3D code: own canvas
+          code for 3D for now.
+        </p>
+      </div>
+      <h3 id="m-osm-to-3d">
+        Real cities and terrain in 3D: Concept Studio OSM, blosm, BlenderGIS and
+        the web routes<button
+          class="permalink"
+          type="button"
+          data-section="m-osm-to-3d"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Three tools that pull real-world map data into Blender: Concept Studio
+        OSM (a paid Gumroad plugin, "no API key tapi bayar" - no API key, but it
+        costs money), blosm (vvoovv/blosm) and BlenderGIS (domlysz/BlenderGIS).
+        This note compares what each one actually does, what it costs and where
+        it stops, plus the two web-native routes for when the goal is a 3D map
+        on a page rather than a render.
+      </p>
+      <div class="callout">
+        <b>Proven vs not.</b> This is a desk review: none of the tools was
+        installed or run. Every claim comes from the tools' own repos or store
+        pages, read on 30 Nov 2026 (sources at the bottom). Prices, features and
+        API-key rules drift; check before buying or building on them.
+      </div>
+      <h3>Concept Studio OSM - paid, no API key</h3>
+      <p>
+        A commercial Blender add-on that imports real city terrain and buildings
+        from OpenStreetMap data, positioned on its store page as "Real Terrain,
+        Buildings, No API Key". It costs $49, needs Blender 4.2 or newer, and
+        runs on Mac and Windows (no Linux). The pitch is polish and speed: the
+        fastest route from a map area to a presentable city scene.
+      </p>
+      <ul>
+        <li><b>Cost:</b> $49 (Gumroad).</li>
+        <li><b>API key:</b> none.</li>
+        <li><b>License:</b> closed, commercial.</li>
+        <li>
+          <b>Stops at:</b> a Blender scene. It makes renders and videos, not
+          anything that runs on a web page (short of exporting glTF yourself).
+        </li>
+      </ul>
+      <h3>blosm - free base version, paid Pro</h3>
+      <p>
+        The open-source veteran (formerly Blender-OSM, GPL v3). The base version
+        is free - the Gumroad price is pay-what-you-want - and imports
+        OpenStreetMap buildings (heights, floor counts, many roof shapes),
+        roads, paths and railways as curves with real width, rivers, lakes,
+        forests and vegetation as polygons, GPX tracks, and real terrain at
+        about 30 m resolution, with buildings and roads projected onto the
+        terrain automatically. The paid
+        <b>Pro</b> adds default building materials with textures and UV-mapping,
+        forests and single trees as 3D objects, and satellite imagery projected
+        onto the terrain.
+      </p>
+      <ul>
+        <li><b>Cost:</b> base free (GPL v3); Pro paid, price on Gumroad.</li>
+        <li>
+          <b>API key:</b> none for OSM; the Pro Google 3D cities import relies
+          on Google's data.
+        </li>
+        <li>
+          <b>Stops at:</b> also a Blender scene. Terrain resolution (~30 m) is
+          fine for hills and coastlines, not for street-level relief.
+        </li>
+      </ul>
+      <h3>BlenderGIS - free, the GIS swiss knife</h3>
+      <p>
+        Free (GPL v3) and the most data-native of the three: it imports common
+        GIS formats (shapefiles, raster images, GeoTIFF elevation, OpenStreetMap
+        XML) and can drape basemaps over a DEM. If you already have elevation
+        files - SRTM tiles, for example - dropping the GeoTIFF in needs no
+        account and no key. The catch: its built-in web elevation service goes
+        through OpenTopography, which has required a free API key since 2022.
+      </p>
+      <ul>
+        <li><b>Cost:</b> free.</li>
+        <li>
+          <b>API key:</b> none for file-based work; free OpenTopography key for
+          its download-elevation button.
+        </li>
+        <li>
+          <b>Stops at:</b> no automatic buildings; it is the terrain-and-data
+          tool, not the city-builder.
+        </li>
+      </ul>
+      <h3 id="side-by-side">
+        Side by side<button
+          class="permalink"
+          type="button"
+          data-section="side-by-side"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <table>
+        <tbody>
+          <tr>
+            <th></th>
+            <th>Concept Studio OSM</th>
+            <th>blosm</th>
+            <th>BlenderGIS</th>
+          </tr>
+          <tr>
+            <td data-label="">Price</td>
+            <td data-label="Concept Studio OSM">$49</td>
+            <td data-label="blosm">Free base; Pro paid</td>
+            <td data-label="BlenderGIS">Free</td>
+          </tr>
+          <tr>
+            <td data-label="">License</td>
+            <td data-label="Concept Studio OSM">Closed commercial</td>
+            <td data-label="blosm">
+              GPL v3 (source included, also for paying customers)
+            </td>
+            <td data-label="BlenderGIS">GPL v3</td>
+          </tr>
+          <tr>
+            <td data-label="">API key</td>
+            <td data-label="Concept Studio OSM">None</td>
+            <td data-label="blosm">None for OSM data</td>
+            <td data-label="BlenderGIS">
+              None for files; free key for its web elevation service
+            </td>
+          </tr>
+          <tr>
+            <td data-label="">Buildings</td>
+            <td data-label="Concept Studio OSM">Yes</td>
+            <td data-label="blosm">Yes (textures and trees only in Pro)</td>
+            <td data-label="BlenderGIS">No</td>
+          </tr>
+          <tr>
+            <td data-label="">Terrain</td>
+            <td data-label="Concept Studio OSM">Yes</td>
+            <td data-label="blosm">Yes, ~30 m</td>
+            <td data-label="BlenderGIS">Yes, from your DEM files</td>
+          </tr>
+          <tr>
+            <td data-label="">Platforms</td>
+            <td data-label="Concept Studio OSM">Blender 4.2+, Mac/Windows</td>
+            <td data-label="blosm">Blender, cross-platform</td>
+            <td data-label="BlenderGIS">Blender, cross-platform</td>
+          </tr>
+          <tr>
+            <td data-label="">Output</td>
+            <td data-label="Concept Studio OSM">Blender scene</td>
+            <td data-label="blosm">Blender scene</td>
+            <td data-label="BlenderGIS">Blender scene</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 id="web-routes">
+        If the goal is a 3D map on a web page instead<button
+          class="permalink"
+          type="button"
+          data-section="web-routes"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        All three plugins end at a Blender scene. When the goal is an
+        interactive 3D map people open in a browser, the serious routes are
+        different and both are free with no API key:
+      </p>
+      <ul>
+        <li>
+          <b>three.js (MIT):</b> render your own elevation data as geometry -
+          for example a heightfield mesh, or map cells extruded by their real
+          elevation, game-board style. Full control over the look; you bring the
+          data.
+        </li>
+        <li>
+          <b>MapLibre GL JS (BSD) + free terrain tiles:</b> true 3D landscape
+          with hillshade in the browser using free Terrain-RGB tiles
+          (OpenFreeMap publishes them with no key, under its free terms), with
+          your own vector overlays on top. Less custom, much more "real map".
+        </li>
+      </ul>
+      <p>
+        A Blender scene can still reach the web by exporting glTF, but that is a
+        static model, not an interactive map.
+      </p>
+      <h3 id="limits">
+        Limits and honest edges<button
+          class="permalink"
+          type="button"
+          data-section="limits"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          Nothing here was run; this is the tools' own documentation, not a
+          hands-on test.
+        </li>
+        <li>
+          ~30 m terrain resolution (the SRTM class all of these use) smooths out
+          anything smaller than a hill; city realism comes from the buildings,
+          not the terrain.
+        </li>
+        <li>Concept Studio OSM lists no Linux support.</li>
+        <li>
+          OpenTopography's free-key requirement dates from 2022 and could
+          change; OSM's own usage policy applies to any bulk downloading its
+          data.
+        </li>
+        <li>Prices are as listed on 30 Nov 2026 and can change.</li>
+      </ul>
+      <h3 id="sources">
+        Sources<button
+          class="permalink"
+          type="button"
+          data-section="sources"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          <a href="https://github.com/vvoovv/blosm">github.com/vvoovv/blosm</a>
+          - features, GPL v3, free base vs Pro split.
+        </li>
+        <li>
+          <a href="https://github.com/domlysz/blendergis"
+            >github.com/domlysz/blendergis</a
+          >
+          - GIS formats, OpenTopography key note.
+        </li>
+        <li>
+          <a href="https://conceptstudio3d.gumroad.com/l/concept-studio-osm"
+            >conceptstudio3d.gumroad.com/l/concept-studio-osm</a
+          >
+          - $49, Blender 4.2+, Mac/Windows, "no API key" positioning.
+        </li>
+        <li>
+          <a
+            href="https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/"
+            >maplibre.org 3D terrain example</a
+          >
+          and <a href="https://openfreemap.org">openfreemap.org</a> - free
+          Terrain-RGB tiles, no key.
+        </li>
+      </ul>
+      <h2 id="m-3d-globe">
+        How games build 3D globes<button
+          class="permalink"
+          type="button"
+          data-section="m-3d-globe"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="s3d-globe-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="s3d-globe-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Research note, current.</b> The page compares how shipped games and
+          libraries render a playable globe (geodesic hex grids with twelve
+          pentagons, seam hiding and others) and maps that to bendang. In the
+          game today the 3D board is own canvas code (decided 5 Dec 2026), and
+          the world is drawn with the Robinson projection and a globe-to-flat
+          morph.
+        </p>
+        <p>
+          <b>Open:</b> a tiled sphere in the game. Not started and needs a
+          separate yes.
+        </p>
+      </div>
+      <h3 id="math">
+        1. The math every game works around<button
+          type="button"
+          class="permalink"
+          data-section="math"
+          aria-label="Copy link to math"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <p>
+          <b>You cannot tile a sphere with uniform hexagons or squares.</b>
+          Euler's polyhedron formula says so. If you subdivide an icosahedron
+          into hexagons, you always end up with exactly twelve pentagons left
+          over, whether the map has a hundred tiles or a million. Every
+          hex-sphere game is really a story about where those twelve pentagons
+          go.
+        </p>
+        <p>
+          Two more wrinkles, both from Red Blob Games' write-up (read): walking
+          east or west wraps around, but walking over a pole flips the direction
+          you face, so a camera that always points north cannot work near the
+          poles; and the distance around the world shrinks near the poles, so a
+          rectangular grid cannot map a sphere without stretching.
+        </p>
+      </section>
+      <h3 id="how">
+        2. How games and libraries actually do it<button
+          type="button"
+          class="permalink"
+          data-section="how"
+          aria-label="Copy link to how"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <p>
+          Subdivide an icosahedron, treat each vertex as a cell center, and
+          accept the twelve pentagons. This is the standard answer (the accepted
+          GameDev answer, read, describes exactly this build; it notes you will
+          have 12 pentagons and "there's no way around this"). Civilization V
+          globe mods took this route (CivFanatics thread, cited by Red Blob
+          Games), and the indie grand strategy game Gilded Destiny published a
+          dev video on building a globe of 1.6 million hexes this way (video
+          found by search, not watched). hexasphere.js is a small library that
+          does the same tiling (cited by Red Blob Games).
+        </p>
+      </section>
+      <section class="card">
+        <p>
+          Since the pentagons must exist, put them where nobody looks. Uber's H3
+          grid rotates the whole sphere so its twelve pentagons land in the
+          oceans (cited by Red Blob Games). The game Before We Leave hides its
+          pentagons under mountains and oceans (cited by Red Blob Games). A 2019
+          paper by Barnes computes pentagon placements that avoid Earth's
+          landmasses (cited by Red Blob Games). The game Save Us! dodges the
+          problem differently: it wraps an ordinary 2D heightmap onto a sphere
+          and just puts ocean at the poles, where the stretching is worst
+          (GameDev thread, read).
+        </p>
+      </section>
+      <section class="card">
+        <p>
+          For square tiles, unwrap a cube instead (the cube-sphere). HEALPix
+          tiles the sphere with equal-area quadrilaterals. A truncated
+          octahedron gives hexagons plus exactly six squares, with near-equal
+          areas (Kidneybone wiki, read: 4^n - 4 hexagons and 6 squares, every
+          cell with 4 to 6 neighbors).
+        </p>
+      </section>
+      <section class="card">
+        <p>
+          Civilization's own maps are cylinders: they wrap east to west and stop
+          flat at the poles (Red Blob Games, read). FreeCiv has a long-standing
+          discussion about moving from the cylinder to a sphere (cited by Red
+          Blob Games). Red Blob Games' own conclusion: a playable sphere is only
+          worth it "if the sphere was an essential part of the game", and one
+          practical pattern is to keep the local view flat and switch to a real
+          3D sphere only when the player zooms all the way out.
+        </p>
+      </section>
+      <section class="card">
+        <p>
+          Civ 6's look is not a globe technique: it is a flat heightmap rendered
+          in chunks, with rivers, mountains and borders pre-blended into
+          tilesets offline so transitions stay smooth (Nick Chavez's rebuild of
+          the Civ 6 pipeline, read). That matters for bendang's board, not for
+          its globe. For the board's hex math itself, the standard reference is
+          the Red Blob Games hexagonal-grids guide (read): geometry, coordinate
+          systems (offset, cube, axial, doubled), neighbors, distances, movement
+          ranges, rotation, rings, field of view, and pixel conversion, with
+          interactive diagrams.
+        </p>
+      </section>
+      <h3 id="bendang">
+        3. What bendang does<button
+          type="button"
+          class="permalink"
+          data-section="bendang"
+          aria-label="Copy link to bendang"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <p>
+          bendang does not run a tiled sphere. Its globe is a <b>projection</b>:
+          an orthographic ball centered on Indonesia when fully zoomed out
+          (fictional era), which unrolls through an azimuthal-equidistant disc
+          into the flat Robinson world map as you zoom in. The hexes only become
+          a board on the flat map. This is exactly the Red Blob Games pattern
+          above: a true sphere view when zoomed out, a flat playable map when
+          zoomed in, with no pentagons anywhere because nothing tiles the
+          sphere. The trade: the morph between the two has to be choreographed
+          frame by frame, which is where this week's visual bugs lived.
+        </p>
+      </section>
+      <h3 id="skew">
+        4. Why ours looked skewed<button
+          type="button"
+          class="permalink"
+          data-section="skew"
+          aria-label="Copy link to skew"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <p>Two separate causes, both fixed in bendang (6 Dec 2026):</p>
+        <p>
+          1. On the ball itself, the light was a diagonal studio key light
+          (bright upper-left, dark lower-right) painted over an upright, face-on
+          map. Lighting says tilted, map says face-on, and the eye reads the
+          conflict as skew. Games light a globe coherently with its content. The
+          ball now takes a soft light straight from above, matching the shadow
+          directly beneath it, with a crisper rim so the silhouette never washes
+          out.
+        </p>
+        <p>
+          2. In the real eras there is no ball at all (the globe is a
+          fictional-era view); the "3D" view there is the tilted hex board, and
+          it opened rotated 30 degrees by default. A tilted board reads as
+          depth; a tilted-and-rotated board reads as skewed. It now opens
+          upright, and rotating stays available as a gesture.
+        </p>
+      </section>
+      <h3 id="next">
+        5. Where this could go (pick one)<button
+          type="button"
+          class="permalink"
+          data-section="next"
+          aria-label="Copy link to next"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <p>
+          The orthographic ball + azimuthal unroll + flat map, with the lighting
+          and yaw fixes. Cheapest; already live. The globe stays a zoomed-out
+          showcase, not a board.
+        </p>
+      </section>
+      <section class="card">
+        <p>
+          Rotate the map content with the view tilt, so a tilted globe shows a
+          tilted world (foreshortened horizon, like the games above) instead of
+          a face-on map with 3D lighting. Moderate canvas work; the morph's
+          starting frame would need to adjust so the approved disc stage stays
+          intact.
+        </p>
+      </section>
+      <section class="card">
+        <p>
+          A WebGL geodesic hex sphere you actually play on, twelve pentagons
+          hidden in the oceans H3-style. This is the full game route and a large
+          build; it belongs with the January 2027 3D-terrain review, not now.
+        </p>
+      </section>
+      <div class="note">
+        <p>
+          <b>Decided (Irvan, 6 Dec 2026):</b> C. A real tiled sphere one day.
+          His note: "I want C, but B is okay for now, let's see it." Scope he
+          set: design choice only; no bendang changes beyond that. So the
+          projection globe stays as shipped, a true-tilt exploration (B) can be
+          prepared as a proposal, and the tiled sphere (C) is the direction for
+          the January 2027 3D-terrain review.
+        </p>
+      </div>
+      <h3 id="s3d-globe-sources">
+        6. Sources<button
+          type="button"
+          class="permalink"
+          data-section="s3d-globe-sources"
+          aria-label="Copy link to 3d-globe-sources"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          <a href="https://www.redblobgames.com/grids/hexagons/"
+            >Red Blob Games: Hexagonal Grids</a
+          >
+          (2013, kept current, read) - the standard hex-grid reference:
+          coordinates, neighbors, distances, movement ranges, rings, field of
+          view, pixel conversion, wraparound maps. Irvan sent this in on 6 Dec
+          2026.
+        </li>
+        <li>
+          <a
+            href="https://www.redblobgames.com/x/1640-hexagon-tiling-of-sphere/"
+            >Red Blob Games: Wraparound hexagon tile maps on a sphere</a
+          >
+          (2016, read) - why spheres are hard, the twelve pentagons, pole-flip
+          cameras, and the zoomed-out-sphere pattern.
+        </li>
+        <li>
+          <a
+            href="https://gamedev.stackexchange.com/questions/6878/rts-on-a-3d-map-e-g-a-globe"
+            >GameDev StackExchange: RTS on a 3D map e.g. a globe</a
+          >
+          (2010, read) - the icosahedron-subdivision build, Spore's
+          spherical-worlds talk, Save Us!'s heightmap-with-ocean-poles shortcut.
+        </li>
+        <li>
+          <a href="https://kidneybone.com/c2/wiki/HexGridSphere"
+            >Kidneybone wiki: Hex Grid Sphere</a
+          >
+          (read) - truncated-octahedron tiling: 4^n - 4 hexagons plus 6 squares,
+          near-equal areas and neighbor counts.
+        </li>
+        <li>
+          <a href="https://nicolaschavez.com/projects/hex-map-render/"
+            >Nick Chavez: Hex Strategy Map, Render</a
+          >
+          (2021, read) - a Civ 6-style terrain pipeline: heightmap chunks and
+          offline tileset blending.
+        </li>
+        <li>
+          <a
+            href="https://forums.civfanatics.com/threads/solution-the-globe-in-civ-v-a-really-spherical-map-with-only-hexagonal-tiles.356334/page-3"
+            >CivFanatics: Solution, the Globe in Civ V</a
+          >
+          (found by search, referenced by Red Blob Games) - geodesic hex globes
+          in Civ V modding.
+        </li>
+        <li>
+          <a href="https://www.youtube.com/watch?v=Ewr0tHOBXWk"
+            >Gilded Destiny dev video: a globe of 1.6 million hexes</a
+          >
+          (found by search, not watched) - a shipping-scale geodesic hex globe.
+        </li>
+        <li>
+          <a href="https://github.com/arscan/hexasphere.js">hexasphere.js</a>
+          (cited by Red Blob Games) - hexagon-plus-pentagon sphere tiling as a
+          library.
+        </li>
+        <li>
+          <a href="https://observablehq.com/@fil/h3-oddities">H3 oddities</a>
+          (cited by Red Blob Games) - Uber's H3 rotates the sphere so the twelve
+          pentagons sit in oceans.
+        </li>
+        <li>
+          <a href="https://richard.science/sci/2019_barnes_dgg_published.pdf"
+            >Barnes 2019, discrete global grid paper</a
+          >
+          (cited by Red Blob Games) - placing the problem points away from land.
+        </li>
+        <li>
+          <a
+            href="https://en.wikipedia.org/wiki/Azimuthal_equidistant_projection"
+            >Wikipedia: Azimuthal equidistant projection</a
+          >
+          (background for bendang's unroll stage).
+        </li>
+      </ul>
+
+      <p style="max-width: 70ch; margin: 20px 0">
+        Built with AI assistance. Not everything by Irvan.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

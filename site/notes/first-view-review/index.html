@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Realm first view before the game starts</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <h1>Realm first view before the game starts</h1>
+      <p>
+        Irvan's words (8 Dec 2026): "Let's start the game, after the player pick
+        the realm, to a dream view of the realm peak, the card describing it as
+        it is, and the button of 'Start from the beginning'". Nothing is built.
+        Irvan then confirmed the reading: "yes something like that, so the
+        player can see the map with many things". So the view is the realm at
+        its greatest extent, on a map with many things, with a card and a "Start
+        from the beginning" button. This page lists what each of those would
+        use.
+      </p>
+      <h2 id="decided">
+        Decided by Irvan, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="decided"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His review: extent V2 (a peak year with a drawn area), card C2 (new
+        sourced text per realm), map layers M3 (places, landmarks, population
+        pattern, drawn area, ports and routes, neighbours), dream view D2 (a
+        soft, slowly moving look), when shown B1 (every time a realm is picked).
+        Notes: "also write tests and validations that normal gameplay can reach
+        this view". Scope: decision only. <b>Built:</b> nothing.
+        <b>Proposed only:</b> the plan below.
+      </p>
+      <p>
+        <b>First prototype and research (8 Dec 2026):</b>
+        <a href="../first-view-srivijaya/">Srivijaya, look and year choices</a>.
+        Nothing is in the game.
+      </p>
+      <h2 id="plan">
+        Build plan and sourcing (proposed, not built)<button
+          class="permalink"
+          type="button"
+          data-section="plan"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ol>
+        <li>
+          <b>Research, one realm at a time (9 realms).</b> For each: a peak
+          year, a drawn area, card text, ports and routes, neighbouring powers.
+          Every item gets a public source on a Kaji page, and is marked verified
+          (read in the source) or unverified (my reading, or sources disagree).
+          Dead ends are written down too. Where historians disagree on the peak,
+          the page shows the range and I propose one year for him to pick.
+        </li>
+        <li>
+          <b>Data and tests first.</b> A data file per realm for the view. A
+          validation test per realm: peak year inside the realm's start and end
+          years, the area made of real map tiles, every place on the map, card
+          text present, every item has a source link, nothing unverified shown.
+        </li>
+        <li>
+          <b>Dream look prototype (D2).</b> A Kaji test page with one realm and
+          a soft slowly moving look, at 411px, for him to judge before it goes
+          in the game. It will also have a still version for reduced-motion
+          settings.
+        </li>
+        <li>
+          <b>The view.</b> After a realm is picked, the view shows the map, the
+          card, and a "Start from the beginning" button that starts the normal
+          game from the realm's start year. Shown every time (B1). Display only;
+          no rules or numbers change.
+        </li>
+        <li>
+          <b>The reachability tests he asked for.</b> A browser test that uses
+          only taps, no test hooks: open the game, pick each of the 9 realms,
+          check the view appears with its card and button, tap the button, check
+          the normal game starts at the realm's start year. A second check that
+          the old way of starting a game (autosave, Load, saved slots) is not
+          forced through the view. The 72-game walk and 324-run sweep should be
+          identical, because the view is display only; I report that before
+          pushing.
+        </li>
+      </ol>
+      <p>
+        <b>Rules I will keep:</b> the in-game card carries no verified or
+        unverified labels (those live on Details and Kaji), so anything
+        unverified stays off the map and out of the card, as M3 says. No real
+        politicians or companies. No death figures weighing on Indonesia. 1965
+        and 1998 neutral. No minority persecution. Real-history era ends 31 Dec
+        2023.
+      </p>
+      <p>
+        <b>What I need from him:</b> (a) ship the view only when all 9 realms
+        have a verified peak, or realm by realm with a plain view for realms not
+        done yet? (b) After the prototype, his word on D2 (the look). (c) Where
+        historians disagree on a peak year, he picks from the range I show.
+        Nothing else is needed from him to start the research.
+      </p>
+      <p class="muted">
+        Unknown until research: how many of the 9 realms have a peak that
+        sources actually support. Some, like Kutai, may have very little. I will
+        say so per realm rather than fill the gap.
+      </p>
+      <h2 id="known">
+        What the game already knows about a realm<button
+          class="permalink"
+          type="button"
+          data-section="known"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Measured from the realm data files. Nine realms can be started: Bali,
+        Gowa, Kutai, Medang, Pajajaran, Pasai, Raja Ampat, Srivijaya, Ternate
+        and Tidore. Each has a start year, a capital, a short note, a list of 1
+        to 9 named places with map positions (Srivijaya has 9, most have 4 to
+        6), dated history notes (0 to 14), and an end year with a text.
+      </p>
+      <p>
+        Not in the data: a greatest extent, a peak year, or an area for any
+        realm. The one line that names a peak ("greatest extent", 1613 to 1645)
+        is for the Mataram Sultanate, which cannot be started. So anything that
+        shows a realm "at its peak" needs new, sourced data.
+      </p>
+      <p class="muted">
+        Not viewed: how the current realm screen looks after this change.
+        Nothing here has been prototyped.
+      </p>
+      <h2 id="peak">
+        1. How is the greatest extent shown?<button
+          class="permalink"
+          type="button"
+          data-section="peak"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="peak" value="V2" />V2. A peak year, with an
+          area drawn on the map</label
+        >
+        <p>
+          Needs a peak year and a map area for each of 9 realms, from sources.
+          Dead ends would be labelled. This is the largest piece of work and the
+          one most open to dispute.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="peak" value="V3" />V3. A peak year, shown
+          by named places only (no drawn area)</label
+        >
+        <p>
+          New data needed is smaller: a peak year per realm and which of its
+          places belong then. No drawn borders, so no claim about land held.
+        </p>
+      </section>
+      <h2 id="layers">
+        3. What would the map with many things show?<button
+          class="permalink"
+          type="button"
+          data-section="layers"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Layers the game already has, and what each can honestly say for a peak
+        year:
+      </p>
+      <ul>
+        <li>
+          <b>Named places and the capital</b> (data exists, 1 to 9 per realm,
+          with map positions). Not dated: a place may not yet have existed at
+          the peak year. Unverified per realm until checked.
+        </li>
+        <li>
+          <b>Landmarks</b> (21 real ones in the game, each with a place). Dates
+          exist only for some; those built after the peak year would be left
+          out. Needs a check per realm.
+        </li>
+        <li>
+          <b>Terrain, rivers, coast</b> (data exists). Rivers and coast are
+          modern lines; they moved. Label as modern.
+        </li>
+        <li>
+          <b>Population pattern</b> (HYDE 3.3, Utrecht University, CC BY 4.0,
+          steps at 700, 800, 900, 1300, 1600, 1800, 1900, 1950, 2020). A
+          modelled relative pattern, not a count. Only the nearest step could be
+          shown, so it would be approximate.
+        </li>
+        <li>
+          <b>Trade ports and sea routes, neighbouring powers, a drawn area</b>:
+          not in the data as dated facts. New and sourced, or left out.
+          Unverified until sourced.
+        </li>
+      </ul>
+      <p class="muted">
+        Not checked: which of the 21 landmarks and which places fall before each
+        realm's peak year. I will not guess that.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="layers" value="M1" />M1. Small: named
+          places, capital, terrain and rivers (labelled modern)</label
+        >
+        <p>All in the data now. Only the peak year needs a source.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="layers" value="M2" />M2. Medium: M1 plus
+          landmarks standing by the peak year and the population pattern</label
+        >
+        <p>
+          Adds data checks per realm. The population pattern is modelled, so it
+          carries a label.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="layers" value="M3" />M3. Large: M2 plus a
+          drawn area, ports and routes, neighbours</label
+        >
+        <p>
+          Needs new sourced data for 9 realms. Anything not sourced stays off
+          the map. Most work, most open to dispute.
+        </p>
+      </section>
+      <h2 id="card">
+        2. What does the card say?<button
+          class="permalink"
+          type="button"
+          data-section="card"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="card" value="C1" />C1. The existing realm
+          note, start year and capital, plus the places</label
+        >
+        <p>All in the data. Short, but not a description of a peak.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="card" value="C2" />C2. New text written for
+          each realm, with sources on Kaji</label
+        >
+        <p>
+          Fits V2 or V3. Each line sourced; sensitive rules apply (no death
+          figures, no real politicians or companies).
+        </p>
+      </section>
+      <h2 id="look">
+        4. What does "dream view" mean?<button
+          class="permalink"
+          type="button"
+          data-section="look"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="look" value="D1" />D1. A plain map view,
+          framed on the realm</label
+        >
+        <p>Uses the existing map. Cheap to build.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="look" value="D2" />D2. A soft, slowly
+          moving view of the realm (a gentle camera drift, a muted look)</label
+        >
+        <p>
+          Display only. Phone-first at 411px. Needs a visual prototype for you
+          to judge.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="look" value="D3" />D3. Something else:
+          write it in the notes box</label
+        >
+        <p></p>
+      </section>
+      <h2 id="button">
+        5. When is it shown?<button
+          class="permalink"
+          type="button"
+          data-section="button"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="button" value="B1" />B1. Every time a realm
+          is picked</label
+        >
+        <p>Simple. A second tap each start.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="button" value="B2" />B2. Only the first
+          time that realm is picked on this device</label
+        >
+        <p>
+          Needs a small remembered flag. Skips the screen for players who know
+          it.
+        </p>
+      </section>
+      <h2 id="review">
+        6. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Adjustments or your own idea</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own candidate here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A choice covers only these decisions; no
+        game number changes until you answer.
+      </p>
+      <p class="muted">
+        AI-written proposal, 8 Dec 2026. Counts come from the realm data files.
+        Nothing is built for this. No economy number is involved.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-realm-first-view-review-v1") || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio" || e.type === "checkbox")
+            e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Realm first view before the game starts" +
+          "\nExtent: " +
+          pick("peak") +
+          "\nCard: " +
+          pick("card") +
+          "\nMap layers: " +
+          pick("layers") +
+          "\nDream view: " +
+          pick("look") +
+          "\nWhen shown: " +
+          pick("button") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back"
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-realm-first-view-review-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" || e.type === "checkbox"
+                    ? e.checked
+                    : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

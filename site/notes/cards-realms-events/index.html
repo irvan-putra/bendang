@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Card and realm rules</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+      }
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+      }
+      th {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Card and realm rules</h1>
+      <h2 id="cards">
+        What the cards do, as built<button
+          class="permalink"
+          type="button"
+          data-section="cards"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Realm lines, rivals and endings
+      </h3>
+      <ul>
+        <li>
+          In the colonial age one card, once per game, shows the chartered
+          company offering the realm an alliance: sign it (+12 money, pressure
+          +4) or keep the court's own contracts (+3 happy, -2 money).
+        </li>
+        <li>
+          Signing sets the alternative timeline tag, and while the alliance
+          lasts the company's trading-post and one-sided-treaty cards do not
+          appear.
+        </li>
+        <li>
+          At 1800 (the company's dissolution at the end of 1799, documented) a
+          convergence card asks the realm to return to the documented timeline
+          (-15 money, -15 production, the same cost as the 1945 and 2022 cards)
+          or keep its own course (+4 strength, -2 happy), and a realm that keeps
+          it plays on to its own modern era with no further return card (his
+          pick).
+        </li>
+        <li>
+          These sizes are design settings, copied from the existing cards (the
+          trading post +15 money, the treaty +4 pressure, the return cards
+          -15/-15), not new economy rules; there is no violence mechanic and no
+          casualty wording.
+        </li>
+        <li>
+          The offer comes late in some games (about 1747 in my test runs), so
+          the window can be short; widening it is open.
+        </li>
+        <li>Display and rules otherwise unchanged.</li>
+      </ul>
+      <ul>
+        <li>
+          The merged line draws the successors' cards as well as its own; an
+          unmerged line does not.
+        </li>
+        <li>
+          New cards, each with the documented course first and a second option,
+          both with a named cost or gain (design settings): Aceh at Malacca
+          (June to December 1629, Battle of the Duyon River,
+          en.wikipedia.org/wiki/Battle_of_Duyon_River);
+        </li>
+        <li>
+          the Mataram Sultanate at Batavia (1628 to 1629,
+          en.wikipedia.org/wiki/Siege_of_Batavia);
+        </li>
+        <li>Demak's fleet at Malacca in 1521 (from the game's notes);</li>
+        <li>
+          Srivijaya and Singhasari's Pamalayu expedition toward Melayu (1275,
+          game notes).
+        </li>
+        <li>
+          Realms that are alive in 1628 and 1629 but not part of those clashes
+          see them as news with a choice (an envoy or a quiet answer).
+        </li>
+        <li>
+          Singhasari has no card of its own because no line merges into it.
+        </li>
+        <li>
+          These are secondary sources; the cards carry no casualty figures and
+          no mention of persecution.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          Height windows come from documented attacks instead of the two I had
+          from memory: first to last documented attack by the realm (Majapahit
+          1343 to 1377, Gowa 1541 to 1669, Ternate and Tidore 1575 to 1606, Aceh
+          1524 to 1629, Singhasari 1275 to 1292); a realm with one documented
+          attack gets ten years from it (Bali 1645, Demak 1521, Mataram
+          Sultanate 1628); realms with none stay at x1.0.
+        </li>
+        <li>All of those are design settings.</li>
+        <li>
+          Aceh's end of 1629 and Mataram's 1628 are checked against secondary
+          sources: the Siege of Batavia (22 Aug 1628 to Sep 1629,
+          en.wikipedia.org/wiki/Siege_of_Batavia) and the Battle of the Duyon
+          River (June to Dec 1629, en.wikipedia.org/wiki/Battle_of_Duyon_River).
+        </li>
+        <li>
+          Eight more conflict cards, for the playable realms only, each with a
+          documented course first and a second option, both with a named cost or
+          gain (design settings): Gowa takes Larantuka (1541), conquers Sumbawa
+          (between 1616 and 1626, per Hagerdal, Held's History of Sumbawa) and
+          burns Larantuka (1641);
+        </li>
+        <li>
+          Ternate takes the Portuguese fortress (1575) and loses it to a Spanish
+          fleet (1606);
+        </li>
+        <li>Gelgel retakes Selaparang and Langko (22 May 1645);</li>
+        <li>the Chola raid on Srivijaya (1025);</li>
+        <li>
+          the Banten campaigns against Pajajaran (from 1527,
+          en.wikipedia.org/wiki/Banten_invasions_of_Pajajaran).
+        </li>
+        <li>
+          Cards for the realms that are not playable (Aceh, Mataram Sultanate,
+          Singhasari) wait; their clashes still shape rival heights.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          A rival is another realm alive at the game's year, from its documented
+          founding to its documented end, drawn as a hollow ring in its own
+          colour (your towns keep the solid star).
+        </li>
+        <li>
+          Under the fog rules an Unknown rival does not show, a Seen one is a
+          bare ring and a Known one carries its name.
+        </li>
+        <li>
+          Each rival shows one town, its capital: the game holds no founding
+          years for other realms' smaller towns, so none are invented, and no
+          size is shown.
+        </li>
+        <li>
+          Rivals stop at the modern era, where their sites are the realm claims.
+        </li>
+        <li>
+          Trading calls pay more or less by the target realm's documented
+          standing: x1.25 in a documented height (Aceh 1607 to 1636, Mataram
+          Sultanate 1613 to 1645; the end years of those windows are from the
+          public record, not from the game's notes) and falling to x0.6 over the
+          50 years before a realm's documented end.
+        </li>
+        <li>Those factors are design settings, not records.</li>
+        <li>
+          Conflict cards fire on their documented date alone (a card over fogged
+          land is fine).
+        </li>
+        <li>
+          The record in the game supports one pair where a playable realm meets
+          a living neighbour: Majapahit takes Bali in 1343, now a card with a
+          documented course (take the terms: +5 money, -2 happy) and a
+          held-passes alternative (-3 money, -2 strength), both design settings.
+        </li>
+        <li>
+          The other documented clashes in the data (Majapahit and Palembang
+          1377, Aceh and Pasai 1524) are the realms' endings and already play as
+          end events.
+        </li>
+        <li>More conflict cards need more researched history first.</li>
+        <li>
+          Drafted on the
+          <a href="https://vanipy.com/bendang/notes/rivals/">rivals page</a>.
+        </li>
+        <li>Self-test and parity green.</li>
+        <li>
+          Next: the HYDE data once the download is in hand, then the regency
+          level and the rest.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          A claim shows on the map as a dashed brown ring with its name, and on
+          the claims list with its realm, its hold value, a public campaign (-6
+          money, +8 support) and the press.
+        </li>
+        <li>
+          Happiness feeds support: above 60 a content people adds 0.3 a turn,
+          below 30 it leaks.
+        </li>
+        <li>
+          The press is a deterministic strength check, no dice: strength at or
+          over the hold value takes the site (it joins the realm's towns, feeds
+          yields, costs upkeep, and can be lost through the settlement-loss
+          rule), and the spent strength rebuilds over turns.
+        </li>
+        <li>
+          Short of the hold value the attempt stalls: -10 support, +8 unrest.
+        </li>
+        <li>
+          Pressing below 60 support costs +6 unrest, -6 happiness and a nudge
+          off the documented course.
+        </li>
+        <li>
+          Each pressed claim adds Fear +1 and Greed +1, so a conquering path
+          drifts toward the Invasion ending without any new meter.
+        </li>
+        <li>
+          The hold value is 10 plus one per 120 km from the realm's seat, capped
+          at 40.
+        </li>
+        <li>
+          Justification events (documented ties retold, 1958, 1979, 2001, 2019,
+          and three more in the fictional era) raise support +5 for free.
+        </li>
+        <li>All numbers on this paragraph are design settings, not records.</li>
+        <li>
+          Drafted on the
+          <a
+            href="https://vanipy.com/bendang/notes/conquest-endings/#m-conquest-gating"
+            >conquest-gating page</a
+          >.
+        </li>
+        <li>Self-test and parity green.</li>
+        <li>
+          Next: the HYDE land cover and population data, then the remaining
+          backlog.
+        </li>
+      </ul>
+      <ul>
+        <li>A warning card comes first, never a silent loss.</li>
+        <li>Hunger: food at 0 and happy under 30 for 3 turns.</li>
+        <li>Unrest: 70 or more for 3 turns.</li>
+        <li>
+          Outside pressure (colonial age): pressure 85 or more with grievance
+          over 30 for 3 turns.
+        </li>
+        <li>
+          The card names the smallest, newest town (never the first town) and
+          offers a way to hold it with a named cost.
+        </li>
+        <li>
+          Declining a hunger or unrest warning changes something too, and the
+          town goes next turn only if the cause still holds.
+        </li>
+        <li>
+          The outside-pressure card is the one place a town can be given up (-1
+          town, +4 money, pressure -20), and that loss is permanent.
+        </li>
+        <li>
+          A hunger or unrest loss can be won back once, a turn later, for 6
+          money.
+        </li>
+        <li>
+          One addition of mine, not in the draft: after you hold a cause or win
+          a town back, that cause is quiet for 10 turns, so a card cannot repeat
+          every 3 turns.
+        </li>
+        <li>No dice, never in the fictional era or the day-by-day windows.</li>
+        <li>
+          Next: the BPS yields wait on the crop table; fog of war waits on his
+          picks.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          Pasai, Srivijaya, Gowa and Raja Ampat: coast (ports; Pasai a
+          river-mouth port per Ibn Battuta, 1345).
+        </li>
+        <li>
+          Kutai: wetland (river plain; my guess, no source for the land around
+          Muara Kaman).
+        </li>
+        <li>
+          Medang and Bali: cropland (rice farming; Bali's subak named in the
+          1072 inscription).
+        </li>
+        <li>Pajajaran: hills (Pakuan in the West Java uplands).</li>
+        <li>Ternate and Tidore: unchanged, tree cover (cloves).</li>
+        <li>
+          The class sets the starting yields and nothing else; no rate changed
+          (upkeep stays 0.15).
+        </li>
+        <li>Design setting.</li>
+        <li>
+          100 random games per realm to 1602, share that ever hit zero Treasury,
+          before then after: Srivijaya 5% to 0%, Medang 56 to 43, Kutai 55 to
+          15, Bali 62 to 39, Gowa 17 to 0, Ternate and Tidore 43 to 43, Pasai 46
+          to 0, Pajajaran 51 to 50, Raja Ampat 50 to 1.
+        </li>
+        <li>
+          The four port realms now rarely run short; the thin realms improve.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          Naming: the Mataram here is the Islamic Mataram Sultanate (1584 to
+          1755), a different kingdom from the Hindu-Buddhist Mataram Kuno of
+          Medang, though both share the name.
+        </li>
+        <li>
+          Sultan Agung's reign (1613 to 1645, greatest extent) is single-sourced
+          (Wikipedia, Mataram Sultanate).
+        </li>
+        <li>
+          Sources: en.wikipedia Mataram Sultanate (independence from Pajang
+          1584, Pajang's end 1586, Giyanti 1755), Kota Gede founded 1582 per the
+          same article; Yogyakarta city history, hutkota.jogjakota.go.id
+          (Giyanti, 13 Feb 1755, Mangkubumi recognized as the king of
+          Ngayogyakarta); Giyanti page, kebudayaan.jogjakota.go.id.
+        </li>
+        <li>
+          The 1584 start of Mataram's independence and the 1586 end of Pajang
+          are different events in the same article; the line switches at 1586.
+        </li>
+        <li>The 1755 successor name is a joint label.</li>
+      </ul>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Costs, gates and audits
+      </h3>
+      <ul>
+        <li>
+          The seven documented "Let the telling spread" options (+5 support) now
+          cost 2 money, a deliberate break of the old rule that the documented
+          course costs nothing.
+        </li>
+        <li>
+          The budget split check is not affected: it covers the budget, and
+          following the documented course still plays through (270
+          documented-course runs, none stuck, all ended).
+        </li>
+        <li>
+          The costs are design settings and estimates, not history, and a cost
+          never takes a meter below 0.
+        </li>
+        <li>The 18 diplomacy "yes" options stay as they are for now.</li>
+        <li>Sweep: 316 runs of 7 play styles, none stuck, all ended.</li>
+      </ul>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. The treaty echo line is removed;
+        no echo lines remain.
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Scheduling, declines and fixes
+      </h3>
+      <ul>
+        <li>
+          Verified with a seeded audit from all nine realms: every documented
+          card fires inside its window, the struggle is won at the transfer of
+          sovereignty, and fate stays on the documented timeline; holding back
+          on every front loses the struggle into another timeline.
+        </li>
+        <li>
+          The bar of 25 sits where the old roll's middle was, so the balance of
+          the struggle is unchanged.
+        </li>
+        <li>No other numbers changed.</li>
+      </ul>
+      <ul>
+        <li>
+          Fixes: in the struggle and modern eras diplomatic cards may follow one
+          another the next turn (every other event keeps the 3-turn gap, so
+          cards come a little more often in those eras);
+        </li>
+        <li>
+          regional last-chance cards now pre-empt in their last two years, up
+          from their last one;
+        </li>
+        <li>diplomatic cards go in order of their start year;</li>
+        <li>
+          and a diplomatic card in the last year of its window goes before a
+          regional last-chance card.
+        </li>
+        <li>
+          After the fix, all 65 defined cards appear in seeded runs, every
+          option on every card can be open, and a repeat sweep over 2,685 cards
+          found no duplicated text.
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. The five remaining realms get an
+        undated "Today" throwback card, shown once around 2000 (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >, effects are design settings; each imagined second course is marked in
+        its outcome as a fictional story, not real history): Kutai (the Yupa
+        stones at Muara Kaman and the National Museum), Gowa (the ruins of Fort
+        Somba Opu in Makassar), Pasai (the tomb of Sultan Malikussaleh in Aceh
+        Utara), Pajajaran (the Batutulis inscription of 1533 in Bogor) and
+        Ternate &amp; Tidore (the Kedaton palace museum of 1813 in Ternate).
+      </p>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. Four realms get a dated throwback
+        card to their own place today (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >, effects are design settings; each imagined second course is marked in
+        its outcome as a fictional story, not real history): Medang, Borobudur
+        on the World Heritage List in 1991 (UNESCO list entry 592); Bali, the
+        subak water-temple landscape in 2012 (UNESCO list entry 1194);
+        Srivijaya, the Muarajambi temple compounds on UNESCO's tentative list, 6
+        Oct 2009 (tentative list 5465); Raja Ampat, a UNESCO Global Geopark in
+        2023 (unesco.org, Raja Ampat Global Geopark). The five remaining realms
+        follow once their card wording is settled.
+      </p>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. The five dated shocks (Samalas
+        1257, Tambora 1815, Krakatau 1883, influenza 1918, famine 1944-45) now
+        give the player a choice after the blow lands: the shock's documented
+        effect applies as before, then the player picks one of two responses,
+        each with its own cost and gain (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >, all design settings; a response whose resource is short is disabled
+        and says why). The shock texts and base effects are unchanged.
+      </p>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. Eight dated cards that had only
+        the generic decline ("Keep the envoys' purse at home") now each have a
+        real second option with its own cost and gain (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >, all design settings; each imagined course is marked in its outcome as
+        a fictional story, not real history): Linggadjati 1947 (hold the army
+        ready), Renville 1948 (keep the units behind the lines), UN 1950 (build
+        the regional case first), Bandung 1955 (a small sponsors' meeting at
+        home), Non-Aligned 1961 (court both blocs for aid), ASEAN 1967 (talk
+        with the neighbours' rivals first), Act of Free Choice 1969 (ask for a
+        wider vote) and Konfrontasi 1963 (seek talks early).
+      </p>
+      <ul>
+        <li>
+          The New York Agreement 1962 second option stays held and is not built.
+        </li>
+        <li>(Built later: "Press the claim by mobilising".)</li>
+      </ul>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. Nine diplomacy-card declines that
+        all paid the same flat +2 money and -2 happy now each have their own
+        cost and gain (approved on the
+        <a
+          href="https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review"
+          >Kaji review</a
+        >, all design settings): LAPAN 1963 (+6 food, -2 tech), Kartika 1964 (+3
+        strength, -2 tech), Palapa 1976 (+4 money, -2 tech), CN-235 1983 (+4
+        money, -2 tech), N-250 1995 (+3 money, -3 tech), LAPAN-TUBSAT 2007 (+3
+        money, -2 tech), the 2004 vote (+3 money, -3 happy), the 2014 vote (+2
+        money, -4 happy) and the 1966 UN return (+3 money, -3 happy). The
+        decline labels are unchanged.
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Papua, Aceh and the modern record
+      </h3>
+      <p class="scope">
+        <strong>Earlier:</strong> The New York Agreement 1962 card gets its held
+        second option (released by Irvan): "Press the claim by mobilising" costs
+        4 money, gives 4 strength and costs 2 happy, its outcome marked as a
+        fictional story, not real history; the mobilisation line refers to the
+        People's Triple Command (Trikora) of 19 December 1961, documented.
+        Effect sizes are design settings.
+      </p>
+      <p class="scope">
+        <strong>Earlier,</strong> 3 Dec 2026. A tsunami card on the Pasai (Aceh)
+        line, 26 Dec 2004: a magnitude 9.1 earthquake off the coast of northern
+        Sumatra sends a tsunami across the Indian Ocean (USGS and NOAA NCTR,
+        nctr.pmel.noaa.gov/indo_1204.html; NOAA NGDC 2004_1226.pdf).
+      </p>
+      <ul>
+        <li>
+          No casualty figures are given: the sources checked give a regional
+          total, not an Aceh figure.
+        </li>
+        <li>
+          Both options take the same shock as the Krakatau card (food x0.8, -6
+          happy).
+        </li>
+        <li>
+          First option, the documented course: open the coast to foreign relief
+          (-3 money, +10 food, +3 happy).
+        </li>
+        <li>
+          Aceh had been closed to international aid agencies since the military
+          offensive of May 2003, and the government opened it to international
+          relief after the tsunami (ReliefWeb, 26 May 2005; humanitarian
+          coordination study at humanitarianlibrary.org, which says the
+          President opened the province two days after the tsunami; the FT of 5
+          Jan 2005 also reports the ban lifted).
+        </li>
+        <li>
+          Second option, off course: rebuild with the realm's own means (-8
+          production, +4 happy, +4 food) with the usual off-course step on the
+          Fate meter.
+        </li>
+        <li>Sizes are design settings.</li>
+      </ul>
+      <ul>
+        <li>
+          First option, the documented course: sign and keep the peace (-4
+          money, +6 happy).
+        </li>
+        <li>
+          Second option, off course: hold out for a better settlement (-4 happy,
+          +6 money), with the usual off-course step on the Fate meter.
+        </li>
+        <li>Sizes are design settings.</li>
+        <li>
+          Dated notes on the same line, with the level of each law named: 1 Jan
+          1950 Aceh set up as a province (journal.uny.ac.id civics 43607); 1999
+          Act 44 of 1999 and 2001 Act 18 of 2001, both Undang-Undang, Acts of
+          Parliament (peraturan.go.id); 2006 Act 11 of 2006, an Act of
+          Parliament on the Governing of Aceh (peraturan.bpk.go.id).
+        </li>
+        <li>
+          The 1999, 2001 and 2006 notes give the year only because the days were
+          not verified.
+        </li>
+        <li>
+          Engine: a war or modern era card may now follow another event on the
+          next turn instead of waiting three turns, because modern turns are
+          about three years long and two Aceh cards would otherwise fall in the
+          same window.
+        </li>
+      </ul>
+      <ul>
+        <li>These are the government's reasons, not ours.</li>
+        <li>
+          Each realm gets one location line: Srivijaya, Medang, Pajajaran, Bali,
+          Gowa, Ternate and Tidore, Pasai and Raja Ampat by where the realm lay;
+          Gowa's line rests on Article 6 of the Act (Makassar Strait to the east
+          of the zone).
+        </li>
+        <li>
+          Kutai's line: the zone lies in Kutai Kartanegara and North Penajam
+          Paser, the Yupa stones come from Muara Kaman further up the Mahakam
+          (Act 3 of 2022 Article 6; ikn.go.id; en.wikipedia Muara Kaman).
+        </li>
+        <li>
+          First option, the documented course: back the move (-8 production, +8
+          money, +4 happy; -1 happy on Java realms; Kutai +10 money because the
+          capital lies in its own province).
+        </li>
+        <li>
+          Second option, rejecting: -6 money, +6 food, -3 happy, and the usual
+          off-course step on the Fate meter.
+        </li>
+        <li>All sizes are design settings Irvan approved, not measurements.</li>
+      </ul>
+      <ul>
+        <li>
+          The first option on each is the documented course; the other option
+          leaves it and adds the usual off-course step to the Fate meter.
+        </li>
+        <li>
+          The sizes (-6 money, +6 happy, +4 production and the rest) are design
+          settings, not measurements.
+        </li>
+        <li>
+          Dated notes added on the same line: 19 Aug and 5 Sep 1945 (the Sultan
+          and Paku Alam VIII confirmed and their declaration of special regions;
+        </li>
+        <li>yogyakarta.bpk.go.id), 1949 by mid-year (Dutch withdraw;</li>
+        <li>
+          Brill BKI 164, day not verified), 27 Dec 1949 (sovereignty
+          transferred;
+        </li>
+        <li>
+          end of the capital years per ANRI), March 1950 (Act 3 of 1950 of the
+          Republic of Indonesia, listed as an Act on id.wikisource, day not
+          verified so the month is given), 2012 (Act 13 of 2012, an Act of
+          Parliament).
+        </li>
+        <li>
+          Single-source: that the Republic's leaders were arrested after 19 Dec
+          1948 (Wikipedia, Operation Kraai); the card does not say it.
+        </li>
+        <li>Law citations name the level and the year.</li>
+      </ul>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Realm cards, new and dated
+      </h3>
+      <ul>
+        <li>Single-source, accepted as such by Irvan (3 Dec 2026).</li>
+        <li>
+          The card date (~1485) and the sizes are design settings: digging the
+          lake costs 8 production and gives +10 food now and +2 food every turn
+          (one granary level); raising the wall and moat first costs 6
+          production and gives +3 strength.
+        </li>
+        <li>
+          Why: in 200-game tests Pajajaran was the only realm whose people often
+          went hungry (16% of random runs ended under 50 happiness at 1602);
+          with the card that falls to about 5%, and to about 9% for a player who
+          always takes the first-listed button.
+        </li>
+        <li>
+          Rates (hunger cost, upkeep, income) are the same for every realm.
+        </li>
+      </ul>
+
+      <h2 id="m-realm-successions">
+        Realm successions<button
+          class="permalink"
+          type="button"
+          data-section="m-realm-successions"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="realm-successions">
+        Realm successions<button
+          class="permalink"
+          type="button"
+          data-section="realm-successions"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        When a realm ends and the succession is let pass, the people's line of
+        rulers carries on under a documented successor's name - and once,
+        mid-realm: Bali's line takes the name Gelgel at Majapahit's conquest of
+        1343 while the realm plays on. This map sketches every succession in the
+        game, in the style of <a href="https://vanipy.com/tuju/">Tuju</a> - a
+        hand-laid-out schematic, not a geographic map. Mark each one ok or
+        change, then copy the review as text.
+      </p>
+      <svg
+        viewBox="0 0 360 620"
+        style="
+          width: 100%;
+          max-width: 420px;
+          display: block;
+          margin: 0 auto;
+          font-family: Georgia, serif;
+        "
+        role="img"
+        aria-label="Schematic of realm successions"
+      >
+        <defs>
+          <marker
+            id="arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M0,0L10,5L0,10z" fill="#8a6d3b" />
+          </marker>
+        </defs>
+        <g stroke="#8a6d3b" stroke-width="1.6" fill="none">
+          <path d="M80 66 V104" marker-end="url(#arr)" />
+          <path d="M80 136 V174" marker-end="url(#arr)" />
+          <path d="M80 206 V244" marker-end="url(#arr)" />
+          <path d="M80 276 V314" marker-end="url(#arr)" />
+          <path d="M80 346 V384" marker-end="url(#arr)" />
+          <path d="M211 263 H136" marker-end="url(#arr)" />
+          <path d="M80 436 V474" marker-end="url(#arr)" />
+          <path d="M240 436 V474" marker-end="url(#arr)" />
+          <path d="M80 536 V574" marker-end="url(#arr)" />
+          <path
+            d="M240 536 V574"
+            marker-end="url(#arr)"
+            stroke-dasharray="4 3"
+          />
+        </g>
+        <g font-size="10.5" fill="#6b5a33" font-style="italic">
+          <text x="88" y="88">1042, the realm divides</text>
+          <text x="88" y="158">1222, Ken Arok takes Kediri</text>
+          <text x="88" y="228">1293, Raden Wijaya founds Majapahit</text>
+          <text x="88" y="298">1527, the ports go over</text>
+          <text x="88" y="368">~1568, court moves inland (estimate)</text>
+          <text x="142" y="243">1377, Palembang falls</text>
+          <text x="88" y="458">1635, chronicle tradition</text>
+          <text x="248" y="458">1524, Ali Mughayat Syah</text>
+          <text x="88" y="558">1579, Pakuan falls</text>
+          <text x="248" y="558">1343, chronicle tradition</text>
+        </g>
+        <g font-size="12" fill="#2c2416" text-anchor="middle">
+          <g>
+            <rect
+              x="30"
+              y="40"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="57">Medang</text>
+          </g>
+          <g>
+            <rect
+              x="30"
+              y="110"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="127">Kediri</text>
+          </g>
+          <g>
+            <rect
+              x="30"
+              y="180"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="197">Singhasari</text>
+          </g>
+          <g>
+            <rect
+              x="30"
+              y="250"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="267">Majapahit</text>
+          </g>
+          <g>
+            <rect
+              x="30"
+              y="320"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="337">Demak</text>
+          </g>
+          <g>
+            <rect
+              x="30"
+              y="390"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="407">Pajang</text>
+          </g>
+          <g>
+            <rect
+              x="215"
+              y="250"
+              width="110"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="270" y="267">Srivijaya</text>
+          </g>
+          <g>
+            <rect
+              x="30"
+              y="480"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="497">Kutai Kartanegara</text>
+          </g>
+          <g><text x="80" y="430" font-size="12">Kutai</text></g>
+          <g>
+            <rect
+              x="190"
+              y="480"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="240" y="497">Aceh</text>
+          </g>
+          <g><text x="240" y="430" font-size="12">Pasai</text></g>
+          <g>
+            <rect
+              x="30"
+              y="580"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="80" y="597">Banten</text>
+          </g>
+          <g><text x="80" y="530" font-size="12">Pajajaran</text></g>
+          <g><text x="240" y="530" font-size="12">Bali</text></g>
+          <g>
+            <rect
+              x="190"
+              y="580"
+              width="100"
+              height="26"
+              rx="4"
+              fill="#f8f3e7"
+              stroke="#c9b99a"
+            />
+            <text x="240" y="597">Gelgel</text>
+          </g>
+        </g>
+      </svg>
+      <p style="font-size: 13px; color: #6b5a33">
+        Gowa, Ternate &amp; Tidore and Raja Ampat have no documented successor:
+        their lines carry on as Pre-Indonesia until the Youth Pledge. Bali's
+        arrow is dashed because it differs from the rest: the name change comes
+        mid-realm, at Majapahit's conquest of 1343 (chronicle tradition; the new
+        dynasty sat at Samprangan first, later at Gelgel, under Majapahit's
+        suzerainty to about 1478), and the realm plays on as Gelgel to the
+        puputan of 1908. Kutai (400-1635), Pasai (1267-1524) and Pajajaran
+        (1482-1579) are drawn as single arrows; the Java spine runs Medang, 732,
+        to Pajang, about 1568.
+      </p>
+      <div id="succ-review" style="max-width: 560px; margin: 14px 0"></div>
+      <p>
+        <button
+          type="button"
+          id="succ-copy"
+          style="
+            font:
+              600 14px Georgia,
+              serif;
+            padding: 8px 14px;
+            border: 1px solid #8a6d3b;
+            border-radius: 6px;
+            background: #f8f3e7;
+            color: #2c2416;
+            cursor: pointer;
+          "
+        >
+          Copy my review as text
+        </button>
+        <span id="succ-copied" style="font-size: 13px; color: #6b5a33"></span>
+      </p>
+      <script>
+        (function () {
+          var MERGES = [
+            [
+              "medang-kediri",
+              "Medang \u2192 Kediri (1042)",
+              "standard histories",
+            ],
+            [
+              "kediri-singhasari",
+              "Kediri \u2192 Singhasari (1222)",
+              "Pararaton chronicle tradition",
+            ],
+            [
+              "singhasari-majapahit",
+              "Singhasari \u2192 Majapahit (1293)",
+              "Pararaton and the Yuan records",
+            ],
+            [
+              "majapahit-demak",
+              "Majapahit \u2192 Demak (1527)",
+              "standard histories, approximate year",
+            ],
+            [
+              "demak-pajang",
+              "Demak \u2192 Pajang (~1568)",
+              "chronicle tradition, estimate",
+            ],
+            [
+              "srivijaya-majapahit",
+              "Srivijaya \u2192 Majapahit (1377)",
+              "standard histories",
+            ],
+            [
+              "kutai-kartanegara",
+              "Kutai \u2192 Kutai Kartanegara (1635)",
+              "Salasilah Kutai chronicle, 1849",
+            ],
+            ["pasai-aceh", "Pasai \u2192 Aceh (1524)", "standard histories"],
+            [
+              "pajajaran-banten",
+              "Pajajaran \u2192 Banten (1579)",
+              "standard histories",
+            ],
+            [
+              "bali-gelgel",
+              "Bali \u2192 Gelgel (1343, mid-realm)",
+              "chronicle tradition; Majapahit suzerainty to about 1478",
+            ],
+          ];
+          var KEY = "bendang-succ-review";
+          var marks = {};
+          try {
+            marks = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+          } catch (e) {
+            marks = {};
+          }
+          var host = document.getElementById("succ-review");
+          function save() {
+            try {
+              localStorage.setItem(KEY, JSON.stringify(marks));
+            } catch (e) {}
+          }
+          function row(id, label, source) {
+            var div = document.createElement("div");
+            div.style.cssText =
+              "display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid #e4d9c2;font:14px Georgia,serif";
+            var name = document.createElement("span");
+            name.innerHTML =
+              "<strong>" +
+              label +
+              '</strong> <span style="color:#6b5a33;font-size:12px">' +
+              source +
+              "</span>";
+            name.style.flex = "1";
+            var ok = document.createElement("button"),
+              ch = document.createElement("button");
+            [ok, ch].forEach(function (b) {
+              b.type = "button";
+              b.style.cssText =
+                "font:13px Georgia,serif;padding:3px 10px;border-radius:5px;border:1px solid #b3a37e;background:#fff;cursor:pointer";
+            });
+            ok.textContent = "ok";
+            ch.textContent = "change";
+            function paint() {
+              ok.style.background = marks[id] === "ok" ? "#2e7d32" : "#fff";
+              ok.style.color = marks[id] === "ok" ? "#fff" : "#2c2416";
+              ch.style.background = marks[id] === "change" ? "#b03a24" : "#fff";
+              ch.style.color = marks[id] === "change" ? "#fff" : "#2c2416";
+            }
+            ok.addEventListener("click", function () {
+              marks[id] = marks[id] === "ok" ? null : "ok";
+              if (!marks[id]) delete marks[id];
+              save();
+              paint();
+            });
+            ch.addEventListener("click", function () {
+              marks[id] = marks[id] === "change" ? null : "change";
+              if (!marks[id]) delete marks[id];
+              save();
+              paint();
+            });
+            paint();
+            div.appendChild(name);
+            div.appendChild(ok);
+            div.appendChild(ch);
+            return div;
+          }
+          MERGES.forEach(function (m) {
+            host.appendChild(row(m[0], m[1], m[2]));
+          });
+          document
+            .getElementById("succ-copy")
+            .addEventListener("click", function () {
+              var lines = [
+                "Realm succession review (bendang, " +
+                  new Date().toISOString().slice(0, 10) +
+                  "):",
+              ];
+              var marked = 0;
+              MERGES.forEach(function (m) {
+                var v = marks[m[0]];
+                if (v) {
+                  marked++;
+                  lines.push(
+                    v +
+                      " - " +
+                      m[1].replace(/\u2192/g, "->") +
+                      " [" +
+                      m[2] +
+                      "]",
+                  );
+                }
+              });
+              if (!marked) lines.push("(no merges marked yet)");
+              var text = lines.join("\n");
+              var done = document.getElementById("succ-copied");
+              function yes() {
+                done.textContent = "Copied.";
+                setTimeout(function () {
+                  done.textContent = "";
+                }, 2500);
+              }
+              if (navigator.clipboard && navigator.clipboard.writeText)
+                navigator.clipboard.writeText(text).then(yes, function () {
+                  done.textContent = text;
+                });
+              else done.textContent = text;
+            });
+        })();
+      </script>
+
+      <p style="max-width: 70ch; margin: 20px 0">
+        Built with AI assistance. Not everything by Irvan.
+      </p>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

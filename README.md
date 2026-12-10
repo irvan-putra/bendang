@@ -2,7 +2,7 @@
 
 Indonesia as a Civilization-style strategy game, built from public data.
 
-Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Claude Code to populate a Civilization-style game map with real United States data, translated into game language (gold yield is GDP). Write-ups: [kaji note](https://vanipy.com/kaji/bendang/usaciv/) · [The New Stack](https://thenewstack.io/karpathy-claude-code-map/) (28 Nov 2026).
+Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Claude Code to populate a Civilization-style game map with real United States data, translated into game language (gold yield is GDP). Write-ups: [kaji note](https://vanipy.com/bendang/notes/usaciv/) · [The New Stack](https://thenewstack.io/karpathy-claude-code-map/) (28 Nov 2026).
 
 **[Play](https://vanipy.com/bendang/)** · [Details](https://vanipy.com/bendang/details/) · [Roadmap](#roadmap)
 
@@ -20,18 +20,18 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 ## Roadmap
 
-Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated work earliest first, then undated ideas. A booked date outranks a version label: the item reviewed on 5 January 2027 comes before the version planned for 2027 with no month in it, and 2.x.x comes before 3.x.x. An item's marker carries every date the item has, so a booked review or a deadline goes in the marker and not only in the body. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
+Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated work earliest first, then undated ideas. A booked date outranks a version label: the item reviewed on 5 January 2027 comes before the version planned for 2027 with no month in it, and 2.x.x comes before 3.x.x. An item's marker carries every date the item has, so a booked review or a deadline goes in the marker and not only in the body. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/), and the research behind each line is on [Notes](https://vanipy.com/bendang/notes/).
 
 How the roadmap is worked: this page is the overview, so it can be read without opening anything else. Every open item has its own GitHub issue, linked at the end of the item, and the detail, the discussion and the status live there. Anything that needs Irvan's review first, such as a game change, a page move or a rule change, goes in a pull request. Bookkeeping, typo fixes and Status entries go straight in.
 What the labels mean, so an item can be read cold:
 
-- Stage C: the world map made playable, in five parts on the [World hex map](https://vanipy.com/kaji/bendang/world-map-plan/) page: tiles and neighbours, movement, yields, rules and tests, saves. Item 4 is Part 1; item 7 carries the rest.
-- War-shape stages: the five stages of the [war shape review](https://vanipy.com/kaji/bendang/war-shape-review/) page, which sets how the independence struggle reaches each realm. Stages 1 and 2, the nine-realm entry table and the struggle card with mobilisation, are built. Stage 3 is the per-realm sovereignty date, the name rule and the modern-era gate. Stage 4 is Kutai's political-route card. Stage 5 is the pressure outlet for the waiting years.
+- Stage C: the world map made playable, in five parts on the [World hex map](https://vanipy.com/bendang/notes/world-map-plan/) page: tiles and neighbours, movement, yields, rules and tests, saves. Item 4 is Part 1; item 7 carries the rest.
+- War-shape stages: the five stages of the [war shape review](https://vanipy.com/bendang/notes/war-shape-review/) page, which sets how the independence struggle reaches each realm. Stages 1 and 2, the nine-realm entry table and the struggle card with mobilisation, are built. Stage 3 is the per-realm sovereignty date, the name rule and the modern-era gate. Stage 4 is Kutai's political-route card. Stage 5 is the pressure outlet for the waiting years.
 - The walk, also called the golden path: the scripted playthrough that takes the documented option on every card, from a realm's start to 2023, run by `tools/golden_gate_check.js`. Its record builds the [walkthrough page](https://vanipy.com/bendang/walkthrough/).
 - The golden-border option: the option a card documents as the historical one, drawn with a gold border. The walk requires it never to be a disabled button.
 - 2.x.x and 3.x.x: version markers, not item numbers. 2.x.x is the 2027 version that writes the game rules down as one model that the game and a checking tool both read. 3.x.x is formal methods, machine-checked properties of those same rules.
 
-- **1. Known gaps, from the [design audit](https://vanipy.com/kaji/bendang/design-audit/).**
+- **1. Known gaps, from the [design audit](https://vanipy.com/bendang/notes/design-audit/).**
   Gaps found by checking the design pages against the code at v1.3.286, not plans. Irvan asked for
   them here on 10 December so they are not forgotten, and first because a gap comes before a
   plan. Every line is a gap.
@@ -45,7 +45,7 @@ What the labels mean, so an item can be read cold:
     say they are labeled there.
   - Gap: war-shape stages 3 to 5 are not built: stage 3, the per-realm sovereignty date with the
     name rule and the modern-era gate; stage 4, Kutai's political-route card; stage 5, the pressure
-    outlet for the waiting years. What each stage is: [war shape review](https://vanipy.com/kaji/bendang/war-shape-review/).
+    outlet for the waiting years. What each stage is: [war shape review](https://vanipy.com/bendang/notes/war-shape-review/).
   - Gap: Kutai's 1950 handover card has no one-time flag, so it can fire twice.
   - Gap: Raja Ampat enters the modern era at 1965.20 while its handover is 1963.33.
   - Gap: three pages disagree with the code. They say six endings where the game has seven; they
@@ -84,7 +84,7 @@ What the labels mean, so an item can be read cold:
   - Issue: [issue 4](https://github.com/irvan-putra/bendang/issues/4).
 
 - **5. Planned, realm first view, preview mode.** Irvan picked this. Display only first.
-  [Review page](https://vanipy.com/kaji/bendang/first-view-review/).
+  [Review page](https://vanipy.com/bendang/notes/first-view-review/).
   - Sourced research for each of the 9 realms.
   - A look prototype for him to judge.
   - After a realm is picked: a flash forward of what the player should be able to see themselves,
@@ -101,7 +101,7 @@ What the labels mean, so an item can be read cold:
 
 - **7. Planned, far settlements (the rest of stage C, the world map made playable).** Settling
   outside Indonesia on the world map: any land tile can be settled, on the map that stage C makes
-  playable. Not built; no date. Decisions: [settling review](https://vanipy.com/kaji/bendang/settling-outside/), [names review](https://vanipy.com/kaji/bendang/far-settlement-names/). Tests: [test pages](https://vanipy.com/kaji/bendang/test-pages/).
+  playable. Not built; no date. Decisions: [settling review](https://vanipy.com/bendang/notes/settling-outside/), [names review](https://vanipy.com/bendang/notes/far-settlement-names/). Tests: [test pages](https://vanipy.com/bendang/notes/test-pages/).
   - Approved shape: any land tile, open from the start, new journeys with distance steps, the stored
     world-tile yield. Distance steps for world journeys arrive with it.
   - Far settlements: the no-land yield is a new number later, ships are the player's choice, local
@@ -167,7 +167,7 @@ What the labels mean, so an item can be read cold:
 - **14. Planned, entry shapes at card level.** Irvan approved all five on 10 December, with the
   numbers as proposed: armed (already built for Pasai, Pajajaran, Bali, Gowa and Srivijaya), capital
   (Medang), split (Ternate and Tidore), federal (Kutai) and transfer (Raja Ampat). Sketches, numbers
-  and costs: [five entry shapes](https://vanipy.com/kaji/bendang/entry-shapes-deep/).
+  and costs: [five entry shapes](https://vanipy.com/bendang/notes/entry-shapes-deep/).
   - Each shape keeps its own "numbers to overrule first" list on that page, so a later change knows
     what to change.
   - The realm-end finding from the design audit rides with it: a realm's own end card can fire
@@ -175,7 +175,7 @@ What the labels mean, so an item can be read cold:
   - Issue: [issue 14](https://github.com/irvan-putra/bendang/issues/14).
 
 - **15. Planned, after all features and fixes are done.** Review:
-  [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/).
+  [golden-border money shortage](https://vanipy.com/bendang/notes/golden-border-money/).
   - Remeasure the money shortage that greys out the golden-border option on about 80 card options,
     mostly late-game money, then decide.
   - No economy numbers change without Irvan's approval.
@@ -188,7 +188,7 @@ What the labels mean, so an item can be read cold:
   - Issue: [issue 16](https://github.com/irvan-putra/bendang/issues/16).
 
 - **17. Planned for 2027, version 2.x.x (after the References rewrite at item 13, not started).** One written
-  model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool read the same thing. A first graph prototype that only reads the game: [prototype page](https://vanipy.com/kaji/bendang/rules-graph/).
+  model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool read the same thing. A first graph prototype that only reads the game: [prototype page](https://vanipy.com/bendang/notes/rules-graph/).
   - Model stage 1: a model extractor plus a test that runs the real code and the model on the same
     states and compares them.
   - Model stage 2, if the first is worth it: the game itself reads the model, one source of truth.
@@ -208,7 +208,7 @@ What the labels mean, so an item can be read cold:
   - Issue: [issue 18](https://github.com/irvan-putra/bendang/issues/18).
 
 - **19. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
-  [Software factory, made concrete](https://vanipy.com/kaji/software-factory/) and [Bendang's deterministic checks](https://vanipy.com/kaji/bendang/deterministic-checks/).
+  [Software factory, made concrete](https://vanipy.com/kaji/software-factory/) and [Bendang's deterministic checks](https://vanipy.com/bendang/notes/deterministic-checks/).
   - An eval suite for the agent-facing rules and prompts, so wording changes are measured against
     outcomes instead of assumed better.
   - A decision on a comment policy (Lauren Tan's team bans nearly all comments and moves guidance

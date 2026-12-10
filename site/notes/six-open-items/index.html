@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Six unsettled items</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 48px 0 14px;
+      }
+      h3 {
+        font:
+          600 17px/1.35 system-ui,
+          sans-serif;
+        margin: 26px 0 8px;
+        color: #2d423c;
+      }
+      p,
+      li {
+        max-width: 900px;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 7px 0;
+      }
+      .permalink {
+        font: inherit;
+        font-size: 15px;
+        border: 0;
+        background: none;
+        color: #156c60;
+        cursor: pointer;
+        padding: 0 4px;
+        opacity: 0.55;
+      }
+      .permalink:hover,
+      .permalink:focus-visible {
+        opacity: 1;
+      }
+      .scope {
+        background: #eef2ec;
+        border-left: 4px solid #156c60;
+        padding: 14px 18px;
+        border-radius: 6px;
+        font-size: 15.5px;
+      }
+      .muted {
+        color: #5d6b64;
+        font-size: 14.5px;
+      }
+      .card {
+        background: #fffdf8;
+        border: 1px solid #dcd8cc;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin: 16px 0;
+      }
+      .ptable {
+        overflow-x: auto;
+        margin: 14px 0;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+        width: 100%;
+      }
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 7px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th {
+        background: #f0ece2;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+      }
+      td:first-child {
+        font-weight: 500;
+        white-space: normal;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 1px 7px;
+        border-radius: 999px;
+        vertical-align: 1px;
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .tag.built {
+        background: #dcefe4;
+        color: #1c5b45;
+        border: 1px solid #9ecbb4;
+      }
+      .tag.inv {
+        background: #f6e9d8;
+        color: #8a5a1c;
+        border: 1px solid #dcbc8f;
+      }
+      .tag.est {
+        background: #e6e6f2;
+        color: #44436b;
+        border: 1px solid #b7b6d2;
+      }
+      .say {
+        font-family: Georgia, serif;
+        background: #f3efe6;
+        border-left: 3px solid #bbc8c0;
+        padding: 10px 14px;
+        border-radius: 4px;
+        font-size: 15px;
+        color: #33413b;
+        margin: 10px 0;
+      }
+      label.choice {
+        display: block;
+        padding: 5px 0;
+        font-size: 15px;
+      }
+      label.choice input {
+        margin-right: 8px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 84px;
+        font: inherit;
+        font-size: 15px;
+        padding: 10px;
+        border: 1px solid #bbc8c0;
+        border-radius: 8px;
+        background: #fffdf8;
+        margin-top: 6px;
+      }
+      #result {
+        min-height: 210px;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+      button.copybtn {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 28px 16px 80px;
+        }
+        body {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> / <a href="../">Notes</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Six items from our conversations that need your word</h1>
+
+      <p class="scope">
+        <strong>What this page is.</strong> Irvan asked whether decisions from
+        our conversations had never reached the bendang roadmap. Two did and are
+        on it now (view parity, and the idea of a real tiled 3D sphere). Six
+        others are real requests or answers, but not clear enough to record
+        without asking him. One section each, in the order he asked for, with
+        his own words, what exists today, and the options with what each one
+        costs.
+      </p>
+      <p class="scope">
+        <strong
+          >Pick one option per section, or say what you want in the
+          notes.</strong
+        >
+        The button at the bottom turns your picks into text you can paste back.
+        Nothing is built from this page, and no option changes the game by
+        itself.
+      </p>
+
+      <h2 id="merge">
+        1. The realm-merge review tool<button
+          class="permalink"
+          type="button"
+          data-section="merge"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="say">
+        2 Dec 06:50: "btw, i think we miss our realms addition and merging". 2
+        Dec 12:40: "we might need to build a tool to review the realms merging,
+        something like Tuju map style, put it into Bendang Details page". 2 Dec
+        17:22: "well, we do have that merging review". 4 Dec 05:51: "i thought
+        with merging realms, ae already have the cards".
+      </p>
+      <p>
+        <strong>What exists today.</strong> The merges themselves exist as
+        events, and a merge handover is covered by the unit tests. What does not
+        exist is the review tool he asked for: no map view, no page, no line on
+        the roadmap. The Details page has map views for terrain, regency area,
+        regency population and gold, but none for realms over time.
+      </p>
+      <p>
+        <strong>Where the answer belongs.</strong> If you pick the map view it
+        is a new roadmap line, not part of item 9 (per-realm event checks),
+        because a review view shows the player something and a check tests the
+        code. If you pick the table only, it is a Kaji page and needs no roadmap
+        line at all.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="merge" value="A" /> A. Nothing. The merges
+        already play as cards and the tool was thinking out loud.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="merge" value="B" /> B. A Kaji table only:
+        every realm, its merge date, what it merges into, and the card that
+        fires it. Cost: small, one page, no game change.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="merge" value="C" /> C. A map view on Details,
+        Tuju-style: pick a year and see which realms exist, with the merge lines
+        drawn. Cost: medium, a new view in the page code, plus the table
+        above.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="merge" value="D" /> D. B and C.</label
+      >
+      <p class="muted">
+        What I do not know: I have not listed every realm's merge card against
+        the sources, so the table in B would be built from the code first and
+        checked second.
+      </p>
+
+      <h2 id="sims">
+        2. "Computer simulations"<button
+          class="permalink"
+          type="button"
+          data-section="sims"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="say">
+        6 Dec 01:52: "we need these computer simulations for bendang".
+      </p>
+      <p>
+        <strong>What exists today.</strong> More than the message suggests. The
+        headless rules core plays the real game without a browser
+        (<code>tools/core_sim.js</code>), a seeded sweep plays nine realms
+        across nine policies to 2200 (<code>tools/sweep.js</code>), a balance
+        simulator runs the same seeds (<code>tools/balance_sim.py</code>), the
+        bench pages live in <code>site/bench</code>, and a parity check compares
+        Python against JavaScript (<code>tools/parity_check.py</code>). Every
+        measured number on the balance and rebalance pages came from those. Two
+        more were written today for the design audit: a gate probe and a
+        claim-pressing bot.
+      </p>
+      <p>
+        <strong>Where the answer belongs.</strong> If you want a new harness, it
+        fits item 12 (the written rules model) or item 3 (broader checks) better
+        than a new line.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="sims" value="A" /> A. Nothing more. The sims
+        exist; name them where they are.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="sims" value="B" /> B. One Kaji page listing
+        every simulator, what each answers, how to run it, and what it cannot
+        do. Cost: small, no code.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="sims" value="C" /> C. A bot-policy harness
+        for balance questions, so a question like "can a careful player reach
+        the space ending" gets an answer in minutes. Cost: medium, new tool
+        code.</label
+      >
+      <p class="muted">
+        What I do not know: your message names no simulation, so I am guessing
+        which ones you meant. If it was about something specific you saw, say
+        which.
+      </p>
+
+      <h2 id="worldhex">
+        3. World tiles as playable hexes<button
+          class="permalink"
+          type="button"
+          data-section="worldhex"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="say">
+        6 Dec 14:31, "bendang the four game changes, review": "1. Game
+        integration (layered world in the real map): b) Playable: world tiles
+        become real hexes the rules use".
+      </p>
+      <p>
+        <strong>What exists today.</strong> The world layer is drawn and has
+        data (tiles, yields, land cover, elevation), and the horizon labs
+        prototype it in three dimensions. Settling a world tile is not built:
+        roadmap item 6 (far settlements, stage C) holds the approved shape, from
+        any land tile to the names rule and the foreign powers.
+      </p>
+      <p>
+        <strong>Where the answer belongs.</strong> Item 6, not item 9. The open
+        question is whether the base layer should come out of item 6 and stand
+        as its own line, so world tiles become real hexes before the settling
+        rules are finished.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="worldhex" value="A" /> A. Leave it inside
+        item 6 as it is. No change.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="worldhex" value="B" /> B. Split it out: one
+        line for making world tiles real hexes the rules use, one for the
+        settling rules. Cost: a roadmap edit, no code.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="worldhex" value="C" /> C. Something else; say
+        it in the notes.</label
+      >
+      <p class="muted">
+        What I do not know: whether you meant the base layer or the settling
+        rules when you picked "b". Item 6 covers the second and not the first.
+      </p>
+
+      <h2 id="antarctic">
+        4. The Antarctic picks<button
+          class="permalink"
+          type="button"
+          data-section="antarctic"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="say">
+        7 Dec 12:17: "Antarctica: A2. Antarctic gate: S2. Antarctic report
+        cards: C3. Antarctic weather loss: W1."
+      </p>
+      <p>
+        <strong>Checked today, and all three are built.</strong> The gate is
+        paid, not just checked: from 1950 a realm needs tech 70, 300 production
+        and 30 money to send the expedition. The station reports every 5 years
+        for +4 tech. A winter check every 10 years keeps it only if the realm
+        has 60 production and 6 money, with a warning card five years before
+        that offers a supply ship. No dice. The code is
+        <code>site/antarctic.js</code> and the station is reachable in play: the
+        Antarctic step runs for every realm from 1950, and it does not need a
+        world tile.
+      </p>
+      <p>
+        <strong>What is actually open.</strong> The golden-path walk never
+        reaches Antarctica, so the walk's record says nothing about it. That is
+        the only gap I found in this item.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="antarctic" value="A" /> A. Nothing. It is
+        built and finished items leave the roadmap.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="antarctic" value="B" /> B. Add an Antarctic
+        leg to the walk so the walk covers the station. Cost: medium, a new walk
+        variant and its record.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="antarctic" value="C" /> C. Put a line on the
+        roadmap anyway, so the walk gap is visible. Cost: a roadmap edit.</label
+      >
+      <p class="muted">
+        What I did not check: whether the Antarctic station's numbers hold up in
+        play for a careful player, only that the three picks are in the code and
+        the step runs.
+      </p>
+
+      <h2 id="spare">
+        5. The spare-time stance<button
+          class="permalink"
+          type="button"
+          data-section="spare"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="say">
+        8 Dec 12:34: "let's not consider bendang a spare time project anymore,
+        that ships has sailed long ago".
+      </p>
+      <p>
+        <strong>What exists today.</strong> Nothing records it. It is a stance
+        about how we treat the project, not a thing to build, so it has no
+        natural place among the plans. The roadmap already treats bendang as the
+        main project: twelve planned items and no "if there is time" framing.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="spare" value="A" /> A. Nothing. It is already
+        how we work.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="spare" value="B" /> B. One line in the
+        README, outside the roadmap, saying bendang is the main project and not
+        a spare-time one. Cost: trivial.</label
+      >
+      <p class="muted">
+        What I do not know: whether you want it written down at all, since
+        writing it down changes nothing about the work.
+      </p>
+
+      <h2 id="linelen">
+        6. Line-length limits<button
+          class="permalink"
+          type="button"
+          data-section="linelen"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="say">
+        9 Dec 00:47: "on second thought, i don't think it is appropriate to
+        limit line length on both Kaji, and Bendang too, and make sure it is
+        removed from our recommendations, including cetakan". 9 Dec 12:42: "line
+        length of course leave out, add comments on that it is bikeshedding".
+      </p>
+      <p>
+        <strong>What exists today.</strong> Done. No line-length rule runs in
+        Kaji, bendang or cetakan, and nothing in their docs or config recommends
+        one today. The one remaining mention of line length I found is in an
+        unrelated Kaji note about map layout, where it means the length of a
+        drawn line, not a style rule.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="linelen" value="A" /> A. Nothing. It is
+        applied and there is nothing left to remove.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="linelen" value="B" /> B. Write "line length
+        is bikeshedding, leave it out" into the recommendations docs where style
+        rules are listed, so nobody proposes it again. Cost: trivial, one line
+        in each.</label
+      >
+      <p class="muted">
+        What I do not know: which document you count as "our recommendations".
+        Tell me the page and I will add the line there.
+      </p>
+
+      <h2 id="review">
+        Your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>Pick above, add notes, then copy the text and paste it back.</p>
+      <textarea id="notes" placeholder="Notes"></textarea>
+      <p>
+        <button type="button" class="copybtn" id="copy">Copy my review</button>
+      </p>
+      <p class="muted" id="status"></p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">Selections stay in this browser. Nothing is sent.</p>
+
+      <footer>
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan. Six open items, 10 December 2026, from the
+        conversation history and the code at v1.3.289. Nothing here is decided.
+      </footer>
+    </main>
+    <script>
+      const NAMES = [
+        ["merge", "1. Realm-merge review tool"],
+        ["sims", "2. Computer simulations"],
+        ["worldhex", "3. World tiles as playable hexes"],
+        ["antarctic", "4. Antarctic picks"],
+        ["spare", "5. Spare-time stance"],
+        ["linelen", "6. Line-length limits"],
+      ];
+      const notes = document.querySelector("#notes");
+      function text() {
+        const out = ["Bendang six open items review"];
+        for (const [name, label] of NAMES) {
+          const pick = document.querySelector(
+            'input[name="' + name + '"]:checked',
+          );
+          out.push(label + ": " + (pick ? pick.value : "no pick"));
+        }
+        out.push("Notes: " + (notes.value.trim() || "None"));
+        return out.join("\n");
+      }
+      document.querySelector("#copy").onclick = async () => {
+        const body = text();
+        try {
+          await navigator.clipboard.writeText(body);
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          const r = document.querySelector("#result");
+          r.value = body;
+          r.select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+    <script src="../phone-fit.js" defer></script>
+  </body>
+</html>

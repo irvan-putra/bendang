@@ -24,7 +24,10 @@ vm.runInContext(
 );
 const csv = fs
   .readFileSync(
-    "/downloads/kaji/site/bendang/yields-data/crops-by-province.csv",
+    require("path").join(
+      __dirname,
+      "../site/notes/yields-data/crops-by-province.csv",
+    ),
     "utf8",
   )
   .trim()

@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>War shape review: when the struggle reaches each realm</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+      }
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+      }
+      th {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      label[for="notes"] {
+        display: block;
+        margin-top: 18px;
+        font-weight: 600;
+      }
+      textarea {
+        width: 100%;
+        max-width: 950px;
+        min-height: 84px;
+        margin-top: 6px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 15px;
+        border: 1px solid #c4d0c8;
+        border-radius: 8px;
+        background: #fff;
+        color: #202b29;
+      }
+      #result {
+        min-height: 150px;
+      }
+      button#copy {
+        font: inherit;
+        font-size: 15px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      button#copy:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .card {
+        max-width: 950px;
+        padding: 22px;
+        margin: 16px 0;
+        border: 1px solid #c4d0c8;
+        border-radius: 10px;
+        background: #fff;
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font:
+          500 19px/1.3 Georgia,
+          serif;
+      }
+      .card .choice {
+        display: block;
+        margin: 0 0 12px;
+        font-weight: 600;
+        font-size: 17px;
+      }
+      .card .choice input {
+        margin-right: 8px;
+      }
+      .card .sees {
+        max-width: 950px;
+        margin: 8px 0;
+      }
+      .card ul {
+        margin: 8px 0 0;
+      }
+      .card li {
+        margin: 6px 0;
+      }
+      .muted {
+        color: #5b6b66;
+        font-size: 14.5px;
+      }
+      #status {
+        margin-left: 10px;
+        font-size: 14px;
+        color: #455a64;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>War shape review: when the struggle reaches each realm</h1>
+      <p class="scope">
+        <strong>What this page is.</strong> A decision page. It sets out the
+        choices for how the war layer enters a realm, on the record set down in
+        <a href="../revolution-record/">The revolution years, realm by realm</a
+        >. It carries the options, what each one shows a player, and what each
+        costs in work. Nothing in the game has changed.
+      </p>
+      <p class="scope">
+        <strong>Why it is open.</strong> Since v1.3.276 every realm gets the
+        same war start. The card asks at 1942, and the note on that card in the
+        code reads: "The war arrives on the historical clock for every realm: it
+        is an outside event, not a consequence of pressure or of when a realm is
+        documented to join, and it cannot be waved away." The record does not
+        support that for all nine. Raja Ampat was Dutch New Guinea until 1963.
+        Bali, Kutai, Gowa, and Ternate and Tidore entered the Republic in 1950,
+        and Kutai's route was political rather than armed.
+      </p>
+      <p class="scope">
+        <strong>Chosen on 10 December 2026: option B</strong>, the struggle
+        enters each realm on its own documented clock, with Kutai's joining date
+        moved to 10 April 1950. It lands in stages, each green on its own: the
+        nine-realm table (v1.3.279, data only) and the struggle card and
+        mobilisation reading it (v1.3.281) are in; per-realm sovereignty and the
+        name rule come next, then Kutai's political card, then the pressure
+        outlet for the waiting years. Options A and C below stay as the record
+        of what was weighed.
+      </p>
+      <h2 id="tension">
+        1. The tension<button
+          class="permalink"
+          type="button"
+          data-section="tension"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The ruling on the card treats the war as one outside event that reaches
+        every realm at once, so no realm's own backlog of cards can hold it
+        back. The record says the event was not the same everywhere: some realms
+        fought from 1945, some from 1946 or 1947, one went the federal route,
+        and one was not in the Republic at all until 1963.
+      </p>
+      <p>
+        There is a second thing to settle in the same breath. Sovereignty is
+        dated nationally, on 27 December 1949, and the game currently gives that
+        date to every realm: the realm is renamed Indonesia and the modern era
+        begins. That is why the 1950 joining notes for Bali, Kutai, Gowa, and
+        Ternate and Tidore never appear in a game that went through the war,
+        even though the record says they joined then. Raja Ampat has the
+        sharpest version of it: it is called Indonesia from 27 December 1949
+        while its own 1949 and 1962 cards still describe Dutch administration
+        and a handover on 1 May 1963.
+      </p>
+      <p class="muted">
+        The game state described on this page was read from the code at
+        v1.3.278. It was not measured by playing each option.
+      </p>
+      <h2 id="options">
+        2. The options<button
+          class="permalink"
+          type="button"
+          data-section="options"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="shape"
+            value="A. One war at 1942 for all nine (today's build)"
+          />A. One war at 1942 for all nine, as the build does today</label
+        >
+        <p class="sees">
+          <strong>Bali.</strong> The struggle card at 1942, three fronts to 27
+          December 1949, then the modern era. The 1950 entry into the Republic
+          never shows, because the realm is already called Indonesia.
+        </p>
+        <p class="sees">
+          <strong>Kutai.</strong> The same card and the same dates, though the
+          record has no armed struggle in East Kalimantan and the realm joins
+          through the federal route.
+        </p>
+        <p class="sees">
+          <strong>Ternate and Tidore.</strong> The same card at 1942, three
+          years before the split in its own record, and the 1950 joining note
+          never shows.
+        </p>
+        <p class="sees">
+          <strong>Raja Ampat.</strong> The struggle card at 1942, then renamed
+          Indonesia on 27 December 1949, while its own 1949 and 1962 cards still
+          describe Dutch administration and the handover on 1 May 1963.
+        </p>
+        <ul>
+          <li><strong>What changes in the build:</strong> nothing.</li>
+          <li><strong>Work:</strong> none.</li>
+          <li>
+            <strong>What it gives up:</strong> the record. Kutai carries a war
+            card the record does not support, and Raja Ampat contradicts itself
+            inside one game.
+          </li>
+        </ul>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="shape"
+            value="B. The struggle enters each realm on its own documented clock"
+          />B. The struggle enters each realm on its own documented clock</label
+        >
+        <p class="sees">
+          <strong>Bali.</strong> The card in November 1946, at Margarana, with
+          three fronts to 27 December 1949.
+        </p>
+        <p class="sees">
+          <strong>Kutai.</strong> Not a war card at all: a federal handover
+          chapter in 1949 to 1950, which is what the record shows.
+        </p>
+        <p class="sees">
+          <strong>Ternate and Tidore.</strong> The card in 1945, opening on the
+          split between the republican politicians and the federalist court.
+        </p>
+        <p class="sees">
+          <strong>Raja Ampat.</strong> The chapter in 1962, opening on the New
+          York Agreement, with the handover on 1 May 1963.
+        </p>
+        <ul>
+          <li>
+            <strong>What changes in the build:</strong> a nine-row table of
+            entry years and entry kinds; the war card reads it instead of one
+            1942 constant; sovereignty and the name rule become per realm;
+            mobilisation counts from the realm's own year rather than 1942; a
+            card for Kutai's political route; card text per realm; an outlet for
+            the pressure meter during the waiting years, because today it only
+            resets when the war starts, so a realm that waits four or twenty
+            years sits at 100 with nothing to spend it on.
+          </li>
+          <li>
+            <strong>Work:</strong> the largest of the three. New data, five code
+            paths touched, new card text for each realm, and war, meter and save
+            tests for every path.
+          </li>
+          <li>
+            <strong>What it gives up:</strong> the single national clock, and
+            with it the simple rule that one card covers all nine. Each realm's
+            struggle then needs its own text written and checked, and the
+            pressure outlet is a design change in its own right, not a wiring
+            change.
+          </li>
+        </ul>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="shape"
+            value="C. Eight realms at 1942, Raja Ampat on its own later path"
+          />C. Eight realms at 1942, Raja Ampat on its own later path</label
+        >
+        <p class="sees">
+          <strong>Bali.</strong> Exactly what a player sees today.
+        </p>
+        <p class="sees">
+          <strong>Kutai.</strong> Exactly what a player sees today, including
+          the war card the record does not support.
+        </p>
+        <p class="sees">
+          <strong>Ternate and Tidore.</strong> Exactly what a player sees today,
+          and the 1950 joining note still never shows.
+        </p>
+        <p class="sees">
+          <strong>Raja Ampat.</strong> No 1942 card. It stays its own realm
+          under Dutch administration after 27 December 1949, its 1949 and 1962
+          cards carry the chapter, and it becomes Indonesia on 1 May 1963.
+        </p>
+        <ul>
+          <li>
+            <strong>What changes in the build:</strong> the war card skips Papua
+            before 1962; the sovereignty block and the name rule take a Papua
+            exception; the pressure meter needs an outlet for 1942 to 1962;
+            tests for the Papua path and for the other eight staying as they
+            are.
+          </li>
+          <li>
+            <strong>Work:</strong> the smallest change that fixes the sharpest
+            contradiction. One realm's exception in three places, one pressure
+            outlet, and tests.
+          </li>
+          <li>
+            <strong>What it gives up:</strong> the rest of the record. Bali,
+            Kutai, Gowa, and Ternate and Tidore still go to war in 1942 and are
+            renamed Indonesia in 1949, so the 1950 joining notes still never
+            show, and Kutai still carries a war card the record does not
+            support.
+          </li>
+        </ul>
+      </section>
+      <h2 id="kutai-date">
+        3. The one date that has to be settled either way<button
+          class="permalink"
+          type="button"
+          data-section="kutai-date"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The game joins Kutai on 17 August 1950, the date the joining rule on the
+        economy and resources page uses. The East Kalimantan record puts the
+        handover to the Republic on 10 April 1950, when the autonomous region
+        went over and the federal state dissolved. Option B makes this date
+        decide when Kutai's chapter runs; options A and C leave it where it is,
+        so the date is a display question there rather than a gate.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="kutaidate"
+            value="Keep 17 August 1950 (what the game shows today)"
+          />Keep 17 August 1950, what the game shows today</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="kutaidate"
+            value="Move to 10 April 1950 (the record's date)"
+          />Move to 10 April 1950, the date the record gives</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="kutaidate"
+            value="Leave the date open until the war shape is picked"
+          />Leave the date open until the war shape is picked</label
+        >
+      </section>
+      <h2 id="review">
+        4. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Adjustments or your own shape</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own shape here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A choice covers only these two questions;
+        no game number and no card text changes until you answer.
+      </p>
+      <footer>
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan. AI-written proposal, 10 Dec 2026, from the record on
+        the revolution years and the code at v1.3.278.
+      </footer>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-war-shape-review-v1") || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio") e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Bendang war shape review\nWar shape: " +
+          pick("shape") +
+          "\nKutai joining date: " +
+          pick("kutaidate") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back."
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-war-shape-review-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" ? e.checked : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>
