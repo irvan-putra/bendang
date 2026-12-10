@@ -660,6 +660,17 @@
       "sha": "4a09208bffacc1649c9e887b2fcdb74908500398015625e3c4dba1e90bf4d169",
       "links": {}
     },
+    "site/notes/source-copies/gamedev-stackexchange-6878/index.html": {
+      "sha": "59fafa34c4fba12083a9655330ff810f0b5e505e4eb327a857d2593800bd68c7",
+      "links": {
+        "http://web.archive.org/web/20171124171118/http://kiwi.atmos.colostate.edu:80/BUGS/geodesic/": "2026-12-10",
+        "http://www.youtube.com/watch?v=_GuvrorF60Q": "2026-12-10",
+        "http://www.youtube.com/watch?v=oLwkEwHJpW4": "2026-12-10",
+        "https://creativecommons.org/licenses/by-sa/2.5/": "2026-12-10",
+        "https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf": "2026-12-10",
+        "https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf": "2026-12-10"
+      }
+    },
     "site/notes/source-copies/index.html": {
       "sha": "fd3b1a0e303b771565ec18f3f07933899b992d664af81ba175e3048d94c2f0bd",
       "links": {}
@@ -847,7 +858,7 @@
       "links": {}
     },
     "site/status/index.html": {
-      "sha": "1ea5c0e02f132d5b1664cd65348b52bd33cce21c676ea33990152e5906efedbc",
+      "sha": "4bed99005484e8ca95579dce7fc6992004672417614e458b2cd3cd10421a1f6e",
       "links": {
         "https://en.wikipedia.org/wiki/Sri_Baduga_Maharaja": "2026-12-10",
         "https://github.com/irvan-putra/bendang": "2026-12-10",
