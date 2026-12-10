@@ -2426,7 +2426,7 @@ function drawGame(seed) {
       if (
         typeof fogActive === "function" &&
         fogActive() &&
-        G.fog.charAt(cl.hex) !== "2"
+        (G.fog ? G.fog.charAt(cl.hex) : "2") !== "2"
       )
         continue;
       const x = HEXES[cl.hex][0],
@@ -2771,7 +2771,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.260";
+const VERSION = "v1.3.261";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

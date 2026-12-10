@@ -615,6 +615,15 @@ async function forcedStates() {
       " drawGame()",
   );
 
+  // A page whose fog was never filled in: the rival and claim rings have to read it
+  // guarded instead of throwing on a null fog.
+  tryRun(
+    g,
+    'view = "hex"; G.fog = null; G.on = true; G.fogEnd = false; G.fic = false;' +
+      ' G.t = 2005; G.era = "modern"; drawGame();' +
+      ' G.fog = "2".repeat(HEXES.length)',
+  );
+
   // An animation with nothing looping it, so it reaches its end and redraws.
   tryRun(
     g,

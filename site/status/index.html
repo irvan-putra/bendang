@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.261</b> (10 Dec 2026). The claim ring reads the fog string the
+          guarded way too, the third and last place with that read, so a page
+          whose fog was never filled in cannot throw while drawing. Tooling: a
+          state that draws the modern view with no fog at all now runs the rival
+          ring and the claim ring through their guarded arms. Branches 94.48% ->
+          94.58%, lines and functions stay at 100%.
+        </li>
+        <li>
           <b>v1.3.260</b> (10 Dec 2026). The marks loop reads the fog string the
           guarded way too, the second place with the same read, so a page whose
           fog was never filled in cannot throw while drawing its marks. No other
