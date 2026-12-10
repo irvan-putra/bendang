@@ -20,7 +20,15 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 ## Roadmap
 
-Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated versions (2.x.x before 3.x.x), then undated ideas. An item's marker carries every date the item has, so a booked review or a deadline goes in the marker and not only in the body. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
+Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated work earliest first, then undated ideas. A booked date outranks a version label: the item reviewed on 5 January 2027 comes before the version planned for 2027 with no month in it, and 2.x.x comes before 3.x.x. An item's marker carries every date the item has, so a booked review or a deadline goes in the marker and not only in the body. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
+
+What the labels mean, so an item can be read cold:
+
+- Stage C: the world map made playable, in five parts on the [World hex map](https://vanipy.com/kaji/bendang/world-map-plan/) page: tiles and neighbours, movement, yields, rules and tests, saves. Item 4 is Part 1; item 7 carries the rest.
+- War-shape stages: the five stages of the [war shape review](https://vanipy.com/kaji/bendang/war-shape-review/) page, which sets how the independence struggle reaches each realm. Stages 1 and 2, the nine-realm entry table and the struggle card with mobilisation, are built. Stage 3 is the per-realm sovereignty date, the name rule and the modern-era gate. Stage 4 is Kutai's political-route card. Stage 5 is the pressure outlet for the waiting years.
+- The walk, also called the golden path: the scripted playthrough that takes the documented option on every card, from a realm's start to 2023, run by `tools/golden_gate_check.js`. Its record builds the [walkthrough page](https://vanipy.com/bendang/walkthrough/).
+- The golden-border option: the option a card documents as the historical one, drawn with a gold border. The walk requires it never to be a disabled button.
+- 2.x.x and 3.x.x: version markers, not item numbers. 2.x.x is the 2027 version that writes the game rules down as one model that the game and a checking tool both read. 3.x.x is formal methods, machine-checked properties of those same rules.
 
 - **1. Known gaps, from the [design audit](https://vanipy.com/kaji/bendang/design-audit/).**
   Gaps found by checking the design pages against the code at v1.3.286, not plans. Irvan asked for
@@ -34,8 +42,9 @@ Order: known gaps, then work in progress, then planned work in the order it has 
     so the endings stay gates the player cannot see coming.
   - Gap: the ending gates and the claim numbers are not on the Details page, though the rules files
     say they are labeled there.
-  - Gap: war-shape stages 3 to 5 are not built: the per-realm sovereignty and name rule with the
-    modern-era gate, Kutai's political route card, and an outlet in the waiting years.
+  - Gap: war-shape stages 3 to 5 are not built: stage 3, the per-realm sovereignty date with the
+    name rule and the modern-era gate; stage 4, Kutai's political-route card; stage 5, the pressure
+    outlet for the waiting years. What each stage is: [war shape review](https://vanipy.com/kaji/bendang/war-shape-review/).
   - Gap: Kutai's 1950 handover card has no one-time flag, so it can fire twice.
   - Gap: Raja Ampat enters the modern era at 1965.20 while its handover is 1963.33.
   - Gap: three pages disagree with the code. They say six endings where the game has seven; they
@@ -67,7 +76,7 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   hexes the rules use" on 6 December, and the layer is drawn but not playable yet. The same answer
   kept today's per-level tile counts (4,505 / 5,078 / 21,212), made touching tiles neighbours with a
   step cost equal to the distance between their centres, and let old saves stop working rather than
-  migrate. This is the base layer; the settling rules are the far settlements below.
+  migrate. This is stage C Part 1, the base layer; the settling rules are the far settlements below.
 
 - **5. Planned, realm first view, preview mode.** Irvan picked this. Display only first.
   [Review page](https://vanipy.com/kaji/bendang/first-view-review/).
@@ -83,8 +92,9 @@ Order: known gaps, then work in progress, then planned work in the order it has 
     whenever rules or data change. Sample play-throughs alone would not catch a lost path.
   - The game must also gain the features that make the documented peak of each realm reachable.
 
-- **7. Planned, far settlements (stage C, what remains).** Settling outside Indonesia on the world
-  map. Not built; no date. Decisions: [settling review](https://vanipy.com/kaji/bendang/settling-outside/), [names review](https://vanipy.com/kaji/bendang/far-settlement-names/). Tests: [test pages](https://vanipy.com/kaji/bendang/test-pages/).
+- **7. Planned, far settlements (the rest of stage C, the world map made playable).** Settling
+  outside Indonesia on the world map: any land tile can be settled, on the map that stage C makes
+  playable. Not built; no date. Decisions: [settling review](https://vanipy.com/kaji/bendang/settling-outside/), [names review](https://vanipy.com/kaji/bendang/far-settlement-names/). Tests: [test pages](https://vanipy.com/kaji/bendang/test-pages/).
   - Approved shape: any land tile, open from the start, new journeys with distance steps, the stored
     world-tile yield. Distance steps for world journeys arrive with it.
   - Far settlements: the no-land yield is a new number later, ships are the player's choice, local
@@ -111,9 +121,10 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   - A check for each realm that its documented peak events can be reached and still fire in play.
   - Runs with the other tests.
 
-- **11. Planned, fix the golden path.** The walk is red: 47 documented card options can be
-  disabled when their card fires, and the walk says the documented (golden-border) option must
-  never be disabled (tools/golden_known.json, tools/golden_gate_check.js). The collision sits
+- **11. Planned, fix the golden path.** The walk is red: on 47 cards the option the card
+  documents as the historical one (the golden-border option) can come out as a disabled button
+  when that card fires, and the walk requires it never to be disabled (tools/golden_known.json,
+  tools/golden_gate_check.js). The collision sits
   between the strict modern gates (DIPLO_GATES in site/game-cards.js, design settings on
   Details) and that invariant. For each of the 47, decide one of:
   - relax the gate,
@@ -143,20 +154,25 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   and costs: [five entry shapes](https://vanipy.com/kaji/bendang/entry-shapes-deep/).
   - Each shape keeps its own "numbers to overrule first" list on that page, so a later change knows
     what to change.
-  - The realm-end finding rides with it: Kutai's 1950 handover card needs its own one-time flag.
+  - The realm-end finding from the design audit rides with it: a realm's own end card can fire
+    twice, and Kutai's 1950 handover card needs its own one-time flag.
 
 - **15. Planned, after all features and fixes are done.** Review:
   [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/).
-  - Remeasure the money shortage behind the grey golden-border choices (about 80 card options,
-    mostly late-game money), then decide.
+  - Remeasure the money shortage that greys out the golden-border option on about 80 card options,
+    mostly late-game money, then decide.
   - No economy numbers change without Irvan's approval.
 
-- **16. Planned for 2027, version 2.x.x (after the References rewrite at item 13, not started).** One written
+- **16. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** Irvan, 6 December, on
+  where the world map goes next: "I want C, but B is okay for now". The horizon world-tile labs are
+  the prototype, and the review that decides the 3D look, this idea included, is booked for 5
+  January 2027.
+- **17. Planned for 2027, version 2.x.x (after the References rewrite at item 13, not started).** One written
   model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool read the same thing. A first graph prototype that only reads the game: [prototype page](https://vanipy.com/kaji/bendang/rules-graph/).
-  - Stage 1: a model extractor plus a test that runs the real code and the model on the same states
-    and compares them.
-  - Stage 2, if stage 1 is worth it: the game itself reads the model, one source of truth. Irvan has
-    not chosen between the two stages yet.
+  - Model stage 1: a model extractor plus a test that runs the real code and the model on the same
+    states and compares them.
+  - Model stage 2, if the first is worth it: the game itself reads the model, one source of truth.
+    Irvan has not chosen between the two yet.
   - Then a graph and solver of reachable choices built on the trusted model (for questions such as
     the best tech reachable by a year, stuck states).
   - Size, counted not tried: about 25 rule files and 5,000 lines, plus rules inside index.html; 57
@@ -164,12 +180,12 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   - Estimated effort: stage 1 about a third of the total, all of it roughly 1.5 to 3 weeks. Unknown:
     how many options convert mechanically (guess 60 to 70 percent) and the real effort.
 
-- **17. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
+- **18. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
   written rules model of 2.x.x.
   - Machine-checked properties such as no stuck states and no unreachable endings.
   - Formal proofs are not part of 2.x.x; it plans the model and the graph and solver only.
 
-- **18. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
+- **19. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
   [Software factory, made concrete](https://vanipy.com/kaji/software-factory/) and [Bendang's deterministic checks](https://vanipy.com/kaji/bendang/deterministic-checks/).
   - An eval suite for the agent-facing rules and prompts, so wording changes are measured against
     outcomes instead of assumed better.
@@ -178,11 +194,6 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   - A feature map with a small driver CLI, grown from the scripted proofs that already run the game headless
     (tools/page_harness.js, tools/playthrough_check.js), listing
     the game's features from the player's point of view so an agent can exercise the running game and capture screenshots as evidence.
-
-- **19. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** Irvan, 6 December, on
-  where the world map goes next: "I want C, but B is okay for now". The horizon world-tile labs are
-  the prototype, and the review that decides the 3D look, this idea included, is booked for 5
-  January 2027.
 
 ## How it is built
 
