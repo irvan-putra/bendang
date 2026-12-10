@@ -532,6 +532,18 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.351</b> (11 Dec 2026). Details now has a Prototypes section,
+          linking all sixteen prototype pages so none of them is orphaned, and
+          the page check now asks a page to draw, not just to run. Eleven pages
+          pass: the three horizon tile pages, the five horizon world tile pages,
+          the realms page and two bench pages. Three kinds are still broken and
+          are named here rather than dropped: the pages under site/debug throw
+          because site/sim-econ.js reads a WR value that now lives in
+          site/world-switch.js; tn7, tn8 and tn9 rebuild the whole page with
+          document.write, which the check cannot follow yet; and morph-test
+          draws nothing on its own.
+        </li>
+        <li>
           <b>v1.3.350</b> (11 Dec 2026). The test and prototype pages are now
           loaded and run by the checks, so their drawing code is measured
           instead of sitting at 0%. Twenty-one pages run in a headless browser:

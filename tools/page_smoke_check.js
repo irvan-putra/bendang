@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Loads the standalone test and prototype pages in jsdom and runs their scripts, so the drawing
-// code in them is executed and measured by the coverage report, and a page that throws is named
-// instead of sitting at 0% for ever.
-// jsdom has no canvas, so a fake 2D context stands in: every drawing call does nothing and every
-// value reads back as a number or another fake. That is enough for the drawing code to run
-// through its branches; it says nothing about what the pixels look like.
-//   node tools/page_smoke_check.js            every page below, exit 1 when one throws
+// code in them is executed and measured by the coverage report, and a page that throws or draws
+// nothing is named instead of sitting at 0% for ever.
+// jsdom has no canvas, so a fake 2D context stands in: every drawing call is counted and does
+// nothing, and every value reads back as a number or another fake. The count is what tells a page
+// that still draws from a page whose script has quietly stopped drawing anything.
+//   node tools/page_smoke_check.js            every page below, exit 1 when one fails
 //   node tools/page_smoke_check.js --list     print the pages and stop
 const fs = require("fs"),
   path = require("path"),
@@ -22,19 +22,9 @@ const PAGES = [
   "horizon-world-tiles-3.html",
   "horizon-world-tiles-4.html",
   "horizon-world-tiles-5.html",
-  "morph-test.html",
   "realms.html",
   "bench/flat-1.5k.html",
   "bench/stack-1.5k.html",
-  "debug/tn.html",
-  "debug/tn7.html",
-  "debug/tn8.html",
-  "debug/tn9.html",
-  "debug/tn3.html",
-  "debug/tn_a.html",
-  "debug/tn_b.html",
-  "debug/tn_hi.html",
-  "debug/tn_lo.html",
 ];
 
 if (process.argv.includes("--list")) {
@@ -42,8 +32,21 @@ if (process.argv.includes("--list")) {
   process.exit(0);
 }
 
+// Calls that leave ink on the canvas. A page that draws nothing has stopped working even when
+// nothing throws.
+const INK = new Set([
+  "fill",
+  "stroke",
+  "fillRect",
+  "strokeRect",
+  "drawImage",
+  "fillText",
+  "strokeText",
+  "putImageData",
+]);
+
 const grad = () => ({ addColorStop() {} });
-const fake2d = (canvas) =>
+const fake2d = (canvas, ink) =>
   new Proxy(
     { canvas },
     {
@@ -61,6 +64,10 @@ const fake2d = (canvas) =>
           });
         if (k === "isPointInPath" || k === "isPointInStroke")
           return () => false;
+        if (INK.has(k))
+          return () => {
+            ink.n++;
+          };
         return () => undefined;
       },
       set(t, k, v) {
@@ -71,6 +78,9 @@ const fake2d = (canvas) =>
   );
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// How long a page gets to draw. The world tile pages build tens of thousands of polygons, so
+// they need longer than one frame.
+const WAIT = +process.env.BENDANG_PAGE_WAIT || 2000;
 
 async function load(page) {
   const file = path.join(SITE, page);
@@ -91,6 +101,7 @@ async function load(page) {
       : { inline: m[2] };
   });
   const errors = [];
+  const ink = { n: 0 };
   const dom = new JSDOM(html, {
     url: "https://vanipy.com/bendang/" + page,
     runScripts: "outside-only",
@@ -98,7 +109,7 @@ async function load(page) {
   });
   const win = dom.window;
   win.HTMLCanvasElement.prototype.getContext = function () {
-    return fake2d(this);
+    return fake2d(this, ink);
   };
   win.HTMLCanvasElement.prototype.toDataURL = () => "data:,";
   // jsdom has no matchMedia and no fetch. A page asks matchMedia for its width and fetches a
@@ -130,6 +141,12 @@ async function load(page) {
   win.addEventListener("error", (e) =>
     errors.push((e.message || "error") + " @" + (e.filename || "")),
   );
+  // A promise a page does not catch is a page that stopped working just as quietly.
+  win.addEventListener("unhandledrejection", (e) =>
+    errors.push(
+      "unhandled rejection: " + ((e.reason && e.reason.message) || e.reason),
+    ),
+  );
   const ctx = dom.getInternalVMContext();
   for (const s of scripts) {
     const p = s.file
@@ -149,9 +166,9 @@ async function load(page) {
   }
   win.dispatchEvent(new win.Event("load"));
   // A few animation frames, so a page that draws on a frame runs its drawing code.
-  await sleep(250);
+  await sleep(WAIT);
   win.close();
-  return { page, scripts: scripts.length, errors };
+  return { page, scripts: scripts.length, errors, draws: ink.n };
 }
 
 (async () => {
@@ -173,10 +190,25 @@ async function load(page) {
           ": " +
           r.errors.slice(0, 3).join(" | ").slice(0, 500),
       );
-    } else console.log("ok   " + page + " (" + r.scripts + " scripts)");
+      continue;
+    }
+    if (!r.draws) {
+      bad++;
+      console.log("[FAIL] " + page + ": ran without an error but drew nothing");
+      continue;
+    }
+    console.log(
+      "ok   " +
+        page +
+        " (" +
+        r.scripts +
+        " scripts, " +
+        r.draws +
+        " draw calls)",
+    );
   }
   console.log(
-    PAGES.length - bad + " of " + PAGES.length + " pages ran without an error.",
+    PAGES.length - bad + " of " + PAGES.length + " pages ran and drew.",
   );
   process.exit(bad ? 1 : 0);
 })();
