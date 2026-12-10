@@ -53,4 +53,5 @@ exclude = [
   'www\.researchgate\.net',
   'pub\.norden\.org',
   'www\.google\.com/maps',
+  'forums\.civfanatics\.com',
 ]
