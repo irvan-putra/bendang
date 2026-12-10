@@ -78,6 +78,8 @@ jobs:
         run: npm run types
       - name: Coverage on the rules core
         run: npm run coverage
+      - name: Test and prototype pages
+        run: npm run pages
       - name: Data build drift
         run: npm run drift
       - name: Size budget
