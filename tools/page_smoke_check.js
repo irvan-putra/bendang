@@ -81,8 +81,10 @@ const INK = new Set([
 
 // How long a page gets to draw. The world tile pages build tens of thousands of polygons; a
 // wrapper page has to fetch the game page and load its scripts before it draws at all.
-const WAIT = +process.env.BENDANG_PAGE_WAIT || 2000;
-const WAIT_WRITE = +process.env.BENDANG_PAGE_WAIT_WRITE || 4000;
+// The cap, not the wait: the check moves on as soon as the page has drawn something, so a fast
+// page costs almost nothing and a heavy one on a slow runner still gets its time.
+const WAIT = +process.env.BENDANG_PAGE_WAIT || 15000;
+const WAIT_WRITE = +process.env.BENDANG_PAGE_WAIT_WRITE || 15000;
 
 const grad = () => ({ addColorStop() {} });
 const fake2d = (canvas, ink) =>
@@ -123,6 +125,13 @@ const fake2d = (canvas, ink) =>
   );
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Wait for the first ink, up to the cap, then let the page run on for a moment.
+async function drawn(ink, cap) {
+  const t0 = Date.now();
+  while (!ink.n && Date.now() - t0 < cap) await sleep(50);
+  await sleep(200);
+}
 
 // jsdom has no matchMedia and no fetch. A page asks matchMedia for its width and fetches a page
 // or a data file beside it; the stub answers from the file on disk, so the code that reads the
@@ -206,7 +215,7 @@ async function manual(page, file, ink, errors) {
     }
   }
   win.dispatchEvent(new win.Event("load"));
-  await sleep(WAIT);
+  await drawn(ink, WAIT);
   win.close();
   return scripts.length;
 }
@@ -233,7 +242,7 @@ async function write(page, file, ink, errors) {
       stubs(win, page, ink, errors);
     },
   });
-  await sleep(WAIT_WRITE);
+  await drawn(ink, WAIT_WRITE);
   dom.window.close();
   return 1;
 }
