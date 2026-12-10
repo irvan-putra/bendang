@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.362</b> (11 Dec 2026). notes/rules-graph/graph.js was at 0%
+          because nothing ever ran it, and it could not run anywhere but this
+          machine: it loaded the rules core by an absolute path and wrote to a
+          fixed folder. It now loads the core beside it and writes to a temp
+          folder, and the coverage run plays it at a small setting, which
+          measures 95.88% of it. Three spots are left, on a game that reaches
+          its end state or a realm the harness cannot find.
+        </li>
+        <li>
           <b>v1.3.361</b> (11 Dec 2026). The page check runs the text pages too,
           not only the ones that draw, and it can answer a narrow screen. That
           measures notes/phone-fit.js, which sat at 0% because nothing ran it:
