@@ -87,7 +87,7 @@ A single static page (`site/index.html`, with its script in `site/page.js` and i
 
 ## License
 
-Code: AGPL-3.0 (see [LICENSE](LICENSE)). Boundary data: MIT per the [GeoJson-Indonesia-38-Provinsi](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi) dataset, original source Badan Informasi Geospasial. Province statistics: figures as published by BPS, via Wikipedia's province tables.
+Code: AGPL-3.0 (see [LICENSE](LICENSE)). Boundary data: MIT per the [GeoJson-Indonesia-38-Provinsi](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi) dataset, original source Badan Informasi Geospasial. Province statistics: figures as published by BPS, via Wikipedia's province tables. The full attribution list, item by item, is in the [Credits](https://vanipy.com/bendang/details/#credits) section on the Details page.
 
 ---
 
