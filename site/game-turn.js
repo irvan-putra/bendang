@@ -102,6 +102,9 @@ function endTurn() {
           : c[3];
       if (c[2] === "deliver") G.ccFood = true;
       G.policyCard = card;
+    } else if (waitingDue()) {
+      G.outT = G.t;
+      G.policyCard = waitingCard();
     } else if (G.ccFood) {
       G.ccFood = false;
       G.policyCard = colonialCard("food");

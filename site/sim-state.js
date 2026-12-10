@@ -121,6 +121,7 @@ function normalizeG() {
   if (G.endDone === undefined) G.endDone = false;
   if (!G.builds) G.builds = { granary: 0, market: 0, fort: 0 };
   if (typeof G.pressure !== "number") G.pressure = 0;
+  if (typeof G.outT !== "number") G.outT = -99;
   if (typeof G.unrest !== "number") G.unrest = 0;
   if (G.war === undefined) G.war = null;
   if (typeof G.warTurns !== "number") G.warTurns = 0;
