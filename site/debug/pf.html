@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>bendang: phone table fit</title>
+<!-- A test page for the phone layout in notes/phone-fit.js. The notes pages between them have no
+     empty table and no table with a spanning cell, so the code that skips those two cases never
+     ran. This page has one of each, plus a long table and a plain one, so every branch runs. -->
+<body>
+  <p>Empty table, a spanning table, a long table and a plain one.</p>
+  <table id="empty"></table>
+  <table id="spanning">
+    <tr>
+      <th colspan="2">Spanning head</th>
+    </tr>
+    <tr>
+      <td>a</td>
+      <td>b</td>
+    </tr>
+  </table>
+  <table id="long">
+    <tr>
+      <th>Name</th>
+      <th>Value</th>
+    </tr>
+    <tr>
+      <td>row 1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>row 2</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td>row 3</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>row 4</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>row 5</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>row 6</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>row 7</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>row 8</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>row 9</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <td>row 10</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>row 11</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <td>row 12</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>row 13</td>
+      <td>13</td>
+    </tr>
+    <tr>
+      <td>row 14</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <td>row 15</td>
+      <td>15</td>
+    </tr>
+  </table>
+  <table id="plain">
+    <tr>
+      <th>Name</th>
+      <th>Value</th>
+    </tr>
+    <tr>
+      <td>one</td>
+      <td>1</td>
+    </tr>
+  </table>
+  <script src="../notes/phone-fit.js"></script>
+</body>

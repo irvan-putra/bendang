@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.361</b> (11 Dec 2026). The page check runs the text pages too,
+          not only the ones that draw, and it can answer a narrow screen. That
+          measures notes/phone-fit.js, which sat at 0% because nothing ran it:
+          five notes pages now run it, three of them as a phone. The two cases
+          no notes page has, an empty table and a table with a spanning cell,
+          run on a small test page, site/debug/pf.html. The check covers 41
+          pages.
+        </li>
+        <li>
           <b>v1.3.360</b> (11 Dec 2026). The retry loop in the link record step
           counted with a variable it never read, which the workflow check flags,
           so it counts without naming one now.
