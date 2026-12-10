@@ -940,6 +940,10 @@ async function playthroughRun() {
     const bar = () => g.doc.getElementById("gamebar");
     const eras = [];
     let clicks = 0;
+    // What the walkthrough page reports: when the struggle arrived, how many struggle cards the
+    // run answered, and which ending it reached. Recorded from the run, never typed in.
+    let warEntry = null,
+      warCards = 0;
     const link = [...bar().querySelectorAll("a")].find(
       (a) => a.textContent.trim() === realm,
     );
@@ -957,10 +961,12 @@ async function playthroughRun() {
       const G = g.run("G");
       const era = g.run("G.era");
       if (era !== eras[eras.length - 1]) eras.push(era);
+      if (era === "war" && warEntry === null) warEntry = +G.t.toFixed(2);
       if (G.ended || G.t >= 2023) break;
       const bs = [...bar().querySelectorAll("button")];
       const adv = (b) => /^(Advance|Approve Budget)/.test(b.textContent);
       if (G.pending) {
+        if (era === "war") warCards++;
         // The first option the card drew that is open, then the button whose label is exactly
         // what the page renders for it.
         const i = g.run(
@@ -989,6 +995,9 @@ async function playthroughRun() {
       clicks: clicks,
       eras: eras.join(">"),
       ended: g.run("!!(G.ended || G.realmEnded)"),
+      warEntry: warEntry,
+      warCards: warCards,
+      ending: g.run("G.ended || ''"),
       save: g.run("saveText(saveStateFor(G))"),
       snap: JSON.parse(
         g.run(
@@ -1135,6 +1144,34 @@ async function playthroughRun() {
   if (orderBack !== flipped)
     errors.push("reload: the saved card order was not kept");
 
+  // The walkthrough page is generated from this record, so the numbers a reader sees are the
+  // ones this run measured, never a copy typed into a page (Irvan, 10 Dec 2026). The record
+  // holds no clock and no duration: it has to come out identical on a fast machine and a slow
+  // one, or the stale check would fail on speed instead of on a real change.
+  if (!errors.length) {
+    fs.writeFileSync(
+      path.join(__dirname, "walkthrough.json"),
+      JSON.stringify(
+        {
+          cap: +(process.env.CAP || 500),
+          runs: runs.map((r) => ({
+            realm: r.realm,
+            clock: r.clock,
+            clicks: r.clicks,
+            eras: r.eras,
+            warEntry: r.warEntry,
+            warCards: r.warCards,
+            ending: r.ending,
+            snap: r.snap,
+          })),
+          expect: EXPECT,
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+    console.log("walkthrough record: tools/walkthrough.json");
+  }
   if (errors.length) {
     console.log("playthrough errors", errors.length, errors);
     return 1;

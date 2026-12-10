@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Golden path walkthrough</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 40px 0 14px;
+      }
+      p,
+      li {
+        max-width: 900px;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 7px 0;
+      }
+      code {
+        font-size: 15px;
+      }
+      .scope {
+        background: #eef2ec;
+        border-left: 4px solid #156c60;
+        padding: 14px 18px;
+        border-radius: 6px;
+        font-size: 15.5px;
+      }
+      .muted {
+        color: #5d6b64;
+        font-size: 14.5px;
+      }
+      .ptable {
+        overflow-x: auto;
+        margin: 14px 0;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+      }
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 7px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      thead th {
+        background: #f0ece2;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 46px;
+        padding-top: 18px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 28px 16px 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../">bendang</a> · <a href="../details/">Details</a> ·
+        <a href="../status/">Status updates</a> · Walkthrough
+      </nav>
+      <h1>The golden path, as the test plays it</h1>
+      <p class="scope">
+        <strong>Generated, not written.</strong> This page is built from
+        <code>tools/walkthrough.json</code>, the record the golden-path
+        playthrough writes when it finishes, by
+        <code>node tools/build_walkthrough.js</code>. The golden-path workflow
+        regenerates it on every change to the game and fails when the committed
+        page differs, so a rules change that moves the walk cannot leave this
+        page saying what used to be true. Do not edit it by hand.
+      </p>
+      <h2>How the walk plays</h2>
+      <ul>
+        <li>
+          Each realm the walk plays is started from its own link, then the first
+          open option on every card, with Advance in between. The table below
+          names the realms this record covers; it is the walk's own list, not
+          every realm the game offers.
+        </li>
+        <li>
+          Each run gets its own wall clock, and one realm is replayed with the
+          clock set 600000 ms later: the same clicks have to produce the same
+          save byte for byte, so nothing in the game reads the clock.
+        </li>
+        <li>
+          A run ends when the game ends or at 2023, whichever comes first, and
+          is capped at 500 clicks.
+        </li>
+        <li>
+          Each run's end state is compared with the numbers the test expects, so
+          a change that moves any of them fails the walk instead of passing
+          quietly.
+        </li>
+      </ul>
+      <h2>What each run did</h2>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Wall clock</th>
+              <th>Struggle begins</th>
+              <th>Struggle cards</th>
+              <th>Clicks</th>
+              <th>Eras</th>
+              <th>Ending</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Srivijaya</td>
+              <td>clock 0</td>
+              <td>1 January 1947, at 1949.64</td>
+              <td>1</td>
+              <td>216</td>
+              <td>early then colonial then the struggle then modern</td>
+              <td>ran to 2023</td>
+            </tr>
+            <tr>
+              <td>Srivijaya</td>
+              <td>clock +600000 ms</td>
+              <td>1 January 1947, at 1949.64</td>
+              <td>1</td>
+              <td>216</td>
+              <td>early then colonial then the struggle then modern</td>
+              <td>ran to 2023</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>clock 0</td>
+              <td>10 December 1946, at 1949.58</td>
+              <td>0</td>
+              <td>227</td>
+              <td>early then colonial then the struggle then modern</td>
+              <td>ran to 2023</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        The struggle column carries the documented date from the game's own
+        table and, after it, the year the run actually entered the struggle at.
+        Both are shown on purpose: when the two disagree, the run entered late
+        and this page says so instead of hiding it. A realm whose record shows a
+        handover rather than a fight gets no struggle card.
+      </p>
+      <h2>The end state each run reached</h2>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Year</th>
+              <th>Cities</th>
+              <th>Gold</th>
+              <th>Food</th>
+              <th>Production</th>
+              <th>Technology</th>
+              <th>Strength</th>
+              <th>Happiness</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Srivijaya</td>
+              <td>2024.7</td>
+              <td>1</td>
+              <td>15</td>
+              <td>60</td>
+              <td>58</td>
+              <td>59</td>
+              <td>23</td>
+              <td>98</td>
+            </tr>
+            <tr>
+              <td>Srivijaya</td>
+              <td>2024.7</td>
+              <td>1</td>
+              <td>15</td>
+              <td>60</td>
+              <td>58</td>
+              <td>59</td>
+              <td>23</td>
+              <td>98</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>2024.8</td>
+              <td>2</td>
+              <td>7</td>
+              <td>88</td>
+              <td>1004</td>
+              <td>61</td>
+              <td>33</td>
+              <td>74</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>The numbers the test holds it to</h2>
+      <div class="ptable">
+        <table>
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>
+                Expected end state, as era, year, cities, gold, food,
+                production, technology, strength, happiness
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Srivijaya</td>
+              <td>modern · 2024.7 · 1 · 15 · 60 · 58 · 59 · 23 · 98</td>
+            </tr>
+            <tr>
+              <td>Gowa</td>
+              <td>modern · 2024.8 · 2 · 7 · 88 · 1004 · 61 · 33 · 74</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>What this page cannot show</h2>
+      <ul>
+        <li>
+          One path, not every path. The walk takes the first open option every
+          time, so a realm played differently is not on this page and its
+          numbers would not match.
+        </li>
+        <li>
+          It is only as fresh as the last green walk. If the page and the record
+          disagree, the workflow fails rather than picking one.
+        </li>
+        <li>
+          No timing. The record deliberately holds no clock and no duration, so
+          the page says what happened, not how fast.
+        </li>
+      </ul>
+      <footer>
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan. Generated from the golden-path playthrough; the
+        record behind it is <code>tools/walkthrough.json</code>.
+      </footer>
+    </main>
+  </body>
+</html>

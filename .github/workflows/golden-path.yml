@@ -20,5 +20,19 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
+      - name: Install the page harness dependencies
+        run: npm ci --legacy-peer-deps
       - name: Walk the golden path
         run: node tools/golden_gate_check.js
+      # The walkthrough page is generated from the playthrough's own record, so it cannot drift
+      # away from what the test plays: this runs the walk, rebuilds the page from the record it
+      # wrote, and fails when the committed copy differs.
+      - name: Regenerate the walkthrough page
+        run: |
+          node tools/playthrough_check.js
+          node tools/build_walkthrough.js
+          if ! git diff --quiet; then
+            git --no-pager diff --stat
+            echo 'The walkthrough page or its record is stale: run node tools/playthrough_check.js and node tools/build_walkthrough.js, then commit both.' >&2
+            exit 1
+          fi
