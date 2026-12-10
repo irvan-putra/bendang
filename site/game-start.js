@@ -86,6 +86,7 @@ function startGame(i) {
   G.mon = false;
   G.marks = 0;
   G.ended = null;
+  G.floorT = 0;
   G.tl = null;
   G.endStage = null;
   G.biak = 0;

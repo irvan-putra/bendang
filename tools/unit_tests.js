@@ -193,6 +193,52 @@ t("claims: no realm claims its own site; held claims are deterministic", () => {
     assert(run("claimList().every(cl => claimHold(cl) === claimHold(cl))"), r);
   }
 });
+// The defeat condition (Irvan, 10 Dec 2026): ten turns in a row below both floors ends the
+// long game early, fictional era only, with the warning card four turns before.
+t("defeat: ten turns below the floors end the run, fictional era only", () => {
+  run("startGame(0); G.era = 'modern'; G.t = 2050; G.happy = 20; G.food = 0");
+  run("G.fic = false; fadeTick()");
+  assert.strictEqual(run("G.floorT"), 0, "counted outside the fictional era");
+  run("G.fic = true; fadeTick()");
+  assert.strictEqual(
+    run("G.floorT"),
+    1,
+    "did not count a turn below the floors",
+  );
+  run("G.happy = 50; fadeTick()");
+  assert.strictEqual(run("G.floorT"), 0, "did not reset above the floors");
+  run("G.happy = 20; G.food = 0; for (let i = 0; i < 9; i++) fadeTick()");
+  assert.strictEqual(run("G.ended"), null, "ended before ten turns");
+  run("fadeTick()");
+  assert.strictEqual(run("G.ended"), "fade", "did not end at ten turns");
+});
+t("defeat: the warning card comes at six turns and can be answered", () => {
+  run(
+    "startGame(0); G.era = 'modern'; G.t = 2060; G.fic = true; G.happy = 20; " +
+      "G.food = 0; G.gold = 20; G.floorT = 5; " +
+      "G.dipDone = MODERN_CARDS.map(c => c.id).filter(id => id !== 'fadeWarn')",
+  );
+  run("globalThis.__w0 = modernCard(G.t)");
+  assert.ok(
+    !run("__w0 && __w0.choice.cid === 'fadeWarn'"),
+    "the warning came before six turns",
+  );
+  run("G.floorT = 6; globalThis.__w = modernCard(G.t)");
+  assert.strictEqual(
+    run("__w && __w.choice.cid"),
+    "fadeWarn",
+    "no warning at six turns",
+  );
+  assert.strictEqual(
+    run("__w.choice.opts.length"),
+    2,
+    "the warning needs two answers",
+  );
+  const note = run("__w.choice.opts[1][1]()");
+  assert.ok(/rations/.test(note), note);
+  assert.strictEqual(run("G.food"), 3, "the rations gave no food");
+  assert.strictEqual(run("G.happy"), 16, "the rations cost no happiness");
+});
 // The seventh ending needs every documented claim held, so the whole claim set has to be
 // payable inside the modern era. A press spends a share of the claim's hold value, not the
 // whole hold: at the full hold the set costs about ten full strength pools and no realm can

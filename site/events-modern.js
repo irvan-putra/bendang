@@ -91,8 +91,8 @@ function extraCost(cid, i, label, fn) {
   const x = EXTRA_COST[cid + "|" + i];
   return x ? costOpt(label, fn, x) : [label, fn];
 }
-// The diplomacy "yes" options (Irvan, 4 Dec: "add small costs to the 18 too"): a plain gain now
-// costs about half the gain, in money (in production when the gain is money). Design settings.
+// The diplomacy "yes" options (Irvan, 4 Dec): a plain gain now costs about half of it, in money
+// (or in production when the gain is money). Design settings.
 function diploCost(dip, ch) {
   const f = Object.assign({}, dip.yesFx || {});
   ["happy", "tech", "gold"].forEach((k) => {
@@ -154,7 +154,7 @@ function voyagePay(v) {
 }
 // Dated cards for the war and modern eras with real options (design-setting sizes, labeled on
 // Details). The first option is the documented course.
-// Each fires once, in its window, on the listed realm lines (or on all when "realms" is left out).
+// Each fires once, in its window, on its realms (or on all when realms is left out).
 const CAP_LINE = {
   Srivijaya:
     "Srivijaya's heartland lay on the Musi river in South " +
@@ -1157,9 +1157,8 @@ const MODERN_CARDS = [
           ],
   },
 ];
-// Fictional era cards (fictional story, not real history). A term card every 5 years from
-// 2029, a crisis card every 10 years from 2030, and the three Biak cards. No president is
-// numbered or named. Effect sizes are design settings (Details).
+// Fictional era cards (fictional story, not real history): a term card every 5 years from
+// 2029, a crisis card every 10, the three Biak cards, no president named (Details).
 const FIC_END = " A fictional story, not real history.";
 function ficYear(y) {
   return "~" + Math.round(y) + " common era.";
@@ -1456,10 +1455,8 @@ MODERN_CARDS.push(
   },
 );
 
-// Endings at 2100 (fictional story, not real history). The player picks among the endings whose
-// gates are open; closed ones say why. Fading shows only when nothing else is open. Gates for
-// Invasion, Peaceful space, Settled terms and Maritime crossroads are Irvan's (3 Dec); the
-// Island garden and Fading thresholds and all ending texts except Invasion are design settings.
+// Endings at 2100 (fictional story, not real history): the player picks among the open ones,
+// and Fading shows only when nothing else is. All thresholds and texts are design settings.
 const ENDING_TXT = {
   talks:
     "After years of rounds that neither side could close, the envoys sit down and the " +
@@ -1508,8 +1505,7 @@ const gH = () => G.mH || 0,
   gF = () => G.fear || 0,
   gG = () => G.greed || 0,
   gM = () => G.marks || 0;
-// A people below these floors cannot be settled: Crossroads, Settled terms and Peaceful space
-// close, and Fading is what is left (design setting, Irvan 4 Dec: LGTM).
+// Below these floors a people cannot be settled: three endings close (Irvan, 4 Dec).
 const FLOOR = [
   ["Happy", () => Math.round(G.happy), 30],
   ["Food", () => Math.round(G.food), 1],
@@ -1654,6 +1650,50 @@ MODERN_CARDS.push(
   },
 );
 
+// Defeat: ten turns in a row below both floors ends the long game early (Irvan, 10 Dec
+// 2026), fictional era only so the real history carries no fail state. Warning four turns in.
+const FADE_TURNS = 10;
+const FADE_WARN = 6;
+function fadeTick() {
+  if (!G.fic || G.ended || stepNow().zoom) return;
+  G.floorT = G.happy < 30 && G.food < 1 ? (G.floorT || 0) + 1 : 0;
+  if (G.floorT >= FADE_TURNS) {
+    G.floorT = 0;
+    finishEnding(
+      "fade",
+      "The stores stay empty and the long game ends before its time. ",
+    );
+  }
+}
+MODERN_CARDS.push({
+  id: "fadeWarn",
+  era: "modern",
+  y: 2024,
+  w: 300,
+  cond: () => G.fic && (G.floorT || 0) >= FADE_WARN,
+  text: () =>
+    "The stores are thin and the villages are thinning with them. If nothing changes, the " +
+    "long game will not go much further.",
+  opts: [
+    {
+      label: "Open the reserves (-8 money, +6 food)",
+      gate: { gold: 8 },
+      run: () => {
+        G.gold -= 8;
+        G.food += 6;
+        return "The reserves open and the kitchens fill for a while.";
+      },
+    },
+    {
+      label: "Ration what is left (-4 happiness, +3 food)",
+      run: () => {
+        G.happy = Math.max(0, G.happy - 4);
+        G.food += 3;
+        return "The villages go on short rations.";
+      },
+    },
+  ],
+});
 function modernCard(jt0) {
   if (G.era !== "war" && G.era !== "modern") return null;
   const K = KINGDOMS[G.k];
