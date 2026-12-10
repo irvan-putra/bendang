@@ -20,7 +20,7 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 ## Roadmap
 
-Only planned or in-review items are listed; finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
+Only planned or in-review items and known gaps are listed; finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
 
 - **1. In progress, code checks.** A separate CI workflow runs the checks and a coverage report,
   none blocking the deploy. Goal: 100% test coverage on all JavaScript with real tests, no ignore comments.
@@ -115,6 +115,25 @@ Only planned or in-review items are listed; finished items are removed. Progress
     into lint diagnostics; bendang keeps sparse comments today).
   - A feature map with a small driver CLI, grown from the scripted fixture-replay proofs, listing
     the game's features from the player's point of view so an agent can exercise the running game and capture screenshots as evidence.
+
+- **14. Known gaps, from the [design audit](https://vanipy.com/kaji/bendang/design-audit/).**
+  Gaps found by checking the design pages against the code at v1.3.286, not plans. Irvan asked for
+  them here on 10 December so they are not forgotten. Every line is a gap.
+  - Gap: the "One archipelago" ending cannot be reached. It needs every documented claim held, and
+    50 to 55 claims at 10 to 40 strength each is more strength than a realm has. No run of 243
+    reached it, and the best claim-pressing bot held 30 of 50.
+  - Gap: no defeat condition. No page specifies one, and no run can be lost, only ended.
+  - Gap: the ending hints on the map and the word-level caption (Irvan, 4 December) are not built,
+    so the endings stay gates the player cannot see coming.
+  - Gap: the ending gates and the claim numbers are not on the Details page, though the rules files
+    say they are labeled there.
+  - Gap: war-shape stages 3 to 5 are not built: the per-realm sovereignty and name rule with the
+    modern-era gate, Kutai's political route card, and an outlet in the waiting years.
+  - Gap: Kutai's 1950 handover card has no one-time flag, so it can fire twice.
+  - Gap: Raja Ampat enters the modern era at 1965.20 while its handover is 1963.33.
+  - Gap: three pages disagree with the code. They say six endings where the game has seven; they
+    set a no-numbers rule that the ending screen breaks by printing "Not available: Orbit below 8";
+    and they say these numbers are on Details, where none of them are.
 
 ## How it is built
 
