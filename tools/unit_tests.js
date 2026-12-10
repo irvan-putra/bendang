@@ -2,7 +2,9 @@
 // Focused unit tests on the rules core (no browser). Run: node tools/unit_tests.js
 // Each test starts from a fresh game state. Exit code 1 if any test fails.
 const vm = require("vm"),
-  assert = require("assert");
+  assert = require("assert"),
+  fs = require("fs"),
+  path = require("path");
 const { load } = require("./core_sim.js");
 const c = load(7),
   run = (s) => vm.runInContext(s, c);
@@ -932,6 +934,70 @@ t("war start: the proclamation offers only its own two options", () => {
   assert.strictEqual(opts.length, 2, "two options: " + labels);
   assert.strictEqual(opts[0], "Back the proclamation of the struggle");
   assert.strictEqual(opts[1], "Let it wait");
+});
+
+// The realms-over-time view (site/realms.html) reads the realm data only, so it is loaded here
+// in its own context: every script the page loads except its own drawing code.
+const rctx = vm.createContext({ console, Math, Date, JSON, Map, Set });
+const realmFiles = [
+  ...fs
+    .readFileSync(path.join(__dirname, "..", "site", "realms.html"), "utf8")
+    .matchAll(/<script src="([a-z.-]+\.js)"><\/script>/g),
+]
+  .map((m) => m[1])
+  .filter((f) => f !== "realms.js");
+for (const f of realmFiles)
+  new vm.Script(
+    fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8"),
+    {
+      filename: path.join(__dirname, "..", "site", f),
+    },
+  ).runInContext(rctx);
+const rrun = (src) => vm.runInContext(src, rctx);
+const stateOf = (y, name) =>
+  rrun("realmStatesAt(" + y + ")").find((s) => s.realm === name);
+
+t("realm view: Srivijaya still stands at 1300", () => {
+  const s = stateOf(1300, "Srivijaya");
+  assert.ok(s && s.own === true, "Srivijaya should stand at 1300");
+  assert.strictEqual(s.into, null);
+});
+
+t("realm view: Srivijaya's sites pass to Majapahit at 1400", () => {
+  const s = stateOf(1400, "Srivijaya");
+  assert.ok(s && s.own === false, "Srivijaya should have ended by 1400");
+  assert.strictEqual(s.into, "Majapahit");
+});
+
+t(
+  "realm view: an ended realm with no recorded successor still shows grey",
+  () => {
+    const s = stateOf(1950, "Aceh");
+    assert.ok(s && s.own === false, "Aceh should have ended by 1950");
+    assert.strictEqual(s.into, null);
+    const some = rrun("realmStatesAt(2024)").filter((x) => x.into);
+    assert.ok(
+      some.length > 8,
+      "only " + some.length + " realms name a successor",
+    );
+  },
+);
+
+t("realm view: every documented site has a position on the map", () => {
+  const sites = rrun("realmSitesAt(1300)");
+  assert.ok(sites.length > 60, "only " + sites.length + " sites at 1300");
+  for (const s of sites) {
+    assert.ok(Number.isFinite(s.lon) && Number.isFinite(s.lat), s.name);
+    assert.ok(s.lon > -20 && s.lon < 160 && s.lat > -15 && s.lat < 12, s.name);
+  }
+});
+
+t("realm view: the merge list carries the 1377 handover", () => {
+  const m = rrun("realmMergesBy(2024)").find(
+    (x) => x.realm === "Srivijaya" && x.into === "Majapahit",
+  );
+  assert.ok(m, "no Srivijaya to Majapahit merge");
+  assert.strictEqual(m.y, 1377);
 });
 
 console.log(pass + " passed, " + fail + " failed");
