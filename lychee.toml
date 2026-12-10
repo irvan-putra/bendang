@@ -77,6 +77,10 @@ exclude = [
   '^http://web\.archive\.org/web/20261210150829/https://www\.bps\.go\.id/assets/publication/2024/06/28/7aafa20c1a5d8739a0e9f380/indikator-industri-manufaktur-indonesia-2022\.html$',
   # higher education statistics (BPS): Wayback returned 403 Forbidden in CI run 48593081622.
   '^http://web\.archive\.org/web/20261210150843/https://www\.bps\.go\.id/id/statistics-table/3/Y21kVGRHNXZVMEl3S3pCRlIyMHJRbnB1WkVZemR6MDkjMyMwMDAw/jumlah-perguruan-tinggi-sup-1-sup-dosen-dan-mahasiswa-negeri-dan-swasta-di-bawah-kementerian-riset-teknologi-dan-pendidikan-tinggi-kementerian-pendidikan-dan-kebudayaan-menurut-provinsi\.html\?year=2024$',
+  # Jabar road history (dbmpr.jabarprov.go.id): Wayback returned 403 Forbidden in CI run 48594598124.
+  '^http://web\.archive\.org/web/20261210150910/https://dbmpr\.jabarprov\.go\.id/sejarah-jalan$',
+  # Oxford University Press chapter (academic.oup.com): Wayback returned 403 Forbidden in CI run 48594598124.
+  '^http://web\.archive\.org/web/20261210152917/https://academic\.oup\.com/book/39071/chapter-abstract/338392642$',
 ]
 
 # Check one Wayback URL at a time and leave a pause between requests.
