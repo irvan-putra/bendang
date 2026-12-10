@@ -22,63 +22,62 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated work earliest first, then undated ideas. A booked date outranks a version label: the item reviewed on 5 January 2027 comes before the work planned for 2027 with no month in it, and an earlier version comes before a later one. An item's marker carries every date the item has, so a booked review or a deadline goes in the marker and not only in the body. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/), and the research behind each line is on [Notes](https://vanipy.com/bendang/notes/).
 
+An item's number is its place in this order. The issue it links to keeps the number it was given when it was created, so the two can differ.
+
 Each item is one line here; its issue holds the detail, the discussion and the status. Work that needs a look first, such as a game change, a page move or a rule change, goes in a pull request.
 
-- **1. Known gaps, from the [design audit](https://vanipy.com/bendang/notes/design-audit/).** None open. The last two, no defeat condition and the ending hints on the map and in the word-level caption, closed in v1.3.321 and v1.3.329. Kept as a line so the audit's list has one home and a new gap has somewhere to go, first because a gap comes before a plan.
-  Issue: [issue 1](https://github.com/irvan-putra/bendang/issues/1), closed.
-
-- **2. In progress, code checks.** A separate CI workflow runs the checks and a coverage report, working towards 100% coverage on all JavaScript with real tests and no ignore comments.
+- **1. In progress, code checks.** A separate CI workflow runs the checks and a coverage report, working towards 100% coverage on all JavaScript with real tests and no ignore comments.
   Issue: [issue 2](https://github.com/irvan-putra/bendang/issues/2).
 
-- **3. Planned, broader checks.** Free tools with pinned versions only: mutation testing, property-based interface tests, security scans, spell check, accessibility and speed, dead code and duplication, licences, visual regression.
+- **2. Planned, broader checks.** Free tools with pinned versions only: mutation testing, property-based interface tests, security scans, spell check, accessibility and speed, dead code and duplication, licences, visual regression.
   Issue: [issue 3](https://github.com/irvan-putra/bendang/issues/3).
 
-- **4. Planned, world tiles as real hexes.** The layer is drawn but not playable; this is the first of the five parts that make the world map playable, and the settling rules are the far settlements below.
+- **3. Planned, world tiles as real hexes.** The layer is drawn but not playable; this is the first of the five parts that make the world map playable, and the settling rules are the far settlements below.
   Issue: [issue 4](https://github.com/irvan-putra/bendang/issues/4).
 
-- **5. Planned, realm first view, preview mode.** Display only first: sourced research for each of the 9 realms, a look prototype for Irvan to judge, then a read-only late state of the real map behind a "Start from the beginning" button.
+- **4. Planned, realm first view, preview mode.** Display only first: sourced research for each of the 9 realms, a look prototype for Irvan to judge, then a read-only late state of the real map behind a "Start from the beginning" button.
   Issue: [issue 5](https://github.com/irvan-putra/bendang/issues/5).
 
-- **6. Planned, stored playthrough and replay test.** Each realm's previewed state comes from a stored playthrough replayed by the real rules, and a test fails if the state cannot be reached.
+- **5. Planned, stored playthrough and replay test.** Each realm's previewed state comes from a stored playthrough replayed by the real rules, and a test fails if the state cannot be reached.
   Issue: [issue 6](https://github.com/irvan-putra/bendang/issues/6).
 
-- **7. Planned, far settlements on the world map.** Any land tile can be settled on the playable world map, with distance steps, world-tile yields, ships, and invented names for undocumented places.
+- **6. Planned, far settlements on the world map.** Any land tile can be settled on the playable world map, with distance steps, world-tile yields, ships, and invented names for undocumented places.
   Issue: [issue 7](https://github.com/irvan-putra/bendang/issues/7).
 
-- **8. Planned, documented places per realm.** Each realm's documented places that the map does not hold yet, such as Tambralinga for Srivijaya, found and given their real names.
+- **7. Planned, documented places per realm.** Each realm's documented places that the map does not hold yet, such as Tambralinga for Srivijaya, found and given their real names.
   Issue: [issue 8](https://github.com/irvan-putra/bendang/issues/8).
 
-- **9. Planned, owned-area display.** A realm-wide owned area shown in play, display only, with no yield effect until its numbers are designed and approved.
+- **8. Planned, owned-area display.** A realm-wide owned area shown in play, display only, with no yield effect until its numbers are designed and approved.
   Issue: [issue 9](https://github.com/irvan-putra/bendang/issues/9).
 
-- **10. Planned, per-realm event checks.** A check for each realm that its documented peak events can be reached and still fire in play.
+- **9. Planned, per-realm event checks.** A check for each realm that its documented peak events can be reached and still fire in play.
   Issue: [issue 10](https://github.com/irvan-putra/bendang/issues/10).
 
-- **11. Planned, fix the scripted playthrough.** It is red: on 47 cards the option a card documents as the historical one can come out as a disabled button, and the playthrough requires it never to be.
+- **10. Planned, fix the scripted playthrough.** It is red: on 47 cards the option a card documents as the historical one can come out as a disabled button, and the playthrough requires it never to be.
   Issue: [issue 11](https://github.com/irvan-putra/bendang/issues/11).
 
-- **12. Planned, no date: view parity.** Bring over what one map view has and the others lack, such as the animated expedition journey in 2D.
+- **11. Planned, no date: view parity.** Bring over what one map view has and the others lack, such as the animated expedition journey in 2D.
   Issue: [issue 12](https://github.com/irvan-putra/bendang/issues/12).
 
-- **13. Planned, the References rewrite.** Rewrite the References pages for first-time readers, so a newcomer can follow what each source is for. It sits here because the rules model waits for it.
+- **12. Planned, the References rewrite.** Rewrite the References pages for first-time readers, so a newcomer can follow what each source is for. It sits here because the rules model waits for it.
   Issue: [issue 13](https://github.com/irvan-putra/bendang/issues/13).
 
-- **14. Planned, entry shapes at card level.** All five entry shapes approved with the numbers as proposed, each keeping its own list of numbers to overrule first.
+- **13. Planned, entry shapes at card level.** All five entry shapes approved with the numbers as proposed, each keeping its own list of numbers to overrule first.
   Issue: [issue 14](https://github.com/irvan-putra/bendang/issues/14).
 
-- **15. Planned, after all features and fixes are done.** Review the money shortage that greys out the historical option on about 80 card options, remeasure it, then decide; no economy numbers change without Irvan's approval.
+- **14. Planned, after all features and fixes are done.** Review the money shortage that greys out the historical option on about 80 card options, remeasure it, then decide; no economy numbers change without Irvan's approval.
   Issue: [issue 15](https://github.com/irvan-putra/bendang/issues/15).
 
-- **16. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** The horizon world-tile labs are the prototype, and the review that decides the 3D look is booked for 5 January 2027.
+- **15. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** The horizon world-tile labs are the prototype, and the review that decides the 3D look is booked for 5 January 2027.
   Issue: [issue 16](https://github.com/irvan-putra/bendang/issues/16).
 
-- **17. Planned for 2027, a later version (after the References rewrite at item 13).** One written model of the game rules that the game and a checking tool both read, then a graph and solver of reachable choices run on that model.
+- **16. Planned for 2027, a later version (after the References rewrite at item 12).** One written model of the game rules that the game and a checking tool both read, then a graph and solver of reachable choices run on that model.
   Issue: [issue 17](https://github.com/irvan-putra/bendang/issues/17).
 
-- **18. Idea, formal methods on the rules model.** Machine-checked properties such as no stuck states and no unreachable endings.
+- **17. Idea, formal methods on the rules model.** Machine-checked properties such as no stuck states and no unreachable endings.
   Issue: [issue 18](https://github.com/irvan-putra/bendang/issues/18).
 
-- **19. Idea, agent-facing tooling.** An eval suite for the agent-facing rules and prompts, a comment policy decision, and a feature map with a small driver CLI so an agent can exercise the running game.
+- **18. Idea, agent-facing tooling.** An eval suite for the agent-facing rules and prompts, a comment policy decision, and a feature map with a small driver CLI so an agent can exercise the running game.
   Issue: [issue 19](https://github.com/irvan-putra/bendang/issues/19).
 
 ## How it is built
