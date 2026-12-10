@@ -957,7 +957,7 @@ async function playthroughRun() {
       const G = g.run("G");
       const era = g.run("G.era");
       if (era !== eras[eras.length - 1]) eras.push(era);
-      if (G.ended || G.realmEnded || G.t >= 2023) break;
+      if (G.ended || G.t >= 2023) break;
       const bs = [...bar().querySelectorAll("button")];
       const adv = (b) => /^(Advance|Approve Budget)/.test(b.textContent);
       if (G.pending) {
@@ -1002,28 +1002,31 @@ async function playthroughRun() {
   };
   // The end state of a full game, recorded from the build that first ran it: a rules change
   // that moves any of these numbers shows up as a failure here.
+  // Re-recorded for v1.3.280: the walk takes the first open option, and the realm-end card now
+  // puts the documented close first, so both realms close their chapter at their documented end
+  // and carry on under the successor or Pre-Indonesia name instead of holding on.
   const EXPECT = {
     Srivijaya: {
       era: "modern",
       t: 2024.9,
       cities: 1,
-      gold: 20,
-      food: 117,
-      prod: 110,
-      tech: 58,
-      str: 25,
-      happy: 100,
+      gold: 13,
+      food: 106,
+      prod: 75,
+      tech: 51,
+      str: 23,
+      happy: 94,
     },
     Gowa: {
       era: "modern",
       t: 2024.8,
       cities: 2,
       gold: 7,
-      food: 4,
-      prod: 1134,
+      food: 6,
+      prod: 1084,
       tech: 64,
-      str: 31,
-      happy: 63,
+      str: 32,
+      happy: 65,
     },
   };
   const runs = [];
