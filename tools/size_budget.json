@@ -228,6 +228,10 @@
     "data-war-entry.js": {
       "raw": 2402,
       "gzip": 1100
+    },
+    "events-waiting.js": {
+      "raw": 1789,
+      "gzip": 835
     }
   },
   "total": {
