@@ -55,6 +55,15 @@ const PAGES = [
   { page: "debug/sim2.html" },
   { page: "debug/sim3.html" },
   { page: "debug/sim4.html" },
+  // Notes pages draw nothing: they are text. What is checked is that their scripts run without
+  // an error, and the phone flag answers a narrow screen so the phone layout code runs too.
+  { page: "notes/test-pages/index.html", mode: "text" },
+  { page: "notes/rules-graph/index.html", mode: "text", phone: true },
+  { page: "notes/economy-resources/index.html", mode: "text", phone: true },
+  { page: "notes/expeditions-voyages/index.html", mode: "text", phone: true },
+  // The phone layout has two cases no notes page has: an empty table and one with a spanning
+  // cell. This page has both, and a long table and a plain one, so every branch runs.
+  { page: "debug/pf.html", mode: "text", phone: true },
 ];
 
 // One page by name, for working on it: node tools/page_smoke_check.js debug/tn5.html
@@ -137,14 +146,18 @@ async function drawn(ink, cap) {
 // jsdom has no matchMedia and no fetch. A page asks matchMedia for its width and fetches a page
 // or a data file beside it; the stub answers from the file on disk, so the code that reads the
 // answer runs.
-function stubs(win, page, ink, errors) {
+function stubs(win, page, ink, errors, opts = {}) {
   win.HTMLCanvasElement.prototype.getContext = function () {
     return fake2d(this, ink);
   };
   win.HTMLCanvasElement.prototype.toDataURL = () => "data:,";
+  if (opts.phone) {
+    win.innerWidth = 390;
+    win.innerHeight = 844;
+  }
   win.matchMedia = (q) => ({
     media: q,
-    matches: false,
+    matches: opts.phone ? /max-width/.test(q) : false,
     addEventListener() {},
     removeEventListener() {},
     addListener() {},
@@ -177,7 +190,7 @@ function stubs(win, page, ink, errors) {
 
 // The page names its scripts: run each one in order, inline ones included, with its real file
 // name so the coverage report lands on the file.
-async function manual(page, file, ink, errors) {
+async function manual(page, file, ink, errors, opts) {
   const html = fs.readFileSync(file, "utf8");
   const scripts = [
     ...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g),
@@ -197,7 +210,7 @@ async function manual(page, file, ink, errors) {
     pretendToBeVisual: true,
   });
   const win = dom.window;
-  stubs(win, page, ink, errors);
+  stubs(win, page, ink, errors, opts);
   const ctx = dom.getInternalVMContext();
   for (const s of scripts) {
     const p = s.file
@@ -249,13 +262,14 @@ async function write(page, file, ink, errors) {
 }
 
 (async () => {
-  let bad = 0;
+  let bad = 0,
+    drew = 0;
   const run = ONLY ? PAGES.filter((p) => p.page === ONLY) : PAGES;
   if (!run.length) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const { page, mode } of run) {
+  for (const { page, mode, phone } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
@@ -264,7 +278,7 @@ async function write(page, file, ink, errors) {
       scripts =
         mode === "write"
           ? await write(page, file, ink, errors)
-          : await manual(page, file, ink, errors);
+          : await manual(page, file, ink, errors, { phone });
     } catch (e) {
       bad++;
       console.log("[FAIL] " + page + ": " + e.message);
@@ -277,15 +291,30 @@ async function write(page, file, ink, errors) {
       );
       continue;
     }
-    if (!ink.n) {
+    if (!ink.n && mode !== "text") {
       bad++;
       console.log("[FAIL] " + page + ": ran without an error but drew nothing");
       continue;
     }
     console.log(
-      "ok   " + page + " (" + scripts + " scripts, " + ink.n + " draw calls)",
+      "ok   " +
+        page +
+        " (" +
+        scripts +
+        " scripts, " +
+        (ink.n ? ink.n + " draw calls" : "text page, ran clean") +
+        ")",
     );
+    if (ink.n) drew++;
   }
-  console.log(run.length - bad + " of " + run.length + " pages ran and drew.");
+  console.log(
+    run.length -
+      bad +
+      " of " +
+      run.length +
+      " pages ran, " +
+      drew +
+      " of them drew.",
+  );
   process.exit(bad ? 1 : 0);
 })();
