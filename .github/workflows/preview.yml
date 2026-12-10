@@ -1,0 +1,137 @@
+name: Deploy pull request previews
+
+# GitHub Pages allows one deployment per repository, so a preview lives in a subfolder of the
+# same site: /bendang/pr-preview/pr-N/. Every run rebuilds the site from main and lays each open
+# pull request's site/ over it, so previews of several PRs coexist and closing one removes only
+# its own folder. It shares the "pages" concurrency group with pages.yml, so the two never
+# interleave and the base is always the newest main.
+#
+# This is not rossjrw/pr-preview-action: that action deploys previews by committing them to a
+# branch, which needs Pages set to "Deploy from branch". This repo deploys from an artifact with
+# actions/deploy-pages, and the action's README says the "GitHub Actions" source does not work
+# with it.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+    paths:
+      - "site/**"
+      - "tools/**"
+      - ".github/workflows/preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Lay every open preview over the main site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          rsync -a site/ _site/
+          git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pr/*'
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | "\(.number) \(.head.repo.full_name) \(.head.ref)"' > "$RUNNER_TEMP/open-prs.txt"
+          while read -r number head_repo head_ref; do
+            if [ "$head_repo" != "$GITHUB_REPOSITORY" ]; then
+              echo "pr-${number}: from ${head_repo}, skipped (a fork's preview would need its own token)"
+              continue
+            fi
+            if ! git cat-file -e "origin/pr/${number}^{commit}" 2>/dev/null; then
+              echo "pr-${number}: no head commit fetched, skipped"
+              continue
+            fi
+            git worktree add --detach "worktree-${number}" "origin/pr/${number}" > /dev/null
+            if [ -d "worktree-${number}/site" ]; then
+              mkdir -p "_site/pr-preview/pr-${number}"
+              rsync -a "worktree-${number}/site/" "_site/pr-preview/pr-${number}/"
+              echo "pr-${number}: laid over the site from ${head_ref}"
+            else
+              echo "pr-${number}: no site/ on ${head_ref}, skipped"
+            fi
+            git worktree remove --force "worktree-${number}"
+          done < "$RUNNER_TEMP/open-prs.txt"
+          rm -f "$RUNNER_TEMP/open-prs.txt"
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - name: Wait for the Pages artifact to be readable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # deploy-pages looks the artifact up once and gives up when the API has not caught up
+          # with the upload yet: "No artifacts named github-pages were found". It failed that way
+          # on this repo already, so wait for the artifact to appear before deploying.
+          for attempt in $(seq 1 30); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            if [ "$count" -gt 0 ]; then
+              echo "The github-pages artifact is readable, ${attempt} check(s)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The github-pages artifact never became readable." >&2
+          exit 1
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Point the pull request at its preview
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          marker='<!-- bendang-pr-preview -->'
+          root="${PAGE_URL}pr-preview/pr-${PR}/"
+          root="${root/http:\/\//https:\/\/}"
+          changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/${PR}/files?per_page=100" \
+            --jq '.[].filename' | grep -E '\.html$' | head -n 5 || true)
+          {
+            printf '%s\n\n' "$marker"
+            printf 'Preview of this pull request: %s\n' "$root"
+            if [ -n "$changed" ]; then
+              printf '\nChanged pages:\n'
+              while read -r page; do
+                printf -- '- %s%s\n' "$root" "${page#site/}"
+              done <<< "$changed"
+            fi
+            printf '\nRebuilt on every push to the branch, removed when the pull request closes.\n'
+          } > "$RUNNER_TEMP/preview-comment.md"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/${PR}/comments?per_page=100" \
+            --jq ".[] | select(.body | startswith(\"${marker}\")) | .id" | head -n 1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/${existing}" \
+              -F body=@"$RUNNER_TEMP/preview-comment.md" > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/${PR}/comments" \
+              -F body=@"$RUNNER_TEMP/preview-comment.md" > /dev/null
+          fi
