@@ -532,6 +532,15 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.340</b> (10 Dec 2026). The link check stops re-fetching links
+          it has already verified. A record in the repository keeps, for each
+          page, a fingerprint of the file and the date each of its links last
+          passed. A normal run fetches only the links in pages that are new or
+          changed. Fetching everything again is a manual run only, never on a
+          schedule. Local links and fragments are still checked on every run. No
+          exclusion was added.
+        </li>
+        <li>
           <b>v1.3.339</b> (10 Dec 2026). The link checker gives the Internet
           Archive more time: it checks one archive address at a time and waits
           longer before retrying. Three snapshots that answered 403 Forbidden
