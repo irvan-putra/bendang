@@ -51,6 +51,13 @@ KINGDOMS.push({
   ],
   note: "the great East Java empire, cap Wilwatikta (Trowulan), 13th-16th century",
   cities: ["Wilwatikta", "Daha", "Singhasari", "Tuban", "Gresik", "Blambangan"],
+  late: [
+    {
+      y: 1365,
+      name: "Surabaya",
+      text: "1365: Surabaya is named among Majapahit's coastal towns.",
+    },
+  ],
   sites: {
     Wilwatikta: 1761,
     Daha: 1701,
@@ -58,5 +65,6 @@ KINGDOMS.push({
     Tuban: 1696,
     Gresik: 1792,
     Blambangan: 2077,
+    Surabaya: 1823,
   },
 });

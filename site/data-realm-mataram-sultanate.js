@@ -33,5 +33,8 @@ KINGDOMS.push({
     ],
   ],
   cities: ["Kota Gede"],
-  sites: { "Kota Gede": 1422 },
+  late: [
+    { y: 1680, name: "Kartasura", text: "1680: the court moves to Kartasura." },
+  ],
+  sites: { "Kota Gede": 1422, Kartasura: 1471 },
 });

@@ -62,8 +62,8 @@
       "gzip": 782
     },
     "data-realm-majapahit.js": {
-      "raw": 1873,
-      "gzip": 941
+      "raw": 2040,
+      "gzip": 998
     },
     "data-realm-bali.js": {
       "raw": 2721,
@@ -106,8 +106,8 @@
       "gzip": 430
     },
     "data-realm-mataram-sultanate.js": {
-      "raw": 1041,
-      "gzip": 544
+      "raw": 1168,
+      "gzip": 594
     },
     "data-world.js": {
       "raw": 2170,
