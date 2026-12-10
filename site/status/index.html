@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.348</b> (11 Dec 2026). The golden-path walk now gates the
+          Pages deploy. The deploy job runs the rules tests with the walk
+          included, so a documented choice that is disabled or unusable stops
+          the deploy before anything is built or published, instead of only
+          showing up in the walk's own workflow. The walk is green on every run
+          since v1.3.346.
+        </li>
+        <li>
           <b>v1.3.347</b> (11 Dec 2026). The roadmap moved from the README to
           the project board, as Irvan decided:
           <a href="https://github.com/users/irvan-putra/projects/1"
