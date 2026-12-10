@@ -697,13 +697,10 @@ function rollEvent() {
       },
     };
   }
-  if (
-    G.era === "colonial" &&
-    G.pressure >= 70 &&
-    !G.war &&
-    G.t >= 1942 &&
-    (K.joinT || 1928.82) <= 1945.6
-  ) {
+  // The war arrives on the historical clock for every realm: it is an outside event, not a
+  // consequence of pressure or of when a realm is documented to join. What the realm built shows
+  // up in how the struggle goes, not in whether it comes (Irvan, 10 Dec 2026).
+  if (G.era === "colonial" && !G.war && G.t >= 1942) {
     G.lastEv = G.turn;
     return {
       choice: {

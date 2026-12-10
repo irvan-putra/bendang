@@ -1019,11 +1019,11 @@ async function playthroughRun() {
       t: 2024.8,
       cities: 2,
       gold: 7,
-      food: 78,
-      prod: 1002,
-      tech: 58,
-      str: 27,
-      happy: 43,
+      food: 4,
+      prod: 1134,
+      tech: 64,
+      str: 31,
+      happy: 63,
     },
   };
   const runs = [];
@@ -1051,9 +1051,9 @@ async function playthroughRun() {
       r.eras,
       JSON.stringify(r.snap),
     );
-    // The war era only comes if a war does, so the order is checked as a run: early, then
-    // colonial, then modern, with war optional in between.
-    const want = ["early", "colonial", "modern"];
+    // Every realm goes through the war: it is an outside event on the historical clock, so a
+    // realm that skips it is a failure, not a legitimate path.
+    const want = ["early", "colonial", "war", "modern"];
     let k = 0;
     for (const e of r.eras.split(">")) if (e === want[k]) k++;
     if (k !== want.length)
