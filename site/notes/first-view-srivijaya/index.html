@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Realm first view before the game starts</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 18px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        border-bottom: 1px solid #d9dfda;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h3 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: #fff;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 900px;
+        padding: 24px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+      }
+
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 56px)/1.12 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        td:first-child {
+          font-size: 21px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        overflow-x: auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd8d1;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 14px 0;
+        overflow-x: auto;
+        max-width: 950px;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 10px 16px;
+        background: #fff8e8;
+        max-width: 950px;
+      }
+
+      button.permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
+        border-color: transparent;
+      }
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 120px;
+        max-width: 950px;
+      }
+      .muted {
+        font-size: 14px;
+        color: #596967;
+      }
+      .dream .own {
+        animation: fadein 5s ease-out 1.5s both;
+      }
+      .dream .lb {
+        fill: #202b29;
+        font-weight: 700;
+      }
+      svg.still .own {
+        animation: none;
+      }
+      .dream .cap {
+        font-size: 11px;
+        color: #202b29;
+      }
+    </style>
+    <style>
+      .dream {
+        aspect-ratio: 409/444;
+        margin: 14px 0;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #cbd8d1;
+        max-width: 520px;
+        background: #cfe3df;
+        position: relative;
+      }
+      .dream svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 409/444;
+      }
+      .dream .lb {
+        font:
+          600 13px system-ui,
+          sans-serif;
+        fill: #3b2a1a;
+        paint-order: stroke;
+        stroke: #f4f1eb;
+        stroke-width: 2.2px;
+      }
+      .dream .cap {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 8px;
+        font:
+          600 12px system-ui,
+          sans-serif;
+        color: #2b3a36;
+        text-shadow: 0 0 4px #fff;
+      }
+      #area {
+        animation: grow 7s ease-out both;
+        transform-origin: 50% 55%;
+      }
+      .dream circle,
+      .dream .lb {
+        animation: fadein 5s ease-out 1.5s both;
+      }
+      svg.still #area,
+      svg.still circle,
+      svg.still .lb {
+        animation: none;
+      }
+      @keyframes grow {
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes fadein {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #area,
+        .dream circle,
+        .dream .lb {
+          animation: none;
+        }
+      }
+      .startbtn {
+        display: block;
+        width: 100%;
+        max-width: 520px;
+        padding: 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #176b60;
+        color: #fff;
+        font:
+          600 17px system-ui,
+          sans-serif;
+      }
+      .tagv {
+        display: inline-block;
+        font:
+          700 11px system-ui,
+          sans-serif;
+        padding: 1px 7px;
+        border-radius: 9px;
+        background: #dfeee8;
+        color: #176b60;
+        margin-right: 6px;
+      }
+      .tagu {
+        background: #f6e7d5;
+        color: #8a4b1f;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../first-view-review/">Realm first view review</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <p class="tag">PROTOTYPE ONLY · NOT IN THE GAME</p>
+      <h1>Realm first view: Srivijaya (first realm)</h1>
+      <p>
+        This is the first look prototype and research for one realm, as Irvan
+        asked (8 Dec 2026): a soft, slowly moving look (D2) at the realm peak, a
+        card, and a start button. Nothing is in the game. Tags:
+        <span class="tagv">verified</span> means a source below says it;
+        <span class="tagu tagv">unverified</span> means my own placement or
+        reading, to check.
+      </p>
+      <h2 id="look">
+        1. The look (prototype, 411 px first)<button
+          class="permalink"
+          type="button"
+          data-section="look"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Sumatra is drawn from the game's own coastline outlines. The game has no
+        Malay Peninsula outline, so the peninsula is a rough hand-drawn shape
+        with a dashed edge (unverified, not a survey). The orange area and the
+        dots appear slowly over seven seconds. With reduced-motion set on the
+        phone, or with the button below, it shows still.
+      </p>
+      <div class="dream">
+        <svg
+          id="map"
+          style="width: 100%; height: 100%; max-width: none"
+          viewBox="0 0 409 444"
+          role="img"
+          aria-label="Preview of Srivijaya around the year 1000 on the game's own tiles: Sumatra and the Malay Peninsula, the realm's area in gold, its places as dots"
+        ></svg>
+        <div class="cap">Preview of a later state, not where you start.</div>
+      </div>
+      <p>
+        <button id="replay" type="button">Replay the slow look</button>
+        <button id="stillb" type="button">Show it still</button>
+      </p>
+      <section class="card">
+        <p>
+          <b>Srivijaya, around the year 1000.</b> A trading realm on the Musi
+          river in south Sumatra. Its ports on both sides of the Strait of
+          Malacca decide who may sail between China and India. A ruler in 903
+          was said to be richer than any other king (an Arab writer, Ibn
+          Rustah). Java is a rival: it attacked in 990 and failed by 1006. In
+          1025 a Chola fleet from south India will raid your ports. You are the
+          unknown factor.
+        </p>
+        <button class="startbtn" type="button">Start from the beginning</button>
+      </section>
+      <p>
+        <span class="tagu tagv">unverified</span> Card text is my draft from the
+        sources below. The gold area is my rule, not a source: every tile within
+        110 km of a Srivijaya place in Sumatra, and within 70 km of a place on
+        the peninsula. No source gives a border. Place positions are the game's
+        own (hex or longitude and latitude in the realm data file), not checked
+        against a source.
+      </p>
+      <h2 id="picked">
+        Irvan's review, 8 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="picked"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Peak year <b>Y3 (about 1000)</b>. Notes: none. Scope: decision only;
+        live behaviour unchanged. The soft look is not yet reviewed: Irvan asked
+        "what soft look", so he has not judged it and it is not approved. Next:
+        Gowa, researched the same way.
+      </p>
+      <h2 id="years">
+        2. Which "peak" year? (needs your pick)<button
+          class="permalink"
+          type="button"
+          data-section="years"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Sources do not give one peak year or border. Wikipedia's Srivijaya page
+        says "maximum extent around the 8th to the 11th century" and dates the
+        state c. 671 to 1025. Three candidates from what that page and the
+        Miksic chapter report:
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="year" value="Y1" />Y1. About 700: just
+          after the first conquests</label
+        >
+        <p>
+          <span class="tagv">verified</span> Kedah taken c. 682 to 685; the Kota
+          Kapur inscription (686) says south Sumatra and Bangka were conquered
+          as far as Lampung; Melayu (Jambi) joined in the 680s. Smallest area,
+          the founding push.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="year" value="Y2" />Y2. Late 700s: Sailendra
+          era, peninsula and Java links</label
+        >
+        <p>
+          <span class="tagv">verified</span> Langkasuka, then Pan Pan and
+          Tambralinga, came under Srivijaya in the 7th century; the Ligor
+          inscription names a Srivijaya ruler building sanctuaries on the
+          northern peninsula; Sailendra rule ties Java in the second half of the
+          8th century. Largest reach on the map, but the Java link is argued by
+          historians (the Wikipedia page says the relation is unknown).
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="year" value="Y3" />Y3. About 1000: wealth
+          and trade height, just before the Chola raid</label
+        >
+        <p>
+          <span class="tagv">verified</span> About 903 Ibn Rustah calls the
+          ruler richer than any king; main towns then were Palembang, Muara
+          Jambi and Kedah; in 1003 an envoy reached the Song court; 1006
+          Srivijaya repels Java; 1025 Chola raid on 14 ports ends the height.
+          Best-documented moment and the one the prototype shows.
+        </p>
+      </section>
+      <h2 id="facts">
+        3. What the research found<button
+          class="permalink"
+          type="button"
+          data-section="facts"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          <span class="tagv">verified</span> Capital region: Palembang on the
+          Musi river (Kedukan Bukit inscription, 683). Some scholars argue Muaro
+          Jambi was the centre instead (Wikipedia, Jambi section). Contested, so
+          the card does not claim one.
+        </li>
+        <li>
+          <span class="tagv">verified</span> Zones: the capital region, the Musi
+          basin hinterland under local chiefs, and river mouths that could
+          become rival centres.
+        </li>
+        <li>
+          <span class="tagv">verified</span> Ports and towns named by sources:
+          Palembang, Muara Jambi, Kedah (Kadaram), Chaiya area, Langkasuka,
+          Tambralinga.
+        </li>
+        <li>
+          <span class="tagv">verified</span> Neighbours named by sources: Java
+          (Mataram, Sailendra), the Chola fleet of south India (1025), Song
+          China (envoys 988 to 1003), Champa (envoy route 999).
+        </li>
+        <li>
+          <span class="tagv">verified</span> Wikipedia notes recent research
+          says Srivijaya was mainly land-based, not only a sea power; the card
+          says "trading realm" and avoids "empire of the seas".
+        </li>
+        <li>
+          <span class="tagu tagv">unverified</span> Population pattern for the
+          realm peak: HYDE steps start 700 and 800, then 900 and 1300, so a
+          first view at 1000 would interpolate; not done.
+        </li>
+        <li>
+          Not found: any source that gives a border or an area in square
+          kilometres for a peak year. The drawn area has to be labelled
+          schematic in the game too, or drawn from a named scholar's map I have
+          not found.
+        </li>
+      </ul>
+      <h2 id="src">
+        4. Sources<button
+          class="permalink"
+          type="button"
+          data-section="src"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Srivijaya"
+            >Srivijaya, Wikipedia</a
+          >
+          (page dated 29 Oct 2026; secondary source, summarises inscriptions and
+          Chinese and Arab records).
+        </li>
+        <li>
+          <a
+            href="https://academic.oup.com/book/39071/chapter-abstract/338392642"
+            >Miksic, "Srivijaya", in Bang et al. (eds.), Oxford, 2021</a
+          >
+          (abstract read only, not the full chapter).
+        </li>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya"
+            >Chola invasion of Srivijaya, Wikipedia</a
+          >
+          (title and infobox only).
+        </li>
+        <li>
+          Game coastline: the outlines already in the game page; no new data.
+        </li>
+      </ul>
+      <p>
+        <span class="tagu tagv">unverified</span> I searched the Wikipedia
+        Srivijaya page for the extent, towns, rivals and the 1025 raid and read
+        those parts; the other sources I read only in part. Before any in-game
+        text I would check the card claims against the Miksic chapter or another
+        scholarly source.
+      </p>
+      <h2 id="review">
+        5. Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <label for="notes">Your look and pick</label
+      ><textarea
+        id="notes"
+        rows="4"
+        style="width: 100%"
+        placeholder="Y1, Y2 or Y3, and what you think of the look"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status"></span>
+      </p>
+      <p class="muted">
+        AI-written prototype, 8 Dec 2026. Nothing is built in the game.
+      </p>
+    </main>
+    <script>
+      (function () {
+        const B =
+          location.hostname === "localhost"
+            ? "http://localhost:8791/"
+            : "https://vanipy.com/bendang/";
+        const F = [
+          "data-map.js",
+          "data-hexes.js",
+          "data-world-tiles.js",
+          "world-tiles.js",
+          "data-realms.js",
+          "data-realm-srivijaya.js",
+        ];
+        let i = 0;
+        function nx() {
+          if (i >= F.length) return go();
+          const s = document.createElement("script");
+          s.src = B + F[i++];
+          s.onload = nx;
+          s.onerror = () => {
+            document
+              .getElementById("map")
+              .insertAdjacentHTML(
+                "beforeend",
+                "<text x='20' y='40'>Could not load the game tiles.</text>",
+              );
+          };
+          document.head.appendChild(s);
+        }
+        function go() {
+          const W = worldTilesBuild(HEXES, WLON, WORLD_TILES, 2.875),
+            R = Math.PI / 180,
+            KM = 111.195,
+            K = KINGDOMS.find((k) => k.name === "Srivijaya"),
+            col = K.color;
+          const c0 = [100.5, 3.0],
+            s = 28.6,
+            X = (lo) => 204.5 + (lo - c0[0]) * s,
+            Y = (la) => 222 - (la - c0[1]) * s;
+          const pos = {};
+          for (const n of K.cities) {
+            const v = K.sites[n];
+            if (v == null) continue;
+            pos[n] = Array.isArray(v)
+              ? { lon: v[0], lat: v[1], pen: true }
+              : { lon: W.lon[v], lat: W.lat[v], pen: false };
+          }
+          const near = (i) => {
+            for (const n in pos) {
+              const p = pos[n],
+                dl = W.lon[i] - p.lon,
+                dy = (W.lat[i] - p.lat) * KM,
+                dx = dl * Math.cos(p.lat * R) * KM;
+              if (Math.hypot(dx, dy) <= (p.pen ? 70 : 110)) return true;
+            }
+            return false;
+          };
+          let land = "",
+            own = "",
+            nl = 0,
+            no = 0;
+          for (let i = 0; i < W.n; i++) {
+            if (W.lvl[i] > 1) continue;
+            const lo = W.lon[i],
+              la = W.lat[i];
+            if (lo < 92 || lo > 109 || la < -7 || la > 11.5) continue;
+            const cl = Math.cos(la * R),
+              pts = W.shape(i)
+                .map(
+                  (q) =>
+                    X(lo + q[0] / (KM * cl)).toFixed(1) +
+                    "," +
+                    Y(la + q[1] / KM).toFixed(1),
+                )
+                .join(" ");
+            if (near(i)) {
+              own += '<polygon points="' + pts + '"/>';
+              no++;
+            } else {
+              land += '<polygon points="' + pts + '"/>';
+              nl++;
+            }
+          }
+          let d =
+            '<rect width="409" height="444" fill="#8fcbe8"/><g fill="#e6ecd6" stroke="#c9d4b4" stroke-width=".4">' +
+            land +
+            '</g><g class="own" fill="#e0a82e" fill-opacity=".62" stroke="' +
+            col +
+            '" stroke-width=".6">' +
+            own +
+            "</g>";
+          const star = (x, y, r) => {
+            let p = [];
+            for (let k = 0; k < 10; k++) {
+              const a = -Math.PI / 2 + (k * Math.PI) / 5,
+                rr = k % 2 ? r * 0.42 : r;
+              p.push(
+                (x + rr * Math.cos(a)).toFixed(1) +
+                  "," +
+                  (y + rr * Math.sin(a)).toFixed(1),
+              );
+            }
+            return '<polygon points="' + p.join(" ") + '" fill="#fff"/>';
+          };
+          const lab = {
+            Palembang: [0, 16],
+            Melayu: [-6, -10, "end"],
+            Bangka: [0, 15],
+            Barus: [-8, 4, "end"],
+            "Muara Takus": [-8, 4, "end"],
+            "Kota Cina": [-8, 4, "end"],
+            Kedah: [8, 4, "start"],
+            Chaiya: [8, 4, "start"],
+            Tambralinga: [8, 4, "start"],
+          };
+          let dots = "";
+          for (const n in pos) {
+            const p = pos[n],
+              x = X(p.lon),
+              y = Y(p.lat),
+              cap = n === K.cap,
+              r = cap ? 8 : 5,
+              l = lab[n] || [0, 14];
+            dots +=
+              '<g class="own"><circle cx="' +
+              x.toFixed(1) +
+              '" cy="' +
+              y.toFixed(1) +
+              '" r="' +
+              r +
+              '" fill="' +
+              col +
+              '" stroke="#202b29" stroke-width="1.6"/>' +
+              (cap ? star(x, y, 6) : "") +
+              '<text class="lb" x="' +
+              (x + l[0]).toFixed(1) +
+              '" y="' +
+              (y + l[1]).toFixed(1) +
+              '" text-anchor="' +
+              (l[2] || "middle") +
+              '">' +
+              n +
+              "</text></g>";
+          }
+          document
+            .getElementById("map")
+            .insertAdjacentHTML("afterbegin", d + dots);
+          window.__rfv = { nl, no, n: Object.keys(pos).length };
+        }
+        nx();
+      })();
+    </script>
+    <script>
+      const svg = document.getElementById("map");
+      function pick() {
+        const s = document.querySelector("input[name=year]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Realm first view, Srivijaya\nPeak year: " +
+          pick() +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: decision only; live behaviour unchanged until this comes back"
+        );
+      }
+      document.getElementById("replay").onclick = () => {
+        svg.classList.remove("still");
+        const c = svg.cloneNode(true);
+        svg.replaceWith(c);
+        window.svg2 = c;
+      };
+      document.getElementById("stillb").onclick = () => {
+        document.getElementById("map").classList.add("still");
+      };
+      try {
+        const sv = JSON.parse(
+          localStorage.getItem("bendang-rfv-srivijaya-v1") || "{}",
+        );
+        if (sv.y) {
+          const e = document.querySelector("input[value=" + sv.y + "]");
+          if (e) e.checked = true;
+        }
+        document.querySelector("#notes").value = sv.n || "";
+      } catch (e) {}
+      function save() {
+        try {
+          localStorage.setItem(
+            "bendang-rfv-srivijaya-v1",
+            JSON.stringify({
+              y: pick(),
+              n: document.querySelector("#notes").value,
+            }),
+          );
+        } catch (e) {}
+      }
+      document
+        .querySelectorAll("input,#notes")
+        .forEach((e) => e.addEventListener("input", save));
+      document.querySelector("#copy").onclick = async () => {
+        save();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#status").textContent = "Copy failed.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const b = event.target.closest(".permalink");
+        if (!b) return;
+        const o = b.textContent;
+        try {
+          await navigator.clipboard.writeText(
+            location.origin + location.pathname + "#" + b.dataset.section,
+          );
+          b.textContent = "Copied";
+        } catch (e) {
+          b.textContent = "Copy failed";
+        }
+        setTimeout(() => {
+          b.textContent = o;
+        }, 1600);
+      });
+    </script>
+    <script src="../phone-fit.js" defer></script>
+  </body>
+</html>

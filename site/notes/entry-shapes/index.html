@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Five ways a realm joined: the shapes as games</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+      }
+      p {
+        max-width: 950px;
+      }
+      .ptable {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 14px;
+      }
+      th {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      label[for="notes"] {
+        display: block;
+        margin-top: 18px;
+        font-weight: 600;
+      }
+      textarea {
+        width: 100%;
+        max-width: 950px;
+        min-height: 84px;
+        margin-top: 6px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 15px;
+        border: 1px solid #c4d0c8;
+        border-radius: 8px;
+        background: #fff;
+        color: #202b29;
+      }
+      #result {
+        min-height: 150px;
+      }
+      button#copy {
+        font: inherit;
+        font-size: 15px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      button#copy:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .card {
+        max-width: 950px;
+        padding: 22px;
+        margin: 16px 0;
+        border: 1px solid #c4d0c8;
+        border-radius: 10px;
+        background: #fff;
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font:
+          500 19px/1.3 Georgia,
+          serif;
+      }
+      .card .choice {
+        display: block;
+        margin: 0 0 12px;
+        font-weight: 600;
+        font-size: 17px;
+      }
+      .card .choice input {
+        margin-right: 8px;
+      }
+      .card .sees {
+        max-width: 950px;
+        margin: 8px 0;
+      }
+      .card ul {
+        margin: 8px 0 0;
+      }
+      .card li {
+        margin: 6px 0;
+      }
+      .muted {
+        color: #5b6b66;
+        font-size: 14.5px;
+      }
+      #status {
+        margin-left: 10px;
+        font-size: 14px;
+        color: #455a64;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Five ways a realm joined: the shapes as games</h1>
+      <p class="scope">
+        <strong>What this page is.</strong> A reaction sketch. It takes the five
+        kinds of entry from <a href="../revolution-record/">the record</a> and
+        asks what each one would be as a game shape: what the player does, how a
+        round resolves, what winning and losing look like, and how the pressure
+        meter and the fate line behave inside it. Nothing here is built, and
+        nothing is approved.
+      </p>
+      <p class="scope">
+        <strong>Why ask.</strong> The war shape review picked a per-realm clock,
+        and the nine-row table now carries a kind for each realm: armed,
+        capital, split, federal, transfer. If the kind only changes the date,
+        the game is one war with different starting years. If the kind changes
+        the game, then a realm's own record decides what the player does all
+        through the struggle, and the shapes below are what that would mean.
+      </p>
+      <p class="scope">
+        <strong>Second pass.</strong> Irvan asked for all five taken further, so
+        <a href="../entry-shapes-deep/">five ways in, taken to card level</a>
+        carries the cards, the state fields, the round rule with real numbers
+        and the three branches for each shape. This page stays as it was.
+      </p>
+      <h2 id="limits">
+        What is real here and what is not<button
+          class="permalink"
+          type="button"
+          data-section="limits"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        In every shape below, the dates, the actors and the outcome come from
+        the record and carry its source. Everything else is invention to make it
+        playable: the meters, the thresholds, the round structure, the card
+        wording and the option lists. A game about a federal handover has to
+        invent mechanics, because the record describes a negotiation and a date,
+        not a set of moves.
+      </p>
+      <p>
+        Every number below is a proposal and none is measured. The size figures
+        are estimates from counting the code that exists today, not from
+        building anything. The armed shape is the only one that exists; the
+        other four are sketches.
+      </p>
+      <p class="muted">
+        One thing that does not change: no shape gets dice or random timers, and
+        every option names what it does.
+      </p>
+      <h2 id="armed">
+        1. Armed: Pasai, Pajajaran, Bali, Gowa, Srivijaya<button
+          class="permalink"
+          type="button"
+          data-section="armed"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <p>
+          <strong>The record.</strong> An armed struggle in each realm, from
+          1945 into 1949: Aceh's province-wide revolution (<a
+            href="https://repositori.kemendikdasmen.go.id/27536/"
+            >Direktorat Sejarah, 1983</a
+          >), West Java's irregular war (<a
+            href="https://www.cambridge.org/core/journals/journal-of-southeast-asian-studies/article/abs/why-did-kartosuwiryo-start-shooting-an-account-of-dutchrepublicanislamic-forces-interaction-in-west-java-194549/BFFFDA99B2D2E1C3C361A173AF06A9D4"
+            >JSEAS, Kartosuwiryo</a
+          >), Bali's last stand on 20 November 1946 (<a
+            href="https://en.wikipedia.org/wiki/Battle_of_Margarana"
+            >Margarana</a
+          >), Gowa's campaign from 10 December 1946 (<a
+            href="https://en.wikipedia.org/wiki/South_Sulawesi_campaign_of_1946%E2%80%931947"
+            >South Sulawesi campaign</a
+          >), and Palembang's five days from 1 January 1947 (<a
+            href="https://tirto.id/sejarah-pertempuran-5-hari-palembang-awal-kronologi-akhir-perang-giLm"
+            >Tirto</a
+          >).
+        </p>
+        <p>
+          <strong>What the player does.</strong> This is the shape the game has
+          today. The player backs or holds back on three fronts in turn, and
+          decides whether to share the stockpiles with the people.
+        </p>
+        <p>
+          <strong>How a round resolves.</strong> A round is three cards, one per
+          front: a campaign season on the military front, envoys on the
+          diplomatic front, and the home front's food and morale. Each card has
+          two options; each moves its front and adds to a round score. The round
+          is won when the score plus a front tilt of at most one point reaches
+          one. A won round eases the toll by 10; a lost round adds 25 and opens
+          a regroup card. Mobilisation adds 2 a year from 1942.
+        </p>
+        <p>
+          <strong>Winning and losing.</strong> On 27 December 1949, more rounds
+          won than lost gives independence and the modern era. Otherwise the
+          struggle runs on and, ten years later, offers a settlement at the
+          table.
+        </p>
+        <p>
+          <strong>Pressure and fate.</strong> Colonial pressure runs to 1942,
+          then the meter becomes the war's toll, which is the only thing the
+          rounds move. Fate stays where it is: the struggle cards are the
+          documented path, and the fate line carries whatever drift the earlier
+          eras left.
+        </p>
+        <p>
+          <strong>Record against invention.</strong> The dates, the fronts' real
+          business and the outcome are the record's. The three-card round, the
+          thresholds, the toll numbers and the ten-year talks ending are
+          invention.
+        </p>
+        <p>
+          <strong>Cost.</strong> Already built. About 160 lines in
+          events-serve.js for the start card, the round generator, the regroup
+          card and the talks ending, plus the front helpers, five unit tests and
+          the golden-path walk. This is the yardstick of 1.0 for the rest.
+        </p>
+      </section>
+      <h2 id="capital">
+        2. Capital: Medang (Yogyakarta)<button
+          class="permalink"
+          type="button"
+          data-section="capital"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <p>
+          <strong>The record.</strong> The Republic's capital for almost the
+          whole revolution, from 4 January 1946 to 27 December 1949 (<a
+            href="https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949"
+            >ANRI</a
+          >).
+        </p>
+        <p>
+          <strong>What the player does.</strong> The realm is not fighting for
+          its own soil; it is hosting a government. The player keeps the seat
+          supplied, receives delegations, and keeps order in a city full of
+          parties that do not agree.
+        </p>
+        <p>
+          <strong>How a round resolves.</strong> Two tracks, the seat's standing
+          and the Republic's reach, each starting at 0 and moving between -5 and
+          5. A round is three cards: supply the seat, receive a delegation, keep
+          order. Each card moves one track. The round passes when the two tracks
+          added together reach the round number; a passed round adds a year of
+          the capital's life. A failed round lowers the seat's standing and, at
+          the floor, offers moving the seat, which the record has happening in
+          1948.
+        </p>
+        <p>
+          <strong>Winning and losing.</strong> Holding the seat to 27 December
+          1949 wins: sovereignty comes with the capital intact and the realm
+          keeps its standing into the modern era. Losing means the seat is
+          abandoned, the realm's line continues as a regional story, and the
+          game records that the capital moved.
+        </p>
+        <p>
+          <strong>Pressure and fate.</strong> The colonial meter keeps running
+          and now reads as pressure on the seat; the war toll becomes the cost
+          of supplying a city. Divergence is taking the seat somewhere the
+          record does not put it, and it costs the same as any other divergence.
+        </p>
+        <p>
+          <strong>Record against invention.</strong> The seat, the dates, the
+          parties and the 1948 move are the record's. The two tracks, the round
+          number and the card wording are invention.
+        </p>
+        <p>
+          <strong>Cost.</strong> About 0.4 of the armed shape: six to eight
+          cards, two state fields, three or four tests, and one new ending
+          branch. The war card would not fire for this realm; this shape
+          replaces it.
+        </p>
+      </section>
+      <h2 id="split">
+        3. Split: Ternate and Tidore<button
+          class="permalink"
+          type="button"
+          data-section="split"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <p>
+          <strong>The record.</strong> A divided elite between 1945 and 1950:
+          republican politicians on one side, a federalist court on the other
+          (<a href="https://etd.repository.ugm.ac.id/penelitian/detail/70804"
+            >UGM thesis, Kesultanan Ternate pada masa revolusi 1945-1950</a
+          >).
+        </p>
+        <p>
+          <strong>What the player does.</strong> The player holds two claims at
+          once and cannot let either fall. One move backs the court, the next
+          answers the politicians, and the realm's fate is which claim the
+          people end up following.
+        </p>
+        <p>
+          <strong>How a round resolves.</strong> Two legitimacy tracks, the
+          court's and the politicians', each with a floor. A round is two cards:
+          a court move, then the politicians' answer. Each card pushes one track
+          up and the other down. The round holds when both tracks are above the
+          floor; the realm keeps both claims alive. If one track falls below the
+          floor, the realm takes a step toward that side alone, and the other
+          track gets harder to raise.
+        </p>
+        <p>
+          <strong>Winning and losing.</strong> Winning is entering the Republic
+          with one authority recognized and the other reconciled, which is what
+          the record shows happening by 1950. Losing is a hardened split: the
+          realm enters as a divided house, and the game says so plainly in the
+          era note rather than in a score.
+        </p>
+        <p>
+          <strong>Pressure and fate.</strong> The colonial meter rises when
+          either track is neglected. The war toll applies only if the realm's
+          own struggle turns armed. Divergence is backing the court against the
+          record's course, or backing the politicians past the point the record
+          supports.
+        </p>
+        <p>
+          <strong>Record against invention.</strong> The two camps and the
+          outcome are the record's. Two legitimacy tracks with a floor are
+          invention; the record says the elite was divided, not how the division
+          was measured.
+        </p>
+        <p>
+          <strong>Cost.</strong> About 0.6: eight to ten cards, two tracks plus
+          a floor, four tests, one ending branch, and a new era note. The war
+          card would not fire here either.
+        </p>
+      </section>
+      <h2 id="federal">
+        4. Federal: Kutai<button
+          class="permalink"
+          type="button"
+          data-section="federal"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <p>
+          <strong>The record.</strong> The political route: an autonomous region
+          of the federal state, then over to the Republic on 10 April 1950 (<a
+            href="https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya"
+            >Kaltim Kece</a
+          >). No armed struggle in the realm's own territory.
+        </p>
+        <p>
+          <strong>What the player does.</strong> The player negotiates. There is
+          no front to hold; there is a council of seats to keep together, a
+          mandate to build, and a date to reach without the realm's own
+          institutions being given away.
+        </p>
+        <p>
+          <strong>How a round resolves.</strong> A round is a council session of
+          three cards: a seat's demand, the federal offer, the republican reply.
+          Each moves mandate and the handover date. The handover happens when
+          mandate reaches its threshold and the date has come; every session
+          that fails pushes the date later and costs standing with one seat.
+        </p>
+        <p>
+          <strong>Winning and losing.</strong> Winning is the handover on 10
+          April 1950 with the realm's own institutions intact and its seats
+          carried into the Republic. Losing is staying in the federal state past
+          the date, which the game marks as out of step with the record.
+        </p>
+        <p>
+          <strong>Pressure and fate.</strong> The meter reads as the cost of
+          delay, not as a war toll; the toll never applies because there is no
+          war. Divergence is refusing the handover, and it is the one place
+          where refusing is the documented-option opposite rather than a fight.
+        </p>
+        <p>
+          <strong>Record against invention.</strong> The route, the date and the
+          federal state are the record's. The council, the mandate meter, the
+          seats and every threshold are invention. This is the shape that needs
+          the most invention, because the record gives an outcome and a date,
+          not a contest.
+        </p>
+        <p>
+          <strong>Cost.</strong> About 0.8: ten to twelve cards, a council state
+          with seats, mandate and a handover date, five tests, and the joining
+          date stops being a display and becomes a gate. That last part touches
+          the era change, so it is the riskiest of the four sketches.
+        </p>
+      </section>
+      <h2 id="transfer">
+        5. Transfer: Raja Ampat<button
+          class="permalink"
+          type="button"
+          data-section="transfer"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <section class="card">
+        <p>
+          <strong>The record.</strong> Dutch New Guinea from 1949, the New York
+          Agreement of 15 August 1962, administration to Indonesia on 1 May
+          1963, and the Act of Free Choice of 1969, which historians note as
+          contested (<a href="https://en.wikipedia.org/wiki/Dutch_New_Guinea"
+            >Dutch New Guinea, 1949-1962</a
+          >).
+        </p>
+        <p>
+          <strong>What the player does.</strong> The player runs an
+          administration through three phases: Dutch administration, the United
+          Nations temporary authority, and Indonesian administration. Each phase
+          has its own cards, and the plebiscite is a step the player must hold.
+        </p>
+        <p>
+          <strong>How a round resolves.</strong> A round is one phase card:
+          staff the administration, hold the plebiscite, see the result
+          recognized. Each phase has a condition the player has to meet before
+          the next opens; a phase that stalls pushes the transfer later and
+          costs standing with the authority that is leaving.
+        </p>
+        <p>
+          <strong>Winning and losing.</strong> Winning is the transfer on 1 May
+          1963 and the 1969 confirmation, with the contested character named in
+          the game's own text rather than left out. Losing is a transfer that
+          slips year by year while the realm stays under the temporary
+          authority.
+        </p>
+        <p>
+          <strong>Pressure and fate.</strong> There is no colonial pressure and
+          no war toll in this shape: the meter reads as the cost of delay.
+          Divergence is refusing the transfer or holding the plebiscite
+          differently, and both are marked as leaving the record.
+        </p>
+        <p>
+          <strong>Record against invention.</strong> The phases, the dates, the
+          agreement and the contest around 1969 are the record's. The phase
+          conditions, the standing meter and the card wording are invention. The
+          contested part stays in the game's text, as it already is in the
+          realm's joining note.
+        </p>
+        <p>
+          <strong>Cost.</strong> About 0.7: eight to ten cards, a phase state
+          and a plebiscite flag, four tests, and the careful wording the realm's
+          history needs. It also has to sit alongside the realm's existing 1949
+          and 1962 cards without contradicting them, which is the work the war
+          shape's stage 3 is already doing.
+        </p>
+      </section>
+      <h2 id="same">
+        What would stay the same in all five<button
+          class="permalink"
+          type="button"
+          data-section="same"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          The pressure meter stays one reading with two names, colonial pressure
+          and then the struggle's cost, whichever shape the realm plays.
+        </li>
+        <li>
+          The fate line stays one line, and divergence stays a marked state with
+          the alternative timeline tag, entered only by an explicit choice.
+        </li>
+        <li>
+          A realm's documented end stays a one-time card, and the documented
+          option stays the plain one.
+        </li>
+        <li>
+          No shape adds dice, random timers, or a hidden forcing mechanic.
+        </li>
+      </ul>
+      <h2 id="review">
+        Return your review<button
+          class="permalink"
+          type="button"
+          data-section="review"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p class="muted">
+        One answer per shape: build it, sketch it further, or leave it out. This
+        is a reaction page, so nothing is waiting on a full plan; a shape marked
+        build it would still come back as its own proposal with its numbers
+        before any code.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="armed"
+            value="Armed: keep as it is today"
+          />Armed (Pasai, Pajajaran, Bali, Gowa, Srivijaya): keep as it is
+          today</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="armed"
+            value="Armed: sketch further"
+          />Armed: sketch further</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="capital"
+            value="Capital (Medang): build it"
+          />Capital (Medang): build it</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="capital"
+            value="Capital (Medang): sketch further"
+          />Capital (Medang): sketch further</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="capital"
+            value="Capital (Medang): leave it out"
+          />Capital (Medang): leave it out</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="split"
+            value="Split (Ternate and Tidore): build it"
+          />Split (Ternate and Tidore): build it</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="split"
+            value="Split (Ternate and Tidore): sketch further"
+          />Split (Ternate and Tidore): sketch further</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="split"
+            value="Split (Ternate and Tidore): leave it out"
+          />Split (Ternate and Tidore): leave it out</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="federal"
+            value="Federal (Kutai): build it"
+          />Federal (Kutai): build it</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="federal"
+            value="Federal (Kutai): sketch further"
+          />Federal (Kutai): sketch further</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="federal"
+            value="Federal (Kutai): leave it out"
+          />Federal (Kutai): leave it out</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="transfer"
+            value="Transfer (Raja Ampat): build it"
+          />Transfer (Raja Ampat): build it</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="transfer"
+            value="Transfer (Raja Ampat): sketch further"
+          />Transfer (Raja Ampat): sketch further</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="transfer"
+            value="Transfer (Raja Ampat): leave it out"
+          />Transfer (Raja Ampat): leave it out</label
+        >
+      </section>
+      <label for="notes">Notes, or your own shape</label
+      ><textarea
+        id="notes"
+        placeholder="Optional notes, or write your own shape here"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Selections stay in this browser. Nothing is sent. Paste the review into
+        your conversation when ready. A shape marked build it still comes back
+        as its own proposal with its numbers before any code changes.
+      </p>
+      <footer>
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan. Reaction sketch, 10 Dec 2026, from the record on the
+        revolution years and the code at v1.3.280. Nothing here is built or
+        approved.
+      </footer>
+    </main>
+    <script src="../phone-fit.js" defer></script>
+    <script>
+      const inputs = [...document.querySelectorAll("input,#notes")];
+      const KINDS = [
+        ["armed", "Armed"],
+        ["capital", "Capital"],
+        ["split", "Split"],
+        ["federal", "Federal"],
+        ["transfer", "Transfer"],
+      ];
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("bendang-entry-shapes-v1") || "{}",
+        );
+        inputs.forEach((e, i) => {
+          if (e.type === "radio") e.checked = saved[i] === true;
+          else e.value = saved[i] || "";
+        });
+      } catch (e) {}
+      function pick(n) {
+        const s = document.querySelector("input[name=" + n + "]:checked");
+        return s ? s.value : "Not selected";
+      }
+      function text() {
+        return (
+          "Bendang entry shapes review\n" +
+          KINDS.map(([k, label]) => label + ": " + pick(k)).join("\n") +
+          "\nNotes: " +
+          (document.querySelector("#notes").value || "None") +
+          "\nScope: reaction only; nothing built and nothing approved."
+        );
+      }
+      function update() {
+        document.querySelector("#result").value = text();
+        try {
+          localStorage.setItem(
+            "bendang-entry-shapes-v1",
+            JSON.stringify(
+              Object.fromEntries(
+                inputs.map((e, i) => [
+                  i,
+                  e.type === "radio" ? e.checked : e.value,
+                ]),
+              ),
+            ),
+          );
+        } catch (e) {}
+      }
+      inputs.forEach((e) => e.addEventListener("input", update));
+      update();
+      document.querySelector("#copy").onclick = async () => {
+        update();
+        try {
+          await navigator.clipboard.writeText(text());
+          document.querySelector("#status").textContent = "Copied.";
+        } catch (e) {
+          document.querySelector("#result").select();
+          document.querySelector("#status").textContent =
+            "Select and copy the text below.";
+        }
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

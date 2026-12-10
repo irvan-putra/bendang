@@ -1,0 +1,2471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Colonial history and endings</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+
+      ul {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+        th,
+        td {
+          overflow-wrap: anywhere;
+          min-width: 0;
+          text-align: left;
+          vertical-align: top;
+          padding: 6px 8px;
+          border-bottom: 1px solid #d9dfda;
+          border: 1px solid #cbd8d1;
+          white-space: nowrap;
+        }
+
+        td:first-child {
+          font-size: 21px;
+        }
+        img {
+          border-radius: 10px;
+        }
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        border-radius: 16px;
+        margin: 30px 0;
+        max-width: 800px;
+      }
+      .callout {
+        padding: 22px;
+        background: #e1ece6;
+        border-radius: 14px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      h3 {
+        font-size: 1.05rem;
+        margin-top: 1.4rem;
+      }
+      .card h3 {
+        font-size: 23px;
+        margin: 0 0 12px;
+      }
+      code {
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+      @media (max-width: 700px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      main > nav {
+        font-size: 14px;
+        margin: 12px 0 30px;
+      }
+
+      .ptable {
+        overflow-x: auto;
+      }
+
+      th {
+        background: #eef3ee;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #455a64;
+        font-weight: 600;
+        z-index: 2;
+      }
+      td:first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        font-weight: 500;
+        z-index: 1;
+      }
+      table.wrap th,
+      table.wrap td {
+        white-space: normal;
+      }
+
+      thead th:first-child {
+        z-index: 3;
+      }
+      .nums th:nth-child(n + 2),
+      .nums td:nth-child(n + 2) {
+        text-align: right;
+      }
+      .tsplit {
+        margin: 18px 0 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #455a64;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 20px;
+          margin-top: 36px;
+        }
+        .mapbox #map {
+          margin: 0 -18px;
+          border-radius: 0;
+        }
+        body.playing .mapbox #map {
+          aspect-ratio: auto;
+          height: 34vh;
+        }
+        .ptable {
+          max-height: none;
+          overflow: visible;
+        }
+        table {
+          font-size: 9px;
+          line-height: 1.3;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        th,
+        td {
+          padding: 2px 6px;
+        }
+      }
+      .scope {
+        padding: 22px;
+        border-left: 4px solid #597269;
+        background: #e9eee8;
+      }
+      .mapbox {
+        margin: 0;
+      }
+      .moredetails {
+        margin-top: 10px;
+      }
+      .moredetails summary {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid #156c60;
+        border-radius: 999px;
+        color: #156c60;
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .moredetails summary::-webkit-details-marker {
+        display: none;
+      }
+
+      #endgamebtn {
+        display: none;
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      body.playing #endgamebtn {
+        display: inline-block;
+      }
+      .ctlrow .moredetails {
+        margin-top: 0;
+      }
+      .viewsel {
+        margin-top: 12px;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+      .ctlrow .viewsel {
+        margin-top: 0;
+      }
+      .ctlrow .viewsel,
+      .ctlrow .moredetails summary {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .ctlrow {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .ctlrow details[open] {
+        flex-basis: 100%;
+      }
+      .lenses {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .lens {
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .lens[aria-pressed="true"] {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .lens:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+
+      .viewsel:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      #map {
+        position: relative;
+        aspect-ratio: 1670/890;
+        touch-action: none;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+      #map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+      #map svg:active {
+        cursor: grabbing;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
+      }
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border: 1px solid #176b60;
+        border-radius: 8px;
+        background: #176b60;
+        color: white;
+        cursor: pointer;
+      }
+      .zoomctl button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        font:
+          600 17px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        padding: 0;
+      }
+      .gamebar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #156c60;
+        background: #fffdf8;
+        color: #156c60;
+        cursor: pointer;
+      }
+      .zoomctl button:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      #map path {
+        fill: #e9f1e6;
+        stroke: #f4f1eb;
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: fill 0.25s;
+      }
+      #map #hexcell {
+        fill: inherit;
+      }
+      #map path:hover,
+      #map path.sel {
+        stroke: #202b29;
+        stroke-width: 2;
+      }
+      .legend {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #597269;
+      }
+      .legend .sw {
+        width: 26px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      .panel table.kv th,
+      .panel table.kv td {
+        border: 1px solid #e0e0e0;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      .panel table.kv th {
+        font-weight: 600;
+        color: #455a64;
+        white-space: nowrap;
+      }
+      .panel table.kv td {
+        white-space: normal;
+      }
+      .panel .civ {
+        margin: 10px 0 0;
+        font-style: italic;
+        color: #40514a;
+        font-size: 13.5px;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
+      }
+      .gamebar {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        background: #fffdf8;
+        border: 1px solid #bbc8c0;
+        border-radius: 12px;
+        font-size: 13.5px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      body.playing .gamebar {
+        font-size: 12.5px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .gamebar button.primary {
+        background: #156c60;
+        color: #fffdf8;
+      }
+      .gamebar .gstat {
+        font-weight: 600;
+        color: #40514a;
+      }
+      .gamebar button:disabled {
+        opacity: 0.55;
+        background: #e3e1da;
+        border-color: #b9b5aa;
+        color: #8a8a80;
+      }
+      fieldset.mv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      fieldset.mv legend {
+        font-size: 14px;
+        padding: 0;
+        float: left;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      fieldset.mv label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switch .track {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #c9cfc9;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fffdf8;
+        transition: left 0.2s;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .switch input:checked + .track {
+        background: #156c60;
+      }
+      .switch input:checked + .track::after {
+        left: 16px;
+      }
+      .switch input:focus-visible + .track {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #202c30;
+        background: #f6f5ef;
+        line-height: 1.55;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: auto;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 980px;
+        padding: 24px;
+      }
+      h1 {
+        font:
+          2.1rem/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 30px 0 12px;
+      }
+      h2 {
+        font:
+          500 22px/1.3 Georgia,
+          serif;
+        margin: 44px 0 16px;
+        font-size: 1.35rem;
+        margin-top: 2.2rem;
+      }
+
+      a {
+        color: #176b60;
+        overflow-wrap: anywhere;
+      }
+
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .note {
+        border-left: 4px solid #b98642;
+        padding: 12px 18px;
+        background: #fff8e8;
+      }
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 600;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      textarea {
+        font: inherit;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        min-height: 110px;
+      }
+      .muted {
+        font-size: 0.9rem;
+        color: #596967;
+      }
+
+      .scroll {
+        overflow-x: auto;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 32px;
+        padding-top: 20px;
+        font-size: 0.85rem;
+        color: #596967;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+      .card {
+        padding: 18px;
+        border: 1px solid #cbd8d1;
+        background: white;
+        border-radius: 14px;
+        min-width: 0;
+        margin: 16px 0;
+        overflow-x: auto;
+      }
+      table {
+        table-layout: fixed;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.86rem;
+        background: #fff;
+        margin: 10px 0;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+      table.wrap,
+      table:not(.wrap) {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Colonial history and endings</h1>
+      <h2 id="m-colonial-framing">
+        Colonial history: how the game frames it<button
+          class="permalink"
+          type="button"
+          data-section="m-colonial-framing"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="colonial-framing-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="colonial-framing-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Current rule.</b> The player is the unknown factor: a quiet nudge,
+          not a ruler. Cards state what happened, when and where, then the
+          documented outcome as a fact. The game can drift from history and
+          never claims the drift would have gone better. Violence appears only
+          as a stated fact. See
+          <a href="https://vanipy.com/bendang/details/#resistance-cards"
+            >Details, Colonial resistance cards</a
+          >.
+        </p>
+      </div>
+      <h3 id="what-the-game-does">
+        What the game does<button
+          class="permalink"
+          type="button"
+          data-section="what-the-game-does"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          The player is "the unknown factor": a quiet nudge on events, not a
+          ruler giving orders.
+        </li>
+        <li>
+          Historical moments appear as short cards: what happened, when, where,
+          as documented. The card then offers nudges such as "Encourage support"
+          or "Let it pass". The documented outcome is shown as a fact, not as
+          something the player wins or loses.
+        </li>
+        <li>
+          The game can drift from history (a visible "fate" line says how far).
+          It does not claim that drifting would have gone better.
+        </li>
+      </ul>
+      <h3 id="rules">
+        Rules for the colonial and war content<button
+          class="permalink"
+          type="button"
+          data-section="rules"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          <strong>Violence is facts, never a mechanic.</strong> No command
+          orders a massacre, a reprisal or an attack. Nothing earns points,
+          money or progress by killing. Where deaths are mentioned, they are
+          stated without a score, and any figure is labeled an estimate with its
+          source.
+        </li>
+        <li>
+          <strong>Decisions sit upstream:</strong> policy, alliances, supplies,
+          shelter, who is backed. Not the violence itself.
+        </li>
+        <li>
+          <strong>Disputed points are labeled</strong> in the game: contested
+          numbers, contested accounts, and anything only one side's sources
+          record.
+        </li>
+        <li>
+          <strong>Whose sources.</strong> Much of the written record was
+          produced by the colonial government. Cards cite what is documented,
+          say so when a detail rests on colonial-era accounts, and avoid
+          adopting the language of either side.
+        </li>
+        <li>
+          <strong>National hero titles are noted as what they are:</strong> a
+          later official recognition (for example Pattimura, by President
+          Suharto on 6 November 1973), not a claim about the whole of someone's
+          life.
+        </li>
+        <li>
+          <strong>Tuning is ours.</strong> Every number that makes a card do
+          something (money, unrest, support) is a design setting, labeled
+          unverified, and not a historical measurement.
+        </li>
+        <li>
+          <strong>The in-game wording stays neutral:</strong> "the colonial
+          government" or "the Dutch East India Company or the Dutch state", with
+          the period's names kept.
+        </li>
+      </ul>
+      <h3 id="first-cards">
+        First cards, and what each states<button
+          class="permalink"
+          type="button"
+          data-section="first-cards"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Card</th>
+            <th>States</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Card">Padri War, from about 1803</td>
+            <td data-label="States">
+              Began inside Minangkabau as a reform movement and a conflict with
+              Adat leaders; from 1821 some Adat leaders asked the Dutch for help
+              and it became a war against Dutch rule; the stronghold at Bonjol
+              fell on 16 Aug 1837 after a siege, and Imam Bonjol was exiled.
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Card">Pattimura, 1817</td>
+            <td data-label="States">
+              Forced labour, land taxes and the removal of spice trees preceded
+              the attack on Fort Duurstede (15 May 1817); Matulessy was arrested
+              on 12 Nov 1817 and hanged with four others on 16 Dec 1817.
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Card">Java War, 1825-1830</td>
+            <td data-label="States">
+              20 July 1825 to 28 March 1830; Diponegoro was arrested at Magelang
+              during talks under a flag of truce and exiled to Sulawesi; losses
+              were very heavy and the figures vary by source.
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Card">Aceh War, 1873-1904</td>
+            <td data-label="States">
+              Two Dutch expeditions in 1873; the war ran for decades; the main
+              resistance leaders capitulated in 1903; Aceh was annexed into the
+              Dutch East Indies.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="callout">
+        <strong>Our judgment, not a finding.</strong> The rules above are design
+        choices made for a game that Irvan plays and shares. They are meant to
+        be revised; if a card reads as glorifying, or as hiding something, that
+        is a bug to fix.
+      </p>
+      <h3 id="sources-and-scope">
+        Sources and scope<button
+          class="permalink"
+          type="button"
+          data-section="sources-and-scope"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Java_War"
+            >Wikipedia: Java War</a
+          >;
+          <a href="https://en.wikipedia.org/wiki/Diponegoro">Diponegoro</a>
+        </li>
+        <li>
+          <a href="https://id.wikipedia.org/wiki/Perang_Padri"
+            >Wikipedia (Indonesian): Perang Padri</a
+          >;
+          <a href="https://en.wikipedia.org/wiki/Tuanku_Imam_Bonjol"
+            >Tuanku Imam Bonjol</a
+          >
+        </li>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Pattimura"
+            >Wikipedia: Pattimura</a
+          >;
+          <a href="https://id.wikipedia.org/wiki/Perang_Pattimura_(1817)"
+            >Perang Pattimura (1817)</a
+          >
+        </li>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Aceh_War"
+            >Wikipedia: Aceh War</a
+          >;
+          <a
+            href="https://kids.britannica.com/scholars/article/Acehnese-War/3538"
+            >Britannica: Acehnese War</a
+          >
+        </li>
+      </ul>
+      <p>
+        Checked 2 December 2026. Public pages only, read as summaries; nothing
+        was re-read from primary archives. More cards will follow, each with its
+        own sources on the
+        <a href="https://vanipy.com/bendang/details/">bendang details page</a>.
+      </p>
+      <h2 id="m-resistance-cards">
+        Colonial resistance cards<button
+          class="permalink"
+          type="button"
+          data-section="m-resistance-cards"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="resistance-cards">
+        Colonial resistance cards<button
+          class="permalink"
+          type="button"
+          data-section="resistance-cards"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p class="scope">
+        In the colonial age, documented resistance appears once each as a card
+        when its year arrives: what happened, and where. The card then gives the
+        documented outcome. Rules:
+        <a
+          href="https://vanipy.com/bendang/notes/conquest-endings/#m-colonial-framing"
+          >how the game frames colonial history</a
+        >. Violence is only ever a stated fact: no nudge orders it and nothing
+        earns anything from it. The nudges are "Encourage support" (supplies and
+        shelter for the people affected, costs 8 money), "Encourage talks and
+        petitions", and keeping the supplies for the realm's own granaries.
+        Their effects on hidden grievance, outside attention, pressure and
+        support are design settings (unverified), not historical measurements.
+      </p>
+      <p class="scope">
+        <strong>Padri War</strong> (from about 1803; Bonjol fell 16 Aug 1837).
+        Sources:
+        <a href="https://id.wikipedia.org/wiki/Perang_Padri">Perang Padri</a>,
+        <a href="https://en.wikipedia.org/wiki/Tuanku_Imam_Bonjol"
+          >Tuanku Imam Bonjol</a
+        >.
+      </p>
+      <p class="scope">
+        <strong>Pattimura and the Saparua rising</strong> (1817). Sources:
+        <a href="https://en.wikipedia.org/wiki/Pattimura">Pattimura</a>,
+        <a href="https://id.wikipedia.org/wiki/Perang_Pattimura_(1817)"
+          >Perang Pattimura</a
+        >.
+      </p>
+      <p class="scope">
+        <strong>Java War</strong> (20 Jul 1825 to 28 Mar 1830). Sources:
+        <a href="https://en.wikipedia.org/wiki/Java_War">Java War</a>,
+        <a href="https://en.wikipedia.org/wiki/Diponegoro">Diponegoro</a>.
+      </p>
+      <p class="scope">
+        <strong>Aceh War</strong> (1873 to 1904). Sources:
+        <a href="https://en.wikipedia.org/wiki/Aceh_War">Aceh War</a>,
+        <a href="https://kids.britannica.com/scholars/article/Acehnese-War/3538"
+          >Britannica</a
+        >.
+      </p>
+
+      <p class="scope">
+        Read as public summaries, not primary archives (checked 2 Dec 2026).
+        Much of the written record is colonial-era. The Pattimura details come
+        from Wikipedia and the Indonesian article, and the arrest and execution
+        dates are as stated there.
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Voyages, east and the monsoon
+      </h3>
+      <p class="scope">
+        <strong>Hypothesized choices:</strong> the long voyage west toward
+        Madagascar (Srivijaya) is hypothesized, not documented; it rests only on
+        genetic and linguistic hints of early Austronesian contact (PMC4989113).
+        Taking it sets the "alternative timeline" tag. Since then the Ternate
+        &amp; Tidore line has a second hypothesized choice: a long voyage east
+        into the open Pacific (Irvan's pick, 6 Dec 2026), extended to Gowa and
+        Raja Ampat, in the same frame: hypothesized tag, alternative-timeline
+        mark, +60 drift. Since then every playable realm offers a voyage in
+        every direction it can reach by sea (his steer, 6 Dec 2026); each
+        direction without a documented voyage is a hypothesized choice in that
+        same frame, and Pajajaran, Bali and Kutai sail for the first time (no
+        documented voyages, so all their directions are hypothesized). Kutai's
+        west and Pasai's south are land, not sea; both now run as two-leg
+        expeditions (his pick, 6 Dec 2026: "landlocked can go through land first
+        then continue on river/sea?" - "want it"), a river and overland leg at
+        river pace, then a sea leg, in the same hypothesized frame. Kutai west
+        goes up the Mahakam basin and on to India; the Mahakam was a real travel
+        corridor, the Yupa stones stand upriver at Muara Kaman. Pasai south goes
+        down Sumatra's rivers and into the open Indian Ocean. Every other voyage
+        and expedition target in the game is backed by a documented source:
+        Srivijaya and Majapahit tribute trade with China, the Nalanda ties with
+        India, Gowa trepang trade to Marege' on the northern Australian coast,
+        Ternate clove trade, the Pasai strait run, and the Ming treasure fleets'
+        reach from Java to East Africa (Mogadishu, Brava and Malindi on the
+        fifth voyage, 1417-1419).
+      </p>
+      <p class="scope" id="why-east">
+        <strong>Why no voyage goes east:</strong> the documented record points
+        north (China), west (India, the strait, East Africa) and south
+        (Marege&#39;); no Indonesian voyage east into the open Pacific is
+        recorded in the game&#39;s period.
+      </p>
+      <ul>
+        <li>
+          Not for lack of technology: Austronesians crossed the whole Pacific
+          with the same sailing toolkit.
+        </li>
+        <li>The reasons are wind and history.</li>
+        <li>
+          Across the tropical Pacific the mean winds and currents run east to
+          west, so eastward sailing meant waiting for seasonal westerly shifts
+          and El Ni&ntilde;o years, and near Samoa the wind turns against
+          eastward sailing outright (<a
+            href="https://theconversation.com/what-wind-currents-and-geography-tell-us-about-how-people-first-settled-oceania-67410"
+            >The Conversation</a
+          >,
+          <a
+            href="https://www.nationalgeographic.com/magazine/article/explore-adventure-colonizing-south-pacific"
+            >National Geographic</a
+          >, both on Montenegro et al., PNAS 2016).
+        </li>
+        <li>
+          The Pacific was settled that way in prehistory: out to Samoa and Tonga
+          by about 3,400 years ago, long before the first realm, then Hawaii,
+          Easter Island and New Zealand in a second burst once sailors learned
+          to work against the wind.
+        </li>
+        <li>
+          By the game&#39;s centuries the eastward colonization was long done,
+          and done by Pacific peoples sailing from within the Pacific, not from
+          the archipelago.
+        </li>
+        <li>
+          The game&#39;s own reading, unverified: the period&#39;s rich markets,
+          India and China, sat west and north, while east of Papua lay open
+          ocean, small islands and no trade to pull a crew that way.
+        </li>
+        <li>
+          So east stays empty on the record; the eastern destinations are
+          hypothesized choices, labelled like Madagascar (Ternate &amp; Tidore
+          first, then Gowa and Raja Ampat, then every playable realm, Irvan's
+          picks).
+        </li>
+      </ul>
+      <p class="scope">
+        <strong>Documented modern missions east</strong> (his "want, but is that
+        it?" of 6 Dec 2026): four dated diplomatic cards, one per documented
+        step into the Pacific, fire in the modern era on every realm. The
+        friendship treaty with Papua New Guinea, signed in Port Moresby (October
+        1986;
+        <a
+          href="https://press-files.anu.edu.au/downloads/press/p66801/mobile/ch14.html"
+          >ANU</a
+        >). The embassy opened in Suva, Fiji, the first in the South Pacific
+        (August 2002;
+        <a
+          href="https://www.rnz.co.nz/news/pacific/140576/indonesia-opens-embassy-in-suva"
+          >RNZ</a
+        >). Associate membership of the Melanesian Spearhead Group at the
+        Honiara summit (June 2015;
+        <a
+          href="https://kemlu.go.id/en/kebijakan/kerja-sama-regional/melanesian-spearhead-group-(msg)-?type=publication"
+          >Kemlu</a
+        >). The Pacific Exposition in Auckland, with the first cooperation
+        agreements with Niue and the Cook Islands (July 2019;
+        <a
+          href="https://www.rnz.co.nz/news/pacific/394434/indonesia-s-pacific-elevation-step-up-or-power-play"
+          >RNZ</a
+        >). All inside the 31 Dec 2023 cutoff. The PIF dialogue partnership
+        (2001) is a standing status rather than a dated mission, and the 2011
+        MSG observer step is folded into the 2015 membership; neither gets its
+        own card. On each card the first option is the documented course and the
+        decline is the fictional story; the effect sizes are design settings.
+      </p>
+      <h3
+        style="
+          font:
+            600 17px/1.3 Georgia,
+            serif;
+          margin: 22px 0 8px;
+        "
+      >
+        Estimated card numbers
+      </h3>
+      <p class="scope">
+        <strong>Estimated card numbers:</strong> these options have a money size
+        with no documented figure behind it.
+      </p>
+      <ul>
+        <li>
+          Each is an estimate, not documented, and its outcome line on the card
+          ends with "(estimate)".
+        </li>
+        <li>
+          Points are internal treasury points (1 point = 2 trillion rupiah in
+          the modern era, 10 million ORI in the struggle era).
+        </li>
+        <li>
+          Bases and sources are on the
+          <a
+            href="https://vanipy.com/bendang/notes/economy-resources/#m-estimates-review"
+            >Kaji estimates review</a
+          >; the estimates are the assistant's, picked by Irvan on 3 Dec 2026.
+        </li>
+        <li>
+          The fate-return costs are design settings with no real counterpart and
+          carry no mark.
+        </li>
+      </ul>
+      <p class="scope" id="monsoon-sailing">
+        <strong>Monsoon sailing:</strong> voyage time now follows the season's
+        wind.
+      </p>
+      <ul>
+        <li>
+          The northeast monsoon, about November to March, blows toward the
+          southwest; the southwest monsoon, about May to September, blows back
+          toward the northeast; the months between are light and variable (the
+          monsoon-months source in Sources).
+        </li>
+        <li>
+          A voyage sailing with the monsoon takes 0.85 times its base days;
+          sailing against it, 1.25 times; in the light months, the base days.
+          The wind is judged on the outward leg, from the home port toward the
+          destination.
+        </li>
+        <li>
+          The option buttons and the "History records" notes say which wind the
+          ship has, so the player can wait a few months for a fair wind.
+        </li>
+        <li>
+          The behaviour follows the wind-and-current settlement simulations (<a
+            href="https://theconversation.com/what-wind-currents-and-geography-tell-us-about-how-people-first-settled-oceania-67410"
+            >The Conversation</a
+          >): routes and durations respond to season and winds, never to dice.
+        </li>
+        <li>
+          It applies to documented and player voyages alike. The 0.85 and 1.25
+          factors are design settings (unverified), not measurements, and open
+          to revision.
+        </li>
+        <li>
+          Under sail only: from 1891 (the KPM steamships) the wind no longer
+          rules the run; the voyage keeps its base days and the card says there
+          is no wind to wait for.
+        </li>
+      </ul>
+      <div style="overflow-x: auto">
+        <table
+          class="est"
+          style="border-collapse: collapse; font-size: 0.85rem"
+        >
+          <tbody>
+            <tr>
+              <th>Option</th>
+              <th>Points now</th>
+              <th>Estimate (not documented)</th>
+            </tr>
+            <tr>
+              <td>Helsinki 2005: sign and keep the peace</td>
+              <td>-4</td>
+              <td>
+                Estimate: a tenth to a fifth of that portfolio, Rp 4.5-9T.
+              </td>
+            </tr>
+            <tr>
+              <td>Helsinki 2005: hold out for a better settlement</td>
+              <td>+6</td>
+              <td>Estimate: none possible; keep as a design setting.</td>
+            </tr>
+            <tr>
+              <td>Capital move 2022: reject the move</td>
+              <td>-6</td>
+              <td>Estimate: one to two years of build spending, Rp 12-30T.</td>
+            </tr>
+            <tr>
+              <td>UN 1950: build the regional case first</td>
+              <td>-1</td>
+              <td>Estimate: under Rp 1T.</td>
+            </tr>
+            <tr>
+              <td>Bandung 1955: small meeting at home</td>
+              <td>-1</td>
+              <td>Estimate: under Rp 1T.</td>
+            </tr>
+            <tr>
+              <td>Non-Aligned 1961: court both blocs for aid</td>
+              <td>+3</td>
+              <td>Estimate: a few trillion rupiah at today&#x27;s prices.</td>
+            </tr>
+            <tr>
+              <td>ASEAN 1967: encourage the association (yes)</td>
+              <td>+4</td>
+              <td>Estimate: a few trillion rupiah.</td>
+            </tr>
+            <tr>
+              <td>
+                ASEAN 1967: open talks with the neighbours&#x27; rivals (no)
+              </td>
+              <td>+2</td>
+              <td>Estimate: about half the yes gain.</td>
+            </tr>
+            <tr>
+              <td>CN-235 1983: keep hangars to imported aircraft</td>
+              <td>+2</td>
+              <td>Estimate: a few trillion rupiah.</td>
+            </tr>
+            <tr>
+              <td>Foreign Investment Law 1967: encourage investors (yes)</td>
+              <td>+3</td>
+              <td>
+                Estimate: 1967 dollars are worth very roughly 9 times as much
+                today (my rough guess, not sourced), so about US$1.4B, about Rp
+                22T at about Rp 16,000 per dollar (assumed). +3 sits within 4x.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Foreign Investment Law 1967: keep mines and plantations at home
+                (no)
+              </td>
+              <td>-2</td>
+              <td>Estimate: within range.</td>
+            </tr>
+            <tr>
+              <td>Palapa 1976: keep the lines to the telegraph</td>
+              <td>+4</td>
+              <td>
+                Estimate: US$212M in 1976 dollars is about US$0.9-1B today (my
+                rough guess, 4 to 4.5 times), about Rp 14-16T. +4 sits within
+                2x. (My first chat draft proposed +2 on an unverified US$130M
+                figure; that figure was wrong.)
+              </td>
+            </tr>
+            <tr>
+              <td>UN 1965: encourage the withdrawal (yes)</td>
+              <td>-2</td>
+              <td>Estimate: under Rp 2T.</td>
+            </tr>
+            <tr>
+              <td>2001 special autonomy: make the autonomy real</td>
+              <td>-4</td>
+              <td>About one year of special-autonomy funds. Within range.</td>
+            </tr>
+            <tr>
+              <td>2001 special autonomy: hold the powers at the centre</td>
+              <td>+4</td>
+              <td>Within range as the funds withheld for about a year.</td>
+            </tr>
+            <tr>
+              <td>2022 four provinces: fund the new provinces</td>
+              <td>-6</td>
+              <td>
+                Estimate: about 1.7 years of special-autonomy funds. Plausible.
+              </td>
+            </tr>
+            <tr>
+              <td>2022 four provinces: keep the old map</td>
+              <td>+3</td>
+              <td>Estimate: about 10 months of those funds saved.</td>
+            </tr>
+            <tr>
+              <td>Bali 2012: keep the water to each village</td>
+              <td>+1</td>
+              <td>Estimate: well under Rp 1T.</td>
+            </tr>
+            <tr>
+              <td>Raja Ampat 2023: open the islands to more visitors</td>
+              <td>+1</td>
+              <td>
+                Estimate: a regency&#x27;s tourism income, probably well under
+                Rp 2T.
+              </td>
+            </tr>
+            <tr>
+              <td>Yupa stones: sell replicas to visitors</td>
+              <td>+1</td>
+              <td>Estimate: souvenir sales for one site, under Rp 1T.</td>
+            </tr>
+            <tr>
+              <td>Kedaton palace museum: open it to paying visitors</td>
+              <td>+1</td>
+              <td>Estimate: ticket revenue for one museum, under Rp 1T.</td>
+            </tr>
+            <tr>
+              <td>Konfrontasi 1963: seek talks early</td>
+              <td>-2</td>
+              <td>Estimate: within range of a diplomatic effort.</td>
+            </tr>
+            <tr>
+              <td>1962 New York Agreement: press the claim by mobilising</td>
+              <td>-4</td>
+              <td>
+                Estimate: a campaign&#x27;s cost would be in the range of the
+                1962-63 defence budget (not pulled here); keep as a design
+                setting.
+              </td>
+            </tr>
+            <tr>
+              <td>1969 Act of Free Choice: ask for a wider vote</td>
+              <td>-3</td>
+              <td>
+                Estimate: an extra village-by-village vote is of the order of an
+                election, Rp 4-16T (2004 and 2014 election costs, documented).
+              </td>
+            </tr>
+            <tr>
+              <td>Linggadjati 1947: hold the army ready</td>
+              <td>-3</td>
+              <td>
+                Estimate: about 2.4 months of the realm&#x27;s kept income (12
+                to 17 points a year, measured in the sim).
+              </td>
+            </tr>
+            <tr>
+              <td>1946: move the capital to Yogyakarta</td>
+              <td>-6</td>
+              <td>Estimate: about 4.8 months of kept income.</td>
+            </tr>
+            <tr>
+              <td>1946: stay in Jakarta under guard</td>
+              <td>+6</td>
+              <td>Estimate: about 4.8 months of kept income saved.</td>
+            </tr>
+            <tr>
+              <td>1948: send help to the Sultan</td>
+              <td>-5</td>
+              <td>Estimate: about 4 months of kept income.</td>
+            </tr>
+            <tr>
+              <td>1948: hold the city&#x27;s government under the Sultan</td>
+              <td>+6</td>
+              <td>Estimate: about 4.8 months of kept income.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="m-conquest-gating">
+        Modern-era conquest gating and endings<button
+          class="permalink"
+          type="button"
+          data-section="m-conquest-gating"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="conquest-gating-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="conquest-gating-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built.</b> In the modern era other realms' documented sites become
+          claims. Support (0 to 100, threshold 60) and a hold value (10 plus 1
+          per 120 km from the seat, at most 40) decide the press: strength at or
+          over the hold value takes the site, with no dice. Each pressed claim
+          adds Fear 1 and Greed 1. Before the modern era there is no conquest.
+        </p>
+      </div>
+      <h3 id="what-is-in-the-game-now-v0-9-282">
+        What is in the game now<button
+          class="permalink"
+          type="button"
+          data-section="what-is-in-the-game-now-v0-9-282"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>
+            <b>No conquest, anywhere.</b> Settlers and expeditions use only your
+            realm's documented sites. Foreign settlements are expedition targets
+            only where they fit the realm's documented history and character
+            (your correction of 2 Dec), never as conquest.
+          </li>
+          <li>
+            <b>The only war is the independence war</b> (1942-49 struggle era),
+            which ends in sovereignty.
+          </li>
+          <li>
+            <b>Public support already exists as a stat</b> (0-100, starts at
+            40), used today by the struggle-era borderland cards. It is not
+            shown or used in the modern era.
+          </li>
+          <li>
+            <b>Military strength is a managed resource:</b> the military share
+            of the budget builds it, it decays each turn, and it costs a little
+            happiness in upkeep (built 3 Dec, your budget-proportions steer).
+          </li>
+          <li>
+            <b>Endings:</b> six fictional-era endings at 2100, gated by Harbors,
+            Orbit, Depots, Fear, Greed and Ledger (Details, 3 Dec). The warlike
+            one (Invasion) opens the depots against unnamed foreign powers. The
+            space ending needs Orbit and no conquest, matching your rule that
+            multiplanetary is reachable without conquering anyone (2 Dec).
+          </li>
+        </ul>
+      </div>
+      <h3 id="your-steers-so-far-2-dec">
+        Your steers so far (2 Dec)<button
+          class="permalink"
+          type="button"
+          data-section="your-steers-so-far-2-dec"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>Conquering other realms unlocks only in the modern era.</li>
+          <li>
+            It needs justification: "the player must convince the Indonesian
+            people to support conquering other realms (a public-support/consent
+            meter, persuasion decisions, justification events, with consequences
+            if they push without support). Not an automatic unlock."
+          </li>
+          <li>
+            Happiness feeds public support for conquest; military strength is
+            the resource that fights, with upkeep.
+          </li>
+          <li>
+            The world epilogue and the muted world map stay with the full game
+            layer.
+          </li>
+        </ul>
+      </div>
+      <h3 id="the-rule-i-propose">
+        The rule I propose<button
+          class="permalink"
+          type="button"
+          data-section="the-rule-i-propose"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>1. Claims, not targets.</b> In the modern era, other realms'
+          documented sites on the current map become <b>claims</b>: the places
+          history records inside today's archipelago. A claim shows on the map
+          as a dashed ring with a plain label, and on the claims list with its
+          documented tie. No invented places, no foreign countries: every claim
+          is a site of one of the game's own historical realms.
+        </p>
+        <p>
+          <b>2. The support flow (your 2 Dec design, drafted).</b> Each claim
+          carries the public-support stat you already have (0-100). Support
+          moves three ways: a persuasion card (a public campaign, costs money,
+          raises support), a justification event (a documented grievance or
+          historical tie card, raises it free), and a content people (happiness
+          above 60 adds a little each turn, below 30 it leaks). At support 60 or
+          more (design setting) the "Press the claim" option opens. Below 60,
+          see pick 3.
+        </p>
+        <p>
+          <b>3. Pressing a claim, no dice.</b> Pressing sends strength. If your
+          strength meets the claim's hold value (a design setting per claim, by
+          distance and size), the site becomes your holding: a normal settlement
+          on the map, feeding yields, costing military-share upkeep, and losable
+          through the settlement-loss rule. The spent strength is gone and
+          rebuilds over turns. If your strength falls short, the attempt stalls:
+          nothing taken, support drops, unrest rises. No battle scenes, no
+          casualty figures, one neutral line either way.
+        </p>
+        <p>
+          <b>4. Fictional era.</b> Each pressed claim adds Fear +1 and Greed +1
+          (design settings), so a conquering path drifts toward the Invasion
+          ending and away from the garden and space endings, without any new
+          meter.
+        </p>
+        <p>
+          <b>5. Guardrails (unchanged).</b> No real country, person or company
+          named. Foreign powers stay unnamed. No death figures. Neutral
+          one-liners throughout. 1965 and 1998 stay as they are.
+        </p>
+      </div>
+      <h3 id="your-picks">
+        Your picks<button
+          class="permalink"
+          type="button"
+          data-section="your-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          1. Targets: <b>(a)</b> other realms' documented sites on the current
+          map, modern era only (my suggestion), <b>(b)</b> hold all conquest for
+          the world epilogue, <b>(c)</b> both.
+        </p>
+        <p>
+          2. Support: reuse the existing 0-100 public-support stat (my
+          suggestion), or a separate track per claim? And does the threshold of
+          60 stand as a design setting?
+        </p>
+        <p>
+          3. Below the threshold: block the press with a plain reason (the house
+          style for disabled buttons), or allow it with named costs (unrest,
+          happiness, a fate nudge off the documented course), as your 2 Dec
+          "consequences if they push without support" suggests?
+        </p>
+        <p>
+          4. The strength check as drafted (deterministic, hold value per claim,
+          numbers on Details as design settings)?
+        </p>
+        <p>
+          5. Endings: <b>(a)</b> conquest feeds the existing meters only (Fear,
+          Greed, Ledger), six endings stay, <b>(b)</b> add a seventh ending,
+          "One archipelago", open at 2100 when every documented claim is held,
+          <b>(c)</b> no tie between conquest and endings.
+        </p>
+        <p>
+          6. Does conquest stay possible in the fictional era under the same
+          flow, or is it modern-documented only?
+        </p>
+      </div>
+      <h3 id="what-it-would-cost-to-build">
+        What it would cost to build<button
+          class="permalink"
+          type="button"
+          data-section="what-it-would-cost-to-build"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Large: a per-realm claim list from other realms' documented sites, the
+        support track and its persuasion and justification cards, the strength
+        check and holding conversion, upkeep and settlement-loss integration,
+        claim rings on the map, save support, selftest that no claim is
+        pressable without support (if pick 3 is block), and parity with the
+        headless core. No dice anywhere: the same state always gives the same
+        outcome.
+      </p>
+      <h2 id="m-endings-review">
+        Endings, the 1965 memo and the 1998 ledger<button
+          class="permalink"
+          type="button"
+          data-section="m-endings-review"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="endings-review-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="endings-review-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built.</b> The fictional era has endings, so ending shares can now
+          be measured. <b>Open:</b> a balance sweep of ending shares.
+        </p>
+      </div>
+      <h3 id="texts">
+        1. The ending texts (built, for your read)<button
+          class="permalink"
+          type="button"
+          data-section="texts"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          Each ending ends with "A fictional story, not real history. The long
+          game ends here." Only the Invasion text was yours; the others are my
+          drafts. Edit any of them here.
+        </p>
+        <ul>
+          <li>
+            <b>Peaceful space</b> (Orbit 8+, Depots 2 or less, Greed 5+): "The
+            engines light at the equatorial yard, and the long ledger is closed
+            unpaid. The Republic looks up, and no one is asked to pay."
+          </li>
+          <li>
+            <b>Settled terms</b> (Harbors 6+, Memory 3+): "The Republic sits
+            down and sets its own terms, in trade, in the councils of nations
+            and among its neighbors. The long game ends with a signature."
+          </li>
+          <li>
+            <b>Maritime crossroads</b> (Harbors 4+): "The harbors stay open and
+            the ships keep coming. The Republic ends the long game as a
+            crossroads of the seas, as it began."
+          </li>
+          <li>
+            <b>Island garden</b> (Harbors 3 or less, happy 50+, food 3+): "The
+            harbors are quiet, but the villages are fed and content. The long
+            game ends in a garden at the edge of the sea."
+          </li>
+          <li>
+            <b>Fading</b> (only when nothing else is open): "The harbors empty,
+            the Treasury runs thin and the villages thin out with it. The long
+            game fades, without a bang."
+          </li>
+          <li>
+            <b>Invasion</b> (Depots 7+, Fear 5+, Ledger 5+; your approved text):
+            "The Reserve moves. In the last year of the long game the depots
+            open and the Republic's ships put out to sea against the foreign
+            powers. The ledger the unknown factor has carried since the first
+            deliveries is called due. Whether it ends in victory or ruin is not
+            told here, only that the nation chose it."
+          </li>
+        </ul>
+      </div>
+
+      <h3 id="fading">
+        2. Does low happiness or food lead to Fading? (analysis of the built
+        rule)<button
+          class="permalink"
+          type="button"
+          data-section="fading"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Today: only partly.</b> Fading shows only when none of the other
+          five endings is open. Low happy or food closes the Island garden (it
+          needs happy 50+ and food 3+). But Maritime crossroads needs only
+          Harbors 4+, and Settled terms and Peaceful space ignore happy and
+          food. So a starving, unhappy realm with Harbors 4 or more still gets
+          Crossroads, not Fading. Fading comes in the Harbors-below-4 case only.
+        </p>
+        <p>
+          <b>Proposal (design setting, needs your yes).</b> Add a floor to the
+          three non-garden endings: happy 30+ and food 1+ for Crossroads,
+          Settled terms and Peaceful space. Below the floor each shows "Not
+          available: Happy below 30" (or "Food below 1"). If that closes
+          everything, Fading is the only card. Invasion stays as is (a realm can
+          arm itself while its people suffer; that is its cost). Effect:
+          neglecting the villages for the whole game now ends in Fading, not a
+          comfortable Crossroads. The 30 and 1 are my numbers.
+        </p>
+      </div>
+
+      <h3 id="memo1965">
+        3. The 1965 memo card (draft)<button
+          class="permalink"
+          type="button"
+          data-section="memo1965"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>23 February 1965.</b> "23 February 1965: a United States memo
+          prepared for the 303 Committee, declassified and published by the
+          State Department, describes a political action program to reduce the
+          influence of the Communist Party of Indonesia and to support
+          non-Communist groups in the country." Fear +1 on either button, as
+          with 1958. Ledger gets a sixth mark (the 1965 memo), so Ledger can
+          reach 6 (Invasion still needs 5).
+        </p>
+        <p>
+          Buttons: "Tighten the ministries' own security (-2 money, +1 Depots)"
+          / "Fund the schools and the radio (-1 money, +2 tech, +1 happy)". My
+          effect sizes (design setting).
+        </p>
+        <p>
+          What it does not say: nothing about the events of later in 1965, no
+          deaths, no names, no claim that the program caused anything. It is
+          stated as what the memo describes. Source:
+          <a
+            href="https://history.state.gov/historicaldocuments/frus1964-68v26/d110"
+            >FRUS 1964 to 1968, vol. 26, document 110</a
+          >.
+        </p>
+      </div>
+
+      <h3 id="ledger1998">
+        4. The 1998 ledger card (draft, your option A)<button
+          class="permalink"
+          type="button"
+          data-section="ledger1998"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>15 January 1998.</b> "15 January 1998: during the Asian financial
+          crisis, the government signs a new letter of intent with the
+          International Monetary Fund, setting the terms of a support program.
+          The ledger the unknown factor has carried stands at N marks." (N is
+          the live Ledger count.) No person named; the 1997 and 1998 political
+          events are left to the neutral focus-window line.
+        </p>
+        <p>
+          Buttons: "Rebuild at home (+2 happy, +2 tech)" / "Look abroad (+4
+          money, +1 Harbors, -1 happy)". The first spends nothing and pays in
+          people and schools; the second pays in the Treasury and the ships at a
+          cost at home. My effect sizes (design setting). Source:
+          <a href="https://www.imf.org/external/np/loi/011598.htm"
+            >IMF, Letter of Intent, 15 January 1998</a
+          >, and
+          <a href="https://newsimg.bbc.co.uk/1/hi/business/47607.stm"
+            >BBC News, 15 January 1998</a
+          >.
+        </p>
+      </div>
+
+      <h2 id="m-settlement-loss">
+        Losing a settlement<button
+          class="permalink"
+          type="button"
+          data-section="m-settlement-loss"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="settlement-loss-now">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="settlement-loss-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built.</b> A settlement can be lost to hunger, unrest or outside
+          pressure after a three-turn streak. A warning card comes first, a
+          6-money win-back is offered for hunger or unrest, and the settlement
+          is quiet for 10 turns after. Never in the fictional era. See
+          <a href="https://vanipy.com/bendang/details/#cards">Details, Cards</a
+          >.
+        </p>
+      </div>
+      <h3 style="margin-top: 0" id="what-is-in-the-game-now-v0-9-280">
+        What is in the game now<button
+          class="permalink"
+          type="button"
+          data-section="what-is-in-the-game-now-v0-9-280"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ul>
+        <li>
+          Unrest (0 to 100) rises with grievance, colonial pressure and some
+          card options, and falls 1 a turn. At 70 or more the towns stop
+          growing.
+        </li>
+        <li>
+          Happy under 25 also stops growth. Starvation only slows growth; no
+          town shrinks.
+        </li>
+        <li>
+          Pressure (colonial age) rises every turn and is answered by cards.
+          Nothing ever takes a town.
+        </li>
+      </ul>
+      <h3 id="settlement-loss-the-rule-i-propose">
+        The rule I propose<button
+          class="permalink"
+          type="button"
+          data-section="settlement-loss-the-rule-i-propose"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>1. A warning card first, never a silent loss.</b> A town can only
+          be lost after a warning card has been answered and the cause stayed.
+          The card names the town and the cause in plain words and gives the
+          player a way to hold it.
+        </p>
+        <p><b>2. Three causes, each tied to a number you can see.</b></p>
+        <table>
+          <tbody>
+            <tr>
+              <th>Cause</th>
+              <th>Condition (design setting)</th>
+              <th>Warning card buttons (draft)</th>
+            </tr>
+            <tr>
+              <td>Hunger</td>
+              <td>Food at 0 for 3 turns in a row while happy is under 30</td>
+              <td>
+                "Open the stores to the town (-3 money, +2 food)" / "Let it
+                stand on its own (-2 happy)"
+              </td>
+            </tr>
+            <tr>
+              <td>Unrest</td>
+              <td>Unrest 70 or more for 3 turns in a row</td>
+              <td>
+                "Send the court's envoys (-3 money, unrest -15)" / "Let the
+                elders settle it (+0 money, -1 happy, unrest -5)"
+              </td>
+            </tr>
+            <tr>
+              <td>Outside pressure (colonial age only)</td>
+              <td>Pressure 85 or more with grievance over 30</td>
+              <td>
+                "Give the company its post to keep the rest (-1 town, +4 money,
+                pressure -20)" / "Hold the coast (-4 money, -1 strength)"
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The first two buttons on each card either spend the Treasury or
+          happiness to keep the town. The outside-pressure card is the only one
+          where the player can choose to give a town up, and it names the gain.
+          Every decline changes something and says what.
+        </p>
+        <p>
+          <b>3. What a loss is.</b> The town leaves your list (it is not
+          destroyed, and no figures of people are shown). Its stock and the food
+          it fed stop counting. The first town (the capital) is never lost. A
+          realm with one town cannot lose one.
+        </p>
+        <p>
+          <b>4. A way back.</b> A lost town can be won back for money: "Win the
+          town back (-6 money, +1 town)", offered one turn later at the
+          earliest, once, and only for the hunger and unrest causes. The
+          outside-pressure cause is not reversible, as the documented record is.
+        </p>
+        <p>
+          <b>5. Where it cannot happen.</b> Not in the sober windows, not in the
+          fictional era (the Ledger and Depots already carry that), and not
+          while a documented-event card for the same town is open.
+        </p>
+      </div>
+      <h3 id="settlement-loss-your-picks">
+        Your picks<button
+          class="permalink"
+          type="button"
+          data-section="settlement-loss-your-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          1. Which causes to build: <b>(a)</b> hunger and unrest only (simplest,
+          and keeps real colonial history untouched), <b>(b)</b> all three. My
+          suggestion: (a) first, then (b) after you see it.
+        </p>
+        <p>
+          2. Warning delay: three turns in a row as drafted, or two (faster) or
+          five (gentler)?
+        </p>
+        <p>
+          3. Should a lost town return for money as in point 4, or should a loss
+          be permanent?
+        </p>
+        <p>
+          4. May the numbers in the table stand as design settings, so they show
+          on Details with that label?
+        </p>
+      </div>
+      <h3 id="settlement-loss-what-it-would-cost-to-build">
+        What it would cost to build<button
+          class="permalink"
+          type="button"
+          data-section="settlement-loss-what-it-would-cost-to-build"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Medium: a streak counter in the turn code, three warning cards, the
+        removal and return of a town (map marker, stock, route), save-file
+        support, and tests that no town is lost without a warning. The rule
+        never rolls dice: the same state always gives the same card.
+      </p>
+      <h2 id="m-fictional-timeline">
+        The Fictional Timeline<button
+          class="permalink"
+          type="button"
+          data-section="m-fictional-timeline"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <h3 id="after-documented-timeline">
+        Where this stands now<button
+          class="permalink"
+          type="button"
+          data-section="after-documented-timeline"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Built.</b> The fictional era runs 1 Jan 2024 to 2100, labelled
+          "fictional story, not real history". Seven endings open at 2100,
+          including "One archipelago" when every documented claim is held.
+          Harbors, Orbit and Depots show as meters and Fear, Greed and Ledger as
+          counters. No real person, party or company appears, and foreign powers
+          stay unnamed. The world is on the map in the fictional era.
+        </p>
+        <p><b>Open:</b> nothing from this page.</p>
+      </div>
+      <h3 id="fictional-timeline-now">
+        1. What happens after the documented timeline (from the code)<button
+          class="permalink"
+          type="button"
+          data-section="fictional-timeline-now"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          The last dated card in the modern queue opens in late 2023. After it
+          the game keeps running in one-year turns, with no end other than the
+          End game button. The only events left are the old generic ones, a 5%
+          chance per turn of a pool of four: a merchant ship, a kind monsoon,
+          raiders and floods. That is why 2164 shows "Raiders probe the coast".
+          The Fate bar and the gold mark have nothing to mean once the
+          documented course ends.
+        </p>
+        <p>
+          <b>Correction to my first version of this page.</b> I proposed four
+          new arcs (water, work, sky, memory). You pointed out that the late
+          game was already decided on 3 Dec, in our chat between about 1:00 and
+          5:00 am: Harbors, Orbit and Depots, with Fear and Greed counters, and
+          six endings. Nothing of it is built yet (the balance review page says
+          so too, concern 4). This page now builds the fictional era on that
+          design only and drops the four arcs.
+        </p>
+      </div>
+      <h3 id="decided">
+        2. What is already decided (from our chat of 3 Dec)<button
+          class="permalink"
+          type="button"
+          data-section="decided"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>
+            <b>Cutoff.</b> Real history stops before the 2024 election. The
+            fictional era starts after it, and you steer invented presidents
+            ("the Seventh President") in five-year terms, through invented
+            crises. Labeled "fictional story, not real history", no real
+            politicians, foreign powers unnamed.
+          </li>
+          <li>
+            <b>Three meters</b> from the independence struggle on:
+            <b>Harbors</b> (trade, ports, diplomacy; the safe, slow meter, +1
+            per card, no cost; its ending is the default), <b>Orbit</b> (tech,
+            the schools and the sky; the space ending) and <b>Depots</b> (the
+            stores kept against a ledger left unpaid; the invasion ending). The
+            intro card is on 26 Jul 1950 (the colonial army dissolved), with
+            four buttons: Fill the Harbors, Reach for the Orbit, Stock the
+            Depots, Keep to the villages.
+          </li>
+          <li>
+            <b>The Depots punishment</b>: both the lock and the starving cost.
+            While Depots is high, "Share the lab" locks and Orbit is capped;
+            each Depots point above 2 costs treasury and Orbit each term.
+          </li>
+          <li>
+            <b>Fear and Greed</b> counters, 0 to 10. Fear (from outside-force
+            moments: 1942, the 1947 and 1948 actions, the 1950 coup attempt, the
+            CIA notes) pushes toward Depots. Greed (from Sputnik, Apollo 11,
+            Palapa 1976, the N-250, LAPAN-TUBSAT) pulls toward Orbit. At 5 or
+            more a counter adds +1 to its meter per card and unlocks a button
+            ("Keep a share back for the barracks", "Fund the space launch
+            yards").
+          </li>
+          <li>
+            <b>Biak, fictional</b>: three cards marked "Biak (fictional
+            project)": the site, the first gantry (the island asks for a share),
+            the first crewed ship ("Light the engines").
+          </li>
+          <li>
+            <b>Six endings</b>, offered by gate; the player picks. Invasion:
+            Depots 7 or more, Fear 5 or more, Ledger 5 or more ("Open the
+            depots" / "Close the ledger"). Peaceful space: Orbit 8 or more,
+            Depots 2 or less, Greed 5 or more ("Light the engines"). Settled
+            terms: Harbors 6 or more, Ledger 3 or more. Maritime crossroads:
+            Harbors 4 or more, the default most players reach. Island garden:
+            happy and fed but Harbors under 4. Fading: Harbors under 4, low
+            happiness or treasury, no other ending; the only forced one.
+          </li>
+        </ul>
+      </div>
+      <h3 id="idea">
+        3. What this page proposes (analysis)<button
+          class="permalink"
+          type="button"
+          data-section="idea"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>The line.</b> On 1 January 2024 a banner card: "The documented
+          record ends here. What follows is a fictional story, not real
+          history." The header then reads "fictional era" with "~" on every
+          year.
+        </p>
+        <p>
+          <b>The era is the meters playing out.</b> From 2024 the cards are
+          invented-president term cards, one or two per five-year term, each
+          feeding one of the three meters through the buttons already drafted.
+          They are the home for the cards the design calls for: fictional port
+          cards (Harbors), launch yard and lab cards (Orbit), "keep a share
+          back" cards (Depots), and the three Biak cards. No new arcs.
+        </p>
+        <p>
+          <b>Alternative timelines.</b> A realm that drifted off the documented
+          course keeps its own state and meets the same cards. Fate and the gold
+          mark are hidden in the fictional era, since nothing is documented.
+        </p>
+        <p>
+          <b>The end.</b> At 2100 the ending cards open. The gates above decide
+          which are offered, and each card shows the numbers that opened it
+          ("Harbors 7, Treasury 12, Orbit 2"), with a plain reason on every
+          closed one ("Not available: Orbit below 8"). The generic raiders and
+          floods pool is removed from the fictional era, since it was written
+          for the early ages.
+        </p>
+      </div>
+      <h3 id="honest">
+        4. How it stays honest as fiction (analysis)<button
+          class="permalink"
+          type="button"
+          data-section="honest"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          Every fictional card ends with "A fictional story, not real history."
+          The banner marks the line once, and Details lists what is documented
+          and what is invented, with the version it began in. No figure on a
+          fictional card is a forecast. The documented seeds in the real era
+          (space institute 1963, Kartika I 1964, Palapa 1976, the N-250, the
+          1967 investment law) carry their own sources and only add a point to a
+          meter.
+        </p>
+      </div>
+      <h3 id="look">
+        5. How a term card would read (analysis)<button
+          class="permalink"
+          type="button"
+          data-section="look"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          "~2041 common era. The Seventh President's term begins. The harbors
+          are busy and the schools are full. A fictional story, not real
+          history." Options: "Fill the Harbors (+1 Harbors)", "Reach for the
+          Orbit (+2 Orbit, -2 Treasury)", "Stock the Depots (+2 Depots, -2
+          Treasury, -1 happy)", "Keep to the villages (+2 happy, +2 food)". The
+          decline always changes something, and a greyed option shows why.
+        </p>
+      </div>
+      <h3 id="decided2">
+        Decided on 3 Dec, 9:08 pm (your six picks)<button
+          class="permalink"
+          type="button"
+          data-section="decided2"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <ul>
+          <li>
+            Real history stops 31 December 2023. Fiction starts 1 January 2024.
+          </li>
+          <li>
+            Pacing: a term card every five years and a crisis card every ten.
+          </li>
+          <li>The game runs to 2100, then the ending cards open.</li>
+          <li>
+            Fear and Greed are visible next to the three meters once above 0.
+          </li>
+          <li>Peaceful ending wording: "closed unpaid".</li>
+          <li>
+            Effect sizes as already drafted: +1 to +2 on meters, 2 treasury per
+            step, labeled design settings on Details.
+          </li>
+        </ul>
+        <p><b>Build order (analysis), one commit and one report each:</b></p>
+        <ol>
+          <li>
+            The line: the 1 Jan 2024 banner, the "fictional era" header, no Fate
+            bar or gold mark there, the old raiders and floods pool removed
+            there.
+          </li>
+          <li>
+            The meters: Harbors, Orbit, Depots, Fear and Greed, the 26 Jul 1950
+            intro card (approved text), and the seeds on the documented cards.
+          </li>
+          <li>
+            The era: term cards every five years, crisis cards every ten, the
+            three Biak cards.
+          </li>
+          <li>
+            The endings at 2100, with the numbers that opened them and a plain
+            reason on each closed one.
+          </li>
+        </ol>
+      </div>
+      <h3 id="drafts">
+        Draft wording for your OK (nothing built)<button
+          class="permalink"
+          type="button"
+          data-section="drafts"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <b>Banner, 1 Jan 2024.</b> "The documented record ends here. What
+          follows is a fictional story, not real history." One button: "Step
+          into the story".
+        </p>
+        <p>
+          <b>Term card, every five years (2029, 2034 and on).</b> "~2034 common
+          era. A new president's term begins. The harbors, the schools and the
+          stores all ask for the Treasury. A fictional story, not real history."
+          Buttons: "Fill the Harbors (+2 Harbors, +2 Treasury, -1 tech)", "Reach
+          for the Orbit (+2 Orbit, +2 tech, -2 Treasury)", "Stock the Depots (+2
+          Depots, -2 Treasury, -1 happy)", "Keep to the villages (+2 happy, +2
+          food, no meter moves)". No president is numbered or named, so nothing
+          here can clash with real office-holders.
+        </p>
+        <p>
+          <b>Crisis card, every ten years (2030, 2040 and on).</b> Three drafts,
+          used in turn, each with a gold-free pair of options and no losses of
+          life:
+        </p>
+        <ul>
+          <li>
+            2030, ports: "A storm season closes the strait ports for weeks. The
+            ships wait. A fictional story, not real history." "Open the reserve
+            stores to the waiting crews (-2 food, +1 Harbors)" or "Let the ships
+            wait it out (-2 Treasury)".
+          </li>
+          <li>
+            2040, schools: "A generation of students fills every school hall,
+            and the labs ask for more. A fictional story, not real history."
+            "Build the new labs (-2 Treasury, +1 Orbit)" or "Share the halls in
+            shifts (+1 tech, -1 happy)".
+          </li>
+          <li>
+            2050, stores: "The depots stand full, and the neighbors across the
+            water ask what they are for. A fictional story, not real history."
+            "Keep them full (+1 Depots, -1 Treasury)" or "Open them to the
+            villages (+2 food, -1 Depots)".
+          </li>
+        </ul>
+        <p>
+          Reply with a yes, or the words to change. The numbers follow your
+          picks (+1 to +2 on meters, 2 treasury per step).
+        </p>
+      </div>
+      <h3 id="seedcards">
+        Four documented cards for the Fear and Greed seeds (drafts for your OK,
+        nothing built)<button
+          class="permalink"
+          type="button"
+          data-section="seedcards"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          These four are real events, so they sit in the documented timeline,
+          not the fictional era. Each follows the existing card shape: one line
+          of what happened, then two buttons with their effects in the label.
+          Effect sizes are design settings (my estimates). Sources are linked
+          under each card.
+        </p>
+        <p>
+          <b>1. 23 January 1950 (Fear +1).</b> "23 January 1950: an armed group
+          calling itself APRA, led by a former colonial army officer, enters
+          Bandung in an attempted coup against the new federal government; the
+          attempt fails within days." Buttons: "Reinforce the garrisons (-2
+          money, +2 happy, +1 Depots)" / "Keep the funds for the granaries (+4
+          food, -1 happy)". Source:
+          <a
+            href="https://history.state.gov/historicaldocuments/frus1950v06/d612"
+            >US State Department, Foreign Relations of the United States 1950,
+            vol. 6, document 612 (24 January 1950)</a
+          >; background
+          <a href="https://en.wikipedia.org/wiki/APRA_coup_d'%C3%A9tat"
+            >Wikipedia, APRA coup d'etat</a
+          >. No person is named.
+        </p>
+        <p>
+          <b>2. 18 May 1958 (Fear +1).</b> "18 May 1958: an American pilot
+          flying for the regional rebels in Sulawesi is shot down over Ambon.
+          United States government records, declassified and published by the
+          State Department, describe American support for the rebellions in
+          Sumatra and Sulawesi." Buttons: "Strengthen the coast watch (-2 money,
+          +1 tech, +1 Depots)" / "Send the envoys to the neighbors (-1 money, +1
+          happy, +1 Harbors)". Attribution: stated as what those records
+          describe, not as a finding of ours. Sources:
+          <a
+            href="https://history.state.gov/historicaldocuments/frus1958-60v17/d103"
+            >FRUS 1958 to 1960, vol. 17, document 103 (18 May 1958)</a
+          >;
+          <a
+            href="https://history.state.gov/historicaldocuments/frus1958-60v17/ch1"
+            >chapter 1, January to May 1958</a
+          >. No deaths mentioned, no person named.
+        </p>
+        <p>
+          <b>3. 4 October 1957 (Orbit +1, Greed +1).</b> "4 October 1957: the
+          Soviet Union launches Sputnik 1, the first artificial satellite; the
+          space age begins." Buttons: "Encourage the observatories and schools
+          (-1 money, +3 tech, +1 happy)" / "Keep the funds for the granaries (+6
+          food, -2 tech)". Source:
+          <a href="https://www.nasa.gov/history/dawn-of-the-space-age/"
+            >NASA, The Dawn of the Space Age</a
+          >.
+        </p>
+        <p>
+          <b>4. 20 July 1969 (Orbit +1, Greed +1).</b> "20 July 1969: Apollo 11
+          lands on the Moon and two astronauts walk on its surface; people
+          across the world follow it by radio and television." Buttons:
+          "Encourage the schools and radio rooms (-1 money, +3 tech, +2 happy)"
+          / "Keep the funds for the granaries (+6 food, -2 tech)". Source:
+          <a
+            href="https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html"
+            >NASA NSSDC, Apollo 11</a
+          >.
+        </p>
+        <p>
+          <b>Fear rule (decided 4 Dec).</b> Fear +1 applies on either button for
+          cards 1 and 2. To keep the choice meaningful the two buttons differ in
+          other ways: the first leans into the Depots (+1 Depots, money spent),
+          the second does not (food or the Harbors instead). I changed the
+          second button of card 2 for that reason. Wording and effect sizes are
+          still drafts for your yes.
+        </p>
+        <p>
+          <b>Note on dates.</b> Fear and Greed are counted from the start of the
+          game and shown once the meters appear, so the 1950 card still counts
+          even though it comes before the 26 July 1950 intro card.
+        </p>
+      </div>
+      <h3 id="pick">
+        6. Your picks<button
+          class="permalink"
+          type="button"
+          data-section="pick"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <h3 id="irvan-picks">
+        Irvan's picks for this page<button
+          class="permalink"
+          type="button"
+          data-section="irvan-picks"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p>
+          <strong>Fictional timeline</strong> (answers of 3 Dec 21:08 and 4 Dec
+          19:37): real history stops 31 Dec 2023 and the fiction starts 1 Jan
+          2024; a term card every five years and a crisis card every ten; last
+          year 2100, then the ending cards open; the peaceful ending is worded
+          "closed unpaid"; effect sizes as drafted (+1 to +2 on meters, 2 money
+          per step), design settings. His pick that Fear and Greed show only
+          once above 0 was <strong>superseded on 4 Dec 19:41</strong>: all
+          counters show from the start, and on 4 Dec 19:46 on two lines
+          (Harbors, Orbit, Depots; then Fear, Greed, Ledger).
+        </p>
+        <p>
+          <strong>Wrap-up answers</strong> (5 Dec 17:45), world: the full world
+          is on the map in the fictional era.
+        </p>
+      </div>
+      <h3 id="correction-fertility">
+        Correction: the fertility-trend check<button
+          class="permalink"
+          type="button"
+          data-section="correction-fertility"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <div class="card">
+        <p><b>A. The fertility-trend check was done and reported.</b></p>
+        <p>
+          On Dec 4 at 12:44 you said to check the current developed-world trend
+          first because the draft looked too optimistic. It was checked that
+          minute: UN World Population Prospects 2024 (peak about 10.3 billion in
+          the 2080s), Lancet/IHME, Korea at 0.72 children per woman, Japan's
+          projection. The draft went from a 0.25% yearly decline to 0.7% yearly
+          from 2040, about 58% of the peak by 2100, floor 55%. It shipped
+          (commit 383101e) and the numbers were sent to you at 12:53. My earlier
+          "can't confirm" was wrong.
+        </p>
+      </div>
+
+      <footer>
+        AI-written. Rewritten 6 Dec 2026; the dated review above is kept as
+        evidence, with its pick boxes removed. Current rules:
+        <a href="https://vanipy.com/bendang/notes/how-the-game-plays/"
+          >how the game plays</a
+        >.
+      </footer>
+      <script>
+        document.addEventListener("click", async (event) => {
+          const button = event.target.closest(".permalink");
+          if (!button) return;
+          const original = button.textContent;
+          const url =
+            location.origin + location.pathname + "#" + button.dataset.section;
+          try {
+            await navigator.clipboard.writeText(url);
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Copy failed";
+          }
+          window.setTimeout(() => {
+            button.textContent = original;
+          }, 1600);
+        });
+      </script>
+      <p
+        class="ai-disclosure"
+        style="
+          font:
+            12px/1.5 system-ui,
+            sans-serif;
+          text-align: center;
+          padding: 12px 16px;
+          margin: 20px auto;
+          max-width: 70ch;
+        "
+      >
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan.
+      </p>
+      <script src="../phone-fit.js" defer></script>
+    </main>
+  </body>
+</html>

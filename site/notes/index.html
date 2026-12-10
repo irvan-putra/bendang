@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notes</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          600 clamp(28px, 4.5vw, 48px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+      }
+      p {
+        max-width: 950px;
+      }
+      table {
+        table-layout: fixed;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        background: #fffdf8;
+      }
+      th,
+      td {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 18px;
+        border-bottom: 1px solid #d9dfda;
+      }
+      th {
+        background: #dfece6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      ol {
+        padding-left: 24px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100% !important;
+        }
+        thead {
+          display: none;
+        }
+        table {
+          background: transparent;
+        }
+        tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 12px;
+          margin: 0 0 18px;
+          padding: 8px 16px;
+        }
+        td {
+          border: 0;
+          padding: 10px 0;
+          font-size: 15px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: #597269;
+          font: 600 11px/1.5 system-ui;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 4px;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><a href="../">Bendang</a> / Notes</nav>
+      <h1>Notes</h1>
+      <p>
+        The research, design decisions and reviews behind
+        <a href="../">Bendang</a>, the Civ-style game of the archipelago. These
+        pages were written in Kaji and moved here on 10 Dec 2026, addresses and
+        all; Kaji keeps the writing that is not about the game. The game itself,
+        its status page and its details page are the rest of this site.
+      </p>
+      <h2 id="pages">
+        Pages<button
+          class="permalink"
+          type="button"
+          data-section="pages"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li><a href="./balance-review/">Balance review</a></li>
+        <li>
+          <a href="./button-colors/">Button colours by what the choice does</a>
+        </li>
+        <li><a href="./cards-realms-events/">Card and realm rules</a></li>
+        <li><a href="./conquest-endings/">Colonial history and endings</a></li>
+        <li>
+          <a href="./deterministic-checks/"
+            >Deterministic checks, measured against Lauren Tan's list</a
+          >
+        </li>
+        <li>
+          <a href="./design-audit/"
+            >Design audit: the endings and what reaches them</a
+          >
+        </li>
+        <li>
+          <a href="./districts-wonders/"
+            >Districts and wonders: prices and effects</a
+          >
+        </li>
+        <li><a href="./economy-resources/">Money, costs and yields</a></li>
+        <li><a href="./expeditions-voyages/">Travel, trade and routes</a></li>
+        <li><a href="./far-settlement-names/">Naming far settlements</a></li>
+        <li>
+          <a href="./far-settlement-rules/"
+            >Far settlements: no-land tiles, ships, conflict and merging</a
+          >
+        </li>
+        <li><a href="./fate-time-and-eras/">Eras and fate</a></li>
+        <li>
+          <a href="./first-view-review/"
+            >Realm first view before the game starts</a
+          >
+        </li>
+        <li>
+          <a href="./first-view-srivijaya/">Realm first view: Srivijaya</a>
+        </li>
+        <li>
+          <a href="./game-design/"
+            >How to design a game that flows: mechanics, loops and decisions</a
+          >
+        </li>
+        <li>
+          <a href="./golden-border-money/"
+            >Golden-border money shortage: fixes</a
+          >
+        </li>
+        <li><a href="./how-the-game-plays/">Rules, code and tests</a></li>
+        <li>
+          <a href="./revolution-record/"
+            >The revolution years, realm by realm</a
+          >
+        </li>
+        <li>
+          <a href="./war-shape-review/"
+            >War shape review: when the struggle reaches each realm</a
+          >
+        </li>
+        <li>
+          <a href="./entry-shapes/"
+            >Five ways a realm joined: the shapes as games</a
+          >
+        </li>
+        <li><a href="./if-commercial/">If Bendang becomes commercial</a></li>
+        <li><a href="./map-views-interface/">Map views and interface</a></li>
+        <li><a href="./randomness-review/">Randomness review</a></li>
+        <li><a href="./rebalance-proposal/">Rebalance proposal</a></li>
+        <li>
+          <a href="./regency-province-data/">Regency and province data</a>
+        </li>
+        <li><a href="./rivals/">Rivals and fog of war</a></li>
+        <li><a href="./rules-graph/">Rules graph prototype</a></li>
+        <li>
+          <a href="./one-archipelago/"
+            >One archipelago: why no run reaches it</a
+          >
+        </li>
+        <li>
+          <a href="./settling-outside/"
+            >Settling outside Indonesia: open design questions</a
+          >
+        </li>
+        <li>
+          <a href="./simulations/"
+            >The simulations, and what each one can answer</a
+          >
+        </li>
+        <li>
+          <a href="./six-open-items/"
+            >Six items from our conversations that need your word</a
+          >
+        </li>
+        <li><a href="./test-pages/">Test pages</a></li>
+        <li>
+          <a href="https://vanipy.com/kaji/test-honesty/"
+            >Tests and checks that pass without earning it</a
+          >
+        </li>
+        <li>
+          <a href="./usaciv/"
+            >usaciv: Karpathy's 7-hour Claude Code map of the US</a
+          >
+        </li>
+        <li><a href="./wonder-landmarks/">Wonder landmarks and no limit</a></li>
+        <li><a href="./world-map-plan/">World hex map</a></li>
+        <li><a href="./world-tile-shares/">World tile shares, complete</a></li>
+      </ul>
+      <footer>
+        <a href="../">Bendang</a> &middot; Notes index. Public destinations are
+        source references, not endorsements.
+      </footer>
+    </main>
+    <p
+      class="ai-disclosure"
+      style="
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+        padding: 12px 16px;
+        margin: 20px auto;
+        max-width: 70ch;
+      "
+    >
+      Built with AI assistance (Instinct and others). Not everything has been
+      reviewed by Irvan.
+    </p>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>

@@ -28,4 +28,12 @@ module.exports = [
       ],
     },
   },
+  {
+    // the rules-graph prototype is a node script that lives next to its page
+    files: ["site/notes/rules-graph/**"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { ...globals.node },
+    },
+  },
 ];
