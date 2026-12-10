@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.336</b> (10 Dec 2026). The Pages deploy no longer races its
+          own upload. On 10 December a deploy failed with "No artifacts named
+          github-pages were found for this workflow run" while the build itself
+          was fine: deploy-pages looked the artifact up once and the API had not
+          caught up. The workflow now waits until the artifact is readable
+          before it deploys, and fails with a plain message if it never appears.
+        </li>
+        <li>
           <b>v1.3.335</b> (10 Dec 2026). The sources the link check could not
           follow now have an archive copy beside them: 31 of the 35 behind the
           exclusion list have an Internet Archive snapshot, each linked as
