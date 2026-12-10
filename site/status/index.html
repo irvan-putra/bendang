@@ -532,6 +532,11 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.363</b> (11 Dec 2026). The new test page broke the HTML check:
+          its rows were not wrapped in a tbody and its header cells had no
+          scope. Both are fixed.
+        </li>
+        <li>
           <b>v1.3.362</b> (11 Dec 2026). notes/rules-graph/graph.js was at 0%
           because nothing ever ran it, and it could not run anywhere but this
           machine: it loaded the rules core by an absolute path and wrote to a
