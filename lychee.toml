@@ -2,9 +2,9 @@
 # --include-fragments flag).
 no_progress = true
 # Give transient failures more time before retrying. Lychee sets this for all hosts.
-max_retries = 4
-retry_wait_time = 5
-timeout = 20
+max_retries = 5
+retry_wait_time = 10
+timeout = 60
 max_concurrency = 8
 # Many sources answer a HEAD request with 403 or 404 and the page fine on GET, so check with GET.
 method = "get"
