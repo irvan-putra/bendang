@@ -242,6 +242,7 @@ function endTurn() {
     G.pressure = Math.min(100, G.pressure + 1 + (G.hid.attn > 50 ? 0.5 : 0));
   if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
   lossTick(fed);
+  fadeTick();
   fogTick();
   if (G.era === "war") {
     if (G.loss && G.loss.lost && G.loss.lost.length)
