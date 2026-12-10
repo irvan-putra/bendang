@@ -1,22 +1,20 @@
-<!doctype html> <meta charset="utf-8" /><meta
-  name="viewport"
-  content="width=device-width,initial-scale=1"
-/>
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>bendang morph test repro</title>
-<p style="font: 16px system-ui; padding: 20px">Loading the test game...</p>
+<!-- A thin wrapper: the real game page with the next 3D view in place of the current one, plus
+     the morph test and this page's own repro script. The base tag is what makes the page's own
+     files resolve against site/ instead of site/debug/. -->
 <script>
   fetch("../index.html")
     .then((r) => r.text())
     .then((t) => {
-      t = t.replace(
-        's3.src = "../view-3d.js"',
-        's3.src = "../view-3d-next.js"',
-      );
+      t = t.replace("<head>", '<head><base href="../" />');
+      t = t.replace('s3.src = "view-3d.js"', 's3.src = "view-3d-next.js"');
+      t +=
+        '<script src="morph-test.js"><\/script><script src="debug/tn9.js"><\/script>';
       document.open();
-      document.write(
-        t +
-          '<script src="../morph-test.js"><\/script><script src="tn9.js"><\/script>',
-      );
+      document.write(t);
       document.close();
     });
 </script>

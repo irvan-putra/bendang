@@ -532,6 +532,21 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.352</b> (11 Dec 2026). The debug pages are thin wrappers now
+          and they work again. Each of the thirteen used to carry its own 24,000
+          line copy of the game page, frozen at the day it was made, so they had
+          drifted into throwing. A page now fetches the real game page, sets a
+          base so its files resolve against site/, changes only what its test
+          needs (which view script it loads, and where the camera looks), and
+          draws. The morph repro pages tn7 to tn9 had the same problem in a
+          smaller way: they replaced a line the page no longer has. All thirteen
+          run and draw in the check, with morph-test, so the page check covers
+          25 pages and view-3d.js and view-3d-next.js are measured instead of
+          sitting at 0%. Three pages are still left: tn5, tn6 and t_rr carry
+          extra overlay code of their own, which has to be carried across by
+          hand.
+        </li>
+        <li>
           <b>v1.3.351</b> (11 Dec 2026). Details now has a Prototypes section,
           linking all sixteen prototype pages so none of them is orphaned, and
           the page check now asks a page to draw, not just to run. Eleven pages
