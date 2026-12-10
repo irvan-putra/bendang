@@ -12,10 +12,6 @@ const HINT_WORDS = {
   arch: "the claims are coming together",
   fade: "the stores are thin and the villages are thinning",
 };
-let hintsOff = false;
-function hintsOn() {
-  return !hintsOff;
-}
 // How far each ending's gate is met, 0 to 1. A "at most" gate scores 1 while it holds and
 // falls away above it; every other gate is the share of its floor that is met.
 function hintScore() {
@@ -79,7 +75,7 @@ function drawHints(uc, cr) {
   if (typeof gameLayer === "undefined" || !gameLayer) return;
   const l = hintLean();
   const lay0 = document.getElementById("hintlayer");
-  if (!l || !hintsOn()) {
+  if (!l) {
     if (lay0) while (lay0.firstChild) lay0.removeChild(lay0.firstChild);
     return;
   }

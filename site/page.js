@@ -2772,7 +2772,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.328";
+const VERSION = "v1.3.329";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3632,19 +3632,6 @@ function gameBar() {
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";
   bar.innerHTML = realText(html);
-  if (typeof hintsOn === "function") {
-    const hb = document.createElement("button");
-    hb.type = "button";
-    hb.textContent = hintsOn() ? "Hints off" : "Hints on";
-    hb.setAttribute("aria-label", "Show or hide the ending hints on the map");
-    hb.addEventListener("click", () => {
-      hintsOff = !hintsOff;
-      feel.pick();
-      drawGame();
-      gameBar();
-    });
-    bar.appendChild(hb);
-  }
   if (G.pending) {
     const p = document.createElement("span");
     p.textContent = realText(G.pending.text);
