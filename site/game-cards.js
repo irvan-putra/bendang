@@ -1322,41 +1322,41 @@ const REALM_CARDS = [
     outside: 1,
     kind: "people",
     text:
-      "10 April 1950: East Kalimantan's residency hands authority to " +
-      "the Republic, the first region outside Java and Sumatra to join. The " +
-      "court at Tenggarong and the new officers must share one " +
-      "administration.",
+      "10 April 1950: the residency of East Kalimantan hands its authority " +
+      "to the Republic's government, the first region outside Java and " +
+      "Sumatra to join. The court at Tenggarong and the new provincial " +
+      "officers must share one administration.",
     opts: [
       {
-        label: "Keep the court's officers in post (-3 money)",
+        label: "Keep the court's officers in their posts (-3 money)",
         gate: { gold: 3, soft: 1 },
         run: () => {
           G.gold -= 3;
           G.happy = Math.min(100, G.happy + 4);
           return (
-            "The court's officers stay (+4 happy); their pay comes out of " +
-            "the treasury (-3 money)."
+            "The court's officers stay in their posts (+4 happy); their pay " +
+            "comes out of the treasury (-3 money)."
           );
         },
       },
       {
-        label: "Send the provincial officers upriver (+2 tech)",
+        label: "Send the provincial officers upriver first (+2 tech)",
         run: () => {
           G.tech = Math.min(100, G.tech + 2);
           G.happy = Math.max(0, G.happy - 2);
           return (
-            "The new officers survey the river districts (+2 tech); the " +
+            "The new officers survey the river districts first (+2 tech); the " +
             "court's men are passed over (-2 happy)."
           );
         },
       },
       {
-        label: "Let the districts keep their headmen (+3 food)",
+        label: "Let the river districts keep their own headmen (+3 food)",
         run: () => {
           G.food += 3;
           G.tech = Math.max(0, G.tech - 1);
           return (
-            "The districts keep their headmen (+3 food); the survey waits " +
+            "The districts keep their own headmen (+3 food); the survey waits " +
             "(-1 tech)."
           );
         },
@@ -1364,6 +1364,3 @@ const REALM_CARDS = [
     ],
   },
 ];
-// The handover chapter: Kutai's entry into the Republic was political, not armed, so the realm gets
-// this instead of a struggle card. It is an outside event on the realm's documented date, asked
-// before the realm's own backlog so a policy card cannot hold it back (Irvan, 10 Dec 2026).
