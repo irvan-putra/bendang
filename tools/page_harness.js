@@ -219,11 +219,13 @@ const missed = [];
 let trace = false;
 let stateName = "";
 function tryRun(g, code) {
+  lastMissed = false;
   if (trace)
     console.log("state:", String(code).replace(/\s+/g, " ").slice(0, 70));
   try {
     return g.run(code);
   } catch (e) {
+    lastMissed = true;
     missed.push(
       stateName +
         ": " +
@@ -234,6 +236,28 @@ function tryRun(g, code) {
   }
   return undefined;
 }
+
+// What a state produced, checked. `want` is the exact value or a predicate over it; a state
+// that returns something else is recorded and fails the run, so a call that quietly does
+// nothing cannot pass as coverage.
+const unmet = [];
+let lastMissed = false;
+function expect(g, code, want) {
+  const got = tryRun(g, code);
+  if (lastMissed) return;
+  const ok = typeof want === "function" ? want(got) : Object.is(got, want);
+  if (!ok)
+    unmet.push(
+      String(code).replace(/\s+/g, " ").slice(0, 60) +
+        ": got " +
+        JSON.stringify(got),
+    );
+}
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const isCount = (v) => Number.isInteger(v) && v > 0;
+const isText = (v) => typeof v === "string" && v.trim().length > 0;
+const isPair = (a, b) => (v) =>
+  Array.isArray(v) && v.length === 2 && v[0] === a && v[1] === b;
 
 // A started game in the states the short play never reaches: years when rival towns are
 // alive, the modern era with open claims, a pending expedition by land and by sea, the
@@ -269,21 +293,29 @@ async function forcedStates() {
   );
   // The pure helpers nothing in a short play reaches.
   tryRun(g, 'hexRing(0, 0, "#000", 1).getAttribute("stroke")');
-  tryRun(g, "hexNeighbors(0).length");
-  tryRun(g, 'hexFlag(0, 0, "#000", 2).children.length');
+  expect(g, "hexNeighbors(0).length", 3);
+  expect(g, 'hexFlag(0, 0, "#000", 2).children.length', 3);
   tryRun(g, "nextCityName(0)");
-  tryRun(g, "nextCityName(null)");
+  expect(g, "nextCityName(null)", isText);
   tryRun(g, "adjustBudget('sci', 1)");
   tryRun(g, "adjustBudget('sci', -1)");
   tryRun(g, "adjustBudget('keep', -1)");
-  tryRun(g, "bendangPan.get()");
-  tryRun(g, 'vehicleIcon("train", 0, 0, 10).children.length');
-  tryRun(g, 'vehicleIcon("car", 0, 0, 10).children.length');
-  tryRun(g, "alongPts([[0, 0], [10, 0], [10, 10]], 0.75)");
-  tryRun(g, "alongPts([[0, 0], [0, 0]], 0.5)");
-  tryRun(g, "G.drift = 30; G.dpeak = 40; fateLine()");
-  tryRun(g, 'G.cities.push({ hex: null, name: "Elsewhere" }); abroadLine()');
-  tryRun(g, "G.mon = true; G.mD = 7; meterLine()");
+  expect(
+    g,
+    "bendangPan.get()",
+    (v) => Array.isArray(v) && v.length === 3 && v.every(isNum),
+  );
+  expect(g, 'vehicleIcon("train", 0, 0, 10).children.length', 4);
+  expect(g, 'vehicleIcon("car", 0, 0, 10).children.length', 4);
+  expect(g, "alongPts([[0, 0], [10, 0], [10, 10]], 0.75)", isPair(10, 5));
+  expect(g, "alongPts([[0, 0], [0, 0]], 0.5)", isPair(0, 0));
+  expect(g, "G.drift = 30; G.dpeak = 40; fateLine()", isText);
+  expect(
+    g,
+    'G.cities.push({ hex: null, name: "Elsewhere" }); abroadLine()',
+    isText,
+  );
+  expect(g, "G.mon = true; G.mD = 7; meterLine()", isText);
   for (const era of ["early", "colonial", "war"])
     tryRun(g, 'G.era = "' + era + '"; budgetTarget()');
   // The status strip shrink loop: pretend every line is wider than the strip.
@@ -318,7 +350,7 @@ async function forcedStates() {
     'view = "hex"; G.on = true; G.fogEnd = false; G.fic = false;' +
       ' G.fog = "0".repeat(HEXES.length); hexGrid(); paint()',
   );
-  tryRun(g, "G.units = [{ hex: 12 }]; cityHexes().length");
+  expect(g, "G.units = [{ hex: 12 }]; cityHexes().length", isCount);
   tryRun(
     g,
     "worldMapEl(" +
@@ -356,7 +388,7 @@ async function forcedStates() {
     g,
     'G.units = []; G.arr = { veh: "ship", xy: [100, 50] }; G.pending = null; drawGame()',
   );
-  tryRun(g, "G.mon = true; G.mD = 7; G.mO = 7; meterLine().length");
+  expect(g, "G.mon = true; G.mD = 7; G.mO = 7; meterLine().length", isCount);
   tryRun(
     g,
     'G.fic = false; G.drift = 0; G.alt = false; G.era = "early"; G.k = 0; G.t = 1500; budgetTarget()',
@@ -514,18 +546,22 @@ async function forcedStates() {
   );
   tryRun(g, "G.money = 0; adjustBudget('pros', 1)");
   tryRun(g, "runAnims(1, 12)");
-  tryRun(g, "vehicleIcon('boat', 10, 10, 12).childNodes.length");
+  expect(g, "vehicleIcon('boat', 10, 10, 12).childNodes.length", 2);
   tryRun(
     g,
     'G.units = [{ hex: 12, x: 100, y: 50, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1000, vehs: ["horse", "horse", "horse"], target: "Palembang" }]; drawGame()',
   );
   tryRun(g, "openSlots('load')");
-  tryRun(g, "eraYear(0) + ' / ' + eraYear(500)");
+  expect(
+    g,
+    "eraYear(0) + ' / ' + eraYear(500)",
+    "1 before common era / 500 common era",
+  );
   tryRun(
     g,
     'stampName("bendang-diagnostics.json"); stampName("bendang-diagnostics.json")',
   );
-  tryRun(g, "G.on = false; JSON.stringify(diagnostics()).length");
+  expect(g, "G.on = false; JSON.stringify(diagnostics()).length", isCount);
   tryRun(
     g,
     'G.on = true; G.pending = { text: "Card", opts: [] }; JSON.stringify(diagnostics()).length',
@@ -533,10 +569,18 @@ async function forcedStates() {
 
   // More branch arms through real calls: fate colours, the years-ahead wording, a page with no
   // date card, negative numbers, holdings abroad, the realm picker and the succession name.
-  tryRun(g, "G.on = true; G.alt = false; G.drift = 70; fateBar().length");
-  tryRun(g, "G.drift = 30; G.dpeak = 40; fateLine() + fateBar().length");
-  tryRun(g, "yearsAhead(0.1) + yearsAhead(50)");
-  tryRun(g, "bigNum(-5) + bigNum(0)");
+  expect(
+    g,
+    "G.on = true; G.alt = false; G.drift = 70; fateBar().length",
+    isCount,
+  );
+  expect(
+    g,
+    "G.drift = 30; G.dpeak = 40; fateLine() + fateBar().length",
+    isText,
+  );
+  expect(g, "yearsAhead(0.1) + yearsAhead(50)", isText);
+  expect(g, "bigNum(-5) + bigNum(0)", "-50");
   tryRun(
     g,
     "G.cities.push({ name: KINGDOMS[G.k].cities[0], hex: null }); abroadLine().length",
@@ -560,7 +604,11 @@ async function forcedStates() {
       " G.succN = 0; G.realmEnded = false; G.t = 1400; gameBar()",
   );
   tryRun(g, "G.realmEnded = true; gameBar()");
-  tryRun(g, 'G.seen = ["one", "two"]; JSON.stringify(diagnostics()).length');
+  expect(
+    g,
+    'G.seen = ["one", "two"]; JSON.stringify(diagnostics()).length',
+    isCount,
+  );
 
   // Units planned by the page itself, a unit with only a point, equal travel marks, and an
   // expedition whose return time is not fixed yet.
@@ -586,7 +634,7 @@ async function forcedStates() {
     'G.era = "modern"; G.ended = false; G.unrest = 60; G.str = 0; gameBar()',
   );
   tryRun(g, "G.unrest = 0; G.str = 40; gameBar()");
-  tryRun(g, "G.seen = null; JSON.stringify(diagnostics()).length");
+  expect(g, "G.seen = null; JSON.stringify(diagnostics()).length", isCount);
 
   // A map with no size at all, as in a hidden tab: the label fit, the city fit and the draw all
   // take their guards.
@@ -813,6 +861,10 @@ function play(g, steps, every) {
     lenses.length,
   );
   if (missed.length) console.log("missed", missed.length, missed.slice(0, 10));
+  if (unmet.length) {
+    console.log("unmet", unmet.length, unmet.slice(0, 10));
+    process.exit(1);
+  }
   if (errors.length) {
     console.log("errors", errors.length, errors.slice(0, 8));
     process.exit(1);
