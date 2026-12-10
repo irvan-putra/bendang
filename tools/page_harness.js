@@ -1035,6 +1035,10 @@ async function playthroughRun() {
   // back to the record, so the walk cannot take that option and defer the struggle for years.
   // Both realms now fight from their documented dates, which means many more rounds and a
   // different end state.
+  // Re-recorded for v1.3.306: the modern era begins on each realm's own sovereignty date and the
+  // clock stops there, so a realm that joined in 1950 or in 1963 stays colonial until that day.
+  // Srivijaya and Gowa both join on 27 Dec 1949, so their walks gain the turns between the old
+  // step and that date and their end numbers move with them.
   // Re-recorded for v1.3.281: the struggle enters on the realm's own documented date
   // (Srivijaya 1 January 1947, Gowa 10 December 1946) instead of one shared 1942, and the clock
   // stops at that date rather than stepping past it, so the walk takes a different number of
@@ -1042,25 +1046,25 @@ async function playthroughRun() {
   const EXPECT = {
     Srivijaya: {
       era: "modern",
-      t: 2024.8,
+      t: 2024.7,
       cities: 1,
       gold: 15,
       food: 106,
-      prod: 31,
+      prod: 29,
       tech: 60,
       str: 22,
       happy: 99,
     },
     Gowa: {
       era: "modern",
-      t: 2024.7,
+      t: 2024.8,
       cities: 2,
       gold: 7,
       food: 5,
-      prod: 1087,
+      prod: 1091,
       tech: 64,
       str: 33,
-      happy: 64,
+      happy: 62,
     },
   };
   const runs = [];
