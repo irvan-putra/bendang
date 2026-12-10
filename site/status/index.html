@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.357</b> (11 Dec 2026). The four sim test pages waited 900ms
+          for the script they test to load, then stepped frames. On a slow
+          runner that script was not up yet, so there were no frames to step and
+          the page drew nothing; sim4 failed the check there twice. They now
+          wait until the script has queued a frame, then step.
+        </li>
+        <li>
           <b>v1.3.356</b> (11 Dec 2026). The page check waits for a page to draw
           instead of sleeping a fixed two seconds, so a slow machine no longer
           fails a page that was only late: it moves on the moment the first

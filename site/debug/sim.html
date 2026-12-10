@@ -10,7 +10,9 @@
     return q.length;
   };
   window.cancelAnimationFrame = () => {};
-  setTimeout(() => {
+  // bench.js loads after this script, so wait until it has queued a frame.
+  const go = () => {
+    if (!q.length) return setTimeout(go, 50);
     const run = () => {
       for (let i = 0; i < 1000 && T < 13000; i++) {
         const f = q.shift();
@@ -23,7 +25,8 @@
     document.getElementById("auto").click();
     run();
     window.__sim = run;
-  }, 900);
+  };
+  setTimeout(go, 900);
 </script>
 <script src="../horizon-world.js"></script>
 <script>
