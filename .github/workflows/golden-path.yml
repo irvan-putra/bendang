@@ -1,7 +1,9 @@
 name: Golden-path walk
 
 # Plays every realm and fails while any documented (golden-border) choice is disabled or unusable.
-# This is its own check. It does not block the Pages deploy (pages.yml runs without the walk).
+# This is its own check, with the walkthrough page regeneration beside it. The Pages deploy
+# also runs the walk (pages.yml, "Run the rules tests and the golden-path walk"), so a failing
+# walk stops a deploy as well as showing up here.
 on:
   push:
     branches: [main]

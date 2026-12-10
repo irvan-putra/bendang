@@ -658,8 +658,8 @@ t("saved text: the stored test saves load at the current format number", () => {
 });
 // Fails when a documented (golden-border) option is disabled or unusable that is not on the
 // known list in tools/golden_gate_check.js, and when a listed one is fixed but not dropped. The
-// Pages deploy runs the unit tests with SKIP_GOLDEN_WALK=1 and runs this walk as its own check
-// (.github/workflows/golden-path.yml).
+// Pages deploy runs this walk, so a failing walk stops a deploy; .github/workflows/golden-path.yml
+// runs it as its own check too, with the walkthrough page regeneration.
 if (!process.env.SKIP_GOLDEN_WALK)
   t(
     "golden path: no documented option is disabled or unusable for the player",

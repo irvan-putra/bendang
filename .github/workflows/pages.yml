@@ -30,10 +30,12 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
-      - name: Run the rules tests
+      # The golden-path walk is part of the unit tests and gates this deploy: a documented
+      # choice that is disabled or unusable fails here, before the artifact is built or
+      # uploaded, so a failing walk stops the deploy. Irvan asked for that on 11 December 2026.
+      # SKIP_GOLDEN_WALK is not set on purpose; do not add it back.
+      - name: Run the rules tests and the golden-path walk
         run: node tools/unit_tests.js
-        env:
-          SKIP_GOLDEN_WALK: "1"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
       - name: Upload Pages artifact
