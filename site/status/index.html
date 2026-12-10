@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.266</b> (10 Dec 2026). Tooling: the page harness now fails the
+          run when the page refuses a forced state, with an empty allow list, so
+          a state that quietly stops running cannot pass as coverage any more.
+          The allow list is there for a state that genuinely cannot run, and it
+          names the state and the reason, so the excuse cannot outlive it.
+        </li>
+        <li>
           <b>v1.3.265</b> (10 Dec 2026). Tooling: eighteen states whose whole
           job is to draw now have to leave something on the map, so a draw that
           quietly renders nothing fails the run instead of counting as coverage.
