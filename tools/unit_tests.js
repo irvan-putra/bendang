@@ -1027,5 +1027,94 @@ t("sovereignty: no realm becomes Indonesia before the Republic did", () => {
     assert.ok(K[1] >= run("SOVEREIGNTY"), K[0] + " at " + K[1]);
 });
 
+// The roadmap check: the real roadmap is clean, and each class of error it exists for is caught.
+const roadmap = require("./roadmap_check.js");
+const RM_LINKS = { links: [], exempt: [] };
+const rm = (items) => "## Roadmap\n\n" + items.join("\n") + "\n\n## Next\n";
+const cleanRoadmap = () => {
+  const fsx = require("fs"),
+    px = require("path");
+  return {
+    readme: fsx.readFileSync(px.join(__dirname, "..", "README.md"), "utf8"),
+    links: JSON.parse(
+      fsx.readFileSync(px.join(__dirname, "roadmap_links.json"), "utf8"),
+    ),
+    status: fsx.readFileSync(
+      px.join(__dirname, "..", "site", "status", "index.html"),
+      "utf8",
+    ),
+  };
+};
+
+t("roadmap check: the real roadmap passes", () => {
+  const r = cleanRoadmap();
+  const out = roadmap.check(r.readme, r.links, r.status);
+  assert.deepStrictEqual(out.errors, []);
+  assert.ok(out.count > 10, "only " + out.count + " items");
+});
+
+t("roadmap check: numbers must run 1..N", () => {
+  const out = roadmap.check(
+    rm(["- **1. One.** x", "- **3. Three.** y"]),
+    RM_LINKS,
+    "",
+  );
+  assert.ok(
+    out.errors.some((e) => /position/.test(e)),
+    out.errors.join("; "),
+  );
+});
+
+t("roadmap check: a pointer at an item that is not there fails", () => {
+  const out = roadmap.check(
+    rm(["- **1. One.** waits for item 4 to land", "- **2. Two.** y"]),
+    RM_LINKS,
+    "",
+  );
+  assert.ok(
+    out.errors.some((e) => /points at item 4/.test(e)),
+    out.errors.join("; "),
+  );
+});
+
+t("roadmap check: a dependency on work with no item fails", () => {
+  const out = roadmap.check(
+    rm(["- **1. One.** The model waits until the rewrite lands."]),
+    RM_LINKS,
+    "",
+  );
+  assert.ok(
+    out.errors.some((e) => /unresolved dependency/.test(e)),
+    out.errors.join("; "),
+  );
+});
+
+t("roadmap check: a link recorded for work that left the roadmap fails", () => {
+  const out = roadmap.check(
+    rm(["- **1. One.** plain text"]),
+    { links: [{ phrase: "the rewrite", item: 1 }], exempt: [] },
+    "",
+  );
+  assert.ok(
+    out.errors.some((e) => /stale link/.test(e)),
+    out.errors.join("; "),
+  );
+});
+
+t(
+  "roadmap check: a date in a marker the Status page never mentions fails",
+  () => {
+    const out = roadmap.check(
+      rm(["- **1. Idea, review booked for 5 January 2027: a sphere.** x"]),
+      RM_LINKS,
+      "Status page without that date",
+    );
+    assert.ok(
+      out.errors.some((e) => /carries the date/.test(e)),
+      out.errors.join("; "),
+    );
+  },
+);
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

@@ -1,0 +1,68 @@
+{
+  "why": "Every line of the roadmap that leans on other work, and where that work is. A line the check cannot resolve fails, so a dependency on something with no item of its own cannot slip in again. node tools/roadmap_check.js --list prints this against the current README.",
+  "links": [
+    {
+      "phrase": "the settling rules are the far settlements below",
+      "item": 7,
+      "note": "world tiles are the base layer; the settling rules live in the far settlements item"
+    },
+    {
+      "phrase": "Off-map towns on world tiles go through the far-settlement rules above",
+      "item": 7,
+      "note": "documented places uses the far settlements rules"
+    },
+    {
+      "phrase": "waits until the roadmap priorities have turned it green once",
+      "item": 11,
+      "note": "the walk gating the deploy waits for the golden path to be green"
+    },
+    {
+      "phrase": "after the References rewrite at item 13",
+      "item": 13,
+      "note": "the rules model waits for the References rewrite"
+    },
+    {
+      "phrase": "built on the written rules model of 2.x.x",
+      "item": 16,
+      "note": "formal methods are built on the rules model"
+    }
+  ],
+  "exempt": [
+    {
+      "text": "Order: known gaps, then work in progress",
+      "why": "the roadmap's own order rule, not a dependency"
+    },
+    {
+      "text": "first because a gap comes before a plan",
+      "why": "a reason for the order, not a dependency"
+    },
+    {
+      "text": "After a realm is picked: a flash forward",
+      "why": "the item's own sequence, both halves in the same item"
+    },
+    {
+      "text": "no yield effect until its numbers are designed and approved",
+      "why": "an approval by Irvan, not work to schedule"
+    },
+    {
+      "text": "It sits here because the rules model waits for it",
+      "why": "the reverse dependency, said from the item that is waited for"
+    },
+    {
+      "text": "The realm-end finding rides with it",
+      "why": "the finding rides with the entry shapes in the same item"
+    },
+    {
+      "text": "Planned, after all features and fixes are done",
+      "why": "waits for every feature, by design; there is no single item to name"
+    },
+    {
+      "text": "built on the trusted model",
+      "why": "the trusted model is this item's own output"
+    },
+    {
+      "text": "Orbit below 8",
+      "why": "a quoted line from the game's own screen, not a dependency"
+    }
+  ]
+}

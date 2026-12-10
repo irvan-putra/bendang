@@ -38,6 +38,8 @@ jobs:
         run: npm ci --legacy-peer-deps
       - name: Script order
         run: npm run order
+      - name: Roadmap check
+        run: npm run roadmap
       - name: Lint
         run: npm run lint
       - name: Set up Python

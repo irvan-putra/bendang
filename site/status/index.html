@@ -532,6 +532,23 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.299</b> (10 Dec 2026). The roadmap gets a check, because three
+          of today's errors were the same shape and Irvan caught every one of
+          them: a line naming work that is not there.
+          <code>npm run roadmap</code>
+          now fails when the item numbers do not run 1 to N, when a line points
+          at an item that does not exist, when a line leans on other work that
+          resolves to neither an item nor a recorded exemption, and when an
+          item's marker carries a date the Status page never mentions. Every
+          dependency line is recorded with what it resolves to in
+          <code>tools/roadmap_links.json</code>, and
+          <code>node tools/roadmap_check.js --list</code> prints that mapping
+          against the current README, so a new dependency cannot be added
+          silently. It runs in the code-checks workflow beside the script order
+          check and inside the coverage run. The roadmap passes it with 0
+          problems, and six unit tests cover the failures it exists for.
+        </li>
+        <li>
           <b>v1.3.298</b> (10 Dec 2026). Roadmap: the References rewrite gets
           the line it never had. Irvan asked for it on 7 December (the
           References pages rewritten for first-time readers) and the rules model

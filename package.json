@@ -5,6 +5,7 @@
   "scripts": {
     "lint": "eslint site",
     "order": "node tools/check_script_order.js",
+    "roadmap": "node tools/roadmap_check.js",
     "unit": "node tools/unit_tests.js && node tools/data_tests.js",
     "coverage": "bash tools/coverage.sh",
     "types": "node tools/check_types.js",
