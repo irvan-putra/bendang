@@ -15,7 +15,7 @@ node tools/page_harness.js
 # Whole games through the same interface, in their own process so the heap stays small.
 node tools/playthrough_check.js
 for tool in check_script_order check_types lint_globals card_audit budget_check \
-  world_move_check world_tiles_check world_rules_check; do
+  world_move_check world_tiles_check world_rules_check build_drift_check; do
   node "tools/$tool.js"
 done
 node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json

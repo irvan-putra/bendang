@@ -78,6 +78,8 @@ jobs:
         run: npm run types
       - name: Coverage on the rules core
         run: npm run coverage
+      - name: Data build drift
+        run: npm run drift
       - name: Size budget
         run: npm run size
       # Keep the record of verified links in the repository, so the next run fetches only what

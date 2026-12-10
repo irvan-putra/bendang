@@ -140,8 +140,11 @@ console.error(
   "missing",
   JSON.stringify(miss),
 );
+// BENDANG_BUILD_OUT lets a check write the output somewhere else, so it can compare what the
+// generator makes today with the file that is committed.
 fs.writeFileSync(
-  path.join(__dirname, "..", "site", "data-yieldprov.js"),
+  process.env.BENDANG_BUILD_OUT ||
+    path.join(__dirname, "..", "site", "data-yieldprov.js"),
   "// bendang rules core: province yield scores per hex, built " +
     "by tools/build_yieldprov.js (3 digits 0-9: food, production," +
     " science).\n" +

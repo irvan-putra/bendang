@@ -476,15 +476,15 @@ ${expectRows}
 </html>
 `;
 
-const out = path.join(ROOT, "site/walkthrough/index.html");
+// BENDANG_BUILD_OUT lets a check write the page somewhere else, so it can compare what the
+// generator makes today with the page that is committed.
+const out =
+  process.env.BENDANG_BUILD_OUT ||
+  path.join(ROOT, "site/walkthrough/index.html");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 // Formatted through prettier here rather than by hand, so the file the generator writes is the
 // file `npm run format` expects and the stale check compares like for like.
 prettier.format(html, { filepath: out }).then((formatted) => {
   fs.writeFileSync(out, formatted);
-  console.log(
-    "wrote site/walkthrough/index.html",
-    formatted.split("\n").length,
-    "lines",
-  );
+  console.log("wrote " + out, formatted.split("\n").length, "lines");
 });
