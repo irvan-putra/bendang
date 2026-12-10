@@ -1,0 +1,908 @@
+{
+  "files": {
+    "AI-DECLARATION.md": {
+      "sha": "dc987bc651398c45b9409030df9c5f7ecc0559326b86cdce72447597c3a9ac7c",
+      "links": {
+        "https://github.com/irvan-putra": "2026-12-10"
+      }
+    },
+    "README.md": {
+      "sha": "d2cf2eca514ebd9555bc371dc0732653facaef1822c2eb8909aeb6f2405b24b8",
+      "links": {
+        "https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/10": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/11": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/12": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/13": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/14": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/15": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/16": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/17": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/18": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/19": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/2": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/3": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/4": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/5": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/6": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/7": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/8": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/issues/9": "2026-12-10",
+        "https://karpathy.ai/usaciv/": "2026-12-10",
+        "https://vanipy.com/bendang/": "2026-12-10",
+        "https://vanipy.com/bendang/details/": "2026-12-10",
+        "https://vanipy.com/bendang/details/#credits": "2026-12-10",
+        "https://vanipy.com/bendang/notes/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/usaciv/": "2026-12-10",
+        "https://vanipy.com/bendang/status/": "2026-12-10"
+      }
+    },
+    "site/antarctic-test/index.html": {
+      "sha": "41b9cab6bf2e2bf7df01ea5d727e71e6cb744d7c217c577ad2b1a3f0f794008c",
+      "links": {}
+    },
+    "site/bench/flat-1.5k.html": {
+      "sha": "4b126e00743975864e6b5dcc945ebbf5a6477cf618e2eac2bf6b524b15d9627b",
+      "links": {}
+    },
+    "site/bench/flat-150k.html": {
+      "sha": "4c5a35076d4169b8e9c780dd2f0c2a2bf3f7a1d754b50aee78e913327fdcf06f",
+      "links": {}
+    },
+    "site/bench/flat-15k.html": {
+      "sha": "ff22f0a906ee3e571e3606db60cfbd36de450db1d66e6c7eb6b01aaab57c4cc5",
+      "links": {}
+    },
+    "site/bench/flat-50k.html": {
+      "sha": "afd1e0c652eefb50e900fe7ede5587009c612363d9bf34a7d470419fa31d1bfc",
+      "links": {}
+    },
+    "site/bench/flat-5k.html": {
+      "sha": "6444636eaabbf1e6d2348e79d38b0e1c2c9afdfa0eceab8903bbeb60e4198c1b",
+      "links": {}
+    },
+    "site/bench/index.html": {
+      "sha": "f74fa054637926777dbd2acf791975a907d3c00be98906b220169aa485c2dfb5",
+      "links": {}
+    },
+    "site/bench/stack-1.5k.html": {
+      "sha": "1be62818561be72fe0a0a8e656d21a13fb30004983a44544bd395ed392d5c851",
+      "links": {}
+    },
+    "site/bench/stack-150k.html": {
+      "sha": "75a6c497eda6c00caf8777db403bc7df8b44c6b86d6498098cb0cd3da905db44",
+      "links": {}
+    },
+    "site/bench/stack-15k-sharp.html": {
+      "sha": "78b91d728a0a21aeae097ca9d946f01fd7c64a2ad632262c53d6274dc5ca4476",
+      "links": {}
+    },
+    "site/bench/stack-15k.html": {
+      "sha": "c562c207fb48f1d3dfa7b737effaf40fadfa15565202521f3e4e662788adfa9e",
+      "links": {}
+    },
+    "site/bench/stack-50k-sharp.html": {
+      "sha": "20ffafacb16cd3a4152c71a8cb4d0c089a9174fe67480b840ae1459c8d85742a",
+      "links": {}
+    },
+    "site/bench/stack-50k.html": {
+      "sha": "741a7aacadb2079f518d2f3215a803783caa415738a4d50e484006ee6c5acb21",
+      "links": {}
+    },
+    "site/bench/stack-5k.html": {
+      "sha": "fac48d277f53141db2d795e7af6d6f0099f70c0270e0d45952339de1e223f6c3",
+      "links": {}
+    },
+    "site/bench/stack-lod-150k-sharp.html": {
+      "sha": "adb5c5137d30e6b2486c4a29920ac5e0b9039cb657f5663ba1889fb73ed84a93",
+      "links": {}
+    },
+    "site/bench/stack-lod-150k.html": {
+      "sha": "ef9753915f374b4e4dfe405e16f2b6c6c4b28130e93e8eec03355e2e2342ce93",
+      "links": {}
+    },
+    "site/bench/stack-lod-50k.html": {
+      "sha": "31af9e629d24b94f784aee10e5064c49a7b446dd54ef492a2545c21261c3e0d0",
+      "links": {}
+    },
+    "site/debug/cmp.html": {
+      "sha": "d20d3dfbcc70d950128842bf1555f3a9d2246e67d4f3302cf0c7e895a15ff52a",
+      "links": {}
+    },
+    "site/debug/cnt.html": {
+      "sha": "8694629cdc0750d89b7b8839338b5e30f6f1ee44e117f7a66d8171c445db8880",
+      "links": {}
+    },
+    "site/debug/f.html": {
+      "sha": "e392e761abfc9b6397834ec9707ced0ae3c5404fd4ed1513c45ec7aa204c8fa9",
+      "links": {}
+    },
+    "site/debug/mock.html": {
+      "sha": "42de06bb99972c47d856517e9f1cccf038d2b3e76022c859bd7e05eea007bec2",
+      "links": {}
+    },
+    "site/debug/sim.html": {
+      "sha": "60b816a5f50158d61ccdf598bae2c45a737d29ff1f19fb76a325d87b6575def2",
+      "links": {}
+    },
+    "site/debug/sim2.html": {
+      "sha": "a85c5ad92f81361039abaf2c11d8270a0f5f86dd867c985e1447965aa99e190e",
+      "links": {}
+    },
+    "site/debug/sim3.html": {
+      "sha": "30e331f81271684a752eefebcd3b6069c2ab0360fc350d57a3d27edca2674953",
+      "links": {}
+    },
+    "site/debug/sim4.html": {
+      "sha": "d1fb0f37b1a542f6ddbd258e33eec0aec2ce503a29ad61ce42706eac4dd535fe",
+      "links": {}
+    },
+    "site/debug/t.html": {
+      "sha": "a3199fe5e5a4e17d402da4ea6c3a2ba59935768c114570d2ac9dcbb0ab8d3949",
+      "links": {}
+    },
+    "site/debug/t2.html": {
+      "sha": "ffb81e7cbdd3cdd11eace9ad23363aa16452831d5effc2a4e69a2894632b4a2d",
+      "links": {}
+    },
+    "site/debug/t_rr.html": {
+      "sha": "ee95aaa428173525ce7c84b8d15fff7b8f0b93a424d1b4b2ab940d075dbf484f",
+      "links": {}
+    },
+    "site/debug/tn.html": {
+      "sha": "9855d6f9fb635927d7be9108877f75af271d02ab3636f635c19657953db0484a",
+      "links": {}
+    },
+    "site/debug/tn2.html": {
+      "sha": "01e4f7a6fd4edccc60df74f9b66f70911f04a03ea9ea52fcf990f2e2f1a5dd96",
+      "links": {}
+    },
+    "site/debug/tn3.html": {
+      "sha": "ecdd39bb573eeee62e04618f7705029e64ce181a4454dce505f309615067ae52",
+      "links": {}
+    },
+    "site/debug/tn4.html": {
+      "sha": "be0a7c12af7b596d8c1b446456766838f7c17be9fcd5f71bec091d23d3a73aca",
+      "links": {}
+    },
+    "site/debug/tn5.html": {
+      "sha": "dadaa33a881705ac02e356edb4523d4ac478bf8a2d18cc43b9f70b90a0f1f476",
+      "links": {}
+    },
+    "site/debug/tn6.html": {
+      "sha": "953788217f356e59fcab0046cd2443531ec909607f8fd03075dc5b489988f455",
+      "links": {}
+    },
+    "site/debug/tn7.html": {
+      "sha": "65852057f00a4adf65e3563a079d93914d36f02bebbee24db5ce64cd100c66fd",
+      "links": {}
+    },
+    "site/debug/tn8.html": {
+      "sha": "f1e7df42e0bf98d622bf781db8ec17f0bbbd2b8dcf345d2d5003270b22ef0a5c",
+      "links": {}
+    },
+    "site/debug/tn9.html": {
+      "sha": "be28c63cf902c407a1789c5dccba1b6bd0161ec4f59279760d1669e83a0b48b9",
+      "links": {}
+    },
+    "site/debug/tn_a.html": {
+      "sha": "16361503d0c3bf1ba4d8ef2200beced664d3714cbbec9b20bae05dcb11dc7ca3",
+      "links": {}
+    },
+    "site/debug/tn_b.html": {
+      "sha": "ae563e2c5344af776c1cda86cc205a6358aa8e38c092c75aa0d44b972b968386",
+      "links": {}
+    },
+    "site/debug/tn_hi.html": {
+      "sha": "af4533d319f6579d75f5eb9827120cdd37346203a226f8adf1bd6a39864ff8d0",
+      "links": {}
+    },
+    "site/debug/tn_lo.html": {
+      "sha": "da729ccd0d9c8c9cc3bbf36219dea87b3c89c1be019e694f33031d5867bed979",
+      "links": {}
+    },
+    "site/details/index.html": {
+      "sha": "42cc612ce64df207a3fb27f63c3c8f5ba3ec2a5356769c8b164f72414c0b9d88",
+      "links": {
+        "https://doi.org/10.5194/essd-9-927-2017": "2026-12-10",
+        "https://esa-worldcover.org/": "2026-12-10",
+        "https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi": "2026-12-10",
+        "https://github.com/cahyadsn/wilayah": "2026-12-10",
+        "https://github.com/irvan-putra/bendang": "2026-12-10",
+        "https://github.com/irvan-putra/bendang#roadmap": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/LICENSE": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/README.md": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/docs/realm-picker.png": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/tree/main/tools": "2026-12-10",
+        "https://registry.opendata.aws/terrain-tiles/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/balance-review/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/button-colors/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/cards-realms-events/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/conquest-endings/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/districts-wonders/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/economy-resources/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/expeditions-voyages/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/far-settlement-names/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/far-settlement-rules/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/fate-time-and-eras/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/first-view-review/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/first-view-srivijaya/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/game-design/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/golden-border-money/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/if-commercial/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/map-views-interface/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/randomness-review/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/rebalance-proposal/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/regency-province-data/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/rivals/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/rules-graph/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/settling-outside/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/test-pages/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/usaciv/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/wonder-landmarks/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-map-plan/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-tile-shares/": "2026-12-10",
+        "https://vanipy.com/bendang/phone-checks.html": "2026-12-10",
+        "https://www.geoboundaries.org/": "2026-12-10",
+        "https://www.naturalearthdata.com/": "2026-12-10",
+        "https://www.openstreetmap.org/copyright": "2026-12-10"
+      }
+    },
+    "site/globe-lab.html": {
+      "sha": "1a9ca7f371bfcfc77a8013c5a3010b4d71a2f3eba82a1618ee54a7885ca65f78",
+      "links": {
+        "https://commons.wikimedia.org/wiki/File:Equirectangular_projection_SW.jpg": "2026-12-10"
+      }
+    },
+    "site/horizon-lab.html": {
+      "sha": "cd7f4da7a4bfc752e0fd5373516ff6e35d8e3194e99379362082aeed47dc4673",
+      "links": {}
+    },
+    "site/horizon-tiles-2.html": {
+      "sha": "890bef3f24f413dfedfda6c5207fdec3898a02542565ef0e12ab541fa4f9eb4a",
+      "links": {}
+    },
+    "site/horizon-tiles-3.html": {
+      "sha": "030ad85b219c9fd12fccbd2f931bbbb688b6ede19bb6713c1a7d5ad634df1e93",
+      "links": {}
+    },
+    "site/horizon-tiles.html": {
+      "sha": "14506f99939f7e8427a812099def0afd0cb934143e61973bd66675fc75426146",
+      "links": {}
+    },
+    "site/horizon-world-tiles-2.html": {
+      "sha": "8b5a95bdb79e4dae8174ad42d436b5d6dd8efd4166381b8757f78fb0d8244db4",
+      "links": {}
+    },
+    "site/horizon-world-tiles-3.html": {
+      "sha": "9ce7c230ae6bb762fd9f7c659685d838585ad55192be1bf09fba10d99ff51d23",
+      "links": {}
+    },
+    "site/horizon-world-tiles-4.html": {
+      "sha": "6942486d31acfd09217710dad867fbc6bb4a08e1b198bf4a29b63ee7eb523f6a",
+      "links": {}
+    },
+    "site/horizon-world-tiles-5.html": {
+      "sha": "b60f1f461d092c3177d92733843ec29564bb9bfffe373f05346d2817952d6694",
+      "links": {}
+    },
+    "site/horizon-world-tiles.html": {
+      "sha": "8d1206e250a2ee9658b3d5bb5ad2cb9d91a134e06333f8f62345439b3d2ab867",
+      "links": {}
+    },
+    "site/index.html": {
+      "sha": "9e1e9b312b506c6803f76edb6d7c9cd3f54eca3fc5b306d0a7e02ab29d6c15ea",
+      "links": {}
+    },
+    "site/morph-test.html": {
+      "sha": "2745555e1bb89e28c5fd2962307da09bbef4fecca469f65a7916533a0835a9d5",
+      "links": {}
+    },
+    "site/notes/balance-review/index.html": {
+      "sha": "1fc4d8c2077489ec4e6a497abdabeaa5eee3b371a83057ae201f5f117d429a44",
+      "links": {
+        "https://arxiv.org/abs/1908.01417": "2026-12-10",
+        "https://arxiv.org/pdf/2202.12777v2.pdf": "2026-12-10",
+        "https://doi.org/10.1109/gas59301.2023.00011": "2026-12-10",
+        "https://machinations.io/game-economy-designers": "2026-12-10",
+        "https://marcindudek.dev/blog/balancing-games-with-monte-carlo/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-10",
+        "https://www.gamedeveloper.com/design/the-designer-s-notebook-machinations-a-new-way-to-design-game-mechanics": "2026-12-10",
+        "https://www.nealen.net/papers/08030128.pdf": "2026-12-10"
+      }
+    },
+    "site/notes/button-colors/index.html": {
+      "sha": "89c399819a3351abd2d8f398d4f29a1d0f6c05a24412cc87fc5ec0bf49667a7d",
+      "links": {}
+    },
+    "site/notes/cards-realms-events/index.html": {
+      "sha": "e6d768b012065da0eb6a7ad25fa07a96e640952d62739ccaa4886f7452b362ee",
+      "links": {
+        "https://vanipy.com/bendang/notes/conquest-endings/#m-conquest-gating": "2026-12-10",
+        "https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review": "2026-12-10",
+        "https://vanipy.com/bendang/notes/rivals/": "2026-12-10",
+        "https://vanipy.com/tuju/": "2026-12-10"
+      }
+    },
+    "site/notes/conquest-endings/index.html": {
+      "sha": "26cfe5de0fa155f3bef2c3ea478cc5a14b14bf33b2fe555d6f8e852d88a56659",
+      "links": {
+        "http://web.archive.org/web/20261206042403/https://www.imf.org/external/np/loi/011598.htm": "2026-12-10",
+        "https://en.wikipedia.org/wiki/APRA_coup_d'%C3%A9tat": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Aceh_War": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Diponegoro": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Java_War": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Pattimura": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Tuanku_Imam_Bonjol": "2026-12-10",
+        "https://history.state.gov/historicaldocuments/frus1950v06/d612": "2026-12-10",
+        "https://history.state.gov/historicaldocuments/frus1958-60v17/ch1": "2026-12-10",
+        "https://history.state.gov/historicaldocuments/frus1958-60v17/d103": "2026-12-10",
+        "https://history.state.gov/historicaldocuments/frus1964-68v26/d110": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Perang_Padri": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Perang_Pattimura_(1817)": "2026-12-10",
+        "https://kemlu.go.id/en/kebijakan/kerja-sama-regional/melanesian-spearhead-group-(msg)-?type=publication": "2026-12-10",
+        "https://newsimg.bbc.co.uk/1/hi/business/47607.stm": "2026-12-10",
+        "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html": "2026-12-10",
+        "https://press-files.anu.edu.au/downloads/press/p66801/mobile/ch14.html": "2026-12-10",
+        "https://theconversation.com/what-wind-currents-and-geography-tell-us-about-how-people-first-settled-oceania-67410": "2026-12-10",
+        "https://vanipy.com/bendang/details/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/conquest-endings/#m-colonial-framing": "2026-12-10",
+        "https://vanipy.com/bendang/notes/economy-resources/#m-estimates-review": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-10",
+        "https://www.nasa.gov/history/dawn-of-the-space-age/": "2026-12-10",
+        "https://www.nationalgeographic.com/magazine/article/explore-adventure-colonizing-south-pacific": "2026-12-10",
+        "https://www.rnz.co.nz/news/pacific/140576/indonesia-opens-embassy-in-suva": "2026-12-10",
+        "https://www.rnz.co.nz/news/pacific/394434/indonesia-s-pacific-elevation-step-up-or-power-play": "2026-12-10"
+      }
+    },
+    "site/notes/design-audit/index.html": {
+      "sha": "e9a650125ae9009fc70aa488d9b3b82b8be87ab5f83159a9b89f4f3696821691",
+      "links": {}
+    },
+    "site/notes/deterministic-checks/index.html": {
+      "sha": "8a6c11da7f7876b091cd25df64fae4914c84cd8e3285ce9b4e45026f8bacdee2",
+      "links": {
+        "https://github.com/irvan-putra/bendang": "2026-12-10",
+        "https://vanipy.com/kaji/software-factory/": "2026-12-10"
+      }
+    },
+    "site/notes/districts-wonders/index.html": {
+      "sha": "4d62f05006e7dcf4f1f30ef8c4f06d30cf715da0d69783681d54e885da236f50",
+      "links": {
+        "https://vanipy.com/bendang/": "2026-12-10"
+      }
+    },
+    "site/notes/economy-resources/index.html": {
+      "sha": "a0a3613fc67ff4eab34a99a0c60103bb48cd7adcd3f5a2d332178eadcfb16fbc",
+      "links": {
+        "http://web.archive.org/web/20251119050009/https://www.pbl.nl/en/hyde-history-database-of-the-global-environment": "2026-12-10",
+        "http://web.archive.org/web/20260817013833/https://hyde-portal.geo.uu.nl/": "2026-12-10",
+        "http://web.archive.org/web/20261027154842/https://www.bps.go.id/id/publication/2024/08/01/cacb2de135ee840211c7e95e/luas-panen-dan-produksi-padi-di-indonesia-2023.html": "2026-12-10",
+        "http://web.archive.org/web/20261119050130/https://satudata.pertanian.go.id/assets/docs/publikasi/STATISTIK_PERTANIAN_2024_c.pdf": "2026-12-10",
+        "https://databoks.katadata.co.id/agroindustri/statistik/986a126fb570a7e/ini-daftar-provinsi-penghasil-padi-terbesar-pada-2023": "2026-12-10",
+        "https://databoks.katadata.co.id/ketenagakerjaan/statistik/6abcb13566e66/sebaran-tenaga-kerja-industri-manufaktur-menengah-besar-di-indonesia-pada-2024": "2026-12-10",
+        "https://databoks.katadata.co.id/pendidikan/statistik/68f6bfa4ccc2b/ada-2937-perguruan-tinggi-di-indonesia-pada-2024-ini-sebarannya": "2026-12-10",
+        "https://datahub.io/climate-and-environment/hyde-history-database-of-the-global-environment": "2026-12-10",
+        "https://itb.ac.id/history": "2026-12-10",
+        "https://itb.ac.id/news/the-journey-of-bosscha-observatory/59202": "2026-12-10",
+        "https://karpathy.ai/usaciv/": "2026-12-10",
+        "https://masjidagung.org/en/profil": "2026-12-10",
+        "https://vanipy.com/bendang/notes/economy-resources/#m-card-costs-review": "2026-12-10",
+        "https://visitingjogja.jogjaprov.go.id/en/17563/prambanan-temple-exotic-hindu-temple-in-yogyakarta/": "2026-12-10",
+        "https://whc.unesco.org/en/list/592/": "2026-12-10",
+        "https://whc.unesco.org/en/list/642/": "2026-12-10",
+        "https://www.kompas.id/artikel/en-belum-ke-aceh-kalau-belum-ke-jantung-hati-ureueng-aceh-masjid-raya-baiturrahman": "2026-12-10"
+      }
+    },
+    "site/notes/entry-shapes-deep/index.html": {
+      "sha": "b6b27d4a18222866196d442e971a2002510ba7a92f68f370b2ce6453d9659cc9",
+      "links": {
+        "https://en.wikipedia.org/wiki/Dutch_New_Guinea": "2026-12-10",
+        "https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya": "2026-12-10",
+        "https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949": "2026-12-10"
+      }
+    },
+    "site/notes/entry-shapes/index.html": {
+      "sha": "d9602383b356d1916203f4f829406735e8b5e77bb351ffde56a231ce456f1b1f",
+      "links": {
+        "http://web.archive.org/web/20260116040410/https://repositori.kemendikdasmen.go.id/27536/": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Battle_of_Margarana": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Dutch_New_Guinea": "2026-12-10",
+        "https://en.wikipedia.org/wiki/South_Sulawesi_campaign_of_1946%E2%80%931947": "2026-12-10",
+        "https://etd.repository.ugm.ac.id/penelitian/detail/70804": "2026-12-10",
+        "https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya": "2026-12-10",
+        "https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949": "2026-12-10",
+        "https://tirto.id/sejarah-pertempuran-5-hari-palembang-awal-kronologi-akhir-perang-giLm": "2026-12-10",
+        "https://www.cambridge.org/core/journals/journal-of-southeast-asian-studies/article/abs/why-did-kartosuwiryo-start-shooting-an-account-of-dutchrepublicanislamic-forces-interaction-in-west-java-194549/BFFFDA99B2D2E1C3C361A173AF06A9D4": "2026-12-10"
+      }
+    },
+    "site/notes/expeditions-voyages/index.html": {
+      "sha": "e6ecf915131ce4fd2dfcbdfe6a716ac7c3e09c91a3e86c9bebc067ebde18a37d",
+      "links": {
+        "http://etd.repository.ugm.ac.id/home/detail_pencarian/159176": "2026-12-10",
+        "http://repo.unand.ac.id/37133/1/2020-08-04%20Jalan%20Raya%20di%20Sumatera.pdf": "2026-12-10",
+        "http://web.archive.org/web/20240712092117/https://sejarah-nusantara.anri.go.id/hartakarun/category/5/": "2026-12-10",
+        "http://web.archive.org/web/20260117202128/https://repositori.kemendikdasmen.go.id/26779/1/INDONESIA%20MY%20HOME%20THE%20ISLANDS%20MY%20YARD%20THE%20SEA.pdf": "2026-12-10",
+        "http://web.archive.org/web/20260410230343/https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07049.pdf": "2026-12-10",
+        "http://web.archive.org/web/20260719223707/https://kembangkuning.com/pembangunan-infrastruktur-kolonial-jalan-raya-dan-jaringan-komunikasi-di-bali-utara": "2026-12-10",
+        "http://www.kpm1888.nl/": "2026-12-10",
+        "https://anri.go.id/download/naskah-sumber-arsip-seri-moda-transportasi-tradisional-1586396016": "2026-12-10",
+        "https://artsandculture.google.com/story/a-glimpse-on-4-000-years-of-boat-making-marine-heritage-gallery-indonesia/sAVhmeZqseqoqQ?hl=en": "2026-12-10",
+        "https://aviahistoria.com/2018/04/20/kuller-pilot-pionir-pertama-yang-terbang-di-hindia-belanda/": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Atjeh_Tram": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Borobudur_ship": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Deli_Railway_Company": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Garuda_Indonesia_Airways": "2026-12-10",
+        "https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia": "2026-12-10",
+        "https://en.wikipedia.org/wiki/KNILM": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Koninklijke_Paketvaart-Maatschappij": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Kora_kora": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Dakota_RI-001_Seulawah": "2026-12-10",
+        "https://losse-eindj.es/maluku": "2026-12-10",
+        "https://solopos.espos.id/tak-hanya-bendi-berikut-jenis-kereta-kuda-yang-pernah-ada-di-indonesia-2033811/amp": "2026-12-10",
+        "https://suma.id/berita-utama/melintasi-sejarah-panjang-jalinsum/": "2026-12-10",
+        "https://tirto.id/sejarah-hari-lahir-garuda-indonesia-sebenarnya-milik-maskapai-lain-dfap": "2026-12-10",
+        "https://www.kai.id/en/heritage/stasiun/kisah-panjang-stasiun-semarang-tawang": "2026-12-10",
+        "https://www.kai.id/en/publikasi/artikel-berita/naik-kereta-menyusuri-sejarah-kai-heritage-week-ajak-jelajah-jejak-awal-rel-indonesia": "2026-12-10",
+        "https://www.nieuwsdossier.nl/luchtvaart/gijs-kuller-maakt-als-eerste-nederlander-een-gemotoriseerde-vlucht": "2026-12-10"
+      }
+    },
+    "site/notes/far-settlement-names/index.html": {
+      "sha": "f67950f444e7e895a870f3d4691ca073e459ac5105fdba15c8bf28c5e25d81d1",
+      "links": {}
+    },
+    "site/notes/far-settlement-rules/index.html": {
+      "sha": "365ea8d7b575443bb523980d57b8934ac006cc81df401cbcede658dca5cf0f87",
+      "links": {}
+    },
+    "site/notes/fate-time-and-eras/index.html": {
+      "sha": "f03dc732d722639b12b6c6edaf8a8973a3f1efec5585a2b85ac1e9f3bb89824e",
+      "links": {
+        "http://web.archive.org/web/20210728081143/https://www.tandfonline.com/doi/abs/10.1080/00438243.1973.9979566": "2026-12-10",
+        "http://web.archive.org/web/20231125190920/https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07075.pdf": "2026-12-10",
+        "https://distanpangan.baliprov.go.id/the-origin-of-the-balinese-subak-system": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Balinese_saka_calendar": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Dutch_East_India_Company": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Islamic_calendar": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Javanese_calendar": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Pawukon_calendar": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Shahbandar": "2026-12-10",
+        "https://factsanddetails.com/indonesia/History_and_Religion/sub6_1a/entry-3940.html": "2026-12-10",
+        "https://scholarspace.manoa.hawaii.edu/server/api/core/bitstreams/1accf800-195a-41f6-a9c3-b07199a65926/content": "2026-12-10",
+        "https://vanipy.com/bendang/notes/fate-time-and-eras/#m-fate-and-cards-review": "2026-12-10",
+        "https://whc.unesco.org/en/list/1194/": "2026-12-10",
+        "https://www.asiasocietymuseum.org/buddhist_trade/seasia_shrivijayan.html": "2026-12-10",
+        "https://www.sil.si.edu/DigitalCollections/anthropology/ternate/introduction.pdf": "2026-12-10"
+      }
+    },
+    "site/notes/first-view-review/index.html": {
+      "sha": "86ff263374bc95741d0cb60a99cb5c79add52fc5258fad062c851310b820c9c5",
+      "links": {}
+    },
+    "site/notes/first-view-srivijaya/index.html": {
+      "sha": "fae064f13e567dec41cd052e94788c5707bc824216de0a066435c1bbc24ae2a5",
+      "links": {
+        "https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Srivijaya": "2026-12-10"
+      }
+    },
+    "site/notes/game-design/index.html": {
+      "sha": "80378898c97124b80af11603f03c427c47458c4bf4d0b93ce9b47d1727eed31b",
+      "links": {
+        "https://github.com/irvan-putra/bendang/blob/main/site/index.html": "2026-12-10",
+        "https://lostgarden.com/2012/04/30/loops-and-arcs/": "2026-12-10",
+        "https://ptgmedia.pearsoncmg.com/images/9780321820273/samplepages/0321820274.pdf": "2026-12-10",
+        "https://users.cs.northwestern.edu/~hunicke/pubs/MDA.pdf": "2026-12-10",
+        "https://vanipy.com/bendang/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/map-views-interface/#m-data-sources": "2026-12-10",
+        "https://vanipy.com/kaji/mario-1-1/": "2026-12-10",
+        "https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions": "2026-12-10",
+        "https://www.gamedeveloper.com/design/the-history-of-civilization": "2026-12-10",
+        "https://www.historicalgames.net/gameplay-loops-and-other-politics-musings-on-civilization-ideology-and-game-development/": "2026-12-10"
+      }
+    },
+    "site/notes/golden-border-money/index.html": {
+      "sha": "57e90293290f537b90ab4df81076c9937c833688459e3518b20e049fc9744b9c",
+      "links": {}
+    },
+    "site/notes/how-the-game-plays/index.html": {
+      "sha": "dbee56ac5b3dcb1ddf51ed2bf7740244ee2ebdb4d61c288e1411535355e888e6",
+      "links": {
+        "http://web.archive.org/web/20240906231039/https://e-journal.uniflor.ac.id/index.php/JPE/article/download/132/100": "2026-12-10",
+        "http://web.archive.org/web/20260713215541/http://papermoney-indonesia.com/?p=302": "2026-12-10",
+        "http://web.archive.org/web/20261210150940/https://journal.unigha.ac.id/index.php/EE/article/view/3121": "2026-12-10",
+        "http://web.archive.org/web/20261210152817/https://www.djkn.kemenkeu.go.id/kanwil-kaltim/baca-artikel/18913/Di-Balik-Lahirnya-ORI-Jejak-Kementerian-Keuangan-Membangun-Kedaulatan-Republik.html": "2026-12-10",
+        "https://civilizationsincontact.org/1_themes/mingvoy/5thvoy.html": "2026-12-10",
+        "https://civilizationsincontact.org/1_themes/mingvoy/sevenvoy.html": "2026-12-10",
+        "https://content.csbs.utah.edu/~mli/Economies%205430-6430/Gordon-How%20Big%20Was%20Indonesia%27s%20Real%20Colonial%20Surplus.pdf": "2026-12-10",
+        "https://en.m.wikipedia.org/wiki/Yijing_(monk)": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Battle_of_Surabaya": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Budi_Utomo": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Communist_Party_of_Indonesia": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Dutch%E2%80%93Indonesian_Round_Table_Conference": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Dutch_East_India_Company": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Ethical_Policy": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Indische_Party": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Japanese_occupation_of_the_Dutch_East_Indies": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Linggadjati_Agreement": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Majapahit": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Medang_Kingdom": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Operation_Kraai": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Operation_Product": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Renville_Agreement": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Roem%E2%80%93Van_Roijen_Agreement": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Samudera_Pasai_Sultanate": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Srivijaya": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Sultanate_of_Gowa": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Sultanate_of_Ternate": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Warmadewa_dynasty": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Youth_Pledge": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Pattimura": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Perang_Jawa_(1825%E2%80%931830)": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Perang_Padri": "2026-12-10",
+        "https://kasetsartjournal.ku.ac.th/downloadFile.aspx?param=bWVkaWFJRD05MTE4": "2026-12-10",
+        "https://osakawire.com/en/atlas/indian_ocean_monsoon_trade_700/": "2026-12-10",
+        "https://pure.uva.nl/ws/files/2740171/179000_02_Part_II.pdf": "2026-12-10",
+        "https://repository.ummat.ac.id/6890/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/economy-resources/#m-units-anchor": "2026-12-10",
+        "https://whc.unesco.org/en/list/1194": "2026-12-10",
+        "https://www.bi.go.id/id/layanan/museum-bi/uang-pemerintahan-dan-bank-indonesia.aspx": "2026-12-10",
+        "https://www.cambridge.org/core/journals/journal-of-the-royal-asiatic-society/article/abs/maritime-routes-between-china-and-the-indian-ocean-during-the-second-to-ninth-centuries-ce/6B910958FAD988CAC56C376EEABC0C3F": "2026-12-10",
+        "https://www.detik.com/jabar/berita/d-8727174/mengenal-9-organisasi-pemuda-di-balik-sumpah-pemuda-1928": "2026-12-10",
+        "https://www.historia.id/article/tujuan-perjalanan-i-tsing-biksu-dari-tiongkok-dowkx": "2026-12-10",
+        "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/": "2026-12-10",
+        "https://www.persee.fr/doc/arch_0044-8613_1992_num_43_1_2804": "2026-12-10",
+        "https://www.persee.fr/doc/arch_0044-8613_2014_num_87_1_4455": "2026-12-10"
+      }
+    },
+    "site/notes/if-commercial/index.html": {
+      "sha": "655ff648be727f7c3c4aeb9c79a41815493e6943689ce6671ad266dee69aed44",
+      "links": {
+        "https://vanipy.com/bendang/notes/expeditions-voyages/#m-rail-road-layers": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-map-plan/#m-world-tile-yields": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-map-plan/#mods": "2026-12-10",
+        "https://www.hydrosheds.org/": "2026-12-10",
+        "https://www.openstreetmap.org/copyright": "2026-12-10"
+      }
+    },
+    "site/notes/index.html": {
+      "sha": "0e468bf7edbb90311e21818d21d850d2f00ecfd22111e9644c9fe5a831448730",
+      "links": {
+        "https://vanipy.com/kaji/test-honesty/": "2026-12-10"
+      }
+    },
+    "site/notes/map-views-interface/index.html": {
+      "sha": "ec299f9eca86cbe28f7fcced0ab4fb7a5e0dce52fea96d1baaef75b209f685cc",
+      "links": {
+        "http://web.archive.org/web/20210227181609/https://forums.civfanatics.com/threads/solution-the-globe-in-civ-v-a-really-spherical-map-with-only-hexagonal-tiles.356334/page-3": "2026-12-10",
+        "http://web.archive.org/web/20240613213527/https://gamedev.stackexchange.com/questions/6878/rts-on-a-3d-map-e-g-a-globe": "2026-12-10",
+        "https://conceptstudio3d.gumroad.com/l/concept-studio-osm": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Azimuthal_equidistant_projection": "2026-12-10",
+        "https://github.com/arscan/hexasphere.js": "2026-12-10",
+        "https://github.com/domlysz/blendergis": "2026-12-10",
+        "https://github.com/vvoovv/blosm": "2026-12-10",
+        "https://kidneybone.com/c2/wiki/HexGridSphere": "2026-12-10",
+        "https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/": "2026-12-10",
+        "https://nicolaschavez.com/projects/hex-map-render/": "2026-12-10",
+        "https://openfreemap.org/": "2026-12-10",
+        "https://richard.science/sci/2019_barnes_dgg_published.pdf": "2026-12-10",
+        "https://vanipy.com/bendang/notes/regency-province-data/#all-38-provinces-sources": "2026-12-10",
+        "https://vanipy.com/bendang/notes/rivals/#m-fog-of-war": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-map-plan/#m-globe-tiles": "2026-12-10",
+        "https://www.redblobgames.com/grids/hexagons/": "2026-12-10",
+        "https://www.redblobgames.com/x/1640-hexagon-tiling-of-sphere/": "2026-12-10",
+        "https://www.youtube.com/watch?v=Ewr0tHOBXWk": "2026-12-10"
+      }
+    },
+    "site/notes/one-archipelago/index.html": {
+      "sha": "c8fd38de10ba1068e12288de76ea565b806442c3c372adf576d8cfba247cb650",
+      "links": {}
+    },
+    "site/notes/randomness-review/index.html": {
+      "sha": "347d8e76c66b497ce890c46f406437cc340b8ffd8924ac1e3e319777b890ecdc",
+      "links": {}
+    },
+    "site/notes/rebalance-proposal/index.html": {
+      "sha": "7524288e619923d58ea416cb13119df93525f8631a80cd7ce164f8c78d905bd4",
+      "links": {}
+    },
+    "site/notes/regency-province-data/index.html": {
+      "sha": "bb42af4e56e03962a0022d5c6896791edb5f0626b2443c8e48cf57c12c4cc6ce",
+      "links": {
+        "https://en.wikipedia.org/wiki/List_of_Indonesian_provinces_by_GDP": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Provinces_of_Indonesia": "2026-12-10",
+        "https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi": "2026-12-10",
+        "https://vanipy.com/bendang/morph-test.html": "2026-12-10",
+        "https://vanipy.com/bendang/notes/regency-province-data/#m-data-review": "2026-12-10",
+        "https://www.geoboundaries.org/": "2026-12-10",
+        "https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/": "2026-12-10"
+      }
+    },
+    "site/notes/revolution-record/index.html": {
+      "sha": "bdd72066bdf4ed276d8b0d122d38a3bf72f32cf02d51d1c302fadcebc79b6cd4",
+      "links": {
+        "http://web.archive.org/web/20260116040410/https://repositori.kemendikdasmen.go.id/27536/": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Battle_of_Margarana": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Dutch_New_Guinea": "2026-12-10",
+        "https://en.wikipedia.org/wiki/South_Sulawesi_campaign_of_1946%E2%80%931947": "2026-12-10",
+        "https://etd.repository.ugm.ac.id/penelitian/detail/70804": "2026-12-10",
+        "https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya": "2026-12-10",
+        "https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949": "2026-12-10",
+        "https://tirto.id/sejarah-pertempuran-5-hari-palembang-awal-kronologi-akhir-perang-giLm": "2026-12-10",
+        "https://www.cambridge.org/core/journals/journal-of-southeast-asian-studies/article/abs/why-did-kartosuwiryo-start-shooting-an-account-of-dutchrepublicanislamic-forces-interaction-in-west-java-194549/BFFFDA99B2D2E1C3C361A173AF06A9D4": "2026-12-10"
+      }
+    },
+    "site/notes/rivals/index.html": {
+      "sha": "6c8e59cac602b16b9d5fcbeeede6caa7e8788f63541e24a9321997d979667abc",
+      "links": {
+        "https://en.wikipedia.org/wiki/Banten_invasions_of_Pajajaran": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Battle_of_Duyon_River": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Maulana_Yusuf": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Siege_of_Batavia": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Penyerbuan_ke_Batavia": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-10",
+        "https://www.cambridge.org/core/books/abs/helds-history-of-sumbawa/islam-and-makassar/C23AF0492FD24410064EF011DD06760A": "2026-12-10"
+      }
+    },
+    "site/notes/rules-graph/index.html": {
+      "sha": "d1b235d31b186d155380ee789f4ba3f80d86e627438f67107324ff5fc459fa65",
+      "links": {}
+    },
+    "site/notes/settling-outside/index.html": {
+      "sha": "5c76935f4d1bc10b585f2b0d6fe4f095ab5efaa724641684b8cc7356fca4de0b",
+      "links": {}
+    },
+    "site/notes/simulations/index.html": {
+      "sha": "09c9c010333371715f0869bf7165f97019ad01daf09e112659e25ef96bf50995",
+      "links": {
+        "https://vanipy.com/bendang/walkthrough/": "2026-12-10"
+      }
+    },
+    "site/notes/six-open-items/index.html": {
+      "sha": "4a09208bffacc1649c9e887b2fcdb74908500398015625e3c4dba1e90bf4d169",
+      "links": {}
+    },
+    "site/notes/test-pages/index.html": {
+      "sha": "496eea453884e91d77c3ea8a07b0d42a0032f843a4d2377ee49182e30dfdcd45",
+      "links": {
+        "https://github.com/irvan-putra/bendang/actions": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/budget_check.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/card_audit.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/core_sim.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/golden_gate_check.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/parity_check.py": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/sweep.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/unit_tests.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/world_move_check.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/world_tiles_check.js": "2026-12-10",
+        "https://vanipy.com/bendang/?selftest": "2026-12-10",
+        "https://vanipy.com/bendang/antarctic-test/": "2026-12-10",
+        "https://vanipy.com/bendang/bench/": "2026-12-10",
+        "https://vanipy.com/bendang/globe-lab.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-lab.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-tiles-2.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-tiles-3.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-tiles.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-2.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-3.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-4.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-5.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles.html": "2026-12-10",
+        "https://vanipy.com/bendang/morph-test.html": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-map-plan/": "2026-12-10",
+        "https://vanipy.com/bendang/phone-checks.html": "2026-12-10",
+        "https://vanipy.com/bendang/sea-crossings-test.html": "2026-12-10",
+        "https://vanipy.com/bendang/world-tiles-test.html": "2026-12-10"
+      }
+    },
+    "site/notes/usaciv/index.html": {
+      "sha": "e068acd9bebf77625f6446351b88ef3ed1b12eeb9d0938ea79a8c9990c7c0cbd",
+      "links": {
+        "http://web.archive.org/web/20261207214926/https://thenewstack.io/karpathy-claude-code-map/": "2026-12-10",
+        "https://github.com/irvan-putra/bendang": "2026-12-10",
+        "https://karpathy.ai/usaciv/": "2026-12-10",
+        "https://news.ycombinator.com/item?id=50659042": "2026-12-10",
+        "https://vanipy.com/bendang/": "2026-12-10",
+        "https://vanipy.com/kaji/e2e/": "2026-12-10",
+        "https://vanipy.com/kaji/mobile-agent-testers/": "2026-12-10",
+        "https://x.com/karpathy/status/2125779541952246039": "2026-12-10"
+      }
+    },
+    "site/notes/war-shape-review/index.html": {
+      "sha": "c448d9cbacb318dfc9c442e442b17045565595fd90427d884adbf26b01daa940",
+      "links": {}
+    },
+    "site/notes/wonder-landmarks/index.html": {
+      "sha": "88543911dfe77901594b4fe7ad1347b594a6a4198285daa67709eeaaf9c3dd85",
+      "links": {
+        "http://web.archive.org/web/20241222102334/https://kebudayaan.kemdikbud.go.id/dpk/kompleks-makam-kuno-leubok-tuwe-makam-syuhada-awal-samudra-pasai/": "2026-12-10",
+        "http://web.archive.org/web/20250804160417/https://diparda.gianyarkab.go.id/destinasi/tirta-empul-temple": "2026-12-10",
+        "http://web.archive.org/web/20261210153315/https://www.researchgate.net/publication/233699953_Tombstones_Texts_and_Typologies_Seeing_Sources_for_the_Early_History_of_Islam_in_Southeast_Asia": "2026-12-10",
+        "https://acehtourism.travel/blog/history-tsunami-site/baiturrahman-grand-mosque-aceh-historical-tourism/": "2026-12-10",
+        "https://archaeology.org/issues/november-december-2022/off-the-grid/otg-malaysia-bujang-valley/": "2026-12-10",
+        "https://asia-archive.si.edu/collections-area/southeast-asian/sacred-sites-in-southeast-asia-goa-gajah/": "2026-12-10",
+        "https://budaya.jogjaprov.go.id/artikel/detail/362-kotagede": "2026-12-10",
+        "https://ejournal.brin.go.id/amerta/article/download/8670/10202": "2026-12-10",
+        "https://en.republika.co.id/berita/lzjgpa/welcome-to-concrete-sultanate": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Batutulis_inscription": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Demak_Great_Mosque": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Fort_Kastela": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Fort_Oranje_(Ternate)": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Goa_Gajah": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Kotagede": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Muara_Takus": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Muaro_Jambi_Temple_Compounds": "2026-12-10",
+        "https://en.wikipedia.org/wiki/Trowulan": "2026-12-10",
+        "https://id.wikipedia.org/wiki/Candi_Singasari": "2026-12-10",
+        "https://journal.untar.ac.id/index.php/ijassh/article/view/34280": "2026-12-10",
+        "https://pasiar.ternatekota.go.id/budaya/benteng-tolukko-1769495563738": "2026-12-10",
+        "https://seaarts.sac.or.th/artwork/85?lang=en": "2026-12-10",
+        "https://sultanateinstitute.com/tombstone/4147/batu-nisan-al-malik-ash-shalih-sultan-pertama-samudra-pasai/": "2026-12-10",
+        "https://thesiamsociety.org/knowledge-hub/research/544?lang=en": "2026-12-10",
+        "https://visitjawatengah.jatengprov.go.id/en/destinations/demak-great-mosque": "2026-12-10",
+        "https://whc.unesco.org/en/list/592": "2026-12-10",
+        "https://whc.unesco.org/en/list/642": "2026-12-10",
+        "https://whc.unesco.org/en/tentativelists/5464/": "2026-12-10",
+        "https://whc.unesco.org/en/tentativelists/5466/": "2026-12-10",
+        "https://whc.unesco.org/en/tentativelists/6827/": "2026-12-10",
+        "https://www.antaranews.com/berita/4452281/mengenal-candi-singosari-salah-satu-ikon-wisata-sejarah-di-malang": "2026-12-10",
+        "https://www.atlasofmutualheritage.nl/page/7064/oranje-fort-ternate": "2026-12-10",
+        "https://www.balitourismboard.org/goa-gajah.html": "2026-12-10",
+        "https://www.eastjava.com/tourism/malang/singosari-temple.html": "2026-12-10",
+        "https://www.iias.asia/sites/iias/files/nwl_article/2019-05/IIAS_NL53_1213.pdf": "2026-12-10",
+        "https://www.kemenparekraf-wisatabogor.org/berita/04/Prabu-Siliwangi-Dinobatkan-di-Sini,-Tapi-Berapa-Banyak-Warga-Bogor-yang-Tahu.html": "2026-12-10",
+        "https://www.kompas.id/artikel/en-belum-ke-aceh-kalau-belum-ke-jantung-hati-ureueng-aceh-masjid-raya-baiturrahman": "2026-12-10",
+        "https://www.nationalgeographic.com/travel/article/paid-content-demystifying-muarajambi": "2026-12-10",
+        "https://www.tourism.gov.my/media/view/the-ancient-kingdom-of-bujang-valley-1": "2026-12-10"
+      }
+    },
+    "site/notes/world-map-plan/index.html": {
+      "sha": "fc7b1406db6aac6c32ac7c6a34ef498bb9367def8498b1d8821e9c228805aa3a",
+      "links": {
+        "http://web.archive.org/web/20261014181631/https://pub.norden.org/temanord2026-538/in-focus---greenland.html": "2026-12-10",
+        "http://web.archive.org/web/20261021211130/https://trap.gl/en/samfund-og-erhverv/erhverv-og-arbejdsmarked/": "2026-12-10",
+        "http://web.archive.org/web/20261120185401/https://stat.gl/publ/EN/GF/2026/pdf/Greenland%20in%20Figures%202026.pdf": "2026-12-10",
+        "http://web.archive.org/web/20261210150800/https://www.google.com/maps?q=82.9624,-31.5789&t=k": "2026-12-10",
+        "https://data.noaa.gov/metaview/page?header=none&view=getDataView&xml=NOAA%2FNESDIS%2FNGDC%2FMGG%2FDEM%2Fiso%2Fxml%2Fetopo_2022.xml": "2026-12-10",
+        "https://documents.ats.aq/keydocs/vol_1/vol1_4_at_protocol_on_ep_e.pdf": "2026-12-10",
+        "https://doi.org/10.25921/fd45-gt74": "2026-12-10",
+        "https://en.wikipedia.org/wiki/List_of_mines_in_Indonesia": "2026-12-10",
+        "https://en.wikipedia.org/wiki/List_of_rivers_of_Indonesia": "2026-12-10",
+        "https://en.wikipedia.org/wiki/List_of_rivers_of_Lesser_Sunda_Islands": "2026-12-10",
+        "https://en.wikipedia.org/wiki/List_of_rivers_of_Maluku_(province)": "2026-12-10",
+        "https://en.wikipedia.org/wiki/List_of_rivers_of_Sulawesi": "2026-12-10",
+        "https://fmc.ccamlr.org/en/fisheries/krill": "2026-12-10",
+        "https://fmc.ccamlr.org/en/fisheries/toothfish-fisheries": "2026-12-10",
+        "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/commit/43b87a9": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/commit/5dc3c87": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/commit/82051b8": "2026-12-10",
+        "https://hydrological.org/datasets/osm-waterways/": "2026-12-10",
+        "https://iaato.org/news-room/data-statistics": "2026-12-10",
+        "https://mrdata.usgs.gov/mrds/": "2026-12-10",
+        "https://opendatacommons.org/licenses/odbl/summary/": "2026-12-10",
+        "https://vanipy.com/bendang/bench/flat-1.5k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/flat-150k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/flat-15k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/flat-50k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/flat-5k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-1.5k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-150k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-15k-sharp.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-15k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-50k-sharp.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-50k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-5k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-lod-150k-sharp.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-lod-150k.html": "2026-12-10",
+        "https://vanipy.com/bendang/bench/stack-lod-50k.html": "2026-12-10",
+        "https://vanipy.com/bendang/details/#roadmap": "2026-12-10",
+        "https://vanipy.com/bendang/globe-lab.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-2.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-3.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-4.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-5.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles.html": "2026-12-10",
+        "https://vanipy.com/bendang/notes/expeditions-voyages/#m-rail-road-layers": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/if-commercial/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/map-views-interface/#m-3d-globe": "2026-12-10",
+        "https://vanipy.com/bendang/notes/test-pages/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-map-plan/": "2026-12-10",
+        "https://wiki.osmfoundation.org/wiki/Licence/Community_Guidelines": "2026-12-10",
+        "https://www.antarctica.gov.au/about-antarctica/law-and-treaty/the-madrid-protocol/": "2026-12-10",
+        "https://www.arcgis.com/home/item.html?id=b04b76b94059436e93757c301c10026c": "2026-12-10",
+        "https://www.fao.org/contact-us/terms/db-terms-of-use/en/": "2026-12-10",
+        "https://www.hydrosheds.org/products/hydrorivers": "2026-12-10",
+        "https://www.naturalearthdata.com/about/terms-of-use/": "2026-12-10",
+        "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/": "2026-12-10",
+        "https://www.openstreetmap.org/copyright": "2026-12-10",
+        "https://www.seaaroundus.org/citation-policy/": "2026-12-10",
+        "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits": "2026-12-10",
+        "https://www.wikidata.org/wiki/Wikidata:Licensing": "2026-12-10"
+      }
+    },
+    "site/notes/world-tile-shares/index.html": {
+      "sha": "97f8dee4c1a366ee08368e76984ee51b33caf9d8e11cd488dbdfa59ebb7f8122",
+      "links": {
+        "https://data.bas.ac.uk/items/4b179c31-9515-49f2-9859-542f4f0b0854/": "2026-12-10",
+        "https://data.bas.ac.uk/items/c9c6d671-ad19-4a78-96b2-7d47e9bac46a/": "2026-12-10",
+        "https://doi.org/10.5281/zenodo.7254221": "2026-12-10",
+        "https://www.naturalearthdata.com/about/terms-of-use/": "2026-12-10"
+      }
+    },
+    "site/phone-checks.html": {
+      "sha": "83b3973bfcaed4799f376c7bee9a607857211a97df5844aabb7ccb871fbba48b",
+      "links": {}
+    },
+    "site/realms.html": {
+      "sha": "30226a3f9505b65e242101c6f707b4a18bdf58619add3b1c881afda83d3104e9",
+      "links": {}
+    },
+    "site/sea-crossings-test.html": {
+      "sha": "55e71bfb3c4bcb7c60416ef8ed9d05bf737d912c612ba6ac5acd5b1971bd8fbb",
+      "links": {}
+    },
+    "site/status/index.html": {
+      "sha": "0cb2dd6ef3e5a0fb3cf71fcfa59e7e10457edffdda7e7d365c4d1f1a5a39bc70",
+      "links": {
+        "https://en.wikipedia.org/wiki/Sri_Baduga_Maharaja": "2026-12-10",
+        "https://github.com/irvan-putra/bendang": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/balance_sim.py": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/core_sim.js": "2026-12-10",
+        "https://github.com/irvan-putra/bendang/blob/main/tools/parity_check.py": "2026-12-10",
+        "https://vanipy.com/bendang/antarctic-test/": "2026-12-10",
+        "https://vanipy.com/bendang/bench/": "2026-12-10",
+        "https://vanipy.com/bendang/globe-lab.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-lab.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-tiles-2.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-tiles-3.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-tiles.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-2.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-3.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-4.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles-5.html": "2026-12-10",
+        "https://vanipy.com/bendang/horizon-world-tiles.html": "2026-12-10",
+        "https://vanipy.com/bendang/notes": "2026-12-10",
+        "https://vanipy.com/bendang/notes/balance-review/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/cards-realms-events/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/conquest-endings#m-resistance-cards": "2026-12-10",
+        "https://vanipy.com/bendang/notes/conquest-endings/#m-settlement-loss": "2026-12-10",
+        "https://vanipy.com/bendang/notes/design-audit/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/districts-wonders/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/economy-resources/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/economy-resources/#m-estimates-review": "2026-12-10",
+        "https://vanipy.com/bendang/notes/economy-resources/#m-units-anchor": "2026-12-10",
+        "https://vanipy.com/bendang/notes/entry-shapes-deep": "2026-12-10",
+        "https://vanipy.com/bendang/notes/entry-shapes-deep/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/expeditions-voyages/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/fate-time-and-eras/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/golden-border-money/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/how-the-game-plays/#m-code-tools": "2026-12-10",
+        "https://vanipy.com/bendang/notes/map-views-interface/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/map-views-interface/#m-3d-globe": "2026-12-10",
+        "https://vanipy.com/bendang/notes/map-views-interface/#map-colour": "2026-12-10",
+        "https://vanipy.com/bendang/notes/regency-province-data#m-data-review": "2026-12-10",
+        "https://vanipy.com/bendang/notes/regency-province-data/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/regency-province-data/#data-overlap": "2026-12-10",
+        "https://vanipy.com/bendang/notes/test-pages/": "2026-12-10",
+        "https://vanipy.com/bendang/notes/world-map-plan/#m-globe-tiles": "2026-12-10",
+        "https://vanipy.com/bendang/sea-crossings-test.html": "2026-12-10",
+        "https://vanipy.com/bendang/world-tiles-test.html": "2026-12-10"
+      }
+    },
+    "site/walkthrough/index.html": {
+      "sha": "2e047a6c5316b1d0b9de71267647288b2d0298b34acb9d7f93148a6ba5815d25",
+      "links": {
+        "https://vanipy.com/bendang/": "2026-12-10"
+      }
+    },
+    "site/world-tiles-test.html": {
+      "sha": "fbe386dc2bf92217636281e7ed2103d99680214b725ccdec07cd51aba11f219d",
+      "links": {}
+    }
+  }
+}
