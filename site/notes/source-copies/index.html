@@ -621,6 +621,17 @@
         vertical-align: top;
       }
       @media (max-width: 650px) {
+        td small {
+          word-break: break-all;
+        }
+        td,
+        td a {
+          word-break: normal;
+          overflow-wrap: anywhere;
+          min-width: 0;
+          max-width: 100%;
+          white-space: normal;
+        }
         td[data-l]::before {
           content: attr(data-l) ": ";
           font-weight: 600;
