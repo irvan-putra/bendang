@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     steps:
@@ -39,6 +40,25 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # Same guard as the pull request preview workflow: deploy-pages looks the artifact up once
+      # and gives up when the API has not caught up with the upload yet, which failed a deploy
+      # here on 10 December 2026 with "No artifacts named github-pages were found".
+      - name: Wait for the Pages artifact to be readable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            if [ "$count" -gt 0 ]; then
+              echo "The github-pages artifact is readable, ${attempt} check(s)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The github-pages artifact never became readable." >&2
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
