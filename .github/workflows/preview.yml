@@ -57,6 +57,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
+          : > "$RUNNER_TEMP/published-prs.txt"
           rsync -a site/ _site/
           git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pr/*'
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
@@ -75,6 +76,7 @@ jobs:
               mkdir -p "_site/pr-preview/pr-${number}"
               rsync -a "worktree-${number}/site/" "_site/pr-preview/pr-${number}/"
               echo "pr-${number}: laid over the site from ${head_ref}"
+              echo "$number" >> "$RUNNER_TEMP/published-prs.txt"
             else
               echo "pr-${number}: no site/ on ${head_ref}, skipped"
             fi
@@ -121,50 +123,77 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
-      - name: Point the pull request at its preview
-        if: success() && github.event_name == 'pull_request' && github.event.action != 'closed'
+      - name: Point every published pull request at its preview
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
           PAGE_URL: ${{ steps.deploy-retry.outputs.page_url || steps.deploy-first.outputs.page_url }}
         run: |
           set -euo pipefail
           marker='<!-- bendang-pr-preview -->'
-          root="${PAGE_URL}pr-preview/pr-${PR}/"
+          root="${PAGE_URL}pr-preview/"
           root="${root/http:\/\//https:\/\/}"
-          changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/${PR}/files?per_page=100" \
-            --jq '.[].filename' | grep -E '\.html$' | head -n 5 || true)
-          {
-            printf '%s\n\n' "$marker"
-            printf 'Preview of this pull request: %s\n' "$root"
-            if [ -n "$changed" ]; then
-              printf '\nChanged pages:\n'
-              while read -r page; do
-                printf -- '- %s%s\n' "$root" "${page#site/}"
-              done <<< "$changed"
+          while read -r pr; do
+            if [ -z "$pr" ]; then
+              continue
             fi
-            printf '\nRebuilt on every push to the branch, removed when the pull request closes.\n'
-          } > "$RUNNER_TEMP/preview-comment.md"
-          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/${PR}/comments?per_page=100" \
-            --jq ".[] | select(.body | startswith(\"${marker}\")) | .id" | head -n 1)
-          if [ -n "$existing" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/${existing}" \
-              -F body=@"$RUNNER_TEMP/preview-comment.md" > /dev/null
-          else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/${PR}/comments" \
-              -F body=@"$RUNNER_TEMP/preview-comment.md" > /dev/null
-          fi
-      - name: Say so when the preview did not update
-        if: failure() && github.event_name == 'pull_request'
+            changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/${pr}/files?per_page=100" \
+              --jq '.[].filename' | grep -E '\.html$' | head -n 5 || true)
+            {
+              printf '%s\n\n' "$marker"
+              printf 'Preview of this pull request: %spr-%s/\n' "$root" "$pr"
+              if [ -n "$changed" ]; then
+                printf '\nChanged pages:\n'
+                while read -r page; do
+                  printf -- '- %spr-%s/%s\n' "$root" "$pr" "${page#site/}"
+                done <<< "$changed"
+              fi
+              printf '\nRebuilt on every push to the branch, removed when the pull request closes.\n'
+            } > "$RUNNER_TEMP/preview-comment.md"
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/${pr}/comments?per_page=100" \
+              --jq ".[] | select(.body | startswith(\"${marker}\")) | .id" | head -n 1)
+            if [ -n "$existing" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/${existing}" \
+                -F body=@"$RUNNER_TEMP/preview-comment.md" > /dev/null
+            else
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/${pr}/comments" \
+                -F body=@"$RUNNER_TEMP/preview-comment.md" > /dev/null
+            fi
+            echo "pr-${pr}: preview comment current"
+          done < "$RUNNER_TEMP/published-prs.txt"
+      - name: Drop the preview link when the pull request closes
+        if: success() && github.event_name == 'pull_request' && github.event.action == 'closed'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           marker='<!-- bendang-pr-preview -->'
-          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/${PR}/comments?per_page=100" \
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/${PR}/comments?per_page=100" \
             --jq ".[] | select(.body | startswith(\"${marker}\")) | .id" | head -n 1)
-          if [ -n "$existing" ]; then
+          if [ -z "$id" ]; then
+            echo "pr-${PR}: no preview comment to drop"
+            exit 0
+          fi
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/comments/${id}" > /dev/null
+          echo "pr-${PR}: preview comment dropped"
+      - name: Say so when the preview did not update
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          marker='<!-- bendang-pr-preview -->'
+          if [ ! -s "$RUNNER_TEMP/published-prs.txt" ]; then
+            echo "Nothing was published in this run, so there is no comment to correct."
+            exit 0
+          fi
+          while read -r pr; do
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/${pr}/comments?per_page=100" \
+              --jq ".[] | select(.body | startswith(\"${marker}\")) | .id" | head -n 1)
+            if [ -z "$existing" ]; then
+              continue
+            fi
             {
               printf '%s\n\n' "$marker"
               printf 'The preview did not update on the last push: the deploy failed.\n'
@@ -173,4 +202,5 @@ jobs:
             } > "$RUNNER_TEMP/stale-comment.md"
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/${existing}" \
               -F body=@"$RUNNER_TEMP/stale-comment.md" > /dev/null
-          fi
+            echo "pr-${pr}: comment now says the preview is out of date"
+          done < "$RUNNER_TEMP/published-prs.txt"
