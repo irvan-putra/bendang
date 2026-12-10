@@ -5,30 +5,50 @@
 // jsdom has no canvas, so a fake 2D context stands in: every drawing call is counted and does
 // nothing, and every value reads back as a number or another fake. The count is what tells a page
 // that still draws from a page whose script has quietly stopped drawing anything.
+// Two ways in:
+//   manual  the page names its scripts, so each one is run here in order with its real file name.
+//   write   the page is a thin wrapper: it fetches site/index.html and writes the whole page, so
+//           jsdom has to run it the way a browser does and follow the scripts it writes.
 //   node tools/page_smoke_check.js            every page below, exit 1 when one fails
 //   node tools/page_smoke_check.js --list     print the pages and stop
 const fs = require("fs"),
   path = require("path"),
-  vm = require("vm");
-const { JSDOM } = require("jsdom");
+  vm = require("vm"),
+  { pathToFileURL } = require("url");
+const { JSDOM, VirtualConsole } = require("jsdom");
 
 const SITE = path.join(__dirname, "..", "site");
 const PAGES = [
-  "horizon-tiles.html",
-  "horizon-tiles-2.html",
-  "horizon-tiles-3.html",
-  "horizon-world-tiles.html",
-  "horizon-world-tiles-2.html",
-  "horizon-world-tiles-3.html",
-  "horizon-world-tiles-4.html",
-  "horizon-world-tiles-5.html",
-  "realms.html",
-  "bench/flat-1.5k.html",
-  "bench/stack-1.5k.html",
+  { page: "horizon-tiles.html" },
+  { page: "horizon-tiles-2.html" },
+  { page: "horizon-tiles-3.html" },
+  { page: "horizon-world-tiles.html" },
+  { page: "horizon-world-tiles-2.html" },
+  { page: "horizon-world-tiles-3.html" },
+  { page: "horizon-world-tiles-4.html" },
+  { page: "horizon-world-tiles-5.html" },
+  { page: "realms.html" },
+  { page: "bench/flat-1.5k.html" },
+  { page: "bench/stack-1.5k.html" },
+  { page: "morph-test.html", mode: "write" },
+  { page: "debug/t.html", mode: "write" },
+  { page: "debug/t2.html", mode: "write" },
+  { page: "debug/tn.html", mode: "write" },
+  { page: "debug/tn2.html", mode: "write" },
+  { page: "debug/tn3.html", mode: "write" },
+  { page: "debug/tn4.html", mode: "write" },
+  { page: "debug/tn_a.html", mode: "write" },
+  { page: "debug/tn_b.html", mode: "write" },
+  { page: "debug/tn_hi.html", mode: "write" },
+  { page: "debug/tn_lo.html", mode: "write" },
+  { page: "debug/tn7.html", mode: "write" },
+  { page: "debug/tn8.html", mode: "write" },
+  { page: "debug/tn9.html", mode: "write" },
 ];
 
 if (process.argv.includes("--list")) {
-  for (const p of PAGES) console.log(p);
+  for (const p of PAGES)
+    console.log(p.page + (p.mode ? " (" + p.mode + ")" : ""));
   process.exit(0);
 }
 
@@ -44,6 +64,11 @@ const INK = new Set([
   "strokeText",
   "putImageData",
 ]);
+
+// How long a page gets to draw. The world tile pages build tens of thousands of polygons; a
+// wrapper page has to fetch the game page and load its scripts before it draws at all.
+const WAIT = +process.env.BENDANG_PAGE_WAIT || 2000;
+const WAIT_WRITE = +process.env.BENDANG_PAGE_WAIT_WRITE || 4000;
 
 const grad = () => ({ addColorStop() {} });
 const fake2d = (canvas, ink) =>
@@ -78,43 +103,15 @@ const fake2d = (canvas, ink) =>
   );
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// How long a page gets to draw. The world tile pages build tens of thousands of polygons, so
-// they need longer than one frame.
-const WAIT = +process.env.BENDANG_PAGE_WAIT || 2000;
 
-async function load(page) {
-  const file = path.join(SITE, page);
-  const html = fs.readFileSync(file, "utf8");
-  // Scripts run in the order the page names them, inline ones included: a bench page sets its
-  // config in an inline script that the file after it reads. A page names its scripts relative
-  // to itself, so "../data-hexes.js" from site/debug/ is site/data-hexes.js.
-  const scripts = [
-    ...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g),
-  ].map((m) => {
-    const src = /\ssrc="([^"]+)"/.exec(m[1]);
-    return src
-      ? {
-          file: path.posix.normalize(
-            path.posix.join(path.posix.dirname(page), src[1]),
-          ),
-        }
-      : { inline: m[2] };
-  });
-  const errors = [];
-  const ink = { n: 0 };
-  const dom = new JSDOM(html, {
-    url: "https://vanipy.com/bendang/" + page,
-    runScripts: "outside-only",
-    pretendToBeVisual: true,
-  });
-  const win = dom.window;
+// jsdom has no matchMedia and no fetch. A page asks matchMedia for its width and fetches a page
+// or a data file beside it; the stub answers from the file on disk, so the code that reads the
+// answer runs.
+function stubs(win, page, ink, errors) {
   win.HTMLCanvasElement.prototype.getContext = function () {
     return fake2d(this, ink);
   };
   win.HTMLCanvasElement.prototype.toDataURL = () => "data:,";
-  // jsdom has no matchMedia and no fetch. A page asks matchMedia for its width and fetches a
-  // page or a data file beside it; the stub answers from the file on disk, so the code that
-  // reads the answer runs.
   win.matchMedia = (q) => ({
     media: q,
     matches: false,
@@ -141,12 +138,36 @@ async function load(page) {
   win.addEventListener("error", (e) =>
     errors.push((e.message || "error") + " @" + (e.filename || "")),
   );
-  // A promise a page does not catch is a page that stopped working just as quietly.
   win.addEventListener("unhandledrejection", (e) =>
     errors.push(
       "unhandled rejection: " + ((e.reason && e.reason.message) || e.reason),
     ),
   );
+}
+
+// The page names its scripts: run each one in order, inline ones included, with its real file
+// name so the coverage report lands on the file.
+async function manual(page, file, ink, errors) {
+  const html = fs.readFileSync(file, "utf8");
+  const scripts = [
+    ...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g),
+  ].map((m) => {
+    const src = /\ssrc="([^"]+)"/.exec(m[1]);
+    return src
+      ? {
+          file: path.posix.normalize(
+            path.posix.join(path.posix.dirname(page), src[1]),
+          ),
+        }
+      : { inline: m[2] };
+  });
+  const dom = new JSDOM(html, {
+    url: "https://vanipy.com/bendang/" + page,
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+  });
+  const win = dom.window;
+  stubs(win, page, ink, errors);
   const ctx = dom.getInternalVMContext();
   for (const s of scripts) {
     const p = s.file
@@ -165,46 +186,69 @@ async function load(page) {
     }
   }
   win.dispatchEvent(new win.Event("load"));
-  // A few animation frames, so a page that draws on a frame runs its drawing code.
   await sleep(WAIT);
   win.close();
-  return { page, scripts: scripts.length, errors, draws: ink.n };
+  return scripts.length;
+}
+
+// A thin wrapper fetches the game page and writes it, so the scripts it writes have to load and
+// run the way a browser runs them.
+async function write(page, file, ink, errors) {
+  // A script that throws inside the written page is reported here, not as a window error event.
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => {
+    // jsdom says "Not implemented" for a browser feature it does not have. That is jsdom
+    // missing something, not the page failing, so it is not counted against the page.
+    const m = String(e.message);
+    if (!m.includes("Not implemented"))
+      errors.push("jsdom: " + m.slice(0, 300));
+  });
+  const dom = new JSDOM(fs.readFileSync(file, "utf8"), {
+    virtualConsole: vc,
+    url: pathToFileURL(file).href,
+    runScripts: "dangerously",
+    resources: "usable",
+    pretendToBeVisual: true,
+    beforeParse(win) {
+      stubs(win, page, ink, errors);
+    },
+  });
+  await sleep(WAIT_WRITE);
+  dom.window.close();
+  return 1;
 }
 
 (async () => {
   let bad = 0;
-  for (const page of PAGES) {
-    let r;
+  for (const { page, mode } of PAGES) {
+    const file = path.join(SITE, page);
+    const ink = { n: 0 };
+    const errors = [];
+    let scripts = 0;
     try {
-      r = await load(page);
+      scripts =
+        mode === "write"
+          ? await write(page, file, ink, errors)
+          : await manual(page, file, ink, errors);
     } catch (e) {
       bad++;
       console.log("[FAIL] " + page + ": " + e.message);
       continue;
     }
-    if (r.errors.length) {
+    if (errors.length) {
       bad++;
       console.log(
-        "[FAIL] " +
-          page +
-          ": " +
-          r.errors.slice(0, 3).join(" | ").slice(0, 500),
+        "[FAIL] " + page + ": " + errors.slice(0, 3).join(" | ").slice(0, 500),
       );
       continue;
     }
-    if (!r.draws) {
+    if (!ink.n) {
       bad++;
       console.log("[FAIL] " + page + ": ran without an error but drew nothing");
       continue;
     }
     console.log(
-      "ok   " +
-        page +
-        " (" +
-        r.scripts +
-        " scripts, " +
-        r.draws +
-        " draw calls)",
+      "ok   " + page + " (" + scripts + " scripts, " + ink.n + " draw calls)",
     );
   }
   console.log(
