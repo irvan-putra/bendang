@@ -44,7 +44,13 @@ const PAGES = [
   { page: "debug/tn7.html", mode: "write" },
   { page: "debug/tn8.html", mode: "write" },
   { page: "debug/tn9.html", mode: "write" },
+  { page: "debug/tn5.html", mode: "write" },
+  { page: "debug/tn6.html", mode: "write" },
 ];
+
+// One page by name, for working on it: node tools/page_smoke_check.js debug/tn5.html
+const ONLY =
+  process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "";
 
 if (process.argv.includes("--list")) {
   for (const p of PAGES)
@@ -220,7 +226,12 @@ async function write(page, file, ink, errors) {
 
 (async () => {
   let bad = 0;
-  for (const { page, mode } of PAGES) {
+  const run = ONLY ? PAGES.filter((p) => p.page === ONLY) : PAGES;
+  if (!run.length) {
+    console.log("no such page: " + ONLY);
+    process.exit(1);
+  }
+  for (const { page, mode } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
@@ -251,8 +262,6 @@ async function write(page, file, ink, errors) {
       "ok   " + page + " (" + scripts + " scripts, " + ink.n + " draw calls)",
     );
   }
-  console.log(
-    PAGES.length - bad + " of " + PAGES.length + " pages ran and drew.",
-  );
+  console.log(run.length - bad + " of " + run.length + " pages ran and drew.");
   process.exit(bad ? 1 : 0);
 })();
