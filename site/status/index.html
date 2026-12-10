@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.359</b> (11 Dec 2026). The check that saves the record of
+          verified links can fail on a conflict when two runs finish close
+          together: both rewrite the same file, and the second one lost the
+          rebase. It now keeps the record it just verified and tries the push
+          again, up to three times.
+        </li>
+        <li>
           <b>v1.3.358</b> (11 Dec 2026). cmp is back, and working. It used to
           time a frame by loading a page's script into itself, which no current
           page allows; it now fetches the page it measures and writes it in the
