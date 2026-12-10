@@ -2771,7 +2771,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.277";
+const VERSION = "v1.3.278";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3122,6 +3122,12 @@ const ICON = {
     'stroke-linejoin="round" style="vertical-align:-2px;width:13px;' +
     'height:13px;display:inline-block"><path d="M2.5 13.5h11M4 ' +
     '13.5V8l4-3 4 3v5.5"/><path d="M7 13.5v-3h2v3"/></svg>',
+  pressure:
+    '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
+    'stroke-linejoin="round" style="vertical-align:-2px;width:13px;' +
+    'height:13px;display:inline-block"><path d="M8 1.8v8"/>' +
+    '<path d="M4.6 6.4 8 9.8l3.4-3.4"/><path d="M2.8 14h10.4"/></svg>',
   money:
     '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" ' +
     'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
@@ -3181,6 +3187,7 @@ function fillLegend() {
     ["prod", "production"],
     ["money", "treasury"],
     ["alt", "alternative timeline"],
+    ["pressure", "pressure (colonial pressure, then the war's toll)"],
   ];
   el.innerHTML =
     it
@@ -3528,7 +3535,13 @@ function gameBar() {
     ic("str", "Strength", Math.round(G.str)) +
     sep +
     ic("tech", "Tech", Math.round(G.tech)) +
-    (unrest ? sep + ic("unrest", "Unrest", unrest) : "");
+    (unrest ? sep + ic("unrest", "Unrest", unrest) : "") +
+    sep +
+    ic(
+      "pressure",
+      G.era === "war" ? "War toll" : "Colonial pressure",
+      Math.round(G.pressure),
+    );
   fitStrip(l2 + sep + l1, l2);
   const eraNow = eraIdx(rname, gameYear(G.turn));
   headLine =
