@@ -3,12 +3,12 @@
   "links": [
     {
       "phrase": "the settling rules are the far settlements below",
-      "item": 7,
+      "item": 6,
       "note": "world tiles are the base layer; the settling rules live in the far settlements item"
     },
     {
-      "phrase": "after the References rewrite at item 13",
-      "item": 13,
+      "phrase": "after the References rewrite at item 12",
+      "item": 12,
       "note": "the rules model waits for the References rewrite"
     }
   ],
