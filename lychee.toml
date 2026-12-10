@@ -54,4 +54,9 @@ exclude = [
   'pub\.norden\.org',
   'www\.google\.com/maps',
   'forums\.civfanatics\.com',
+  # kompas.com answers 403 Forbidden to the checker from GitHub's runners, on six article
+  # URLs (run 48585773833), while the same pages answer 200 from elsewhere: its bot
+  # protection refuses the checker, the links are not dead. The citations stay and are read
+  # by hand. Irvan, 10 December 2026.
+  'kompas\.com',
 ]
