@@ -20,7 +20,7 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 ## Roadmap
 
-Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated versions (2.x.x before 3.x.x), then undated ideas. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
+Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated versions (2.x.x before 3.x.x), then undated ideas. An item's marker carries every date the item has, so a booked review or a deadline goes in the marker and not only in the body. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
 
 - **1. Known gaps, from the [design audit](https://vanipy.com/kaji/bendang/design-audit/).**
   Gaps found by checking the design pages against the code at v1.3.286, not plans. Irvan asked for
@@ -173,9 +173,10 @@ Order: known gaps, then work in progress, then planned work in the order it has 
   - A feature map with a small driver CLI, grown from the scripted fixture-replay proofs, listing
     the game's features from the player's point of view so an agent can exercise the running game and capture screenshots as evidence.
 
-- **18. Idea, no date: a real tiled 3D sphere.** Irvan, 6 December, on where the world map goes
-  next: "I want C, but B is okay for now". The horizon world-tile labs are the prototype, and a 3D
-  terrain review is booked for 5 January 2027.
+- **18. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** Irvan, 6 December, on
+  where the world map goes next: "I want C, but B is okay for now". The horizon world-tile labs are
+  the prototype, and the review that decides the 3D look, this idea included, is booked for 5
+  January 2027.
 
 ## How it is built
 
