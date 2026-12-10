@@ -99,19 +99,19 @@
       "links": {}
     },
     "site/debug/sim.html": {
-      "sha": "6620e1f892334a1e82e69f1c612e27d88b5629e0fdb62138ca984fb278bb2a2a",
+      "sha": "707bff39bfa33056bb9cf88b06ceed7af14c89ecac84e8d43648e952f5273570",
       "links": {}
     },
     "site/debug/sim2.html": {
-      "sha": "abaaf30e1d0cc915774ab39f3311f023c7634972fede506b4d43b0bfab850279",
+      "sha": "36a4bf439a51b07723f273403e427c634d4ee9c11e94f1a09e7546573a4d1f3d",
       "links": {}
     },
     "site/debug/sim3.html": {
-      "sha": "ebdadb0eb95d8ec3012828b9bffd48b24768f8e37730190551ff4c2c4fb30fa5",
+      "sha": "5c125f1109ed41ce40b41c64c8b248ff0fd7a065e10b42a2d098185400ef68dc",
       "links": {}
     },
     "site/debug/sim4.html": {
-      "sha": "f1c94652cd766626d7d415404aa3bb082ed026f6d7d848f7d77c34e5c2614172",
+      "sha": "b7f16fd62151336712f55cbbaab86f988d0578b3ef7bac701d6b37a155cbc272",
       "links": {}
     },
     "site/debug/t.html": {
@@ -835,7 +835,7 @@
       "links": {}
     },
     "site/status/index.html": {
-      "sha": "8ee5c5f1a9c270c675e107356bf903d46d9d19c305aa1ada71e0db4de48c3bee",
+      "sha": "eb5c630dd48f5c67cddf2e739f68e69e4aa661c8f5c72485dfb9440987de894a",
       "links": {
         "https://en.wikipedia.org/wiki/Sri_Baduga_Maharaja": "2026-12-10",
         "https://github.com/irvan-putra/bendang": "2026-12-10",
