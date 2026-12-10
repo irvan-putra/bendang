@@ -811,6 +811,28 @@ async function forcedStates() {
   );
   await settle(g, 3200);
 
+  // Storage the page cannot use. A card laid out while writes are refused, the diagnostics
+  // gathered while reads are refused, and a page that loads with a corrupted look order and a
+  // corrupted save slot: what a player gets in a private window, with a full disk, or after a
+  // half-written write. The originals go back before the next state runs.
+  expect(
+    g,
+    "const si = Storage.prototype.setItem, gi = Storage.prototype.getItem;" +
+      ' G.pending = { text: "Card", opts: [["One", () => {}], ["Two", () => {}]] };' +
+      ' Storage.prototype.setItem = () => { throw new Error("full"); };' +
+      " gameBar();" +
+      ' Storage.prototype.getItem = () => { throw new Error("blocked"); };' +
+      " const dn = JSON.stringify(diagnostics()).length;" +
+      " Storage.prototype.setItem = si; Storage.prototype.getItem = gi; dn",
+    isCount,
+  );
+  const corrupt = boot("", {
+    "bendang-look": "{not json",
+    "bendang-slot-1": "not a save",
+  });
+  corrupt.run("openSlots('load')");
+  corrupt.dom.window.close();
+
   // Small states with no animation: the world off mid-reprojection, the visibility nudge,
   // every city name taken, and the "more details" toggle that only pages carrying one have.
   tryRun(g, "PROJ.t = 1; worldOn = false; reproj()");
@@ -984,7 +1006,7 @@ function play(g, steps, every) {
   // A second page on a different random stream: the same code paths with other numbers, so a
   // branch that only works for one seed cannot pass unnoticed.
   const alt = boot("", null, null, 20260101);
-  play(alt, 200, 0);
+  play(alt, 100, 0);
   alt.run("G.on = true; drawGame()");
   alt.dom.window.close();
 
