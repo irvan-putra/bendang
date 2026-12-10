@@ -35,6 +35,72 @@ function boot(search, store, extra) {
     },
   });
   const win = dom.window;
+  // A fake clock. The page's timers are queued here and only run when the harness flushes them,
+  // so a run does the same clicks in the same order every time instead of depending on how many
+  // callbacks happened to fire during a wall-clock wait. The page still calls the same timer
+  // functions; only the harness decides when they run, and nothing outside the harness changes.
+  let now = 0,
+    seq = 0;
+  const queue = [];
+  const add = (fn, ms, every, args) => {
+    const id = ++seq;
+    queue.push({
+      id,
+      at: now + Math.max(0, ms || 0),
+      every: every ? Math.max(1, ms || 1) : 0,
+      fn,
+      args: args || [],
+    });
+    return id;
+  };
+  const drop = (id) => {
+    const i = queue.findIndex((t) => t.id === id);
+    if (i >= 0) queue.splice(i, 1);
+  };
+  win.setTimeout = (fn, ms, ...args) => add(fn, ms, 0, args);
+  win.setInterval = (fn, ms, ...args) => add(fn, ms, 1, args);
+  win.clearTimeout = drop;
+  win.clearInterval = drop;
+  win.requestAnimationFrame = (fn) => add(() => fn(now), 16, 0, []);
+  win.cancelAnimationFrame = drop;
+  const RealDate = win.Date;
+  const FakeDate = function (...a) {
+    return a.length ? new RealDate(...a) : new RealDate(clock.now());
+  };
+  FakeDate.now = () => clock.now();
+  FakeDate.parse = RealDate.parse;
+  FakeDate.UTC = RealDate.UTC;
+  FakeDate.prototype = RealDate.prototype;
+  win.Date = FakeDate;
+  if (win.performance) win.performance.now = () => clock.now();
+  const clock = {
+    now: () => now,
+    advance(ms) {
+      const end = now + ms;
+      let ran = 0;
+      for (;;) {
+        let best = -1;
+        for (let i = 0; i < queue.length; i++)
+          if (
+            queue[i].at <= end &&
+            (best < 0 ||
+              queue[i].at < queue[best].at ||
+              (queue[i].at === queue[best].at && queue[i].id < queue[best].id))
+          )
+            best = i;
+        if (best < 0) break;
+        if (++ran > 20000)
+          throw new Error("clock: more than 20000 timers in " + ms + "ms");
+        const t = queue[best];
+        now = t.at;
+        if (t.every) t.at = now + t.every;
+        else queue.splice(best, 1);
+        t.fn.apply(null, t.args);
+      }
+      now = end;
+    },
+  };
+  win.__clock = clock;
   // jsdom lacks these browser APIs; the page only needs plausible answers.
   win.matchMedia = () => ({
     matches: false,
@@ -419,7 +485,7 @@ async function forcedStates() {
     'G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1900, veh: "horse", vehs: ["horse", "horse", "horse"], target: "Palembang" }];' +
       "G.arr = null; G.pending = null; G.t = 1900.001; drawGame()",
   );
-  await sleep(60);
+  await settle(g, 60);
   // The world map card: a tight cluster of places with long names, so the label search
   // runs out of free spots and falls back, and a wide route, so it clamps to the frame.
   const card = (from, dests, routes) =>
@@ -504,11 +570,11 @@ async function forcedStates() {
       " };" +
       " vw = 400; cx = 200; cy = 100; worldLabelsFit()",
   );
-  await sleep(80);
+  await settle(g, 80);
   tryRun(g, "cx = 60; cy = 40; vw = 300; worldLabelsFit()");
-  await sleep(80);
+  await settle(g, 80);
   tryRun(g, "cx = 340; cy = 170; vw = 200; worldLabelsFit()");
-  await sleep(80);
+  await settle(g, 80);
   // The budget target outside the three eras it knows, and a realm that has lost its late towns.
   tryRun(
     g,
@@ -649,7 +715,7 @@ async function forcedStates() {
       " Element.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 });" +
       " worldLabelsFit(); fitCities(); drawGame();",
   );
-  await sleep(80);
+  await settle(g, 80);
   tryRun(g, "Element.prototype.getBoundingClientRect = gb0");
 
   // A world card with no routes at all, a budget change with nothing to take from, a dotted
@@ -686,7 +752,7 @@ async function forcedStates() {
       ' ANIMS = [{ pts: [[100, 50], [110, 60], [120, 70]], vehs: ["horse", "horse"], cum: [0, 10], total: 10 }];' +
       " drawGame()",
   );
-  await sleep(30);
+  await settle(g, 30);
   tryRun(
     g,
     "G.units = [];" +
@@ -696,7 +762,7 @@ async function forcedStates() {
       " return rn;" +
       " };",
   );
-  await sleep(120);
+  await settle(g, 120);
   // Storage that refuses every write, so the save dialog has to report the failure.
   tryRun(
     g,
@@ -735,6 +801,12 @@ async function forcedStates() {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// A wait the harness controls: flush the page's queued timers for `ms` of fake time, then let
+// its promises settle. Every wait in this file goes through here.
+async function settle(g, ms) {
+  g.win.__clock.advance(ms);
+  await new Promise((r) => setImmediate(r));
+}
 // Zoom deep into the map and back, waiting for the projection timer each time.
 async function deepZoom(g) {
   const svg = g.doc.querySelector("svg");
@@ -750,7 +822,7 @@ async function deepZoom(g) {
         clientY: 150,
       }),
     );
-    await sleep(140);
+    await settle(g, 140);
   }
 }
 // Seeded play through the game bar until `steps` clicks are used.
@@ -789,7 +861,7 @@ function play(g, steps, every) {
     good = JSON.stringify(JSON.parse(saved).state);
   } catch (_) {}
   fileLoads(main, good);
-  await sleep(150);
+  await settle(main, 150);
   games += play(main, STEPS, 400);
   await deepZoom(main);
   const auto = main.win.localStorage.getItem("bendang-save");
@@ -802,7 +874,7 @@ function play(g, steps, every) {
   forced.run("G.fic = true; gameBar()");
   for (const w of [1500, 700, 300, 120, 40, 1500]) {
     forced.win.bendangPan.set(900, 150, w);
-    await sleep(150);
+    await settle(forced, 150);
   }
   forced.run("G.fic = false; gameBar()");
   forced.run(
@@ -850,7 +922,7 @@ function play(g, steps, every) {
   }
   for (const c of ["scroll", "kedah", "oldsave"]) {
     const g = boot("?check=" + c);
-    await sleep(450);
+    await settle(g, 450);
     g.dom.window.close();
   }
   boot("?selftest").dom.window.close();

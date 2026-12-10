@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.267</b> (10 Dec 2026). Tooling: the page harness runs on a
+          fake clock now. The page's timers are queued and only run when the
+          harness flushes them, so the same clicks happen in the same order on
+          every run instead of depending on how many callbacks fired during a
+          wait. Three runs in a row now produce byte-identical output, the same
+          107 states and the same coverage figures.
+        </li>
+        <li>
           <b>v1.3.266</b> (10 Dec 2026). Tooling: the page harness now fails the
           run when the page refuses a forced state, with an empty allow list, so
           a state that quietly stops running cannot pass as coverage any more.
