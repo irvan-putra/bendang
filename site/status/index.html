@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.356</b> (11 Dec 2026). The page check waits for a page to draw
+          instead of sleeping a fixed two seconds, so a slow machine no longer
+          fails a page that was only late: it moves on the moment the first
+          frame lands, and gives a heavy page up to fifteen seconds. The whole
+          check now takes 44 seconds here instead of two minutes, and the pages
+          that failed on the runner only because they were late pass.
+        </li>
+        <li>
           <b>v1.3.355</b> (11 Dec 2026). The last two debug pages, f and t_rr,
           are thin wrappers too, so every debug page now runs against the
           current page instead of a frozen copy. Seven small test pages joined
