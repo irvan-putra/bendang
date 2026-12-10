@@ -16,6 +16,8 @@ node tools/page_harness.js
 node tools/page_smoke_check.js
 # Whole games through the same interface, in their own process so the heap stays small.
 node tools/playthrough_check.js
+# The rules graph harness, at its smallest setting, so its code is measured too.
+node site/notes/rules-graph/graph.js 8 1 4 12000
 for tool in check_script_order check_types lint_globals card_audit budget_check \
   world_move_check world_tiles_check world_rules_check build_drift_check; do
   node "tools/$tool.js"

@@ -1,4 +1,4 @@
-const { load } = require("/downloads/bendang/tools/core_sim.js");
+const { load } = require("../../../tools/core_sim.js");
 const vm = require("vm");
 const MAXD = +process.argv[2] || 20,
   EXD = +process.argv[3] || 9,
@@ -160,5 +160,11 @@ for (let d = exDepth + 1; d <= MAXD && Date.now() - t0 < TL; d++) {
   console.log(JSON.stringify(out.beam[out.beam.length - 1]));
   bl = all.slice(0, BEAM);
 }
-require("fs").writeFileSync("/tmp/gp/graph.json", JSON.stringify(out));
+const fs = require("fs"),
+  path = require("path"),
+  OUT =
+    process.env.BENDANG_GRAPH_OUT ||
+    path.join(require("os").tmpdir(), "bendang-graph");
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, "graph.json"), JSON.stringify(out));
 console.log("done", ((Date.now() - t0) / 1000).toFixed(0) + "s");
