@@ -532,6 +532,18 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.355</b> (11 Dec 2026). The last two debug pages, f and t_rr,
+          are thin wrappers too, so every debug page now runs against the
+          current page instead of a frozen copy. Seven small test pages joined
+          the page check as well: cnt, mock, sim and sim2 to sim4. Four of them
+          were broken, all the same way: they loaded horizon-data.js only, and
+          the world offset moved to data-map.js, so sim3 threw on WLON. mock
+          needed a starting view in its address to draw anything. cmp is gone:
+          it timed a frame of a page by loading that page's script into itself,
+          which no current page allows, and sim2 to sim4 now measure the same
+          thing. The page check covers 35 pages.
+        </li>
+        <li>
           <b>v1.3.354</b> (11 Dec 2026). tn5 and tn6 are thin wrappers too, so
           their own code (a Gowa game, the globe camera, flat and back with the
           state printed) now runs against the current page instead of a frozen

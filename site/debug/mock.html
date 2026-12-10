@@ -8,7 +8,9 @@
   <script>
     const WLON = [25.574645, -2418.5375, -24.677241, 157.7717],
       R = Math.PI / 180;
-    const [D, TH, LON, LAT] = location.hash.slice(1).split(",").map(Number);
+    const [D, TH, LON, LAT] = (location.hash.slice(1) || "2.4,0.35,110,-2")
+      .split(",")
+      .map(Number);
     const W = 411,
       H = 780,
       TW = 2880,
