@@ -1005,28 +1005,32 @@ async function playthroughRun() {
   // Re-recorded for v1.3.280: the walk takes the first open option, and the realm-end card now
   // puts the documented close first, so both realms close their chapter at their documented end
   // and carry on under the successor or Pre-Indonesia name instead of holding on.
+  // Re-recorded again for v1.3.281: the struggle enters on the realm's own documented date
+  // (Srivijaya 1 January 1947, Gowa 10 December 1946) instead of one shared 1942, and the clock
+  // stops at that date rather than stepping past it, so the walk takes a different number of
+  // turns and its numbers move with it.
   const EXPECT = {
     Srivijaya: {
       era: "modern",
-      t: 2024.9,
+      t: 2024.7,
       cities: 1,
-      gold: 13,
-      food: 106,
-      prod: 75,
-      tech: 51,
+      gold: 15,
+      food: 60,
+      prod: 58,
+      tech: 59,
       str: 23,
-      happy: 94,
+      happy: 98,
     },
     Gowa: {
       era: "modern",
       t: 2024.8,
       cities: 2,
       gold: 7,
-      food: 6,
-      prod: 1084,
-      tech: 64,
-      str: 32,
-      happy: 65,
+      food: 88,
+      prod: 1004,
+      tech: 61,
+      str: 33,
+      happy: 74,
     },
   };
   const runs = [];

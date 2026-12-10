@@ -12,6 +12,18 @@ const MOB_PER_YEAR = 2,
 // The war's own toll (Irvan, 10 Dec 2026): the colonial pressure meter is spent when the struggle
 // begins, the struggle itself moves it (a round lost adds, a round won eases), and the home front
 // reads happiness minus pressure. Design settings, unverified.
+// The realm's own row from the nine-realm table (site/data-war-entry.js): when the struggle
+// reaches it and what kind of entry its record shows. A realm whose record shows a political
+// handover or a transfer has no war card at all; it runs to its joining date instead, until its
+// own shape lands (Irvan, 10 Dec 2026, stage 2 of the per-realm war shape).
+function warEntryFor(name) {
+  return WAR_ENTRY.find((e) => e.realm === name) || null;
+}
+// Mobilisation counts from the realm's own entry year, not from one shared 1942.
+function warMobBase() {
+  const e = warEntryFor(KINGDOMS[G.k].name);
+  return e ? e.y : WAR_START;
+}
 const WAR_TOLL = 25,
   WAR_EASE = 10;
 function fateDue() {
@@ -387,11 +399,19 @@ function expeditionCard() {
 }
 
 function warStartCard() {
-  // The war arrives on the historical clock for every realm: it is an outside event, not a
-  // consequence of pressure or of when a realm is documented to join, and it cannot be waved
-  // away. It is asked before the realm's own dated cards, so no realm's backlog can hold it
-  // back, and a deferral only postpones the court's answer, never the war (Irvan, 10 Dec 2026).
-  if (G.era !== "colonial" || G.war || G.t < WAR_START) return null;
+  // The struggle arrives on the realm's own documented date from the nine-realm table: an
+  // outside event, not a consequence of pressure, and it cannot be waved away. It is asked
+  // before the realm's own dated cards, so no realm's backlog can hold it back, and a deferral
+  // only postpones the court's answer, never the war (Irvan, 10 Dec 2026: per-realm clock).
+  const e = warEntryFor(KINGDOMS[G.k].name);
+  if (
+    G.era !== "colonial" ||
+    G.war ||
+    !e ||
+    !WAR_ENTRY_FIGHT.includes(e.kind) ||
+    G.t < e.y
+  )
+    return null;
   const start = (note) => {
     meterAdd("fear", 1);
     G.era = "war";
@@ -514,6 +534,13 @@ function realmEndCard() {
   };
 }
 function rollEvent() {
+  // The struggle is asked first in a real-history game: it is an outside event on the realm's own
+  // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
+  // 2026). A fictional game has no struggle.
+  if (!G.fic) {
+    const wc0 = warStartCard();
+    if (wc0) return wc0;
+  }
   if (G.turn >= 6 && G.turn - G.lastEv >= 1) {
     const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
     if (mc) return mc;
@@ -532,8 +559,6 @@ function rollEvent() {
     return null;
   } // the fictional era has its own cards, no generic pool
   const diploEra = G.era === "war" || G.era === "modern";
-  const wc = warStartCard();
-  if (wc) return wc;
   if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
   const calm = G.turn - G.lastEv >= 3;
   const jt0 = KINGDOMS[G.k].joinT || 1928.82;
@@ -860,9 +885,10 @@ function rollEvent() {
       {
         front: "military",
         text: "Campaign season: commit the army to a decisive battle?",
-        // Mobilisation: the struggle builds its own army, +2 a year after 1942, so the early
-        // rounds stay hard and the late rounds open up. Design setting (Irvan, 10 Dec 2026).
-        odds: G.str + MOB_PER_YEAR * Math.max(0, G.t - WAR_START),
+        // Mobilisation: the struggle builds its own army, +2 a year after the realm's own
+        // entry year, so the early rounds stay hard and the late rounds open up. Design
+        // setting (Irvan, 10 Dec 2026).
+        odds: G.str + MOB_PER_YEAR * Math.max(0, G.t - warMobBase()),
         yes: "Back a decisive campaign",
         no: "Counsel patience",
       },

@@ -882,5 +882,38 @@ t("realm end: asked once, closes or diverges, and never comes back", () => {
   assert.strictEqual(run("realmEndCard()"), null, "asked once, refused");
 });
 
+t("war start: each realm enters on its own documented date", () => {
+  const at = (realm, t) =>
+    run(
+      "G.k = " +
+        idxOf(realm) +
+        "; G.era = 'colonial'; G.war = null; G.warDefer = 0; G.t = " +
+        t +
+        "; G.pressure = 60; G.happy = 60; G.str = 20; G.turn = 20; G.lastEv = 0",
+    );
+  // Bali's record puts its struggle at Margarana, 20 November 1946.
+  at("Bali", "dateT(1946, 10, 1)");
+  assert.strictEqual(run("warStartCard()"), null, "Bali waits before 1946");
+  at("Bali", "dateT(1946, 11, 25)");
+  assert(run("warStartCard()"), "Bali enters after 20 Nov 1946");
+  assert.strictEqual(
+    run("+warMobBase().toFixed(2)"),
+    run("+dateT(1946, 11, 20).toFixed(2)"),
+  );
+  // Srivijaya's struggle is the Palembang fighting of 1 January 1947.
+  at("Srivijaya", "dateT(1942, 6, 1)");
+  assert.strictEqual(run("warStartCard()"), null, "Srivijaya waits past 1942");
+  at("Srivijaya", "dateT(1947, 1, 5)");
+  assert(run("warStartCard()"), "Srivijaya enters after 1 Jan 1947");
+  // Ternate and Tidore are split from the proclamation, 17 August 1945.
+  at("Ternate & Tidore", "dateT(1945, 8, 20)");
+  assert(run("warStartCard()"), "Ternate and Tidore enter after 17 Aug 1945");
+  // Kutai and Raja Ampat have no war card: their record shows a handover, not a fight.
+  for (const realm of ["Kutai", "Raja Ampat"]) {
+    at(realm, "dateT(1955, 1, 1)");
+    assert.strictEqual(run("warStartCard()"), null, realm + " has no war card");
+  }
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

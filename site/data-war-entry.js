@@ -1,14 +1,11 @@
-// bendang rules core: world data, when the struggle reaches each realm. Data only: nothing reads
-// this table yet. Stage 1 of the war shape Irvan picked on 10 Dec 2026 (option B from the review
-// page: the struggle enters each realm on its own documented clock), with Kutai's joining date
-// moved to 10 April 1950. Dates and sources are the record on Kaji:
+// bendang rules core: world data, when the struggle reaches each realm. The war shape Irvan
+// picked on 10 Dec 2026 (option B: the struggle enters each realm on its own documented clock),
+// with Kutai's joining date moved to 10 April 1950. Dates and sources are the record on Kaji:
 // https://vanipy.com/kaji/bendang/revolution-record/
-// kind names what the realm's record shows, not what the game will do with it:
-//   armed    an armed struggle in that realm
-//   capital  the Republic's seat, held for almost the whole revolution
-//   split    a divided elite, republican politicians against a federalist court
-//   federal  the political route, through the federal state and into the Republic
-//   transfer outside the Republic until the handover, 1962 to 1963
+// kind names what the record shows: armed (a fight), capital (the Republic's seat), split (a
+// divided elite), federal (the political route), transfer (outside the Republic until 1963).
+// The kinds whose record shows a fight: these realms get a struggle card.
+const WAR_ENTRY_FIGHT = ["armed", "capital", "split"];
 const WAR_ENTRY = [
   {
     realm: "Pasai",
