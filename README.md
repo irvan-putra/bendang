@@ -114,6 +114,9 @@ Known gaps come first, then planned or in-review items; finished items are remov
   - change the cost,
   - or change which option the card documents.
     When the walk is green it can gate the deploy (item 2).
+  - The walkthrough page is built (v1.3.285): 221 clicks and 72 steps for Srivijaya, 243 and 87
+    for Gowa. Its step list is still long; three ways to shorten it were offered on 10 December and
+    Irvan has not picked one.
 
 - **11. Planned, after all features and fixes are done.** Review:
   [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/).
@@ -155,6 +158,14 @@ Known gaps come first, then planned or in-review items; finished items are remov
 - **16. Idea, no date: a real tiled 3D sphere.** Irvan, 6 December, on where the world map goes
   next: "I want C, but B is okay for now". The horizon world-tile labs are the prototype, and a 3D
   terrain review is booked for 5 January 2027.
+
+- **17. Planned, entry shapes at card level.** Irvan approved all five on 10 December, with the
+  numbers as proposed: armed (already built for Pasai, Pajajaran, Bali, Gowa and Srivijaya), capital
+  (Medang), split (Ternate and Tidore), federal (Kutai) and transfer (Raja Ampat). Sketches, numbers
+  and costs: [five entry shapes](https://vanipy.com/kaji/bendang/entry-shapes-deep/).
+  - Each shape keeps its own "numbers to overrule first" list on that page, so a later change knows
+    what to change.
+  - The realm-end finding rides with it: Kutai's 1950 handover card needs its own one-time flag.
 
 ## How it is built
 
