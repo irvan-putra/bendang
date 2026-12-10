@@ -20,7 +20,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: https://vanipy.com/bendang/
+      url: ${{ steps.deployment.outputs.page_url || steps.deploy-first.outputs.page_url }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,25 +40,42 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      # Same guard as the pull request preview workflow: deploy-pages looks the artifact up once
-      # and gives up when the API has not caught up with the upload yet, which failed a deploy
-      # here on 10 December 2026 with "No artifacts named github-pages were found".
+          name: github-pages-${{ github.run_attempt }}
+      # The artifact carries the run attempt in its name, and the deploy is attempted twice, for
+      # the same two reasons the pull request preview workflow does it: a re-run uploads a second
+      # artifact, and deploy-pages refuses to deploy when it finds more than one called
+      # github-pages, so a failed run could not be recovered by re-running it; and a Pages backend
+      # that has not caught up with a fresh artifact does not need a job re-run either.
       - name: Wait for the Pages artifact to be readable
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # deploy-pages looks the artifact up once and gives up when it has not landed yet. This
+          # only shortens that wait: the deploy below is the real guard, and it is retried.
+          artifact="github-pages-${GITHUB_RUN_ATTEMPT}"
           for attempt in $(seq 1 30); do
             count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
-              --jq '[.artifacts[] | select(.name == "github-pages")] | length')
-            if [ "$count" -gt 0 ]; then
-              echo "The github-pages artifact is readable, ${attempt} check(s)."
+              --jq "[.artifacts[] | select(.name == \"${artifact}\")] | length")
+            if [ "$count" -eq 1 ]; then
+              echo "The ${artifact} artifact is readable, ${attempt} check(s)."
               exit 0
             fi
             sleep 2
           done
-          echo "The github-pages artifact never became readable." >&2
-          exit 1
+          echo "The ${artifact} artifact has not shown up yet, deploying anyway." >&2
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deploy-first
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Give the Pages backend a moment
+        if: steps.deploy-first.outcome == 'failure'
+        run: sleep 20
+      - name: Deploy to GitHub Pages again
+        id: deployment
+        if: steps.deploy-first.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
