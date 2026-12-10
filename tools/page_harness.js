@@ -798,6 +798,19 @@ async function forcedStates() {
       'const sb = [...document.querySelectorAll("#savedlg button")].find((b) => !b.disabled); if (sb) sb.click(); delete Storage.prototype.setItem;',
   );
 
+  // The date card's fade. A map that comes into focus shows the card and then fades it out on
+  // two timers; the fake clock is flushed past both, which is what a player sitting on the map
+  // sees. An earlier state removes the card to test the no-card path, so put one back first.
+  tryRun(
+    g,
+    'if (!document.getElementById("datecard")) {' +
+      ' const d = document.createElement("div"); d.id = "datecard";' +
+      " document.body.appendChild(d); }" +
+      " const fw = FOCUS.find((x) => !x.sober);" +
+      " G.on = true; G.zoom = 1; G.t = fw.a; focusOn = false; focusEffects()",
+  );
+  await settle(g, 3200);
+
   // Small states with no animation: the world off mid-reprojection, the visibility nudge,
   // every city name taken, and the "more details" toggle that only pages carrying one have.
   tryRun(g, "PROJ.t = 1; worldOn = false; reproj()");
