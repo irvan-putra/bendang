@@ -183,7 +183,7 @@
       "links": {}
     },
     "site/details/index.html": {
-      "sha": "3aa0377324ebd11b129195c9c02b17c7397ee5c37d39404820cf844adaa7b55c",
+      "sha": "f88e3d9beab0c3e265a7ff1604b00c8adaa075e43b74be70e7cf581c07418382",
       "links": {
         "https://doi.org/10.5194/essd-9-927-2017": "2026-12-10",
         "https://esa-worldcover.org/": "2026-12-10",
@@ -839,7 +839,7 @@
       "links": {}
     },
     "site/status/index.html": {
-      "sha": "6d39322f41de53ff2b4f79b67cc7cf3dd32cbd22df9a7f32637bc431e1d2c140",
+      "sha": "59e4afcd5d413b948645909a842c901d129a24132cda0083ad4db147417bc160",
       "links": {
         "https://en.wikipedia.org/wiki/Sri_Baduga_Maharaja": "2026-12-10",
         "https://github.com/irvan-putra/bendang": "2026-12-10",
