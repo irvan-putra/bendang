@@ -116,7 +116,24 @@ function check(readme, links, status) {
             " in its body, but its marker does not",
         );
 
-  // 5. A date in an item's marker must be backed by the Status page.
+  // 5. Every open item has its own issue: the roadmap is the overview, the issue holds the detail,
+  // the discussion and the status (Irvan, 10 December 2026).
+  const seenIssue = new Map();
+  for (const it of list) {
+    const m = it.text.match(/github\.com\/irvan-putra\/bendang\/issues\/(\d+)/);
+    if (!m) {
+      errors.push("item " + it.n + " has no issue link");
+      continue;
+    }
+    const num = Number(m[1]);
+    if (seenIssue.has(num))
+      errors.push(
+        "items " + seenIssue.get(num) + " and " + it.n + " share issue " + num,
+      );
+    else seenIssue.set(num, it.n);
+  }
+
+  // 6. A date in an item's marker must be backed by the Status page.
   const statusFlat = status.replace(/\s+/g, " ");
   for (const it of list)
     for (const d of markerDates(it.marker))

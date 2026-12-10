@@ -22,6 +22,7 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 Order: known gaps, then work in progress, then planned work in the order it has to happen (features before the checks that test them, the realm-end work last), then the reviews that wait for all features, then dated work earliest first, then undated ideas. A booked date outranks a version label: the item reviewed on 5 January 2027 comes before the version planned for 2027 with no month in it, and 2.x.x comes before 3.x.x. An item's marker carries every date the item has, so a booked review or a deadline goes in the marker and not only in the body. Finished items are removed. Progress is on the [Status page](https://vanipy.com/bendang/status/). Details and sources are on [Details](https://vanipy.com/bendang/details/) and [Kaji](https://vanipy.com/kaji/).
 
+How the roadmap is worked: this page is the overview, so it can be read without opening anything else. Every open item has its own GitHub issue, linked at the end of the item, and the detail, the discussion and the status live there. Anything that needs Irvan's review first, such as a game change, a page move or a rule change, goes in a pull request. Bookkeeping, typo fixes and Status entries go straight in.
 What the labels mean, so an item can be read cold:
 
 - Stage C: the world map made playable, in five parts on the [World hex map](https://vanipy.com/kaji/bendang/world-map-plan/) page: tiles and neighbours, movement, yields, rules and tests, saves. Item 4 is Part 1; item 7 carries the rest.
@@ -50,6 +51,7 @@ What the labels mean, so an item can be read cold:
   - Gap: three pages disagree with the code. They say six endings where the game has seven; they
     set a no-numbers rule that the ending screen breaks by printing "Not available: Orbit below 8";
     and they say these numbers are on Details, where none of them are.
+  - Issue: [issue 1](https://github.com/irvan-putra/bendang/issues/1).
 
 - **2. In progress, code checks.** A separate CI workflow runs the checks and a coverage report,
   none blocking the deploy. Goal: 100% test coverage on all JavaScript with real tests, no ignore comments.
@@ -60,6 +62,7 @@ What the labels mean, so an item can be read cold:
   - Code that cannot be reached is listed for a decision, never hidden.
   - Dev tooling stays out of the shipped site folder; the deploy stays gated on the unit tests only.
     Making the golden-path walk block a deploy waits until the roadmap priorities have turned it green once.
+  - Issue: [issue 2](https://github.com/irvan-putra/bendang/issues/2).
 
 - **3. Planned, broader checks.** Only free tools with pinned versions; nothing that bills by usage.
   Each is added with its existing findings fixed or listed.
@@ -71,12 +74,14 @@ What the labels mean, so an item can be read cold:
   - Dead-code and duplication detection.
   - Dependency licence check.
   - Visual regression screenshots in headless Chrome.
+  - Issue: [issue 3](https://github.com/irvan-putra/bendang/issues/3).
 
 - **4. Planned, world tiles as real hexes.** Irvan picked "b) Playable: world tiles become real
   hexes the rules use" on 6 December, and the layer is drawn but not playable yet. The same answer
   kept today's per-level tile counts (4,505 / 5,078 / 21,212), made touching tiles neighbours with a
   step cost equal to the distance between their centres, and let old saves stop working rather than
   migrate. This is stage C Part 1, the base layer; the settling rules are the far settlements below.
+  - Issue: [issue 4](https://github.com/irvan-putra/bendang/issues/4).
 
 - **5. Planned, realm first view, preview mode.** Irvan picked this. Display only first.
   [Review page](https://vanipy.com/kaji/bendang/first-view-review/).
@@ -84,6 +89,7 @@ What the labels mean, so an item can be read cold:
   - A look prototype for him to judge.
   - After a realm is picked: a flash forward of what the player should be able to see themselves,
     the real game map in a late state loaded read-only into the real game page, with a card and a "Start from the beginning" button, shown every time.
+  - Issue: [issue 5](https://github.com/irvan-putra/bendang/issues/5).
 
 - **6. Planned, stored playthrough and replay test.**
   - Each realm's previewed state comes from a stored playthrough: the choices are stored and
@@ -91,6 +97,7 @@ What the labels mean, so an item can be read cold:
   - A test replays it in the headless rules core, fails if the state cannot be reached, and re-runs
     whenever rules or data change. Sample play-throughs alone would not catch a lost path.
   - The game must also gain the features that make the documented peak of each realm reachable.
+  - Issue: [issue 6](https://github.com/irvan-putra/bendang/issues/6).
 
 - **7. Planned, far settlements (the rest of stage C, the world map made playable).** Settling
   outside Indonesia on the world map: any land tile can be settled, on the map that stage C makes
@@ -107,19 +114,23 @@ What the labels mean, so an item can be read cold:
     list not picked yet).
   - Antarctica stays the one holding on a world tile for now.
   - Later: the world epilogue (conquering other powers in the fictional era).
+  - Issue: [issue 7](https://github.com/irvan-putra/bendang/issues/7).
 
 - **8. Planned, documented places per realm.**
   - Found the realm's documented places that the map does not hold yet (for example Tambralinga for
     Srivijaya), using their real names from the sources.
   - Off-map towns on world tiles go through the far-settlement rules above.
+  - Issue: [issue 8](https://github.com/irvan-putra/bendang/issues/8).
 
 - **9. Planned, owned-area display.**
   - A realm-wide owned area shown in play.
   - Display only: no yield effect until its numbers are designed and approved.
+  - Issue: [issue 9](https://github.com/irvan-putra/bendang/issues/9).
 
 - **10. Planned, per-realm event checks.**
   - A check for each realm that its documented peak events can be reached and still fire in play.
   - Runs with the other tests.
+  - Issue: [issue 10](https://github.com/irvan-putra/bendang/issues/10).
 
 - **11. Planned, fix the golden path.** The walk is red: on 47 cards the option the card
   documents as the historical one (the golden-border option) can come out as a disabled button
@@ -138,16 +149,21 @@ What the labels mean, so an item can be read cold:
     check are built and reachable in play, but the walk never reaches them, so the record says
     nothing about that part of the game (Irvan, 10 December: a line on the roadmap so the gap is
     visible, without building a walk leg for it yet).
+  - Issue: [issue 11](https://github.com/irvan-putra/bendang/issues/11).
+
 - **12. Planned, no date: view parity.** Compare the 2D, 2.5D and 3D views and bring over what one
   view has and the others lack, such as the animated expedition journey in 2D (Irvan, 7 December:
   "Put into Bendang Roadmap"). It went on the roadmap that day and is not on it now, and the Status
   page has no entry saying it was finished or dropped.
+  - Issue: [issue 12](https://github.com/irvan-putra/bendang/issues/12).
 
 - **13. Planned, the References rewrite. Irvan asked for it on 7 December: the References pages
   rewritten for first-time readers, so a newcomer can follow what each source is for without
   already knowing the game (Status entry v1.3.100, "Nothing is built yet"). It is not a small edit:
   every page's description and order is being reconsidered. It sits here because the rules model
   waits for it.
+  - Issue: [issue 13](https://github.com/irvan-putra/bendang/issues/13).
+
 - **14. Planned, entry shapes at card level.** Irvan approved all five on 10 December, with the
   numbers as proposed: armed (already built for Pasai, Pajajaran, Bali, Gowa and Srivijaya), capital
   (Medang), split (Ternate and Tidore), federal (Kutai) and transfer (Raja Ampat). Sketches, numbers
@@ -156,17 +172,21 @@ What the labels mean, so an item can be read cold:
     what to change.
   - The realm-end finding from the design audit rides with it: a realm's own end card can fire
     twice, and Kutai's 1950 handover card needs its own one-time flag.
+  - Issue: [issue 14](https://github.com/irvan-putra/bendang/issues/14).
 
 - **15. Planned, after all features and fixes are done.** Review:
   [golden-border money shortage](https://vanipy.com/kaji/bendang/golden-border-money/).
   - Remeasure the money shortage that greys out the golden-border option on about 80 card options,
     mostly late-game money, then decide.
   - No economy numbers change without Irvan's approval.
+  - Issue: [issue 15](https://github.com/irvan-putra/bendang/issues/15).
 
 - **16. Idea, review booked for 5 January 2027: a real tiled 3D sphere.** Irvan, 6 December, on
   where the world map goes next: "I want C, but B is okay for now". The horizon world-tile labs are
   the prototype, and the review that decides the 3D look, this idea included, is booked for 5
   January 2027.
+  - Issue: [issue 16](https://github.com/irvan-putra/bendang/issues/16).
+
 - **17. Planned for 2027, version 2.x.x (after the References rewrite at item 13, not started).** One written
   model of the game rules (cards, options, gates, costs, effects) so the game and a checking tool read the same thing. A first graph prototype that only reads the game: [prototype page](https://vanipy.com/kaji/bendang/rules-graph/).
   - Model stage 1: a model extractor plus a test that runs the real code and the model on the same
@@ -179,11 +199,13 @@ What the labels mean, so an item can be read cold:
     modern, 25 diplomatic and 6 regional cards, about 150 to 200 card options and about 200 direct stat changes.
   - Estimated effort: stage 1 about a third of the total, all of it roughly 1.5 to 3 weeks. Unknown:
     how many options convert mechanically (guess 60 to 70 percent) and the real effort.
+  - Issue: [issue 17](https://github.com/irvan-putra/bendang/issues/17).
 
 - **18. Idea for version 3.x.x (nothing built).** Formal methods on the game rules, built on the
   written rules model of 2.x.x.
   - Machine-checked properties such as no stuck states and no unreachable endings.
   - Formal proofs are not part of 2.x.x; it plans the model and the graph and solver only.
+  - Issue: [issue 18](https://github.com/irvan-putra/bendang/issues/18).
 
 - **19. Idea, agent-facing tooling (from the software-factory note, nothing built).** Sources:
   [Software factory, made concrete](https://vanipy.com/kaji/software-factory/) and [Bendang's deterministic checks](https://vanipy.com/kaji/bendang/deterministic-checks/).
@@ -194,6 +216,7 @@ What the labels mean, so an item can be read cold:
   - A feature map with a small driver CLI, grown from the scripted proofs that already run the game headless
     (tools/page_harness.js, tools/playthrough_check.js), listing
     the game's features from the player's point of view so an agent can exercise the running game and capture screenshots as evidence.
+  - Issue: [issue 19](https://github.com/irvan-putra/bendang/issues/19).
 
 ## How it is built
 

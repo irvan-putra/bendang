@@ -1130,5 +1130,30 @@ t("roadmap check: a date in the body but not the marker fails", () => {
   );
 });
 
+t("roadmap check: an open item without an issue fails", () => {
+  const out = roadmap.check(
+    rm(["- **1. One.** plain text with no issue link"]),
+    RM_LINKS,
+    "",
+  );
+  assert.ok(
+    out.errors.some((e) => /has no issue link/.test(e)),
+    out.errors.join("; "),
+  );
+});
+
+t("roadmap check: two items sharing one issue fails", () => {
+  const url = "https://github.com/irvan-putra/bendang/issues/9";
+  const out = roadmap.check(
+    rm(["- **1. One.** " + url, "- **2. Two.** " + url]),
+    RM_LINKS,
+    "",
+  );
+  assert.ok(
+    out.errors.some((e) => /share issue 9/.test(e)),
+    out.errors.join("; "),
+  );
+});
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
