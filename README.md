@@ -24,8 +24,8 @@ Order: known gaps, then work in progress, then planned work in the order it has 
 
 Each item is one line here; its issue holds the detail, the discussion and the status. Work that needs a look first, such as a game change, a page move or a rule change, goes in a pull request.
 
-- **1. Known gaps, from the [design audit](https://vanipy.com/bendang/notes/design-audit/).** Two gaps between the design pages and the code, both about how a run ends: no defeat condition, and the ending hints on the map and in the word-level caption not built; first because a gap comes before a plan.
-  Issue: [issue 1](https://github.com/irvan-putra/bendang/issues/1).
+- **1. Known gaps, from the [design audit](https://vanipy.com/bendang/notes/design-audit/).** None open. The last two, no defeat condition and the ending hints on the map and in the word-level caption, closed in v1.3.321 and v1.3.329. Kept as a line so the audit's list has one home and a new gap has somewhere to go, first because a gap comes before a plan.
+  Issue: [issue 1](https://github.com/irvan-putra/bendang/issues/1), closed.
 
 - **2. In progress, code checks.** A separate CI workflow runs the checks and a coverage report, working towards 100% coverage on all JavaScript with real tests and no ignore comments.
   Issue: [issue 2](https://github.com/irvan-putra/bendang/issues/2).
