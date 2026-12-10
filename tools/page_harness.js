@@ -259,6 +259,11 @@ const isText = (v) => typeof v === "string" && v.trim().length > 0;
 const isPair = (a, b) => (v) =>
   Array.isArray(v) && v.length === 2 && v[0] === a && v[1] === b;
 
+// A state whose whole job is to draw: it has to leave something on the map, not just run.
+function draws(g, code) {
+  expect(g, code + "; gameLayer.childElementCount", isCount);
+}
+
 // A started game in the states the short play never reaches: years when rival towns are
 // alive, the modern era with open claims, a pending expedition by land and by sea, the
 // province fog lens, and the pure helpers called straight from the page context.
@@ -267,7 +272,7 @@ async function forcedStates() {
   // Each state prints its name first, so a hang can be placed on the state that caused it.
   trace = true;
   const g = boot("");
-  tryRun(g, "startGame(0); drawGame()");
+  draws(g, "startGame(0); drawGame()");
   tryRun(g, "fogProvUnknown().size");
   for (const t of [1350, 1650])
     tryRun(
@@ -276,12 +281,12 @@ async function forcedStates() {
         t +
         '; G.era = "early"; G.fic = false; drawGame()',
     );
-  tryRun(g, 'G.era = "modern"; G.t = 2005; drawGame()');
-  tryRun(
+  draws(g, 'G.era = "modern"; G.t = 2005; drawGame()');
+  draws(
     g,
     'G.pending = { exp: true, expLand: true, text: "Expedition", opts: [] }; drawGame()',
   );
-  tryRun(
+  draws(
     g,
     'G.pending = { exp: true, expLand: false, text: "Voyage", opts: [] }; drawGame()',
   );
@@ -332,26 +337,26 @@ async function forcedStates() {
     'fitStrip("A long status line that will not fit anywhere", "short")',
   );
   // A voyage under way: part way along its route, then at its start, then gone.
-  tryRun(
+  draws(
     g,
     "G.exp = { route: [[null, null], [110, -6], [120, -8]], t0: 1990, dueT: 1996 };" +
       'G.era = "modern"; G.t = 1993; drawGame()',
   );
-  tryRun(g, "G.t = 1990.1; drawGame()");
-  tryRun(g, "G.exp = null; drawGame()");
+  draws(g, "G.t = 1990.1; drawGame()");
+  draws(g, "G.exp = null; drawGame()");
   // The lenses repainted by hand: province fog, terrain colours, and a regency with no value.
   // A province outside the fog (everything explored) takes the other branch of the same paint.
-  tryRun(
+  draws(
     g,
     'view = "prov"; G.on = true; G.fogEnd = false; G.fic = false; G.fog = "2".repeat(HEXES.length); paint()',
   );
-  tryRun(
+  draws(
     g,
     'view = "hex"; G.on = true; G.fogEnd = false; G.fic = false;' +
       ' G.fog = "0".repeat(HEXES.length); hexGrid(); paint()',
   );
   expect(g, "G.units = [{ hex: 12 }]; cityHexes().length", isCount);
-  tryRun(
+  draws(
     g,
     "worldMapEl(" +
       JSON.stringify({
@@ -370,12 +375,12 @@ async function forcedStates() {
       }) +
       ").childElementCount",
   );
-  tryRun(
+  draws(
     g,
     'view = "prov"; G.on = true; G.fogEnd = false; G.fog = "0".repeat(HEXES.length); G.t = 1650; G.era = "early"; G.fic = false; paint()',
   );
-  tryRun(g, 'view = "terrain"; paint()');
-  tryRun(
+  draws(g, 'view = "terrain"; paint()');
+  draws(
     g,
     'regDraw(); view = "reg"; applyView(); if (regLayer) [...regLayer.children].forEach((el) => (el.__r = {})); paint()',
   );
@@ -384,7 +389,7 @@ async function forcedStates() {
     g,
     "G.units = [{ path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1900, veh: 'horse', vehs: ['horse', 'horse', 'horse'] }]; cityHexes().length",
   );
-  tryRun(
+  draws(
     g,
     'G.units = []; G.arr = { veh: "ship", xy: [100, 50] }; G.pending = null; drawGame()',
   );
@@ -522,7 +527,7 @@ async function forcedStates() {
   }
 
   // A unit far enough along its route to draw its vehicle on the map, and a bar that lists it.
-  tryRun(
+  draws(
     g,
     'G.on = true; G.t = 1950; G.era = "early"; G.fic = false;' +
       " G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1900," +
@@ -657,7 +662,7 @@ async function forcedStates() {
   tryRun(g, 'dottedLine([[100, 50]], 1, "#000"); dottedLine(null, 1, "#000")');
   tryRun(g, "worldOn = true; ensureVisible()");
   tryRun(g, "worldOn = false; cx = 380; cy = 190; vw = 60; ensureVisible()");
-  tryRun(
+  draws(
     g,
     "G.on = true; G.era = 'modern'; G.t = 2005; G.units = [];" +
       " if (typeof rivalList === 'function' && rivalList().length)" +
@@ -667,7 +672,7 @@ async function forcedStates() {
 
   // A page whose fog was never filled in: the rival and claim rings have to read it
   // guarded instead of throwing on a null fog.
-  tryRun(
+  draws(
     g,
     'view = "hex"; G.fog = null; G.on = true; G.fogEnd = false; G.fic = false;' +
       ' G.t = 2005; G.era = "modern"; drawGame();' +
@@ -675,7 +680,7 @@ async function forcedStates() {
   );
 
   // An animation with nothing looping it, so it reaches its end and redraws.
-  tryRun(
+  draws(
     g,
     "G.units = []; G.arr = null; G.pending = null;" +
       ' ANIMS = [{ pts: [[100, 50], [110, 60], [120, 70]], vehs: ["horse", "horse"], cum: [0, 10], total: 10 }];' +
