@@ -4,16 +4,14 @@
 <title>bendang: Indonesia as a strategy game</title>
 <!-- A thin wrapper. This page used to carry its own copy of the whole game page, which went
      stale; it now fetches the real page and changes only what this test needs: it loads view-3d-next.js instead of view-3d.js.
-     The base tag is what makes the page's own files, including the view script it loads for
-     itself, resolve against site/ instead of site/debug/. -->
+     The base tag makes the page's own files resolve against site/ instead of site/debug/. -->
 <script>
   fetch("../index.html")
     .then((r) => r.text())
     .then((t) => {
       t = t.replace("<head>", '<head><base href="../" />');
-      t = t.replace('s3.src = "view-3d.js"', 's3.src = "view-3d-next.js"');
       t +=
-        '<script>window.addEventListener("load", () => { const v = window.bendangView; if (!v) return; v.toGlobe();  });<\/script>';
+        '<script>window.addEventListener("load", () => { const s = document.createElement("script"); s.src = "view-3d-next.js"; s.onload = () => { const v = window.bendangView; if (!v) return; v.toGlobe();  }; document.body.appendChild(s); });<\/script>';
       document.open();
       document.write(t);
       document.close();

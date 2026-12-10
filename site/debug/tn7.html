@@ -2,17 +2,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>bendang morph test repro</title>
-<!-- A thin wrapper: the real game page with the next 3D view in place of the current one, plus
-     the morph test and this page's own repro script. The base tag is what makes the page's own
-     files resolve against site/ instead of site/debug/. -->
+<!-- A thin wrapper: the real game page, the next 3D view in place of the current one, plus the
+     morph test and this page's own repro script. The base tag makes the page's own files resolve
+     against site/ instead of site/debug/. -->
 <script>
   fetch("../index.html")
     .then((r) => r.text())
     .then((t) => {
       t = t.replace("<head>", '<head><base href="../" />');
-      t = t.replace('s3.src = "view-3d.js"', 's3.src = "view-3d-next.js"');
       t +=
-        '<script src="morph-test.js"><\/script><script src="debug/tn7.js"><\/script>';
+        '<script>window.addEventListener("load", () => { const s = document.createElement("script"); s.src = "view-3d-next.js"; s.onload = () => { const m = document.createElement("script"); m.src = "morph-test.js"; m.onload = () => { const o = document.createElement("script"); o.src = "debug/tn7.js"; document.body.appendChild(o); }; document.body.appendChild(m); }; document.body.appendChild(s); });<\/script>';
       document.open();
       document.write(t);
       document.close();

@@ -532,6 +532,16 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.353</b> (11 Dec 2026). The next 3D view is measured now too.
+          The debug pages that test view-3d-next.js and the dbg variants were
+          loading the current view instead: page.js loads its view script
+          itself, so swapping the line in the page text did nothing. A wrapper
+          now loads the view it wants once the page is up, and that view is the
+          one the test drives. In the check, view-3d.js is at 43.7%,
+          view-3d-next.js at 36.2%, the dbg variants around 32.5% and morph-test
+          at 24.5%, where all of them were at 0% before.
+        </li>
+        <li>
           <b>v1.3.352</b> (11 Dec 2026). The debug pages are thin wrappers now
           and they work again. Each of the thirteen used to carry its own 24,000
           line copy of the game page, frozen at the day it was made, so they had
