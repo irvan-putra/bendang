@@ -24,6 +24,16 @@
     COAST = "#f4f1eb",
     SPACE = "#3f7fa6"; // same as the 2D map
   const T = { "2d": Math.PI / 2, "25d": 1.0, "3d": 0.6 }; // tilt of each view, in radians
+
+  // Test seam: with ?test=view in the address this view exposes the handles its smoke test needs
+  // to drive a gesture and a view change deterministically. The input lock and the morph run on
+  // the page's own timers, which cannot be steered from outside a headless run, and a test that
+  // hopes the timers land right passes for the wrong reason. A normal visit gets the same page,
+  // with none of this. The smoke run sets window.__testView before the scripts run, because
+  // this page rewrites its own document and loses the query string when it does.
+  const TEST =
+    /(^|[?&])test=view(&|$)/.test(location.search) ||
+    window.__testView === true;
   const live = () => typeof G !== "undefined" && G && G.on;
   let mode = "2d"; // "2d": the flat SVG map is shown; otherwise this canvas is
   const S = {
@@ -1377,6 +1387,19 @@
     mode: () => mode,
     nearest: () => nearest(S.tilt),
   };
+  if (TEST)
+    window.bendangView.test = {
+      lock(on) {
+        setLocked(!!on);
+      },
+      locked: () => locked,
+      tiltBy,
+      snapView,
+      morphTo,
+      enterCanvas,
+      mode: () => mode,
+      tilted: () => tilted,
+    };
   glyphUpdate();
   sync();
 })();

@@ -37,12 +37,12 @@ const PAGES = [
   { page: "debug/t2.html", mode: "write" },
   { page: "debug/tn.html", mode: "write" },
   { page: "debug/tn2.html", mode: "write" },
-  { page: "debug/tn3.html", mode: "write", drive: true },
+  { page: "debug/tn3.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn4.html", mode: "write" },
-  { page: "debug/tn_a.html", mode: "write", drive: true },
-  { page: "debug/tn_b.html", mode: "write", drive: true },
-  { page: "debug/tn_hi.html", mode: "write", drive: true },
-  { page: "debug/tn_lo.html", mode: "write", drive: true },
+  { page: "debug/tn_a.html", mode: "write", drive: true, query: "?test=view" },
+  { page: "debug/tn_b.html", mode: "write", drive: true, query: "?test=view" },
+  { page: "debug/tn_hi.html", mode: "write", drive: true, query: "?test=view" },
+  { page: "debug/tn_lo.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn7.html", mode: "write" },
   { page: "debug/tn8.html", mode: "write" },
   { page: "debug/tn9.html", mode: "write" },
@@ -279,12 +279,12 @@ async function manual(page, file, ink, errors, opts) {
 // handlers ignore everything while no game is on. This starts a game, then drives the views and
 // the gestures the page listens for: view switches, drags, a pinch, the wheel, a double click
 // and a resize, letting the page's own frames run in between.
-async function driveViews(win, ink) {
+async function driveViews(win, ink, errors) {
   const view = win.bendangView;
   if (!view) return;
   const map = win.document.getElementById("map");
   if (!map) return;
-  const fire = (el, type, x, y, id, ctrl) => {
+  const fire = (el, type, x, y, id, ctrl, buttons) => {
     if (!el) return;
     const e = new win.MouseEvent(type, {
       bubbles: true,
@@ -292,6 +292,7 @@ async function driveViews(win, ink) {
       clientX: x,
       clientY: y,
       ctrlKey: !!ctrl,
+      buttons: buttons || 0,
     });
     if (id !== undefined) {
       e.pointerId = id;
@@ -415,6 +416,53 @@ async function driveViews(win, ink) {
   } catch (_) {}
   await sleep(120);
   if (ink.n < 1) ink.n = 1;
+  // The tilt gesture and the view changes run on the page's own timers, so the page is opened
+  // with ?test=view and hands the harness the handles it needs. Each step below checks what was
+  // drawn, not only that a call returned: the canvas on screen, the view the page reports, and
+  // the ink it put down.
+  const vt = win.bendangView && win.bendangView.test;
+  if (!vt) errors.push("the debug page did not expose its test seam");
+  else {
+    const tiltEl = [...map.querySelectorAll("canvas")].pop() || map;
+    vt.lock(false);
+    if (vt.locked())
+      errors.push("the test seam could not release the input lock");
+    win.eval("typeof G !== 'undefined' && (G.on = true) && 1");
+    const inkBeforeTilt = ink.n;
+    // A right-button drag upwards tilts the board away from the flat map, towards the 3D view.
+    fire(tiltEl, "pointerdown", 200, 300, 1);
+    await sleep(120);
+    fire(tiltEl, "pointermove", 200, 220, 1, false, 2);
+    await sleep(120);
+    fire(tiltEl, "pointermove", 200, 150, 1, false, 2);
+    fire(tiltEl, "pointerup", 200, 150, 1);
+    await sleep(250);
+    if (ink.n <= inkBeforeTilt) errors.push("the tilt gesture drew nothing");
+    if (tiltEl !== map && tiltEl.style.display !== "block")
+      errors.push("the tilt gesture left the flat map in place");
+    if (vt.mode() === "2d")
+      errors.push("the tilt gesture did not leave the flat view");
+    // The settle back to the flat map, then the two view changes the morph takes: the branches a
+    // gesture on its own cannot reach.
+    const inkBeforeSettle = ink.n;
+    vt.tiltBy(0.9, 0);
+    vt.snapView();
+    await sleep(600);
+    if (vt.mode() !== "2d")
+      errors.push("the settle did not fold back to the flat map");
+    if (ink.n <= inkBeforeSettle) errors.push("the settle drew nothing");
+    // The two view changes the morph takes: the globe, then the flat map. What is checked is the
+    // view the page reports and the canvas it leaves on screen.
+    vt.enterCanvas(true);
+    if (tiltEl !== map && tiltEl.style.display !== "block")
+      errors.push("the canvas did not open for the tilted view");
+    view.state.instant = true;
+    vt.morphTo(0);
+    if (view.state.mph !== 0) errors.push("the globe change did not land");
+    vt.morphTo(1);
+    if (view.state.mph !== 1) errors.push("the flat map change did not land");
+    view.state.instant = false;
+  }
 }
 
 // The bench pages run their own timed test: a run, a pause, a quality slider and a download
@@ -479,11 +527,13 @@ async function write(page, file, ink, errors, opts = {}) {
     resources: "usable",
     pretendToBeVisual: true,
     beforeParse(win) {
+      // The driven debug pages hand the harness their test seam; the flag is only ever set here.
+      if (opts.drive) win.__testView = true;
       stubs(win, page, ink, errors);
     },
   });
   await drawn(ink, WAIT_WRITE);
-  if (opts.drive) await driveViews(dom.window, ink);
+  if (opts.drive) await driveViews(dom.window, ink, errors);
   if (opts.bench) await driveBench(dom.window, errors);
   dom.window.close();
   return 1;

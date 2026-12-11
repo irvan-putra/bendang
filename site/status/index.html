@@ -532,6 +532,21 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.396</b> (11 Dec 2026). The tilt gesture and the view changes
+          are driven and checked. The debug views now carry a test seam, off by
+          default: it exists only when the page is opened with test=view, or
+          when the smoke run sets its flag before the scripts start, which it
+          has to do because these pages rewrite their own document and lose the
+          query string. A normal visit gets the same page with none of it, and
+          the seam is only in the debug views, never in a game file. The smoke
+          run drags the board with the right button and checks what was drawn:
+          the canvas on screen, the view the page reports, and the ink it put
+          down. It then drives the settle back to the flat map and the two view
+          changes the morph takes. site/debug/dbg_a.js goes from 94.5 to about
+          97.7 per cent of its statements, 85.4 to 88.5 of its branches and 93.1
+          to 95.2 of its functions.
+        </li>
+        <li>
           <b>v1.3.395</b> (11 Dec 2026). Two corrections. The default for a
           unit's leg vehicles moved from site/game-start.js to site/sim-move.js,
           beside the code that builds the legs: game-start.js was already at its
