@@ -28,8 +28,8 @@ const PAGES = [
   { page: "horizon-world-tiles-4.html" },
   { page: "horizon-world-tiles-5.html" },
   { page: "realms.html" },
-  { page: "bench/flat-1.5k.html" },
-  { page: "bench/stack-1.5k.html" },
+  { page: "bench/flat-1.5k.html", bench: true },
+  { page: "bench/stack-1.5k.html", bench: true },
   { page: "morph-test.html", mode: "write" },
   { page: "debug/t.html", mode: "write" },
   { page: "debug/t2.html", mode: "write" },
@@ -151,6 +151,9 @@ function stubs(win, page, ink, errors, opts = {}) {
     return fake2d(this, ink);
   };
   win.HTMLCanvasElement.prototype.toDataURL = () => "data:,";
+  // A download is a browser job: the page asks for a blob URL and a click on a link.
+  win.URL.createObjectURL = () => "blob:bendang-test";
+  win.URL.revokeObjectURL = () => {};
   // jsdom lays nothing out, so every element measures zero: give the page a map of a real size,
   // and let a test ask for a viewport of no size at all.
   Object.defineProperty(win.Element.prototype, "clientWidth", {
@@ -257,6 +260,7 @@ async function manual(page, file, ink, errors, opts) {
   }
   win.dispatchEvent(new win.Event("load"));
   await drawn(ink, WAIT);
+  if (opts.bench) await driveBench(win);
   win.close();
   return scripts.length;
 }
@@ -379,6 +383,36 @@ async function driveViews(win, ink) {
   if (ink.n < 1) ink.n = 1;
 }
 
+// The bench pages run their own timed test: a run, a pause, a quality slider and a download
+// button. Left alone the page is closed before any of that happens, so this drives the controls
+// and lets the run finish.
+async function driveBench(win) {
+  const byId = (i) => win.document.getElementById(i);
+  const auto = byId("auto"),
+    pz = byId("pz"),
+    dl = byId("dl"),
+    hs = byId("hs");
+  if (!auto) return;
+  await sleep(1200); // the page starts its own run half a second in
+  auto.click(); // in case its own timer has not fired
+  if (pz) {
+    pz.click();
+    await sleep(250);
+    pz.click();
+  }
+  if (hs)
+    for (const v of ["200", "900"]) {
+      hs.value = v;
+      hs.dispatchEvent(new win.Event("input", { bubbles: true }));
+      await sleep(200);
+    }
+  await sleep(15000); // the run takes about twelve seconds
+  if (dl && !dl.disabled) {
+    dl.click();
+    await sleep(300);
+  }
+}
+
 // A thin wrapper fetches the game page and writes it, so the scripts it writes have to load and
 // run the way a browser runs them.
 async function write(page, file, ink, errors, opts = {}) {
@@ -403,6 +437,7 @@ async function write(page, file, ink, errors, opts = {}) {
   });
   await drawn(ink, WAIT_WRITE);
   if (opts.drive) await driveViews(dom.window, ink);
+  if (opts.bench) await driveBench(dom.window);
   dom.window.close();
   return 1;
 }
@@ -415,7 +450,7 @@ async function write(page, file, ink, errors, opts = {}) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const { page, mode, phone, drive } of run) {
+  for (const { page, mode, phone, drive, bench } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
@@ -423,8 +458,8 @@ async function write(page, file, ink, errors, opts = {}) {
     try {
       scripts =
         mode === "write"
-          ? await write(page, file, ink, errors, { drive })
-          : await manual(page, file, ink, errors, { phone });
+          ? await write(page, file, ink, errors, { drive, bench })
+          : await manual(page, file, ink, errors, { phone, bench });
     } catch (e) {
       bad++;
       console.log("[FAIL] " + page + ": " + e.message);
