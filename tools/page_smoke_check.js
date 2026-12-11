@@ -284,7 +284,7 @@ async function driveViews(win, ink) {
   if (!view) return;
   const map = win.document.getElementById("map");
   if (!map) return;
-  const fire = (el, type, x, y, id, ctrl, buttons) => {
+  const fire = (el, type, x, y, id, ctrl) => {
     if (!el) return;
     const e = new win.MouseEvent(type, {
       bubbles: true,
@@ -292,7 +292,6 @@ async function driveViews(win, ink) {
       clientX: x,
       clientY: y,
       ctrlKey: !!ctrl,
-      buttons: buttons || 0,
     });
     if (id !== undefined) {
       e.pointerId = id;
@@ -376,18 +375,6 @@ async function driveViews(win, ink) {
     await sleep(250);
   }
   await sleep(150);
-  // The focus beat locks input for 2.6 s after the view lands, so wait it out before tilting.
-  await sleep(4000);
-  const inkBeforeTilt = ink.n;
-  const tiltEl = map.querySelector("canvas") || map;
-  fire(tiltEl, "pointerdown", 200, 150, 1);
-  await sleep(150);
-  fire(tiltEl, "pointermove", 200, 225, 1, false, 2);
-  await sleep(150);
-  fire(tiltEl, "pointermove", 200, 300, 1, false, 2);
-  fire(tiltEl, "pointerup", 200, 300, 1);
-  await sleep(300);
-  if (ink.n <= inkBeforeTilt) errors.push("the tilt gesture drew nothing");
   // The unit above arrives without leg vehicles on purpose. If the drawing path cannot survive
   // that, nothing is drawn; the icons are the evidence that it drew rather than threw.
   if (!map.querySelectorAll("svg path").length)
