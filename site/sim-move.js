@@ -248,6 +248,11 @@ function planUnit(u) {
   }
   u.total = tot;
 }
+// A unit can arrive without leg vehicles (an old save, a debug page): the horse, per leg.
+const legVehs = (u) =>
+  u.vehs && u.vehs.length
+    ? u.vehs.slice()
+    : Array(Math.max(1, (u.path || []).length - 1)).fill("horse");
 function HRIVERLEG(a, b) {
   const dx = HEXES[b][0] - HEXES[a][0],
     dy = HEXES[b][1] - HEXES[a][1];
