@@ -39,7 +39,13 @@ const PAGES = [
   { page: "debug/tn2.html", mode: "write" },
   { page: "debug/tn3.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn4.html", mode: "write" },
-  { page: "debug/tn_a.html", mode: "write", drive: true, query: "?test=view" },
+  {
+    page: "debug/tn_a.html",
+    mode: "write",
+    drive: true,
+    feel: true,
+    query: "?test=view",
+  },
   { page: "debug/tn_b.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_hi.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_lo.html", mode: "write", drive: true, query: "?test=view" },
@@ -60,7 +66,12 @@ const PAGES = [
   // Notes pages draw nothing: they are text. What is checked is that their scripts run without
   // an error, and the phone flag answers a narrow screen so the phone layout code runs too.
   { page: "notes/test-pages/index.html", mode: "text" },
-  { page: "notes/rules-graph/index.html", mode: "text", phone: true },
+  {
+    page: "notes/rules-graph/index.html",
+    mode: "text",
+    phone: true,
+    links: true,
+  },
   { page: "notes/economy-resources/index.html", mode: "text", phone: true },
   { page: "notes/expeditions-voyages/index.html", mode: "text", phone: true },
   // The phone layout has two cases no notes page has: an empty table and one with a spanning
@@ -562,6 +573,74 @@ async function driveBench(win, errors) {
 
 // A thin wrapper fetches the game page and writes it, so the scripts it writes have to load and
 // run the way a browser runs them.
+// The sound and haptics toggle. It is off by default and only plays once the browser gives an
+// audio context, so the silent path and the playing path are both run, and the note is counted
+// from the oscillator the page actually starts.
+async function driveFeel(win, errors) {
+  if (!win.eval("typeof feel !== 'undefined'")) return;
+  win.eval("feel.set(true)");
+  if (!win.eval("feel.isOn()")) errors.push("the sound toggle did not turn on");
+  win.eval(`(function () {
+    function Fake() {
+      this.state = "running";
+      this.currentTime = 0;
+      this.destination = {};
+      window.__ctx = this;
+    }
+    Fake.prototype.createOscillator = function () {
+      return {
+        type: "",
+        frequency: { value: 0 },
+        connect: function () {},
+        start: function () { window.__notes = (window.__notes || 0) + 1; },
+        stop: function () {},
+      };
+    };
+    Fake.prototype.createGain = function () {
+      return {
+        gain: { setValueAtTime: function () {}, exponentialRampToValueAtTime: function () {} },
+        connect: function () {},
+      };
+    };
+    Fake.prototype.resume = function () {};
+    window.AudioContext = Fake;
+  })()`);
+  win.eval(
+    "feel.set(false); feel.set(true); feel.tick(); feel.pick();" +
+      " feel.watch({ pending: { cid: 'test' } }); feel.watch({ ended: true })",
+  );
+  if (!win.eval("window.__notes || 0"))
+    errors.push("the sound toggle played no note");
+  // A browser that refuses to resume its audio: the toggle still works, silently.
+  win.eval(
+    "window.__ctx.state = 'suspended';" +
+      " window.__ctx.resume = function () { throw new Error('no resume'); };",
+  );
+  win.eval("feel.set(false); feel.set(true)");
+  if (!win.eval("feel.isOn()"))
+    errors.push("the sound toggle failed when audio was refused");
+  // Haptics: one browser that buzzes and one whose buzz throws.
+  const vibrate = (fn) => {
+    try {
+      Object.defineProperty(win.navigator, "vibrate", {
+        configurable: true,
+        value: fn,
+      });
+    } catch (_) {}
+  };
+  vibrate(() => {
+    win.__buzz = (win.__buzz || 0) + 1;
+  });
+  win.eval("feel.tick()");
+  if (!win.eval("window.__buzz || 0")) errors.push("the haptics did not buzz");
+  vibrate(() => {
+    throw new Error("no haptics");
+  });
+  win.eval("feel.pick()");
+  win.eval("feel.set(false)");
+  if (win.eval("feel.isOn()")) errors.push("the sound toggle did not turn off");
+}
+
 async function write(page, file, ink, errors, opts = {}) {
   // A script that throws inside the written page is reported here, not as a window error event.
   const vc = new VirtualConsole();
@@ -587,6 +666,7 @@ async function write(page, file, ink, errors, opts = {}) {
   await drawn(ink, WAIT_WRITE);
   if (opts.drive) await driveViews(dom.window, ink, errors);
   if (opts.bench) await driveBench(dom.window, errors);
+  if (opts.feel) await driveFeel(dom.window, errors);
   dom.window.close();
   return 1;
 }
@@ -599,7 +679,17 @@ async function write(page, file, ink, errors, opts = {}) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const { page, mode, phone, drive, bench, query, narrow } of run) {
+  for (const {
+    page,
+    mode,
+    phone,
+    drive,
+    bench,
+    links,
+    feel,
+    query,
+    narrow,
+  } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
@@ -607,7 +697,7 @@ async function write(page, file, ink, errors, opts = {}) {
     try {
       scripts =
         mode === "write"
-          ? await write(page, file, ink, errors, { drive, bench })
+          ? await write(page, file, ink, errors, { drive, bench, feel })
           : await manual(page, file, ink, errors, {
               phone,
               bench,
