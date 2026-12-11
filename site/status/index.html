@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.390</b> (11 Dec 2026). The benchmark drawing is fully run now:
+          every statement and every function of site/bench/bench.js, including
+          the single-pixel shortcut for a tile too small to draw as a hexagon.
+          That one needed the right input, not a special case: a narrow window
+          (60 pixels) with the quality at its lowest and three levels of detail,
+          where the tiles really do come out under a pixel.
+        </li>
+        <li>
           <b>v1.3.389</b> (11 Dec 2026). The benchmark pages go to 99 per cent
           of their statements. The stand-in canvas now returns a land mask with
           land in it, which is what the bench tiles are built from, so the tile
