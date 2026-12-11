@@ -478,8 +478,12 @@ async function driveViews(win, ink, errors) {
       errors.push("the timed morph did not reach the globe");
     // The globe spun to the far side of the world, where a coast at the rim is drawn as a ring.
     const inkBeforeFar = ink.n;
-    view.state.glon = -65;
-    view.state.glat = 5;
+    // The globe, not the flat board, and the real-world era: the far-side ring is drawn only
+    // on the disc, and only a coast on the far side of the world puts one there.
+    win.eval("G.fic = false");
+    view.state.zoom = 0.02;
+    view.state.glon = 115;
+    view.state.glat = -2;
     view.draw();
     await sleep(80);
     if (ink.n <= inkBeforeFar)
@@ -489,7 +493,7 @@ async function driveViews(win, ink, errors) {
     // A unit with no position at all: the pawn pass has to skip it, not draw it at the origin.
     const inkBeforeBadUnit = ink.n;
     win.eval(
-      "G.units = [{ path: null, vehs: null, hex: 12, x: null, y: null }]",
+      "G.units = [{ path: null, vehs: null, hex: 12, x: null, y: null, cum: null, total: 0, t0: 0, target: null }]",
     );
     view.set("3d");
     await sleep(200);
