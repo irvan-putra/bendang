@@ -532,6 +532,16 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.382</b> (11 Dec 2026). The link check is tested now, as the
+          tool it is: a throwaway repo, a stand-in for the link checker, and
+          runs that record every file, skip what has not changed, re-fetch what
+          has, fail on a broken link without recording it, stop on a checker
+          that prints no report, stop on a broken local link, and write the
+          record back in order. The repo it checks and the record it writes can
+          be pointed elsewhere for that, and both still default to the repo the
+          script lives in.
+        </li>
+        <li>
           <b>v1.3.381</b> (11 Dec 2026). The world tile yield builder is tested
           now: a small tile set whose answer is worked out by hand, covering a
           mountain tile, a hills tile, a lowland tile, moss counted as

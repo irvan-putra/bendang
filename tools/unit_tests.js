@@ -1281,6 +1281,7 @@ t("waiting years: the petition eases pressure at a cost", () => {
 // The world tile yield builder, run as the tool it is: a small set of tiles whose answer can be
 // worked out by hand, fed through the real script.
 const { spawnSync } = require("child_process"),
+  crypto = require("crypto"),
   os = require("os");
 const WE_SRC = fs
   .readFileSync(
@@ -1375,6 +1376,241 @@ t("world tile yields: a tile out of order stops the build", () => {
     /tile order broken at 0/.test(r.stderr),
     "no word of the broken order: " + r.stderr,
   );
+});
+// The link check, run as the tool it is, in a throwaway repo with a stand-in for the link
+// checker: the real script decides what to fetch, what to record and what to fail on, and the
+// stand-in only answers. Nothing here touches the network or the repo's own link record.
+const mkRepo = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-links-"));
+  fs.mkdirSync(path.join(dir, "tools"));
+  fs.mkdirSync(path.join(dir, "bin"));
+  fs.writeFileSync(
+    path.join(dir, "bin", "lychee"),
+    [
+      "#!/usr/bin/env node",
+      "const a = process.argv.slice(2), out = (s) => process.stdout.write(s);",
+      "const has = (f) => a.includes(f);",
+      'if (has("--offline")) {',
+      '  if (process.env.STUB_OFFLINE_FAIL) { out("bad local link\\n"); process.exit(1); }',
+      "  process.exit(0);",
+      "}",
+      'if (has("--dump")) { out((process.env.STUB_URLS || "").split(",").filter(Boolean).join("\\n")); process.exit(0); }',
+      'if (has("--format")) { out(process.env.STUB_REPORT || \'{"error_map":{},"timeout_map":{}}\'); process.exit(0); }',
+      "process.exit(0);",
+      "",
+    ].join("\n"),
+  );
+  fs.chmodSync(path.join(dir, "bin", "lychee"), 0o755);
+  fs.writeFileSync(
+    path.join(dir, "a.html"),
+    '<a href="https://example.com/a">a</a>\n',
+  );
+  fs.writeFileSync(path.join(dir, "b.md"), "[b](https://example.com/b)\n");
+  spawnSync("git", ["init", "-q"], { cwd: dir });
+  spawnSync("git", ["add", "-A"], { cwd: dir });
+  return dir;
+};
+const runLinks = (dir, env = {}) =>
+  spawnSync(process.execPath, [path.join(__dirname, "link_check.js")], {
+    cwd: dir,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: path.join(dir, "bin") + ":" + process.env.PATH,
+      LINKS_ROOT: dir,
+      LINKS_RECORD: path.join(dir, "tools", "link_record.json"),
+      STUB_URLS: "https://example.com/a,https://example.com/b",
+      ...env,
+    },
+  });
+const readRecord = (dir) =>
+  JSON.parse(
+    fs.readFileSync(path.join(dir, "tools", "link_record.json"), "utf8"),
+  );
+t("link check: a first run records every file, a second skips them", () => {
+  const dir = mkRepo();
+  const first = runLinks(dir);
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  assert.ok(
+    /2 of 2 files fetched 4 web links, 0 unchanged files skipped 0 links already verified, 0 failed/.test(
+      first.stdout,
+    ),
+    first.stdout,
+  );
+  const rec = readRecord(dir);
+  assert.deepEqual(
+    Object.keys(rec.files),
+    ["a.html", "b.md"],
+    "recorded files",
+  );
+  assert.deepEqual(Object.keys(rec.files["a.html"].links), [
+    "https://example.com/a",
+    "https://example.com/b",
+  ]);
+  const second = runLinks(dir);
+  assert.equal(second.status, 0, second.stdout);
+  assert.ok(
+    /0 of 2 files fetched 0 web links, 2 unchanged files skipped 4 links already verified, 0 failed/.test(
+      second.stdout,
+    ),
+    second.stdout,
+  );
+  // A full re-check fetches everything again even when nothing changed.
+  const full = runLinks(dir, { LINKS_FULL: "1" });
+  assert.ok(
+    /full re-check\): 2 of 2 files fetched/.test(full.stdout),
+    full.stdout,
+  );
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+t(
+  "link check: a changed file is fetched again, a failing link is not recorded",
+  () => {
+    const dir = mkRepo();
+    assert.equal(runLinks(dir).status, 0);
+    fs.writeFileSync(
+      path.join(dir, "a.html"),
+      '<a href="https://example.com/c">c</a>\n',
+    );
+    const bad = runLinks(dir, {
+      STUB_URLS: "https://example.com/c",
+      STUB_REPORT:
+        '{"error_map":{"a.html":[{"url":"https://example.com/c","status":{"text":"404 Not Found"}}]},"timeout_map":{}}',
+    });
+    assert.equal(bad.status, 1, "a failing link did not fail the run");
+    assert.ok(
+      /\[FAIL\] a.html: https:\/\/example.com\/c \| 404 Not Found/.test(
+        bad.stdout,
+      ),
+      bad.stdout,
+    );
+    assert.ok(/1 failed/.test(bad.stdout), bad.stdout);
+    const rec = readRecord(dir);
+    assert.ok(!rec.files["a.html"], "a file with a failing link was recorded");
+    assert.ok(rec.files["b.md"], "the untouched file left the record");
+    fs.rmSync(dir, { recursive: true, force: true });
+  },
+);
+t("link check: a broken checker and a broken local link both stop it", () => {
+  const dir = mkRepo();
+  const noReport = runLinks(dir, { STUB_REPORT: "not json at all" });
+  assert.equal(
+    noReport.status,
+    1,
+    "a checker with no report did not stop the run",
+  );
+  assert.ok(
+    /The link checker did not produce a report/.test(noReport.stderr),
+    noReport.stderr,
+  );
+  const offBad = runLinks(dir, { STUB_OFFLINE_FAIL: "1" });
+  assert.equal(offBad.status, 1, "a broken local link did not stop the run");
+  assert.ok(/Local link check failed/.test(offBad.stderr), offBad.stderr);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+const shaOf = (dir, f) =>
+  crypto
+    .createHash("sha256")
+    .update(fs.readFileSync(path.join(dir, f)))
+    .digest("hex");
+t("link check: an empty map, a missing status and an unsorted record", () => {
+  const dir = mkRepo();
+  // An empty list under a file, and no timeout map at all: neither is a failure.
+  const empty = runLinks(dir, { STUB_REPORT: '{"error_map":{"a.html":[]}}' });
+  assert.equal(empty.status, 0, empty.stdout + empty.stderr);
+  assert.ok(/0 failed/.test(empty.stdout), empty.stdout);
+  assert.ok(
+    readRecord(dir).files["a.html"],
+    "a file with no failing link was skipped",
+  );
+  // A failing link the checker reported without a status word. The file has to change first, or
+  // the record would skip it.
+  fs.writeFileSync(path.join(dir, "b.md"), "[b](https://example.com/b2)\n");
+  const bare = runLinks(dir, {
+    STUB_REPORT:
+      '{"error_map":{"b.md":[{"url":"https://example.com/b2"}]},"timeout_map":{}}',
+  });
+  assert.equal(bare.status, 1, "a bare failing link did not fail the run");
+  assert.ok(
+    /\[FAIL\] b\.md: https:\/\/example\.com\/b2 \|\s*$/m.test(bare.stdout),
+    bare.stdout,
+  );
+  // A record written out of order is written back sorted.
+  fs.writeFileSync(
+    path.join(dir, "tools", "link_record.json"),
+    JSON.stringify({
+      files: {
+        "b.md": {
+          sha: shaOf(dir, "b.md"),
+          links: { "https://example.com/b": "2026-01-01" },
+        },
+        "a.html": {
+          sha: shaOf(dir, "a.html"),
+          links: { "https://example.com/a": "2026-01-01" },
+        },
+      },
+    }),
+  );
+  assert.equal(runLinks(dir).status, 0);
+  assert.deepEqual(
+    Object.keys(readRecord(dir).files),
+    ["a.html", "b.md"],
+    "record order",
+  );
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+t("link check: with no root given it checks the repo it lives in", () => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-bin-"));
+  const dir = mkRepo();
+  fs.copyFileSync(path.join(dir, "bin", "lychee"), path.join(bin, "lychee"));
+  const record = path.join(__dirname, "link_record.json");
+  const before = fs.readFileSync(record);
+  let r;
+  try {
+    const env = { ...process.env, PATH: bin + ":" + process.env.PATH };
+    delete env.LINKS_ROOT;
+    delete env.LINKS_RECORD;
+    delete env.LINKS_FULL;
+    r = spawnSync(process.execPath, [path.join(__dirname, "link_check.js")], {
+      encoding: "utf8",
+      env,
+    });
+  } finally {
+    fs.writeFileSync(record, before);
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(bin, { recursive: true, force: true });
+  }
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(
+    /Link check \(changed files only\): \d+ of \d+ files fetched/.test(
+      r.stdout,
+    ),
+    r.stdout,
+  );
+});
+t(
+  "world tile yields: the height search finds nothing when nothing matches",
+  () => {
+    assert.equal(
+      firstK(() => false),
+      -1,
+      "the search invented a tile",
+    );
+  },
+);
+t("the runner counts a failing check as a failure", () => {
+  const before = fail,
+    log = console.log;
+  console.log = () => {};
+  try {
+    t("deliberately failing check", () => {
+      throw new Error("expected failure");
+    });
+  } finally {
+    console.log = log;
+  }
+  assert.equal(fail, before + 1, "a failing check was not counted");
+  fail = before;
 });
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
