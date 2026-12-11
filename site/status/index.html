@@ -532,6 +532,16 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.401</b> (11 Dec 2026). v1.3.400 left a wait on one prototype
+          page that never prints the line it was waiting for, and the check went
+          red on it: debug/tn7.html polls for the morph test's button, which
+          only appears after six thousand turns of fast play, so its own script
+          never starts. The wait is out. A check that waits for something that
+          cannot arrive fails the build, which is what happened, and it is the
+          right outcome: the page is back to being run as it was until the morph
+          test can be driven directly.
+        </li>
+        <li>
           <b>v1.3.400</b> (11 Dec 2026). Two prototype pages are run to the end
           instead of being closed after their first draw. They print a line when
           their own timeline finishes, and the smoke run now waits for that line
