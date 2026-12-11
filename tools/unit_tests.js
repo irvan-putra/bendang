@@ -1535,9 +1535,11 @@ t("link check: an empty map, a missing status and an unsorted record", () => {
     /\[FAIL\] b\.md: https:\/\/example\.com\/b2 \|\s*$/m.test(bare.stdout),
     bare.stdout,
   );
-  // A record written out of order is written back sorted. Three files, so the sort has to
-  // compare both ways whatever order the entries arrive in.
-  fs.writeFileSync(path.join(dir, "c.md"), "[c](https://example.com/c)\n");
+  // A record written out of order is written back sorted, and the sort has to compare both
+  // ways: the record holds z.md then m.md, and a.html is not in it, so it is the changed file
+  // and lands last in the list that gets sorted.
+  fs.writeFileSync(path.join(dir, "m.md"), "[m](https://example.com/m)\n");
+  fs.writeFileSync(path.join(dir, "z.md"), "[z](https://example.com/z)\n");
   spawnSync("git", ["add", "-A"], { cwd: dir });
   const entry = (f) => ({
     sha: shaOf(dir, f),
@@ -1545,18 +1547,12 @@ t("link check: an empty map, a missing status and an unsorted record", () => {
   });
   fs.writeFileSync(
     path.join(dir, "tools", "link_record.json"),
-    JSON.stringify({
-      files: {
-        "c.md": entry("c.md"),
-        "b.md": entry("b.md"),
-        "a.html": entry("a.html"),
-      },
-    }),
+    JSON.stringify({ files: { "z.md": entry("z.md"), "m.md": entry("m.md") } }),
   );
   assert.equal(runLinks(dir).status, 0);
   assert.deepEqual(
     Object.keys(readRecord(dir).files),
-    ["a.html", "b.md", "c.md"],
+    ["a.html", "b.md", "m.md", "z.md"],
     "record order",
   );
   fs.rmSync(dir, { recursive: true, force: true });
