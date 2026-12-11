@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.391</b> (11 Dec 2026). The unit route and pawn drawing in the
+          board views runs now. It needed the right view, not a special case: in
+          the fictional era the tilted view opens zoomed out as the globe, so
+          the harness comes in past that threshold and the flat board draws with
+          a unit on a route and a destination. site/debug/dbg.js goes from 87.56
+          to about 94 per cent of its statements.
+        </li>
+        <li>
           <b>v1.3.390</b> (11 Dec 2026). The benchmark drawing is fully run now:
           every statement and every function of site/bench/bench.js, including
           the single-pixel shortcut for a tile too small to draw as a hexagon.

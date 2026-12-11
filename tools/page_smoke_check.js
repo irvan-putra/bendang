@@ -345,15 +345,31 @@ async function driveViews(win, ink) {
   }
   await sleep(120);
   for (let i = 0; i < 2; i++) wheel(cv, -240);
-  await sleep(2500);
-  // A unit on a route with a destination, drawn on the flat board.
+  // Cross the globe threshold outright, so the view morphs to the flat board and lands there.
   try {
-    win.eval(
-      "G.units = [{ hex: 12, path: [12, 13, 14], cum: [0, 5], total: 10, t0: 1900," +
-        ' target: "Palembang" }];',
-    );
+    view.state.zoom = (view.state.span / 5100) * 1.2;
     view.draw();
   } catch (_) {}
+  await sleep(2700);
+  // Landing on the plain map leaves the canvas behind, so the board goes back to the tilted view
+  // with a unit on a route and a destination, which is what the route and pawn drawing needs.
+  try {
+    win.eval(
+      "G.on = true; G.fic = true;" +
+        "G.units = [{ hex: 12, path: [12, 13, 14], cum: [0, 5], total: 10, t0: 1900," +
+        ' target: "Palembang" }];',
+    );
+  } catch (_) {}
+  for (const m of ["25d", "3d"]) {
+    try {
+      view.set(m);
+      // In the fictional era the tilted view starts zoomed out as the globe; come in past the
+      // threshold so the flat board is what draws, with the unit on it.
+      view.state.zoom = (view.state.span / 5100) * 0.9;
+      view.draw();
+    } catch (_) {}
+    await sleep(250);
+  }
   await sleep(150);
   // The game ends and starts again, which is the view's own state check.
   const bar = () => {
