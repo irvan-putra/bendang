@@ -1554,6 +1554,11 @@ const WORLD_D =
   "L-9.2,13.3L-9.1,12.9L-4.9,12.3L-0.8,11.8L-0.4,11.4L-3.4,11.0L-2.4,10.5L1.5,9.8L3.1,9.6L2.6" +
   ",9.1L5.2,8.9L8.7,8.7L12.1,8.7L13.3,9.0L16.2,8.4L18.9,8.8L20.4,8.9L22.8,9.3L20.1,8.7L20.3,8" +
   ".2L24.0,7.5L27.9,7.6L29.3,7.2L33.2,7.1L42.1,7.2Z";
+// The sort that keeps the home point last among a map's named points, on its own so a test can
+// call it with the home point at any position in the list.
+function worldPtOrder(pts, a, b) {
+  return (pts[b][2] === true ? 1 : 0) - (pts[a][2] === true ? 1 : 0);
+}
 function worldMapEl(w) {
   const ns = svgNS,
     H = (v) => ((90 - v) * 200) / 180;
@@ -1663,11 +1668,7 @@ function worldMapEl(w) {
   }));
   const hit = (a, b) =>
     a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
-  const order = pts
-    .map((_, k) => k)
-    .sort(
-      (a, b) => (pts[b][2] === true ? 1 : 0) - (pts[a][2] === true ? 1 : 0),
-    );
+  const order = pts.map((_, k) => k).sort((a, b) => worldPtOrder(pts, a, b));
   const lx0 = vx + 2 * K,
     lx1 = vx + vw - 2 * K,
     ly0 = vy + 2 * K,
@@ -1801,6 +1802,18 @@ for (const [nm, lon, lat, rk, alt] of COUNTRY_LABELS) {
 // Country names: about 11 px on screen, none in the fictional era, and a name that would touch a
 // bigger country's name or a place label is hidden.
 let wlPend = false;
+// The label order rule on its own, so a test can hand it a pair of names in the order that
+// breaks it without having to make the map place them that way first.
+function worldLabelOrderOk(t, b, shown, SOUTH) {
+  return SOUTH.every(([s, n]) => {
+    const o =
+      t.textContent === s ? shown[n] : t.textContent === n ? shown[s] : null;
+    if (!o) return true;
+    const cy = (b[1] + b[3]) / 2,
+      oy = (o[1] + o[3]) / 2;
+    return t.textContent === s ? cy > oy : cy < oy;
+  });
+}
 function worldLabelsFit() {
   if (wlPend) return;
   wlPend = true;
@@ -1834,19 +1847,7 @@ function worldLabelsFit() {
           ["Cambodia", "Thailand"],
         ],
         shown = {};
-      const orderOk = (t, b) =>
-        SOUTH.every(([s, n]) => {
-          const o =
-            t.textContent === s
-              ? shown[n]
-              : t.textContent === n
-                ? shown[s]
-                : null;
-          if (!o) return true;
-          const cy = (b[1] + b[3]) / 2,
-            oy = (o[1] + o[3]) / 2;
-          return t.textContent === s ? cy > oy : cy < oy;
-        });
+      const orderOk = (t, b) => worldLabelOrderOk(t, b, shown, SOUTH);
       const free = (b) =>
         b[0] >= x0 + pad &&
         b[2] <= x0 + vw - pad &&
@@ -2774,7 +2775,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.379";
+const VERSION = "v1.3.380";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -4141,10 +4142,9 @@ if (!EMBED)
 // Test page cases (phone-checks.html): ?check=scroll, kedah or oldsave. A test game never
 // saves, so a
 // real autosave is not touched.
-if (!EMBED && PARAMS.get("check"))
+function runCheckCase(chk) {
   try {
-    const chk = PARAMS.get("check"),
-      si = KINGDOMS.findIndex((k) => k.name === "Srivijaya");
+    const si = KINGDOMS.findIndex((k) => k.name === "Srivijaya");
     window.saveGame = function () {};
     if (chk === "oldsave") {
       oldSaveDropped = true;
@@ -4164,6 +4164,8 @@ if (!EMBED && PARAMS.get("check"))
       setTimeout(() => window.scrollTo(0, chk === "kedah" ? 330 : 300), 400);
     }
   } catch (_) {}
+}
+if (!EMBED && PARAMS.get("check")) runCheckCase(PARAMS.get("check"));
 function diagnostics() {
   let save = false;
   try {
