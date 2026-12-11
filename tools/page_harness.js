@@ -928,6 +928,13 @@ async function forcedStates() {
   // A fog map with no fog string at all.
   draws(g, "G.fog = null; G.fogEnd = false; drawGame()");
   draws(g, 'G.fog = "0".repeat(HEXES.length); drawGame()');
+  // The units a draw leaves behind always carry their own position: the draw reads it, so a
+  // unit without one would be a bug rather than a case to draw around.
+  expect(
+    g,
+    "G.units.every((u) => typeof u.x === 'number' && typeof u.y === 'number')",
+    (v) => v === true,
+  );
   // The budget panel with no target to compare against, and each era's target.
   for (var era of ["early", "colonial", "modern"])
     tryRun(g, 'G.era = "' + era + '"; G.t = 1900; budgetTarget(); budgetBar()');

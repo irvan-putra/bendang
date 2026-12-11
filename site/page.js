@@ -2534,8 +2534,10 @@ function drawGame(seed) {
   for (const u of G.units) {
     if (!u.path) planUnit(u);
     unitPlace(u);
-    let x = u.x != null ? u.x : HEXES[u.hex][0],
-      y = u.y != null ? u.y : HEXES[u.hex][1];
+    // unitPlace() above always sets u.x and u.y from the unit's own route, so there is no
+    // fallback to the hex centre here.
+    let x = u.x,
+      y = u.y;
     if (
       G.cities.some(
         (c) =>
@@ -2772,7 +2774,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.371";
+const VERSION = "v1.3.372";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
