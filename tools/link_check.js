@@ -20,8 +20,8 @@ const RECORD =
   process.env.LINKS_RECORD || path.join(__dirname, "link_record.json");
 const FULL = process.env.LINKS_FULL === "1";
 const today = new Date().toISOString().slice(0, 10);
-const lychee = (args, opts = {}) =>
-  spawnSync(
+const lychee = (args, opts = {}) => {
+  const r = spawnSync(
     "lychee",
     ["--include-fragments", "--config", "lychee.toml", ...args],
     {
@@ -31,6 +31,13 @@ const lychee = (args, opts = {}) =>
       ...opts,
     },
   );
+  // Without the checker installed the run used to die on an empty stream; say what is missing.
+  if (r.error) {
+    console.error("The link checker could not be run: " + r.error.message);
+    process.exit(1);
+  }
+  return r;
+};
 
 const files = execFileSync("git", ["ls-files", "*.html", "*.md"], {
   cwd: ROOT,
