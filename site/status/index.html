@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.394</b> (11 Dec 2026). The default for a unit's leg vehicles
+          moved to the rules core. v1.3.392 put it in site/page.js, which the
+          headless golden walk does not load, so the walk reported the helper as
+          undefined and the check went red. It now lives in site/game-start.js
+          beside the code that builds the legs, where both the page and the walk
+          can reach it.
+        </li>
+        <li>
           <b>v1.3.393</b> (11 Dec 2026). The tilt gesture is driven and tested.
           The harness now drags the board with the right button held, after the
           focus beat has released input, and the run fails unless the board
