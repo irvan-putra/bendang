@@ -40,7 +40,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 // One page load. `search` is the query string (?embed=1&view=...); `extra` is HTML added to
 // the body before the page scripts run, for markup only some pages carry.
-function boot(search, store, extra, pageSeed) {
+function boot(search, store, extra, pageSeed, pre) {
   const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), {
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -193,6 +193,7 @@ function boot(search, store, extra, pageSeed) {
       e.message + " @ " + (e.filename || "") + ":" + (e.lineno || ""),
     ),
   );
+  if (pre) pre(win);
   const ctx = dom.getInternalVMContext();
   for (const f of scripts) {
     const p = path.join(SITE, f);
@@ -867,6 +868,284 @@ async function forcedStates() {
   }
   det.dom.window.close();
 
+  // Branch work: states a short play never reaches. The whole game state is put back afterwards,
+  // so the scenarios that follow see the page they expect.
+  tryRun(g, "window.__b = JSON.stringify(G); 1");
+  // A map box with width but no height: the resize nudge returns before it measures.
+  tryRun(
+    g,
+    "var mbr = mapBox.getBoundingClientRect;" +
+      "mapBox.getBoundingClientRect = () => ({ width: 100, height: 0, left: 0, top: 0 });" +
+      "onResize(); mapBox.getBoundingClientRect = mbr",
+  );
+  // The azimuth at the projection's own centre: zero distance, so the scale factor is 1.
+  expect(
+    g,
+    "aziXY(PROJ.lon0, PROJ.lat0)",
+    (v) => Array.isArray(v) && v.every(isNum),
+  );
+  // Both ends of the world-view easing, and the middle of it.
+  tryRun(
+    g,
+    "var vwSave = vw; worldOn = true;" +
+      " vw = VB_WORLD.w / 2; reproj();" +
+      " vw = VB_WORLD.w / 6; reproj();" +
+      " vw = VB_WORLD.w / 3; reproj();" +
+      " vw = vwSave; worldOn = false; reproj()",
+  );
+  // A pointer move for an id that was never pressed, then a drag the browser refuses to capture.
+  var psvg = g.doc.querySelector("#map svg") || g.doc.querySelector("svg");
+  ptr(g.win, psvg, "pointermove", 77, 120, 120);
+  tryRun(
+    g,
+    "var spc = svg.setPointerCapture;" +
+      ' svg.setPointerCapture = () => { throw new Error("no capture"); }',
+  );
+  ptr(g.win, psvg, "pointerdown", 3, 100, 100);
+  ptr(g.win, psvg, "pointermove", 3, 160, 160);
+  ptr(g.win, psvg, "pointerup", 3, 160, 160);
+  tryRun(g, "svg.setPointerCapture = spc");
+  // No fog and no cities: the two fits that refuse to work on an empty list.
+  tryRun(
+    g,
+    "var fog = G.fog, fe = G.fogEnd, cs = G.cities, us = G.units;" +
+      " G.fog = null; G.fogEnd = true; G.cities = []; G.units = [];" +
+      " fitCities(); ensureVisible();" +
+      " G.fog = fog; G.fogEnd = fe; G.cities = cs; G.units = us",
+  );
+  // A unit with a route of its own, one with no route at all, and one long past its travel time.
+  draws(
+    g,
+    "G.on = true; G.fog = null; G.fogEnd = true; G.units = [" +
+      " { hex: 12, x: 100, y: 200, path: [12, 13, 14, 15], cum: [0, 5, 10]," +
+      "   total: 10, t0: 1990, vehs: ['train', 'train', 'train'] }," +
+      " { hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10], total: 10, t0: 1990," +
+      "   vehs: ['horse', 'horse', 'horse'] }," +
+      " { hex: 12, target: 'Palembang', t0: 1900, total: 10 }" +
+      "]; G.t = 1995; G.era = 'modern'; drawGame()",
+  );
+  draws(g, "G.units = []; drawGame()");
+  // A fog map with no fog string at all.
+  draws(g, "G.fog = null; G.fogEnd = false; drawGame()");
+  draws(g, 'G.fog = "0".repeat(HEXES.length); drawGame()');
+  // The budget panel with no target to compare against, and each era's target.
+  for (var era of ["early", "colonial", "modern"])
+    tryRun(g, 'G.era = "' + era + '"; G.t = 1900; budgetTarget(); budgetBar()');
+  tryRun(
+    g,
+    "var kn = KINGDOMS[G.k].name;" +
+      ' try { KINGDOMS[G.k].name = "Nowhere"; budgetTarget(); budgetBar(); }' +
+      " finally { KINGDOMS[G.k].name = kn }",
+  );
+  // The look key for a kingdom that is not there, and for an expedition.
+  expect(
+    g,
+    "var lk = G.k; G.k = 999; var lkA = lookKey({}); G.k = lk; lkA",
+    isText,
+  );
+  expect(g, "lookKey({ exp: true })", isText);
+  // A tilted view that hands the refit over, a flat one that keeps it, and one whose fit throws.
+  tryRun(
+    g,
+    'window.bendangView = { mode: () => "3d", refit: (f) => f() };' +
+      " refitView();" +
+      ' window.bendangView = { mode: () => "2d", refit: (f) => f() };' +
+      " refitView(); delete window.bendangView",
+  );
+  tryRun(
+    g,
+    "var era = G.era, fc = window.fitCities;" +
+      ' try { G.era = "modern"; window.fitCities = () => { throw new Error("no fit"); };' +
+      " refitView(); } finally { window.fitCities = fc; G.era = era }",
+  );
+  // Fate drifting, with and without history pulling back.
+  expect(
+    g,
+    "var dr = G.drift, dp = G.dpeak; G.drift = 30; G.dpeak = 40;" +
+      " var fa = fateLine(); G.dpeak = 30; var fb = fateLine();" +
+      " G.drift = dr; G.dpeak = dp; fa + fb",
+    isText,
+  );
+  // The era ladder's modern and war rows, before and after their break years.
+  tryRun(
+    g,
+    'G.era = "modern"; G.fic = true; eraIdx("Bali", 2000);' +
+      ' G.fic = false; eraIdx("Bali", 1990); eraIdx("Bali", 2010);' +
+      ' G.era = "war"; eraIdx("Bali", 1942); eraIdx("Bali", 1948)',
+  );
+  // A unit with no vehicle list at all: the icon falls back to a horse.
+  draws(
+    g,
+    "var on0 = G.on; G.on = true; G.fog = null; G.fogEnd = true;" +
+      " G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10]," +
+      " total: 10, t0: 1990, vehs: [] }]; G.t = 1995; G.era = 'modern';" +
+      " drawGame(); G.units = []; G.on = on0",
+  );
+  // A unit with no route yet, so the planner runs for it.
+  draws(
+    g,
+    "var on1 = G.on, kn1 = Object.keys(KINGDOMS[G.k].sites)[0];" +
+      " G.on = true; G.units = [{ hex: 12, target: kn1, t0: 1990, total: 10 }];" +
+      " G.t = 1995; G.era = 'modern'; drawGame(); G.units = []; G.on = on1",
+  );
+  // The budget knobs, in a browser that refuses the pointer capture.
+  tryRun(
+    g,
+    "var got = [], add = Element.prototype.addEventListener;" +
+      " Element.prototype.addEventListener = function (t, f, o) {" +
+      " if (t === 'pointerdown') got.push(this); return add.call(this, t, f, o) };" +
+      " var spc2 = Element.prototype.setPointerCapture;" +
+      " try { budgetBar(); } finally { Element.prototype.addEventListener = add }" +
+      " Element.prototype.setPointerCapture = function () { throw new Error('no capture') };" +
+      " try { got.forEach((el) => { var e = new MouseEvent('pointerdown', { bubbles: true });" +
+      " e.pointerId = 5; el.dispatchEvent(e) }) }" +
+      " finally { Element.prototype.setPointerCapture = spc2 }",
+  );
+  // The settled modern game: nothing left to settle, so the bar looks abroad instead.
+  tryRun(
+    g,
+    'var era1 = G.era, t1 = G.t; G.era = "modern"; G.t = 2024; gameBar();' +
+      " G.era = era1; G.t = t1",
+  );
+  // The boons line, with a boon to show.
+  tryRun(
+    g,
+    "var bs2 = G.boons, on2 = G.on; try { G.boons = ['x']; G.on = true;" +
+      " gameBar(); drawGame(); } finally { G.boons = bs2; G.on = on2 }",
+  );
+  // The bar in both modes, without the hint line, with a realm that has ended, and with no intro.
+  tryRun(
+    g,
+    "var ghc = window.hintCaptionHTML, gkn = KINGDOMS[G.k].name, giv = INTROS[gkn];" +
+      " var on0 = G.on, re0 = G.realmEnded, era0 = G.era;" +
+      " try { delete window.hintCaptionHTML; delete INTROS[gkn];" +
+      " for (var on of [true, false]) for (var re of [true, false]) {" +
+      " G.on = on; G.realmEnded = re; gameBar(); }" +
+      ' G.era = "colonial"; G.t = 1500; G.on = false; G.realmEnded = true; gameBar();' +
+      " } finally { window.hintCaptionHTML = ghc; INTROS[gkn] = giv;" +
+      " G.on = on0; G.realmEnded = re0; G.era = era0 }",
+  );
+  // The early era with fate still holding: the historic budget, and a kingdom with none.
+  tryRun(
+    g,
+    "var era0 = G.era, fic0 = G.fic, dr0 = G.drift, alt0 = G.alt, kn = KINGDOMS[G.k].name;" +
+      ' try { G.era = "early"; G.fic = false; G.drift = 0; G.alt = false;' +
+      ' KINGDOMS[G.k].name = "Nowhere"; budgetTarget(); budgetBar();' +
+      " KINGDOMS[G.k].name = kn; budgetTarget(); budgetBar(); }" +
+      " finally { G.era = era0; G.fic = fic0; G.drift = dr0; G.alt = alt0; KINGDOMS[G.k].name = kn }",
+  );
+  // Rivals on the map with no fog string, so the ring falls back to the explored state.
+  draws(
+    g,
+    "var era0 = G.era, fic0 = G.fic, on0 = G.on;" +
+      " try { G.era = 'early'; G.fic = false; G.on = true; G.t = 1600;" +
+      " G.fog = null; G.fogEnd = false; drawGame(); }" +
+      " finally { G.era = era0; G.fic = fic0; G.on = on0 }",
+  );
+  // An animation whose legs are flat, and one that does not loop because a card is waiting.
+  tryRun(
+    g,
+    "window.__anim = { an: ANIMS, arr: G.arr, pend: G.pending, on: G.on };" +
+      " ANIMS = [{ pts: [[0, 0], [10, 10], [20, 20]], vehs: ['horse', 'horse']," +
+      " cum: [0, 0, 10], total: 10 }];" +
+      " G.on = true; G.arr = { xy: [0, 0], veh: 'horse' };" +
+      " G.pending = { text: 'Card', opts: [] }; runAnims(10, 10, [])",
+  );
+  await settle(g, 9000);
+  tryRun(
+    g,
+    "var a = window.__anim; ANIMS = a.an; G.arr = a.arr; G.pending = a.pend; G.on = a.on;" +
+      " delete window.__anim; drawGame()",
+  );
+  // A save slot the page cannot make sense of, and the two test-page check cases, so the
+  // guards around the load and the check block see a throw.
+  var badSave = boot("", {
+    "bendang-save": JSON.stringify({
+      on: true,
+      k: 0,
+      cities: [{ name: "Nowhere", hex: 999999 }],
+    }),
+  });
+  badSave.dom.window.close();
+  var chkKedah = boot("?check=kedah");
+  await settle(chkKedah, 500);
+  chkKedah.dom.window.close();
+  var chkScroll = boot("?check=scroll");
+  await settle(chkScroll, 500);
+  chkScroll.dom.window.close();
+  // A page whose browser has no ResizeObserver, and the regency embed with a view name it
+  // does not know: the lens falls back, and a metric with no figures has no breaks.
+  var noRO = boot("", null, null, undefined, (win) => {
+    Object.defineProperty(win, "ResizeObserver", {
+      value: undefined,
+      configurable: true,
+    });
+  });
+  noRO.dom.window.close();
+  var regPage = boot("?embed=1&view=regency-nope");
+  if (regPage.run("typeof REGENCY") === "object")
+    tryRun(
+      regPage,
+      "var sv = REGENCY.map((r) => r[5]);" +
+        " try { REGENCY.forEach((r) => { r[5] = null; }); regLayer = null; regDraw(); }" +
+        " finally { REGENCY.forEach((r, i) => { r[5] = sv[i]; }); regLayer = null }",
+    );
+  regPage.dom.window.close();
+  // The early-era rungs of the ladder, and the bar with a boon to show.
+  tryRun(
+    g,
+    'var era0 = G.era; G.era = "early"; eraIdx("Bali", 1550); eraIdx("Bali", 1750);' +
+      ' eraIdx("Bali", 1850); eraIdx("Bali", 1950); G.era = era0',
+  );
+  tryRun(
+    g,
+    "var bs = G.boons; try { G.boons = ['x']; gameBar(); }" +
+      " finally { G.boons = bs }",
+  );
+  // A strip whose font size the browser will not report: the shrink starts from 12.5.
+  tryRun(
+    g,
+    "var gcs = window.getComputedStyle;" +
+      ' window.getComputedStyle = () => ({ fontSize: "" });' +
+      ' fitStrip("A status line", "short"); window.getComputedStyle = gcs',
+  );
+  // Diagnostics with an element the page does not carry.
+  tryRun(
+    g,
+    'var gb = document.getElementById("gamebar");' +
+      ' if (gb) { gb.id = "gamebar-gone"; diagnostics(); gb.id = "gamebar"; }',
+  );
+  // The bar without the hint line, with a realm that has ended, and with no intro text.
+  tryRun(
+    g,
+    "var ghc = window.hintCaptionHTML, gkn = KINGDOMS[G.k].name, giv = INTROS[gkn];" +
+      " try { delete window.hintCaptionHTML; gameBar(); }" +
+      " finally { window.hintCaptionHTML = ghc }" +
+      " try { delete INTROS[gkn]; gameBar(); } finally { INTROS[gkn] = giv }" +
+      " try { G.realmEnded = true; gameBar(); } finally { G.realmEnded = false }",
+  );
+  // The regency lens with no layer yet, and with one: the display toggle both ways.
+  tryRun(
+    g,
+    'var vl = view; regLayer = null; view = "reg"; applyView();' +
+      ' regLayer = document.createElementNS(svgNS, "g"); view = "terrain"; applyView();' +
+      " view = vl; regLayer = null; applyView()",
+  );
+  tryRun(g, 'view = "prov"; applyView(); view = "terrain"; applyView()');
+  // A page that draws the game while it is drawn: the guards around the redraw catch the throw.
+  tryRun(
+    g,
+    "var dg = window.drawGame, on = G.on;" +
+      ' try { G.on = true; window.drawGame = () => { throw new Error("draw"); };' +
+      " reprojApply(); applyVB(); }" +
+      " finally { window.drawGame = dg; G.on = on }",
+  );
+  // Everything back the way it was.
+  tryRun(
+    g,
+    "var b = JSON.parse(window.__b); for (var k of Object.keys(G)) delete G[k];" +
+      " Object.assign(G, b); delete window.__b; drawGame()",
+  );
   // The save dialog when the browser refuses to store anything.
   tryRun(g, "startGame(0)");
   const slot = [...g.doc.querySelectorAll("#savedlg button")].find(
