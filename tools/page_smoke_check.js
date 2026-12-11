@@ -151,6 +151,33 @@ function stubs(win, page, ink, errors, opts = {}) {
     return fake2d(this, ink);
   };
   win.HTMLCanvasElement.prototype.toDataURL = () => "data:,";
+  // jsdom lays nothing out, so every element measures zero: give the page a map of a real size,
+  // and let a test ask for a viewport of no size at all.
+  Object.defineProperty(win.Element.prototype, "clientWidth", {
+    configurable: true,
+    get() {
+      return win.__zeroSize ? 0 : 800;
+    },
+  });
+  Object.defineProperty(win.Element.prototype, "clientHeight", {
+    configurable: true,
+    get() {
+      return win.__zeroSize ? 0 : 600;
+    },
+  });
+  win.Path2D = class Path2D {
+    addPath() {}
+    moveTo() {}
+    lineTo() {}
+    bezierCurveTo() {}
+    quadraticCurveTo() {}
+    arc() {}
+    arcTo() {}
+    ellipse() {}
+    rect() {}
+    roundRect() {}
+    closePath() {}
+  };
   if (opts.phone) {
     win.innerWidth = 390;
     win.innerHeight = 844;
@@ -303,6 +330,47 @@ async function driveViews(win, ink) {
     fire(el, "dblclick", 200, 150);
   }
   await sleep(120);
+  for (let i = 0; i < 2; i++) wheel(cv, -240);
+  await sleep(2500);
+  // A unit on a route with a destination, drawn on the flat board.
+  try {
+    win.eval(
+      "G.units = [{ hex: 12, path: [12, 13, 14], cum: [0, 5], total: 10, t0: 1900," +
+        ' target: "Palembang" }];',
+    );
+    view.draw();
+  } catch (_) {}
+  await sleep(150);
+  // The game ends and starts again, which is the view's own state check.
+  const bar = () => {
+    try {
+      win.eval("typeof gameBar === 'function' && gameBar()");
+    } catch (_) {}
+  };
+  try {
+    win.eval("G.on = false");
+  } catch (_) {}
+  bar();
+  await sleep(150);
+  try {
+    win.eval("G.on = true; G.fic = false");
+  } catch (_) {}
+  bar();
+  await sleep(150);
+  try {
+    win.eval("G.fic = true");
+  } catch (_) {}
+  bar();
+  await sleep(200);
+  // A viewport with no size at all: the view has to draw nothing and come back, not spin on a
+  // longitude that a zero-width map turned into infinity.
+  win.__zeroSize = true;
+  try {
+    win.dispatchEvent(new win.Event("resize"));
+    view.draw();
+  } catch (_) {}
+  await sleep(200);
+  win.__zeroSize = false;
   win.dispatchEvent(new win.Event("resize"));
   try {
     view.toFlat();
