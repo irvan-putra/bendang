@@ -532,6 +532,12 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.367</b> (11 Dec 2026). A commit with a failing check, on
+          purpose, to prove the deploy waits: this one adds a file the format
+          check rejects. Nothing is published from it, and the next entry
+          removes it again.
+        </li>
+        <li>
           <b>v1.3.366</b> (11 Dec 2026). The deploy waits for a green Code
           checks now: it is started by that check finishing on the same commit
           and does nothing unless it passed, so a red check cannot ship a
