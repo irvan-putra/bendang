@@ -1714,6 +1714,16 @@ async function playthroughRun() {
             " paint();" +
             " }",
         );
+        // A metric with no figures anywhere: its quintile breaks are null, so the layer paints
+        // every regency neutral instead of breaking the scale.
+        g.run(
+          "if (typeof REGENCY !== 'undefined') {" +
+            " var saved = REGENCY.map((r) => r[REGCOL.gold]);" +
+            " try { REGENCY.forEach((r) => { r[REGCOL.gold] = null; });" +
+            " regLayer = null; regDraw(); }" +
+            " finally { REGENCY.forEach((r, i) => { r[REGCOL.gold] = saved[i]; });" +
+            " regLayer = null } }",
+        );
       }
       gestures(g);
       g.dom.window.close();
