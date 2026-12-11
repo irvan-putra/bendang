@@ -10,8 +10,11 @@ export COVER=1 NODE_V8_COVERAGE=coverage/tmp
 node tools/unit_tests.js
 node tools/data_tests.js
 node tools/debug_load.js
-# Loads the real game page in jsdom and plays it, so site/page.js is measured too.
-node tools/page_harness.js
+# Loads the real game page in jsdom and plays it, so site/page.js is measured too. The pages
+# are split into three groups, one process each, because holding every page at once runs a
+# small machine out of heap; every process writes into the same NODE_V8_COVERAGE directory,
+# so the single c8 report at the end still merges them into one number.
+for group in main page states; do node tools/page_harness.js --only=$group; done
 # The standalone test and prototype pages, so their drawing code is measured as well.
 node tools/page_smoke_check.js
 # Whole games through the same interface, in their own process so the heap stays small.

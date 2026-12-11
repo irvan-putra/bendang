@@ -1311,6 +1311,8 @@ async function deepZoom(g) {
 function play(g, steps, every) {
   const bar = () => g.doc.getElementById("gamebar");
   let games = 0;
+  /** @type {string[]} */
+  let lenses = [];
   for (let i = 0; i < steps; i++) {
     const links = [...bar().querySelectorAll("a")];
     if (links.length) {
@@ -1615,103 +1617,123 @@ async function playthroughRun() {
   if (process.env.PLAYTHROUGH) {
     process.exit(await playthroughRun());
   }
-  const main = boot("");
-  const STEPS = +(process.env.STEPS || 800);
-  let games = play(main, 400, 400);
-  chrome(main);
-  // What the player would actually receive from the diagnostics button: a JSON file with the
-  // report in it, not an empty blob and not some other download.
-  // The diagnostics file is deliberately stamped rather than named: d<stamp>.json.
-  const diag = main.downloads.find((d) => /^d[\w-]*\.json$/.test(d.name));
-  if (!diag) errors.push("download: the diagnostics button produced no file");
-  else {
-    let obj = null;
+  // The pages are split into groups, one process each, because holding every page at once
+  // runs a small machine out of heap. --only=main,states,page runs just those groups; the
+  // coverage runs still merge into one report, because every process writes to the same
+  // NODE_V8_COVERAGE directory. No group is optional: with no --only, all of them run.
+  const ONLY = (
+    process.argv.slice(2).find((a) => a.startsWith("--only=")) || ""
+  )
+    .slice("--only=".length)
+    .split(",")
+    .filter(Boolean);
+  const want = (/** @type {string} */ n) => !ONLY.length || ONLY.includes(n);
+  let games = 0;
+  /** @type {string[]} */
+  let lenses = [];
+  if (want("main")) {
+    const main = boot("");
+    const STEPS = +(process.env.STEPS || 800);
+    games = play(main, 400, 400);
+    chrome(main);
+    // What the player would actually receive from the diagnostics button: a JSON file with the
+    // report in it, not an empty blob and not some other download.
+    // The diagnostics file is deliberately stamped rather than named: d<stamp>.json.
+    const diag = main.downloads.find((d) => /^d[\w-]*\.json$/.test(d.name));
+    if (!diag) errors.push("download: the diagnostics button produced no file");
+    else {
+      let obj = null;
+      try {
+        obj = JSON.parse(await main.blobs.get(diag.href).text());
+      } catch (_) {}
+      if (!obj || typeof obj !== "object" || Object.keys(obj).length < 3)
+        errors.push(
+          "download: " + diag.name + " is not the diagnostics report",
+        );
+    }
+    const saved = main.win.localStorage.getItem("bendang-slot-1") || "";
+    let good = "";
     try {
-      obj = JSON.parse(await main.blobs.get(diag.href).text());
+      good = JSON.stringify(JSON.parse(saved).state);
     } catch (_) {}
-    if (!obj || typeof obj !== "object" || Object.keys(obj).length < 3)
-      errors.push("download: " + diag.name + " is not the diagnostics report");
-  }
-  const saved = main.win.localStorage.getItem("bendang-slot-1") || "";
-  let good = "";
-  try {
-    good = JSON.stringify(JSON.parse(saved).state);
-  } catch (_) {}
-  fileLoads(main, good);
-  await settle(main, 150);
-  games += play(main, STEPS, 400);
-  await deepZoom(main);
-  const auto = main.win.localStorage.getItem("bendang-save");
-  main.dom.window.close();
+    fileLoads(main, good);
+    await settle(main, 150);
+    games += play(main, STEPS, 400);
+    await deepZoom(main);
+    const auto = main.win.localStorage.getItem("bendang-save");
+    main.dom.window.close();
 
-  // Forced states the short play never reaches: the fictional-era world view (deep-zoom
-  // projection blend) and the modern budget sliders.
-  const forced = boot("");
-  play(forced, 3, 0);
-  forced.run("G.fic = true; gameBar()");
-  for (const w of [1500, 700, 300, 120, 40, 1500]) {
-    forced.win.bendangPan.set(900, 150, w);
-    await settle(forced, 150);
-  }
-  forced.run("G.fic = false; gameBar()");
-  forced.run(
-    "G.era = 'modern'; G.t = 2005; G.pending = null; G.bOpen = true; gameBar()",
-  );
-  knobs(forced);
-  forced.doc.querySelector("#gamebar").click();
-  forced.dom.window.close();
-
-  // A reload with the autosave in place continues that game.
-  const again = boot("", { "bendang-save": auto });
-  play(again, 40, 0);
-  again.dom.window.close();
-
-  const lenses = JSON.parse(
-    boot("?embed=1").run(
-      "JSON.stringify(Object.keys(LENSES).concat(Object.keys(REGLENS)))",
-    ),
-  );
-  for (const v of lenses) {
-    const g = boot("?embed=1&view=" + v);
-    // the regency views load their data file by script tag; do what the browser would
-    const sc = g.doc.querySelector("script[src='data-regency.js']");
-    if (sc) {
-      new vm.Script(
-        fs.readFileSync(path.join(SITE, "data-regency.js"), "utf8"),
-        {
-          filename: path.join(SITE, "data-regency.js"),
-        },
-      ).runInContext(g.ctx);
-      sc.onload();
+    // Forced states the short play never reaches: the fictional-era world view (deep-zoom
+    // projection blend) and the modern budget sliders.
+    const forced = boot("");
+    play(forced, 3, 0);
+    forced.run("G.fic = true; gameBar()");
+    for (const w of [1500, 700, 300, 120, 40, 1500]) {
+      forced.win.bendangPan.set(900, 150, w);
+      await settle(forced, 150);
     }
-    {
-      // a regency whose column has no value: the layer paints it neutral and moves on
-      g.run(
-        'view = "reg"; applyView();' +
-          " if (regLayer) {" +
-          " [...regLayer.children].forEach((el) => (el.__r = {}));" +
-          " paint();" +
-          " }",
-      );
+    forced.run("G.fic = false; gameBar()");
+    forced.run(
+      "G.era = 'modern'; G.t = 2005; G.pending = null; G.bOpen = true; gameBar()",
+    );
+    knobs(forced);
+    forced.doc.querySelector("#gamebar").click();
+    forced.dom.window.close();
+
+    // A reload with the autosave in place continues that game.
+    const again = boot("", { "bendang-save": auto });
+    play(again, 40, 0);
+    again.dom.window.close();
+  }
+
+  if (want("page")) {
+    lenses = JSON.parse(
+      boot("?embed=1").run(
+        "JSON.stringify(Object.keys(LENSES).concat(Object.keys(REGLENS)))",
+      ),
+    );
+    for (const v of lenses) {
+      const g = boot("?embed=1&view=" + v);
+      // the regency views load their data file by script tag; do what the browser would
+      const sc = g.doc.querySelector("script[src='data-regency.js']");
+      if (sc) {
+        new vm.Script(
+          fs.readFileSync(path.join(SITE, "data-regency.js"), "utf8"),
+          {
+            filename: path.join(SITE, "data-regency.js"),
+          },
+        ).runInContext(g.ctx);
+        sc.onload();
+      }
+      {
+        // a regency whose column has no value: the layer paints it neutral and moves on
+        g.run(
+          'view = "reg"; applyView();' +
+            " if (regLayer) {" +
+            " [...regLayer.children].forEach((el) => (el.__r = {}));" +
+            " paint();" +
+            " }",
+        );
+      }
+      gestures(g);
+      g.dom.window.close();
     }
-    gestures(g);
-    g.dom.window.close();
-  }
-  for (const c of ["scroll", "kedah", "oldsave"]) {
-    const g = boot("?check=" + c);
-    await settle(g, 450);
-    g.dom.window.close();
-  }
-  boot("?selftest").dom.window.close();
+    for (const c of ["scroll", "kedah", "oldsave"]) {
+      const g = boot("?check=" + c);
+      await settle(g, 450);
+      g.dom.window.close();
+    }
+    boot("?selftest").dom.window.close();
 
-  // A second page on a different random stream: the same code paths with other numbers, so a
-  // branch that only works for one seed cannot pass unnoticed.
-  const alt = boot("", null, null, 20260101);
-  play(alt, 100, 0);
-  alt.run("G.on = true; drawGame()");
-  alt.dom.window.close();
+    // A second page on a different random stream: the same code paths with other numbers, so a
+    // branch that only works for one seed cannot pass unnoticed.
+    const alt = boot("", null, null, 20260101);
+    play(alt, 100, 0);
+    alt.run("G.on = true; drawGame()");
+    alt.dom.window.close();
+  }
 
-  await forcedStates();
+  if (want("states")) await forcedStates();
 
   console.log(
     "scripts",
