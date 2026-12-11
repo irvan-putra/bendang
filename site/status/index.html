@@ -532,6 +532,11 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.378</b> (11 Dec 2026). A save slot the page cannot read, which
+          is what a half-written save looks like: the load throws on the text
+          and the guard around it catches instead of the page breaking.
+        </li>
+        <li>
           <b>v1.3.377</b> (11 Dec 2026). The page watches its map box through a
           ResizeObserver when the browser has one, and jsdom has none, so that
           side of the check was never run. The harness now loads a page with a
