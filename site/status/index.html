@@ -532,6 +532,18 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.400</b> (11 Dec 2026). Two prototype pages are run to the end
+          instead of being closed after their first draw. They print a line when
+          their own timeline finishes, and the smoke run now waits for that line
+          rather than for a guessed delay. site/debug/tn5.js goes from 57 per
+          cent of its statements to all of them, and the 3D view it drives from
+          about 59 to 62. The three pages that wait for the morph test button
+          are a separate matter: their own scripts poll for a button that only
+          appears after the morph test has fast played six thousand turns, so
+          they never start, and I have not made them wait on a button that may
+          never come.
+        </li>
+        <li>
           <b>v1.3.399</b> (11 Dec 2026). The sound and haptics toggle is driven:
           the silent path, the note it plays, a browser that refuses to resume
           its audio, and haptics that buzz and that throw. site/feel.js goes

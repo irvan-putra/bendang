@@ -49,11 +49,15 @@ const PAGES = [
   { page: "debug/tn_b.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_hi.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_lo.html", mode: "write", drive: true, query: "?test=view" },
-  { page: "debug/tn7.html", mode: "write" },
+  {
+    page: "debug/tn7.html",
+    mode: "write",
+    waitFor: { selector: ".dbg", count: 19, cap: 18000 },
+  },
   { page: "debug/tn8.html", mode: "write" },
   { page: "debug/tn9.html", mode: "write" },
-  { page: "debug/tn5.html", mode: "write" },
-  { page: "debug/tn6.html", mode: "write" },
+  { page: "debug/tn5.html", mode: "write", waitFor: { selector: "#dbg" } },
+  { page: "debug/tn6.html", mode: "write", waitFor: { selector: "#dbg" } },
   { page: "debug/f.html", mode: "write" },
   { page: "debug/t_rr.html", mode: "write" },
   { page: "debug/cmp.html", mode: "write" },
@@ -664,6 +668,17 @@ async function write(page, file, ink, errors, opts = {}) {
     },
   });
   await drawn(ink, WAIT_WRITE);
+  // Some pages run their own script on a timer and print a line when they are done. Waiting for
+  // that line is the page's own signal that its work finished, rather than a guessed delay.
+  if (opts.waitFor) {
+    const { selector, count = 1, cap = 20000 } = opts.waitFor;
+    const t0 = Date.now();
+    const done = () =>
+      dom.window.document.querySelectorAll(selector).length >= count;
+    while (!done() && Date.now() - t0 < cap) await sleep(100);
+    if (!done())
+      errors.push("the page never printed its result (" + selector + ")");
+  }
   if (opts.drive) await driveViews(dom.window, ink, errors);
   if (opts.bench) await driveBench(dom.window, errors);
   if (opts.feel) await driveFeel(dom.window, errors);
@@ -685,8 +700,8 @@ async function write(page, file, ink, errors, opts = {}) {
     phone,
     drive,
     bench,
-    links,
     feel,
+    waitFor,
     query,
     narrow,
   } of run) {
@@ -697,7 +712,12 @@ async function write(page, file, ink, errors, opts = {}) {
     try {
       scripts =
         mode === "write"
-          ? await write(page, file, ink, errors, { drive, bench, feel })
+          ? await write(page, file, ink, errors, {
+              drive,
+              bench,
+              feel,
+              waitFor,
+            })
           : await manual(page, file, ink, errors, {
               phone,
               bench,
