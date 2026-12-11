@@ -532,6 +532,12 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.366</b> (11 Dec 2026). The deploy waits for a green Code
+          checks now: it is started by that check finishing on the same commit
+          and does nothing unless it passed, so a red check cannot ship a
+          commit. The golden-path walk still gates it from inside, as before.
+        </li>
+        <li>
           <b>v1.3.365</b> (11 Dec 2026). The test pages note lists every page
           under site/debug now, one line each on what it shows, so none of them
           is reachable only by knowing the file name. A new check,
