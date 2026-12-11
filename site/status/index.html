@@ -532,6 +532,12 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.377</b> (11 Dec 2026). The page watches its map box through a
+          ResizeObserver when the browser has one, and jsdom has none, so that
+          side of the check was never run. The harness now loads a page with a
+          real one, and the observer is used.
+        </li>
+        <li>
           <b>v1.3.376</b> (11 Dec 2026). The unit draw planned a unit without a
           route, then planned it again in the next loop: the first loop is in
           the same function and always runs, and nothing adds a unit between

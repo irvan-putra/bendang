@@ -1173,15 +1173,15 @@ async function forcedStates() {
   );
   await settle(pBox2, 100);
   pBox2.dom.window.close();
-  // A page whose browser has no ResizeObserver, and the regency embed with a view name it
-  // does not know: the lens falls back, and a metric with no figures has no breaks.
-  var noRO = boot("", null, null, undefined, (win) => {
-    Object.defineProperty(win, "ResizeObserver", {
-      value: undefined,
-      configurable: true,
-    });
+  // A browser that has a ResizeObserver, which jsdom does not: the page watches the map box
+  // through it as well as the window resize event.
+  var roPage = boot("", null, null, undefined, (win) => {
+    win.ResizeObserver = class {
+      observe() {}
+      disconnect() {}
+    };
   });
-  noRO.dom.window.close();
+  roPage.dom.window.close();
   var regPage = boot("?embed=1&view=regency-nope");
   if (regPage.run("typeof REGENCY") === "object")
     tryRun(
