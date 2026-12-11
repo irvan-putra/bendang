@@ -532,6 +532,17 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.389</b> (11 Dec 2026). The benchmark pages go to 99 per cent
+          of their statements. The stand-in canvas now returns a land mask with
+          land in it, which is what the bench tiles are built from, so the tile
+          drawing runs at all; the smoke check loads a page with the quality and
+          pause settings in its address, a page with three levels of detail, and
+          taps the results download before the run finishes to see the page
+          refuse it. One five-line shortcut stays unrun: a tile drawn as a
+          single pixel when it is too small to draw as a hexagon, which three
+          configurations up to 150,000 tiles never reached.
+        </li>
+        <li>
           <b>v1.3.388</b> (11 Dec 2026). The benchmark pages are driven now, not
           just loaded: the smoke check starts the timed run, pauses and resumes
           it, moves the quality slider, waits for it to finish and taps the
