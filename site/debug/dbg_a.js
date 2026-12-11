@@ -746,8 +746,12 @@
             anti = aLa >= wp._lamin && aLa <= wp._lamax;
           else {
             let aUx = aLo;
-            while (aUx < wp._umin) aUx += 360;
-            while (aUx > wp._umax) aUx -= 360;
+            // Normalise instead of stepping, and only for a real number: a degenerate view can
+            // hand this a non-finite longitude, and stepping that never comes back.
+            if (Number.isFinite(aUx)) {
+              aUx -= Math.floor((aUx - wp._umin) / 360) * 360;
+              while (aUx > wp._umax) aUx -= 360;
+            }
             if (aUx >= wp._umin && aUx <= wp._umax) {
               const DU = wp._du,
                 DV = wp._dv;
@@ -819,8 +823,10 @@
           const a0 = Math.atan2(exitP[1] - cy0, exitP[0] - cx0),
             a1 = Math.atan2(p[1] - cy0, p[0] - cx0);
           let da = a1 - a0;
-          while (da > Math.PI) da -= 2 * Math.PI;
-          while (da < -Math.PI) da += 2 * Math.PI;
+          // Into one turn at once, and only for a real angle: a degenerate view can hand this a
+          // non-finite one, and stepping that never comes back.
+          if (Number.isFinite(da))
+            da -= Math.round(da / (2 * Math.PI)) * 2 * Math.PI;
           const nn = Math.ceil(Math.abs(da) / 0.15);
           for (let m = 1; m < nn; m++)
             out(
