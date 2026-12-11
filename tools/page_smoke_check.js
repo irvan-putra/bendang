@@ -28,8 +28,9 @@ const PAGES = [
   { page: "horizon-world-tiles-4.html" },
   { page: "horizon-world-tiles-5.html" },
   { page: "realms.html" },
-  { page: "bench/flat-1.5k.html", bench: true },
+  { page: "bench/flat-1.5k.html", bench: true, query: "?h=0.05&pause=1" },
   { page: "bench/stack-1.5k.html", bench: true },
+  { page: "bench/stack-lod-50k.html", bench: true },
   { page: "morph-test.html", mode: "write" },
   { page: "debug/t.html", mode: "write" },
   { page: "debug/t2.html", mode: "write" },
@@ -108,11 +109,13 @@ const fake2d = (canvas, ink) =>
           return grad;
         if (k === "createPattern") return () => ({});
         if (k === "getImageData")
-          return (x, y, w, h) => ({
-            data: new Uint8ClampedArray(Math.max(4, w * h * 4)),
-            width: w,
-            height: h,
-          });
+          return (x, y, w, h) => {
+            // A land mask with land in it: a page that reads pixels back (the bench pages build
+            // their tiles from one) needs something above the water line, or it draws nothing.
+            const data = new Uint8ClampedArray(Math.max(4, w * h * 4));
+            for (let i = 0; i < data.length; i += 8) data[i] = 255;
+            return { data, width: w, height: h };
+          };
         if (k === "createImageData")
           return (w, h) => ({
             data: new Uint8ClampedArray(Math.max(4, w * h * 4)),
@@ -235,7 +238,7 @@ async function manual(page, file, ink, errors, opts) {
       : { inline: m[2] };
   });
   const dom = new JSDOM(html, {
-    url: "https://vanipy.com/bendang/" + page,
+    url: "https://vanipy.com/bendang/" + page + (opts.query || ""),
     runScripts: "outside-only",
     pretendToBeVisual: true,
   });
@@ -260,7 +263,7 @@ async function manual(page, file, ink, errors, opts) {
   }
   win.dispatchEvent(new win.Event("load"));
   await drawn(ink, WAIT);
-  if (opts.bench) await driveBench(win);
+  if (opts.bench) await driveBench(win, errors);
   win.close();
   return scripts.length;
 }
@@ -386,13 +389,26 @@ async function driveViews(win, ink) {
 // The bench pages run their own timed test: a run, a pause, a quality slider and a download
 // button. Left alone the page is closed before any of that happens, so this drives the controls
 // and lets the run finish.
-async function driveBench(win) {
+async function driveBench(win, errors) {
   const byId = (i) => win.document.getElementById(i);
   const auto = byId("auto"),
     pz = byId("pz"),
     dl = byId("dl"),
     hs = byId("hs");
   if (!auto) return;
+  // The download button while the test has not finished: it answers instead of downloading.
+  if (dl) {
+    const was = dl.disabled;
+    dl.disabled = false;
+    dl.click();
+    dl.disabled = was;
+    const said = (byId("msg") || {}).textContent || "";
+    if (!/not finished/.test(said))
+      errors.push(
+        "bench: a download before the run said " +
+          JSON.stringify(said.slice(0, 80)),
+      );
+  }
   await sleep(1200); // the page starts its own run half a second in
   auto.click(); // in case its own timer has not fired
   if (pz) {
@@ -437,7 +453,7 @@ async function write(page, file, ink, errors, opts = {}) {
   });
   await drawn(ink, WAIT_WRITE);
   if (opts.drive) await driveViews(dom.window, ink);
-  if (opts.bench) await driveBench(dom.window);
+  if (opts.bench) await driveBench(dom.window, errors);
   dom.window.close();
   return 1;
 }
@@ -450,7 +466,7 @@ async function write(page, file, ink, errors, opts = {}) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const { page, mode, phone, drive, bench } of run) {
+  for (const { page, mode, phone, drive, bench, query } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
@@ -459,7 +475,7 @@ async function write(page, file, ink, errors, opts = {}) {
       scripts =
         mode === "write"
           ? await write(page, file, ink, errors, { drive, bench })
-          : await manual(page, file, ink, errors, { phone, bench });
+          : await manual(page, file, ink, errors, { phone, bench, query });
     } catch (e) {
       bad++;
       console.log("[FAIL] " + page + ": " + e.message);
