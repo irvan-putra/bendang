@@ -2772,7 +2772,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.368";
+const VERSION = "v1.3.369";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -4194,11 +4194,7 @@ function diagnostics() {
         card: G.pending && G.pending.text ? G.pending.text : null,
       };
     })(),
-    view: {
-      mode: typeof view === "undefined" ? null : view,
-      zoomWidth: typeof vw === "undefined" ? null : vw,
-      center: typeof cx === "undefined" ? null : [cx, cy],
-    },
+    view: { mode: view, zoomWidth: vw, center: [cx, cy] },
     page: {
       url: location.href,
       embed: !!EMBED,
