@@ -21,7 +21,8 @@ node site/notes/rules-graph/graph.js 8 1 4 12000
 # Again with the time limit at its smallest, so the harness's own time stop runs.
 node site/notes/rules-graph/graph.js 3 1 1 1
 for tool in check_script_order check_types lint_globals card_audit budget_check \
-  world_move_check world_tiles_check world_rules_check build_drift_check; do
+  world_move_check world_tiles_check world_rules_check build_drift_check \
+  check_note_links; do
   node "tools/$tool.js"
 done
 node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json

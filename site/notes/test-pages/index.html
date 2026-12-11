@@ -534,6 +534,134 @@
         </li>
       </ul>
     </div>
+    <h2 id="debug-pages">
+      Debug pages<button
+        class="permalink"
+        type="button"
+        data-section="debug-pages"
+        aria-label="Copy link to this section"
+        title="Copy link to this section"
+      >
+        #
+      </button>
+    </h2>
+    <div class="card">
+      <p>
+        Every page under site/debug, one line each, so none of them is reachable
+        only by knowing the file name. Most are thin wrappers: they fetch the
+        real game page and change only the one thing the test needs, so they
+        stay true to the page as it is now. None of them is linked from the
+        game.
+      </p>
+      <ul>
+        <li>
+          <a href="../../debug/t.html">t.html</a>: the real game page, opened on
+          its own starting view.
+        </li>
+        <li>
+          <a href="../../debug/t2.html">t2.html</a>: the real game page, looking
+          at 60 W, 10 N.
+        </li>
+        <li>
+          <a href="../../debug/f.html">f.html</a>: the plain game page with
+          nothing changed, for poking at by hand.
+        </li>
+        <li>
+          <a href="../../debug/t_rr.html">t_rr.html</a>: the real game page. The
+          province data line on the realm card and the stamped diagnostics file
+          name it was made to check are in the page itself now.
+        </li>
+        <li>
+          <a href="../../debug/tn.html">tn.html</a>: the next 3D view in place
+          of the current one.
+        </li>
+        <li>
+          <a href="../../debug/tn2.html">tn2.html</a>: the next 3D view, looking
+          at 60 W, 10 N.
+        </li>
+        <li>
+          <a href="../../debug/tn4.html">tn4.html</a>: the next 3D view, looking
+          at 0 E, 40 N.
+        </li>
+        <li>
+          <a href="../../debug/tn5.html">tn5.html</a>: the next 3D view, then a
+          Gowa game, the globe camera, and flat and back to globe with the state
+          printed after it.
+        </li>
+        <li>
+          <a href="../../debug/tn6.html">tn6.html</a>: the same walk as tn5,
+          with a pan across the map part way through.
+        </li>
+        <li>
+          <a href="../../debug/tn7.html">tn7.html</a>: the next 3D view with the
+          morph test, then a round trip: settle, spin away from Indonesia, morph
+          flat, morph back.
+        </li>
+        <li>
+          <a href="../../debug/tn8.html">tn8.html</a>: the next 3D view with the
+          morph test, starting from 60 W, 10 N.
+        </li>
+        <li>
+          <a href="../../debug/tn9.html">tn9.html</a>: the next 3D view with the
+          morph test, taking its pan position from the address bar (?p=x,y,z).
+        </li>
+        <li>
+          <a href="../../debug/tn3.html">tn3.html</a>: the debug build of the
+          board views (dbg.js) in place of the 3D view, looking at 60 W, 10 N.
+        </li>
+        <li>
+          <a href="../../debug/tn_a.html">tn_a.html</a>: the dbg_a.js build of
+          the board views in place of the 3D view.
+        </li>
+        <li>
+          <a href="../../debug/tn_b.html">tn_b.html</a>: the dbg_b.js build of
+          the board views in place of the 3D view.
+        </li>
+        <li>
+          <a href="../../debug/tn_hi.html">tn_hi.html</a>: the dbg_hi.js build
+          of the board views in place of the 3D view.
+        </li>
+        <li>
+          <a href="../../debug/tn_lo.html">tn_lo.html</a>: the dbg_lo.js build
+          of the board views in place of the 3D view.
+        </li>
+        <li>
+          <a href="../../debug/cnt.html">cnt.html</a>: counts how many points
+          spread over a sphere land on Indonesia at each tile size, and prints
+          the numbers as JSON.
+        </li>
+        <li>
+          <a href="../../debug/mock.html">mock.html</a>: the first mock of the
+          globe: draws one view from a camera position given in the address bar.
+        </li>
+        <li>
+          <a href="../../debug/cmp.html">cmp.html</a>: times one frame of a page
+          named with ?page=, at four heights, and prints the result in the
+          title.
+        </li>
+        <li>
+          <a href="../../debug/sim.html">sim.html</a>: steps the phone bench
+          page's frames and stops at a set time, so a slow frame can be timed.
+        </li>
+        <li>
+          <a href="../../debug/sim2.html">sim2.html</a>: steps the horizon tiles
+          page's frames and stops at a set time.
+        </li>
+        <li>
+          <a href="../../debug/sim3.html">sim3.html</a>: steps the horizon tiles
+          2 page's frames and stops at a set time.
+        </li>
+        <li>
+          <a href="../../debug/sim4.html">sim4.html</a>: steps the horizon world
+          tiles page's frames and stops at a set time.
+        </li>
+        <li>
+          <a href="../../debug/pf.html">pf.html</a>: the phone layout of tables
+          from notes/phone-fit.js, on an empty table, one with a spanning cell,
+          a long one and a plain one.
+        </li>
+      </ul>
+    </div>
     <footer>
       AI-written. 7 Dec 2026, updated 8 Dec 2026. Not every test page was re-run
       when this list was made.
