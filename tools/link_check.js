@@ -13,8 +13,11 @@ const fs = require("fs"),
   crypto = require("crypto"),
   { execFileSync, spawnSync } = require("child_process");
 
-const ROOT = path.join(__dirname, "..");
-const RECORD = path.join(__dirname, "link_record.json");
+// The repo and the record it writes can be pointed somewhere else, which is how the tests run
+// this script against a throwaway repo instead of the real one.
+const ROOT = process.env.LINKS_ROOT || path.join(__dirname, "..");
+const RECORD =
+  process.env.LINKS_RECORD || path.join(__dirname, "link_record.json");
 const FULL = process.env.LINKS_FULL === "1";
 const today = new Date().toISOString().slice(0, 10);
 const lychee = (args, opts = {}) =>
