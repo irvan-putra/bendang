@@ -2028,6 +2028,14 @@ const VEH_P = {
     "L0.3,0.2 L1.1,0.18 Z",
 };
 window.VEH_P = VEH_P;
+// A unit's leg vehicles are built with its route, but a unit restored from an older save or
+// handed in by a debug page can arrive without them. Fall back to the horse the game
+// already uses as its default rather than reading a slice of nothing.
+function legVehs(u) {
+  if (Array.isArray(u.vehs) && u.vehs.length) return u.vehs.slice();
+  const legs = Array.isArray(u.path) ? Math.max(1, u.path.length - 1) : 1;
+  return Array(legs).fill("horse");
+}
 function vehicleIcon(veh, x, y, s) {
   const g = document.createElementNS(svgNS, "g");
   g.setAttribute(
@@ -2507,7 +2515,7 @@ function drawGame(seed) {
     )
       dep.push({
         pts: u.path.map((h) => [HEXES[h][0], HEXES[h][1]]),
-        vehs: u.vehs.slice(),
+        vehs: legVehs(u),
         cum: u.cum.slice(),
         total: u.total,
       });
@@ -2775,7 +2783,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.391";
+const VERSION = "v1.3.392";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

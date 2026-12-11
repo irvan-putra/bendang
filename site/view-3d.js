@@ -1442,7 +1442,7 @@
       )
         dep.push({
           pts: u.path.map((h) => HEXES[h]),
-          vehs: u.vehs.slice(),
+          vehs: legVehs(u),
           cum: u.cum.slice(),
           total: u.total,
         });

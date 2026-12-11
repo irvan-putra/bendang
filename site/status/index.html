@@ -532,6 +532,16 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.392</b> (11 Dec 2026). A unit with no leg vehicles on it draws
+          instead of throwing. The drawing path read the vehicle list straight
+          off the unit, so a unit restored from an older save, or handed in by a
+          debug page, took the page down mid-frame. The list now has a defined
+          default at the source, the horse the game already uses, and the three
+          places that read it share one helper. site/debug/dbg_a.js is run with
+          a unit that arrives without vehicles, and the run fails unless the
+          icons are actually drawn.
+        </li>
+        <li>
           <b>v1.3.391</b> (11 Dec 2026). The unit route and pawn drawing in the
           board views runs now. It needed the right view, not a special case: in
           the fictional era the tilted view opens zoomed out as the globe, so

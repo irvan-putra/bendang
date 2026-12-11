@@ -284,15 +284,19 @@ async function driveViews(win, ink) {
   if (!view) return;
   const map = win.document.getElementById("map");
   if (!map) return;
-  const fire = (el, type, x, y, id) => {
+  const fire = (el, type, x, y, id, ctrl) => {
     if (!el) return;
     const e = new win.MouseEvent(type, {
       bubbles: true,
       cancelable: true,
       clientX: x,
       clientY: y,
+      ctrlKey: !!ctrl,
     });
-    if (id !== undefined) e.pointerId = id;
+    if (id !== undefined) {
+      e.pointerId = id;
+      e.pointerType = "mouse";
+    }
     el.dispatchEvent(e);
   };
   const wheel = (el, dy) =>
@@ -371,6 +375,20 @@ async function driveViews(win, ink) {
     await sleep(250);
   }
   await sleep(150);
+  // The focus beat locks input for 2.6 s after the view lands, so wait it out before tilting.
+  await sleep(2800);
+  const tiltEl = map.querySelector("canvas") || map;
+  fire(tiltEl, "pointerdown", 200, 150, 1);
+  await sleep(120);
+  fire(tiltEl, "pointermove", 200, 225, 1, true);
+  await sleep(120);
+  fire(tiltEl, "pointermove", 200, 300, 1, true);
+  fire(tiltEl, "pointerup", 200, 300, 1);
+  await sleep(300);
+  // The unit above arrives without leg vehicles on purpose. If the drawing path cannot survive
+  // that, nothing is drawn; the icons are the evidence that it drew rather than threw.
+  if (!map.querySelectorAll("svg path").length)
+    errors.push("no vehicle icons drawn for a unit with no vehs");
   // The game ends and starts again, which is the view's own state check.
   const bar = () => {
     try {

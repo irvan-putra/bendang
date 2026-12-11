@@ -157,13 +157,14 @@ function unitPlace(u) {
   u.x = A[0] + (B[0] - A[0]) * f;
   u.y = A[1] + (B[1] - A[1]) * f;
   u.hex = f < 0.5 ? u.path[k] : u.path[k + 1];
-  u.veh = u.vehs[Math.min(k, u.vehs.length - 1)];
+  const legVeh = legVehs(u);
+  u.veh = legVeh[Math.min(k, legVeh.length - 1)];
 }
 function foundCity(u) {
   if (u.path && u.path.length > 1 && u.cum)
     ANIMS.push({
       pts: u.path.map((h) => [HEXES[h][0], HEXES[h][1]]),
-      vehs: u.vehs.slice(),
+      vehs: legVehs(u),
       cum: u.cum.slice(),
       total: u.total,
     });
