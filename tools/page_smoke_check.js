@@ -32,7 +32,12 @@ const PAGES = [
   { page: "bench/stack-1.5k.html", bench: true },
   { page: "bench/stack-lod-50k.html", bench: true, narrow: 60, query: "?h=0" },
 
-  { page: "morph-test.html", mode: "write" },
+  {
+    page: "morph-test.html",
+    mode: "write",
+    waitFor: { selector: "#mtgo" },
+    morph: true,
+  },
   { page: "debug/t.html", mode: "write" },
   { page: "debug/t2.html", mode: "write" },
   { page: "debug/tn.html", mode: "write" },
@@ -573,6 +578,38 @@ async function driveBench(win, errors) {
 
 // A thin wrapper fetches the game page and writes it, so the scripts it writes have to load and
 // run the way a browser runs them.
+// The morph test's own controls. The page only builds them after it has fast played its test
+// game, so the run waits for the Morph button and then uses it: the speed cycle, the instant
+// swap, and a morph each way. What is checked is what the page reports afterwards, its own
+// diagnostics and the line it prints under the buttons.
+async function driveMorph(win, errors) {
+  const doc = win.document;
+  const byId = (i) => doc.getElementById(i);
+  if (!byId("mtgo")) return;
+  const click = (id) => byId(id).click();
+  click("mtslow");
+  click("mtslow");
+  click("mtold");
+  if (!/old \(instant swap\)/.test(byId("mtold").textContent))
+    errors.push("the morph test did not switch to the instant swap");
+  click("mtgo");
+  await sleep(500);
+  const first = JSON.parse(win.eval("JSON.stringify(diagnostics().morphTest)"));
+  // The page measures the morph itself and prints the frame count under its buttons, so that
+  // line is the evidence that the morph ran rather than being skipped.
+  if (!/Globe to flat: \d+ frames/.test(first.info))
+    errors.push("the instant morph reported no frames");
+  if (!/frames/.test(byId("mtinfo").textContent))
+    errors.push("the morph test printed no frame count");
+  click("mtold");
+  click("mtgo");
+  await sleep(400);
+  const mid = JSON.parse(win.eval("JSON.stringify(diagnostics().morphTest)"));
+  if (!/flat to globe/.test(mid.direction))
+    errors.push("the morph test did not record the way back");
+  if (!mid.phaseHint) errors.push("the morph test reported no phase");
+}
+
 // The sound and haptics toggle. It is off by default and only plays once the browser gives an
 // audio context, so the silent path and the playing path are both run, and the note is counted
 // from the oscillator the page actually starts.
@@ -678,6 +715,7 @@ async function write(page, file, ink, errors, opts = {}) {
   if (opts.drive) await driveViews(dom.window, ink, errors);
   if (opts.bench) await driveBench(dom.window, errors);
   if (opts.feel) await driveFeel(dom.window, errors);
+  if (opts.morph) await driveMorph(dom.window, errors);
   dom.window.close();
   return 1;
 }
@@ -697,6 +735,7 @@ async function write(page, file, ink, errors, opts = {}) {
     drive,
     bench,
     feel,
+    morph,
     waitFor,
     query,
     narrow,
@@ -712,6 +751,7 @@ async function write(page, file, ink, errors, opts = {}) {
               drive,
               bench,
               feel,
+              morph,
               waitFor,
             })
           : await manual(page, file, ink, errors, {

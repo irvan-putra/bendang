@@ -532,6 +532,16 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.402</b> (11 Dec 2026). The morph test is driven instead of
+          waited on. Its page only builds its controls after it has fast played
+          a test game, so the smoke run now waits for the Morph button and then
+          uses it: the speed cycle, the instant swap, and a morph each way.
+          site/morph-test.js goes from 49.5 to about 97 per cent of its
+          statements and all of its functions, and what is checked is the page's
+          own frame count and the way it records the morph, not just that a
+          click returned.
+        </li>
+        <li>
           <b>v1.3.401</b> (11 Dec 2026). v1.3.400 left a wait on one prototype
           page that never prints the line it was waiting for, and the check went
           red on it: debug/tn7.html polls for the morph test's button, which
