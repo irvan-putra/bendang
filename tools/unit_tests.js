@@ -1535,26 +1535,28 @@ t("link check: an empty map, a missing status and an unsorted record", () => {
     /\[FAIL\] b\.md: https:\/\/example\.com\/b2 \|\s*$/m.test(bare.stdout),
     bare.stdout,
   );
-  // A record written out of order is written back sorted.
+  // A record written out of order is written back sorted. Three files, so the sort has to
+  // compare both ways whatever order the entries arrive in.
+  fs.writeFileSync(path.join(dir, "c.md"), "[c](https://example.com/c)\n");
+  spawnSync("git", ["add", "-A"], { cwd: dir });
+  const entry = (f) => ({
+    sha: shaOf(dir, f),
+    links: { ["https://example.com/" + f[0]]: "2026-01-01" },
+  });
   fs.writeFileSync(
     path.join(dir, "tools", "link_record.json"),
     JSON.stringify({
       files: {
-        "b.md": {
-          sha: shaOf(dir, "b.md"),
-          links: { "https://example.com/b": "2026-01-01" },
-        },
-        "a.html": {
-          sha: shaOf(dir, "a.html"),
-          links: { "https://example.com/a": "2026-01-01" },
-        },
+        "c.md": entry("c.md"),
+        "b.md": entry("b.md"),
+        "a.html": entry("a.html"),
       },
     }),
   );
   assert.equal(runLinks(dir).status, 0);
   assert.deepEqual(
     Object.keys(readRecord(dir).files),
-    ["a.html", "b.md"],
+    ["a.html", "b.md", "c.md"],
     "record order",
   );
   fs.rmSync(dir, { recursive: true, force: true });
