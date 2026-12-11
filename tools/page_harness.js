@@ -1162,6 +1162,17 @@ async function forcedStates() {
   );
   await settle(animPage, 30000);
   animPage.dom.window.close();
+  // A label fit on a page of its own, in a browser that will not measure a box: the guard
+  // around the fit catches the throw.
+  var pBox2 = boot("");
+  pBox2.run("startGame(0)");
+  await settle(pBox2, 2000);
+  pBox2.run(
+    'SVGElement.prototype.getBBox = () => { throw new Error("no box"); };' +
+      " worldLabelsFit()",
+  );
+  await settle(pBox2, 100);
+  pBox2.dom.window.close();
   // A page whose browser has no ResizeObserver, and the regency embed with a view name it
   // does not know: the lens falls back, and a metric with no figures has no breaks.
   var noRO = boot("", null, null, undefined, (win) => {

@@ -532,6 +532,12 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.373</b> (11 Dec 2026). The label fit is measured on a page of
+          its own too, in a browser that refuses to measure a box, so the guard
+          around the fit is shown catching a real throw rather than sitting
+          there unrun.
+        </li>
+        <li>
           <b>v1.3.372</b> (11 Dec 2026). The unit draw read its position from
           the unit, then fell back to the hex centre if the unit had none. That
           fallback could not run: unitPlace() is called on the line before and
