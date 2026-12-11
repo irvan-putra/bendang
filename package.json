@@ -11,6 +11,7 @@
     "data": "node tools/data_tests.js",
     "drift": "node tools/build_drift_check.js",
     "pages": "node tools/page_smoke_check.js",
+    "notelinks": "node tools/check_note_links.js",
     "format": "prettier --check .",
     "html": "html-validate $(git ls-files '*.html')",
     "css": "stylelint $(git ls-files '*.html')",

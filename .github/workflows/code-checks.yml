@@ -80,6 +80,9 @@ jobs:
         run: npm run coverage
       - name: Test and prototype pages
         run: npm run pages
+      # Every debug page has a line in the test pages note, and every link there resolves.
+      - name: Note links
+        run: npm run notelinks
       - name: Data build drift
         run: npm run drift
       - name: Size budget

@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.365</b> (11 Dec 2026). The test pages note lists every page
+          under site/debug now, one line each on what it shows, so none of them
+          is reachable only by knowing the file name. A new check,
+          tools/check_note_links.js, fails when a link in that note does not
+          resolve and when a debug page has no line there. It runs in the checks
+          before every deploy.
+        </li>
+        <li>
           <b>v1.3.364</b> (11 Dec 2026). The coverage run plays the rules graph
           harness twice, the second time with the time limit at its smallest so
           the harness's own time stop runs too. That takes it from 95.88% to
