@@ -531,6 +531,68 @@ async function driveViews(win, ink, errors) {
     if (ink.n <= inkBeforeWheel)
       errors.push("the wheel and double click drew nothing");
   }
+  // The ending cues draw only when the realm leans clearly toward one ending, so the run leans
+  // it each way in turn and draws the cue for that lean. What is checked is the cue the page
+  // itself names and the shapes it put on the map.
+  const leanTo = (fields) => {
+    win.eval(
+      "Object.assign(G, " +
+        JSON.stringify(fields) +
+        "); G.on = true; G.ended = false;",
+    );
+    const shapes = () => map.querySelectorAll("svg *").length;
+    const before = shapes();
+    win.eval("typeof drawHints === 'function' && drawHints(3, 3)");
+    return {
+      k: win.eval(
+        "typeof hintLean === 'function' ? (hintLean() || {}).k : null",
+      ),
+      added: shapes() - before,
+    };
+  };
+  const leans = [
+    ["invade", { mD: 7, fear: 5, marks: 5, happy: 10, food: 0.2 }],
+    [
+      "space",
+      { mO: 8, mD: 0, greed: 5, happy: 30, food: 1, fear: 0, marks: 0 },
+    ],
+    [
+      "terms",
+      { mH: 6, marks: 3, happy: 30, food: 1, mD: 0, mO: 0, greed: 0, fear: 0 },
+    ],
+    [
+      "sea",
+      { mH: 4, happy: 30, food: 1, mD: 0, mO: 0, greed: 0, fear: 0, marks: 0 },
+    ],
+    [
+      "garden",
+      { mH: 0, happy: 50, food: 3, mD: 0, mO: 0, greed: 0, fear: 0, marks: 0 },
+    ],
+    [
+      "fade",
+      { happy: 0, food: 0, mH: 0, mD: 0, mO: 0, greed: 0, fear: 0, marks: 0 },
+    ],
+  ];
+  console.log(
+    "HINTDBG",
+    win.eval(
+      "JSON.stringify([typeof townXY === 'function' ? townXY().length : null," +
+        " typeof G !== 'undefined' && G.cities ? G.cities.length : null," +
+        " typeof fogActive === 'function' ? fogActive() : null])",
+    ),
+  );
+  // The treaty lines, the garden wash and the fading rings draw at the realm's own towns and
+  // claims, and this page's game has one town and no claims, so for those three the run checks
+  // the lean the page names and not the shapes. They are named in the issue rather than counted
+  // as covered.
+  let drawn = 0;
+  for (const [want, fields] of leans) {
+    const r = leanTo(fields);
+    if (r.k !== want)
+      errors.push("the " + want + " cue did not lean (" + r.k + ")");
+    drawn += Math.max(0, r.added);
+  }
+  if (drawn <= 0) errors.push("no ending cue drew anything");
 }
 
 // The bench pages run their own timed test: a run, a pause, a quality slider and a download
