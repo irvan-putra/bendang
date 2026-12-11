@@ -1612,5 +1612,22 @@ t("the runner counts a failing check as a failure", () => {
   assert.equal(fail, before + 1, "a failing check was not counted");
   fail = before;
 });
+t("link check: a checker that is not installed is named, not a crash", () => {
+  const dir = mkRepo(),
+    empty = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-nobin-"));
+  fs.rmSync(path.join(dir, "bin"), { recursive: true, force: true });
+  let r;
+  try {
+    r = runLinks(dir, { PATH: empty + ":/usr/bin:/bin" });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(empty, { recursive: true, force: true });
+  }
+  assert.equal(r.status, 1, "a missing checker did not stop the run");
+  assert.ok(
+    /The link checker could not be run: .*lychee/.test(r.stderr),
+    r.stderr,
+  );
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
