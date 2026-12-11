@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.388</b> (11 Dec 2026). The benchmark pages are driven now, not
+          just loaded: the smoke check starts the timed run, pauses and resumes
+          it, moves the quality slider, waits for it to finish and taps the
+          results download. site/bench/bench.js goes from 46.66 to about 75 per
+          cent of its statements, and every one of its functions runs.
+        </li>
+        <li>
           <b>v1.3.387</b> (11 Dec 2026). A board view with no size could hang
           the page: a zero-width map turns a longitude into infinity, and the
           unwrap that steps it back into range never came back. Both wrap loops
