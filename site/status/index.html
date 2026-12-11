@@ -532,6 +532,12 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.385</b> (11 Dec 2026). The link check record test sorts a list
+          that is genuinely out of order: the record holds z.md then m.md, and
+          a.html is the changed file that lands last, so both directions of the
+          sort run whatever order git lists the files in.
+        </li>
+        <li>
           <b>v1.3.384</b> (11 Dec 2026). The link check record test now writes
           three files out of order, so the sort that puts the record back in
           order compares both ways however the entries arrive.
