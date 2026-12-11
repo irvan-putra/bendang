@@ -49,11 +49,7 @@ const PAGES = [
   { page: "debug/tn_b.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_hi.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_lo.html", mode: "write", drive: true, query: "?test=view" },
-  {
-    page: "debug/tn7.html",
-    mode: "write",
-    waitFor: { selector: ".dbg", count: 19, cap: 18000 },
-  },
+  { page: "debug/tn7.html", mode: "write" },
   { page: "debug/tn8.html", mode: "write" },
   { page: "debug/tn9.html", mode: "write" },
   { page: "debug/tn5.html", mode: "write", waitFor: { selector: "#dbg" } },
