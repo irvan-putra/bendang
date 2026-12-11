@@ -1145,6 +1145,40 @@ async function forcedStates() {
   });
   await settle(chkNoBox, 500);
   chkNoBox.dom.window.close();
+  // The test case's own guard: a page with no body left when the case runs, so the case throws
+  // before its inner fit and the outer catch is the one that holds.
+  var chkBroken = boot("");
+  chkBroken.run(
+    "var b = document.body; b.remove();" +
+      " try { runCheckCase('scroll'); }" +
+      " finally { document.documentElement.appendChild(b); }",
+  );
+  chkBroken.dom.window.close();
+  // The map's point order with the home point somewhere other than the front of the list, and
+  // the label order rule with a northern name offered after its southern partner was placed.
+  var seamPage = boot("");
+  expect(
+    seamPage,
+    "JSON.stringify([" +
+      " worldPtOrder([[0,0,true],[0,0,false]], 0, 1)," +
+      " worldPtOrder([[0,0,false],[0,0,true]], 0, 1)," +
+      " worldPtOrder([[0,0,false],[0,0,false]], 0, 1)," +
+      " worldPtOrder([[0,0,false],[0,0,true],[0,0,false]], 1, 2)]) ",
+    "[-1,1,0,-1]",
+  );
+  expect(
+    seamPage,
+    "JSON.stringify([" +
+      " worldLabelOrderOk({ textContent: 'Malaysia' }, [0,0,10,10]," +
+      " { Singapore: [0,50,10,60] }, [['Singapore','Malaysia']])," +
+      " worldLabelOrderOk({ textContent: 'Singapore' }, [0,50,10,60]," +
+      " { Malaysia: [0,0,10,10] }, [['Singapore','Malaysia']])," +
+      " worldLabelOrderOk({ textContent: 'Malaysia' }, [0,50,10,60]," +
+      " { Singapore: [0,0,10,10] }, [['Singapore','Malaysia']])," +
+      " worldLabelOrderOk({ textContent: 'Fiji' }, [0,0,10,10], {}, [['Singapore','Malaysia']])]) ",
+    "[true,true,false,true]",
+  );
+  seamPage.dom.window.close();
   // A real save loaded in the same broken browser: the fit that follows a load throws too, and
   // the load's guard catches it.
   var saver = boot("");
