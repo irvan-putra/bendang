@@ -30,7 +30,8 @@ const PAGES = [
   { page: "realms.html" },
   { page: "bench/flat-1.5k.html", bench: true, query: "?h=0.05&pause=1" },
   { page: "bench/stack-1.5k.html", bench: true },
-  { page: "bench/stack-lod-50k.html", bench: true },
+  { page: "bench/stack-lod-50k.html", bench: true, narrow: 60, query: "?h=0" },
+
   { page: "morph-test.html", mode: "write" },
   { page: "debug/t.html", mode: "write" },
   { page: "debug/t2.html", mode: "write" },
@@ -187,6 +188,12 @@ function stubs(win, page, ink, errors, opts = {}) {
   if (opts.phone) {
     win.innerWidth = 390;
     win.innerHeight = 844;
+  }
+  if (opts.narrow) {
+    // A narrow window on a page that sizes its canvas from innerWidth: the tiles come out small
+    // enough that the drawing takes its single-pixel shortcut.
+    win.innerWidth = +opts.narrow || 120;
+    win.innerHeight = 200;
   }
   win.matchMedia = (q) => ({
     media: q,
@@ -466,7 +473,7 @@ async function write(page, file, ink, errors, opts = {}) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const { page, mode, phone, drive, bench, query } of run) {
+  for (const { page, mode, phone, drive, bench, query, narrow } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
@@ -475,7 +482,12 @@ async function write(page, file, ink, errors, opts = {}) {
       scripts =
         mode === "write"
           ? await write(page, file, ink, errors, { drive, bench })
-          : await manual(page, file, ink, errors, { phone, bench, query });
+          : await manual(page, file, ink, errors, {
+              phone,
+              bench,
+              query,
+              narrow,
+            });
     } catch (e) {
       bad++;
       console.log("[FAIL] " + page + ": " + e.message);
