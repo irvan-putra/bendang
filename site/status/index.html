@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.372</b> (11 Dec 2026). The unit draw read its position from
+          the unit, then fell back to the hex centre if the unit had none. That
+          fallback could not run: unitPlace() is called on the line before and
+          always sets both, so it is gone, and the harness now asserts that
+          every unit a draw leaves behind carries its own position.
+        </li>
+        <li>
           <b>v1.3.371</b> (11 Dec 2026). Three states moved onto pages of their
           own, so nothing an earlier state queued can take them over: the
           settlement panel with a boon to show, the bar with nothing left to
