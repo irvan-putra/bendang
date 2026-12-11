@@ -1124,6 +1124,37 @@ async function forcedStates() {
   var chkScroll = boot("?check=scroll");
   await settle(chkScroll, 500);
   chkScroll.dom.window.close();
+  // Each of these gets a page of its own, so nothing an earlier state queued can change what
+  // it does: the panel with a boon, the bar with nothing left to settle, the label fit in a
+  // browser that will not measure, and a world map with a dozen places to sort.
+  var pPanel = boot("");
+  pPanel.run("startGame(0)");
+  await settle(pPanel, 2000);
+  pPanel.run(
+    "G.boons = ['x']; G.on = true; gameBar();" +
+      " settlementPanel(yields(), false);",
+  );
+  pPanel.dom.window.close();
+  var pNext = boot("");
+  pNext.run("startGame(0)");
+  await settle(pNext, 2000);
+  pNext.run(
+    "window.nextTarget = () => null; window.nextOffmap = () => ({});" +
+      " G.on = true; gameBar();",
+  );
+  pNext.dom.window.close();
+  // An animation frame on a page of its own, settled first so no timer of its own takes it.
+  var animPage = boot("");
+  animPage.run("startGame(0)");
+  await settle(animPage, 2000);
+  animPage.run(
+    "ANIMS = [{ pts: [[0, 0], [10, 10], [20, 20], [30, 30]]," +
+      " vehs: ['horse', 'horse', 'horse'], cum: [0, 10, 10], total: 10 }];" +
+      " G.on = true; G.arr = { xy: [0, 0], veh: 'horse' };" +
+      " G.pending = { text: 'Card', opts: [] }; runAnims(10, 10, [])",
+  );
+  await settle(animPage, 30000);
+  animPage.dom.window.close();
   // A page whose browser has no ResizeObserver, and the regency embed with a view name it
   // does not know: the lens falls back, and a metric with no figures has no breaks.
   var noRO = boot("", null, null, undefined, (win) => {
@@ -1170,7 +1201,7 @@ async function forcedStates() {
   tryRun(
     g,
     "var ghc = window.hintCaptionHTML, gkn = KINGDOMS[G.k].name, giv = INTROS[gkn];" +
-      " try { delete window.hintCaptionHTML; gameBar(); }" +
+      " try { window.hintCaptionHTML = undefined; gameBar(); }" +
       " finally { window.hintCaptionHTML = ghc }" +
       " try { delete INTROS[gkn]; gameBar(); } finally { INTROS[gkn] = giv }" +
       " try { G.realmEnded = true; gameBar(); } finally { G.realmEnded = false }",
