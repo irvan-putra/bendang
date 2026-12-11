@@ -38,8 +38,8 @@ const PAGES = [
     waitFor: { selector: "#mtgo" },
     morph: true,
   },
-  { page: "debug/t.html", mode: "write" },
-  { page: "debug/t2.html", mode: "write" },
+  { page: "debug/t.html", mode: "write", real: true },
+  { page: "debug/t2.html", mode: "write", real: true },
   { page: "debug/tn.html", mode: "write" },
   { page: "debug/tn2.html", mode: "write" },
   { page: "debug/tn3.html", mode: "write", drive: true, query: "?test=view" },
@@ -640,6 +640,77 @@ async function driveBench(win, errors) {
 
 // A thin wrapper fetches the game page and writes it, so the scripts it writes have to load and
 // run the way a browser runs them.
+// The shipped 3D view, driven through its own public handles and the same gestures a player
+// uses. Unlike the debug views it has no test seam, because it is a game file, so this only
+// touches what the page already exposes and what the pointer does.
+async function driveReal(win, ink, errors) {
+  const view = win.bendangView;
+  if (!view) {
+    errors.push("the page did not expose its view");
+    return;
+  }
+  const map = win.document.getElementById("map");
+  const cv = map && map.querySelector("canvas");
+  if (!cv) {
+    errors.push("the page has no canvas");
+    return;
+  }
+  const step = async (name, fn) => {
+    const before = ink.n;
+    try {
+      fn();
+    } catch (e) {
+      errors.push(name + " threw: " + (e && e.message));
+    }
+    await sleep(250);
+    if (ink.n <= before) errors.push(name + " drew nothing");
+  };
+  const fire = (type, x, y, id, ctrl, buttons) => {
+    const e = new win.MouseEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      clientX: x,
+      clientY: y,
+      ctrlKey: !!ctrl,
+      buttons: buttons || 0,
+    });
+    if (id !== undefined) {
+      e.pointerId = id;
+      e.pointerType = "mouse";
+    }
+    cv.dispatchEvent(e);
+  };
+  win.eval("typeof startGame === 'function' && startGame(0)");
+  win.eval("typeof G !== 'undefined' && (G.on = true)");
+  await step("the globe", () => view.toGlobe());
+  await step("the flat map", () => view.toFlat());
+  await step("the tilted view", () => view.set("3d"));
+  await step("a drag", () => {
+    fire("pointerdown", 200, 300, 1);
+    fire("pointermove", 200, 200, 1, false, 2);
+    fire("pointerup", 200, 200, 1);
+  });
+  await step("the wheel", () => {
+    cv.dispatchEvent(
+      new win.WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -240,
+      }),
+    );
+  });
+  await step("a double click", () => {
+    cv.dispatchEvent(new win.MouseEvent("dblclick", { bubbles: true }));
+  });
+  await step("the real-world era", () => {
+    win.eval("G.fic = false");
+    view.draw();
+  });
+  await step("a resize", () => {
+    win.dispatchEvent(new win.Event("resize"));
+  });
+}
+
 // The morph test's own controls. The page only builds them after it has fast played its test
 // game, so the run waits for the Morph button and then uses it: the speed cycle, the instant
 // swap, and a morph each way. What is checked is what the page reports afterwards, its own
@@ -798,6 +869,7 @@ async function write(page, file, ink, errors, opts = {}) {
     bench,
     feel,
     morph,
+    real,
     waitFor,
     query,
     narrow,
@@ -814,6 +886,7 @@ async function write(page, file, ink, errors, opts = {}) {
               bench,
               feel,
               morph,
+              real,
               waitFor,
             })
           : await manual(page, file, ink, errors, {
