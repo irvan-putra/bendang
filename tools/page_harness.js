@@ -1131,6 +1131,44 @@ async function forcedStates() {
   var chkScroll = boot("?check=scroll");
   await settle(chkScroll, 500);
   chkScroll.dom.window.close();
+  // A test page case in a browser whose map box cannot be measured: the fit at the end of the
+  // case throws and the case's own guard catches it.
+  var chkNoBox = boot("?check=scroll", null, null, undefined, (win) => {
+    const gb = win.Element.prototype.getBoundingClientRect;
+    win.Element.prototype.getBoundingClientRect = function () {
+      // Only a fit sees the throw: every other reader of the box still measures normally, so the
+      // page loads exactly as it otherwise would and only the guarded fit is exercised.
+      if (this.id === "map" && /fitCities/.test(new Error().stack || ""))
+        throw new Error("no box at fit");
+      return gb.call(this);
+    };
+  });
+  await settle(chkNoBox, 500);
+  chkNoBox.dom.window.close();
+  // A real save loaded in the same broken browser: the fit that follows a load throws too, and
+  // the load's guard catches it.
+  var saver = boot("");
+  play(saver, 40, 0);
+  const savedText = saver.win.localStorage.getItem("bendang-save") || "";
+  saver.dom.window.close();
+  if (savedText) {
+    var loadNoBox = boot(
+      "",
+      { "bendang-save": savedText },
+      null,
+      undefined,
+      (win) => {
+        const gb = win.Element.prototype.getBoundingClientRect;
+        win.Element.prototype.getBoundingClientRect = function () {
+          if (this.id === "map" && /fitCities/.test(new Error().stack || ""))
+            throw new Error("no box at fit");
+          return gb.call(this);
+        };
+      },
+    );
+    await settle(loadNoBox, 300);
+    loadNoBox.dom.window.close();
+  } else errors.push("save: the played page left no autosave to load");
   // Each of these gets a page of its own, so nothing an earlier state queued can change what
   // it does: the panel with a boon, the bar with nothing left to settle, the label fit in a
   // browser that will not measure, and a world map with a dozen places to sort.
@@ -1139,6 +1177,11 @@ async function forcedStates() {
   await settle(pPanel, 2000);
   pPanel.run(
     "G.boons = ['x']; G.on = true; gameBar();" +
+      " settlementPanel(yields(), false);",
+  );
+  // The same panel with a district standing, so the panel's district line has something to say.
+  pPanel.run(
+    "G.era = 'modern'; G.cities[0].ind = true;" +
       " settlementPanel(yields(), false);",
   );
   pPanel.dom.window.close();
