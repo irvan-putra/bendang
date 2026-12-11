@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.374</b> (11 Dec 2026). The page harness runs in three groups,
+          one process each, because holding every page at once ran a small
+          machine out of heap. No page is dropped: with no argument it still
+          runs all of them, the coverage run gives each group its own process,
+          and the single report at the end merges them as before.
+        </li>
+        <li>
           <b>v1.3.373</b> (11 Dec 2026). The label fit is measured on a page of
           its own too, in a browser that refuses to measure a box, so the guard
           around the fit is shown catching a real throw rather than sitting
