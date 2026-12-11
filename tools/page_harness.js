@@ -932,7 +932,7 @@ async function forcedStates() {
   // unit without one would be a bug rather than a case to draw around.
   expect(
     g,
-    "G.units.every((u) => typeof u.x === 'number' && typeof u.y === 'number')",
+    "G.units.every((u) => typeof u.x === 'number' && typeof u.y === 'number' && u.path)",
     (v) => v === true,
   );
   // The budget panel with no target to compare against, and each era's target.

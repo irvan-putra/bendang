@@ -532,6 +532,13 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.376</b> (11 Dec 2026). The unit draw planned a unit without a
+          route, then planned it again in the next loop: the first loop is in
+          the same function and always runs, and nothing adds a unit between
+          them, so the second check could never find one. It is gone, and the
+          harness now asserts that every unit left after a draw has a route.
+        </li>
+        <li>
           <b>v1.3.375</b> (11 Dec 2026). The regency lens is measured with a
           metric that has no figures at all, so its quintile breaks are null and
           every regency is painted neutral rather than breaking the scale.
