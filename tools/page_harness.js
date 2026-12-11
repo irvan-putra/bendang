@@ -1267,6 +1267,11 @@ async function forcedStates() {
     "var b2 = JSON.parse(window.__b2); for (var k2 of Object.keys(G)) delete G[k2];" +
       " Object.assign(G, b2); delete window.__b2; drawGame()",
   );
+  // A save slot the page cannot read: the load throws on the text and the guard around it
+  // catches, which is what a half-written save looks like.
+  var badSave4 = boot("", { "bendang-save": "{not a save" });
+  await settle(badSave4, 50);
+  badSave4.dom.window.close();
   // Everything back the way it was.
   tryRun(
     g,
