@@ -973,6 +973,57 @@ async function forcedStates() {
       ' G.fic = false; eraIdx("Bali", 1990); eraIdx("Bali", 2010);' +
       ' G.era = "war"; eraIdx("Bali", 1942); eraIdx("Bali", 1948)',
   );
+  // A world map with enough places to sort and one at each edge of the frame.
+  draws(
+    g,
+    "worldMapEl(" +
+      JSON.stringify({
+        from: { n: "Jakarta", ll: [106.8, -6.2] },
+        dests: [
+          { n: "Reykjavik", ll: [-21.9, 64.1] },
+          { n: "Ushuaia", ll: [-68.3, -54.8] },
+          { n: "Lisbon", ll: [-9, 38] },
+          { n: "Anchorage", ll: [-149.9, 61.2] },
+          { n: "Perth", ll: [115.9, -31.9] },
+        ],
+        routes: [
+          {
+            n: "Around",
+            col: "#1d4e89",
+            pts: [
+              [-65, 84, "Near the pole"],
+              [0, -84, "Far south"],
+              [120, 0],
+            ],
+          },
+        ],
+      }) +
+      ")",
+  );
+  await settle(g, 60);
+  // The same fit, in a page whose text measuring throws: the guard around it catches.
+  tryRun(
+    g,
+    "var gb = SVGElement.prototype.getBBox;" +
+      ' SVGElement.prototype.getBBox = () => { throw new Error("no box"); };' +
+      " try { worldLabelsFit(); } finally { SVGElement.prototype.getBBox = gb }",
+  );
+  await settle(g, 60);
+  // An animation whose last leg is flat, and one that does not loop while a card waits.
+  tryRun(
+    g,
+    "window.__an2 = { an: ANIMS, arr: G.arr, pend: G.pending, on: G.on };" +
+      " ANIMS = [{ pts: [[0, 0], [10, 10], [20, 20]], vehs: ['horse', 'horse']," +
+      " cum: [0, 10, 10], total: 10 }];" +
+      " G.on = true; G.arr = { xy: [0, 0], veh: 'horse' };" +
+      " G.pending = { text: 'Card', opts: [] }; runAnims(10, 10, [])",
+  );
+  await settle(g, 9000);
+  tryRun(
+    g,
+    "var a2 = window.__an2; ANIMS = a2.an; G.arr = a2.arr; G.pending = a2.pend; G.on = a2.on;" +
+      " delete window.__an2",
+  );
   // A unit with no vehicle list at all: the icon falls back to a horse.
   draws(
     g,
@@ -1139,6 +1190,33 @@ async function forcedStates() {
       ' try { G.on = true; window.drawGame = () => { throw new Error("draw"); };' +
       " reprojApply(); applyVB(); }" +
       " finally { window.drawGame = dg; G.on = on }",
+  );
+  // A started game: the header with the realm ended, the hint line gone, and nothing left to
+  // settle; and the settlement panel with a boon to show.
+  tryRun(g, "window.__b2 = JSON.stringify(G); startGame(0); 1");
+  await settle(g, 2000);
+  tryRun(
+    g,
+    "var gh = window.hintCaptionHTML, gb2 = INTROS['Bali'];" +
+      " try { delete window.hintCaptionHTML; delete INTROS['Bali'];" +
+      ' G.era = "colonial"; G.t = 1500; G.realmEnded = true; gameBar();' +
+      " } finally { window.hintCaptionHTML = gh; INTROS['Bali'] = gb2 }",
+  );
+  tryRun(
+    g,
+    "var gbs = G.boons;" +
+      " try { G.boons = ['x']; settlementPanel(yields(), false); }" +
+      " finally { G.boons = gbs }",
+  );
+  tryRun(
+    g,
+    'G.era = "modern"; G.t = 2024; G.realmEnded = false; gameBar();' +
+      " G.on = false; gameBar();",
+  );
+  tryRun(
+    g,
+    "var b2 = JSON.parse(window.__b2); for (var k2 of Object.keys(G)) delete G[k2];" +
+      " Object.assign(G, b2); delete window.__b2; drawGame()",
   );
   // Everything back the way it was.
   tryRun(
