@@ -2532,7 +2532,7 @@ function drawGame(seed) {
       );
   }
   for (const u of G.units) {
-    if (!u.path) planUnit(u);
+    // Every unit was planned by the loop above, so there is no unplanned unit to plan here.
     unitPlace(u);
     // unitPlace() above always sets u.x and u.y from the unit's own route, so there is no
     // fallback to the hex centre here.
@@ -2774,7 +2774,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.375";
+const VERSION = "v1.3.376";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
