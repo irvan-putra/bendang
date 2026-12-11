@@ -160,6 +160,14 @@ function unitPlace(u) {
   const legVeh = legVehs(u);
   u.veh = legVeh[Math.min(k, legVeh.length - 1)];
 }
+// A unit's leg vehicles are built with its route, but a unit restored from an older save or
+// handed in by a debug page can arrive without them. Fall back to the horse the game
+// already uses as its default rather than reading a slice of nothing.
+function legVehs(u) {
+  if (Array.isArray(u.vehs) && u.vehs.length) return u.vehs.slice();
+  const legs = Array.isArray(u.path) ? Math.max(1, u.path.length - 1) : 1;
+  return Array(legs).fill("horse");
+}
 function foundCity(u) {
   if (u.path && u.path.length > 1 && u.cum)
     ANIMS.push({
