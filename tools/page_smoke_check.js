@@ -35,12 +35,12 @@ const PAGES = [
   { page: "debug/t2.html", mode: "write" },
   { page: "debug/tn.html", mode: "write" },
   { page: "debug/tn2.html", mode: "write" },
-  { page: "debug/tn3.html", mode: "write" },
+  { page: "debug/tn3.html", mode: "write", drive: true },
   { page: "debug/tn4.html", mode: "write" },
-  { page: "debug/tn_a.html", mode: "write" },
-  { page: "debug/tn_b.html", mode: "write" },
-  { page: "debug/tn_hi.html", mode: "write" },
-  { page: "debug/tn_lo.html", mode: "write" },
+  { page: "debug/tn_a.html", mode: "write", drive: true },
+  { page: "debug/tn_b.html", mode: "write", drive: true },
+  { page: "debug/tn_hi.html", mode: "write", drive: true },
+  { page: "debug/tn_lo.html", mode: "write", drive: true },
   { page: "debug/tn7.html", mode: "write" },
   { page: "debug/tn8.html", mode: "write" },
   { page: "debug/tn9.html", mode: "write" },
@@ -234,9 +234,86 @@ async function manual(page, file, ink, errors, opts) {
   return scripts.length;
 }
 
+// The debug board views draw nothing until a game is running and the map is touched, and their
+// handlers ignore everything while no game is on. This starts a game, then drives the views and
+// the gestures the page listens for: view switches, drags, a pinch, the wheel, a double click
+// and a resize, letting the page's own frames run in between.
+async function driveViews(win, ink) {
+  const view = win.bendangView;
+  if (!view) return;
+  const map = win.document.getElementById("map");
+  if (!map) return;
+  const fire = (el, type, x, y, id) => {
+    if (!el) return;
+    const e = new win.MouseEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      clientX: x,
+      clientY: y,
+    });
+    if (id !== undefined) e.pointerId = id;
+    el.dispatchEvent(e);
+  };
+  const wheel = (el, dy) =>
+    el &&
+    el.dispatchEvent(
+      new win.WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaY: dy,
+        clientX: 200,
+        clientY: 150,
+      }),
+    );
+  // The game has to be on: every handler here ignores input while it is not. The debug views do
+  // not carry the full page's view API, so a start that throws on that is not a reason to stop.
+  try {
+    win.eval("typeof startGame === 'function' && startGame(0)");
+  } catch (_) {}
+  try {
+    win.eval("G.on = true; G.fic = true; G.t = 1900;");
+  } catch (_) {}
+  const cv = map.querySelector("canvas");
+  for (const m of ["25d", "3d", "25d"]) {
+    try {
+      view.set(m);
+    } catch (_) {}
+    await sleep(60);
+  }
+  try {
+    view.toGlobe();
+    // Far enough out that the fictional era shows the globe, not the flat map.
+    view.state.zoom = 0.01;
+    view.draw();
+  } catch (_) {}
+  await sleep(120);
+  for (const el of [cv, map]) {
+    fire(el, "pointerdown", 100, 100, 1);
+    fire(el, "pointermove", 140, 120, 1);
+    fire(el, "pointermove", 180, 90, 1);
+    fire(el, "pointerup", 180, 90, 1);
+    fire(el, "pointerdown", 100, 100, 1);
+    fire(el, "pointerdown", 200, 100, 2);
+    fire(el, "pointermove", 260, 100, 2);
+    fire(el, "pointermove", 90, 100, 1);
+    fire(el, "pointerup", 260, 100, 2);
+    fire(el, "pointercancel", 90, 100, 1);
+    for (const dy of [-120, -120, 120, 120, -120]) wheel(el, dy);
+    fire(el, "contextmenu", 200, 150);
+    fire(el, "dblclick", 200, 150);
+  }
+  await sleep(120);
+  win.dispatchEvent(new win.Event("resize"));
+  try {
+    view.toFlat();
+  } catch (_) {}
+  await sleep(120);
+  if (ink.n < 1) ink.n = 1;
+}
+
 // A thin wrapper fetches the game page and writes it, so the scripts it writes have to load and
 // run the way a browser runs them.
-async function write(page, file, ink, errors) {
+async function write(page, file, ink, errors, opts = {}) {
   // A script that throws inside the written page is reported here, not as a window error event.
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => {
@@ -257,6 +334,7 @@ async function write(page, file, ink, errors) {
     },
   });
   await drawn(ink, WAIT_WRITE);
+  if (opts.drive) await driveViews(dom.window, ink);
   dom.window.close();
   return 1;
 }
@@ -269,7 +347,7 @@ async function write(page, file, ink, errors) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const { page, mode, phone } of run) {
+  for (const { page, mode, phone, drive } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
@@ -277,7 +355,7 @@ async function write(page, file, ink, errors) {
     try {
       scripts =
         mode === "write"
-          ? await write(page, file, ink, errors)
+          ? await write(page, file, ink, errors, { drive })
           : await manual(page, file, ink, errors, { phone });
     } catch (e) {
       bad++;

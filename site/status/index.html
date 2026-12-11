@@ -532,6 +532,14 @@
       <h3>Latest</h3>
       <ul style="list-style: none; padding: 0">
         <li>
+          <b>v1.3.386</b> (11 Dec 2026). The board views on the test pages are
+          driven now, not just loaded: the smoke check starts a game, switches
+          between the flat, tilted and globe views, drags and pinches the map,
+          turns the wheel, double clicks and resizes, so the globe drawing and
+          the pointer handlers run. site/debug/dbg.js goes from 447 to 946 of
+          its 1376 statements on that one page.
+        </li>
+        <li>
           <b>v1.3.385</b> (11 Dec 2026). The link check record test sorts a list
           that is genuinely out of order: the record holds z.md then m.md, and
           a.html is the changed file that lands last, so both directions of the
