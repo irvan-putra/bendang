@@ -462,6 +462,54 @@ async function driveViews(win, ink, errors) {
     vt.morphTo(1);
     if (view.state.mph !== 1) errors.push("the flat map change did not land");
     view.state.instant = false;
+    // Back to the flat map from the canvas, which folds the pan away and tweens the tilt.
+    const inkBeforeFlat = ink.n;
+    view.set("2d");
+    await sleep(500);
+    if (vt.mode() !== "2d") errors.push("the flat view change did not land");
+    if (ink.n <= inkBeforeFlat)
+      errors.push("the flat view change drew nothing");
+    // A morph that runs on its own timer rather than instantly, to the globe and back.
+    view.set("3d");
+    await sleep(200);
+    vt.morphTo(0);
+    await sleep(900);
+    if (view.state.mph !== 0)
+      errors.push("the timed morph did not reach the globe");
+    // The globe spun to the far side of the world, where a coast at the rim is drawn as a ring.
+    const inkBeforeFar = ink.n;
+    view.state.glon = -65;
+    view.state.glat = 5;
+    view.draw();
+    await sleep(80);
+    if (ink.n <= inkBeforeFar)
+      errors.push("the far side of the globe drew nothing");
+    view.state.glon = 115;
+    view.state.glat = -2;
+    // A unit with no position at all: the pawn pass has to skip it, not draw it at the origin.
+    const inkBeforeBadUnit = ink.n;
+    win.eval(
+      "G.units = [{ path: null, vehs: null, hex: 12, x: null, y: null }]",
+    );
+    view.set("3d");
+    await sleep(200);
+    if (ink.n <= inkBeforeBadUnit)
+      errors.push("the board stopped drawing for a unit with no place");
+    // A plain drag in the tilted view pans the board instead of tilting it.
+    const inkBeforePan = ink.n;
+    fire(tiltEl, "pointerdown", 300, 300, 7);
+    await sleep(60);
+    fire(tiltEl, "pointermove", 340, 330, 7);
+    fire(tiltEl, "pointerup", 340, 330, 7);
+    await sleep(120);
+    if (ink.n <= inkBeforePan) errors.push("the pan drag drew nothing");
+    // The canvas' own wheel and double click, which zoom and re-centre the view.
+    const inkBeforeWheel = ink.n;
+    fire(tiltEl, "wheel", 300, 300);
+    fire(tiltEl, "dblclick", 300, 300);
+    await sleep(120);
+    if (ink.n <= inkBeforeWheel)
+      errors.push("the wheel and double click drew nothing");
   }
 }
 

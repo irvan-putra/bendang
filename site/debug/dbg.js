@@ -367,14 +367,14 @@
       if (f < 1) mt = setTimeout(step, 16);
       else {
         lock = false;
-        if (target === 1) land(true);
-        else setLocked(false);
+        // A morph to the globe returns before it starts, so the one that runs ends here.
+        land();
       }
     };
     step();
   }
   // landing on the flat map: plain 2D, then a short focus beat before gestures come back
-  function land(withBeat) {
+  function land() {
     lock = false;
     S.mph = 1;
     wasGlobe = false;
@@ -387,8 +387,7 @@
     S.ox = S.oy = 0;
     mode = "25d";
     leaveCanvas();
-    if (withBeat) beat();
-    else setLocked(false);
+    beat();
   }
   const blocker = document.createElement("div");
   blocker.style.cssText =
