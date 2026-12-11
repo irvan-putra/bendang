@@ -1278,5 +1278,103 @@ t("waiting years: the petition eases pressure at a cost", () => {
   assert.equal(run("G.food"), 46, "the feast days cost no food");
   assert.equal(run("G.happy"), 52, "the feast days gave no happiness");
 });
+// The world tile yield builder, run as the tool it is: a small set of tiles whose answer can be
+// worked out by hand, fed through the real script.
+const { spawnSync } = require("child_process"),
+  os = require("os");
+const WE_SRC = fs
+  .readFileSync(
+    path.join(__dirname, "..", "site", "horizon-world-elev.js"),
+    "utf8",
+  )
+  .match(/const WE =\s*((?:"[0-9a-z]+"\s*\+?\s*)+);/)[1]
+  .replace(/["+\s]/g, "");
+const elevAt = (k) => parseInt(WE_SRC.substr(k * 2, 2), 36) * 20;
+const N0 = 4505;
+const COLS = [
+  "tree",
+  "shrub",
+  "grass",
+  "crop",
+  "built",
+  "bare",
+  "ice",
+  "water",
+  "wet",
+  "mang",
+  "moss",
+];
+const csvRow = (k, land) =>
+  [N0 + k, 0, 0, 0, ...COLS.map((c) => land[c] || 0)].join(",");
+const runBuilder = (rows) => {
+  const f = path.join(os.tmpdir(), "bendang-yield-" + process.pid + ".csv");
+  fs.writeFileSync(f, "tile,x,y,z," + COLS.join(",") + "\n" + rows.join("\n"));
+  const r = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "build_world_yields.js"), f],
+    { encoding: "utf8" },
+  );
+  fs.unlinkSync(f);
+  return r;
+};
+const firstK = (test) => {
+  for (let k = 0; k < WE_SRC.length / 2; k++) if (test(elevAt(k))) return k;
+  return -1;
+};
+const kMount = firstK((e) => e >= 1500),
+  kHills = firstK((e) => e >= 600 && e < 1500),
+  kLow = firstK((e) => e < 600);
+t("world tile yields: mountain, hills, lowland, moss and closed tiles", () => {
+  assert.ok(kMount >= 0 && kHills >= 0 && kLow >= 0, "no tile of each height");
+  const last = Math.max(kMount, kHills, kLow);
+  const land = {};
+  land[kMount] = { built: 100 }; // the height wins over the cover
+  land[kHills] = { built: 100 };
+  land[kLow] = { built: 100 };
+  const rows = [];
+  for (let k = 0; k <= last; k++)
+    rows.push(csvRow(k, land[k] || { water: 100 }));
+  const out = runBuilder(rows).stdout;
+  assert.ok(
+    out.includes('const WYIELD_N0 = 4505, WYIELD = "'),
+    "the builder printed no yields",
+  );
+  const codes = out.match(/WYIELD = "([0-9a-z-]+)"/)[1];
+  assert.equal(codes.length, rows.length * 3, "three characters per tile");
+  assert.equal(codes.slice(kMount * 3, kMount * 3 + 3), "0a0", "mountain tile");
+  assert.equal(codes.slice(kHills * 3, kHills * 3 + 3), "ak0", "hills tile");
+  assert.equal(
+    codes.slice(kLow * 3, kLow * 3 + 3),
+    "aak",
+    "lowland built tile",
+  );
+  const kClosed = [0, 1, 2, 3, 4].find(
+    (k) => k !== kMount && k !== kHills && k !== kLow,
+  );
+  assert.equal(
+    codes.slice(kClosed * 3, kClosed * 3 + 3),
+    "---",
+    "closed water tile",
+  );
+});
+t("world tile yields: moss counts as grassland", () => {
+  const rows = [];
+  for (let k = 0; k <= kLow; k++) rows.push(csvRow(k, {}));
+  rows[kLow] = csvRow(kLow, { grass: 100 });
+  const grass = runBuilder(rows).stdout.match(/WYIELD = "([0-9a-z-]+)"/)[1];
+  rows[kLow] = csvRow(kLow, { moss: 100 });
+  const moss = runBuilder(rows).stdout.match(/WYIELD = "([0-9a-z-]+)"/)[1];
+  assert.equal(grass.slice(kLow * 3, kLow * 3 + 3), "ka0", "grassland tile");
+  assert.equal(moss, grass, "moss did not count as grassland");
+});
+t("world tile yields: a tile out of order stops the build", () => {
+  const rows = [csvRow(1, {}), csvRow(0, {})];
+  const r = runBuilder(rows);
+  assert.notEqual(r.status, 0, "the build accepted tiles out of order");
+  assert.ok(
+    /tile order broken at 0/.test(r.stderr),
+    "no word of the broken order: " + r.stderr,
+  );
+});
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
