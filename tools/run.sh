@@ -4,6 +4,6 @@
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-export PATH="$root/.tools/bin:$PATH"
+export PATH="$root/.tools/bin:$root/.tools/venv/bin:$PATH"
 node tools/bootstrap.js --quiet
 exec "$@"

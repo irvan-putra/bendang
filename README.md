@@ -24,6 +24,14 @@ A single static page (`site/index.html`, with its script in `site/page.js` and i
 
 ## What runs
 
+`npm run check` runs every check below, in this order, and stops at the first failure with the
+step name CI prints. It fetches its own tools first: gitleaks and lychee at their pinned versions,
+and the Python tools from `requirements-dev.txt` into `.tools/venv`, the same list CI installs. So
+a push is never the first time the whole set runs.
+
+The JavaScript coverage slices are not in it, because they cost minutes and CI runs them as their
+own jobs; `bash tools/coverage.sh` runs the same thing locally and ends with the same gate.
+
 `.github/workflows/code-checks.yml` runs these on every push to `main` and on demand. Each one
 is a command you can run yourself; the dev tools come from `npm ci` and
 `pip install -r requirements-dev.txt`, and the two binaries (gitleaks, lychee) are fetched into

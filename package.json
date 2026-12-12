@@ -14,6 +14,7 @@
     "notelinks": "node tools/check_note_links.js",
     "format": "prettier --check .",
     "bootstrap": "node tools/bootstrap.js",
+    "check": "sh tools/check.sh",
     "html": "sh tools/have_files.sh '*.html' && html-validate $(git ls-files '*.html')",
     "css": "sh tools/have_files.sh '*.html' && stylelint $(git ls-files '*.html')",
     "markdown": "sh tools/have_files.sh '*.md' && markdownlint-cli2 $(git ls-files '*.md')",

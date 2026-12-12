@@ -95,6 +95,23 @@ async function ensureBinary(tool, o) {
 }
 
 /**
+ * @param {any} o
+ */
+function ensurePython(o) {
+  const ready = path.join(o.venv, ".ready");
+  if (fs.existsSync(ready)) return o.say("have the Python tools");
+  o.say("installing the Python tools into .tools/venv");
+  if (!fs.existsSync(o.venv)) o.run("python3", ["-m", "venv", o.venv]);
+  o.run(path.join(o.venv, "bin", "pip"), [
+    "install",
+    "--quiet",
+    "-r",
+    path.join(o.root, "requirements-dev.txt"),
+  ]);
+  fs.writeFileSync(ready, "");
+}
+
+/**
  * @param {any} [opts]
  */
 async function main(opts) {
@@ -103,6 +120,7 @@ async function main(opts) {
       root: ROOT,
       tools: path.join(ROOT, ".tools"),
       bin: path.join(ROOT, ".tools", "bin"),
+      venv: path.join(ROOT, ".tools", "venv"),
       platform: process.platform,
       arch: process.arch,
       quiet: false,
@@ -115,7 +133,8 @@ async function main(opts) {
   if (!o.quiet) o.say = console.log;
   fs.mkdirSync(o.bin, { recursive: true });
   for (const tool of BINARIES) await ensureBinary(tool, o);
-  o.say("the check binaries are ready in .tools/bin");
+  ensurePython(o);
+  o.say("the check tools are ready in .tools/");
 }
 
 /**
@@ -132,4 +151,12 @@ function cli(argv, opts) {
 
 if (require.main === module) cli(process.argv.slice(2));
 
-module.exports = { BINARIES, sha256, get, ensureBinary, main, cli };
+module.exports = {
+  BINARIES,
+  sha256,
+  get,
+  ensureBinary,
+  ensurePython,
+  main,
+  cli,
+};
