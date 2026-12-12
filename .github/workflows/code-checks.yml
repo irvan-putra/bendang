@@ -16,7 +16,10 @@ name: Code checks
 # by the filter below and reports as skipped, never as passed.
 on:
   push:
-    branches: [main]
+    # A ci/ branch runs the same checks as main, so a change that cannot be run locally (the
+    # python tests, for one) gets a real run before it goes anywhere near main. main stays the
+    # only branch that must be green.
+    branches: [main, "ci/**"]
     paths:
       - "site/**"
       - "tools/**"
