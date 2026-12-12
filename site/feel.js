@@ -1,5 +1,5 @@
-// Sound and haptics: short, and one button turns them off. UI only; the rules never read it.
-// Default OFF (6 Dec 2026); a saved choice wins.
+// Sound and haptics: subtle, short, and one button turns them off (Irvan's backlog, 4 Dec).
+// UI only; the game rules never read it. Default OFF (6 Dec 2026); saved choice wins.
 const feel = (() => {
   const KEY = "bendang-feel";
   let ctx = null,
@@ -10,7 +10,7 @@ const feel = (() => {
     const v = localStorage.getItem(KEY);
     on = v === "on";
   } catch (err) {
-    G.note = "Sound setting unread";
+    G.note = "The sound setting could not be read: " + err.message;
   }
   function audio() {
     if (!on) return null;
@@ -47,7 +47,7 @@ const feel = (() => {
       try {
         navigator.vibrate(p);
       } catch (err) {
-        G.note = "The phone would not buzz";
+        G.note = "The phone would not buzz: " + err.message;
       }
     }
   }
@@ -58,7 +58,7 @@ const feel = (() => {
       try {
         localStorage.setItem(KEY, on ? "on" : "off");
       } catch (err) {
-        G.note = "Sound not saved";
+        G.note = "The sound setting could not be saved: " + err.message;
       }
       if (on) {
         note(660, 0, 0.08, 0.03);

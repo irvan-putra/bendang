@@ -1,245 +1,107 @@
 {
-  "headroom_pct": 5,
-  "files": {
-    "index.html": {
-      "raw": 20282,
-      "gzip": 4414
-    },
-    "permalink.js": {
-      "raw": 584,
-      "gzip": 350
-    },
-    "data-terrain.js": {
-      "raw": 5305,
-      "gzip": 1044
-    },
-    "data-hexes.js": {
-      "raw": 103218,
-      "gzip": 13447
-    },
-    "data-hexreg.js": {
-      "raw": 36463,
-      "gzip": 7444
-    },
-    "data-yieldprov.js": {
-      "raw": 16035,
-      "gzip": 2128
-    },
-    "data-hyde.js": {
-      "raw": 141193,
-      "gzip": 46101
-    },
-    "data-map.js": {
-      "raw": 1626,
-      "gzip": 874
-    },
-    "data-countries.js": {
-      "raw": 2027,
-      "gzip": 935
-    },
-    "data-rivers.js": {
-      "raw": 30527,
-      "gzip": 9023
-    },
-    "data-rail.js": {
-      "raw": 7630,
-      "gzip": 2233
-    },
-    "data-realms.js": {
-      "raw": 198,
-      "gzip": 173
-    },
-    "data-realm-srivijaya.js": {
-      "raw": 2340,
-      "gzip": 1082
-    },
-    "data-realm-medang.js": {
-      "raw": 3835,
-      "gzip": 1478
-    },
-    "data-realm-kutai.js": {
-      "raw": 1556,
-      "gzip": 788
-    },
-    "data-realm-majapahit.js": {
-      "raw": 2040,
-      "gzip": 998
-    },
-    "data-realm-bali.js": {
-      "raw": 2721,
-      "gzip": 1267
-    },
-    "data-realm-gowa.js": {
-      "raw": 3558,
-      "gzip": 1571
-    },
-    "data-realm-ternate-tidore.js": {
-      "raw": 3344,
-      "gzip": 1465
-    },
-    "data-realm-pasai.js": {
-      "raw": 2287,
-      "gzip": 1034
-    },
-    "data-realm-pajajaran.js": {
-      "raw": 1652,
-      "gzip": 839
-    },
-    "data-realm-raja-ampat.js": {
-      "raw": 3100,
-      "gzip": 1510
-    },
-    "data-realm-aceh.js": {
-      "raw": 1074,
-      "gzip": 606
-    },
-    "data-realm-singhasari.js": {
-      "raw": 1369,
-      "gzip": 710
-    },
-    "data-realm-demak.js": {
-      "raw": 1351,
-      "gzip": 726
-    },
-    "data-realm-pajang.js": {
-      "raw": 764,
-      "gzip": 430
-    },
-    "data-realm-mataram-sultanate.js": {
-      "raw": 1168,
-      "gzip": 594
-    },
-    "data-war-entry.js": {
-      "raw": 2484,
-      "gzip": 1151
-    },
-    "data-world.js": {
-      "raw": 2268,
-      "gzip": 953
-    },
-    "data-world-tiles.js": {
-      "raw": 10134,
-      "gzip": 5002
-    },
-    "data-world-yields.js": {
-      "raw": 92083,
-      "gzip": 23915
-    },
-    "world-tiles.js": {
-      "raw": 11235,
-      "gzip": 3866
-    },
-    "world-rules.js": {
-      "raw": 2978,
-      "gzip": 1271
-    },
-    "world-switch.js": {
-      "raw": 286,
-      "gzip": 238
-    },
-    "sim-state.js": {
-      "raw": 9930,
-      "gzip": 3989
-    },
-    "sim-routes.js": {
-      "raw": 21420,
-      "gzip": 5073
-    },
-    "sim-move.js": {
-      "raw": 8174,
-      "gzip": 2939
-    },
-    "sim-econ.js": {
-      "raw": 13656,
-      "gzip": 5218
-    },
-    "events-waiting.js": {
-      "raw": 1789,
-      "gzip": 835
-    },
-    "sim-districts.js": {
-      "raw": 10965,
-      "gzip": 3629
-    },
-    "sim-time.js": {
-      "raw": 24524,
-      "gzip": 8676
-    },
-    "save-text.js": {
-      "raw": 553,
-      "gzip": 365
-    },
-    "game-start.js": {
-      "raw": 7228,
-      "gzip": 2960
-    },
-    "game-turn.js": {
-      "raw": 12008,
-      "gzip": 4136
-    },
-    "feel.js": {
-      "raw": 2208,
-      "gzip": 939
-    },
-    "game-cards.js": {
-      "raw": 47247,
-      "gzip": 12898
-    },
-    "events-modern.js": {
-      "raw": 54064,
-      "gzip": 13620
-    },
-    "events-hints.js": {
-      "raw": 10624,
-      "gzip": 3535
-    },
-    "events-serve.js": {
-      "raw": 51063,
-      "gzip": 14334
-    },
-    "antarctic.js": {
-      "raw": 7988,
-      "gzip": 2312
-    },
-    "events-loss.js": {
-      "raw": 6459,
-      "gzip": 2196
-    },
-    "events-conquest.js": {
-      "raw": 6422,
-      "gzip": 2308
-    },
-    "events-rivals.js": {
-      "raw": 17965,
-      "gzip": 4861
-    },
-    "sim-era.js": {
-      "raw": 2706,
-      "gzip": 1291
-    },
-    "events-fog.js": {
-      "raw": 6330,
-      "gzip": 2621
-    },
-    "selftest.js": {
-      "raw": 13143,
-      "gzip": 3588
-    },
-    "events-choose.js": {
-      "raw": 9060,
-      "gzip": 3763
-    },
-    "page-data.js": {
-      "raw": 633015,
-      "gzip": 170000
-    },
-    "page.js": {
-      "raw": 181751,
-      "gzip": 59415
-    }
-  },
-  "total": {
-    "raw": 1678979,
-    "gzip": 475133
+  "note": "Gzipped bytes per published page, its own html plus every script and stylesheet it loads. A page over its number by more than warn_pct fails.",
+  "warn_pct": 5,
+  "pages": {
+    "antarctic-test/index.html": 1228,
+    "bench/flat-1.5k.html": 34402,
+    "bench/flat-150k.html": 34401,
+    "bench/flat-15k.html": 34401,
+    "bench/flat-50k.html": 34399,
+    "bench/flat-5k.html": 34400,
+    "bench/index.html": 1788,
+    "bench/stack-1.5k.html": 34407,
+    "bench/stack-150k.html": 34405,
+    "bench/stack-15k-sharp.html": 34422,
+    "bench/stack-15k.html": 34405,
+    "bench/stack-50k-sharp.html": 34422,
+    "bench/stack-50k.html": 34405,
+    "bench/stack-5k.html": 34405,
+    "bench/stack-lod-150k-sharp.html": 34450,
+    "bench/stack-lod-150k.html": 34432,
+    "bench/stack-lod-50k.html": 34431,
+    "debug/cmp.html": 906,
+    "debug/cnt.html": 51801,
+    "debug/f.html": 537,
+    "debug/mock.html": 28977,
+    "debug/pf.html": 1808,
+    "debug/sim.html": 34663,
+    "debug/sim2.html": 57244,
+    "debug/sim3.html": 58093,
+    "debug/sim4.html": 60480,
+    "debug/t.html": 559,
+    "debug/t2.html": 598,
+    "debug/t_rr.html": 580,
+    "debug/tn.html": 567,
+    "debug/tn2.html": 616,
+    "debug/tn3.html": 615,
+    "debug/tn4.html": 613,
+    "debug/tn5.html": 503,
+    "debug/tn6.html": 503,
+    "debug/tn7.html": 523,
+    "debug/tn8.html": 522,
+    "debug/tn9.html": 523,
+    "debug/tn_a.html": 570,
+    "debug/tn_b.html": 570,
+    "debug/tn_hi.html": 571,
+    "debug/tn_lo.html": 571,
+    "details/index.html": 11897,
+    "globe-lab.html": 3259,
+    "horizon-lab.html": 31011,
+    "horizon-tiles-2.html": 57838,
+    "horizon-tiles-3.html": 58409,
+    "horizon-tiles.html": 56980,
+    "horizon-world-tiles-2.html": 60807,
+    "horizon-world-tiles-3.html": 60873,
+    "horizon-world-tiles-4.html": 86673,
+    "horizon-world-tiles-5.html": 301280,
+    "horizon-world-tiles.html": 60222,
+    "index.html": 453926,
+    "morph-test.html": 3185,
+    "notes/balance-review/index.html": 16302,
+    "notes/button-colors/index.html": 8080,
+    "notes/cards-realms-events/index.html": 15526,
+    "notes/conquest-endings/index.html": 24141,
+    "notes/design-audit/index.html": 7255,
+    "notes/deterministic-checks/index.html": 3232,
+    "notes/districts-wonders/index.html": 10196,
+    "notes/economy-resources/index.html": 57541,
+    "notes/entry-shapes-deep/index.html": 11843,
+    "notes/entry-shapes/index.html": 11255,
+    "notes/expeditions-voyages/index.html": 17371,
+    "notes/far-settlement-names/index.html": 9166,
+    "notes/far-settlement-rules/index.html": 12064,
+    "notes/fate-time-and-eras/index.html": 20345,
+    "notes/first-view-review/index.html": 9538,
+    "notes/first-view-srivijaya/index.html": 10748,
+    "notes/game-design/index.html": 9868,
+    "notes/golden-border-money/index.html": 7267,
+    "notes/how-the-game-plays/index.html": 23047,
+    "notes/if-commercial/index.html": 7860,
+    "notes/index.html": 3099,
+    "notes/map-views-interface/index.html": 16217,
+    "notes/one-archipelago/index.html": 6011,
+    "notes/randomness-review/index.html": 7855,
+    "notes/rebalance-proposal/index.html": 18347,
+    "notes/regency-province-data/index.html": 22555,
+    "notes/revolution-record/index.html": 7637,
+    "notes/rivals/index.html": 7526,
+    "notes/rules-graph/index.html": 7459,
+    "notes/settling-outside/index.html": 11526,
+    "notes/simulations/index.html": 5406,
+    "notes/six-open-items/index.html": 7560,
+    "notes/source-copies/gamedev-stackexchange-6878/index.html": 5017,
+    "notes/source-copies/index.html": 7392,
+    "notes/test-pages/index.html": 6638,
+    "notes/usaciv/index.html": 7905,
+    "notes/war-shape-review/index.html": 8444,
+    "notes/wonder-landmarks/index.html": 12816,
+    "notes/world-map-plan/index.html": 43414,
+    "notes/world-tile-shares/index.html": 20993,
+    "phone-checks.html": 1192,
+    "realms.html": 31535,
+    "sea-crossings-test.html": 24914,
+    "status/index.html": 82201,
+    "walkthrough/index.html": 11861,
+    "world-tiles-test.html": 27029
   }
 }

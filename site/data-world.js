@@ -1,7 +1,7 @@
 // bendang rules core: world data, helpers: UI stub and the site pickers. Pure move, no behavior
 // change.
 // bendang game core: data and rules, no DOM. Loaded by index.html and by tools/core_sim.js.
-/* eslint-disable no-empty-function -- the core has no DOM */
+/* eslint-disable no-empty-function -- the core runs without a DOM, so its UI stub is deliberately inert */
 const UI = {
   version: "core",
   fit() {},
