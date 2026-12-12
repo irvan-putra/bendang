@@ -1232,6 +1232,38 @@ t("selftest: each system check names its own fault", () => {
     ),
     "exception: hyde boom",
   );
+
+  // Three edges of the walk itself. Each one must leave the report healthy: they are paths the
+  // checker takes, not faults it should name.
+  // The whole list here, not a trimmed one: the rival and conflict-card checks name realms that a
+  // trimmed list does not have, so trimming would report faults of its own.
+  const whole = (patch) =>
+    JSON.parse(
+      vm.runInContext(
+        "(function () {" +
+          patch +
+          " const r = selfTest();" +
+          " if (typeof restore === 'function') restore();" +
+          " return JSON.stringify(r); })()",
+        load(seed++),
+      ),
+    );
+  assert.equal(
+    whole(
+      "var _s = startGame; startGame = (i) => { _s(i); G.seen = null; };" +
+        " var restore = () => { startGame = _s; };",
+    ).ok,
+    true,
+    "a game that keeps no seen list is not a fault",
+  );
+  assert.equal(
+    whole(
+      "var _e = endGame; endGame = () => { throw new Error('end boom'); };" +
+        " var restore = () => { endGame = _e; };",
+    ).ok,
+    true,
+    "an endGame that throws is swallowed, not reported",
+  );
 });
 
 t("selftest: the in-game headless self-check is green", () => {
