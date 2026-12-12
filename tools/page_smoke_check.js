@@ -1140,6 +1140,14 @@ async function driveMorph(win, errors, build = "current") {
       " target: 'Palembang' }, { hex: 12, x: 100, y: 50, path: [12, 13]," +
       " cum: [0, 5], total: 5, t0: 1900, vehs: ['horse', 'horse'] }]; 1",
   );
+  // A city without a hex, which the game itself makes (page.js pushes Kedah that way), is drawn
+  // with the key-city marker and its label.
+  win.eval(
+    "G.k = KINGDOMS.findIndex((k) => k.sites && k.sites.Kedah);" +
+      " G.cities.push({ name: 'Kedah', hex: null, pop: 300 }); 1",
+  );
+  if (!win.eval("G.cities.some((c) => c.hex == null)"))
+    errors.push("the morph page kept no city without a hex");
   if (win.eval("G.units.length") !== 2)
     errors.push("the morph page kept no unit route to draw");
   // A voyage under way, an expedition being outfitted and an arrival standing on the board: the
