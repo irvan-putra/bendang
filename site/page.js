@@ -4204,10 +4204,14 @@ function runCheckCase(chk) {
 }
 if (!EMBED && PARAMS.get("check")) runCheckCase(PARAMS.get("check"));
 function diagnostics() {
-  let save = false;
+  let save = false,
+    storageError = null;
   try {
     save = !!localStorage.getItem("bendang-save");
-  } catch (_) {}
+  } catch (err) {
+    // "Storage would not answer" is not "there is no save". The panel says which.
+    storageError = err.message;
+  }
   return {
     version: VERSION,
     generatedAt: new Date().toISOString(),
@@ -4218,6 +4222,7 @@ function diagnostics() {
     drift: G.drift,
     alt: G.alt,
     savePresent: save,
+    storageError: storageError,
     eventLog: (G.seen || []).slice(-40),
     userAgent: navigator.userAgent,
     // Full game state: the same object the save stores. To reproduce a page, put this value
