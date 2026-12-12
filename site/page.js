@@ -893,6 +893,9 @@ applyView();
 {
   const s3 = document.createElement("script");
   s3.src = "view-3d.js";
+  // morph-test.html's #next preview asks for the staged build by setting this before the page
+  // runs; nothing else sets it, and the type check reads both lines as the game page's scripts.
+  if (window.__view3dNext) s3.src = "view-3d-next.js";
   document.body.appendChild(s3);
 }
 
