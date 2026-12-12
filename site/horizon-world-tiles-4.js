@@ -43,7 +43,7 @@
       st = document.getElementById("st");
     const W = Math.min(innerWidth, 520),
       H = Math.round(W * 1.15),
-      SC0 = Math.min(3, Math.max(1, devicePixelRatio || 1));
+      SC0 = Math.min(3, Math.max(1, devicePixelRatio));
     let SC = SC0;
     const opt = {
       poly: +(new URLSearchParams(location.search).get("poly") || 0),

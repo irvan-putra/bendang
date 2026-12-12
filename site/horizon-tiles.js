@@ -42,7 +42,7 @@
     st = document.getElementById("st");
   const W = Math.min(innerWidth, 520),
     H = Math.round(W * 1.15),
-    SC = Math.min(3, Math.max(1, devicePixelRatio || 1));
+    SC = Math.min(3, Math.max(1, devicePixelRatio));
   cv.width = Math.round(W * SC);
   cv.height = Math.round(H * SC);
   ctx.setTransform(SC, 0, 0, SC, 0, 0);
