@@ -26,7 +26,7 @@ const PAGES = [
   { page: "horizon-tiles-2.html", horizon: true, frames: 1540 },
   // The tile pages are driven through their own camera controls, down to the heights where the
   // walls and the near plane show.
-  { page: "horizon-tiles-3.html", horizon: true, frames: 980 },
+  { page: "horizon-tiles-3.html", horizon: true, frames: 980, starve: true },
   {
     page: "horizon-world-tiles.html",
     query: "?poly=1&auto",
@@ -509,6 +509,13 @@ async function manual(page, file, ink, errors, opts) {
       runBtn.click();
       const ran = pump(opts.frames);
       if (!ran) errors.push("the page asked for no frames on " + page);
+      if (opts.starve) {
+        runBtn.click();
+        pump(opts.frames, 2500);
+        const msg = dom.window.document.getElementById("prog");
+        if (!msg || !/Test ended early/.test(msg.textContent || ""))
+          errors.push("a starved run did not report ending early");
+      }
     }
   }
   if (opts.horizon) await driveHorizon(dom.window, ink, errors, pump);
