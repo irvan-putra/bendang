@@ -7,6 +7,13 @@ name: Code checks
 # Links: this workflow checks local paths and fragments only, offline (npm run links:local).
 # Nothing here fetches another person's site. The web check is the Link sweep workflow, run by
 # hand, never on a push and never on a schedule (Irvan, 10 and 11 December 2026).
+#
+# Shape (13 December 2026): the checks, the coverage slices and the page work run as separate
+# jobs so the wall clock is the slowest slice, not the sum. What is measured has not changed:
+# tools/coverage_part.sh runs the same processes tools/coverage.sh runs, one slice per job, each
+# writing V8 coverage into its own directory and uploading it; tools/coverage_merge.sh then makes
+# the single c8 report over all of them. A harness slice whose inputs did not change is skipped
+# by the filter below and reports as skipped, never as passed.
 on:
   push:
     branches: [main]
@@ -29,6 +36,33 @@ permissions:
   contents: write
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      harness: ${{ steps.filter.outputs.harness }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      # What the page harness and the page smoke run measure: the site's pages and the tools
+      # that drive them. On a dispatch there is no push to diff, so the filter does not run and
+      # every job below runs, because the output is then empty rather than "false".
+      - name: Which page inputs changed
+        id: filter
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            harness:
+              - 'site/**'
+              - 'tools/page_harness.js'
+              - 'tools/page_smoke_check.js'
+              - 'tools/coverage.sh'
+              - 'tools/coverage_part.sh'
+              - 'tools/coverage_merge.sh'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.github/workflows/code-checks.yml'
+
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -38,7 +72,15 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: npm
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci --legacy-peer-deps
       - name: Script order
         run: npm run order
@@ -48,6 +90,8 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
       - name: Install Python check tools
         run: pip install -r requirements-dev.txt
       - name: HTML check
@@ -62,11 +106,21 @@ jobs:
         run: npm run pytest
       - name: Workflow and YAML check
         run: npm run yaml
+      - name: Restore link checker
+        id: lychee
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/lychee-bin
+          key: lychee-0.24.2
       - name: Install link checker
+        if: steps.lychee.outputs.cache-hit != 'true'
         run: |
           base=https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2
           curl -sSL "$base/lychee-x86_64-unknown-linux-musl.tar.gz" | tar xz -C "$RUNNER_TEMP"
-          sudo mv "$RUNNER_TEMP/lychee-x86_64-unknown-linux-musl/lychee" /usr/local/bin/lychee
+          mkdir -p "$RUNNER_TEMP/lychee-bin"
+          mv "$RUNNER_TEMP/lychee-x86_64-unknown-linux-musl/lychee" "$RUNNER_TEMP/lychee-bin/lychee"
+      - name: Put link checker on PATH
+        run: echo "$RUNNER_TEMP/lychee-bin" >> "$GITHUB_PATH"
       - name: Local link check
         # Paths and fragments only, offline. The web check lives in the manual Link sweep.
         run: npm run links:local
@@ -74,10 +128,6 @@ jobs:
         run: npm run format
       - name: Type check
         run: npm run types
-      - name: Coverage on the rules core
-        run: npm run coverage
-      - name: Test and prototype pages
-        run: npm run pages
       # Every debug page has a line in the test pages note, and every link there resolves.
       - name: Note links
         run: npm run notelinks
@@ -85,3 +135,126 @@ jobs:
         run: npm run drift
       - name: Size budget
         run: npm run size
+
+  # The part of the coverage run that is not the page harness: the unit and data tests, the
+  # checker tools, the auto-play, the playthrough, the rules graph harness, core_sim and the sweep.
+  coverage-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: "Coverage slice: core"
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh core
+      - name: Upload coverage slice
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-core
+          path: coverage/tmp
+          if-no-files-found: error
+          retention-days: 3
+
+  # The page harness, one job per group, so three groups cost the slowest one rather than the sum.
+  harness:
+    needs: changes
+    if: needs.changes.outputs.harness != 'false'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [main, page, states]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: "Coverage slice: harness ${{ matrix.group }}"
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh harness-${{ matrix.group }}
+      - name: Upload coverage slice
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-harness-${{ matrix.group }}
+          path: coverage/tmp
+          if-no-files-found: error
+          retention-days: 3
+
+  # The single c8 report over every slice that ran. A skipped slice is simply absent from the
+  # merge, and says so in its own job, so a skip can never be read as a pass.
+  coverage-report:
+    needs: [coverage-core, harness]
+    if: always() && needs.coverage-core.result == 'success' && (needs.harness.result == 'success' || needs.harness.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: Download coverage slices
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: coverage/tmp
+          merge-multiple: true
+      - name: Merge the coverage slices into one report
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_merge.sh
+
+  pages:
+    needs: changes
+    if: needs.changes.outputs.harness != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: Test and prototype pages
+        run: npm run pages
