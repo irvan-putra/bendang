@@ -873,6 +873,50 @@ t(
     assert.strictEqual(r.second.hasSnap, false);
   },
 );
+t("selftest: every way a dated note can be wrong is reported", () => {
+  // One crafted set of notes carries each fault the checker knows, plus one that is right, so a
+  // checker that flagged everything or nothing would fail here.
+  const ctx = load(21);
+  const report = (code) =>
+    JSON.parse(
+      vm.runInContext(
+        "(function () { " +
+          code +
+          " const r = selfTest(); if (typeof restore === 'function') restore(); return JSON.stringify(r); })()",
+        ctx,
+      ),
+    );
+  const r = report(
+    "var _sets = noteSets; noteSets = () => [" +
+      "['a', 1000, 'no year at all']," +
+      "['b', 1000.5, 'the 1000s saw things']," +
+      "['c', 1600, 'the 1200s saw things']," +
+      "['d', 1000, '5 Jan 1003: the year is wrong']," +
+      "['e', 1000, '5 Jun 1000: the day is wrong']," +
+      "['f', 1000.74, '29 Sep 1000: this one is right']" +
+      "]; var restore = () => { noteSets = _sets; };",
+  );
+  assert.deepStrictEqual(
+    r.static.map((x) => x.src + ": " + x.issue),
+    [
+      "a: no leading year",
+      "c: no leading year",
+      "d: year mismatch",
+      "e: date mismatch",
+    ],
+  );
+  // A mark whose year disagrees with its date, and one with no year to read at all.
+  const marks = report(
+    "MARKS.push(['mark1700', 0, 1705], ['a mark with no year', 0, 1000]);" +
+      " var restore = () => { MARKS.pop(); MARKS.pop(); };",
+  );
+  assert.deepStrictEqual(
+    marks.static.map((x) => x.src + ": " + x.issue),
+    ["mark:mark1700: year mismatch"],
+  );
+  assert.equal(marks.ok, false, "a bad mark leaves the report not ok");
+});
+
 t("selftest: the in-game headless self-check is green", () => {
   const fresh = load(7);
   const r = vm.runInContext(
