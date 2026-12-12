@@ -380,6 +380,7 @@ async function driveHorizon(win, ink, errors, pump) {
     pump(2);
     if (ink.n <= before) errors.push("the camera at " + name + " drew nothing");
   };
+  await stop(1000, "the closest the slider goes");
   await stop(900, "the wall height");
   await stop(100, "just above the ground");
   await stop(0, "the ground");
