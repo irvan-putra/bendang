@@ -2854,9 +2854,12 @@ function refitView() {
       G.era && G.era !== "early" ? fitCities() : ensureVisible();
     } catch (_) {}
   };
-  if (window.bendangView && bendangView.mode() !== "2d" && !G.fic)
-    bendangView.refit(f);
-  else f();
+  if (window.bendangView && bendangView.mode() !== "2d" && !G.fic) {
+    // A prototype view can be swapped in for the shipped one without its refit, which is what
+    // the morph repro pages do. Fit the flat map here rather than throwing out of a turn.
+    if (typeof bendangView.refit === "function") bendangView.refit(f);
+    else f();
+  } else f();
 }
 let fogFitVer = -1;
 function fogFit() {
