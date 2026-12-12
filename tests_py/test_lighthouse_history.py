@@ -1,12 +1,27 @@
 """The Lighthouse history writer: what it records, and that a run with no reports fails."""
 
+import importlib.util
 import json
 from pathlib import Path
 
-import lighthouse_history
 import pytest
 
+# The tool is loaded from its path, the way the other tool tests load theirs: there is no pytest
+# import path for tools/ here, and adding one just for this file would be a second convention.
 TOOLS = Path(__file__).resolve().parent.parent / "tools"
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location(
+        "lighthouse_history", TOOLS / "lighthouse_history.py"
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+lighthouse_history = _load()
 
 
 def report(url, score=0.61, lcp=974.313, tbt=632.0, cls=0.001):
@@ -123,9 +138,7 @@ def test_run_as_a_script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     # only way to keep the test out of the repo's own history file.
     monkeypatch.setenv("LIGHTHOUSE_HISTORY", str(history))
     monkeypatch.setattr(sys, "argv", ["lighthouse_history.py", str(reports)])
-    runpy.run_path(
-        str(Path(lighthouse_history.__file__).resolve()), run_name="__main__"
-    )
+    runpy.run_path(str(TOOLS / "lighthouse_history.py"), run_name="__main__")
     assert (
         json.loads(history.read_text(encoding="utf-8"))[0]["pages"][0]["performance"]
         == 61.0
