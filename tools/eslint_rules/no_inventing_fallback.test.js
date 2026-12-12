@@ -83,6 +83,23 @@ t("flags only the outer fallback when both halves of a chain invent", () => {
   });
 });
 
+t(
+  "flags an empty template, and shortens a long expression in the message",
+  () => {
+    tester.run("no-inventing-fallback", rule, {
+      valid: [],
+      invalid: [
+        { code: "const v = G.a || ``;", errors: invents },
+        // long enough that the message shortens it
+        {
+          code: "const v = G.someVeryLongPropertyNameOnTheGameState.andAnotherPart.ofIt.andOneMore || 0;",
+          errors: invents,
+        },
+      ],
+    });
+  },
+);
+
 t("honours the roots option", () => {
   tester.run("no-inventing-fallback", rule, {
     valid: [{ code: "const v = G.turn || 0;", options: [{ roots: ["LP"] }] }],
@@ -116,6 +133,12 @@ t("leaves a comparison and a plain guard alone", () => {
       { code: "const v = el[3] || [];" },
       { code: "const v = w.routes || [];" },
       { code: "const v = G.a ? 1 : 0;" },
+      // a value on the right that is not an invention: a filled object, a filled array, a
+      // template that carries a value of its own
+      { code: "const v = G.a || { b: 1 };" },
+      { code: "const v = G.a || [1];" },
+      { code: "const v = G.a || `x${b}`;" },
+      // an empty template is a literal, so this one does invent an empty string
     ],
     // one case that does trip it, so this block is a real test of both halves
     invalid: [{ code: "const v = G.a || 0;", errors: invents }],

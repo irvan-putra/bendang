@@ -51,8 +51,8 @@ module.exports = {
       return !!n && n.type === "Identifier" && roots.has(n.name);
     };
 
+    // The right side of a LogicalExpression is always a node, so there is no null case here.
     const inventsAValue = (node) => {
-      if (!node) return false;
       if (node.type === "Literal") return true;
       if (node.type === "TemplateLiteral" && node.expressions.length === 0)
         return true;
