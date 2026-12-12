@@ -1742,6 +1742,40 @@ async function playthroughRun() {
     await settle(main, 150);
     games += play(main, STEPS, 400);
     await deepZoom(main);
+    // The self-test button hands back the same report the ?selftest address does, so nobody has
+    // to type a query string. It starts and ends its own games, so it runs here at the end of
+    // the page's work rather than in the middle of a played game.
+    main.doc.getElementById("selftestbtn").click();
+    await settle(main, 60);
+    const self = main.downloads.find((d) => d.name === "bendang-selftest.json");
+    if (!self) errors.push("download: the self test button produced no file");
+    else {
+      let obj = null;
+      try {
+        obj = JSON.parse(await main.blobs.get(self.href).text());
+      } catch (_) {}
+      if (
+        !obj ||
+        obj.ok !== true ||
+        !Array.isArray(obj.dynamic) ||
+        !obj.dynamic.length
+      )
+        errors.push("download: " + self.name + " is not the self test report");
+    }
+    // The sound button is a toggle, so its pressed state is the state, not a label to read.
+    const zf = main.doc.getElementById("zfeel");
+    const pressed = () => zf.getAttribute("aria-pressed");
+    const feelOn = () => main.win.eval("feel.isOn() ? 'true' : 'false'");
+    if (pressed() !== feelOn())
+      errors.push("the sound toggle does not show the sound's own state");
+    zf.click();
+    await settle(main, 10);
+    if (pressed() !== feelOn())
+      errors.push("the sound toggle did not move with the sound");
+    if (
+      zf.getAttribute("aria-label") !== "Sound, the soft sounds and vibration"
+    )
+      errors.push("the sound toggle's accessible name is not its own label");
     const auto = main.win.localStorage.getItem("bendang-save");
     main.dom.window.close();
 
