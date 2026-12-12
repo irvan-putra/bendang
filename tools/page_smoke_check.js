@@ -27,11 +27,36 @@ const PAGES = [
   // The tile pages are driven through their own camera controls, down to the heights where the
   // walls and the near plane show.
   { page: "horizon-tiles-3.html", horizon: true, frames: 980 },
-  { page: "horizon-world-tiles.html", horizon: true, frames: 915 },
-  { page: "horizon-world-tiles-2.html", horizon: true, frames: 915 },
-  { page: "horizon-world-tiles-3.html", horizon: true, frames: 915 },
-  { page: "horizon-world-tiles-4.html", horizon: true, frames: 915 },
-  { page: "horizon-world-tiles-5.html", horizon: true, frames: 915 },
+  {
+    page: "horizon-world-tiles.html",
+    query: "?poly=1&auto",
+    horizon: true,
+    frames: 915,
+  },
+  {
+    page: "horizon-world-tiles-2.html",
+    query: "?poly=1&auto",
+    horizon: true,
+    frames: 915,
+  },
+  {
+    page: "horizon-world-tiles-3.html",
+    query: "?poly=1&auto",
+    horizon: true,
+    frames: 915,
+  },
+  {
+    page: "horizon-world-tiles-4.html",
+    query: "?poly=1&auto",
+    horizon: true,
+    frames: 915,
+  },
+  {
+    page: "horizon-world-tiles-5.html",
+    query: "?poly=1&auto",
+    horizon: true,
+    frames: 915,
+  },
   { page: "realms.html" },
   { page: "bench/flat-1.5k.html", bench: true, query: "?h=0.05&pause=1" },
   { page: "bench/stack-1.5k.html", bench: true },
