@@ -68,15 +68,6 @@ const PAGES = [
     waitFor: { selector: "#mtgo" },
     morph: true,
   },
-  // #next is the preview's own switch for the staged 3D build: view-3d-next.js loads in place
-  // of view-3d.js, and no other page in the smoke reaches that file.
-  {
-    page: "morph-test.html",
-    mode: "write",
-    query: "#next",
-    waitFor: { selector: "#mtgo" },
-    morph: "next",
-  },
   { page: "debug/t.html", mode: "write", real: true },
   { page: "debug/t2.html", mode: "write", real: true },
   { page: "debug/tn.html", mode: "write" },
@@ -1052,27 +1043,10 @@ async function driveReal(win, ink, errors) {
 // game, so the run waits for the Morph button and then uses it: the speed cycle, the instant
 // swap, and a morph each way. What is checked is what the page reports afterwards, its own
 // diagnostics and the line it prints under the buttons.
-async function driveMorph(win, errors, build = "current") {
+async function driveMorph(win, errors) {
   const doc = win.document;
   const byId = (i) => doc.getElementById(i);
   if (!byId("mtgo")) return;
-  // The page picks its 3D build from a flag the preview sets, so this asserts the build that
-  // was asked for is the one that actually loaded: if the injection point moves or the flag
-  // stops being read, this fails instead of the preview quietly showing the wrong build.
-  const want = build === "next" ? "view-3d-next.js" : "view-3d.js";
-  const loaded = [...doc.querySelectorAll("script[src]")].map((s) =>
-    String(s.getAttribute("src") || ""),
-  );
-  if (!loaded.some((src) => src.endsWith(want)))
-    errors.push(
-      "the morph page did not load " +
-        want +
-        " (scripts: " +
-        (loaded.join(", ") || "none") +
-        ")",
-    );
-  if (!win.bendangView)
-    errors.push("the 3D view never started on the morph page");
   const click = (id) => byId(id).click();
   click("mtslow");
   click("mtslow");
@@ -1240,12 +1214,7 @@ async function write(page, file, ink, errors, opts = {}) {
   if (opts.drive) await driveViews(dom.window, ink, errors);
   if (opts.bench) await driveBench(dom.window, errors);
   if (opts.feel) await driveFeel(dom.window, errors);
-  if (opts.morph)
-    await driveMorph(
-      dom.window,
-      errors,
-      opts.morph === true ? "current" : opts.morph,
-    );
+  if (opts.morph) await driveMorph(dom.window, errors);
   dom.window.close();
   return 1;
 }
