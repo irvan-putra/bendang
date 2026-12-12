@@ -29,6 +29,12 @@ on:
       - ".github/**"
       - "eslint.config.js"
       - "types/**"
+      # The Python side is checked here too, so a change to the tests, the type-check config or
+      # the coverage config has to run it. Without these three, a push that touched only a Python
+      # test ran no checks at all and reported nothing.
+      - "tests_py/**"
+      - "pyrightconfig.json"
+      - ".coveragerc"
       - ".github/workflows/code-checks.yml"
   workflow_dispatch:
 
