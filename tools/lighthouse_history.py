@@ -1,10 +1,11 @@
 """Append one Lighthouse run to docs/lighthouse-history.json.
 
-Takes the manifest treosh/lighthouse-ci-action writes and keeps, for each page, the performance
-score and the three numbers that move first: largest contentful paint, total blocking time and
-cumulative layout shift. Newest entry first, so the top of the file is the latest run.
+Reads the report JSONs the Lighthouse CI run leaves in its output directory, keeps one result per
+URL, and records the performance score and the three numbers that move first: largest contentful
+paint, total blocking time and cumulative layout shift. Newest entry first, so the top of the
+file is the latest run.
 
-    python3 tools/lighthouse_history.py .lighthouseci/manifest.json
+    python3 tools/lighthouse_history.py .lighthouseci
 """
 
 import datetime
@@ -14,7 +15,7 @@ import pathlib
 import sys
 
 HISTORY = pathlib.Path(__file__).resolve().parent.parent / "docs/lighthouse-history.json"
-# The audit ids Lighthouse reports these numbers under, in the unit the entry stores them in.
+# The audit ids Lighthouse reports these numbers under, and the unit each is stored in.
 NUMBERS = (
     ("lcp_ms", "largest-contentful-paint", 1),
     ("tbt_ms", "total-blocking-time", 1),
@@ -22,10 +23,10 @@ NUMBERS = (
 )
 
 
-def read_page(entry):
-    report = json.loads(pathlib.Path(entry["jsonPath"]).read_text())
+def read_page(report):
+    """One page's entry from a Lighthouse report."""
     page = {
-        "url": entry["url"],
+        "url": report["finalUrl"] or report["finalDisplayedUrl"],
         "performance": round(report["categories"]["performance"]["score"] * 100, 1),
     }
     for key, audit, scale in NUMBERS:
@@ -34,13 +35,20 @@ def read_page(entry):
     return page
 
 
+def pages_from(directory):
+    """One entry per URL, the last report winning when a URL was measured more than once."""
+    pages = {}
+    for path in sorted(pathlib.Path(directory).glob("*.report.json")):
+        page = read_page(json.loads(path.read_text()))
+        pages[page["url"]] = page
+    return list(pages.values())
+
+
 def main(argv):
-    if len(argv) != 2:
-        sys.exit("usage: lighthouse_history.py <manifest.json>")
-    manifest = json.loads(pathlib.Path(argv[1]).read_text())
-    pages = [read_page(e) for e in manifest]
+    directory = argv[1] if len(argv) > 1 else ".lighthouseci"
+    pages = pages_from(directory)
     if not pages:
-        sys.exit("lighthouse_history.py: the manifest holds no results")
+        sys.exit(f"lighthouse_history.py: no *.report.json under {directory}")
 
     history = []
     if HISTORY.exists():

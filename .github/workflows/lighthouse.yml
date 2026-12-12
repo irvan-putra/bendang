@@ -41,7 +41,9 @@ jobs:
           uploadArtifacts: false
           temporaryPublicStorage: false
       - name: Record the results
-        run: python3 tools/lighthouse_history.py "${{ steps.lighthouse.outputs.manifest }}"
+        # The action leaves its reports in .lighthouseci; the script reads the JSON there rather
+        # than the action's manifest output, which is an inline string, not a file path.
+        run: python3 tools/lighthouse_history.py .lighthouseci
       - name: Commit the history
         run: |
           git config user.name "github-actions[bot]"
