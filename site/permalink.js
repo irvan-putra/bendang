@@ -1,4 +1,5 @@
-// bendang: copy-link buttons on section headings (moved out of index.html).
+// bendang: the copy-link buttons on section headings. Every page that has one loads this
+// file; none keeps its own copy of the handler.
 document.addEventListener("click", async (event) => {
   const button = event.target.closest(".permalink");
   if (!button) return;

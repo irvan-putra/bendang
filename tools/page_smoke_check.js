@@ -11,6 +11,9 @@
 //           jsdom has to run it the way a browser does and follow the scripts it writes.
 //   node tools/page_smoke_check.js            every page below, exit 1 when one fails
 //   node tools/page_smoke_check.js --list     print the pages and stop
+// The copy-link buttons on section headings are checked too: every page in the site that has one
+// must load site/permalink.js and none may keep its own copy of the handler, and a click on the
+// button must put that section's own address on the clipboard and say so.
 const fs = require("fs"),
   path = require("path"),
   vm = require("vm"),
@@ -76,7 +79,11 @@ const PAGES = [
     mode: "text",
     phone: true,
     links: true,
+    permalink: true,
   },
+  // The Details page is text, and it carries the copy-link buttons that the shared handler in
+  // site/permalink.js is for. It is driven here with the notes page above.
+  { page: "details/index.html", mode: "text", permalink: true },
   { page: "notes/economy-resources/index.html", mode: "text", phone: true },
   { page: "notes/expeditions-voyages/index.html", mode: "text", phone: true },
   // The phone layout has two cases no notes page has: an empty table and one with a spanning
@@ -234,6 +241,22 @@ function stubs(win, page, ink, errors, opts = {}) {
       json: () => Promise.resolve(JSON.parse(text)),
     });
   };
+  if (opts.permalink) {
+    // The copy-link handler asks the clipboard for a write. jsdom has none, so this records what
+    // a browser would have copied, and can refuse on demand to run the failure branch.
+    win.__clip = { writes: [], refuse: false };
+    Object.defineProperty(win.navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText(text) {
+          if (win.__clip.refuse)
+            return Promise.reject(new Error("the clipboard refused"));
+          win.__clip.writes.push(String(text));
+          return Promise.resolve();
+        },
+      },
+    });
+  }
   win.addEventListener("error", (e) =>
     errors.push((e.message || "error") + " @" + (e.filename || "")),
   );
@@ -286,9 +309,118 @@ async function manual(page, file, ink, errors, opts) {
   }
   win.dispatchEvent(new win.Event("load"));
   await drawn(ink, WAIT);
+  if (opts.permalink) await drivePermalink(win, page, errors);
   if (opts.bench) await driveBench(win, errors);
   win.close();
   return scripts.length;
+}
+
+// Every page that has a copy-link button has to load site/permalink.js, and no page may keep its
+// own copy of the handler. Walking the whole site, not only the pages driven below, is what
+// catches the next page that copies the handler instead of loading the file, which is how the
+// first one ended up loaded by a page with no button and used by none.
+function permalinkPages() {
+  const bad = [];
+  const check = (file) => {
+    const html = fs.readFileSync(file, "utf8");
+    const rel = path.relative(SITE, file).split(path.sep).join("/");
+    const buttons = html.includes('class="permalink"');
+    const inline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
+      .filter((m) => !/\ssrc=/.test(m[1]))
+      .some((m) => m[2].includes('closest(".permalink")'));
+    const loads = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)]
+      .map((m) => m[1])
+      .some(
+        (s) =>
+          path.posix.normalize(path.posix.join(path.posix.dirname(rel), s)) ===
+          "permalink.js",
+      );
+    if (inline) bad.push(rel + " keeps its own copy of the copy-link handler");
+    else if (buttons && !loads)
+      bad.push(rel + " has a copy-link button but does not load permalink.js");
+    else if (!buttons && loads)
+      bad.push(rel + " loads permalink.js but has no copy-link button");
+  };
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".html")) check(p);
+    }
+  };
+  walk(SITE);
+  return bad;
+}
+
+// The copy-link buttons on section headings. The handler lives in site/permalink.js, so a click
+// only works when the page loads that file. What is checked is the address that reached the
+// clipboard, that it points at a section the page really has, the feedback the button shows, and
+// that the button goes back to its own text afterwards.
+async function drivePermalink(win, page, errors) {
+  const doc = win.document;
+  const buttons = [...doc.querySelectorAll(".permalink")];
+  if (!buttons.length) {
+    errors.push("no copy-link button to click on " + page);
+    return;
+  }
+  const click = (b) =>
+    b.dispatchEvent(
+      new win.MouseEvent("click", { bubbles: true, cancelable: true }),
+    );
+  // The page's own address, built here rather than from the handler's formula, so a handler that
+  // copied the wrong path would show up as a mismatch.
+  const want = (b) =>
+    "https://vanipy.com/bendang/" + page + "#" + b.dataset.section;
+  const first = buttons[0];
+  const own = first.textContent;
+  if (!first.dataset.section)
+    errors.push("the first copy-link button has no section");
+  else if (!doc.getElementById(first.dataset.section))
+    errors.push("the first copy-link button points at no section on the page");
+  click(first);
+  await sleep(50);
+  if (win.__clip.writes.length !== 1)
+    errors.push("the copy-link button wrote nothing to the clipboard");
+  else if (win.__clip.writes[0] !== want(first))
+    errors.push(
+      "the copy-link button copied " +
+        win.__clip.writes[0] +
+        ", expected " +
+        want(first),
+    );
+  if (first.textContent !== "Copied")
+    errors.push(
+      'the button said "' + first.textContent + '" instead of Copied',
+    );
+  // The feedback is temporary: the button goes back to its own text.
+  await sleep(1700);
+  if (first.textContent !== own)
+    errors.push(
+      'the button stayed on "' + first.textContent + '" instead of going back',
+    );
+  // Every other button copies its own section.
+  for (const b of buttons.slice(1)) {
+    const before = win.__clip.writes.length;
+    click(b);
+    await sleep(30);
+    if (win.__clip.writes.length !== before + 1)
+      errors.push("the button for #" + b.dataset.section + " wrote nothing");
+    else if (win.__clip.writes[before] !== want(b))
+      errors.push(
+        "the button for #" +
+          b.dataset.section +
+          " copied " +
+          win.__clip.writes[before],
+      );
+  }
+  // A clipboard that refuses: the button says so instead of claiming a copy.
+  win.__clip.refuse = true;
+  click(first);
+  await sleep(50);
+  if (first.textContent !== "Copy failed")
+    errors.push(
+      'a refused copy said "' + first.textContent + '" instead of Copy failed',
+    );
 }
 
 // The debug board views draw nothing until a game is running and the map is touched, and their
@@ -856,6 +988,9 @@ async function write(page, file, ink, errors, opts = {}) {
 (async () => {
   let bad = 0,
     drew = 0;
+  // The copy-link sweep runs over the whole site, once, before any page is driven.
+  const stray = permalinkPages();
+  for (const s of stray) console.log("[FAIL] " + s);
   const run = ONLY ? PAGES.filter((p) => p.page === ONLY) : PAGES;
   if (!run.length) {
     console.log("no such page: " + ONLY);
@@ -873,6 +1008,7 @@ async function write(page, file, ink, errors, opts = {}) {
     waitFor,
     query,
     narrow,
+    permalink,
   } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
@@ -894,6 +1030,7 @@ async function write(page, file, ink, errors, opts = {}) {
               bench,
               query,
               narrow,
+              permalink,
             });
     } catch (e) {
       bad++;
@@ -930,7 +1067,13 @@ async function write(page, file, ink, errors, opts = {}) {
       run.length +
       " pages ran, " +
       drew +
-      " of them drew.",
+      " of them drew" +
+      (stray.length
+        ? ", " +
+          stray.length +
+          " page(s) with a stray or missing copy-link handler"
+        : " and every copy-link button loads the one handler") +
+      ".",
   );
-  process.exit(bad ? 1 : 0);
+  process.exit(bad || stray.length ? 1 : 0);
 })();

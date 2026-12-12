@@ -1312,23 +1312,8 @@
           document.querySelector("#status").textContent = "Copy failed.";
         }
       };
-      document.addEventListener("click", async (event) => {
-        const b = event.target.closest(".permalink");
-        if (!b) return;
-        const o = b.textContent;
-        try {
-          await navigator.clipboard.writeText(
-            location.origin + location.pathname + "#" + b.dataset.section,
-          );
-          b.textContent = "Copied";
-        } catch (e) {
-          b.textContent = "Copy failed";
-        }
-        setTimeout(() => {
-          b.textContent = o;
-        }, 1600);
-      });
     </script>
+    <script src="../../permalink.js"></script>
     <script src="../phone-fit.js" defer></script>
   </body>
 </html>
