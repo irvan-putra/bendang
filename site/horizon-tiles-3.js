@@ -276,7 +276,7 @@
           A[2] * ch + E[2] * ca + Nn[2] * sa,
         ];
       };
-      for (const poly of opt.poly ? POLY : []) {
+      for (const poly of POLY) {
         const out = [];
         let any = false; // out items: [point, angle or null (null = not on the horizon circle)]
         for (let i = 0; i < poly.length; i++) {
@@ -582,7 +582,7 @@
   function applyPh(k) {
     const p = PH[k];
     h = p.h;
-    opt.poly = p.poly === 0 ? 0 : 1;
+    opt.poly = 1;
     opt.sea = p.sea === 0 ? 0 : 1;
     opt.walls = p.walls === undefined ? 1 : p.walls;
     const sc = p.sc ? Math.min(p.sc, SC0) : SC0;
