@@ -14,7 +14,9 @@ import pathlib
 import sys
 import time
 
-HISTORY = pathlib.Path(__file__).resolve().parent.parent / "docs/lighthouse-history.json"
+HISTORY = (
+    pathlib.Path(__file__).resolve().parent.parent / "docs/lighthouse-history.json"
+)
 # The audit ids Lighthouse reports these numbers under, and the unit each is stored in.
 NUMBERS = (
     ("lcp_ms", "largest-contentful-paint", 1),
