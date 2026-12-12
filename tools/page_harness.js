@@ -41,6 +41,8 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 // One page load. `search` is the query string (?embed=1&view=...); `extra` is HTML added to
 // the body before the page scripts run, for markup only some pages carry.
 function boot(search, store, extra, pageSeed, pre) {
+  // Every page starts the click stream over: a second page only sees the same clicks if it does.
+  resetSeed();
   const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), {
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -1438,7 +1440,6 @@ async function forcedStates() {
   g.dom.window.close();
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // A wait the harness controls: flush the page's queued timers for `ms` of fake time, then let
 // its promises settle. Every wait in this file goes through here.
 async function settle(g, ms) {
@@ -1467,8 +1468,6 @@ async function deepZoom(g) {
 function play(g, steps, every) {
   const bar = () => g.doc.getElementById("gamebar");
   let games = 0;
-  /** @type {string[]} */
-  let lenses = [];
   for (let i = 0; i < steps; i++) {
     const links = [...bar().querySelectorAll("a")];
     if (links.length) {
@@ -1801,7 +1800,9 @@ async function playthroughRun() {
       let obj = null;
       try {
         obj = JSON.parse(await main.blobs.get(diag.href).text());
-      } catch (_) {}
+      } catch (_) {
+        /* a parse that fails leaves obj null, and the check below reports that */
+      }
       if (!obj || typeof obj !== "object" || Object.keys(obj).length < 3)
         errors.push(
           "download: " + diag.name + " is not the diagnostics report",
@@ -1811,7 +1812,9 @@ async function playthroughRun() {
     let good = "";
     try {
       good = JSON.stringify(JSON.parse(saved).state);
-    } catch (_) {}
+    } catch (_) {
+      /* a parse that fails leaves obj null, and the check below reports that */
+    }
     fileLoads(main, good);
     await settle(main, 150);
     games += play(main, STEPS, 400);
@@ -1827,7 +1830,9 @@ async function playthroughRun() {
       let obj = null;
       try {
         obj = JSON.parse(await main.blobs.get(self.href).text());
-      } catch (_) {}
+      } catch (_) {
+        /* a parse that fails leaves obj null, and the check below reports that */
+      }
       if (
         !obj ||
         obj.ok !== true ||

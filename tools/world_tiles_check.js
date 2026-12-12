@@ -3,9 +3,7 @@
 // rules and
 // an independent geometric adjacency check. Prints a table; exit code 1 if any check fails.
 //   node tools/world_tiles_check.js [--json]
-const fs = require("fs"),
-  vm = require("vm"),
-  path = require("path");
+const vm = require("vm");
 const { loadFiles } = require("./core_sim.js");
 function load() {
   const ctx = vm.createContext({});
@@ -38,8 +36,7 @@ function check(W) {
   let asym = 0,
     self = 0,
     dup = 0,
-    tooMany = 0,
-    far = 0;
+    tooMany = 0;
   const deg = {},
     cross = [0, 0, 0],
     iso = [0, 0, 0];

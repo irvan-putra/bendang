@@ -80,13 +80,11 @@ function check() {
   let notNear = 0,
     pairs = 0,
     tooMany = 0,
-    missed = 0,
-    withNbr = 0;
+    missed = 0;
   for (let i = 0; i < 4505; i++) {
     const nb = R.indonesiaNeighbours(i),
       nr = new Set(ctx.near(H[i][0], H[i][1], 5.6));
     nr.delete(i);
-    if (nb.length) withNbr++;
     if (nb.length > 8) tooMany++;
     for (const j of nb) {
       pairs++;

@@ -2,9 +2,7 @@
 // Part 2 checks: step prices by centre distance, what the row drift costs, and old versus new
 // journeys.
 //   node tools/world_move_check.js
-const fs = require("fs"),
-  vm = require("vm"),
-  path = require("path");
+const vm = require("vm");
 const { loadFiles } = require("./core_sim.js");
 function load() {
   const ctx = vm.createContext({});
@@ -140,7 +138,6 @@ function check() {
     faster = 0,
     worse = 0,
     maxPct = 0;
-  const ex = [];
   for (const g of grp)
     for (let k = 0; k < 25; k++) {
       const a = g[Math.floor(rnd() * g.length)],

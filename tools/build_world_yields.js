@@ -45,7 +45,8 @@ const N0 = 4505;
 let s = "";
 rows.forEach((r, k) => {
   if (+r[0] !== N0 + k) throw new Error("tile order broken at " + k);
-  const [tree, shrub, grass, crop, built, bare, ice, water, wet, mang, moss] = r
+  // positions 6 and 7 (ice, water) are in the row and not used by this build
+  const [tree, shrub, grass, crop, built, bare, , , wet, mang, moss] = r
     .slice(4, 15)
     .map(Number);
   const e = parseInt(el.substr(k * 2, 2), 36) * 20,

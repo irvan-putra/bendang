@@ -21,8 +21,7 @@ const { WLON, WORLD } = ctx;
 const hexes = vm.runInContext(S("data-hexes.js") + ";HEXES", ctx);
 const R = Math.PI / 180,
   SQ3 = Math.sqrt(3),
-  KM = 111.195,
-  HEXR = 2.875;
+  KM = 111.195;
 const PL = WORLD.map((p) => {
   const lo = [],
     la = [];

@@ -111,7 +111,9 @@ mod.forEach((mc, ci) => {
         "].opts; " +
         "if (typeof o === 'function') o = o(); return o.map(x => x.label || x[0]); })()",
     );
-  } catch (e) {}
+  } catch (e) {
+    /* a page that will not answer leaves the labels empty, and the record below says so */
+  }
   labels.forEach((l, i) =>
     rec(
       "modern",

@@ -11,7 +11,7 @@ const pos = {};
 order.forEach((f, i) => (pos[f] = i));
 let issues = [],
   notloaded = new Set();
-for (const [n, f] of Object.entries(g)) {
+for (const f of Object.values(g)) {
   if (f !== "index.html" && !(f in pos)) notloaded.add(f);
 }
 for (const f of order) {

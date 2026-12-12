@@ -682,15 +682,21 @@ async function driveViews(win, ink, errors) {
   // not carry the full page's view API, so a start that throws on that is not a reason to stop.
   try {
     win.eval("typeof startGame === 'function' && startGame(0)");
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   try {
     win.eval("G.on = true; G.fic = true; G.t = 1900;");
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   const cv = map.querySelector("canvas");
   for (const m of ["25d", "3d", "25d"]) {
     try {
       view.set(m);
-    } catch (_) {}
+    } catch (_) {
+      /* a probe a page may refuse; the drawing it should have caused is asserted below */
+    }
     await sleep(60);
   }
   try {
@@ -698,7 +704,9 @@ async function driveViews(win, ink, errors) {
     // Far enough out that the fictional era shows the globe, not the flat map.
     view.state.zoom = 0.01;
     view.draw();
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   await sleep(120);
   for (const el of [cv, map]) {
     fire(el, "pointerdown", 100, 100, 1);
@@ -721,7 +729,9 @@ async function driveViews(win, ink, errors) {
   try {
     view.state.zoom = (view.state.span / 5100) * 1.2;
     view.draw();
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   await sleep(2700);
   // Landing on the plain map leaves the canvas behind, so the board goes back to the tilted view
   // with a unit on a route and a destination, which is what the route and pawn drawing needs.
@@ -731,7 +741,9 @@ async function driveViews(win, ink, errors) {
         "G.units = [{ hex: 12, path: [12, 13, 14], cum: [0, 5], total: 10, t0: 1900," +
         ' target: "Palembang" }];',
     );
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   for (const m of ["25d", "3d"]) {
     try {
       view.set(m);
@@ -739,7 +751,9 @@ async function driveViews(win, ink, errors) {
       // threshold so the flat board is what draws, with the unit on it.
       view.state.zoom = (view.state.span / 5100) * 0.9;
       view.draw();
-    } catch (_) {}
+    } catch (_) {
+      /* a probe a page may refuse; the drawing it should have caused is asserted below */
+    }
     await sleep(250);
   }
   await sleep(150);
@@ -751,21 +765,29 @@ async function driveViews(win, ink, errors) {
   const bar = () => {
     try {
       win.eval("typeof gameBar === 'function' && gameBar()");
-    } catch (_) {}
+    } catch (_) {
+      /* a probe a page may refuse; the drawing it should have caused is asserted below */
+    }
   };
   try {
     win.eval("G.on = false");
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   bar();
   await sleep(150);
   try {
     win.eval("G.on = true; G.fic = false");
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   bar();
   await sleep(150);
   try {
     win.eval("G.fic = true");
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   bar();
   await sleep(200);
   // A viewport with no size at all: the view has to draw nothing and come back, not spin on a
@@ -774,13 +796,17 @@ async function driveViews(win, ink, errors) {
   try {
     win.dispatchEvent(new win.Event("resize"));
     view.draw();
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   await sleep(200);
   win.__zeroSize = false;
   win.dispatchEvent(new win.Event("resize"));
   try {
     view.toFlat();
-  } catch (_) {}
+  } catch (_) {
+    /* a probe a page may refuse; the drawing it should have caused is asserted below */
+  }
   await sleep(120);
   if (ink.n < 1) ink.n = 1;
   // The tilt gesture and the view changes run on the page's own timers, so the page is opened
@@ -1330,7 +1356,9 @@ async function driveFeel(win, errors) {
         configurable: true,
         value: fn,
       });
-    } catch (_) {}
+    } catch (_) {
+      /* a probe a page may refuse; the drawing it should have caused is asserted below */
+    }
   };
   vibrate(() => {
     win.__buzz = (win.__buzz || 0) + 1;
@@ -1418,6 +1446,8 @@ async function write(page, file, ink, errors, opts = {}) {
   if (opts.waitMs) await sleep(opts.waitMs);
   if (opts.repro) checkRepro(dom.window, errors, opts.repro);
   if (opts.drive) await driveViews(dom.window, ink, errors);
+  // the shipped view, on the pages that mark themselves real
+  if (opts.real) await driveReal(dom.window, ink, errors);
   if (opts.bench) await driveBench(dom.window, errors);
   if (opts.feel) await driveFeel(dom.window, errors);
   if (opts.morph)
