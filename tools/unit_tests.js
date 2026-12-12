@@ -1256,6 +1256,18 @@ t("selftest: each system check names its own fault", () => {
     true,
     "a game that keeps no seen list is not a fault",
   );
+  // The first town the fog does not know: the walk names it rather than carrying on.
+  const fog = whole(
+    "var _f = fogKnown; fogKnown = () => false;" +
+      " var restore = () => { fogKnown = _f; };",
+  );
+  assert.ok(
+    fog.dynamic.some((d) =>
+      d.issues.some((x) => x.includes("the first town is not Known")),
+    ),
+    "expected the walk to name a first town the fog does not know, got " +
+      JSON.stringify(fog.dynamic.flatMap((d) => d.issues).slice(0, 3)),
+  );
   assert.equal(
     whole(
       "var _e = endGame; endGame = () => { throw new Error('end boom'); };" +
