@@ -1139,7 +1139,10 @@
       try {
         if (!u.path && typeof planUnit === "function") planUnit(u);
         if (typeof unitPlace === "function") unitPlace(u);
-      } catch (e) {}
+      } catch (e) {
+        if (typeof G !== "undefined" && G)
+          G.note = "A unit could not be placed on the board: " + e.message;
+      }
       if (!u.path) continue;
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1.8;
