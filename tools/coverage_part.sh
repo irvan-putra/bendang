@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# One slice of the coverage run, for CI. Each slice runs exactly the commands tools/coverage.sh
+# runs for that part, writes V8 coverage into NODE_V8_COVERAGE, and uploads that directory as
+# an artifact; tools/coverage_merge.sh then makes the single c8 report over all of them.
+# Nothing here changes what is measured: the slices together are the same set of processes.
+# Run: NODE_V8_COVERAGE=coverage/tmp bash tools/coverage_part.sh core|harness-main|harness-page|harness-states
+set -e
+cd "$(dirname "$0")/.."
+part="${1:?usage: coverage_part.sh core|harness-main|harness-page|harness-states}"
+export COVER=1 NODE_V8_COVERAGE="${NODE_V8_COVERAGE:-coverage/tmp}"
+mkdir -p "$NODE_V8_COVERAGE"
+case "$part" in
+  core)
+    node tools/unit_tests.js
+    node tools/data_tests.js
+    node tools/debug_load.js
+    # The standalone test and prototype pages, so their drawing code is measured as well.
+    node tools/page_smoke_check.js
+    # Whole games through the same interface, in their own process so the heap stays small.
+    node tools/playthrough_check.js
+    # The rules graph harness, at its smallest setting, so its code is measured too.
+    node site/notes/rules-graph/graph.js 8 1 4 12000
+    # Again with the time limit at its smallest, so the harness's own time stop runs.
+    node site/notes/rules-graph/graph.js 3 1 1 1
+    for tool in check_script_order check_types lint_globals card_audit budget_check \
+      world_move_check world_tiles_check world_rules_check build_drift_check \
+      check_note_links; do
+      node "tools/$tool.js"
+    done
+    node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
+    # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
+    env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
+    node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
+    ;;
+  harness-main) node tools/page_harness.js --only=main ;;
+  harness-page) node tools/page_harness.js --only=page ;;
+  harness-states) node tools/page_harness.js --only=states ;;
+  *) echo "coverage_part.sh: unknown part: $part" >&2; exit 2 ;;
+esac
