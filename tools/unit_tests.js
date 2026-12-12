@@ -2056,6 +2056,7 @@ t(
 t("the runner counts a failing check as a failure", () => {
   const before = fail,
     log = console.log;
+  // eslint-disable-next-line no-empty-function -- this test silences the runner's own printing
   console.log = () => {};
   try {
     t("deliberately failing check", () => {

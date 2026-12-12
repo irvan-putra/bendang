@@ -42,6 +42,52 @@ module.exports = [
     },
   },
   {
+    // The checker scripts in tools and the rules beside them are code too, and nothing was
+    // linting them: they were outside the site glob, so `eslint site` never saw them.
+    files: ["tools/**/*.js"],
+    languageOptions: {
+      sourceType: "commonjs",
+      ecmaVersion: 2022,
+      globals: { ...globals.node },
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      "no-empty": ["error", { allowEmptyCatch: false }],
+      "no-useless-catch": "error",
+      "no-throw-literal": "error",
+      "no-empty-function": "error",
+      "no-unused-vars": [
+        "error",
+        { vars: "local", args: "none", caughtErrors: "none" },
+      ],
+    },
+  },
+  {
+    // The three files that build a fake DOM for the checkers are full of stubs by design: an
+    // empty canvas method, an event listener that listens to nothing, a clipboard that accepts
+    // and drops. The empty body is the honest one there. Named file by file, and only the kinds
+    // those stubs are written as, rather than turning the rule off for all of tools.
+    files: [
+      "tools/page_harness.js",
+      "tools/page_smoke_check.js",
+      "tools/debug_load.js",
+    ],
+    rules: {
+      "no-empty-function": [
+        "error",
+        {
+          allow: [
+            "functions",
+            "arrowFunctions",
+            "methods",
+            "asyncFunctions",
+            "asyncMethods",
+          ],
+        },
+      ],
+    },
+  },
+  {
     // the rules-graph prototype is a node script that lives next to its page
     files: ["site/notes/rules-graph/**"],
     languageOptions: {
