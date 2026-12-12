@@ -6,6 +6,8 @@ from pathlib import Path
 import lighthouse_history
 import pytest
 
+TOOLS = Path(__file__).resolve().parent.parent / "tools"
+
 
 def report(url, score=0.61, lcp=974.313, tbt=632.0, cls=0.001):
     """A Lighthouse report with just the fields the writer reads."""
