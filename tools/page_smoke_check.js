@@ -1123,9 +1123,10 @@ async function driveMorph(win, errors, build = "current") {
   win.eval(
     "G.on = true; G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10]," +
       " total: 10, t0: 1900, veh: 'horse', vehs: ['horse', 'horse', 'horse']," +
-      " target: 'Palembang' }]; 1",
+      " target: 'Palembang' }, { hex: 12, x: 100, y: 50, path: [12, 13]," +
+      " cum: [0, 5], total: 5, t0: 1900, vehs: ['horse', 'horse'] }]; 1",
   );
-  if (win.eval("G.units.length") !== 1)
+  if (win.eval("G.units.length") !== 2)
     errors.push("the morph page kept no unit route to draw");
   // A voyage under way, an expedition being outfitted and an arrival standing on the board: the
   // three ways the board puts a vehicle down besides a unit's own route. Seeded the way the page
@@ -1199,6 +1200,8 @@ async function driveMorph(win, errors, build = "current") {
     if (win.eval("bendangView.state.zoom") === zoom1)
       errors.push("the wheel did not zoom the board");
     cv2.dispatchEvent(new win.MouseEvent("dblclick", { bubbles: true }));
+    // A right click on the board is swallowed while a game is on.
+    cv2.dispatchEvent(new win.MouseEvent("contextmenu", { bubbles: true }));
   }
 }
 
