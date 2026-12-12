@@ -1082,7 +1082,10 @@
       try {
         if (!u.path && typeof planUnit === "function") planUnit(u);
         if (typeof unitPlace === "function") unitPlace(u);
-      } catch (e) {}
+      } catch (e) {
+        if (typeof G !== "undefined" && G)
+          G.note = "A unit could not be placed on the board: " + e.message;
+      }
       if (!u.path) continue;
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1.8;
@@ -1191,7 +1194,10 @@
         const q = ap ? at3(ap) : null;
         if (q) veh(G.arr.veh, q);
       }
-    } catch (e) {}
+    } catch (e) {
+      if (typeof G !== "undefined" && G)
+        G.note = "The board could not draw its towns: " + e.message;
+    }
     const pinBox = new Map(
         pins.map(([i, cx0, cy0]) => [i, [cx0 - 8, cy0 - 22, cx0 + 8, cy0 + 2]]),
       ),
@@ -1413,7 +1419,10 @@
             ctx.textAlign = "start";
           }
       }
-    } catch (e) {}
+    } catch (e) {
+      if (typeof G !== "undefined" && G)
+        G.note = "The board could not be drawn: " + e.message;
+    }
     LP = { prj, zAt, onScr, W, H };
     kickAnim();
   }
