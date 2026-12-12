@@ -22,6 +22,64 @@ Play it on a phone. Every screen is built for a 411 px wide view first.
 
 A single static page (`site/index.html`, with its script in `site/page.js` and its data in `site/page-data.js`) and a headless rules core, split by topic into small files (`site/data-*.js` world data, `site/sim-*.js` simulation, `site/game-*.js` turn loop and realm-era decks, `site/events-*.js` modern deck, event serving and choices, `site/selftest.js`), loaded in the order `site/index.html` names them and also run in Node for tests and balance runs (`tools/`). No server, no accounts. Numbers shown to the player scale by era (treasury units, guilders, ORI, rupiah); the internal numbers stay small. The rules, the design settings and the sources behind each card are on the Details page, with their check dates.
 
+## What runs
+
+`.github/workflows/code-checks.yml` runs these on every push to `main` and on demand. Each one
+is a command you can run yourself; the dev tools come from `npm ci` and
+`pip install -r requirements-dev.txt`, and the two binaries (gitleaks, lychee) are fetched into
+`.tools/bin` by `node tools/bootstrap.js`, pinned by version and checked against a sha256.
+
+| Check                  | Command                                         | What it does                                                                                                                                                   | What fails it                                                                              |
+| ---------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Script order           | `npm run order`                                 | The scripts `index.html` names are the order the files load in                                                                                                 | a script loaded before what it uses                                                        |
+| Lint                   | `npm run lint`                                  | ESLint over `site` and `tools`: the four core rules (no empty catch, no useless catch, no literal throw, no empty function) plus `local/no-inventing-fallback` | any error; the fallback rule is a warning until its 119 findings reach zero                |
+| Format                 | `npm run format`                                | Prettier over everything it is not told to skip                                                                                                                | a file it would rewrite                                                                    |
+| HTML, CSS, Markdown    | `npm run html` `npm run css` `npm run markdown` | html-validate, stylelint, markdownlint over the tracked files                                                                                                  | any finding, or an empty file list                                                         |
+| YAML                   | `npm run yaml`                                  | yamllint and actionlint over the tracked workflows                                                                                                             | any finding, or an empty file list                                                         |
+| Types                  | `npm run types`                                 | one TypeScript program per page, so scripts of different pages are never checked together                                                                      | any type error, named with the page it came from                                           |
+| Python                 | `npm run python`                                | ruff (lint and format) and pyright over `tools` and `tests_py`                                                                                                 | any finding                                                                                |
+| Python tests           | `npm run pytest`                                | pytest under coverage.py                                                                                                                                       | a failing test, or under 100% line and branch coverage of `tools`                          |
+| Unit, data, rule tests | `npm run unit`                                  | the rules core, the data build, the lint rule's own tests                                                                                                      | a failing test, or a harness expectation left unmet                                        |
+| Page smoke             | `npm run pages`                                 | every debug and prototype page loads and draws                                                                                                                 | a page that throws or draws nothing                                                        |
+| Coverage               | `bash tools/coverage.sh`                        | c8 over the unit and data tests, the checker tools, a headless auto-play, a playthrough and a seeded sweep                                                     | a gated file under 100%; the site and the rest of `tools` are reported only                |
+| Size budget            | `npm run size`                                  | raw and gzip bytes per file the start page loads, plus the total, against `tools/size_budget.json`                                                             | a file over budget, a file with no budget, or the total over budget                        |
+| Local links            | `npm run links:local`                           | lychee offline: every tracked page and README, its paths and its fragments                                                                                     | a broken link, or a run that checked no link at all                                        |
+| Web links              | `npm run links`                                 | the links in files that changed since their links last passed, recorded in `tools/link_record.json`                                                            | a broken link. Manual only, never on a push or a schedule (Irvan, 10 and 11 December 2026) |
+| Note links             | `npm run notelinks`                             | every debug page has its line in the test pages note, and the links there resolve                                                                              | a missing line or a broken link                                                            |
+| Data drift             | `npm run drift`                                 | the committed data matches what the builders produce                                                                                                           | data that no builder produces                                                              |
+| Secret scan            | `npm run secrets`                               | gitleaks over every commit on every branch                                                                                                                     | any hit that is not named in `.gitleaksignore` by fingerprint                              |
+| CodeQL                 | `codeql.yml`                                    | GitHub's own analysis of the JavaScript and Python                                                                                                             | findings appear on the Security tab; they do not gate the deploy                           |
+| Golden path            | `node tools/golden_gate_check.js`               | every realm walks its documented choices                                                                                                                       | a documented choice disabled or unusable                                                   |
+| Lighthouse             | `lighthouse.yml`                                | the live pages, weekly and on demand, into `docs/lighthouse-history.json`                                                                                      | nothing: it reports and never fails                                                        |
+
+### How it fails
+
+- **A check that checks nothing is an error.** Every check that takes its file list from
+  `git ls-files` runs `tools/have_files.sh` first, which fails when the list is empty, and the
+  local link pass fails when it checked no link. A pathspec that stops matching, or a page
+  whose links are all external (lychee `--offline` excludes those), fails the run instead of
+  passing it.
+- **An unmet expectation is a failure.** The page harness fails the run when an expectation it
+  records is not met; it used to print them and exit zero.
+- **Coverage is gated where it can hold, reported where it cannot.** `tools/coverage_gate.sh`
+  names the files that must stay at 100% of lines, branches, functions and statements, and
+  that list grows file by file. Everything else in `tools` is reported, and the site is
+  reported, because the game's pages cannot hold 100 today. Python is gated at 100.
+- **The secret scan has no rule or path allowlist.** The two hits the full-history scan found
+  are the same false positive in `site/data-hyde.js`, a base64 data blob that happens to carry
+  a 32-character window shaped like a Square access token at entropy 2.5. There is no Square
+  account, key or call anywhere in this repo, the window sits inside encoded data that was
+  regenerated since, and both findings are named one by one by fingerprint in `.gitleaksignore`
+  so the scan still sees a real secret in that file. If a real secret ever turns up, the answer
+  is to rotate it first and clean the history second.
+- **The deploy waits for a green check.** `pages.yml` is triggered by Code checks finishing and
+  does nothing unless it passed, and the golden-path walk runs inside the deploy as well.
+- **Links leave the machine only when a person asks.** The automatic link check is offline; the
+  web check is a manual workflow, run by hand, and it fetches only the files whose links
+  changed since they last passed.
+- **What is skipped is written down where it is skipped.** `.gitignore`, `.prettierignore` and
+  `lychee.toml` are the only places a path is left out of a check, and each says why.
+
 ## License
 
 Code: AGPL-3.0 (see [LICENSE](LICENSE)). Boundary data: MIT per the [GeoJson-Indonesia-38-Provinsi](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi) dataset, original source Badan Informasi Geospasial. Province statistics: figures as published by BPS, via Wikipedia's province tables. The full attribution list, item by item, is in the [Credits](https://vanipy.com/bendang/details/#credits) section on the Details page.

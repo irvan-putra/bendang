@@ -8,3 +8,6 @@ set -e
 cd "$(dirname "$0")/.."
 export NODE_V8_COVERAGE="${NODE_V8_COVERAGE:-coverage/tmp}"
 ./node_modules/.bin/c8 report --reporter=text
+# The gate over the named list, on the same data: a skipped slice is absent, and a file that
+# drops below 100 fails here.
+bash tools/coverage_gate.sh

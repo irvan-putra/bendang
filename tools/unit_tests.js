@@ -2052,16 +2052,65 @@ t("link check: a local pass that checked nothing fails", () => {
   });
   assert.notEqual(r.status, 0, "the check passed having looked at nothing");
   assert.ok(/the check looked at nothing/.test(r.stderr), r.stderr);
+  // A report with no counts at all is still a run that checked nothing, not a crash.
+  const bare = runLinks(dir, {
+    LINKS_LOCAL: "1",
+    STUB_OFFLINE_REPORT: '{"successful":0,"errors":0}',
+  });
+  assert.notEqual(bare.status, 0, "a report with no counts passed");
+  assert.ok(/0 link\(s\) found, all 0 excluded/.test(bare.stderr), bare.stderr);
 });
 t("link check: a broken local link fails and names the link", () => {
   const dir = mkRepo();
   const r = runLinks(dir, {
     LINKS_LOCAL: "1",
     STUB_OFFLINE_REPORT:
-      '{"total":1,"successful":0,"excludes":0,"errors":1,"error_map":{"a.html":[{"url":"page.html#missing"}]}}',
+      '{"total":2,"successful":0,"excludes":0,"errors":2,"error_map":{"a.html":[{"url":"page.html#missing"}]},"timeout_map":{"b.md":[{"url":"https://example.com/slow"}]}}',
   });
   assert.notEqual(r.status, 0, "the broken local link passed");
   assert.ok(/page.html#missing in a.html/.test(r.stderr), r.stderr);
+  assert.ok(
+    /https:\/\/example.com\/slow in b.md/.test(r.stderr),
+    "the timed-out link was not named: " + r.stderr,
+  );
+});
+t(
+  "link check: a local pass whose checker answers nothing useful stops it",
+  () => {
+    const dir = mkRepo();
+    const r = runLinks(dir, {
+      LINKS_LOCAL: "1",
+      STUB_OFFLINE_REPORT: "not json at all",
+    });
+    assert.notEqual(r.status, 0, "a local pass with no report passed");
+    assert.ok(/did not produce a report/.test(r.stderr), r.stderr);
+  },
+);
+t("link check: a failure the checker did not map still fails the pass", () => {
+  const dir = mkRepo();
+  // A count with no map, and a map with no entries: neither names a link, both still fail.
+  const bare = runLinks(dir, {
+    LINKS_LOCAL: "1",
+    STUB_OFFLINE_REPORT: '{"total":1,"successful":1,"errors":1}',
+  });
+  assert.notEqual(bare.status, 0, "a counted failure with no map passed");
+  assert.ok(
+    /Local link check failed: 1 broken link/.test(bare.stderr),
+    bare.stderr,
+  );
+  const empty = runLinks(dir, {
+    LINKS_LOCAL: "1",
+    STUB_OFFLINE_REPORT:
+      '{"total":1,"successful":1,"errors":1,"error_map":{},"timeout_map":{}}',
+  });
+  assert.notEqual(empty.status, 0, "a counted failure with empty maps passed");
+  // A file named with no links under it: the count still fails the pass, nothing to print.
+  const nullish = runLinks(dir, {
+    LINKS_LOCAL: "1",
+    STUB_OFFLINE_REPORT:
+      '{"total":1,"successful":1,"errors":1,"error_map":{"a.html":null}}',
+  });
+  assert.notEqual(nullish.status, 0, "a file with no links under it passed");
 });
 t("link check: a local pass that checked links says how many", () => {
   const dir = mkRepo();
