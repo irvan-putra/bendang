@@ -113,7 +113,9 @@ def check(site_dir, config_path, out=sys.stdout):
             warned.append(f"{page}: {gz} gzip over {budget} by {delta}")
     for page in sorted(set(table) - set(measured)):
         over.append(f"{page}: budgeted but not published any more (drop it)")
-    print(f"{len(measured)} pages, {sum(s['gzip'] for s in measured.values())} gzip total")
+    print(
+        f"{len(measured)} pages, {sum(s['gzip'] for s in measured.values())} gzip total"
+    )
     for line in warned:
         print(f"warn: {line}", file=out)
     return over
@@ -125,7 +127,9 @@ def main(argv):
             json.dumps(budgets(weights(ROOT / "site")), indent=2) + "\n",
             encoding="utf-8",
         )
-        print(f"wrote {CONFIG} for {len(budgets(weights(ROOT / 'site'))['pages'])} pages")
+        print(
+            f"wrote {CONFIG} for {len(budgets(weights(ROOT / 'site'))['pages'])} pages"
+        )
         return 0
     over = check(ROOT / "site", CONFIG)
     for line in over:
