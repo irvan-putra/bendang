@@ -368,11 +368,18 @@ function driveResults(win, ink, errors, pump) {
     cv.dispatchEvent(
       new win.MouseEvent(type, { clientX: x, clientY: y, bubbles: true }),
     );
+  // A move with no finger down is ignored, and a second tap on the results button inside the
+  // same second has to name its file differently.
+  send("pointermove", 5, 5);
   send("pointerdown", 10, 10);
   send("pointermove", 60, 40);
   send("pointerup", 60, 40);
   pump(1);
   if (ink.n <= drawn) errors.push("dragging the canvas drew nothing");
+  dl.click();
+  pump(1);
+  if ((ink.blobs || 0) <= files + 1)
+    errors.push("a second tap on the results button wrote no second file");
 }
 
 async function driveHorizon(win, ink, errors, pump) {
