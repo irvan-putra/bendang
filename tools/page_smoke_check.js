@@ -57,9 +57,37 @@ const PAGES = [
   { page: "debug/tn_b.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_hi.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn_lo.html", mode: "write", drive: true, query: "?test=view" },
-  { page: "debug/tn7.html", mode: "write" },
-  { page: "debug/tn8.html", mode: "write" },
-  { page: "debug/tn9.html", mode: "write" },
+  // The repro pages wait for the morph test's own button, then run their own timers and print
+  // what they reached. Waiting for the last step and checking the tags is what says they ran to
+  // the end; tn9 prints nothing, so it is given the time its timers need, with and without the
+  // pan parameters it reads from the address.
+  {
+    page: "debug/tn7.html",
+    mode: "write",
+    waitFor: { selector: "pre.dbg", count: 19, cap: 45000 },
+    repro: { pres: 19, tags: ["settled", "spun", "flat", "back"], snaps: 18 },
+  },
+  {
+    page: "debug/tn8.html",
+    mode: "write",
+    waitFor: { selector: "#dg", cap: 30000 },
+  },
+  // The same page with its canvas taken away once it starts printing: its own snap helper
+  // returns early when there is no canvas, and that guard is otherwise unreachable.
+  {
+    page: "debug/tn7.html",
+    mode: "write",
+    dropCanvas: true,
+    waitFor: { selector: "pre.dbg", count: 19, cap: 45000 },
+    repro: { pres: 19, tags: ["settled", "spun", "flat", "back"] },
+  },
+  {
+    page: "debug/tn9.html",
+    mode: "write",
+    query: "?p=900,150,120",
+    waitMs: 9000,
+  },
+  { page: "debug/tn9.html", mode: "write", waitMs: 9000 },
   { page: "debug/tn5.html", mode: "write", waitFor: { selector: "#dbg" } },
   { page: "debug/tn6.html", mode: "write", waitFor: { selector: "#dbg" } },
   { page: "debug/f.html", mode: "write" },
@@ -951,6 +979,31 @@ async function driveFeel(win, errors) {
   if (win.eval("feel.isOn()")) errors.push("the sound toggle did not turn off");
 }
 
+// A repro page prints its own evidence: the <pre class="dbg"> steps it reached and the canvas
+// snapshots it took. Waiting for the last step and then reading the tags is what says the page
+// ran to the end rather than stopping at its first step.
+function checkRepro(win, errors, spec) {
+  const pres = [...win.document.querySelectorAll("pre.dbg")];
+  const snaps = [...win.document.querySelectorAll("img.snap")];
+  const tags = pres.map((p) => p.textContent.split(" ")[0]);
+  for (const want of spec.tags || [])
+    if (!tags.includes(want)) errors.push("the repro never reached " + want);
+  if (spec.pres && pres.length !== spec.pres)
+    errors.push(
+      "the repro printed " + pres.length + " steps, expected " + spec.pres,
+    );
+  if (spec.snaps && snaps.length < spec.snaps)
+    errors.push(
+      "the repro took " + snaps.length + " snapshots, expected " + spec.snaps,
+    );
+  // A step that printed no state is a step that did nothing.
+  for (const p of pres)
+    if (!/^[a-z0-9]+ \{.*"mode":"[^"]+"/.test(p.textContent))
+      errors.push(
+        "a repro step printed no state: " + p.textContent.slice(0, 60),
+      );
+}
+
 async function write(page, file, ink, errors, opts = {}) {
   // A script that throws inside the written page is reported here, not as a window error event.
   const vc = new VirtualConsole();
@@ -963,7 +1016,8 @@ async function write(page, file, ink, errors, opts = {}) {
   });
   const dom = new JSDOM(fs.readFileSync(file, "utf8"), {
     virtualConsole: vc,
-    url: pathToFileURL(file).href,
+    // The address the page reads, query and all: a repro page takes its parameters from it.
+    url: pathToFileURL(file).href + (opts.query || ""),
     runScripts: "dangerously",
     resources: "usable",
     pretendToBeVisual: true,
@@ -976,15 +1030,27 @@ async function write(page, file, ink, errors, opts = {}) {
   await drawn(ink, WAIT_WRITE);
   // Some pages run their own script on a timer and print a line when they are done. Waiting for
   // that line is the page's own signal that its work finished, rather than a guessed delay.
-  if (opts.waitFor) {
-    const { selector, count = 1, cap = 20000 } = opts.waitFor;
+  // The page's own signal that its work finished: it prints a line when it is done.
+  const waitForSel = async (spec) => {
+    const { selector, count = 1, cap = 20000 } = spec;
     const t0 = Date.now();
     const done = () =>
       dom.window.document.querySelectorAll(selector).length >= count;
     while (!done() && Date.now() - t0 < cap) await sleep(100);
-    if (!done())
-      errors.push("the page never printed its result (" + selector + ")");
+    return done();
+  };
+  // A page whose own helper guards on having a canvas: that guard is only reachable with the
+  // canvas taken away, so the first printed step is the moment to take it.
+  if (opts.dropCanvas) {
+    await waitForSel({ selector: "pre.dbg", count: 1, cap: 30000 });
+    for (const c of dom.window.document.querySelectorAll("canvas")) c.remove();
   }
+  if (opts.waitFor && !(await waitForSel(opts.waitFor)))
+    errors.push(
+      "the page never printed its result (" + opts.waitFor.selector + ")",
+    );
+  if (opts.waitMs) await sleep(opts.waitMs);
+  if (opts.repro) checkRepro(dom.window, errors, opts.repro);
   if (opts.drive) await driveViews(dom.window, ink, errors);
   if (opts.bench) await driveBench(dom.window, errors);
   if (opts.feel) await driveFeel(dom.window, errors);
@@ -1017,6 +1083,9 @@ async function write(page, file, ink, errors, opts = {}) {
     query,
     narrow,
     permalink,
+    repro,
+    waitMs,
+    dropCanvas,
   } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
@@ -1031,7 +1100,11 @@ async function write(page, file, ink, errors, opts = {}) {
               feel,
               morph,
               real,
+              query,
               waitFor,
+              repro,
+              waitMs,
+              dropCanvas,
             })
           : await manual(page, file, ink, errors, {
               phone,
