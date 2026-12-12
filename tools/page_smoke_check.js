@@ -1127,6 +1127,18 @@ async function driveMorph(win, errors, build = "current") {
   );
   if (win.eval("G.units.length") !== 1)
     errors.push("the morph page kept no unit route to draw");
+  // A voyage under way, an expedition being outfitted and an arrival standing on the board: the
+  // three ways the board puts a vehicle down besides a unit's own route. Seeded the way the page
+  // harness seeds them, since a throwaway game has none of the three.
+  win.eval(
+    "G.exp = { route: [[null, null], [110, -6], [120, -8]], t0: 1990, dueT: 1996 };" +
+      " G.pending = { exp: true, expLand: true, text: 'Expedition', opts: [] };" +
+      " G.arr = { veh: 'ship', xy: [100, 50] }; 1",
+  );
+  if (!win.eval("!!(G.exp && G.pending.exp && G.arr)"))
+    errors.push(
+      "the morph page kept no voyage, expedition and arrival to draw",
+    );
   const cv2 = win.document.querySelector("#map canvas");
   if (!cv2) errors.push("the morph page has no canvas to tilt");
   else {
