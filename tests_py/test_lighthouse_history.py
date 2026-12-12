@@ -32,7 +32,7 @@ def test_read_page_keeps_the_score_and_the_three_numbers():
         "performance": 61.0,
         "lcp_ms": 974.313,
         "tbt_ms": 632.0,
-        "cls": 0.0,
+        "cls": 0.001,
     }
 
 

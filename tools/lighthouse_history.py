@@ -20,11 +20,15 @@ HISTORY = pathlib.Path(
     os.environ.get("LIGHTHOUSE_HISTORY")
     or pathlib.Path(__file__).resolve().parent.parent / "docs/lighthouse-history.json"
 )
-# The audit ids Lighthouse reports these numbers under, and the unit each is stored in.
+# The audit ids Lighthouse reports these numbers under, and the divisor that turns each into
+# the unit the history stores. Lighthouse already reports every one of these in the unit we
+# want: milliseconds for the two timings, and cumulative layout shift as the unitless score
+# itself, so nothing is divided. An earlier version divided the layout shift by 1000, which
+# stored it a thousand times too small; the entry recorded then was converted back by hand.
 NUMBERS = (
     ("lcp_ms", "largest-contentful-paint", 1),
     ("tbt_ms", "total-blocking-time", 1),
-    ("cls", "cumulative-layout-shift", 1000),
+    ("cls", "cumulative-layout-shift", 1),
 )
 
 
