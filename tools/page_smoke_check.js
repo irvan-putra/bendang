@@ -1229,8 +1229,17 @@ async function driveMorph(win, errors, build = "current") {
     await sleep(250);
     if (win.eval("bendangView.mode()") === "2d")
       errors.push("the view did not come back in from the flat map");
-    win.eval("G.on = false; 1");
+    // Tilting the board back up past 2D closes the canvas onto the flat map when the finger
+    // lifts, which is the other half of the settle.
+    win.eval('bendangView.set("25d"); 1');
     await sleep(250);
+    send("pointerdown", 200, 140, 2);
+    for (let i = 1; i <= 12; i++) send("pointermove", 200, 140 + i * 10, 2);
+    send("pointerup", 200, 260, 0);
+    await sleep(300);
+    // The game ending closes the view on its own account, on the next draw.
+    win.eval("G.on = false; drawGame(); 1");
+    await sleep(300);
   }
 }
 
