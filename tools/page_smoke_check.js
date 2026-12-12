@@ -1255,6 +1255,15 @@ async function driveMorph(win, errors, build = "current") {
     // The game ending closes the view on its own account, on the next draw.
     win.eval("G.on = false; drawGame(); 1");
     await sleep(300);
+    // Rivals are the historical campaign's: the fictional era has none, and a rival has to be
+    // alive at the game's year and not already held. The board is drawn again in such a year.
+    win.eval(
+      "G.fic = 0; G.era = 'colonial'; G.t = 1600; G.on = true;" +
+        " bendangView.set('25d'); bendangView.draw(); 1",
+    );
+    await sleep(300);
+    if (!win.eval("rivalList().length"))
+      errors.push("the morph page had no rival kingdom to draw");
   }
 }
 
