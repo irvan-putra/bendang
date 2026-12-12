@@ -1069,6 +1069,18 @@ async function driveMorph(win, errors) {
   if (!/flat to globe/.test(mid.direction))
     errors.push("the morph test did not record the way back");
   if (!mid.phaseHint) errors.push("the morph test reported no phase");
+  // The 3D view animates its own way between the globe and the flat map, and the frames in
+  // between are where the land polygons are densified on the sphere and clipped to the disc.
+  // Nothing drove that: the page only ever loaded with the view already settled. So go out to
+  // the globe, check the view says so, then land, letting the page's own 2.4 seconds run.
+  win.eval("bendangView.toGlobe(); 1");
+  await sleep(200);
+  if (win.eval("bendangView.state.mph") !== 0)
+    errors.push("the morph page did not go out to the globe");
+  win.eval("bendangView.toFlat(); 1");
+  await sleep(3000);
+  if (win.eval("bendangView.state.mph") !== 1)
+    errors.push("the morph page did not land on the flat map");
 }
 
 // The sound and haptics toggle. It is off by default and only plays once the browser gives an
