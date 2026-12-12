@@ -1924,7 +1924,9 @@ function worldLabelsFit() {
         }
         if (!ok) t.style.display = "none";
       }
-    } catch (_) {}
+    } catch (err) {
+      G.note = "A map label could not be placed: " + err.message;
+    }
   });
 }
 svg.appendChild(worldLabels);
@@ -2868,7 +2870,9 @@ function refitView() {
   const f = () => {
     try {
       G.era && G.era !== "early" ? fitCities() : ensureVisible();
-    } catch (_) {}
+    } catch (err) {
+      G.note = "The view could not be fitted: " + err.message;
+    }
   };
   if (window.bendangView && bendangView.mode() !== "2d" && !G.fic) {
     // A prototype view can be swapped in for the shipped one without its refit, which is what
