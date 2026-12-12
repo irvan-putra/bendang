@@ -1079,6 +1079,14 @@ async function driveMorph(win, errors, build = "current") {
   click("mtold");
   if (!/old \(instant swap\)/.test(byId("mtold").textContent))
     errors.push("the morph test did not switch to the instant swap");
+  // A route with a vehicle on it, the way the game has one while a caravan is in transit: the
+  // 3D view draws those on its own canvas and nothing on a fresh throwaway game is moving.
+  win.eval(
+    "ANIMS = [{ pts: [[100, 50], [110, 60], [120, 70]], vehs: ['horse', 'horse']," +
+      " cum: [0, 10], total: 10 }]",
+  );
+  if (win.eval("typeof ANIMS !== 'undefined' && ANIMS.length") !== 1)
+    errors.push("the morph page kept no unit route to draw");
   click("mtgo");
   await sleep(500);
   const first = JSON.parse(win.eval("JSON.stringify(diagnostics().morphTest)"));
