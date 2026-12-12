@@ -921,7 +921,41 @@ async function forcedStates() {
   );
   const corrupt = boot("", { "bendang-slot-1": "not a save" });
   corrupt.run("openSlots('load')");
+  // A slot with something in it that is not a save is not an empty slot, and the message line
+  // has to say so rather than offering it.
+  expect(corrupt, "G.note || ''", (v) =>
+    /Save slot 1 could not be read/.test(v),
+  );
   corrupt.dom.window.close();
+
+  // The game page's own check cases, the ones phone-checks.html links to. Each address prepares
+  // a state, so what is checked is that the state it prepared is the one that came up.
+  const checkCase = (addr, code, want) => {
+    const c2 = boot(addr);
+    expect(c2, code, want);
+    c2.dom.window.close();
+  };
+  checkCase(
+    "?check=scroll",
+    "document.body.classList.contains('playing')",
+    true,
+  );
+  checkCase(
+    "?check=kedah",
+    "document.body.classList.contains('playing')",
+    true,
+  );
+  checkCase(
+    "?check=kedah",
+    "G.cities.filter((c) => c.name === 'Kedah' && c.hex == null).length",
+    1,
+  );
+  checkCase("?check=oldsave", "oldSaveDropped === true", true);
+  checkCase(
+    "?check=corruptslot",
+    "/Save slot 1 could not be read/.test(G.note || '')",
+    true,
+  );
 
   // Small states with no animation: the world off mid-reprojection, the visibility nudge,
   // every city name taken, and the "more details" toggle that only pages carrying one have.
@@ -1957,7 +1991,12 @@ async function playthroughRun() {
   const excused = (m) => allowedMiss.find((a) => m.includes(a.match));
   const unexpected = missed.filter((m) => !excused(m));
   if (missed.length) console.log("missed", missed.length, missed.slice(0, 10));
-  if (unmet.length) console.log("unmet", unmet.length, unmet.slice(0, 10));
+  // A state that produced something other than what it was checked for fails the run. It used
+  // to be printed and passed over, so an assertion could stop holding and nothing said so.
+  if (unmet.length) {
+    console.log("unmet", unmet.length, unmet.slice(0, 10));
+    process.exit(1);
+  }
   if (unexpected.length) {
     console.log(
       "unexpected misses",
