@@ -129,20 +129,27 @@ function dropOldSaves() {
         localStorage.removeItem(k);
         oldSaveDropped = true;
       }
-  } catch (_) {}
+  } catch (err) {
+    if (typeof G !== "undefined" && G)
+      G.note = "The old saves could not be cleared: " + err.message;
+  }
 }
 function saveGame() {
   G.sv = SAVE_FORMAT;
   try {
     if (G.on) localStorage.setItem("bendang-save", saveText(saveStateFor(G)));
-  } catch (_) {}
+  } catch (err) {
+    G.note = "The game could not be saved: " + err.message;
+  }
 }
 function endGame() {
   G.on = false;
   G.pending = null;
   try {
     localStorage.removeItem("bendang-save");
-  } catch (_) {}
+  } catch (err) {
+    G.note = "The save could not be cleared: " + err.message;
+  }
   UI.ended();
 }
 function unitPlace(u) {
@@ -212,7 +219,9 @@ function foundCity(u) {
   };
   try {
     UI.ensure();
-  } catch (_) {}
+  } catch (err) {
+    G.note = "The controls could not be built: " + err.message;
+  }
   G.note =
     u.target +
     " founded at its historical site. Its terrain feeds the " +

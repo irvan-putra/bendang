@@ -451,7 +451,14 @@ function selfTest() {
   }
   try {
     endGame();
-  } catch (_) {}
+  } catch (e) {
+    out.ok = false;
+    out.static.push({
+      src: "cleanup",
+      issue: "endGame threw: " + (e && e.message),
+      text: "",
+    });
+  }
   out.ok = out.static.length === 0 && out.dynamic.every((r) => r.ok);
   return out;
 }

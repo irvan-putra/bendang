@@ -9,7 +9,10 @@ const feel = (() => {
   try {
     const v = localStorage.getItem(KEY);
     on = v === "on";
-  } catch (_) {}
+  } catch (err) {
+    if (typeof G !== "undefined" && G)
+      G.note = "The sound setting could not be read: " + err.message;
+  }
   function audio() {
     if (!on) return null;
     try {
@@ -44,7 +47,10 @@ const feel = (() => {
     if (on && navigator.vibrate) {
       try {
         navigator.vibrate(p);
-      } catch (_) {}
+      } catch (err) {
+        if (typeof G !== "undefined" && G)
+          G.note = "The phone would not buzz: " + err.message;
+      }
     }
   }
   return {
@@ -53,7 +59,10 @@ const feel = (() => {
       on = !!v;
       try {
         localStorage.setItem(KEY, on ? "on" : "off");
-      } catch (_) {}
+      } catch (err) {
+        if (typeof G !== "undefined" && G)
+          G.note = "The sound setting could not be saved: " + err.message;
+      }
       if (on) {
         note(660, 0, 0.08, 0.03);
         buzz(8);

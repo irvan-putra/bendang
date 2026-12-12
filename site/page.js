@@ -4177,6 +4177,7 @@ if (!EMBED)
 function runCheckCase(chk) {
   try {
     const si = KINGDOMS.findIndex((k) => k.name === "Srivijaya");
+    // eslint-disable-next-line no-empty-function -- a test game must not touch the real save
     window.saveGame = function () {};
     if (chk === "oldsave") {
       oldSaveDropped = true;

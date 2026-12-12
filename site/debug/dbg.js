@@ -1278,7 +1278,11 @@
       if (mode !== "2d" && e.target === cv) {
         try {
           cv.setPointerCapture(e.pointerId);
-        } catch (_) {}
+        } catch (err) {
+          // A refused capture is survivable: the drag carries on without it.
+          if (typeof G !== "undefined" && G)
+            G.note = "The map could not take the pointer: " + err.message;
+        }
       }
     },
     true,

@@ -300,7 +300,10 @@ function expeditionCard() {
         }
         try {
           UI.fit();
-        } catch (_) {}
+        } catch (err) {
+          G.note =
+            "The controls could not be fitted to the screen: " + err.message;
+        }
         if (!Array.isArray(KINGDOMS[G.k].sites[offT]))
           fateNudge(
             FATE_FX.holdingNoTie,

@@ -1289,13 +1289,23 @@ t("selftest: each system check names its own fault", () => {
     "expected the walk to name a first town the fog does not know, got " +
       JSON.stringify(fog.dynamic.flatMap((d) => d.issues).slice(0, 3)),
   );
+  // An endGame that throws is reported as an issue naming the throw, not swallowed
+  // (Irvan, 13 Dec 2026: nothing gets swallowed silently).
+  const endBoom = whole(
+    "var _e = endGame; endGame = () => { throw new Error('end boom'); };" +
+      " var restore = () => { endGame = _e; };",
+  );
   assert.equal(
-    whole(
-      "var _e = endGame; endGame = () => { throw new Error('end boom'); };" +
-        " var restore = () => { endGame = _e; };",
-    ).ok,
-    true,
-    "an endGame that throws is swallowed, not reported",
+    endBoom.ok,
+    false,
+    "an endGame that throws has to leave the report not ok",
+  );
+  assert.ok(
+    endBoom.static.some(
+      (x) => x.src === "cleanup" && /endGame threw: end boom/.test(x.issue),
+    ),
+    "expected an issue naming the throw, got " +
+      JSON.stringify(endBoom.static.map((x) => x.issue).slice(0, 3)),
   );
 });
 

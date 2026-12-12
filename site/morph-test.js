@@ -12,6 +12,7 @@ setTimeout(() => {
   try {
     // keep the throwaway game away from the player's real save: no saving, and no Save/Load/End
     // buttons
+    // eslint-disable-next-line no-empty-function -- this throwaway game must not save
     window.saveGame = function () {};
     const st = document.createElement("style");
     st.textContent = "#zsave,#zload,#zend{display:none!important}";

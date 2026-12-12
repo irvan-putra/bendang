@@ -20,8 +20,12 @@ module.exports = [
     rules: {
       ...js.configs.recommended.rules,
       "no-redeclare": ["error", { builtinGlobals: false }],
-      // localStorage and vibrate can fail; ignoring is the intent
-      "no-empty": ["error", { allowEmptyCatch: true }],
+      // An empty catch swallows the failure. If it can be handled, handle it; if it
+      // cannot, let it propagate. Where a catch has to exist it says what failed.
+      "no-empty": ["error", { allowEmptyCatch: false }],
+      "no-useless-catch": "error",
+      "no-throw-literal": "error",
+      "no-empty-function": "error",
       "no-unused-vars": [
         "error",
         { vars: "local", args: "none", caughtErrors: "none" },
