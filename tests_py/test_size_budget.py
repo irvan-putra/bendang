@@ -145,3 +145,35 @@ def test_runs_as_a_script_on_the_repo():
     with pytest.raises(SystemExit) as stop:
         run_script("size_budget.py")
     assert stop.value.code == 0
+
+
+def test_page_files_ignores_refs_that_are_not_a_file_in_the_repo(tmp_path):
+    site = make_site(tmp_path)
+    (site / "mixed.html").write_text(
+        '<script src=""></script>'
+        '<script src="https://cdn.example.test/lib.js"></script>'
+        '<script src="//cdn.example.test/other.js"></script>'
+        '<link rel="stylesheet" href="photo.png">'
+        '<link rel="stylesheet" href="#top">'
+        '<link rel="stylesheet" href="mailto:irvan.putra@gmail.com">'
+        '<link rel="stylesheet" href="data:text/css,body{}">',
+        encoding="utf-8",
+    )
+    assert sb.page_files(site, "mixed.html") == ["mixed.html"]
+
+
+def test_page_files_ignores_a_ref_that_resolves_outside_the_site(tmp_path):
+    site = make_site(tmp_path)
+    (tmp_path / "outside.js").write_bytes(b"x" * 10)
+    (site / "escaping.html").write_text(
+        '<script src="../../outside.js"></script>', encoding="utf-8"
+    )
+    assert sb.page_files(site, "escaping.html") == ["escaping.html"]
+
+
+def test_page_files_ignores_a_ref_to_a_file_that_is_not_there(tmp_path):
+    site = make_site(tmp_path)
+    (site / "broken.html").write_text(
+        '<script src="missing.js"></script>', encoding="utf-8"
+    )
+    assert sb.page_files(site, "broken.html") == ["broken.html"]
