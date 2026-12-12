@@ -22,14 +22,16 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 const SITE = path.join(__dirname, "..", "site");
 const PAGES = [
-  { page: "horizon-tiles.html" },
-  { page: "horizon-tiles-2.html" },
-  { page: "horizon-tiles-3.html" },
-  { page: "horizon-world-tiles.html" },
-  { page: "horizon-world-tiles-2.html" },
-  { page: "horizon-world-tiles-3.html" },
-  { page: "horizon-world-tiles-4.html" },
-  { page: "horizon-world-tiles-5.html" },
+  { page: "horizon-tiles.html", horizon: true, frames: 800 },
+  { page: "horizon-tiles-2.html", horizon: true, frames: 1540 },
+  // The tile pages are driven through their own camera controls, down to the heights where the
+  // walls and the near plane show.
+  { page: "horizon-tiles-3.html", horizon: true, frames: 980 },
+  { page: "horizon-world-tiles.html", horizon: true, frames: 915 },
+  { page: "horizon-world-tiles-2.html", horizon: true, frames: 915 },
+  { page: "horizon-world-tiles-3.html", horizon: true, frames: 915 },
+  { page: "horizon-world-tiles-4.html", horizon: true, frames: 915 },
+  { page: "horizon-world-tiles-5.html", horizon: true, frames: 915 },
   { page: "realms.html" },
   { page: "bench/flat-1.5k.html", bench: true, query: "?h=0.05&pause=1" },
   { page: "bench/stack-1.5k.html", bench: true },
@@ -297,6 +299,72 @@ function stubs(win, page, ink, errors, opts = {}) {
 
 // The page names its scripts: run each one in order, inline ones included, with its real file
 // name so the coverage report lands on the file.
+// The horizon tile pages draw the ground from a camera the page controls: the height slider, the
+// Descend and Rise buttons. The wall drawing and the near-plane skip only happen from a low, close
+// camera, so this takes the slider down through the heights the page's own test uses and then
+// walks it back up, checking that each stop put something on the canvas.
+async function driveHorizon(win, ink, errors, pump) {
+  const doc = win.document;
+  const hs = doc.getElementById("hs");
+  if (!hs) {
+    errors.push("the tile page has no height slider to drive");
+    return;
+  }
+  const stop = async (v, name) => {
+    const before = ink.n;
+    hs.value = v;
+    hs.dispatchEvent(new win.Event("input"));
+    pump(2);
+    if (ink.n <= before) errors.push("the camera at " + name + " drew nothing");
+  };
+  await stop(900, "the wall height");
+  await stop(100, "just above the ground");
+  await stop(0, "the ground");
+  const up = doc.getElementById("up");
+  if (up) {
+    const before = ink.n;
+    up.click();
+    pump(2);
+    if (ink.n <= before) errors.push("Rise drew nothing");
+  }
+  const go = doc.getElementById("go");
+  if (go) {
+    const before = ink.n;
+    go.click();
+    pump(2);
+    if (ink.n <= before) errors.push("Descend drew nothing");
+  }
+}
+
+// The tile pages animate through requestAnimationFrame and their own test clocks
+// its phases off the frame timestamp. Running frames on jsdom's 16ms timer means
+// minutes of wall clock for a fifteen second test, so frames are handed out
+// synchronously instead: the page gets a steady 16ms step and the test runs to its end.
+function frameStepper(win) {
+  let queue = [],
+    next = 1,
+    ts = 0;
+  win.requestAnimationFrame = (cb) => {
+    const id = next++;
+    queue.push({ id, cb });
+    return id;
+  };
+  win.cancelAnimationFrame = (id) => {
+    queue = queue.filter((f) => f.id !== id);
+  };
+  return (count, step = 16) => {
+    let ran = 0;
+    for (let i = 0; i < count && queue.length; i++) {
+      const batch = queue;
+      queue = [];
+      ts += step;
+      for (const f of batch) f.cb(ts);
+      ran++;
+    }
+    return ran;
+  };
+}
+
 async function manual(page, file, ink, errors, opts) {
   const html = fs.readFileSync(file, "utf8");
   const scripts = [
@@ -317,6 +385,9 @@ async function manual(page, file, ink, errors, opts) {
     pretendToBeVisual: true,
   });
   const win = dom.window;
+  // Pages that are only loaded keep jsdom's own frame timer; a page whose test is driven gets
+  // frames handed to it, so nothing else about how a page animates changes.
+  const pump = opts.frames || opts.horizon ? frameStepper(win) : (n) => 0;
   stubs(win, page, ink, errors, opts);
   const ctx = dom.getInternalVMContext();
   for (const s of scripts) {
@@ -336,7 +407,28 @@ async function manual(page, file, ink, errors, opts) {
     }
   }
   win.dispatchEvent(new win.Event("load"));
+  pump(2);
   await drawn(ink, WAIT);
+  // The page's own signal that its run finished: the results button comes alive when it is done.
+  if (opts.waitFor) {
+    const { selector, count = 1, cap = 20000 } = opts.waitFor;
+    const t0 = Date.now();
+    const done = () =>
+      dom.window.document.querySelectorAll(selector).length >= count;
+    while (!done() && Date.now() - t0 < cap) await sleep(100);
+    if (!done())
+      errors.push("the page never printed its result (" + selector + ")");
+  }
+  if (opts.frames) {
+    const runBtn = dom.window.document.getElementById("auto");
+    if (!runBtn) errors.push("no run-test button on " + page);
+    else {
+      runBtn.click();
+      const ran = pump(opts.frames);
+      if (!ran) errors.push("the page asked for no frames on " + page);
+    }
+  }
+  if (opts.horizon) await driveHorizon(dom.window, ink, errors, pump);
   if (opts.permalink) await drivePermalink(win, page, errors);
   if (opts.bench) await driveBench(win, errors);
   win.close();
@@ -1086,6 +1178,8 @@ async function write(page, file, ink, errors, opts = {}) {
     repro,
     waitMs,
     dropCanvas,
+    horizon,
+    frames,
   } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
@@ -1112,6 +1206,9 @@ async function write(page, file, ink, errors, opts = {}) {
               query,
               narrow,
               permalink,
+              waitFor,
+              horizon,
+              frames,
             });
     } catch (e) {
       bad++;
