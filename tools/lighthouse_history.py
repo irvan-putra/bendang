@@ -14,8 +14,11 @@ import pathlib
 import sys
 import time
 
-HISTORY = (
-    pathlib.Path(__file__).resolve().parent.parent / "docs/lighthouse-history.json"
+# LIGHTHOUSE_HISTORY points the file somewhere else; the tests use it so a test run never
+# writes into the repo's own history.
+HISTORY = pathlib.Path(
+    os.environ.get("LIGHTHOUSE_HISTORY")
+    or pathlib.Path(__file__).resolve().parent.parent / "docs/lighthouse-history.json"
 )
 # The audit ids Lighthouse reports these numbers under, and the unit each is stored in.
 NUMBERS = (
