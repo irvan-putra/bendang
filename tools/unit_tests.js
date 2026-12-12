@@ -917,6 +917,323 @@ t("selftest: every way a dated note can be wrong is reported", () => {
   assert.equal(marks.ok, false, "a bad mark leaves the report not ok");
 });
 
+t("selftest: every way the realm walk can fail is reported", () => {
+  // One startable realm, so each case costs one walk rather than nine, and one broken piece at a
+  // time: the checker has to name what went wrong, not just say no.
+  const ctx = load(31);
+  const walk = (patch) =>
+    JSON.parse(
+      vm.runInContext(
+        "(function () {" +
+          " var _k = KINGDOMS.splice(1);" +
+          patch +
+          " const r = selfTest(); KINGDOMS.push.apply(KINGDOMS, _k);" +
+          " if (typeof restore === 'function') restore();" +
+          " return JSON.stringify(r.dynamic[0]); })()",
+        ctx,
+      ),
+    );
+  const says = (rec, want) =>
+    assert.ok(
+      rec.issues.some((x) => x.includes(want)),
+      "expected " +
+        JSON.stringify(want) +
+        ", got " +
+        JSON.stringify(rec.issues),
+    );
+  says(
+    walk(
+      "var _e = endTurn; endTurn = () => { _e(); G.t = G.t - 5; };" +
+        " var restore = () => { endTurn = _e; };",
+    ),
+    "clock moved backward",
+  );
+  says(
+    walk(
+      "var _e = endTurn; endTurn = () => {};" +
+        " var restore = () => { endTurn = _e; };",
+    ),
+    "clock stalled",
+  );
+  says(
+    walk(
+      "var _e = endTurn; endTurn = () => { _e(); (G.seen = G.seen || []).push('a note far ahead'); };" +
+        " var _s = noteSets; noteSets = () => [['x', 9000, 'a note far ahead']];" +
+        " var restore = () => { endTurn = _e; noteSets = _s; };",
+    ),
+    "note fired early",
+  );
+  says(
+    walk(
+      "var _f = fogTick; fogTick = () => {};" +
+        " var _g = fogEnsure; fogEnsure = () => { _g(); G.fogEnd = false; };" +
+        " var restore = () => { fogTick = _f; fogEnsure = _g; };",
+    ),
+    "fog: never lifted",
+  );
+  // A clock that creeps: the walk runs out of turns before it reaches 2026.
+  says(
+    walk(
+      "var _e = endTurn; endTurn = () => { G.t = G.t + 0.0001; };" +
+        " var restore = () => { endTurn = _e; };",
+    ),
+    "stopped at",
+  );
+  says(
+    walk(
+      "var _s = startGame; startGame = () => { throw new Error('boom'); };" +
+        " var restore = () => { startGame = _s; };",
+    ),
+    "exception: boom",
+  );
+});
+
+t("selftest: each system check names its own fault", () => {
+  // The five blocks after the realm walk: claims, rivals, fertility, the merge handover and the
+  // HYDE era pattern. Each case breaks one thing and asks the report to name it.
+  // A fresh context per case: a patch that leaks would let one case answer for another.
+  let seed = 41;
+  const sys = (patch) =>
+    JSON.parse(
+      vm.runInContext(
+        "(function () {" +
+          " var _k = KINGDOMS.splice(1);" +
+          patch +
+          " const r = selfTest(); KINGDOMS.push.apply(KINGDOMS, _k);" +
+          " if (typeof restore === 'function') restore();" +
+          " return JSON.stringify(r.static); })()",
+        load(seed++),
+      ),
+    );
+  const says = (issues, want) =>
+    assert.ok(
+      issues.some((x) => x.issue.includes(want)),
+      "expected " +
+        JSON.stringify(want) +
+        ", got " +
+        JSON.stringify(issues.map((x) => x.issue)),
+    );
+  const own = "KINGDOMS[0].name";
+
+  // The handover block names realms a trimmed list would not have, so those cases keep the
+  // whole list and pay for the longer walk.
+  const sysFull = (patch) =>
+    JSON.parse(
+      vm.runInContext(
+        "(function () {" +
+          patch +
+          " const r = selfTest();" +
+          " if (typeof restore === 'function') restore();" +
+          " return JSON.stringify(r.static); })()",
+        load(seed++),
+      ),
+    );
+
+  // Claims
+  says(
+    sys(
+      "var _c = claimList; claimList = () => [{ realm: " +
+        own +
+        ", hex: 0, key: 'x' }];" +
+        " var restore = () => { claimList = _c; };",
+    ),
+    "own-realm claim",
+  );
+  says(
+    sys(
+      "var _c = claimList; claimList = () => [{ realm: 'Nobody', hex: 999999, key: 'x' }];" +
+        " var restore = () => { claimList = _c; };",
+    ),
+    "bad hex",
+  );
+  says(
+    sys(
+      "var _h = claimHold; claimHold = () => Math.random();" +
+        " var _c = claimList; claimList = () => [{ realm: 'Nobody', hex: 0, key: 'x' }];" +
+        " var restore = () => { claimHold = _h; claimList = _c; };",
+    ),
+    "hold not deterministic",
+  );
+  says(
+    sys(
+      "var _c = claimList; claimList = () => [{ realm: 'Nobody', hex: 0, key: 'x' }];" +
+        " var _g = END_GATES.arch.fn; END_GATES.arch.fn = () => false;" +
+        " var restore = () => { claimList = _c; END_GATES.arch.fn = _g; };",
+    ),
+    "arch ending open with claims unheld",
+  );
+  says(
+    sys(
+      "var _c = claimList; claimList = () => { throw new Error('claims boom'); };" +
+        " var restore = () => { claimList = _c; };",
+    ),
+    "exception: claims boom",
+  );
+
+  // Rivals
+  says(
+    sys(
+      "var _r = rivalList; rivalList = () => [{ realm: " +
+        own +
+        ", hex: 0 }];" +
+        " var restore = () => { rivalList = _r; };",
+    ),
+    "own-realm rival",
+  );
+  says(
+    sys(
+      "var _f = rivalFactor; rivalFactor = () => 0;" +
+        " var restore = () => { rivalFactor = _f; };",
+    ),
+    "factor out of range",
+  );
+  says(
+    sys(
+      "var _r = rivalList; rivalList = () => [{ realm: 'One', hex: 0 }];" +
+        " var restore = () => { rivalList = _r; };",
+    ),
+    "only capitals",
+  );
+  says(
+    sys(
+      "var _c = KINGDOMS[0].cities; KINGDOMS[0].cities = (_c || []).concat(['Not A Place']);" +
+        " var restore = () => { KINGDOMS[0].cities = _c; };",
+    ),
+    "no first mention",
+  );
+  says(
+    sys(
+      "RIVAL_HEIGHT.__probe = [5, 1];" +
+        " var restore = () => { delete RIVAL_HEIGHT.__probe; };",
+    ),
+    "bad height window",
+  );
+  says(
+    sys(
+      "var card = REALM_CARDS.find((x) => x.id === 'ba1343'); var _o = card.opts;" +
+        " card.opts = [{ label: 'yes', gate: () => 'no' }];" +
+        " var restore = () => { card.opts = _o; };",
+    ),
+    "bad conflict card",
+  );
+  says(
+    sys(
+      "var card = REALM_CARDS.find((x) => x.id === 'go1541'); var _o = card.opts;" +
+        " card.opts = card.opts.map((o) => ({ label: o.label, gate: () => 'no' }));" +
+        " var restore = () => { card.opts = _o; };",
+    ),
+    "no open option",
+  );
+  says(
+    sys(
+      "var _r = rivalList; rivalList = () => { throw new Error('rivals boom'); };" +
+        " var restore = () => { rivalList = _r; };",
+    ),
+    "exception: rivals boom",
+  );
+
+  // Fertility
+  says(
+    sys(
+      "var _c = capOf; capOf = () => 999;" +
+        " var restore = () => { capOf = _c; };",
+    ),
+    "no shrink",
+  );
+  says(
+    sys(
+      "var _s = fertilityStep; fertilityStep = () => { G.cities[0].pop -= 1; };" +
+        " var restore = () => { fertilityStep = _s; };",
+    ),
+    "twice in a decade",
+  );
+  says(
+    sys(
+      "var _s = fertilityStep; fertilityStep = () => { G.cities[0].pop = 1; };" +
+        " var restore = () => { fertilityStep = _s; };",
+    ),
+    "below 2",
+  );
+  says(
+    sys(
+      "var _s = fertilityStep; fertilityStep = () => { G.exNote = 'the town dies back'; };" +
+        " var restore = () => { fertilityStep = _s; };",
+    ),
+    "wording",
+  );
+  says(
+    sys(
+      "var _s = fertilityStep; fertilityStep = () => { throw new Error('fert boom'); };" +
+        " var restore = () => { fertilityStep = _s; };",
+    ),
+    "exception: fert boom",
+  );
+
+  // Merge handover
+  says(
+    sysFull(
+      "var _c = cardRealms; cardRealms = () => [];" +
+        " var restore = () => { cardRealms = _c; };",
+    ),
+    "missing successor",
+  );
+  says(
+    sysFull(
+      "var _c = cardRealms; cardRealms = () => ['A', 'B'];" +
+        " var restore = () => { cardRealms = _c; };",
+    ),
+    "unmerged line borrows cards",
+  );
+  says(
+    sysFull(
+      "var _c = cardRealms; cardRealms = () => { throw new Error('hand boom'); };" +
+        " var restore = () => { cardRealms = _c; };",
+    ),
+    "exception: hand boom",
+  );
+
+  // HYDE era pattern
+  says(
+    sys("HYDE_Y.push(1);" + " var restore = () => { HYDE_Y.pop(); };"),
+    "table size",
+  );
+  says(
+    sys(
+      "var _row = HYDE_CROP[0]; HYDE_CROP[0] = _row.slice(1);" +
+        " var restore = () => { HYDE_CROP[0] = _row; };",
+    ),
+    "row length",
+  );
+  says(
+    sys(
+      "var _h = hydeAt; hydeAt = () => 0;" +
+        " var restore = () => { hydeAt = _h; };",
+    ),
+    "factor out of range",
+  );
+  says(
+    sys(
+      "var _d = depopNow; depopNow = () => 1;" +
+        " var restore = () => { depopNow = _d; };",
+    ),
+    "depop",
+  );
+  says(
+    sys(
+      "var _d = depopNow; depopNow = () => 0.5;" +
+        " var restore = () => { depopNow = _d; };",
+    ),
+    "plateau",
+  );
+  says(
+    sys(
+      "var _h = hydeAt; hydeAt = () => { throw new Error('hyde boom'); };" +
+        " var restore = () => { hydeAt = _h; };",
+    ),
+    "exception: hyde boom",
+  );
+});
+
 t("selftest: the in-game headless self-check is green", () => {
   const fresh = load(7);
   const r = vm.runInContext(
