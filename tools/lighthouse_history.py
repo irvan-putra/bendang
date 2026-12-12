@@ -8,11 +8,11 @@ file is the latest run.
     python3 tools/lighthouse_history.py .lighthouseci
 """
 
-import datetime
 import json
 import os
 import pathlib
 import sys
+import time
 
 HISTORY = pathlib.Path(__file__).resolve().parent.parent / "docs/lighthouse-history.json"
 # The audit ids Lighthouse reports these numbers under, and the unit each is stored in.
@@ -57,7 +57,7 @@ def main(argv):
         0,
         {
             "run_at": os.environ.get("RUN_AT")
-            or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "commit": (os.environ.get("GITHUB_SHA") or "")[:7],
             "pages": pages,
         },
