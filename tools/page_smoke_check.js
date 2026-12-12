@@ -1264,6 +1264,16 @@ async function driveMorph(win, errors, build = "current") {
     await sleep(300);
     if (!win.eval("rivalList().length"))
       errors.push("the morph page had no rival kingdom to draw");
+    // Country names sit on foreign land, so they only come on screen when the board is zoomed
+    // out past Indonesia: the wheel zooms out the way a reader does.
+    const zoomOut = win.eval("bendangView.state.zoom");
+    for (let i = 0; i < 12; i++)
+      cv2.dispatchEvent(
+        new win.MouseEvent("wheel", { deltaY: 120, bubbles: true }),
+      );
+    await sleep(200);
+    if (win.eval("bendangView.state.zoom") === zoomOut)
+      errors.push("the wheel did not zoom the board out");
   }
 }
 
