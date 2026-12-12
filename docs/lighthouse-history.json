@@ -1,5 +1,39 @@
 [
   {
+    "run_at": "2026-12-12T21:51:35Z",
+    "commit": "6244a76",
+    "pages": [
+      {
+        "url": "https://vanipy.com/bendang/",
+        "performance": 83.0,
+        "lcp_ms": 1189.418,
+        "tbt_ms": 655.0,
+        "cls": 0.0
+      },
+      {
+        "url": "https://vanipy.com/bendang/horizon-world-tiles-3.html",
+        "performance": 78.0,
+        "lcp_ms": 1366.374,
+        "tbt_ms": 928.0,
+        "cls": 0.056
+      },
+      {
+        "url": "https://vanipy.com/bendang/horizon-world-tiles-4.html",
+        "performance": 75.0,
+        "lcp_ms": 1511.57,
+        "tbt_ms": 1226.0,
+        "cls": 0.056
+      },
+      {
+        "url": "https://vanipy.com/bendang/horizon-world-tiles-5.html",
+        "performance": 66.0,
+        "lcp_ms": 2659.933,
+        "tbt_ms": 1416.0,
+        "cls": 0.055
+      }
+    ]
+  },
+  {
     "run_at": "2026-12-12T20:54:02Z",
     "commit": "83b5f6d",
     "pages": [
