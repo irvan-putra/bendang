@@ -313,10 +313,14 @@ function applyVB() {
   );
   try {
     drawStart();
-  } catch (e) {}
+  } catch (err) {
+    G.note = "The map could not draw its start: " + err.message;
+  }
   try {
     worldLabelsFit();
-  } catch (e) {}
+  } catch (err) {
+    G.note = "The world labels could not be fitted: " + err.message;
+  }
 }
 // The fictional era shows the whole world (Irvan, 5 Dec: "full world on map ... in fictional era").
 const VB_ID = { x: VB0.x, y: VB0.y, w: VB0.w, h: VB0.h };
@@ -417,7 +421,9 @@ function reprojApply() {
   }
   try {
     if (G.on) drawGame();
-  } catch (_) {}
+  } catch (err) {
+    G.note = "The game could not be drawn: " + err.message;
+  }
 }
 let projT = 0;
 function reproj() {
@@ -517,7 +523,9 @@ window.applyVB = function () {
   reprojSoon();
   try {
     if (G.on) drawGame();
-  } catch (_) {}
+  } catch (err) {
+    G.note = "The game could not be drawn: " + err.message;
+  }
 };
 function zoomAt(px, py, f) {
   const r = mapBox.getBoundingClientRect();
