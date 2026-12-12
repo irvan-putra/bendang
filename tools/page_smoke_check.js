@@ -377,6 +377,14 @@ async function drivePermalink(win, page, errors) {
     errors.push("the first copy-link button has no section");
   else if (!doc.getElementById(first.dataset.section))
     errors.push("the first copy-link button points at no section on the page");
+  // A click that is not on a button copies nothing: the handler has to stay quiet elsewhere on
+  // the page, or every click on a heading would put a link on the clipboard.
+  click(doc.querySelector("h2") || doc.body);
+  await sleep(50);
+  if (win.__clip.writes.length)
+    errors.push(
+      "a click outside the copy-link button copied " + win.__clip.writes[0],
+    );
   click(first);
   await sleep(50);
   if (win.__clip.writes.length !== 1)
