@@ -1139,6 +1139,9 @@ async function driveMorph(win, errors, build = "current") {
     errors.push(
       "the morph page kept no voyage, expedition and arrival to draw",
     );
+  // The overlay's own queue is emptied once a journey ends, and the board only draws a standing
+  // arrival when that queue is empty, so the arrival is only reached with it cleared.
+  win.eval("ANIMS = []; 1");
   const cv2 = win.document.querySelector("#map canvas");
   if (!cv2) errors.push("the morph page has no canvas to tilt");
   else {
@@ -1160,6 +1163,34 @@ async function driveMorph(win, errors, build = "current") {
     const boardMode = win.eval("bendangView.mode()");
     if (boardMode !== "3d")
       errors.push("the board did not settle on 3D (" + boardMode + ")");
+    // One finger slides the board; two fingers pinch it, tilt it and twist it, and the board
+    // settles again when they lift. Those are the rest of the view's own gestures.
+    const zoom0 = win.eval("bendangView.state.zoom");
+    send("pointerdown", 200, 300, 0);
+    send("pointermove", 232, 322, 0);
+    send("pointerup", 232, 322, 0);
+    const two = (id, type, x, y) => {
+      const ev = new win.MouseEvent(type, {
+        clientX: x,
+        clientY: y,
+        buttons: 1,
+        bubbles: true,
+      });
+      ev.pointerId = id;
+      ev.pointerType = "touch";
+      cv2.dispatchEvent(ev);
+    };
+    two(2, "pointerdown", 150, 300);
+    two(3, "pointerdown", 250, 300);
+    two(2, "pointermove", 120, 288);
+    two(3, "pointermove", 290, 270);
+    two(2, "pointermove", 110, 250);
+    two(3, "pointermove", 300, 220);
+    two(2, "pointerup", 110, 250);
+    two(3, "pointerup", 300, 220);
+    await sleep(300);
+    if (win.eval("bendangView.state.zoom") === zoom0)
+      errors.push("pinching the board did not change its zoom");
   }
 }
 
