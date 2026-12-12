@@ -1,0 +1,55 @@
+name: Lighthouse
+# Weekly Lighthouse run against the live pages on vanipy.com/bendang. Report-only by design: it
+# records numbers and never fails a push or a deploy, because a slow morning on a CDN is not our
+# build breaking (Irvan, 13 December 2026).
+#
+# The pages are the game page plus the three heaviest by the size-budget gzip table, measured as
+# the gzip total of the scripts each page loads, in bytes:
+#   index.html                    449642 (57 scripts)
+#   horizon-world-tiles-5.html    301049 (7 scripts)
+#   horizon-world-tiles-4.html     86465 (5 scripts)
+#   horizon-world-tiles-3.html     60667 (4 scripts)
+# Recompute them when the pages change: for each site/**/*.html, sum gzip -9 of every local
+# <script src> it loads, and take the top four.
+#
+# One entry per run lands in docs/lighthouse-history.json, newest first, so movement is visible
+# rather than a single snapshot.
+on:
+  schedule:
+    - cron: "0 23 * * 0" # Monday 06:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Run Lighthouse on the live pages
+        id: lighthouse
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://vanipy.com/bendang/
+            https://vanipy.com/bendang/horizon-world-tiles-5.html
+            https://vanipy.com/bendang/horizon-world-tiles-4.html
+            https://vanipy.com/bendang/horizon-world-tiles-3.html
+          runs: 1
+          uploadArtifacts: false
+          temporaryPublicStorage: false
+      - name: Record the results
+        run: python3 tools/lighthouse_history.py "${{ steps.lighthouse.outputs.manifest }}"
+      - name: Commit the history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/lighthouse-history.json
+          git diff --cached --quiet || git commit -m "lighthouse: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git pull --rebase -q && git push && exit 0
+            sleep 5
+          done
+          exit 1
