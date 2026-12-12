@@ -1191,6 +1191,14 @@ async function driveMorph(win, errors, build = "current") {
     await sleep(300);
     if (win.eval("bendangView.state.zoom") === zoom0)
       errors.push("pinching the board did not change its zoom");
+    // A wheel zooms the board and a double click brings it back upright: the two pointer
+    // shortcuts a desk reader has.
+    const zoom1 = win.eval("bendangView.state.zoom");
+    const wheel = new win.MouseEvent("wheel", { deltaY: -120, bubbles: true });
+    cv2.dispatchEvent(wheel);
+    if (win.eval("bendangView.state.zoom") === zoom1)
+      errors.push("the wheel did not zoom the board");
+    cv2.dispatchEvent(new win.MouseEvent("dblclick", { bubbles: true }));
   }
 }
 
