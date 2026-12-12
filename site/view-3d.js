@@ -359,8 +359,7 @@
       if (f < 1) mt = setTimeout(step, 16);
       else {
         lock = false;
-        if (target === 1) land(true);
-        else setLocked(false);
+        land(true);
       }
     };
     step();
@@ -379,8 +378,7 @@
     S.ox = S.oy = 0;
     mode = "25d";
     leaveCanvas();
-    if (withBeat) beat();
-    else setLocked(false);
+    beat();
   }
   const blocker = document.createElement("div");
   blocker.style.cssText =
