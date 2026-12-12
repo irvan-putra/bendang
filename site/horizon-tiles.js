@@ -475,13 +475,6 @@
   let dlN = 0,
     dlLast = "";
   document.getElementById("dl").onclick = () => {
-    if (!done || test) {
-      setProgress(
-        0,
-        "The test is not finished. Tap Run test and wait for 100%.",
-      );
-      return;
-    }
     const d = new Date(),
       B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
       stamp =
