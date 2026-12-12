@@ -1212,6 +1212,18 @@ async function driveMorph(win, errors, build = "current") {
     await sleep(200);
     if (win.eval("bendangView.state.glon") === glon0)
       errors.push("dragging the globe did not turn it");
+    // Leaving the view for the flat map and coming back in, then the game ending, which is the
+    // view closing itself: three state changes the page makes on its own account.
+    win.eval('bendangView.set("2d"); 1');
+    await sleep(250);
+    if (win.eval("bendangView.mode()") !== "2d")
+      errors.push("the view did not go back to the flat map");
+    win.eval('bendangView.set("3d"); 1');
+    await sleep(250);
+    if (win.eval("bendangView.mode()") === "2d")
+      errors.push("the view did not come back in from the flat map");
+    win.eval("G.on = false; 1");
+    await sleep(250);
   }
 }
 
