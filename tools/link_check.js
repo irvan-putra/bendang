@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// Link check that keeps away from sites it has already verified. Most links were fetched once
-// already, so a normal run only fetches the links in files that are new or changed since their
-// links last passed. A full re-check is a manual run only (LINKS_FULL=1), never scheduled.
-//   node tools/link_check.js          check what changed, update tools/link_record.json
+// Link check in two parts, split because one of them contacts other people's sites.
+// The local part is offline: every tracked page and README, its paths and its fragments. It is
+// what CI runs on every push, and it never fetches anything over the network.
+// The web part fetches the links in files that are new or changed since their links last passed,
+// and is manual only: the Link sweep workflow, run by hand. It is never on push and never on a
+// schedule (Irvan, 10 and 11 December 2026).
+//   LINKS_LOCAL=1 node tools/link_check.js  local paths and fragments only, offline, no record
+//   node tools/link_check.js          the web check for changed files, update link_record.json
 //   LINKS_FULL=1 node tools/link_check.js   re-fetch every link
 // tools/link_record.json holds, per file: the sha256 of the file when its links last passed,
 // and each link in it with the date it last passed. A file with any failing link is not
-// recorded, so it is fetched again next time. Local links and fragments are cheap and are
-// checked offline on every run, whatever the record says.
+// recorded, so it is fetched again next time.
 const fs = require("fs"),
   path = require("path"),
   crypto = require("crypto"),
@@ -19,6 +22,7 @@ const ROOT = process.env.LINKS_ROOT || path.join(__dirname, "..");
 const RECORD =
   process.env.LINKS_RECORD || path.join(__dirname, "link_record.json");
 const FULL = process.env.LINKS_FULL === "1";
+const LOCAL = process.env.LINKS_LOCAL === "1";
 const today = new Date().toISOString().slice(0, 10);
 const lychee = (args, opts = {}) => {
   const r = spawnSync(
@@ -60,6 +64,14 @@ if (off.status !== 0) {
   process.stdout.write(off.stdout + off.stderr);
   console.error("Local link check failed.");
   process.exit(1);
+}
+
+// Local only: no network, and nothing written. The record belongs to the web pass.
+if (LOCAL) {
+  console.log(
+    `Local link check: ${files.length} files, paths and fragments only, nothing fetched.`,
+  );
+  process.exit(0);
 }
 
 // 2. Which files need their web links fetched.

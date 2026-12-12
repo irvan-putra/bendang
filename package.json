@@ -20,6 +20,7 @@
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",
     "links": "node tools/link_check.js",
+    "links:local": "LINKS_LOCAL=1 node tools/link_check.js",
     "size": "python3 tools/size_budget.py"
   },
   "devDependencies": {
