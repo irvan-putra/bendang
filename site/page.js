@@ -3996,7 +3996,10 @@ function slotInfo(n) {
       s.state.cities.length
     )
       return s;
-  } catch (_) {}
+  } catch (err) {
+    // A slot that will not read is not an empty slot, and the player should hear why.
+    G.note = "Save slot " + n + " could not be read: " + err.message;
+  }
   return null;
 }
 const describeState = (st) => KINGDOMS[st.k].name + ", turn " + st.turn;
@@ -4160,9 +4163,14 @@ if (!EMBED)
       applyVB();
       try {
         UI.fit();
-      } catch (_) {}
+      } catch (err) {
+        G.note =
+          "The loaded game could not be fitted to the screen: " + err.message;
+      }
     }
-  } catch (_) {}
+  } catch (err) {
+    G.note = "That save could not be loaded: " + err.message;
+  }
 // Test page cases (phone-checks.html): ?check=scroll, kedah or oldsave. A test game never
 // saves, so a
 // real autosave is not touched.
@@ -4184,10 +4192,15 @@ function runCheckCase(chk) {
       gameBar();
       try {
         UI.fit();
-      } catch (_) {}
+      } catch (err) {
+        G.note =
+          "The test game could not be fitted to the screen: " + err.message;
+      }
       setTimeout(() => window.scrollTo(0, chk === "kedah" ? 330 : 300), 400);
     }
-  } catch (_) {}
+  } catch (err) {
+    G.note = "That check case could not be run: " + err.message;
+  }
 }
 if (!EMBED && PARAMS.get("check")) runCheckCase(PARAMS.get("check"));
 function diagnostics() {
