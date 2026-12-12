@@ -1202,6 +1202,16 @@ async function driveMorph(win, errors, build = "current") {
     cv2.dispatchEvent(new win.MouseEvent("dblclick", { bubbles: true }));
     // A right click on the board is swallowed while a game is on.
     cv2.dispatchEvent(new win.MouseEvent("contextmenu", { bubbles: true }));
+    // Out to the globe, where one finger turns the globe instead of sliding the board.
+    win.eval("bendangView.toGlobe(); 1");
+    await sleep(300);
+    const glon0 = win.eval("bendangView.state.glon");
+    send("pointerdown", 200, 300, 0);
+    send("pointermove", 245, 318, 0);
+    send("pointerup", 245, 318, 0);
+    await sleep(200);
+    if (win.eval("bendangView.state.glon") === glon0)
+      errors.push("dragging the globe did not turn it");
   }
 }
 
