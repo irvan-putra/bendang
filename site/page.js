@@ -2775,7 +2775,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.405";
+const VERSION = "v1.3.406";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3927,13 +3927,14 @@ function gameBar() {
 document.getElementById("zend").addEventListener("click", endGame);
 {
   const zf = document.getElementById("zfeel");
+  // A toggle, not a label that has to be read: filled and pressed when the sound is on,
+  // outlined when it is off. aria-pressed carries the same state to a screen reader.
   const paint = () => {
-    zf.textContent = feel.isOn() ? "Sound on" : "Sound off";
-    // the accessible name starts with the visible text (the button's label is the state itself)
-    zf.setAttribute(
-      "aria-label",
-      zf.textContent + ", the soft sounds and vibration",
-    );
+    const on = feel.isOn();
+    zf.textContent = "Sound";
+    zf.setAttribute("aria-pressed", on ? "true" : "false");
+    zf.style.background = on ? "#156c60" : "none";
+    zf.style.color = on ? "#fffdf8" : "#156c60";
   };
   zf.addEventListener("click", () => {
     feel.set(!feel.isOn());
@@ -4248,6 +4249,25 @@ function downloadJSON(obj, name) {
     db.addEventListener("click", () =>
       downloadJSON(diagnostics(), "bendang-diagnostics.json"),
     );
+  // The same self test the ?selftest address runs, so nobody has to type a query string. The
+  // run blocks the page for a moment, so the label says so before it starts and comes back
+  // afterwards; the address route stays, for a link that does it in one step.
+  const sb = document.getElementById("selftestbtn");
+  if (sb)
+    sb.addEventListener("click", () => {
+      sb.disabled = true;
+      sb.textContent = "Running the self test";
+      sb.style.opacity = "0.55";
+      window.setTimeout(() => {
+        try {
+          downloadJSON(selfTest(), "bendang-selftest.json");
+        } finally {
+          sb.disabled = false;
+          sb.textContent = "Run self test";
+          sb.style.opacity = "1";
+        }
+      }, 30);
+    });
 }
 if (location.search.indexOf("selftest") >= 0)
   downloadJSON(selfTest(), "bendang-selftest.json");
