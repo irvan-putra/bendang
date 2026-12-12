@@ -1118,6 +1118,15 @@ async function driveMorph(win, errors, build = "current") {
   // The board settles on the nearest of its three views when a tilt gesture ends, and the 3D
   // board is the one that draws units, route lines and pawns. So tilt it with the same gesture
   // a reader uses: a right-button drag up the canvas, then release.
+  // A unit on a route, the way the game has one while a caravan is in transit: the board draws
+  // its route line and its pawn, and a throwaway game has nothing moving.
+  win.eval(
+    "G.on = true; G.units = [{ hex: 12, path: [12, 13, 14, 15], cum: [0, 5, 10]," +
+      " total: 10, t0: 1900, veh: 'horse', vehs: ['horse', 'horse', 'horse']," +
+      " target: 'Palembang' }]; 1",
+  );
+  if (win.eval("G.units.length") !== 1)
+    errors.push("the morph page kept no unit route to draw");
   const cv2 = win.document.querySelector("#map canvas");
   if (!cv2) errors.push("the morph page has no canvas to tilt");
   else {
