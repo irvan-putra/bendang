@@ -208,8 +208,15 @@ function stubs(win, page, ink, errors, opts = {}) {
     return fake2d(this, ink);
   };
   win.HTMLCanvasElement.prototype.toDataURL = () => "data:,";
+  if (!win.Element.prototype.setPointerCapture)
+    win.Element.prototype.setPointerCapture = () => {};
+  if (!win.Element.prototype.releasePointerCapture)
+    win.Element.prototype.releasePointerCapture = () => {};
   // A download is a browser job: the page asks for a blob URL and a click on a link.
-  win.URL.createObjectURL = () => "blob:bendang-test";
+  win.URL.createObjectURL = () => {
+    ink.blobs = (ink.blobs || 0) + 1;
+    return "blob:bendang-test";
+  };
   win.URL.revokeObjectURL = () => {};
   // jsdom lays nothing out, so every element measures zero: give the page a map of a real size,
   // and let a test ask for a viewport of no size at all.
@@ -303,6 +310,37 @@ function stubs(win, page, ink, errors, opts = {}) {
 // Descend and Rise buttons. The wall drawing and the near-plane skip only happen from a low, close
 // camera, so this takes the slider down through the heights the page's own test uses and then
 // walks it back up, checking that each stop put something on the canvas.
+// Two things a reader does that a loaded page never does: take the results the test wrote,
+// and turn the globe with a drag. Both are in every tile page and neither runs on its own.
+function driveResults(win, ink, errors, pump) {
+  const doc = win.document;
+  const dl = doc.getElementById("dl");
+  if (!dl) {
+    errors.push("the tile page has no results button");
+    return;
+  }
+  const files = ink.blobs || 0;
+  dl.click();
+  pump(1);
+  if ((ink.blobs || 0) <= files)
+    errors.push("the results button wrote no file");
+  const cv = doc.querySelector("canvas");
+  if (!cv) {
+    errors.push("the tile page has no canvas to drag");
+    return;
+  }
+  const drawn = ink.n;
+  const send = (type, x, y) =>
+    cv.dispatchEvent(
+      new win.MouseEvent(type, { clientX: x, clientY: y, bubbles: true }),
+    );
+  send("pointerdown", 10, 10);
+  send("pointermove", 60, 40);
+  send("pointerup", 60, 40);
+  pump(1);
+  if (ink.n <= drawn) errors.push("dragging the canvas drew nothing");
+}
+
 async function driveHorizon(win, ink, errors, pump) {
   const doc = win.document;
   const hs = doc.getElementById("hs");
@@ -423,12 +461,16 @@ async function manual(page, file, ink, errors, opts) {
     const runBtn = dom.window.document.getElementById("auto");
     if (!runBtn) errors.push("no run-test button on " + page);
     else {
+      // ?auto presses Run test on a half second timer of its own; let it fire, then press it
+      // as a reader would, so both ways into the test are the page's own.
+      if (opts.query) await sleep(600);
       runBtn.click();
       const ran = pump(opts.frames);
       if (!ran) errors.push("the page asked for no frames on " + page);
     }
   }
   if (opts.horizon) await driveHorizon(dom.window, ink, errors, pump);
+  if (opts.frames) driveResults(dom.window, ink, errors, pump);
   if (opts.permalink) await drivePermalink(win, page, errors);
   if (opts.bench) await driveBench(win, errors);
   win.close();
