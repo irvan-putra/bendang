@@ -68,6 +68,9 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
+        with:
+          # The secret scan reads every commit on every branch, so a shallow clone is not enough.
+          fetch-depth: 0
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
@@ -106,24 +109,29 @@ jobs:
         run: npm run pytest
       - name: Workflow and YAML check
         run: npm run yaml
-      - name: Restore link checker
-        id: lychee
+      # The two binaries the checks need, fetched by tools/bootstrap.js: pinned versions, each
+      # checked against its sha256 before it is used. Nothing is installed by hand, so the same
+      # commands run here and on a laptop.
+      - name: Restore the check binaries
+        id: binaries
         uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/lychee-bin
-          key: lychee-0.24.2
-      - name: Install link checker
-        if: steps.lychee.outputs.cache-hit != 'true'
-        run: |
-          base=https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2
-          curl -sSL "$base/lychee-x86_64-unknown-linux-musl.tar.gz" | tar xz -C "$RUNNER_TEMP"
-          mkdir -p "$RUNNER_TEMP/lychee-bin"
-          mv "$RUNNER_TEMP/lychee-x86_64-unknown-linux-musl/lychee" "$RUNNER_TEMP/lychee-bin/lychee"
-      - name: Put link checker on PATH
-        run: echo "$RUNNER_TEMP/lychee-bin" >> "$GITHUB_PATH"
+          path: .tools/bin
+          key: check-binaries-${{ runner.os }}-gitleaks-8.30.1-lychee-0.24.2
+      - name: Fetch the check binaries
+        if: steps.binaries.outputs.cache-hit != 'true'
+        run: node tools/bootstrap.js
+      - name: Put the check binaries on PATH
+        run: echo "$PWD/.tools/bin" >> "$GITHUB_PATH"
       - name: Local link check
         # Paths and fragments only, offline. The web check lives in the manual Link sweep.
+        # A run that checked no link at all fails: see tools/link_check.js.
         run: npm run links:local
+      - name: Secret scan
+        # Every commit on every branch: the checkout above asks for the full history for this
+        # step. A hit fails the run, and the one historical false positive is named by
+        # fingerprint in .gitleaksignore rather than by path or rule.
+        run: npm run secrets
       - name: Format check
         run: npm run format
       - name: Type check

@@ -1827,7 +1827,8 @@ const mkRepo = () => {
       "const a = process.argv.slice(2), out = (s) => process.stdout.write(s);",
       "const has = (f) => a.includes(f);",
       'if (has("--offline")) {',
-      '  if (process.env.STUB_OFFLINE_FAIL) { out("bad local link\\n"); process.exit(1); }',
+      '  if (process.env.STUB_OFFLINE_FAIL) { out(\'{"total":2,"successful":1,"excludes":0,"errors":1,"error_map":{"a.html":[{"url":"gone.html"}]}}\'); process.exit(1); }',
+      '  if (has("--format")) { out(process.env.STUB_OFFLINE_REPORT || \'{"total":2,"successful":2,"excludes":0,"errors":0}\'); process.exit(0); }',
       "  process.exit(0);",
       "}",
       'if (has("--dump")) { out((process.env.STUB_URLS || "").split(",").filter(Boolean).join("\\n")); process.exit(0); }',
@@ -1933,7 +1934,7 @@ t("link check: the local mode fetches nothing and writes no record", () => {
   const r = runLinks(dir, { LINKS_LOCAL: "1" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(
-    /Local link check: 2 files, paths and fragments only, nothing fetched/.test(
+    /Local link check: 2 link\(s\) checked in 2 files, 0 excluded, nothing fetched/.test(
       r.stdout,
     ),
     r.stdout,
@@ -2042,6 +2043,31 @@ t("link check: with no root given it checks the repo it lives in", () => {
     ),
     r.stdout,
   );
+});
+t("link check: a local pass that checked nothing fails", () => {
+  const dir = mkRepo();
+  const r = runLinks(dir, {
+    LINKS_LOCAL: "1",
+    STUB_OFFLINE_REPORT: '{"total":2,"successful":0,"excludes":2,"errors":0}',
+  });
+  assert.notEqual(r.status, 0, "the check passed having looked at nothing");
+  assert.ok(/the check looked at nothing/.test(r.stderr), r.stderr);
+});
+t("link check: a broken local link fails and names the link", () => {
+  const dir = mkRepo();
+  const r = runLinks(dir, {
+    LINKS_LOCAL: "1",
+    STUB_OFFLINE_REPORT:
+      '{"total":1,"successful":0,"excludes":0,"errors":1,"error_map":{"a.html":[{"url":"page.html#missing"}]}}',
+  });
+  assert.notEqual(r.status, 0, "the broken local link passed");
+  assert.ok(/page.html#missing in a.html/.test(r.stderr), r.stderr);
+});
+t("link check: a local pass that checked links says how many", () => {
+  const dir = mkRepo();
+  const r = runLinks(dir, { LINKS_LOCAL: "1" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(/2 link\(s\) checked in 2 files/.test(r.stdout), r.stdout);
 });
 t(
   "world tile yields: the height search finds nothing when nothing matches",

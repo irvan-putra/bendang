@@ -59,17 +59,51 @@ const record = fs.existsSync(RECORD)
   : { files: {} };
 
 // 1. Local links and fragments, every run. The network is blocked for this pass.
-const off = lychee(["--offline", "--no-progress", ...files]);
-if (off.status !== 0) {
+// The report is read, not just the exit code: a run that checked nothing is an error here, the
+// rule tools/have_files.sh applies to an empty file list. lychee --offline excludes every
+// remote URL, so a page whose links are all external would otherwise pass having looked at
+// nothing at all.
+const off = lychee([
+  "--offline",
+  "--no-progress",
+  "--format",
+  "json",
+  ...files,
+]);
+let local;
+try {
+  local = JSON.parse(off.stdout);
+} catch {
   process.stdout.write(off.stdout + off.stderr);
-  console.error("Local link check failed.");
+  console.error("Local link check: the link checker did not produce a report.");
+  process.exit(1);
+}
+if (off.status !== 0 || local.errors > 0) {
+  for (const map of [local.error_map, local.timeout_map])
+    for (const [f, items] of Object.entries(map || {}))
+      for (const l of items || [])
+        console.error("broken: " + l.url + " in " + f);
+  console.error(
+    "Local link check failed: " + local.errors + " broken link(s).",
+  );
+  process.exit(1);
+}
+if (!local.successful) {
+  console.error(
+    "Local link check: the check looked at nothing. " +
+      (local.total || 0) +
+      " link(s) found, all " +
+      (local.excludes || 0) +
+      " excluded, 0 checked. A check that checks nothing is an error here: add a link that resolves.",
+  );
   process.exit(1);
 }
 
 // Local only: no network, and nothing written. The record belongs to the web pass.
 if (LOCAL) {
   console.log(
-    `Local link check: ${files.length} files, paths and fragments only, nothing fetched.`,
+    `Local link check: ${local.successful} link(s) checked in ${files.length} files, ` +
+      `${local.excludes || 0} excluded, nothing fetched.`,
   );
   process.exit(0);
 }
