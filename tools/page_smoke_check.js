@@ -1115,6 +1115,31 @@ async function driveMorph(win, errors, build = "current") {
   await sleep(3000);
   if (win.eval("bendangView.state.mph") !== 1)
     errors.push("the morph page did not land on the flat map");
+  // The board settles on the nearest of its three views when a tilt gesture ends, and the 3D
+  // board is the one that draws units, route lines and pawns. So tilt it with the same gesture
+  // a reader uses: a right-button drag up the canvas, then release.
+  const cv2 = win.document.querySelector("#map canvas");
+  if (!cv2) errors.push("the morph page has no canvas to tilt");
+  else {
+    const send = (type, x, y, buttons) => {
+      const ev = new win.MouseEvent(type, {
+        clientX: x,
+        clientY: y,
+        buttons,
+        bubbles: true,
+      });
+      ev.pointerId = 1;
+      ev.pointerType = "mouse";
+      cv2.dispatchEvent(ev);
+    };
+    send("pointerdown", 200, 300, 2);
+    for (let i = 1; i <= 16; i++) send("pointermove", 200, 300 - i * 10, 2);
+    send("pointerup", 200, 140, 0);
+    await sleep(400);
+    const boardMode = win.eval("bendangView.mode()");
+    if (boardMode !== "3d")
+      errors.push("the board did not settle on 3D (" + boardMode + ")");
+  }
 }
 
 // The sound and haptics toggle. It is off by default and only plays once the browser gives an
