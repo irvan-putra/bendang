@@ -487,7 +487,10 @@ svg.addEventListener("pointermove", (e) => {
   if (moved > 6) {
     try {
       svg.setPointerCapture(e.pointerId);
-    } catch (_) {}
+    } catch (err) {
+      // A refused capture is survivable: the drag carries on without it, and the bar says so.
+      G.note = "The map could not take the pointer: " + err.message;
+    }
   }
 });
 const endPt = (e) => {
@@ -2722,7 +2725,9 @@ function budgetBar() {
       e.preventDefault();
       try {
         h.setPointerCapture(e.pointerId);
-      } catch (x) {}
+      } catch (err) {
+        G.note = "The slider could not take the pointer: " + err.message;
+      }
       const move = (ev) => {
         const r = track.getBoundingClientRect();
         let v = Math.round(((ev.clientX - r.left) / r.width) * 20) * 5;
