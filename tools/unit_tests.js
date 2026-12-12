@@ -1491,6 +1491,27 @@ t(
     fs.rmSync(dir, { recursive: true, force: true });
   },
 );
+t("link check: the local mode fetches nothing and writes no record", () => {
+  const dir = mkRepo();
+  const record = path.join(dir, "tools", "link_record.json");
+  const r = runLinks(dir, { LINKS_LOCAL: "1" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(
+    /Local link check: 2 files, paths and fragments only, nothing fetched/.test(
+      r.stdout,
+    ),
+    r.stdout,
+  );
+  assert.equal(
+    fs.existsSync(record),
+    false,
+    "the local run wrote a link record",
+  );
+  // The local pass is the whole run in that mode: a broken local link still stops it.
+  const bad = runLinks(dir, { LINKS_LOCAL: "1", STUB_OFFLINE_FAIL: "1" });
+  assert.equal(bad.status, 1, bad.stdout + bad.stderr);
+  assert.ok(/Local link check failed/.test(bad.stderr), bad.stderr);
+});
 t("link check: a broken checker and a broken local link both stop it", () => {
   const dir = mkRepo();
   const noReport = runLinks(dir, { STUB_REPORT: "not json at all" });
