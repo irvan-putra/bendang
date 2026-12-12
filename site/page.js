@@ -4182,6 +4182,17 @@ function runCheckCase(chk) {
     if (chk === "oldsave") {
       oldSaveDropped = true;
       gameBar();
+    } else if (chk === "corruptslot") {
+      G.on = false;
+      startGame(si);
+      view = "terrain";
+      applyView();
+      document.body.classList.add("playing");
+      gameBar();
+      // A slot with something in it that is not a save: the load dialog has to say so rather
+      // than offering it as an empty slot.
+      localStorage.setItem(slotKey(1), "not a save at all");
+      openSlots("load");
     } else if (chk === "scroll" || chk === "kedah") {
       G.on = false;
       startGame(si);
