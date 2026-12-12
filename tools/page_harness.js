@@ -131,6 +131,52 @@ function boot(search, store, extra, pageSeed, pre) {
     return rs / 0x7fffffff;
   };
   win.scrollTo = () => {};
+  // A browser has a 2D canvas context and jsdom has none: the 3D view draws into one, so a page
+  // that loads it would throw on its first frame. Every call is a no-op that keeps its
+  // properties, which is all these pages ask of a context they cannot see. One context per
+  // canvas, because the states group boots fifty pages and a fresh proxy each call is heap the
+  // run cannot spare.
+  const grad = () => ({ addColorStop() {} });
+  const ctx2d = (canvas) =>
+    new Proxy(
+      { canvas },
+      {
+        get(t, k) {
+          if (k in t) return t[k];
+          if (k === "measureText") return () => ({ width: 10 });
+          if (k === "createLinearGradient" || k === "createRadialGradient")
+            return grad;
+          if (k === "createPattern") return () => ({});
+          if (k === "getImageData")
+            return (x, y, w, h) => ({
+              data: new Uint8ClampedArray(w * h * 4),
+            });
+          return () => {};
+        },
+        set(t, k, v) {
+          t[k] = v;
+          return true;
+        },
+      },
+    );
+  win.HTMLCanvasElement.prototype.getContext = function () {
+    if (!this.__ctx2d) this.__ctx2d = ctx2d(this);
+    return this.__ctx2d;
+  };
+  // The 3D view draws its vehicles through a Path2D, which jsdom does not have.
+  win.Path2D = class Path2D {
+    addPath() {}
+    moveTo() {}
+    lineTo() {}
+    bezierCurveTo() {}
+    quadraticCurveTo() {}
+    arc() {}
+    arcTo() {}
+    ellipse() {}
+    rect() {}
+    roundRect() {}
+    closePath() {}
+  };
   // Synthetic geometry. jsdom does no layout, so every box below is a number the harness makes
   // up: a text box is 10 by 10 and the map is 411 by 300, the width of the phone frame the page
   // is drawn for. Anything the page decides from a box (label fit, edge clamps, the status strip
@@ -203,6 +249,34 @@ function boot(search, store, extra, pageSeed, pre) {
       );
     } catch (e) {
       errors.push(search + " " + f + ": " + e.message);
+    }
+  }
+  // A page that adds a script of its own at runtime needs it run: page.js loads the 3D view
+  // that way, and jsdom does not execute a script the page adds. The harness runs it and fires
+  // its load event, so the page's own hook still decides what happens next.
+  const ranSrc = new Set(scripts.map((f) => path.join(SITE, f)));
+  for (let pass = 0; pass < 3; pass++) {
+    const added = [...win.document.querySelectorAll("script[src]")].filter(
+      (s) => !s.__ran,
+    );
+    if (!added.length) break;
+    for (const s of added) {
+      s.__ran = true;
+      const p = path.join(SITE, s.getAttribute("src"));
+      if (ranSrc.has(p)) {
+        s.dispatchEvent(new win.Event("load"));
+        continue;
+      }
+      ranSrc.add(p);
+      try {
+        if (fs.existsSync(p))
+          new vm.Script(fs.readFileSync(p, "utf8"), {
+            filename: p,
+          }).runInContext(ctx);
+        s.dispatchEvent(new win.Event("load"));
+      } catch (e) {
+        errors.push(search + " " + s.getAttribute("src") + ": " + e.message);
+      }
     }
   }
   win.dispatchEvent(new win.Event("load"));
@@ -1812,7 +1886,9 @@ async function playthroughRun() {
       const g = boot("?embed=1&view=" + v);
       // the regency views load their data file by script tag; do what the browser would
       const sc = g.doc.querySelector("script[src='data-regency.js']");
-      if (sc) {
+      // boot already runs a script the page adds and fires its load event, so this only
+      // applies to a tag boot did not reach.
+      if (sc && !sc.__ran) {
         new vm.Script(
           fs.readFileSync(path.join(SITE, "data-regency.js"), "utf8"),
           {

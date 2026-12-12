@@ -14,7 +14,11 @@ node tools/debug_load.js
 # are split into three groups, one process each, because holding every page at once runs a
 # small machine out of heap; every process writes into the same NODE_V8_COVERAGE directory,
 # so the single c8 report at the end still merges them into one number.
-for group in main page states; do node tools/page_harness.js --only=$group; done
+# The 3D view is loaded by the game page itself, so every boot draws it: the states group needs
+# more old space than node's default before it can hold fifty boots of it.
+for group in main page states; do
+  node --max-old-space-size=4096 tools/page_harness.js --only=$group
+done
 # The standalone test and prototype pages, so their drawing code is measured as well.
 node tools/page_smoke_check.js
 # Whole games through the same interface, in their own process so the heap stays small.
