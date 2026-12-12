@@ -1,0 +1,67 @@
+name: Link sweep
+
+# The one workflow that contacts other people's sites, and it only runs when a person asks for
+# it: never on a push and never on a schedule (Irvan, 10 and 11 December 2026). Code checks
+# covers local paths and fragments offline on every push; this covers the web links.
+#
+# It fetches the links in files that are new or changed since their links last passed, so a
+# sweep after a few pages change touches a handful of sites, not the whole archive. Tick "full"
+# to re-fetch every link instead. The record it keeps (tools/link_record.json) is committed by
+# the last step, so the next sweep still skips what this one verified.
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Fetch every link again instead of only the files that changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install link checker
+        run: |
+          base=https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2
+          curl -sSL "$base/lychee-x86_64-unknown-linux-musl.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          sudo mv "$RUNNER_TEMP/lychee-x86_64-unknown-linux-musl/lychee" /usr/local/bin/lychee
+      - name: Web link check
+        env:
+          LINKS_FULL: ${{ inputs.full && '1' || '0' }}
+        run: npm run links
+      # Keep the record of verified links in the repository, so the next sweep fetches only what
+      # is new or changed. Runs even when a link failed: the files that passed are kept.
+      - name: Save the record of verified links
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- tools/link_record.json)" ]; then
+            echo "The link record is unchanged."
+            exit 0
+          fi
+          git config user.name irvan-putra
+          git config user.email irvan.putra@gmail.com
+          git add tools/link_record.json
+          git commit -q -m "Record the links verified by the link check" -m "Written with AI assistance."
+          # Two runs can finish close together and both rewrite the record. The one landing
+          # second keeps the record it just verified (-X theirs in a rebase is this commit) and
+          # tries the push again, instead of failing on a conflict in a file only it can write.
+          for _ in 1 2 3; do
+            git pull -q --rebase -X theirs origin main
+            if git push -q origin HEAD:main; then
+              echo "The link record is saved."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The link record could not be pushed after three tries."
+          exit 1
