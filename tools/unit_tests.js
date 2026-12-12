@@ -1256,6 +1256,17 @@ t("selftest: each system check names its own fault", () => {
     true,
     "a game that keeps no seen list is not a fault",
   );
+  // A realm list whose first entry cannot be started: the rival block's search has to look past
+  // it to a realm that can. Majapahit moved to the front is that list, and the report stays well.
+  assert.equal(
+    whole(
+      "var _i = KINGDOMS.findIndex((k) => k.name === 'Majapahit');" +
+        " var _m = KINGDOMS.splice(_i, 1)[0]; KINGDOMS.unshift(_m);" +
+        " var restore = () => { KINGDOMS.shift(); KINGDOMS.splice(_i, 0, _m); };",
+    ).ok,
+    true,
+    "a list that starts with a realm that cannot be started is not a fault",
+  );
   // The first town the fog does not know: the walk names it rather than carrying on.
   const fog = whole(
     "var _f = fogKnown; fogKnown = () => false;" +
