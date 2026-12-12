@@ -774,8 +774,7 @@
       const tB = performance.now();
       KEY.subarray(0, m).sort();
       const tC = performance.now();
-      let drawn = 0,
-        lastFill = -1;
+      let drawn = 0;
       {
         CNT.fill(0);
         for (let k = 0; k < ns; k++) CNT[SQC[k] + 1]++;
@@ -810,24 +809,6 @@
           hh = 1 + TH[i],
           cl = CLS[i],
           tw = (f * RT[i]) / qz0;
-        if (tw < 1.6) {
-          // tiny: one square at the top centre
-          const rx = cx * hh - C[0],
-            ry = cy * hh - C[1],
-            rz = cz * hh - C[2],
-            z2 = rx * fx + ry * fy + rz * fz;
-          if (z2 < ZN) continue;
-          const sx = W / 2 + (f * (rx * ex + ry * ey + rz * ez)) / z2,
-            sy = H / 2 - (f * (rx * ux + ry * uy + rz * uz)) / z2,
-            r = Math.max(tw, 0.5);
-          if (lastFill !== cl) {
-            ctx.fillStyle = TOP[cl];
-            lastFill = cl;
-          }
-          ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r);
-          drawn++;
-          continue;
-        }
         let ok = true;
         for (let s = 0; s < 6; s++) {
           const px = TK[18 * i + 3 * s],
@@ -896,7 +877,6 @@
         for (let s = 1; s < 6; s++) ctx.lineTo(STX[s], STY[s]);
         ctx.closePath();
         ctx.fillStyle = TOP[cl];
-        lastFill = -1;
         ctx.fill();
         if (tw >= STK) {
           ctx.strokeStyle = "rgba(0,0,0,.18)";
