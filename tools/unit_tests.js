@@ -1267,6 +1267,16 @@ t("selftest: each system check names its own fault", () => {
     true,
     "a list that starts with a realm that cannot be started is not a fault",
   );
+  // A realm with no town list at all: both blocks that walk the realms' towns treat it as an
+  // empty list rather than throwing (Irvan, 12 Dec 2026).
+  assert.equal(
+    whole(
+      "var _c = KINGDOMS[1].cities; delete KINGDOMS[1].cities;" +
+        " var restore = () => { KINGDOMS[1].cities = _c; };",
+    ).ok,
+    true,
+    "a realm with no towns is not a fault",
+  );
   // The first town the fog does not know: the walk names it rather than carrying on.
   const fog = whole(
     "var _f = fogKnown; fogKnown = () => false;" +

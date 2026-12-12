@@ -21,7 +21,9 @@ function claimList() {
   for (let k2 = 0; k2 < KINGDOMS.length; k2++) {
     if (k2 === G.k) continue;
     const K2 = KINGDOMS[k2];
-    for (const nm of K2.cities) {
+    // A realm with no town list has no claims to list: the same guard the rival block keeps, so
+    // a realm that is documented but not yet placed does not throw here (Irvan, 12 Dec 2026).
+    for (const nm of K2.cities || []) {
       const st = K2.sites[nm];
       if (st == null || Array.isArray(st)) continue;
       out.push({ key: k2 + ":" + nm, realm: K2.name, name: nm, hex: st });
