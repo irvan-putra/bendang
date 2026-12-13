@@ -86,6 +86,10 @@ run = "sh tools/run.sh npm run --silent pytest"
 description = "yamllint and actionlint over the tracked workflows"
 run = "sh tools/run.sh npm run --silent yaml"
 
+[tasks."check:locked"]
+description = "every mise-action step passes --locked, so CI installs what mise.lock records"
+run = "sh tools/run.sh npm run --silent locked"
+
 [tasks."check:links"]
 description = "lychee offline: local paths and fragments in every tracked page"
 run = "sh tools/run.sh npm run --silent links:local"

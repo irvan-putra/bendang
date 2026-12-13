@@ -43,6 +43,7 @@ step "Markdown check" check:markdown
 step "Python check" check:python
 step "Python tests with 100% coverage" check:pytest
 step "Workflow and YAML check" check:yaml
+step "Mise lock" check:locked
 step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format
