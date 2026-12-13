@@ -22,6 +22,10 @@ python = "3.12.16"
 ruff = "0.17.6"
 "npm:pyright" = "1.1.414"
 yamllint = "1.38.0"
+# Not a check: mise's pypi backend resolves yamllint's dependencies with uv, and it needs one new
+# enough to read the dependency lock. Pinned because the CI runner has no uv at all, and without
+# this line yamllint installed on a laptop that happened to have one and failed on CI.
+uv = "0.13.14"
 actionlint = "1.7.12"
 shellcheck = "0.11.0"
 gitleaks = "8.30.1"
