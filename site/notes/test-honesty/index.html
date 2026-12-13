@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tests and checks in bendang that pass without earning it</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        overflow-wrap: anywhere;
+        margin: 0;
+        background: #f4f1eb;
+        color: #202b29;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+      }
+
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
+
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+
+      a {
+        color: #156c60;
+        overflow-wrap: anywhere;
+      }
+
+      h1 {
+        font:
+          600 clamp(28px, 4.5vw, 46px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+      }
+
+      h3 {
+        font:
+          500 21px/1.3 Georgia,
+          serif;
+        margin: 0 0 6px;
+      }
+
+      p {
+        max-width: 950px;
+      }
+
+      .meta {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #597269;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        background: #fffdf8;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 10px 12px;
+        border-bottom: 1px solid #d9dfda;
+      }
+
+      th {
+        background: #dfece6;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      code {
+        font-size: 0.9em;
+      }
+
+      .note {
+        background: #fff7dd;
+        border: 1px solid #e6d28a;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin: 22px 0;
+        max-width: 950px;
+      }
+
+      .finding {
+        background: #fffdf8;
+        border: 1px solid #d9dfda;
+        border-radius: 12px;
+        padding: 20px 22px;
+        margin: 0 0 22px;
+      }
+
+      dl {
+        margin: 0 0 14px;
+      }
+
+      dt {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #597269;
+        margin-top: 12px;
+      }
+
+      dd {
+        margin: 2px 0 0;
+      }
+
+      .choices {
+        display: grid;
+        gap: 8px;
+        margin: 16px 0 10px;
+      }
+
+      .choice {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        border: 1px solid #d9dfda;
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: #fff;
+        cursor: pointer;
+      }
+
+      .choice input {
+        margin-top: 5px;
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+
+      .detail {
+        font-size: 14px;
+        color: #597269;
+      }
+
+      .tag {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #156c60;
+        color: #fffdf8;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+      }
+
+      .notelabel {
+        display: block;
+        font-size: 13px;
+        color: #597269;
+        margin-bottom: 4px;
+      }
+
+      textarea {
+        width: 100%;
+        font: inherit;
+        font-size: 15px;
+        padding: 8px 10px;
+        border: 1px solid #bbc8c0;
+        border-radius: 8px;
+        background: #fff;
+        color: inherit;
+      }
+
+      button {
+        font: inherit;
+        padding: 10px 16px;
+        border: 1px solid #156c60;
+        border-radius: 8px;
+        background: #156c60;
+        color: #fffdf8;
+        cursor: pointer;
+      }
+
+      #result {
+        min-height: 12rem;
+        font-size: 14px;
+      }
+
+      .muted {
+        color: #597269;
+        font-size: 14px;
+      }
+
+      footer {
+        border-top: 1px solid #bbc8c0;
+        margin-top: 50px;
+        padding-top: 20px;
+        font-size: 14px;
+      }
+
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+
+      h3 .permalink {
+        margin-left: 0.5rem;
+        padding: 0 0.35rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible,
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+
+      .tscroll {
+        overflow-x: auto;
+        margin: 0 0 6px;
+      }
+
+      .glance {
+        table-layout: fixed;
+        min-width: 640px;
+      }
+
+      .glance th:nth-child(1),
+      .glance td:nth-child(1) {
+        width: 62px;
+        white-space: nowrap;
+      }
+
+      .glance th:nth-child(2),
+      .glance td:nth-child(2) {
+        width: 92px;
+        white-space: nowrap;
+      }
+
+      .glance th:nth-child(3),
+      .glance td:nth-child(3) {
+        width: 30%;
+      }
+
+      .glance th:nth-child(5),
+      .glance td:nth-child(5) {
+        width: 62px;
+        white-space: nowrap;
+      }
+
+      .decision {
+        min-width: 620px;
+      }
+
+      @media (max-width: 700px) {
+        main {
+          padding: 26px 16px 70px;
+        }
+
+        body {
+          font-size: 16px;
+        }
+
+        h2 {
+          font-size: 26px;
+          margin-top: 48px;
+        }
+
+        table {
+          font-size: 13px;
+        }
+
+        th,
+        td {
+          padding: 8px;
+        }
+
+        .tscroll {
+          overflow: visible;
+        }
+
+        .glance,
+        .decision {
+          min-width: 0;
+          table-layout: auto;
+          background: transparent;
+        }
+
+        .glance thead,
+        .decision thead {
+          display: none;
+        }
+
+        .glance tbody,
+        .glance tr,
+        .decision tbody,
+        .decision tr {
+          display: block;
+        }
+
+        .glance tr,
+        .decision tr {
+          background: #fffdf8;
+          border: 1px solid #d9dfda;
+          border-radius: 10px;
+          margin: 0 0 12px;
+          padding: 8px 12px;
+        }
+
+        .glance td,
+        .decision td,
+        .glance td:nth-child(1),
+        .glance td:nth-child(2),
+        .glance td:nth-child(3),
+        .glance td:nth-child(5) {
+          display: block;
+          width: auto;
+          white-space: normal;
+          border: 0;
+          padding: 5px 0;
+        }
+
+        .glance td::before,
+        .decision td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 11px;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: #597269;
+        }
+
+        .finding {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> /
+        <a href="../../details/">Details</a>
+      </nav>
+      <h1>Tests and checks in bendang that pass without earning it</h1>
+      <p>
+        Audit of <a href="https://github.com/irvan-putra/bendang">bendang</a> at
+        <code>d32f470</code>, 10 December 2026. Twelve findings about tests,
+        coverage and CI steps that pass without proving anything. Nothing in the
+        repo is changed. This page is for your ruling, and the fixes come after
+        it. The six cetakan findings from the same audit are on Kaji:
+        <a href="https://vanipy.com/kaji/test-honesty/"
+          >Tests and checks in cetakan that pass without earning it</a
+        >.
+      </p>
+      <div class="note">
+        <b>Short answer.</b> Fix Part 1 first. Those eight can let a red thing
+        show up green, and two of them make a claim in the README false. Part 2
+        costs real coverage but claims nothing it does not have. Part 3 is
+        housekeeping.
+      </div>
+      <p>
+        Each finding has the same three fields: what it bypasses today, why it
+        exists, and what I recommend. Under each one pick
+        <b>fix as recommended</b>, <b>fix differently</b> or <b>leave it</b>,
+        and add a note if you want. The button at the bottom copies every ruling
+        as text you can paste back.
+      </p>
+
+      <h2 id="at-a-glance">
+        The 12 findings at a glance<button
+          class="permalink"
+          type="button"
+          data-section="at-a-glance"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <div class="tscroll">
+        <table class="glance">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Repo</th>
+              <th>Where</th>
+              <th>Finding</th>
+              <th>Part</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Id">B1</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/page_harness.js:219-232</code>
+              </td>
+              <td data-label="Finding">
+                A forced state that throws still counts as a pass
+              </td>
+              <td data-label="Part">1</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B2</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where"><code>tools/coverage.sh:21</code></td>
+              <td data-label="Finding">
+                A failing golden check cannot fail the script
+              </td>
+              <td data-label="Part">1</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B12</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/unit_tests.js:576-604, tools/coverage.sh:9</code>
+              </td>
+              <td data-label="Finding">
+                The unit tests fail by hand and pass in CI
+              </td>
+              <td data-label="Part">1</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B3</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/page_harness.js:595-616</code>
+              </td>
+              <td data-label="Finding">
+                The harness drives the game and asserts nothing
+              </td>
+              <td data-label="Part">1</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B4</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/page_harness.js:69-72</code>
+              </td>
+              <td data-label="Finding">The save-to-file path never runs</td>
+              <td data-label="Part">2</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B5</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/page_harness.js:51, 59</code>
+              </td>
+              <td data-label="Finding">
+                Every fit decision is made against geometry no browser produces
+              </td>
+              <td data-label="Part">2</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B6</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/page_harness.js:45-49</code>
+              </td>
+              <td data-label="Finding">
+                One seed samples the game&#x27;s randomness along one sequence
+              </td>
+              <td data-label="Part">2</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B7</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code
+                  >tools/page_harness.js:366-368, 464-470, 531-535,
+                  540-541</code
+                >
+              </td>
+              <td data-label="Finding">
+                In-state overrides force branches by replacing browser behaviour
+              </td>
+              <td data-label="Part">2</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B8</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/page_harness.js:389-460, 507-516</code>
+              </td>
+              <td data-label="Finding">Real code, invented data</td>
+              <td data-label="Part">2</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B9</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where"><code>tools/page_harness.js:567</code></td>
+              <td data-label="Finding">
+                A storage override that covers nothing and poisons later states
+              </td>
+              <td data-label="Part">3</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B10</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where"><code>tools/page_harness.js:218</code></td>
+              <td data-label="Finding">
+                A dead leftover that reads like a hook
+              </td>
+              <td data-label="Part">3</td>
+            </tr>
+            <tr>
+              <td data-label="Id">B11</td>
+              <td data-label="Repo">bendang</td>
+              <td data-label="Where">
+                <code>tools/page_harness.js:74-79</code>
+              </td>
+              <td data-label="Finding">The dialog shim is not a dialog test</td>
+              <td data-label="Part">3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="part-1">
+        Part 1: a green run can be wrong<button
+          class="permalink"
+          type="button"
+          data-section="part-1"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Eight findings. Each one lets a failing thing pass, or lets a passing
+        run mean less than it says. Fix these first.
+      </p>
+      <section class="finding" id="b1">
+        <h3>
+          B1. A forced state that throws still counts as a pass<button
+            class="permalink"
+            type="button"
+            data-section="b1"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:219-232</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            Every forced state runs inside <code>tryRun</code>. A throw is
+            caught and pushed to a <code>missed</code> list that is printed at
+            the end of the run. The process exits 0 unless the page logged an
+            uncaught error, so a state that throws is a silent pass, and
+            coverage still counts whatever ran before the throw.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            Forced states are guesses about how to reach a branch. Making each
+            one fatal would fail the run every time a guess is wrong, and the
+            harness would be red most days.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Fail the run on any miss, after a short allow-list of known-bad
+            states is written down and agreed. Until that list exists, print the
+            miss count and fail when it grows.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b1"
+              value="fix as recommended"
+              data-fid="b1"
+              data-title="A forced state that throws still counts as a pass"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >fail the run on any miss, after an allow-list</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b1"
+              value="fix differently"
+              data-fid="b1"
+              data-title="A forced state that throws still counts as a pass"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b1"
+              value="leave it"
+              data-fid="b1"
+              data-title="A forced state that throws still counts as a pass"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b1">Note on B1, optional</label>
+        <textarea
+          id="note-b1"
+          data-note="b1"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b2">
+        <h3>
+          B2. A failing golden check cannot fail the script<button
+            class="permalink"
+            type="button"
+            data-section="b2"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta"><b>bendang</b> <code>tools/coverage.sh:21</code></p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            <code>node tools/golden_gate_check.js || true</code> cannot fail the
+            script. If the golden walk breaks, coverage still reports a number
+            and CI still passes. The run cannot tell a broken walk from a
+            working one.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            The checker has 47 known pre-existing offenders, so it is red on its
+            own. It runs here only so the checker's own code is measured.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Keep the run and drop the <code>|| true</code>. Move the
+            known-offender list inside the checker as an allow-list, so it
+            passes on the 47 and fails on a 48th.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b2"
+              value="fix as recommended"
+              data-fid="b2"
+              data-title="A failing golden check cannot fail the script"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >drop the || true, move the 47 into the checker</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b2"
+              value="fix differently"
+              data-fid="b2"
+              data-title="A failing golden check cannot fail the script"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b2"
+              value="leave it"
+              data-fid="b2"
+              data-title="A failing golden check cannot fail the script"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b2">Note on B2, optional</label>
+        <textarea
+          id="note-b2"
+          data-note="b2"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b12">
+        <h3>
+          B12. The unit tests fail by hand and pass in CI<button
+            class="permalink"
+            type="button"
+            data-section="b12"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b>
+          <code>tools/unit_tests.js:576-604, tools/coverage.sh:9</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            <code>unit_tests.js</code> runs the golden walk as one of its tests
+            unless <code>SKIP_GOLDEN_WALK</code> is set, and that test fails on
+            the 47 known offenders. <code>coverage.sh</code> exports
+            <code>SKIP_GOLDEN_WALK=1</code> for the whole run, so the coverage
+            path never sees that failure. Run the unit tests by hand and you get
+            red where CI gets green. The <code>|| true</code> on line 21 hides
+            the same walk from CI a second way.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            The walk is red on known offenders, and the skip flag keeps coverage
+            green.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Make the known-offender list part of the checker so both paths
+            agree, then drop the skip flag and the <code>|| true</code>. One
+            list, one behaviour, the same result by hand and in CI.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b12"
+              value="fix as recommended"
+              data-fid="b12"
+              data-title="The unit tests fail by hand and pass in CI"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >one offender list, then drop the skip flag</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b12"
+              value="fix differently"
+              data-fid="b12"
+              data-title="The unit tests fail by hand and pass in CI"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b12"
+              value="leave it"
+              data-fid="b12"
+              data-title="The unit tests fail by hand and pass in CI"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b12">Note on B12, optional</label>
+        <textarea
+          id="note-b12"
+          data-note="b12"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b3">
+        <h3>
+          B3. The harness drives the game and asserts nothing<button
+            class="permalink"
+            type="button"
+            data-section="b3"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:595-616</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            <code>play()</code> clicks the game bar and counts games; it stops
+            when the bar has no links. Nothing checks that the game advanced,
+            that a year passed, that a label appeared or that a save
+            round-trips. <code>chrome</code>, <code>fileLoads</code>,
+            <code>knobs</code> and <code>gestures</code> assert nothing either.
+            A page that renders nothing still produces the same coverage.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>The harness was built to measure lines, not behaviour.</dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Add behavioural assertions to the main states: after N clicks the
+            year is later, a city count changed, the save round-trips to the
+            same state, the strip shows a visible label. This is a separate job
+            from coverage, and it is the real gap behind the number.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b3"
+              value="fix as recommended"
+              data-fid="b3"
+              data-title="The harness drives the game and asserts nothing"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >add behavioural assertions to the main states</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b3"
+              value="fix differently"
+              data-fid="b3"
+              data-title="The harness drives the game and asserts nothing"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b3"
+              value="leave it"
+              data-fid="b3"
+              data-title="The harness drives the game and asserts nothing"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b3">Note on B3, optional</label>
+        <textarea
+          id="note-b3"
+          data-note="b3"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <h2 id="part-2">
+        Part 2: real coverage lost, with no false claim<button
+          class="permalink"
+          type="button"
+          data-section="part-2"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Five findings. Nothing here says something passed that did not, but each
+        one leaves a real path untested.
+      </p>
+      <section class="finding" id="b4">
+        <h3>
+          B4. The save-to-file path never runs<button
+            class="permalink"
+            type="button"
+            data-section="b4"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:69-72</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            A click on a download link is skipped entirely, so the download path
+            never runs in the harness. The save dialog is exercised through
+            localStorage slots; the file the game hands to the browser is not.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            jsdom cannot navigate to a download, and the shim keeps the click
+            from throwing.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Record the download instead of skipping it: capture
+            <code>createObjectURL</code> and the anchor's <code>href</code> and
+            <code>download</code>, then assert a blob was produced with the
+            expected name and a non-zero size.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b4"
+              value="fix as recommended"
+              data-fid="b4"
+              data-title="The save-to-file path never runs"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >record the download and assert the blob</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b4"
+              value="fix differently"
+              data-fid="b4"
+              data-title="The save-to-file path never runs"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b4"
+              value="leave it"
+              data-fid="b4"
+              data-title="The save-to-file path never runs"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b4">Note on B4, optional</label>
+        <textarea
+          id="note-b4"
+          data-note="b4"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b5">
+        <h3>
+          B5. Every fit decision is made against geometry no browser
+          produces<button
+            class="permalink"
+            type="button"
+            data-section="b5"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:51, 59</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            jsdom has no layout, so <code>getBBox</code> returns a fixed 10x10
+            box and <code>getBoundingClientRect</code> a fixed 411x300 rect.
+            Every label fit, overlap, edge clamp and overflow decision runs on
+            those numbers. A fit test that passes here shows the code runs, not
+            that the label fits.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            Without the shims, label code that reads geometry throws, and jsdom
+            cannot lay out SVG.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Keep both shims and say at the top of the harness that geometry is
+            synthetic. Prefer states that set the box they need, as the
+            country-label state does at :467. Read a passing fit as "the branch
+            ran", never as "it fits".
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b5"
+              value="fix as recommended"
+              data-fid="b5"
+              data-title="Every fit decision is made against geometry no browser produces"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >keep, document that geometry is synthetic</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b5"
+              value="fix differently"
+              data-fid="b5"
+              data-title="Every fit decision is made against geometry no browser produces"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b5"
+              value="leave it"
+              data-fid="b5"
+              data-title="Every fit decision is made against geometry no browser produces"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b5">Note on B5, optional</label>
+        <textarea
+          id="note-b5"
+          data-note="b5"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b6">
+        <h3>
+          B6. One seed samples the game&#x27;s randomness along one
+          sequence<button
+            class="permalink"
+            type="button"
+            data-section="b6"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:45-49</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            <code>Math.random</code> is replaced with a seeded generator, so
+            runs are deterministic. The game's randomness is only ever sampled
+            along that one sequence, so a branch that needs a different draw is
+            never reached.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            Determinism, and coverage numbers that can be compared between runs.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Keep the seed and add a second boot with a different seed. One more
+            run, no new code.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b6"
+              value="fix as recommended"
+              data-fid="b6"
+              data-title="One seed samples the game&#x27;s randomness along one sequence"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >add a second boot with a different seed</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b6"
+              value="fix differently"
+              data-fid="b6"
+              data-title="One seed samples the game&#x27;s randomness along one sequence"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b6"
+              value="leave it"
+              data-fid="b6"
+              data-title="One seed samples the game&#x27;s randomness along one sequence"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b6">Note on B6, optional</label>
+        <textarea
+          id="note-b6"
+          data-note="b6"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b7">
+        <h3>
+          B7. In-state overrides force branches by replacing browser
+          behaviour<button
+            class="permalink"
+            type="button"
+            data-section="b7"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b>
+          <code>tools/page_harness.js:366-368, 464-470, 531-535, 540-541</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            Four states override something mid-run: storage that throws, element
+            widths no layout produced, an animation clock that fires three
+            times, and a realistic <code>getBBox</code>. Each reaches a real
+            page branch, but three of them replace browser behaviour instead of
+            driving it.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            Each state targets a branch the harness cannot reach by playing the
+            game.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Keep them. Require a comment on each one saying what it replaces and
+            what it proves, so a passing run is not read as proof that the
+            browser path works.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b7"
+              value="fix as recommended"
+              data-fid="b7"
+              data-title="In-state overrides force branches by replacing browser behaviour"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail">keep, one comment each</span></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b7"
+              value="fix differently"
+              data-fid="b7"
+              data-title="In-state overrides force branches by replacing browser behaviour"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b7"
+              value="leave it"
+              data-fid="b7"
+              data-title="In-state overrides force branches by replacing browser behaviour"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b7">Note on B7, optional</label>
+        <textarea
+          id="note-b7"
+          data-note="b7"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b8">
+        <h3>
+          B8. Real code, invented data<button
+            class="permalink"
+            type="button"
+            data-section="b8"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:389-460, 507-516</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            The world cards are built by calling <code>worldMapEl</code> with
+            places the game never produces, and the realm state adds a late-town
+            list that no realm in the data carries. Both cover branches. Neither
+            shows the game's own data reaching them.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>The shipped data could not reach those branches.</dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Keep the world-card states and label them as synthetic inputs. The
+            realm state goes away with the realm-data job now running.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b8"
+              value="fix as recommended"
+              data-fid="b8"
+              data-title="Real code, invented data"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >label the synthetic inputs, let the realm state go</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b8"
+              value="fix differently"
+              data-fid="b8"
+              data-title="Real code, invented data"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b8"
+              value="leave it"
+              data-fid="b8"
+              data-title="Real code, invented data"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b8">Note on B8, optional</label>
+        <textarea
+          id="note-b8"
+          data-note="b8"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <h2 id="part-3">
+        Part 3: housekeeping and clarity<button
+          class="permalink"
+          type="button"
+          data-section="part-3"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Five findings. None of them changes a result. They are here so the list
+        is complete and nobody re-derives them.
+      </p>
+      <section class="finding" id="b9">
+        <h3>
+          B9. A storage override that covers nothing and poisons later
+          states<button
+            class="permalink"
+            type="button"
+            data-section="b9"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:567</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            The state replaces <code>window.localStorage.setItem</code> with a
+            throw. The save path calls <code>Storage.prototype.setItem</code>,
+            which the earlier override at :540 already covers, so this state
+            adds no coverage. It also leaves localStorage poisoned for every
+            state after it, and with B1 those failures pass silently.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>
+            A second attempt at the same idea, a save that cannot be stored.
+          </dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Delete the state. The :540 override already covers the branch.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b9"
+              value="fix as recommended"
+              data-fid="b9"
+              data-title="A storage override that covers nothing and poisons later states"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail">delete the state</span></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b9"
+              value="fix differently"
+              data-fid="b9"
+              data-title="A storage override that covers nothing and poisons later states"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b9"
+              value="leave it"
+              data-fid="b9"
+              data-title="A storage override that covers nothing and poisons later states"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b9">Note on B9, optional</label>
+        <textarea
+          id="note-b9"
+          data-note="b9"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b10">
+        <h3>
+          B10. A dead leftover that reads like a hook<button
+            class="permalink"
+            type="button"
+            data-section="b10"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:218</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            <code>let mark = () =&gt; {};</code> is never called. It reads like
+            a state marker, so a reader can believe states are being marked when
+            nothing is.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>Probably left from an earlier tracing idea.</dd>
+          <dt>My recommendation</dt>
+          <dd>Delete the line.</dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b10"
+              value="fix as recommended"
+              data-fid="b10"
+              data-title="A dead leftover that reads like a hook"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail">delete the line</span></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b10"
+              value="fix differently"
+              data-fid="b10"
+              data-title="A dead leftover that reads like a hook"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b10"
+              value="leave it"
+              data-fid="b10"
+              data-title="A dead leftover that reads like a hook"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b10">Note on B10, optional</label>
+        <textarea
+          id="note-b10"
+          data-note="b10"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <section class="finding" id="b11">
+        <h3>
+          B11. The dialog shim is not a dialog test<button
+            class="permalink"
+            type="button"
+            data-section="b11"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h3>
+        <p class="meta">
+          <b>bendang</b> <code>tools/page_harness.js:74-79</code>
+        </p>
+        <dl>
+          <dt>What it bypasses today</dt>
+          <dd>
+            <code>showModal</code> and <code>close</code> only toggle the
+            <code>open</code> attribute. Focus moves, Escape, the backdrop and
+            form submission inside the dialog never run.
+          </dd>
+          <dt>Why it exists</dt>
+          <dd>jsdom has no modal dialog implementation.</dd>
+          <dt>My recommendation</dt>
+          <dd>
+            Keep the shim and stop counting it as dialog coverage. Name it in
+            the comment, so nobody adds a dialog behaviour test here that cannot
+            fail.
+          </dd>
+        </dl>
+        <div class="choices">
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b11"
+              value="fix as recommended"
+              data-fid="b11"
+              data-title="The dialog shim is not a dialog test"
+            /><span
+              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><br /><span class="detail"
+                >keep, stop calling it dialog coverage</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b11"
+              value="fix differently"
+              data-fid="b11"
+              data-title="The dialog shim is not a dialog test"
+            /><span
+              ><b>Fix differently</b><br /><span class="detail"
+                >Say how in the note below.</span
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input
+              type="radio"
+              name="b11"
+              value="leave it"
+              data-fid="b11"
+              data-title="The dialog shim is not a dialog test"
+            /><span
+              ><b>Leave it as it is</b><br /><span class="detail"
+                >No change for now.</span
+              ></span
+            ></label
+          >
+        </div>
+        <label class="notelabel" for="note-b11">Note on B11, optional</label>
+        <textarea
+          id="note-b11"
+          data-note="b11"
+          rows="2"
+          placeholder="Optional note for this finding"
+        ></textarea>
+      </section>
+      <h2 id="realm-decision">
+        A decision the audit cannot make: two realms with no later town<button
+          class="permalink"
+          type="button"
+          data-section="realm-decision"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        This one is not a finding. The realm-data job stopped here and needs
+        your answer. Two realms want a later town, and both data files are at
+        their size budget.
+      </p>
+      <div class="tscroll">
+        <table class="decision">
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Town wanted</th>
+              <th>File now</th>
+              <th>Budget</th>
+              <th>Room left</th>
+              <th>Bytes needed</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Realm">Mataram Sultanate</td>
+              <td data-label="Town wanted">Kartasura, 1680</td>
+              <td data-label="File now">999</td>
+              <td data-label="Budget">1041</td>
+              <td data-label="Room left">42</td>
+              <td data-label="Bytes needed">176</td>
+              <td data-label="Result">1175 bytes, 134 over</td>
+            </tr>
+            <tr>
+              <td data-label="Realm">Majapahit</td>
+              <td data-label="Town wanted">Surabaya, 1365</td>
+              <td data-label="File now">1783</td>
+              <td data-label="Budget">1873</td>
+              <td data-label="Room left">90</td>
+              <td data-label="Bytes needed">103</td>
+              <td data-label="Result">over by 13</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The alternative to a budget refresh is dropping the town, or shrinking
+        the historical note until it is wrong. The job refused the second, which
+        is the right call: a note bent to fit a byte budget is worse than a
+        missing town.
+      </p>
+      <p>
+        So the question is one you can answer in a word. Refresh the cap for
+        those two files so the towns fit, or leave both realms without a later
+        town. A refresh raises the cap on two files and adds about 280 bytes to
+        the start page; every other file keeps its current cap and the check
+        keeps its 5% headroom rule.
+      </p>
+      <div class="choices">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="d1"
+            value="yes, refresh the size budget for those two files"
+            data-fid="d1"
+            data-title="Realm data: refresh the size budget for Mataram and Majapahit so Kartasura and Surabaya fit"
+          /><span
+            ><b>Yes, refresh the size budget for those two files</b
+            ><span class="tag">MY PICK</span><br /><span class="detail"
+              >Kartasura and Surabaya get added, and the two caps go up.</span
+            ></span
+          ></label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="d1"
+            value="no, leave both realms without a later town"
+            data-fid="d1"
+            data-title="Realm data: refresh the size budget for Mataram and Majapahit so Kartasura and Surabaya fit"
+          /><span
+            ><b>No, leave both realms without a later town</b><br /><span
+              class="detail"
+              >The budget stays as it is, and the realm-data job closes without
+              the two towns.</span
+            ></span
+          ></label
+        >
+        <label class="choice"
+          ><input
+            type="radio"
+            name="d1"
+            value="something else, see note"
+            data-fid="d1"
+            data-title="Realm data: refresh the size budget for Mataram and Majapahit so Kartasura and Surabaya fit"
+          /><span
+            ><b>Something else</b><br /><span class="detail"
+              >Say what in the note below.</span
+            ></span
+          ></label
+        >
+      </div>
+      <label class="notelabel" for="note-d1"
+        >Note on the budget decision, optional</label
+      >
+      <textarea
+        id="note-d1"
+        data-note="d1"
+        rows="2"
+        placeholder="Optional note for this decision"
+      ></textarea>
+
+      <h2 id="return">
+        Return your review<button
+          class="permalink"
+          type="button"
+          data-section="return"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Copy the text below and paste it into the chat. It lists the findings
+        you ruled on, your notes, and the ones you left alone.
+      </p>
+      <label class="notelabel" for="notes"
+        >Notes for the whole page, optional</label
+      >
+      <textarea
+        id="notes"
+        rows="3"
+        placeholder="Anything that applies across findings"
+      ></textarea>
+      <p>
+        <button id="copy" type="button">Copy my review as text</button>
+        <span id="status" role="status"></span>
+      </p>
+      <textarea
+        id="result"
+        readonly
+        aria-label="Review text ready to copy"
+      ></textarea>
+      <p class="muted">
+        Choices and notes stay in this browser and nothing is sent. The rulings
+        cover only these findings. No code, test or workflow changes until you
+        answer.
+      </p>
+
+      <h2 id="limits">
+        What this page does not do<button
+          class="permalink"
+          type="button"
+          data-section="limits"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>No file in bendang was changed for this page.</li>
+        <li>
+          Line numbers were re-checked against the commits named at the top. A
+          few moved from the audit's own numbers:
+          <code>tryRun</code> is at 219 not 216, and the
+          <code>golden_gate_check</code> line is 21 in
+          <code>tools/coverage.sh</code> not 22.
+        </li>
+        <li>
+          The realm-data numbers below were measured at commit
+          <code>56b8575</code>. The job's own note puts Majapahit 17 bytes over
+          rather than 13, which changes nothing about the decision.
+        </li>
+        <li>
+          No estimate of how long the fixes take. Part 1 item B3 (behavioural
+          assertions) is the largest job here.
+        </li>
+        <li>
+          Related pages:
+          <a href="../deterministic-checks/"
+            >Bendang's deterministic checks against Lauren Tan's list</a
+          >, <a href="../how-the-game-plays/">Rules, code and tests</a>, and the
+          cetakan half of this audit,
+          <a href="https://vanipy.com/kaji/test-honesty/"
+            >tests and checks in cetakan</a
+          >.
+        </li>
+      </ul>
+      <footer>
+        <a href="../../">Bendang</a> &middot;
+        <a href="../../details/">Details</a>. Written 10 December 2026, moved
+        here from Kaji on 13 December 2026.
+      </footer>
+    </main>
+    <p
+      class="ai-disclosure"
+      style="
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+        padding: 12px 16px;
+        margin: 20px auto;
+        max-width: 70ch;
+      "
+    >
+      Built with AI assistance (Instinct and others). Not everything has been
+      reviewed by Irvan.
+    </p>
+    <script>
+      const key = "bendang-test-honesty-review-v1";
+      const radios = [
+        ...document.querySelectorAll("input[type=radio][data-fid]"),
+      ];
+      const notes = [...document.querySelectorAll("textarea[data-note]")];
+      const order = [...new Set(radios.map((r) => r.dataset.fid))];
+
+      function load() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(key) || "{}");
+          radios.forEach((r) => {
+            r.checked = saved[r.dataset.fid] === r.value;
+          });
+          notes.forEach((t) => {
+            t.value = saved["note-" + t.dataset.note] || "";
+          });
+          document.getElementById("notes").value = saved.notes || "";
+        } catch (e) {}
+      }
+
+      function save() {
+        const state = {};
+        radios.forEach((r) => {
+          if (r.checked) state[r.dataset.fid] = r.value;
+        });
+        notes.forEach((t) => {
+          if (t.value.trim()) state["note-" + t.dataset.note] = t.value;
+        });
+        const overall = document.getElementById("notes").value;
+        if (overall.trim()) state.notes = overall;
+        try {
+          localStorage.setItem(key, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function reviewText() {
+        const lines = [
+          "Review of the bendang test-honesty audit, 10 Dec 2026",
+          "",
+        ];
+        const unruled = [];
+        let ruled = 0;
+        order.forEach((fid) => {
+          const picked = radios.find((r) => r.dataset.fid === fid && r.checked);
+          const note = document
+            .querySelector('textarea[data-note="' + fid + '"]')
+            .value.trim();
+          if (!picked && !note) {
+            unruled.push(fid.toUpperCase());
+            return;
+          }
+          ruled += 1;
+          lines.push(
+            "- " +
+              fid.toUpperCase() +
+              " (" +
+              picked.dataset.title +
+              "): " +
+              (picked ? picked.value : "no choice, see note") +
+              (note ? ". Note: " + note : ""),
+          );
+        });
+        if (unruled.length)
+          lines.push("", "Not answered: " + unruled.join(", "));
+        const overall = document.getElementById("notes").value.trim();
+        if (overall) lines.push("", "Notes for the whole page: " + overall);
+        lines.push(
+          "",
+          "Answered: " + ruled + " of " + order.length + " items.",
+        );
+        lines.push(
+          "Scope: decisions only. Nothing in either repo changes until this comes back.",
+        );
+        return lines.join("\n");
+      }
+
+      function update() {
+        document.getElementById("result").value = reviewText();
+        save();
+      }
+
+      load();
+      radios.forEach((r) => r.addEventListener("change", update));
+      notes.forEach((t) => t.addEventListener("input", update));
+      document.getElementById("notes").addEventListener("input", update);
+      update();
+
+      document.getElementById("copy").onclick = async () => {
+        update();
+        const text = reviewText();
+        try {
+          await navigator.clipboard.writeText(text);
+          document.getElementById("status").textContent =
+            "Copied. Paste it into the chat.";
+        } catch (e) {
+          const box = document.getElementById("result");
+          box.focus();
+          box.select();
+          document.getElementById("status").textContent =
+            "Select the text below and copy it.";
+        }
+      };
+
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch (e) {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>
