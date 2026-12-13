@@ -13,6 +13,8 @@ const lintGlobals = require("./lint_globals.js");
 const scriptOrder = require("./check_script_order.js");
 const noteLinks = require("./check_note_links.js");
 const drift = require("./build_drift_check.js");
+const budget = require("./budget_check.js");
+const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
   fail = 0;
@@ -424,7 +426,132 @@ async function driftTests() {
   );
 }
 
-// ---------------------------------------------------------------- run them all
+// ---------------------------------------------------------------- test_harness.js
+
+async function harnessTests() {
+  await t("the harness counts a pass and a failure and says why", async () => {
+    const said = [];
+    const h = makeHarness((s) => said.push(s));
+    h.t("a good one", () => undefined);
+    h.t("a bad one", () => {
+      throw new Error("boom");
+    });
+    assert.deepStrictEqual(h.counts, { pass: 1, fail: 1 });
+    assert.deepStrictEqual(said, ["ok   a good one", "FAIL a bad one: boom"]);
+    assert.strictEqual(h.code(), 1);
+    const clean = makeHarness(() => undefined);
+    clean.t("fine", () => undefined);
+    assert.strictEqual(clean.code(), 0);
+  });
+}
+
+// ---------------------------------------------------------------- budget_check.js
+
+/** A rules core that answers only the four questions budget_check asks it. */
+function fakeCore(all, realms, hist) {
+  const answers = {
+    "KINGDOMS.filter(k => !k.nostart).map(k => k.name)": realms,
+    "KINGDOMS.map(k => k.name)": all,
+  };
+  for (const name of all) {
+    answers["BUDGET_HIST[" + JSON.stringify(name) + "]"] = hist[name];
+    answers["!!BUDGET_HIST[" + JSON.stringify(name) + "]"] = Boolean(
+      hist[name],
+    );
+  }
+  return (s) => {
+    if (!(s in answers)) throw new Error("unexpected question: " + s);
+    return answers[s];
+  };
+}
+
+const playWith = (docPen, firstPen) => (realm, seed, policy) => ({
+  hash: JSON.stringify({
+    penTotal: policy === "doc" ? docPen : firstPen,
+    happy: 91.4,
+  }),
+});
+
+async function budgetTests() {
+  const split = { pros: 25, mil: 25, sci: 25, keep: 25 };
+
+  await t(
+    "budget_check passes when the documented split costs nothing",
+    async () => {
+      const said = [];
+      const bad = budget.main({
+        run: fakeCore(["A"], ["A"], { A: split }),
+        play: playWith(0, 12),
+        log: (s) => said.push(s),
+      });
+      assert.strictEqual(bad, 0);
+      assert.ok(said[0].includes("A"));
+      assert.ok(said[0].includes("documented"));
+      assert.strictEqual(said[1], "OK: documented split costs nothing");
+    },
+  );
+
+  await t("budget_check fails on a split that does not add up", async () => {
+    const said = [];
+    const bad = budget.main({
+      run: fakeCore(["A"], ["A"], {
+        A: { pros: 50, mil: 50, sci: 50, keep: 0 },
+      }),
+      play: playWith(0, 0),
+      log: (s) => said.push(s),
+    });
+    assert.strictEqual(bad, 1);
+    assert.strictEqual(said[0], "missing or bad split: A");
+  });
+
+  await t(
+    "budget_check fails when the documented split costs happiness",
+    async () => {
+      const said = [];
+      const bad = budget.main({
+        run: fakeCore(["A"], ["A"], { A: split }),
+        play: playWith(4.2, 0),
+        log: (s) => said.push(s),
+      });
+      assert.strictEqual(bad, 1);
+      assert.strictEqual(said[1], "FAIL: documented split cost happiness");
+      assert.ok(said[0].includes("doc penalty total 4.2, happy 91"));
+    },
+  );
+
+  await t("budget_check sets the exit code from what it found", async () => {
+    const before = process.exitCode;
+    const split = { pros: 25, mil: 25, sci: 25, keep: 25 };
+    budget.cli({
+      run: fakeCore(["A"], ["A"], { A: split }),
+      play: playWith(0, 0),
+      log: () => undefined,
+    });
+    assert.strictEqual(process.exitCode, 0);
+    budget.cli({
+      run: fakeCore(["A"], ["A"], {}),
+      play: playWith(0, 0),
+      log: () => undefined,
+    });
+    assert.strictEqual(process.exitCode, 1);
+    process.exitCode = before;
+  });
+
+  await t(
+    "budget_check says so when a realm has no documented split",
+    async () => {
+      const said = [];
+      budget.main({
+        run: fakeCore(["A", "B"], ["B"], { A: split }),
+        play: playWith(0, 0),
+        log: (s) => said.push(s),
+      });
+      assert.strictEqual(said[0], "missing or bad split: B");
+      assert.ok(said[1].includes("no documented split"));
+      assert.ok(said[2].includes("documented"));
+    },
+  );
+}
 
 (async () => {
   try {
@@ -433,6 +560,8 @@ async function driftTests() {
     await scriptOrderTests();
     await noteLinkTests();
     await driftTests();
+    await harnessTests();
+    await budgetTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }

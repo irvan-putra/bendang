@@ -23,18 +23,8 @@ const run = (s) => vm.runInContext(s, ctx);
   "horizon-world-cover.js",
   "horizon-world-vec.js",
 ].forEach(load);
-let pass = 0,
-  fail = 0;
-function t(name, fn) {
-  try {
-    fn();
-    pass++;
-    console.log("ok   " + name);
-  } catch (e) {
-    fail++;
-    console.log("FAIL " + name + ": " + (e && e.message));
-  }
-}
+const { makeHarness } = require("./test_harness.js");
+const { t, counts, code } = makeHarness(console.log);
 
 t("regency: 514 regencies and cities in 38 provinces, none missing", () => {
   assert.strictEqual(run("REGENCY.length"), 514);
@@ -196,5 +186,5 @@ t(
   },
 );
 
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
+process.exit(code());
