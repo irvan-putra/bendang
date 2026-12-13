@@ -1,0 +1,111 @@
+# The one list of tool versions the checks use, on a laptop and in CI.
+#
+# Everything the Code checks job calls comes from here at an exact version: mise installs these,
+# mise.lock records the download URL and the sha256 of each one, and CI installs from the lock
+# with `mise install --locked`. That is what stops a ruff or pyright difference from turning a
+# green laptop run into a red push, which is what the seven red runs of 13 December 2026 were.
+#
+# Deliberately not here: prettier, eslint and the other JavaScript checkers come from
+# package.json and package-lock.json through `npm ci`, and pytest, coverage and the libraries the
+# Python tests import come from requirements-dev.txt into .tools/venv. Both of those already pin
+# exact versions; a second list for one tool is how the two drift apart.
+#
+#   mise run check          every check, in the order the CI job runs them
+#   mise run check:python   one step, on its own
+#   mise run versions       the version of every tool the check uses
+#   mise run setup          a fresh clone: npm ci and the Python venv
+#   mise run coverage       the JavaScript coverage slices, which the check leaves to CI
+
+[tools]
+node = "22.24.0"
+python = "3.12.16"
+ruff = "0.17.6"
+"npm:pyright" = "1.1.414"
+yamllint = "1.38.0"
+actionlint = "1.7.12"
+shellcheck = "0.11.0"
+gitleaks = "8.30.1"
+lychee = "0.24.2"
+
+[tasks.setup]
+description = "Prepare a fresh clone: the JavaScript dev tools and the Python test venv"
+run = """
+npm ci --legacy-peer-deps
+node tools/bootstrap.js
+"""
+
+[tasks.versions]
+description = "Print the version of every tool the check uses"
+run = "sh tools/run.sh sh tools/versions.sh"
+
+[tasks.check]
+description = "Every check the Code checks job runs, in the order it runs them"
+run = "sh tools/check.sh"
+
+[tasks.coverage]
+description = "The JavaScript coverage slices and their gate, which the check leaves to CI"
+run = "bash tools/coverage.sh"
+
+# One task per step of the Code checks job, in the order the job runs them. Each goes through
+# tools/run.sh, which puts the Python test venv on PATH and builds it on first use, so any step
+# can be run on its own from a clean clone.
+
+[tasks."check:order"]
+description = "Script order: the scripts index.html names are the order the files load in"
+run = "sh tools/run.sh npm run --silent order"
+
+[tasks."check:lint"]
+description = "ESLint over site and tools"
+run = "sh tools/run.sh npm run --silent lint"
+
+[tasks."check:html"]
+description = "html-validate over the tracked pages"
+run = "sh tools/run.sh npm run --silent html"
+
+[tasks."check:css"]
+description = "stylelint over the tracked pages"
+run = "sh tools/run.sh npm run --silent css"
+
+[tasks."check:markdown"]
+description = "markdownlint-cli2 over the tracked Markdown"
+run = "sh tools/run.sh npm run --silent markdown"
+
+[tasks."check:python"]
+description = "ruff lint, ruff format and pyright over tools and tests_py"
+run = "sh tools/run.sh npm run --silent python"
+
+[tasks."check:pytest"]
+description = "pytest under coverage.py, with the 100% gate"
+run = "sh tools/run.sh npm run --silent pytest"
+
+[tasks."check:yaml"]
+description = "yamllint and actionlint over the tracked workflows"
+run = "sh tools/run.sh npm run --silent yaml"
+
+[tasks."check:links"]
+description = "lychee offline: local paths and fragments in every tracked page"
+run = "sh tools/run.sh npm run --silent links:local"
+
+[tasks."check:secrets"]
+description = "gitleaks over every commit on every branch"
+run = "sh tools/run.sh npm run --silent secrets"
+
+[tasks."check:format"]
+description = "prettier, checking only"
+run = "sh tools/run.sh npm run --silent format"
+
+[tasks."check:types"]
+description = "one TypeScript program per page"
+run = "sh tools/run.sh npm run --silent types"
+
+[tasks."check:notelinks"]
+description = "every debug page has its line in the test pages note"
+run = "sh tools/run.sh npm run --silent notelinks"
+
+[tasks."check:drift"]
+description = "the committed data matches what the builders produce"
+run = "sh tools/run.sh npm run --silent drift"
+
+[tasks."check:size"]
+description = "raw and gzip bytes per published page against tools/size_budget.json"
+run = "sh tools/run.sh npm run --silent size"

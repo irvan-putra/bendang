@@ -1,42 +1,54 @@
 #!/bin/sh
-# Every check the Code checks job runs, in the order it runs them, with the same pinned tools.
-# Stops at the first failure and prints the step name CI prints, so a push is never the first
-# time the whole set runs.
+# Every check the Code checks job runs, in the order it runs them, as the task list in
+# mise.toml. One entry point on a laptop and in CI: `mise run check`.
 #
-# The toolchain: tools/bootstrap.js fetches gitleaks and lychee at their pinned versions and
-# installs the Python tools from requirements-dev.txt into .tools/venv, which is the same list
-# CI installs, so there is one list and not two.
+# Each step is a task of its own, so `mise run check:python` runs that step alone, and the task
+# runs it through tools/run.sh, which puts the Python test venv on PATH and builds it on first use.
+#
+# The tools come from mise.toml at the versions mise.lock records (node, python, ruff, pyright,
+# yamllint, actionlint, shellcheck, gitleaks, lychee), which is what makes a local run and a CI
+# run the same run. The versions are printed first so the two logs can be compared line for line.
 #
 # What this does NOT run: the JavaScript coverage slices. Those are their own jobs in CI because
-# they cost minutes, and the gate over them runs in coverage-report. Run `bash tools/coverage.sh`
-# for the same thing here; it ends with the same gate.
+# they cost minutes, and the gate over them runs in coverage-report. `mise run coverage` is the
+# same thing here.
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-export PATH="$root/.tools/bin:$root/.tools/venv/bin:$PATH"
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "check: mise is not on PATH; it is what installs the pinned tools (see README, What runs)" >&2
+  exit 1
+fi
+if [ ! -x node_modules/.bin/eslint ]; then
+  echo "check: node_modules is missing; run 'mise run setup' once first" >&2
+  exit 1
+fi
+
 node tools/bootstrap.js --quiet
+sh tools/versions.sh
 
 step() {
   name=$1
   shift
   echo "== $name"
-  "$@"
+  mise run --quiet "$@"
 }
 
-step "Script order" npm run --silent order
-step "Lint" npm run --silent lint
-step "HTML check" npm run --silent html
-step "CSS check" npm run --silent css
-step "Markdown check" npm run --silent markdown
-step "Python check" npm run --silent python
-step "Python tests with 100% coverage" npm run --silent pytest
-step "Workflow and YAML check" npm run --silent yaml
-step "Local link check" npm run --silent links:local
-step "Secret scan" npm run --silent secrets
-step "Format check" npm run --silent format
-step "Type check" npm run --silent types
-step "Note links" npm run --silent notelinks
-step "Data build drift" npm run --silent drift
-step "Size budget" npm run --silent size
+step "Script order" check:order
+step "Lint" check:lint
+step "HTML check" check:html
+step "CSS check" check:css
+step "Markdown check" check:markdown
+step "Python check" check:python
+step "Python tests with 100% coverage" check:pytest
+step "Workflow and YAML check" check:yaml
+step "Local link check" check:links
+step "Secret scan" check:secrets
+step "Format check" check:format
+step "Type check" check:types
+step "Note links" check:notelinks
+step "Data build drift" check:drift
+step "Size budget" check:size
 
-echo "all checks passed (the JavaScript coverage gate runs separately: bash tools/coverage.sh)"
+echo "all checks passed (the JavaScript coverage gate runs separately: mise run coverage)"

@@ -1,11 +1,13 @@
-ruff==0.17.6
-yamllint==1.38.0
-actionlint-py==1.7.12.25
-shellcheck-py==0.11.0.1
-pyright==1.1.414
+# The Python side of the checks: the libraries the tools and their tests import, installed into
+# .tools/venv by tools/bootstrap.js.
+#
+# The check tools are not here. ruff, pyright, yamllint, actionlint and shellcheck come from
+# mise.toml at the versions mise.lock records, so a laptop and CI run the same binary and there is
+# one list of them. pytest and coverage stay because they have to run inside the interpreter that
+# has numpy and rasterio.
+pytest==9.2.0
+coverage==7.16.2
 numpy==2.2.6
 rasterio==1.4.4
 websocket-client==1.9.2
 pillow==12.3.0
-pytest==9.2.0
-coverage==7.16.2

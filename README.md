@@ -24,18 +24,28 @@ A single static page (`site/index.html`, with its script in `site/page.js` and i
 
 ## What runs
 
-`npm run check` runs every check below, in this order, and stops at the first failure with the
-step name CI prints. It fetches its own tools first: gitleaks and lychee at their pinned versions,
-and the Python tools from `requirements-dev.txt` into `.tools/venv`, the same list CI installs. So
-a push is never the first time the whole set runs.
+`mise run check` runs every check below, in this order, and stops at the first failure with the
+step name CI prints. It is the real entry point: `npm run check` is an alias to it, and
+`mise run check:python` runs one step on its own.
+
+The tools come from `mise.toml` at exact versions, recorded in `mise.lock` with the download URL
+and sha256 of each one, and the check prints them before it starts: node, python, ruff, pyright,
+yamllint, actionlint, shellcheck, gitleaks, lychee. Prettier, eslint and the other JavaScript
+checkers come from `package.json` through `npm ci`; pytest, coverage and the libraries the tests
+import come from `requirements-dev.txt` into `.tools/venv`. A fresh clone needs `mise run setup`
+once. Same binary on both sides is the point: a hand-installed tool one version off is what turned
+a green laptop run into seven red pushes on 13 December 2026.
+
+The commands in the table are the npm scripts each task calls, so one step runs with the pinned
+tools as `mise run check:<step>`, for example `mise run check:python`.
 
 The JavaScript coverage slices are not in it, because they cost minutes and CI runs them as their
-own jobs; `bash tools/coverage.sh` runs the same thing locally and ends with the same gate.
+own jobs; `mise run coverage` (or `bash tools/coverage.sh`) runs the same thing locally and ends
+with the same gate.
 
-`.github/workflows/code-checks.yml` runs these on every push to `main` and on demand. Each one
-is a command you can run yourself; the dev tools come from `npm ci` and
-`pip install -r requirements-dev.txt`, and the two binaries (gitleaks, lychee) are fetched into
-`.tools/bin` by `node tools/bootstrap.js`, pinned by version and checked against a sha256.
+`.github/workflows/code-checks.yml` runs `mise run check` on every push to `main` and on demand,
+with mise installing from the lock (`mise install --locked`), so a tool the lockfile does not cover
+fails the job instead of installing some other version.
 
 | Check                  | Command                                         | What it does                                                                                                                                                   | What fails it                                                                              |
 | ---------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |

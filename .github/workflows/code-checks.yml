@@ -14,6 +14,12 @@ name: Code checks
 # writing V8 coverage into its own directory and uploading it; tools/coverage_merge.sh then makes
 # the single c8 report over all of them. A harness slice whose inputs did not change is skipped
 # by the filter below and reports as skipped, never as passed.
+#
+# Tools (13 December 2026): mise installs every check tool from mise.toml at the versions
+# mise.lock records, and the checks job runs `mise run check`, the same command a laptop runs.
+# The action adds `--locked` because the lockfile is committed, so a tool the lockfile does not
+# cover fails the job instead of installing some other version. That is the fix for the seven red
+# runs of 13 December 2026: each one was a tool whose CI version differed from the laptop's.
 on:
   push:
     # A ci/ branch runs the same checks as main, so a change that cannot be run locally (the
@@ -26,6 +32,10 @@ on:
       - "package.json"
       - "package-lock.json"
       - "requirements-dev.txt"
+      # The tool versions and the lock that pins them: a bump here changes every check, so it
+      # has to run them.
+      - "mise.toml"
+      - "mise.lock"
       - "ruff.toml"
       - "lychee.toml"
       - "*.md"
@@ -70,6 +80,8 @@ jobs:
               - 'tools/coverage_merge.sh'
               - 'package.json'
               - 'package-lock.json'
+              - 'mise.toml'
+              - 'mise.lock'
               - '.github/workflows/code-checks.yml'
 
   checks:
@@ -80,11 +92,12 @@ jobs:
         with:
           # The secret scan reads every commit on every branch, so a shallow clone is not enough.
           fetch-depth: 0
-      - name: Set up Node
-        uses: actions/setup-node@v6
+      - name: Install the pinned check tools
+        uses: jdx/mise-action@v3
         with:
-          node-version: 22
-          cache: npm
+          # The mise that runs here is the one this was written against, so the two sides agree
+          # on how the lockfile is read, not only on what is in it.
+          version: "2026.12.6"
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -94,64 +107,18 @@ jobs:
       - name: Install dev tools
         if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci --legacy-peer-deps
-      - name: Script order
-        run: npm run order
-      - name: Lint
-        run: npm run lint
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - name: Install Python check tools
-        run: pip install -r requirements-dev.txt
-      - name: HTML check
-        run: npm run html
-      - name: CSS check
-        run: npm run css
-      - name: Markdown check
-        run: npm run markdown
-      - name: Python check
-        run: npm run python
-      - name: Python tests with 100% coverage
-        run: npm run pytest
-      - name: Workflow and YAML check
-        run: npm run yaml
-      # The two binaries the checks need, fetched by tools/bootstrap.js: pinned versions, each
-      # checked against its sha256 before it is used. Nothing is installed by hand, so the same
-      # commands run here and on a laptop.
-      - name: Restore the check binaries
-        id: binaries
+      # The venv holds pytest, coverage and the libraries the tests import, built from
+      # requirements-dev.txt. Its python is the one mise installed, so the key includes mise.lock:
+      # a python bump there has to rebuild it rather than reuse a venv on another interpreter.
+      - name: Restore the Python test venv
         uses: actions/cache@v4
         with:
-          path: .tools/bin
-          key: check-binaries-${{ runner.os }}-gitleaks-8.30.1-lychee-0.24.2
-      - name: Fetch the check binaries
-        if: steps.binaries.outputs.cache-hit != 'true'
-        run: node tools/bootstrap.js
-      - name: Put the check binaries on PATH
-        run: echo "$PWD/.tools/bin" >> "$GITHUB_PATH"
-      - name: Local link check
-        # Paths and fragments only, offline. The web check lives in the manual Link sweep.
-        # A run that checked no link at all fails: see tools/link_check.js.
-        run: npm run links:local
-      - name: Secret scan
-        # Every commit on every branch: the checkout above asks for the full history for this
-        # step. A hit fails the run, and the one historical false positive is named by
-        # fingerprint in .gitleaksignore rather than by path or rule.
-        run: npm run secrets
-      - name: Format check
-        run: npm run format
-      - name: Type check
-        run: npm run types
-      # Every debug page has a line in the test pages note, and every link there resolves.
-      - name: Note links
-        run: npm run notelinks
-      - name: Data build drift
-        run: npm run drift
-      - name: Size budget
-        run: npm run size
+          path: .tools/venv
+          key: python-venv-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}-${{ hashFiles('mise.lock') }}
+      # One step, because it is one command on a laptop: `mise run check`. It prints the version of
+      # every tool first and then each step's name, so a failure names its step in the log.
+      - name: Every check, in order
+        run: mise run check
 
   # The part of the coverage run that is not the page harness: the unit and data tests, the
   # checker tools, the auto-play, the playthrough, the rules graph harness, core_sim and the sweep.
@@ -160,11 +127,11 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
-      - name: Set up Node
-        uses: actions/setup-node@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
         with:
-          node-version: 22
-          cache: npm
+          version: "2026.12.6"
+          install_args: node
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -196,11 +163,11 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
-      - name: Set up Node
-        uses: actions/setup-node@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
         with:
-          node-version: 22
-          cache: npm
+          version: "2026.12.6"
+          install_args: node
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -229,11 +196,11 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
-      - name: Set up Node
-        uses: actions/setup-node@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
         with:
-          node-version: 22
-          cache: npm
+          version: "2026.12.6"
+          install_args: node
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -259,11 +226,11 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
-      - name: Set up Node
-        uses: actions/setup-node@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
         with:
-          node-version: 22
-          cache: npm
+          version: "2026.12.6"
+          install_args: node
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
