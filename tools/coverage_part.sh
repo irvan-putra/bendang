@@ -28,6 +28,9 @@ case "$part" in
       node "tools/$tool.js"
     done
     # The lint rule beside those tools: its own tests are what exercise it.
+    # The checkers get the same treatment: a fixture that breaks what they check, so the
+    # failure path is measured and not only the happy one.
+    node tools/checker_tests.js
     node tools/eslint_rules/no_inventing_fallback.test.js
     node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
     # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.

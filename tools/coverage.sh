@@ -34,6 +34,9 @@ for tool in check_script_order check_types lint_globals card_audit budget_check 
 done
 # The lint rule beside those tools is code too: its own tests are what exercise it, and until
 # they ran here the rule showed 0% while claiming 100.
+# The checkers are the same shape: each is run against a fixture that breaks what it checks, so
+# its failure path is measured instead of only its happy one.
+node tools/checker_tests.js
 node tools/eslint_rules/no_inventing_fallback.test.js
 node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
 # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.

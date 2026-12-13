@@ -14,7 +14,6 @@ const fs = require("fs"),
   { spawnSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-drift-"));
 
 const load = (file, expr) => {
   const c = vm.createContext({});
@@ -22,9 +21,10 @@ const load = (file, expr) => {
   return c.out;
 };
 
-const run = (tool, out) => {
-  const r = spawnSync(process.execPath, [path.join(__dirname, tool)], {
-    cwd: ROOT,
+/** Run one generator with BENDANG_BUILD_OUT pointing at a file; throw when it does not run. */
+const run = (tool, out, root) => {
+  const r = spawnSync(process.execPath, [path.join(root, "tools", tool)], {
+    cwd: root,
     encoding: "utf8",
     env: { ...process.env, BENDANG_BUILD_OUT: out },
   });
@@ -62,66 +62,94 @@ const cases = [
   },
 ];
 
-let bad = 0;
-for (const c of cases) {
-  const out = path.join(TMP, path.basename(c.committed));
-  try {
-    run(c.tool, out);
-  } catch (e) {
-    bad++;
-    console.log("[FAIL] " + c.committed + ": " + e.message);
-    continue;
-  }
-  const gen = fs.readFileSync(out, "utf8"),
-    com = fs.readFileSync(path.join(ROOT, c.committed), "utf8");
-  if (c.bytes) {
-    if (gen === com) {
-      console.log("ok   " + c.committed + " matches " + c.tool);
+/**
+ * Compare every case's committed file with what its generator writes. Takes its root, its case
+ * list and its generator runner so a test can hand it a fixture tree instead of this repo.
+ * @param {{root?: string, cases?: any[], run?: Function, tmp?: string}} [opts]
+ */
+function check(opts) {
+  const o = Object.assign(
+    {
+      root: ROOT,
+      cases,
+      run,
+      tmp: fs.mkdtempSync(path.join(os.tmpdir(), "bendang-drift-")),
+    },
+    opts,
+  );
+  let bad = 0;
+  for (const c of o.cases) {
+    const out = path.join(o.tmp, path.basename(c.committed));
+    try {
+      o.run(c.tool, out, o.root);
+    } catch (e) {
+      bad++;
+      console.log("[FAIL] " + c.committed + ": " + e.message);
       continue;
     }
-    bad++;
-    const g = gen.split("\n"),
-      m = com.split("\n");
-    const at = g.findIndex((l, i) => l !== m[i]);
-    console.log(
-      "[FAIL] " +
-        c.committed +
-        " differs from what " +
-        c.tool +
-        " makes: first difference on line " +
-        (at + 1) +
-        ", " +
-        (g.length - m.length) +
-        " more lines generated",
-    );
-    continue;
-  }
-  const diffs = [];
-  for (const expr of c.exprs) {
-    const a = load(out, expr),
-      b = load(path.join(ROOT, c.committed), expr);
-    if (a !== b)
-      diffs.push(
-        expr.replace(/\s+/g, " ").slice(0, 60) +
-          ": generated " +
-          String(a).length +
-          " chars, committed " +
-          String(b).length +
-          " chars",
+    const gen = fs.readFileSync(out, "utf8"),
+      com = fs.readFileSync(path.join(o.root, c.committed), "utf8");
+    if (c.bytes) {
+      if (gen === com) {
+        console.log("ok   " + c.committed + " matches " + c.tool);
+        continue;
+      }
+      bad++;
+      const g = gen.split("\n"),
+        m = com.split("\n");
+      const at = g.findIndex((l, i) => l !== m[i]);
+      console.log(
+        "[FAIL] " +
+          c.committed +
+          " differs from what " +
+          c.tool +
+          " makes: first difference on line " +
+          (at + 1) +
+          ", " +
+          (g.length - m.length) +
+          " more lines generated",
       );
+      continue;
+    }
+    const diffs = [];
+    for (const expr of c.exprs) {
+      const a = load(out, expr),
+        b = load(path.join(o.root, c.committed), expr);
+      if (a !== b)
+        diffs.push(
+          expr.replace(/\s+/g, " ").slice(0, 60) +
+            ": generated " +
+            String(a).length +
+            " chars, committed " +
+            String(b).length +
+            " chars",
+        );
+    }
+    if (diffs.length) {
+      bad++;
+      console.log("[FAIL] " + c.committed + ": " + diffs.join("; "));
+    } else console.log("ok   " + c.committed + " matches " + c.tool);
   }
-  if (diffs.length) {
-    bad++;
-    console.log("[FAIL] " + c.committed + ": " + diffs.join("; "));
-  } else console.log("ok   " + c.committed + " matches " + c.tool);
+
+  fs.rmSync(o.tmp, { recursive: true, force: true });
+  if (bad) {
+    console.log(
+      bad +
+        " committed file(s) no longer match their generator: run the generator and commit what it writes.",
+    );
+    return bad;
+  }
+  console.log(o.cases.length + " committed data files match their generators.");
+  return 0;
 }
 
-fs.rmSync(TMP, { recursive: true, force: true });
-if (bad) {
-  console.log(
-    bad +
-      " committed file(s) no longer match their generator: run the generator and commit what it writes.",
-  );
-  process.exit(1);
+/** The command line entry: the same check, with the exit code set from what it found. */
+function cli(o) {
+  const bad = check(o);
+  if (bad) process.exitCode = 1;
+  return bad;
 }
-console.log(cases.length + " committed data files match their generators.");
+
+if (require.main === module) cli();
+
+module.exports = { check, cases, load, cli };

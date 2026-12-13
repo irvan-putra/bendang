@@ -1,0 +1,441 @@
+#!/usr/bin/env node
+// The checkers' own tests: every one of them is run against a fixture that breaks the thing it
+// checks, and has to fail. A gate whose failure path never runs is a gate nobody has seen work,
+// which is the shape of the drift issue 31 found. Run: node tools/checker_tests.js
+// Exit code 1 if any test fails.
+const assert = require("assert"),
+  fs = require("fs"),
+  os = require("os"),
+  path = require("path"),
+  { spawnSync } = require("child_process");
+const bootstrap = require("./bootstrap.js");
+const lintGlobals = require("./lint_globals.js");
+const scriptOrder = require("./check_script_order.js");
+const noteLinks = require("./check_note_links.js");
+const drift = require("./build_drift_check.js");
+
+let pass = 0,
+  fail = 0;
+
+async function t(name, fn) {
+  try {
+    await fn();
+    pass++;
+    console.log("ok   " + name);
+  } catch (e) {
+    fail++;
+    console.log("FAIL " + name + ": " + (e && e.message));
+  }
+}
+
+/** A throwaway folder that is removed when the test file ends. */
+const made = [];
+function tmp(prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix || "bendang-test-"));
+  made.push(dir);
+  return dir;
+}
+
+function write(file, text) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text, "utf8");
+}
+
+// ---------------------------------------------------------------- bootstrap.js
+
+function bootstrapRun(log, failOn) {
+  return (cmd, args) => {
+    log.push([cmd, ...args].join(" "));
+    if (failOn && cmd.includes(failOn)) throw new Error("pip said no");
+    // `python3 -m venv DIR` is what makes the folder the pip step then fills.
+    if (args.includes("-m") && args.includes("venv"))
+      fs.mkdirSync(args[args.length - 1], { recursive: true });
+  };
+}
+
+async function bootstrapTests() {
+  await t("bootstrap builds the venv once and then has it", async () => {
+    const root = tmp(),
+      log = [],
+      said = [];
+    const o = {
+      root,
+      tools: path.join(root, ".tools"),
+      venv: path.join(root, ".tools", "venv"),
+      run: bootstrapRun(log),
+      quiet: true,
+      say: (s) => said.push(s),
+    };
+    write(path.join(root, "requirements-dev.txt"), "pytest==9.2.0\n");
+    await bootstrap.main(o);
+    assert.strictEqual(log.length, 2);
+    assert.ok(log[0].startsWith("python3 -m venv "));
+    assert.ok(log[1].includes("pip install --quiet -r "));
+    assert.ok(fs.existsSync(path.join(o.venv, ".ready")));
+    assert.deepStrictEqual(said, [
+      "installing the Python tools into .tools/venv",
+      "the Python check tools are ready in .tools/venv",
+    ]);
+    await bootstrap.main(o);
+    assert.strictEqual(log.length, 2, "a built venv is not built twice");
+    assert.strictEqual(said[2], "have the Python tools");
+  });
+
+  await t("bootstrap keeps a venv that is already there", async () => {
+    const root = tmp(),
+      log = [],
+      venv = path.join(root, ".tools", "venv");
+    fs.mkdirSync(venv, { recursive: true });
+    await bootstrap.main({
+      root,
+      venv,
+      run: bootstrapRun(log),
+      say: () => undefined,
+    });
+    assert.strictEqual(log.length, 1, "no venv creation, only the install");
+    assert.ok(log[0].includes("pip install"));
+  });
+
+  await t("bootstrap as a script reports the failure and exits 1", async () => {
+    const root = tmp();
+    const r = spawnSync(
+      process.execPath,
+      [path.join(__dirname, "bootstrap.js"), "--quiet"],
+      {
+        encoding: "utf8",
+        env: { ...process.env, BENDANG_TOOLS_ROOT: root, PATH: "" },
+      },
+    );
+    assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+    assert.ok(r.stderr.length > 0, "it says why it could not build the venv");
+  });
+
+  await t(
+    "bootstrap is quiet unless asked, and reports a failure as exit 1",
+    async () => {
+      const root = tmp();
+      const said = [];
+      await bootstrap.main({
+        root,
+        venv: path.join(root, ".tools", "venv"),
+        run: bootstrapRun([]),
+        quiet: true,
+        say: (s) => said.push(s),
+      });
+      assert.ok(
+        said.length === 2,
+        "quiet still says its two lines to the caller's say",
+      );
+
+      const oldError = console.error;
+      const errors = [];
+      console.error = (s) => errors.push(s);
+      const before = process.exitCode;
+      const fresh = tmp();
+      await bootstrap.cli([], {
+        root: fresh,
+        venv: path.join(fresh, ".tools", "venv"),
+        run: bootstrapRun([], "pip"),
+      });
+      console.error = oldError;
+      assert.strictEqual(process.exitCode, 1);
+      assert.strictEqual(errors[0], "pip said no");
+      process.exitCode = before;
+    },
+  );
+}
+
+// ---------------------------------------------------------------- lint_globals.js
+
+async function lintGlobalsTests() {
+  await t(
+    "lint_globals reads every shape a global is declared in",
+    async () => {
+      const into = {};
+      lintGlobals.names(
+        "window.setLater = 1;\n" +
+          "function fn() {}\n" +
+          "class Cls {}\n" +
+          "const { a, b: [c, ...d] } = src;\n" +
+          "let [e = 1, f] = arr;\n" +
+          "var plain;\n",
+        into,
+        "a.js",
+      );
+      for (const name of [
+        "setLater",
+        "fn",
+        "Cls",
+        "a",
+        "c",
+        "d",
+        "e",
+        "f",
+        "plain",
+      ])
+        assert.strictEqual(into[name], "a.js", name + " is collected");
+    },
+  );
+
+  await t("lint_globals reads a rest element on both sides", async () => {
+    const into = {};
+    lintGlobals.names(
+      "const { ...objectRest } = a;\nconst [...arrayRest] = b;\n",
+      into,
+      "a.js",
+    );
+    assert.strictEqual(into.objectRest, "a.js");
+    assert.strictEqual(into.arrayRest, "a.js");
+  });
+
+  await t(
+    "lint_globals skips files it is told to skip and reads inline scripts",
+    async () => {
+      const site = tmp();
+      write(path.join(site, "a.js"), "function fromFile() {}\n");
+      write(path.join(site, "_private.js"), "function skipped() {}\n");
+      write(
+        path.join(site, "index.html"),
+        '<script src="a.js"></script><script>function inline() {}</script>\n',
+      );
+      const g = lintGlobals.collect(site);
+      assert.strictEqual(g.fromFile, "a.js");
+      assert.strictEqual(g.inline, "index.html");
+      assert.strictEqual(g.skipped, undefined);
+    },
+  );
+}
+
+// ---------------------------------------------------------------- check_script_order.js
+
+async function scriptOrderTests() {
+  const fixture = (later) => {
+    const site = tmp();
+    write(path.join(site, "a.js"), later);
+    write(path.join(site, "b.js"), "function fromB() {}\n");
+    write(
+      path.join(site, "index.html"),
+      '<script src="a.js"></script><script src="b.js"></script>\n',
+    );
+    return site;
+  };
+
+  await t(
+    "check_script_order fails when a script uses a name defined later",
+    async () => {
+      const site = fixture("var x = fromB();\n");
+      const r = scriptOrder.main({
+        site,
+        tools: site,
+        collect: lintGlobals.collect,
+      });
+      assert.strictEqual(r.scripts, 2);
+      assert.strictEqual(r.issues.length, 1);
+      assert.ok(
+        r.issues[0].includes("uses fromB (defined later in b.js)"),
+        r.issues[0],
+      );
+    },
+  );
+
+  await t("check_script_order names a script nothing loads", async () => {
+    const site = fixture("");
+    write(path.join(site, "c.js"), "function lonely() {}\n");
+    const r = scriptOrder.main({
+      site,
+      tools: site,
+      collect: lintGlobals.collect,
+    });
+    assert.deepStrictEqual(r.orphans, ["c.js"]);
+    assert.strictEqual(r.issues.length, 0);
+  });
+
+  await t(
+    "check_script_order sets the exit code from what it found",
+    async () => {
+      const before = process.exitCode;
+      const ok = fixture("");
+      scriptOrder.cli({ site: ok, tools: ok });
+      assert.strictEqual(process.exitCode, undefined);
+      const bad = fixture("var x = fromB();\n");
+      scriptOrder.cli({ site: bad, tools: bad });
+      assert.strictEqual(process.exitCode, 1);
+      process.exitCode = before;
+    },
+  );
+}
+
+// ---------------------------------------------------------------- check_note_links.js
+
+async function noteLinkTests() {
+  const fixture = (note, pages) => {
+    const root = tmp();
+    const noteFile = path.join(
+      root,
+      "site",
+      "notes",
+      "test-pages",
+      "index.html",
+    );
+    write(noteFile, note);
+    for (const p of pages)
+      write(path.join(root, "site", "debug", p), "<html></html>");
+    return { root, note: noteFile, debug: path.join(root, "site", "debug") };
+  };
+
+  await t(
+    "check_note_links passes when every link resolves and every page is listed",
+    async () => {
+      const o = fixture('<a href="../../debug/dbg.html">dbg</a>\n', [
+        "dbg.html",
+      ]);
+      assert.strictEqual(noteLinks.main(o), 0);
+    },
+  );
+
+  await t(
+    "check_note_links fails on a broken link and an unlisted page",
+    async () => {
+      const o = fixture(
+        '<a href="../../debug/gone.html">gone</a><a href="https://x.test/">x</a>\n',
+        ["dbg.html"],
+      );
+      assert.strictEqual(noteLinks.main(o), 2);
+    },
+  );
+
+  await t(
+    "check_note_links reads a link with an anchor and a query",
+    async () => {
+      const o = fixture(
+        '<a href="../../debug/dbg.html#top">dbg</a><a href="?only">q</a>\n',
+        ["dbg.html"],
+      );
+      assert.strictEqual(noteLinks.main(o), 0);
+    },
+  );
+
+  await t(
+    "check_note_links sets the exit code from what it found",
+    async () => {
+      const before = process.exitCode;
+      const good = fixture('<a href="../../debug/dbg.html">dbg</a>\n', [
+        "dbg.html",
+      ]);
+      noteLinks.cli(good);
+      assert.strictEqual(process.exitCode, 0);
+      const bad = fixture('<a href="../../debug/gone.html">gone</a>\n', [
+        "dbg.html",
+      ]);
+      noteLinks.cli(bad);
+      assert.strictEqual(process.exitCode, 1);
+      process.exitCode = before;
+    },
+  );
+}
+
+// ---------------------------------------------------------------- build_drift_check.js
+
+async function driftTests() {
+  await t(
+    "build_drift_check passes when the generator writes what is committed",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "data.js"), "const V = 1;\n");
+      const bad = drift.check({
+        root,
+        cases: [{ committed: "site/data.js", tool: "x.js", exprs: ["V"] }],
+        run: (tool, out) => write(out, "const V = 1;\n"),
+      });
+      assert.strictEqual(bad, 0);
+    },
+  );
+
+  await t("build_drift_check fails when a value drifted", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "data.js"), "const V = 1;\n");
+    const bad = drift.check({
+      root,
+      cases: [{ committed: "site/data.js", tool: "x.js", exprs: ["V"] }],
+      run: (tool, out) => write(out, "const V = 2;\n"),
+    });
+    assert.strictEqual(bad, 1);
+  });
+
+  await t("build_drift_check fails when a page drifted by a byte", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "page.html"), "one\ntwo\n");
+    const bad = drift.check({
+      root,
+      cases: [{ committed: "site/page.html", tool: "x.js", bytes: true }],
+      run: (tool, out) => write(out, "one\nthree\nfour\n"),
+    });
+    assert.strictEqual(bad, 1);
+  });
+
+  await t("build_drift_check fails when a generator does not run", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "data.js"), "const V = 1;\n");
+    const bad = drift.check({
+      root,
+      cases: [{ committed: "site/data.js", tool: "not_a_generator.js" }],
+    });
+    assert.strictEqual(bad, 1);
+  });
+
+  await t(
+    "build_drift_check names a generator that failed on stdout alone",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "data.js"), "const V = 1;\n");
+      write(
+        path.join(root, "tools", "quiet_failure.js"),
+        'console.log("it broke");\nprocess.exit(3);\n',
+      );
+      const bad = drift.check({
+        root,
+        cases: [{ committed: "site/data.js", tool: "quiet_failure.js" }],
+      });
+      assert.strictEqual(bad, 1);
+    },
+  );
+
+  await t(
+    "build_drift_check sets the exit code from what it found",
+    async () => {
+      const before = process.exitCode;
+      const ok = tmp();
+      write(path.join(ok, "site", "data.js"), "const V = 1;\n");
+      const cases = [{ committed: "site/data.js", tool: "x.js", exprs: ["V"] }];
+      drift.cli({
+        root: ok,
+        cases,
+        run: (t, out) => write(out, "const V = 1;\n"),
+      });
+      assert.strictEqual(process.exitCode, undefined);
+      drift.cli({
+        root: ok,
+        cases,
+        run: (t, out) => write(out, "const V = 2;\n"),
+      });
+      assert.strictEqual(process.exitCode, 1);
+      process.exitCode = before;
+    },
+  );
+}
+
+// ---------------------------------------------------------------- run them all
+
+(async () => {
+  try {
+    await bootstrapTests();
+    await lintGlobalsTests();
+    await scriptOrderTests();
+    await noteLinkTests();
+    await driftTests();
+  } finally {
+    for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
+  }
+  console.log(pass + " passed, " + fail + " failed");
+  if (fail) process.exitCode = 1;
+})();

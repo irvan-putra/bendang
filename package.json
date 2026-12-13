@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "eslint site tools",
     "order": "node tools/check_script_order.js",
-    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js",
+    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js",
     "coverage": "bash tools/coverage.sh",
     "types": "node tools/check_types.js",
     "data": "node tools/data_tests.js",

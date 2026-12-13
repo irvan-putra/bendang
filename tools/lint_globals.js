@@ -18,6 +18,7 @@ function names(code, into, file) {
       x.properties.forEach((p) => w(p.value || p.argument));
     else if (x.type === "ArrayPattern") x.elements.forEach((e) => e && w(e));
     else if (x.type === "AssignmentPattern") w(x.left);
+    else if (x.type === "RestElement") w(x.argument);
   };
   for (const n of ast.body) {
     if (n.type === "FunctionDeclaration" || n.type === "ClassDeclaration")
@@ -26,19 +27,20 @@ function names(code, into, file) {
       n.declarations.forEach((d) => w(d.id));
   }
 }
-function collect() {
+function collect(site) {
+  const dir = site || SITE;
   const g = {};
-  for (const f of fs.readdirSync(SITE)) {
+  for (const f of fs.readdirSync(dir)) {
     if (!f.endsWith(".js") || f.startsWith("_")) continue;
-    names(fs.readFileSync(path.join(SITE, f), "utf8"), g, f);
+    names(fs.readFileSync(path.join(dir, f), "utf8"), g, f);
   }
-  const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
   for (const m of html.matchAll(
     /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g,
   ))
     names(m[1], g, "index.html");
   return g;
 }
-module.exports = { collect };
+module.exports = { collect, names };
 if (require.main === module)
   console.log(Object.keys(collect()).length + " shared names");
