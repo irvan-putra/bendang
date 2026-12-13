@@ -17,9 +17,12 @@ name: Code checks
 #
 # Tools (13 December 2026): mise installs every check tool from mise.toml at the versions
 # mise.lock records, and the checks job runs `mise run check`, the same command a laptop runs.
-# The action adds `--locked` because the lockfile is committed, so a tool the lockfile does not
-# cover fails the job instead of installing some other version. That is the fix for the seven red
-# runs of 13 December 2026: each one was a tool whose CI version differed from the laptop's.
+# Every mise-action step below passes --locked by hand: the action runs a plain `mise install`,
+# which installs a tool the lockfile does not cover instead of failing on it (checked in the run
+# of 13 December 2026, whose install command carries no flag). With --locked, a bump in mise.toml
+# that did not come with `mise lock` fails the job instead of installing some other version. That
+# is the fix for the seven red runs of 13 December 2026: each one was a tool whose CI version
+# differed from the laptop's.
 on:
   push:
     # A ci/ branch runs the same checks as main, so a change that cannot be run locally (the
@@ -98,6 +101,9 @@ jobs:
           # The mise that runs here is the one this was written against, so the two sides agree
           # on how the lockfile is read, not only on what is in it.
           version: "2026.12.6"
+          # No tool argument, so this installs the whole list, and --locked makes it the list
+          # mise.lock records rather than whatever mise.toml resolves to today.
+          install_args: "--locked"
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -131,7 +137,7 @@ jobs:
         uses: jdx/mise-action@v3
         with:
           version: "2026.12.6"
-          install_args: node
+          install_args: "--locked node"
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -167,7 +173,7 @@ jobs:
         uses: jdx/mise-action@v3
         with:
           version: "2026.12.6"
-          install_args: node
+          install_args: "--locked node"
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -200,7 +206,7 @@ jobs:
         uses: jdx/mise-action@v3
         with:
           version: "2026.12.6"
-          install_args: node
+          install_args: "--locked node"
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
@@ -230,7 +236,7 @@ jobs:
         uses: jdx/mise-action@v3
         with:
           version: "2026.12.6"
-          install_args: node
+          install_args: "--locked node"
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
