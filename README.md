@@ -6,6 +6,8 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 **[Play](https://vanipy.com/bendang/)** · [Details](https://vanipy.com/bendang/details/) · [Roadmap](https://github.com/users/irvan-putra/projects/1)
 
+The roadmap is the [Bendang roadmap board](https://github.com/users/irvan-putra/projects/1): one item per issue.
+
 ![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
 
 ## What it is
