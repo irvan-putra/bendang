@@ -514,11 +514,17 @@ function pageVerdict(page, outcome, mode) {
         what: "a page naming a script that is not there",
         want: /missing script tools\/fixtures\/nope\.js/,
       },
+      {
+        file: "tools/fixtures/deaf-tables.html",
+        what: "a page whose phone-table script does nothing",
+        want: /was not left to scroll on a phone/,
+        opts: { phoneTables: true },
+      },
     ];
     let wrong = 0;
     for (const c of FIX) {
       const file = path.join(__dirname, "..", c.file);
-      const outcome = await checkPage(c.file, file, {});
+      const outcome = await checkPage(c.file, file, c.opts || {});
       const verdict = pageVerdict(c.file, outcome, "draw");
       if (!verdict.bad || !c.want.test(verdict.line)) {
         wrong++;
