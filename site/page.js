@@ -4101,16 +4101,13 @@ loadInput.addEventListener("change", () => {
   r.onload = () => {
     try {
       const s = loadText(String(r.result));
+      // The shape is checked before any of the file reaches G, so a refusal below leaves the
+      // running game exactly as it was rather than replaced by the file that was refused.
+      const bad = s && s.on ? saveShapeProblem(s) : null;
       if (s && s.on && s.sv !== SAVE_FORMAT) {
         G.note = "That file is from an older version and cannot be loaded.";
         gameBar();
-      } else if (
-        s &&
-        s.on &&
-        KINGDOMS[s.k] &&
-        Array.isArray(s.cities) &&
-        s.cities.length
-      ) {
+      } else if (s && s.on && !bad) {
         Object.assign(G, s);
         normalizeG();
         view = "terrain";
@@ -4130,7 +4127,9 @@ loadInput.addEventListener("change", () => {
         drawGame();
         gameBar();
       } else {
-        G.note = "That file is not a bendang save.";
+        G.note = bad
+          ? "That file is not a bendang save: " + bad + "."
+          : "That file is not a bendang save.";
         gameBar();
       }
     } catch (_) {

@@ -736,6 +736,119 @@ t("saved text: the stored test saves load at the current format number", () => {
     assert.strictEqual(save.sv, fmt, f + " is not the current save format");
   }
 });
+// An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
+// value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
+// switches a rule off. So the shape is checked before any of the file reaches G.
+const shapeApi = () => {
+  const vm = require("vm"),
+    fs = require("fs"),
+    file = require("path").join(__dirname, "..", "site", "save-text.js"),
+    c = vm.createContext({
+      KINGDOMS: [{ name: "Gowa" }],
+      HEXES: new Array(5000).fill([0, 0]),
+    });
+  vm.runInContext(
+    fs.readFileSync(file, "utf8") + ";this.api={saveShapeProblem};",
+    c,
+    { filename: file },
+  );
+  return c.api;
+};
+t("an uploaded save is refused when its values have the wrong shape", () => {
+  const { saveShapeProblem } = shapeApi();
+  const game = (over) =>
+    Object.assign(
+      {
+        on: true,
+        k: 0,
+        sv: 4,
+        cities: [{ name: "Gowa", hex: 2822 }],
+        hid: { grievance: 10, attn: 0 },
+        builds: { granary: 0, market: 0, fort: 0 },
+        boons: [],
+        gold: 10,
+        food: 10,
+        prod: 10,
+        turn: 20,
+        era: "early",
+        war: null,
+        ant: null,
+      },
+      over,
+    );
+  assert.strictEqual(
+    saveShapeProblem(game({})),
+    null,
+    "a sound save was refused",
+  );
+  assert.strictEqual(
+    saveShapeProblem(game({ boons: undefined, hid: undefined })),
+    null,
+    "a save missing a field it fills was refused",
+  );
+  const cases = [
+    [
+      { cities: [{ name: "Gowa", hex: [112.45, -7.45] }] },
+      "one of its towns stands on no hex",
+    ],
+    [
+      { cities: [{ name: "Gowa", hex: "2822" }] },
+      "one of its towns stands on no hex",
+    ],
+    [
+      { cities: [{ name: "Gowa", hex: 99999 }] },
+      "one of its towns stands on no hex",
+    ],
+    [{ cities: [5] }, "one of its towns is not a town"],
+    [{ cities: [{ hex: 2822 }] }, "one of its towns has no name"],
+    [{ cities: [] }, "it has no towns"],
+    [{ k: 9 }, "it is not a game"],
+    [{ hid: 5 }, "its hidden state is not a state"],
+    [{ hid: { grievance: "10" } }, "its hidden state is not a state"],
+    [{ builds: 5 }, "its buildings are not buildings"],
+    [{ boons: "Terraced fields" }, "its boons are not a list"],
+    [{ gold: "100" }, "its gold is not a number"],
+    [{ turn: "200" }, "its turn is not a number"],
+    [{ era: 5 }, "its era is not an era"],
+    [{ war: "yes" }, "its war is not a war"],
+    [{ ant: 5 }, "its southern station is not a station"],
+  ];
+  for (const [over, want] of cases) {
+    assert.strictEqual(
+      saveShapeProblem(game(over)),
+      want,
+      JSON.stringify(over) + " was not refused with the right reason",
+    );
+  }
+});
+t(
+  "a save that arrives without a start time starts its waiting clock at -99",
+  () => {
+    // Kutai joins the Republic by a federal handover in 1950, so 1945 is a waiting year
+    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Kutai'))");
+    run(
+      "G.__s = JSON.parse(JSON.stringify(saveStateFor(G))); delete G.__s.outT;" +
+        " Object.assign(G, G.__s); normalizeG()",
+    );
+    assert.strictEqual(
+      run("G.outT"),
+      -99,
+      "a save with no outT left it undefined",
+    );
+    run("G.pressure = 80; G.t = 1945");
+    assert.strictEqual(
+      run("waitingDue()"),
+      true,
+      "a save with no start time never had a petition due",
+    );
+    run("G.outT = 1944");
+    assert.strictEqual(
+      run("waitingDue()"),
+      false,
+      "a start time a year back still had a petition due",
+    );
+  },
+);
 // Fails when a documented (golden-border) option is disabled or unusable that is not on the
 // known list in tools/golden_gate_check.js, and when a listed one is fixed but not dropped. The
 // Pages deploy runs this walk, so a failing walk stops a deploy; .github/workflows/golden-path.yml
@@ -2511,6 +2624,42 @@ t("an expedition overseas makes a holding with no hex on the map", () => {
     "the holding abroad was not recorded without a hex",
   );
 });
+// --- a seat that moves, and the place it moves to -------------------------------
+t(
+  "a seat that moves to a place known by coordinates stands on the realm's own hex",
+  () => {
+    // Gowa's seat moves to Makassar in 1600 and Medang's to Kahuripan in 1019, and both of those
+    // places are recorded as latitude and longitude rather than a hex, so the turn that founds them
+    // falls back to the realm's own hex. That fallback is the same rule startGame uses for a
+    // capital given as coordinates.
+    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
+    run("G.t = 1599.9; G.pending = null; endTurn()");
+    assert(
+      run("G.cities.some((c) => c.name === 'Makassar')"),
+      "Makassar was never founded",
+    );
+    assert.strictEqual(
+      run("G.cities.find((c) => c.name === 'Makassar').hex"),
+      run("KINGDOMS[G.k].hex"),
+      "a place known by coordinates was not put on the realm's own hex",
+    );
+    assert(
+      Array.isArray(run("KINGDOMS[G.k].sites['Makassar']")),
+      "Makassar is no longer recorded as coordinates, so this test proves nothing",
+    );
+    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Medang'))");
+    run("G.t = 1018.9; G.pending = null; endTurn()");
+    assert(
+      run("G.cities.some((c) => c.name === 'Kahuripan')"),
+      "Kahuripan was never founded",
+    );
+    assert.strictEqual(
+      run("G.cities.find((c) => c.name === 'Kahuripan').hex"),
+      run("KINGDOMS[G.k].hex"),
+      "Kahuripan was not put on the realm's own hex",
+    );
+  },
+);
 // --- the sea's vehicles, and a voyage with no wind to measure -----------------------
 t("the sea's vehicles change with the century", () => {
   assert.deepStrictEqual(JSON.parse(run("JSON.stringify(seaMix(1800))")), [
