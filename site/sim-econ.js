@@ -108,7 +108,7 @@ function yields() {
   y[2] += G.builds.market * 2;
   for (const bo of G.boons) {
     if (bo === "Terraced fields") y[0] += 2;
-    else if (bo === "Irrigated rice fields" || bo === "Irrigated rice fields") {
+    else if (bo === "Irrigated rice fields" || bo === "Irrigated paddy") {
       y[0] += 1;
       y[1] += 1;
     } else if (bo === "Harbor dues") y[2] += 2;
@@ -129,7 +129,8 @@ function capOf(c) {
     cap = Math.min(cap, fertilityCap(c));
   for (const bo of G.boons) {
     if (bo === "Terraced fields") cap += 4;
-    else if (bo === "Irrigated rice fields") cap += 6;
+    else if (bo === "Irrigated rice fields" || bo === "Irrigated paddy")
+      cap += 6;
   }
   return cap;
 }

@@ -965,6 +965,9 @@ const REALM_CARDS = [
     y: 1072,
     w: 60,
     kind: "economy",
+    // The boon this card can grant. A realm that already carries it is not offered the card,
+    // which is the same gate the terracing and harbor dues cards use.
+    boon: "Irrigated rice fields",
     text:
       "The word subak is first named in the Pandak Bandung " +
       "inscription of 1072: the farmers' own association that " +
@@ -975,7 +978,13 @@ const REALM_CARDS = [
         run: () => {
           G.prod -= 4;
           G.food += 8;
-          return "The associations share the water: -4 production, +8 food.";
+          if (!G.boons.includes("Irrigated rice fields"))
+            G.boons.push("Irrigated rice fields");
+          return (
+            "The associations share the water: -4 production, +8 food, and the " +
+            "fields stay watered (+1 food and +1 money a turn, and room for six " +
+            "more levels of people in every town)."
+          );
         },
         gate: { prod: 4 },
       },
