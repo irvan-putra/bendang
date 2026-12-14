@@ -445,6 +445,10 @@ function fileLoads(g, goodText) {
     input.dispatchEvent(new g.win.Event("change"));
   };
   give(goodText);
+  // a save of the right shape whose town stands on a list instead of a hex: refused, not loaded
+  const wrong = JSON.parse(goodText);
+  wrong.cities[0].hex = [1, 2];
+  give(JSON.stringify(wrong));
   give("{}");
   give("not json");
   give(JSON.stringify({ on: true, sv: -1 }));
