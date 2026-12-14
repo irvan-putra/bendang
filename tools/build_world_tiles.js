@@ -11,10 +11,9 @@ const fs = require("fs"),
 const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
 const ctx = vm.createContext({});
 vm.runInContext(
-  // data-map.js first: WLON moved there from horizon-world.js in the data reorg
-  S("data-map.js") +
-    S("horizon-world.js") +
-    "\nthis.WLON=WLON;this.WORLD=WORLD;",
+  // data-map.js first: WLON moved there in the data reorg, and horizon-world.js itself is gone
+  // (git history keeps it): the page's own copy in page-data.js is the one that is read here now
+  S("data-map.js") + S("page-data.js") + "\nthis.WLON=WLON;this.WORLD=WORLD;",
   ctx,
 );
 const { WLON, WORLD } = ctx;
