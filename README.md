@@ -35,7 +35,8 @@ and sha256 of each one, and the check prints them before it starts: node, python
 yamllint, actionlint, shellcheck, gitleaks, lychee. Prettier, eslint and the other JavaScript
 checkers come from `package.json` through `npm ci`; pytest, coverage and the libraries the tests
 import come from `requirements-dev.txt` into `.tools/venv`. A fresh clone needs `mise run setup`
-once. Same binary on both sides is the point: a hand-installed tool one version off is what turned
+once. Without mise, `node tools/bootstrap.js` builds that same venv, which is all the Python side
+of setup does; after it, `npm run pytest` runs the tests here rather than only in CI. Same binary on both sides is the point: a hand-installed tool one version off is what turned
 a green laptop run into seven red pushes on 13 December 2026.
 
 The commands in the table are the npm scripts each task calls, so one step runs with the pinned
