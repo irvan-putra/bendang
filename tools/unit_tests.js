@@ -204,6 +204,32 @@ t(
     assert.strictEqual(run("G.loss.lost[0].cause"), "press");
   },
 );
+t(
+  "a unit with no vehicles rides horses, and a save with no picks reads its notes",
+  () => {
+    assert.deepStrictEqual(
+      JSON.parse(run("JSON.stringify(legVehs({ path: [1, 2, 3] }))")),
+      ["horse", "horse"],
+    );
+    assert.deepStrictEqual(
+      JSON.parse(
+        run("JSON.stringify(legVehs({ vehs: ['train'], path: [1, 2] }))"),
+      ),
+      ["train"],
+    );
+    run("startGame(0)");
+    run("delete G.picks");
+    assert.strictEqual(
+      run("noteVariant('a note nobody picked anything for')"),
+      "a note nobody picked anything for",
+    );
+    assert.strictEqual(
+      run("noteSkip('a note nobody picked anything for')"),
+      false,
+    );
+    run("G.picks = {}");
+  },
+);
 t("fog: the first town is known at the start of every playable realm", () => {
   for (const r of PLAY) {
     run("startGame(" + idxOf(r) + "); fogEnsure()");
