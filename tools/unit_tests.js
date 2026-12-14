@@ -176,6 +176,34 @@ t(
     assert(run("G.cities.length") >= 1);
   },
 );
+t(
+  "settlement loss: the capital is never taken, and a stranger is a no-op",
+  () => {
+    run(
+      "startGame(" +
+        idxOf("Srivijaya") +
+        "); G.era = 'colonial'; G.t = 1700; G.pressure = 90; G.unrest = 90",
+    );
+    run(
+      "while (G.cities.length < 3) G.cities.push(Object.assign({}, " +
+        "G.cities[0], {name: 'T' + G.cities.length, hex: null, pop: 3}))",
+    );
+    const towns = run("G.cities.length"),
+      capital = run("G.cities[0].name");
+    run("lossTake('press', G.cities[0])");
+    assert.strictEqual(run("G.cities.length"), towns, "the capital was taken");
+    assert.strictEqual(run("G.cities[0].name"), capital);
+    // A town the realm does not hold is not a town to lose.
+    run("lossTake('press', {name: 'nowhere', pop: 1})");
+    assert.strictEqual(run("G.cities.length"), towns);
+    // A town the realm does hold goes, and the loss is recorded with its cause.
+    run("lossState(); G.loss.lost = []");
+    run("lossTake('press', G.cities[1])");
+    assert.strictEqual(run("G.cities.length"), towns - 1);
+    assert.strictEqual(run("G.loss.lost.length"), 1);
+    assert.strictEqual(run("G.loss.lost[0].cause"), "press");
+  },
+);
 t("fog: the first town is known at the start of every playable realm", () => {
   for (const r of PLAY) {
     run("startGame(" + idxOf(r) + "); fogEnsure()");
