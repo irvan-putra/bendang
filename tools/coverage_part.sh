@@ -21,6 +21,10 @@ case "$part" in
     node tools/page_smoke_check.js --fixtures
     # And asked what it would check, which is how a person finds a page by name.
     node tools/page_smoke_check.js --list > /dev/null
+    # And once with a fixture the checker should not pass, so the harness's own complaint runs.
+    node tools/page_smoke_check.js --fixtures-self-check
+    # And asked for a page it does not have, which is how a mistyped page name is answered.
+    node tools/page_smoke_check.js no-such-page.html > /dev/null || true
     # Whole games through the same interface, in their own process so the heap stays small.
     node tools/playthrough_check.js
     # The harness's own checks, with inputs that break them.
