@@ -19,6 +19,7 @@ const cardAudit = require("./card_audit.js");
 const worldTiles = require("./world_tiles_check.js");
 const worldMove = require("./world_move_check.js");
 const coreSim = require("./core_sim.js");
+const worldRules = require("./world_rules_check.js");
 const sweep = require("./sweep.js");
 const checkTypes = require("./check_types.js");
 const { makeHarness } = require("./test_harness.js");
@@ -1284,6 +1285,103 @@ function moveFake() {
   };
 }
 
+// The world rules check compares the game's lazy copy of the lookups against the eager one, and
+// every comparison is a return that only runs when the two disagree. Each is handed a copy that
+// answers wrongly, so the check's failure arms are ones somebody has seen work.
+async function worldRulesTests() {
+  const byName = (opts, name) =>
+    worldRules.check(opts).find((x) => x.name === name);
+  await t(
+    "world rules check: a lazy copy that answers differently fails",
+    () => {
+      const name = "the lazy copy answers as the checked one does";
+      const judged = (patchLazy) => {
+        const one = byName({ patchLazy }, name);
+        return one && !one.ok;
+      };
+      const realOf = (L, k) => L[k].bind(L);
+      const arms = {
+        "the Indonesia count": (L) => ((L.n0 = -1), L),
+        "an answer that changes between two calls": (L) => {
+          let n = 0;
+          L.get = () => ++n;
+          return L;
+        },
+        "the Indonesia hex list": (L) => ((L.hexList = () => []), L),
+        "a region answer that is missing": (L) => {
+          const real = realOf(L, "regionOf");
+          L.regionOf = (i) => (i >= 4505 ? real(i) : null);
+          return L;
+        },
+        "a region answer for a world tile": (L) => {
+          const real = realOf(L, "regionOf");
+          L.regionOf = (i) => (i >= 4505 ? real(0) : real(i));
+          return L;
+        },
+        "the region list": (L) => ((L.reg = () => ({})), L),
+        "the region id": (L) => ((L.rid = () => -1), L),
+        "the neighbours": (L) => ((L.neighbours = () => []), L),
+        "a yield inside Indonesia": (L) => ((L.yieldOf = () => 3), L),
+        "the world hex list": (L) => {
+          const real = realOf(L, "hexList");
+          L.hexList = (n) => (n === 2 ? [] : real(n));
+          return L;
+        },
+      };
+      const missed = Object.entries(arms)
+        .filter(([, patch]) => !judged(patch))
+        .map(([k]) => k);
+      assert.deepStrictEqual(
+        missed,
+        [],
+        "these answers were never judged: " + missed.join(", "),
+      );
+    },
+  );
+  await t("world rules check: the helper answers are judged too", () => {
+    const helpers =
+      "the size, position and neighbour helpers answer for both kinds of tile";
+    const symmetry = "neighbours are symmetric over all tiles";
+    assert.strictEqual(
+      byName({ patchRules: (R) => ((R.isIndonesia = () => true), R) }, helpers)
+        .ok,
+      false,
+      "a copy that calls every tile Indonesia passed",
+    );
+    assert.strictEqual(
+      byName({ patchRules: (R) => ((R.level = () => 3), R) }, helpers).ok,
+      false,
+      "a copy that puts every tile at the wrong level passed",
+    );
+    assert.strictEqual(
+      byName(
+        {
+          patchRules: (R) => {
+            const real = R.neighbours.bind(R);
+            R.neighbours = (i) => (i === 0 ? real(1) : real(i));
+            return R;
+          },
+        },
+        symmetry,
+      ).ok,
+      false,
+      "neighbours that are not symmetric passed",
+    );
+  });
+  await t("world rules check: the command line says FAIL and exits 1", () => {
+    const log = console.log;
+    let code = 0;
+    // eslint-disable-next-line no-empty-function -- this test silences the checker's own printing
+    console.log = () => {};
+    try {
+      code = worldRules.cli({ patchLazy: (L) => ((L.n0 = -1), L) });
+    } finally {
+      console.log = log;
+    }
+    assert.strictEqual(code, 1, "a broken world passed the command line");
+  });
+}
+
 async function worldMoveTests() {
   await t(
     "world move check catches a step price that is not what planUnit charges",
@@ -1976,6 +2074,7 @@ async function checkTypesTests() {
     await cardAuditTests();
     await worldTilesTests();
     await worldMoveTests();
+    await worldRulesTests();
     await coreSimTests();
     await sweepTests();
     await checkTypesTests();
