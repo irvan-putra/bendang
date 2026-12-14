@@ -7,15 +7,22 @@
 // Run: node tools/page_harness_selftest.js
 const fs = require("fs"),
   os = require("os"),
-  path = require("path");
+  path = require("path"),
+  { spawnSync } = require("child_process");
 const H = require("./page_harness.js");
 
 let checks = 0;
 const failed = [];
+// A mode of its own, so the summary at the bottom can be run for real: the self test's own
+// failure path is the one thing this file cannot reach by checking itself.
+const PROVE = process.argv.includes("--prove-failure");
+
 function ok(name, cond) {
   checks++;
   if (!cond) failed.push(name);
 }
+
+if (PROVE) ok("this failure is deliberate", false);
 function messages(list) {
   return list.join(" | ");
 }
@@ -398,6 +405,22 @@ ok(
 );
 
 fs.rmSync(tmp, { recursive: true, force: true });
+
+// The failure summary and its exit code, run for real in a child process that is told to fail.
+// Without this the lines below only ever run when something has already gone wrong, so nobody
+// would know whether they work.
+if (!PROVE) {
+  const child = spawnSync(process.execPath, [__filename, "--prove-failure"], {
+    encoding: "utf8",
+  });
+  ok(
+    "a failing check is named and the run exits non-zero: " +
+      child.status +
+      " " +
+      String(child.stdout).trim(),
+    child.status === 1 && /1 of \d+ failed/.test(String(child.stdout)),
+  );
+}
 
 if (failed.length) {
   console.log(
