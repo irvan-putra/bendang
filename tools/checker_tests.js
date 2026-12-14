@@ -7,6 +7,7 @@ const assert = require("assert"),
   fs = require("fs"),
   os = require("os"),
   path = require("path"),
+  vm = require("vm"),
   { spawnSync } = require("child_process");
 const bootstrap = require("./bootstrap.js");
 const lintGlobals = require("./lint_globals.js");
@@ -19,6 +20,7 @@ const golden = require("./golden_gate_check.js");
 const cardAudit = require("./card_audit.js");
 const worldTiles = require("./world_tiles_check.js");
 const worldMove = require("./world_move_check.js");
+const coreSim = require("./core_sim.js");
 const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
@@ -1529,6 +1531,222 @@ async function worldMoveTests() {
   );
 }
 
+// ---------------------------------------------------------------- core_sim.js
+
+/**
+ * A rules core that answers core_sim's scripts, so each way a game can end is reachable on
+ * purpose: no open option at all, the three Antarctic cards, a soft cost, and the budget split.
+ */
+function simFake(sc) {
+  const state = {
+    t: sc.t === undefined ? 1600 : sc.t,
+    era: sc.era || "early",
+    pending: sc.first || null,
+    cities: [{ pop: 10 }],
+    gold: 100,
+    food: 100,
+    prod: 10,
+    tech: 10,
+    str: 10,
+    happy: 50,
+    bOpen: !!sc.budget,
+  };
+  const cards = (sc.cards || []).slice();
+  const seen = [];
+  const run = (src) => {
+    seen.push(src);
+    if (src.startsWith("KINGDOMS.findIndex"))
+      return sc.realmIndex === undefined ? 0 : sc.realmIndex;
+    if (src.startsWith("startGame(")) return undefined;
+    if (src === "G.sv = SAVE_FORMAT") return undefined;
+    if (src === "G") return state;
+    if (src.startsWith("gateReason(")) return sc.gate ? "needs 5 tech" : null;
+    if (src.startsWith("choose(")) {
+      state.pending = cards.shift() || null;
+      state.t += 1;
+      return true;
+    }
+    if (src.includes("expeditionState()")) return false;
+    if (src.startsWith("if (G.bOpen && budgetDoc())")) return undefined;
+    if (src === "skipAhead()") {
+      state.t += 100;
+      return undefined;
+    }
+    if (src.startsWith("JSON.stringify")) return "{}";
+    throw new Error("unexpected script: " + src.slice(0, 60));
+  };
+  return { run, seen, state, random: () => 0 };
+}
+
+const SIM_CARD = (cid, label) => ({ cid, opts: [[label, {}]] });
+
+async function coreSimTests() {
+  await t(
+    "core sim stops the game when no option is open and keeps the state it stuck at",
+    async () => {
+      const fake = simFake({ gate: true, first: SIM_CARD("c1", "Build") });
+      const out = coreSim.play("Srivijaya", 1, "first", 1700, false, fake);
+      assert.strictEqual(out.cards, 1);
+      assert.ok(out.stuck, "the state it stuck at is kept");
+      assert.strictEqual(out.stuck.t, 1600);
+      assert.deepStrictEqual(
+        out.gates,
+        {},
+        "a plain option is not one of the gated labs",
+      );
+    },
+  );
+
+  await t(
+    "core sim counts the three Antarctic cards and the offer it takes",
+    async () => {
+      const fake = simFake({
+        first: SIM_CARD("ant_offer1", "Sail south"),
+        cards: [
+          SIM_CARD("ant_rep1", "Read the report"),
+          SIM_CARD("ant_lost1", "They are gone"),
+        ],
+      });
+      const out = coreSim.play("Srivijaya", 1, "first", 1700, false, fake);
+      assert.deepStrictEqual(out.ant, {
+        offers: 1,
+        sailed: 1,
+        reports: 1,
+        lost: 1,
+        firstT: 1600,
+      });
+    },
+  );
+
+  await t(
+    "core sim counts a soft cost against the lab it belongs to",
+    async () => {
+      const fake = simFake({
+        first: SIM_CARD("c2", "Build walls (costs 5 more money)"),
+      });
+      const out = coreSim.play("Srivijaya", 1, "first", 1700, false, fake);
+      assert.deepStrictEqual(out.gates["Build walls"], {
+        offered: 1,
+        disabled: 0,
+        soft: 1,
+      });
+    },
+  );
+
+  await t(
+    "core sim sets the documented budget split, and traces the steps it took",
+    async () => {
+      const fake = simFake({ budget: true, t: 1500 });
+      const out = coreSim.play("Srivijaya", 1, "doc", 1700, true, fake);
+      assert.ok(
+        fake.seen.some((x) => x.startsWith("if (G.bOpen && budgetDoc())")),
+        "the documented split was set at the budget moment",
+      );
+      assert.deepStrictEqual(out.steps, ["a1600.000", "a1700.000"]);
+      assert.deepStrictEqual(Object.keys(out.snaps), ["1602"]);
+    },
+  );
+
+  await t("core sim saves the marks the environment asks for", async () => {
+    const had = process.env.MARKS;
+    process.env.MARKS = "1650";
+    try {
+      const fake = simFake({ t: 1640 });
+      const out = coreSim.play("Srivijaya", 1, "first", 1700, false, fake);
+      assert.deepStrictEqual(Object.keys(out.snaps), ["1650"]);
+    } finally {
+      if (had === undefined) delete process.env.MARKS;
+      else process.env.MARKS = had;
+    }
+  });
+
+  await t("core sim names a realm the game does not have", async () => {
+    const fake = simFake({ realmIndex: -1 });
+    const out = coreSim.play("Atlantis", 1, "first", 1700, false, fake);
+    assert.deepStrictEqual(out, { error: "no realm Atlantis" });
+  });
+
+  await t(
+    "core sim loads its scripts joined when it is not under coverage",
+    async () => {
+      const had = process.env.COVER;
+      delete process.env.COVER;
+      try {
+        const ctx = vm.createContext({});
+        coreSim.loadFiles(ctx, ["data-map.js", "data-hexes.js"]);
+        assert.strictEqual(vm.runInContext("typeof WLON", ctx), "object");
+        assert.strictEqual(vm.runInContext("typeof HEXES", ctx), "object");
+      } finally {
+        if (had !== undefined) process.env.COVER = had;
+      }
+    },
+  );
+
+  await t(
+    "core sim gives the headless page a clock that does not move",
+    async () => {
+      const ctx = coreSim.load(1);
+      assert.strictEqual(vm.runInContext("performance.now()", ctx), 0);
+    },
+  );
+
+  await t("core sim applies a what-if patch file to the core", async () => {
+    const dir = tmp("core-patch-");
+    const file = path.join(dir, "patch.js");
+    write(file, "var PATCH_SEEN = 42;\n");
+    const had = process.env.CORE_PATCH;
+    process.env.CORE_PATCH = file;
+    try {
+      const ctx = coreSim.load(1);
+      assert.strictEqual(ctx.PATCH_SEEN, 42);
+    } finally {
+      if (had === undefined) delete process.env.CORE_PATCH;
+      else process.env.CORE_PATCH = had;
+    }
+  });
+
+  await t(
+    "core sim prints one game's trace from the command line",
+    async () => {
+      const r = spawnSync(process.execPath, [
+        path.join(__dirname, "core_sim.js"),
+        "one",
+        "Srivijaya",
+        "7",
+        "first",
+        "1650",
+      ]);
+      assert.strictEqual(r.status, 0, String(r.stderr));
+      const out = JSON.parse(String(r.stdout));
+      assert.strictEqual(out.realm, "Srivijaya");
+      assert.ok(out.steps.length > 0, "the trace has steps in it");
+    },
+  );
+
+  await t("core sim runs only the realm it is told to", async () => {
+    const dir = tmp("core-run-");
+    const file = path.join(dir, "run.json");
+    const r = spawnSync(process.execPath, [
+      path.join(__dirname, "core_sim.js"),
+      "run",
+      "--games",
+      "1",
+      "--until",
+      "1650",
+      "--realm",
+      "Srivijaya",
+      "--policy",
+      "first",
+      "--out",
+      file,
+    ]);
+    assert.strictEqual(r.status, 0, String(r.stderr));
+    const out = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.strictEqual(out.length, 1);
+    assert.strictEqual(out[0].realm, "Srivijaya");
+  });
+}
+
 (async () => {
   try {
     await bootstrapTests();
@@ -1543,6 +1761,7 @@ async function worldMoveTests() {
     await cardAuditTests();
     await worldTilesTests();
     await worldMoveTests();
+    await coreSimTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }

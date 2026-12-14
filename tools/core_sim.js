@@ -84,9 +84,16 @@ const snapOf = (G) => ({
   cities: G.cities.length,
 });
 
-function play(realm, seed, policy, until, trace) {
-  const c = load(seed),
+// opts.run lets a test answer the scripts instead of a real realm, so every way a game can end
+// can be reached on purpose.
+function play(realm, seed, policy, until, trace, opts) {
+  let run = opts && opts.run,
+    random = opts && opts.random;
+  if (!run) {
+    const c = load(seed);
     run = (s) => vm.runInContext(s, c);
+    random = () => c.Math.random();
+  }
   const idx = run(
     "KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")",
   );
@@ -156,7 +163,7 @@ function play(realm, seed, policy, until, trace) {
       let i;
       if (policy === "first" || policy === "doc") i = open[0];
       else if (policy === "last") i = open[open.length - 1];
-      else i = open[Math.floor(c.Math.random() * open.length)];
+      else i = open[Math.floor(random() * open.length)];
       if (/^ant_offer/.test(G.pending.cid || "") && i === 0) {
         out.ant.sailed++;
         if (out.ant.firstT == null) out.ant.firstT = +G.t.toFixed(1);
