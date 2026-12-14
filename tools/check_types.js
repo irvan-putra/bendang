@@ -6,6 +6,20 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
+// Every file under a directory, as paths relative to it, in a stable order.
+function walk(dir, base) {
+  const root = base === undefined ? dir : base;
+  const out = [];
+  for (const name of fs
+    .readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, name.name);
+    if (name.isDirectory()) out.push(...walk(full, root));
+    else out.push(path.relative(root, full).split(path.sep).join("/"));
+  }
+  return out;
+}
+
 // check() takes the tree it reads and the tsc it runs, so the tests can hand it a small one with
 // a type error in it and see the failure path, which a clean tree never reaches.
 function check(opts) {
@@ -45,7 +59,9 @@ function check(opts) {
   for (const prog of programs)
     if (prog !== game && prog.files.includes("page.js"))
       prog.files = [...game.files];
-  for (const f of fs.readdirSync(site)) {
+  // Every script the site holds, at any depth, that no page names: a notes page's own script or a
+  // tool's core would otherwise be checked only if some page happened to load it.
+  for (const f of walk(site)) {
     if (f.endsWith(".js") && !f.startsWith("_") && !seen.has(f))
       programs.push({ name: f, files: [f] });
   }
@@ -65,6 +81,7 @@ function check(opts) {
       },
       files: [
         path.join(root, "types", "globals.d.ts"),
+        path.join(root, "types", "node-shims.d.ts"),
         ...prog.files.map((f) => path.join(site, f)),
       ],
     };

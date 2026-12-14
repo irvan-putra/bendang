@@ -1833,7 +1833,11 @@ async function sweepTests() {
  * A tree with one page, one script and a type error in it, so the check's failure path runs: the
  * real tree has no type error, which is the whole point of it, so nothing ever reached that path.
  */
-function typedTree(dir, script) {
+function typedTree(
+  dir,
+  script,
+  orphan = '/** @type {number} */\nconst m = 1;\n',
+) {
   write(path.join(dir, "site", "index.html"), '<script src="x.js"></script>\n');
   write(path.join(dir, "site", "x.js"), script);
   write(path.join(dir, "site", "page.js"), "");
@@ -1845,9 +1849,15 @@ function typedTree(dir, script) {
     '<script src="page.js"></script>\n',
   );
   write(path.join(dir, "site", "plain.html"), "<p>no scripts</p>\n");
+  // A script at depth that no page names: the walk is recursive, so this is a program of its own.
+  write(path.join(dir, "site", "notes", "deep", "orphan.js"), orphan);
   write(
     path.join(dir, "types", "globals.d.ts"),
     "declare const GAME: number;\n",
+  );
+  write(
+    path.join(dir, "types", "node-shims.d.ts"),
+    "declare const require: any;\n",
   );
   return {
     root: dir,
@@ -1861,7 +1871,11 @@ async function checkTypesTests() {
     "type check names the error and exits 1 when a program has one",
     async () => {
       const dir = tmp("types-bad-");
-      const tree = typedTree(dir, '/** @type {number} */\nconst n = "x";\n');
+      const tree = typedTree(
+        dir,
+        '/** @type {number} */\nconst n = "x";\n',
+        '/** @type {number} */\nconst m = "y";\n',
+      );
       const { programs, errors } = checkTypes.check(tree);
       const copy = programs.find((x) => x.name === "copy.html");
       const game = programs.find((x) => x.name === "index.html");
@@ -1875,9 +1889,18 @@ async function checkTypesTests() {
         undefined,
         "a page with no scripts is not a program",
       );
-      assert.strictEqual(programs.length, 2);
-      assert.strictEqual(errors.size, 1);
-      assert.ok([...errors][0].includes("x.js"), [...errors][0]);
+      assert.strictEqual(programs.length, 3);
+      const orphan = programs.find((x) => x.name === "notes/deep/orphan.js");
+      assert.ok(orphan, "a script at depth that no page names is a program");
+      assert.strictEqual(errors.size, 2);
+      assert.ok(
+        [...errors].some((e) => e.includes("x.js")),
+        [...errors].join(" | "),
+      );
+      assert.ok(
+        [...errors].some((e) => e.includes("orphan.js")),
+        [...errors].join(" | "),
+      );
       const said = [];
       const realLog = console.log;
       console.log = (x) => said.push(x);
@@ -1893,7 +1916,7 @@ async function checkTypesTests() {
         "the error is printed: " + said.join(" | "),
       );
       assert.ok(
-        said.some((x) => x === "2 programs, 1 type errors"),
+        said.some((x) => x === "3 programs, 2 type errors"),
         said.join(" | "),
       );
     },
@@ -1907,7 +1930,7 @@ async function checkTypesTests() {
       site: path.join(dir, "site"),
       tsc: path.join(__dirname, "..", "node_modules", ".bin", "tsc"),
     });
-    assert.strictEqual(programs.length, 2);
+    assert.strictEqual(programs.length, 3);
     assert.deepStrictEqual([...errors], []);
     const said = [];
     const realLog = console.log;
@@ -1919,7 +1942,7 @@ async function checkTypesTests() {
       console.log = realLog;
     }
     assert.strictEqual(code, 0);
-    assert.strictEqual(said[said.length - 1], "2 programs, 0 type errors");
+    assert.strictEqual(said[said.length - 1], "3 programs, 0 type errors");
   });
 }
 
