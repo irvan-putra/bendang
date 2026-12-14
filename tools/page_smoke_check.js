@@ -502,6 +502,113 @@ async function drivePermalink(win, page, errors) {
       for (const m of ferr) console.log("[FAIL] fake context: " + m);
     }
   }
+  // The copy-link drive has failure paths of its own, and no page in the site reaches them: every
+  // page that has the buttons has them correctly. A page made here, with the shared handler
+  // loaded, is what measures the branches that say so.
+  {
+    const link = (html) => {
+      const dom = new JSDOM(html, {
+        url: "https://vanipy.com/bendang/x.html",
+        runScripts: "outside-only",
+        pretendToBeVisual: true,
+      });
+      const win = dom.window,
+        errs = [];
+      stubs(win, "x.html", { n: 0 }, errs, { permalink: true });
+      vm.runInContext(
+        fs.readFileSync(path.join(SITE, "permalink.js"), "utf8"),
+        dom.getInternalVMContext(),
+      );
+      return { dom, win, errs };
+    };
+    const lerr = [];
+    const good = link(
+      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
+        '<section id="s1">Body</section>',
+    );
+    await drivePermalink(good.win, "x.html", good.errs);
+    for (const m of good.errs) lerr.push("a correct page: " + m);
+    good.dom.window.close();
+    const none = link("<h2>One</h2><section id='s1'>Body</section>");
+    await drivePermalink(none.win, "x.html", none.errs);
+    if (!none.errs.some((m) => /no copy-link button/.test(m)))
+      lerr.push("a page with no button did not say so");
+    none.dom.window.close();
+    const bare = link('<button class="permalink">Copy</button>');
+    await drivePermalink(bare.win, "x.html", bare.errs);
+    if (!bare.errs.some((m) => /has no section/.test(m)))
+      lerr.push("a button with no section did not say so");
+    bare.dom.window.close();
+    const missing = link(
+      '<button class="permalink" data-section="gone">Copy</button>',
+    );
+    await drivePermalink(missing.win, "x.html", missing.errs);
+    if (!missing.errs.some((m) => /points at no section/.test(m)))
+      lerr.push("a button pointing at nothing did not say so");
+    missing.dom.window.close();
+    if (lerr.length) {
+      bad++;
+      for (const m of lerr) console.log("[FAIL] copy-link drive: " + m);
+    }
+  }
+  // A page that has the buttons but never loaded the shared handler: the drive has to notice that
+  // nothing reached the clipboard rather than passing quietly.
+  {
+    const dom = new JSDOM(
+      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
+        '<section id="s1">Body</section>',
+      {
+        url: "https://vanipy.com/bendang/x.html",
+        runScripts: "outside-only",
+        pretendToBeVisual: true,
+      },
+    );
+    const win = dom.window,
+      errs = [];
+    stubs(win, "x.html", { n: 0 }, errs, { permalink: true });
+    await drivePermalink(win, "x.html", errs);
+    if (!errs.some((m) => /wrote nothing/.test(m))) {
+      bad++;
+      console.log(
+        "[FAIL] copy-link drive: a page with no handler did not report that the button wrote nothing",
+      );
+    }
+    dom.window.close();
+  }
+  // Two options no page in the site passes, and the branches behind them: a window too narrow to
+  // size a canvas from, and a page asked to print a result it never prints.
+  {
+    const narrowErrs = [];
+    await manual(
+      "realms.html",
+      path.join(SITE, "realms.html"),
+      { n: 0 },
+      narrowErrs,
+      {
+        narrow: 120,
+      },
+    );
+    for (const m of narrowErrs) {
+      bad++;
+      console.log("[FAIL] narrow window: " + m);
+    }
+    const waitErrs = [];
+    await manual(
+      "realms.html",
+      path.join(SITE, "realms.html"),
+      { n: 0 },
+      waitErrs,
+      {
+        waitFor: { selector: "#never-there", cap: 200 },
+      },
+    );
+    if (!waitErrs.some((m) => /never printed its result/.test(m))) {
+      bad++;
+      console.log(
+        "[FAIL] waitFor: a page that never printed its result was not reported",
+      );
+    }
+  }
   // The copy-link sweep runs over the whole site, once, before any page is driven.
   const stray = permalinkPages();
   for (const s of stray) console.log("[FAIL] " + s);
