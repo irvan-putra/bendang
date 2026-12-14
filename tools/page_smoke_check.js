@@ -454,9 +454,87 @@ async function drivePermalink(win, page, errors) {
     );
 }
 
+// One page, checked: the scripts run, and the answer is either ok with the count, or the message
+// the checker would print. The fixtures below drive this same function with pages that are broken
+// on purpose, so its failure answers are measured rather than assumed.
+async function checkPage(page, file, opts) {
+  const ink = { n: 0 },
+    errors = [];
+  const scripts = await manual(page, file, ink, errors, opts);
+  if (errors.length)
+    return {
+      ok: false,
+      message: errors.slice(0, 3).join(" | ").slice(0, 500),
+    };
+  return { ok: true, scripts, ink: ink.n };
+}
+
+// What the run says about one page: a failure line with its reason, or the ok line with what the
+// page did. The fixtures drive this too, so both answers are measured.
+function pageVerdict(page, outcome, mode) {
+  if (!outcome.ok)
+    return { bad: true, line: "[FAIL] " + page + ": " + outcome.message };
+  if (!outcome.ink && mode !== "text")
+    return {
+      bad: true,
+      line: "[FAIL] " + page + ": ran without an error but drew nothing",
+    };
+  return {
+    bad: false,
+    line:
+      "ok   " +
+      page +
+      " (" +
+      outcome.scripts +
+      " scripts, " +
+      (outcome.ink ? outcome.ink + " draw calls" : "text page, ran clean") +
+      ")",
+  };
+}
+
 (async () => {
   let bad = 0,
     drew = 0;
+  if (process.argv.includes("--fixtures")) {
+    // Pages broken on purpose, run through the same checkPage the real pages go through, so the
+    // two answers the checker has for a bad page are measured rather than assumed.
+    const FIX = [
+      {
+        file: "tools/fixtures/throws.html",
+        what: "a page whose script throws",
+        want: /fixture: this page throws on purpose/,
+      },
+      {
+        file: "tools/fixtures/silent.html",
+        what: "a page that draws nothing",
+        want: /drew nothing/,
+      },
+    ];
+    let wrong = 0;
+    for (const c of FIX) {
+      const file = path.join(__dirname, "..", c.file);
+      const outcome = await checkPage(c.file, file, {});
+      const verdict = pageVerdict(c.file, outcome, "draw");
+      if (!verdict.bad || !c.want.test(verdict.line)) {
+        wrong++;
+        console.log(
+          "[FAIL] fixtures: " +
+            c.what +
+            ' was reported as "' +
+            verdict.line +
+            '"',
+        );
+      }
+    }
+    console.log(
+      FIX.length -
+        wrong +
+        " of " +
+        FIX.length +
+        " broken pages were reported as broken",
+    );
+    process.exit(wrong ? 1 : 0);
+  }
   if (process.argv.includes("--self-test")) {
     // The reporter's own path: one deliberate failure, which must print and count, and then a
     // clean list, which must not. A checker whose failure path nobody runs is a checker nobody
@@ -669,11 +747,9 @@ async function drivePermalink(win, page, errors) {
     waitFor,
   } of run) {
     const file = path.join(SITE, page);
-    const ink = { n: 0 };
-    const errors = [];
-    let scripts = 0;
+    let outcome;
     try {
-      scripts = await manual(page, file, ink, errors, {
+      outcome = await checkPage(page, file, {
         phone,
         phoneTables,
         links,
@@ -683,32 +759,16 @@ async function drivePermalink(win, page, errors) {
         waitFor,
       });
     } catch (e) {
+      outcome = { ok: false, message: e.message };
+    }
+    const verdict = pageVerdict(page, outcome, mode);
+    if (verdict.bad) {
       bad++;
-      console.log("[FAIL] " + page + ": " + e.message);
+      console.log(verdict.line);
       continue;
     }
-    if (errors.length) {
-      bad++;
-      console.log(
-        "[FAIL] " + page + ": " + errors.slice(0, 3).join(" | ").slice(0, 500),
-      );
-      continue;
-    }
-    if (!ink.n && mode !== "text") {
-      bad++;
-      console.log("[FAIL] " + page + ": ran without an error but drew nothing");
-      continue;
-    }
-    console.log(
-      "ok   " +
-        page +
-        " (" +
-        scripts +
-        " scripts, " +
-        (ink.n ? ink.n + " draw calls" : "text page, ran clean") +
-        ")",
-    );
-    if (ink.n) drew++;
+    console.log(verdict.line);
+    if (outcome.ink) drew++;
   }
   console.log(
     run.length -
