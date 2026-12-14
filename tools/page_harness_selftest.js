@@ -404,6 +404,87 @@ ok(
   toggled === 2,
 );
 
+// --- the sound's error paths, which no working browser reaches -----------------
+// The page keeps its sound optional, so every one of these failures has to leave the player a
+// sentence instead of an exception. Each is driven in a page of its own, because the page keeps
+// the context it made and would not ask for another.
+{
+  // The read happens while the page is loading, so the refusal has to be in place before the
+  // page's own scripts run: this is what the harness's pre callback is for.
+  const f = H.boot("", null, null, undefined, (win) => {
+    Object.defineProperty(win.Storage.prototype, "getItem", {
+      configurable: true,
+      value() {
+        throw new Error("no storage");
+      },
+    });
+  });
+  const said = String(f.win.eval("G.note || ''"));
+  // The save loader reads the same storage and says its own sentence, so what is asked here is
+  // that the page survived a storage that refuses to answer, and said so.
+  ok(
+    "a storage that refuses to be read leaves the page running and says so: " +
+      said,
+    /no storage/.test(said) && f.win.eval("typeof feel") === "object",
+  );
+  H.drop(f);
+}
+{
+  const f = H.boot("");
+  const setItem = Object.getOwnPropertyDescriptor(
+    f.win.Storage.prototype,
+    "setItem",
+  );
+  Object.defineProperty(f.win.Storage.prototype, "setItem", {
+    configurable: true,
+    value() {
+      throw new Error("no room");
+    },
+  });
+  f.win.eval("feel.set(true)");
+  const saved = String(f.win.eval("G.note || ''"));
+  Object.defineProperty(f.win.Storage.prototype, "setItem", setItem);
+  ok(
+    "a sound setting that will not save is named for the player: " + saved,
+    /could not be saved: no room/.test(saved),
+  );
+  H.drop(f);
+}
+{
+  const f = H.boot("");
+  f.win.AudioContext = class {
+    constructor() {
+      throw new Error("no audio");
+    }
+  };
+  f.win.eval("G.note = ''; feel.set(true)");
+  const said = String(f.win.eval("G.note || ''"));
+  ok(
+    "a browser that will not give a sound context leaves the page running: " +
+      f.win.__notes.length +
+      " " +
+      said,
+    f.win.__notes.length === 0 && said === "",
+  );
+  H.drop(f);
+}
+{
+  const f = H.boot("");
+  Object.defineProperty(f.win.navigator, "vibrate", {
+    configurable: true,
+    value() {
+      throw new Error("no motor");
+    },
+  });
+  f.win.eval("G.note = ''; feel.set(true)");
+  const said = String(f.win.eval("G.note || ''"));
+  ok(
+    "a phone that will not buzz is named for the player: " + said,
+    /would not buzz: no motor/.test(said),
+  );
+  H.drop(f);
+}
+
 // --- the browser APIs the harness fakes, called the way a page calls them -----
 // No page in the site reaches these now, and a fake that has quietly lost a method would only
 // show up as a page that stopped drawing. Each one is called here and asked for an answer.
