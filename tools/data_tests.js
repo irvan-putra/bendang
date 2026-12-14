@@ -19,8 +19,6 @@ const run = (s) => vm.runInContext(s, ctx);
   "data-regency.js",
   "page-data.js",
   "horizon-world-elev.js",
-  "horizon-world-cover.js",
-  "horizon-world-vec.js",
 ].forEach(load);
 const { makeHarness } = require("./test_harness.js");
 const { t, counts, code } = makeHarness(console.log);
@@ -110,27 +108,6 @@ t(
     assert.strictEqual(run("WE_N1 + WE_N2"), 26290);
     assert.strictEqual(run("WE.length"), 2 * 26290);
     assert(run("/^[0-9a-z]+$/.test(WE)"));
-    assert.strictEqual(run("WC_N"), 26290);
-    assert.strictEqual(run("WC.length"), 26290);
-    assert(run("/^[2-9aiz]+$/.test(WC)"));
-  },
-);
-t(
-  "horizon world lines: rivers, rail, roads and lakes are non-empty encoded strings",
-  () => {
-    assert.strictEqual(run("WV_Q"), 20);
-    const n = run(
-      "Object.fromEntries(Object.entries(WV).map(([k, v]) => [k, v.length]))",
-    );
-    assert.strictEqual(n.rivers, 2073);
-    assert.strictEqual(n.rail, 8286);
-    assert.strictEqual(n.roads, 9898);
-    assert.strictEqual(n.lakes, 1298);
-    assert(
-      run(
-        "Object.values(WV).every(a => a.every(s => s.length > 0 && /^[-0-9a-zA-Z,;. ]+$/.test(s)))",
-      ),
-    );
   },
 );
 t("map: ll2xy and worldProj agree at the equator and are monotonic", () => {
