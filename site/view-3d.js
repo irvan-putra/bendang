@@ -632,6 +632,13 @@
       // world-edge radius on the disc: the antipode ring at the current unroll
       const dE = Math.PI * 0.98,
         rOut = r * (Math.sin(dE) * (1 - eA) + (dE / (Math.PI / 2)) * eA) * Z;
+      // Nothing in this block belongs outside the disc the view is drawing: its rim while the
+      // projection is a globe, the world edge once it has unrolled. Without the clip a polygon
+      // that runs past the edge paints the window.
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx0, cy0, Math.max(r, rOut), 0, 7);
+      ctx.clip();
       for (const wp of /** @type {any[]} */ (
         e > 0 ? WORLD.concat(WORLD2) : WORLD
       )) {
@@ -644,6 +651,13 @@
           GS.push(sph(ll[0], ll[1]));
         }
         if (e > 0) {
+          // While the projection is still a globe, a point on the far side is genuinely behind
+          // the sphere and must not be drawn: it paints the far hemisphere over the near one.
+          // Once the projection is the disc it is not behind anything, it maps outside the near
+          // side, and drawing it is right. eA is the unroll's own weight: 0 is the orthographic
+          // globe, 1 is the equidistant disc, and the projection blends the two with it. The cut
+          // holds while the globe is the larger half of that blend.
+          if (eA < 0.5 && GS.every((g) => g[2] <= 0)) continue;
           // morphing: the disc stage and the dive. Sparse polygon edges are densified on
           // the sphere first: a long edge that crosses the antipode would otherwise cut a
           // straight chord across the disc and fill the ocean with land (Irvan, 6 Dec
@@ -706,8 +720,20 @@
           }
           const anti =
             datA > 0 !== mapA > 0 && Math.abs(mapA) > rOut * rOut * 0.25;
+          // The ring fill is even-odd against the world-edge circle, so it only says what it means
+          // when the ring is a real part of the polygon. While the projection is still a globe
+          // the ring is the antipode's, a few pixels across against polygons drawn at map scale,
+          // and a ring fill there paints a small disc on the anchor instead of a ring.
+          let far = 0;
+          for (const ll of wp._dens) {
+            const gm = sph(ll[0], ll[1]),
+              dp = ae(ll[0], ll[1], gm[3], gm[4]);
+            const rr = Math.hypot(dp[0] - cx0, dp[1] - cy0);
+            if (rr > far) far = rr;
+          }
+          const ringOk = rOut > 0.25 * Math.max(1, far);
           if (eF > 0) ctx.globalAlpha = 1 - eF;
-          if (!anti) {
+          if (!anti || !ringOk) {
             ctx.fill(dPath);
             ctx.stroke(dPath);
           } else {
@@ -792,6 +818,7 @@
       }
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
     }
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
     const sz = Math.max(1.4, ((R * 2) / WLON[0]) * D2R * r * 1.05) * Z;
