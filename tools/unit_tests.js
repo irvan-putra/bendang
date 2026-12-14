@@ -2588,6 +2588,43 @@ t("the Papua cards remember a claim that was pressed", () => {
     "a save with no picks was read as a pressed claim in the note",
   );
 });
+// --- a resistance card, paid for or not -------------------------------------------
+t(
+  "a resistance card asks a realm in debt for support it cannot pay for",
+  () => {
+    run(
+      "startGame(0); G.era = 'colonial'; G.war = null; G.t = 1810;" +
+        " G.gold = -5; G.seenCards = []",
+    );
+    const said = run(
+      "(() => { const card = resistCard();" +
+        " const o = card.choice.opts[0]; return o[1](); })()",
+    );
+    assert(/^Documented: in 1821/.test(said), said.slice(0, 40));
+    assert(
+      !/You send supplies and shelter/.test(said),
+      "a realm in debt was told it sent supplies",
+    );
+    assert.strictEqual(
+      // Money never goes below zero, so a realm already in debt stays where it was.
+      run("G.gold"),
+      0,
+      "a realm in debt was charged for supplies",
+    );
+  },
+);
+t("a resistance card the realm can pay for sends supplies and says so", () => {
+  run(
+    "startGame(0); G.era = 'colonial'; G.war = null; G.t = 1810;" +
+      " G.gold = 20; G.seenCards = []",
+  );
+  const said = run(
+    "(() => { const card = resistCard();" +
+      " const o = card.choice.opts[0]; return o[1](); })()",
+  );
+  assert(/You send supplies and shelter/.test(said), said.slice(-90));
+  assert(run("G.gold < 20"), "the supplies cost nothing");
+});
 // --- an old save, and the two ways a war ends -------------------------------------
 t(
   "an old save with almost nothing in it is filled in with the defaults",
