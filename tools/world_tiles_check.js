@@ -2,7 +2,9 @@
 // Checks the world tiles (site/world-tiles.js + site/data-world-tiles.js): counts, neighbour
 // rules and
 // an independent geometric adjacency check. Prints a table; exit code 1 if any check fails.
-//   node tools/world_tiles_check.js [--json]
+//   node tools/world_tiles_check.js
+// check() takes the world it is given, so the tests can hand it a small broken one and see each
+// check fail on the defect it names.
 const vm = require("vm");
 const { loadFiles } = require("./core_sim.js");
 function load() {
@@ -231,13 +233,15 @@ function check(W) {
   }
   return { res, W, deg, size };
 }
-module.exports = { load, check };
-if (require.main === module) {
-  const { res, W, deg } = check();
+function cli(opts) {
+  const { res, W, deg } = check(opts && opts.world);
   for (const r of res)
     console.log((r.ok ? "ok   " : "FAIL ") + r.name + ": " + r.detail);
   console.log(
     "built in " + W.buildMs + " ms; neighbours per tile " + JSON.stringify(deg),
   );
-  process.exit(res.some((r) => !r.ok) ? 1 : 0);
+  return res.some((r) => !r.ok) ? 1 : 0;
 }
+
+module.exports = { load, check, cli };
+if (require.main === module) process.exit(cli());
