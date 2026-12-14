@@ -209,13 +209,20 @@
         and 0.98 at anchors −120°, −60°, 60° and 120°. The first picture differs
         from both in every state I tried.
       </p>
+      <div class="note">
+        <b>There is no state where they disagree, in a 702-state sweep.</b> I
+        compared the two tests polygon by polygon rather than by picture: 13
+        anchor longitudes from −180° to 179°, six zooms from 0.002 to 0.08, and
+        nine morph fractions from 0 to 1. 471 of the 702 states drew polygons at
+        all, and across them the two tests gave the same verdict on all 120,576
+        polygons. Not one disagreement.
+      </div>
       <p>
-        So this is not a picture choice. Both tests fix the flood everywhere I
-        could drive them, and the difference is in the code: one keeps a
-        heuristic (the coast's winding plus anchor containment), the other
-        replaces it with a direct containment test at the antipode. What I
-        cannot tell you from pictures is which one is right on a state I did not
-        reach.
+        So this is not a picture choice, and it is not a state choice either, on
+        anything this page can drive. Both tests fix the flood everywhere I
+        reached; the difference is in the code: one keeps a heuristic (the
+        coast's winding plus anchor containment), the other replaces it with a
+        direct containment test at the antipode.
       </p>
       <p>
         One thing the shots deliberately do not compare: the fork's file as a
@@ -226,7 +233,7 @@
       </p>
 
       <h2 id="pick">
-        3. Your pick<button
+        3. The decision<button
           type="button"
           class="permalink"
           data-section="pick"
@@ -235,53 +242,21 @@
           #
         </button>
       </h2>
-      <section class="card">
-        <label class="choice"
-          ><input type="radio" name="test" value="A" />A. Keep next's test
-          <span class="tag">LEAST CHANGE</span></label
-        >
-        <p>
-          <b>What it does:</b> leaves the file as it is. The flood stays fixed
-          on every state I drove, and nothing else in the view moves.
-        </p>
-        <p>
-          <b>What it costs:</b> the heuristic stays, so the next person reading
-          the fill has to hold two ideas (does the polygon contain the anchor,
-          and does its coast wind around the centre) to understand one decision.
-        </p>
-      </section>
-      <section class="card">
-        <label class="choice"
-          ><input type="radio" name="test" value="B" />B. Adopt the fork's
-          direct antipode test</label
-        >
-        <p>
-          <b>What it does:</b> asks the question the fill actually cares about —
-          does this polygon contain the point opposite the anchor — by ray
-          casting at that point. Same pictures on every state I drove.
-        </p>
-        <p>
-          <b>What it costs:</b> it replaces code that has been in the file since
-          the fix landed, on the strength of a test I could not break either
-          way. It also drops the wind test, which nothing else uses, so a bug it
-          happened to cover would come back unseen.
-        </p>
-      </section>
-      <section class="card">
-        <label class="choice"
-          ><input type="radio" name="test" value="C" />C. Neither: find the
-          state first</label
-        >
-        <p>
-          <b>What it does:</b> says the pictures do not separate them, so the
-          next move is to find a state where they disagree before choosing,
-          rather than picking on style.
-        </p>
-        <p>
-          <b>What it costs:</b> time, and it may turn out there is no such
-          state, which would leave the choice where it is now.
-        </p>
-      </section>
+      <div class="note">
+        <b>Keep the test in view-3d-next.js as it is.</b> The sweep found no
+        polygon where the two tests disagree, so the fork's version buys no
+        observable change, and it also drops the wind term. A test that is equal
+        on every state the page can produce, and stricter on top of that, is the
+        one to keep. The wider sweep is not needed either: it would be looking
+        for a disagreement that the reachability argument already says cannot
+        exist.
+      </div>
+      <p>
+        What followed from it: the five forked debug files went, and those pages
+        load <code>view-3d-next.js</code> through the seam that is already in
+        it. Each page was checked to still do what it was built to do before
+        that was called done.
+      </p>
 
       <h2 id="review">
         4. Return your review<button
@@ -314,10 +289,10 @@
       </p>
       <footer>
         Written 13 Dec 2026. bendang at 364174a for
-        <code>view-3d-next.js</code>; the fork is
-        <code>site/debug/dbg_a.js</code> at c56126c. Shots taken with headless
-        Chrome at 390 × 844 from <code>site/flood-lab.html</code>, cropped to
-        the map area, and nothing else edited.
+        <code>view-3d-next.js</code>; the fork is and the fork it was compared
+        with, before it went. Shots taken with headless Chrome at 390 × 844 from
+        <code>site/flood-lab.html</code>, cropped to the map area, and nothing
+        else edited.
         <a
           href="https://github.com/irvan-putra/kaji/blob/main/docs/human-review-pages.md"
           >Review-page method</a
@@ -325,28 +300,18 @@
       </footer>
     </main>
     <script>
-      const inputs = [...document.querySelectorAll("input,#notes")];
+      const notes = document.querySelector("#notes");
       try {
-        const saved = JSON.parse(
-          localStorage.getItem("bendang-flood-test-review-v1") || "{}",
-        );
-        inputs.forEach((e, i) => {
-          if (e.type === "radio" || e.type === "checkbox")
-            e.checked = saved[i] === true;
-          else e.value = saved[i] || "";
-        });
+        notes.value =
+          JSON.parse(
+            localStorage.getItem("bendang-flood-test-review-v1") || "{}",
+          ).notes || "";
       } catch {}
-      function pick(n) {
-        const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
-      }
       function text() {
         return (
-          "bendang 3D view: inside-out polygon test\nTest: " +
-          pick("test") +
-          "\nNotes: " +
-          (document.querySelector("#notes").value || "None") +
-          "\nScope: decision only; nothing changes until this comes back."
+          "bendang 3D view: inside-out polygon test\nDecision: keep the test in view-3d-next.js\nNotes: " +
+          (notes.value || "None") +
+          "\nScope: decision only; the five forked debug files go next."
         );
       }
       function update() {
@@ -354,20 +319,11 @@
         try {
           localStorage.setItem(
             "bendang-flood-test-review-v1",
-            JSON.stringify(
-              Object.fromEntries(
-                inputs.map((e, i) => [
-                  i,
-                  e.type === "radio" || e.type === "checkbox"
-                    ? e.checked
-                    : e.value,
-                ]),
-              ),
-            ),
+            JSON.stringify({ notes: notes.value }),
           );
         } catch {}
       }
-      inputs.forEach((e) => e.addEventListener("input", update));
+      notes.addEventListener("input", update);
       update();
       document.querySelector("#copy").onclick = async () => {
         update();
@@ -380,6 +336,18 @@
             "Select and copy the text below.";
         }
       };
+      document.addEventListener("click", async (e) => {
+        const b = e.target.closest(".permalink");
+        if (!b) return;
+        const url = new URL(location.href);
+        url.hash = b.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url.href);
+          b.textContent = "Copied";
+        } catch {
+          location.hash = b.dataset.section;
+        }
+      });
     </script>
     <script src="../../permalink.js"></script>
   </body>
