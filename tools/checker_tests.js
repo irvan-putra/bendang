@@ -17,6 +17,7 @@ const drift = require("./build_drift_check.js");
 const budget = require("./budget_check.js");
 const golden = require("./golden_gate_check.js");
 const cardAudit = require("./card_audit.js");
+const worldTiles = require("./world_tiles_check.js");
 const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
@@ -1232,6 +1233,167 @@ async function cardAuditTests() {
   );
 }
 
+// ---------------------------------------------------------------- world_tiles_check.js
+
+/**
+ * A small world with one of every defect the tile check looks for: a repeated link, a self link,
+ * a one-way link, a tile with too many neighbours of its own size, a neighbour too far away and
+ * one on top of it, outlines that touch without a link, a tile with two corners, and a linked
+ * neighbour drawn over it. Twelve tiles, so the sampled checks visit the tiles that carry them.
+ */
+function brokenWorld() {
+  const square = (x, y, s) => [
+    [x, y],
+    [x + s, y],
+    [x + s, y + s],
+    [x, y + s],
+  ];
+  const two = [
+    [0, 0],
+    [1, 1],
+  ];
+  const lat = [0, 0.1, 0.05, 0.3, 0.4, 0.5, 0.6, 0.7, 0.7, 0.8, 0.9, 1.0];
+  const rad = [7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 14.4, 28.8];
+  const shapes = {};
+  shapes[0] = two;
+  shapes[9] = two;
+  shapes[11] = two;
+  const shape = (i) => shapes[i] || square(0, 0, 1);
+  return {
+    n: 12,
+    n0: 1,
+    n1: 1,
+    n2: 10,
+    lvl: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0],
+    lat,
+    lon: lat.map(() => 0),
+    rad,
+    nbr: [
+      [1, 1],
+      [0, 1],
+      [3],
+      [],
+      [0, 1, 2, 3, 5, 6, 7, 8, 9],
+      [],
+      [],
+      [8, 9],
+      [7],
+      [],
+      [],
+      [],
+    ],
+    shape,
+    offs: shape,
+    polyDist: () => 1,
+    seam: { pairs01: 3, touch: 1, sliver: 1, wider: 1 },
+    buildMs: 1,
+  };
+}
+
+async function worldTilesTests() {
+  const { res } = worldTiles.check(brokenWorld());
+  const failed = res.filter((r) => !r.ok).map((r) => r.name);
+  const detail = (name) => {
+    const r = res.find((x) => x.name.startsWith(name));
+    assert.ok(r, "no check named " + name);
+    return r.detail;
+  };
+
+  await t(
+    "tile check names the count it expected and the counts it got",
+    async () => {
+      assert.strictEqual(detail("tile counts").trim(), "1 / 1 / 10 (12)");
+      assert.ok(failed.some((n) => n.startsWith("tile counts")));
+    },
+  );
+
+  await t(
+    "tile check reports a repeated link, a self link and a one-way link",
+    async () => {
+      const said = detail("neighbour lists are symmetric");
+      assert.ok(said.includes("1 self"), said);
+      assert.ok(said.includes("1 repeated"), said);
+      assert.ok(
+        Number(said.split(" ")[0]) > 0,
+        "the one-way count is reported: " + said,
+      );
+    },
+  );
+
+  await t("tile check reports a tile with too many neighbours", async () => {
+    assert.strictEqual(detail("no tile has more than 8"), "1 tiles");
+  });
+
+  await t(
+    "tile check reports a neighbour too far away and one on top of it",
+    async () => {
+      const said = detail("same-size neighbours are 0.8 to 1.4");
+      const [bad, of] = said.split(" ");
+      assert.ok(Number(bad) >= 2, said);
+      assert.ok(of.startsWith("of"), said);
+    },
+  );
+
+  await t(
+    "tile check reports an outline that touches without a link",
+    async () => {
+      const said = detail("every same-size pair whose outlines touch");
+      assert.ok(Number(said.split(" ")[0]) > 0, said);
+      assert.ok(said.includes("touching but not linked"), said);
+    },
+  );
+
+  await t(
+    "tile check reports two linked tiles drawn over each other",
+    async () => {
+      const said = detail("drawn tile shapes never overlap");
+      assert.ok(said.startsWith("1 overlapping"), said);
+    },
+  );
+
+  await t(
+    "tile check fails on the broken world and passes on the real one",
+    async () => {
+      assert.strictEqual(res.length, 9);
+      assert.deepStrictEqual(failed.sort(), [
+        "different-size neighbours exist where sizes meet",
+        "drawn tile shapes never overlap a linked neighbour (every 7th tile)",
+        "every same-size pair whose outlines touch is linked (every 11th tile, 2.5 km tolerance)",
+        "neighbour lists are symmetric, no self links, no repeats",
+        "no tile has more than 8 neighbours of its own size (6 on the lattice, a drifted row can add one or two)",
+        "same-size neighbours are 0.8 to 1.4 tile-widths apart",
+        "tile counts 4,505 / 5,078 / 21,212 (30,795 in all)",
+      ]);
+      const real = worldTiles.check();
+      assert.deepStrictEqual(
+        real.res.filter((r) => !r.ok).map((r) => r.detail),
+        [],
+        "the world in the repo passes every check",
+      );
+    },
+  );
+
+  await t("tile check exits 1 and prints FAIL when a check fails", async () => {
+    const said = [];
+    const realLog = console.log;
+    console.log = (s) => said.push(s);
+    let code = 0;
+    try {
+      code = worldTiles.cli({ world: brokenWorld() });
+    } finally {
+      console.log = realLog;
+    }
+    assert.strictEqual(code, 1);
+    const fails = said.filter((s) => s.startsWith("FAIL "));
+    assert.strictEqual(fails.length, 7);
+    assert.ok(
+      fails.some((s) => s.includes("tile counts")),
+      "the failing checks are printed by name",
+    );
+    assert.ok(said[said.length - 1].startsWith("built in 1 ms"), said.at(-1));
+  });
+}
+
 (async () => {
   try {
     await bootstrapTests();
@@ -1244,6 +1406,7 @@ async function cardAuditTests() {
     await budgetTests();
     await goldenTests();
     await cardAuditTests();
+    await worldTilesTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
