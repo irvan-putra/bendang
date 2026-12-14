@@ -1318,6 +1318,13 @@ async function worldRulesTests() {
           L.regionOf = (i) => (i >= 4505 ? real(0) : real(i));
           return L;
         },
+        // A region for a world tile past the first one, so the out-of-range guard above it has
+        // already passed and the comparison at the end of the loop is the one that catches it.
+        "a region answer for a later world tile": (L) => {
+          const real = realOf(L, "regionOf");
+          L.regionOf = (i) => (i === 6000 ? real(0) : real(i));
+          return L;
+        },
         "the region list": (L) => ((L.reg = () => ({})), L),
         "the region id": (L) => ((L.rid = () => -1), L),
         "the neighbours": (L) => ((L.neighbours = () => []), L),
