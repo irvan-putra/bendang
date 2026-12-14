@@ -259,6 +259,15 @@ async function manual(page, file, ink, errors, opts) {
       );
     for (const t of [empty, headless, done, long, span])
       doc.body.appendChild(t);
+    // Proof that the script reached the empty table rather than never seeing it: reading its
+    // rows is the first thing it does with a table it has not skipped.
+    opts.seen = { empty: 0, wide: 0 };
+    Object.defineProperty(empty, "rows", {
+      get() {
+        opts.seen.empty++;
+        return [];
+      },
+    });
     opts.tables = { empty, headless, done, long, span };
   }
   win.dispatchEvent(new win.Event("load"));
@@ -270,13 +279,19 @@ async function manual(page, file, ink, errors, opts) {
       errors.push(
         "a table longer than fourteen rows was not left to scroll on a phone",
       );
-    // The same page on a wide screen: the script must do nothing at all.
-    const before = [
-      ...(opts.tables ? [empty, headless, done, long, span] : []),
-    ].map((t) => t.className);
-    win.matchMedia = (q) => ({ media: q, matches: false });
+    // The same page on a wide screen: the script must do nothing at all, and being asked must be
+    // visible, or a load that never fired would look the same as a wide-screen return.
+    const before = [empty, headless, done, long, span].map((t) => t.className);
+    win.matchMedia = (q) => {
+      opts.seen.wide++;
+      return { media: q, matches: false };
+    };
     win.dispatchEvent(new win.Event("load"));
     await sleep(50);
+    if (!opts.seen.wide)
+      errors.push("the wide-screen load never asked about the screen");
+    if (!opts.seen.empty)
+      errors.push("the phone table never read the empty table's rows");
     const after = [empty, headless, done, long, span].map((t) => t.className);
     if (before.join("|") !== after.join("|"))
       errors.push("a wide screen changed a table's classes");
