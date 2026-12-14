@@ -1999,10 +1999,15 @@ const runHarness = async () => {
     const again = boot("", { "bendang-save": auto });
     // Restoring the autosave fits the map during the script's own load, which is the first
     // fit a returning player's page ever does: it must not note a fitting error.
+    // The first fit a returning player's page does runs while page.js is still loading, so
+    // everything it reaches has to exist by then. Any name it touches too early throws a
+    // temporal dead zone ReferenceError, and the page puts that on the status line. Check the
+    // rendered line, not G.note: the note is overwritten later in the load, the text is not.
     expect(
       again,
-      "/The world labels could not be fitted/.test(G.note || '')",
-      false,
+      "[/before initialization/.test(document.body.innerText), " +
+        "/could not be fitted/.test(G.note || '')]",
+      (v) => v[0] === false && v[1] === false,
     );
     play(again, 40, 0);
     again.dom.window.close();

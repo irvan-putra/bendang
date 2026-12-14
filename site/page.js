@@ -651,7 +651,6 @@ function onResize() {
 if (window.ResizeObserver) new ResizeObserver(onResize).observe(mapBox);
 window.addEventListener("resize", onResize);
 window.addEventListener("load", onResize);
-onResize();
 
 let lens = "pop";
 
@@ -1938,6 +1937,10 @@ svg.appendChild(gameLayer);
 const startLayer = document.createElementNS(svgNS, "g");
 startLayer.setAttribute("pointer-events", "none");
 svg.appendChild(startLayer);
+// The page's first fit runs here, once the layers it draws into exist. Called at the top of the
+// script it reached drawStart and worldLabelsFit before they were created, and the page loaded
+// with a temporal dead zone ReferenceError on its status line.
+onResize();
 function hexRing(x, y, stroke, w) {
   const p = document.createElementNS(svgNS, "path");
   p.setAttribute("d", cell.getAttribute("d"));
