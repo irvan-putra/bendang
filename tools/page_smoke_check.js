@@ -684,6 +684,29 @@ function pageVerdict(page, outcome, mode) {
     if (!halfDeaf.errs.some((m) => /wrote nothing/.test(m)))
       lerr.push("a second button that copied nothing was not reported");
     halfDeaf.dom.window.close();
+    const wrongFirst = link(
+      BUTTONS,
+      'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname).catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
+    );
+    await drivePermalink(wrongFirst.win, "x.html", wrongFirst.errs);
+    if (!wrongFirst.errs.some((m) => /expected/.test(m)))
+      lerr.push(
+        "a handler that copied the page without the section was not reported",
+      );
+    wrongFirst.dom.window.close();
+    const wrongLater = link(
+      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
+        '<section id="s1">Body</section>' +
+        '<h2>Two <button class="permalink" data-section="s2">Copy</button></h2>' +
+        '<section id="s2">Body</section>',
+      'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#s1").catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
+    );
+    await drivePermalink(wrongLater.win, "x.html", wrongLater.errs);
+    if (!wrongLater.errs.some((m) => /#s2 copied/.test(m)))
+      lerr.push(
+        "a second button that copied the wrong section was not reported",
+      );
+    wrongLater.dom.window.close();
     const deaf = link(BUTTONS, "");
     await drivePermalink(deaf.win, "x.html", deaf.errs);
     if (!deaf.errs.some((m) => /wrote nothing/.test(m)))
