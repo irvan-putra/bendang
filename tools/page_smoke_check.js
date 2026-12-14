@@ -660,6 +660,25 @@ function pageVerdict(page, outcome, mode) {
     if (!wrongWord.errs.some((m) => /instead of Copied/.test(m)))
       lerr.push("a handler that said the wrong word was not reported");
     wrongWord.dom.window.close();
+    const stuck = link(
+      BUTTONS,
+      'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#" + b.dataset.section).catch(() => {}); b.textContent = "Copied"; });',
+    );
+    await drivePermalink(stuck.win, "x.html", stuck.errs);
+    if (!stuck.errs.some((m) => /instead of going back/.test(m)))
+      lerr.push("a handler that never went back was not reported");
+    stuck.dom.window.close();
+    const halfDeaf = link(
+      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
+        '<section id="s1">Body</section>' +
+        '<h2>Two <button class="permalink" data-section="s2">Copy</button></h2>' +
+        '<section id="s2">Body</section>',
+      'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b || b.dataset.section !== "s1") return; navigator.clipboard.writeText(location.origin + location.pathname + "#s1").catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
+    );
+    await drivePermalink(halfDeaf.win, "x.html", halfDeaf.errs);
+    if (!halfDeaf.errs.some((m) => /wrote nothing/.test(m)))
+      lerr.push("a second button that copied nothing was not reported");
+    halfDeaf.dom.window.close();
     const deaf = link(BUTTONS, "");
     await drivePermalink(deaf.win, "x.html", deaf.errs);
     if (!deaf.errs.some((m) => /wrote nothing/.test(m)))
