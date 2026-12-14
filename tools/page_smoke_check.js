@@ -526,7 +526,9 @@ async function drivePermalink(win, page, errors) {
   // page that has the buttons has them correctly. A page made here, with the shared handler
   // loaded, is what measures the branches that say so.
   {
-    const link = (html) => {
+    // A page with the handler it is given: the real one, or a broken one that copies the wrong
+    // address, says the wrong word, or does nothing, so the drive's own complaints are measured.
+    const link = (html, handler) => {
       const dom = new JSDOM(html, {
         url: "https://vanipy.com/bendang/x.html",
         runScripts: "outside-only",
@@ -536,11 +538,14 @@ async function drivePermalink(win, page, errors) {
         errs = [];
       stubs(win, "x.html", { n: 0 }, errs, { permalink: true });
       vm.runInContext(
-        fs.readFileSync(path.join(SITE, "permalink.js"), "utf8"),
+        handler || fs.readFileSync(path.join(SITE, "permalink.js"), "utf8"),
         dom.getInternalVMContext(),
       );
       return { dom, win, errs };
     };
+    const BUTTONS =
+      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
+      '<section id="s1">Body</section>';
     const lerr = [];
     const good = link(
       '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
@@ -559,6 +564,29 @@ async function drivePermalink(win, page, errors) {
     if (!bare.errs.some((m) => /has no section/.test(m)))
       lerr.push("a button with no section did not say so");
     bare.dom.window.close();
+    // A handler that copies the wrong address, one that says the wrong word, and one that does
+    // nothing at all: each has to draw the drive's own complaint.
+    const wrongUrl = link(
+      BUTTONS,
+      'document.addEventListener("click", () => { navigator.clipboard.writeText("https://wrong.example/x#s1").catch(() => {}); });',
+    );
+    await drivePermalink(wrongUrl.win, "x.html", wrongUrl.errs);
+    if (!wrongUrl.errs.some((m) => /expected/.test(m)))
+      lerr.push("a handler that copied the wrong address was not reported");
+    wrongUrl.dom.window.close();
+    const wrongWord = link(
+      BUTTONS,
+      'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#" + b.dataset.section).catch(() => {}); b.textContent = "Nope"; });',
+    );
+    await drivePermalink(wrongWord.win, "x.html", wrongWord.errs);
+    if (!wrongWord.errs.some((m) => /instead of Copied/.test(m)))
+      lerr.push("a handler that said the wrong word was not reported");
+    wrongWord.dom.window.close();
+    const deaf = link(BUTTONS, "");
+    await drivePermalink(deaf.win, "x.html", deaf.errs);
+    if (!deaf.errs.some((m) => /wrote nothing/.test(m)))
+      lerr.push("a handler that does nothing was not reported");
+    deaf.dom.window.close();
     const missing = link(
       '<button class="permalink" data-section="gone">Copy</button>',
     );
