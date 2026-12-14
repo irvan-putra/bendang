@@ -500,6 +500,63 @@ ok(
   H.drop(f);
 }
 
+// --- a map that cannot draw its start or fit its labels says so ------------------
+// The page fits the map at load and on every resize, and the two things it calls there are the
+// ones a broken view breaks, so each is made to throw and the note it leaves is read.
+{
+  const f = H.boot("");
+  const drawn = f.win.eval(
+    "(() => { const ds = drawStart;" +
+      " drawStart = () => { throw new Error('no map here'); };" +
+      " try { applyVB(); } finally { drawStart = ds; }" +
+      " return G.note; })()",
+  );
+  ok(
+    "a map that cannot draw its start says so: " + drawn,
+    /could not draw its start: no map here/.test(drawn),
+  );
+  const fitted = f.win.eval(
+    "(() => { const wf = worldLabelsFit;" +
+      " worldLabelsFit = () => { throw new Error('no labels here'); };" +
+      " try { applyVB(); } finally { worldLabelsFit = wf; }" +
+      " return G.note; })()",
+  );
+  ok(
+    "a map whose labels cannot be fitted says so: " + fitted,
+    /world labels could not be fitted: no labels here/.test(fitted),
+  );
+  H.drop(f);
+}
+
+// --- a view swapped in without a refit still gets the flat map fitted -------------
+// The morph repro pages swap a view in that has no refit of its own, so the fit has to happen
+// here rather than throwing out of a turn.
+{
+  const f = H.boot("");
+  const bare = f.win.eval(
+    "(() => { const bv = window.bendangView, fc = fitCities;" +
+      " let n = 0; fitCities = () => { n++; };" +
+      " window.bendangView = { mode: () => '3d' };" +
+      " G.era = 'modern'; G.fic = false;" +
+      " try { refitView(); } finally { fitCities = fc; window.bendangView = bv; }" +
+      " return n; })()",
+  );
+  ok(
+    "a view with no refit still fits the flat map: fitted " + bare,
+    bare === 1,
+  );
+  const handed = f.win.eval(
+    "(() => { const bv = window.bendangView, fc = fitCities;" +
+      " let n = 0; fitCities = () => { n++; };" +
+      " window.bendangView = { mode: () => '3d', refit: (fn) => fn() };" +
+      " G.era = 'modern'; G.fic = false;" +
+      " try { refitView(); } finally { fitCities = fc; window.bendangView = bv; }" +
+      " return n; })()",
+  );
+  ok("a view with a refit hands the fit over: fitted " + handed, handed === 1);
+  H.drop(f);
+}
+
 // --- the sound's error paths, which no working browser reaches -----------------
 // The page keeps its sound optional, so every one of these failures has to leave the player a
 // sentence instead of an exception. Each is driven in a page of its own, because the page keeps
