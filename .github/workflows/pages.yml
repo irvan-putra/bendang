@@ -3,6 +3,13 @@ name: Deploy site to GitHub Pages
 # The deploy waits for a green Code checks on the same commit. It is triggered by that workflow
 # finishing, and it does nothing at all unless it passed, so a red check never ships a commit.
 # Irvan asked for that on 11 December 2026, the same way the golden-path walk gates this deploy.
+#
+# The rule this workflow holds: the deploy publishes the tip of main, or it publishes nothing.
+# A workflow_run checks out the commit its Code checks run was for, and two commits can land close
+# enough together that the older one's run finishes last. On 14 December 2026 that published the
+# tree from before the prototype-page deletion over the tree after it, and every deleted page came
+# back for a while. So the job stops, with a notice naming both commits, when main has moved on,
+# and the run for the newer commit is the one that deploys.
 on:
   workflow_run:
     workflows: ["Code checks"]
@@ -38,15 +45,34 @@ jobs:
         with:
           # A workflow_run starts on the default branch, so name the commit that was checked.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # The deploy publishes the tip of main, or it publishes nothing. See the rule at the top of
+      # this file: an older run that finishes last must not put an older tree back on the site.
+      - name: Only the tip of main is deployed
+        id: tip
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          tip=$(git rev-parse origin/main)
+          head=$(git rev-parse HEAD)
+          if [ "$head" = "$tip" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "This run is the tip of main ($tip), so it deploys."
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::main is at $tip and this run was for $head, so this deploy stops without publishing anything. The run for $tip deploys it."
+          fi
       # The golden-path walk is part of the unit tests and gates this deploy: a documented
       # choice that is disabled or unusable fails here, before the artifact is built or
       # uploaded, so a failing walk stops the deploy. Irvan asked for that on 11 December 2026.
       # SKIP_GOLDEN_WALK is not set on purpose; do not add it back.
       - name: Run the rules tests and the golden-path walk
+        if: steps.tip.outputs.deploy == 'true'
         run: node tools/unit_tests.js
       - name: Configure GitHub Pages
+        if: steps.tip.outputs.deploy == 'true'
         uses: actions/configure-pages@v6
       - name: Upload Pages artifact
+        if: steps.tip.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
@@ -57,6 +83,7 @@ jobs:
       # github-pages, so a failed run could not be recovered by re-running it; and a Pages backend
       # that has not caught up with a fresh artifact does not need a job re-run either.
       - name: Wait for the Pages artifact to be readable
+        if: steps.tip.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -76,16 +103,17 @@ jobs:
           echo "The ${artifact} artifact has not shown up yet, deploying anyway." >&2
       - name: Deploy to GitHub Pages
         id: deploy-first
+        if: steps.tip.outputs.deploy == 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       - name: Give the Pages backend a moment
-        if: steps.deploy-first.outcome == 'failure'
+        if: steps.tip.outputs.deploy == 'true' && steps.deploy-first.outcome == 'failure'
         run: sleep 20
       - name: Deploy to GitHub Pages again
         id: deployment
-        if: steps.deploy-first.outcome == 'failure'
+        if: steps.tip.outputs.deploy == 'true' && steps.deploy-first.outcome == 'failure'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
