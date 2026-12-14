@@ -283,6 +283,13 @@ const VB0 = { x: -170, y: -330, w: 1670, h: 890 };
 let vw = VB0.w,
   cx = VB0.x + VB0.w / 2,
   cy = VB0.y + VB0.h / 2;
+// Country names: about 11 px on screen, none in the fictional era, and a name that would touch a
+// bigger country's name or a place label is hidden.
+// This guard is declared up here, not beside the label code below, because the page's first
+// onResize() runs at load and reaches worldLabelsFit through applyVB: declared lower down it is
+// still in its temporal dead zone at that first fit, and the page puts "Cannot access 'wlPend'"
+// on the status line where a player reads it (harness: a reload with the autosave in place).
+let wlPend = false;
 function applyVB() {
   const r = mapBox.getBoundingClientRect();
   if (!r.width || !r.height) return;
@@ -1810,9 +1817,6 @@ for (const [nm, lon, lat, rk, alt] of COUNTRY_LABELS) {
   t.setAttribute("y", wy);
   worldLabels.appendChild(t);
 }
-// Country names: about 11 px on screen, none in the fictional era, and a name that would touch a
-// bigger country's name or a place label is hidden.
-let wlPend = false;
 // The label order rule on its own, so a test can hand it a pair of names in the order that
 // breaks it without having to make the map place them that way first.
 function worldLabelOrderOk(t, b, shown, SOUTH) {
