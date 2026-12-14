@@ -2200,6 +2200,204 @@ t(
     );
   },
 );
+// --- fog: the states a save can arrive in, and what each one leaves on the map ----
+t(
+  "fog: a save with no fog in it rebuilds the same fog from the towns it has",
+  () => {
+    run("startGame(0)");
+    const built = run("G.fog");
+    run("delete G.fog; delete G.fogTier; fogEnsure()");
+    assert.strictEqual(
+      run("G.fog"),
+      built,
+      "the rebuilt fog is not the one it had",
+    );
+    assert.strictEqual(
+      run("G.fogTier"),
+      0,
+      "the tech rings did not start at zero",
+    );
+    assert(run("fogKnown(G.cities[0].hex)"), "the capital came back unknown");
+  },
+);
+t("fog: a save that has not started a game gets a dark map", () => {
+  run(
+    "startGame(0); G.on = false; delete G.fog; delete G.fogTier; fogEnsure()",
+  );
+  assert.ok(/^0+$/.test(run("G.fog")), "a town was revealed with no game on");
+  assert.strictEqual(
+    run("fogActive()"),
+    false,
+    "a fog with no game was active",
+  );
+});
+t("fog: a hex that is not on the map cannot be revealed", () => {
+  run("startGame(0)");
+  const before = run("G.fog");
+  run("fogReveal(-1, 2); fogReveal(HEXES.length, 2); fogReveal(null, 1)");
+  assert.strictEqual(run("G.fog"), before, "an off-map hex changed the fog");
+});
+t("fog: a route is seen along it, and a target is known with its ring", () => {
+  const unseen =
+    "(() => { for (let i = 0; i < HEXES.length; i++)" +
+    " if (G.fog[i] === '0') return i; return -1; })()";
+  run("startGame(0)");
+  const onRoute = run(unseen);
+  run("fogRoute([" + onRoute + "])");
+  assert.strictEqual(
+    run("G.fog[" + onRoute + "]"),
+    "1",
+    "a hex on the route stayed dark",
+  );
+  const target = run(unseen);
+  run("fogTargetLL(hexLL(" + target + "))");
+  assert.strictEqual(
+    run("G.fog[" + target + "]"),
+    "2",
+    "the place a card names did not become known",
+  );
+  const sailed = run(unseen);
+  run("fogRouteLL([hexLL(" + sailed + ")])");
+  assert.strictEqual(
+    run("G.fog[" + sailed + "]"),
+    "1",
+    "a hex the party sailed over stayed dark",
+  );
+});
+t(
+  "fog: the Outfit reason names a hidden place until every place is known",
+  () => {
+    run("startGame(0)");
+    assert.strictEqual(
+      run("fogHidesTargets()"),
+      true,
+      "nothing was called hidden",
+    );
+    run("G.fog = '2'.repeat(HEXES.length)");
+    assert.strictEqual(
+      run("fogHidesTargets()"),
+      false,
+      "a place the realm knows was called hidden",
+    );
+  },
+);
+t("fog: a turn with no game running leaves the map alone", () => {
+  run("startGame(0)");
+  const before = run("G.fog");
+  run("G.on = false; fogTick(); G.on = true");
+  assert.strictEqual(
+    run("G.fog"),
+    before,
+    "a turn with no game changed the fog",
+  );
+});
+// --- a founding: the unit shapes an old save or a short route can leave -----------
+t("founding: a unit with no vehicles and one hex still founds its town", () => {
+  run("startGame(0)");
+  run(
+    "G.units = [{ hex: G.cities[0].hex, target: 'Kediri'," +
+      " path: [G.cities[0].hex] }]",
+  );
+  run("foundCity(G.units[0])");
+  assert.strictEqual(
+    run("G.arr.veh"),
+    "horse",
+    "a unit with no vehicles rode something else",
+  );
+  assert.strictEqual(run("G.arr.pts"), null, "a one-hex arrival drew a route");
+  assert(
+    run("G.cities.some((c) => c.name === 'Kediri')"),
+    "the town was not founded",
+  );
+  assert(/founded at its historical site/.test(run("G.note")), run("G.note"));
+});
+t(
+  "a route to the hex the unit stands on has no length and leaves it there",
+  () => {
+    run("startGame(0)");
+    const h = run("G.cities[0].hex");
+    run(
+      "G.units = [{ path: [" +
+        h +
+        ", " +
+        h +
+        "], cum: [0], total: 0, t0: G.t }]",
+    );
+    run("unitPlace(G.units[0])");
+    assert.strictEqual(run("G.units[0].x"), run("HEXES[" + h + "][0]"));
+    assert.strictEqual(run("G.units[0].y"), run("HEXES[" + h + "][1]"));
+    assert.strictEqual(run("G.units[0].hex"), h, "the unit left its own hex");
+  },
+);
+// --- an old save, and the two ways a war ends -------------------------------------
+t(
+  "an old save with almost nothing in it is filled in with the defaults",
+  () => {
+    run("for (const k of Object.keys(G)) delete G[k]; G.k = 0; G.turn = 3");
+    run("normalizeG()");
+    assert.strictEqual(run("G.happy"), 60, "the mood was left unset");
+    assert.strictEqual(run("G.tech"), 0, "tech was left unset");
+    assert.strictEqual(run("G.marks"), 0, "the ledger was left unset");
+    assert.strictEqual(run("G.era"), "early", "the era was left unset");
+    assert.strictEqual(run("G.support"), 40, "support was left unset");
+    assert.strictEqual(run("G.war"), null, "a war was invented");
+    assert.deepStrictEqual(
+      JSON.parse(run("JSON.stringify(G.budget)")),
+      { pros: 40, mil: 20, sci: 20, keep: 20 },
+      "the budget was left unset",
+    );
+    assert.strictEqual(
+      run("G.t"),
+      run("Math.max(KINGDOMS[0].year, legacyYear(3))"),
+      "the clock was not put on the realm's own timeline",
+    );
+  },
+);
+t("an old save that already carries a field keeps it", () => {
+  run("for (const k of Object.keys(G)) delete G[k]; G.k = 0; G.turn = 3");
+  run("G.happy = 30; G.tech = 55; G.builds = { fort: 1 }; normalizeG()");
+  assert.strictEqual(
+    run("G.happy"),
+    30,
+    "a mood the save carried was replaced",
+  );
+  assert.strictEqual(run("G.tech"), 55, "tech the save carried was replaced");
+  assert.strictEqual(
+    run("G.str"),
+    20,
+    "a fort did not give its starting strength",
+  );
+});
+t("a war won turns the era modern and carries the stockpile on", () => {
+  run("startGame(0); G.era = 'war'; G.happy = 40; G.str = 40; G.unrest = 10");
+  run("G.pressure = 50; delete G.inh; resolveWar(true)");
+  assert.strictEqual(
+    run("G.era"),
+    "modern",
+    "a won war did not end the war era",
+  );
+  assert(run("G.boons.includes('Merdeka')"), "a won war gave no Merdeka");
+  assert.strictEqual(
+    run("G.pressure"),
+    0,
+    "colonial pressure survived the win",
+  );
+  assert.strictEqual(run("G.happy"), 60, "the win gave no mood");
+  assert(/Inheritance: Treasury/.test(run("G.inhNow")), run("G.inhNow"));
+});
+t("a war lost halves strength and leaves the realm under pressure", () => {
+  run(
+    "startGame(0); G.era = 'war'; G.str = 40; G.unrest = 10; resolveWar(false)",
+  );
+  assert.strictEqual(
+    run("G.era"),
+    "colonial",
+    "a lost war did not return the era",
+  );
+  assert.strictEqual(run("G.str"), 20, "a lost war did not halve strength");
+  assert.strictEqual(run("G.pressure"), 40, "a lost war left no pressure");
+  assert.strictEqual(run("G.unrest"), 30, "a lost war raised no unrest");
+});
 t("the runner counts a failing check as a failure", () => {
   const before = fail,
     log = console.log;

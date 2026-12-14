@@ -461,6 +461,45 @@ ok(
   H.drop(f);
 }
 
+// --- a founding whose controls cannot be built still reaches the player ----------
+// The founding is recorded either way, and the controls failing is added to the note rather
+// than written and then replaced by it.
+{
+  const f = H.boot("");
+  f.win.eval("startGame(0)");
+  f.win.eval(
+    "G.units = [{ hex: G.cities[0].hex, target: 'Kediri'," +
+      " path: [G.cities[0].hex] }];" +
+      "UI.ensure = () => { throw new Error('no controls here'); };" +
+      "foundCity(G.units[0]);",
+  );
+  const note = f.win.eval("G.note");
+  ok(
+    "a founding says the town was founded and that the controls failed: " +
+      note,
+    /founded at its historical site/.test(note) &&
+      /controls could not be built: no controls here/.test(note),
+  );
+  H.drop(f);
+}
+
+// --- an option that needs money or production names both ------------------------
+// The one gate in the game that takes either of two stats, on the return to the documented
+// course, so the sentence under it has to name both in the era's own units.
+{
+  const f = H.boot("");
+  const reason = f.win.eval(
+    "startGame(0); G.drift = 20; G.turn = 10; G.gold = 0; G.prod = 0;" +
+      "(() => { const ch = withReturn({ hist: 0, opts: [] });" +
+      " const o = ch.opts[ch.opts.length - 1]; return gateReason(o); })()",
+  );
+  ok(
+    "an option that needs money or production names both: " + reason,
+    /treasury units/.test(reason) && /work-years/.test(reason),
+  );
+  H.drop(f);
+}
+
 // --- the sound's error paths, which no working browser reaches -----------------
 // The page keeps its sound optional, so every one of these failures has to leave the player a
 // sentence instead of an exception. Each is driven in a page of its own, because the page keeps
