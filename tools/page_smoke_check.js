@@ -34,7 +34,14 @@ const PAGES = [
   // The Details page is text, and it carries the copy-link buttons that the shared handler in
   // site/permalink.js is for. It is driven here with the notes page above.
   { page: "details/index.html", mode: "text", permalink: true },
-  { page: "notes/economy-resources/index.html", mode: "text", phone: true },
+  // It loads the phone table script, and this drives the two branches no notes page reaches on
+  // its own: a table with nothing in it, and a table with a spanning cell.
+  {
+    page: "notes/economy-resources/index.html",
+    mode: "text",
+    phone: true,
+    phoneTables: true,
+  },
   { page: "notes/expeditions-voyages/index.html", mode: "text", phone: true },
 ];
 
@@ -230,8 +237,68 @@ async function manual(page, file, ink, errors, opts) {
       errors.push((s.file || "inline script") + ": " + e.message);
     }
   }
+  if (opts.phoneTables) {
+    // The phone table script stacks a simple table and leaves a spanning one to scroll. Both of
+    // its branches need a table no notes page has, so the page is given one of each here, and
+    // what the script did with them is checked below.
+    const doc = win.document,
+      empty = doc.createElement("table"),
+      headless = doc.createElement("table"),
+      done = doc.createElement("table"),
+      span = doc.createElement("table");
+    headless.innerHTML = "<tr></tr><tr><td>1</td></tr>";
+    done.className = "pf-stack";
+    done.innerHTML = "<tr><th>a</th></tr><tr><td>1</td></tr>";
+    span.innerHTML =
+      '<tr><th>a</th><th>b</th></tr><tr><td colspan="2">wide</td></tr>';
+    const long = doc.createElement("table");
+    long.innerHTML =
+      "<tr><th>a</th></tr>" +
+      Array.from({ length: 15 }, (_, i) => "<tr><td>" + i + "</td></tr>").join(
+        "",
+      );
+    for (const t of [empty, headless, done, long, span])
+      doc.body.appendChild(t);
+    opts.tables = { empty, headless, done, long, span };
+  }
   win.dispatchEvent(new win.Event("load"));
   await drawn(ink, WAIT);
+  if (opts.tables) {
+    await sleep(600);
+    const { empty, headless, done, long, span } = opts.tables;
+    if (!long.classList.contains("pf-fit"))
+      errors.push(
+        "a table longer than fourteen rows was not left to scroll on a phone",
+      );
+    // The same page on a wide screen: the script must do nothing at all.
+    const before = [
+      ...(opts.tables ? [empty, headless, done, long, span] : []),
+    ].map((t) => t.className);
+    win.matchMedia = (q) => ({ media: q, matches: false });
+    win.dispatchEvent(new win.Event("load"));
+    await sleep(50);
+    const after = [empty, headless, done, long, span].map((t) => t.className);
+    if (before.join("|") !== after.join("|"))
+      errors.push("a wide screen changed a table's classes");
+    if (!span.classList.contains("pf-fit"))
+      errors.push(
+        "a table with a spanning cell was not left to scroll on a phone",
+      );
+    if (!headless.classList.contains("pf-fit"))
+      errors.push(
+        "a table with no header cells was not left to scroll on a phone",
+      );
+    if (
+      empty.classList.contains("pf-fit") ||
+      empty.classList.contains("pf-stack")
+    )
+      errors.push("an empty table was given a layout class");
+    if (
+      !done.classList.contains("pf-stack") ||
+      done.classList.contains("pf-fit")
+    )
+      errors.push("a table already stacked was given a second layout class");
+  }
   // The page's own signal that its run finished: the results button comes alive when it is done.
   if (opts.waitFor) {
     const { selector, count = 1, cap = 20000 } = opts.waitFor;
