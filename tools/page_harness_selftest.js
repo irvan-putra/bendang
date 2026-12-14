@@ -437,6 +437,15 @@ ok(
       f.win.performance.now(),
     now === f.win.performance.now() && now === f.win.__clock.now(),
   );
+  const stamped = new f.win.Date(0);
+  const born = new f.win.Date();
+  ok(
+    "a page's dates come from the harness clock: " +
+      stamped.toISOString() +
+      " " +
+      born.getTime(),
+    stamped.getTime() === 0 && born.getTime() === f.win.__clock.now(),
+  );
   const mq = f.win.matchMedia("(max-width: 600px)");
   // The call is the thing being measured: a page that watches a media query must not fall over
   // on the fake, which has nowhere to put a listener and says so by doing nothing.
@@ -452,6 +461,71 @@ ok(
     "an element can be scrolled into view without a layout: " +
       typeof f.doc.body.scrollIntoView,
     typeof f.doc.body.scrollIntoView === "function",
+  );
+  f.doc.body.scrollIntoView();
+  f.win.scrollTo(0, 0);
+  const ctx = f.doc.createElement("canvas").getContext("2d");
+  const gradient = ctx.createLinearGradient(0, 0, 10, 10);
+  gradient.addColorStop(0, "#fff");
+  ok(
+    "a gradient the page makes can take its stops",
+    typeof gradient.addColorStop === "function",
+  );
+  const pixels = ctx.getImageData(0, 0, 2, 2);
+  ok(
+    "a read of four pixels answers sixteen bytes: " + pixels.data.length,
+    pixels.data.length === 16,
+  );
+  const map = f.doc.createElement("div");
+  map.id = "map";
+  f.doc.body.appendChild(map);
+  ok(
+    "the map is the only element with a measured box: " +
+      map.clientWidth +
+      " " +
+      f.doc.body.clientWidth,
+    map.clientWidth === 411 &&
+      map.clientHeight === 300 &&
+      f.doc.body.clientWidth === 0,
+  );
+  const url = f.win.URL.createObjectURL(new f.win.Blob(["saved"]));
+  f.win.URL.revokeObjectURL(url);
+  ok(
+    "a saved file gets an object URL the run can let go of: " + url,
+    /^blob:harness-/.test(url),
+  );
+  const anchor = f.doc.createElement("a");
+  anchor.setAttribute("download", "save.txt");
+  anchor.setAttribute("href", url);
+  anchor.click();
+  ok(
+    "a download link is recorded rather than followed",
+    anchor.getAttribute("download") === "save.txt",
+  );
+  const dialog = f.doc.createElement("dialog");
+  dialog.showModal();
+  const opened = dialog.hasAttribute("open");
+  dialog.close();
+  ok(
+    "a dialog opens and shuts on the fake: " +
+      opened +
+      " " +
+      dialog.hasAttribute("open"),
+    opened && !dialog.hasAttribute("open"),
+  );
+  const before = H.errors.length;
+  f.win.dispatchEvent(
+    new f.win.ErrorEvent("error", {
+      message: "boom from the fake",
+      filename: "x.js",
+      lineno: 7,
+    }),
+  );
+  ok(
+    "an error the page raises is recorded against it: " +
+      H.errors[H.errors.length - 1],
+    H.errors.length === before + 1 &&
+      /boom from the fake/.test(H.errors[H.errors.length - 1]),
   );
   H.drop(f);
 }
