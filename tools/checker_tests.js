@@ -12,6 +12,7 @@ const bootstrap = require("./bootstrap.js");
 const lintGlobals = require("./lint_globals.js");
 const scriptOrder = require("./check_script_order.js");
 const noteLinks = require("./check_note_links.js");
+const labCopy = require("./check_lab_copy.js");
 const drift = require("./build_drift_check.js");
 const budget = require("./budget_check.js");
 const { makeHarness } = require("./test_harness.js");
@@ -336,6 +337,75 @@ async function noteLinkTests() {
   );
 }
 
+// ---------------------------------------------------------------- check_lab_copy.js
+
+async function labCopyTests() {
+  const game =
+    '<!doctype html>\n<html lang="en">\n  <body>\n    <p>hi</p>\n  </body>\n</html>\n';
+  const block = (name, text) =>
+    "<!-- lab:insert-start " +
+    name +
+    " -->\n" +
+    text +
+    "<!-- lab:insert-end -->\n";
+  const fixture = (lab, index) => {
+    const root = tmp();
+    const labFile = path.join(root, "site", "flood-lab.html");
+    const indexFile = path.join(root, "site", "index.html");
+    write(indexFile, index);
+    write(labFile, lab);
+    return { root, lab: labFile, index: indexFile };
+  };
+  // The game page with two blocks put in it, which is what the lab page is meant to be.
+  const withBlocks = (head, body) =>
+    game
+      .replace("<body>\n", block("head", head) + "  <body>\n")
+      .replace("  </body>\n", block("driver", body) + "  </body>\n");
+
+  await t(
+    "check_lab_copy passes when the lab page is the game page plus its blocks",
+    async () => {
+      const o = fixture(withBlocks("<p>flag</p>\n", "<p>drive</p>\n"), game);
+      assert.strictEqual(labCopy.main(o), 0);
+    },
+  );
+
+  await t("check_lab_copy fails when the copy has drifted", async () => {
+    const lab = withBlocks("<p>flag</p>\n", "<p>drive</p>\n").replace(
+      "<p>hi</p>",
+      "<p>hello</p>",
+    );
+    assert.strictEqual(labCopy.main(fixture(lab, game)), 1);
+  });
+
+  await t(
+    "check_lab_copy fails when the game page changed under the copy",
+    async () => {
+      const lab = withBlocks("<p>flag</p>\n", "<p>drive</p>\n");
+      const moved = game.replace("<p>hi</p>", "<p>hello</p>");
+      assert.strictEqual(labCopy.main(fixture(lab, moved)), 1);
+    },
+  );
+
+  await t("check_lab_copy fails when a block has no end", async () => {
+    const lab = game.replace("<body>\n", "<!-- lab:insert-start head -->\n");
+    assert.strictEqual(labCopy.main(fixture(lab, game)), 1);
+  });
+
+  await t("check_lab_copy fails when there are no markers at all", async () => {
+    assert.strictEqual(labCopy.main(fixture(game, game)), 1);
+  });
+
+  await t("check_lab_copy sets the exit code from what it found", async () => {
+    const before = process.exitCode;
+    labCopy.cli(fixture(withBlocks("<p>flag</p>\n", "<p>drive</p>\n"), game));
+    assert.strictEqual(process.exitCode, 0);
+    labCopy.cli(fixture(game, game));
+    assert.strictEqual(process.exitCode, 1);
+    process.exitCode = before;
+  });
+}
+
 // ---------------------------------------------------------------- build_drift_check.js
 
 async function driftTests() {
@@ -559,6 +629,7 @@ async function budgetTests() {
     await lintGlobalsTests();
     await scriptOrderTests();
     await noteLinkTests();
+    await labCopyTests();
     await driftTests();
     await harnessTests();
     await budgetTests();
