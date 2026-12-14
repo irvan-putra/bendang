@@ -16,7 +16,10 @@ prototype is gone, so nobody starts by looking for a page that no longer exists.
 smoke check was rebuilt against the five pages that remain, because a page that measures nothing
 should not keep code alive; the phone table it used to exercise through a deleted page is driven
 directly now, with real empty, spanning, long and headerless tables, so those branches are still
-checked rather than trusted.
+checked rather than trusted. The 3D detector sweep went the same way (14 December 2026): it
+compared the shipped view against a staged fork that no longer exists, so both sides of its
+comparison were the same view and it could only ever report agreement. It was deleted and git
+history keeps it.
 
 ![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
 
