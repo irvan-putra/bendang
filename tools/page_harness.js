@@ -238,6 +238,20 @@ function boot(search, store, extra, pageSeed, pre) {
   });
   win.Element.prototype.scrollIntoView = () => {};
   win.Element.prototype.setPointerCapture = () => {};
+  // The map's own measured box. getBoundingClientRect is faked below, but the 3D view sizes its
+  // canvas from clientWidth and clientHeight, which jsdom reports as 0 for every element: with no
+  // box the disc's radius is 0, the scale factor divides by it, and every value in that draw is
+  // NaN. The page's real frame is the phone it is drawn for, 411 by 300.
+  for (const [name, size] of [
+    ["clientWidth", 411],
+    ["clientHeight", 300],
+  ])
+    Object.defineProperty(win.Element.prototype, name, {
+      configurable: true,
+      get() {
+        return this.id === "map" ? size : 0;
+      },
+    });
   win.Element.prototype.getBoundingClientRect = () => ({
     left: 0,
     top: 0,
@@ -2067,6 +2081,9 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
   runHarness,
+  tryRun,
+  expect,
+  setStateName: (n) => (stateName = n),
   boot,
   drop,
   play,
