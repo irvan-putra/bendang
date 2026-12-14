@@ -5,8 +5,8 @@
 # Why a named list rather than all of tools: the rest of tools sits between 70% and 99% today,
 # and a threshold set at today's number would record that state as acceptable. The list grows
 # file by file as tests land; the day it holds every file in tools, the include list goes and
-# the threshold covers tools without it. Site code is reported only, because the game's pages
-# cannot hold 100 today.
+# the threshold covers tools without it. The site is reported and not yet gated: gating it is
+# open work on issue #2, not a decision that it cannot be done.
 #
 # This reads the coverage data already in NODE_V8_COVERAGE; it does not produce it. Both the
 # local run (tools/coverage.sh) and the CI merge (tools/coverage_merge.sh) end with it, so
