@@ -2057,12 +2057,16 @@ const runHarness = async () => {
   if (code) process.exit(code);
 };
 
-if (require.main === module) runHarness();
+// A plain require must not start a run: tools/page_harness_selftest.js requires this file to
+// drive its checks. tools/playthrough_check.js is the one other entry point, and it asks for the
+// playthrough by setting PLAYTHROUGH before it requires this file.
+if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 
 // The pieces tools/page_harness_selftest.js drives with inputs that break them: a page whose
 // script throws, a played run that stops short, a card order that moves. Requiring this file
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
+  runHarness,
   boot,
   drop,
   play,
