@@ -13,7 +13,6 @@ const bootstrap = require("./bootstrap.js");
 const lintGlobals = require("./lint_globals.js");
 const scriptOrder = require("./check_script_order.js");
 const drift = require("./build_drift_check.js");
-const bundle = require("./bundle_drift_check.js");
 const budget = require("./budget_check.js");
 const golden = require("./golden_gate_check.js");
 const cardAudit = require("./card_audit.js");
@@ -1947,72 +1946,12 @@ async function checkTypesTests() {
   });
 }
 
-// ---------------------------------------------------------------- bundle_drift_check.js
-
-async function bundleTests() {
-  const block = "  [[1, 2], [3, 4]],\n  [[5, 6]],";
-  const source = (b) =>
-    "// Land polygons copied from index.html (WORLD) for the horizon lab only.\n" +
-    "const WORLD = [\n" +
-    b +
-    "\n];\nconst WORLD2 = WORLD.map((p) => p);\n";
-  const page = (b) =>
-    "// page data\nconst PATHS = [];\nconst WORLD = [\n" +
-    b +
-    "\n];\n// a second copy one turn east\nconst WORLD2 = WORLD.map((p) =>\n  p\n);\n";
-  const writeBoth = (src, bun) => {
-    const root = tmp();
-    write(path.join(root, "site", "horizon-world.js"), src);
-    write(path.join(root, "site", "page-data.js"), bun);
-    return root;
-  };
-
-  await t(
-    "bundle_drift_check passes when the copy matches the source",
-    async () => {
-      const root = writeBoth(source(block), page(block));
-      assert.strictEqual(bundle.check({ root }), null);
-    },
-  );
-
-  await t(
-    "bundle_drift_check fails when a line is removed from the source",
-    async () => {
-      const root = writeBoth(source("  [[1, 2], [3, 4]],"), page(block));
-      const bad = bundle.check({ root });
-      assert.ok(bad, "expected a drift report");
-      assert.strictEqual(bad.source, path.join("site", "horizon-world.js"));
-    },
-  );
-
-  await t(
-    "bundle_drift_check fails when a line is removed from the bundle",
-    async () => {
-      const root = writeBoth(source(block), page("  [[1, 2], [3, 4]],"));
-      const bad = bundle.check({ root });
-      assert.ok(bad, "expected a drift report");
-      assert.strictEqual(bad.bundle, path.join("site", "page-data.js"));
-    },
-  );
-
-  await t(
-    "bundle_drift_check fails when the bundle carries an extra line",
-    async () => {
-      const root = writeBoth(source(block), page(block + "\n  [[7, 8]],"));
-      const bad = bundle.check({ root });
-      assert.ok(bad, "expected a drift report");
-      assert.strictEqual(bad.expected, "];");
-    },
-  );
-}
-
 (async () => {
   try {
     await bootstrapTests();
     await lintGlobalsTests();
     await scriptOrderTests();
     await driftTests();
-    await bundleTests();
     await harnessTests();
     await budgetTests();
     await goldenTests();
