@@ -945,6 +945,13 @@ async function forcedStates() {
       " Storage.prototype.setItem = si; Storage.prototype.getItem = gi; dn",
     isCount,
   );
+  // A page that has just loaded must fit its labels without noting an error. The map's first
+  // fit runs while page.js is still loading, so every name worldLabelsFit reads has to be
+  // declared above the call that reaches it; when one is not, the page loads into a temporal
+  // dead zone and puts the ReferenceError on the status line where a player reads it.
+  const fresh = boot("");
+  expect(fresh, "/could not be fitted/.test(G.note || '')", false);
+  fresh.dom.window.close();
   const corrupt = boot("", { "bendang-slot-1": "not a save" });
   corrupt.run("openSlots('load')");
   // A slot with something in it that is not a save is not an empty slot, and the message line
@@ -1990,6 +1997,13 @@ const runHarness = async () => {
 
     // A reload with the autosave in place continues that game.
     const again = boot("", { "bendang-save": auto });
+    // Restoring the autosave fits the map during the script's own load, which is the first
+    // fit a returning player's page ever does: it must not note a fitting error.
+    expect(
+      again,
+      "/The world labels could not be fitted/.test(G.note || '')",
+      false,
+    );
     play(again, 40, 0);
     again.dom.window.close();
   }
