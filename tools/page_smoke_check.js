@@ -21,7 +21,10 @@ const { JSDOM } = require("jsdom");
 
 const SITE = path.join(__dirname, "..", "site");
 const PAGES = [
-  { page: "realms.html" },
+  // The realms-over-time page draws one year from a slider and lists the merges so far. Its three
+  // shapes, a year before any realm, a year with exactly one realm standing, and a year with a
+  // merge to list, are driven here because the page only ever loads on its default year.
+  { page: "realms.html", realms: true },
   // Notes pages draw nothing: they are text. What is checked is that their scripts run without
   // an error, and the phone flag answers a narrow screen so the phone layout code runs too.
   {
@@ -281,6 +284,40 @@ async function manual(page, file, ink, errors, opts) {
   }
   win.dispatchEvent(new win.Event("load"));
   await drawn(ink, WAIT);
+  if (opts.realms) {
+    // The slider is the page's only input, so the year is set and the input event fired, which is
+    // what a reader dragging it does. The years are found from the page's own record rather than
+    // guessed: the first year with exactly one realm standing, and the first with a merge to list.
+    const yrEl = win.document.getElementById("yr"),
+      capEl = win.document.getElementById("cap"),
+      mgEl = win.document.getElementById("mg"),
+      at = (y) => {
+        yrEl.value = String(y);
+        yrEl.dispatchEvent(new win.Event("input"));
+        return { cap: capEl.textContent, mg: mgEl.innerHTML };
+      };
+    let empty = 0,
+      solo = 0,
+      merged = 0;
+    for (let y = 600; y <= 2024 && !(empty && solo && merged); y++) {
+      const own = win.realmStatesAt(y).filter((st) => st.own).length;
+      if (!empty && own === 0) empty = y;
+      if (!solo && own === 1) solo = y;
+      if (!merged && win.realmMergesBy(y).length) merged = y;
+    }
+    if (!empty) errors.push("realms: no year in the record has no realm");
+    else if (!/no realm in this record stands/.test(at(empty).cap))
+      errors.push("realms: a year with no realm did not say so");
+    if (!solo) errors.push("realms: no year has exactly one realm standing");
+    else if (!/1 realm stands:/.test(at(solo).cap))
+      errors.push("realms: one realm standing was not said in the singular");
+    if (!merged) errors.push("realms: no year has a merge to list");
+    else if (!/ passes to /.test(at(merged).mg))
+      errors.push("realms: a merge was not listed");
+    if (!merged && !/no merge yet/.test(at(600).mg))
+      errors.push("realms: a year with no merge did not say so");
+    at(1300);
+  }
   if (opts.tables) {
     await sleep(600);
     const { empty, headless, done, long, span } = opts.tables;
@@ -893,6 +930,7 @@ function pageVerdict(page, outcome, mode) {
     mode,
     phone,
     phoneTables,
+    realms,
     links,
     query,
     narrow,
@@ -905,6 +943,7 @@ function pageVerdict(page, outcome, mode) {
       outcome = await checkPage(page, file, {
         phone,
         phoneTables,
+        realms,
         links,
         query,
         narrow,
