@@ -642,12 +642,20 @@ t(
       "sea-crossings.js",
     ]);
     require("vm").runInContext(
-      ";this.r=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),400);",
+      ";this.r=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875),400);" +
+        // Called with no reach at all, which is how a caller that does not care gets the
+        // documented 400 km default rather than a reach of zero.
+        ";this.d=seaCrossingsBuild(worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875));",
       ctx,
     );
     const r = ctx.r;
     assert.ok(r.size.length > 50 && r.pairs.length > 100);
     assert.ok(r.pairs.every((p) => p.gap >= 0 && p.gap <= 400 && p.a !== p.b));
+    assert.strictEqual(
+      JSON.stringify(ctx.d.pairs),
+      JSON.stringify(r.pairs),
+      "the default reach is not the documented 400 km",
+    );
   },
 );
 t(
@@ -2503,6 +2511,57 @@ t("an expedition overseas makes a holding with no hex on the map", () => {
     "the holding abroad was not recorded without a hex",
   );
 });
+// --- a holding abroad, a town with no peak, and fewer children ---------------------
+t(
+  "an overseas holding has no terrain, so the era's figures are the plain ones",
+  () => {
+    run("startGame(0); G.era = 'modern'; G.t = 2000");
+    run("G.cities.push({ hex: null, name: 'Banten Girang', pop: 1 })");
+    const c = "G.cities[G.cities.length - 1]";
+    assert.strictEqual(
+      run("eraCrop(" + c + ")"),
+      1,
+      "a holding abroad was given a crop",
+    );
+    assert.strictEqual(
+      run("eraPop(" + c + ")"),
+      1,
+      "a holding abroad was given a population",
+    );
+    assert.strictEqual(
+      run("eraGraz(" + c + ")"),
+      1,
+      "a holding abroad was given grazing",
+    );
+  },
+);
+t("a town with no recorded peak is held to the floor, not to nothing", () => {
+  run("startGame(0)");
+  assert.strictEqual(
+    run("fertilityCap({ hex: G.cities[0].hex, pop: 3 })"),
+    run("FERT_MIN_POP"),
+    "a town that never recorded a peak was capped at zero",
+  );
+});
+t(
+  "fewer children are said once, then added to what the year already said",
+  () => {
+    run(
+      "startGame(0); G.fic = true; G.t = 2100; G.exNote = '';" +
+        " G.cities = [{ hex: G.cities[0].hex, name: 'Palembang', pop: 99, peak: 100 }]",
+    );
+    run("fertilityStep()");
+    const first = run("G.exNote");
+    assert(/^Fewer children are born/.test(first), first);
+    // The step acts at the decade marks, so the second one has to be a decade later.
+    run("G.t = 2110; fertilityStep()");
+    const second = run("G.exNote");
+    assert(
+      (second.match(/Fewer children are born/g) || []).length === 2,
+      "a second year's note did not follow the first: " + second,
+    );
+  },
+);
 // --- a card's reach, and the Papua cards' memory of a pressed claim ---------------
 t("a card's reach is decided by the realm's own region", () => {
   run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
