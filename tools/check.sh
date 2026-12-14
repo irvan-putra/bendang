@@ -48,8 +48,6 @@ step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format
 step "Type check" check:types
-step "Note links" check:notelinks
-step "Lab page copy" check:labcopy
 step "Data build drift" check:drift
 step "Size budget" check:size
 

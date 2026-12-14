@@ -928,7 +928,7 @@ async function forcedStates() {
   );
   corrupt.dom.window.close();
 
-  // The game page's own check cases, the ones phone-checks.html links to. Each address prepares
+  // The game page's own check cases. Each address prepares
   // a state, so what is checked is that the state it prepared is the one that came up.
   const checkCase = (addr, code, want) => {
     const c2 = boot(addr);

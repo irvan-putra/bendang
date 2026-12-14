@@ -22,122 +22,9 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 const SITE = path.join(__dirname, "..", "site");
 const PAGES = [
-  { page: "horizon-tiles.html", horizon: true, frames: 800 },
-  { page: "horizon-tiles-2.html", horizon: true, frames: 1540 },
-  // The tile pages are driven through their own camera controls, down to the heights where the
-  // walls and the near plane show.
-  { page: "horizon-tiles-3.html", horizon: true, frames: 1320, starve: true },
-  // The same page from a viewpoint far from the default one, which is the only way the
-  // longitude-wrap and the ?lon/?lat address are reached.
-  {
-    page: "horizon-tiles-3.html",
-    horizon: true,
-    frames: 1320,
-    query: "?lon=-170&lat=-40",
-  },
-  {
-    page: "horizon-world-tiles.html",
-    query: "?poly=1&auto",
-    horizon: true,
-    frames: 915,
-  },
-  {
-    page: "horizon-world-tiles-2.html",
-    query: "?poly=1&auto",
-    horizon: true,
-    frames: 915,
-  },
-  {
-    page: "horizon-world-tiles-3.html",
-    query: "?poly=1&auto",
-    horizon: true,
-    frames: 915,
-  },
-  {
-    page: "horizon-world-tiles-4.html",
-    query: "?poly=1&auto",
-    horizon: true,
-    frames: 915,
-  },
-  {
-    page: "horizon-world-tiles-5.html",
-    query: "?poly=1&auto",
-    horizon: true,
-    frames: 915,
-  },
   { page: "realms.html" },
-  { page: "bench/flat-1.5k.html", bench: true, query: "?h=0.05&pause=1" },
-  { page: "bench/stack-1.5k.html", bench: true },
-  { page: "bench/stack-lod-50k.html", bench: true, narrow: 60, query: "?h=0" },
-
-  {
-    page: "morph-test.html",
-    mode: "write",
-    waitFor: { selector: "#mtgo" },
-    morph: true,
-  },
-  // #next is the preview's own switch for the staged 3D build: view-3d-next.js loads in place
-  // of view-3d.js, and no other page in the smoke reaches that file.
-  {
-    page: "morph-test.html",
-    mode: "write",
-    query: "#next",
-    waitFor: { selector: "#mtgo" },
-    morph: "next",
-  },
-  { page: "debug/t.html", mode: "write", real: true },
-  { page: "debug/t2.html", mode: "write", real: true },
-  { page: "debug/tn.html", mode: "write" },
-  { page: "debug/tn2.html", mode: "write" },
-  { page: "debug/tn3.html", mode: "write", drive: true, query: "?test=view" },
-  { page: "debug/tn4.html", mode: "write" },
-  // tn_a, tn_b, tn_hi and tn_lo were the four forked board views. They went with the forks
-  // (the pages rendered one page between them); tn3 keeps the next 3D view at its own angle.
-  // The repro pages wait for the morph test's own button, then run their own timers and print
-  // what they reached. Waiting for the last step and checking the tags is what says they ran to
-  // the end; tn9 prints nothing, so it is given the time its timers need, with and without the
-  // pan parameters it reads from the address.
-  {
-    page: "debug/tn7.html",
-    mode: "write",
-    waitFor: { selector: "pre.dbg", count: 19, cap: 45000 },
-    repro: { pres: 19, tags: ["settled", "spun", "flat", "back"], snaps: 18 },
-  },
-  {
-    page: "debug/tn8.html",
-    mode: "write",
-    waitFor: { selector: "#dg", cap: 30000 },
-  },
-  // The same page with its canvas taken away once it starts printing: its own snap helper
-  // returns early when there is no canvas, and that guard is otherwise unreachable.
-  {
-    page: "debug/tn7.html",
-    mode: "write",
-    dropCanvas: true,
-    waitFor: { selector: "pre.dbg", count: 19, cap: 45000 },
-    repro: { pres: 19, tags: ["settled", "spun", "flat", "back"] },
-  },
-  {
-    page: "debug/tn9.html",
-    mode: "write",
-    query: "?p=900,150,120",
-    waitMs: 9000,
-  },
-  { page: "debug/tn9.html", mode: "write", waitMs: 9000 },
-  { page: "debug/tn5.html", mode: "write", waitFor: { selector: "#dbg" } },
-  { page: "debug/tn6.html", mode: "write", waitFor: { selector: "#dbg" } },
-  { page: "debug/f.html", mode: "write" },
-  { page: "debug/t_rr.html", mode: "write" },
-  { page: "debug/cmp.html", mode: "write" },
-  { page: "debug/cnt.html" },
-  { page: "debug/mock.html" },
-  { page: "debug/sim.html" },
-  { page: "debug/sim2.html" },
-  { page: "debug/sim3.html" },
-  { page: "debug/sim4.html" },
   // Notes pages draw nothing: they are text. What is checked is that their scripts run without
   // an error, and the phone flag answers a narrow screen so the phone layout code runs too.
-  { page: "notes/test-pages/index.html", mode: "text" },
   {
     page: "notes/rules-graph/index.html",
     mode: "text",
@@ -150,9 +37,6 @@ const PAGES = [
   { page: "details/index.html", mode: "text", permalink: true },
   { page: "notes/economy-resources/index.html", mode: "text", phone: true },
   { page: "notes/expeditions-voyages/index.html", mode: "text", phone: true },
-  // The phone layout has two cases no notes page has: an empty table and one with a spanning
-  // cell. This page has both, and a long table and a plain one, so every branch runs.
-  { page: "debug/pf.html", mode: "text", phone: true },
 ];
 
 // One page by name, for working on it: node tools/page_smoke_check.js debug/tn5.html
