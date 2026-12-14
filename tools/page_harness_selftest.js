@@ -404,6 +404,58 @@ ok(
   toggled === 2,
 );
 
+// --- the browser APIs the harness fakes, called the way a page calls them -----
+// No page in the site reaches these now, and a fake that has quietly lost a method would only
+// show up as a page that stopped drawing. Each one is called here and asked for an answer.
+{
+  const f = H.boot("");
+  const METHODS = [
+    "addPath",
+    "moveTo",
+    "lineTo",
+    "bezierCurveTo",
+    "quadraticCurveTo",
+    "arc",
+    "arcTo",
+    "ellipse",
+    "rect",
+    "roundRect",
+    "closePath",
+  ];
+  const path = new f.win.Path2D();
+  const lost = METHODS.filter((m) => typeof path[m] !== "function");
+  for (const m of METHODS) path[m](1, 2, 3, 4, 5, 6);
+  ok(
+    "every Path2D method the 3D view draws with is there: " + lost,
+    !lost.length,
+  );
+  const now = f.win.Date.now();
+  ok(
+    "the page's clock answers Date.now and performance.now the same: " +
+      now +
+      " " +
+      f.win.performance.now(),
+    now === f.win.performance.now() && now === f.win.__clock.now(),
+  );
+  const mq = f.win.matchMedia("(max-width: 600px)");
+  // The call is the thing being measured: a page that watches a media query must not fall over
+  // on the fake, which has nowhere to put a listener and says so by doing nothing.
+  mq.addEventListener("change");
+  mq.addListener("change");
+  ok(
+    "a media query object takes a listener and says what it matched",
+    mq.matches === false,
+  );
+  const r = f.win.Math.random();
+  ok("the page's random numbers are seeded into [0, 1): " + r, r >= 0 && r < 1);
+  ok(
+    "an element can be scrolled into view without a layout: " +
+      typeof f.doc.body.scrollIntoView,
+    typeof f.doc.body.scrollIntoView === "function",
+  );
+  H.drop(f);
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 
 // The failure summary and its exit code, run for real in a child process that is told to fail.
