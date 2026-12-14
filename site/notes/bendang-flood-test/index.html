@@ -336,18 +336,6 @@
             "Select and copy the text below.";
         }
       };
-      document.addEventListener("click", async (e) => {
-        const b = e.target.closest(".permalink");
-        if (!b) return;
-        const url = new URL(location.href);
-        url.hash = b.dataset.section;
-        try {
-          await navigator.clipboard.writeText(url.href);
-          b.textContent = "Copied";
-        } catch {
-          location.hash = b.dataset.section;
-        }
-      });
     </script>
     <script src="../../permalink.js"></script>
   </body>
