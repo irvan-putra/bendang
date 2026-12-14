@@ -2503,6 +2503,91 @@ t("an expedition overseas makes a holding with no hex on the map", () => {
     "the holding abroad was not recorded without a hex",
   );
 });
+// --- a card's reach, and the Papua cards' memory of a pressed claim ---------------
+t("a card's reach is decided by the realm's own region", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
+  assert.strictEqual(
+    run("reachOf(REGIONAL_CARDS.find((c) => c.id === 'konfrontasi'))"),
+    "news",
+    "a neighbouring region's card was not news",
+  );
+  assert.strictEqual(
+    run("reachOf(REGIONAL_CARDS.find((c) => c.id === 'proc1945'))"),
+    "own",
+    "a card that names no region was not the realm's own",
+  );
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Raja Ampat'))");
+  assert.strictEqual(
+    run("reachOf(REGIONAL_CARDS.find((c) => c.id === 'konfrontasi'))"),
+    "skip",
+    "a far region's card was not skipped",
+  );
+  assert.strictEqual(
+    run("reachOf(REGIONAL_CARDS.find((c) => c.id === 'afc1969'))"),
+    "own",
+    "Papua's own card was not the realm's own",
+  );
+});
+t("the Papua cards remember a claim that was pressed", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Raja Ampat'))");
+  run("G.era = 'modern'; G.t = 1969.6");
+  const withPick = run(
+    "G.picks = { nya1962: 1 };" +
+      " REGIONAL_CARDS.find((c) => c.id === 'afc1969').text()",
+  );
+  const without = run(
+    "G.picks = {}; REGIONAL_CARDS.find((c) => c.id === 'afc1969').text()",
+  );
+  assert(
+    /^In documented history, Papua: July/.test(withPick),
+    withPick.slice(0, 60),
+  );
+  assert(/^Papua: July/.test(without), without.slice(0, 60));
+  assert(
+    /call for a real say at home/.test(withPick),
+    "a pressed claim left no trace in the record",
+  );
+  assert(
+    !/call for a real say at home/.test(without),
+    "a claim that was never pressed was remembered",
+  );
+  const said = run(
+    "G.picks = { nya1962: 1 };" +
+      " REGIONAL_CARDS.find((c) => c.id === 'afc1969').result()",
+  );
+  assert(/waits for a later answer/.test(said), said);
+  // A save from before the pick existed carries no picks at all, and the cards have to read that
+  // as "nothing was pressed" rather than fail on it.
+  const bare = run(
+    "delete G.picks; REGIONAL_CARDS.find((c) => c.id === 'afc1969').text()",
+  );
+  assert(/^Papua: July/.test(bare), bare.slice(0, 40));
+  assert(
+    !/call for a real say at home/.test(bare),
+    "a save with no picks was read as a pressed claim",
+  );
+  const note = run(
+    "G.picks = { nya1962: 1 };" +
+      " REGIONAL_CARDS.find((c) => c.id === 'unty1963').note()",
+  );
+  assert(/what its peoples ask is a real say at home/.test(note), note);
+  const bareSaid = run(
+    "delete G.picks; REGIONAL_CARDS.find((c) => c.id === 'afc1969').result()",
+  );
+  assert(/^Integration is confirmed/.test(bareSaid), bareSaid.slice(0, 40));
+  assert(
+    !/waits for a later answer/.test(bareSaid),
+    "a save with no picks was read as a pressed claim in the result",
+  );
+  const bareNote = run(
+    "delete G.picks; REGIONAL_CARDS.find((c) => c.id === 'unty1963').note()",
+  );
+  assert(/^Papua: 1 May 1963/.test(bareNote), bareNote.slice(0, 40));
+  assert(
+    !/real say at home/.test(bareNote),
+    "a save with no picks was read as a pressed claim in the note",
+  );
+});
 // --- an old save, and the two ways a war ends -------------------------------------
 t(
   "an old save with almost nothing in it is filled in with the defaults",
