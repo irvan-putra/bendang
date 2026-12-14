@@ -243,19 +243,21 @@
         </button>
       </h2>
       <div class="note">
-        <b>Keep the test in view-3d-next.js as it is.</b> The sweep found no
-        polygon where the two tests disagree, so the fork's version buys no
-        observable change, and it also drops the wind term. A test that is equal
-        on every state the page can produce, and stricter on top of that, is the
-        one to keep. The wider sweep is not needed either: it would be looking
-        for a disagreement that the reachability argument already says cannot
-        exist.
+        <b>That recommendation was wrong, and the fork has gone.</b> It said the
+        fork's inside-out test was equal on every state the page can produce and
+        stricter on top of it. A side-by-side sweep of the two detectors found
+        the opposite: over 900 states the shipped view ring-fills a rim-hugging
+        polygon 3,374 times where the fork fills it plainly, and at the state
+        reproduced below the fork draws no polygons at all. The inside-out
+        detector lives only in <code>view-3d.js</code> now, and
+        <code>tools/view_detector_sweep.js</code> is the reproducer for the
+        flood it does not yet fix.
       </div>
       <p>
         What followed from it: the five forked debug files went, and those pages
-        load <code>view-3d-next.js</code> through the seam that is already in
-        it. Each page was checked to still do what it was built to do before
-        that was called done.
+        loaded <code>view-3d-next.js</code> through a seam in
+        <code>page.js</code>. That seam and the fork are gone as of the sweep
+        above.
       </p>
 
       <h2 id="review">

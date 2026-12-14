@@ -49,9 +49,6 @@ function check(opts) {
   ];
   for (const m of dynamic)
     if (!seen.has(m[1])) (game.files.push(m[1]), seen.add(m[1]));
-  // view-3d-next.js replaces the view-3d.js API.
-  for (const f of ["view-3d-next.js"])
-    if (!seen.has(f)) (game.files.push(f), seen.add(f));
   // A page that loads the game's own page.js is the game page or a copy of it (flood-lab.html is
   // one, byte for byte with three blocks inserted), so it gets the game's whole list. Without this
   // its program holds page.js and none of the data files page.js loads itself, and every REGENCY

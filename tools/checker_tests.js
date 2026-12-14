@@ -1841,7 +1841,6 @@ function typedTree(
   write(path.join(dir, "site", "index.html"), '<script src="x.js"></script>\n');
   write(path.join(dir, "site", "x.js"), script);
   write(path.join(dir, "site", "page.js"), "");
-  write(path.join(dir, "site", "view-3d-next.js"), "");
   // A page that loads the game's own page.js is a copy of the game page and gets its whole list,
   // and a page with no scripts at all is skipped rather than checked as an empty program.
   write(
