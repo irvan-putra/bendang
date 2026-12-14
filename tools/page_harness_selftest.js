@@ -404,6 +404,43 @@ ok(
   toggled === 2,
 );
 
+// --- every ending's cue is drawn, not just the one the tests happened to reach -----
+// The cues are a shape per ending and each one is drawn from the realm's own meters, so the
+// meters are set here to lean toward each ending in turn and the map is asked for its cue.
+{
+  const f = H.boot("");
+  const KINDS = {
+    space: "G.mO=8;G.mD=0;G.greed=5;G.happy=40;G.food=3;",
+    invade: "G.mD=7;G.fear=5;G.marks=5;G.happy=40;G.food=3;",
+    terms: "G.mH=6;G.marks=3;G.happy=40;G.food=3;",
+    sea: "G.mH=4;G.marks=0;G.happy=40;G.food=3;",
+    garden: "G.mH=0;G.happy=60;G.food=3;",
+    fade: "G.happy=0;G.food=0;",
+  };
+  const wrong = [];
+  for (const [kind, set] of Object.entries(KINDS)) {
+    f.win.eval(
+      "G.on=true;G.ended=false;G.fogEnd=true;G.cities=[{hex:100,pop:1}];" +
+        "G.mH=0;G.mO=0;G.mD=0;G.fear=0;G.greed=0;G.marks=0;G.happy=50;G.food=3;" +
+        set,
+    );
+    const lean = f.win.eval("JSON.stringify(hintLean())");
+    f.win.eval("drawHints({ x: 0, y: 0 }, 1)");
+    const shapes = f.win.eval(
+      "(() => { const l = document.getElementById('hintlayer');" +
+        " return l ? l.childNodes.length : -1; })()",
+    );
+    const words = f.win.eval("hintCaption()");
+    if (!new RegExp('"k":"' + kind + '"').test(lean) || shapes < 1 || !words)
+      wrong.push(kind + " " + lean + " shapes " + shapes + " words " + words);
+  }
+  ok(
+    "every ending's cue is drawn on the map: " + wrong.join(" | "),
+    !wrong.length,
+  );
+  H.drop(f);
+}
+
 // --- the sound's error paths, which no working browser reaches -----------------
 // The page keeps its sound optional, so every one of these failures has to leave the player a
 // sentence instead of an exception. Each is driven in a page of its own, because the page keeps
