@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds site/data-world-tiles.js: which 25 km and 50 km hex tiles of the world are land.
-// Same lattice and land test as the horizon world tiles test pages (horizon-world-tiles-5.js),
+// The same lattice and land test the tile prototypes used, before they went,
 // so the
 // counts match: 4,505 / 5,078 / 21,212. Output is only row and column runs; site/world-tiles.js
 // turns

@@ -106,14 +106,6 @@ run = "sh tools/run.sh npm run --silent format"
 description = "one TypeScript program per page"
 run = "sh tools/run.sh npm run --silent types"
 
-[tasks."check:notelinks"]
-description = "every debug page has its line in the test pages note"
-run = "sh tools/run.sh npm run --silent notelinks"
-
-[tasks."check:labcopy"]
-description = "the flood lab page still carries the game page it was copied from"
-run = "sh tools/run.sh npm run --silent labcopy"
-
 [tasks."check:drift"]
 description = "the committed data matches what the builders produce"
 run = "sh tools/run.sh npm run --silent drift"

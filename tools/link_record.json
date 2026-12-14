@@ -18,158 +18,6 @@
         "https://vanipy.com/bendang/notes/usaciv/": "2026-12-10"
       }
     },
-    "site/antarctic-test/index.html": {
-      "sha": "41b9cab6bf2e2bf7df01ea5d727e71e6cb744d7c217c577ad2b1a3f0f794008c",
-      "links": {}
-    },
-    "site/bench/flat-1.5k.html": {
-      "sha": "ad7c16ec6f83904c81418af6118ca0e9432eb2377f4504fce85069b4ef11e9ae",
-      "links": {}
-    },
-    "site/bench/flat-150k.html": {
-      "sha": "da809a3d3ae98bf9ac28e975e6f662abc7e754d9edddf98ac7c0726dd452ebfe",
-      "links": {}
-    },
-    "site/bench/flat-15k.html": {
-      "sha": "5fd468620dee875fcc3a821cbb7ac6ac565cc83309952a6b6c8036d4084d662b",
-      "links": {}
-    },
-    "site/bench/flat-50k.html": {
-      "sha": "dbf2cbfd62f277d7281294560eb680bd894ac20f9b9ecda347c1883f6c20b6c4",
-      "links": {}
-    },
-    "site/bench/flat-5k.html": {
-      "sha": "0bff46273e672c237af945e224146747637f4accc676eaa2a8d0bb5420d97d3e",
-      "links": {}
-    },
-    "site/bench/index.html": {
-      "sha": "f74fa054637926777dbd2acf791975a907d3c00be98906b220169aa485c2dfb5",
-      "links": {}
-    },
-    "site/bench/stack-1.5k.html": {
-      "sha": "cf245ceccf3f018f2b0f705c072e02087226fcc4bb38cf8b49de2b4e6805b056",
-      "links": {}
-    },
-    "site/bench/stack-150k.html": {
-      "sha": "a48d5235a83864ea9aa8b69badf3d204a65798ba52777aee6062ad3955cf9883",
-      "links": {}
-    },
-    "site/bench/stack-15k-sharp.html": {
-      "sha": "8485d304c3f6c35c83fb68a4e728f0d7d18f235ccfc65a66b24c92f466f3e925",
-      "links": {}
-    },
-    "site/bench/stack-15k.html": {
-      "sha": "f30d09576c760667e6588a84304ac3355064af49cea1b12278a1e09532b8c042",
-      "links": {}
-    },
-    "site/bench/stack-50k-sharp.html": {
-      "sha": "019744e4ecac04105c7fb4574d8c72e4c14254f3d47f5ebff1be4a97e8ef0984",
-      "links": {}
-    },
-    "site/bench/stack-50k.html": {
-      "sha": "77642c4f0bf2ca0632a0c669a98e56fc10ab738ea3c20842921efb8068db1b9a",
-      "links": {}
-    },
-    "site/bench/stack-5k.html": {
-      "sha": "884d731209dfb23e7b36df75cf274be980d471456ce43d48056a190f7d4d8f61",
-      "links": {}
-    },
-    "site/bench/stack-lod-150k-sharp.html": {
-      "sha": "16b3d68ccc7266a4605211c9a7d96c99fb7b068a10ca4978bb77b44ebdb839a4",
-      "links": {}
-    },
-    "site/bench/stack-lod-150k.html": {
-      "sha": "0e72d31780288fbf8702551b9cfe396e74c4eb797e9a2b68839a7c9105522ec1",
-      "links": {}
-    },
-    "site/bench/stack-lod-50k.html": {
-      "sha": "b53f700a0d64561f5b0cbc18e6704d1ee5405997f8e8078020dd208620c8726e",
-      "links": {}
-    },
-    "site/debug/cmp.html": {
-      "sha": "21b797b121e0668a930c7a51fda9b7c4911471d233659d9d4cc22b2501e80031",
-      "links": {}
-    },
-    "site/debug/cnt.html": {
-      "sha": "473f7fcfe4b6202744a562da9f08199fcfa398f20ab92e7dfa7bb1beb750b20a",
-      "links": {}
-    },
-    "site/debug/f.html": {
-      "sha": "af850595c5d9a9fc0a0e9be0a3ce6024199137f89850f809b728883e512ddbf4",
-      "links": {}
-    },
-    "site/debug/mock.html": {
-      "sha": "a73c92bfc75e2e1fd95d30c6fd8fac324512f2faf898f15280594177b15cee7c",
-      "links": {}
-    },
-    "site/debug/pf.html": {
-      "sha": "3342cd9f19c10fd86e3d5df9680a122da33e36bb7f3691b80f800ad04852871d",
-      "links": {}
-    },
-    "site/debug/sim.html": {
-      "sha": "707bff39bfa33056bb9cf88b06ceed7af14c89ecac84e8d43648e952f5273570",
-      "links": {}
-    },
-    "site/debug/sim2.html": {
-      "sha": "36a4bf439a51b07723f273403e427c634d4ee9c11e94f1a09e7546573a4d1f3d",
-      "links": {}
-    },
-    "site/debug/sim3.html": {
-      "sha": "5c125f1109ed41ce40b41c64c8b248ff0fd7a065e10b42a2d098185400ef68dc",
-      "links": {}
-    },
-    "site/debug/sim4.html": {
-      "sha": "b7f16fd62151336712f55cbbaab86f988d0578b3ef7bac701d6b37a155cbc272",
-      "links": {}
-    },
-    "site/debug/t.html": {
-      "sha": "9bced7265c03a49e325e7fb12dd69a2ee6f14ad8a0d8de72eff3414467b24349",
-      "links": {}
-    },
-    "site/debug/t2.html": {
-      "sha": "a95755de7dd079a1a2462be6746341f34b5aaecf264568398552b7e8d299be48",
-      "links": {}
-    },
-    "site/debug/t_rr.html": {
-      "sha": "9bb24393a95a75bf2c044995ef38ccd1bcac4865d4fd9ee0f1bbc4b049b7126e",
-      "links": {}
-    },
-    "site/debug/tn.html": {
-      "sha": "a5a572fc6356f8a11df432c9c0c89a7d30eb7e055501e388e932c4a6fdf8d570",
-      "links": {}
-    },
-    "site/debug/tn2.html": {
-      "sha": "cf9267f65ec5a60755b8b3b6e69c9843e815b0f6643bf3a953b2d411bcecc37c",
-      "links": {}
-    },
-    "site/debug/tn3.html": {
-      "sha": "a501cd36e25e50cb60922aae7775a5d4890c7d6fe53ecd53271e6b0d642fa00f",
-      "links": {}
-    },
-    "site/debug/tn4.html": {
-      "sha": "18f331bcdd3ad3c392525aa50e4f8edc0d3692fe27ad6784b612905a91e4b793",
-      "links": {}
-    },
-    "site/debug/tn5.html": {
-      "sha": "9d358ff6e24edcd4f4fb15330276538be495f17f45e4a5afa4b43645020cfbfb",
-      "links": {}
-    },
-    "site/debug/tn6.html": {
-      "sha": "74d27ca7af97373018d6b2aabd11160970b256798fda56a4b827a4cd5559f95a",
-      "links": {}
-    },
-    "site/debug/tn7.html": {
-      "sha": "ca9557f933094d45bb1ae9410a4d81c7a4b321693c5da1c7ec774aeb53669986",
-      "links": {}
-    },
-    "site/debug/tn8.html": {
-      "sha": "ced490aaf9dcee3fbd832667f8934fff08cbf19bc74ecd35c0f285729381e5f7",
-      "links": {}
-    },
-    "site/debug/tn9.html": {
-      "sha": "10a24eeef3c1e5684a2a4632b7029e343bd0206e14313a69cbe40abbd11e9e61",
-      "links": {}
-    },
     "site/details/index.html": {
       "sha": "cf825093752bec4a4108b438d831976ac033cd37f126e3455c8bff0aa72215b6",
       "links": {
@@ -218,54 +66,8 @@
         "https://www.openstreetmap.org/copyright": "2026-12-12"
       }
     },
-    "site/globe-lab.html": {
-      "sha": "1a9ca7f371bfcfc77a8013c5a3010b4d71a2f3eba82a1618ee54a7885ca65f78",
-      "links": {
-        "https://commons.wikimedia.org/wiki/File:Equirectangular_projection_SW.jpg": "2026-12-10"
-      }
-    },
-    "site/horizon-lab.html": {
-      "sha": "cd7f4da7a4bfc752e0fd5373516ff6e35d8e3194e99379362082aeed47dc4673",
-      "links": {}
-    },
-    "site/horizon-tiles-2.html": {
-      "sha": "890bef3f24f413dfedfda6c5207fdec3898a02542565ef0e12ab541fa4f9eb4a",
-      "links": {}
-    },
-    "site/horizon-tiles-3.html": {
-      "sha": "030ad85b219c9fd12fccbd2f931bbbb688b6ede19bb6713c1a7d5ad634df1e93",
-      "links": {}
-    },
-    "site/horizon-tiles.html": {
-      "sha": "14506f99939f7e8427a812099def0afd0cb934143e61973bd66675fc75426146",
-      "links": {}
-    },
-    "site/horizon-world-tiles-2.html": {
-      "sha": "8b5a95bdb79e4dae8174ad42d436b5d6dd8efd4166381b8757f78fb0d8244db4",
-      "links": {}
-    },
-    "site/horizon-world-tiles-3.html": {
-      "sha": "9ce7c230ae6bb762fd9f7c659685d838585ad55192be1bf09fba10d99ff51d23",
-      "links": {}
-    },
-    "site/horizon-world-tiles-4.html": {
-      "sha": "6942486d31acfd09217710dad867fbc6bb4a08e1b198bf4a29b63ee7eb523f6a",
-      "links": {}
-    },
-    "site/horizon-world-tiles-5.html": {
-      "sha": "b60f1f461d092c3177d92733843ec29564bb9bfffe373f05346d2817952d6694",
-      "links": {}
-    },
-    "site/horizon-world-tiles.html": {
-      "sha": "8d1206e250a2ee9658b3d5bb5ad2cb9d91a134e06333f8f62345439b3d2ab867",
-      "links": {}
-    },
     "site/index.html": {
       "sha": "9c65726d8e0627f45119d7a85702bb99c4db1943965b7780fa74d81d244056b3",
-      "links": {}
-    },
-    "site/morph-test.html": {
-      "sha": "2745555e1bb89e28c5fd2962307da09bbef4fecca469f65a7916533a0835a9d5",
       "links": {}
     },
     "site/notes/balance-review/index.html": {
@@ -625,40 +427,6 @@
       "sha": "fd3b1a0e303b771565ec18f3f07933899b992d664af81ba175e3048d94c2f0bd",
       "links": {}
     },
-    "site/notes/test-pages/index.html": {
-      "sha": "23932770b55ef7abc5c1d6a7292d84c4472772743864fd245e76613b1cf214f3",
-      "links": {
-        "https://github.com/irvan-putra/bendang/actions": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/budget_check.js": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/card_audit.js": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/core_sim.js": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/golden_gate_check.js": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/parity_check.py": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/sweep.js": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/unit_tests.js": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/world_move_check.js": "2026-12-12",
-        "https://github.com/irvan-putra/bendang/blob/main/tools/world_tiles_check.js": "2026-12-12",
-        "https://vanipy.com/bendang/?selftest": "2026-12-12",
-        "https://vanipy.com/bendang/antarctic-test/": "2026-12-12",
-        "https://vanipy.com/bendang/bench/": "2026-12-12",
-        "https://vanipy.com/bendang/globe-lab.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-lab.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-tiles-2.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-tiles-3.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-tiles.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-world-tiles-2.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-world-tiles-3.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-world-tiles-4.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-world-tiles-5.html": "2026-12-12",
-        "https://vanipy.com/bendang/horizon-world-tiles.html": "2026-12-12",
-        "https://vanipy.com/bendang/morph-test.html": "2026-12-12",
-        "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-12",
-        "https://vanipy.com/bendang/notes/world-map-plan/": "2026-12-12",
-        "https://vanipy.com/bendang/phone-checks.html": "2026-12-12",
-        "https://vanipy.com/bendang/sea-crossings-test.html": "2026-12-12",
-        "https://vanipy.com/bendang/world-tiles-test.html": "2026-12-12"
-      }
-    },
     "site/notes/usaciv/index.html": {
       "sha": "77d9f99617cc668e83b0c000f99b2abf781894cacb197c68efd23badfa388867",
       "links": {
@@ -795,16 +563,8 @@
         "https://www.naturalearthdata.com/about/terms-of-use/": "2026-12-12"
       }
     },
-    "site/phone-checks.html": {
-      "sha": "83b3973bfcaed4799f376c7bee9a607857211a97df5844aabb7ccb871fbba48b",
-      "links": {}
-    },
     "site/realms.html": {
       "sha": "30226a3f9505b65e242101c6f707b4a18bdf58619add3b1c881afda83d3104e9",
-      "links": {}
-    },
-    "site/sea-crossings-test.html": {
-      "sha": "55e71bfb3c4bcb7c60416ef8ed9d05bf737d912c612ba6ac5acd5b1971bd8fbb",
       "links": {}
     },
     "site/status/index.html": {
@@ -862,10 +622,6 @@
       "links": {
         "https://vanipy.com/bendang/": "2026-12-10"
       }
-    },
-    "site/world-tiles-test.html": {
-      "sha": "fbe386dc2bf92217636281e7ed2103d99680214b725ccdec07cd51aba11f219d",
-      "links": {}
     }
   }
 }

@@ -11,8 +11,6 @@
     "data": "node tools/data_tests.js",
     "drift": "node tools/build_drift_check.js",
     "pages": "node tools/page_smoke_check.js",
-    "notelinks": "node tools/check_note_links.js",
-    "labcopy": "node tools/check_lab_copy.js",
     "format": "prettier --check .",
     "bootstrap": "node tools/bootstrap.js",
     "check": "mise run check",

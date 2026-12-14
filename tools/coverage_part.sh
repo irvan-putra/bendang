@@ -13,7 +13,6 @@ case "$part" in
   core)
     node tools/unit_tests.js
     node tools/data_tests.js
-    node tools/debug_load.js
     # The standalone test and prototype pages, so their drawing code is measured as well.
     node tools/page_smoke_check.js
     # Whole games through the same interface, in their own process so the heap stays small.
@@ -23,8 +22,7 @@ case "$part" in
     # Again with the time limit at its smallest, so the harness's own time stop runs.
     node site/notes/rules-graph/graph.js 3 1 1 1
     for tool in check_script_order check_types lint_globals card_audit budget_check \
-      world_move_check world_tiles_check world_rules_check build_drift_check \
-      check_note_links; do
+      world_move_check world_tiles_check world_rules_check build_drift_check; do
       node "tools/$tool.js"
     done
     # The lint rule beside those tools: its own tests are what exercise it.

@@ -4,12 +4,12 @@ name: Lighthouse
 # build breaking (Irvan, 13 December 2026).
 #
 # The pages are the game page plus the three heaviest by the size-budget gzip table, measured as
-# the gzip total of the scripts each page loads, in bytes:
-#   index.html                    449642 (57 scripts)
-#   horizon-world-tiles-5.html    301049 (7 scripts)
-#   horizon-world-tiles-4.html     86465 (5 scripts)
-#   horizon-world-tiles-3.html     60667 (4 scripts)
-# Recompute them when the pages change: for each site/**/*.html, sum gzip -9 of every local
+# the gzip total of each page with every script and stylesheet it loads, in bytes:
+#   index.html                         453926
+#   status/index.html                   82162
+#   notes/economy-resources/index.html  57479
+#   notes/world-map-plan/index.html     43393
+# Recompute them when the pages change: python3 tools/size_budget.py prints the table.
 # <script src> it loads, and take the top four.
 #
 # One entry per run lands in docs/lighthouse-history.json, newest first, so movement is visible
@@ -34,9 +34,9 @@ jobs:
         with:
           urls: |
             https://vanipy.com/bendang/
-            https://vanipy.com/bendang/horizon-world-tiles-5.html
-            https://vanipy.com/bendang/horizon-world-tiles-4.html
-            https://vanipy.com/bendang/horizon-world-tiles-3.html
+            https://vanipy.com/bendang/status/
+            https://vanipy.com/bendang/notes/economy-resources/
+            https://vanipy.com/bendang/notes/world-map-plan/
           runs: 1
           uploadArtifacts: false
           temporaryPublicStorage: false
