@@ -230,6 +230,24 @@ t(
     run("G.picks = {}");
   },
 );
+t("a target the router cannot reach is sailed to in one direct leg", () => {
+  run("startGame(0)");
+  const out = JSON.parse(
+    run(
+      "(() => { KINGDOMS[G.k].sites.__t = 2000;" +
+        " const u = { hex: G.cities[0].hex, target: '__t', x: 0, y: 0 };" +
+        " planUnit(u); delete KINGDOMS[G.k].sites.__t;" +
+        " return JSON.stringify({ path: u.path, vehs: u.vehs, cum: u.cum," +
+        " total: u.total, first: G.cities[0].hex }); })()",
+    ),
+  );
+  assert.strictEqual(out.path.length, 2);
+  assert.strictEqual(out.path[0], out.first);
+  assert.strictEqual(out.path[1], 2000);
+  assert.deepStrictEqual(out.vehs, ["ship"]);
+  assert.strictEqual(out.cum.length, 1);
+  assert(out.total > 0 && out.total === out.cum[0], "the leg has a length");
+});
 t("fog: the first town is known at the start of every playable realm", () => {
   for (const r of PLAY) {
     run("startGame(" + idxOf(r) + "); fogEnsure()");
