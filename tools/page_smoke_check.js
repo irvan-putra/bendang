@@ -509,6 +509,11 @@ function pageVerdict(page, outcome, mode) {
         what: "a page that draws nothing",
         want: /drew nothing/,
       },
+      {
+        file: "tools/fixtures/missing.html",
+        what: "a page naming a script that is not there",
+        want: /missing script tools\/fixtures\/nope\.js/,
+      },
     ];
     let wrong = 0;
     for (const c of FIX) {
