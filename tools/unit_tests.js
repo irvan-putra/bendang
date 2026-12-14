@@ -736,6 +736,59 @@ t("saved text: the stored test saves load at the current format number", () => {
     assert.strictEqual(save.sv, fmt, f + " is not the current save format");
   }
 });
+// The irrigation boon came in with the boons system and no card ever granted it, so the two arms
+// that read it could never run. Bali's subak card, which is about the farmers sharing the water,
+// now grants it, gated the way the terracing and harbor dues cards are.
+t(
+  "the subak card grants the irrigation boon, and it pays in food, money and room",
+  () => {
+    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Bali'))");
+    run("G.t = 1080; G.era = 'early'; G.prod = 20; G.boons = []");
+    const before = run(
+      "JSON.stringify([yields()[0], yields()[1], capOf(G.cities[0])])",
+    );
+    run("REALM_CARDS.find((x) => x.id === 'ba1072').opts[0].run()");
+    assert.deepStrictEqual(
+      JSON.parse(run("JSON.stringify(G.boons)")),
+      ["Irrigated rice fields"],
+      "the card did not grant the boon",
+    );
+    const after = JSON.parse(
+      run("JSON.stringify([yields()[0], yields()[1], capOf(G.cities[0])])"),
+    );
+    const was = JSON.parse(before);
+    assert.strictEqual(after[0], was[0] + 1, "the boon did not add its food");
+    assert.strictEqual(after[1], was[1] + 1, "the boon did not add its money");
+    assert.strictEqual(after[2], was[2] + 6, "the boon did not add its room");
+    // an old save carries the name the boon had before the wording change, and it matches the
+    // same two arms
+    run("G.boons = ['Irrigated paddy']");
+    assert.deepStrictEqual(
+      JSON.parse(
+        run("JSON.stringify([yields()[0], yields()[1], capOf(G.cities[0])])"),
+      ),
+      after,
+      "a save carrying the old name does not match the same arm",
+    );
+    // and a realm that already carries it is not offered the card again
+    run("G.boons = ['Irrigated rice fields']; G.dipDone = []; G.t = 1080");
+    assert.strictEqual(
+      run(
+        "(function () { const r = realmCard(KINGDOMS[G.k], false); return !!r && r.choice.cid === 'ba1072'; })()",
+      ),
+      false,
+      "the card was offered to a realm that already carries the boon",
+    );
+    run("G.boons = []; G.dipDone = []; G.t = 1080");
+    assert.strictEqual(
+      run(
+        "(function () { const r = realmCard(KINGDOMS[G.k], false); return !!r && r.choice.cid === 'ba1072'; })()",
+      ),
+      true,
+      "the card was not offered to a realm without the boon",
+    );
+  },
+);
 // An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
 // value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
 // switches a rule off. So the shape is checked before any of the file reaches G.

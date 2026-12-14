@@ -130,6 +130,7 @@ function realmCard(K, outsideOnly) {
       (!outsideOnly || c.outside) &&
       G.t + 1e-9 >= c.y &&
       G.t < c.y + (c.w || 40) &&
+      !(c.boon && G.boons.includes(c.boon)) &&
       !(G.dipDone || []).includes(c.id),
   );
   if (!c) return null;
