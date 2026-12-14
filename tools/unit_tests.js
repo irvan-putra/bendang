@@ -2378,6 +2378,50 @@ t("the expedition card says why it is not offered", () => {
     "the crews are resting (3 turns)",
   );
 });
+// --- a loss at the coast, a wonder raised, and a regency that is full ------------
+t("a settlement loss at the coast can be held for money and strength", () => {
+  run("startGame(0); G.gold = 10; G.str = 10; G.unrest = 50");
+  const said = run(
+    "(() => { const card = lossCardFor('press', G.cities[0]);" +
+      " const o = card.opts[card.opts.length - 1]; return o[1](); })()",
+  );
+  assert(/is held \(-4 money, -1 strength\)/.test(said), said);
+  assert.strictEqual(run("G.gold"), 6, "holding the coast cost no money");
+  assert.strictEqual(run("G.str"), 9, "holding the coast cost no strength");
+  assert.strictEqual(run("G.loss.press"), 0, "the loss was not called off");
+});
+t("the districts line names a wonder the realm holds", () => {
+  run("startGame(0); G.era = 'modern'");
+  run("G.wonders = [{ n: 'borobudur', at: 'Magelang', k: 'happy' }]");
+  assert.strictEqual(
+    run("districtLines()"),
+    "Districts and wonders: Borobudur at Magelang (+2 happy every turn).",
+  );
+});
+t("a wonder with more than one documented site is a choice of town", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Medang'))");
+  run(
+    "G.era = 'modern'; G.fog = '2'.repeat(HEXES.length); G.gold = 500;" +
+      " G.turn = 50;" +
+      " G.cities = [{ hex: KINGDOMS[G.k].sites['Medang'], name: 'Medang', pop: 5 }," +
+      " { hex: KINGDOMS[G.k].sites['Poh Pitu'], name: 'Poh Pitu', pop: 5 }]",
+  );
+  const text = run("wonderOffer(wonderPlan(() => true)).choice.text");
+  assert(/in one of your towns in the Magelang/.test(text), text);
+});
+t("a regency at its limit counts the expedition already on its way", () => {
+  // Raja Ampat's first regency holds two settlements, and the realm starts with one of them.
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Raja Ampat'))");
+  assert.strictEqual(
+    run("landFull('Batanta')"),
+    null,
+    "a free regency was full",
+  );
+  run("G.units = [{ hex: G.cities[0].hex, target: 'Batanta' }]");
+  const said = run("landFull('Batanta')");
+  assert(/this regency's land is full/.test(said), said);
+  assert(/\(2 of 2 settlements\)/.test(said), said);
+});
 // --- an old save, and the two ways a war ends -------------------------------------
 t(
   "an old save with almost nothing in it is filled in with the defaults",
