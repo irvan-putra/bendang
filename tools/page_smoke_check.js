@@ -112,6 +112,15 @@ const fake2d = (canvas, ink) =>
   );
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// One way to report a failed check, so the reporting itself is a single path a probe can drive:
+// the smoke check's own failure messages are code, and code nothing reaches is code nobody has
+// read.
+let failures = 0;
+function reportFail(label, list) {
+  if (!list.length) return;
+  failures++;
+  for (const m of list) console.log("[FAIL] " + label + ": " + m);
+}
 
 // Wait for the first ink, up to the cap, then let the page run on for a moment.
 async function drawn(ink, cap) {
@@ -448,6 +457,20 @@ async function drivePermalink(win, page, errors) {
 (async () => {
   let bad = 0,
     drew = 0;
+  if (process.argv.includes("--self-test")) {
+    // The reporter's own path: one deliberate failure, which must print and count, and then a
+    // clean list, which must not. A checker whose failure path nobody runs is a checker nobody
+    // can trust to fail.
+    reportFail("self test", ["this failure is deliberate"]);
+    reportFail("self test", []);
+    const counted = failures === 1;
+    console.log(
+      counted
+        ? "self test: the reporter counted one failure and ignored an empty list"
+        : "self test: the reporter did not count one failure",
+    );
+    process.exit(counted ? 0 : 1);
+  }
   // The fakes are code too, and the pages that used to reach the unusual branches are gone: no
   // page under site/ calls getImageData, createImageData, isPointInPath or fetch any more, and
   // none boots with a zero-size map. Driving them here is what measures them, and it says what
@@ -497,10 +520,7 @@ async function drivePermalink(win, page, errors) {
     }
     if (!refused) ferr.push("fetch did not refuse a file that is not there");
     dom.window.close();
-    if (ferr.length) {
-      bad++;
-      for (const m of ferr) console.log("[FAIL] fake context: " + m);
-    }
+    reportFail("fake context", ferr);
   }
   // The copy-link drive has failure paths of its own, and no page in the site reaches them: every
   // page that has the buttons has them correctly. A page made here, with the shared handler
@@ -546,10 +566,7 @@ async function drivePermalink(win, page, errors) {
     if (!missing.errs.some((m) => /points at no section/.test(m)))
       lerr.push("a button pointing at nothing did not say so");
     missing.dom.window.close();
-    if (lerr.length) {
-      bad++;
-      for (const m of lerr) console.log("[FAIL] copy-link drive: " + m);
-    }
+    reportFail("copy-link drive", lerr);
   }
   // A page that has the buttons but never loaded the shared handler: the drive has to notice that
   // nothing reached the clipboard rather than passing quietly.
@@ -588,10 +605,7 @@ async function drivePermalink(win, page, errors) {
         narrow: 120,
       },
     );
-    for (const m of narrowErrs) {
-      bad++;
-      console.log("[FAIL] narrow window: " + m);
-    }
+    reportFail("narrow window", narrowErrs);
     const waitErrs = [];
     await manual(
       "realms.html",
@@ -602,12 +616,10 @@ async function drivePermalink(win, page, errors) {
         waitFor: { selector: "#never-there", cap: 200 },
       },
     );
-    if (!waitErrs.some((m) => /never printed its result/.test(m))) {
-      bad++;
-      console.log(
-        "[FAIL] waitFor: a page that never printed its result was not reported",
-      );
-    }
+    if (!waitErrs.some((m) => /never printed its result/.test(m)))
+      reportFail("waitFor", [
+        "a page that never printed its result was not reported",
+      ]);
   }
   // The copy-link sweep runs over the whole site, once, before any page is driven.
   const stray = permalinkPages();
