@@ -217,15 +217,18 @@ function foundCity(u) {
     ttl: 2,
     until: G.t + 1.5,
   };
-  try {
-    UI.ensure();
-  } catch (err) {
-    G.note = "The controls could not be built: " + err.message;
-  }
-  G.note =
+  // The founding is recorded either way; a controls failure is added to the note rather than
+  // written and then overwritten by the sentence below, so the player hears about it.
+  let note =
     u.target +
     " founded at its historical site. Its terrain feeds the " +
     "stockpile every turn.";
+  try {
+    UI.ensure();
+  } catch (err) {
+    note += " The controls could not be built: " + err.message;
+  }
+  G.note = note;
 }
 // Consistency with chosen options (Details): later notes and cards adapt to the option the
 // player picked, keyed by G.picks (card id to option number).
