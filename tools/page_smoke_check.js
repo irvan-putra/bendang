@@ -748,6 +748,16 @@ function pageVerdict(page, outcome, mode) {
         "a second button that copied the wrong section was not reported",
       );
     wrongLater.dom.window.close();
+    // A handler that copies on every click, not just on a button: every click on the page would
+    // then put a link on the clipboard, which is what the drive's first complaint is for.
+    const everywhere = link(
+      BUTTONS,
+      'document.addEventListener("click", () => { navigator.clipboard.writeText("https://vanipy.com/bendang/x.html#s1").catch(() => {}); });',
+    );
+    await drivePermalink(everywhere.win, "x.html", everywhere.errs);
+    if (!everywhere.errs.some((m) => /a click outside/.test(m)))
+      lerr.push("a handler that copied on every click was not reported");
+    everywhere.dom.window.close();
     // A script that does nothing, rather than no script at all: an empty string would fall back
     // to the site's own handler and quietly stop testing a deaf page.
     const deaf = link(BUTTONS, "// no handler on this page");
