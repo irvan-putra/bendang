@@ -1865,28 +1865,32 @@ async function playthroughRun() {
   // (Srivijaya 1 January 1947, Gowa 10 December 1946) instead of one shared 1942, and the clock
   // stops at that date rather than stepping past it, so the walk takes a different number of
   // turns and its numbers move with it.
+  // Re-recorded for the irrigation boon and the founded town: the boon is granted now, by Bali's
+  // subak card or by the colonial schools decision, so both walks carry its food and money; and a
+  // town founded later stands on a free hex of its own instead of the realm's, so Gowa's fields
+  // and stores move with the ground Makassar actually stands on.
   const EXPECT = {
     Srivijaya: {
       era: "modern",
       t: 2024.7,
       cities: 1,
-      gold: 15,
-      food: 106,
-      prod: 29,
+      gold: 11,
+      food: 32,
+      prod: 405,
       tech: 60,
       str: 22,
-      happy: 99,
+      happy: 98,
     },
     Gowa: {
       era: "modern",
       t: 2024.8,
       cities: 2,
-      gold: 7,
-      food: 5,
-      prod: 1091,
-      tech: 64,
-      str: 33,
-      happy: 62,
+      gold: 8,
+      food: 73,
+      prod: 954,
+      tech: 89,
+      str: 38,
+      happy: 92,
     },
   };
   const runs = [];
