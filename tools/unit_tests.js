@@ -2511,6 +2511,48 @@ t("an expedition overseas makes a holding with no hex on the map", () => {
     "the holding abroad was not recorded without a hex",
   );
 });
+// --- the sea's vehicles, and a voyage with no wind to measure -----------------------
+t("the sea's vehicles change with the century", () => {
+  assert.deepStrictEqual(JSON.parse(run("JSON.stringify(seaMix(1800))")), [
+    ["ship", 1],
+  ]);
+  assert.deepStrictEqual(JSON.parse(run("JSON.stringify(seaMix(1900))")), [
+    ["steam", 1],
+  ]);
+  assert.deepStrictEqual(JSON.parse(run("JSON.stringify(seaMix(2000))")), [
+    ["plane", 1],
+  ]);
+});
+t(
+  "a leg with no length is sailed at the light-wind price, not divided by zero",
+  () => {
+    const w = run("JSON.stringify(windSail(1800, 0, 0))");
+    assert.deepStrictEqual(JSON.parse(w), {
+      f: 1,
+      note: "northeast monsoon",
+    });
+  },
+);
+t(
+  "a voyage with no home port or no destination has no wind to wait for",
+  () => {
+    run(
+      "startGame(0); G.t = 1800;" +
+        " G.cities = [{ hex: null, name: 'Banten Girang', pop: 1 }]",
+    );
+    assert.strictEqual(
+      run("voyageWind({ to: ['China', 100, 20] }).f"),
+      1,
+      "a voyage from a holding abroad waited for a wind it cannot see",
+    );
+    run("startGame(0); G.t = 1800");
+    assert.strictEqual(
+      run("voyageWind({}).f"),
+      1,
+      "a voyage with no destination waited for a wind",
+    );
+  },
+);
 // --- a holding abroad, a town with no peak, and fewer children ---------------------
 t(
   "an overseas holding has no terrain, so the era's figures are the plain ones",
