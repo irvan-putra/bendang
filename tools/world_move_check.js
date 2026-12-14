@@ -188,6 +188,23 @@ function check(data) {
       maxPct.toFixed(1) +
       "%",
   );
+  // 5. a destination on another landmass: the search has to say there is no way there, rather
+  // than hand back a path across open water. Sea legs are not part of this part of the work, so a
+  // route that does not exist is the honest answer.
+  {
+    const land = [];
+    for (let i = W.n0; i < W.n; i++) if (W.lvl[i] > 0) land.push(i);
+    const from = land[0],
+      to = land[land.length - 1],
+      r = M.route(from, to);
+    add(
+      "a destination on another landmass has no route, rather than one across open water",
+      r === null,
+      r === null
+        ? "no route from " + from + " to " + to
+        : "a route of " + r.cost.toFixed(1) + " game km",
+    );
+  }
   return { res };
 }
 function cli(opts) {
