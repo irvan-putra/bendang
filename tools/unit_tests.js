@@ -2329,6 +2329,55 @@ t(
     assert.strictEqual(run("G.units[0].hex"), h, "the unit left its own hex");
   },
 );
+// --- a trading party, and what the expedition card says when it is not offered ----
+t(
+  "a trading party sails when there is production and waits when there is none",
+  () => {
+    run("startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early'");
+    assert(run("callPool().length > 0"), "no neighbour to call on");
+    run("G.prod = 0");
+    const wait = run("(() => { const o = callOpts()[0]; return o[1](); })()");
+    assert(/Not enough production stockpiled/.test(wait), wait);
+    assert.strictEqual(run("G.expCd"), 2, "the crews were not made to rest");
+    assert.strictEqual(run("G.exp"), null, "a party sailed with no production");
+    run("G.prod = 200; G.expCd = 0");
+    const sailed = run("(() => { const o = callOpts()[0]; return o[1](); })()");
+    assert(/A trading party sails for /.test(sailed), sailed);
+    assert.strictEqual(
+      run("G.exp.type"),
+      "trade",
+      "no trade party was recorded",
+    );
+    assert(
+      run("G.lastCall"),
+      "the place the party sailed to was not remembered",
+    );
+  },
+);
+t("the expedition card says why it is not offered", () => {
+  run("startGame(0)");
+  run("G.era = 'war'");
+  assert.strictEqual(
+    run("expeditionState()"),
+    "expeditions belong to the earlier ages",
+    "a war-era realm was offered an expedition",
+  );
+  run("G.era = 'early'; G.exp = { dueT: G.t + 2 }");
+  assert(
+    /an expedition is at sea/.test(run("expeditionState()")),
+    run("expeditionState()"),
+  );
+  run("G.exp = null; G.units = [{}]");
+  assert.strictEqual(
+    run("expeditionState()"),
+    "an expedition is already on its way",
+  );
+  run("G.units = []; G.expCd = 3");
+  assert.strictEqual(
+    run("expeditionState()"),
+    "the crews are resting (3 turns)",
+  );
+});
 // --- an old save, and the two ways a war ends -------------------------------------
 t(
   "an old save with almost nothing in it is filled in with the defaults",
