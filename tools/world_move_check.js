@@ -21,8 +21,51 @@ function load() {
   const W = ctx.build(ctx.HEXES, ctx.WLON, ctx.WT, 2.875);
   return { W, M: ctx.mv(W, ctx.WLON), HEXES: ctx.HEXES };
 }
-function check() {
-  const { W, M, HEXES } = load(),
+// Random pairs of 50 km tiles: the distance cost of the route against counting every step at one
+// ideal tile-width. Pairs that land on the same tile, and routes too short to compare, are
+// dropped, which is why the caller checks how many journeys came back.
+function journeyDiffs(W, t2, M, rnd, count) {
+  const diffs = [];
+  for (let k = 0; k < count; k++) {
+    const a = t2[Math.floor(rnd() * t2.length)],
+      b = t2[Math.floor(rnd() * t2.length)];
+    if (a === b) continue;
+    const r = M.route(a, b, 30, (i) => W.lvl[i] === 2);
+    if (!r || r.path.length < 6) continue;
+    const counted = ((r.path.length - 1) * Math.sqrt(3) * 50 * M.perTrue) / 30;
+    diffs.push(r.cost / counted - 1);
+  }
+  return diffs.sort((x, y) => x - y);
+}
+// The same journeys twice: once allowed to cross into 25 km tiles, once on 12.5 km tiles only.
+function routeCompare(grp, M, rnd, n0) {
+  let tested = 0,
+    changed = 0,
+    faster = 0,
+    worse = 0,
+    maxPct = 0;
+  for (const g of grp)
+    for (let k = 0; k < 25; k++) {
+      const a = g[Math.floor(rnd() * g.length)],
+        b = g[Math.floor(rnd() * g.length)];
+      if (a === b) continue;
+      const o = M.route(a, b, 30, (i) => i < n0),
+        nw = M.route(a, b, 30, null);
+      if (!o || !nw) continue;
+      tested++;
+      const d = nw.cost - o.cost;
+      if (Math.abs(d) > 1e-9) {
+        changed++;
+        if (d < 0) faster++;
+        else worse++;
+        const p = (100 * Math.abs(d)) / o.cost;
+        if (p > maxPct) maxPct = p;
+      }
+    }
+  return { tested, changed, faster, worse, maxPct };
+}
+function check(data) {
+  const { W, M, HEXES } = data || load(),
     res = [],
     add = (name, ok, detail) => res.push({ name, ok, detail });
   // 1. Indonesia steps: same as planUnit (map units x 6.25), for every pair of touching 12.5 km
@@ -99,17 +142,7 @@ function check() {
   let seed = 12345;
   const rnd = () =>
     (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-  const diffs = [];
-  for (let k = 0; k < 60; k++) {
-    const a = t2[Math.floor(rnd() * t2.length)],
-      b = t2[Math.floor(rnd() * t2.length)];
-    if (a === b) continue;
-    const r = M.route(a, b, 30, (i) => W.lvl[i] === 2);
-    if (!r || r.path.length < 6) continue;
-    const counted = ((r.path.length - 1) * Math.sqrt(3) * 50 * M.perTrue) / 30;
-    diffs.push(r.cost / counted - 1);
-  }
-  diffs.sort((x, y) => x - y);
+  const diffs = journeyDiffs(W, t2, M, rnd, 60);
   const med = diffs[diffs.length >> 1];
   add(
     "journeys over 50 km tiles: distance cost against counting each step as one tile-width",
@@ -133,29 +166,12 @@ function check() {
   const grp = [...byComp.values()]
     .filter((g) => g.length > 300)
     .sort((a, b) => b.length - a.length);
-  let tested = 0,
-    changed = 0,
-    faster = 0,
-    worse = 0,
-    maxPct = 0;
-  for (const g of grp)
-    for (let k = 0; k < 25; k++) {
-      const a = g[Math.floor(rnd() * g.length)],
-        b = g[Math.floor(rnd() * g.length)];
-      if (a === b) continue;
-      const o = M.route(a, b, 30, (i) => i < W.n0),
-        nw = M.route(a, b, 30, null);
-      if (!o || !nw) continue;
-      tested++;
-      const d = nw.cost - o.cost;
-      if (Math.abs(d) > 1e-9) {
-        changed++;
-        if (d < 0) faster++;
-        else worse++;
-        const p = (100 * Math.abs(d)) / o.cost;
-        if (p > maxPct) maxPct = p;
-      }
-    }
+  const { tested, changed, faster, worse, maxPct } = routeCompare(
+    grp,
+    M,
+    rnd,
+    W.n0,
+  );
   add(
     "Indonesia land journeys: routes that may also use 25 km tiles against 12.5 km only",
     worse === 0,
@@ -174,10 +190,12 @@ function check() {
   );
   return { res };
 }
-module.exports = { load, check };
-if (require.main === module) {
-  const { res } = check();
+function cli(opts) {
+  const { res } = check(opts && opts.data);
   for (const r of res)
     console.log((r.ok ? "ok   " : "FAIL ") + r.name + ": " + r.detail);
-  process.exit(res.some((r) => !r.ok) ? 1 : 0);
+  return res.some((r) => !r.ok) ? 1 : 0;
 }
+
+module.exports = { load, check, cli, journeyDiffs, routeCompare };
+if (require.main === module) process.exit(cli());

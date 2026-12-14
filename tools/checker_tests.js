@@ -18,6 +18,7 @@ const budget = require("./budget_check.js");
 const golden = require("./golden_gate_check.js");
 const cardAudit = require("./card_audit.js");
 const worldTiles = require("./world_tiles_check.js");
+const worldMove = require("./world_move_check.js");
 const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
@@ -1394,6 +1395,140 @@ async function worldTilesTests() {
   });
 }
 
+// ---------------------------------------------------------------- world_move_check.js
+
+/**
+ * A two-tile world whose step price is a kilometre out, so the step check has something to catch,
+ * and whose routes never answer, so the journey checks have nothing to compare.
+ */
+function moveFake() {
+  const HEXES = [
+    [0, 0],
+    [0.01, 0],
+  ];
+  return {
+    W: { n: 2, n0: 2, n1: 0, lvl: [0, 0], rad: [7.2, 7.2], nbr: [[1], [0]] },
+    HEXES,
+    M: {
+      perTrue: 1,
+      stepKm: (i, j) =>
+        Math.hypot(HEXES[i][0] - HEXES[j][0], HEXES[i][1] - HEXES[j][1]) *
+          6.25 +
+        1,
+      route: () => null,
+    },
+  };
+}
+
+async function worldMoveTests() {
+  await t(
+    "world move check catches a step price that is not what planUnit charges",
+    async () => {
+      const { res } = worldMove.check(moveFake());
+      const steps = res.find((r) => r.name.startsWith("Indonesia steps"));
+      assert.strictEqual(steps.ok, false);
+      assert.strictEqual(steps.detail, "1 of 1 pairs differ");
+    },
+  );
+
+  await t(
+    "world move check says so when no journey could be compared",
+    async () => {
+      const { res } = worldMove.check(moveFake());
+      const journeys = res.find((r) =>
+        r.name.startsWith("journeys over 50 km"),
+      );
+      assert.strictEqual(journeys.ok, false);
+      assert.ok(journeys.detail.startsWith("0 journeys"), journeys.detail);
+    },
+  );
+
+  await t(
+    "world move check keeps the two checks that have no bar to clear",
+    async () => {
+      const { res } = worldMove.check(moveFake());
+      const ok = res.filter((r) => r.ok).map((r) => r.name.split(":")[0]);
+      assert.strictEqual(ok.length, 2);
+      assert.ok(ok[0].startsWith("drift price"));
+      assert.ok(ok[1].startsWith("Indonesia land journeys"));
+    },
+  );
+
+  await t(
+    "world move check counts a faster route, a slower one and one that does not answer",
+    async () => {
+      const plan = [
+        { old: null },
+        { old: 10, nw: null },
+        { old: 10, nw: 9 },
+        { old: 10, nw: 12 },
+        { old: 10, nw: 10 },
+      ];
+      let k = 0;
+      const M = {
+        route: (a, b, max, filter) => {
+          const p = plan[k];
+          if (filter)
+            return p && p.old === null
+              ? null
+              : { cost: p ? p.old : 10, path: [] };
+          const v = p ? p.nw : 10;
+          k++;
+          return v === null ? null : { cost: v, path: [] };
+        },
+      };
+      let flip = 0;
+      const rnd = () => (flip++ % 2 ? 0.6 : 0);
+      const r = worldMove.routeCompare([[0, 1]], M, rnd, 2);
+      assert.deepStrictEqual(r, {
+        tested: 23,
+        changed: 2,
+        faster: 1,
+        worse: 1,
+        maxPct: 20,
+      });
+    },
+  );
+
+  await t(
+    "world move check drops a journey to the same tile and one with too short a route",
+    async () => {
+      const rnds = [0, 0.9, 0, 0.9];
+      let r = 0;
+      const rnd = () => rnds[r++ % rnds.length];
+      const short = { path: [1], cost: 1 };
+      const long = { path: [1, 2, 3, 4, 5, 6, 7], cost: 1 };
+      let call = 0;
+      const M = { perTrue: 1, route: () => (call++ ? long : short) };
+      const diffs = worldMove.journeyDiffs({ lvl: [2, 2] }, [0, 1], M, rnd, 2);
+      assert.strictEqual(diffs.length, 1);
+      assert.ok(
+        diffs[0] < 0,
+        "one step of the ideal width is cheaper: " + diffs[0],
+      );
+      const none = worldMove.journeyDiffs({ lvl: [2] }, [0], M, () => 0, 2);
+      assert.deepStrictEqual(none, []);
+    },
+  );
+
+  await t(
+    "world move check exits 1 and prints FAIL when a check fails",
+    async () => {
+      const said = [];
+      const realLog = console.log;
+      console.log = (s) => said.push(s);
+      let code = 0;
+      try {
+        code = worldMove.cli({ data: moveFake() });
+      } finally {
+        console.log = realLog;
+      }
+      assert.strictEqual(code, 1);
+      assert.strictEqual(said.filter((s) => s.startsWith("FAIL ")).length, 2);
+    },
+  );
+}
+
 (async () => {
   try {
     await bootstrapTests();
@@ -1407,6 +1542,7 @@ async function worldTilesTests() {
     await goldenTests();
     await cardAuditTests();
     await worldTilesTests();
+    await worldMoveTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
