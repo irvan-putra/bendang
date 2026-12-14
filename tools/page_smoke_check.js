@@ -374,7 +374,16 @@ async function drivePermalink(win, page, errors) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const { page, mode, phone, links, query, narrow, permalink, waitFor } of run) {
+  for (const {
+    page,
+    mode,
+    phone,
+    links,
+    query,
+    narrow,
+    permalink,
+    waitFor,
+  } of run) {
     const file = path.join(SITE, page);
     const ink = { n: 0 };
     const errors = [];
