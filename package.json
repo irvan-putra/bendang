@@ -27,7 +27,8 @@
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "size": "python3 tools/size_budget.py",
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
-    "prepare": "sh tools/install-hooks.sh"
+    "prepare": "sh tools/install-hooks.sh",
+    "flood": "node tools/flood_repro.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
