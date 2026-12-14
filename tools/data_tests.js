@@ -17,8 +17,7 @@ const run = (s) => vm.runInContext(s, ctx);
   "data-hexes.js",
   "data-hexreg.js",
   "data-regency.js",
-  "horizon-world.js",
-  "horizon-data.js",
+  "page-data.js",
   "horizon-world-elev.js",
   "horizon-world-cover.js",
   "horizon-world-vec.js",
@@ -95,24 +94,6 @@ t(
       ids.filter((r) => r >= 0).length > 4000,
       "most hexes sit in a regency",
     );
-  },
-);
-t(
-  "horizon data: 4,505 Indonesia hexes with centre, terrain class, elevation and colour",
-  () => {
-    assert.strictEqual(run("HX.length"), 4505 * 2);
-    assert.strictEqual(run("HT.length"), 4505);
-    assert.strictEqual(run("HE.length"), 4505);
-    assert.strictEqual(run("HC.length"), 12);
-    assert(run("HC.every(c => /^#[0-9a-f]{6}$/i.test(c))"));
-    assert(run("HX.every(Number.isFinite)"));
-    const lo = run("Math.min(...HE)"),
-      hi = run("Math.max(...HE)");
-    assert(
-      lo > -12000 && hi < 9000 && hi > 3000,
-      "elevation range " + lo + " to " + hi,
-    );
-    assert(run("new Set(HT).size") <= 12);
   },
 );
 t("horizon world: 128 land polygons of x,y pairs", () => {
