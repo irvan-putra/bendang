@@ -495,34 +495,40 @@ function pageVerdict(page, outcome, mode) {
 (async () => {
   let bad = 0,
     drew = 0;
-  if (process.argv.includes("--fixtures")) {
-    // Pages broken on purpose, run through the same checkPage the real pages go through, so the
-    // two answers the checker has for a bad page are measured rather than assumed.
-    const FIX = [
-      {
-        file: "tools/fixtures/throws.html",
-        what: "a page whose script throws",
-        want: /fixture: this page throws on purpose/,
-      },
-      {
-        file: "tools/fixtures/silent.html",
-        what: "a page that draws nothing",
-        want: /drew nothing/,
-      },
-      {
-        file: "tools/fixtures/missing.html",
-        what: "a page naming a script that is not there",
-        want: /missing script tools\/fixtures\/nope\.js/,
-      },
-      {
-        file: "tools/fixtures/deaf-tables.html",
-        what: "a page whose phone-table script does nothing",
-        want: /was not left to scroll on a phone/,
-        opts: { phoneTables: true },
-      },
-    ];
+  // Pages broken on purpose, run through the same checkPage the real pages go through, so the
+  // two answers the checker has for a bad page are measured rather than assumed.
+  const FIX = [
+    {
+      file: "tools/fixtures/throws.html",
+      what: "a page whose script throws",
+      want: /fixture: this page throws on purpose/,
+    },
+    {
+      file: "tools/fixtures/silent.html",
+      what: "a page that draws nothing",
+      want: /drew nothing/,
+    },
+    {
+      file: "tools/fixtures/missing.html",
+      what: "a page naming a script that is not there",
+      want: /missing script tools\/fixtures\/nope\.js/,
+    },
+    {
+      file: "tools/fixtures/deaf-tables.html",
+      what: "a page whose phone-table script does nothing",
+      want: /was not left to scroll on a phone/,
+      opts: { phoneTables: true },
+    },
+  ];
+  // One pass over a list of broken pages, returning how many were not reported as expected and
+  // what was said about them. The fixtures run below and the self check that follows both use it,
+  // so the sentence a wrong fixture prints is measured rather than assumed.
+  const runFixtures = async (list, quiet) => {
+    const said = [];
+    const log = console.log;
+    if (quiet) console.log = (...a) => said.push(a.join(" "));
     let wrong = 0;
-    for (const c of FIX) {
+    for (const c of list) {
       const file = path.join(__dirname, "..", c.file);
       const outcome = await checkPage(c.file, file, c.opts || {});
       const verdict = pageVerdict(c.file, outcome, "draw");
@@ -537,6 +543,11 @@ function pageVerdict(page, outcome, mode) {
         );
       }
     }
+    console.log = log;
+    return { wrong, said };
+  };
+  if (process.argv.includes("--fixtures")) {
+    const { wrong } = await runFixtures(FIX, false);
     console.log(
       FIX.length -
         wrong +
@@ -545,6 +556,30 @@ function pageVerdict(page, outcome, mode) {
         " broken pages were reported as broken",
     );
     process.exit(wrong ? 1 : 0);
+  }
+  if (process.argv.includes("--fixtures-self-check")) {
+    // A broken page the checker passes when it should not: the harness has to say so, or a page
+    // could be added to that list and quietly stop being checked while everything stayed green.
+    const { wrong, said } = await runFixtures(
+      [
+        {
+          file: "tools/fixtures/silent.html",
+          what: "a page that draws nothing",
+          want: /nothing like this is ever reported/,
+        },
+      ],
+      true,
+    );
+    const named =
+      wrong === 1 &&
+      said.some((l) => /^\[FAIL\] fixtures: a page that draws nothing/.test(l));
+    console.log(
+      named
+        ? "fixtures self check: a fixture that was not reported was named"
+        : "fixtures self check: a fixture that was not reported went unnoticed: " +
+            JSON.stringify(said),
+    );
+    process.exit(named ? 0 : 1);
   }
   if (process.argv.includes("--self-test")) {
     // The reporter's own path: one deliberate failure, which must print and count, and then a
@@ -657,7 +692,7 @@ function pageVerdict(page, outcome, mode) {
     // nothing at all: each has to draw the drive's own complaint.
     const wrongUrl = link(
       BUTTONS,
-      'document.addEventListener("click", () => { navigator.clipboard.writeText("https://wrong.example/x#s1").catch(() => {}); });',
+      'document.addEventListener("click", (e) => { if (!e.target.closest(".permalink")) return; navigator.clipboard.writeText("https://wrong.example/x#s1").catch(() => {}); });',
     );
     await drivePermalink(wrongUrl.win, "x.html", wrongUrl.errs);
     if (!wrongUrl.errs.some((m) => /expected/.test(m)))
@@ -713,7 +748,9 @@ function pageVerdict(page, outcome, mode) {
         "a second button that copied the wrong section was not reported",
       );
     wrongLater.dom.window.close();
-    const deaf = link(BUTTONS, "");
+    // A script that does nothing, rather than no script at all: an empty string would fall back
+    // to the site's own handler and quietly stop testing a deaf page.
+    const deaf = link(BUTTONS, "// no handler on this page");
     await drivePermalink(deaf.win, "x.html", deaf.errs);
     if (!deaf.errs.some((m) => /wrote nothing/.test(m)))
       lerr.push("a handler that does nothing was not reported");
@@ -838,5 +875,7 @@ function pageVerdict(page, outcome, mode) {
         : " and every copy-link button loads the one handler") +
       ".",
   );
-  process.exit(bad || stray.length ? 1 : 0);
+  // The checker's own self tests count too: a case that stops reporting has to fail this run,
+  // or a check could go quiet and everything would still look green.
+  process.exit(bad || stray.length || failures ? 1 : 0);
 })();
