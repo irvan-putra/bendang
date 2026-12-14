@@ -16,6 +16,7 @@ const labCopy = require("./check_lab_copy.js");
 const drift = require("./build_drift_check.js");
 const budget = require("./budget_check.js");
 const golden = require("./golden_gate_check.js");
+const cardAudit = require("./card_audit.js");
 const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
@@ -1006,6 +1007,231 @@ async function goldenTests() {
   );
 }
 
+// ---------------------------------------------------------------- card_audit.js
+
+/**
+ * A rules core that answers the audit's scripts, so each way a card can come back can be
+ * reached on purpose: an option that throws, a page whose options will not answer, a realm the
+ * game does not have. Runs are handed out in order from realmRuns and modernRuns.
+ */
+function auditFake(sc) {
+  const state = Object.assign(
+    Object.fromEntries(cardAudit.KEYS.map((k) => [k, 10])),
+    { towns: 3, pop: 300 },
+  );
+  const seen = [];
+  const realmRuns = (sc.realmRuns || []).slice();
+  const modernRuns = (sc.modernRuns || []).slice();
+  const step = (which) => {
+    const how = (which === "realm" ? realmRuns : modernRuns).shift() || "text";
+    if (how === "throw") throw new Error("this option is broken");
+    if (how === "change") state.gold += 25;
+    if (how === "none") return undefined;
+    return "text";
+  };
+  const runIn = (src) => {
+    seen.push(src);
+    if (src.startsWith("REALM_CARDS.map")) return sc.realmCards || [];
+    if (src.startsWith("MODERN_CARDS.map")) return sc.modernCards || [];
+    if (src.startsWith("KINGDOMS.findIndex"))
+      return sc.realmIndex === undefined ? 0 : sc.realmIndex;
+    if (src.startsWith("startGame(")) return undefined;
+    if (src.startsWith("G.mH = 5;")) return undefined;
+    if (src.startsWith("G.mon = true")) return undefined;
+    if (src.includes("const o = {};")) return Object.assign({}, state);
+    if (src.includes("return o.map(x => x.label || x[0])")) {
+      if (sc.labelsThrow) throw new Error("the page will not answer");
+      return sc.labels || [];
+    }
+    if (src.includes("REALM_CARDS.find(x => x.id ===")) return step("realm");
+    if (src.includes("(x.run || x[1])(KINGDOMS[G.k])")) return step("modern");
+    throw new Error("unexpected script: " + src.slice(0, 60));
+  };
+  return { runIn, seen, state };
+}
+
+const REALM_CARD = {
+  id: "sr1025",
+  realm: "Srivijaya",
+  y: 1025,
+  n: 2,
+  labels: ["Build", "Wait"],
+};
+const MODERN_CARD = { id: "crisis2040", y: 2040, era: "modern", realms: null };
+
+async function cardAuditTests() {
+  await t(
+    "card audit records the meters an option moves and stays quiet on one that moves nothing",
+    async () => {
+      const fake = auditFake({
+        realmCards: [REALM_CARD],
+        realmRuns: ["change", "none"],
+      });
+      const wrote = [];
+      const r = cardAudit.audit({
+        out: "/tmp/audit.json",
+        runIn: fake.runIn,
+        write: (file, json) => wrote.push([file, JSON.parse(json)]),
+      });
+      assert.strictEqual(r.out.length, 2);
+      assert.deepStrictEqual(r.out[0].d, { gold: 25 });
+      assert.deepStrictEqual(r.out[1].d, {});
+      assert.strictEqual(r.out[0].src, "realm");
+      assert.strictEqual(r.out[0].label, "Build");
+      assert.strictEqual(wrote.length, 1);
+      assert.strictEqual(wrote[0][0], "/tmp/audit.json");
+      assert.deepStrictEqual(wrote[0][1], r.out);
+      assert.deepStrictEqual(r.by, { realm: 2 });
+    },
+  );
+
+  await t(
+    "card audit records an option that throws instead of dropping it",
+    async () => {
+      const fake = auditFake({
+        realmCards: [
+          Object.assign({}, REALM_CARD, { n: 1, labels: ["Build"] }),
+        ],
+        realmRuns: ["throw"],
+      });
+      const r = cardAudit.audit({
+        out: "/tmp/audit.json",
+        runIn: fake.runIn,
+        write: () => undefined,
+      });
+      assert.strictEqual(r.out.length, 1);
+      assert.strictEqual(r.out[0].err, "this option is broken");
+      assert.deepStrictEqual(r.out[0].d, {});
+      assert.deepStrictEqual(r.by, { "realm error": 1 });
+    },
+  );
+
+  await t(
+    "card audit asks for realm 0 when the card names a realm the game does not have",
+    async () => {
+      const fake = auditFake({
+        realmCards: [Object.assign({}, REALM_CARD, { realm: "Atlantis" })],
+        realmIndex: -1,
+      });
+      cardAudit.audit({
+        out: "/tmp/audit.json",
+        runIn: fake.runIn,
+        write: () => undefined,
+      });
+      assert.ok(
+        fake.seen.includes("startGame(0)"),
+        "a missing realm falls back to the first kingdom",
+      );
+    },
+  );
+
+  await t(
+    "card audit falls back to Srivijaya when a card names no realm at all",
+    async () => {
+      const fake = auditFake({
+        realmCards: [Object.assign({}, REALM_CARD, { realm: null })],
+      });
+      cardAudit.audit({
+        out: "/tmp/audit.json",
+        runIn: fake.runIn,
+        write: () => undefined,
+      });
+      assert.ok(
+        fake.seen.some((s) => s.includes('"Srivijaya"')),
+        "the default realm is asked for by name",
+      );
+    },
+  );
+
+  await t(
+    "card audit keeps the other pages when one page's options will not answer",
+    async () => {
+      const fake = auditFake({
+        modernCards: [MODERN_CARD],
+        labelsThrow: true,
+      });
+      const r = cardAudit.audit({
+        out: "/tmp/audit.json",
+        runIn: fake.runIn,
+        write: () => undefined,
+      });
+      assert.deepStrictEqual(r.out, []);
+      assert.deepStrictEqual(r.by, {});
+    },
+  );
+
+  await t(
+    "card audit plays a war page in the war era and records what its options move",
+    async () => {
+      const fake = auditFake({
+        modernCards: [Object.assign({}, MODERN_CARD, { era: "war" })],
+        labels: ["Fight", "Flee"],
+        modernRuns: ["change", "throw"],
+      });
+      const r = cardAudit.audit({
+        out: "/tmp/audit.json",
+        runIn: fake.runIn,
+        write: () => undefined,
+      });
+      assert.ok(
+        fake.seen.some((s) => s.includes('G.era = "war"')),
+        "a war page is set up in the war era",
+      );
+      assert.deepStrictEqual(r.out[0].d, { gold: 25 });
+      assert.strictEqual(r.out[1].err, "this option is broken");
+      assert.deepStrictEqual(r.by, { modern: 1, "modern error": 1 });
+    },
+  );
+
+  await t("card audit writes to the path the cli is given", async () => {
+    const dir = tmp("card-audit-");
+    const file = path.join(dir, "given.json");
+    const fake = auditFake({ realmCards: [REALM_CARD] });
+    const wrote = [];
+    const said = [];
+    const realLog = console.log;
+    console.log = (s) => said.push(s);
+    let code = 0;
+    try {
+      code = cardAudit.cli([file], {
+        runIn: fake.runIn,
+        write: (f, json) => {
+          wrote.push(f);
+          fs.writeFileSync(f, json);
+        },
+      });
+    } finally {
+      console.log = realLog;
+    }
+    assert.strictEqual(code, 0);
+    assert.deepStrictEqual(wrote, [file]);
+    assert.strictEqual(JSON.parse(fs.readFileSync(file, "utf8")).length, 2);
+    assert.strictEqual(said[0], '2 options {"realm":2}');
+  });
+
+  await t(
+    "card audit runs the real game when nothing is handed in",
+    async () => {
+      const dir = tmp("card-audit-real-");
+      const file = path.join(dir, "real.json");
+      const r = spawnSync(process.execPath, [
+        path.join(__dirname, "card_audit.js"),
+        file,
+      ]);
+      assert.strictEqual(r.status, 0, String(r.stderr));
+      const out = JSON.parse(fs.readFileSync(file, "utf8"));
+      assert.ok(
+        out.length > 200,
+        "the audit records every option: " + out.length,
+      );
+      assert.ok(
+        out.every((o) => o.src === "realm" || o.src === "modern"),
+        "every record names the source it came from",
+      );
+    },
+  );
+}
+
 (async () => {
   try {
     await bootstrapTests();
@@ -1017,6 +1243,7 @@ async function goldenTests() {
     await harnessTests();
     await budgetTests();
     await goldenTests();
+    await cardAuditTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
