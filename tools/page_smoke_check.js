@@ -26,13 +26,13 @@ const PAGES = [
   { page: "horizon-tiles-2.html", horizon: true, frames: 1540 },
   // The tile pages are driven through their own camera controls, down to the heights where the
   // walls and the near plane show.
-  { page: "horizon-tiles-3.html", horizon: true, frames: 980, starve: true },
+  { page: "horizon-tiles-3.html", horizon: true, frames: 1320, starve: true },
   // The same page from a viewpoint far from the default one, which is the only way the
   // longitude-wrap and the ?lon/?lat address are reached.
   {
     page: "horizon-tiles-3.html",
     horizon: true,
-    frames: 980,
+    frames: 1320,
     query: "?lon=-170&lat=-40",
   },
   {
