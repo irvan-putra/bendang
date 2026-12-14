@@ -196,13 +196,15 @@ function check(data) {
     for (let i = W.n0; i < W.n; i++) if (W.lvl[i] > 0) land.push(i);
     const from = land[0],
       to = land[land.length - 1],
-      r = M.route(from, to);
+      r = land.length ? M.route(from, to) : null;
     add(
       "a destination on another landmass has no route, rather than one across open water",
       r === null,
-      r === null
-        ? "no route from " + from + " to " + to
-        : "a route of " + r.cost.toFixed(1) + " game km",
+      !land.length
+        ? "no world land to ask about"
+        : r === null
+          ? "no route from " + from + " to " + to
+          : "a route of " + r.cost.toFixed(1) + " game km",
     );
   }
   return { res };

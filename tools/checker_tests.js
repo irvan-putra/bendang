@@ -1488,13 +1488,16 @@ async function worldMoveTests() {
   );
 
   await t(
-    "world move check keeps the two checks that have no bar to clear",
+    "world move check keeps the checks that have no bar to clear",
     async () => {
       const { res } = worldMove.check(moveFake());
       const ok = res.filter((r) => r.ok).map((r) => r.name.split(":")[0]);
-      assert.strictEqual(ok.length, 2);
+      assert.strictEqual(ok.length, 3);
       assert.ok(ok[0].startsWith("drift price"));
       assert.ok(ok[1].startsWith("Indonesia land journeys"));
+      // A world with no land of its own to ask about is not a failure of the no-route check: it
+      // says so in its detail rather than pretending to have looked.
+      assert.ok(ok[2].startsWith("a destination on another landmass"));
     },
   );
 
