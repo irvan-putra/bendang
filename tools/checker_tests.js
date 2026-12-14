@@ -20,6 +20,7 @@ const worldTiles = require("./world_tiles_check.js");
 const worldMove = require("./world_move_check.js");
 const coreSim = require("./core_sim.js");
 const sweep = require("./sweep.js");
+const checkTypes = require("./check_types.js");
 const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
@@ -1826,6 +1827,102 @@ async function sweepTests() {
   );
 }
 
+// ---------------------------------------------------------------- check_types.js
+
+/**
+ * A tree with one page, one script and a type error in it, so the check's failure path runs: the
+ * real tree has no type error, which is the whole point of it, so nothing ever reached that path.
+ */
+function typedTree(dir, script) {
+  write(path.join(dir, "site", "index.html"), '<script src="x.js"></script>\n');
+  write(path.join(dir, "site", "x.js"), script);
+  write(path.join(dir, "site", "page.js"), "");
+  write(path.join(dir, "site", "view-3d-next.js"), "");
+  // A page that loads the game's own page.js is a copy of the game page and gets its whole list,
+  // and a page with no scripts at all is skipped rather than checked as an empty program.
+  write(
+    path.join(dir, "site", "copy.html"),
+    '<script src="page.js"></script>\n',
+  );
+  write(path.join(dir, "site", "plain.html"), "<p>no scripts</p>\n");
+  write(
+    path.join(dir, "types", "globals.d.ts"),
+    "declare const GAME: number;\n",
+  );
+  return {
+    root: dir,
+    site: path.join(dir, "site"),
+    tsc: path.join(__dirname, "..", "node_modules", ".bin", "tsc"),
+  };
+}
+
+async function checkTypesTests() {
+  await t(
+    "type check names the error and exits 1 when a program has one",
+    async () => {
+      const dir = tmp("types-bad-");
+      const tree = typedTree(dir, '/** @type {number} */\nconst n = "x";\n');
+      const { programs, errors } = checkTypes.check(tree);
+      const copy = programs.find((x) => x.name === "copy.html");
+      const game = programs.find((x) => x.name === "index.html");
+      assert.deepStrictEqual(
+        copy.files,
+        game.files,
+        "a copy page gets the game's list",
+      );
+      assert.strictEqual(
+        programs.find((x) => x.name === "plain.html"),
+        undefined,
+        "a page with no scripts is not a program",
+      );
+      assert.strictEqual(programs.length, 2);
+      assert.strictEqual(errors.size, 1);
+      assert.ok([...errors][0].includes("x.js"), [...errors][0]);
+      const said = [];
+      const realLog = console.log;
+      console.log = (x) => said.push(x);
+      let code = 0;
+      try {
+        code = checkTypes.cli({ root: dir });
+      } finally {
+        console.log = realLog;
+      }
+      assert.strictEqual(code, 1);
+      assert.ok(
+        said.some((x) => /error TS/.test(x)),
+        "the error is printed: " + said.join(" | "),
+      );
+      assert.ok(
+        said.some((x) => x === "2 programs, 1 type errors"),
+        said.join(" | "),
+      );
+    },
+  );
+
+  await t("type check passes a program with no error and exits 0", async () => {
+    const dir = tmp("types-good-");
+    typedTree(dir, "/** @type {number} */\nconst n = 1;\n");
+    const { programs, errors } = checkTypes.check({
+      root: dir,
+      site: path.join(dir, "site"),
+      tsc: path.join(__dirname, "..", "node_modules", ".bin", "tsc"),
+    });
+    assert.strictEqual(programs.length, 2);
+    assert.deepStrictEqual([...errors], []);
+    const said = [];
+    const realLog = console.log;
+    console.log = (x) => said.push(x);
+    let code = 0;
+    try {
+      code = checkTypes.cli({ root: dir });
+    } finally {
+      console.log = realLog;
+    }
+    assert.strictEqual(code, 0);
+    assert.strictEqual(said[said.length - 1], "2 programs, 0 type errors");
+  });
+}
+
 (async () => {
   try {
     await bootstrapTests();
@@ -1840,6 +1937,7 @@ async function sweepTests() {
     await worldMoveTests();
     await coreSimTests();
     await sweepTests();
+    await checkTypesTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
