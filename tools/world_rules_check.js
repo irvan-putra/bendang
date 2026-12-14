@@ -20,7 +20,7 @@ function check() {
   vm.runInContext(
     S("sim-move.js").split("function planUnit")[0] +
       ";this.HEXES=HEXES;this.WLON=WLON;this.WT=WORLD_TILES;this.build=worldTilesBuild;this." +
-      "rules=worldRulesBuild;" +
+      "rules=worldRulesBuild;this.lazy=worldRulesLazy;" +
       "this.hexReg=hexReg;this.hexRid=hexRid;this.near=near;this.hexGrid0=()=>{HGRID=new Map();" +
       "HEXES.forEach((h,i)=>{const k=Math.floor(h[0]/6)+','+Math.floor(h[1]/6);if(!HGRID.has" +
       "(k))HGRID.set(k,[]);HGRID.get(k).push(i);});};",
@@ -131,6 +131,63 @@ function check() {
       ind + " Indonesia, " + closed + " closed, " + bad + " out of range",
     );
   }
+  // The game does not build the world rules up front: it asks through worldRulesLazy, which builds
+  // them the first time a rule reaches outside Indonesia. That copy has to answer exactly as the
+  // one checked above, or the game and this check would be reading two different worlds.
+  const LZ = ctx.lazy(
+    ctx.HEXES,
+    ctx.WLON,
+    ctx.WT,
+    2.875,
+    ctx.hexReg,
+    ctx.hexRid,
+  );
+  add(
+    "the lazy copy answers as the checked one does",
+    (() => {
+      if (LZ.n0 !== R.indonesiaCount) return false;
+      if (LZ.get() !== LZ.get()) return false;
+      if (LZ.hexList(0).length !== 4505) return false;
+      for (const i of [0, 1, 1000, 4504]) {
+        const a = LZ.regionOf(i),
+          b = R.regionOf(i);
+        if (!a || !b || a.rid !== b.rid) return false;
+        // The region answer is a list, so it is compared by what it holds rather than by identity.
+        const reg = JSON.stringify(a.reg);
+        if (reg !== JSON.stringify(b.reg)) return false;
+        if (JSON.stringify(LZ.reg(i)) !== reg) return false;
+        if (LZ.rid(i) !== b.rid) return false;
+        if (LZ.regionOf(i + 4505) !== null) return false;
+        if (
+          JSON.stringify(LZ.neighbours(i)) !== JSON.stringify(R.neighbours(i))
+        )
+          return false;
+        if (LZ.yieldOf(i) !== null) return false;
+      }
+      for (const i of [4505, 6000, 20000, 30794]) {
+        if (JSON.stringify(LZ.yieldOf(i)) !== JSON.stringify(R.yieldOf(i)))
+          return false;
+        if (
+          JSON.stringify(LZ.neighbours(i)) !== JSON.stringify(R.neighbours(i))
+        )
+          return false;
+        if (LZ.regionOf(i) !== null) return false;
+      }
+      return LZ.hexList(2).length === 21212;
+    })(),
+    "4 Indonesia tiles and 4 world tiles, every answer compared",
+  );
+  add(
+    "the size, position and neighbour helpers answer for both kinds of tile",
+    R.isIndonesia(0) &&
+      !R.isIndonesia(4505) &&
+      !R.isIndonesia(-1) &&
+      R.level(0) === 0 &&
+      JSON.stringify(R.pos(0)) === JSON.stringify([W.lat[0], W.lon[0]]) &&
+      R.indonesiaNeighbours(0).every((j) => j < 4505) &&
+      R.indonesiaNeighbours(4505).length === 0,
+    "one Indonesia tile and one world tile",
+  );
   add(
     "neighbours are symmetric over all tiles",
     (() => {
