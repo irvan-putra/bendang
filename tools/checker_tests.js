@@ -1836,7 +1836,7 @@ async function sweepTests() {
 function typedTree(
   dir,
   script,
-  orphan = '/** @type {number} */\nconst m = 1;\n',
+  orphan = "/** @type {number} */\nconst m = 1;\n",
 ) {
   write(path.join(dir, "site", "index.html"), '<script src="x.js"></script>\n');
   write(path.join(dir, "site", "x.js"), script);
