@@ -22,6 +22,9 @@ done
 node tools/page_smoke_check.js
 # Whole games through the same interface, in their own process so the heap stays small.
 node tools/playthrough_check.js
+# The page harness's own checks, driven with inputs that break them: a harness whose failure
+# paths never run is a harness nobody can trust to fail.
+node tools/page_harness_selftest.js
 # The rules graph harness, at its smallest setting, so its code is measured too.
 node site/notes/rules-graph/graph.js 8 1 4 12000
 # Again with the time limit at its smallest, so the harness's own time stop runs.

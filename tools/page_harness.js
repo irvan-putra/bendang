@@ -38,6 +38,53 @@ const rnd = () => (
 );
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
+// The page's scripts, each as a named vm.Script so coverage lands on the real file. A script
+// that throws is recorded against the page instead of ending the run: the harness's job is to
+// report the throw, and tools/page_harness_selftest.js proves that it does.
+function runScripts(ctx, files, errors, where) {
+  for (const f of files) {
+    const p = path.isAbsolute(f) ? f : path.join(SITE, f);
+    try {
+      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
+        ctx,
+      );
+    } catch (e) {
+      errors.push(where + " " + f + ": " + e.message);
+    }
+  }
+}
+
+// A page that adds a script of its own at runtime needs it run: page.js loads the 3D view that
+// way, and jsdom does not execute a script the page adds. The harness runs it and fires its
+// load event, so the page's own hook still decides what happens next.
+function runAddedScripts(win, ctx, ranSrc, errors, where) {
+  for (let pass = 0; pass < 3; pass++) {
+    const added = [...win.document.querySelectorAll("script[src]")].filter(
+      (s) => !s.__ran,
+    );
+    if (!added.length) break;
+    for (const s of added) {
+      s.__ran = true;
+      const src = s.getAttribute("src");
+      const p = path.isAbsolute(src) ? src : path.join(SITE, src);
+      if (ranSrc.has(p)) {
+        s.dispatchEvent(new win.Event("load"));
+        continue;
+      }
+      ranSrc.add(p);
+      try {
+        if (fs.existsSync(p))
+          new vm.Script(fs.readFileSync(p, "utf8"), {
+            filename: p,
+          }).runInContext(ctx);
+        s.dispatchEvent(new win.Event("load"));
+      } catch (e) {
+        errors.push(where + " " + src + ": " + e.message);
+      }
+    }
+  }
+}
+
 // One page load. `search` is the query string (?embed=1&view=...); `extra` is HTML added to
 // the body before the page scripts run, for markup only some pages carry.
 function boot(search, store, extra, pageSeed, pre) {
@@ -243,44 +290,9 @@ function boot(search, store, extra, pageSeed, pre) {
   );
   if (pre) pre(win);
   const ctx = dom.getInternalVMContext();
-  for (const f of scripts) {
-    const p = path.join(SITE, f);
-    try {
-      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
-        ctx,
-      );
-    } catch (e) {
-      errors.push(search + " " + f + ": " + e.message);
-    }
-  }
-  // A page that adds a script of its own at runtime needs it run: page.js loads the 3D view
-  // that way, and jsdom does not execute a script the page adds. The harness runs it and fires
-  // its load event, so the page's own hook still decides what happens next.
+  runScripts(ctx, scripts, errors, search);
   const ranSrc = new Set(scripts.map((f) => path.join(SITE, f)));
-  for (let pass = 0; pass < 3; pass++) {
-    const added = [...win.document.querySelectorAll("script[src]")].filter(
-      (s) => !s.__ran,
-    );
-    if (!added.length) break;
-    for (const s of added) {
-      s.__ran = true;
-      const p = path.join(SITE, s.getAttribute("src"));
-      if (ranSrc.has(p)) {
-        s.dispatchEvent(new win.Event("load"));
-        continue;
-      }
-      ranSrc.add(p);
-      try {
-        if (fs.existsSync(p))
-          new vm.Script(fs.readFileSync(p, "utf8"), {
-            filename: p,
-          }).runInContext(ctx);
-        s.dispatchEvent(new win.Event("load"));
-      } catch (e) {
-        errors.push(search + " " + s.getAttribute("src") + ": " + e.message);
-      }
-    }
-  }
+  runAddedScripts(win, ctx, ranSrc, errors, search);
   win.dispatchEvent(new win.Event("load"));
   return {
     dom,
@@ -1527,102 +1539,200 @@ function play(g, steps, every) {
 // with them. It runs as its own process (PLAYTHROUGH=1) because the pages it opens would push
 // the main harness over the heap on a small machine; coverage.sh runs both under the same
 // NODE_V8_COVERAGE, so the report still merges them.
+// A whole game through the real interface: the realm's link in the bar starts it, then the
+// first open option on every card and Advance in between, to 2023 or the end. Each run gets
+// its own wall clock and the first realm runs twice, so the same clicks at two different
+// clocks have to end in the same save. The end state of each run is recorded below.
+function fullGame(g, realm, cap) {
+  const bar = () => g.doc.getElementById("gamebar");
+  const eras = [];
+  let clicks = 0;
+  // What the walkthrough page reports: when the struggle arrived, how many struggle cards the
+  // run answered, and which ending it reached. Recorded from the run, never typed in.
+  let warEntry = null,
+    warCards = 0;
+  // Every decision in order, with the year it was taken at, so the page can print a sequence a
+  // person can follow on the live game (Irvan, 10 Dec 2026). Advance clicks are not decisions
+  // and are left out; the click count still counts them.
+  const steps = [];
+  const link = [...bar().querySelectorAll("a")].find(
+    (a) => a.textContent.trim() === realm,
+  );
+  if (!link)
+    return {
+      error:
+        "no start link for " +
+        realm +
+        ", the bar offers " +
+        [...bar().querySelectorAll("a")].map((a) => a.textContent).join("/"),
+    };
+  link.click();
+  clicks++;
+  steps.push({
+    year: +g.run("G.t").toFixed(2),
+    era: g.run("G.era"),
+    card: "",
+    pick: realm,
+  });
+  for (; clicks <= cap; clicks++) {
+    const G = g.run("G");
+    const era = g.run("G.era");
+    if (era !== eras[eras.length - 1]) eras.push(era);
+    if (era === "war" && warEntry === null) warEntry = +G.t.toFixed(2);
+    if (G.ended || G.t >= 2023) break;
+    const bs = [...bar().querySelectorAll("button")];
+    const adv = (b) => /^(Advance|Approve Budget)/.test(b.textContent);
+    if (G.pending) {
+      if (era === "war") warCards++;
+      // The first option the card drew that is open, then the button whose label is exactly
+      // what the page renders for it.
+      const i = g.run(
+        "(() => { const p = G.pending; for (const [j] of p.look || [])" +
+          " if (!gateReason(p.opts[j])) return j; return -1; })()",
+      );
+      if (i < 0)
+        return { error: "card with no open option", t: G.t, clicks: clicks };
+      const want = g.run(
+        "realText(G.pending.opts[" +
+          i +
+          "][0] + softSuffix(G.pending.opts[" +
+          i +
+          "]))",
+      );
+      const b = bs.find((x) => !x.disabled && x.textContent === want);
+      if (!b) return { error: "no button for " + want, t: G.t, clicks };
+      steps.push({
+        year: +G.t.toFixed(2),
+        era: era,
+        card: g.run("realText(G.pending.text)"),
+        pick: want,
+      });
+      b.click();
+    } else {
+      const b = bs.find(adv);
+      if (!b) return { error: "no Advance button", t: G.t, clicks };
+      b.click();
+    }
+  }
+  return {
+    clicks: clicks,
+    eras: eras.join(">"),
+    ended: g.run("!!(G.ended || G.realmEnded)"),
+    warEntry: warEntry,
+    warCards: warCards,
+    ending: g.run("G.ended || ''"),
+    steps: steps,
+    save: g.run("saveText(saveStateFor(G))"),
+    snap: JSON.parse(
+      g.run(
+        "JSON.stringify({ era: G.era, t: +G.t.toFixed(1), cities: G.cities.length," +
+          " gold: Math.round(G.gold), food: Math.round(G.food)," +
+          " prod: Math.round(G.prod), tech: Math.round(G.tech)," +
+          " str: Math.round(G.str), happy: Math.round(G.happy) })",
+      ),
+    ),
+  };
+}
+
+// What a played game has to satisfy: every era in order, the clock at 2023 or past it, six
+// numbers that are numbers, three of them inside their range, a city left standing, and the end
+// state this build first recorded. The war is an outside event on the historical clock, so a
+// realm that skips it is a failure, not a legitimate path.
+function checkPlayedRun(realm, r, want, errors) {
+  const order = ["early", "colonial", "war", "modern"];
+  let k = 0;
+  for (const e of r.eras.split(">")) if (e === order[k]) k++;
+  if (k !== order.length)
+    errors.push("playthrough " + realm + ": eras ran " + r.eras);
+  if (r.snap.t < 2023)
+    errors.push("playthrough " + realm + ": stopped at " + r.snap.t);
+  for (const m of ["gold", "food", "prod", "tech", "str", "happy"])
+    if (!Number.isFinite(r.snap[m]))
+      errors.push("playthrough " + realm + ": " + m + " is " + r.snap[m]);
+  for (const m of ["tech", "str", "happy"])
+    if (r.snap[m] < 0 || r.snap[m] > 100)
+      errors.push(
+        "playthrough " + realm + ": " + m + " out of range " + r.snap[m],
+      );
+  if (r.snap.cities < 1)
+    errors.push("playthrough " + realm + ": no cities left");
+  if (JSON.stringify(r.snap) !== JSON.stringify(want))
+    errors.push(
+      "playthrough " + realm + ": end state " + JSON.stringify(r.snap),
+    );
+}
+
+// The same realm played twice with the same clicks at two different wall clocks: the same save,
+// byte for byte, or something in the game is reading the clock.
+function checkDeterminism(runs, errors) {
+  const a = runs[0],
+    b = runs[1];
+  if (!a || !b || a.error || b.error) return;
+  console.log(
+    "playthrough determinism",
+    a.save === b.save ? "identical" : "DIFFERENT",
+    a.save.length,
+    "bytes",
+  );
+  if (a.save !== b.save)
+    errors.push("playthrough: the same clicks at two clocks ended differently");
+}
+
+// The same card draws the same order in two separate pages.
+function checkCardOrder(orderOne, orderTwo, errors) {
+  if (orderOne === "[]") errors.push("order: the card drew no options");
+  if (orderOne !== orderTwo)
+    errors.push("order: the same card drew a different order in a second page");
+}
+
+// A saved card keeps the order it was saved with, so a reload never reshuffles the buttons
+// under the player.
+function checkCardReload(flipped, orderBack, errors) {
+  if (orderBack !== flipped)
+    errors.push("reload: the saved card order was not kept");
+}
+
+// The groups a run was asked for. No --only means every group runs.
+function onlyFrom(argv) {
+  return (argv.find((a) => a.startsWith("--only=")) || "")
+    .slice("--only=".length)
+    .split(",")
+    .filter(Boolean);
+}
+
+// What a run ends with: every miss, unmet check and error it collected, and the exit code that
+// goes with them. A miss nothing excuses fails the run, and an excuse that no longer matches
+// anything is named so it can be dropped.
+function finish({ missed, unmet, errors, allowedMiss }) {
+  const excused = (m) => allowedMiss.find((a) => m.includes(a.match));
+  const unexpected = missed.filter((m) => !excused(m));
+  if (missed.length) console.log("missed", missed.length, missed.slice(0, 10));
+  // A state that produced something other than what it was checked for fails the run. It used
+  // to be printed and passed over, so an assertion could stop holding and nothing said so.
+  if (unmet.length) {
+    console.log("unmet", unmet.length, unmet.slice(0, 10));
+    return 1;
+  }
+  if (unexpected.length) {
+    console.log(
+      "unexpected misses",
+      unexpected.length,
+      unexpected.slice(0, 10),
+    );
+    return 1;
+  }
+  for (const a of allowedMiss)
+    if (!missed.some((m) => m.includes(a.match)))
+      console.log("allowed miss no longer happens, drop it:", a.match);
+  if (errors.length) {
+    console.log("errors", errors.length, errors.slice(0, 8));
+    return 1;
+  }
+  return 0;
+}
+
 async function playthroughRun() {
   const errors = [];
-  // A whole game through the real interface: the realm's link in the bar starts it, then the
-  // first open option on every card and Advance in between, to 2023 or the end. Each run gets
-  // its own wall clock and the first realm runs twice, so the same clicks at two different
-  // clocks have to end in the same save. The end state of each run is recorded below.
-  const fullGame = (g, realm, cap) => {
-    const bar = () => g.doc.getElementById("gamebar");
-    const eras = [];
-    let clicks = 0;
-    // What the walkthrough page reports: when the struggle arrived, how many struggle cards the
-    // run answered, and which ending it reached. Recorded from the run, never typed in.
-    let warEntry = null,
-      warCards = 0;
-    // Every decision in order, with the year it was taken at, so the page can print a sequence a
-    // person can follow on the live game (Irvan, 10 Dec 2026). Advance clicks are not decisions
-    // and are left out; the click count still counts them.
-    const steps = [];
-    const link = [...bar().querySelectorAll("a")].find(
-      (a) => a.textContent.trim() === realm,
-    );
-    if (!link)
-      return {
-        error:
-          "no start link for " +
-          realm +
-          ", the bar offers " +
-          [...bar().querySelectorAll("a")].map((a) => a.textContent).join("/"),
-      };
-    link.click();
-    clicks++;
-    steps.push({
-      year: +g.run("G.t").toFixed(2),
-      era: g.run("G.era"),
-      card: "",
-      pick: realm,
-    });
-    for (; clicks <= cap; clicks++) {
-      const G = g.run("G");
-      const era = g.run("G.era");
-      if (era !== eras[eras.length - 1]) eras.push(era);
-      if (era === "war" && warEntry === null) warEntry = +G.t.toFixed(2);
-      if (G.ended || G.t >= 2023) break;
-      const bs = [...bar().querySelectorAll("button")];
-      const adv = (b) => /^(Advance|Approve Budget)/.test(b.textContent);
-      if (G.pending) {
-        if (era === "war") warCards++;
-        // The first option the card drew that is open, then the button whose label is exactly
-        // what the page renders for it.
-        const i = g.run(
-          "(() => { const p = G.pending; for (const [j] of p.look || [])" +
-            " if (!gateReason(p.opts[j])) return j; return -1; })()",
-        );
-        if (i < 0)
-          return { error: "card with no open option", t: G.t, clicks: clicks };
-        const want = g.run(
-          "realText(G.pending.opts[" +
-            i +
-            "][0] + softSuffix(G.pending.opts[" +
-            i +
-            "]))",
-        );
-        const b = bs.find((x) => !x.disabled && x.textContent === want);
-        if (!b) return { error: "no button for " + want, t: G.t, clicks };
-        steps.push({
-          year: +G.t.toFixed(2),
-          era: era,
-          card: g.run("realText(G.pending.text)"),
-          pick: want,
-        });
-        b.click();
-      } else {
-        const b = bs.find(adv);
-        if (!b) return { error: "no Advance button", t: G.t, clicks };
-        b.click();
-      }
-    }
-    return {
-      clicks: clicks,
-      eras: eras.join(">"),
-      ended: g.run("!!(G.ended || G.realmEnded)"),
-      warEntry: warEntry,
-      warCards: warCards,
-      ending: g.run("G.ended || ''"),
-      steps: steps,
-      save: g.run("saveText(saveStateFor(G))"),
-      snap: JSON.parse(
-        g.run(
-          "JSON.stringify({ era: G.era, t: +G.t.toFixed(1), cities: G.cities.length," +
-            " gold: Math.round(G.gold), food: Math.round(G.food)," +
-            " prod: Math.round(G.prod), tech: Math.round(G.tech)," +
-            " str: Math.round(G.str), happy: Math.round(G.happy) })",
-        ),
-      ),
-    };
-  };
   // The end state of a full game, recorded from the build that first ran it: a rules change
   // that moves any of these numbers shows up as a failure here.
   // Re-recorded for v1.3.280: the walk takes the first open option, and the realm-end card now
@@ -1689,47 +1799,10 @@ async function playthroughRun() {
       r.eras,
       JSON.stringify(r.snap),
     );
-    // Every realm goes through the war: it is an outside event on the historical clock, so a
-    // realm that skips it is a failure, not a legitimate path.
-    const want = ["early", "colonial", "war", "modern"];
-    let k = 0;
-    for (const e of r.eras.split(">")) if (e === want[k]) k++;
-    if (k !== want.length)
-      errors.push("playthrough " + realm + ": eras ran " + r.eras);
-    if (r.snap.t < 2023)
-      errors.push("playthrough " + realm + ": stopped at " + r.snap.t);
-    for (const m of ["gold", "food", "prod", "tech", "str", "happy"])
-      if (!Number.isFinite(r.snap[m]))
-        errors.push("playthrough " + realm + ": " + m + " is " + r.snap[m]);
-    for (const m of ["tech", "str", "happy"])
-      if (r.snap[m] < 0 || r.snap[m] > 100)
-        errors.push(
-          "playthrough " + realm + ": " + m + " out of range " + r.snap[m],
-        );
-    if (r.snap.cities < 1)
-      errors.push("playthrough " + realm + ": no cities left");
-    if (JSON.stringify(r.snap) !== JSON.stringify(EXPECT[realm]))
-      errors.push(
-        "playthrough " + realm + ": end state " + JSON.stringify(r.snap),
-      );
+    checkPlayedRun(realm, r, EXPECT[realm], errors);
   }
   clockStart = 0;
-  // The same realm played twice with the same clicks at two different wall clocks: same save,
-  // byte for byte, or something in the game is reading the clock.
-  const a = runs[0],
-    b = runs[1];
-  if (a && b && !a.error && !b.error) {
-    console.log(
-      "playthrough determinism",
-      a.save === b.save ? "identical" : "DIFFERENT",
-      a.save.length,
-      "bytes",
-    );
-    if (a.save !== b.save)
-      errors.push(
-        "playthrough: the same clicks at two clocks ended differently",
-      );
-  }
+  checkDeterminism(runs, errors);
 
   // The same card draws the same order in two separate pages, and a saved card keeps the order
   // it was saved with, so a reload never reshuffles the buttons under the player.
@@ -1749,9 +1822,7 @@ async function playthroughRun() {
   two.run(card);
   const orderTwo = cardOrder(two);
   drop(two);
-  if (orderOne === "[]") errors.push("order: the card drew no options");
-  if (orderOne !== orderTwo)
-    errors.push("order: the same card drew a different order in a second page");
+  checkCardOrder(orderOne, orderTwo, errors);
   // An order another build could have drawn: the save has to keep it, not compute a new one.
   const flipped = one.run(
     "G.pending.look = G.pending.look.slice().reverse();" +
@@ -1763,8 +1834,7 @@ async function playthroughRun() {
   const orderBack = cardOrder(back);
   drop(back);
   console.log("card order", orderOne, "reload", orderBack);
-  if (orderBack !== flipped)
-    errors.push("reload: the saved card order was not kept");
+  checkCardReload(flipped, orderBack, errors);
 
   // The walkthrough page is generated from this record, so the numbers a reader sees are the
   // ones this run measured, never a copy typed into a page (Irvan, 10 Dec 2026). The record
@@ -1802,7 +1872,7 @@ async function playthroughRun() {
   return 0;
 }
 
-(async () => {
+const runHarness = async () => {
   if (process.env.PLAYTHROUGH) {
     process.exit(await playthroughRun());
   }
@@ -1810,12 +1880,7 @@ async function playthroughRun() {
   // runs a small machine out of heap. --only=main,states,page runs just those groups; the
   // coverage runs still merge into one report, because every process writes to the same
   // NODE_V8_COVERAGE directory. No group is optional: with no --only, all of them run.
-  const ONLY = (
-    process.argv.slice(2).find((a) => a.startsWith("--only=")) || ""
-  )
-    .slice("--only=".length)
-    .split(",")
-    .filter(Boolean);
+  const ONLY = onlyFrom(process.argv.slice(2));
   const want = (/** @type {string} */ n) => !ONLY.length || ONLY.includes(n);
   let games = 0;
   /** @type {string[]} */
@@ -1988,28 +2053,33 @@ async function playthroughRun() {
   // this list has to name the state it excuses and why, and it fails the run the moment the
   // page stops refusing it, so the excuse cannot outlive its reason.
   const allowedMiss = [];
-  const excused = (m) => allowedMiss.find((a) => m.includes(a.match));
-  const unexpected = missed.filter((m) => !excused(m));
-  if (missed.length) console.log("missed", missed.length, missed.slice(0, 10));
-  // A state that produced something other than what it was checked for fails the run. It used
-  // to be printed and passed over, so an assertion could stop holding and nothing said so.
-  if (unmet.length) {
-    console.log("unmet", unmet.length, unmet.slice(0, 10));
-    process.exit(1);
-  }
-  if (unexpected.length) {
-    console.log(
-      "unexpected misses",
-      unexpected.length,
-      unexpected.slice(0, 10),
-    );
-    process.exit(1);
-  }
-  for (const a of allowedMiss)
-    if (!missed.some((m) => m.includes(a.match)))
-      console.log("allowed miss no longer happens, drop it:", a.match);
-  if (errors.length) {
-    console.log("errors", errors.length, errors.slice(0, 8));
-    process.exit(1);
-  }
-})();
+  const code = finish({ missed, unmet, errors, allowedMiss });
+  if (code) process.exit(code);
+};
+
+if (require.main === module) runHarness();
+
+// The pieces tools/page_harness_selftest.js drives with inputs that break them: a page whose
+// script throws, a played run that stops short, a card order that moves. Requiring this file
+// must not start a run, so everything the harness does on its own is behind require.main.
+module.exports = {
+  boot,
+  drop,
+  play,
+  gestures,
+  chrome,
+  knobs,
+  fileLoads,
+  fullGame,
+  checkPlayedRun,
+  checkDeterminism,
+  checkCardOrder,
+  checkCardReload,
+  onlyFrom,
+  finish,
+  runScripts,
+  runAddedScripts,
+  errors,
+  missed,
+  unmet,
+};
