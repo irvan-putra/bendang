@@ -1321,6 +1321,19 @@ async function worldRulesTests() {
         "the region list": (L) => ((L.reg = () => ({})), L),
         "the region id": (L) => ((L.rid = () => -1), L),
         "the neighbours": (L) => ((L.neighbours = () => []), L),
+        "the neighbours of a world tile": (L) => {
+          const real = realOf(L, "neighbours");
+          L.neighbours = (i) => (i === 4505 ? [0] : real(i));
+          return L;
+        },
+        "the region list of one tile": (L) => {
+          const real = realOf(L, "regionOf");
+          L.regionOf = (i) => {
+            const r = real(i);
+            return i === 0 && r ? { rid: r.rid, reg: ["not the same"] } : r;
+          };
+          return L;
+        },
         "a yield inside Indonesia": (L) => ((L.yieldOf = () => 3), L),
         "the world hex list": (L) => {
           const real = realOf(L, "hexList");
@@ -1366,6 +1379,68 @@ async function worldRulesTests() {
       ).ok,
       false,
       "neighbours that are not symmetric passed",
+    );
+  });
+  await t("world rules check: the eager copy's own answers are judged", () => {
+    const fails = (patchRules, name) => {
+      const one = byName({ patchRules }, name);
+      return one && !one.ok;
+    };
+    const region =
+      "region lookup equals hexReg and hexRid for every Indonesia tile";
+    const tooMany = "no Indonesia tile has more than 8 Indonesia neighbours";
+    const touching =
+      "every pair the game counts as touching (5 map units or less) is linked";
+    const yields =
+      "world yields: Indonesia tiles give null, 1,817 closed tiles, every yield between 1 and 4";
+    assert.ok(
+      fails((R) => {
+        const real = R.regionOf.bind(R);
+        R.regionOf = (i) => (i === 0 ? null : real(i));
+        return R;
+      }, region),
+      "a tile with no region passed the region check",
+    );
+    assert.ok(
+      fails((R) => {
+        const real = R.indonesiaNeighbours.bind(R);
+        R.indonesiaNeighbours = (i) =>
+          i === 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : real(i);
+        return R;
+      }, tooMany),
+      "a tile with nine neighbours passed",
+    );
+    assert.ok(
+      fails((R) => {
+        const real = R.indonesiaNeighbours.bind(R);
+        R.indonesiaNeighbours = (i) => (i === 0 ? real(0).slice(1) : real(i));
+        return R;
+      }, touching),
+      "a dropped neighbour passed",
+    );
+    assert.ok(
+      fails((R) => {
+        const real = R.yieldOf.bind(R);
+        R.yieldOf = (i) => (i < 4505 ? 5 : real(i));
+        return R;
+      }, yields),
+      "an Indonesia tile with a yield passed",
+    );
+    assert.ok(
+      fails((R) => {
+        const real = R.yieldOf.bind(R);
+        R.yieldOf = (i) => (i < 4505 ? null : i === 4505 ? null : real(i));
+        return R;
+      }, yields),
+      "a missing world yield passed",
+    );
+    assert.ok(
+      fails((R) => {
+        const real = R.yieldOf.bind(R);
+        R.yieldOf = (i) => (i === 4505 ? [9] : real(i));
+        return R;
+      }, yields),
+      "a world tile yielding more than four passed",
     );
   });
   await t("world rules check: the command line says FAIL and exits 1", () => {
