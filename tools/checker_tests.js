@@ -19,6 +19,7 @@ const cardAudit = require("./card_audit.js");
 const worldTiles = require("./world_tiles_check.js");
 const worldMove = require("./world_move_check.js");
 const coreSim = require("./core_sim.js");
+const sweep = require("./sweep.js");
 const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
@@ -1607,6 +1608,224 @@ async function coreSimTests() {
   });
 }
 
+// ---------------------------------------------------------------- sweep.js
+
+/**
+ * A rules core that answers the sweep's scripts, so every ending the sweep records can be
+ * reached on purpose: a broken meter, an out of range one, a game that ends, one with nothing
+ * open, one that throws, and one that never gets past the step guard.
+ */
+function sweepFake(sc) {
+  const state = {
+    t: sc.t === undefined ? 1600 : sc.t,
+    era: sc.era || "early",
+    ended: false,
+    pending: sc.pending || null,
+    cities: sc.cities || [{ pop: 10 }],
+    gold: 100,
+    food: 100,
+    prod: 10,
+    tech: 10,
+    str: 10,
+    happy: 50,
+  };
+  Object.assign(state, sc.meters || {});
+  const run = (src) => {
+    if (src.startsWith("KINGDOMS.findIndex")) return 0;
+    if (src.startsWith("startGame(")) return undefined;
+    if (src === "G") return state;
+    if (src.startsWith("gateReason(")) return sc.gate ? "needs 5 tech" : null;
+    if (src.startsWith("choose(")) {
+      if (sc.chooseThrows) throw new Error("the core broke");
+      state.pending = null;
+      if (sc.tick !== false) state.t += 100;
+      return true;
+    }
+    if (src.includes("expeditionState()")) return false;
+    if (src.startsWith("if (G.bOpen && budgetDoc())")) return undefined;
+    if (src === "skipAhead()") {
+      if (sc.tick !== false) state.t += 100;
+      return undefined;
+    }
+    throw new Error("unexpected script: " + src.slice(0, 60));
+  };
+  return { run, state, random: () => 0 };
+}
+
+async function sweepTests() {
+  await t("sweep names a meter that is not finite", async () => {
+    const fake = sweepFake({ meters: { gold: NaN } });
+    const out = sweep.play("Srivijaya", 1, "first", {
+      run: fake.run,
+      random: fake.random,
+    });
+    assert.strictEqual(out.inv, "gold not finite");
+    assert.strictEqual(out.invT, 1600);
+  });
+
+  await t("sweep names every meter that is out of range", async () => {
+    const bad = (meters) =>
+      sweep.play("Srivijaya", 1, "first", {
+        run: sweepFake({ meters }).run,
+        random: () => 0,
+      }).inv;
+    assert.strictEqual(bad({ happy: 101 }), "happy out of range 101");
+    assert.strictEqual(bad({ str: -1 }), "str out of range -1");
+    assert.strictEqual(bad({ food: -5 }), "food negative -5");
+    assert.strictEqual(bad({ cities: [{ pop: NaN }] }), "city pop bad NaN");
+    assert.strictEqual(
+      sweep.inv({ gold: 1, food: 1, prod: 1, tech: 1, str: 1, happy: 1 }),
+      null,
+      "a game with no city list is fine",
+    );
+  });
+
+  await t("sweep records the ending a game reached", async () => {
+    const fake = sweepFake({});
+    fake.state.ended = "conquest";
+    const out = sweep.play("Srivijaya", 1, "first", {
+      run: fake.run,
+      random: fake.random,
+    });
+    assert.strictEqual(out.ended, "conquest");
+  });
+
+  await t("sweep records the state a game stuck at", async () => {
+    const fake = sweepFake({
+      gate: true,
+      pending: { text: "A card nobody can take", opts: [["Build", {}]] },
+    });
+    const out = sweep.play("Srivijaya", 1, "first", {
+      run: fake.run,
+      random: fake.random,
+    });
+    assert.deepStrictEqual(out.stuck, {
+      t: 1600,
+      gold: 100,
+      text: "A card nobody can take",
+    });
+    const blank = sweepFake({
+      gate: true,
+      pending: { opts: [["Build", {}]] },
+    });
+    const quiet = sweep.play("Srivijaya", 1, "first", {
+      run: blank.run,
+      random: blank.random,
+    });
+    assert.strictEqual(
+      quiet.stuck.text,
+      "",
+      "a card with no text still records",
+    );
+  });
+
+  await t("sweep records an exception instead of crashing", async () => {
+    const fake = sweepFake({
+      chooseThrows: true,
+      pending: { text: "x", opts: [["Go", {}]] },
+    });
+    const out = sweep.play("Srivijaya", 1, "first", {
+      run: fake.run,
+      random: fake.random,
+    });
+    assert.strictEqual(out.err, "the core broke");
+  });
+
+  await t("sweep says when the step guard ran out", async () => {
+    const fake = sweepFake({ tick: false, t: 1000 });
+    const out = sweep.play("Srivijaya", 1, "first", {
+      until: 2000,
+      run: fake.run,
+      random: () => 0,
+    });
+    assert.strictEqual(out.guardOut, true);
+    assert.strictEqual(out.t, 1000);
+  });
+
+  await t(
+    "sweep picks the cheapest and the richest option it is offered",
+    async () => {
+      const opts = [
+        ["a (-5 money)", {}],
+        ["b (-40 money)", {}],
+        ["c", {}],
+      ];
+      const open = [0, 1, 2];
+      assert.strictEqual(
+        sweep.pick("cheap", open, opts, () => 0, null),
+        2,
+        "the option with no price is the cheapest",
+      );
+      assert.strictEqual(
+        sweep.pick("rich", open, opts, () => 0, null),
+        1,
+        "the 40 money option is the richest",
+      );
+      assert.strictEqual(sweep.costOf("a (-40 money)"), 40);
+      assert.strictEqual(sweep.costOf("no price here"), 0);
+    },
+  );
+
+  await t(
+    "sweep follows the documented option when it is open, and the first when it is not",
+    async () => {
+      const opts = [
+        ["a", {}],
+        ["b", {}],
+        ["c", {}],
+      ];
+      assert.strictEqual(
+        sweep.pick("strict", [1, 2], opts, () => 0, 1),
+        1,
+      );
+      assert.strictEqual(
+        sweep.pick("strict", [1, 2], opts, () => 0, 0),
+        1,
+      );
+      assert.strictEqual(
+        sweep.pick("strict", [1, 2], opts, () => 0, null),
+        1,
+      );
+    },
+  );
+
+  await t(
+    "sweep's mix policies take the end they favour seven times in ten",
+    async () => {
+      const opts = [
+        ["a", {}],
+        ["b", {}],
+        ["c", {}],
+      ];
+      const open = [0, 1, 2];
+      assert.strictEqual(
+        sweep.pick("mix70f", open, opts, () => 0.5, null),
+        0,
+      );
+      assert.strictEqual(
+        sweep.pick("mix70f", open, opts, () => 0.9, null),
+        2,
+      );
+      assert.strictEqual(
+        sweep.pick("mix70l", open, opts, () => 0.5, null),
+        2,
+      );
+      assert.strictEqual(
+        sweep.pick("mix70l", open, opts, () => 0.9, null),
+        2,
+      );
+      assert.strictEqual(
+        sweep.pick("last", open, opts, () => 0, null),
+        2,
+      );
+      assert.strictEqual(
+        sweep.pick("random", open, opts, () => 0.5, null),
+        1,
+      );
+    },
+  );
+}
+
 (async () => {
   try {
     await bootstrapTests();
@@ -1620,6 +1839,7 @@ async function coreSimTests() {
     await worldTilesTests();
     await worldMoveTests();
     await coreSimTests();
+    await sweepTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
