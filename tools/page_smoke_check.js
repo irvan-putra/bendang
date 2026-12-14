@@ -448,6 +448,60 @@ async function drivePermalink(win, page, errors) {
 (async () => {
   let bad = 0,
     drew = 0;
+  // The fakes are code too, and the pages that used to reach the unusual branches are gone: no
+  // page under site/ calls getImageData, createImageData, isPointInPath or fetch any more, and
+  // none boots with a zero-size map. Driving them here is what measures them, and it says what
+  // each has to answer, so a fake that starts lying is caught instead of sitting at 0%.
+  {
+    const dom = new JSDOM("<canvas id='c'></canvas>", {
+      url: "https://vanipy.com/bendang/",
+      runScripts: "outside-only",
+      pretendToBeVisual: true,
+    });
+    const win = dom.window,
+      ink = { n: 0 },
+      ferr = [];
+    stubs(win, "index.html", ink, ferr, { phone: true });
+    const ctx = win.document.getElementById("c").getContext("2d");
+    const px = ctx.getImageData(0, 0, 2, 2);
+    if (!px || px.data.length !== 16 || px.data[0] !== 255)
+      ferr.push("getImageData did not return a 2 by 2 mask with land in it");
+    const made = ctx.createImageData(3, 3);
+    if (!made || made.data.length !== 36 || made.width !== 3)
+      ferr.push("createImageData did not return a 3 by 3 buffer");
+    if (
+      ctx.isPointInPath(1, 1) !== false ||
+      ctx.isPointInStroke(1, 1) !== false
+    )
+      ferr.push("isPointInPath or isPointInStroke claimed a hit");
+    if (win.matchMedia("(max-width: 600px)").matches !== true)
+      ferr.push("matchMedia did not answer the phone flag");
+    win.__zeroSize = true;
+    if (win.document.body.clientWidth !== 0)
+      ferr.push("a zero-size map still measured a width");
+    if (win.document.body.clientHeight !== 0)
+      ferr.push("a zero-size map still measured a height");
+    win.__zeroSize = false;
+    if (win.document.body.clientWidth !== 800)
+      ferr.push("a normal map did not measure 800 wide");
+    if (win.document.body.clientHeight !== 600)
+      ferr.push("a normal map did not measure 600 tall");
+    const text = await win.fetch("index.html");
+    if (!text || !text.ok || typeof (await text.text()) !== "string")
+      ferr.push("fetch did not return the page it was asked for");
+    let refused = false;
+    try {
+      await win.fetch("no-such-file-here.js");
+    } catch (e) {
+      refused = /is not a file/.test(e.message);
+    }
+    if (!refused) ferr.push("fetch did not refuse a file that is not there");
+    dom.window.close();
+    if (ferr.length) {
+      bad++;
+      for (const m of ferr) console.log("[FAIL] fake context: " + m);
+    }
+  }
   // The copy-link sweep runs over the whole site, once, before any page is driven.
   const stray = permalinkPages();
   for (const s of stray) console.log("[FAIL] " + s);
@@ -460,6 +514,7 @@ async function drivePermalink(win, page, errors) {
     page,
     mode,
     phone,
+    phoneTables,
     links,
     query,
     narrow,
@@ -473,6 +528,7 @@ async function drivePermalink(win, page, errors) {
     try {
       scripts = await manual(page, file, ink, errors, {
         phone,
+        phoneTables,
         links,
         query,
         narrow,
