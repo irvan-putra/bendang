@@ -20,6 +20,8 @@ for group in main page states; do
 done
 # The standalone test and prototype pages, so their drawing code is measured as well.
 node tools/page_smoke_check.js
+# Again with a deliberate failure, so the checker's own failure reporting is measured.
+node tools/page_smoke_check.js --self-test
 # Whole games through the same interface, in their own process so the heap stays small.
 node tools/playthrough_check.js
 # The page harness's own checks, driven with inputs that break them: a harness whose failure
