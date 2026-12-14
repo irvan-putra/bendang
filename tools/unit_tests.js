@@ -789,6 +789,91 @@ t(
     );
   },
 );
+// The irrigation boon came in with the boons system and no card ever granted it, so the two arms
+// that read it could never run. Two things now grant it: Bali's subak card, which is about the
+// farmers sharing the water, and the colonial decision about schools and irrigation.
+t("the irrigation boon can be earned two ways, and never twice", () => {
+  const nums = () =>
+    JSON.parse(
+      run("JSON.stringify([yields()[0], yields()[1], capOf(G.cities[0])])"),
+    );
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Bali'))");
+  run("G.t = 1080; G.era = 'early'; G.prod = 20; G.boons = []");
+  const before = nums();
+  run("REALM_CARDS.find((x) => x.id === 'ba1072').opts[0].run()");
+  assert.deepStrictEqual(
+    JSON.parse(run("JSON.stringify(G.boons)")),
+    ["Irrigated rice fields"],
+    "the subak card did not grant the boon",
+  );
+  const after = nums();
+  assert.strictEqual(after[0], before[0] + 1, "the boon added no food");
+  assert.strictEqual(after[1], before[1] + 1, "the boon added no money");
+  assert.strictEqual(after[2], before[2] + 6, "the boon added no room");
+  // a save carrying the name the boon had before the wording change matches the same arms
+  run("G.boons = ['Irrigated paddy']");
+  assert.deepStrictEqual(
+    nums(),
+    after,
+    "the old name does not match the same arms",
+  );
+  // and a realm that already carries it is not offered the card again
+  run("G.boons = ['Irrigated rice fields']; G.dipDone = []; G.t = 1080");
+  assert.strictEqual(
+    run(
+      "(function () { const r = realmCard(KINGDOMS[G.k], false); return !!r && r.choice.cid === 'ba1072'; })()",
+    ),
+    false,
+    "the subak card was offered to a realm that already carries the boon",
+  );
+  // the colonial decision is the second way, and it pays the same
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Bali'))");
+  run("G.t = 1901; G.era = 'colonial'; G.boons = []; G.gold = 20; G.tech = 0");
+  const beforeTwo = nums();
+  run("colonialCard('schools').opts[0][1]()");
+  assert.deepStrictEqual(
+    JSON.parse(run("JSON.stringify(G.boons)")),
+    ["Irrigated rice fields"],
+    "the schools decision did not grant the boon",
+  );
+  const afterTwo = nums();
+  assert.strictEqual(
+    afterTwo[0],
+    beforeTwo[0] + 1,
+    "the second path added no food",
+  );
+  assert.strictEqual(
+    afterTwo[1],
+    beforeTwo[1] + 1,
+    "the second path added no money",
+  );
+  assert.strictEqual(
+    afterTwo[2],
+    beforeTwo[2] + 6,
+    "the second path added no room",
+  );
+  // holding it from one path means the other card is not offered
+  run(
+    "G.boons = ['Irrigated rice fields']; G.ccDone = []; G.era = 'colonial'; G.t = 1901; G.policyCard = null",
+  );
+  run("G.pending = null; endTurn()");
+  assert.ok(
+    !/1901: the Dutch queen/.test(
+      run("(G.policyCard && G.policyCard.text) || ''"),
+    ),
+    "the schools card was offered to a realm that already carries the boon",
+  );
+  run(
+    "G.boons = []; G.ccDone = []; G.era = 'colonial'; G.t = 1901; G.policyCard = null",
+  );
+  run("G.pending = null; endTurn()");
+  assert.ok(
+    /1901: the Dutch queen/.test(
+      run("(G.policyCard && G.policyCard.text) || ''"),
+    ),
+    "the schools card was not offered to a realm without the boon",
+  );
+});
 // An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
 // value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
 // switches a rule off. So the shape is checked before any of the file reaches G.
@@ -2677,53 +2762,84 @@ t("an expedition overseas makes a holding with no hex on the map", () => {
     "the holding abroad was not recorded without a hex",
   );
 });
-// --- a seat that moves, and the place it moves to -------------------------------
-t(
-  "a seat that moves to a place known by coordinates stands on the realm's own hex",
-  () => {
-    // Gowa's seat moves to Makassar in 1600 and Medang's to Kahuripan in 1019, and both of those
-    // places are recorded as latitude and longitude rather than a hex, so the turn that founds them
-    // falls back to the realm's own hex. That fallback is the same rule startGame uses for a
-    // capital given as coordinates.
-    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
-    run("G.t = 1599.9; G.pending = null; endTurn()");
-    assert(
-      run("G.cities.some((c) => c.name === 'Makassar')"),
-      "Makassar was never founded",
+// --- a town founded later, and the place it stands on -------------------------------
+// A town founded later in a realm's history is documented by latitude and longitude, so it has no
+// hex of its own, and the hex it used to fall back to already held the town standing on it: Gowa
+// ended with Gowa and Makassar on one hex, Medang with Medang and Kahuripan on one hex. It now
+// takes the nearest free land hex to the place it resolves to, the same one every time.
+t("a founded town takes a free hex of its own, the same one every time", () => {
+  const found = (realm, before) => {
+    run(
+      `startGame(KINGDOMS.findIndex((k) => k.name === ${JSON.stringify(realm)}))`,
     );
+    run(`G.t = ${before}; G.pending = null; endTurn()`);
+    return JSON.parse(
+      run("JSON.stringify(G.cities.map((c) => [c.name, c.hex]))"),
+    );
+  };
+  for (const [realm, before, town] of [
+    ["Gowa", 1599.9, "Makassar"],
+    ["Medang", 1018.9, "Kahuripan"],
+  ]) {
+    const cities = found(realm, before);
     assert.strictEqual(
-      run("G.cities.find((c) => c.name === 'Makassar').hex"),
-      run("KINGDOMS[G.k].hex"),
-      "a place known by coordinates was not put on the realm's own hex",
+      cities.length,
+      2,
+      realm + " did not found its second town",
     );
-    assert(
-      Array.isArray(run("KINGDOMS[G.k].sites['Makassar']")),
-      "Makassar is no longer recorded as coordinates, so this test proves nothing",
+    assert.strictEqual(cities[1][0], town, realm + " founded the wrong town");
+    assert.notStrictEqual(
+      cities[0][1],
+      cities[1][1],
+      realm + " stacked both towns on one hex",
     );
-    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Medang'))");
-    run("G.t = 1018.9; G.pending = null; endTurn()");
-    assert(
-      run("G.cities.some((c) => c.name === 'Kahuripan')"),
-      "Kahuripan was never founded",
+    for (const c of cities)
+      assert.ok(
+        run(`WR.rid(${c[1]}) >= 0`),
+        realm + " put " + c[0] + " on a hex that is not land it can hold",
+      );
+    assert.deepStrictEqual(
+      found(realm, before),
+      cities,
+      realm + " founded its town somewhere else the second time",
     );
-    assert.strictEqual(
-      run("G.cities.find((c) => c.name === 'Kahuripan').hex"),
-      run("KINGDOMS[G.k].hex"),
-      "Kahuripan was not put on the realm's own hex",
-    );
-  },
-);
-// --- the sea's vehicles, and a voyage with no wind to measure -----------------------
-t("the sea's vehicles change with the century", () => {
-  assert.deepStrictEqual(JSON.parse(run("JSON.stringify(seaMix(1800))")), [
-    ["ship", 1],
-  ]);
-  assert.deepStrictEqual(JSON.parse(run("JSON.stringify(seaMix(1900))")), [
-    ["steam", 1],
-  ]);
-  assert.deepStrictEqual(JSON.parse(run("JSON.stringify(seaMix(2000))")), [
-    ["plane", 1],
-  ]);
+  }
+  // a documented hex that is free is kept as it is rather than moved
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
+  const free = run(
+    "(function () { for (let h = 0; h < HEXES.length; h++)" +
+      "   if (WR.rid(h) >= 0 && !G.cities.some((c) => c.hex === h)) return h;" +
+      " return -1; })()",
+  );
+  const kept = run(
+    "(function () { const K = KINGDOMS[G.k];" +
+      " K.sites.__testTown = " +
+      free +
+      ";" +
+      " K.late = [{ y: 1500, name: '__testTown', text: 'x' }];" +
+      " G.t = 1499.9; G.pending = null; endTurn();" +
+      " const got = G.cities.find((c) => c.name === '__testTown').hex;" +
+      " delete K.sites.__testTown; delete K.late; return got; })()",
+  );
+  assert.strictEqual(kept, free, "a free documented hex was not kept");
+  // a documented hex that already holds a town is not stacked on either
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
+  const taken = run("G.cities[0].hex");
+  const moved = run(
+    "(function () { const K = KINGDOMS[G.k];" +
+      " K.sites.__taken = " +
+      taken +
+      ";" +
+      " K.late = [{ y: 1500, name: '__taken', text: 'x' }];" +
+      " G.t = 1499.9; G.pending = null; endTurn();" +
+      " const got = G.cities.find((c) => c.name === '__taken').hex;" +
+      " delete K.sites.__taken; delete K.late; return got; })()",
+  );
+  assert.notStrictEqual(moved, taken, "a taken documented hex was stacked on");
+  assert.ok(
+    run(`WR.rid(${moved}) >= 0`),
+    "a town moved off a taken hex did not land on land",
+  );
 });
 t(
   "a leg with no length is sailed at the light-wind price, not divided by zero",

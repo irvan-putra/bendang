@@ -247,9 +247,13 @@ function colonialCard(kind) {
           G.tech += 6;
           G.happy = Math.min(100, G.happy + 2);
           G.gold = Math.max(0, G.gold - 8);
+          if (!G.boons.includes("Irrigated rice fields"))
+            G.boons.push("Irrigated rice fields");
           return (
             "Schools and canals are built (+6 tech, +2 happy); the cost " +
-            "falls on the treasury (-8 money)."
+            "falls on the treasury (-8 money), and the watered fields stay " +
+            "watered (+1 food and +1 money a turn, and room for six more " +
+            "levels of people in every town)."
           );
         },
       ],
