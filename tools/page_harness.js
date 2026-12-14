@@ -436,19 +436,48 @@ function chrome(g) {
     d.dispatchEvent(new g.win.Event("toggle"));
   }
 }
-// Load a save file through the file input: a real one, then two broken ones.
-function fileLoads(g, goodText) {
+// Load a save file through the file input, waiting for the real FileReader read before asking
+// what the player was told. A change event alone says nothing: the read lands on a later turn of
+// the event loop, so every give waits, and the state is compared across a refusal to show the
+// running game was not touched.
+async function fileLoads(g, goodText) {
   const input = [...g.doc.querySelectorAll("input[type=file]")].pop();
-  const give = (text) => {
+  const state = () =>
+    g.win.eval("JSON.stringify([G.k, G.t, G.turn, G.cities.length, G.gold])");
+  const give = async (text) => {
     const f = new g.win.File([text], "s.json", { type: "application/json" });
     Object.defineProperty(input, "files", { value: [f], configurable: true });
     input.dispatchEvent(new g.win.Event("change"));
+    // a real turn of the event loop as well as the page's own clock: the read lands on jsdom's
+    // own queue, which the fake clock does not drive
+    await new Promise((r) => setTimeout(r, 20));
+    g.win.__clock.advance(20);
+    await new Promise((r) => setImmediate(r));
   };
-  give(goodText);
-  // a save of the right shape whose town stands on a list instead of a hex: refused, not loaded
+  await give(goodText);
+  expect(g, "/^Save file loaded/.test(G.note || '')", true);
+  const before = state();
   const wrong = JSON.parse(goodText);
   wrong.cities[0].hex = [1, 2];
-  give(JSON.stringify(wrong));
+  await give(JSON.stringify(wrong));
+  expect(
+    g,
+    "/not a bendang save: one of its towns stands on no hex/.test(G.note || '')",
+    true,
+  );
+  expect(g, JSON.stringify(state()), before);
+  await give("{}");
+  expect(g, "/not a bendang save/.test(G.note || '')", true);
+  expect(g, JSON.stringify(state()), before);
+  await give("not json");
+  expect(g, "/not a bendang save/.test(G.note || '')", true);
+  expect(g, JSON.stringify(state()), before);
+  await give(JSON.stringify({ on: true, sv: -1 }));
+  expect(g, "/older version/.test(G.note || '')", true);
+  expect(g, JSON.stringify(state()), before);
+  Object.defineProperty(input, "files", { value: [], configurable: true });
+  input.dispatchEvent(new g.win.Event("change"));
+  await settle(g, 20);
   // Extreme but sound saves, taken through the same steps the handler takes once it has accepted
   // a file. Each has to finish loaded: if any of them throws after the state is replaced, the
   // refusal sentence is not true and the load path needs a restore.
@@ -467,23 +496,10 @@ function fileLoads(g, goodText) {
   const rich = JSON.parse(goodText);
   Object.assign(rich, { gold: 1e9, food: 1e9, prod: 1e9, turn: 9999 });
   rich.era = "modern";
-  for (const s of [many, far, rich])
-    expect(
-      g,
-      "(() => { const s = " +
-        JSON.stringify(JSON.stringify(s)) +
-        "; const bad = saveShapeProblem(JSON.parse(s));" +
-        " if (bad) return 'refused: ' + bad;" +
-        " Object.assign(G, JSON.parse(s)); normalizeG(); view = 'terrain'; applyView();" +
-        " cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();" +
-        " saveGame(); drawGame(); gameBar(); return 'loaded'; })()",
-      (v) => /^loaded$/.test(v),
-    );
-  give("{}");
-  give("not json");
-  give(JSON.stringify({ on: true, sv: -1 }));
-  Object.defineProperty(input, "files", { value: [], configurable: true });
-  input.dispatchEvent(new g.win.Event("change"));
+  for (const s of [many, far, rich]) {
+    await give(JSON.stringify(s));
+    expect(g, "/^Save file loaded/.test(G.note || '')", true);
+  }
 }
 // Budget slider knobs: drag each along its track.
 function knobs(g) {
@@ -2013,7 +2029,7 @@ const runHarness = async () => {
     } catch (_) {
       /* a parse that fails leaves obj null, and the check below reports that */
     }
-    fileLoads(main, good);
+    await fileLoads(main, good);
     await settle(main, 150);
     games += play(main, STEPS, 400);
     await deepZoom(main);
