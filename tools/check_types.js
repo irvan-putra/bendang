@@ -37,6 +37,13 @@ for (const m of dynamic)
 // view-3d-next.js replaces the view-3d.js API, and morph-test.js is injected by morph-test.html.
 for (const f of ["view-3d-next.js", "morph-test.js"])
   if (!seen.has(f)) (game.files.push(f), seen.add(f));
+// A page that loads the game's own page.js is the game page or a copy of it (flood-lab.html is
+// one, byte for byte with three blocks inserted), so it gets the game's whole list. Without this
+// its program holds page.js and none of the data files page.js loads itself, and every REGENCY
+// read in it is an error that the game page does not have.
+for (const prog of programs)
+  if (prog !== game && prog.files.includes("page.js"))
+    prog.files = [...game.files];
 for (const f of fs.readdirSync(site)) {
   if (f.endsWith(".js") && !f.startsWith("_") && !seen.has(f))
     programs.push({ name: f, files: [f] });
