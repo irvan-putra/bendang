@@ -8,6 +8,16 @@ Inspired by Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv/): he asked Cl
 
 The roadmap is the [Bendang roadmap board](https://github.com/users/irvan-putra/projects/1): one item per issue.
 
+Two decisions shape what that board can still promise. The prototype pages are gone (14 December
+2026): the standalone debug, bench, tile, world-tile, morph and lab pages measured things the game
+never shipped, and they were blocking the game from being finished, so they were deleted and git
+history keeps them. Roadmap items that were tried on them keep their goal and now say the
+prototype is gone, so nobody starts by looking for a page that no longer exists. And the page
+smoke check was rebuilt against the five pages that remain, because a page that measures nothing
+should not keep code alive; the phone table it used to exercise through a deleted page is driven
+directly now, with real empty, spanning, long and headerless tables, so those branches are still
+checked rather than trusted.
+
 ![The realm picker: realm lines at their historical sites](docs/realm-picker.png)
 
 ## What it is
@@ -100,8 +110,13 @@ making the local gate re-run what that job already proves.
   regenerated since, and both findings are named one by one by fingerprint in `.gitleaksignore`
   so the scan still sees a real secret in that file. If a real secret ever turns up, the answer
   is to rotate it first and clean the history second.
-- **The deploy waits for a green check.** `pages.yml` is triggered by Code checks finishing and
-  does nothing unless it passed, and the golden-path walk runs inside the deploy as well.
+- **The deploy waits for a green check, and publishes the tip of main or nothing.** `pages.yml`
+  is triggered by Code checks finishing and does nothing unless it passed, and the golden-path
+  walk runs inside the deploy as well. It also stops when main has moved past the commit it was
+  for. On 14 December 2026 two commits landed close together, an older run finished last, and it
+  published the tree from before the prototype pages were deleted, which put every one of them
+  back on the site for a minute; so the deploy compares what it checked out with the tip of main
+  and stops with a notice naming both commits instead.
 - **Links leave the machine only when a person asks.** The automatic link check is offline; the
   web check is a manual workflow, run by hand, and it fetches only the files whose links
   changed since they last passed.
