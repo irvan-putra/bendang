@@ -23,7 +23,7 @@
     '<div id="bar" style="position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border' +
     '-top:2px solid #156c60;padding:8px 10px">' +
     '<div id="msg" style="font:700 15px system-ui;margin-bottom:6px">Drag ' +
-    "to turn. Descend lowers the camera. Run test takes about 15 " +
+    "to turn. Descend lowers the camera. Run test takes about 20 " +
     "seconds.</div>" +
     '<div style="height:18px;background:#dfe7e3;border-radius:9px;overflow:hidden;margin-b' +
     'ottom:8px"><div id="pbar" style="height:100%;width:0;background:#156c60"></div></div>' +
@@ -57,8 +57,10 @@
       { h: 0.25, l: "normal" },
       { h: 0.6, l: "normal" },
       { h: 0.9, l: "normal" },
+      { h: 0.9, l: "no sea fill", sea: 0 },
       { h: 0.9, l: "old walls (all faces, for comparison)", walls: 2 },
       { h: 0.9, l: "no walls (tops only)", walls: 0 },
+      { h: 0.9, l: "scale 1 (no retina)", sc: 1 },
     ],
     PT = 3000;
   // land polygons as unit vectors
@@ -636,7 +638,7 @@
     const out = {
       page: location.pathname,
       complete: done,
-      note: "steps 4 and 5 are at height 0.9: old wall drawing, then no walls",
+      note: "steps 4 to 7 are at height 0.9: no sea fill, old wall drawing, no walls, then scale 1",
       tiles: N,
       results,
       canvas: [cv.width, cv.height],
