@@ -692,6 +692,84 @@
             }
             wp._dens = dd;
           }
+          // Every densified point, projected once: the globe position (for the horizon test)
+          // and the mapped position the fill draws.
+          const MP = wp._dens.map((ll) => {
+            const gm = sph(ll[0], ll[1]);
+            return {
+              c: gm[2],
+              near: gm[2] > 0,
+              p: ae(ll[0], ll[1], gm[3], gm[4]),
+            };
+          });
+          // While the projection is still a globe, cut the polygon at the horizon. A far-side
+          // vertex is folded onto the rim, so a polygon that straddles the horizon closes across
+          // the whole disc and its plain fill paints the window land: the dive reads as a grey
+          // wall instead of a globe (tools/dive_wall_check.js holds the measured state). The
+          // horizon maps to radius r for every unroll weight in this projection, scaled by the
+          // dive zoom. The walk is the same one the resting globe below uses.
+          if (eA < 0.5 && MP.some((q) => !q.near)) {
+            const cut = new Path2D(),
+              rr = r * Z;
+            let started = false,
+              exitP = null;
+            const out = (x, y) => {
+              if (!started) {
+                cut.moveTo(x, y);
+                started = true;
+              } else cut.lineTo(x, y);
+            };
+            const rimTo = (p) => {
+              if (!exitP) return;
+              const a0 = Math.atan2(exitP[1] - cy0, exitP[0] - cx0),
+                a1 = Math.atan2(p[1] - cy0, p[0] - cx0);
+              let da = a1 - a0;
+              while (da > Math.PI) da -= 2 * Math.PI;
+              while (da < -Math.PI) da += 2 * Math.PI;
+              const nn = Math.ceil(Math.abs(da) / 0.15);
+              for (let m = 1; m < nn; m++)
+                out(
+                  cx0 + rr * Math.cos(a0 + (da * m) / nn),
+                  cy0 + rr * Math.sin(a0 + (da * m) / nn),
+                );
+              exitP = null;
+            };
+            const cross = (a, b) => {
+              const t = a.c / (a.c - b.c),
+                x = a.p[0] + (b.p[0] - a.p[0]) * t,
+                y = a.p[1] + (b.p[1] - a.p[1]) * t,
+                d = Math.hypot(x - cx0, y - cy0) || 1;
+              return [cx0 + ((x - cx0) / d) * rr, cy0 + ((y - cy0) / d) * rr];
+            };
+            const nm = MP.length;
+            let s0 = MP.findIndex(
+              (q, k) => q.near && !MP[(k + nm - 1) % nm].near,
+            );
+            if (s0 < 0) s0 = 0;
+            for (let m = 0; m < nm; m++) {
+              const a = MP[(s0 + m) % nm],
+                b = MP[(s0 + m + 1) % nm];
+              if (a.near) out(a.p[0], a.p[1]);
+              if (a.near !== b.near) {
+                const X = cross(a, b);
+                if (a.near) {
+                  out(X[0], X[1]);
+                  exitP = X;
+                } else {
+                  rimTo(X);
+                  out(X[0], X[1]);
+                }
+              }
+            }
+            cut.closePath();
+            if (started) {
+              if (eF > 0) ctx.globalAlpha = 1 - eF;
+              ctx.fill(cut);
+              ctx.stroke(cut);
+              if (eF > 0) ctx.globalAlpha = 1;
+            }
+            continue;
+          }
           const dPath = new Path2D();
           let mapA = 0,
             paX = null,
