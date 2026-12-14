@@ -449,6 +449,36 @@ function fileLoads(g, goodText) {
   const wrong = JSON.parse(goodText);
   wrong.cities[0].hex = [1, 2];
   give(JSON.stringify(wrong));
+  // Extreme but sound saves, taken through the same steps the handler takes once it has accepted
+  // a file. Each has to finish loaded: if any of them throws after the state is replaced, the
+  // refusal sentence is not true and the load path needs a restore.
+  const town = JSON.parse(goodText).cities[0];
+  const many = JSON.parse(goodText);
+  many.cities = Array.from({ length: 200 }, (_, i) =>
+    Object.assign({}, town, { hex: i, name: "Town " + i }),
+  );
+  const far = JSON.parse(goodText);
+  far.cities = [
+    Object.assign({}, town, {
+      hex: g.win.eval("HEXES.length - 1"),
+      name: "Far",
+    }),
+  ];
+  const rich = JSON.parse(goodText);
+  Object.assign(rich, { gold: 1e9, food: 1e9, prod: 1e9, turn: 9999 });
+  rich.era = "modern";
+  for (const s of [many, far, rich])
+    expect(
+      g,
+      "(() => { const s = " +
+        JSON.stringify(JSON.stringify(s)) +
+        "; const bad = saveShapeProblem(JSON.parse(s));" +
+        " if (bad) return 'refused: ' + bad;" +
+        " Object.assign(G, JSON.parse(s)); normalizeG(); view = 'terrain'; applyView();" +
+        " cx = HEXES[G.cities[0].hex][0]; cy = HEXES[G.cities[0].hex][1]; applyVB();" +
+        " saveGame(); drawGame(); gameBar(); return 'loaded'; })()",
+      (v) => /^loaded$/.test(v),
+    );
   give("{}");
   give("not json");
   give(JSON.stringify({ on: true, sv: -1 }));
