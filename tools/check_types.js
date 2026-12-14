@@ -6,74 +6,94 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-const site = path.join(__dirname, "..", "site");
-const root = path.join(__dirname, "..");
-const tsc = path.join(root, "node_modules", ".bin", "tsc");
-const pages = fs
-  .readdirSync(site)
-  .filter((f) => f.endsWith(".html") && !f.startsWith("_"));
-const programs = [];
-const seen = new Set();
-for (const p of pages) {
-  const html = fs.readFileSync(path.join(site, p), "utf8");
-  const files = [
-    ...html.matchAll(/<script src="([A-Za-z0-9_.-]+\.js)"[^>]*>/g),
-  ].map((m) => m[1]);
-  if (!files.length) continue;
-  programs.push({ name: p, files });
-  files.forEach((f) => seen.add(f));
+// check() takes the tree it reads and the tsc it runs, so the tests can hand it a small one with
+// a type error in it and see the failure path, which a clean tree never reaches.
+function check(opts) {
+  const root = opts.root,
+    site = opts.site,
+    tsc = opts.tsc;
+  const pages = fs
+    .readdirSync(site)
+    .filter((f) => f.endsWith(".html") && !f.startsWith("_"));
+  const programs = [];
+  const seen = new Set();
+  for (const p of pages) {
+    const html = fs.readFileSync(path.join(site, p), "utf8");
+    const files = [
+      ...html.matchAll(/<script src="([A-Za-z0-9_.-]+\.js)"[^>]*>/g),
+    ].map((m) => m[1]);
+    if (!files.length) continue;
+    programs.push({ name: p, files });
+    files.forEach((f) => seen.add(f));
+  }
+  // Scripts the game page adds itself (page.js sets script.src) run inside the game page.
+  const game = programs.find((x) => x.name === "index.html");
+  const dynamic = [
+    ...fs
+      .readFileSync(path.join(site, "page.js"), "utf8")
+      .matchAll(/\.src = "([\w.-]+\.js)"/g),
+  ];
+  for (const m of dynamic)
+    if (!seen.has(m[1])) (game.files.push(m[1]), seen.add(m[1]));
+  // view-3d-next.js replaces the view-3d.js API.
+  for (const f of ["view-3d-next.js"])
+    if (!seen.has(f)) (game.files.push(f), seen.add(f));
+  // A page that loads the game's own page.js is the game page or a copy of it (flood-lab.html is
+  // one, byte for byte with three blocks inserted), so it gets the game's whole list. Without this
+  // its program holds page.js and none of the data files page.js loads itself, and every REGENCY
+  // read in it is an error that the game page does not have.
+  for (const prog of programs)
+    if (prog !== game && prog.files.includes("page.js"))
+      prog.files = [...game.files];
+  for (const f of fs.readdirSync(site)) {
+    if (f.endsWith(".js") && !f.startsWith("_") && !seen.has(f))
+      programs.push({ name: f, files: [f] });
+  }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "types-"));
+  const errors = new Set();
+  for (const prog of programs) {
+    const cfg = {
+      compilerOptions: {
+        allowJs: true,
+        checkJs: true,
+        noEmit: true,
+        target: "es2020",
+        lib: ["es2020", "dom"],
+        skipLibCheck: true,
+        strict: false,
+        types: [],
+      },
+      files: [
+        path.join(root, "types", "globals.d.ts"),
+        ...prog.files.map((f) => path.join(site, f)),
+      ],
+    };
+    const file = path.join(tmp, "tsconfig.json");
+    fs.writeFileSync(file, JSON.stringify(cfg));
+    const r = spawnSync(tsc, ["-p", file, "--pretty", "false"], {
+      encoding: "utf8",
+    });
+    for (const line of r.stdout.split("\n"))
+      if (/error TS/.test(line)) errors.add(line);
+  }
+  fs.rmSync(tmp, { recursive: true });
+  return { programs, errors };
 }
-// Scripts the game page adds itself (page.js sets script.src) run inside the game page.
-const game = programs.find((x) => x.name === "index.html");
-const dynamic = [
-  ...fs
-    .readFileSync(path.join(site, "page.js"), "utf8")
-    .matchAll(/\.src = "([\w.-]+\.js)"/g),
-];
-for (const m of dynamic)
-  if (!seen.has(m[1])) (game.files.push(m[1]), seen.add(m[1]));
-// view-3d-next.js replaces the view-3d.js API.
-for (const f of ["view-3d-next.js"])
-  if (!seen.has(f)) (game.files.push(f), seen.add(f));
-// A page that loads the game's own page.js is the game page or a copy of it (flood-lab.html is
-// one, byte for byte with three blocks inserted), so it gets the game's whole list. Without this
-// its program holds page.js and none of the data files page.js loads itself, and every REGENCY
-// read in it is an error that the game page does not have.
-for (const prog of programs)
-  if (prog !== game && prog.files.includes("page.js"))
-    prog.files = [...game.files];
-for (const f of fs.readdirSync(site)) {
-  if (f.endsWith(".js") && !f.startsWith("_") && !seen.has(f))
-    programs.push({ name: f, files: [f] });
-}
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "types-"));
-const errors = new Set();
-for (const prog of programs) {
-  const cfg = {
-    compilerOptions: {
-      allowJs: true,
-      checkJs: true,
-      noEmit: true,
-      target: "es2020",
-      lib: ["es2020", "dom"],
-      skipLibCheck: true,
-      strict: false,
-      types: [],
-    },
-    files: [
-      path.join(root, "types", "globals.d.ts"),
-      ...prog.files.map((f) => path.join(site, f)),
-    ],
-  };
-  const file = path.join(tmp, "tsconfig.json");
-  fs.writeFileSync(file, JSON.stringify(cfg));
-  const r = spawnSync(tsc, ["-p", file, "--pretty", "false"], {
-    encoding: "utf8",
+
+function cli(opts) {
+  const root = opts && opts.root ? opts.root : path.join(__dirname, "..");
+  const { programs, errors } = check({
+    root,
+    site: path.join(root, "site"),
+    // tsc comes from this repo, not from the tree being read: a test tree has no node_modules.
+    tsc:
+      (opts && opts.tsc) ||
+      path.join(__dirname, "..", "node_modules", ".bin", "tsc"),
   });
-  for (const line of r.stdout.split("\n"))
-    if (/error TS/.test(line)) errors.add(line);
+  for (const e of [...errors].sort()) console.log(e);
+  console.log(`${programs.length} programs, ${errors.size} type errors`);
+  return errors.size ? 1 : 0;
 }
-fs.rmSync(tmp, { recursive: true });
-for (const e of [...errors].sort()) console.log(e);
-console.log(`${programs.length} programs, ${errors.size} type errors`);
-process.exit(errors.size ? 1 : 0);
+
+module.exports = { check, cli };
+if (require.main === module) process.exit(cli());
