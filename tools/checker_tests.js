@@ -1946,6 +1946,25 @@ async function checkTypesTests() {
 }
 
 (async () => {
+  // The runner's own failure path, run for real: a test that throws has to be counted and named,
+  // or a check in this file that stopped working would look exactly like one that passed.
+  {
+    const log = console.log,
+      said = [];
+    console.log = (...a) => said.push(a.join(" "));
+    const before = fail;
+    await t("this failure is deliberate", () => {
+      throw new Error("deliberate");
+    });
+    console.log = log;
+    const named =
+      fail === before + 1 &&
+      said.some((l) => /^FAIL this failure is deliberate: deliberate$/.test(l));
+    fail = named ? before : before + 1;
+    console.log(
+      "runner self check: a test that threw was counted and named: " + named,
+    );
+  }
   try {
     await bootstrapTests();
     await lintGlobalsTests();
