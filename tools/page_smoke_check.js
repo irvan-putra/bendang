@@ -91,16 +91,8 @@ const PAGES = [
   { page: "debug/tn2.html", mode: "write" },
   { page: "debug/tn3.html", mode: "write", drive: true, query: "?test=view" },
   { page: "debug/tn4.html", mode: "write" },
-  {
-    page: "debug/tn_a.html",
-    mode: "write",
-    drive: true,
-    feel: true,
-    query: "?test=view",
-  },
-  { page: "debug/tn_b.html", mode: "write", drive: true, query: "?test=view" },
-  { page: "debug/tn_hi.html", mode: "write", drive: true, query: "?test=view" },
-  { page: "debug/tn_lo.html", mode: "write", drive: true, query: "?test=view" },
+  // tn_a, tn_b, tn_hi and tn_lo were the four forked board views. They went with the forks
+  // (the pages rendered one page between them); tn3 keeps the next 3D view at its own angle.
   // The repro pages wait for the morph test's own button, then run their own timers and print
   // what they reached. Waiting for the last step and checking the tags is what says they ran to
   // the end; tn9 prints nothing, so it is given the time its timers need, with and without the
