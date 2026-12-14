@@ -2460,6 +2460,49 @@ t(
     );
   },
 );
+t("an expedition waits for production before it sets out", () => {
+  run(
+    "startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early';" +
+      " G.expCd = 0; G.exp = null; G.units = []; G.prod = 0",
+  );
+  const said = run(
+    "(() => { const o = expeditionCard().choice.opts[0]; return o[1](); })()",
+  );
+  assert(
+    /Not enough production stockpiled for the expedition/.test(said),
+    said,
+  );
+  assert.strictEqual(run("G.expCd"), 2, "the crews were not made to rest");
+  assert.strictEqual(
+    run("G.units.length"),
+    0,
+    "an expedition left with no production",
+  );
+});
+t("an expedition overseas makes a holding with no hex on the map", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Pajajaran'))");
+  run(
+    "G.fog = '2'.repeat(HEXES.length); G.era = 'early'; G.expCd = 0;" +
+      " G.exp = null; G.units = [];" +
+      " G.cities.push({ hex: KINGDOMS[G.k].sites['Sunda Kelapa']," +
+      " name: 'Sunda Kelapa', pop: 3 })",
+  );
+  assert.strictEqual(run("nextTarget()"), null, "an inland site is still open");
+  run("G.prod = 0");
+  const wait = run(
+    "(() => { const o = expeditionCard().choice.opts[0]; return o[1](); })()",
+  );
+  assert(/Not enough production stockpiled/.test(wait), wait);
+  run("G.prod = 200; G.expCd = 0");
+  const sailed = run(
+    "(() => { const o = expeditionCard().choice.opts[0]; return o[1](); })()",
+  );
+  assert(/is now a holding abroad/.test(sailed), sailed);
+  assert(
+    run("G.cities.some((c) => c.name === 'Banten Girang' && c.hex == null)"),
+    "the holding abroad was not recorded without a hex",
+  );
+});
 // --- an old save, and the two ways a war ends -------------------------------------
 t(
   "an old save with almost nothing in it is filled in with the defaults",
