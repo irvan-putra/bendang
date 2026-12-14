@@ -438,6 +438,26 @@ ok(
     "every ending's cue is drawn on the map: " + wrong.join(" | "),
     !wrong.length,
   );
+  // The claims cue leans on every documented site of another realm being held, so the whole list
+  // is taken from the game itself and a town put on each of its sites.
+  f.win.eval(
+    "G.era='modern';G.on=true;G.ended=false;G.fogEnd=true;" +
+      "G.mH=4;G.mO=0;G.mD=0;G.fear=0;G.greed=0;G.marks=0;G.happy=20;G.food=3;" +
+      "G.cities = claimList().map((cl) => ({ hex: cl.hex, pop: 1 }));",
+  );
+  const archLean = f.win.eval("JSON.stringify(hintLean())");
+  f.win.eval("drawHints({ x: 0, y: 0 }, 1)");
+  const archShapes = f.win.eval(
+    "(() => { const l = document.getElementById('hintlayer');" +
+      " return l ? l.childNodes.length : -1; })()",
+  );
+  ok(
+    "the claims cue is drawn on every held site: " +
+      archLean +
+      " shapes " +
+      archShapes,
+    /"k":"arch"/.test(archLean) && archShapes >= 100,
+  );
   H.drop(f);
 }
 
