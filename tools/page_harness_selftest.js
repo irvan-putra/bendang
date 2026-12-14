@@ -500,6 +500,36 @@ ok(
   H.drop(f);
 }
 
+// --- a holding abroad whose controls cannot be fitted still becomes a holding ----
+// The overseas settle fits the view after it records the holding, and that fit is the page's own
+// net: the holding has to stand even when the fit fails, and the player has to hear about it.
+{
+  const f = H.boot("");
+  const out = f.win.eval(
+    "(() => { startGame(KINGDOMS.findIndex((k) => k.name === 'Pajajaran'));" +
+      " G.fog = '2'.repeat(HEXES.length); G.era = 'early'; G.expCd = 0;" +
+      " G.exp = null; G.units = []; G.prod = 200;" +
+      " G.cities.push({ hex: KINGDOMS[G.k].sites['Sunda Kelapa']," +
+      " name: 'Sunda Kelapa', pop: 3 });" +
+      " const fit = UI.fit; UI.fit = () => { throw new Error('no screen here'); };" +
+      " let said = '';" +
+      " try { const o = expeditionCard().choice.opts[0]; said = o[1](); }" +
+      " finally { UI.fit = fit; }" +
+      " return [said, G.note, G.cities.some((c) => c.name === 'Banten Girang')];" +
+      " })()",
+  );
+  ok(
+    "a holding abroad is recorded and the fit failure is said: " +
+      out.join(" | "),
+    /is now a holding abroad/.test(out[0]) &&
+      /controls could not be fitted to the screen: no screen here/.test(
+        out[1],
+      ) &&
+      out[2] === true,
+  );
+  H.drop(f);
+}
+
 // --- a map that cannot draw its start or fit its labels says so ------------------
 // The page fits the map at load and on every resize, and the two things it calls there are the
 // ones a broken view breaks, so each is made to throw and the note it leaves is read.
