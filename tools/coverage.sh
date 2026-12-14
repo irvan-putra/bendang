@@ -24,6 +24,8 @@ node tools/page_smoke_check.js
 node tools/page_smoke_check.js --self-test
 # And against pages broken on purpose, so the checker's two answers for a bad page run.
 node tools/page_smoke_check.js --fixtures
+# And asked what it would check, which is how a person finds a page by name.
+node tools/page_smoke_check.js --list > /dev/null
 # Whole games through the same interface, in their own process so the heap stays small.
 node tools/playthrough_check.js
 # The page harness's own checks, driven with inputs that break them: a harness whose failure
