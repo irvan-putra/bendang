@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- lab:insert-start doc -->
 <!--
   The flood lab: the page the pictures on notes/bendang-flood-test came from.
 
@@ -14,17 +15,19 @@
   ?spin=      the anchor longitude in degrees (default 120)
   ?mph=       the morph fraction, 0 at the globe and 1 at the flat map (default 0.5)
 
-  If index.html changes, regenerate this page: copy it, insert the two scripts at the same two
-  places, and change the title. The third picture on the notes page, the fork's test, came from
+  This page is site/index.html with the three marked blocks inserted and nothing else changed,
+  so tools/check_lab_copy.js fails the moment the two differ. To regenerate it, copy
+  site/index.html and put the three blocks back in the same three places. The third picture on the notes page, the fork's test, came from
   the same state with the fork's antipode block grafted into a copy of the view file; the fork
   is deleted, so that one is a record rather than something this repo can rebuild.
 -->
-
+<!-- lab:insert-end -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>bendang flood lab</title>
+    <title>bendang: Indonesia as a strategy game</title>
+    <!-- lab:insert-start flag -->
     <script>
       // Flood lab: which formulation of the inside-out test to draw, and where to freeze the
       // morph. Set before the page's own scripts run, because page.js picks the 3D build from
@@ -38,7 +41,7 @@
         window.__floodMph = Number(q.get("mph") || "0.5");
       })();
     </script>
-
+    <!-- lab:insert-end -->
     <style>
       * {
         box-sizing: border-box;
@@ -794,6 +797,7 @@
     <script src="events-choose.js"></script>
     <script src="page-data.js"></script>
     <script src="page.js"></script>
+    <!-- lab:insert-start driver -->
     <script>
       // Flood lab: start a game, load the view file, freeze the morph at the fraction asked for
       // and draw. "none" patches the inside-out test to a constant false in the browser, so the
@@ -860,5 +864,6 @@
         }, 300);
       })();
     </script>
+    <!-- lab:insert-end -->
   </body>
 </html>
