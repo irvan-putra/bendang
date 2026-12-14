@@ -128,6 +128,39 @@ ok(
   errors.some((m) => m.startsWith("playthrough Srivijaya: end state {")),
 );
 
+// --- a state that throws, and one that answers something else -------------------
+const page0 = H.boot("");
+H.setStateName("state under test");
+const missedBefore = H.missed.length,
+  unmetBefore = H.unmet.length;
+H.tryRun(page0, "this is not javascript");
+ok(
+  "a state the page refuses is recorded as a miss: " +
+    H.missed[H.missed.length - 1],
+  H.missed.length === missedBefore + 1 &&
+    H.missed[H.missed.length - 1].startsWith("state under test: "),
+);
+H.tryRun(page0, "1 + 1");
+ok("a state that runs is not a miss", H.missed.length === missedBefore + 1);
+H.expect(page0, "1 + 1", 3);
+ok(
+  "a state that answers something else is recorded as unmet: " +
+    H.unmet[H.unmet.length - 1],
+  H.unmet.length === unmetBefore + 1 &&
+    H.unmet[H.unmet.length - 1] === "1 + 1: got 2",
+);
+H.expect(page0, "1 + 1", 2);
+ok(
+  "a state that answers what was asked passes",
+  H.unmet.length === unmetBefore + 1,
+);
+H.expect(page0, "1 + 1", (v) => v > 1);
+ok("a predicate that holds passes", H.unmet.length === unmetBefore + 1);
+// The lists are the run's own; the cases above must not leave them dirty for a real run.
+H.missed.length = missedBefore;
+H.unmet.length = unmetBefore;
+H.drop(page0);
+
 // --- the same clicks at two clocks ---------------------------------------------
 const quietDet = quiet();
 errors = [];
