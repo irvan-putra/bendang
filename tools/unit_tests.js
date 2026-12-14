@@ -2422,6 +2422,44 @@ t("a regency at its limit counts the expedition already on its way", () => {
   assert(/this regency's land is full/.test(said), said);
   assert(/\(2 of 2 settlements\)/.test(said), said);
 });
+t(
+  "a coastal town is warned about before it is taken, never the first town",
+  () => {
+    // The pressure rule needs all three of a colonial realm, the company's pressure at 85 or more
+    // and a grievance over 30, held for three turns running; the grievance is the piece that is
+    // easy to miss, since it starts at 10.
+    run("startGame(0); delete G.loss");
+    run(
+      "G.cities.push({ hex: G.cities[0].hex + 1, name: 'Test Town', pop: 2 })",
+    );
+    run(
+      "G.era = 'colonial'; G.pressure = 95; G.hid = { grievance: 40, attn: 0 };" +
+        " G.lossCard = null",
+    );
+    run("G.turn += 1; lossTick(false); G.turn += 1; lossTick(false)");
+    assert.strictEqual(
+      run("G.lossCard"),
+      null,
+      "a card came before the streak ran",
+    );
+    run("G.turn += 1; lossTick(false)");
+    assert.strictEqual(
+      run("G.lossCard.cid"),
+      "loss-press",
+      "the streak raised no card",
+    );
+    assert.strictEqual(
+      run("G.loss.warn.name"),
+      "Test Town",
+      "the town warned about is not the newest",
+    );
+    assert.strictEqual(
+      run("G.loss.warn.armed"),
+      false,
+      "the town went before the player was warned",
+    );
+  },
+);
 // --- an old save, and the two ways a war ends -------------------------------------
 t(
   "an old save with almost nothing in it is filled in with the defaults",
