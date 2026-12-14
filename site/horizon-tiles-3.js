@@ -45,7 +45,7 @@
     H = Math.round(W * 1.15),
     SC0 = Math.min(3, Math.max(1, devicePixelRatio));
   let SC = SC0;
-  const opt = { poly: 1, sea: 1, walls: 1 };
+  const opt = { sea: 1, walls: 1 };
   function setScale(k) {
     SC = k;
     cv.width = Math.round(W * SC);
@@ -584,14 +584,13 @@
   function applyPh(k) {
     const p = PH[k];
     h = p.h;
-    opt.poly = 1;
     opt.sea = p.sea === 0 ? 0 : 1;
     opt.walls = p.walls === undefined ? 1 : p.walls;
     const sc = p.sc ? Math.min(p.sc, SC0) : SC0;
     if (sc !== SC) setScale(sc);
   }
   function resetPh() {
-    opt.poly = opt.sea = opt.walls = 1;
+    opt.sea = opt.walls = 1;
     if (SC !== SC0) setScale(SC0);
   }
   function phase() {
