@@ -63,21 +63,25 @@ const KNOWN = [
   "tubsat2007|0",
 ];
 const METERS = ["gold", "food", "prod", "tech", "str"];
-function walk(games, until) {
+function walk(games, until, opts) {
+  const o = Object.assign(
+    { load, runIn: (ctx, src) => vm.runInContext(src, ctx) },
+    opts,
+  );
   const found = {},
     stats = { games: 0, cards: 0, documented: 0 };
   const note = (key, how, detail) => {
     found[key] = found[key] || { how: {}, detail };
     found[key].how[how] = 1;
   };
-  const realms = vm.runInContext(
+  const realms = o.runIn(
+    o.load(1),
     "KINGDOMS.filter(k => !k.nostart).map(k => k.name)",
-    load(1),
   );
   for (const realm of realms)
     for (let s = 0; s < games; s++) {
-      const c = load(100 + s),
-        run = (x) => vm.runInContext(x, c);
+      const c = o.load(100 + s),
+        run = (x) => o.runIn(c, x);
       run(
         "startGame(KINGDOMS.findIndex(k => k.name === " +
           JSON.stringify(realm) +
@@ -164,22 +168,37 @@ function walk(games, until) {
     }
   return { found, stats };
 }
-function check(games = 2, until = 2100) {
-  const r = walk(games, until);
+function check(games = 2, until = 2100, opts) {
+  const r = walk(games, until, opts);
   const known = KNOWN;
   const keys = Object.keys(r.found),
     fresh = keys.filter((k) => !known.includes(k));
   const gone = known.filter((k) => !keys.includes(k));
   return { stats: r.stats, found: r.found, keys, known, fresh, gone };
 }
-module.exports = { check, KNOWN };
-if (require.main === module) {
+
+/**
+ * The command line entry: print the walk, optionally rewrite the KNOWN list in this file, and
+ * return the exit code. Takes its file and its printing so a test can run it on a copy.
+ * @param {string[]} argv
+ * @param {{file?: string, log?: Function, read?: Function, write?: Function, check?: Function}} [opts]
+ */
+function cli(argv, opts) {
+  const o = Object.assign(
+    {
+      file: __filename,
+      log: console.log,
+      read: fs.readFileSync,
+      write: fs.writeFileSync,
+    },
+    opts,
+  );
   const get = (k, d) => {
-    const i = process.argv.indexOf("--" + k);
-    return i < 0 ? d : process.argv[i + 1];
+    const i = argv.indexOf("--" + k);
+    return i < 0 ? d : argv[i + 1];
   };
-  const r = check(+get("games", 2), +get("until", 2100));
-  console.log(
+  const r = (o.check || check)(+get("games", 2), +get("until", 2100), o.walk);
+  o.log(
     "walked " +
       r.stats.games +
       " games, " +
@@ -189,7 +208,7 @@ if (require.main === module) {
       " with a documented option",
   );
   for (const k of r.keys)
-    console.log(
+    o.log(
       (r.fresh.includes(k) ? "NEW      " : "expected ") +
         k +
         "  [" +
@@ -197,8 +216,8 @@ if (require.main === module) {
         "]  " +
         r.found[k].detail,
     );
-  if (process.argv.includes("--update")) {
-    const src = fs.readFileSync(__filename, "utf8"),
+  if (argv.includes("--update")) {
+    const src = o.read(o.file, "utf8"),
       next = src.replace(
         /const KNOWN = \[[\s\S]*?\n\];/,
         "const KNOWN = [\n" +
@@ -208,13 +227,13 @@ if (require.main === module) {
             .join("\n") +
           "\n];",
       );
-    fs.writeFileSync(__filename, next);
-    console.log("wrote " + r.keys.length + " known offenders into this file");
-    process.exit(0);
+    o.write(o.file, next);
+    o.log("wrote " + r.keys.length + " known offenders into this file");
+    return 0;
   }
   for (const k of r.gone)
-    console.log("listed but no longer an offender, drop it: " + k);
-  console.log(
+    o.log("listed but no longer an offender, drop it: " + k);
+  o.log(
     r.keys.length +
       " offenders, " +
       r.fresh.length +
@@ -223,5 +242,8 @@ if (require.main === module) {
       " listed but gone: " +
       (r.fresh.length || r.gone.length ? "FAIL" : "ok"),
   );
-  process.exit(r.fresh.length || r.gone.length ? 1 : 0);
+  return r.fresh.length || r.gone.length ? 1 : 0;
 }
+
+module.exports = { check, KNOWN, cli, walk };
+if (require.main === module) process.exit(cli(process.argv.slice(2)));

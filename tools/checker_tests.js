@@ -15,6 +15,7 @@ const noteLinks = require("./check_note_links.js");
 const labCopy = require("./check_lab_copy.js");
 const drift = require("./build_drift_check.js");
 const budget = require("./budget_check.js");
+const golden = require("./golden_gate_check.js");
 const { makeHarness } = require("./test_harness.js");
 
 let pass = 0,
@@ -623,6 +624,388 @@ async function budgetTests() {
   );
 }
 
+// ---------------------------------------------------------------- golden_gate_check.js
+
+/**
+ * A rules core that plays the cards a scenario names, and nothing else. Every question the walk
+ * asks gets a scripted answer, so each way the check can fail can be reached on purpose.
+ */
+function goldenFake(sc) {
+  const cards = (sc.cards || []).slice();
+  const metres = sc.meters || {
+    gold: 10,
+    food: 10,
+    prod: 10,
+    tech: 10,
+    str: 10,
+  };
+  const state = {
+    t: 1600,
+    ended: false,
+    era: sc.era || "early",
+    pending: null,
+  };
+  const next = () => {
+    state.pending = cards.shift() || null;
+  };
+  const runIn = (ctx, src) => {
+    if (src.startsWith("KINGDOMS.filter")) return ["Realm"];
+    if (src.startsWith("startGame(")) return next();
+    if (src === "G") return state;
+    if (src.startsWith("gateReason(G.pending.opts[")) {
+      const i = Number(src.match(/opts\[(\d+)\]/)[1]);
+      return (sc.gate || {})[i];
+    }
+    if (src.includes("const s = {}")) return sc.probe || null;
+    if (src.startsWith("choose(")) {
+      if (sc.choose === "throw") throw new Error("it broke");
+      if (sc.choose === "refuse") return false;
+      next();
+      if (!state.pending) state.ended = true;
+      return true;
+    }
+    if (/^G\.\w+$/.test(src)) {
+      const k = src.slice(2);
+      return sc.notFinite === k ? NaN : metres[k];
+    }
+    if (src.includes("expeditionState()")) {
+      if (sc.expedition && !state.opened) {
+        state.opened = true;
+        return true;
+      }
+      return false;
+    }
+    if (src === "skipAhead()") {
+      state.t += 100;
+      if (state.t > 1700) state.ended = true;
+      return undefined;
+    }
+    throw new Error("unexpected script: " + src);
+  };
+  return { load: () => ({}), runIn };
+}
+
+const CARD = {
+  cid: "c1",
+  hist: 0,
+  opts: [
+    ["Documented", {}],
+    ["Other", {}],
+  ],
+};
+
+async function goldenTests() {
+  await t(
+    "golden gate passes a documented option that is open and usable",
+    async () => {
+      const r = golden.check(1, 1700, goldenFake({ cards: [CARD] }));
+      assert.deepStrictEqual(r.keys, []);
+      assert.strictEqual(r.stats.documented, 1);
+      assert.strictEqual(r.stats.cards, 1);
+    },
+  );
+
+  await t(
+    "golden gate notes a documented option the real stats disable",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({ cards: [CARD], gate: { 0: "needs 5 tech" } }),
+      );
+      assert.deepStrictEqual(r.keys, ["c1|0"]);
+      assert.deepStrictEqual(r.found["c1|0"].how, { real: 1 });
+      assert.strictEqual(r.found["c1|0"].detail, "Documented");
+    },
+  );
+
+  await t(
+    "golden gate notes the two probe arms: zero meters and full meters",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({ cards: [CARD], probe: () => "gated" }),
+      );
+      assert.deepStrictEqual(r.found["c1|0"].how, { zero: 1, full: 1 });
+    },
+  );
+
+  await t("golden gate notes a card with no open option at all", async () => {
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({ cards: [CARD], gate: { 0: "a", 1: "b" } }),
+    );
+    assert.deepStrictEqual(r.keys, ["c1|no-open-option"]);
+    assert.deepStrictEqual(r.found["c1|no-open-option"].how, { broken: 1 });
+  });
+
+  await t(
+    "golden gate notes a documented option choose() refuses",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({ cards: [CARD], choose: "refuse" }),
+      );
+      assert.deepStrictEqual(r.keys, ["c1|0"]);
+      assert.strictEqual(r.found["c1|0"].how.broken, 1);
+      assert.strictEqual(
+        r.found["c1|0"].detail,
+        "choose() refused an open option",
+      );
+    },
+  );
+
+  await t("golden gate notes an option that throws", async () => {
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({ cards: [CARD], choose: "throw" }),
+    );
+    assert.strictEqual(r.found["c1|0"].detail, "threw: it broke");
+  });
+
+  await t("golden gate notes a meter that comes out not finite", async () => {
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({ cards: [CARD], notFinite: "gold" }),
+    );
+    assert.strictEqual(r.found["c1|0"].detail, "gold not finite");
+  });
+
+  await t(
+    "golden gate follows an expedition card when the walk opens one",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({ cards: [], expedition: true }),
+      );
+      assert.strictEqual(r.stats.games, 1);
+      assert.strictEqual(
+        r.stats.cards,
+        0,
+        "an opened expedition is not a card",
+      );
+    },
+  );
+
+  await t("golden gate keys a card with no id as expedition", async () => {
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({
+        cards: [
+          {
+            hist: 0,
+            opts: [
+              ["Documented", {}],
+              ["Other", {}],
+            ],
+          },
+        ],
+        gate: { 0: "a" },
+      }),
+    );
+    assert.deepStrictEqual(r.keys, ["expedition|0"]);
+  });
+
+  await t(
+    "golden gate calls an unnamed card card in its failures",
+    async () => {
+      const unnamed = {
+        hist: 0,
+        opts: [
+          ["Documented", {}],
+          ["Other", {}],
+        ],
+      };
+      const none = golden.check(
+        1,
+        1700,
+        goldenFake({ cards: [unnamed], gate: { 0: "a", 1: "b" } }),
+      );
+      assert.deepStrictEqual(none.keys, ["card|no-open-option"]);
+      for (const mode of [
+        { choose: "refuse" },
+        { choose: "throw" },
+        { notFinite: "gold" },
+      ]) {
+        const r = golden.check(
+          1,
+          1700,
+          goldenFake(Object.assign({ cards: [unnamed] }, mode)),
+        );
+        assert.deepStrictEqual(r.keys, ["card|0"], JSON.stringify(mode));
+      }
+    },
+  );
+
+  await t("golden gate keys an expedition card as expedition", async () => {
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({
+        cards: [
+          {
+            cid: "x",
+            exp: true,
+            hist: 0,
+            opts: [
+              ["Go", {}],
+              ["Wait", {}],
+            ],
+          },
+        ],
+        gate: { 0: "a" },
+      }),
+    );
+    assert.deepStrictEqual(r.keys, ["expedition|0"]);
+  });
+
+  await t("golden gate walks a colonial game too", async () => {
+    const r = golden.check(1, 1700, goldenFake({ cards: [], era: "colonial" }));
+    assert.strictEqual(r.stats.games, 1);
+    assert.deepStrictEqual(r.keys, []);
+  });
+
+  await t(
+    "golden gate runs as a script, and fails when every known entry is gone",
+    async () => {
+      const r = spawnSync(
+        process.execPath,
+        [path.join(__dirname, "golden_gate_check.js"), "--games", "0"],
+        { encoding: "utf8", cwd: path.join(__dirname, "..") },
+      );
+      assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+      assert.ok(
+        r.stdout.includes(
+          "walked 0 games, 0 cards, 0 with a documented option",
+        ),
+        r.stdout,
+      );
+      assert.ok(
+        r.stdout.includes("listed but no longer an offender, drop it: "),
+      );
+    },
+  );
+
+  await t("golden gate tells a new offender from one on the list", async () => {
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({ cards: [CARD], gate: { 0: "a" } }),
+    );
+    assert.deepStrictEqual(r.fresh, ["c1|0"]);
+    assert.ok(r.gone.length > 0, "every known entry is gone in a fake walk");
+  });
+
+  const result = (over) =>
+    Object.assign(
+      {
+        stats: { games: 1, cards: 1, documented: 1 },
+        found: { "c1|0": { how: { real: 1 }, detail: "Documented" } },
+        keys: ["c1|0"],
+        known: ["c1|0"],
+        fresh: [],
+        gone: [],
+      },
+      over,
+    );
+
+  await t(
+    "golden gate prints NEW and expected, and fails on a new one",
+    async () => {
+      const said = [];
+      const code = golden.cli([], {
+        log: (s) => said.push(s),
+        check: () => result({ known: [], fresh: ["c1|0"] }),
+      });
+      assert.strictEqual(code, 1);
+      assert.strictEqual(
+        said[0],
+        "walked 1 games, 1 cards, 1 with a documented option",
+      );
+      assert.ok(said[1].startsWith("NEW      c1|0  [real]  Documented"));
+      assert.ok(said[2].endsWith("FAIL"));
+    },
+  );
+
+  await t(
+    "golden gate passes when nothing is new and nothing is stale",
+    async () => {
+      const said = [];
+      const code = golden.cli(["--games", "3"], {
+        log: (s) => said.push(s),
+        check: () => result({ stats: { games: 3, cards: 0, documented: 0 } }),
+      });
+      assert.strictEqual(code, 0);
+      assert.ok(said[1].startsWith("expected c1|0"));
+      assert.ok(said[2].endsWith("ok"));
+    },
+  );
+
+  await t(
+    "golden gate names an entry that is listed but no longer an offender",
+    async () => {
+      const said = [];
+      const code = golden.cli([], {
+        log: (s) => said.push(s),
+        check: () =>
+          result({
+            found: {},
+            keys: [],
+            known: ["old|0"],
+            gone: ["old|0"],
+            stats: { games: 1, cards: 0, documented: 0 },
+          }),
+      });
+      assert.strictEqual(code, 1);
+      assert.ok(
+        said[1].startsWith("listed but no longer an offender, drop it: old|0"),
+      );
+    },
+  );
+
+  await t(
+    "golden gate --update rewrites the list in the file it is given",
+    async () => {
+      const dir = tmp();
+      const file = path.join(dir, "checker.js");
+      write(file, 'const KNOWN = [\n  "old|0",\n];\nconst after = 1;\n');
+      const said = [];
+      const code = golden.cli(["--update"], {
+        file,
+        log: (s) => said.push(s),
+        check: () =>
+          result({
+            found: {
+              "b|0": { how: { broken: 1 }, detail: "x" },
+              "a|0": { how: { real: 1 }, detail: "y" },
+            },
+            keys: ["b|0", "a|0"],
+            known: [],
+            fresh: ["b|0", "a|0"],
+          }),
+      });
+      assert.strictEqual(code, 0);
+      const text = fs.readFileSync(file, "utf8");
+      assert.ok(text.includes('const KNOWN = [\n  "a|0",\n  "b|0",\n];'));
+      assert.ok(
+        text.endsWith("const after = 1;\n"),
+        "the rest of the file is kept",
+      );
+      assert.strictEqual(
+        said[said.length - 1],
+        "wrote 2 known offenders into this file",
+      );
+    },
+  );
+}
+
 (async () => {
   try {
     await bootstrapTests();
@@ -633,6 +1016,7 @@ async function budgetTests() {
     await driftTests();
     await harnessTests();
     await budgetTests();
+    await goldenTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
