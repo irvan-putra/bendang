@@ -5,8 +5,12 @@ const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
 const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
-function check() {
-  const ctx = vm.createContext({});
+// opts carries a patch for either side of the comparison, so the check can be run against a
+// world that answers wrongly: a check nobody has seen fail is a check nobody can trust, and the
+// failure arms below are the only place its answers are ever judged.
+function check(opts) {
+  const o = opts || {},
+    ctx = vm.createContext({});
   const { loadFiles } = require("./core_sim.js");
   loadFiles(ctx, [
     "data-map.js",
@@ -27,7 +31,7 @@ function check() {
     ctx,
   );
   const W = ctx.build(ctx.HEXES, ctx.WLON, ctx.WT, 2.875),
-    R = ctx.rules(W, ctx.hexReg, ctx.hexRid),
+    R = (o.patchRules || ((x) => x))(ctx.rules(W, ctx.hexReg, ctx.hexRid)),
     res = [];
   const add = (name, ok, detail) => res.push({ name, ok, detail });
   add(
@@ -134,13 +138,8 @@ function check() {
   // The game does not build the world rules up front: it asks through worldRulesLazy, which builds
   // them the first time a rule reaches outside Indonesia. That copy has to answer exactly as the
   // one checked above, or the game and this check would be reading two different worlds.
-  const LZ = ctx.lazy(
-    ctx.HEXES,
-    ctx.WLON,
-    ctx.WT,
-    2.875,
-    ctx.hexReg,
-    ctx.hexRid,
+  const LZ = (o.patchLazy || ((x) => x))(
+    ctx.lazy(ctx.HEXES, ctx.WLON, ctx.WT, 2.875, ctx.hexReg, ctx.hexRid),
   );
   add(
     "the lazy copy answers as the checked one does",
@@ -200,13 +199,15 @@ function check() {
   );
   return res;
 }
-module.exports = { check };
-if (require.main === module) {
-  const r = check();
+// The command line part, as a function so a test can run it against a broken world and read the
+// answer instead of only the exit code.
+function cli(opts) {
   let fail = 0;
-  for (const x of r) {
+  for (const x of check(opts)) {
     console.log((x.ok ? "ok   " : "FAIL ") + x.name + " :: " + x.detail);
     if (!x.ok) fail++;
   }
-  process.exit(fail ? 1 : 0);
+  return fail ? 1 : 0;
 }
+module.exports = { check, cli };
+if (require.main === module) process.exit(cli());
