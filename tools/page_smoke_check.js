@@ -495,6 +495,20 @@ function pageVerdict(page, outcome, mode) {
 (async () => {
   let bad = 0,
     drew = 0;
+  // A case's alarm only prints when its check stops reporting, so the sentence it would print is
+  // measured by running the same case once more with an input that makes the check stay quiet.
+  // That is what --self-test-quiet does, and why its output is collected instead of shown.
+  const QUIET = process.argv.includes("--self-test-quiet");
+  const qerr = [];
+  const quietRun = async (fn) => {
+    const log = console.log,
+      said = [];
+    console.log = (...a) => said.push(a.join(" "));
+    await fn();
+    console.log = log;
+    const line = said.find((l) => /^\[FAIL\]/.test(l));
+    if (line) qerr.push(line);
+  };
   // Pages broken on purpose, run through the same checkPage the real pages go through, so the
   // two answers the checker has for a bad page are measured rather than assumed.
   const FIX = [
@@ -725,29 +739,41 @@ function pageVerdict(page, outcome, mode) {
     if (!halfDeaf.errs.some((m) => /wrote nothing/.test(m)))
       lerr.push("a second button that copied nothing was not reported");
     halfDeaf.dom.window.close();
-    const wrongFirst = link(
-      BUTTONS,
+    const caseWrongFirst = async (handler) => {
+      const c = link(BUTTONS, handler);
+      await drivePermalink(c.win, "x.html", c.errs);
+      const complained = c.errs.some((m) => /expected/.test(m));
+      c.dom.window.close();
+      if (!complained)
+        (QUIET ? qerr : lerr).push(
+          "a handler that copied the page without the section was not reported",
+        );
+      return complained;
+    };
+    await caseWrongFirst(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname).catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
     );
-    await drivePermalink(wrongFirst.win, "x.html", wrongFirst.errs);
-    if (!wrongFirst.errs.some((m) => /expected/.test(m)))
-      lerr.push(
-        "a handler that copied the page without the section was not reported",
-      );
-    wrongFirst.dom.window.close();
-    const wrongLater = link(
+    if (QUIET) await quietRun(() => caseWrongFirst());
+    const TWO =
       '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
-        '<section id="s1">Body</section>' +
-        '<h2>Two <button class="permalink" data-section="s2">Copy</button></h2>' +
-        '<section id="s2">Body</section>',
+      '<section id="s1">Body</section>' +
+      '<h2>Two <button class="permalink" data-section="s2">Copy</button></h2>' +
+      '<section id="s2">Body</section>';
+    const caseWrongLater = async (handler) => {
+      const c = link(TWO, handler);
+      await drivePermalink(c.win, "x.html", c.errs);
+      const complained = c.errs.some((m) => /#s2 copied/.test(m));
+      c.dom.window.close();
+      if (!complained)
+        (QUIET ? qerr : lerr).push(
+          "a second button that copied the wrong section was not reported",
+        );
+      return complained;
+    };
+    await caseWrongLater(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#s1").catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
     );
-    await drivePermalink(wrongLater.win, "x.html", wrongLater.errs);
-    if (!wrongLater.errs.some((m) => /#s2 copied/.test(m)))
-      lerr.push(
-        "a second button that copied the wrong section was not reported",
-      );
-    wrongLater.dom.window.close();
+    if (QUIET) await quietRun(() => caseWrongLater());
     // A handler that copies on every click, not just on a button: every click on the page would
     // then put a link on the clipboard, which is what the drive's first complaint is for.
     const everywhere = link(
@@ -777,26 +803,36 @@ function pageVerdict(page, outcome, mode) {
   // A page that has the buttons but never loaded the shared handler: the drive has to notice that
   // nothing reached the clipboard rather than passing quietly.
   {
-    const dom = new JSDOM(
-      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
-        '<section id="s1">Body</section>',
-      {
-        url: "https://vanipy.com/bendang/x.html",
-        runScripts: "outside-only",
-        pretendToBeVisual: true,
-      },
-    );
-    const win = dom.window,
-      errs = [];
-    stubs(win, "x.html", { n: 0 }, errs, { permalink: true });
-    await drivePermalink(win, "x.html", errs);
-    if (!errs.some((m) => /wrote nothing/.test(m))) {
-      bad++;
-      console.log(
-        "[FAIL] copy-link drive: a page with no handler did not report that the button wrote nothing",
+    const caseNoHandler = async (handler) => {
+      const dom = new JSDOM(
+        '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
+          '<section id="s1">Body</section>',
+        {
+          url: "https://vanipy.com/bendang/x.html",
+          runScripts: "outside-only",
+          pretendToBeVisual: true,
+        },
       );
-    }
-    dom.window.close();
+      const win = dom.window,
+        errs = [];
+      stubs(win, "x.html", { n: 0 }, errs, { permalink: true });
+      if (handler) vm.runInContext(handler, dom.getInternalVMContext());
+      await drivePermalink(win, "x.html", errs);
+      const complained = errs.some((m) => /wrote nothing/.test(m));
+      if (!complained) {
+        if (!QUIET) bad++;
+        console.log(
+          "[FAIL] copy-link drive: a page with no handler did not report that the button wrote nothing",
+        );
+      }
+      dom.window.close();
+      return complained;
+    };
+    await caseNoHandler();
+    if (QUIET)
+      await quietRun(() =>
+        caseNoHandler(fs.readFileSync(path.join(SITE, "permalink.js"), "utf8")),
+      );
   }
   // Two options no page in the site passes, and the branches behind them: a window too narrow to
   // size a canvas from, and a page asked to print a result it never prints.
@@ -812,20 +848,37 @@ function pageVerdict(page, outcome, mode) {
       },
     );
     reportFail("narrow window", narrowErrs);
-    const waitErrs = [];
-    await manual(
-      "realms.html",
-      path.join(SITE, "realms.html"),
-      { n: 0 },
-      waitErrs,
-      {
-        waitFor: { selector: "#never-there", cap: 200 },
-      },
+    const caseWaitFor = async (opts) => {
+      const waitErrs = [];
+      await manual(
+        "realms.html",
+        path.join(SITE, "realms.html"),
+        { n: 0 },
+        waitErrs,
+        opts,
+      );
+      const complained = waitErrs.some((m) =>
+        /never printed its result/.test(m),
+      );
+      if (!complained)
+        reportFail("waitFor", [
+          "a page that never printed its result was not reported",
+        ]);
+      return complained;
+    };
+    await caseWaitFor({ waitFor: { selector: "#never-there", cap: 200 } });
+    if (QUIET) await quietRun(() => caseWaitFor({}));
+  }
+  if (QUIET) {
+    console.log(
+      qerr.length === 4
+        ? "quiet self test: four alarms printed for checks that stayed quiet"
+        : "quiet self test: " +
+            qerr.length +
+            " of 4 alarms printed: " +
+            JSON.stringify(qerr),
     );
-    if (!waitErrs.some((m) => /never printed its result/.test(m)))
-      reportFail("waitFor", [
-        "a page that never printed its result was not reported",
-      ]);
+    process.exit(qerr.length === 4 ? 0 : 1);
   }
   // The copy-link sweep runs over the whole site, once, before any page is driven.
   const stray = permalinkPages();
