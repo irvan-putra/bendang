@@ -180,6 +180,50 @@ function boot(search, store, extra, pageSeed, pre) {
     return rs / 0x7fffffff;
   };
   win.scrollTo = () => {};
+  // jsdom has no audio. The page's sound is optional and only asks for a context once the player
+  // has it on, so a page with sound on would throw on its first note. This one records what it was
+  // asked to play and lets the page's own sound code run to the end.
+  win.__notes = [];
+  win.__buzzes = [];
+  win.AudioContext = class AudioContext {
+    constructor() {
+      this.state = "running";
+      this.currentTime = 0;
+      this.destination = {};
+    }
+    resume() {
+      this.state = "running";
+    }
+    createOscillator() {
+      return {
+        type: "",
+        frequency: { value: 0 },
+        connect() {},
+        start(at) {
+          win.__notes.push(at);
+        },
+        stop() {},
+      };
+    }
+    createGain() {
+      return {
+        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+      };
+    }
+  };
+  try {
+    Object.defineProperty(win.navigator, "vibrate", {
+      configurable: true,
+      value: (pattern) => {
+        win.__buzzes.push(pattern);
+        return true;
+      },
+    });
+  } catch (e) {
+    // A page whose navigator will not take the property is one that never buzzes; nothing to do.
+    void e;
+  }
   // A browser has a 2D canvas context and jsdom has none: the 3D view draws into one, so a page
   // that loads it would throw on its first frame. Every call is a no-op that keeps its
   // properties, which is all these pages ask of a context they cannot see. One context per
@@ -1975,6 +2019,18 @@ const runHarness = async () => {
       zf.getAttribute("aria-label") !== "Sound, the soft sounds and vibration"
     )
       errors.push("the sound toggle's accessible name is not its own label");
+    // The sound itself, driven through the page's own functions: with sound on, a note and a buzz
+    // have to come out of the faked browser APIs rather than failing silently on one jsdom lacks.
+    const wasOn = main.win.eval("feel.isOn()");
+    main.win.eval(
+      "feel.set(true); feel.tick(); feel.pick();" +
+        " feel.watch({ pending: 'a card' }); feel.watch({ ended: true });",
+    );
+    if (!main.win.__notes.length)
+      errors.push("the page made no note with the sound on");
+    if (!main.win.__buzzes.length)
+      errors.push("the page did not buzz with the sound on");
+    main.win.eval("feel.set(" + (wasOn ? "true" : "false") + ")");
     const auto = main.win.localStorage.getItem("bendang-save");
     main.dom.window.close();
 
