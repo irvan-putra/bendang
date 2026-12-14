@@ -6,20 +6,6 @@
 const fs = require("fs"),
   vm = require("vm");
 const { load } = require("./core_sim.js");
-const get = (k, d) => {
-  const i = process.argv.indexOf("--" + k);
-  return i < 0 ? d : process.argv[i + 1];
-};
-const shard = +get("shard", 0),
-  of = +get("of", 1),
-  games = +get("games", 20),
-  until = +get("until", 2200);
-const seed0 = +get("seed0", 5000),
-  outp = get("out", "/tmp/sweep.json");
-const POL = get(
-  "policy",
-  "first,last,random,mix70f,mix70l,cheap,rich,doc,strict",
-).split(",");
 function costOf(lab) {
   const m = /\(-(\d+) money/.exec(lab);
   return m ? +m[1] : 0;
@@ -51,9 +37,17 @@ function inv(G) {
     if (!Number.isFinite(c.pop) || c.pop < 0) return "city pop bad " + c.pop;
   return null;
 }
-function play(realm, seed, policy) {
-  const c = load(seed),
+// opts.run answers the scripts and opts.random draws the picks, so a test can script a run and
+// reach the endings a real game only reaches by chance.
+function play(realm, seed, policy, opts) {
+  const until = opts && opts.until ? opts.until : 2200;
+  let run = opts && opts.run,
+    random = opts && opts.random;
+  if (!run) {
+    const c = load(seed);
     run = (s) => vm.runInContext(s, c);
+    random = () => c.Math.random();
+  }
   const idx = run(
     "KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")",
   );
@@ -90,11 +84,7 @@ function play(realm, seed, policy) {
           };
           break;
         }
-        run(
-          "choose(" +
-            pick(policy, open, opts, c.Math.random, G.pending.hist) +
-            ")",
-        );
+        run("choose(" + pick(policy, open, opts, random, G.pending.hist) + ")");
         continue;
       }
       if (G.era === "early" || G.era === "colonial") {
@@ -122,25 +112,45 @@ function play(realm, seed, policy) {
   out.cities = G.cities.length;
   return out;
 }
-const ctx = load(1);
-const realms = vm.runInContext(
-  "KINGDOMS.filter(k => !k.nostart).map(k => k.name)",
-  ctx,
-);
-const jobs = [];
-for (const r of realms)
-  for (const p of POL)
-    for (let s = 0; s < games; s++) jobs.push([r, seed0 + s, p]);
-const mine = jobs.filter((_, i) => i % of === shard),
-  res = [],
-  t0 = Date.now();
-for (const j of mine) res.push(play(...j));
-fs.writeFileSync(outp, JSON.stringify(res));
-console.log(
-  shard +
-    ": " +
-    res.length +
-    " runs in " +
-    ((Date.now() - t0) / 1000).toFixed(0) +
-    " s",
-);
+function cli(argv, opts) {
+  const get = (k, d) => {
+    const i = argv.indexOf("--" + k);
+    return i < 0 ? d : argv[i + 1];
+  };
+  const shard = +get("shard", 0),
+    of = +get("of", 1),
+    games = +get("games", 20),
+    until = +get("until", 2200);
+  const seed0 = +get("seed0", 5000),
+    outp = get("out", "/tmp/sweep.json");
+  const POL = get(
+    "policy",
+    "first,last,random,mix70f,mix70l,cheap,rich,doc,strict",
+  ).split(",");
+  const ctx = load(1);
+  const realms = vm.runInContext(
+    "KINGDOMS.filter(k => !k.nostart).map(k => k.name)",
+    ctx,
+  );
+  const jobs = [];
+  for (const r of realms)
+    for (const p of POL)
+      for (let s = 0; s < games; s++) jobs.push([r, seed0 + s, p]);
+  const mine = jobs.filter((_, i) => i % of === shard),
+    res = [],
+    t0 = Date.now();
+  for (const j of mine) res.push(play(j[0], j[1], j[2], { until }));
+  fs.writeFileSync(outp, JSON.stringify(res));
+  console.log(
+    shard +
+      ": " +
+      res.length +
+      " runs in " +
+      ((Date.now() - t0) / 1000).toFixed(0) +
+      " s",
+  );
+  return res;
+}
+
+module.exports = { play, pick, inv, costOf, cli };
+if (require.main === module) cli(process.argv.slice(2));
