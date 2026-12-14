@@ -1,0 +1,376 @@
+#!/usr/bin/env node
+// Drives page_harness's own checks with inputs that break them, and asserts that each one says
+// so. A harness whose failure paths never run is a harness nobody can trust to fail: the
+// coverage run measures those lines, and this is what proves they mean something. Every check
+// here names the message it expects, so a check that stops reporting its failure fails this
+// run instead of passing quietly.
+// Run: node tools/page_harness_selftest.js
+const fs = require("fs"),
+  os = require("os"),
+  path = require("path");
+const H = require("./page_harness.js");
+
+let checks = 0;
+const failed = [];
+function ok(name, cond) {
+  checks++;
+  if (!cond) failed.push(name);
+}
+function messages(list) {
+  return list.join(" | ");
+}
+
+// The checks print what they compare; the self test only needs to know it was said.
+const quiet = () => {
+  const log = console.log;
+  console.log = (...args) => void args;
+  return () => {
+    console.log = log;
+  };
+};
+
+// A played run that passes every check, and the end state it is compared against.
+const snap = {
+  era: "modern",
+  t: 2024.7,
+  cities: 1,
+  gold: 15,
+  food: 106,
+  prod: 29,
+  tech: 60,
+  str: 22,
+  happy: 99,
+};
+const run = {
+  realm: "Srivijaya",
+  clicks: 10,
+  eras: "early>colonial>war>modern",
+  ended: false,
+  warEntry: 1947,
+  warCards: 3,
+  ending: "",
+  steps: [],
+  save: "save",
+  snap: snap,
+};
+const withRun = (over) => Object.assign({}, run, over);
+
+// --- the checks a played game has to pass ---------------------------------------
+let errors = [];
+H.checkPlayedRun("Srivijaya", run, snap, errors);
+ok("a good run passes", errors.length === 0);
+
+errors = [];
+H.checkPlayedRun("Srivijaya", withRun({ eras: "early>war" }), snap, errors);
+ok(
+  "a run that skips an era fails: " + messages(errors),
+  errors.length === 1 &&
+    errors[0] === "playthrough Srivijaya: eras ran early>war",
+);
+
+errors = [];
+H.checkPlayedRun(
+  "Srivijaya",
+  withRun({ snap: Object.assign({}, snap, { t: 1990 }) }),
+  snap,
+  errors,
+);
+ok(
+  "a run that stops short fails: " + messages(errors),
+  errors.some((m) => m === "playthrough Srivijaya: stopped at 1990"),
+);
+
+errors = [];
+H.checkPlayedRun(
+  "Srivijaya",
+  withRun({ snap: Object.assign({}, snap, { gold: NaN }) }),
+  snap,
+  errors,
+);
+ok(
+  "a run with a missing number fails: " + messages(errors),
+  errors.some((m) => m === "playthrough Srivijaya: gold is NaN"),
+);
+
+errors = [];
+H.checkPlayedRun(
+  "Srivijaya",
+  withRun({ snap: Object.assign({}, snap, { happy: 140 }) }),
+  snap,
+  errors,
+);
+ok(
+  "a run with a number out of range fails: " + messages(errors),
+  errors.some((m) => m === "playthrough Srivijaya: happy out of range 140"),
+);
+
+errors = [];
+H.checkPlayedRun(
+  "Srivijaya",
+  withRun({ snap: Object.assign({}, snap, { cities: 0 }) }),
+  snap,
+  errors,
+);
+ok(
+  "a run with no city left fails: " + messages(errors),
+  errors.some((m) => m === "playthrough Srivijaya: no cities left"),
+);
+
+errors = [];
+H.checkPlayedRun(
+  "Srivijaya",
+  withRun({ snap: Object.assign({}, snap, { food: 1 }) }),
+  snap,
+  errors,
+);
+ok(
+  "a run that ends somewhere else fails: " + messages(errors),
+  errors.some((m) => m.startsWith("playthrough Srivijaya: end state {")),
+);
+
+// --- the same clicks at two clocks ---------------------------------------------
+const quietDet = quiet();
+errors = [];
+H.checkDeterminism([run, withRun({ save: "other" })], errors);
+ok(
+  "two different saves at two clocks fail: " + messages(errors),
+  errors.length === 1 &&
+    errors[0] ===
+      "playthrough: the same clicks at two clocks ended differently",
+);
+
+errors = [];
+H.checkDeterminism([run, withRun({})], errors);
+quietDet();
+ok("the same save at two clocks passes", errors.length === 0);
+
+errors = [];
+H.checkDeterminism([run], errors);
+ok("one run is not compared", errors.length === 0);
+
+errors = [];
+H.checkDeterminism([run, withRun({ error: "no start link" })], errors);
+ok("a run that failed is not compared", errors.length === 0);
+
+// --- the card order ------------------------------------------------------------
+errors = [];
+H.checkCardOrder("[]", "[]", errors);
+ok(
+  "a card with no options fails: " + messages(errors),
+  errors[0] === "order: the card drew no options",
+);
+
+errors = [];
+H.checkCardOrder('["a","b"]', '["b","a"]', errors);
+ok(
+  "a card that draws a different order in a second page fails: " +
+    messages(errors),
+  errors.length === 1 &&
+    errors[0] ===
+      "order: the same card drew a different order in a second page",
+);
+
+errors = [];
+H.checkCardOrder('["a","b"]', '["a","b"]', errors);
+ok("the same card in the same order passes", errors.length === 0);
+
+errors = [];
+H.checkCardReload('["a","b"]', '["b","a"]', errors);
+ok(
+  "a reload that reshuffles the card fails: " + messages(errors),
+  errors[0] === "reload: the saved card order was not kept",
+);
+
+errors = [];
+H.checkCardReload('["a","b"]', '["a","b"]', errors);
+ok("a reload that keeps the order passes", errors.length === 0);
+
+// --- which groups to run ------------------------------------------------------
+ok("no --only means every group", H.onlyFrom([]).length === 0);
+ok(
+  "--only names its groups",
+  JSON.stringify(H.onlyFrom(["--only=main,page"])) === '["main","page"]',
+);
+ok(
+  "--only with nothing after it means every group",
+  H.onlyFrom(["--only="]).length === 0,
+);
+
+// --- what a run ends with -----------------------------------------------------
+let restore = quiet();
+ok(
+  "a miss nothing excuses fails the run",
+  H.finish({ missed: ["state x"], unmet: [], errors: [], allowedMiss: [] }) ===
+    1,
+);
+ok(
+  "an unmet check fails the run",
+  H.finish({ missed: [], unmet: ["state y"], errors: [], allowedMiss: [] }) ===
+    1,
+);
+ok(
+  "a miss its excuse covers passes",
+  H.finish({
+    missed: ["state z"],
+    unmet: [],
+    errors: [],
+    allowedMiss: [{ match: "state z" }],
+  }) === 0,
+);
+ok(
+  "an excuse that no longer happens still passes",
+  H.finish({
+    missed: [],
+    unmet: [],
+    errors: [],
+    allowedMiss: [{ match: "gone" }],
+  }) === 0,
+);
+ok(
+  "a collected error fails the run",
+  H.finish({ missed: [], unmet: [], errors: ["boom"], allowedMiss: [] }) === 1,
+);
+ok(
+  "a clean run exits 0",
+  H.finish({ missed: [], unmet: [], errors: [], allowedMiss: [] }) === 0,
+);
+restore();
+
+// --- a page whose script throws ------------------------------------------------
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "page-harness-selftest-"));
+const boom = path.join(tmp, "boom.js");
+fs.writeFileSync(boom, 'throw new Error("boom from the page");\n');
+
+const page = H.boot("");
+errors = [];
+H.runScripts(page.ctx, [boom], errors, "selftest");
+ok(
+  "a page script that throws is recorded against the page: " + messages(errors),
+  errors.length === 1 &&
+    errors[0] === "selftest " + boom + ": boom from the page",
+);
+
+errors = [];
+const tag = page.doc.createElement("script");
+tag.setAttribute("src", boom);
+page.doc.body.appendChild(tag);
+H.runAddedScripts(page.win, page.ctx, new Set(), errors, "selftest");
+ok(
+  "a script the page adds that throws is recorded against the page: " +
+    messages(errors),
+  errors.length === 1 &&
+    errors[0] === "selftest " + boom + ": boom from the page",
+);
+ok("the page's own script tags are left marked as run", tag.__ran === true);
+
+// --- the fake clock -----------------------------------------------------------
+let ticks = 0;
+const every = page.win.setInterval(() => ticks++, 5);
+page.win.__clock.advance(16);
+ok("an interval runs again on its own: " + ticks, ticks >= 2);
+page.win.clearInterval(every);
+const before = ticks;
+page.win.__clock.advance(100);
+ok("a cleared interval stops", ticks === before);
+page.win.setTimeout(() => ticks++, 5);
+page.win.__clock.advance(6);
+ok("a timer with no arguments runs", ticks === before + 1);
+// The clock refuses to run more than 20000 timers in one step, so a page that queues a loop of
+// them cannot hang the run.
+let ran = 0;
+const tooMany = (() => {
+  try {
+    for (let i = 0; i < 20001; i++) page.win.setTimeout(() => ran++, 0);
+    page.win.__clock.advance(1);
+    return null;
+  } catch (err) {
+    return err;
+  }
+})();
+ok(
+  "the clock refuses to hold more than 20000 timers: " + tooMany,
+  !!tooMany && /more than 20000 timers/.test(tooMany.message),
+);
+
+// --- the fake canvas ----------------------------------------------------------
+const ctx2d = page.doc.createElement("canvas").getContext("2d");
+ctx2d.fillStyle = "#fff";
+ok("the fake canvas keeps a property it was given", ctx2d.fillStyle === "#fff");
+ok(
+  "the fake canvas has a pattern",
+  typeof ctx2d.createPattern("a", "b") === "object",
+);
+ok(
+  "the fake canvas has image data of the size asked for",
+  ctx2d.getImageData(0, 0, 2, 3).data.length === 24,
+);
+
+// --- closing a page -----------------------------------------------------------
+let collected = 0;
+global.gc = () => collected++;
+H.drop(page);
+ok("a closed page is collected when the run can collect", collected === 1);
+delete global.gc;
+
+// --- a page with no #map svg, and a page with nothing to click ----------------
+const bare = H.boot("");
+bare.doc.getElementById("map").id = "not-the-map";
+H.gestures(bare);
+ok("a page whose map has another id still gets its gestures", true);
+H.drop(bare);
+
+// A dialog that offers nothing to click the first time it is asked, and the Cancel button every
+// time after: the loop breaks, and the click that follows it still has something to hit.
+let asked = 0,
+  clicked = 0,
+  toggled = 0;
+const stub = {
+  win: { Event: class Event {} },
+  doc: {
+    getElementById: () => ({
+      click() {
+        clicked++;
+      },
+    }),
+    querySelectorAll: (sel) => {
+      if (sel !== "#savedlg button")
+        return [
+          {
+            open: false,
+            dispatchEvent() {
+              toggled++;
+            },
+          },
+        ];
+      asked++;
+      const hit = () => clicked++;
+      if (asked === 1) return [{ disabled: true, click: hit }];
+      return [
+        { disabled: true, click: hit },
+        { textContent: "Save file", disabled: false, click: hit },
+        { textContent: "Load file", disabled: false, click: hit },
+        { textContent: "Cancel", disabled: false, click: hit },
+      ];
+    },
+  },
+};
+H.chrome(stub);
+ok(
+  "a save dialog with every button disabled stops the click loop",
+  clicked > 0,
+);
+ok(
+  "a collapsed details panel is toggled open and shut: " + toggled,
+  toggled === 2,
+);
+
+fs.rmSync(tmp, { recursive: true, force: true });
+
+if (failed.length) {
+  console.log(
+    "page harness self test: " + failed.length + " of " + checks + " failed",
+  );
+  for (const f of failed) console.log("  " + f);
+  process.exit(1);
+}
+console.log("page harness self test: " + checks + " checks, all pass");
