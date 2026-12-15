@@ -1676,6 +1676,16 @@ async function forcedStates() {
       " G.cities = dcs0; G.dd = ddd0; G.lastWonder = dlw0; G.turn = dt0;" +
       " [none0, card0, typeof lines0].join('|')",
   );
+  // A tap where there is nothing to tap: a choice with no card up, a choice past the end of a
+  // card's own list, and the lens tool asked why it cannot be used when no card is up at all.
+  tryRun(
+    g,
+    "var pp0 = G.pending; G.pending = null;" +
+      " var c00 = choose(0), t00 = toolUse('lens'), w00 = toolWhy('lens');" +
+      " var t01 = toolUse('map'), w01 = toolWhy('map');" +
+      " G.pending = { opts: [{ label: 'x' }], cid: 'x' }; var c99 = choose(9);" +
+      " G.pending = pp0; [c00, c99, t00, typeof w00, t01, typeof w01].join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
