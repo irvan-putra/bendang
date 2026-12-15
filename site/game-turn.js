@@ -1,31 +1,4 @@
 // bendang rules core: game flow, turn loop: endTurn. Pure move, no behavior change.
-// A late town's documented place is a latitude and longitude, so it has no hex of its own, and the
-// hex it would fall back to already holds the town standing on it. It takes the nearest free hex
-// to the place it resolves to: nearest by distance, and the lower hex number when two are equally
-// near, so the same save always founds it in the same square. A documented hex that is free is
-// kept as it is, and the first town never moves.
-function foundingHex(st) {
-  const KI = KINGDOMS[G.k];
-  if (typeof st === "number" && !G.cities.some((c) => c.hex === st)) return st;
-  const at = Array.isArray(st)
-    ? ll2xy(st[0], st[1])
-    : HEXES[typeof st === "number" ? st : KI.hex];
-  // Ascending, and only a strictly nearer hex replaces the one already chosen, so two hexes the
-  // same distance away are settled by the lower hex number and the same save always lands the
-  // same way. Only a hex inside a region counts: that is land the realm can hold, never water.
-  let best = -1,
-    bd = Infinity;
-  for (let h = 0; h < HEXES.length; h++) {
-    if (WR.rid(h) < 0) continue;
-    if (G.cities.some((c) => c.hex === h)) continue;
-    const d = Math.hypot(HEXES[h][0] - at[0], HEXES[h][1] - at[1]);
-    if (d < bd) {
-      bd = d;
-      best = h;
-    }
-  }
-  return best;
-}
 function endTurn() {
   markTick();
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
@@ -90,7 +63,7 @@ function endTurn() {
   for (const L of KINGDOMS[G.k].late || [])
     if (t0 < L.y && G.t >= L.y && !G.cities.some((c) => c.name === L.name)) {
       const st = KINGDOMS[G.k].sites[L.name];
-      const lh = foundingHex(st);
+      const lh = placeHex(st);
       G.cities.push({ hex: lh, name: L.name, pop: startPop(lh) });
       fogTown(G.cities[G.cities.length - 1].hex);
       G.exNote = (G.exNote ? G.exNote + " " : "") + L.text;

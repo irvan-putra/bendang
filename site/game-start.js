@@ -17,6 +17,31 @@ const START_CLASS = {
 function cityCls(c) {
   return (c.cls ? c.cls : TERRAIN[c.hex]).charCodeAt(0) - 97;
 }
+// A place in the data is written two ways: a hex index, or a latitude and longitude (a town
+// founded late carries only its coordinates). This is the one resolver for both, used wherever a
+// place becomes a square - a realm's capital at the start and a town founded later - so the two
+// paths cannot disagree. A hex that is free is kept as it is; anything else takes the nearest free
+// hex to where it resolves, and the lower hex number wins a tie, so the same save always lands in
+// the same square. Only land inside a region counts, never water.
+function placeHex(st) {
+  const KI = KINGDOMS[G.k];
+  if (typeof st === "number" && !G.cities.some((c) => c.hex === st)) return st;
+  const at = Array.isArray(st)
+    ? ll2xy(st[0], st[1])
+    : HEXES[typeof st === "number" ? st : KI.hex];
+  let best = -1,
+    bd = Infinity;
+  for (let h = 0; h < HEXES.length; h++) {
+    if (WR.rid(h) < 0) continue;
+    if (G.cities.some((c) => c.hex === h)) continue;
+    const d = Math.hypot(HEXES[h][0] - at[0], HEXES[h][1] - at[1]);
+    if (d < bd) {
+      bd = d;
+      best = h;
+    }
+  }
+  return best;
+}
 function startGame(i) {
   G.on = true;
   G.arr = null;
@@ -24,12 +49,18 @@ function startGame(i) {
   G.turn = 1;
   const KI = KINGDOMS[i],
     caps = KI.caps || [KI.cap];
-  G.cities = caps.map((nm) => {
-    // Every realm's capital is a hex index in its own data, so there is no fallback here: a
-    // capital given as coordinates would have to be placed by the founding path instead.
-    const hx = KI.sites[nm];
-    return { hex: hx, name: nm, pop: startPop(hx), cls: START_CLASS[KI.name] };
-  });
+  // A capital goes through the same resolver as a town founded later, so a place written as
+  // coordinates starts on its own square instead of nowhere.
+  G.cities = [];
+  for (const nm of caps) {
+    const hx = placeHex(KI.sites[nm]);
+    G.cities.push({
+      hex: hx,
+      name: nm,
+      pop: startPop(hx),
+      cls: START_CLASS[KI.name],
+    });
+  }
   G.units = [];
   G.seatN = null;
   G.food = 0;
