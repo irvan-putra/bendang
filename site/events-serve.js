@@ -200,6 +200,11 @@ function callOpts() {
       ];
     });
 }
+// Whether a voyage is still there to be sailed: a speculative one that has not been sailed yet.
+// Documented voyages are the realm's own history and are never taken away.
+function sailedYet(v) {
+  return !(G.sailed || []).includes(v.name);
+}
 function expeditionState() {
   if (G.era === "war" || G.era === "modern")
     return "expeditions belong to the earlier ages";
@@ -213,7 +218,7 @@ function expeditionState() {
   if (
     !nextTarget() &&
     !nextOffmap() &&
-    !(VOYAGES[KINGDOMS[G.k].name] || []).some((v) => !v.doc) &&
+    !(VOYAGES[KINGDOMS[G.k].name] || []).some((v) => !v.doc && !sailedYet(v)) &&
     !callPool().length
   )
     return fogActive() && fogHidesTargets()
@@ -317,7 +322,7 @@ function expeditionCard() {
       },
       { prod: 12 },
     ]);
-  for (const v of voy.filter((v) => !v.doc)) {
+  for (const v of voy.filter((v) => !v.doc && sailedYet(v))) {
     const wnd = voyageWind(v);
     opts.push([
       "Encourage " + v.name + " (" + wnd.note + ")",
@@ -333,6 +338,9 @@ function expeditionCard() {
           hypo: !!v.hypo,
           route: v.routes && v.routes[0] ? v.routes[0].pts : null,
         };
+        // A voyage that has been sailed is recorded, so it is not offered again and a realm that
+        // has sailed everything can say so.
+        if (!G.sailed.includes(v.name)) G.sailed.push(v.name);
         if (v.hypo) {
           G.drift = Math.min(100, G.drift + 60);
           G.dlog.push("A hypothesized voyage: " + v.name);

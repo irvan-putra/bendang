@@ -114,6 +114,7 @@ function normalizeG() {
   if (typeof G.dpeak !== "number") G.dpeak = G.drift;
   if (!Array.isArray(G.dlog)) G.dlog = [];
   if (!G.hid) G.hid = { grievance: 10, attn: 0 };
+  if (!Array.isArray(G.sailed)) G.sailed = [];
   if (!Array.isArray(G.seen)) G.seen = [];
   if (!Array.isArray(G.seenCards)) G.seenCards = [];
   if (!Array.isArray(G.dipDone)) G.dipDone = [];
