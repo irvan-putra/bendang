@@ -1954,6 +1954,33 @@ async function forcedStates() {
       " G.exp = nv0[4]; G.expCd = nv0[5]; G.t = nv0[6]; G.turn = nv0[7];" +
       " G.lastEv = nv0[8]; G.dipDone = nv0[9]; out0.join('|')",
   );
+  // A modern diplomatic card whose "no" answer carries its own money and happiness cost rather than
+  // a fixed effect, made the only card the roll can draw, then answered. Every ordinary modern card
+  // is marked drawn first, because the roll only reaches its diplomatic block once they are, and the
+  // other diplomatic cards are marked drawn so the one with its own cost is what comes back.
+  tryRun(
+    g,
+    "var dn0 = [G.era, G.t, G.turn, G.lastEv, G.dipDone, G.gold, G.happy];" +
+      " var modern = DIPLO_CARDS.modern || [];" +
+      " var target = modern.find(function (d) { return d.no && !d.noFx; });" +
+      " var out0 = [];" +
+      " if (target) {" +
+      '   G.era = "modern"; G.turn = 60; G.lastEv = 0; G.t = target.y + 1;' +
+      "   G.dipDone = (MODERN_CARDS || []).map(function (d) { return d.id; })" +
+      "     .concat(modern.map(function (d) { return d.id; }))" +
+      "     .filter(function (id) { return id !== target.id; });" +
+      "   var old0 = modern.filter(function (d) { return G.t >= d.y + 6; })[0];" +
+      "   if (old0) G.dipDone = G.dipDone.filter(function (id) { return id !== old0.id; });" +
+      "   var card0 = rollEvent();" +
+      "   out0.push(card0 && card0.choice ? card0.choice.cid : 'none');" +
+      "   if (card0 && card0.choice)" +
+      "     card0.choice.opts.forEach(function (o) {" +
+      "       if (String(o[0]).slice(0, 12) === String(target.no).slice(0, 12)) o[1]();" +
+      "     });" +
+      " }" +
+      " G.era = dn0[0]; G.t = dn0[1]; G.turn = dn0[2]; G.lastEv = dn0[3];" +
+      " G.dipDone = dn0[4]; G.gold = dn0[5]; G.happy = dn0[6]; out0.join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
