@@ -3318,6 +3318,35 @@ t(
     assert(/\+2 tech every turn/.test(tech), tech);
   },
 );
+t("the 1948 offensive's other two answers are driven too", () => {
+  run("startGame(0)");
+  const guard = run(
+    "(() => { G.picks = { jg1946: 1 }; G.str = 50; G.happy = 50;" +
+      " const c = MODERN_CARDS.find((x) => x.id === 'jg1948');" +
+      " const o = c.opts(KINGDOMS[G.k]);" +
+      " const b = { s: G.str, h: G.happy }; const said = o[1].run();" +
+      " return [said, G.str - b.s, b.h - G.happy]; })()",
+  );
+  assert(
+    /^The guard stays with the government in Jakarta/.test(guard[0]),
+    String(guard[0]).slice(0, 50),
+  );
+  assert.strictEqual(guard[1], 2, "the guard added no strength");
+  assert.strictEqual(guard[2], 2, "the guard cost no standing");
+  const sultan = run(
+    "(() => { G.picks = {}; G.happy = 50; G.gold = 10;" +
+      " const c = MODERN_CARDS.find((x) => x.id === 'jg1948');" +
+      " const o = c.opts(KINGDOMS[G.k]);" +
+      " const b = { g: G.gold, h: G.happy }; const said = o[0].run();" +
+      " return [said, G.gold - b.g, b.h - G.happy]; })()",
+  );
+  assert(
+    /^The court's treasury funds an emergency government/.test(sultan[0]),
+    String(sultan[0]).slice(0, 50),
+  );
+  assert.strictEqual(sultan[1], 6, "the emergency government cost nothing");
+  assert.strictEqual(sultan[2], 5, "the emergency government cost no standing");
+});
 t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
