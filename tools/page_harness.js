@@ -1899,7 +1899,7 @@ async function forcedStates() {
   tryRun(
     g,
     "var gn0 = [G.t, G.era, G.seen, G.exNote, G.shockCard, G.pending];" +
-      ' G.era = "colonial"; G.pending = null;' +
+      ' G.era = "colonial"; G.pending = null; G.seen = [];' +
       " var fire0 = function (list) {" +
       "   var n = list.filter(function (x) { return !(G.seen || []).includes(x[1]); })[0];" +
       "   if (!n) return 0;" +
