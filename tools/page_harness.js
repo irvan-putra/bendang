@@ -1686,6 +1686,21 @@ async function forcedStates() {
       " G.pending = { opts: [{ label: 'x' }], cid: 'x' }; var c99 = choose(9);" +
       " G.pending = pp0; [c00, c99, t00, typeof w00, t01, typeof w01].join('|')",
   );
+  // The expedition state asked with each thing that stops one: an age that has no expeditions, an
+  // expedition at sea with a due turn and one with none, a unit already on its way, a resting
+  // crew, and a modern realm.
+  tryRun(
+    g,
+    "var ev0 = [G.era, G.exp, G.expCd, G.units, G.t];" +
+      ' G.era = "colonial"; G.units = []; G.expCd = 0;' +
+      " G.exp = { dueT: null }; var s1 = expeditionState();" +
+      " G.exp = { dueT: G.t + 5 }; var s2 = expeditionState();" +
+      " G.exp = null; G.units = [{}]; var s3 = expeditionState();" +
+      " G.units = []; G.expCd = 3; var s4 = expeditionState();" +
+      ' G.expCd = 0; G.era = "modern"; var s5 = expeditionState();' +
+      " G.era = ev0[0]; G.exp = ev0[1]; G.expCd = ev0[2]; G.units = ev0[3];" +
+      " G.t = ev0[4]; [s1, s2, s3, s4, s5].join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
