@@ -569,6 +569,20 @@ async function forcedStates() {
   trace = true;
   const g = boot("");
   draws(g, "startGame(0); drawGame()");
+  // A realm leaning to space, which no short play reaches: orbit up, depots down, greed up, and a
+  // people who are happy and fed. The cue draws on the map and the line under the summary says the
+  // words for it; both are read from the page, then the meters are put back.
+  draws(
+    g,
+    "G.on = true; G.ended = false; G.mO = 8; G.mD = 0; G.greed = 5; G.mH = 0; G.marks = 0;" +
+      " G.fear = 0; G.happy = 45; G.food = 1; drawGame()",
+  );
+  expect(g, "hintLean() && hintLean().k", "space");
+  expect(g, "hintCaption() === HINT_WORDS.space", true);
+  tryRun(
+    g,
+    "G.mO = 0; G.greed = 0; G.mD = 0; G.happy = 30; G.food = 1; drawGame()",
+  );
   tryRun(g, "fogProvUnknown().size");
   for (const t of [1350, 1650])
     tryRun(
