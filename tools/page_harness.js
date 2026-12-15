@@ -1815,6 +1815,25 @@ async function forcedStates() {
       " G.picks = cf0[4];" +
       " [c1, /not be forgotten/.test(n1), c2, /extra cost/.test(n2)].join('|')",
   );
+  // Every voyage the realm's own card offers, sailed one after another: each sets the expedition
+  // going and returns the note a player reads. The realm is the one with the most voyages, and each
+  // offer is run with the sea clear so the next one is offered too.
+  tryRun(
+    g,
+    "var vo0 = [G.era, G.k, G.prod, G.exp, G.expCd, G.units, G.cities, G.gold];" +
+      ' G.era = "colonial"; G.k = 0; G.exp = null; G.units = []; G.expCd = 0;' +
+      " G.prod = 40; G.gold = 50;" +
+      " var card0 = expeditionCard(), out0 = 0;" +
+      " if (card0)" +
+      "   card0.choice.opts.forEach(function (o) {" +
+      "     if (!/voyage/i.test(String(o[0]))) return;" +
+      "     G.exp = null; G.units = []; G.prod = 40;" +
+      "     if (/The expedition sails/.test(String(o[1]()))) out0++;" +
+      "   });" +
+      " G.era = vo0[0]; G.k = vo0[1]; G.prod = vo0[2]; G.exp = vo0[3];" +
+      " G.expCd = vo0[4]; G.units = vo0[5]; G.cities = vo0[6]; G.gold = vo0[7];" +
+      " out0",
+  );
   // Everything back the way it was.
   tryRun(
     g,
