@@ -1693,16 +1693,23 @@ async function coreSimTests() {
   );
 
   await t("core sim saves the marks the environment asks for", async () => {
-    const had = process.env.MARKS;
-    process.env.MARKS = "1650";
-    try {
-      const fake = simFake({ t: 1640 });
-      const out = coreSim.play("Srivijaya", 1, "first", 1700, false, fake);
-      assert.deepStrictEqual(Object.keys(out.snaps), ["1650"]);
-    } finally {
-      if (had === undefined) delete process.env.MARKS;
-      else process.env.MARKS = had;
+    // Twice: once with the variable unset, and once with it already set, which is the arm that
+    // puts an old value back instead of deleting the variable.
+    for (const prior of [undefined, "1500"]) {
+      const had = prior;
+      if (prior === undefined) delete process.env.MARKS;
+      else process.env.MARKS = prior;
+      process.env.MARKS = "1650";
+      try {
+        const fake = simFake({ t: 1640 });
+        const out = coreSim.play("Srivijaya", 1, "first", 1700, false, fake);
+        assert.deepStrictEqual(Object.keys(out.snaps), ["1650"]);
+      } finally {
+        if (had === undefined) delete process.env.MARKS;
+        else process.env.MARKS = had;
+      }
     }
+    delete process.env.MARKS;
   });
 
   await t("core sim names a realm the game does not have", async () => {
@@ -1739,15 +1746,21 @@ async function coreSimTests() {
     const dir = tmp("core-patch-");
     const file = path.join(dir, "patch.js");
     write(file, "var PATCH_SEEN = 42;\n");
-    const had = process.env.CORE_PATCH;
-    process.env.CORE_PATCH = file;
-    try {
-      const ctx = coreSim.load(1);
-      assert.strictEqual(ctx.PATCH_SEEN, 42);
-    } finally {
-      if (had === undefined) delete process.env.CORE_PATCH;
-      else process.env.CORE_PATCH = had;
+    // Twice, for the same reason: an unset variable and one already set take different arms.
+    for (const prior of [undefined, file]) {
+      const had = prior;
+      if (prior === undefined) delete process.env.CORE_PATCH;
+      else process.env.CORE_PATCH = prior;
+      process.env.CORE_PATCH = file;
+      try {
+        const ctx = coreSim.load(1);
+        assert.strictEqual(ctx.PATCH_SEEN, 42);
+      } finally {
+        if (had === undefined) delete process.env.CORE_PATCH;
+        else process.env.CORE_PATCH = had;
+      }
     }
+    delete process.env.CORE_PATCH;
   });
 
   await t(
@@ -1834,6 +1847,53 @@ function sweepFake(sc) {
     throw new Error("unexpected script: " + src.slice(0, 60));
   };
   return { run, state, random: () => 0 };
+}
+
+// Every fake refuses a script it does not know, and says which one: that sentence is what tells a
+// person a fake has gone deaf to the code it stands in for, and until this ran nothing produced it.
+async function fakeAlarmTests() {
+  await t(
+    "a fake refuses a script it does not know, and names it",
+    async () => {
+      const unknown = "totallyUnknownCall()";
+      const cases = [
+        ["golden", () => goldenFake({}).runIn({}, unknown)],
+        ["audit", () => auditFake({}).runIn(unknown)],
+        ["sim", () => simFake({}).run(unknown)],
+        ["sweep", () => sweepFake({}).run(unknown)],
+      ];
+      for (const [name, fn] of cases)
+        assert.throws(
+          fn,
+          /unexpected script: totallyUnknownCall/,
+          name + " did not refuse a script it does not know",
+        );
+    },
+  );
+  await t(
+    "a sweep whose choice throws is reported, not swallowed",
+    async () => {
+      const fake = sweepFake({ chooseThrows: true });
+      assert.throws(
+        () => fake.run("choose(0, 1)"),
+        /the core broke/,
+        "a broken choice was not reported",
+      );
+    },
+  );
+  await t(
+    "a sweep choice that does not tick leaves the year alone",
+    async () => {
+      const fake = sweepFake({ tick: false });
+      fake.run("choose(0, 1)");
+      assert.strictEqual(fake.state.pending, null, "the choice did not clear");
+      assert.strictEqual(
+        fake.state.t,
+        1600,
+        "the year moved when it should not",
+      );
+    },
+  );
 }
 
 async function sweepTests() {
@@ -2161,6 +2221,7 @@ async function checkTypesTests() {
     await worldMoveTests();
     await worldRulesTests();
     await coreSimTests();
+    await fakeAlarmTests();
     await sweepTests();
     await checkTypesTests();
   } finally {
