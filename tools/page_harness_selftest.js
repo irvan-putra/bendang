@@ -652,6 +652,34 @@ ok(
   H.drop(f);
 }
 {
+  // A browser from before the unprefixed name, whose context starts suspended: the page has to
+  // find the prefixed one and ask it to resume before the first note.
+  const f = H.boot("");
+  const resumed = [];
+  const Base = f.win.AudioContext;
+  f.win.AudioContext = undefined;
+  f.win.webkitAudioContext = class extends Base {
+    constructor() {
+      super();
+      this.state = "suspended";
+    }
+    resume() {
+      this.state = "running";
+      resumed.push(1);
+    }
+  };
+  f.win.eval("G.note = ''; feel.set(true)");
+  ok(
+    "a suspended sound context is resumed before the first note: " +
+      resumed.length +
+      " resumes, " +
+      f.win.__notes.length +
+      " notes",
+    resumed.length === 1 && f.win.__notes.length === 1,
+  );
+  H.drop(f);
+}
+{
   const f = H.boot("");
   Object.defineProperty(f.win.navigator, "vibrate", {
     configurable: true,
