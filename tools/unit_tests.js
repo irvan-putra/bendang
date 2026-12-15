@@ -3347,6 +3347,25 @@ t("the 1948 offensive's other two answers are driven too", () => {
   assert.strictEqual(sultan[1], 6, "the emergency government cost nothing");
   assert.strictEqual(sultan[2], 5, "the emergency government cost no standing");
 });
+t("the struggle can be let wait, and the wait is recorded", () => {
+  run("startGame(0)");
+  const got = run(
+    "(() => { const i = KINGDOMS.findIndex((k) => {" +
+      " const e = warEntryFor(k.name);" +
+      " return e && WAR_ENTRY_FIGHT.includes(e.kind); });" +
+      " if (i < 0) return null; G.k = i; const e = warEntryFor(KINGDOMS[i].name);" +
+      " G.t = e.y + 0.5; G.era = 'colonial'; G.pressure = 95; G.war = null;" +
+      " G.warDefer = 0; G.unrest = 20; G.turn = 30;" +
+      " const c = warStartCard(); if (!c) return null;" +
+      " const o = c.choice.opts; const said = o[1][1]();" +
+      " return [said, G.warDefer, G.pressure, G.unrest]; })()",
+  );
+  assert(got, "the struggle was never offered at breaking pressure");
+  assert(/^The court waits\./.test(got[0]), String(got[0]).slice(0, 40));
+  assert.strictEqual(got[1], 1, "the wait was not recorded");
+  assert.strictEqual(got[2], 85, "the wait did not ease the pressure by ten");
+  assert.strictEqual(got[3], 28, "the wait did not raise unrest by eight");
+});
 t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
