@@ -3296,6 +3296,29 @@ t("the 1998 letter says one mark, and more than one", () => {
   assert(/stands at 6 marks\.$/.test(many), many.slice(-30));
 });
 t(
+  "a save with no wonder recorded can still be offered one, and a wonder says what it gives",
+  () => {
+    run("startGame(0)");
+    const offer = run(
+      "(() => { G.era = 'modern'; G.turn = 50; G.gold = 9999; G.prod = 9999;" +
+        " G.cities = [{ hex: G.cities[0].hex, name: 'Only', pop: 5, ind: true, cam: true }];" +
+        " delete G.lastWonder; G.wonders = []; G.dd = {};" +
+        " const c = districtCard(); return c ? c.choice.cid || c.cid || 'offered' : null; })()",
+    );
+    assert.ok(offer, "a save with no wonder on record was never offered one");
+    const happy = run(
+      "(() => { G.wonders = [{ n: 'a great mosque', at: 'Only', k: 'happy' }];" +
+        " return districtLines(); })()",
+    );
+    assert(/\+2 happy every turn/.test(happy), happy);
+    const tech = run(
+      "(() => { G.wonders = [{ n: 'a great library', at: 'Only', k: 'tech' }];" +
+        " return districtLines(); })()",
+    );
+    assert(/\+2 tech every turn/.test(tech), tech);
+  },
+);
+t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
     run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
