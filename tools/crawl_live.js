@@ -23,9 +23,6 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf("--" + name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 };
-const base = arg("base", BASE).replace(/\/?$/, "/");
-const site = arg("site", SITE);
-const reportOnly = process.argv.includes("--report-only");
 const stamp = String(Date.now());
 const POOL = 8;
 const TRIES = 2;
@@ -63,7 +60,12 @@ async function statuses(urls) {
   return out;
 }
 
-async function crawl() {
+// The options are arguments rather than module-level, so the tests can drive a crawl of a fixture
+// tree with a stubbed fetch instead of the live site.
+async function crawl(opts = {}) {
+  const base = (opts.base || BASE).replace(/\/?$/, "/");
+  const site = opts.site || SITE;
+  const reportOnly = !!opts.reportOnly;
   const pages = pagesUnder(site);
   const pageStatus = await statuses(pages.map((p) => base + p));
   const failures = [];
@@ -118,7 +120,7 @@ async function crawl() {
   const live =
     pages.length - failures.filter((f) => f.what === "the page itself").length;
   const refs = wanted.size;
-  if (!failures)
+  if (failures.length === 0)
     console.log(
       "ok   " + live + " pages live, and all " + refs + " references answer",
     );
@@ -139,6 +141,14 @@ async function crawl() {
   return reportOnly ? 0 : failures.length ? 1 : 0;
 }
 
-crawl().then((code) => {
-  process.exitCode = code;
-});
+if (require.main === module) {
+  crawl({
+    base: arg("base", BASE),
+    site: arg("site", SITE),
+    reportOnly: process.argv.includes("--report-only"),
+  }).then((code) => {
+    process.exitCode = code;
+  });
+}
+
+module.exports = { crawl, statusOf, statuses };
