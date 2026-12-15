@@ -840,11 +840,64 @@ if (!PROVE) {
   );
 }
 
-if (failed.length) {
-  console.log(
-    "page harness self test: " + failed.length + " of " + checks + " failed",
+(async () => {
+  // The two reports the harness reads back from the page, driven with the four things a download
+  // can be: absent, not JSON, the wrong shape, and the report. A file that never arrived and a file
+  // that arrived and is not the report are different sentences, so both are asked for by name.
+  const fakeMain = (files) => ({
+    downloads: files.map((f) => ({ name: f.name, href: f.name })),
+    blobs: new Map(files.map((f) => [f.name, { text: async () => f.text }])),
+  });
+  const reportCase = async (files, want, expected) => {
+    const said = [];
+    const got = await H.readReport(
+      fakeMain(files),
+      (d) => d.name === "report.json",
+      want,
+      "nothing arrived",
+      (name) => name + " is not the report",
+      said,
+    );
+    ok(
+      expected.said ? said[0] === expected.said : said.length === 0,
+      expected.what,
+    );
+    ok(got === null ? expected.null : got !== null, expected.what + " (value)");
+  };
+  await reportCase([], () => true, {
+    said: "nothing arrived",
+    null: true,
+    what: "a report that never arrived says so",
+  });
+  await reportCase([{ name: "report.json", text: "{not json" }], () => true, {
+    said: "report.json is not the report",
+    null: true,
+    what: "a report that is not JSON says so",
+  });
+  await reportCase(
+    [{ name: "report.json", text: '{"ok":false}' }],
+    (o) => o.ok,
+    {
+      said: "report.json is not the report",
+      null: true,
+      what: "a report of the wrong shape says so",
+    },
   );
-  for (const f of failed) console.log("  " + f);
-  process.exit(1);
-}
-console.log("page harness self test: " + checks + " checks, all pass");
+  await reportCase(
+    [{ name: "report.json", text: '{"ok":true}' }],
+    (o) => o.ok,
+    {
+      null: false,
+      what: "the report itself comes back",
+    },
+  );
+
+  if (failed.length) {
+    console.log(
+      "page harness self test: " + failed.length + " of " + checks + " failed",
+    );
+    for (const f of failed) console.log("  " + f);
+    process.exit(1);
+  }
+  console.log("page harness self test: " + checks + " checks, all pass");
+})();
