@@ -1852,6 +1852,46 @@ async function forcedStates() {
       " G.exp = nt0[4]; G.expCd = nt0[5]; G.fog = nt0[6]; G.fogEnd = nt0[7];" +
       " [s1, s2].join('|')",
   );
+  // The realm card with each of the three things that can hold one back: the card already offered,
+  // the card's boon already held, and the ones only an outside realm can show. Each is asked at a
+  // year the card is open, which is what the probe showed the pool needs.
+  tryRun(
+    g,
+    "var rk0 = [G.k, G.era, G.t, G.dipDone, G.boons, G.lastEv];" +
+      ' G.era = "colonial"; G.dipDone = []; G.boons = [];' +
+      " var out0 = [];" +
+      " for (var i = 0; i < KINGDOMS.length && out0.length < 3; i++) {" +
+      "   var K = KINGDOMS[i], c = REALM_CARDS.find(function (x) {" +
+      "     return cardRealms(K).includes(x.realm);" +
+      "   });" +
+      "   if (!c) continue;" +
+      "   G.k = i; G.t = c.y + 1;" +
+      "   var r1 = realmCard(K, false);" +
+      "   G.dipDone = [c.id];" +
+      "   var r2 = realmCard(K, false);" +
+      "   var r3 = realmCard(K, true);" +
+      "   out0.push([!!r1, !r2, typeof r3].join(','));" +
+      " }" +
+      " var boonCard = REALM_CARDS.find(function (x) { return x.boon; });" +
+      " if (boonCard)" +
+      "   for (var j = 0; j < KINGDOMS.length; j++)" +
+      "     if (cardRealms(KINGDOMS[j]).includes(boonCard.realm)) {" +
+      "       G.k = j; G.t = boonCard.y + 1; G.dipDone = [];" +
+      "       G.boons = [boonCard.boon];" +
+      "       out0.push(realmCard(KINGDOMS[j], false) ? 'boon-shown' : 'boon-held');" +
+      "       break;" +
+      "     }" +
+      " var plain = REALM_CARDS.find(function (x) { return !x.kind; });" +
+      " if (plain)" +
+      "   for (var m = 0; m < KINGDOMS.length; m++)" +
+      "     if (cardRealms(KINGDOMS[m]).includes(plain.realm)) {" +
+      "       G.k = m; G.t = plain.y + 1; G.boons = []; G.dipDone = undefined;" +
+      "       out0.push(realmCard(KINGDOMS[m], false) ? 'kind-default' : 'kind-none');" +
+      "       break;" +
+      "     }" +
+      " G.k = rk0[0]; G.era = rk0[1]; G.t = rk0[2]; G.dipDone = rk0[3];" +
+      " G.boons = rk0[4]; G.lastEv = rk0[5]; out0.join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
