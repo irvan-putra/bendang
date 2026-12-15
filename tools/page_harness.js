@@ -1739,6 +1739,18 @@ async function forcedStates() {
       " feel.set(true); feel.tick(); feel.pick(); feel.watch({ pending: 'a card' });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // A turn taken with an arrival that is due to end, and with the year set just before a shock, so
+  // the shock fires and its card is put up. Both are turn-advance arms no played game reached: the
+  // arrival always cleared itself first, and the shocks the play hit were ones it had already seen.
+  tryRun(
+    g,
+    "G.arr = { ttl: 1, until: 0 };" +
+      " var sh0 = (typeof SHOCKS !== 'undefined' ? SHOCKS : []).find(" +
+      " (x) => x[0] > G.t && !(G.seen || []).includes(x[1]));" +
+      " if (sh0) G.t = sh0[0] - 0.01;" +
+      " endTurn();" +
+      " [G.arr === null, !!sh0].join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
