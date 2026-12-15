@@ -135,6 +135,12 @@ async function drawn(ink, cap) {
 // jsdom has no matchMedia and no fetch. A page asks matchMedia for its width and fetches a page
 // or a data file beside it; the stub answers from the file on disk, so the code that reads the
 // answer runs.
+// A promise that fails with nothing to catch it is a page error. The body is a named function so
+// the self test can hand it a synthetic event: in jsdom the real failure kills the process before
+// the event is ever raised, so a listener alone can never be measured.
+function rejectionNote(e) {
+  return "unhandled rejection: " + ((e.reason && e.reason.message) || e.reason);
+}
 function stubs(win, page, ink, errors, opts = {}) {
   win.HTMLCanvasElement.prototype.getContext = function () {
     return fake2d(this, ink);
@@ -202,9 +208,7 @@ function stubs(win, page, ink, errors, opts = {}) {
     errors.push((e.message || "error") + " @" + (e.filename || "")),
   );
   win.addEventListener("unhandledrejection", (e) =>
-    errors.push(
-      "unhandled rejection: " + ((e.reason && e.reason.message) || e.reason),
-    ),
+    errors.push(rejectionNote(e)),
   );
 }
 
@@ -644,7 +648,22 @@ function pageVerdict(page, outcome, mode) {
         ? "self test: the reporter counted one failure and ignored an empty list"
         : "self test: the reporter did not count one failure",
     );
-    process.exit(counted ? 0 : 1);
+    // The rejection listener's own sentence, driven with the two shapes a reason takes: an Error,
+    // and a value that is not one.
+    const rejected = [
+      rejectionNote({ reason: new Error("a promise failed") }),
+      rejectionNote({ reason: "a bare reason" }),
+    ];
+    const saidRejection =
+      rejected[0] === "unhandled rejection: a promise failed" &&
+      rejected[1] === "unhandled rejection: a bare reason";
+    console.log(
+      saidRejection
+        ? "self test: a rejected promise is reported as a page error"
+        : "self test: a rejected promise was not reported: " +
+            JSON.stringify(rejected),
+    );
+    process.exit(counted && saidRejection ? 0 : 1);
   }
   // The fakes are code too, and the pages that used to reach the unusual branches are gone: no
   // page under site/ calls getImageData, createImageData, isPointInPath or fetch any more, and
