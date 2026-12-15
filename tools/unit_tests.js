@@ -3040,6 +3040,92 @@ t("a card's reach is decided by the realm's own region", () => {
     "Papua's own card was not the realm's own",
   );
 });
+t(
+  "a place resolves to a square whether it is a hex or a pair of coordinates",
+  () => {
+    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
+    const cap = run("G.cities[0].hex");
+    const free = run(
+      "(() => { for (let h = 0; h < HEXES.length; h++)" +
+        " if (WR.rid(h) >= 0 && !G.cities.some((c) => c.hex === h)) return h; })()",
+    );
+    assert.strictEqual(
+      run(`placeHex(${free})`),
+      free,
+      "a free hex of its own was not kept",
+    );
+    // A capital written as a hex starts on exactly the square the data names.
+    assert.strictEqual(
+      run("G.cities[0].hex"),
+      run("KINGDOMS[G.k].sites[G.cities[0].name]"),
+      "a hex capital did not start on its own square",
+    );
+    // The same square written as a latitude and longitude resolves back to it.
+    const asPair = run(
+      `(() => { const xy = HEXES[${free}];` +
+        " return placeHex([(xy[0] - WLON[1]) / WLON[0], (xy[1] - WLON[3]) / WLON[2]]); })()",
+    );
+    assert.strictEqual(
+      asPair,
+      free,
+      "a place given as coordinates lost its square",
+    );
+    // A hex already taken moves to the nearest free one, which is the founding rule.
+    const moved = run(`placeHex(${cap})`);
+    assert(moved !== cap, "a taken hex was handed out twice");
+  },
+);
+
+t("the Papua decision follows the 1949 note", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Raja Ampat'))");
+  assert.strictEqual(
+    run("REGIONAL_CARDS.find((c) => c.id === 'ng1949').y"),
+    1949.99,
+    "the 1949 note lost its date",
+  );
+  assert.strictEqual(
+    run("!!REGIONAL_CARDS.find((c) => c.id === 'ng1949').cond"),
+    false,
+    "the 1949 note grew a condition",
+  );
+  assert.strictEqual(
+    run(
+      "(() => { G.dipDone = [];" +
+        " return REGIONAL_CARDS.find((c) => c.id === 'pap1954').cond(); })()",
+    ),
+    false,
+    "the decision was offered before the note was seen",
+  );
+  assert.strictEqual(
+    run(
+      "(() => { G.dipDone = ['ng1949'];" +
+        " return REGIONAL_CARDS.find((c) => c.id === 'pap1954').cond(); })()",
+    ),
+    true,
+    "the decision was not offered after the note was seen",
+  );
+  run(
+    "G.era = 'modern'; G.t = 1960.5; G.turn = 20; G.lastEv = 10;" +
+      " G.dipDone = MODERN_CARDS.map((c) => c.id)" +
+      " .concat(Object.values(DIPLO_CARDS).flat().map((c) => c.id))" +
+      " .concat(REGIONAL_CARDS.map((c) => c.id).filter((id) => id !== 'pap1954'))",
+  );
+  const c = run("(rollEvent() || {}).choice");
+  assert(
+    c && c.cid === "pap1954",
+    "the decision was not offered: " + (c && c.cid),
+  );
+  const labels = (c.opts || []).map((o) => o[0]);
+  assert(
+    labels.some((l) => l.startsWith("Press the claim at the United Nations")),
+    "the claim was not the option: " + labels.join(" | "),
+  );
+  assert(
+    labels.includes("Send no envoys"),
+    "the decision offered no refusal: " + labels.join(" | "),
+  );
+});
+
 t("the Papua cards remember a claim that was pressed", () => {
   run("startGame(KINGDOMS.findIndex((k) => k.name === 'Raja Ampat'))");
   run("G.era = 'modern'; G.t = 1969.6");

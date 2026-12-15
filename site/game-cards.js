@@ -172,6 +172,26 @@ const REGIONAL_CARDS = [
       "islands remain under Dutch administration.",
   },
   {
+    id: "pap1954",
+    y: 1954,
+    w: 10,
+    only: "papua",
+    // Follows the 1949 note instead of competing with it: the note is still shown, and this
+    // decision is offered once it has been seen.
+    cond: () => (G.dipDone || []).includes("ng1949"),
+    text:
+      "Papua: from 1954 the claim to Western New Guinea is argued " +
+      "before the United Nations. The court must decide whether to " +
+      "press it there.",
+    yes: "Press the claim at the United Nations",
+    result:
+      "A delegation argues the claim before the United Nations " +
+      "(-3 money, +2 tech); the region sees its case put in the open " +
+      "(+1 happy).",
+    happy: 1,
+    tech: 2,
+  },
+  {
     id: "nya1962",
     y: 1962.62,
     w: 12,
