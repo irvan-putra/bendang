@@ -1799,6 +1799,22 @@ async function forcedStates() {
       " G.era = eo0[0]; G.prod = eo0[1]; G.exp = eo0[2]; G.expCd = eo0[3];" +
       " G.units = eo0[4]; G.cities = eo0[5]; G.happy = eo0[6]; out0.join('|')",
   );
+  // Two kinds of card the played game never draws: a term card in a fictional story, which carries
+  // the depots toll, and an option whose cost is soft - it can be paid when the realm is short, for
+  // extra money. Both are chosen for real, and the note the player reads is what is asserted.
+  tryRun(
+    g,
+    "var cf0 = [G.fic, G.pending, G.note, G.gold, G.picks];" +
+      " G.fic = true; G.gold = 0;" +
+      " G.pending = { cid: 'termX', opts: [['Go', function () { return 'a note'; }]] };" +
+      " var c1 = choose(0), n1 = G.note;" +
+      " G.pending = { cid: 'plainX', opts: [['Go', function () { return 'n'; }," +
+      " { soft: 4, gold: 100 }]] };" +
+      " var c2 = choose(0), n2 = G.note;" +
+      " G.fic = cf0[0]; G.pending = cf0[1]; G.note = cf0[2]; G.gold = cf0[3];" +
+      " G.picks = cf0[4];" +
+      " [c1, /not be forgotten/.test(n1), c2, /extra cost/.test(n2)].join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
