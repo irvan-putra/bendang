@@ -3262,6 +3262,20 @@ t(
     );
   },
 );
+t("the 1998 letter says one mark, and more than one", () => {
+  const one = run(
+    "(() => { G.marks = 1;" +
+      " const c = Object.values(DIPLO_CARDS).flat()" +
+      " .find((x) => x.id === 'imf1998'); return c.text(); })()",
+  );
+  assert(/stands at 1 mark\.$/.test(one), one.slice(-30));
+  const many = run(
+    "(() => { G.marks = 6;" +
+      " const c = Object.values(DIPLO_CARDS).flat()" +
+      " .find((x) => x.id === 'imf1998'); return c.text(); })()",
+  );
+  assert(/stands at 6 marks\.$/.test(many), many.slice(-30));
+});
 t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
