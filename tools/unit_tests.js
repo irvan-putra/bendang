@@ -3451,6 +3451,38 @@ t(
   },
 );
 t(
+  "a tile with no number has no yield, and a region with no links is not news",
+  () => {
+    assert.strictEqual(
+      run("hexYP(null)"),
+      null,
+      "a tile with no number had a yield",
+    );
+    assert.strictEqual(
+      run("hexYP(-1)"),
+      null,
+      "a tile below the first had a yield",
+    );
+    assert.strictEqual(
+      run("hexYP(999999)"),
+      null,
+      "a tile past the end had a yield",
+    );
+    // A realm whose region is not a key in REGION_LINKS has no neighbours to call news.
+    const reach = run(
+      "(() => { const K = KINGDOMS[G.k]; const had = K.region;" +
+        " K.region = 'nowhere';" +
+        " const c = REGIONAL_CARDS.find((x) => x.only === 'papua');" +
+        " const v = reachOf(c); K.region = had; return v; })()",
+    );
+    assert.strictEqual(
+      reach,
+      "skip",
+      "a region with no links was treated as news",
+    );
+  },
+);
+t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
     run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
