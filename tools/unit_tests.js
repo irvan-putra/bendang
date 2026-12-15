@@ -3209,6 +3209,22 @@ t("a world tile list can be asked for every level or for one", () => {
     "the smallest tiles were not the Indonesia ones",
   );
 });
+t("the 1948 offensive offers help to the Sultan after a 1946 answer", () => {
+  run("startGame(0)");
+  const got = run(
+    "(() => { G.picks = { jg1946: 1 }; G.gold = 50; G.happy = 50;" +
+      " const c = MODERN_CARDS.find((x) => x.id === 'jg1948');" +
+      " const o = c.opts(KINGDOMS[G.k]);" +
+      " const before = { g: G.gold, h: G.happy }; const said = o[0].run();" +
+      " return [said, before.g - G.gold, G.happy - before.h]; })()",
+  );
+  assert(
+    /^Help reaches the Sultan's city from Jakarta: -5 money/.test(got[0]),
+    String(got[0]).slice(0, 60),
+  );
+  assert.strictEqual(got[1], 5, "the help cost nothing");
+  assert.strictEqual(got[2], 4, "the help bought no standing");
+});
 t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
