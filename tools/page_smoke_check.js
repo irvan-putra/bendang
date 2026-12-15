@@ -697,6 +697,33 @@ function pageVerdict(page, outcome, mode) {
     dom.window.close();
     reportFail("fake context", ferr);
   }
+  // The page's own error reporters, handed the events a broken page raises: an error with no
+  // message and no file, and one that carries both. Without this the fallbacks that keep a page
+  // error readable are the only lines in the reporter nothing has run.
+  {
+    const dom = new JSDOM("<p></p>", {
+      url: "https://vanipy.com/bendang/",
+      runScripts: "outside-only",
+      pretendToBeVisual: true,
+    });
+    const win = dom.window,
+      errs = [];
+    stubs(win, "index.html", { n: 0 }, errs, {});
+    win.dispatchEvent(new win.Event("error"));
+    win.dispatchEvent(
+      new win.ErrorEvent("error", { message: "boom", filename: "a.js" }),
+    );
+    dom.window.close();
+    reportFail(
+      "page error reporters",
+      errs.length === 2 && errs[0] === "error @" && errs[1] === "boom @a.js"
+        ? []
+        : [
+            "an error event was not reported as it happened: " +
+              errs.join(" | "),
+          ],
+    );
+  }
   // The copy-link drive has failure paths of its own, and no page in the site reaches them: every
   // page that has the buttons has them correctly. A page made here, with the shared handler
   // loaded, is what measures the branches that say so.
