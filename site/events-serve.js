@@ -673,7 +673,7 @@ function rollEvent() {
                     },
                   ]
                 : [
-                    "Keep the envoys' purse at home",
+                    "Send no envoys",
                     () => {
                       G.gold += 2;
                       G.happy = Math.max(0, G.happy - 1);
@@ -758,7 +758,7 @@ function rollEvent() {
                 },
               ]
             : [
-                "Keep the envoys' purse at home",
+                "Send no envoys",
                 () => {
                   G.gold += 2;
                   G.happy = Math.max(0, G.happy - 1);
