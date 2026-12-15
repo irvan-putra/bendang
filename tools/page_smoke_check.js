@@ -533,6 +533,58 @@ function pageVerdict(page, outcome, mode) {
   };
 }
 
+// Drive each page in `run` through the checker, say the verdict for each, and return how many
+// failed and how many drew. This is pulled out of the run so the self test can drive it with a page
+// that cannot load: that is the arm where a page's own run fails, and no page in the site takes it.
+async function runPages(run, say) {
+  let bad = 0,
+    drew = 0;
+  for (const spec of run) {
+    const file = path.join(SITE, spec.page);
+    let outcome;
+    try {
+      outcome = await checkPage(spec.page, file, {
+        phone: spec.phone,
+        phoneTables: spec.phoneTables,
+        realms: spec.realms,
+        links: spec.links,
+        query: spec.query,
+        narrow: spec.narrow,
+        permalink: spec.permalink,
+        waitFor: spec.waitFor,
+      });
+    } catch (e) {
+      outcome = { ok: false, message: e.message };
+    }
+    const verdict = pageVerdict(spec.page, outcome, spec.mode);
+    say(verdict.line);
+    if (verdict.bad) {
+      bad++;
+      continue;
+    }
+    if (outcome.ink) drew++;
+  }
+  return { bad, drew };
+}
+
+// The line a run ends with, including what the copy-link sweep found. Both of its arms are driven
+// by the self test, so neither sentence is assumed.
+function pagesLine(total, bad, drew, strayCount) {
+  return (
+    total -
+    bad +
+    " of " +
+    total +
+    " pages ran, " +
+    drew +
+    " of them drew" +
+    (strayCount
+      ? ", " + strayCount + " page(s) with a stray or missing copy-link handler"
+      : " and every copy-link button loads the one handler") +
+    "."
+  );
+}
+
 (async () => {
   let bad = 0,
     drew = 0;
@@ -1000,6 +1052,34 @@ function pageVerdict(page, outcome, mode) {
     await caseWaitFor({ waitFor: { selector: "#never-there", cap: 200 } });
     if (QUIET) await quietRun(() => caseWaitFor({}));
   }
+  // A page that cannot load, and the run's last line with a stray copy-link handler and without.
+  // Both are arms the real run never takes: every page in the site loads, and the sweep finds
+  // nothing stray. The page is one that is not there, so the check throws and the run has to count
+  // it as failed and name it rather than stop.
+  {
+    const said = [];
+    const counted = await runPages(
+      [{ page: "no-such-page.html", mode: "text" }],
+      (l) => said.push(l),
+    );
+    reportFail(
+      "run",
+      counted.bad === 1 && said.length === 1 && /^\[FAIL\]/.test(said[0])
+        ? []
+        : ["a page that cannot load was not counted as failed and named"],
+    );
+    reportFail(
+      "run",
+      /1 page\(s\) with a stray or missing copy-link handler/.test(
+        pagesLine(2, 0, 2, 1),
+      ) &&
+        /every copy-link button loads the one handler/.test(
+          pagesLine(2, 0, 2, 0),
+        )
+        ? []
+        : ["the run's last line does not name a stray handler or its absence"],
+    );
+  }
   if (QUIET) {
     console.log(
       qerr.length === 4
@@ -1019,58 +1099,10 @@ function pageVerdict(page, outcome, mode) {
     console.log("no such page: " + ONLY);
     process.exit(1);
   }
-  for (const {
-    page,
-    mode,
-    phone,
-    phoneTables,
-    realms,
-    links,
-    query,
-    narrow,
-    permalink,
-    waitFor,
-  } of run) {
-    const file = path.join(SITE, page);
-    let outcome;
-    try {
-      outcome = await checkPage(page, file, {
-        phone,
-        phoneTables,
-        realms,
-        links,
-        query,
-        narrow,
-        permalink,
-        waitFor,
-      });
-    } catch (e) {
-      outcome = { ok: false, message: e.message };
-    }
-    const verdict = pageVerdict(page, outcome, mode);
-    if (verdict.bad) {
-      bad++;
-      console.log(verdict.line);
-      continue;
-    }
-    console.log(verdict.line);
-    if (outcome.ink) drew++;
-  }
-  console.log(
-    run.length -
-      bad +
-      " of " +
-      run.length +
-      " pages ran, " +
-      drew +
-      " of them drew" +
-      (stray.length
-        ? ", " +
-          stray.length +
-          " page(s) with a stray or missing copy-link handler"
-        : " and every copy-link button loads the one handler") +
-      ".",
-  );
+  const counted = await runPages(run, (l) => console.log(l));
+  bad = counted.bad;
+  drew = counted.drew;
+  console.log(pagesLine(run.length, bad, drew, stray.length));
   // The checker's own self tests count too: a case that stops reporting has to fail this run,
   // or a check could go quiet and everything would still look green.
   process.exit(bad || stray.length || failures ? 1 : 0);
