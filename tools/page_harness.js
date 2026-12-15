@@ -2046,6 +2046,20 @@ async function forcedStates() {
       "})()",
     "1900,1945,1945,1949,[]",
   );
+  // The ending the realm leans toward with the hints turned off and with the game over: both are
+  // states a player reaches, and both have to come back with nothing rather than naming an ending
+  // the player is no longer being nudged toward.
+  expect(
+    g,
+    "(function () {" +
+      " var on = G.on, ended = G.ended;" +
+      " G.on = false; var off = hintLean();" +
+      " G.on = true; G.ended = true; var over = hintLean();" +
+      " G.on = on; G.ended = ended;" +
+      " return [off === null, over === null].join(',');" +
+      "})()",
+    "true,true",
+  );
   // Everything back the way it was.
   tryRun(
     g,
