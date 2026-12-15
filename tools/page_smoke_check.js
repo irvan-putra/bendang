@@ -16,7 +16,8 @@
 // button must put that section's own address on the clipboard and say so.
 const fs = require("fs"),
   path = require("path"),
-  vm = require("vm");
+  vm = require("vm"),
+  { spawnSync } = require("child_process");
 const { JSDOM } = require("jsdom");
 
 const SITE = path.join(__dirname, "..", "site");
@@ -591,6 +592,13 @@ function pagesLine(total, bad, drew, strayCount) {
   // A case's alarm only prints when its check stops reporting, so the sentence it would print is
   // measured by running the same case once more with an input that makes the check stay quiet.
   // That is what --self-test-quiet does, and why its output is collected instead of shown.
+  // A page name that is not there is answered before anything is driven, so a mistyped name costs
+  // a second rather than a whole self-test pass first.
+  const chosen = ONLY ? PAGES.filter((p) => p.page === ONLY) : PAGES;
+  if (!chosen.length) {
+    console.log("no such page: " + ONLY);
+    process.exit(1);
+  }
   const QUIET = process.argv.includes("--self-test-quiet");
   const qerr = [];
   const quietRun = async (fn) => {
@@ -1143,6 +1151,26 @@ function pagesLine(total, bad, drew, strayCount) {
         : ["the run's last line does not name a stray handler or its absence"],
     );
   }
+  // A page name that is not there. The run has to name the name it could not find and exit
+  // non-zero, and this asserts both, so the check can be measured without the coverage script
+  // running the command and throwing its exit code away.
+  {
+    const r = spawnSync(process.execPath, [__filename, "no-such-page.html"], {
+      encoding: "utf8",
+    });
+    const said = (r.stdout || "") + (r.stderr || "");
+    reportFail(
+      "missing page",
+      r.status === 1 && /no such page: no-such-page\.html/.test(said)
+        ? []
+        : [
+            "a page name that is not there was not named and refused: exit " +
+              r.status +
+              ", said " +
+              JSON.stringify(said.slice(0, 120)),
+          ],
+    );
+  }
   // The copy-link sweep with three pages that break it in the three ways it knows: one keeping its
   // own handler, one with a button and no script, one with the script and no button. The sweep walks
   // a directory it is given, so it can be pointed at a directory made for the case.
@@ -1271,15 +1299,10 @@ function pagesLine(total, bad, drew, strayCount) {
   // The copy-link sweep runs over the whole site, once, before any page is driven.
   const stray = permalinkPages();
   for (const s of stray) console.log("[FAIL] " + s);
-  const run = ONLY ? PAGES.filter((p) => p.page === ONLY) : PAGES;
-  if (!run.length) {
-    console.log("no such page: " + ONLY);
-    process.exit(1);
-  }
-  const counted = await runPages(run, (l) => console.log(l));
+  const counted = await runPages(chosen, (l) => console.log(l));
   bad = counted.bad;
   drew = counted.drew;
-  console.log(pagesLine(run.length, bad, drew, stray.length));
+  console.log(pagesLine(chosen.length, bad, drew, stray.length));
   // The checker's own self tests count too: a case that stops reporting has to fail this run,
   // or a check could go quiet and everything would still look green.
   process.exit(bad || stray.length || failures ? 1 : 0);

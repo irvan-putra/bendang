@@ -31,8 +31,8 @@ node tools/page_smoke_check.js --fixtures-self-check
 # And once more with each check given an input that makes it stay quiet, so the sentence
 # every alarm prints is measured rather than assumed.
 node tools/page_smoke_check.js --self-test-quiet
-# And asked for a page it does not have, which is how a mistyped page name is answered.
-node tools/page_smoke_check.js no-such-page.html > /dev/null || true
+# A mistyped page name is answered by the checker's own self test, which runs the command and
+# asserts both the sentence and the exit code, so nothing here throws an exit code away.
 # Whole games through the same interface, in their own process so the heap stays small.
 node tools/playthrough_check.js
 # The page harness's own checks, driven with inputs that break them: a harness whose failure
