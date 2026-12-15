@@ -1834,6 +1834,24 @@ async function forcedStates() {
       " G.expCd = vo0[4]; G.units = vo0[5]; G.cities = vo0[6]; G.gold = vo0[7];" +
       " out0",
   );
+  // A realm with every one of its sites settled and nothing else to sail to, asked twice: once with
+  // the fog on, where the answer is the short one, and once with it off, where the long answer names
+  // all three things the realm has run out of.
+  tryRun(
+    g,
+    "var nt0 = [G.k, G.era, G.cities, G.units, G.exp, G.expCd, G.fog, G.fogEnd];" +
+      ' G.k = 0; G.era = "colonial"; G.exp = null; G.units = []; G.expCd = 0;' +
+      " var K = KINGDOMS[0], names = Object.keys(K.sites || {});" +
+      " G.cities = names.map(function (n) {" +
+      "   return { name: n, hex: typeof K.sites[n] === 'number' ? K.sites[n] : 0 };" +
+      " });" +
+      " G.fog = '0'.repeat(HEXES.length); G.fogEnd = false;" +
+      " var s1 = expeditionState();" +
+      " G.fogEnd = true; var s2 = expeditionState();" +
+      " G.k = nt0[0]; G.era = nt0[1]; G.cities = nt0[2]; G.units = nt0[3];" +
+      " G.exp = nt0[4]; G.expCd = nt0[5]; G.fog = nt0[6]; G.fogEnd = nt0[7];" +
+      " [s1, s2].join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
