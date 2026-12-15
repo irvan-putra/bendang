@@ -364,13 +364,3 @@ function budgetPenalty() {
     (budgetAway(G.budget, T) / BUDGET_PEN.step) * BUDGET_PEN.per,
   );
 }
-const BUDGET_NAMES = {
-  pros: "Prosperity",
-  mil: "Military",
-  sci: "Science",
-  keep: "Kept",
-};
-// Budget shifts are off: nothing moves the budget by itself, so there is no random draw here.
-function budgetShift() {
-  return "";
-}

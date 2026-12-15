@@ -1865,6 +1865,8 @@ async function playthroughRun() {
   // (Srivijaya 1 January 1947, Gowa 10 December 1946) instead of one shared 1942, and the clock
   // stops at that date rather than stepping past it, so the walk takes a different number of
   // turns and its numbers move with it.
+  // Re-recorded again when a settlement loss got a rule of its own: Gowa now actually loses a town
+  // in a played game, so it ends with one town and everything that follows from it.
   // Re-recorded for the irrigation boon and the founded town: the boon is granted now, by Bali's
   // subak card or by the colonial schools decision, so both walks carry its food and money; and a
   // town founded later stands on a free hex of its own instead of the realm's, so Gowa's fields
@@ -1884,13 +1886,13 @@ async function playthroughRun() {
     Gowa: {
       era: "modern",
       t: 2024.8,
-      cities: 2,
-      gold: 8,
-      food: 73,
-      prod: 954,
-      tech: 89,
-      str: 38,
-      happy: 92,
+      cities: 1,
+      gold: 10,
+      food: 44,
+      prod: 708,
+      tech: 65,
+      str: 23,
+      happy: 63,
     },
   };
   const runs = [];
