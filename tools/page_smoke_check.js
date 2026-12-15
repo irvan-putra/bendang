@@ -621,6 +621,12 @@ function pagesLine(total, bad, drew, strayCount) {
       want: /missing script tools\/fixtures\/nope\.js/,
     },
     {
+      file: "tools/fixtures/eager-tables.html",
+      what: "a page whose phone-table script gives every table a class",
+      want: /an empty table was given a layout class/,
+      opts: { phoneTables: true },
+    },
+    {
       file: "tools/fixtures/deaf-tables.html",
       what: "a page whose phone-table script does nothing",
       want: /was not left to scroll on a phone/,
