@@ -1921,6 +1921,21 @@ async function forcedStates() {
     "var at0 = [G.arr, G.t]; G.arr = { until: 0 }; G.t = 1600; endTurn();" +
       " var at1 = G.arr; G.arr = at0[0]; G.t = at0[1]; String(at1)",
   );
+  // The call pool and the call options with nothing to call from: a realm with no city on the map,
+  // and one whose only city is a holding abroad with no hex. The pool is asked twice so the second
+  // answer comes from its cache, and the war base is asked for a realm with no war entry.
+  tryRun(
+    g,
+    "var cp0 = [G.k, G.cities];" +
+      " var out0 = [];" +
+      " G.k = 3; out0.push(String(warMobBase()));" +
+      " var cs0 = G.cities, h0 = cs0[0].hex;" +
+      " G.cities = cs0; cs0[0].hex = null; out0.push(callOpts().length);" +
+      " cs0[0].hex = h0;" +
+      " var save0 = G.cities; G.cities = []; out0.push(callPool().length);" +
+      " G.cities = save0; callPool(); out0.push(callPool().length);" +
+      " G.k = cp0[0]; G.cities = cp0[1]; out0.join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
