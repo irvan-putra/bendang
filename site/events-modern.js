@@ -1704,7 +1704,7 @@ function modernCard(jt0) {
       (!c.realms || c.realms.includes(K.name)) &&
       !(G.fic && c.y < 2024) &&
       G.t >= c.y &&
-      G.t < c.y + (c.w || 1) &&
+      G.t < c.y + c.w &&
       G.t >= jt0 &&
       !(G.dipDone || []).includes(c.id) &&
       (!c.cond || c.cond()),
