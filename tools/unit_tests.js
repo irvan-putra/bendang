@@ -3132,6 +3132,83 @@ t("a card's reach is decided by the realm's own region", () => {
     "Papua's own card was not the realm's own",
   );
 });
+// --- one-branch guards: the state each one guards against, handed to it directly -----------
+t("a save's war and southern station have to be objects", () => {
+  assert.strictEqual(
+    run(
+      "(() => { const s = JSON.parse(JSON.stringify(G)); s.war = 'yes';" +
+        " return saveShapeProblem(s); })()",
+    ),
+    "its war is not a war",
+    "a war written as a word was accepted",
+  );
+  assert.strictEqual(
+    run(
+      "(() => { const s = JSON.parse(JSON.stringify(G)); s.ant = [1];" +
+        " return saveShapeProblem(s); })()",
+    ),
+    "its southern station is not a station",
+    "a station written as a list was accepted",
+  );
+});
+t(
+  "a save with no independence turn records one, and a drift keeps its start",
+  () => {
+    run("startGame(0)");
+    assert.strictEqual(
+      run(
+        "(() => { G.era = 'modern'; delete G.indT; G.turn = 77; normalizeG();" +
+          " return G.indT; })()",
+      ),
+      77,
+      "a modern save did not record its independence turn",
+    );
+    assert.strictEqual(
+      run(
+        "(() => { G.era = 'early'; delete G.indT; normalizeG(); return G.indT; })()",
+      ),
+      null,
+      "an early save invented an independence turn",
+    );
+    assert.strictEqual(
+      run(
+        "(() => { G.alt = true; delete G.drift; normalizeG(); return G.drift; })()",
+      ),
+      60,
+      "an altered save did not start its drift",
+    );
+  },
+);
+t(
+  "a unit with no vehicles rides the horse, and a place with no site falls back",
+  () => {
+    const vehs = run("legVehs({ path: [0, 1, 2], vehs: null }).join(',')");
+    assert.strictEqual(vehs, "horse,horse", "a unit without vehicles got none");
+    const own = run("legVehs({ path: [0, 1], vehs: ['car'] }).join(',')");
+    assert.strictEqual(own, "car", "a unit with vehicles lost them");
+    assert.strictEqual(
+      run("placeHex(undefined) === placeHex(KINGDOMS[G.k].hex)"),
+      true,
+      "a place with no site did not fall back to the realm's own hex",
+    );
+  },
+);
+t("a world tile list can be asked for every level or for one", () => {
+  const all = run("WR.hexList().length");
+  const count = run("WR.get().count");
+  const indonesia = run("WR.hexList(0).length");
+  assert.ok(all > 0, "the world had no hexes at all");
+  assert.strictEqual(
+    all,
+    count,
+    "asking for every level did not return them all",
+  );
+  assert.strictEqual(
+    indonesia,
+    run("WR.n0"),
+    "the smallest tiles were not the Indonesia ones",
+  );
+});
 t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
