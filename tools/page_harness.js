@@ -2026,6 +2026,26 @@ async function forcedStates() {
       "})()",
     "true,true",
   );
+  // The year on the historical clock at the top of each era's pace, and a save made with no dated
+  // notes: the pressure and war-turn counts past the point where the pace stops, a modern era with
+  // no independence turn, and a log that was never started are all states a played game passes
+  // through or past without the harness ever holding one.
+  expect(
+    g,
+    "(function () {" +
+      " var d = [G.era, G.pressure, G.warTurns, G.indT, G.dlog];" +
+      " G.era = 'colonial'; G.pressure = 100; var col = legacyYear(5);" +
+      " G.era = 'war'; G.warTurns = 30; var war = legacyYear(5);" +
+      " G.era = 'modern'; G.indT = null; var mod = legacyYear(7);" +
+      " G.indT = 3; var ind = legacyYear(7);" +
+      " delete G.dlog; var saved = saveStateFor(G);" +
+      " G.era = d[0]; G.pressure = d[1]; G.warTurns = d[2];" +
+      " if (d[3] === undefined) delete G.indT; else G.indT = d[3];" +
+      " if (d[4] === undefined) delete G.dlog; else G.dlog = d[4];" +
+      " return [col, war, mod, ind, JSON.stringify(saved.dlog)].join(',');" +
+      "})()",
+    "1900,1945,1945,1949,[]",
+  );
   // Everything back the way it was.
   tryRun(
     g,
