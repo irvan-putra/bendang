@@ -1881,6 +1881,28 @@ async function fakeAlarmTests() {
       );
     },
   );
+  await t("a fake asked a question it does not answer says which", async () => {
+    const ask = fakeCore(["A"], ["A"], {});
+    assert.throws(
+      () => ask("somethingNew?"),
+      /unexpected question: somethingNew\?/,
+      "a question the fake does not answer was not reported",
+    );
+  });
+  await t("a card list with no labels kept answers with none", async () => {
+    const said = auditFake({}).runIn("return o.map(x => x.label || x[0])");
+    assert.deepStrictEqual(said, [], "a card list with no labels was invented");
+  });
+  await t("a sweep choice that ticks moves the year on", async () => {
+    const fake = sweepFake({});
+    fake.run("choose(0, 1)");
+    assert.strictEqual(fake.state.pending, null, "the choice did not clear");
+    assert.strictEqual(
+      fake.state.t,
+      1700,
+      "the year did not move on a choice that ticks",
+    );
+  });
   await t(
     "a sweep choice that does not tick leaves the year alone",
     async () => {
