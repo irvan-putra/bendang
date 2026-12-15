@@ -1701,6 +1701,22 @@ async function forcedStates() {
       " G.era = ev0[0]; G.exp = ev0[1]; G.expCd = ev0[2]; G.units = ev0[3];" +
       " G.t = ev0[4]; [s1, s2, s3, s4, s5].join('|')",
   );
+  // The fog built from nothing: no fog string, no tier, and the three reveal calls that are out of
+  // range, plus the coast the tech level opens and a fog build while the game is off.
+  tryRun(
+    g,
+    "var fv0 = [G.fog, G.fogTier, G.on, G.tech, G.fogCoast, G.fogEnd, G.fic, G.alt, G.t];" +
+      " G.fog = null; G.fogTier = null; G.on = true; G.fic = false; G.alt = false;" +
+      " G.fogEnd = false; G.t = 1600; fogEnsure();" +
+      " fogReveal(-1, 1); fogReveal(HEXES.length, 1); fogReveal(0, 1);" +
+      " G.cities = [{ name: 'Bali', hex: 0 }]; G.fog = null; fogEnsure();" +
+      " G.t = 1960; G.fog = null; fogEnsure();" +
+      " G.tech = 99; G.fogCoast = false; fogTechApply();" +
+      " G.on = false; G.fog = null; fogEnsure();" +
+      " G.fog = fv0[0]; G.fogTier = fv0[1]; G.on = fv0[2]; G.tech = fv0[3];" +
+      " G.fogCoast = fv0[4]; G.fogEnd = fv0[5]; G.fic = fv0[6]; G.alt = fv0[7];" +
+      " G.t = fv0[8]; 1",
+  );
   // Everything back the way it was.
   tryRun(
     g,
