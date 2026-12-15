@@ -1913,6 +1913,14 @@ async function forcedStates() {
       " G.t = gn0[0]; G.era = gn0[1]; G.seen = gn0[2]; G.exNote = gn0[3];" +
       " G.shockCard = gn0[4]; G.pending = gn0[5]; got0",
   );
+  // A turn taken while an arrival is on the map with no life of its own set: the turn gives it the
+  // default two and counts it down, which is the arm a played game never reaches because every
+  // arrival the game makes carries its own.
+  tryRun(
+    g,
+    "var at0 = [G.arr, G.t]; G.arr = { until: 0 }; G.t = 1600; endTurn();" +
+      " var at1 = G.arr; G.arr = at0[0]; G.t = at0[1]; String(at1)",
+  );
   // Everything back the way it was.
   tryRun(
     g,
