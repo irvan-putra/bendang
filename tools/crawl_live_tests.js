@@ -35,8 +35,11 @@ function tree(files) {
   return dir;
 }
 
-/** A fetch that answers from a table of path -> status, and counts what it was asked. */
-function server(table) {
+/**
+ * A fetch that answers from a table of path -> status, and serves the file the tree holds unless
+ * the table names other bytes for it. That is what the byte check compares against.
+ */
+function server(table, dir, bodies = {}) {
   const asked = [];
   global.fetch = async (url) => {
     const rel = String(url)
@@ -45,7 +48,14 @@ function server(table) {
     asked.push(rel);
     const status = rel in table ? table[rel] : 404;
     if (status === "throw") throw new Error("no route");
-    return { status };
+    return {
+      status,
+      text: async () => {
+        if (rel in bodies) return bodies[rel];
+        const file = path.join(dir || "", rel);
+        return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+      },
+    };
   };
   return asked;
 }
@@ -69,7 +79,7 @@ const BASE = "https://example.test/bendang/";
       "index.html": '<script src="a.js"></script>',
       "a.js": "",
     });
-    server({ "index.html": 200, "a.js": 200 });
+    server({ "index.html": 200, "a.js": 200 }, dir);
     const { code, said } = await quiet(() =>
       crawl({ base: BASE, site: dir, reportOnly: false }),
     );
@@ -86,7 +96,7 @@ const BASE = "https://example.test/bendang/";
         "index.html": "<p>hi</p>",
         "gone.html": "<p>gone</p>",
       });
-      server({ "index.html": 200, "gone.html": 404 });
+      server({ "index.html": 200, "gone.html": 404 }, dir);
       const { code, said } = await quiet(() =>
         crawl({ base: BASE, site: dir, reportOnly: false }),
       );
@@ -106,7 +116,7 @@ const BASE = "https://example.test/bendang/";
       const dir = tree({
         "index.html": '<script src="missing.js"></script>',
       });
-      server({ "index.html": 200, "missing.js": 404 });
+      server({ "index.html": 200, "missing.js": 404 }, dir);
       const { code, said } = await quiet(() =>
         crawl({ base: BASE, site: dir, reportOnly: false }),
       );
@@ -120,9 +130,29 @@ const BASE = "https://example.test/bendang/";
     },
   );
 
+  await t(
+    "a deploy that serves the previous tree fails, byte for byte",
+    async () => {
+      const dir = tree({ "index.html": "<p>the tree in hand</p>" });
+      server({ "index.html": 200 }, dir, {
+        "index.html": "<p>the tree before</p>",
+      });
+      const { code, said } = await quiet(() =>
+        crawl({ base: BASE, site: dir, reportOnly: false }),
+      );
+      assert.strictEqual(code, 1, said.join(" | "));
+      assert(
+        /FAIL site[\/]index.html: the bytes served index.html answered 22 bytes, the tree has 23/.test(
+          said.join(" "),
+        ),
+        said.join(" | "),
+      );
+    },
+  );
+
   await t("report-only prints the failures and still exits 0", async () => {
     const dir = tree({ "index.html": "<p>hi</p>" });
-    server({ "index.html": 500 });
+    server({ "index.html": 500 }, dir);
     const { code, said } = await quiet(() =>
       crawl({ base: BASE, site: dir, reportOnly: true }),
     );
