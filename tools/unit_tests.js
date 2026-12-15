@@ -3406,6 +3406,51 @@ t(
   },
 );
 t(
+  "two more modern answers are driven: the 2004 coast and a memorandum held out on",
+  () => {
+    run("startGame(0)");
+    const coast = run(
+      "(() => { G.food = 100; G.happy = 50; G.prod = 50;" +
+        " const c = MODERN_CARDS.find((x) => x.id === 'tsu2004');" +
+        " const o = typeof c.opts === 'function' ? c.opts(KINGDOMS[G.k]) : c.opts;" +
+        " const said = o[1].run();" +
+        " return [said, G.food, G.happy, G.prod]; })()",
+    );
+    assert(
+      /^The coast takes the blow/.test(coast[0]),
+      String(coast[0]).slice(0, 50),
+    );
+    assert.strictEqual(coast[1], 84, "the coast took " + coast[1] + " food");
+    assert.strictEqual(
+      coast[2],
+      48,
+      "the coast left " + coast[2] + " standing",
+    );
+    assert.strictEqual(
+      coast[3],
+      42,
+      "the coast left " + coast[3] + " production",
+    );
+    const held = run(
+      "(() => { G.happy = 50; G.gold = 10;" +
+        " const c = MODERN_CARDS.find((x) => x.id === 'hel2005');" +
+        " const o = typeof c.opts === 'function' ? c.opts(KINGDOMS[G.k]) : c.opts;" +
+        " const said = o[1].run();" +
+        " return [said, G.happy, G.gold]; })()",
+    );
+    assert(
+      /^The court holds out for better terms/.test(held[0]),
+      String(held[0]).slice(0, 50),
+    );
+    assert.strictEqual(
+      held[1],
+      46,
+      "holding out left " + held[1] + " standing",
+    );
+    assert.strictEqual(held[2], 16, "holding out left " + held[2] + " money");
+  },
+);
+t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
     run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
