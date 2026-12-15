@@ -1114,6 +1114,40 @@ function pagesLine(total, bad, drew, strayCount) {
           ],
     );
   }
+  // The realms page's complaints about a record that has no year of a kind. The real record has
+  // every kind, so nothing in the run reaches these three, and the page is a fixture whose record
+  // never changes: the loop finds nothing and the check has to say so instead of passing quietly.
+  {
+    const dir = fs.mkdtempSync(
+      path.join(require("os").tmpdir(), "smoke-realms-"),
+    );
+    const file = path.join(dir, "realms.html");
+    fs.writeFileSync(
+      file,
+      '<canvas id="c"></canvas><input id="yr" type="range">' +
+        '<p id="cap"></p><p id="mg"></p>' +
+        "<script>" +
+        "function realmStatesAt() { return [{ own: true }, { own: true }]; }" +
+        "function realmMergesBy() { return []; }" +
+        'document.getElementById("c").getContext("2d").fillRect(0, 0, 1, 1);' +
+        "</script>",
+    );
+    const errs = [];
+    await manual("realms.html", file, { n: 0 }, errs, { realms: true });
+    fs.rmSync(dir, { recursive: true, force: true });
+    const said = errs.join(" ");
+    reportFail(
+      "realms",
+      /no year in the record has no realm/.test(said) &&
+        /no year has exactly one realm standing/.test(said) &&
+        /no year has a merge to list/.test(said)
+        ? []
+        : [
+            "a record with no year of a kind was not reported: " +
+              JSON.stringify(errs),
+          ],
+    );
+  }
   if (QUIET) {
     console.log(
       qerr.length === 4
