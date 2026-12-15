@@ -1654,6 +1654,28 @@ async function forcedStates() {
       " G.cities = claimList().map((cl) => ({ hex: cl.hex })); drawGame()",
   );
   expect(g, "hintLean() && hintLean().k", "arch");
+  // The district card and its lines with no district data at all: no city to offer one in, then a
+  // city that already has a campus and a wonder on record, so the offer is a wonder rather than an
+  // estate or a campus, and the lines have a campus and a wonder to name.
+  tryRun(
+    g,
+    "var dcs0 = G.cities, ddd0 = G.dd, dlw0 = G.lastWonder, dt0 = G.turn;" +
+      ' G.era = "modern"; G.cities = []; G.turn = 200;' +
+      " var none0 = districtCard();" +
+      " var c0 = dcs0[0] || { name: 'Bali', hex: 0 };" +
+      " G.cities = [{ name: c0.name, hex: c0.hex, cam: true }];" +
+      " delete G.dd; G.lastWonder = undefined;" +
+      " var card0 = districtCard();" +
+      " G.wonders = [" +
+      " { n: 'the great harbor', at: c0.name, k: 'happy' }," +
+      " { n: 'the observatory', at: c0.name, k: 'tech' }," +
+      " ];" +
+      " G.lastWonder = G.turn; districtCard();" +
+      " var lines0 = districtLines(); delete G.wonders;" +
+      " var lines1 = districtLines();" +
+      " G.cities = dcs0; G.dd = ddd0; G.lastWonder = dlw0; G.turn = dt0;" +
+      " [none0, card0, typeof lines0].join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
