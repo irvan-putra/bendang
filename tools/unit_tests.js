@@ -2030,6 +2030,25 @@ t("realm view: every documented site has a position on the map", () => {
   }
 });
 
+t(
+  "realm view: a city with no site is skipped, and a realm with no end still stands",
+  () => {
+    // No realm in the data carries a city without a site, and every realm records an end, so both
+    // guards are handed a kingdom shaped the way the guard exists to survive.
+    const out = rrun(
+      "(() => { const K = { name: 'Fixture', year: 1500, cities: ['Nosite']," +
+        " sites: {}, hex: 0 };" +
+        " KINGDOMS.push(K);" +
+        " const sites = realmSitesAt(1600).filter((x) => x.realm === 'Fixture');" +
+        " const st = realmStateAt(K, 1600);" +
+        " KINGDOMS.pop();" +
+        " return [sites.length, st.own, st.until]; })()",
+    );
+    assert.strictEqual(out[0], 0, "a city with no site was placed anyway");
+    assert.strictEqual(out[1], true, "a realm with no end did not stand");
+    assert.strictEqual(out[2], null, "a realm with no end grew one");
+  },
+);
 t("realm view: the merge list carries the 1377 handover", () => {
   const m = rrun("realmMergesBy(2024)").find(
     (x) => x.realm === "Srivijaya" && x.into === "Majapahit",
