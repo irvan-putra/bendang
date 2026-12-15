@@ -1600,6 +1600,60 @@ async function forcedStates() {
   var badSave4 = boot("", { "bendang-save": "{not a save" });
   await settle(badSave4, 50);
   badSave4.dom.window.close();
+  // The other cue kinds the fifty states leave undrawn. Invade wants depots, fear and the ledger up
+  // together; sea wants harbors; terms wants harbors and a ledger and comes first when both it and
+  // sea are met, which is the order the scores are read in; fade wants thin stores and unhappy
+  // people. Each is read back by the words it puts under the summary.
+  for (const cue of [
+    {
+      k: "invade",
+      s:
+        "G.mD = 7; G.fear = 5; G.marks = 5; G.mH = 0; G.mO = 0; G.greed = 0;" +
+        " G.happy = 30; G.food = 1",
+    },
+    {
+      k: "sea",
+      s:
+        "G.mH = 4; G.mD = 0; G.fear = 0; G.marks = 0; G.mO = 0; G.greed = 0;" +
+        " G.happy = 45; G.food = 1",
+    },
+    {
+      k: "terms",
+      s:
+        "G.mH = 6; G.marks = 3; G.mD = 0; G.fear = 0; G.mO = 0; G.greed = 0;" +
+        " G.happy = 45; G.food = 1",
+    },
+    {
+      k: "fade",
+      s:
+        'G.era = "colonial"; G.happy = 10; G.food = 0; G.mH = 0; G.mD = 0;' +
+        " G.mO = 0; G.greed = 0; G.fear = 0; G.marks = 0",
+    },
+    {
+      // The same lean, all the way: a ring drawn twice as thick as the faint one.
+      k: "fade",
+      s:
+        'G.era = "colonial"; G.happy = 0; G.food = 0; G.mH = 0; G.mD = 0;' +
+        " G.mO = 0; G.greed = 0; G.fear = 0; G.marks = 0",
+    },
+  ]) {
+    draws(g, "G.on = true; G.ended = false; " + cue.s + "; drawGame()");
+    expect(g, "hintLean() && hintLean().k", cue.k);
+    expect(
+      g,
+      "hintCaption() === HINT_WORDS[" + JSON.stringify(cue.k) + "]",
+      true,
+    );
+  }
+  // And the arch cue: a modern realm holding every claim it can see, which is the lean that flags
+  // held claims on the map.
+  draws(
+    g,
+    'G.era = "modern"; G.on = true; G.ended = false; G.mH = 0; G.mD = 0; G.mO = 0;' +
+      " G.greed = 0; G.fear = 0; G.marks = 0; G.happy = 30; G.food = 1;" +
+      " G.cities = claimList().map((cl) => ({ hex: cl.hex })); drawGame()",
+  );
+  expect(g, "hintLean() && hintLean().k", "arch");
   // Everything back the way it was.
   tryRun(
     g,
