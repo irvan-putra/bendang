@@ -715,6 +715,14 @@ function pageVerdict(page, outcome, mode) {
       ctx.isPointInStroke(1, 1) !== false
     )
       ferr.push("isPointInPath or isPointInStroke claimed a hit");
+    // The context hands back the two shapes a page measures and fills with, and a method it
+    // already has comes from the real object rather than from the fake.
+    if (!ctx.measureText("x") || ctx.measureText("x").width !== 10)
+      ferr.push("measureText did not answer a width");
+    if (!ctx.createPattern() || typeof ctx.createPattern() !== "object")
+      ferr.push("createPattern did not answer a pattern");
+    if (typeof ctx.fillRect !== "function")
+      ferr.push("a method the context already has was not passed through");
     if (win.matchMedia("(max-width: 600px)").matches !== true)
       ferr.push("matchMedia did not answer the phone flag");
     win.__zeroSize = true;
