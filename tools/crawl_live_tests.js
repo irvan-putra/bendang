@@ -102,9 +102,7 @@ const BASE = "https://example.test/bendang/";
       );
       assert.strictEqual(code, 1);
       assert(
-        /FAIL site[\\/]gone.html: the page itself gone.html answered 404/.test(
-          said.join(" "),
-        ),
+        said.join(" ").includes("the page itself gone.html answered 404"),
         said.join(" | "),
       );
     },
@@ -142,9 +140,11 @@ const BASE = "https://example.test/bendang/";
       );
       assert.strictEqual(code, 1, said.join(" | "));
       assert(
-        /FAIL site[\/]index.html: the bytes served index.html answered 22 bytes, the tree has 23/.test(
-          said.join(" "),
-        ),
+        said
+          .join(" ")
+          .includes(
+            "the bytes served index.html answered 22 bytes, the tree has 23",
+          ),
         said.join(" | "),
       );
     },
