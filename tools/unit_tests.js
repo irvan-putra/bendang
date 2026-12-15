@@ -3226,6 +3226,43 @@ t("the 1948 offensive offers help to the Sultan after a 1946 answer", () => {
   assert.strictEqual(got[2], 4, "the help bought no standing");
 });
 t(
+  "a town with no square is counted at one, and a target with no site is no limit",
+  () => {
+    assert.strictEqual(
+      run("startPop(null)"),
+      1,
+      "a town with no square had no start",
+    );
+    assert.strictEqual(
+      run("ypMult({ hex: null }, 0)"),
+      1,
+      "a town with no square got a tile's yield",
+    );
+    assert.strictEqual(
+      run("moneyRatio({ hex: null })"),
+      1,
+      "a town with no square got a region's money",
+    );
+    assert.strictEqual(
+      run("landFull('No Such Place')"),
+      null,
+      "a target with no site was treated as full",
+    );
+    assert.strictEqual(
+      run(
+        // Every realm in the data has a documented budget, so the guard is handed a realm
+        // shaped like one that does not.
+        "(() => { KINGDOMS.push({ name: 'Fixture', year: 1900, cities: []," +
+          " sites: {}, caps: ['Nowhere'] });" +
+          " G.k = KINGDOMS.length - 1; G.era = 'modern'; G.budgetSet = true;" +
+          " const v = budgetPenalty(); KINGDOMS.pop(); return v; })()",
+      ),
+      0,
+      "a modern realm with no budget document was penalised",
+    );
+  },
+);
+t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
     run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
