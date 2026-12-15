@@ -98,6 +98,7 @@ function startGame(i) {
   G.picks = {};
   G.budget = { pros: 25, mil: 25, sci: 25, keep: 25 };
   G.boons = [];
+  G.sailed = [];
   G.wonders = [];
   G.dd = {};
   G.lastWonder = undefined;

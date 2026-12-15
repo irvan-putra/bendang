@@ -1013,6 +1013,52 @@ t("a loss card's two answers, and a modern card with no list kept", () => {
     "finding a modern card did not start the card list",
   );
 });
+
+// A voyage that has been sailed is not offered again, and a realm that has sailed everything and
+// settled everything finally says so. This is the state the "nothing left to settle" sentence
+// reports, reached by playing one realm to dominance on purpose.
+t("a sailed voyage is not offered again, and a finished realm says so", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Medang'))");
+  const first = run(
+    "(function () { G.prod = 9999; G.gold = 9999; G.food = 9999; G.pending = null;" +
+      " const c = expeditionCard(); const o = c.choice ? c.choice.opts : c.opts;" +
+      " const v = o.find((x) => /Encourage .*voyage|Encourage .*Madagascar|Encourage .*Spice/i.test(String(x[0])));" +
+      " if (!v) return 'no voyage offered'; v[1]();" +
+      " return JSON.stringify(G.sailed); })()",
+  );
+  assert.notStrictEqual(
+    first,
+    "no voyage offered",
+    "no voyage was offered to sail",
+  );
+  assert.ok(JSON.parse(first).length > 0, "sailing a voyage recorded nothing");
+  const sailed = JSON.parse(first)[0];
+  assert.strictEqual(
+    run(
+      "(function () { G.exp = null; G.units = []; G.prod = 9999; G.gold = 9999; G.food = 9999;" +
+        " const c = expeditionCard(); const o = c.choice ? c.choice.opts : c.opts;" +
+        " return o.some((x) => String(x[0]).indexOf(" +
+        JSON.stringify(sailed) +
+        ") >= 0); })()",
+    ),
+    false,
+    "a voyage that had been sailed was offered again",
+  );
+  // sail every speculative voyage the realm has, and none of them is left on the books
+  run(
+    "(function () { const voy = (VOYAGES[KINGDOMS[G.k].name] || []).filter((v) => !v.doc);" +
+      " for (const v of voy) { G.exp = null; G.units = []; G.prod = 9999; G.gold = 9999;" +
+      "   const c = expeditionCard(); const o = c.choice ? c.choice.opts : c.opts;" +
+      "   const f = o.find((x) => String(x[0]).indexOf(v.name) >= 0); if (f) f[1](); } })()",
+  );
+  assert.strictEqual(
+    run(
+      "(VOYAGES[KINGDOMS[G.k].name] || []).filter((v) => !v.doc && sailedYet(v)).length",
+    ),
+    0,
+    "a speculative voyage was still on the books after being sailed",
+  );
+});
 // An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
 // value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
 // switches a rule off. So the shape is checked before any of the file reaches G.

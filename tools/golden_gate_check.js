@@ -14,7 +14,6 @@ const vm = require("vm"),
   fs = require("fs");
 const { load } = require("./core_sim.js");
 const KNOWN = [
-  "ac1629|0",
   "ba1072|0",
   "bal2012|0",
   "biak1|0",
@@ -26,7 +25,6 @@ const KNOWN = [
   "crisis2050|0",
   "crisis2070|0",
   "crisis2080|0",
-  "de1521|0",
   "expedition|0",
   "ga1593|0",
   "go_today|0",
@@ -35,7 +33,6 @@ const KNOWN = [
   "lapan1963|0",
   "me842|0",
   "me909|0",
-  "ms1628|0",
   "n250_1995|0",
   "nw1628-bali|0",
   "nw1628-gowa|0",
