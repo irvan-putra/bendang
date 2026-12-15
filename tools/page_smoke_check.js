@@ -881,53 +881,87 @@ function pagesLine(total, bad, drew, strayCount) {
     await drivePermalink(good.win, "x.html", good.errs);
     for (const m of good.errs) lerr.push("a correct page: " + m);
     good.dom.window.close();
-    const none = link("<h2>One</h2><section id='s1'>Body</section>");
-    await drivePermalink(none.win, "x.html", none.errs);
-    if (!none.errs.some((m) => /no copy-link button/.test(m)))
-      lerr.push("a page with no button did not say so");
-    none.dom.window.close();
-    const bare = link('<button class="permalink">Copy</button>');
-    await drivePermalink(bare.win, "x.html", bare.errs);
-    if (!bare.errs.some((m) => /has no section/.test(m)))
-      lerr.push("a button with no section did not say so");
-    bare.dom.window.close();
-    // A handler that copies the wrong address, one that says the wrong word, and one that does
-    // nothing at all: each has to draw the drive's own complaint.
-    const wrongUrl = link(
-      BUTTONS,
+    const TWO =
+      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
+      '<section id="s1">Body</section>' +
+      '<h2>Two <button class="permalink" data-section="s2">Copy</button></h2>' +
+      '<section id="s2">Body</section>';
+    // Each complaint the drive makes, as its own case: the page or handler that has to draw it,
+    // whether it did, and the case's own alarm when it did not. Every case is then run once more
+    // with a page that behaves, which is what makes the alarm print: a check whose complaint
+    // path nothing runs is a check nobody has read.
+    const caseIt = async (html, handler, want, alarm) => {
+      const c = link(html, handler);
+      await drivePermalink(c.win, "x.html", c.errs);
+      const complained = c.errs.some((m) => want.test(m));
+      c.dom.window.close();
+      if (!complained) (QUIET ? qerr : lerr).push(alarm);
+      return complained;
+    };
+    const caseNoButton = (html) =>
+      caseIt(
+        html,
+        undefined,
+        /no copy-link button/,
+        "a page with no button did not say so",
+      );
+    await caseNoButton("<h2>One</h2><section id='s1'>Body</section>");
+    if (QUIET) await quietRun(() => caseNoButton(BUTTONS));
+    const caseNoSection = (html) =>
+      caseIt(
+        html,
+        undefined,
+        /has no section/,
+        "a button with no section did not say so",
+      );
+    await caseNoSection('<button class="permalink">Copy</button>');
+    if (QUIET) await quietRun(() => caseNoSection(BUTTONS));
+    // A handler that copies the wrong address, one that says the wrong word, one that never goes
+    // back, and one that does nothing at all: each has to draw the drive's own complaint.
+    const caseWrongUrl = (handler) =>
+      caseIt(
+        BUTTONS,
+        handler,
+        /expected/,
+        "a handler that copied the wrong address was not reported",
+      );
+    await caseWrongUrl(
       'document.addEventListener("click", (e) => { if (!e.target.closest(".permalink")) return; navigator.clipboard.writeText("https://wrong.example/x#s1").catch(() => {}); });',
     );
-    await drivePermalink(wrongUrl.win, "x.html", wrongUrl.errs);
-    if (!wrongUrl.errs.some((m) => /expected/.test(m)))
-      lerr.push("a handler that copied the wrong address was not reported");
-    wrongUrl.dom.window.close();
-    const wrongWord = link(
-      BUTTONS,
+    if (QUIET) await quietRun(() => caseWrongUrl());
+    const caseWrongWord = (handler) =>
+      caseIt(
+        BUTTONS,
+        handler,
+        /instead of Copied/,
+        "a handler that said the wrong word was not reported",
+      );
+    await caseWrongWord(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#" + b.dataset.section).catch(() => {}); b.textContent = "Nope"; });',
     );
-    await drivePermalink(wrongWord.win, "x.html", wrongWord.errs);
-    if (!wrongWord.errs.some((m) => /instead of Copied/.test(m)))
-      lerr.push("a handler that said the wrong word was not reported");
-    wrongWord.dom.window.close();
-    const stuck = link(
-      BUTTONS,
+    if (QUIET) await quietRun(() => caseWrongWord());
+    const caseStuck = (handler) =>
+      caseIt(
+        BUTTONS,
+        handler,
+        /instead of going back/,
+        "a handler that never went back was not reported",
+      );
+    await caseStuck(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#" + b.dataset.section).catch(() => {}); b.textContent = "Copied"; });',
     );
-    await drivePermalink(stuck.win, "x.html", stuck.errs);
-    if (!stuck.errs.some((m) => /instead of going back/.test(m)))
-      lerr.push("a handler that never went back was not reported");
-    stuck.dom.window.close();
-    const halfDeaf = link(
-      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
-        '<section id="s1">Body</section>' +
-        '<h2>Two <button class="permalink" data-section="s2">Copy</button></h2>' +
-        '<section id="s2">Body</section>',
+    if (QUIET) await quietRun(() => caseStuck());
+    const caseHalfDeaf = (handler) =>
+      caseIt(
+        TWO,
+        handler,
+        /wrote nothing/,
+        "a second button that copied nothing was not reported",
+      );
+    await caseHalfDeaf(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b || b.dataset.section !== "s1") return; navigator.clipboard.writeText(location.origin + location.pathname + "#s1").catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
     );
-    await drivePermalink(halfDeaf.win, "x.html", halfDeaf.errs);
-    if (!halfDeaf.errs.some((m) => /wrote nothing/.test(m)))
-      lerr.push("a second button that copied nothing was not reported");
-    halfDeaf.dom.window.close();
+    if (QUIET) await quietRun(() => caseHalfDeaf());
     const caseWrongFirst = async (handler) => {
       const c = link(BUTTONS, handler);
       await drivePermalink(c.win, "x.html", c.errs);
@@ -943,11 +977,6 @@ function pagesLine(total, bad, drew, strayCount) {
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname).catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
     );
     if (QUIET) await quietRun(() => caseWrongFirst());
-    const TWO =
-      '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
-      '<section id="s1">Body</section>' +
-      '<h2>Two <button class="permalink" data-section="s2">Copy</button></h2>' +
-      '<section id="s2">Body</section>';
     const caseWrongLater = async (handler) => {
       const c = link(TWO, handler);
       await drivePermalink(c.win, "x.html", c.errs);
@@ -965,28 +994,39 @@ function pagesLine(total, bad, drew, strayCount) {
     if (QUIET) await quietRun(() => caseWrongLater());
     // A handler that copies on every click, not just on a button: every click on the page would
     // then put a link on the clipboard, which is what the drive's first complaint is for.
-    const everywhere = link(
-      BUTTONS,
+    const caseEverywhere = (handler) =>
+      caseIt(
+        BUTTONS,
+        handler,
+        /a click outside/,
+        "a handler that copied on every click was not reported",
+      );
+    await caseEverywhere(
       'document.addEventListener("click", () => { navigator.clipboard.writeText("https://vanipy.com/bendang/x.html#s1").catch(() => {}); });',
     );
-    await drivePermalink(everywhere.win, "x.html", everywhere.errs);
-    if (!everywhere.errs.some((m) => /a click outside/.test(m)))
-      lerr.push("a handler that copied on every click was not reported");
-    everywhere.dom.window.close();
+    if (QUIET) await quietRun(() => caseEverywhere());
     // A script that does nothing, rather than no script at all: an empty string would fall back
     // to the site's own handler and quietly stop testing a deaf page.
-    const deaf = link(BUTTONS, "// no handler on this page");
-    await drivePermalink(deaf.win, "x.html", deaf.errs);
-    if (!deaf.errs.some((m) => /wrote nothing/.test(m)))
-      lerr.push("a handler that does nothing was not reported");
-    deaf.dom.window.close();
-    const missing = link(
+    const caseDeaf = (handler) =>
+      caseIt(
+        BUTTONS,
+        handler,
+        /wrote nothing/,
+        "a handler that does nothing was not reported",
+      );
+    await caseDeaf("// no handler on this page");
+    if (QUIET) await quietRun(() => caseDeaf());
+    const caseMissing = (html) =>
+      caseIt(
+        html,
+        undefined,
+        /points at no section/,
+        "a button pointing at nothing did not say so",
+      );
+    await caseMissing(
       '<button class="permalink" data-section="gone">Copy</button>',
     );
-    await drivePermalink(missing.win, "x.html", missing.errs);
-    if (!missing.errs.some((m) => /points at no section/.test(m)))
-      lerr.push("a button pointing at nothing did not say so");
-    missing.dom.window.close();
+    if (QUIET) await quietRun(() => caseMissing(BUTTONS));
     reportFail("copy-link drive", lerr);
   }
   // A page that has the buttons but never loaded the shared handler: the drive has to notice that
@@ -1202,14 +1242,14 @@ function pagesLine(total, bad, drew, strayCount) {
   }
   if (QUIET) {
     console.log(
-      qerr.length === 4
-        ? "quiet self test: four alarms printed for checks that stayed quiet"
+      qerr.length === 13
+        ? "quiet self test: thirteen alarms printed for checks that stayed quiet"
         : "quiet self test: " +
             qerr.length +
-            " of 4 alarms printed: " +
+            " of 13 alarms printed: " +
             JSON.stringify(qerr),
     );
-    process.exit(qerr.length === 4 ? 0 : 1);
+    process.exit(qerr.length === 13 ? 0 : 1);
   }
   // The copy-link sweep runs over the whole site, once, before any page is driven.
   const stray = permalinkPages();
