@@ -1717,6 +1717,18 @@ async function forcedStates() {
       " G.fogCoast = fv0[4]; G.fogEnd = fv0[5]; G.fic = fv0[6]; G.alt = fv0[7];" +
       " G.t = fv0[8]; 1",
   );
+  // The pure time helpers with the inputs a played game does not reach: a fate that cannot stir
+  // because the story is fictional, a wait long enough to be counted in years, and the three kinds
+  // of line a decision log can hold.
+  tryRun(
+    g,
+    "var fic0 = G.fic, out0 = [];" +
+      " out0.push(fateFull()); G.fic = true; out0.push(fateFull()); G.fic = fic0;" +
+      " out0.push(whenText(0.1), whenText(2), whenText(5), whenText(0.75));" +
+      " out0.push(dlogToText('x'), dlogToText(['d']), dlogToText(['h', 1]));" +
+      " out0.push(dlogToText(['f', 1, 1900, 1850]), dlogToText(['l', 1]));" +
+      " out0.length",
+  );
   // Everything back the way it was.
   tryRun(
     g,
