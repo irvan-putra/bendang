@@ -1764,6 +1764,22 @@ async function forcedStates() {
       " G.fic = fz0[0]; G.ended = fz0[1]; G.happy = fz0[2]; G.food = fz0[3];" +
       " G.floorT = fz0[4]; [fzEnded, fzReset].join('|')",
   );
+  // The cue drawn with no view box to size from: a page whose svg answers nothing, and a realm with
+  // no claims so the claim score is the empty-list one, both with a lean so the cue is asked for
+  // rather than skipped.
+  tryRun(
+    g,
+    "var hg0 = [G.era, G.on, G.ended, G.mO, G.mD, G.greed, G.mH, G.marks, G.fear, G.happy, G.food];" +
+      ' G.era = "colonial"; G.on = true; G.ended = false; G.mO = 8; G.mD = 0;' +
+      " G.greed = 5; G.mH = 0; G.marks = 0; G.fear = 0; G.happy = 45; G.food = 1;" +
+      " var ga0 = svg.getAttribute;" +
+      " svg.getAttribute = function () { return null; };" +
+      " drawHints(1, 1);" +
+      " svg.getAttribute = ga0;" +
+      " G.era = hg0[0]; G.on = hg0[1]; G.ended = hg0[2]; G.mO = hg0[3];" +
+      " G.mD = hg0[4]; G.greed = hg0[5]; G.mH = hg0[6]; G.marks = hg0[7];" +
+      " G.fear = hg0[8]; G.happy = hg0[9]; G.food = hg0[10]; 1",
+  );
   // Everything back the way it was.
   tryRun(
     g,
