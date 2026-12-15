@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+// Crawls the deployed site: every page the repository carries has to be live, and every internal
+// reference on it has to answer. This is the half of the link work that only the live site can
+// answer, because it sees what was actually deployed rather than what is in the tree.
+//
+// It reads attributes rather than anchors, so a full address written across two lines cannot hide
+// from it, and it fetches with a cache-busting query so a CDN cannot answer for the origin.
+//   node tools/crawl_live.js                       report and fail on anything that is not 200
+//   node tools/crawl_live.js --report-only         report and still exit 0
+//   node tools/crawl_live.js --base https://example.test/bendang/
+// Exit code 1 when a page or a reference does not answer 200, unless --report-only.
+const fs = require("fs"),
+  path = require("path");
+const {
+  pagesUnder,
+  refsOf,
+  resolve,
+  BASE,
+  SITE,
+} = require("./check_page_refs.js");
+
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf("--" + name);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+};
+const base = arg("base", BASE).replace(/\/?$/, "/");
+const site = arg("site", SITE);
+const reportOnly = process.argv.includes("--report-only");
+const stamp = String(Date.now());
+const POOL = 8;
+const TRIES = 2;
+
+/** One URL, with the cache-buster, retried once: a cold edge is not a broken page. */
+async function statusOf(url) {
+  const target = url + (url.includes("?") ? "&" : "?") + "v=" + stamp;
+  for (let i = 1; i <= TRIES; i++) {
+    try {
+      const r = await fetch(target, {
+        redirect: "follow",
+        headers: { "user-agent": "bendang-crawl/1.0" },
+      });
+      if (r.status < 500 || i === TRIES) return r.status;
+    } catch (e) {
+      if (i === TRIES) return e.message;
+    }
+  }
+  return "no answer";
+}
+
+/** Fetch a list of URLs with a small pool, keeping the answers in the order asked. */
+async function statuses(urls) {
+  const out = new Map();
+  let next = 0;
+  const worker = async () => {
+    while (next < urls.length) {
+      const url = urls[next++];
+      out.set(url, await statusOf(url));
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(POOL, urls.length) }, worker),
+  );
+  return out;
+}
+
+async function crawl() {
+  const pages = pagesUnder(site);
+  const pageStatus = await statuses(pages.map((p) => base + p));
+  const failures = [];
+  for (const page of pages) {
+    const status = pageStatus.get(base + page);
+    if (status !== 200)
+      failures.push({
+        page,
+        target: page,
+        status,
+        what: "the page itself",
+      });
+  }
+
+  const wanted = new Map(); // url -> pages that reference it
+  for (const page of pages) {
+    if (pageStatus.get(base + page) !== 200) continue;
+    const html = fs.readFileSync(path.join(site, page), "utf8");
+    for (const raw of refsOf(html)) {
+      const r = resolve(base, page, raw);
+      if (r.kind !== "site") continue;
+      const url = base + r.file;
+      if (!wanted.has(url)) wanted.set(url, []);
+      wanted.get(url).push(page);
+    }
+  }
+
+  const refStatus = await statuses([...wanted.keys()]);
+  for (const [url, from] of wanted) {
+    const status = refStatus.get(url);
+    if (status === 200) continue;
+    for (const page of from)
+      failures.push({
+        page,
+        target: url.slice(base.length),
+        status,
+        what: "a reference",
+      });
+  }
+
+  for (const f of failures)
+    console.log(
+      "FAIL " +
+        path.join("site", f.page) +
+        ": " +
+        f.what +
+        " " +
+        f.target +
+        " answered " +
+        f.status,
+    );
+  const live =
+    pages.length - failures.filter((f) => f.what === "the page itself").length;
+  const refs = wanted.size;
+  if (!failures)
+    console.log(
+      "ok   " + live + " pages live, and all " + refs + " references answer",
+    );
+  else
+    console.log(
+      "     " +
+        live +
+        " of " +
+        pages.length +
+        " pages live, " +
+        refs +
+        " references checked, " +
+        failures.length +
+        " failures",
+    );
+  if (reportOnly && failures.length)
+    console.log("report-only: the failures above did not fail this run");
+  return reportOnly ? 0 : failures.length ? 1 : 0;
+}
+
+crawl().then((code) => {
+  process.exitCode = code;
+});
