@@ -44,6 +44,17 @@ async function statusOf(url) {
   return "no answer";
 }
 
+/** The bytes the live site serves for a file, with the same cache-buster. */
+async function bodyOf(url) {
+  const target = url + (url.includes("?") ? "&" : "?") + "v=" + stamp;
+  const r = await fetch(target, {
+    redirect: "follow",
+    headers: { "user-agent": "bendang-crawl/1.0" },
+  });
+  if (r.status !== 200) return null;
+  return Buffer.from(await r.text(), "utf8");
+}
+
 /** Fetch a list of URLs with a small pool, keeping the answers in the order asked. */
 async function statuses(urls) {
   const out = new Map();
@@ -104,6 +115,33 @@ async function crawl(opts = {}) {
         status,
         what: "a reference",
       });
+  }
+
+  // A 200 is not proof that the deploy published this tree: a deploy that stops at its guard
+  // leaves the previous tree being served, and every page still answers 200. So every file the
+  // crawl asked for is compared, byte for byte, against the tree it is standing in - which the
+  // workflow checks out at the commit that deployed.
+  const served = [...pages.map((p) => [base + p, p])];
+  for (const [url] of wanted) served.push([url, url.slice(base.length)]);
+  for (const [url, file] of served) {
+    const status = pageStatus.get(url) || refStatus.get(url);
+    if (status !== 200) continue;
+    let local;
+    try {
+      local = fs.readFileSync(path.join(site, file));
+    } catch (e) {
+      continue;
+    }
+    const live = await bodyOf(url);
+    if (live && live.equals(local)) continue;
+    failures.push({
+      page: file,
+      target: file,
+      status: live
+        ? live.length + " bytes, the tree has " + local.length
+        : "no body",
+      what: "the bytes served",
+    });
   }
 
   for (const f of failures)
