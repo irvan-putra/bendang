@@ -890,85 +890,91 @@ function pagesLine(total, bad, drew, strayCount) {
     // whether it did, and the case's own alarm when it did not. Every case is then run once more
     // with a page that behaves, which is what makes the alarm print: a check whose complaint
     // path nothing runs is a check nobody has read.
-    const caseIt = async (html, handler, want, alarm) => {
+    const caseIt = async (html, handler, want, alarm, sink = lerr) => {
       const c = link(html, handler);
       await drivePermalink(c.win, "x.html", c.errs);
       const complained = c.errs.some((m) => want.test(m));
       c.dom.window.close();
-      if (!complained) (QUIET ? qerr : lerr).push(alarm);
+      if (!complained) sink.push(alarm);
       return complained;
     };
-    const caseNoButton = (html) =>
+    const caseNoButton = (html, sink) =>
       caseIt(
         html,
         undefined,
         /no copy-link button/,
         "a page with no button did not say so",
+        sink,
       );
     await caseNoButton("<h2>One</h2><section id='s1'>Body</section>");
-    if (QUIET) await quietRun(() => caseNoButton(BUTTONS));
-    const caseNoSection = (html) =>
+    if (QUIET) await quietRun(() => caseNoButton(BUTTONS, qerr));
+    const caseNoSection = (html, sink) =>
       caseIt(
         html,
         undefined,
         /has no section/,
         "a button with no section did not say so",
+        sink,
       );
     await caseNoSection('<button class="permalink">Copy</button>');
-    if (QUIET) await quietRun(() => caseNoSection(BUTTONS));
+    if (QUIET) await quietRun(() => caseNoSection(BUTTONS, qerr));
     // A handler that copies the wrong address, one that says the wrong word, one that never goes
     // back, and one that does nothing at all: each has to draw the drive's own complaint.
-    const caseWrongUrl = (handler) =>
+    const caseWrongUrl = (handler, sink) =>
       caseIt(
         BUTTONS,
         handler,
         /expected/,
         "a handler that copied the wrong address was not reported",
+        sink,
       );
     await caseWrongUrl(
       'document.addEventListener("click", (e) => { if (!e.target.closest(".permalink")) return; navigator.clipboard.writeText("https://wrong.example/x#s1").catch(() => {}); });',
     );
-    if (QUIET) await quietRun(() => caseWrongUrl());
-    const caseWrongWord = (handler) =>
+    if (QUIET) await quietRun(() => caseWrongUrl(undefined, qerr));
+    const caseWrongWord = (handler, sink) =>
       caseIt(
         BUTTONS,
         handler,
         /instead of Copied/,
         "a handler that said the wrong word was not reported",
+        sink,
       );
     await caseWrongWord(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#" + b.dataset.section).catch(() => {}); b.textContent = "Nope"; });',
     );
-    if (QUIET) await quietRun(() => caseWrongWord());
-    const caseStuck = (handler) =>
+    if (QUIET) await quietRun(() => caseWrongWord(undefined, qerr));
+    const caseStuck = (handler, sink) =>
       caseIt(
         BUTTONS,
         handler,
         /instead of going back/,
         "a handler that never went back was not reported",
+        sink,
       );
     await caseStuck(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#" + b.dataset.section).catch(() => {}); b.textContent = "Copied"; });',
     );
-    if (QUIET) await quietRun(() => caseStuck());
-    const caseHalfDeaf = (handler) =>
+    if (QUIET) await quietRun(() => caseStuck(undefined, qerr));
+    const caseHalfDeaf = (handler, sink) =>
       caseIt(
         TWO,
         handler,
         /wrote nothing/,
         "a second button that copied nothing was not reported",
+        sink,
       );
     await caseHalfDeaf(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b || b.dataset.section !== "s1") return; navigator.clipboard.writeText(location.origin + location.pathname + "#s1").catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
     );
-    if (QUIET) await quietRun(() => caseHalfDeaf());
-    const caseWrongFirst = async (handler) => {
+    if (QUIET) await quietRun(() => caseHalfDeaf(undefined, qerr));
+    const caseWrongFirst = async (handler, sink = lerr) => {
       const c = link(BUTTONS, handler);
       await drivePermalink(c.win, "x.html", c.errs);
       const complained = c.errs.some((m) => /expected/.test(m));
       c.dom.window.close();
       if (!complained)
-        (QUIET ? qerr : lerr).push(
+        sink.push(
           "a handler that copied the page without the section was not reported",
         );
       return complained;
@@ -976,14 +982,14 @@ function pagesLine(total, bad, drew, strayCount) {
     await caseWrongFirst(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname).catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
     );
-    if (QUIET) await quietRun(() => caseWrongFirst());
-    const caseWrongLater = async (handler) => {
+    if (QUIET) await quietRun(() => caseWrongFirst(undefined, qerr));
+    const caseWrongLater = async (handler, sink = lerr) => {
       const c = link(TWO, handler);
       await drivePermalink(c.win, "x.html", c.errs);
       const complained = c.errs.some((m) => /#s2 copied/.test(m));
       c.dom.window.close();
       if (!complained)
-        (QUIET ? qerr : lerr).push(
+        sink.push(
           "a second button that copied the wrong section was not reported",
         );
       return complained;
@@ -991,42 +997,53 @@ function pagesLine(total, bad, drew, strayCount) {
     await caseWrongLater(
       'document.addEventListener("click", (e) => { const b = e.target.closest(".permalink"); if (!b) return; navigator.clipboard.writeText(location.origin + location.pathname + "#s1").catch(() => {}); b.textContent = "Copied"; window.setTimeout(() => { b.textContent = "Copy"; }, 1600); });',
     );
-    if (QUIET) await quietRun(() => caseWrongLater());
+    if (QUIET) await quietRun(() => caseWrongLater(undefined, qerr));
     // A handler that copies on every click, not just on a button: every click on the page would
     // then put a link on the clipboard, which is what the drive's first complaint is for.
-    const caseEverywhere = (handler) =>
+    const caseEverywhere = (handler, sink) =>
       caseIt(
         BUTTONS,
         handler,
         /a click outside/,
         "a handler that copied on every click was not reported",
+        sink,
       );
     await caseEverywhere(
       'document.addEventListener("click", () => { navigator.clipboard.writeText("https://vanipy.com/bendang/x.html#s1").catch(() => {}); });',
     );
-    if (QUIET) await quietRun(() => caseEverywhere());
+    if (QUIET) await quietRun(() => caseEverywhere(undefined, qerr));
     // A script that does nothing, rather than no script at all: an empty string would fall back
     // to the site's own handler and quietly stop testing a deaf page.
-    const caseDeaf = (handler) =>
+    const caseDeaf = (handler, sink) =>
       caseIt(
         BUTTONS,
         handler,
         /wrote nothing/,
         "a handler that does nothing was not reported",
+        sink,
       );
     await caseDeaf("// no handler on this page");
-    if (QUIET) await quietRun(() => caseDeaf());
-    const caseMissing = (html) =>
+    if (QUIET) await quietRun(() => caseDeaf(undefined, qerr));
+    const caseMissing = (html, sink) =>
       caseIt(
         html,
         undefined,
         /points at no section/,
         "a button pointing at nothing did not say so",
+        sink,
       );
     await caseMissing(
       '<button class="permalink" data-section="gone">Copy</button>',
     );
-    if (QUIET) await quietRun(() => caseMissing(BUTTONS));
+    if (QUIET) await quietRun(() => caseMissing(BUTTONS, qerr));
+    // The alarm itself, driven in this run: a page that behaves cannot draw a complaint, so the
+    // sentence the case would have printed is caught in a scratch list here, and the case is
+    // failed if the sentence did not land. Without this the alarm only runs in the quiet self
+    // test, and a normal run would pass whether or not the case still said anything.
+    const scratch = [];
+    await caseNoButton(BUTTONS, scratch);
+    if (!scratch.some((m) => /a page with no button did not say so/.test(m)))
+      lerr.push("a case that stayed quiet did not print its alarm");
     reportFail("copy-link drive", lerr);
   }
   // A page that has the buttons but never loaded the shared handler: the drive has to notice that
