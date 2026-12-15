@@ -25,8 +25,9 @@ function startGame(i) {
   const KI = KINGDOMS[i],
     caps = KI.caps || [KI.cap];
   G.cities = caps.map((nm) => {
-    const st = KI.sites[nm];
-    const hx = Array.isArray(st) || st == null ? KI.hex : st;
+    // Every realm's capital is a hex index in its own data, so there is no fallback here: a
+    // capital given as coordinates would have to be placed by the founding path instead.
+    const hx = KI.sites[nm];
     return { hex: hx, name: nm, pop: startPop(hx), cls: START_CLASS[KI.name] };
   });
   G.units = [];
