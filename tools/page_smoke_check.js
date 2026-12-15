@@ -383,11 +383,11 @@ async function manual(page, file, ink, errors, opts) {
 // own copy of the handler. Walking the whole site, not only the pages driven below, is what
 // catches the next page that copies the handler instead of loading the file, which is how the
 // first one ended up loaded by a page with no button and used by none.
-function permalinkPages() {
+function permalinkPages(root = SITE) {
   const bad = [];
   const check = (file) => {
     const html = fs.readFileSync(file, "utf8");
-    const rel = path.relative(SITE, file).split(path.sep).join("/");
+    const rel = path.relative(root, file).split(path.sep).join("/");
     const buttons = html.includes('class="permalink"');
     const inline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
       .filter((m) => !/\ssrc=/.test(m[1]))
@@ -412,7 +412,7 @@ function permalinkPages() {
       else if (e.name.endsWith(".html")) check(p);
     }
   };
-  walk(SITE);
+  walk(root);
   return bad;
 }
 
@@ -1078,6 +1078,40 @@ function pagesLine(total, bad, drew, strayCount) {
         )
         ? []
         : ["the run's last line does not name a stray handler or its absence"],
+    );
+  }
+  // The copy-link sweep with three pages that break it in the three ways it knows: one keeping its
+  // own handler, one with a button and no script, one with the script and no button. The sweep walks
+  // a directory it is given, so it can be pointed at a directory made for the case.
+  {
+    const dir = fs.mkdtempSync(
+      path.join(require("os").tmpdir(), "smoke-sweep-"),
+    );
+    fs.writeFileSync(
+      path.join(dir, "inline.html"),
+      '<script>document.addEventListener("click", (e) => { e.target.closest(".permalink"); });</script>',
+    );
+    fs.writeFileSync(
+      path.join(dir, "button.html"),
+      '<h2>One <button class="permalink">Copy</button></h2>',
+    );
+    fs.writeFileSync(
+      path.join(dir, "script.html"),
+      '<script src="permalink.js"></script>',
+    );
+    const found = permalinkPages(dir);
+    fs.rmSync(dir, { recursive: true, force: true });
+    reportFail(
+      "sweep",
+      found.length === 3 &&
+        found.some((m) => /inline\.html keeps its own copy/.test(m)) &&
+        found.some((m) => /button\.html has a copy-link button/.test(m)) &&
+        found.some((m) => /script\.html loads permalink\.js/.test(m))
+        ? []
+        : [
+            "the sweep did not name all three ways a page can break the copy-link rule: " +
+              JSON.stringify(found),
+          ],
     );
   }
   if (QUIET) {
