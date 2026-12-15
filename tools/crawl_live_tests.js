@@ -75,7 +75,7 @@ const BASE = "https://example.test/bendang/";
     );
     assert.strictEqual(code, 0, said.join(" | "));
     assert(
-      /ok   1 pages live, and all 1 references answer/.test(said.join(" ")),
+      /ok +1 pages live, and all 1 references answer/.test(said.join(" ")),
     );
   });
 
