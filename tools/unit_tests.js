@@ -874,6 +874,76 @@ t("the irrigation boon can be earned two ways, and never twice", () => {
     "the schools card was not offered to a realm without the boon",
   );
 });
+// The last arms nothing had handed a state to: a realm whose capital stands on no hex, a rival
+// town with no documented first mention, a rival town with no site, a trading call in a rival's
+// high years.
+t("the arms a world view and a rival list reach only in odd states", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
+  // a world view needs a capital with a hex; a realm holding only a place abroad has none
+  run(
+    "G.__cities = G.cities; G.cities = [{ name: 'Away', hex: null, pop: 1 }]",
+  );
+  assert.strictEqual(
+    run("worldInfo(KINGDOMS[G.k], null, null, [], [])"),
+    null,
+    "a world view was built for a realm with no capital on the map",
+  );
+  run("G.cities = G.__cities; delete G.__cities");
+  // the three shapes a destination's site can arrive in: coordinates, a hex, and nothing at all
+  assert.deepStrictEqual(
+    JSON.parse(
+      run(
+        "JSON.stringify((function () { const K = KINGDOMS[G.k];" +
+          " const o = worldInfo(K, 'Makassar', 'Gowa', [], []);" +
+          " return [o.dests.length, o.dests[0].n]; })())",
+      ),
+    ),
+    [2, "Makassar"],
+    "a destination with coordinates and one with a hex did not both resolve",
+  );
+  // and no voyages means no route lines, not a crash
+  assert.strictEqual(
+    run("worldInfo(KINGDOMS[G.k], null, null, [], []).routes.length"),
+    0,
+    "a world view with no voyages invented a route",
+  );
+  // a realm whose every town stands abroad still has a seat to leave from
+  run(
+    "G.__cities = G.cities; G.cities = [{ name: 'Away', hex: null, pop: 1 }]",
+  );
+  assert.strictEqual(
+    run("nextSeat().name"),
+    "Away",
+    "a realm with no town on the map had no seat",
+  );
+  run("G.cities = G.__cities; delete G.__cities");
+  // a rival town with no documented first mention shows from its realm's own year
+  assert.strictEqual(
+    run("rivalTownYear({ cap: 'Gowa', year: 1300, sites: {} }, 'Nowhere')"),
+    1300,
+    "a town with no documented mention did not fall back to its realm's year",
+  );
+  // a rival town whose site is not a hex is not put on the map
+  assert.strictEqual(
+    run(
+      "(function () { const K = KINGDOMS.find((k) => k.name === 'Bali');" +
+        " return rivalList().some((r) => r.name === 'Denpasar'); })()",
+    ),
+    false,
+    "a rival town with no hex reached the map",
+  );
+  // a trading call in a rival's high years pays the high factor
+  const hi = run(
+    "JSON.stringify((function () { const n = Object.keys(RIVAL_HEIGHT)[0];" +
+      " const K = KINGDOMS.find((k) => k.name === n);" +
+      " G.t = RIVAL_HEIGHT[n][0] + 1; return rivalFactor(K); })())",
+  );
+  assert.strictEqual(
+    JSON.parse(hi),
+    run("RIVAL_HEIGHT_X"),
+    "a rival's high years did not pay the high factor",
+  );
+});
 // An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
 // value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
 // switches a rule off. So the shape is checked before any of the file reaches G.
