@@ -967,6 +967,52 @@ t(
     );
   },
 );
+// Two answers to a loss card that nothing had taken, and a modern card found with no card list.
+t("a loss card's two answers, and a modern card with no list kept", () => {
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
+  run(
+    "G.cities.push({ hex: G.cities[0].hex + 1, name: 'Second', pop: 3 });" +
+      " G.era = 'colonial'; G.pressure = 90; G.happy = 70; G.gold = 50; G.turn = 40",
+  );
+  assert.strictEqual(
+    run(
+      "(function () { const L = lossState(); L.warn = null; L.hunger = 0;" +
+        " const c = lossCardFor('hunger', G.cities[1]);" +
+        " const o = c.choice ? c.choice.opts : c.opts;" +
+        " const f = o.find((x) => String(x[0]).indexOf('Let it stand') === 0);" +
+        " if (!f) return 'no such option'; f[1]();" +
+        " return L.warn && L.warn.armed ? 'armed' : 'not armed'; })()",
+    ),
+    "armed",
+    "letting a town stand did not arm the loss",
+  );
+  assert.strictEqual(
+    run(
+      "(function () { const L = lossState(); const hx = G.cities[1].hex;" +
+        " const b = { cause: 'press', name: 'Second', hex: hx, pop: 3 };" +
+        " L.back = b; G.cities.splice(1, 1);" +
+        " const c = lossBackCard(b);" +
+        " const o = c.choice ? c.choice.opts : c.opts;" +
+        " const f = o.find((x) => String(x[0]).indexOf('Win the town back') === 0);" +
+        " if (!f) return 'no such option'; f[1]();" +
+        " return G.cities.some((x) => x.name === 'Second') ? 'back' : 'gone'; })()",
+    ),
+    "back",
+    "winning the town back did not return it",
+  );
+  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
+  run("G.era = 'modern'; G.t = 1990; G.fic = false; delete G.dipDone");
+  assert.strictEqual(
+    run("(function () { return !!modernCard(1900); })()"),
+    true,
+    "no modern card was found with no card list kept",
+  );
+  assert.strictEqual(
+    run("Array.isArray(G.dipDone)"),
+    true,
+    "finding a modern card did not start the card list",
+  );
+});
 // An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
 // value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
 // switches a rule off. So the shape is checked before any of the file reaches G.
