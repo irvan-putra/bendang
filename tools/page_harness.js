@@ -1892,6 +1892,27 @@ async function forcedStates() {
       " G.k = rk0[0]; G.era = rk0[1]; G.t = rk0[2]; G.dipDone = rk0[3];" +
       " G.boons = rk0[4]; G.lastEv = rk0[5]; out0.join('|')",
   );
+  // A turn taken on the year each kind of note comes due: an external note, a note for the realm
+  // itself, a note from the focus list, and a shock that carries a card. Each is set a hair before
+  // its year so the turn is the one that reaches it, and the card a shock raises is cleared before
+  // the next turn so the turns do not stack up.
+  tryRun(
+    g,
+    "var gn0 = [G.t, G.era, G.seen, G.exNote, G.shockCard, G.pending];" +
+      ' G.era = "colonial"; G.pending = null;' +
+      " var fire0 = function (list) {" +
+      "   var n = list.filter(function (x) { return !(G.seen || []).includes(x[1]); })[0];" +
+      "   if (!n) return 0;" +
+      "   G.t = n[0] - 0.01; G.pending = null; endTurn(); return 1;" +
+      " };" +
+      " var got0 = 0;" +
+      " got0 += fire0(EXT_NOTES);" +
+      " got0 += fire0(KINGDOMS[G.k].notes || []);" +
+      " got0 += fire0(FOCUS[0].notes || []);" +
+      " got0 += fire0(SHOCKS.filter(function (x) { return x[3]; }));" +
+      " G.t = gn0[0]; G.era = gn0[1]; G.seen = gn0[2]; G.exNote = gn0[3];" +
+      " G.shockCard = gn0[4]; G.pending = gn0[5]; got0",
+  );
   // Everything back the way it was.
   tryRun(
     g,
