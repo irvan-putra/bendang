@@ -2019,6 +2019,19 @@ const readReport = async (main, pick, want, missing, wrong, errors) => {
   return obj;
 };
 
+/**
+ * The state inside a save slot, or "" when the slot holds something that is not a save. A slot
+ * that was never written, one holding a truncated write and one holding JSON with no state in it
+ * all come back as "nothing to load" rather than stopping the run.
+ */
+const savedState = (raw) => {
+  try {
+    return JSON.stringify(JSON.parse(raw).state);
+  } catch (_) {
+    return "";
+  }
+};
+
 const runHarness = async () => {
   if (process.env.PLAYTHROUGH) {
     process.exit(await playthroughRun());
@@ -2048,13 +2061,9 @@ const runHarness = async () => {
       (name) => "download: " + name + " is not the diagnostics report",
       errors,
     );
-    const saved = main.win.localStorage.getItem("bendang-slot-1") || "";
-    let good = "";
-    try {
-      good = JSON.stringify(JSON.parse(saved).state);
-    } catch (_) {
-      /* a parse that fails leaves obj null, and the check below reports that */
-    }
+    const good = savedState(
+      main.win.localStorage.getItem("bendang-slot-1") || "",
+    );
     await fileLoads(main, good);
     await settle(main, 150);
     games += play(main, STEPS, 400);
@@ -2224,6 +2233,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 module.exports = {
   runHarness,
   readReport,
+  savedState,
   tryRun,
   expect,
   setStateName: (n) => (stateName = n),
