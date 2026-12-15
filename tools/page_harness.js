@@ -1936,6 +1936,24 @@ async function forcedStates() {
       " G.cities = save0; callPool(); out0.push(callPool().length);" +
       " G.k = cp0[0]; G.cities = cp0[1]; out0.join('|')",
   );
+  // A realm with no voyage on record at all, so the voyage list is the empty one it falls back to,
+  // and a roll of the event cards with no record of which diplomatic cards were already drawn.
+  tryRun(
+    g,
+    "var nv0 = [G.k, G.era, G.cities, G.units, G.exp, G.expCd, G.t, G.turn, G.lastEv, G.dipDone];" +
+      ' G.era = "colonial"; G.exp = null; G.units = []; G.expCd = 0; G.k = 3;' +
+      " var K = KINGDOMS[3], names = Object.keys(K.sites || {});" +
+      " G.cities = names.map(function (n) {" +
+      "   return { name: n, hex: typeof K.sites[n] === 'number' ? K.sites[n] : 0 };" +
+      " });" +
+      " var out0 = [String(expeditionState()).slice(0, 20)];" +
+      " out0.push(String(expeditionCard()));" +
+      " G.dipDone = undefined; G.turn = 40; G.lastEv = 0; G.t = 1900;" +
+      " rollEvent(); out0.push('rolled');" +
+      " G.k = nv0[0]; G.era = nv0[1]; G.cities = nv0[2]; G.units = nv0[3];" +
+      " G.exp = nv0[4]; G.expCd = nv0[5]; G.t = nv0[6]; G.turn = nv0[7];" +
+      " G.lastEv = nv0[8]; G.dipDone = nv0[9]; out0.join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
