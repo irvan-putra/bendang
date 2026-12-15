@@ -1981,6 +1981,37 @@ async function forcedStates() {
       " G.era = dn0[0]; G.t = dn0[1]; G.turn = dn0[2]; G.lastEv = dn0[3];" +
       " G.dipDone = dn0[4]; G.gold = dn0[5]; G.happy = dn0[6]; out0.join('|')",
   );
+  // The 1998 letter-of-intent card counts the marks the unknown factor has carried, and says
+  // "mark" for one. Both arms of the count and both of the plural are reached by drawing the card
+  // once with one mark and once with none, so the sentence a player reads is the one measured.
+  expect(
+    g,
+    "(function () {" +
+      " var dn = [G.era, G.t, G.turn, G.lastEv, G.dipDone, G.marks];" +
+      " var modern = DIPLO_CARDS.modern || [];" +
+      " var target = modern.filter(function (d) { return d.id === 'imf1998'; })[0];" +
+      " var force = function () {" +
+      "   G.era = 'modern'; G.turn = 60; G.lastEv = 0; G.t = target.y + 1;" +
+      "   G.dipDone = (MODERN_CARDS || []).map(function (d) { return d.id; })" +
+      "     .concat(modern.map(function (d) { return d.id; }))" +
+      "     .filter(function (id) { return id !== target.id; });" +
+      "   var old = modern.filter(function (d) { return G.t >= d.y + 6; })[0];" +
+      "   if (old) G.dipDone = G.dipDone.filter(function (id) { return id !== old.id; });" +
+      " };" +
+      " var said = [];" +
+      " if (target) {" +
+      "   force(); G.marks = 1; var one = rollEvent();" +
+      "   said.push(one && one.choice ? one.choice.text : '');" +
+      "   force(); delete G.marks; var none = rollEvent();" +
+      "   said.push(none && none.choice ? none.choice.text : '');" +
+      " }" +
+      " G.era = dn[0]; G.t = dn[1]; G.turn = dn[2]; G.lastEv = dn[3]; G.dipDone = dn[4];" +
+      " if (dn[5] === undefined) delete G.marks; else G.marks = dn[5];" +
+      " return [/stands at 1 mark\\.$/.test(said[0])," +
+      "   /stands at 0 marks\\.$/.test(said[1])].join(',');" +
+      "})()",
+    "true,true",
+  );
   // Everything back the way it was.
   tryRun(
     g,
