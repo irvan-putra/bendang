@@ -1780,6 +1780,25 @@ async function forcedStates() {
       " G.mD = hg0[4]; G.greed = hg0[5]; G.mH = hg0[6]; G.marks = hg0[7];" +
       " G.fear = hg0[8]; G.happy = hg0[9]; G.food = hg0[10]; 1",
   );
+  // The expedition card's own offers run both ways: a realm with no production stockpiled, then one
+  // with plenty, and the crews put to work on the harbor. The notes each one returns are what a
+  // player reads, so they are the thing asserted. The era has to be one that has expeditions: the
+  // states before this one leave the page in a modern era, where the card refuses.
+  tryRun(
+    g,
+    "var eo0 = [G.era, G.prod, G.exp, G.expCd, G.units, G.cities, G.happy];" +
+      ' G.era = "colonial"; G.exp = null; G.units = []; G.expCd = 0;' +
+      " var card0 = expeditionCard(), out0 = [!!card0];" +
+      " if (card0) {" +
+      "   var ops = card0.choice.opts;" +
+      "   out0.push(ops.length);" +
+      "   G.prod = 0; out0.push(/It can wait/.test(String(ops[0][1]())));" +
+      "   G.prod = 40; out0.push(String(ops[0][1]()).length > 10);" +
+      "   out0.push(/harbor instead/.test(String(ops[ops.length - 1][1]())));" +
+      " }" +
+      " G.era = eo0[0]; G.prod = eo0[1]; G.exp = eo0[2]; G.expCd = eo0[3];" +
+      " G.units = eo0[4]; G.cities = eo0[5]; G.happy = eo0[6]; out0.join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
