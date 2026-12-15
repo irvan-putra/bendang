@@ -1751,6 +1751,19 @@ async function forcedStates() {
       " endTurn();" +
       " [G.arr === null, !!sh0].join('|')",
   );
+  // The fade clock: a fictional story with empty stores, counted up turn after turn until the long
+  // game ends before its time. No played game in the harness runs that long.
+  tryRun(
+    g,
+    "var fz0 = [G.fic, G.ended, G.happy, G.food, G.floorT];" +
+      " G.fic = true; G.ended = false; G.happy = 0; G.food = 0; G.floorT = 0;" +
+      " for (var fi = 0; fi < FADE_TURNS + 1; fi++) fadeTick();" +
+      " var fzEnded = G.ended;" +
+      " G.ended = false; G.happy = 60; G.food = 6; G.floorT = 3; fadeTick();" +
+      " var fzReset = G.floorT;" +
+      " G.fic = fz0[0]; G.ended = fz0[1]; G.happy = fz0[2]; G.food = fz0[3];" +
+      " G.floorT = fz0[4]; [fzEnded, fzReset].join('|')",
+  );
   // Everything back the way it was.
   tryRun(
     g,
