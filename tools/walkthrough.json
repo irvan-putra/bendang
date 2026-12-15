@@ -984,7 +984,7 @@
     {
       "realm": "Gowa",
       "clock": 0,
-      "clicks": 242,
+      "clicks": 240,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 7,
@@ -1093,6 +1093,12 @@
           "pick": "Sign the alliance (+12 million guilders, pressure +4)"
         },
         {
+          "year": 1799.9,
+          "era": "colonial",
+          "card": "The company's ships press on the coast near Makassar. Without an answer the post will be taken from the realm's hands.",
+          "pick": "Hold the coast (-4 million guilders, -1 strength)"
+        },
+        {
           "year": 1802.54,
           "era": "colonial",
           "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
@@ -1111,16 +1117,34 @@
           "pick": "Open the barns to the coast (-2,400 tonnes of food)"
         },
         {
+          "year": 1831.58,
+          "era": "colonial",
+          "card": "The company's ships press on the coast near Makassar. Without an answer the post will be taken from the realm's hands.",
+          "pick": "Hold the coast (-4 million guilders, -1 strength)"
+        },
+        {
           "year": 1834.22,
           "era": "colonial",
           "card": "A one-sided treaty is pressed on the court.",
           "pick": "Sign it"
         },
         {
+          "year": 1863.26,
+          "era": "colonial",
+          "card": "The company's ships press on the coast near Makassar. Without an answer the post will be taken from the realm's hands.",
+          "pick": "Hold the coast (-4 million guilders, -1 strength)"
+        },
+        {
           "year": 1884.38,
           "era": "colonial",
           "card": "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.",
           "pick": "Build warning drums on the coast (-800 work-years)"
+        },
+        {
+          "year": 1894.94,
+          "era": "colonial",
+          "card": "The company's ships press on the coast near Makassar. Without an answer the post will be taken from the realm's hands.",
+          "pick": "Give the company its post to keep the rest (-1 town, +4 million guilders, pressure -20)"
         },
         {
           "year": 1902.86,
@@ -1192,7 +1216,7 @@
           "year": 1952.37,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage keeping stocks for the army"
         },
         {
           "year": 1953.37,
@@ -1222,7 +1246,7 @@
           "year": 1957.37,
           "era": "modern",
           "card": "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
-          "pick": "Encourage the conference (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 8 trillion)"
+          "pick": "Encourage the conference (-Rp 8 trillion)"
         },
         {
           "year": 1958.37,
@@ -1285,12 +1309,6 @@
           "pick": "Not now: the Campus at Gowa waits 12 turns"
         },
         {
-          "year": 1965.75,
-          "era": "modern",
-          "card": "The Campus at Makassar could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Makassar.",
-          "pick": "Not now: the Campus at Makassar waits 12 turns"
-        },
-        {
           "year": 1965.93,
           "era": "modern",
           "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
@@ -1301,12 +1319,6 @@
           "era": "modern",
           "card": "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again.",
           "pick": "Set the priorities"
-        },
-        {
-          "year": 1966.66,
-          "era": "modern",
-          "card": "The Campus at Makassar could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Makassar.",
-          "pick": "Not now: the Campus at Makassar waits 12 turns"
         },
         {
           "year": 1967.12,
@@ -1357,12 +1369,6 @@
           "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
         },
         {
-          "year": 1982.12,
-          "era": "modern",
-          "card": "The Campus at Makassar could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Makassar.",
-          "pick": "Not now: the Campus at Makassar waits 12 turns"
-        },
-        {
           "year": 1984.12,
           "era": "modern",
           "card": "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
@@ -1387,12 +1393,6 @@
           "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
-          "year": 1994.12,
-          "era": "modern",
-          "card": "The Campus at Makassar could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Makassar.",
-          "pick": "Not now: the Campus at Makassar waits 12 turns"
-        },
-        {
           "year": 1996.12,
           "era": "modern",
           "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
@@ -1411,12 +1411,6 @@
           "pick": "Not now: the Campus at Gowa waits 12 turns"
         },
         {
-          "year": 1998.38,
-          "era": "modern",
-          "card": "The Campus at Makassar could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Makassar.",
-          "pick": "Not now: the Campus at Makassar waits 12 turns"
-        },
-        {
           "year": 1998.39,
           "era": "modern",
           "card": "21 May 1998: President Suharto resigns after weeks of student protests and an economic crisis. The Reformasi era begins, and the state sets its priorities again.",
@@ -1427,12 +1421,6 @@
           "era": "modern",
           "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
           "pick": "Not now: the Campus at Gowa waits 12 turns"
-        },
-        {
-          "year": 1998.66,
-          "era": "modern",
-          "card": "The Campus at Makassar could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Makassar.",
-          "pick": "Not now: the Campus at Makassar waits 12 turns"
         },
         {
           "year": 2000.79,
@@ -1469,12 +1457,6 @@
           "era": "modern",
           "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
           "pick": "Not now: the Campus at Gowa waits 12 turns"
-        },
-        {
-          "year": 2013.79,
-          "era": "modern",
-          "card": "The Campus at Makassar could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Makassar.",
-          "pick": "Not now: the Campus at Makassar waits 12 turns"
         },
         {
           "year": 2014.79,
@@ -1516,13 +1498,13 @@
       "snap": {
         "era": "modern",
         "t": 2024.8,
-        "cities": 2,
-        "gold": 8,
-        "food": 73,
-        "prod": 954,
-        "tech": 89,
-        "str": 38,
-        "happy": 92
+        "cities": 1,
+        "gold": 10,
+        "food": 44,
+        "prod": 708,
+        "tech": 65,
+        "str": 23,
+        "happy": 63
       }
     }
   ],
@@ -1541,13 +1523,13 @@
     "Gowa": {
       "era": "modern",
       "t": 2024.8,
-      "cities": 2,
-      "gold": 8,
-      "food": 73,
-      "prod": 954,
-      "tech": 89,
-      "str": 38,
-      "happy": 92
+      "cities": 1,
+      "gold": 10,
+      "food": 44,
+      "prod": 708,
+      "tech": 65,
+      "str": 23,
+      "happy": 63
     }
   }
 }

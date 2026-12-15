@@ -1450,7 +1450,6 @@ function skipAhead() {
   G.bOpen = false;
   const grew = new Map();
   let notes = [];
-  G.shifts = [];
   let n = 0;
   while (n < 200) {
     G.exNote = "";
@@ -1527,25 +1526,6 @@ function skipAhead() {
   }
   if (notes.length > 6) notes = notes.slice(notes.length - 6);
   for (const t of notes) lines.push(t);
-  const net = {};
-  for (const s of G.shifts || []) {
-    net[s.up] = (net[s.up] || 0) + 10;
-    net[s.down] = (net[s.down] || 0) - 10;
-  }
-  const nz = Object.entries(net).filter(([k, v]) => v);
-  if (nz.length)
-    lines.push(
-      "The court's needs shifted the budget over these years: net " +
-        nz
-          .map(([k, v]) => BUDGET_NAMES[k] + " " + (v > 0 ? "+" + v : v) + "%")
-          .join(", ") +
-        ".",
-    );
-  else if ((G.shifts || []).length)
-    lines.push(
-      "The court's needs shifted the budget back and forth, with " +
-        "no net change.",
-    );
   G.note = lines.join(" ") || "Time passes quietly.";
   UI.afterSkip();
 }

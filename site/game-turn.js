@@ -228,10 +228,6 @@ function endTurn() {
   }
   fertilityStep();
   G.turn++;
-  {
-    const bs = budgetShift();
-    if (bs) (G.shifts = G.shifts || []).push(bs);
-  }
   const H = G.hid;
   H.grievance = Math.min(
     100,
