@@ -533,8 +533,10 @@ function whenText(y) {
   const d = y * 365.25;
   if (d < 60) return "in about " + Math.max(1, Math.round(d)) + " days";
   if (d < 700) return "in about " + Math.round(d / 30.44) + " months";
+  // Every wait that reaches this line is at least 700 days, so r is never 1 and the count is
+  // always plural: the singular arm could not be reached by any input (checked, 15 Dec 2026).
   const r = Math.round(y * 2) / 2;
-  return "in about " + r + (r === 1 ? " year" : " years");
+  return "in about " + r + " years";
 }
 function popK() {
   const t = G.t;
