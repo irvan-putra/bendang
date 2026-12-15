@@ -944,6 +944,29 @@ t("the arms a world view and a rival list reach only in odd states", () => {
     "a rival's high years did not pay the high factor",
   );
 });
+// A unit whose target does not resolve to a place is left unplanned. Without the guard the search
+// runs the whole grid without settling, which froze a test runner for two minutes and would freeze
+// a game the same way: a hang is worse than a wrong answer.
+t(
+  "a unit with no target is left unplanned rather than searched for forever",
+  () => {
+    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Gowa'))");
+    run(
+      "G.units = [{ kind: 'army', hex: KINGDOMS[G.k].hex, t0: G.t, total: 30, path: null }]",
+    );
+    const t0 = Date.now();
+    run("planUnit(G.units[0])");
+    assert.ok(
+      Date.now() - t0 < 2000,
+      "planning a unit with no target took too long",
+    );
+    assert.strictEqual(
+      run("G.units[0].path"),
+      null,
+      "a unit with no target was given a path",
+    );
+  },
+);
 // An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
 // value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
 // switches a rule off. So the shape is checked before any of the file reaches G.
