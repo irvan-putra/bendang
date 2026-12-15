@@ -35,7 +35,12 @@ function lossTown() {
 function lossHolds(cause, fed) {
   if (cause === "hunger") return !fed && G.happy < 30;
   if (cause === "unrest") return G.unrest >= 70;
-  return G.era === "colonial" && G.pressure >= 85 && G.hid.grievance > 30;
+  // A settlement loss is the colonial order taking a town, so its own rule asks for the colonial
+  // order and for the outside pressure that drives it, and for a town that is not the realm's
+  // first: a realm with one town has only its capital to lose, and that one is never taken. The
+  // resistance numbers this used to borrow (a grievance over 30, which climbs slowly) measured
+  // what the realm's own people thought, not what was being done to it.
+  return G.era === "colonial" && G.pressure >= 85 && G.cities.length > 1;
 }
 function lossTake(cause, c) {
   const i = G.cities.indexOf(c);
