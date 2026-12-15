@@ -10,7 +10,7 @@ function waitingDue() {
     G.t >= 1942 &&
     G.t < e.y &&
     G.pressure >= 70 &&
-    G.t - (G.outT == null ? -99 : G.outT) >= 5
+    G.t - G.outT >= 5
   );
 }
 function waitingCard() {
