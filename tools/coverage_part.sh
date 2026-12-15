@@ -37,13 +37,16 @@ case "$part" in
     # Again with the time limit at its smallest, so the harness's own time stop runs.
     node site/notes/rules-graph/graph.js 3 1 1 1
     for tool in check_script_order check_types lint_globals card_audit budget_check \
-      world_move_check world_tiles_check world_rules_check build_drift_check; do
+      world_move_check world_tiles_check world_rules_check build_drift_check \
+      check_page_refs; do
       node "tools/$tool.js"
     done
     # The lint rule beside those tools: its own tests are what exercise it.
     # The checkers get the same treatment: a fixture that breaks what they check, so the
     # failure path is measured and not only the happy one.
     node tools/checker_tests.js
+    node tools/check_page_refs_tests.js
+    node tools/crawl_live_tests.js
     node tools/eslint_rules/no_inventing_fallback.test.js
     node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
     # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
