@@ -1993,6 +1993,32 @@ async function playthroughRun() {
   return 0;
 }
 
+/**
+ * A report the page downloaded, or null with a sentence in `errors` saying why it is not one.
+ * `pick` finds the file by name, `want` says what shape the report should have, `missing` is the
+ * sentence for a file that never arrived and `wrong` takes the file's name and says it is not the
+ * report. Reading it here rather than at each call site means a download that is not JSON, one
+ * that is the wrong shape and one that never came are all reported the same way.
+ */
+const readReport = async (main, pick, want, missing, wrong, errors) => {
+  const file = main.downloads.find(pick);
+  if (!file) {
+    errors.push(missing);
+    return null;
+  }
+  let obj = null;
+  try {
+    obj = JSON.parse(await main.blobs.get(file.href).text());
+  } catch (_) {
+    /* a parse that fails leaves obj null, and the check below reports that */
+  }
+  if (!obj || !want(obj)) {
+    errors.push(wrong(file.name));
+    return null;
+  }
+  return obj;
+};
+
 const runHarness = async () => {
   if (process.env.PLAYTHROUGH) {
     process.exit(await playthroughRun());
@@ -2014,20 +2040,14 @@ const runHarness = async () => {
     // What the player would actually receive from the diagnostics button: a JSON file with the
     // report in it, not an empty blob and not some other download.
     // The diagnostics file is deliberately stamped rather than named: d<stamp>.json.
-    const diag = main.downloads.find((d) => /^d[\w-]*\.json$/.test(d.name));
-    if (!diag) errors.push("download: the diagnostics button produced no file");
-    else {
-      let obj = null;
-      try {
-        obj = JSON.parse(await main.blobs.get(diag.href).text());
-      } catch (_) {
-        /* a parse that fails leaves obj null, and the check below reports that */
-      }
-      if (!obj || typeof obj !== "object" || Object.keys(obj).length < 3)
-        errors.push(
-          "download: " + diag.name + " is not the diagnostics report",
-        );
-    }
+    await readReport(
+      main,
+      (d) => /^d[\w-]*\.json$/.test(d.name),
+      (o) => typeof o === "object" && Object.keys(o).length >= 3,
+      "download: the diagnostics button produced no file",
+      (name) => "download: " + name + " is not the diagnostics report",
+      errors,
+    );
     const saved = main.win.localStorage.getItem("bendang-slot-1") || "";
     let good = "";
     try {
@@ -2044,23 +2064,14 @@ const runHarness = async () => {
     // the page's work rather than in the middle of a played game.
     main.doc.getElementById("selftestbtn").click();
     await settle(main, 60);
-    const self = main.downloads.find((d) => d.name === "bendang-selftest.json");
-    if (!self) errors.push("download: the self test button produced no file");
-    else {
-      let obj = null;
-      try {
-        obj = JSON.parse(await main.blobs.get(self.href).text());
-      } catch (_) {
-        /* a parse that fails leaves obj null, and the check below reports that */
-      }
-      if (
-        !obj ||
-        obj.ok !== true ||
-        !Array.isArray(obj.dynamic) ||
-        !obj.dynamic.length
-      )
-        errors.push("download: " + self.name + " is not the self test report");
-    }
+    await readReport(
+      main,
+      (d) => d.name === "bendang-selftest.json",
+      (o) => o.ok === true && Array.isArray(o.dynamic) && o.dynamic.length > 0,
+      "download: the self test button produced no file",
+      (name) => "download: " + name + " is not the self test report",
+      errors,
+    );
     // The sound button is a toggle, so its pressed state is the state, not a label to read.
     const zf = main.doc.getElementById("zfeel");
     const pressed = () => zf.getAttribute("aria-pressed");
@@ -2212,6 +2223,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
   runHarness,
+  readReport,
   tryRun,
   expect,
   setStateName: (n) => (stateName = n),
