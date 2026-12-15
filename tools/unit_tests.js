@@ -3367,6 +3367,45 @@ t("the struggle can be let wait, and the wait is recorded", () => {
   assert.strictEqual(got[3], 28, "the wait did not raise unrest by eight");
 });
 t(
+  "districts tick and describe themselves, with or without a wonder list",
+  () => {
+    run("startGame(0)");
+    assert.strictEqual(
+      run(
+        "(() => { G.era = 'early'; G.fic = false; return districtLines(); })()",
+      ),
+      "",
+      "an early realm described districts it cannot have",
+    );
+    assert.strictEqual(
+      run(
+        "(() => { G.era = 'modern'; G.wonders = undefined;" +
+          " G.cities = [{ hex: G.cities[0].hex, name: 'Only', pop: 3 }];" +
+          " return districtLines(); })()",
+      ),
+      "",
+      "a realm with no districts described some",
+    );
+    const tick = run(
+      "(() => { G.era = 'modern'; G.turn = 50; G.tech = 10; G.happy = 10;" +
+        " G.cities = [{ hex: G.cities[0].hex, name: 'Only', pop: 3, cam: true, camT: 0 }];" +
+        " G.wonders = [{ n: 'a mosque', at: 'Only', k: 'happy' }," +
+        " { n: 'a library', at: 'Only', k: 'tech' }];" +
+        " districtTurn(); return [G.tech, G.happy]; })()",
+    );
+    assert.strictEqual(
+      tick[0],
+      13,
+      "a campus and a tech wonder gave " + tick[0] + " tech",
+    );
+    assert.strictEqual(
+      tick[1],
+      12,
+      "a happy wonder gave " + tick[1] + " standing",
+    );
+  },
+);
+t(
   "a place resolves to a square whether it is a hex or a pair of coordinates",
   () => {
     run("startGame(KINGDOMS.findIndex((k) => k.name === 'Srivijaya'))");
