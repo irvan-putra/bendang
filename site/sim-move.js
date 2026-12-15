@@ -110,6 +110,10 @@ function waterClear(ax, ay, bx, by) {
 function planUnit(u) {
   hexGrid();
   const th = KINGDOMS[G.k].sites[u.target];
+  // A unit whose target does not resolve to a place is left unplanned. The search below would run
+  // the whole grid without ever settling, and a hang is worse than a wrong answer: a unit that
+  // stands still can be seen and fixed, a frozen game cannot.
+  if (th == null) return;
   const lv = pick(landMix(G.t)),
     sv = pick(seaMix(G.t));
   const N = HEXES.length,
