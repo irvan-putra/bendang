@@ -1148,6 +1148,52 @@ function pagesLine(total, bad, drew, strayCount) {
           ],
     );
   }
+  // The realms page's three complaints for a record that has a year of each kind but whose
+  // caption and merge list say the wrong thing. The real page says the right thing, so none of
+  // these three sentences runs; a fixture whose record has all three kinds and whose words are
+  // wrong does, and each complaint is checked for by its own words.
+  {
+    const dir = fs.mkdtempSync(
+      path.join(require("os").tmpdir(), "smoke-realms-"),
+    );
+    const file = path.join(dir, "realms.html");
+    fs.writeFileSync(
+      file,
+      '<canvas id="c"></canvas><input id="yr" type="range">' +
+        '<p id="cap"></p><p id="mg"></p>' +
+        "<script>" +
+        "function realmStatesAt(y) {" +
+        "  if (y < 1000) return [{ own: false }, { own: false }];" +
+        "  if (y < 1100) return [{ own: true }, { own: false }];" +
+        "  return [{ own: true }, { own: true }];" +
+        "}" +
+        "function realmMergesBy(y) { return y >= 1200 ? [{ y: 1200 }] : []; }" +
+        'document.getElementById("yr").addEventListener("input", function () {' +
+        '  document.getElementById("cap").textContent = "wrong words";' +
+        '  document.getElementById("mg").textContent = "wrong words";' +
+        "});" +
+        'document.getElementById("c").getContext("2d").fillRect(0, 0, 1, 1);' +
+        "</script>",
+    );
+    const errs = [];
+    await manual("realms.html", file, { n: 0 }, errs, { realms: true });
+    fs.rmSync(dir, { recursive: true, force: true });
+    const said = errs.join(" ");
+    const wanted = [
+      /a year with no realm did not say so/,
+      /one realm standing was not said in the singular/,
+      /a merge was not listed/,
+    ];
+    reportFail(
+      "realms",
+      wanted.every((re) => re.test(said))
+        ? []
+        : [
+            "a year of a kind whose words were wrong was not reported: " +
+              JSON.stringify(errs),
+          ],
+    );
+  }
   if (QUIET) {
     console.log(
       qerr.length === 4
