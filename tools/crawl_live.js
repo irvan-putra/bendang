@@ -28,20 +28,19 @@ const POOL = 8;
 const TRIES = 2;
 
 /** One URL, with the cache-buster, retried once: a cold edge is not a broken page. */
-async function statusOf(url) {
+async function statusOf(url, tries = TRIES) {
   const target = url + (url.includes("?") ? "&" : "?") + "v=" + stamp;
-  for (let i = 1; i <= TRIES; i++) {
-    try {
-      const r = await fetch(target, {
-        redirect: "follow",
-        headers: { "user-agent": "bendang-crawl/1.0" },
-      });
-      if (r.status < 500 || i === TRIES) return r.status;
-    } catch (e) {
-      if (i === TRIES) return e.message;
-    }
+  try {
+    const r = await fetch(target, {
+      redirect: "follow",
+      headers: { "user-agent": "bendang-crawl/1.0" },
+    });
+    if (r.status < 500 || tries <= 1) return r.status;
+  } catch (e) {
+    if (tries <= 1) return e.message;
   }
-  return "no answer";
+  // One more try: a cold edge is not a broken page, and the last try answers either way.
+  return statusOf(url, tries - 1);
 }
 
 /** The bytes the live site serves for a file, with the same cache-buster. */
@@ -189,4 +188,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { crawl, statusOf, statuses };
+module.exports = { crawl, statusOf, statuses, bodyOf };

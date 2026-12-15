@@ -4,10 +4,11 @@
 // page or a reference that does not. Run: node tools/crawl_live_tests.js
 // Exit code 1 if any test fails.
 const assert = require("assert"),
+  { spawnSync } = require("child_process"),
   fs = require("fs"),
   os = require("os"),
   path = require("path");
-const { crawl, statusOf } = require("./crawl_live.js");
+const { crawl, statusOf, bodyOf } = require("./crawl_live.js");
 
 const made = [];
 let pass = 0,
@@ -183,6 +184,126 @@ const BASE = "https://example.test/bendang/";
     };
     assert.strictEqual(await statusOf(BASE + "index.html"), "no route");
   });
+
+  await t("a reference that is not on the site is left alone", async () => {
+    const dir = tree({
+      "index.html": '<a href="https://elsewhere.test/x">out</a>',
+    });
+    server({ "index.html": 200 }, dir);
+    const { code, said } = await quiet(() =>
+      crawl({ base: BASE, site: dir, reportOnly: false }),
+    );
+    assert.strictEqual(code, 0, said.join(" | "));
+  });
+
+  await t(
+    "a reference the tree does not hold is skipped, not invented",
+    async () => {
+      const dir = tree({
+        "index.html": '<script src="not-in-tree.js"></script>',
+      });
+      server({ "index.html": 200, "not-in-tree.js": 200 }, dir);
+      const { code, said } = await quiet(() =>
+        crawl({ base: BASE, site: dir, reportOnly: false }),
+      );
+      assert.strictEqual(code, 0, said.join(" | "));
+    },
+  );
+
+  await t("a body that does not answer is a failure with no size", async () => {
+    const dir = tree({ "index.html": "<p>hi</p>" });
+    let n = 0;
+    global.fetch = async () => ({ status: ++n <= 1 ? 200 : 500 });
+    const { code, said } = await quiet(() =>
+      crawl({ base: BASE, site: dir, reportOnly: false }),
+    );
+    assert.strictEqual(code, 1, said.join(" | "));
+    assert(
+      said.join(" ").includes("the bytes served index.html answered no body"),
+      said.join(" | "),
+    );
+  });
+
+  await t("a page with no body is a failure, not a pass", async () => {
+    const dir = tree({ "index.html": "<p>hi</p>" });
+    server({ "index.html": 200 }, dir, {});
+    global.fetch = async (url) =>
+      String(url).includes("index.html")
+        ? { status: 200, text: async () => "" }
+        : { status: 404 };
+    // The first status pass sees 200, the body pass gets an empty page: the tree holds more.
+    const { code, said } = await quiet(() =>
+      crawl({ base: BASE, site: dir, reportOnly: false }),
+    );
+    assert.strictEqual(code, 1, said.join(" | "));
+    assert(
+      said.join(" ").includes("the bytes served index.html answered 0 bytes"),
+      said.join(" | "),
+    );
+  });
+
+  await t(
+    "a URL that already carries a query keeps it and adds another",
+    async () => {
+      const asked = [];
+      global.fetch = async (url) => {
+        asked.push(String(url));
+        return { status: 200, text: async () => "" };
+      };
+      await statusOf(BASE + "index.html?x=1");
+      assert(
+        /index\.html\?x=1&v=\d+$/.test(asked[0]),
+        "the cache-buster did not follow the query: " + asked[0],
+      );
+    },
+  );
+
+  await t("a crawl with no base or site given uses the defaults", async () => {
+    const dir = tree({ "index.html": "<p>hi</p>" });
+    server({ "index.html": 200 }, dir);
+    const noBase = await quiet(() => crawl({ site: dir, reportOnly: false }));
+    assert.strictEqual(noBase.code, 0, noBase.said.join(" | "));
+    // And with the site left out it reads this repository's own pages.
+    const noSite = await quiet(() => crawl({ reportOnly: true }));
+    assert.strictEqual(noSite.code, 0, noSite.said.join(" | "));
+  });
+
+  await t(
+    "a URL that already carries a query gets a second separator",
+    async () => {
+      const asked = [];
+      global.fetch = async (url) => {
+        asked.push(String(url));
+        return { status: 200, text: async () => "body" };
+      };
+      const got = await bodyOf(BASE + "index.html?x=1");
+      assert.strictEqual(String(got), "body", "the body was not read");
+      assert(
+        /index\.html\?x=1&v=\d+$/.test(asked[0]),
+        "the cache-buster did not follow the query: " + asked[0],
+      );
+      global.fetch = async () => ({ status: 500, text: async () => "" });
+      assert.strictEqual(await bodyOf(BASE + "index.html"), null);
+    },
+  );
+
+  await t(
+    "the command line reports and still exits 0 with --report-only",
+    async () => {
+      const out = spawnSync(
+        process.execPath,
+        [
+          path.join(__dirname, "crawl_live.js"),
+          "--base",
+          "http://127.0.0.1:9/bendang/",
+          "--report-only",
+        ],
+        { encoding: "utf8", timeout: 60000 },
+      );
+      assert.strictEqual(out.status, 0, out.stdout + out.stderr);
+      assert(/report-only/.test(out.stdout), out.stdout.slice(0, 200));
+    },
+  );
 
   for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   console.log(pass + " passed, " + fail + " failed");
