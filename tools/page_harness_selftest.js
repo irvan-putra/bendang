@@ -891,6 +891,24 @@ if (!PROVE) {
       what: "the report itself comes back",
     },
   );
+  // A save slot the harness reads before it reloads: a real save gives its state back, and a slot
+  // holding anything else is "nothing to load" rather than a stop.
+  ok(
+    "a real save gives its state back",
+    H.savedState('{"state":{"year":1601}}') === '{"year":1601}',
+  );
+  ok(
+    "a save that was never written is nothing to load",
+    H.savedState("") === "",
+  );
+  ok(
+    "a truncated save is nothing to load",
+    H.savedState('{"state":{"year"') === "",
+  );
+  ok(
+    "a save with no state in it is nothing to load",
+    H.savedState('{"other":1}') === undefined,
+  );
 
   if (failed.length) {
     console.log(
