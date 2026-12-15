@@ -94,6 +94,10 @@ run = "sh tools/run.sh npm run --silent locked"
 description = "lychee offline: local paths and fragments in every tracked page"
 run = "sh tools/run.sh npm run --silent links:local"
 
+[tasks."check:page_refs"]
+description = "Every reference in every page resolves: its scripts, stylesheets, images and links"
+run = "sh tools/run.sh npm run --silent page_refs"
+
 [tasks."check:secrets"]
 description = "gitleaks over every commit on every branch"
 run = "sh tools/run.sh npm run --silent secrets"
