@@ -723,6 +723,22 @@ function pageVerdict(page, outcome, mode) {
     if (win.document.body.clientHeight !== 0)
       ferr.push("a zero-size map still measured a height");
     win.__zeroSize = false;
+    // A narrow window given as a flag rather than a width: the fallback is the width it uses.
+    {
+      const narrowWin = new JSDOM("<canvas id='c'></canvas>", {
+        url: "https://vanipy.com/bendang/",
+        runScripts: "outside-only",
+        pretendToBeVisual: true,
+      }).window;
+      stubs(narrowWin, "index.html", { n: 0 }, [], { narrow: "no width" });
+      if (narrowWin.innerWidth !== 120)
+        ferr.push(
+          "a narrow window given no width was " +
+            narrowWin.innerWidth +
+            " wide",
+        );
+      narrowWin.close();
+    }
     if (win.document.body.clientWidth !== 800)
       ferr.push("a normal map did not measure 800 wide");
     if (win.document.body.clientHeight !== 600)
