@@ -648,6 +648,30 @@ function pageVerdict(page, outcome, mode) {
         ? "self test: the reporter counted one failure and ignored an empty list"
         : "self test: the reporter did not count one failure",
     );
+    // The page reporters, handed a page whose script is not there and one whose script throws:
+    // both sentences are what a broken page gets, and until this ran nothing produced them.
+    const broken = [];
+    {
+      const dir = fs.mkdtempSync(
+        path.join(require("os").tmpdir(), "bendang-smoke-"),
+      );
+      const file = path.join(dir, "broken.html");
+      fs.writeFileSync(
+        file,
+        '<script src="no-such-script.js"></script>' +
+          '<script>throw new Error("boom")</script>',
+      );
+      await manual("broken.html", file, { n: 0 }, broken, {});
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    const saidBroken =
+      broken.includes("missing script no-such-script.js") &&
+      broken.includes("inline script: boom");
+    console.log(
+      saidBroken
+        ? "self test: a missing script and a script that throws are both reported"
+        : "self test: a broken page was not reported: " + broken.join(" | "),
+    );
     // The rejection listener's own sentence, driven with the two shapes a reason takes: an Error,
     // and a value that is not one.
     const rejected = [
@@ -663,7 +687,7 @@ function pageVerdict(page, outcome, mode) {
         : "self test: a rejected promise was not reported: " +
             JSON.stringify(rejected),
     );
-    process.exit(counted && saidRejection ? 0 : 1);
+    process.exit(counted && saidBroken && saidRejection ? 0 : 1);
   }
   // The fakes are code too, and the pages that used to reach the unusual branches are gone: no
   // page under site/ calls getImageData, createImageData, isPointInPath or fetch any more, and
