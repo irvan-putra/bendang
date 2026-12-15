@@ -2012,6 +2012,20 @@ async function forcedStates() {
       "})()",
     "true,true",
   );
+  // The next wonder, planned with no wonder list at all and with a realm allowed to raise nothing:
+  // an empty list and a refusal are both states a played game does not reach, and the plan has to
+  // come back empty for the refusal rather than offering something it was told it could not have.
+  expect(
+    g,
+    "(function () {" +
+      " var w = G.wonders; delete G.wonders;" +
+      " var blocked = wonderPlan(function () { return false; });" +
+      " var allowed = wonderPlan(function () { return true; });" +
+      " G.wonders = w;" +
+      " return [blocked === null, !!(allowed && allowed.id)].join(',');" +
+      "})()",
+    "true,true",
+  );
   // Everything back the way it was.
   tryRun(
     g,
