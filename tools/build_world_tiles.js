@@ -172,9 +172,14 @@ const js =
   JSON.stringify(out) +
   ";\n";
 // BENDANG_BUILD_OUT lets a check write the output somewhere else, so it can compare what the
-// generator makes today with the file that is committed.
-const dest =
-  process.env.BENDANG_BUILD_OUT ||
-  path.join(__dirname, "..", "site", "data-world-tiles.js");
-fs.writeFileSync(dest, js);
-console.log("wrote " + dest + ", " + js.length + " bytes");
+// generator makes today with the file that is committed. The destination is a function so both of
+// its arms can be reached: tools/build_tools_tests.js calls it with one and without.
+function outPath(out) {
+  return out || path.join(__dirname, "..", "site", "data-world-tiles.js");
+}
+module.exports = { outPath };
+if (require.main === module) {
+  const dest = outPath(process.env.BENDANG_BUILD_OUT);
+  fs.writeFileSync(dest, js);
+  console.log("wrote " + dest + ", " + js.length + " bytes");
+}
