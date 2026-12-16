@@ -2233,12 +2233,23 @@ async function forcedStates() {
         " G.units = [{ x: 100, y: 50, veh: 'horse', target: 'X' }];" +
         " bendangView.draw(); out.push('noshape');" +
         " delete window.VEH_P; bendangView.draw(); out.push('notable');" +
+        // A unit standing on the board itself, which is where the paw loop and the vehicle
+        // drawing are reached: in fog it is skipped, out of it a ship and a horse are both drawn,
+        // an unknown vehicle falls back to the horse, and a unit with no destination has no label.
+        " window.VEH_P = b0[2]; G.fog = '0'.repeat(HEXES.length);" +
+        " G.units = [{ hex: G.cities[0].hex, veh: 'horse', target: 'X', t0: G.t - 10 }];" +
+        " bendangView.draw(); out.push('fogged');" +
+        " G.fog = '2'.repeat(HEXES.length);" +
+        " G.units = [{ hex: G.cities[0].hex, veh: 'ship', target: 'X', t0: G.t - 10 }," +
+        "   { hex: G.cities[0].hex, veh: 'horse', target: 'Y', t0: G.t - 10 }," +
+        "   { hex: G.cities[0].hex, veh: 'bogus', t0: G.t - 10 }];" +
+        " bendangView.draw(); out.push('paw');" +
         " G.units = b0[0]; G.fog = b0[1]; window.VEH_P = b0[2]; G.note = b0[3];" +
         " G.on = b0[4]; G.ended = b0[5]; drawGame();" +
         " return out.join(',') + '|' + String(G.note || '');" +
         "})()",
       (v) =>
-        /^none,true,placed,nopos,horse,noshape,notable\|/.test(v) &&
+        /^none,true,placed,nopos,horse,noshape,notable,fogged,paw\|/.test(v) &&
         !/could not draw its towns/.test(v),
     );
     // The town's own marks: an expedition just started, an arrival with a point and one with only
