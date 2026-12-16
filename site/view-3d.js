@@ -5,8 +5,6 @@
 // and the fog of war are drawn; map clicks do nothing (buttons stay the only controls).
 (function () {
   const mapEl = document.getElementById("map");
-  if (!mapEl || typeof HEXES === "undefined" || typeof ELEV === "undefined")
-    return;
   const R = HEXR,
     N = HEXES.length;
   const ZK = 1.6; // height per 1000 m, in hex radii units of the board
@@ -379,8 +377,7 @@
     };
     tick();
   }
-  const toLL = (x, y) =>
-    x === undefined ? null : [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
+  const toLL = (x, y) => [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
   function globeEnter() {
     // flat centre -> globe centre
     if (S.gfresh) {

@@ -2328,6 +2328,22 @@ async function forcedStates() {
       "G.on = true; G.ended = false; G.fic = window.__v3on[2]; delete window.__v3on",
     );
   }
+  // True tilt on the ball has a switch of its own (window.BENDANG_TILTBALL = false turns it
+  // off), so the globe is drawn both ways: once with the switch off, once with it back on. The
+  // morph is kept out of it by setting its weight to match the view, so the two drawings happen
+  // where they are asked for and nothing is left running.
+  g.run(
+    "window.__tbf = G.fic; G.on = true; G.ended = false; G.fic = true;" +
+      " bendangView.set('3d'); window.__tb = bendangView.state;" +
+      " window.__tb0 = [__tb.zoom, __tb.mph];" +
+      " __tb.zoom = (__tb.span / 5100) * 0.4; __tb.mph = 0;" +
+      " window.BENDANG_TILTBALL = false; bendangView.draw();" +
+      " delete window.BENDANG_TILTBALL; bendangView.draw();" +
+      " __tb.zoom = __tb0[0]; __tb.mph = __tb0[1]; bendangView.draw();" +
+      " G.fic = window.__tbf; delete window.__tb, window.__tb0, window.__tbf;",
+  );
+  // Entering the canvas starts the focus beat, which holds input off until it ends.
+  await settle(g, 3200);
   // The dive from the globe back to the flat map, run to its end: while the morph runs it holds
   // the input off and the flat view back, and only its last step lands the board and starts the
   // focus beat. Nothing else in the harness lets the animation finish, so this is the state that
