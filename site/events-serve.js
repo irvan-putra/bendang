@@ -549,6 +549,16 @@ function realmEndCard() {
     },
   };
 }
+// What refusing an offer costs when the card names no cost of its own: two money kept and one
+// happy lost. A card that names its own numbers, zero included, gets those instead.
+function noFxOf(dip) {
+  return (
+    dip.noFx || {
+      gold: dip.noGold === undefined ? 2 : dip.noGold,
+      happy: dip.noHappy === undefined ? -2 : dip.noHappy,
+    }
+  );
+}
 function rollEvent() {
   // The struggle is asked first in a real-history game: it is an outside event on the realm's own
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
@@ -756,10 +766,7 @@ function rollEvent() {
             ? [
                 dip.no,
                 () => {
-                  const fx = dip.noFx || {
-                    gold: dip.noGold === undefined ? 2 : dip.noGold,
-                    happy: dip.noHappy === undefined ? -2 : dip.noHappy,
-                  };
+                  const fx = noFxOf(dip);
                   applyFx(fx);
                   if (dip.seedAny) seedApply(dip.seedAny);
                   return dip.noResult;
