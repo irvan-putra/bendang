@@ -1780,6 +1780,15 @@ async function forcedStates() {
       " G.mD = hg0[4]; G.greed = hg0[5]; G.mH = hg0[6]; G.marks = hg0[7];" +
       " G.fear = hg0[8]; G.happy = hg0[9]; G.food = hg0[10]; 1",
   );
+  // What refusing an offer costs: a card that names no cost, one that names both as nothing, and
+  // one that brings its own.
+  expect(
+    g,
+    "['none','zero','own'].map(function (k) {" +
+      " var d = k === 'none' ? {} : k === 'zero' ? { noGold: 0, noHappy: 0 } : { noFx: { gold: 1, happy: 3 } };" +
+      " var fx = noFxOf(d); return [fx.gold, fx.happy].join(','); }).join('|')",
+    "2,-2|0,0|1,3",
+  );
   // The cue asked for with no layer to draw on: the page hands the map's layer in, so a test can
   // hand it nothing and the draw is skipped before anything is added to the map.
   expect(
