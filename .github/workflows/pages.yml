@@ -8,8 +8,15 @@ name: Deploy site to GitHub Pages
 # A workflow_run checks out the commit its Code checks run was for, and two commits can land close
 # enough together that the older one's run finishes last. On 14 December 2026 that published the
 # tree from before the prototype-page deletion over the tree after it, and every deleted page came
-# back for a while. So the job stops, with a notice naming both commits, when main has moved on,
-# and the run for the newer commit is the one that deploys.
+# back for a while. So the check stops when main has moved on, and the run for the newer commit is
+# the one that deploys.
+#
+# What a stopped run looks like from outside, decided by Irvan on 16 December 2026 (both answers,
+# not one): it fails, so it cannot be mistaken for a deploy that went through, and it makes no
+# deployment record, so no record names a commit that was never published. The failing step's
+# message says it is a stop and not a break, because during a burst of merges a red mark here is
+# expected. The environment lives on the publishing job alone: a job with an environment is what
+# makes GitHub write a deployment record, and that job only runs when the tip matched.
 on:
   workflow_run:
     workflows: ["Code checks"]
@@ -26,19 +33,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  check:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deploy-first.outputs.page_url }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
       pages: write
       id-token: write
+    outputs:
+      deploy: ${{ steps.tip.outputs.deploy }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
@@ -47,6 +53,7 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       # The deploy publishes the tip of main, or it publishes nothing. See the rule at the top of
       # this file: an older run that finishes last must not put an older tree back on the site.
+      # A run that stops here fails, and its message says which two commits it compared.
       - name: Only the tip of main is deployed
         id: tip
         run: |
@@ -54,13 +61,7 @@ jobs:
           git fetch --no-tags --depth=1 origin main
           tip=$(git rev-parse origin/main)
           head=$(git rev-parse HEAD)
-          if [ "$head" = "$tip" ]; then
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-            echo "This run is the tip of main ($tip), so it deploys."
-          else
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::main is at $tip and this run was for $head, so this deploy stops without publishing anything. The run for $tip deploys it."
-          fi
+          node tools/deploy_tip_check.js "$head" "$tip"
       # The golden-path walk is part of the unit tests and gates this deploy: a documented
       # choice that is disabled or unusable fails here, before the artifact is built or
       # uploaded, so a failing walk stops the deploy. Irvan asked for that on 11 December 2026.
@@ -77,13 +78,28 @@ jobs:
         with:
           path: site
           name: github-pages-${{ github.run_attempt }}
+  # Publishing is its own job because of the environment: a job with an environment is what makes
+  # GitHub write a deployment record, so a stopped run above makes none, and every record that is
+  # written is for a commit that was actually published.
+  publish:
+    needs: check
+    if: needs.check.outputs.deploy == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deploy-first.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    steps:
       # The artifact carries the run attempt in its name, and the deploy is attempted twice, for
       # the same two reasons the pull request preview workflow does it: a re-run uploads a second
       # artifact, and deploy-pages refuses to deploy when it finds more than one called
       # github-pages, so a failed run could not be recovered by re-running it; and a Pages backend
       # that has not caught up with a fresh artifact does not need a job re-run either.
       - name: Wait for the Pages artifact to be readable
-        if: steps.tip.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -103,17 +119,16 @@ jobs:
           echo "The ${artifact} artifact has not shown up yet, deploying anyway." >&2
       - name: Deploy to GitHub Pages
         id: deploy-first
-        if: steps.tip.outputs.deploy == 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       - name: Give the Pages backend a moment
-        if: steps.tip.outputs.deploy == 'true' && steps.deploy-first.outcome == 'failure'
+        if: steps.deploy-first.outcome == 'failure'
         run: sleep 20
       - name: Deploy to GitHub Pages again
         id: deployment
-        if: steps.tip.outputs.deploy == 'true' && steps.deploy-first.outcome == 'failure'
+        if: steps.deploy-first.outcome == 'failure'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
