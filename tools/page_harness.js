@@ -2227,14 +2227,19 @@ async function forcedStates() {
         "   { x: 100, y: 50, veh: 'ship' }];" +
         " bendangView.draw(); out.push('placed');" +
         " G.units = [{ hex: null }]; bendangView.draw(); out.push('nopos');" +
+        " G.units = [{ x: 100, y: 50, veh: 'horse', target: 'X' }];" +
+        " bendangView.draw(); out.push('horse');" +
         " window.VEH_P = {};" +
         " G.units = [{ x: 100, y: 50, veh: 'horse', target: 'X' }];" +
         " bendangView.draw(); out.push('noshape');" +
+        " delete window.VEH_P; bendangView.draw(); out.push('notable');" +
         " G.units = b0[0]; G.fog = b0[1]; window.VEH_P = b0[2]; G.note = b0[3];" +
         " G.on = b0[4]; G.ended = b0[5]; drawGame();" +
-        " return out.join(',');" +
+        " return out.join(',') + '|' + String(G.note || '');" +
         "})()",
-      (v) => /^none,true,placed,nopos,noshape$/.test(v),
+      (v) =>
+        /^none,true,placed,nopos,horse,noshape,notable\|/.test(v) &&
+        !/could not draw its towns/.test(v),
     );
     // The town's own marks: an expedition just started, an arrival with a point and one with only
     // a hex, one with neither, a pending expedition with a vehicle, and a realm the kingdoms table
@@ -2256,6 +2261,27 @@ async function forcedStates() {
         " drawGame(); return bad;" +
         "})()",
       (v) => v === "",
+    );
+    // The town overlay in fog and out of it: a city with no hex yet, a site the realm has not
+    // founded, rivals, modern claims, a voyage and an arrival route, and the country names. None
+    // of it may fall into the drawing's own catch.
+    expect(
+      g,
+      "(function () {" +
+        " var b0 = [G.fog, G.cities, G.era, G.arr, G.exp, G.fic, G.note];" +
+        " G.note = null; G.fic = false; G.era = 'modern';" +
+        " G.cities = G.cities.concat([{ name: 'Nowhere', hex: null }]);" +
+        " G.fog = '0'.repeat(HEXES.length); bendangView.draw();" +
+        " G.fog = '2'.repeat(HEXES.length); bendangView.draw();" +
+        " G.arr = { pts: [[110, -6], [112, -7]], veh: 'horse' };" +
+        " G.exp = { t0: G.t, dueT: G.t + 2, route: [[null, null], [110, -6], [112, -7]] };" +
+        " bendangView.draw();" +
+        " G.era = 'early'; bendangView.draw();" +
+        " G.fog = b0[0]; G.cities = b0[1]; G.era = b0[2]; G.arr = b0[3];" +
+        " G.exp = b0[4]; G.fic = b0[5]; G.note = b0[6]; drawGame();" +
+        " return String(G.note || '');" +
+        "})()",
+      (v) => !/could not draw its towns/.test(v),
     );
     // The states after this one want a running game, and this block turned one on to drive input.
     g.run(
