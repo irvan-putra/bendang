@@ -2311,6 +2311,9 @@ async function forcedStates() {
         " G.cities = G.cities.concat([{ name: 'Nowhere', hex: null }]);" +
         " G.fog = '0'.repeat(HEXES.length); bendangView.draw();" +
         " G.fog = '2'.repeat(HEXES.length); bendangView.draw();" +
+        // A board whose fog was never filled in at all: the rival and claim rings read it as
+        // open country instead of reading a string that is not there.
+        " G.fog = null; bendangView.draw();" +
         " G.arr = { pts: [[110, -6], [112, -7]], veh: 'horse' };" +
         " G.exp = { t0: G.t, dueT: G.t + 2, route: [[null, null], [110, -6], [112, -7]] };" +
         " bendangView.draw();" +
