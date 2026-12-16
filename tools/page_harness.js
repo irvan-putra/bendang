@@ -2328,6 +2328,29 @@ async function forcedStates() {
       "G.on = true; G.ended = false; G.fic = window.__v3on[2]; delete window.__v3on",
     );
   }
+  // The globe turned away from Indonesia: the game's map covers one region of the sphere, so
+  // from its own centre every point is on the near side. Turned, the horizon cuts through the
+  // land, which is the only way the drawing's far-side work runs: the hexes it keeps out, the
+  // rim it follows from where the land leaves the near side to where it comes back, and the
+  // angle it unwinds there. Every field it touches is put back afterwards.
+  g.run(
+    "window.__gz0 = [G.fic, bendangView.state.glon, bendangView.state.glat," +
+      " bendangView.state.zoom, bendangView.state.mph];" +
+      " G.on = true; G.ended = false; G.fic = true; bendangView.set('3d');" +
+      " window.__gz = bendangView.state;" +
+      " __gz.zoom = (__gz.span / 5100) * 0.4; __gz.mph = 0; bendangView.draw();" +
+      " window.__ga = [[60,25],[30,10],[-60,-25],[120,0],[170,60],[-170,-60]];" +
+      " for (var ai = 0; ai < __ga.length; ai++) {" +
+      "   __gz.glon = __ga[ai][0]; __gz.glat = __ga[ai][1]; bendangView.draw(); }" +
+      " __gz.mph = 0.7; __gz.glon = 60; __gz.glat = 25; bendangView.draw();" +
+      " window.__gc = G.cities; G.cities = G.cities.concat([{ name: 'Nowhere', hex: null }]);" +
+      " bendangView.draw(); G.cities = __gc; delete window.__gc;" +
+      " G.fic = __gz0[0]; __gz.glon = __gz0[1]; __gz.glat = __gz0[2];" +
+      " __gz.zoom = __gz0[3]; __gz.mph = 1; bendangView.draw();" +
+      " delete window.__gz, window.__gz0, window.__ga;",
+  );
+  await settle(g, 3200);
+  expect(g, "bendangView.state.mph", 1);
   // True tilt on the ball has a switch of its own (window.BENDANG_TILTBALL = false turns it
   // off), so the globe is drawn both ways: once with the switch off, once with it back on. The
   // morph is kept out of it by setting its weight to match the view, so the two drawings happen
