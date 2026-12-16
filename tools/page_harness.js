@@ -2328,6 +2328,20 @@ async function forcedStates() {
       "G.on = true; G.ended = false; G.fic = window.__v3on[2]; delete window.__v3on",
     );
   }
+  // A browser that reports no pixel ratio is drawn at one, not at nothing: the canvas takes the
+  // map's own size and the board still draws.
+  g.run(
+    "window.__dpr0 = window.devicePixelRatio; window.devicePixelRatio = 0;" +
+      " bendangView.draw();" +
+      " window.__cv = Array.prototype.filter.call(" +
+      "  document.getElementById('map').querySelectorAll('canvas')," +
+      "  function (c) { return /touch-action/.test(c.style.cssText); })[0];" +
+      " window.__cw = [__cv.width, document.getElementById('map').clientWidth];" +
+      " window.devicePixelRatio = __dpr0; delete window.__dpr0;" +
+      " bendangView.draw();",
+  );
+  expect(g, "__cw[0] === __cw[1] && __cw[0] > 0", true);
+  g.run("delete window.__cv, window.__cw");
   // The globe turned away from Indonesia: the game's map covers one region of the sphere, so
   // from its own centre every point is on the near side. Turned, the horizon cuts through the
   // land, which is the only way the drawing's far-side work runs: the hexes it keeps out, the
