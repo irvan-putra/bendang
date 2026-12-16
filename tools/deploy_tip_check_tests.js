@@ -11,9 +11,11 @@ const { tipCheck } = require("./deploy_tip_check.js");
 
 let checks = 0;
 const failed = [];
-const ok = (name, cond) => {
+// A check is collected into the list it is given, so a failing one is a case this file can drive
+// rather than a line that waits for a real failure.
+const ok = (name, cond, list = failed) => {
   checks++;
-  if (!cond) failed.push(name);
+  if (!cond) list.push(name);
 };
 
 const TIP = "5e43e62a1b2c3d4e5f60718293a4b5c6d7e8f901";
@@ -95,10 +97,51 @@ ok("asked for nothing it says how to be used", noArgs.status === 2);
 
 fs.rmSync(dir, { recursive: true, force: true });
 
-if (failed.length) {
-  for (const f of failed) console.log("[FAIL] " + f);
-  process.exit(1);
+// How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
+// It takes its sink and its exit, so both arms are driven here instead of waiting for a failure.
+function report(failed, checks, log = console.log, exit = process.exit) {
+  if (failed.length) {
+    for (const f of failed) log("[FAIL] " + f);
+    exit(1);
+    return;
+  }
+  log(
+    "deploy tip check: " +
+      (checks - failed.length) +
+      " of " +
+      checks +
+      " passed",
+  );
 }
-console.log(
-  "deploy tip check: " + (checks - failed.length) + " of " + checks + " passed",
+
+const collected = [];
+ok("a check that does not hold", false, collected);
+ok("a failing check is collected", collected.length === 1);
+ok(
+  "a check that holds is not collected",
+  ok("a check that holds", true, collected) === undefined &&
+    collected.length === 1,
 );
+const named = [];
+let code = null;
+report(
+  ["a check"],
+  3,
+  (m) => named.push(m),
+  (c) => (code = c),
+);
+ok("a failed check is named", named[0] === "[FAIL] a check");
+ok("a failed check exits 1", code === 1);
+const passing = [];
+report(
+  [],
+  3,
+  (m) => passing.push(m),
+  (c) => void c,
+);
+ok(
+  "a clean run says how many passed",
+  passing[0] === "deploy tip check: 3 of 3 passed",
+);
+
+report(failed, checks);
