@@ -49,6 +49,14 @@ const PAGES = [
   { page: "notes/expeditions-voyages/index.html", mode: "text", phone: true },
 ];
 
+// A page name that is not there is refused by name: the run says which name it could not find and
+// exits non-zero. The name is checked before anything is driven, so a mistyped page costs a
+// second rather than a whole self-test pass first.
+function pageMissing(only, log) {
+  log("no such page: " + only);
+  return 1;
+}
+
 // One page by name, for working on it: node tools/page_smoke_check.js debug/tn5.html
 const ONLY =
   process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "";
@@ -592,13 +600,8 @@ function pagesLine(total, bad, drew, strayCount) {
   // A case's alarm only prints when its check stops reporting, so the sentence it would print is
   // measured by running the same case once more with an input that makes the check stay quiet.
   // That is what --self-test-quiet does, and why its output is collected instead of shown.
-  // A page name that is not there is answered before anything is driven, so a mistyped name costs
-  // a second rather than a whole self-test pass first.
   const chosen = ONLY ? PAGES.filter((p) => p.page === ONLY) : PAGES;
-  if (!chosen.length) {
-    console.log("no such page: " + ONLY);
-    process.exit(1);
-  }
+  if (!chosen.length) process.exit(pageMissing(ONLY, console.log));
   const QUIET = process.argv.includes("--self-test-quiet");
   const qerr = [];
   const quietRun = async (fn) => {
@@ -1152,22 +1155,27 @@ function pagesLine(total, bad, drew, strayCount) {
     );
   }
   // A page name that is not there. The run has to name the name it could not find and exit
-  // non-zero, and this asserts both, so the check can be measured without the coverage script
-  // running the command and throwing its exit code away.
+  // non-zero, and this asserts both: the sentence through the function the run calls, and the exit
+  // code by running the command, so nothing in the coverage path has to throw an exit code away.
   {
+    const said = [];
+    const code = pageMissing("no-such-page.html", (m) => said.push(m));
     const r = spawnSync(process.execPath, [__filename, "no-such-page.html"], {
       encoding: "utf8",
     });
-    const said = (r.stdout || "") + (r.stderr || "");
+    const out = String(r.stdout) + String(r.stderr);
     reportFail(
       "missing page",
-      r.status === 1 && /no such page: no-such-page\.html/.test(said)
+      code === 1 &&
+        /no such page: no-such-page\.html/.test(said.join(" ")) &&
+        r.status === 1 &&
+        /no such page: no-such-page\.html/.test(out)
         ? []
         : [
             "a page name that is not there was not named and refused: exit " +
               r.status +
               ", said " +
-              JSON.stringify(said.slice(0, 120)),
+              JSON.stringify(out.slice(0, 120)),
           ],
     );
   }
