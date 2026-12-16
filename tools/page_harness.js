@@ -1021,23 +1021,38 @@ async function forcedStates() {
       " drawGame()",
   );
   await settle(g, 30);
-  // The same journey with the 3D board up, and one carrying the states the pawn drawing guards
-  // against: a leg of no length, a vehicle the map has no picture for, a point under fog and a
-  // point off the board. It is left to run its full length, so the end of an unlooping journey
-  // happens too.
+  // A journey carrying the states the pawn drawing guards against - a leg of no length and a
+  // vehicle the map has no picture for - with the 3D board up, flat and at full height. It is
+  // drawn twice: once under fog, where the pawns are dropped before anything else looks at them,
+  // and once with the fog off, where the leg and the vehicle are what the drawing has to answer
+  // for. It is left to run its full length, so the end of a journey that does not loop happens
+  // too, and the whole of it at a pixel ratio of zero.
   g.run(
-    "window.__a0 = [ANIMS, G.fog];" +
-      " ANIMS = [{ pts: [[100, 50], [100, 50], [9999, 9999], [110, 60]]," +
-      '  vehs: ["horse", "bogus", "horse"], cum: [0, 0, 10], total: 20 }];' +
-      " G.on = true; G.ended = false;" +
+    "window.__a0 = [ANIMS, G.fog, window.devicePixelRatio];" +
+      " G.units = []; G.arr = null; G.pending = null; G.on = true; G.ended = false;" +
       ' G.fog = "0".repeat(HEXES.length);' +
+      // A leg of no length with a vehicle the map has no picture for, on hexes the fog covers.
+      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[1]], vehs: ['horse', 'bogus']," +
+      "  cum: [0, 0], total: 10 }];" +
+      " Object.defineProperty(window, 'devicePixelRatio', { value: 0, configurable: true });" +
       " bendangView.set('3d');" +
       " window.__st = bendangView.state; __st.zoom = 1; __st.mph = 1;" +
       " bendangView.draw(); drawGame()",
   );
   await settle(g, 9000);
+  // The same journey with the fog off, so the pawns are not skipped before the rest of the
+  // drawing sees them: the leg of no length and the vehicle the map has no picture for.
+  g.run(
+    'G.fog = "2".repeat(HEXES.length);' +
+      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[1]], vehs: ['horse', 'bogus']," +
+      "  cum: [0, 0], total: 10 }];" +
+      " bendangView.draw()",
+  );
+  await settle(g, 400);
   g.run(
     "delete window.__st; ANIMS = __a0[0]; G.fog = __a0[1];" +
+      " Object.defineProperty(window, 'devicePixelRatio'," +
+      "  { value: __a0[2], configurable: true });" +
       " delete window.__a0; drawGame()",
   );
   await settle(g, 30);
