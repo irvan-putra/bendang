@@ -377,6 +377,23 @@ H.drop(page);
 ok("a closed page is collected when the run can collect", collected === 1);
 delete global.gc;
 
+// --- a run that could not go on ------------------------------------------------
+// The playthrough's error returns are checked by a sentence rather than by a value, so the check
+// that holds it has an arm of its own: one run that says the right thing, one that says nothing.
+const errs = [];
+H.checkErrorReturn(
+  "a broken bar",
+  { error: "no start link for X" },
+  /no start link/,
+  errs,
+);
+ok("a run that says why it stopped passes", errs.length === 0);
+H.checkErrorReturn("a broken bar", {}, /no start link/, errs);
+ok(
+  "a run that stopped without saying why is reported: " + errs[0],
+  errs.length === 1 && /a broken bar was not reported: no error/.test(errs[0]),
+);
+
 // --- a browser that will not take the buzz, and page errors ---------------------
 // Safari will not let a script define navigator.vibrate, so a page it loads cannot buzz: the
 // buzz is never recorded, and nothing on the way in fails.
