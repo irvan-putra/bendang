@@ -1260,7 +1260,8 @@
       ctx.font = "700 11px system-ui,sans-serif";
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#fff";
-      const nm = cityHex.get(i) || "",
+      // Every pin is a city with a hex, so its name is always there: no fallback is carried.
+      const nm = cityHex.get(i),
         w = ctx.measureText(nm).width;
       const cand = [
         [cx0 + 8, cy0 - 4],
