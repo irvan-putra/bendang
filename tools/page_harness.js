@@ -2719,6 +2719,34 @@ async function deepZoom(g) {
     await settle(g, 140);
   }
 }
+// The sound button is a toggle, so its pressed state is the state, not a label to read. With the
+// sound on, a note and a buzz have to come out of the faked browser APIs rather than failing
+// quietly on one jsdom lacks. Its own failure arms are driven by the self test, because a page
+// that gets any of this wrong is a page the main run never opens.
+async function checkSoundToggle(main, errors) {
+  const zf = main.doc.getElementById("zfeel");
+  const pressed = () => zf.getAttribute("aria-pressed");
+  const feelOn = () => main.win.eval("feel.isOn() ? 'true' : 'false'");
+  if (pressed() !== feelOn())
+    errors.push("the sound toggle does not show the sound's own state");
+  zf.click();
+  await settle(main, 10);
+  if (pressed() !== feelOn())
+    errors.push("the sound toggle did not move with the sound");
+  if (zf.getAttribute("aria-label") !== "Sound, the soft sounds and vibration")
+    errors.push("the sound toggle's accessible name is not its own label");
+  const wasOn = main.win.eval("feel.isOn()");
+  main.win.eval(
+    "feel.set(true); feel.tick(); feel.pick();" +
+      " feel.watch({ pending: 'a card' }); feel.watch({ ended: true });",
+  );
+  if (!main.win.__notes.length)
+    errors.push("the page made no note with the sound on");
+  if (!main.win.__buzzes.length)
+    errors.push("the page did not buzz with the sound on");
+  main.win.eval("feel.set(" + (wasOn ? "true" : "false") + ")");
+}
+
 // A run that could not go on has to say why: the error a check expects, or the run reports that
 // it was not said. Its own failure arm is driven by the self test.
 function checkErrorReturn(what, run, want, errors) {
@@ -3224,32 +3252,7 @@ const runHarness = async () => {
       (name) => "download: " + name + " is not the self test report",
       errors,
     );
-    // The sound button is a toggle, so its pressed state is the state, not a label to read.
-    const zf = main.doc.getElementById("zfeel");
-    const pressed = () => zf.getAttribute("aria-pressed");
-    const feelOn = () => main.win.eval("feel.isOn() ? 'true' : 'false'");
-    if (pressed() !== feelOn())
-      errors.push("the sound toggle does not show the sound's own state");
-    zf.click();
-    await settle(main, 10);
-    if (pressed() !== feelOn())
-      errors.push("the sound toggle did not move with the sound");
-    if (
-      zf.getAttribute("aria-label") !== "Sound, the soft sounds and vibration"
-    )
-      errors.push("the sound toggle's accessible name is not its own label");
-    // The sound itself, driven through the page's own functions: with sound on, a note and a buzz
-    // have to come out of the faked browser APIs rather than failing silently on one jsdom lacks.
-    const wasOn = main.win.eval("feel.isOn()");
-    main.win.eval(
-      "feel.set(true); feel.tick(); feel.pick();" +
-        " feel.watch({ pending: 'a card' }); feel.watch({ ended: true });",
-    );
-    if (!main.win.__notes.length)
-      errors.push("the page made no note with the sound on");
-    if (!main.win.__buzzes.length)
-      errors.push("the page did not buzz with the sound on");
-    main.win.eval("feel.set(" + (wasOn ? "true" : "false") + ")");
+    await checkSoundToggle(main, errors);
     const auto = main.win.localStorage.getItem("bendang-save");
     main.dom.window.close();
 
@@ -3364,6 +3367,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
   checkErrorReturn,
+  checkSoundToggle,
   installBuzz,
   mapSvg,
   runHarness,
