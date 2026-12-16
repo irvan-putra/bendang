@@ -2561,6 +2561,31 @@ async function forcedStates() {
   );
   expect(g, "__note", "");
   g.run("delete window.__note");
+  // A two-finger twist that crosses the half turn: the fingers start pointing one way round and
+  // end pointing the other, so the angle between them and where they started is more than half a
+  // turn and has to be unwound into one.
+  g.run(
+    "G.on = true; G.ended = false; G.fic = false; bendangView.set('3d');" +
+      " window.__sv2 = bendangView.state; __sv2.zoom = 1; __sv2.mph = 1;" +
+      " bendangView.draw();" +
+      " window.__pc3 = Array.prototype.filter.call(" +
+      "  document.getElementById('map').querySelectorAll('canvas')," +
+      "  function (c) { return /touch-action/.test(c.style.cssText); })[0];" +
+      " window.__E3 = window.PointerEvent || window.MouseEvent;" +
+      " window.__ev3 = function (t, id, x, y) {" +
+      "  __pc3.dispatchEvent(new __E3(t, { bubbles: true, cancelable: true," +
+      "   pointerId: id, pointerType: 'touch', clientX: x, clientY: y })); };" +
+      // One way round: the pair points left, then just under the line.
+      " __ev3('pointerdown', 1, 200, 200); __ev3('pointerdown', 2, 100, 200);" +
+      " __ev3('pointermove', 2, 100, 199.5);" +
+      " __ev3('pointerup', 1, 200, 200); __ev3('pointerup', 2, 100, 199.5);" +
+      // And the other way: just under the line, then just over it.
+      " __ev3('pointerdown', 1, 200, 200); __ev3('pointerdown', 2, 100, 199);" +
+      " __ev3('pointermove', 2, 100, 201);" +
+      " __ev3('pointerup', 1, 200, 200); __ev3('pointerup', 2, 100, 201);" +
+      " delete window.__pc3, window.__E3, window.__ev3, window.__sv2;",
+  );
+  await settle(g, 300);
   // Everything back the way it was.
   tryRun(
     g,
