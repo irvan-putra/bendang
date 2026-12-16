@@ -85,6 +85,21 @@ function runAddedScripts(win, ctx, ranSrc, errors, where) {
   }
 }
 
+// A browser's navigator takes a vibrate of its own. Safari's will not: it is a page that cannot
+// buzz, which is a page whose buzzes are simply never recorded, and not one that fails to load.
+function installBuzz(win) {
+  try {
+    Object.defineProperty(win.navigator, "vibrate", {
+      configurable: true,
+      value: (pattern) => {
+        win.__buzzes.push(pattern);
+        return true;
+      },
+    });
+  } catch (e) {
+    void e;
+  }
+}
 // One page load. `search` is the query string (?embed=1&view=...); `extra` is HTML added to
 // the body before the page scripts run, for markup only some pages carry.
 function boot(search, store, extra, pageSeed, pre) {
@@ -114,7 +129,7 @@ function boot(search, store, extra, pageSeed, pre) {
       at: now + Math.max(0, ms || 0),
       every: every ? Math.max(1, ms || 1) : 0,
       fn,
-      args: args || [],
+      args,
     });
     return id;
   };
@@ -212,18 +227,7 @@ function boot(search, store, extra, pageSeed, pre) {
       };
     }
   };
-  try {
-    Object.defineProperty(win.navigator, "vibrate", {
-      configurable: true,
-      value: (pattern) => {
-        win.__buzzes.push(pattern);
-        return true;
-      },
-    });
-  } catch (e) {
-    // A page whose navigator will not take the property is one that never buzzes; nothing to do.
-    void e;
-  }
+  installBuzz(win);
   // A browser has a 2D canvas context and jsdom has none: the 3D view draws into one, so a page
   // that loads it would throw on its first frame. Every call is a no-op that keeps its
   // properties, which is all these pages ask of a context they cannot see. One context per
@@ -3316,6 +3320,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // script throws, a played run that stops short, a card order that moves. Requiring this file
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
+  installBuzz,
   runHarness,
   runMissedTag,
   readReport,
