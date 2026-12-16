@@ -7,7 +7,9 @@
 const path = require("path");
 
 const failed = [];
+let checks = 0;
 const ok = (name, cond) => {
+  checks++;
   if (!cond) failed.push(name);
 };
 const site = (f) => path.join(__dirname, "..", "site", f);
@@ -94,14 +96,32 @@ ok(
   walk.endCell(run({ snap: { t: 1900 } })) === "stopped at 1900.0",
 );
 
+// The regency area from the table the build reads, including a regency the table does not name.
+const hexreg = loaded.find(([t]) => t === "build_hexreg")[1];
+ok(
+  "a regency the area table names",
+  hexreg.areaA(["11", "22", 9], { "11|22": [0, 42] }) === 42,
+);
+ok(
+  "a regency the area table does not name",
+  hexreg.areaA(["11", "33", 9], { "11|22": [0, 42] }) === 9,
+);
+
+// The walkthrough's whitespace collapse, with text and with nothing at all.
+ok(
+  "a card quoted with its runs of whitespace collapsed",
+  walk.one("  a\n  b ") === "a b",
+);
+ok("no text at all", walk.one(undefined) === "");
+
 if (failed.length) {
   for (const f of failed) console.log("[FAIL] " + f);
   process.exit(1);
 }
 console.log(
   "build tools: " +
-    TOOLS.length * 3 +
+    (checks - failed.length) +
     " of " +
-    TOOLS.length * 3 +
-    " destination checks passed",
+    checks +
+    " checks passed",
 );

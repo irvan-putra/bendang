@@ -75,7 +75,7 @@ function endCell(r) {
       ? "ran to 2023"
       : "stopped at " + r.snap.t.toFixed(1);
 }
-module.exports = { entryCell, endCell, outPath };
+module.exports = { entryCell, endCell, one, outPath };
 const runRows = rec.runs
   .map((r) => {
     const entry = entryCell(r);
@@ -134,10 +134,11 @@ const expectRows = Object.keys(rec.expect)
 // in the record: a person presses Advance until the next card appears, so the list is the cards.
 // Irvan, 10 December 2026, on the step list: "make it as detailed as possible". So a card is
 // quoted in full, with only its runs of whitespace collapsed: nothing is cut short.
-const one = (t) =>
-  String(t || "")
+function one(t) {
+  return String(t || "")
     .replace(/\s+/g, " ")
     .trim();
+}
 const slug = (t) =>
   String(t)
     .toLowerCase()
