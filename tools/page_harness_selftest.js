@@ -8,6 +8,7 @@
 const fs = require("fs"),
   os = require("os"),
   path = require("path"),
+  vm = require("vm"),
   { spawnSync } = require("child_process");
 const H = require("./page_harness.js");
 
@@ -908,6 +909,28 @@ if (!PROVE) {
   ok(
     "a save with no state in it is nothing to load",
     H.savedState('{"other":1}') === undefined,
+  );
+  // A script tag boot left alone: the regency data file is run in the page and its load event
+  // fired, and a tag that already ran is left where it is.
+  const tagCtx = vm.createContext({});
+  let tagLoaded = 0;
+  const tagRan = H.runMissedTag(
+    { __ran: false, onload: () => (tagLoaded += 1) },
+    tagCtx,
+  );
+  const tagData = vm.runInContext("typeof REGENCY", tagCtx);
+  const tagSkipped = H.runMissedTag(
+    { __ran: true, onload: () => (tagLoaded += 1) },
+    tagCtx,
+  );
+  ok(
+    "a tag boot left alone is run and its load fired",
+    tagRan === true && tagLoaded === 1,
+  );
+  ok("the regency data is in the page after it", tagData === "object");
+  ok(
+    "a tag that already ran is left alone",
+    tagSkipped === false && tagLoaded === 1,
   );
 
   if (failed.length) {
