@@ -2488,6 +2488,26 @@ async function forcedStates() {
   expect(g, "bendangView.mode() !== '2d'", true);
   g.run("delete window.__pc, window.__E, window.__ev");
   await settle(g, 3000);
+  // A realm site off the screen, a city standing on no hex whose site is a place on the map, and
+  // a rival whose hex the fog has nothing to say about: the board is zoomed in on one place so
+  // the others fall outside it.
+  g.run(
+    "window.__t0 = [G.cities, G.era, G.fic, bendangView.state.span, bendangView.state.zoom," +
+      " G.note];" +
+      " G.note = null; G.era = 'modern'; G.fic = false;" +
+      " window.__kc = KINGDOMS[G.k];" +
+      " window.__sk = Object.keys(__kc.sites).filter(function (n) {" +
+      "  return Array.isArray(__kc.sites[n]); })[0];" +
+      " if (__sk) G.cities = G.cities.concat([{ name: __sk, hex: null }]);" +
+      " bendangView.state.span = 200; bendangView.draw();" +
+      " bendangView.state.span = __t0[3]; bendangView.state.zoom = __t0[4];" +
+      " G.cities = __t0[0]; G.era = __t0[1]; G.fic = __t0[2];" +
+      " bendangView.draw();" +
+      " window.__note = String(G.note || ''); G.note = __t0[5];" +
+      " delete window.__t0, window.__kc, window.__sk;",
+  );
+  expect(g, "__note", "");
+  g.run("delete window.__note");
   // Everything back the way it was.
   tryRun(
     g,
