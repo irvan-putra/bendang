@@ -165,15 +165,50 @@ ok(
   walk.followFor({ realm: "Pasai", steps: [] }) ===
     '      <h3 id="follow-pasai">Pasai, 0 steps</h3>\n',
 );
-
-if (failed.length) {
-  for (const f of failed) console.log("[FAIL] " + f);
-  process.exit(1);
-}
-console.log(
-  "build tools: " +
-    (checks - failed.length) +
-    " of " +
-    checks +
-    " checks passed",
+ok(
+  "a run that recorded no steps at all",
+  walk.followFor({ realm: "Pasai" }) ===
+    '      <h3 id="follow-pasai">Pasai, 0 steps</h3>\n',
 );
+
+// How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
+// It takes its sink and its exit, so both arms are driven from here instead of waiting for a
+// check to fail.
+function report(failed, checks, log = console.log, exit = process.exit) {
+  if (failed.length) {
+    for (const f of failed) log("[FAIL] " + f);
+    exit(1);
+    return;
+  }
+  log(
+    "build tools: " +
+      (checks - failed.length) +
+      " of " +
+      checks +
+      " checks passed",
+  );
+}
+
+const named = [];
+let code = null;
+report(
+  ["a check"],
+  3,
+  (m) => named.push(m),
+  (c) => (code = c),
+);
+ok("a failed check is named", named[0] === "[FAIL] a check");
+ok("a failed check exits 1", code === 1);
+const passing = [];
+report(
+  [],
+  3,
+  (m) => passing.push(m),
+  (c) => void c,
+);
+ok(
+  "a clean run says how many passed",
+  passing[0] === "build tools: 3 of 3 checks passed",
+);
+
+report(failed, checks);
