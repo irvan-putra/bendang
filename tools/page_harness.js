@@ -1049,6 +1049,21 @@ async function forcedStates() {
       " bendangView.draw()",
   );
   await settle(g, 400);
+  // The same journey on a map whose vehicle table has no horse at all, and one frame delivered
+  // after the units are gone.
+  g.run(
+    "window.__h0 = window.VEH_P && window.VEH_P.horse;" +
+      " if (window.VEH_P) delete window.VEH_P.horse;" +
+      " bendangView.draw();",
+  );
+  await settle(g, 300);
+  g.run(
+    "if (window.VEH_P && __h0) window.VEH_P.horse = __h0; delete window.__h0;" +
+      " window.__u0b = G.units; delete G.units; bendangView.draw();",
+  );
+  await settle(g, 200);
+  g.run("G.units = __u0b; delete window.__u0b;");
+  await settle(g, 200);
   g.run(
     "delete window.__st; ANIMS = __a0[0]; G.fog = __a0[1];" +
       " Object.defineProperty(window, 'devicePixelRatio'," +
