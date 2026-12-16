@@ -1096,9 +1096,13 @@ async function forcedStates() {
   await settle(g, 30);
   // An animation frame the harness hands out itself.
   // Override: window.requestAnimationFrame, so the animation callback runs a few times on demand.
+  // The frame it replaces is kept, because the stub stops calling back after three: the 3D view
+  // asks for a frame when it hands the map back, and the state that switch has to be seen in
+  // swaps the page's own frame in for its own window.
   tryRun(
     g,
     "G.units = [];" +
+      " window.__raf0 = window.requestAnimationFrame;" +
       " let rn = 0;" +
       " window.requestAnimationFrame = (cb) => {" +
       " if (rn++ < 3) setTimeout(() => cb(performance.now() + 30000 * rn), 0);" +
@@ -2606,6 +2610,30 @@ async function forcedStates() {
   );
   expect(g, "__note", "");
   g.run("delete window.__note");
+  // The view's own switch back to the flat map, with the page's frames running again: the tween
+  // runs to its end, the canvas goes, and the map's pan is set a second time on the next frame,
+  // once the map has been shown and measured. The stub the states installed earlier stops calling
+  // back, so this state hands the page its own frame for the length of the switch.
+  g.run(
+    "window.__rafS = window.requestAnimationFrame;" +
+      " window.requestAnimationFrame = window.__raf0;" +
+      " window.__lb0 = [G.fic, G.on, bendangView.state.cx, bendangView.state.cy," +
+      "  bendangView.state.span, bendangView.state.zoom];" +
+      " G.on = true; G.ended = false; G.fic = false;" +
+      " bendangView.set('3d'); bendangView.set('3d'); bendangView.draw();" +
+      " bendangView.set('2d');",
+  );
+  await settle(g, 3000);
+  expect(g, "bendangView.mode()", "2d");
+  // Back the way it was, and back into the canvas, which is where the states after this one draw.
+  g.run(
+    "window.requestAnimationFrame = window.__rafS; delete window.__rafS;" +
+      " G.fic = window.__lb0[0]; G.on = window.__lb0[1];" +
+      " bendangView.state.cx = window.__lb0[2]; bendangView.state.cy = window.__lb0[3];" +
+      " bendangView.state.span = window.__lb0[4]; bendangView.state.zoom = window.__lb0[5];" +
+      " delete window.__lb0; bendangView.set('25d'); bendangView.draw();",
+  );
+
   // A two-finger twist that crosses the half turn: the fingers start pointing one way round and
   // end pointing the other, so the angle between them and where they started is more than half a
   // turn and has to be unwound into one.
