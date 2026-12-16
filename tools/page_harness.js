@@ -2399,14 +2399,23 @@ async function forcedStates() {
       " G.on = true; G.ended = false; G.fic = true; bendangView.set('3d');" +
       " window.__mvs = bendangView.state;" +
       " __mvs.zoom = (__mvs.span / 5100) * 0.4; bendangView.draw();" +
-      " __mvs.zoom = 1; bendangView.draw();",
+      " __mvs.zoom = 1; bendangView.draw();" +
+      // The morph holds input locked while it runs, so a wheel arriving now changes nothing.
+      " window.__wcv = Array.prototype.filter.call(" +
+      "  document.getElementById('map').querySelectorAll('canvas')," +
+      "  function (c) { return /touch-action/.test(c.style.cssText); })[0];" +
+      " window.__wz0 = __mvs.zoom;" +
+      " __wcv.dispatchEvent(new window.WheelEvent('wheel', { bubbles: true," +
+      "  cancelable: true, deltaY: -240, clientX: 220, clientY: 180 }));" +
+      " window.__wz1 = __mvs.zoom;",
   );
   await settle(g, 3500);
   g.run("bendangView.draw()");
   expect(g, "bendangView.state.mph", 1);
+  expect(g, "__wz1 === __wz0", true);
   g.run(
     "G.fic = __mv0[0]; bendangView.state.zoom = __mv0[1]; bendangView.set('3d');" +
-      " delete window.__mv0, window.__mvs;",
+      " delete window.__mv0, window.__mvs, window.__wcv, window.__wz0, window.__wz1;",
   );
   await settle(g, 3000);
   // The focus beat runs when the canvas is first entered and it locks input while it does, so the
@@ -2448,6 +2457,37 @@ async function forcedStates() {
       "})()",
     (v) => /^true,true,true,/.test(v),
   );
+  // A third finger on the board: the pinch follows exactly two pointers, so a third one moving
+  // is ignored. And the view's own two switches, asked for while the map is still flat, each
+  // lift the canvas themselves instead of waiting for a click on the board.
+  g.run(
+    "window.__pc = Array.prototype.filter.call(" +
+      "  document.getElementById('map').querySelectorAll('canvas')," +
+      "  function (c) { return /touch-action/.test(c.style.cssText); })[0];" +
+      " window.__E = window.PointerEvent || window.MouseEvent;" +
+      " window.__ev = function (t, id, x, y) {" +
+      "  __pc.dispatchEvent(new __E(t, { bubbles: true, cancelable: true," +
+      "   pointerId: id, pointerType: 'touch', clientX: x, clientY: y })); };" +
+      " bendangView.set('3d');" +
+      " __ev('pointerdown', 1, 200, 200); __ev('pointerdown', 2, 300, 200);" +
+      " __ev('pointerdown', 3, 250, 260);" +
+      " window.__z0 = bendangView.state.zoom;" +
+      " __ev('pointermove', 3, 250, 320);" +
+      " window.__z1 = bendangView.state.zoom;" +
+      " __ev('pointerup', 1, 200, 200); __ev('pointerup', 2, 300, 200);" +
+      " __ev('pointerup', 3, 250, 320);",
+  );
+  expect(g, "__z1 === __z0", true);
+  g.run("delete window.__z0, window.__z1; bendangView.set('2d')");
+  await settle(g, 1200);
+  g.run("bendangView.toGlobe()");
+  expect(g, "bendangView.mode() !== '2d'", true);
+  g.run("bendangView.set('2d')");
+  await settle(g, 1200);
+  g.run("bendangView.toFlat()");
+  expect(g, "bendangView.mode() !== '2d'", true);
+  g.run("delete window.__pc, window.__E, window.__ev");
+  await settle(g, 3000);
   // Everything back the way it was.
   tryRun(
     g,
