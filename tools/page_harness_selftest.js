@@ -148,8 +148,23 @@ ok(
   H.missed.length === missedBefore + 1 &&
     H.missed[H.missed.length - 1].startsWith("state under test: "),
 );
+// A state that throws something which is not an Error: the message is the value itself.
+H.tryRun(page0, 'throw "the page said no"');
+ok(
+  "a state that throws a bare value is recorded as a miss: " +
+    H.missed[H.missed.length - 1],
+  H.missed.length === missedBefore + 2 &&
+    /the page said no/.test(H.missed[H.missed.length - 1]),
+);
 H.tryRun(page0, "1 + 1");
-ok("a state that runs is not a miss", H.missed.length === missedBefore + 1);
+ok("a state that runs is not a miss", H.missed.length === missedBefore + 2);
+// An expect whose own state the page refuses has nothing to compare, so it is not reported a
+// second time: the miss already says what went wrong.
+H.expect(page0, "this is not javascript", 2);
+ok(
+  "an expect whose state is refused is not counted again",
+  H.unmet.length === unmetBefore,
+);
 H.expect(page0, "1 + 1", 3);
 ok(
   "a state that answers something else is recorded as unmet: " +
@@ -316,6 +331,15 @@ ok("a cleared interval stops", ticks === before);
 page.win.setTimeout(() => ticks++, 5);
 page.win.__clock.advance(6);
 ok("a timer with no arguments runs", ticks === before + 1);
+// A browser takes a timer with no delay at all, and an interval with none: both are due at once
+// and the interval keeps a step of its own.
+page.win.setTimeout(() => ticks++);
+page.win.__clock.advance(1);
+ok("a timer with no delay runs", ticks === before + 2);
+const noDelay = page.win.setInterval(() => ticks++);
+page.win.__clock.advance(3);
+page.win.clearInterval(noDelay);
+ok("an interval with no delay runs", ticks >= before + 4);
 // The clock refuses to run more than 20000 timers in one step, so a page that queues a loop of
 // them cannot hang the run.
 let ran = 0;
@@ -352,6 +376,44 @@ global.gc = () => collected++;
 H.drop(page);
 ok("a closed page is collected when the run can collect", collected === 1);
 delete global.gc;
+
+// --- a browser that will not take the buzz, and page errors ---------------------
+// Safari will not let a script define navigator.vibrate, so a page it loads cannot buzz: the
+// buzz is never recorded, and nothing on the way in fails.
+const noVib = { navigator: Object.freeze({}), __buzzes: [] };
+H.installBuzz(noVib);
+ok(
+  "a navigator that refuses the buzz leaves the page alone",
+  noVib.__buzzes.length === 0,
+);
+const buzzes = { navigator: {}, __buzzes: [] };
+H.installBuzz(buzzes);
+buzzes.navigator.vibrate(7);
+ok("a navigator that takes the buzz records it", buzzes.__buzzes[0] === 7);
+// A page error the window hears: one with the file and line the browser sends, one without.
+const errPage = H.boot("");
+const errBefore = H.errors.length;
+errPage.win.dispatchEvent(
+  new errPage.win.ErrorEvent("error", {
+    message: "boom",
+    filename: "page.js",
+    lineno: 7,
+  }),
+);
+ok(
+  "a page error keeps its file and line: " + H.errors[H.errors.length - 1],
+  H.errors[H.errors.length - 1] === "boom @ page.js:7",
+);
+errPage.win.dispatchEvent(
+  new errPage.win.ErrorEvent("error", { message: "quiet" }),
+);
+ok(
+  "a page error with no file and no line says so: " +
+    H.errors[H.errors.length - 1],
+  H.errors[H.errors.length - 1] === "quiet @ :",
+);
+H.errors.length = errBefore;
+H.drop(errPage);
 
 // --- a page with no #map svg, and a page with nothing to click ----------------
 const bare = H.boot("");
