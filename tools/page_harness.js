@@ -1021,6 +1021,26 @@ async function forcedStates() {
       " drawGame()",
   );
   await settle(g, 30);
+  // The same journey with the 3D board up, and one carrying the states the pawn drawing guards
+  // against: a leg of no length, a vehicle the map has no picture for, a point under fog and a
+  // point off the board. It is left to run its full length, so the end of an unlooping journey
+  // happens too.
+  g.run(
+    "window.__a0 = [ANIMS, G.fog];" +
+      " ANIMS = [{ pts: [[100, 50], [100, 50], [9999, 9999], [110, 60]]," +
+      '  vehs: ["horse", "bogus", "horse"], cum: [0, 0, 10], total: 20 }];' +
+      " G.on = true; G.ended = false;" +
+      ' G.fog = "0".repeat(HEXES.length);' +
+      " bendangView.set('3d');" +
+      " window.__st = bendangView.state; __st.zoom = 1; __st.mph = 1;" +
+      " bendangView.draw(); drawGame()",
+  );
+  await settle(g, 9000);
+  g.run(
+    "delete window.__st; ANIMS = __a0[0]; G.fog = __a0[1];" +
+      " delete window.__a0; drawGame()",
+  );
+  await settle(g, 30);
   // An animation frame the harness hands out itself.
   // Override: window.requestAnimationFrame, so the animation callback runs a few times on demand.
   tryRun(
