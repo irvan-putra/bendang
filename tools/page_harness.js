@@ -717,13 +717,23 @@ async function forcedStates() {
   );
   tryRun(g, 'G.era = "colonial"; budgetTarget()');
   // A status line that cannot be made to fit, even at the smallest size.
-  // Override: Element.prototype.scrollWidth and clientWidth for every element, removed after.
+  // Override: Element.prototype.scrollWidth and clientWidth for every element, put back after.
+  // The descriptors are kept and restored rather than deleted: the harness's own measured box
+  // lives on that same prototype, and deleting the override took the box away from every state
+  // after this one - the 3D view then drew with no width, every projection came out NaN, and no
+  // unit was ever placed.
   tryRun(
     g,
-    'Object.defineProperty(Element.prototype, "scrollWidth", { get() { return 100; }, configurable: true });' +
+    'var ds = Object.getOwnPropertyDescriptor(Element.prototype, "scrollWidth");' +
+      'var dc = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");' +
+      'Object.defineProperty(Element.prototype, "scrollWidth", { get() { return 100; }, configurable: true });' +
       'Object.defineProperty(Element.prototype, "clientWidth", { get() { return 10; }, configurable: true });' +
-      'fitStrip("A status line that will never fit", "short");' +
-      "delete Element.prototype.scrollWidth; delete Element.prototype.clientWidth;",
+      "try {" +
+      ' fitStrip("A status line that will never fit", "short");' +
+      " } finally {" +
+      ' Object.defineProperty(Element.prototype, "scrollWidth", ds);' +
+      ' Object.defineProperty(Element.prototype, "clientWidth", dc);' +
+      " }",
   );
   // The modern claim ring, with the case for a claim actually pressed.
   tryRun(g, 'G.era = "modern"; G.ended = false; G.t = 2005; gameBar()');
