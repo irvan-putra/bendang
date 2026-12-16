@@ -2217,6 +2217,8 @@ async function forcedStates() {
       "(function () {" +
         " var b0 = [G.units, G.fog, window.VEH_P, G.note, G.on, G.ended];" +
         " G.on = true; G.ended = false;" +
+        // The view draws nothing while the flat map is the one showing, so the canvas is entered
+        // first: from the flat map the first set lands on 2.5D and the second on 3D.
         " bendangView.set('3d'); bendangView.set('3d');" +
         " var out = [];" +
         " delete G.units; bendangView.draw(); out.push('none');" +
@@ -2236,7 +2238,8 @@ async function forcedStates() {
         // A unit standing on the board itself, which is where the paw loop and the vehicle
         // drawing are reached: in fog it is skipped, out of it a ship and a horse are both drawn,
         // an unknown vehicle falls back to the horse, and a unit with no destination has no label.
-        " window.VEH_P = b0[2]; G.fog = '0'.repeat(HEXES.length);" +
+        " window.VEH_P = b0[2]; G.fic = false; G.fogEnd = false;" +
+        " G.fog = '0'.repeat(HEXES.length);" +
         " G.units = [{ hex: G.cities[0].hex, veh: 'horse', target: 'X', t0: G.t - 10 }];" +
         " bendangView.draw(); out.push('fogged');" +
         " G.fog = '2'.repeat(HEXES.length);" +
@@ -2281,6 +2284,7 @@ async function forcedStates() {
       "(function () {" +
         " var b0 = [G.fog, G.cities, G.era, G.arr, G.exp, G.fic, G.note];" +
         " G.note = null; G.fic = false; G.era = 'modern';" +
+        " bendangView.set('3d'); bendangView.set('3d');" +
         " G.cities = G.cities.concat([{ name: 'Nowhere', hex: null }]);" +
         " G.fog = '0'.repeat(HEXES.length); bendangView.draw();" +
         " G.fog = '2'.repeat(HEXES.length); bendangView.draw();" +
