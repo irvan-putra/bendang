@@ -2333,7 +2333,7 @@ function drawGame(seed) {
       gameLayer.appendChild(lb);
     }
   }
-  if (typeof drawHints === "function") drawHints(cr, cr);
+  if (typeof drawHints === "function") drawHints(cr, cr, gameLayer);
   for (let mi = 0; mi < MARKS.length; mi++) {
     const m = MARKS[mi];
     if (G.t < m[2]) continue;

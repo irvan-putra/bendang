@@ -1774,11 +1774,29 @@ async function forcedStates() {
       " G.greed = 5; G.mH = 0; G.marks = 0; G.fear = 0; G.happy = 45; G.food = 1;" +
       " var ga0 = svg.getAttribute;" +
       " svg.getAttribute = function () { return null; };" +
-      " drawHints(1, 1);" +
+      " drawHints(1, 1, gameLayer);" +
       " svg.getAttribute = ga0;" +
       " G.era = hg0[0]; G.on = hg0[1]; G.ended = hg0[2]; G.mO = hg0[3];" +
       " G.mD = hg0[4]; G.greed = hg0[5]; G.mH = hg0[6]; G.marks = hg0[7];" +
       " G.fear = hg0[8]; G.happy = hg0[9]; G.food = hg0[10]; 1",
+  );
+  // The cue asked for with no layer to draw on: the page hands the map's layer in, so a test can
+  // hand it nothing and the draw is skipped before anything is added to the map.
+  expect(
+    g,
+    "var hz0 = [G.era, G.on, G.ended, G.mO, G.mD, G.greed, G.mH, G.marks, G.fear, G.happy, G.food];" +
+      ' G.era = "colonial"; G.on = true; G.ended = false; G.mO = 8; G.mD = 0;' +
+      " G.greed = 5; G.mH = 0; G.marks = 0; G.fear = 0; G.happy = 45; G.food = 1;" +
+      " var hz1 = document.getElementById('hintlayer');" +
+      " if (hz1) while (hz1.firstChild) hz1.removeChild(hz1.firstChild);" +
+      " var hz5 = hintLean() ? 1 : 0;" +
+      " drawHints(1, 1, null);" +
+      " var hz3 = document.getElementById('hintlayer');" +
+      " var hz4 = hz3 ? hz3.childNodes.length : -1;" +
+      " G.era = hz0[0]; G.on = hz0[1]; G.ended = hz0[2]; G.mO = hz0[3];" +
+      " G.mD = hz0[4]; G.greed = hz0[5]; G.mH = hz0[6]; G.marks = hz0[7];" +
+      " G.fear = hz0[8]; G.happy = hz0[9]; G.food = hz0[10]; [hz5, hz4].join(',')",
+    (v) => v === "1,0",
   );
   // The expedition card's own offers run both ways: a realm with no production stockpiled, then one
   // with plenty, and the crews put to work on the harbor. The notes each one returns are what a

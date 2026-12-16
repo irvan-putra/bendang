@@ -70,9 +70,10 @@ function hintCaptionHTML() {
     : "";
 }
 // The cues, drawn on the map itself. Each one is a few shapes in the map's own layer, sized
-// from the map's marker scale so it holds together at every zoom.
-function drawHints(uc, cr) {
-  if (typeof gameLayer === "undefined" || !gameLayer) return;
+// from the map's marker scale so it holds together at every zoom. The layer is handed in rather
+// than read from the page, so a page with no map to draw on is a case a test can put to it.
+function drawHints(uc, cr, layer) {
+  if (!layer) return;
   const l = hintLean();
   const lay0 = document.getElementById("hintlayer");
   if (!l) {
