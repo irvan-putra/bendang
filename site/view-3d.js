@@ -65,7 +65,6 @@
     S.ox = S.oy = 0;
   }
   function enterCanvas(fromSvg) {
-    if (mode !== "2d") return;
     if (fromSvg && window.bendangPan) {
       const p = bendangPan.get();
       S.cx = p[0];
@@ -83,7 +82,6 @@
     showCanvas(true);
   }
   function leaveCanvas() {
-    if (mode === "2d") return;
     foldPan();
     clearTimeout(mt);
     S.mph = 1;
