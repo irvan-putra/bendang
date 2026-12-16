@@ -425,7 +425,7 @@ ok(
         set,
     );
     const lean = f.win.eval("JSON.stringify(hintLean())");
-    f.win.eval("drawHints({ x: 0, y: 0 }, 1)");
+    f.win.eval("drawHints({ x: 0, y: 0 }, 1, gameLayer)");
     const shapes = f.win.eval(
       "(() => { const l = document.getElementById('hintlayer');" +
         " return l ? l.childNodes.length : -1; })()",
@@ -446,7 +446,7 @@ ok(
       "G.cities = claimList().map((cl) => ({ hex: cl.hex, pop: 1 }));",
   );
   const archLean = f.win.eval("JSON.stringify(hintLean())");
-  f.win.eval("drawHints({ x: 0, y: 0 }, 1)");
+  f.win.eval("drawHints({ x: 0, y: 0 }, 1, gameLayer)");
   const archShapes = f.win.eval(
     "(() => { const l = document.getElementById('hintlayer');" +
       " return l ? l.childNodes.length : -1; })()",
