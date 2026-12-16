@@ -2342,6 +2342,15 @@ async function forcedStates() {
       " window.__ga = [[60,25],[30,10],[-60,-25],[120,0],[170,60],[-170,-60]];" +
       " for (var ai = 0; ai < __ga.length; ai++) {" +
       "   __gz.glon = __ga[ai][0]; __gz.glat = __ga[ai][1]; bendangView.draw(); }" +
+      " window.__gl = [0,30,60,90,120,150,180,-150,-120,-90,-60,-30];" +
+      " window.__gt = [-60,-40,-20,0,20,40,60];" +
+      " window.__gm = [0,0.3,0.5,0.7,0.9];" +
+      " for (var li = 0; li < __gl.length; li++)" +
+      "  for (var ti = 0; ti < __gt.length; ti++)" +
+      "   for (var mi = 0; mi < __gm.length; mi++) {" +
+      "    __gz.glon = __gl[li]; __gz.glat = __gt[ti]; __gz.mph = __gm[mi];" +
+      "    bendangView.draw(); }" +
+      " delete window.__gl, window.__gt, window.__gm;" +
       " __gz.mph = 0.7; __gz.glon = 60; __gz.glat = 25; bendangView.draw();" +
       " window.__gc = G.cities; G.cities = G.cities.concat([{ name: 'Nowhere', hex: null }]);" +
       " bendangView.draw(); G.cities = __gc; delete window.__gc;" +
