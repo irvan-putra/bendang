@@ -128,6 +128,13 @@ ok(
 const polar = tiles.pathBounds([0, 0, 4000, 0, 8000, 0, 12000, 0]);
 ok("a path closed over a pole", polar.n === 6);
 ok("the pole it is closed over", polar.la[polar.la.length - 1] === 90);
+const southern = tiles.pathBounds([
+  0, 2000, 4000, 2000, 8000, 2000, 12000, 2000,
+]);
+ok(
+  "a path closed over the southern pole",
+  southern.la[southern.la.length - 1] === -90,
+);
 
 // The walkthrough's followable sequence: a run with steps in two eras, and a run that recorded
 // none at all.
