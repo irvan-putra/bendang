@@ -363,13 +363,19 @@ function boot(search, store, extra, pageSeed, pre) {
   };
 }
 
-function ptr(win, el, type, id, x, y) {
+function ptr(win, el, type, id, x, y, extra) {
+  const x2 = extra || {};
+  // The button flags and the modifier are part of MouseEvent's own init; pointerType is not, so
+  // it is put on the event afterwards.
   const e = new win.MouseEvent(type, {
     bubbles: true,
     cancelable: true,
     clientX: x,
     clientY: y,
+    buttons: x2.buttons || 0,
+    ctrlKey: !!x2.ctrlKey,
   });
+  if (x2.pointerType) e.pointerType = x2.pointerType;
   e.pointerId = id;
   el.dispatchEvent(e);
 }
@@ -2118,6 +2124,97 @@ async function forcedStates() {
       "})()",
     (v) => /^true,25d,3d,25d,true,true,1,3d$/.test(v),
   );
+  // The 3D view's input edges, driven from here because the events are the harness's to make: a
+  // right-button drag tilts the board, a ctrl-drag does the same, a drag that starts on the flat
+  // map brings the canvas up, a wheel while the focus beat has input locked is ignored, and a
+  // drag on the globe pans it.
+  {
+    const map = g.doc.getElementById("map");
+    const svg = map.querySelector("svg");
+    const cv = [...map.querySelectorAll("canvas")].find((c) =>
+      /touch-action/.test(c.style.cssText),
+    );
+    const tiltNow = () => g.run("bendangView.state.tilt");
+    // A game has to be running: the view ignores input when none is, and a realm of the fictional
+    // era is what turns the board into a globe when it is zoomed out.
+    g.run(
+      "window.__v3on = [G.on, G.ended, G.fic]; G.on = true; G.ended = false",
+    );
+    g.run("bendangView.set('3d'); bendangView.set('3d')");
+    await settle(g, 3000);
+    const tilt0 = tiltNow();
+    ptr(g.win, cv, "pointerdown", 11, 200, 200, {
+      pointerType: "mouse",
+      buttons: 2,
+    });
+    ptr(g.win, cv, "pointermove", 11, 210, 260, {
+      pointerType: "mouse",
+      buttons: 2,
+    });
+    ptr(g.win, cv, "pointerup", 11, 210, 260, {
+      pointerType: "mouse",
+      buttons: 0,
+    });
+    expect(g, "bendangView.state.tilt !== " + JSON.stringify(tilt0), true);
+    const tilt1 = tiltNow();
+    ptr(g.win, cv, "pointerdown", 12, 200, 200, {
+      pointerType: "mouse",
+      buttons: 1,
+      ctrlKey: true,
+    });
+    ptr(g.win, cv, "pointermove", 12, 210, 250, {
+      pointerType: "mouse",
+      buttons: 1,
+      ctrlKey: true,
+    });
+    ptr(g.win, cv, "pointerup", 12, 210, 250, { pointerType: "mouse" });
+    expect(g, "bendangView.state.tilt !== " + JSON.stringify(tilt1), true);
+    // The wheel's own stops: zoomed all the way out it stops at 8, and all the way in at 0.25.
+    const wheel = (dy) =>
+      cv.dispatchEvent(
+        new g.win.WheelEvent("wheel", {
+          bubbles: true,
+          cancelable: true,
+          deltaY: dy,
+          clientX: 220,
+          clientY: 180,
+        }),
+      );
+    for (let i = 0; i < 20; i++) wheel(-240);
+    expect(g, "bendangView.state.zoom", 8);
+    for (let i = 0; i < 40; i++) wheel(240);
+    expect(g, "bendangView.state.zoom", 0.25);
+    // The globe: a realm of the fictional era, zoomed out until the board closes into a disc, is
+    // panned by a drag rather than tilted.
+    g.run("G.fic = true");
+    g.run("bendangView.toGlobe()");
+    await settle(g, 4000);
+    // The morph that a mode change starts holds the globe back until it ends, so the view is
+    // drawn once more before it is asked which state it is in.
+    g.run("bendangView.draw()");
+    expect(g, "bendangView.state.mph", 0);
+    const glon0 = g.run("bendangView.state.glon");
+    ptr(g.win, cv, "pointerdown", 15, 200, 200, { pointerType: "mouse" });
+    ptr(g.win, cv, "pointermove", 15, 240, 210, { pointerType: "mouse" });
+    ptr(g.win, cv, "pointerup", 15, 240, 210, { pointerType: "mouse" });
+    expect(g, "bendangView.state.glon !== " + JSON.stringify(glon0), true);
+    // A drag that starts on the flat map brings the canvas up and tilts it.
+    g.run("bendangView.set('2d')");
+    await settle(g, 3000);
+    expect(g, "bendangView.mode()", "2d");
+    ptr(g.win, svg, "pointerdown", 13, 150, 150, { pointerType: "touch" });
+    ptr(g.win, svg, "pointerdown", 14, 250, 150, { pointerType: "touch" });
+    ptr(g.win, svg, "pointermove", 14, 250, 200, { pointerType: "touch" });
+    ptr(g.win, svg, "pointermove", 13, 150, 200, { pointerType: "touch" });
+    ptr(g.win, svg, "pointerup", 14, 250, 200, { pointerType: "touch" });
+    ptr(g.win, svg, "pointerup", 13, 150, 200, { pointerType: "touch" });
+    expect(g, "bendangView.mode() !== '2d'", true);
+    // The states after this one want a running game, and this block turned one on to drive input.
+    g.run(
+      "G.on = true; G.ended = false; G.fic = window.__v3on[2]; delete window.__v3on",
+    );
+  }
+  await settle(g, 3000);
   // The focus beat runs when the canvas is first entered and it locks input while it does, so the
   // gestures below wait for it to finish rather than testing a locked view.
   await settle(g, 3000);
