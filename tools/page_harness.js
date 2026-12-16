@@ -2273,7 +2273,8 @@ async function forcedStates() {
       "(function () {" +
         " var b0 = [G.arr, G.exp, G.pending, G.k, G.note];" +
         " G.note = null;" +
-        " G.exp = { t0: G.t, dueT: G.t + 2, route: [[null, null], [110, -6], [112, -7]] };" +
+        // An expedition a day into a two-day voyage: past the point where its ship is drawn.
+        " G.exp = { t0: G.t - 1, dueT: G.t + 1, route: [[null, null], [110, -6], [112, -7]] };" +
         " bendangView.draw();" +
         " G.exp = null; G.arr = { xy: [110, -6], veh: 'horse' }; bendangView.draw();" +
         " G.arr = { hex: G.cities[0].hex, veh: 'horse' }; bendangView.draw();" +
@@ -2302,6 +2303,8 @@ async function forcedStates() {
         " G.exp = { t0: G.t, dueT: G.t + 2, route: [[null, null], [110, -6], [112, -7]] };" +
         " bendangView.draw();" +
         " G.era = 'early'; bendangView.draw();" +
+        // The same marks with the fog off: the fictional era is one the fog never covers.
+        " G.fic = true; bendangView.draw(); G.fic = false;" +
         " G.fog = b0[0]; G.cities = b0[1]; G.era = b0[2]; G.arr = b0[3];" +
         " G.exp = b0[4]; G.fic = b0[5]; G.note = b0[6]; drawGame();" +
         " return String(G.note || '');" +
