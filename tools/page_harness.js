@@ -1032,11 +1032,11 @@ async function forcedStates() {
       " G.units = []; G.arr = null; G.pending = null; G.on = true; G.ended = false;" +
       ' G.fog = "0".repeat(HEXES.length);' +
       // A leg of no length with a vehicle the map has no picture for, on hexes the fog covers.
-      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[1]], vehs: ['horse', 'bogus']," +
-      "  cum: [0, 0], total: 10 }];" +
+      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[HEXES.length - 1]]," +
+      "  vehs: ['horse', 'bogus'], cum: [0, 0], total: 10 }];" +
       " Object.defineProperty(window, 'devicePixelRatio', { value: 0, configurable: true });" +
       " bendangView.set('3d');" +
-      " window.__st = bendangView.state; __st.zoom = 1; __st.mph = 1;" +
+      " window.__st = bendangView.state; __st.zoom = 4; __st.mph = 1;" +
       " bendangView.draw(); drawGame()",
   );
   await settle(g, 9000);
@@ -1044,8 +1044,8 @@ async function forcedStates() {
   // drawing sees them: the leg of no length and the vehicle the map has no picture for.
   g.run(
     'G.fog = "2".repeat(HEXES.length);' +
-      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[1]], vehs: ['horse', 'bogus']," +
-      "  cum: [0, 0], total: 10 }];" +
+      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[HEXES.length - 1]]," +
+      "  vehs: ['horse', 'bogus'], cum: [0, 0], total: 10 }];" +
       " bendangView.draw()",
   );
   await settle(g, 400);
