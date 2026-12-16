@@ -23,7 +23,11 @@ const H = c.H,
 const KEM = JSON.parse(
   fs.readFileSync(path.join(__dirname, "data", "kemendagri-area.json"), "utf8"),
 ).km2;
-const areaA = (r) => (KEM[r[0] + "|" + r[1]] || [0, r[2]])[1];
+// A regency's area, from the table the build reads. The table is a parameter so a regency the
+// table does not name can be handed in: tools/build_tools_tests.js does exactly that.
+function areaA(r, table = KEM) {
+  return (table[r[0] + "|" + r[1]] || [0, r[2]])[1];
+}
 const rank = (v) => {
   const s = v.slice().sort((a, b) => a - b);
   return (x) => s.filter((y) => y < x).length / (s.length - 1);
@@ -89,7 +93,7 @@ for (const [x, y] of H) {
 function outPath(out) {
   return out || path.join(__dirname, "..", "site", "data-hexreg.js");
 }
-module.exports = { outPath };
+module.exports = { outPath, areaA };
 if (require.main === module)
   fs.writeFileSync(
     outPath(process.env.BENDANG_BUILD_OUT),
