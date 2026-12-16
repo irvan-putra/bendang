@@ -2719,6 +2719,13 @@ async function deepZoom(g) {
     await settle(g, 140);
   }
 }
+// A run that could not go on has to say why: the error a check expects, or the run reports that
+// it was not said. Its own failure arm is driven by the self test.
+function checkErrorReturn(what, run, want, errors) {
+  if (!want.test(run.error || ""))
+    errors.push(what + " was not reported: " + (run.error || "no error"));
+}
+
 // The realm the bar offers first, which is the link a run starts from.
 function firstRealmOf(g) {
   return g.run(
@@ -3041,15 +3048,21 @@ async function playthroughRun() {
   // link for the realm, a card whose every option is closed, and a bar with nothing at all to
   // press. Each has to come back as an error the run reports, not as a crash or a quiet pass.
   const noLink = boot("");
-  const noStart = fullGame(noLink, "No Such Realm", 5);
-  if (!/no start link/.test(noStart.error || ""))
-    errors.push("a realm the bar does not offer was not reported");
+  checkErrorReturn(
+    "a realm the bar does not offer",
+    fullGame(noLink, "No Such Realm", 5),
+    /no start link/,
+    errors,
+  );
   drop(noLink);
   const closedBar = boot("");
   closedBar.run("gateReason = () => 'closed'");
-  const noOpt = fullGame(closedBar, firstRealmOf(closedBar), 40);
-  if (!/card with no open option/.test(noOpt.error || ""))
-    errors.push("a card with no open option was not reported");
+  checkErrorReturn(
+    "a card with no open option",
+    fullGame(closedBar, firstRealmOf(closedBar), 40),
+    /card with no open option/,
+    errors,
+  );
   closedBar.run("document.getElementById('gamebar').innerHTML = ''");
   play(closedBar, 3, 0);
   drop(closedBar);
@@ -3350,6 +3363,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // script throws, a played run that stops short, a card order that moves. Requiring this file
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
+  checkErrorReturn,
   installBuzz,
   mapSvg,
   runHarness,
