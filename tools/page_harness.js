@@ -1049,6 +1049,15 @@ async function forcedStates() {
       " bendangView.draw()",
   );
   await settle(g, 400);
+  // The same journey on a board wide enough to hold it, so the pawn is inside the board and the
+  // drawing reaches its vehicle and its end rather than dropping it at the edge.
+  g.run(
+    "window.__st.zoom = 1;" +
+      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[1]], vehs: ['horse', 'bogus']," +
+      "  cum: [0, 0], total: 10 }];" +
+      " bendangView.draw()",
+  );
+  await settle(g, 9000);
   // The same journey on a map whose vehicle table has no horse at all, and one frame delivered
   // after the units are gone.
   g.run(
@@ -1059,6 +1068,14 @@ async function forcedStates() {
   await settle(g, 300);
   g.run(
     "if (window.VEH_P && __h0) window.VEH_P.horse = __h0; delete window.__h0;" +
+      " window.__v0b = window.VEH_P; delete window.VEH_P;" +
+      " ANIMS = [{ pts: [HEXES[0], HEXES[0], HEXES[1]], vehs: ['horse', 'bogus']," +
+      "  cum: [0, 0], total: 10 }];" +
+      " bendangView.draw();",
+  );
+  await settle(g, 300);
+  g.run(
+    "window.VEH_P = __v0b; delete window.__v0b;" +
       " window.__u0b = G.units; delete G.units; bendangView.draw();",
   );
   await settle(g, 200);
