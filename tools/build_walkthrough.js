@@ -75,7 +75,7 @@ function endCell(r) {
       ? "ran to 2023"
       : "stopped at " + r.snap.t.toFixed(1);
 }
-module.exports = { entryCell, endCell, one, outPath };
+module.exports = { entryCell, endCell, followFor, one, outPath };
 const runRows = rec.runs
   .map((r) => {
     const entry = entryCell(r);
@@ -143,59 +143,63 @@ const slug = (t) =>
   String(t)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-");
+// One realm's followable sequence: its steps grouped by era, with the card quoted where the record
+// has one. It takes the run it renders, so a run that recorded no steps at all is a case the tools'
+// test hands in.
+function followFor(r) {
+  const steps = r.steps || [];
+  let out = "";
+  let n = 0;
+  let era = null;
+  let opened = false;
+  for (const st of steps) {
+    if (st.era !== era) {
+      if (opened) out += "        </ol>\n";
+      era = st.era;
+      out +=
+        '        <h4 id="' +
+        slug(r.realm) +
+        "-" +
+        slug(era) +
+        '">' +
+        esc(eraLabel(era)) +
+        "</h4>\n" +
+        '        <ol class="steps" start="' +
+        (n + 1) +
+        '">\n';
+      opened = true;
+    }
+    n++;
+    const text = st.card
+      ? '<span class="q">' +
+        esc(one(st.card)) +
+        "</span> then <b>" +
+        esc(st.pick) +
+        "</b>"
+      : "Pick <b>" + esc(st.pick) + "</b> from the realm bar";
+    out +=
+      '          <li><span class="yr">' +
+      st.year.toFixed(1) +
+      "</span> " +
+      text +
+      "</li>\n";
+  }
+  if (opened) out += "        </ol>\n";
+  return (
+    '      <h3 id="follow-' +
+    slug(r.realm) +
+    '">' +
+    esc(r.realm) +
+    ", " +
+    steps.length +
+    " steps</h3>\n" +
+    out
+  );
+}
 const seen = new Set();
 const followHtml = rec.runs
   .filter((r) => !seen.has(r.realm) && seen.add(r.realm))
-  .map((r) => {
-    const steps = r.steps || [];
-    let out = "";
-    let n = 0;
-    let era = null;
-    let opened = false;
-    for (const st of steps) {
-      if (st.era !== era) {
-        if (opened) out += "        </ol>\n";
-        era = st.era;
-        out +=
-          '        <h4 id="' +
-          slug(r.realm) +
-          "-" +
-          slug(era) +
-          '">' +
-          esc(eraLabel(era)) +
-          "</h4>\n" +
-          '        <ol class="steps" start="' +
-          (n + 1) +
-          '">\n';
-        opened = true;
-      }
-      n++;
-      const text = st.card
-        ? '<span class="q">' +
-          esc(one(st.card)) +
-          "</span> then <b>" +
-          esc(st.pick) +
-          "</b>"
-        : "Pick <b>" + esc(st.pick) + "</b> from the realm bar";
-      out +=
-        '          <li><span class="yr">' +
-        st.year.toFixed(1) +
-        "</span> " +
-        text +
-        "</li>\n";
-    }
-    if (opened) out += "        </ol>\n";
-    return (
-      '      <h3 id="follow-' +
-      slug(r.realm) +
-      '">' +
-      esc(r.realm) +
-      ", " +
-      steps.length +
-      " steps</h3>\n" +
-      out
-    );
-  })
+  .map(followFor)
   .join("");
 
 const html = `<!doctype html>

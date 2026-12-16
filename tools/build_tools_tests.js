@@ -129,6 +129,36 @@ const polar = tiles.pathBounds([0, 0, 4000, 0, 8000, 0, 12000, 0]);
 ok("a path closed over a pole", polar.n === 6);
 ok("the pole it is closed over", polar.la[polar.la.length - 1] === 90);
 
+// The walkthrough's followable sequence: a run with steps in two eras, and a run that recorded
+// none at all.
+const follow = walk.followFor({
+  realm: "Pasai",
+  steps: [
+    { era: "war", year: 1945.0, card: "a card", pick: "Press" },
+    { era: "modern", year: 2000.0, pick: "Advance" },
+  ],
+});
+ok("the follow heading counts the steps", /Pasai, 2 steps<\/h3>/.test(follow));
+ok(
+  "a quoted card",
+  /<span class="q">a card<\/span> then <b>Press<\/b>/.test(follow),
+);
+ok(
+  "a pick from the realm bar",
+  /<span class="yr">2000\.0<\/span> Pick <b>Advance<\/b> from the realm bar/.test(
+    follow,
+  ),
+);
+ok(
+  "the second era opens its own list",
+  /<ol class="steps" start="2">/.test(follow),
+);
+ok(
+  "a run with no steps",
+  walk.followFor({ realm: "Pasai", steps: [] }) ===
+    '      <h3 id="follow-pasai">Pasai, 0 steps</h3>\n',
+);
+
 if (failed.length) {
   for (const f of failed) console.log("[FAIL] " + f);
   process.exit(1);
