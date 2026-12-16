@@ -1409,7 +1409,9 @@
   function animList() {
     const list = ANIMS.slice(),
       dep = [];
-    for (const u of G.units)
+    // The animation frame can outlive the units it was started for (a save reload empties them
+    // while a frame is still queued), so the loop reads a board with none as a board with none.
+    for (const u of G.units || [])
       if (
         u.path &&
         u.cum &&
