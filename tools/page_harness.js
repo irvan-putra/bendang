@@ -2719,6 +2719,14 @@ async function deepZoom(g) {
     await settle(g, 140);
   }
 }
+// The realm the bar offers first, which is the link a run starts from.
+function firstRealmOf(g) {
+  return g.run(
+    "[...document.getElementById('gamebar').querySelectorAll('a')][0]" +
+      ".textContent.trim()",
+  );
+}
+
 // Seeded play through the game bar until `steps` clicks are used.
 function play(g, steps, every) {
   const bar = () => g.doc.getElementById("gamebar");
@@ -3029,6 +3037,22 @@ async function playthroughRun() {
     checkPlayedRun(realm, r, EXPECT[realm], errors);
   }
   clockStart = 0;
+  // The playthrough's own error returns, on bars that cannot give a run what it needs: no start
+  // link for the realm, a card whose every option is closed, and a bar with nothing at all to
+  // press. Each has to come back as an error the run reports, not as a crash or a quiet pass.
+  const noLink = boot("");
+  const noStart = fullGame(noLink, "No Such Realm", 5);
+  if (!/no start link/.test(noStart.error || ""))
+    errors.push("a realm the bar does not offer was not reported");
+  drop(noLink);
+  const closedBar = boot("");
+  closedBar.run("gateReason = () => 'closed'");
+  const noOpt = fullGame(closedBar, firstRealmOf(closedBar), 40);
+  if (!/card with no open option/.test(noOpt.error || ""))
+    errors.push("a card with no open option was not reported");
+  closedBar.run("document.getElementById('gamebar').innerHTML = ''");
+  play(closedBar, 3, 0);
+  drop(closedBar);
   checkDeterminism(runs, errors);
 
   // The same card draws the same order in two separate pages, and a saved card keeps the order
