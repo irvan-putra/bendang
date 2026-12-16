@@ -1205,10 +1205,13 @@ async function forcedStates() {
   // A tilted view that hands the refit over, a flat one that keeps it, and one whose fit throws.
   tryRun(
     g,
-    'window.bendangView = { mode: () => "3d", refit: (f) => f() };' +
+    // The page's own view is put back afterwards: deleting it would take the handle away from
+    // every state that runs later.
+    "var bv0 = window.bendangView;" +
+      ' window.bendangView = { mode: () => "3d", refit: (f) => f() };' +
       " refitView();" +
       ' window.bendangView = { mode: () => "2d", refit: (f) => f() };' +
-      " refitView(); delete window.bendangView",
+      " refitView(); window.bendangView = bv0",
   );
   tryRun(
     g,
@@ -2086,6 +2089,73 @@ async function forcedStates() {
       " return [off === null, over === null].join(',');" +
       "})()",
     "true,true",
+  );
+  // The 3D view drawing a live game: a unit on a planned route, an arrival, an expedition with a
+  // route, then the view's own modes. The page hands the view out as window.bendangView, so the
+  // state the drawing reads is what a test can check: the mode it settles in, the tilt that goes
+  // with it, the zoom a globe or a refit asks for.
+  expect(
+    g,
+    "(function () {" +
+      " var v3 = window.bendangView; if (!v3) return 'no view';" +
+      " var b0 = [G.units, G.arr, G.exp, G.cities];" +
+      " G.cities = G.cities.slice();" +
+      " G.units = [{ hex: G.cities[0].hex, target: Object.keys(KINGDOMS[G.k].sites)[0], mv: 1, mvT: 1 }];" +
+      " if (typeof planUnit === 'function') planUnit(G.units[0]);" +
+      " var planned = !!(G.units[0].path && G.units[0].path.length);" +
+      " G.arr = { hex: G.cities[0].hex, veh: 'horse', pts: null, ttl: 2 };" +
+      " G.exp = { type: 'trade', name: 'a trading party', t0: G.t, dueT: G.t + 1, pay: 5," +
+      "   hypo: false, route: [[null, null], [110, -6], [112, -7]] };" +
+      " v3.set('3d'); var mEnter = v3.mode();" +
+      " v3.set('3d'); var m3 = v3.mode();" +
+      " v3.set('25d'); var m25 = v3.mode();" +
+      " v3.toGlobe(); var zg = v3.state.zoom;" +
+      " v3.toFlat(); var zf = v3.state.zoom;" +
+      " v3.refit(function () {}); var z = v3.state.zoom;" +
+      " G.units = b0[0]; G.arr = b0[1]; G.exp = b0[2]; G.cities = b0[3];" +
+      " v3.set('3d'); drawGame();" +
+      " return [planned, mEnter, m3, m25, zg < 1, zf > zg, z, v3.nearest()].join(',');" +
+      "})()",
+    (v) => /^true,25d,3d,25d,true,true,1,3d$/.test(v),
+  );
+  // The focus beat runs when the canvas is first entered and it locks input while it does, so the
+  // gestures below wait for it to finish rather than testing a locked view.
+  await settle(g, 3000);
+  // The canvas's own gestures: a drag that turns the board, a pinch, a wheel that zooms it, a
+  // double click that settles it on a view, a right click and a resize.
+  expect(
+    g,
+    "(function () {" +
+      " var v3 = window.bendangView; if (!v3) return 'no view';" +
+      " var map = document.getElementById('map');" +
+      // The 3D canvas is the one that takes its own gestures; the flat map's canvas does not.
+      " var cv = Array.prototype.filter.call(map.querySelectorAll('canvas')," +
+      "   function (c) { return /touch-action/.test(c.style.cssText); })[0];" +
+      " if (!cv) return 'no canvas';" +
+      " v3.set('3d');" +
+      " var y0 = v3.state.yaw, z0 = v3.state.zoom, c0 = v3.state.cx;" +
+      " var E = window.PointerEvent || window.MouseEvent;" +
+      " var ev = function (t, id, x, y) {" +
+      "   cv.dispatchEvent(new E(t, { bubbles: true, cancelable: true, pointerId: id," +
+      "     clientX: x, clientY: y, buttons: t === 'pointerup' ? 0 : 1 })); };" +
+      " ev('pointerdown', 1, 200, 200); ev('pointermove', 1, 260, 240);" +
+      " ev('pointerup', 1, 260, 240);" +
+      " var turned = v3.state.yaw !== y0 || v3.state.cx !== c0;" +
+      " ev('pointerdown', 1, 200, 200); ev('pointerdown', 2, 300, 200);" +
+      " ev('pointermove', 2, 380, 230); ev('pointermove', 1, 180, 230);" +
+      " ev('pointerup', 2, 380, 230); ev('pointercancel', 1, 180, 230);" +
+      " var pinched = v3.state.zoom !== z0;" +
+      " var z1 = v3.state.zoom;" +
+      " cv.dispatchEvent(new window.WheelEvent('wheel', { bubbles: true, cancelable: true," +
+      "   deltaY: -240, clientX: 220, clientY: 180 }));" +
+      " var wheeled = v3.state.zoom !== z1;" +
+      " cv.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));" +
+      " map.dispatchEvent(new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));" +
+      " window.dispatchEvent(new window.Event('resize'));" +
+      " v3.draw();" +
+      " return [turned, pinched, wheeled, v3.mode()].join(',');" +
+      "})()",
+    (v) => /^true,true,true,/.test(v),
   );
   // Everything back the way it was.
   tryRun(
