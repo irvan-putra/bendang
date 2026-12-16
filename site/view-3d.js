@@ -1412,9 +1412,9 @@
   mapEl.appendChild(ac);
   const actx = ac.getContext("2d");
   function animList() {
-    const list = (typeof ANIMS !== "undefined" ? ANIMS : []).slice(),
+    const list = ANIMS.slice(),
       dep = [];
-    for (const u of G.units || [])
+    for (const u of G.units)
       if (
         u.path &&
         u.cum &&
@@ -1427,7 +1427,7 @@
           cum: u.cum.slice(),
           total: u.total,
         });
-    const vp = typeof voyagePts === "function" ? voyagePts(G.exp) : null;
+    const vp = voyagePts(G.exp);
     if (vp && G.t - G.exp.t0 < 0.05 * (G.exp.dueT - G.exp.t0)) {
       let c = 0;
       const cum = [];
