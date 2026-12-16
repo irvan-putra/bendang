@@ -114,6 +114,21 @@ ok(
 );
 ok("no text at all", walk.one(undefined) === "");
 
+// The tile builder's path unwrapping: a step that jumps the dateline each way, and a path that
+// spans enough of the board to be closed over a pole.
+const tiles = loaded.find(([t]) => t === "build_world_tiles")[1];
+ok(
+  "a step east across the dateline",
+  tiles.pathBounds([0, 0, 8000, 0]).n === 2,
+);
+ok(
+  "a step west across the dateline",
+  tiles.pathBounds([179, 0, -179, 0]).n === 2,
+);
+const polar = tiles.pathBounds([0, 0, 4000, 0, 8000, 0, 12000, 0]);
+ok("a path closed over a pole", polar.n === 6);
+ok("the pole it is closed over", polar.la[polar.la.length - 1] === 90);
+
 if (failed.length) {
   for (const f of failed) console.log("[FAIL] " + f);
   process.exit(1);
