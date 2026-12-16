@@ -2299,6 +2299,18 @@ function checkCardReload(flipped, orderBack, errors) {
     errors.push("reload: the saved card order was not kept");
 }
 
+// A script tag the page adds that boot did not reach: run it the way a browser would, then fire
+// its load event. The regency views load their data file that way. Boot runs every tag it finds,
+// so the harness's own self test is what hands this a tag boot left alone.
+function runMissedTag(sc, ctx) {
+  if (!sc || sc.__ran) return false;
+  new vm.Script(fs.readFileSync(path.join(SITE, "data-regency.js"), "utf8"), {
+    filename: path.join(SITE, "data-regency.js"),
+  }).runInContext(ctx);
+  sc.onload();
+  return true;
+}
+
 // The groups a run was asked for. No --only means every group runs.
 function onlyFrom(argv) {
   return (argv.find((a) => a.startsWith("--only=")) || "")
@@ -2646,18 +2658,7 @@ const runHarness = async () => {
     for (const v of lenses) {
       const g = boot("?embed=1&view=" + v);
       // the regency views load their data file by script tag; do what the browser would
-      const sc = g.doc.querySelector("script[src='data-regency.js']");
-      // boot already runs a script the page adds and fires its load event, so this only
-      // applies to a tag boot did not reach.
-      if (sc && !sc.__ran) {
-        new vm.Script(
-          fs.readFileSync(path.join(SITE, "data-regency.js"), "utf8"),
-          {
-            filename: path.join(SITE, "data-regency.js"),
-          },
-        ).runInContext(g.ctx);
-        sc.onload();
-      }
+      runMissedTag(g.doc.querySelector("script[src='data-regency.js']"), g.ctx);
       {
         // a regency whose column has no value: the layer paints it neutral and moves on
         g.run(
@@ -2724,6 +2725,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
   runHarness,
+  runMissedTag,
   readReport,
   savedState,
   tryRun,
