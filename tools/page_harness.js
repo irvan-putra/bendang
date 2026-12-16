@@ -2274,8 +2274,20 @@ async function forcedStates() {
         " var b0 = [G.arr, G.exp, G.pending, G.k, G.note];" +
         " G.note = null;" +
         // An expedition a day into a two-day voyage: past the point where its ship is drawn.
+        // The board is framed on the point the voyage has reached and the fog is lifted first:
+        // a point off the screen or under fog is drawn as no point at all, so the ship is skipped.
+        " var s0 = bendangView.state, f0 = [s0.cx, s0.cy, s0.span, s0.zoom, s0.ox, s0.oy, s0.tilt," +
+        "   s0.yaw, G.fog];" +
+        // '2' is a province the realm knows and '0' one still under fog; a point under fog is
+        // drawn as no point at all, so the fog goes before the ship is looked for.
+        " G.fog = '2'.repeat(HEXES.length);" +
         " G.exp = { t0: G.t - 1, dueT: G.t + 1, route: [[null, null], [110, -6], [112, -7]] };" +
+        " var p0 = alongPts(voyagePts(G.exp), 1);" +
+        " s0.cx = p0[0]; s0.cy = p0[1]; s0.span = 1250; s0.zoom = 1; s0.ox = 0; s0.oy = 0;" +
+        " s0.tilt = 0.6; s0.yaw = 0;" +
         " bendangView.draw();" +
+        " s0.cx = f0[0]; s0.cy = f0[1]; s0.span = f0[2]; s0.zoom = f0[3]; s0.ox = f0[4];" +
+        " s0.oy = f0[5]; s0.tilt = f0[6]; s0.yaw = f0[7]; G.fog = f0[8];" +
         " G.exp = null; G.arr = { xy: [110, -6], veh: 'horse' }; bendangView.draw();" +
         " G.arr = { hex: G.cities[0].hex, veh: 'horse' }; bendangView.draw();" +
         " G.arr = { veh: 'horse' }; bendangView.draw();" +
