@@ -84,24 +84,29 @@ for (const [x, y] of H) {
   out += P + "" + D + M + A;
 }
 // BENDANG_BUILD_OUT lets a check write the output somewhere else, so it can compare what the
-// generator makes today with the file that is committed.
-fs.writeFileSync(
-  process.env.BENDANG_BUILD_OUT ||
-    path.join(__dirname, "..", "site", "data-hexreg.js"),
-  "// bendang rules core: regency data per hex, built by tools/build_hexreg.js " +
-    "(4 digits per hex: P, D, M, A).\n" +
-    'const HEXREG = "' +
-    out +
-    '";\n' +
-    "function hexReg(h) { const o = h * 4; return h == null || h " +
-    "< 0 || o + 4 > HEXREG.length ? [1, 0, 3, 0] :\n" +
-    "  [+HEXREG[o], +HEXREG[o + 1], +HEXREG[o + 2], +HEXREG[o + 3]]; }\n" +
-    "// regency index per hex (3 base-36 digits, zzz = none), for the land soft cap (rule 4)\n" +
-    'const HEXRID = "' +
-    rid +
-    '";\n' +
-    "function hexRid(h) { const o = h * 3; if (h == null || h < 0 " +
-    "|| o + 3 > HEXRID.length) return -1;\n" +
-    '  const t = HEXRID.slice(o, o + 3); return t === "zzz" ? -1 : parseInt(t, 36); }\n',
-);
+// generator makes today with the file that is committed. The destination is a function so both of
+// its arms can be reached: tools/build_tools_tests.js calls it with one and without.
+function outPath(out) {
+  return out || path.join(__dirname, "..", "site", "data-hexreg.js");
+}
+module.exports = { outPath };
+if (require.main === module)
+  fs.writeFileSync(
+    outPath(process.env.BENDANG_BUILD_OUT),
+    "// bendang rules core: regency data per hex, built by tools/build_hexreg.js " +
+      "(4 digits per hex: P, D, M, A).\n" +
+      'const HEXREG = "' +
+      out +
+      '";\n' +
+      "function hexReg(h) { const o = h * 4; return h == null || h " +
+      "< 0 || o + 4 > HEXREG.length ? [1, 0, 3, 0] :\n" +
+      "  [+HEXREG[o], +HEXREG[o + 1], +HEXREG[o + 2], +HEXREG[o + 3]]; }\n" +
+      "// regency index per hex (3 base-36 digits, zzz = none), for the land soft cap (rule 4)\n" +
+      'const HEXRID = "' +
+      rid +
+      '";\n' +
+      "function hexRid(h) { const o = h * 3; if (h == null || h < 0 " +
+      "|| o + 3 > HEXRID.length) return -1;\n" +
+      '  const t = HEXRID.slice(o, o + 3); return t === "zzz" ? -1 : parseInt(t, 36); }\n',
+  );
 console.log("hexes", H.length, "in a regency", hit);

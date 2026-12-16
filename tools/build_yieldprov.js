@@ -141,25 +141,30 @@ console.error(
   JSON.stringify(miss),
 );
 // BENDANG_BUILD_OUT lets a check write the output somewhere else, so it can compare what the
-// generator makes today with the file that is committed.
-fs.writeFileSync(
-  process.env.BENDANG_BUILD_OUT ||
-    path.join(__dirname, "..", "site", "data-yieldprov.js"),
-  "// bendang rules core: province yield scores per hex, built " +
-    "by tools/build_yieldprov.js (3 digits 0-9: food, production," +
-    " science).\n" +
-    "// Design settings of 6 Dec 2026, labeled on Details. Data: " +
-    "Ministry of Agriculture (crops 2023), Databoks/BPS (manufacturing " +
-    "jobs 2024,\n" +
-    "// top 10 provinces only, others get their median; colleges " +
-    "2024). A hex in no province: score 0.5 (neutral).\n" +
-    "const YP_MEAN = " +
-    JSON.stringify(mean) +
-    ';\nconst HEXYP = "' +
-    s +
-    '";\n' +
-    "function hexYP(h) { const o = h * 3; if (h == null || h < 0 " +
-    "|| o + 3 > HEXYP.length) return null;\n" +
-    '  const t = HEXYP.slice(o, o + 3); return t === "zzz" ? null ' +
-    ": [+t[0] / 9, +t[1] / 9, +t[2] / 9]; }\n",
-);
+// generator makes today with the file that is committed. The destination is a function so both of
+// its arms can be reached: tools/build_tools_tests.js calls it with one and without.
+function outPath(out) {
+  return out || path.join(__dirname, "..", "site", "data-yieldprov.js");
+}
+module.exports = { outPath };
+if (require.main === module)
+  fs.writeFileSync(
+    outPath(process.env.BENDANG_BUILD_OUT),
+    "// bendang rules core: province yield scores per hex, built " +
+      "by tools/build_yieldprov.js (3 digits 0-9: food, production," +
+      " science).\n" +
+      "// Design settings of 6 Dec 2026, labeled on Details. Data: " +
+      "Ministry of Agriculture (crops 2023), Databoks/BPS (manufacturing " +
+      "jobs 2024,\n" +
+      "// top 10 provinces only, others get their median; colleges " +
+      "2024). A hex in no province: score 0.5 (neutral).\n" +
+      "const YP_MEAN = " +
+      JSON.stringify(mean) +
+      ';\nconst HEXYP = "' +
+      s +
+      '";\n' +
+      "function hexYP(h) { const o = h * 3; if (h == null || h < 0 " +
+      "|| o + 3 > HEXYP.length) return null;\n" +
+      '  const t = HEXYP.slice(o, o + 3); return t === "zzz" ? null ' +
+      ": [+t[0] / 9, +t[1] / 9, +t[2] / 9]; }\n",
+  );

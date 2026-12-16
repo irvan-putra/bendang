@@ -53,6 +53,8 @@ done
 # its failure path is measured instead of only its happy one.
 node tools/checker_tests.js
 node tools/check_page_refs_tests.js
+# The build tools' destination, both arms: the file the site loads and the one a check gives.
+node tools/build_tools_tests.js
 node tools/crawl_live_tests.js
 node tools/eslint_rules/no_inventing_fallback.test.js
 node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
