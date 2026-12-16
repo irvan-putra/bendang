@@ -2209,6 +2209,54 @@ async function forcedStates() {
     ptr(g.win, svg, "pointerup", 14, 250, 200, { pointerType: "touch" });
     ptr(g.win, svg, "pointerup", 13, 150, 200, { pointerType: "touch" });
     expect(g, "bendangView.mode() !== '2d'", true);
+    // The view with units it cannot place: a unit whose target is not a place, which the game
+    // leaves unplanned and says so about; one with no board position; one with no label; and a
+    // page whose vehicle shapes are missing.
+    expect(
+      g,
+      "(function () {" +
+        " var b0 = [G.units, G.fog, window.VEH_P, G.note, G.on, G.ended];" +
+        " G.on = true; G.ended = false;" +
+        " bendangView.set('3d'); bendangView.set('3d');" +
+        " var out = [];" +
+        " delete G.units; bendangView.draw(); out.push('none');" +
+        " G.note = null;" +
+        " G.units = [{ hex: G.cities[0].hex, target: 'no such place' }];" +
+        " bendangView.draw(); out.push(/could not be placed/.test(String(G.note)));" +
+        " G.units = [{ x: 100, y: 50, veh: 'ship', target: 'Somewhere' }," +
+        "   { x: 100, y: 50, veh: 'ship' }];" +
+        " bendangView.draw(); out.push('placed');" +
+        " G.units = [{ hex: null }]; bendangView.draw(); out.push('nopos');" +
+        " window.VEH_P = {};" +
+        " G.units = [{ x: 100, y: 50, veh: 'horse', target: 'X' }];" +
+        " bendangView.draw(); out.push('noshape');" +
+        " G.units = b0[0]; G.fog = b0[1]; window.VEH_P = b0[2]; G.note = b0[3];" +
+        " G.on = b0[4]; G.ended = b0[5]; drawGame();" +
+        " return out.join(',');" +
+        "})()",
+      (v) => /^none,true,placed,nopos,noshape$/.test(v),
+    );
+    // The town's own marks: an expedition just started, an arrival with a point and one with only
+    // a hex, one with neither, a pending expedition with a vehicle, and a realm the kingdoms table
+    // does not have. None of them may fall into the drawing's own catch, which says so in G.note.
+    expect(
+      g,
+      "(function () {" +
+        " var b0 = [G.arr, G.exp, G.pending, G.k, G.note];" +
+        " G.note = null;" +
+        " G.exp = { t0: G.t, dueT: G.t + 2, route: [[null, null], [110, -6], [112, -7]] };" +
+        " bendangView.draw();" +
+        " G.exp = null; G.arr = { xy: [110, -6], veh: 'horse' }; bendangView.draw();" +
+        " G.arr = { hex: G.cities[0].hex, veh: 'horse' }; bendangView.draw();" +
+        " G.arr = { veh: 'horse' }; bendangView.draw();" +
+        " G.pending = { exp: true, pv: 'ship' }; G.arr = null; bendangView.draw();" +
+        " var k0 = G.k; G.k = 999; bendangView.draw(); G.k = k0;" +
+        " var bad = String(G.note || '');" +
+        " G.arr = b0[0]; G.exp = b0[1]; G.pending = b0[2]; G.k = b0[3]; G.note = b0[4];" +
+        " drawGame(); return bad;" +
+        "})()",
+      (v) => v === "",
+    );
     // The states after this one want a running game, and this block turned one on to drive input.
     g.run(
       "G.on = true; G.ended = false; G.fic = window.__v3on[2]; delete window.__v3on",
