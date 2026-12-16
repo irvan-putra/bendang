@@ -42,40 +42,6 @@
   };
   let riverPts = null;
   const nearest = (t) => (t > 1.285 ? "2d" : t > 0.8 ? "25d" : "3d");
-  // the tilt glyph: feedback only, not a control (the footer toggle shows or hides it)
-  const glyph = document.createElement("div");
-  glyph.setAttribute("aria-hidden", "true");
-  glyph.style.cssText =
-    "position:absolute;left:6px;top:6px;z-index:6;pointer-events:none;" +
-    "display:none;align-items:center;gap:5px;font:600 11px/1 system-ui," +
-    "sans-serif;color:#156c60;white-space:nowrap;" +
-    "background:rgba(255,253,248,.88);border:1px solid #156c60;border-radius:8px;padding:4px 7px";
-  glyph.innerHTML =
-    '<svg width="18" height="14" viewBox="0 0 18 14"><path fill="#156c60" ' +
-    'fill-opacity=".25" stroke="#156c60" stroke-width="1.3" stroke-linejoin="round"></path></svg>' +
-    "<span></span>";
-  mapEl.appendChild(glyph);
-  const glyphOn = false; // the tilt glyph is always off (toggle removed, 6 Dec 2026)
-  function glyphUpdate() {
-    const sn = Math.sin(S.tilt) * (mode === "2d" ? 1 : 1),
-      h = 5.5 * Math.max(0.3, sn);
-    glyph
-      .querySelector("path")
-      .setAttribute(
-        "d",
-        "M9," +
-          (7 - h).toFixed(1) +
-          "L16.5,7L9," +
-          (7 + h).toFixed(1) +
-          "L1.5,7Z",
-      );
-    glyph.querySelector("span").textContent = {
-      "2d": "2D",
-      "25d": "2.5D",
-      "3d": "3D",
-    }[nearest(S.tilt)];
-    glyph.style.display = live() && glyphOn ? "flex" : "none";
-  }
   function showCanvas(on) {
     const svg = mapEl.querySelector("svg");
     if (svg) svg.style.visibility = on ? "hidden" : "";
@@ -134,7 +100,6 @@
         if (mode === "2d" && window.bendangPan) bendangPan.set(c0, c1, c2);
       });
     }
-    glyphUpdate();
   }
   let anim = 0;
   function tween(toTilt, toYaw, after) {
@@ -148,7 +113,6 @@
       S.tilt = f0 + (toTilt - f0) * e;
       if (toYaw != null) S.yaw = y0 + (toYaw - y0) * e;
       draw();
-      glyphUpdate();
       if (f < 1) anim = setTimeout(() => step(performance.now()), 16);
       else if (after) after();
     };
@@ -178,7 +142,6 @@
       enterCanvas(false);
       S.tilt = T[m];
       draw();
-      glyphUpdate();
     } else {
       mode = m;
       tween(T[m], null);
@@ -204,7 +167,6 @@
     } else if (on && !wasLive) setMode("3d"); // 3D is the view a game opens in
     wasLive = on;
     wasFic = fic;
-    glyphUpdate();
   }
   function focusPts() {
     const a = [];
@@ -1614,7 +1576,6 @@
     mode = S.tilt >= T["2d"] - 1e-6 ? "25d" : mode;
     tilted = true;
     draw();
-    glyphUpdate();
   }
   mapEl.addEventListener(
     "pointerdown",
@@ -1762,6 +1723,5 @@
     mode: () => mode,
     nearest: () => nearest(S.tilt),
   };
-  glyphUpdate();
   sync();
 })();
