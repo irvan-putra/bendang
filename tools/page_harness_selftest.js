@@ -1018,6 +1018,67 @@ if (!PROVE) {
     tagSkipped === false && tagLoaded === 1,
   );
 
+  // --- the sound toggle's own checks ---------------------------------------------
+  // A page that gets the toggle or the sound wrong is one the main run never opens, so the check
+  // is a function and the self test hands it pages that are wrong in each way it reports.
+  function soundPage(o) {
+    const zf = {
+      pressed: o.pressed,
+      getAttribute: (n) =>
+        n === "aria-pressed" ? zf.pressed : (o.label ?? "Sound"),
+      click: () => {
+        if (o.move) zf.pressed = zf.pressed === "true" ? "false" : "true";
+      },
+    };
+    return {
+      doc: { getElementById: () => zf },
+      win: {
+        eval: (code) => {
+          if (!/feel\.isOn/.test(code)) return undefined;
+          // The check asks two ways: the pressed state as a string, and the sound as a boolean.
+          return code === "feel.isOn()" ? o.on : o.on ? "true" : "false";
+        },
+        // The check waits one tick for the toggle to move; a stub page has nothing to flush.
+        __clock: { advance: () => void 0 },
+        __notes: o.notes || [],
+        __buzzes: o.buzzes || [],
+      },
+    };
+  }
+  const soundErrs = [];
+  await H.checkSoundToggle(
+    soundPage({
+      pressed: "false",
+      on: true,
+      label: "Sound",
+      move: false,
+      notes: [],
+      buzzes: [],
+    }),
+    soundErrs,
+  );
+  ok(
+    "a toggle that is wrong in every way is reported five times: " +
+      soundErrs.length,
+    soundErrs.length === 5,
+  );
+  const soundOk = [];
+  await H.checkSoundToggle(
+    soundPage({
+      pressed: "false",
+      on: false,
+      label: "Sound, the soft sounds and vibration",
+      move: false,
+      notes: [1],
+      buzzes: [1],
+    }),
+    soundOk,
+  );
+  ok(
+    "a toggle that agrees with the sound passes: " + soundOk[0],
+    soundOk.length === 0,
+  );
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
