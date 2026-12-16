@@ -21,7 +21,10 @@ const hexes = vm.runInContext(S("data-hexes.js") + ";HEXES", ctx);
 const R = Math.PI / 180,
   SQ3 = Math.sqrt(3),
   KM = 111.195;
-const PL = WORLD.map((p) => {
+// The points of one path in board space, unwrapped across the dateline, plus the box that holds
+// them. A path that crosses the dateline and one that reaches a pole are cases the tools' test
+// hands in, so neither arm is a line nothing runs.
+function pathBounds(p) {
   const lo = [],
     la = [];
   let pl = null,
@@ -56,7 +59,8 @@ const PL = WORLD.map((p) => {
     y1 = Math.max(y1, pole);
   }
   return { lo, la, x0, x1, y0, y1, n: lo.length };
-});
+}
+const PL = WORLD.map((p) => pathBounds(p));
 function isLand(lon, lat) {
   for (const p of PL) {
     if (lat < p.y0 || lat > p.y1) continue;
@@ -177,7 +181,7 @@ const js =
 function outPath(out) {
   return out || path.join(__dirname, "..", "site", "data-world-tiles.js");
 }
-module.exports = { outPath };
+module.exports = { outPath, pathBounds };
 if (require.main === module) {
   const dest = outPath(process.env.BENDANG_BUILD_OUT);
   fs.writeFileSync(dest, js);
