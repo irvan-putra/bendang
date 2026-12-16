@@ -61,11 +61,13 @@ const run = (head, name) => {
       env: { ...process.env, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: sum },
     },
   );
+  // The script always writes the output file. It writes the summary only when it stops a run, so
+  // a deploy run has none: null is what the workflow reads as "nothing to show".
   return {
     status: r.status,
     stdout: r.stdout,
-    out: fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "",
-    summary: fs.existsSync(sum) ? fs.readFileSync(sum, "utf8") : "",
+    out: fs.readFileSync(out, "utf8"),
+    summary: fs.existsSync(sum) ? fs.readFileSync(sum, "utf8") : null,
   };
 };
 
@@ -75,6 +77,7 @@ ok(
   deployed.out === "deploy=true\n",
 );
 ok("the deploy run exits 0", deployed.status === 0);
+ok("a deploy run writes no summary", deployed.summary === null);
 
 const skipped = run(OLD, "skipped");
 ok(
