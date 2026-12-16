@@ -58,18 +58,28 @@ const erasCell = (eras) => eras.split(">").map(eraLabel).join(" then ");
 const cell = (v) => "          <td>" + v + "</td>\n";
 const row = (cells) => "        <tr>\n" + cells.join("") + "        </tr>";
 
+// The two cells that depend on what a played run did: whether the struggle card was drawn, and
+// how the run ended. Both are functions of the run they are given, so a test can hand them runs a
+// real sweep does not produce and read the sentence back.
+function entryCell(r) {
+  return r.warEntry
+    ? (dates[r.realm] ? esc(dates[r.realm]) + ", at " : "at ") +
+        r.warEntry.toFixed(2)
+    : "no struggle card" +
+        (kinds[r.realm] ? " (" + esc(kinds[r.realm]) + " entry)" : "");
+}
+function endCell(r) {
+  return r.ending
+    ? esc(r.ending)
+    : r.snap.t >= 2023
+      ? "ran to 2023"
+      : "stopped at " + r.snap.t.toFixed(1);
+}
+module.exports = { entryCell, endCell, outPath };
 const runRows = rec.runs
   .map((r) => {
-    const entry = r.warEntry
-      ? (dates[r.realm] ? esc(dates[r.realm]) + ", at " : "at ") +
-        r.warEntry.toFixed(2)
-      : "no struggle card" +
-        (kinds[r.realm] ? " (" + esc(kinds[r.realm]) + " entry)" : "");
-    const end = r.ending
-      ? esc(r.ending)
-      : r.snap.t >= 2023
-        ? "ran to 2023"
-        : "stopped at " + r.snap.t.toFixed(1);
+    const entry = entryCell(r);
+    const end = endCell(r);
     return row([
       cell(esc(r.realm)),
       cell("clock " + (r.clock ? "+" + r.clock + " ms" : "0")),
@@ -477,14 +487,18 @@ ${expectRows}
 `;
 
 // BENDANG_BUILD_OUT lets a check write the page somewhere else, so it can compare what the
-// generator makes today with the page that is committed.
-const out =
-  process.env.BENDANG_BUILD_OUT ||
-  path.join(ROOT, "site/walkthrough/index.html");
-fs.mkdirSync(path.dirname(out), { recursive: true });
-// Formatted through prettier here rather than by hand, so the file the generator writes is the
-// file `npm run format` expects and the stale check compares like for like.
-prettier.format(html, { filepath: out }).then((formatted) => {
-  fs.writeFileSync(out, formatted);
-  console.log("wrote " + out, formatted.split("\n").length, "lines");
-});
+// generator makes today with the page that is committed. The destination is a function so both of
+// its arms can be reached: tools/build_tools_tests.js calls it with one and without.
+function outPath(out) {
+  return out || path.join(ROOT, "site/walkthrough/index.html");
+}
+if (require.main === module) {
+  const out = outPath(process.env.BENDANG_BUILD_OUT);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  // Formatted through prettier here rather than by hand, so the file the generator writes is the
+  // file `npm run format` expects and the stale check compares like for like.
+  prettier.format(html, { filepath: out }).then((formatted) => {
+    fs.writeFileSync(out, formatted);
+    console.log("wrote " + out, formatted.split("\n").length, "lines");
+  });
+}
