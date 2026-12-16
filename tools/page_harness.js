@@ -2328,6 +2328,24 @@ async function forcedStates() {
       "G.on = true; G.ended = false; G.fic = window.__v3on[2]; delete window.__v3on",
     );
   }
+  // The dive from the globe back to the flat map, run to its end: while the morph runs it holds
+  // the input off and the flat view back, and only its last step lands the board and starts the
+  // focus beat. Nothing else in the harness lets the animation finish, so this is the state that
+  // reaches that step.
+  g.run(
+    "window.__mv0 = [G.fic, bendangView.state.zoom, bendangView.mode()];" +
+      " G.on = true; G.ended = false; G.fic = true; bendangView.set('3d');" +
+      " window.__mvs = bendangView.state;" +
+      " __mvs.zoom = (__mvs.span / 5100) * 0.4; bendangView.draw();" +
+      " __mvs.zoom = 1; bendangView.draw();",
+  );
+  await settle(g, 3500);
+  g.run("bendangView.draw()");
+  expect(g, "bendangView.state.mph", 1);
+  g.run(
+    "G.fic = __mv0[0]; bendangView.state.zoom = __mv0[1]; bendangView.set('3d');" +
+      " delete window.__mv0, window.__mvs;",
+  );
   await settle(g, 3000);
   // The focus beat runs when the canvas is first entered and it locks input while it does, so the
   // gestures below wait for it to finish rather than testing a locked view.

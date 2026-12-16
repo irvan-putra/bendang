@@ -273,11 +273,6 @@
   const WORLD_VIEW = { cx: 524, cy: 150, span: 1250, zoom: 1 }; // Indonesia in the middle, as in 2D
   function morphTo(target) {
     clearTimeout(mt);
-    if (S.instant) {
-      S.mph = target;
-      draw();
-      return;
-    }
     if (target === 0) {
       S.mph = 0;
       draw();
