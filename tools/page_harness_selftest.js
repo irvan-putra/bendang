@@ -420,6 +420,12 @@ const bare = H.boot("");
 bare.doc.getElementById("map").id = "not-the-map";
 H.gestures(bare);
 ok("a page whose map has another id still gets its gestures", true);
+// The pointer states drive the map's own svg, and a page whose #map carries none still has one.
+const bareSvg = H.mapSvg(bare);
+ok(
+  "the map's svg is found even when #map is not the page's own: " + !!bareSvg,
+  !!bareSvg && bareSvg.tagName.toLowerCase() === "svg",
+);
 H.drop(bare);
 
 // A dialog that offers nothing to click the first time it is asked, and the Cancel button every

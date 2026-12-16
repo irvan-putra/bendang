@@ -85,6 +85,12 @@ function runAddedScripts(win, ctx, ranSrc, errors, where) {
   }
 }
 
+// The map's own svg. A page can be without one under #map (the embedding pages carry theirs
+// elsewhere), so the first svg on the page is the one the pointer states drive.
+function mapSvg(g) {
+  return g.doc.querySelector("#map svg") || g.doc.querySelector("svg");
+}
+
 // A browser's navigator takes a vibrate of its own. Safari's will not: it is a page that cannot
 // buzz, which is a page whose buzzes are simply never recorded, and not one that fails to load.
 function installBuzz(win) {
@@ -1242,7 +1248,7 @@ async function forcedStates() {
       " vw = vwSave; worldOn = false; reproj()",
   );
   // A pointer move for an id that was never pressed, then a drag the browser refuses to capture.
-  var psvg = g.doc.querySelector("#map svg") || g.doc.querySelector("svg");
+  var psvg = mapSvg(g);
   ptr(g.win, psvg, "pointermove", 77, 120, 120);
   tryRun(
     g,
@@ -1489,7 +1495,7 @@ async function forcedStates() {
     win.Element.prototype.getBoundingClientRect = function () {
       // Only a fit sees the throw: every other reader of the box still measures normally, so the
       // page loads exactly as it otherwise would and only the guarded fit is exercised.
-      if (this.id === "map" && /fitCities/.test(new Error().stack || ""))
+      if (this.id === "map" && /fitCities/.test(new Error().stack))
         throw new Error("no box at fit");
       return gb.call(this);
     };
@@ -1545,7 +1551,7 @@ async function forcedStates() {
       (win) => {
         const gb = win.Element.prototype.getBoundingClientRect;
         win.Element.prototype.getBoundingClientRect = function () {
-          if (this.id === "map" && /fitCities/.test(new Error().stack || ""))
+          if (this.id === "map" && /fitCities/.test(new Error().stack))
             throw new Error("no box at fit");
           return gb.call(this);
         };
@@ -3321,6 +3327,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
   installBuzz,
+  mapSvg,
   runHarness,
   runMissedTag,
   readReport,
