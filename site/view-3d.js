@@ -377,6 +377,10 @@
     };
     tick();
   }
+  // The shortest way round between two longitudes: a coast that wraps the map's own seam joins
+  // its two sides with a 360-degree jump (WORLD has one), and the densifier has to walk the short
+  // way or it draws that edge the long way round the sphere.
+  const lonStep = (dl) => (dl > 180 ? dl - 360 : dl < -180 ? dl + 360 : dl);
   const toLL = (x, y) => [(x - WLON[1]) / WLON[0], (y - WLON[3]) / WLON[2]];
   function globeEnter() {
     // flat centre -> globe centre
@@ -622,9 +626,7 @@
               const ll = LLS[k];
               if (k) {
                 const pl = LLS[k - 1];
-                let dl = ll[0] - pl[0];
-                if (dl > 180) dl -= 360;
-                if (dl < -180) dl += 360;
+                const dl = lonStep(ll[0] - pl[0]);
                 const db = ll[1] - pl[1],
                   ce =
                     Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
@@ -729,8 +731,11 @@
             started = true;
           } else ctx.lineTo(x, y);
         };
+        // No guard on exitP: the loop below starts on the first near point after a crossing and
+        // so always sets the exit point before it can ask for the rim. Checked 17 Dec 2026 by
+        // sweeping the camera and by reading the loop: the first crossing it meets is always the
+        // one that leaves the near side.
         const rimTo = (p) => {
-          if (!exitP) return;
           const a0 = Math.atan2(exitP[1] - cy0, exitP[0] - cx0),
             a1 = Math.atan2(p[1] - cy0, p[0] - cx0);
           let da = a1 - a0;
@@ -1703,6 +1708,7 @@
     state: S,
     mode: () => mode,
     nearest: () => nearest(S.tilt),
+    lonStep,
   };
   sync();
 })();

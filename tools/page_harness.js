@@ -630,6 +630,12 @@ async function forcedStates() {
   expect(g, 'vehicleIcon("car", 0, 0, 10).children.length', 4);
   expect(g, "alongPts([[0, 0], [10, 0], [10, 10]], 0.75)", isPair(10, 5));
   expect(g, "alongPts([[0, 0], [0, 0]], 0.5)", isPair(0, 0));
+  // The densifier's wrap: the shortest way round a seam, both ways, and a plain step left alone.
+  // The world data crosses its seam one way only, so the other way is asked for directly.
+  expect(g, "bendangView.lonStep(200)", -160);
+  expect(g, "bendangView.lonStep(-200)", 160);
+  expect(g, "bendangView.lonStep(-360)", 0);
+  expect(g, "bendangView.lonStep(9)", 9);
   expect(g, "G.drift = 30; G.dpeak = 40; fateLine()", isText);
   expect(
     g,
@@ -2393,6 +2399,28 @@ async function forcedStates() {
         "})()",
       (v) => !/could not draw its towns/.test(v),
     );
+    // A rival realm's town off the edge of the board. Rivals only exist in the early and colonial
+    // eras, and only at years their towns were alive: at 1500 there are dozens of them, and a
+    // board zoomed in on one place leaves most of them outside the canvas. The fog is known
+    // everywhere here, so the fog is not what keeps them off.
+    expect(
+      g,
+      "(function () {" +
+        " var b0 = [G.era, G.t, G.fic, G.fog, G.note];" +
+        " var s0 = [bendangView.state.span, bendangView.state.zoom];" +
+        " G.note = null; G.fic = false; G.era = 'early'; G.t = 1500;" +
+        " G.fog = '2'.repeat(HEXES.length);" +
+        " bendangView.set('3d'); bendangView.set('3d');" +
+        " bendangView.state.span = 110; bendangView.state.zoom = 1;" +
+        " var n = rivalList().length; bendangView.draw();" +
+        " G.era = b0[0]; G.t = b0[1]; G.fic = b0[2]; G.fog = b0[3]; G.note = b0[4];" +
+        " bendangView.state.span = s0[0]; bendangView.state.zoom = s0[1];" +
+        " drawGame();" +
+        " var caught = /could not draw its towns/.test(String(G.note || ''));" +
+        " return (n > 0 ? 'rivals' : 'none') + '|' + (caught ? 'caught' : 'clean');" +
+        "})()",
+      (v) => v === "rivals|clean",
+    );
     // The states after this one want a running game, and this block turned one on to drive input.
     g.run(
       "G.on = true; G.ended = false; G.fic = window.__v3on[2]; delete window.__v3on",
@@ -2600,8 +2628,19 @@ async function forcedStates() {
       " __ev3('pointerdown', 1, 200, 200); __ev3('pointerdown', 2, 100, 199);" +
       " __ev3('pointermove', 2, 100, 201);" +
       " __ev3('pointerup', 1, 200, 200); __ev3('pointerup', 2, 100, 201);" +
+      // A browser that refuses the pointer capture: the drag carries on without it and the map
+      // says so. jsdom's own capture never refuses, so the refusal is made where a browser makes
+      // it, on the canvas, and put back before the next state.
+      " window.__cp0 = __pc3.setPointerCapture; G.note = null;" +
+      " __pc3.setPointerCapture = function () { throw new Error('refused'); };" +
+      " __ev3('pointerdown', 5, 300, 300);" +
+      " __pc3.setPointerCapture = window.__cp0; delete window.__cp0;" +
+      " window.__cpNote = String(G.note || ''); G.note = null;" +
+      " __ev3('pointerup', 5, 300, 300);" +
       " delete window.__pc3, window.__E3, window.__ev3, window.__sv2;",
   );
+  expect(g, "__cpNote", (v) => /could not take the pointer: refused/.test(v));
+  g.run("delete window.__cpNote");
   await settle(g, 300);
   // Everything back the way it was.
   tryRun(
