@@ -1259,10 +1259,8 @@
           const q = prj(xy[0], xy[1], z);
           return onScr(q) ? q : null;
         };
-        const ll = (lo, la) =>
-          typeof projLL === "function" ? projLL(lo, la) : null;
-        const fgHex = (xy) =>
-          typeof fogHexAt === "function" ? fogHexAt(xy) : -1;
+        const ll = (lo, la) => projLL(lo, la);
+        const fgHex = (xy) => fogHexAt(xy);
         const label = (t, q, col) => {
           if (S.span / S.zoom > 1500) return;
           ctx.font = "700 11px system-ui,sans-serif";
@@ -1308,8 +1306,7 @@
             if (c.hex != null) continue;
             const st0 = kc.sites[c.name];
             if (!Array.isArray(st0)) continue;
-            const xy = ll(st0[0], st0[1]);
-            const q = xy && at(xy);
+            const q = at(ll(st0[0], st0[1]));
             if (!q) continue;
             ctx.beginPath();
             ctx.arc(q[0], q[1] - 7, 6, 0, 7);
@@ -1329,7 +1326,6 @@
             const m = MARKS[mi];
             if (G.t < m[2]) continue;
             const xy = ll(m[1][0], m[1][1]);
-            if (!xy) continue;
             if (fgOn) {
               const mh = fgHex(xy);
               if (mh >= 0 && G.fog.charAt(mh) !== "2") continue;
@@ -1345,7 +1341,6 @@
             const site = kc.sites[nm];
             if (site == null || G.cities.some((c) => c.name === nm)) continue;
             const xy = Array.isArray(site) ? ll(site[0], site[1]) : HEXES[site];
-            if (!xy) continue;
             const fh = Array.isArray(site) ? fgHex(xy) : site;
             if (fgOn && fh >= 0 && G.fog.charAt(fh) !== "2") continue;
             const q = at(xy);
@@ -1377,7 +1372,6 @@
             (p, q) => /** @type {any} */ (p)[3] - /** @type {any} */ (q)[3],
           )) {
             const xy = ll(lo, la);
-            if (!xy) continue;
             const q = prj(xy[0], xy[1], 0.3);
             if (!onScr(q)) continue;
             ctx.font = "italic 600 11px system-ui,sans-serif";
