@@ -37,7 +37,9 @@ const KEYR = () =>
     `JSON.stringify(G,(k,v)=>(${DROP}).has(k)?undefined:(typeof v==="number"?Math.round(v):v))`,
   );
 const SNAP = () =>
-  run("JSON.stringify(G,(k,v)=>(k==='look'||k==='pv')?undefined:v)");
+  run(
+    "JSON.stringify(G,(k,v)=>(k==='look'||k==='pv'||k==='pending')?undefined:v)",
+  );
 const REST = (s) => {
   c.__s = s;
   run(
@@ -51,7 +53,14 @@ const INFO = () =>
 run("startGame(" + REALM + ")");
 const rootSnap = SNAP();
 let open = toCard();
-const root = { id: 0, d: 0, info: INFO(), snap: rootSnap, opts: open };
+const root = {
+  id: 0,
+  d: 0,
+  info: INFO(),
+  snap: rootSnap,
+  opts: open,
+  pend: run("(G.pending || {}).cid || null"),
+};
 const nodes = [root],
   edges = [];
 let level = [root];
@@ -60,6 +69,15 @@ function expand(nd, wantEdges) {
   const out = [];
   for (const i of nd.opts) {
     REST(nd.snap);
+    // A snapshot is JSON, so a card still pending when it was taken comes back without the
+    // functions its options run. The card is served again instead: its id goes back into the
+    // done list as not done, and the server hands the same card back.
+    if (nd.pend)
+      run(
+        "G.dipDone = (G.dipDone || []).filter(function (x) { return x !== " +
+          JSON.stringify(nd.pend) +
+          "; })",
+      );
     toCard();
     run("choose(" + i + ")");
     const snap = SNAP();
@@ -68,7 +86,15 @@ function expand(nd, wantEdges) {
       out.push({ i, end: true, info: INFO(), snap });
       continue;
     }
-    out.push({ i, snap, opts: o2, info: INFO(), k: KEY(), kr: KEYR() });
+    out.push({
+      i,
+      snap,
+      opts: o2,
+      info: INFO(),
+      k: KEY(),
+      kr: KEYR(),
+      pend: run("(G.pending || {}).cid || null"),
+    });
   }
   return out;
 }
@@ -89,7 +115,15 @@ for (let d = 1; d <= EXD; d++) {
       seenR.add(x.kr);
       let m = seen.get(x.k);
       if (!m) {
-        m = { id: nid++, d, info: x.info, snap: x.snap, opts: x.opts, k: x.k };
+        m = {
+          id: nid++,
+          d,
+          info: x.info,
+          snap: x.snap,
+          opts: x.opts,
+          k: x.k,
+          pend: x.pend,
+        };
         seen.set(x.k, m);
         next.push(m);
         nodes.push(m);
@@ -142,7 +176,12 @@ for (let d = exDepth + 1; d <= MAXD && Date.now() - t0 < TL; d++) {
       raw++;
       if (x.end) continue;
       if (!seen.has(x.k))
-        seen.set(x.k, { info: x.info, snap: x.snap, opts: x.opts });
+        seen.set(x.k, {
+          info: x.info,
+          snap: x.snap,
+          opts: x.opts,
+          pend: x.pend,
+        });
     }
   }
   let all = [...seen.values()];
