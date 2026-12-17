@@ -198,9 +198,18 @@ jobs:
   # merge, and says so in its own job, so a skip can never be read as a pass.
   coverage-report:
     needs: [coverage-core, harness]
-    if: always() && needs.coverage-core.result == 'success' && (needs.harness.result == 'success' || needs.harness.result == 'skipped')
+    # A report is every slice or it is not a report: a slice that did not run fails this job
+    # rather than leaving a number that reads as a pass over a smaller tree (Irvan, 17 Dec 2026:
+    # "do fail"). The check comes first, so a skipped slice is named in the log and the steps
+    # after it, which make the report, are skipped rather than run on what is left.
+    if: always()
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse a report with a slice missing
+        if: needs.coverage-core.result != 'success' || needs.harness.result != 'success'
+        run: |
+          echo "::error::A coverage slice did not run: core=${{ needs.coverage-core.result }}, harness=${{ needs.harness.result }}. A report with a slice missing is not a report, so this job fails."
+          exit 1
       - name: Check out the repository
         uses: actions/checkout@v6
       - name: Install node
