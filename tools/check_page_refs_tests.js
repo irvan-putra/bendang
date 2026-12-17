@@ -13,14 +13,25 @@ let pass = 0,
   fail = 0;
 const made = [];
 
-function t(name, fn) {
+/** One test's outcome: nothing when it held, or the reason it did not. The failing answer is a
+ * value here so the runner's own failure line is something a test can ask for. */
+function why(fn) {
   try {
     fn();
+    return "";
+  } catch (e) {
+    return (e && e.message) || "it threw";
+  }
+}
+
+function t(name, fn) {
+  const reason = why(fn);
+  if (reason) {
+    fail++;
+    console.log("FAIL " + name + ": " + reason);
+  } else {
     pass++;
     console.log("ok   " + name);
-  } catch (e) {
-    fail++;
-    console.log("FAIL " + name + ": " + (e && e.message));
   }
 }
 
@@ -125,6 +136,50 @@ t("check_page_refs sets the exit code from what it found", () => {
   process.exitCode = before;
 });
 
+t("check_page_refs treats a protocol-relative address as external", () => {
+  const dir = site({ "index.html": page('<a href="//example.test/x">x</a>') });
+  assert.strictEqual(refs.main({ site: dir, base: BASE }), 0);
+});
+
+t("check_page_refs treats a path above the site root as external", () => {
+  const dir = site({
+    "index.html": page('<a href="../../outside.html">up</a>'),
+  });
+  assert.strictEqual(refs.main({ site: dir, base: BASE }), 0);
+});
+
 for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
+// The runner's own failure line: a test that throws has to be counted and named, or a broken check
+// would be read as a passing one. It runs here, against a test that throws on purpose, and the
+// counts are put back so the deliberate failure is not counted in this file's own total.
+{
+  const before = { pass, fail };
+  const said = [];
+  const log = console.log;
+  console.log = (...a) => said.push(a.join(" "));
+  t("a test that throws on purpose", () => {
+    throw new Error("deliberate");
+  });
+  // A test can throw something that is not an error at all, and the runner still has to name it.
+  t("a test that throws a bare reason on purpose", () => {
+    // eslint-disable-next-line no-throw-literal
+    throw "a bare reason";
+  });
+  console.log = log;
+  assert.strictEqual(fail, before.fail + 2);
+  assert.strictEqual(pass, before.pass);
+  assert.ok(
+    said.some((l) =>
+      /^FAIL a test that throws on purpose: deliberate$/.test(l),
+    ),
+  );
+  assert.ok(
+    said.some((l) =>
+      /^FAIL a test that throws a bare reason on purpose: it threw$/.test(l),
+    ),
+  );
+  fail = before.fail;
+  pass = before.pass;
+}
 console.log(pass + " passed, " + fail + " failed");
-if (fail) process.exitCode = 1;
+process.exitCode = Math.min(fail, 1);
