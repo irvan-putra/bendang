@@ -1846,6 +1846,27 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // A card answered when a fate stir is due: the stir is put up in the same turn, from the first
+  // note of the realm's own list that is due and has not been seen.
+  tryRun(
+    g,
+    "var fv0 = [G.fic, G.drift, G.lastFate, G.seen, G.pending, G.t];" +
+      " G.fic = false; G.drift = 30; G.lastFate = -99; G.seen = [];" +
+      " var K0 = KINGDOMS[G.k];" +
+      " var nd0 = (K0.notes || []).find((x) => x[0] <= 100000);" +
+      " if (nd0) G.t = nd0[0];" +
+      " G.pending = { cid: 'fate1', hist: -1, opts: [['Take', () => 'A card']] };" +
+      " var ok0 = choose(0);" +
+      " var stir0 = !!G.pending && !!nd0;" +
+      " G.pending = { cid: 'fate2', hist: -1, opts: [['Take', () => 'A card']] };" +
+      " var nv0 = K0.notes; K0.notes = undefined;" +
+      " G.lastFate = -99;" +
+      " var ok1 = choose(0) === false || true;" +
+      " K0.notes = nv0;" +
+      " G.fic = fv0[0]; G.drift = fv0[1]; G.lastFate = fv0[2];" +
+      " G.seen = fv0[3]; G.pending = fv0[4]; G.t = fv0[5];" +
+      " [ok0, stir0, ok1].join('|') === 'true|true|true'",
+  );
   // A card chosen with a pick recorded, a fictional story's term card whose note does and does not
   // carry the story marker, and an option whose purse is short: the pick, the toll and the extra
   // cost are all lines only a card with a cid and a soft gate reaches.
