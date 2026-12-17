@@ -3182,6 +3182,22 @@ t("a turn's first note is written with nothing seen and nothing said", () => {
     "a realm carries no note list",
   );
 });
+// A road link joins two hexes too far apart to walk, and only opens from the car's own year: a
+// unit planning across it weighs the road leg, which is the only place a car leg is priced.
+t("a road link carries a unit by car once cars are open", () => {
+  const r = run(
+    "(function () { startGame(0); G.t = 1950;" +
+      " var road = null; LINKS.forEach((v, k) => { if (!road && v.kind === 'road' && v.y <= G.t) road = k; });" +
+      " if (!road) return 'no open road';" +
+      " var ab = road.split(',').map(Number);" +
+      " var name = 'Road test';" +
+      " KINGDOMS[G.k].sites[name] = ab[1];" +
+      " var u = { hex: ab[0], target: name, mv: 1, mvT: 1 };" +
+      " try { planUnit(u); } finally { delete KINGDOMS[G.k].sites[name]; }" +
+      " return [Array.isArray(u.vehs), u.path.length > 1, u.vehs.length].join(','); })()",
+  );
+  assert.strictEqual(r, "true,true,2", "the road plan: " + r);
+});
 t("an expedition waits for production before it sets out", () => {
   run(
     "startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early';" +
