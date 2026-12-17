@@ -749,11 +749,14 @@
             );
           exitP = null;
         };
+        // The crossing is where a polygon edge passes the horizon, and the horizon is the rim, so
+        // the point is a rim's radius from the centre: the distance is never nought and there is
+        // no guard against dividing by it.
         const cross = (a, b) => {
           const t = a[2] / (a[2] - b[2]),
             x = a[3] + (b[3] - a[3]) * t,
             y = a[4] + (b[4] - a[4]) * t,
-            d = Math.hypot(x - cx0, y - cy0) || 1;
+            d = Math.hypot(x - cx0, y - cy0);
           return [cx0 + ((x - cx0) / d) * r, cy0 + ((y - cy0) / d) * r];
         };
         for (let m = 0; m < n; m++) {
