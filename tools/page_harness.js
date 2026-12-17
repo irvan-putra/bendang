@@ -1846,6 +1846,33 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // Fog built with nothing to build from: no towns on the realm, a town on no hex, and a route
+  // with no path, so each of those lists is asked for and found empty rather than crashing.
+  tryRun(
+    g,
+    "var gv0 = [G.cities, G.fog, G.fogTier, G.on, G.units];" +
+      " G.on = true; G.fog = null; G.fogTier = null; G.cities = undefined;" +
+      " fogEnsure();" +
+      " G.cities = gv0[0];" +
+      " fogTown(null); fogTown(99999);" +
+      " fogRoute(undefined); fogRouteLL(undefined);" +
+      " var K3 = KINGDOMS[G.k], c3 = K3.cities, s3 = K3.sites;" +
+      " K3.cities = []; K3.sites = undefined;" +
+      " var h3 = fogHidesTargets();" +
+      " K3.cities = c3; K3.sites = s3;" +
+      " var rv2 = [];" +
+      " for (var i5 = 0; i5 < KINGDOMS.length; i5++) {" +
+      " rv2.push(KINGDOMS[i5].sites);" +
+      " if (i5 !== G.k) KINGDOMS[i5].sites = undefined; }" +
+      " K3.cities = [];" +
+      " var h4 = fogHidesTargets();" +
+      " K3.cities = c3;" +
+      " for (var j5 = 0; j5 < KINGDOMS.length; j5++)" +
+      " KINGDOMS[j5].sites = rv2[j5];" +
+      " G.cities = gv0[0]; G.fog = gv0[1]; G.fogTier = gv0[2];" +
+      " G.on = gv0[3]; G.units = gv0[4];" +
+      " [typeof h3, typeof h4].join('|') === 'boolean|boolean'",
+  );
   // A rival realm with no site record at all: its towns are the capital alone, rather than a crash
   // on the way to the list.
   tryRun(
