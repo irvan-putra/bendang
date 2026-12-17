@@ -63,7 +63,8 @@ function server(table, dir, bodies = {}) {
       status,
       text: async () => {
         if (rel in bodies) return bodies[rel];
-        const file = path.join(dir || "", rel);
+        // Every caller gives the tree; a stub with no tree would be one nothing asked for.
+        const file = path.join(dir, rel);
         return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
       },
     };
@@ -220,6 +221,30 @@ const BASE = "https://example.test/bendang/";
     },
   );
 
+  // The stub itself, asked for the two shapes the crawl does not ask for: a page the table names
+  // other bytes for, and a page the tree does not hold at all.
+  await t(
+    "the stub answers the bytes it was given, and none for a page it lacks",
+    async () => {
+      const dir = tree({ "index.html": "<p>hi</p>" });
+      server({ "index.html": 200 }, dir, { "index.html": "<p>other</p>" });
+      const named = await global.fetch(BASE + "index.html");
+      assert.strictEqual(await named.text(), "<p>other</p>");
+      const missing = await global.fetch(BASE + "not-there.html");
+      assert.strictEqual(await missing.text(), "");
+    },
+  );
+
+  await t("a fetch that throws is a failure, not a crash", async () => {
+    const dir = tree({ "index.html": "<p>hi</p>" });
+    server({ "index.html": "throw" }, dir);
+    const { code, said } = await quiet(() =>
+      crawl({ base: BASE, site: dir, reportOnly: false }),
+    );
+    assert.strictEqual(code, 1, said.join(" | "));
+    assert(/no route/.test(said.join(" ")), said.join(" | "));
+  });
+
   await t("a body that does not answer is a failure with no size", async () => {
     const dir = tree({ "index.html": "<p>hi</p>" });
     let n = 0;
@@ -237,10 +262,9 @@ const BASE = "https://example.test/bendang/";
   await t("a page with no body is a failure, not a pass", async () => {
     const dir = tree({ "index.html": "<p>hi</p>" });
     server({ "index.html": 200 }, dir, {});
-    global.fetch = async (url) =>
-      String(url).includes("index.html")
-        ? { status: 200, text: async () => "" }
-        : { status: 404 };
+    // The page answers 200 with nothing in it: the status pass sees a page and the body pass gets
+    // no bytes. The stub answers every URL the same way, because this tree holds one page.
+    global.fetch = async () => ({ status: 200, text: async () => "" });
     // The first status pass sees 200, the body pass gets an empty page: the tree holds more.
     const { code, said } = await quiet(() =>
       crawl({ base: BASE, site: dir, reportOnly: false }),
@@ -258,7 +282,8 @@ const BASE = "https://example.test/bendang/";
       const asked = [];
       global.fetch = async (url) => {
         asked.push(String(url));
-        return { status: 200, text: async () => "" };
+        // Only the status is read here, so the answer has no body reader to leave unrun.
+        return { status: 200 };
       };
       await statusOf(BASE + "index.html?x=1");
       assert(
@@ -292,7 +317,8 @@ const BASE = "https://example.test/bendang/";
         /index\.html\?x=1&v=\d+$/.test(asked[0]),
         "the cache-buster did not follow the query: " + asked[0],
       );
-      global.fetch = async () => ({ status: 500, text: async () => "" });
+      // A 500 answers no body at all, so the answer carries no reader either.
+      global.fetch = async () => ({ status: 500 });
       assert.strictEqual(await bodyOf(BASE + "index.html"), null);
     },
   );
