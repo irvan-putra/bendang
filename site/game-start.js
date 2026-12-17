@@ -205,7 +205,7 @@ function foundCity(u) {
     ANIMS.push({
       pts: u.path.map((h) => [HEXES[h][0], HEXES[h][1]]),
       vehs: legVehs(u),
-      cum: u.cum.slice(),
+      cum: u.cum.slice(0, u.path.length - 1),
       total: u.total,
     });
   // the arrival founding is exempt: it is the game's given, not a player choice

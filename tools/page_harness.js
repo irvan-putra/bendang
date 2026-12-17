@@ -2505,6 +2505,34 @@ async function forcedStates() {
       /^The board could not be drawn: /.test(v[2]) &&
       v[3] === "",
   );
+  // A cue element whose own style answers with nothing: the layer reads a style it cannot see as
+  // no style at all and draws the cue in the layer's own colours, which is the shape a document
+  // that hands out an element without a cssText puts to it.
+  tryRun(
+    g,
+    "window.__cns = document.createElementNS;" +
+      " document.createElementNS = function (ns, tag) {" +
+      "   var el = window.__cns.call(document, ns, tag);" +
+      "   if (tag !== 'svg')" +
+      "     Object.defineProperty(el.style, 'cssText', {" +
+      "       get() { return undefined; }, set(v) {}, configurable: true });" +
+      "   return el; };",
+  );
+  tryRun(
+    g,
+    "window.__h0 = document.getElementById('hintlayer');" +
+      " if (window.__h0) window.__h0.remove();" +
+      " drawHints({ x: 0, y: 0 }, 1, gameLayer);" +
+      " window.__h1 = document.getElementById('hintlayer');" +
+      " window.__n1 = window.__h1 ? window.__h1.childElementCount : -1;" +
+      " document.createElementNS = window.__cns; delete window.__cns;",
+  );
+  await settle(g, 150);
+  expect(g, "window.__n1 > 0", true);
+  tryRun(
+    g,
+    "if (window.__h1) window.__h1.remove(); delete window.__h1; delete window.__n1; drawGame();",
+  );
   // The 3D view's input edges, driven from here because the events are the harness's to make: a
   // right-button drag tilts the board, a ctrl-drag does the same, a drag that starts on the flat
   // map brings the canvas up, a wheel while the focus beat has input locked is ignored, and a
