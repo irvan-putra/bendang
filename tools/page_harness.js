@@ -1846,6 +1846,15 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // The Papua decision's own condition, asked with no diplomacy list at all and with the 1949 note
+  // on it: the list is the thing that decides, and a save from before it existed has none.
+  tryRun(
+    g,
+    "var pc = MODERN_CARDS.find((x) => x.id === 'pap1954');" +
+      " G.dipDone = undefined; var c1 = pc.cond();" +
+      " G.dipDone = ['ng1949']; var c2 = pc.cond();" +
+      " [c1, c2].join('|') === 'false|true'",
+  );
   // The Antarctic offer held back because a card is already up: the offer is due and affordable,
   // and the pending card is the only thing that stops it.
   tryRun(
