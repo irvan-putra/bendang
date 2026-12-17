@@ -2318,6 +2318,53 @@ async function forcedStates() {
       " delete window.__bp, window.__bpm0, window.__bps;",
   );
   await settle(g, 3000);
+  // A game that has never recorded a sailed voyage reads the absent record as an empty one, and a
+  // card asked for while an expedition is at sea is not offered at all. Then a voyage with no
+  // route on record is taken, and the expedition it starts carries no route rather than a made-up
+  // one.
+  expect(
+    g,
+    "(function () {" +
+      " var s0 = G.sailed, sl = s0 ? s0.slice() : null, e0 = G.exp, u0 = G.units;" +
+      " var cd0 = G.expCd, era0 = G.era;" +
+      " delete G.sailed;" +
+      " var yet = sailedYet({ name: 'probe' });" +
+      " G.sailed = s0;" +
+      " G.units = []; G.expCd = 0; G.era = 'colonial';" +
+      " G.exp = { type: 'trade', name: 'at sea', t0: G.t, dueT: G.t + 1 };" +
+      " var blocked = expeditionCard();" +
+      " G.exp = null;" +
+      " var K = KINGDOMS[G.k], voy = VOYAGES[K.name] || (VOYAGES[K.name] = []);" +
+      " voy.push({ name: 'Probe', days: 2, pay: [1, 2], routes: [] });" +
+      " var card = expeditionCard(), ch = card && (card.choice || card);" +
+      " var opt = ch && ch.opts.filter(function (o) {" +
+      "  return /Encourage Probe/.test(o[0]); })[0];" +
+      " var route = 'none';" +
+      " if (opt) { opt[1](); route = String((G.exp || {}).route); }" +
+      " G.exp = e0; G.units = u0; G.expCd = cd0; G.era = era0; voy.pop();" +
+      " if (s0) { s0.length = 0; if (sl) s0.push.apply(s0, sl); }" +
+      " return [yet, blocked === null, route].join(',');" +
+      " })()",
+    "true,true,null",
+  );
+  // A realm whose record names no sites at all, and a rival that names none either: the call pool
+  // reads both as naming none rather than falling over, and a candidate with no rival factor of
+  // its own is paid the plain rate instead of a multiplied one.
+  expect(
+    g,
+    "(function () {" +
+      " var K = KINGDOMS[G.k], s0 = K.sites, other = (G.k + 1) % KINGDOMS.length;" +
+      " var K2 = KINGDOMS[other], s1 = K2.sites, y1 = K2.year, e1 = K2.end;" +
+      " G.lastCall = 'nowhere at all'; K.sites = undefined;" +
+      " K2.sites = undefined; K2.year = G.t - 1; K2.end = null;" +
+      " var pool = callPool();" +
+      " K.sites = s0; K2.sites = s1; K2.year = y1; K2.end = e1;" +
+      " var plan = pool.length" +
+      "  ? callPlan({ hex: pool[0].hex, km: pool[0].km, rf: 0 }) : null;" +
+      " return [Array.isArray(pool), plan ? plan.pay > 0 : false].join(',');" +
+      " })()",
+    "true,true",
+  );
   // The call pool and the call options with nothing to call from: a realm with no city on the map,
   // and one whose only city is a holding abroad with no hex. The pool is asked twice so the second
   // answer comes from its cache, and the war base is asked for a realm with no war entry.
