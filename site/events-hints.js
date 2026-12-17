@@ -72,7 +72,7 @@ function hintCaptionHTML() {
 // The cues, drawn on the map itself. Each one is a few shapes in the map's own layer, sized
 // from the map's marker scale so it holds together at every zoom. The layer is handed in rather
 // than read from the page, so a page with no map to draw on is a case a test can put to it.
-function drawHints(uc, cr, layer) {
+function drawHints(uc, cr, layer, hostSvg) {
   if (!layer) return;
   const l = hintLean();
   const lay0 = document.getElementById("hintlayer");
@@ -92,8 +92,11 @@ function drawHints(uc, cr, layer) {
       "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3";
     mapBox.appendChild(lay);
   }
-  // The map svg is a page global every page with a map loads, so there is nothing to fall back to.
-  const vb = svg.getAttribute("viewBox");
+  // The cues share the map's own view box. The map svg is a page global every page with a map
+  // loads; a host with no svg of its own is passed in as null, which is the state a test puts to
+  // it rather than a page it has to pretend to be.
+  const host = hostSvg === undefined ? svg : hostSvg;
+  const vb = host ? host.getAttribute("viewBox") : null;
   if (vb) lay.setAttribute("viewBox", vb);
   while (lay.firstChild) lay.removeChild(lay.firstChild);
   const add = (el) => {
