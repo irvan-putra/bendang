@@ -13,14 +13,24 @@ const { crawl, statusOf, bodyOf } = require("./crawl_live.js");
 const made = [];
 let pass = 0,
   fail = 0;
-const t = async (name, fn) => {
+// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
+// inside the runner, so the runner's own failure line can be driven by a test that throws.
+const why = async (fn) => {
   try {
     await fn();
+    return "";
+  } catch (e) {
+    return (e && e.message) || "it threw";
+  }
+};
+const t = async (name, fn) => {
+  const reason = await why(fn);
+  if (reason) {
+    fail++;
+    console.log("FAIL " + name + ": " + reason);
+  } else {
     pass++;
     console.log("ok   " + name);
-  } catch (e) {
-    fail++;
-    console.log("FAIL " + name + ": " + (e && e.message));
   }
 };
 
@@ -305,7 +315,39 @@ const BASE = "https://example.test/bendang/";
     },
   );
 
+  // The runner's own failure line, driven against a test that throws on purpose, and against one
+  // that throws something that is not an error at all. The counts are put back afterwards so the
+  // deliberate failure is not counted in this file's own total.
+  {
+    const before = { pass, fail };
+    const said = [];
+    const log = console.log;
+    console.log = (...a) => said.push(a.join(" "));
+    await t("a test that throws on purpose", () => {
+      throw new Error("deliberate");
+    });
+    await t("a test that throws a bare reason on purpose", () => {
+      // eslint-disable-next-line no-throw-literal
+      throw "a bare reason";
+    });
+    console.log = log;
+    assert.strictEqual(fail, before.fail + 2);
+    assert.strictEqual(pass, before.pass);
+    assert.ok(
+      said.some((l) =>
+        /^FAIL a test that throws on purpose: deliberate$/.test(l),
+      ),
+    );
+    assert.ok(
+      said.some((l) =>
+        /^FAIL a test that throws a bare reason on purpose: it threw$/.test(l),
+      ),
+    );
+    fail = before.fail;
+    pass = before.pass;
+  }
+
   for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   console.log(pass + " passed, " + fail + " failed");
-  process.exit(fail ? 1 : 0);
+  process.exit(Math.min(fail, 1));
 })();
