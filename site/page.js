@@ -2524,6 +2524,7 @@ function drawGame(seed) {
   for (const u of G.units) {
     if (
       u.path &&
+      u.path.length > 1 &&
       u.cum &&
       u.total > 0 &&
       (G.t - u.t0) * 365.25 < 0.05 * u.total

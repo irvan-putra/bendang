@@ -1419,6 +1419,7 @@
     for (const u of G.units || [])
       if (
         u.path &&
+        u.path.length > 1 &&
         u.cum &&
         u.total > 0 &&
         (G.t - u.t0) * 365.25 < 0.05 * u.total
@@ -1505,7 +1506,6 @@
         g = hi > lo ? Math.min(1, Math.max(0, (el - lo) / (hi - lo))) : 1;
       const A = q.pts[k],
         B = q.pts[k + 1];
-      if (!B) continue;
       const x = A[0] + (B[0] - A[0]) * g,
         y = A[1] + (B[1] - A[1]) * g,
         v = q.vehs[k];

@@ -99,9 +99,7 @@ function drawHints(uc, cr, layer) {
   const add = (el) => {
     el.setAttribute("pointer-events", "none");
     // Page styles reach every path inside the map, so the cue's colours win outright.
-    // Every element here is made by this function, and an element's own style is a declaration
-    // with a cssText of its own: a fallback for a missing one would be a line nothing can run.
-    const decl = el.style.cssText.split(";");
+    const decl = (el.style.cssText || "").split(";");
     el.style.cssText = "";
     for (const d of decl) {
       const k = d.slice(0, d.indexOf(":")),
