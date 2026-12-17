@@ -317,7 +317,8 @@ function resistCard() {
     choice: {
       text: c.name + ". " + c.text,
       subject: c.where,
-      hist: c.hist != null ? c.hist : -1,
+      // Every resistance card carries its own mark, and the tests hold that true.
+      hist: c.hist,
       opts: [
         [
           "Encourage support for " + c.where,
