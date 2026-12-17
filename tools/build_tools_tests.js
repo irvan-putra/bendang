@@ -211,4 +211,15 @@ ok(
   passing[0] === "build tools: 3 of 3 checks passed",
 );
 
+// The runner's own failure line: a check that fails has to be named, and the name has to reach the
+// list the run reports at the end. The failure is taken back out of the list and the count so this
+// file's own total is not the deliberate one.
+ok("a check that fails on purpose", false);
+const namedFailure = failed.pop();
+checks--;
+ok(
+  "a failed check is named in the list",
+  namedFailure === "a check that fails on purpose",
+);
+
 report(failed, checks);
