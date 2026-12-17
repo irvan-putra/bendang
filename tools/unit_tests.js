@@ -1169,6 +1169,7 @@ t("an uploaded save is refused when its values have the wrong shape", () => {
     [{ turn: "200" }, "its turn is not a number"],
     [{ era: 5 }, "its era is not an era"],
     [{ war: "yes" }, "its war is not a war"],
+    [{ war: [] }, "its war is not a war"],
     [{ ant: 5 }, "its southern station is not a station"],
   ];
   for (const [over, want] of cases) {
