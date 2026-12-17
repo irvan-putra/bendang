@@ -2451,6 +2451,43 @@ async function forcedStates() {
       " delete window.__n1; delete window.__s0; return r; })()",
     (v) => /could not draw its towns/.test(v[0]) && v[1] === "",
   );
+  // The 3D view drawing again, with the frame handed out: a landing with no pan module on the
+  // page, an old save whose cumulative list runs past its own path, and a realm with its fog
+  // ended while rivals stand.
+  tryRun(
+    g,
+    "let rf = 0; window.requestAnimationFrame = (cb) => {" +
+      " if (rf++ < 400) setTimeout(() => cb(performance.now() + 16 * rf), 0);" +
+      " return rf; };",
+  );
+  await settle(g, 150);
+  tryRun(
+    g,
+    "if (!G.cities || !G.cities.length) startGame(0); G.on = true;" +
+      " window.__u0 = G.units;" +
+      " G.units = [{ hex: G.cities[0].hex, target: G.cities[0].name," +
+      "   path: [G.cities[0].hex, G.cities[0].hex + 1], cum: [1, 2, 3]," +
+      "   total: 3, t0: G.t, vehs: ['horse', 'horse'] }];" +
+      " G.note = ''; drawGame();",
+  );
+  await settle(g, 350);
+  tryRun(g, "window.__n1 = G.note; G.units = window.__u0; delete window.__u0;");
+  tryRun(
+    g,
+    "G.era = 'colonial'; G.t = 1600; G.fic = false; G.fogEnd = true;" +
+      " G.fog = '0'.repeat(HEXES.length);" +
+      " window.__f0 = [G.era, G.t, G.fogEnd, G.fog];" +
+      " G.note = ''; drawGame();",
+  );
+  await settle(g, 350);
+  tryRun(
+    g,
+    "window.__n2 = G.note; G.era = window.__f0[0]; G.t = window.__f0[1];" +
+      " G.fogEnd = window.__f0[2]; G.fog = window.__f0[3]; delete window.__f0;" +
+      " G.note = ''; drawGame();",
+  );
+  await settle(g, 250);
+  expect(g, "[window.__n1, window.__n2, G.note].join('|')", (v) => v === "||");
   // The 3D view's input edges, driven from here because the events are the harness's to make: a
   // right-button drag tilts the board, a ctrl-drag does the same, a drag that starts on the flat
   // map brings the canvas up, a wheel while the focus beat has input locked is ignored, and a

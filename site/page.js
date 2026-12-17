@@ -2531,7 +2531,9 @@ function drawGame(seed) {
       dep.push({
         pts: u.path.map((h) => [HEXES[h][0], HEXES[h][1]]),
         vehs: legVehs(u),
-        cum: u.cum.slice(),
+        // A save written before a route was shortened can carry more cumulative steps than its
+        // path has legs; the stepper walks the path, so the list is cut to it here.
+        cum: u.cum.slice(0, u.path.length - 1),
         total: u.total,
       });
   }
