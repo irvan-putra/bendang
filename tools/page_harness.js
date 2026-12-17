@@ -1593,11 +1593,27 @@ async function forcedStates() {
   // A browser that has a ResizeObserver, which jsdom does not: the page watches the map box
   // through it as well as the window resize event.
   var roPage = boot("", null, null, undefined, (win) => {
+    win.__ros = [];
     win.ResizeObserver = class {
+      constructor() {
+        win.__ros.push(this);
+      }
       observe() {}
-      disconnect() {}
+      disconnect() {
+        win.__disconnected = (win.__disconnected || 0) + 1;
+      }
     };
   });
+  // The page never lets its observer go, so the fake's disconnect is a method nothing calls. The
+  // test lets it go instead, which is what a browser does when the page is unloaded, and says so
+  // when the page asked for no observer at all: a fake nothing has released is a fake whose
+  // release has never been run.
+  tryRun(
+    roPage,
+    "if (!__ros.length) throw new Error('the page made no ResizeObserver');" +
+      "__ros.forEach((r) => r.disconnect());" +
+      "if (!__disconnected) throw new Error('the observer was not let go');",
+  );
   roPage.dom.window.close();
   var regPage = boot("?embed=1&view=regency-nope");
   if (regPage.run("typeof REGENCY") === "object")
