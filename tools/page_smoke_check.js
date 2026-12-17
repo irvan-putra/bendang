@@ -134,6 +134,36 @@ function reportFail(label, list) {
   for (const m of list) console.log("[FAIL] " + label + ": " + m);
 }
 
+// The sentence a check prints for the answer it got: the passing one when the check held, and the
+// failing one when it did not. A check's failing sentence is code a person reads only when the
+// check breaks, so the choice is one path the self test drives both ways, rather than a ternary at
+// each call site whose failing arm nothing ever runs.
+function verdict(ok, good, bad) {
+  return ok ? good : bad;
+}
+
+// The exit code a check leaves with, for the same reason: the non-zero answer is the one nobody
+// sees unless the check breaks.
+function exitCode(ok) {
+  return ok ? 0 : 1;
+}
+
+// A complaint about a fake that lies. What the fakes have to answer is code too, and a complaint
+// nothing raises is a sentence nobody has read: one path, driven both ways by the self test, rather
+// than a ternary at each of the checks below.
+function complain(list, ok, message) {
+  if (!ok) list.push(message);
+}
+
+// A promise's two answers as one value: what it gave, or the message it failed with. The stub's
+// readers are measured through this, so neither answer is assumed.
+function answer(p) {
+  return p.then(
+    (v) => ({ ok: true, value: v }),
+    (e) => ({ ok: false, message: e.message }),
+  );
+}
+
 // Wait for the first ink, up to the cap, then let the page run on for a moment.
 async function drawn(ink, cap) {
   const t0 = Date.now();
@@ -425,6 +455,12 @@ function permalinkPages(root = SITE) {
   return bad;
 }
 
+// The sweep's findings, one line each. A function because the sweep's own case builds a directory
+// with three broken pages in it and drives this printing with three lines to print.
+function printStrays(list, say = console.log) {
+  for (const s of list) say("[FAIL] " + s);
+}
+
 // The copy-link buttons on section headings. The handler lives in site/permalink.js, so a click
 // only works when the page loads that file. What is checked is the address that reached the
 // clipboard, that it points at a section the page really has, the feedback the button shows, and
@@ -679,31 +715,35 @@ function pagesLine(total, bad, drew, strayCount) {
         FIX.length +
         " broken pages were reported as broken",
     );
-    process.exit(wrong ? 1 : 0);
+    process.exit(exitCode(!wrong));
   }
-  if (process.argv.includes("--fixtures-self-check")) {
-    // A broken page the checker passes when it should not: the harness has to say so, or a page
-    // could be added to that list and quietly stop being checked while everything stayed green.
-    const { wrong, said } = await runFixtures(
-      [
-        {
-          file: "tools/fixtures/silent.html",
-          what: "a page that draws nothing",
-          want: /nothing like this is ever reported/,
-        },
-      ],
-      true,
-    );
+  // A broken page the checker passes when it should not: the harness has to say so, or a page
+  // could be added to that list and quietly stop being checked while everything stayed green.
+  // The case is a function because its other answer is driven too: a fixture the checker reports
+  // exactly as its case expected went unnoticed, and that sentence is code like any other.
+  const fixturesSelfCheck = async (list) => {
+    const { wrong, said } = await runFixtures(list, true);
     const named =
       wrong === 1 &&
       said.some((l) => /^\[FAIL\] fixtures: a page that draws nothing/.test(l));
-    console.log(
-      named
-        ? "fixtures self check: a fixture that was not reported was named"
-        : "fixtures self check: a fixture that was not reported went unnoticed: " +
-            JSON.stringify(said),
+    return verdict(
+      named,
+      "fixtures self check: a fixture that was not reported was named",
+      "fixtures self check: a fixture that was not reported went unnoticed: " +
+        JSON.stringify(said),
     );
-    process.exit(named ? 0 : 1);
+  };
+  const UNNOTICED = [
+    {
+      file: "tools/fixtures/silent.html",
+      what: "a page that draws nothing",
+      want: /nothing like this is ever reported/,
+    },
+  ];
+  if (process.argv.includes("--fixtures-self-check")) {
+    const line = await fixturesSelfCheck(UNNOTICED);
+    console.log(line);
+    process.exit(exitCode(/ was named$/.test(line)));
   }
   if (process.argv.includes("--self-test")) {
     // The reporter's own path: one deliberate failure, which must print and count, and then a
@@ -713,9 +753,11 @@ function pagesLine(total, bad, drew, strayCount) {
     reportFail("self test", []);
     const counted = failures === 1;
     console.log(
-      counted
-        ? "self test: the reporter counted one failure and ignored an empty list"
-        : "self test: the reporter did not count one failure",
+      verdict(
+        counted,
+        "self test: the reporter counted one failure and ignored an empty list",
+        "self test: the reporter did not count one failure",
+      ),
     );
     // The page reporters, handed a page whose script is not there and one whose script throws:
     // both sentences are what a broken page gets, and until this ran nothing produced them.
@@ -737,9 +779,11 @@ function pagesLine(total, bad, drew, strayCount) {
       broken.includes("missing script no-such-script.js") &&
       broken.includes("inline script: boom");
     console.log(
-      saidBroken
-        ? "self test: a missing script and a script that throws are both reported"
-        : "self test: a broken page was not reported: " + broken.join(" | "),
+      verdict(
+        saidBroken,
+        "self test: a missing script and a script that throws are both reported",
+        "self test: a broken page was not reported: " + broken.join(" | "),
+      ),
     );
     // The rejection listener's own sentence, driven with the two shapes a reason takes: an Error,
     // and a value that is not one.
@@ -751,12 +795,79 @@ function pagesLine(total, bad, drew, strayCount) {
       rejected[0] === "unhandled rejection: a promise failed" &&
       rejected[1] === "unhandled rejection: a bare reason";
     console.log(
-      saidRejection
-        ? "self test: a rejected promise is reported as a page error"
-        : "self test: a rejected promise was not reported: " +
-            JSON.stringify(rejected),
+      verdict(
+        saidRejection,
+        "self test: a rejected promise is reported as a page error",
+        "self test: a rejected promise was not reported: " +
+          JSON.stringify(rejected),
+      ),
     );
-    process.exit(counted && saidBroken && saidRejection ? 0 : 1);
+    // The fixtures check's other answer: a fixture the checker reports exactly as its case
+    // expected is one that went unnoticed, and it has to say so rather than pass.
+    const quietFixture = await fixturesSelfCheck([
+      {
+        file: "tools/fixtures/silent.html",
+        what: "a page that draws nothing",
+        want: /drew nothing/,
+      },
+    ]);
+    console.log(
+      verdict(
+        /went unnoticed/.test(quietFixture),
+        "self test: a fixture the checker reported as expected was called unnoticed",
+        "self test: a fixture that went unnoticed was not called unnoticed: " +
+          quietFixture,
+      ),
+    );
+    // The verdict and the exit code answer both ways, and a green run only ever asks them for
+    // the answer that passes: both answers are driven here rather than assumed.
+    const codes = [exitCode(true), exitCode(false)];
+    const answers = [
+      verdict(true, "pass", "fail"),
+      verdict(false, "pass", "fail"),
+    ];
+    // A complaint about a fake that lies: raised when the fake is wrong, and for nothing else.
+    const complaints = [];
+    complain(complaints, false, "a fake lied");
+    complain(complaints, true, "a fake told the truth");
+    // A promise's two answers, read as one value: what it gave, and what it failed with.
+    const gave = await answer(Promise.resolve("a value"));
+    const failed = await answer(Promise.reject(new Error("a reason")));
+    console.log(
+      verdict(
+        codes.join() === "0,1" &&
+          answers.join() === "pass,fail" &&
+          complaints.join() === "a fake lied" &&
+          gave.ok &&
+          gave.value === "a value" &&
+          !failed.ok &&
+          failed.message === "a reason",
+        "self test: the verdict, the exit code, a complaint and a promise's two answers all answer both ways",
+        "self test: a helper answered the wrong way: " +
+          codes.join() +
+          " " +
+          answers.join() +
+          " " +
+          JSON.stringify(complaints) +
+          " " +
+          JSON.stringify([gave, failed]),
+      ),
+    );
+    process.exit(
+      exitCode(
+        [
+          counted,
+          saidBroken,
+          saidRejection,
+          /went unnoticed/.test(quietFixture),
+          codes.join() === "0,1" &&
+            answers.join() === "pass,fail" &&
+            complaints.join() === "a fake lied" &&
+            gave.ok &&
+            !failed.ok,
+        ].every(Boolean),
+      ),
+    );
   }
   // The fakes are code too, and the pages that used to reach the unusual branches are gone: no
   // page under site/ calls getImageData, createImageData, isPointInPath or fetch any more, and
@@ -774,31 +885,70 @@ function pagesLine(total, bad, drew, strayCount) {
     stubs(win, "index.html", ink, ferr, { phone: true });
     const ctx = win.document.getElementById("c").getContext("2d");
     const px = ctx.getImageData(0, 0, 2, 2);
-    if (!px || px.data.length !== 16 || px.data[0] !== 255)
-      ferr.push("getImageData did not return a 2 by 2 mask with land in it");
+    complain(
+      ferr,
+      px && px.data.length === 16 && px.data[0] === 255,
+      "getImageData did not return a 2 by 2 mask with land in it",
+    );
     const made = ctx.createImageData(3, 3);
-    if (!made || made.data.length !== 36 || made.width !== 3)
-      ferr.push("createImageData did not return a 3 by 3 buffer");
-    if (
-      ctx.isPointInPath(1, 1) !== false ||
-      ctx.isPointInStroke(1, 1) !== false
-    )
-      ferr.push("isPointInPath or isPointInStroke claimed a hit");
+    complain(
+      ferr,
+      made && made.data.length === 36 && made.width === 3,
+      "createImageData did not return a 3 by 3 buffer",
+    );
+    complain(
+      ferr,
+      ctx.isPointInPath(1, 1) === false && ctx.isPointInStroke(1, 1) === false,
+      "isPointInPath or isPointInStroke claimed a hit",
+    );
     // The context hands back the two shapes a page measures and fills with, and a method it
     // already has comes from the real object rather than from the fake.
-    if (!ctx.measureText("x") || ctx.measureText("x").width !== 10)
-      ferr.push("measureText did not answer a width");
-    if (!ctx.createPattern() || typeof ctx.createPattern() !== "object")
-      ferr.push("createPattern did not answer a pattern");
-    if (typeof ctx.fillRect !== "function")
-      ferr.push("a method the context already has was not passed through");
-    if (win.matchMedia("(max-width: 600px)").matches !== true)
-      ferr.push("matchMedia did not answer the phone flag");
+    complain(
+      ferr,
+      ctx.measureText("x") && ctx.measureText("x").width === 10,
+      "measureText did not answer a width",
+    );
+    complain(
+      ferr,
+      ctx.createPattern() && typeof ctx.createPattern() === "object",
+      "createPattern did not answer a pattern",
+    );
+    complain(
+      ferr,
+      typeof ctx.fillRect === "function",
+      "a method the context already has was not passed through",
+    );
+    // The context hands back the object it was made for: `canvas` is the one property the fake
+    // already holds, so this is the arm of its own lookup that answers with what was there.
+    complain(
+      ferr,
+      ctx.canvas === win.document.getElementById("c"),
+      "the context did not hand back its canvas",
+    );
+    complain(
+      ferr,
+      win.matchMedia("(max-width: 600px)").matches === true,
+      "matchMedia did not answer the phone flag",
+    );
+    // A page that is not a phone asks the same question and has to be told no: that is the answer
+    // every page but the notes pages gets.
+    stubs(win, "index.html", ink, ferr, {});
+    complain(
+      ferr,
+      win.matchMedia("(max-width: 600px)").matches === false,
+      "matchMedia answered the phone flag to a page that is not a phone",
+    );
     win.__zeroSize = true;
-    if (win.document.body.clientWidth !== 0)
-      ferr.push("a zero-size map still measured a width");
-    if (win.document.body.clientHeight !== 0)
-      ferr.push("a zero-size map still measured a height");
+    complain(
+      ferr,
+      win.document.body.clientWidth === 0,
+      "a zero-size map still measured a width",
+    );
+    complain(
+      ferr,
+      win.document.body.clientHeight === 0,
+      "a zero-size map still measured a height",
+    );
     win.__zeroSize = false;
     // A narrow window given as a flag rather than a width: the fallback is the width it uses.
     {
@@ -808,28 +958,48 @@ function pagesLine(total, bad, drew, strayCount) {
         pretendToBeVisual: true,
       }).window;
       stubs(narrowWin, "index.html", { n: 0 }, [], { narrow: "no width" });
-      if (narrowWin.innerWidth !== 120)
-        ferr.push(
-          "a narrow window given no width was " +
-            narrowWin.innerWidth +
-            " wide",
-        );
+      complain(
+        ferr,
+        narrowWin.innerWidth === 120,
+        "a narrow window given no width was " + narrowWin.innerWidth + " wide",
+      );
       narrowWin.close();
     }
-    if (win.document.body.clientWidth !== 800)
-      ferr.push("a normal map did not measure 800 wide");
-    if (win.document.body.clientHeight !== 600)
-      ferr.push("a normal map did not measure 600 tall");
-    const text = await win.fetch("index.html");
-    if (!text || !text.ok || typeof (await text.text()) !== "string")
-      ferr.push("fetch did not return the page it was asked for");
-    let refused = false;
-    try {
-      await win.fetch("no-such-file-here.js");
-    } catch (e) {
-      refused = /is not a file/.test(e.message);
-    }
-    if (!refused) ferr.push("fetch did not refuse a file that is not there");
+    complain(
+      ferr,
+      win.document.body.clientWidth === 800,
+      "a normal map did not measure 800 wide",
+    );
+    complain(
+      ferr,
+      win.document.body.clientHeight === 600,
+      "a normal map did not measure 600 tall",
+    );
+    // The stub answers a page it has and refuses a file it does not, and both answers are read
+    // here: the page's text, its json reader (which a page that is not a record must not parse),
+    // and the refusal.
+    const page = await answer(win.fetch("index.html"));
+    complain(
+      ferr,
+      page.ok && page.value.ok && typeof (await page.value.text()) === "string",
+      "fetch did not return the page it was asked for",
+    );
+    // The stub's json reader throws on a page that is not a record, and a throw from a stub is a
+    // refusal like any other: it is turned into the answer this helper reads.
+    const record = await answer(
+      Promise.resolve().then(() => page.value.json()),
+    );
+    complain(
+      ferr,
+      !record.ok,
+      "the fetch stub read a page that is not a record as a record",
+    );
+    const missing = await answer(win.fetch("no-such-file-here.js"));
+    complain(
+      ferr,
+      !missing.ok && /is not a file/.test(missing.message),
+      "fetch did not refuse a file that is not there",
+    );
     dom.window.close();
     reportFail("fake context", ferr);
   }
@@ -852,12 +1022,11 @@ function pagesLine(total, bad, drew, strayCount) {
     dom.window.close();
     reportFail(
       "page error reporters",
-      errs.length === 2 && errs[0] === "error @" && errs[1] === "boom @a.js"
-        ? []
-        : [
-            "an error event was not reported as it happened: " +
-              errs.join(" | "),
-          ],
+      verdict(
+        errs.length === 2 && errs[0] === "error @" && errs[1] === "boom @a.js",
+        [],
+        ["an error event was not reported as it happened: " + errs.join(" | ")],
+      ),
     );
   }
   // The copy-link drive has failure paths of its own, and no page in the site reaches them: every
@@ -885,12 +1054,17 @@ function pagesLine(total, bad, drew, strayCount) {
       '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
       '<section id="s1">Body</section>';
     const lerr = [];
+    // A page that behaved but complained anyway has to have each complaint printed, so the
+    // printing is a function the case below drives with a complaint to print.
+    const noteErrors = (list, sink) => {
+      for (const m of list) sink.push("a correct page: " + m);
+    };
     const good = link(
       '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
         '<section id="s1">Body</section>',
     );
     await drivePermalink(good.win, "x.html", good.errs);
-    for (const m of good.errs) lerr.push("a correct page: " + m);
+    noteErrors(good.errs, lerr);
     good.dom.window.close();
     const TWO =
       '<h2>One <button class="permalink" data-section="s1">Copy</button></h2>' +
@@ -1053,8 +1227,24 @@ function pagesLine(total, bad, drew, strayCount) {
     // test, and a normal run would pass whether or not the case still said anything.
     const scratch = [];
     await caseNoButton(BUTTONS, scratch);
-    if (!scratch.some((m) => /a page with no button did not say so/.test(m)))
-      lerr.push("a case that stayed quiet did not print its alarm");
+    lerr.push(
+      ...verdict(
+        scratch.some((m) => /a page with no button did not say so/.test(m)),
+        [],
+        ["a case that stayed quiet did not print its alarm"],
+      ),
+    );
+    // A page that behaved but complained anyway: the complaint has to reach the sink, so the
+    // printing is driven with one complaint to print.
+    const noted = [];
+    noteErrors(["it complained"], noted);
+    lerr.push(
+      ...verdict(
+        noted[0] === "a correct page: it complained",
+        [],
+        ["a correct page's complaint was not printed"],
+      ),
+    );
     reportFail("copy-link drive", lerr);
   }
   // A page that has the buttons but never loaded the shared handler: the drive has to notice that
@@ -1076,12 +1266,16 @@ function pagesLine(total, bad, drew, strayCount) {
       if (handler) vm.runInContext(handler, dom.getInternalVMContext());
       await drivePermalink(win, "x.html", errs);
       const complained = errs.some((m) => /wrote nothing/.test(m));
-      if (!complained) {
-        if (!QUIET) bad++;
-        console.log(
-          "[FAIL] copy-link drive: a page with no handler did not report that the button wrote nothing",
-        );
-      }
+      reportFail(
+        "copy-link drive",
+        verdict(
+          complained,
+          [],
+          [
+            "a page with no handler did not report that the button wrote nothing",
+          ],
+        ),
+      );
       dom.window.close();
       return complained;
     };
@@ -1138,20 +1332,24 @@ function pagesLine(total, bad, drew, strayCount) {
     );
     reportFail(
       "run",
-      counted.bad === 1 && said.length === 1 && /^\[FAIL\]/.test(said[0])
-        ? []
-        : ["a page that cannot load was not counted as failed and named"],
+      verdict(
+        counted.bad === 1 && said.length === 1 && /^\[FAIL\]/.test(said[0]),
+        [],
+        ["a page that cannot load was not counted as failed and named"],
+      ),
     );
     reportFail(
       "run",
-      /1 page\(s\) with a stray or missing copy-link handler/.test(
-        pagesLine(2, 0, 2, 1),
-      ) &&
-        /every copy-link button loads the one handler/.test(
-          pagesLine(2, 0, 2, 0),
-        )
-        ? []
-        : ["the run's last line does not name a stray handler or its absence"],
+      verdict(
+        /1 page\(s\) with a stray or missing copy-link handler/.test(
+          pagesLine(2, 0, 2, 1),
+        ) &&
+          /every copy-link button loads the one handler/.test(
+            pagesLine(2, 0, 2, 0),
+          ),
+        [],
+        ["the run's last line does not name a stray handler or its absence"],
+      ),
     );
   }
   // A page name that is not there. The run has to name the name it could not find and exit
@@ -1166,17 +1364,19 @@ function pagesLine(total, bad, drew, strayCount) {
     const out = String(r.stdout) + String(r.stderr);
     reportFail(
       "missing page",
-      code === 1 &&
-        /no such page: no-such-page\.html/.test(said.join(" ")) &&
-        r.status === 1 &&
-        /no such page: no-such-page\.html/.test(out)
-        ? []
-        : [
-            "a page name that is not there was not named and refused: exit " +
-              r.status +
-              ", said " +
-              JSON.stringify(out.slice(0, 120)),
-          ],
+      verdict(
+        code === 1 &&
+          /no such page: no-such-page\.html/.test(said.join(" ")) &&
+          r.status === 1 &&
+          /no such page: no-such-page\.html/.test(out),
+        [],
+        [
+          "a page name that is not there was not named and refused: exit " +
+            r.status +
+            ", said " +
+            JSON.stringify(out.slice(0, 120)),
+        ],
+      ),
     );
   }
   // The copy-link sweep with three pages that break it in the three ways it knows: one keeping its
@@ -1200,17 +1400,27 @@ function pagesLine(total, bad, drew, strayCount) {
     );
     const found = permalinkPages(dir);
     fs.rmSync(dir, { recursive: true, force: true });
+    // What the sweep found is printed by the run, so the printing is driven here with the three
+    // lines this directory has to produce.
+    const printed = [];
+    printStrays(found, (l) => printed.push(l));
     reportFail(
       "sweep",
-      found.length === 3 &&
-        found.some((m) => /inline\.html keeps its own copy/.test(m)) &&
-        found.some((m) => /button\.html has a copy-link button/.test(m)) &&
-        found.some((m) => /script\.html loads permalink\.js/.test(m))
-        ? []
-        : [
-            "the sweep did not name all three ways a page can break the copy-link rule: " +
-              JSON.stringify(found),
-          ],
+      verdict(
+        found.length === 3 &&
+          found.some((m) => /inline\.html keeps its own copy/.test(m)) &&
+          found.some((m) => /button\.html has a copy-link button/.test(m)) &&
+          found.some((m) => /script\.html loads permalink\.js/.test(m)) &&
+          printed.length === 3 &&
+          printed.every((l) => /^\[FAIL\] /.test(l)),
+        [],
+        [
+          "the sweep did not name all three ways a page can break the copy-link rule: " +
+            JSON.stringify(found) +
+            " printed " +
+            JSON.stringify(printed),
+        ],
+      ),
     );
   }
   // The realms page's complaints about a record that has no year of a kind. The real record has
@@ -1237,14 +1447,16 @@ function pagesLine(total, bad, drew, strayCount) {
     const said = errs.join(" ");
     reportFail(
       "realms",
-      /no year in the record has no realm/.test(said) &&
-        /no year has exactly one realm standing/.test(said) &&
-        /no year has a merge to list/.test(said)
-        ? []
-        : [
-            "a record with no year of a kind was not reported: " +
-              JSON.stringify(errs),
-          ],
+      verdict(
+        /no year in the record has no realm/.test(said) &&
+          /no year has exactly one realm standing/.test(said) &&
+          /no year has a merge to list/.test(said),
+        [],
+        [
+          "a record with no year of a kind was not reported: " +
+            JSON.stringify(errs),
+        ],
+      ),
     );
   }
   // The realms page's three complaints for a record that has a year of each kind but whose
@@ -1285,33 +1497,37 @@ function pagesLine(total, bad, drew, strayCount) {
     ];
     reportFail(
       "realms",
-      wanted.every((re) => re.test(said))
-        ? []
-        : [
-            "a year of a kind whose words were wrong was not reported: " +
-              JSON.stringify(errs),
-          ],
+      verdict(
+        wanted.every((re) => re.test(said)),
+        [],
+        [
+          "a year of a kind whose words were wrong was not reported: " +
+            JSON.stringify(errs),
+        ],
+      ),
     );
   }
   if (QUIET) {
     console.log(
-      qerr.length === 13
-        ? "quiet self test: thirteen alarms printed for checks that stayed quiet"
-        : "quiet self test: " +
-            qerr.length +
-            " of 13 alarms printed: " +
-            JSON.stringify(qerr),
+      verdict(
+        qerr.length === 13,
+        "quiet self test: thirteen alarms printed for checks that stayed quiet",
+        "quiet self test: " +
+          qerr.length +
+          " of 13 alarms printed: " +
+          JSON.stringify(qerr),
+      ),
     );
-    process.exit(qerr.length === 13 ? 0 : 1);
+    process.exit(exitCode(qerr.length === 13));
   }
   // The copy-link sweep runs over the whole site, once, before any page is driven.
   const stray = permalinkPages();
-  for (const s of stray) console.log("[FAIL] " + s);
+  printStrays(stray);
   const counted = await runPages(chosen, (l) => console.log(l));
   bad = counted.bad;
   drew = counted.drew;
   console.log(pagesLine(chosen.length, bad, drew, stray.length));
   // The checker's own self tests count too: a case that stops reporting has to fail this run,
   // or a check could go quiet and everything would still look green.
-  process.exit(bad || stray.length || failures ? 1 : 0);
+  process.exit(exitCode(bad + stray.length + failures === 0));
 })();
