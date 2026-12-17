@@ -2347,6 +2347,47 @@ async function forcedStates() {
       " })()",
     "true,true,null",
   );
+  // A game with no list of cards already served: the serving layer reads it as an empty list, so a
+  // regional card in its window is offered and its id is recorded as done. On its own page, since
+  // serving a card moves the game on.
+  var servePage = boot("");
+  servePage.run("startGame(0)");
+  await settle(servePage, 100);
+  expect(
+    servePage,
+    "(function () {" +
+      " G.era = 'modern'; G.turn = 40; G.lastEv = 0; delete G.dipDone;" +
+      " var rc = REGIONAL_CARDS.filter(function (c) {" +
+      "  return !c.lateJoiners; })[0];" +
+      " if (rc) G.t = rc.y + 1;" +
+      " var got = rollEvent();" +
+      " return [!!rc, Array.isArray(G.dipDone)].join(',');" +
+      " })()",
+    "true,true",
+  );
+  // A regional card with no happiness figure of its own, a result that is a function, a refusal
+  // with no fixed effect of its own, and a treasury at nothing: the card answers each with its own
+  // default, and both of its options run.
+  expect(
+    servePage,
+    "(function () {" +
+      " var rc = { id: 'probe-regional', y: 1900, w: 8, yes: 'Send the envoys'," +
+      "  no: 'Send no envoys at all'," +
+      "  result: function () { return 'Probe result.'; }," +
+      "  noResult: 'Probe refusal.' };" +
+      " REGIONAL_CARDS.push(rc);" +
+      " G.era = 'modern'; G.t = 1901; G.turn = 60; G.lastEv = 0; G.dipDone = [];" +
+      " G.happy = 0; G.gold = 0;" +
+      " var card = rollEvent(), ch = card && (card.choice || card);" +
+      " var yes = ch && ch.opts[0], no = ch && ch.opts[1], out = [!!yes, !!no];" +
+      " if (yes) out.push(yes[1]());" +
+      " if (no) out.push(no[1]());" +
+      " REGIONAL_CARDS.pop();" +
+      " return out.join('|');" +
+      " })()",
+    "true|true|Probe result.|Probe refusal.",
+  );
+  servePage.dom.window.close();
   // A realm whose record names no sites at all, and a rival that names none either: the call pool
   // reads both as naming none rather than falling over, and a candidate with no rival factor of
   // its own is paid the plain rate instead of a multiplied one.
