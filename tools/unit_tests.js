@@ -3118,6 +3118,17 @@ t("district and wonder offers wait with nothing on the record", () => {
     String(offered[0]),
   );
   assert.strictEqual(offered[1], true, "the wonder offer was not put off");
+  const lmOffered = run(
+    "(function () { delete G.dd;" +
+      " const pl = { id: 'wonder-borobudur', lm: { id: 'borobudur', n: 'Borobudur' }," +
+      " sites: [G.cities[0].name] };" +
+      " const o = wonderOffer(pl).choice.opts;" +
+      " return o[o.length - 1][1](); })()",
+  );
+  assert(
+    /^The offer for Borobudur is put off/.test(lmOffered),
+    "a landmark offer did not read its own name: " + lmOffered,
+  );
   const late = run(
     "(function () { G.wonders = [];" +
       " for (let i = 0; i < 60; i++) G.wonders.push({ n: 'x', k: 'happy', at: G.cities[0].name });" +
