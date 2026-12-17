@@ -210,8 +210,8 @@ function lossTick(fed) {
     }
     L[cause] = lossHolds(cause, fed) ? L[cause] + 1 : 0;
     if (L[cause] >= LOSS_STREAK && !G.lossCard) {
+      // Two towns or more were asked for above, so lossTown always names one of them.
       const i = lossTown();
-      if (i < 1) continue;
       L.warn = { cause: cause, name: G.cities[i].name, armed: false };
       G.lossCard = lossCardFor(cause, G.cities[i]);
     }

@@ -2959,6 +2959,45 @@ t(
     );
   },
 );
+// A town lost to hunger with nothing said on the turn before, and the same loss after a note
+// was already on the turn; and a town won back by a realm that had calmed nothing yet.
+t("a warned town goes with and without a note already on the turn", () => {
+  const runLoss = (note) =>
+    run(
+      "startGame(0); delete G.loss;" +
+        " G.cities.push({ hex: G.cities[0].hex + 1, name: 'Test Town', pop: 2 });" +
+        " G.happy = 10; G.lossCard = null; G.era = 'colonial'; G.exNote = " +
+        JSON.stringify(note) +
+        ";" +
+        " (function () { const L = lossState();" +
+        " L.warn = { cause: 'hunger', name: 'Test Town', armed: true };" +
+        " lossTick(false); return G.exNote; })()",
+    );
+  assert(
+    /^Test Town goes its own way/.test(runLoss("")),
+    "the loss said nothing",
+  );
+  assert(
+    /^A note already here\. Test Town goes its own way/.test(
+      runLoss("A note already here."),
+    ),
+    "the loss did not keep the note already on the turn",
+  );
+  run("startGame(0); delete G.loss");
+  run(
+    "G.cities.push({ hex: G.cities[0].hex + 1, name: 'Test Town', pop: 2 }); G.gold = 50",
+  );
+  assert.strictEqual(
+    run(
+      "(function () { const L = lossState();" +
+        " const b = { cause: 'hunger', name: 'Test Town', hex: G.cities[1].hex, pop: 2 };" +
+        " const c = lossBackCard(b); const o = c.choice ? c.choice.opts : c.opts;" +
+        " o[0][1](); return !!(L.calm && L.calm.hunger); })()",
+    ),
+    true,
+    "winning a town back did not calm its cause",
+  );
+});
 t("an expedition waits for production before it sets out", () => {
   run(
     "startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early';" +
