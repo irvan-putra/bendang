@@ -1834,14 +1834,16 @@ async function forcedStates() {
       " out0.push(dlogToText(['f', 1, 1900, 1850]), dlogToText(['l', 1]));" +
       " out0.length",
   );
-  // Sound on with a browser that refuses to make an audio context: the soft sounds give up rather
-  // than throw into the page.
+  // Sound on with a browser that has no audio context at all, and with one whose constructor
+  // refuses: the soft sounds give up quietly in both cases rather than throw into the page. The
+  // first arm is a page with neither name on the window, the second a name that throws when built.
   tryRun(
     g,
     "var AC0 = window.AudioContext, wk0 = window.webkitAudioContext;" +
-      " window.AudioContext = function () { throw new Error('no audio here'); };" +
-      " delete window.webkitAudioContext;" +
+      " delete window.AudioContext; delete window.webkitAudioContext;" +
       " feel.set(true); feel.tick(); feel.pick(); feel.watch({ pending: 'a card' });" +
+      " window.AudioContext = function () { throw new Error('no audio here'); };" +
+      " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
   // A turn taken with an arrival that is due to end, and with the year set just before a shock, so
