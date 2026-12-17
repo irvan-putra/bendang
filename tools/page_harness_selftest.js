@@ -1166,6 +1166,20 @@ if (!PROVE) {
     exitChild.status === 1,
   );
 
+  // A browser's sound starts suspended until the player touches the page, so the page's sound
+  // code may resume the context it made. The fake one answers that call, and the self test asks
+  // it, because a page that never has to resume it leaves the line unrun.
+  const audioPage = H.boot("");
+  const resumed = audioPage.run(
+    "(function () { var c = new AudioContext();" +
+      " c.state = 'suspended'; c.resume(); return c.state; })()",
+  );
+  ok(
+    "the fake sound context resumes when asked: " + resumed,
+    resumed === "running",
+  );
+  H.drop(audioPage);
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
