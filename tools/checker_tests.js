@@ -1327,7 +1327,10 @@ async function worldRulesTests() {
         "the Indonesia hex list": (L) => ((L.hexList = () => []), L),
         // The checker asks a region only for an Indonesia hex, so the answer this arm hands it
         // is the missing one and there is no second case to keep honest.
-        "a region answer that is missing": (L) => ((L.regionOf = () => null), L),
+        "a region answer that is missing": (L) => (
+          (L.regionOf = () => null),
+          L
+        ),
         "a region answer for a world tile": (L) => {
           const real = realOf(L, "regionOf");
           L.regionOf = (i) => (i >= 4505 ? real(0) : real(i));
