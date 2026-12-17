@@ -2225,7 +2225,9 @@ async function checkTypesTests() {
     const named =
       fail === before + 1 &&
       said.some((l) => /^FAIL this failure is deliberate: deliberate$/.test(l));
-    fail = named ? before : before + 1;
+    // The self check's own failure is counted without a branch: one when it was not named, none
+    // when it was, so a green run never leaves the arm that fails this file to a coin toss.
+    fail = before + Number(!named);
     console.log(
       "runner self check: a test that threw was counted and named: " + named,
     );
@@ -2250,5 +2252,5 @@ async function checkTypesTests() {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
   console.log(pass + " passed, " + fail + " failed");
-  if (fail) process.exitCode = 1;
+  process.exitCode = Math.min(fail, 1);
 })();
