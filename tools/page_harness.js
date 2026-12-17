@@ -2273,8 +2273,9 @@ async function forcedStates() {
     'false,true,true,"",1,true',
   );
   turnPage.dom.window.close();
-  // A unit standing on the board with no vehicle picture of its own is drawn as a horse, which is
-  // the picture the flat map falls back to for a unit a save or a card left without one.
+  // A unit standing on the board with a hole where its vehicle should be is drawn as a horse. The
+  // hole is the shape a save can carry: the leg list is copied as written, so an entry that is not
+  // there reaches the drawing as one that is not there, and the drawing answers with a horse.
   expect(
     g,
     "(function () {" +
@@ -2284,7 +2285,7 @@ async function forcedStates() {
       " var u0 = G.units, k0 = G.k;" +
       " G.units = []; drawGame(); var none = horses();" +
       " G.units = [{ hex: 12, path: [12, 13], cum: [10], total: 10," +
-      "  t0: G.t - 5, target: KINGDOMS[k0].cities[0] }]; drawGame();" +
+      "  vehs: [undefined], t0: G.t - 5, target: KINGDOMS[k0].cities[0] }]; drawGame();" +
       " var one = horses();" +
       " G.units = u0; drawGame();" +
       " return [none === 0, one > none].join(',');" +
