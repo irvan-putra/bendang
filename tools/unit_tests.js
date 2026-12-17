@@ -2998,6 +2998,95 @@ t("a warned town goes with and without a note already on the turn", () => {
     "winning a town back did not calm its cause",
   );
 });
+// The modern cards read a realm's answers that were never given, a realm the capital note has
+// nothing to say about, and the ending's ledger closed with nothing on it.
+t(
+  "modern cards read answers never given and a realm with no capital note",
+  () => {
+    run("startGame(0); delete G.picks");
+    const hel = run(
+      "(function () { const c = MODERN_CARDS.find((x) => x.id === 'hel2005');" +
+        " return c.text(KINGDOMS[G.k]); })()",
+    );
+    assert(/Helsinki/.test(hel), "the memorandum was not described");
+    assert(
+      !/after a recovery with foreign help/.test(hel),
+      "the memorandum claimed a recovery nothing chose",
+    );
+    const jgText = run(
+      "(function () { const c = MODERN_CARDS.find((x) => x.id === 'jg1948');" +
+        " return c.text(KINGDOMS[G.k]); })()",
+    );
+    assert(
+      /take Yogyakarta the next day\. The Sultan stays in the city\.$/.test(
+        jgText,
+      ),
+      "the offensive did not read plainly with no answer on record",
+    );
+    const jgOpts = run(
+      "(function () { const c = MODERN_CARDS.find((x) => x.id === 'jg1948');" +
+        " const o = c.opts(KINGDOMS[G.k]);" +
+        " return o.map((x) => x.label); })()",
+    );
+    assert(
+      !jgOpts.some((l) => /Send help to the Sultan/.test(l)),
+      "help was offered with no 1946 answer on record",
+    );
+    const papua = run(
+      "(function () { G.picks = { nya1962: 1 };" +
+        " const c = MODERN_CARDS.find((x) => x.id === 'ppu2001');" +
+        " return c.text(KINGDOMS[G.k]); })()",
+    );
+    assert(
+      /not a separate state, but a wide autonomy/.test(papua),
+      "the autonomy note did not answer the 1962 call",
+    );
+    const jgHeld = run(
+      "(function () { G.picks = { jg1946: 1 };" +
+        " const c = MODERN_CARDS.find((x) => x.id === 'jg1948');" +
+        " return c.text(KINGDOMS[G.k]); })()",
+    );
+    assert(
+      /while the government sits in Jakarta/.test(jgHeld),
+      "the offensive did not name the government in Jakarta after a 1946 answer",
+    );
+    const papuaQuiet = run(
+      "(function () { delete G.picks;" +
+        " const c = MODERN_CARDS.find((x) => x.id === 'ppu2001');" +
+        " return c.text(KINGDOMS[G.k]); })()",
+    );
+    assert(
+      !/not a separate state/.test(papuaQuiet),
+      "the autonomy note answered a call that was never made",
+    );
+    const cap = run(
+      "(function () { startGame(KINGDOMS.findIndex((k) => k.name === 'Aceh'));" +
+        " const c = MODERN_CARDS.find((x) => x.id === 'cap2022');" +
+        " return c.text(KINGDOMS[G.k]); })()",
+    );
+    assert(
+      /beyond Java\.\s*$/.test(cap),
+      "a realm with no capital note did not end the line cleanly: " + cap,
+    );
+    const ledger = run(
+      "(function () { delete G.dipDone;" +
+        " const c = MODERN_CARDS.find((x) => x.id === 'endInvade');" +
+        " const o = c.opts();" +
+        " const f = o.find((x) => x.label === 'Close the ledger');" +
+        " return [f.run(), G.endStage, Array.isArray(G.dipDone)]; })()",
+    );
+    assert(
+      /^The ledger stays closed for now\./.test(ledger[0]),
+      String(ledger[0]),
+    );
+    assert.strictEqual(ledger[1], null, "the ending stage was left standing");
+    assert.strictEqual(
+      ledger[2],
+      true,
+      "the ledger was not written back as a list",
+    );
+  },
+);
 t("an expedition waits for production before it sets out", () => {
   run(
     "startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early';" +
