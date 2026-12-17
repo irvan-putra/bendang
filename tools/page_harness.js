@@ -2413,6 +2413,44 @@ async function forcedStates() {
   await settle(g, 100);
   expect(g, "window.__e1 === ''", true);
   tryRun(g, "delete window.__e1");
+  // The 3D view's own frame, handed out again: the stub installed earlier stops after three, so
+  // the view had stopped drawing. With frames coming, the board draws its towns and its arrivals,
+  // and a picture that cannot be made is written into the note the towns draw keeps for it.
+  tryRun(
+    g,
+    "window.__raf0 = window.requestAnimationFrame;" +
+      " let rn2 = 0;" +
+      " window.requestAnimationFrame = (cb) => {" +
+      "   if (rn2++ < 400) setTimeout(() => cb(performance.now() + 16 * rn2), 0);" +
+      "   return rn2; };",
+  );
+  await settle(g, 200);
+  tryRun(
+    g,
+    "if (!G.cities || !G.cities.length) startGame(0);" +
+      " G.on = true;" +
+      " if (window.bendangView) {" +
+      "   window.bendangView.set('3d'); window.bendangView.set('25d'); }" +
+      " window.__s0 = [G.units, G.arr, G.note, window.Path2D];" +
+      " G.units = [];" +
+      " G.arr = { hex: G.cities[0].hex, veh: 'horse', ttl: 2, until: 0 };" +
+      " window.Path2D = function () { throw new Error('no path'); };" +
+      " G.note = ''; drawGame();",
+  );
+  await settle(g, 400);
+  tryRun(
+    g,
+    "window.__n1 = G.note; window.Path2D = window.__s0[3];" +
+      " G.units = window.__s0[0]; G.arr = window.__s0[1];" +
+      " G.note = ''; drawGame();",
+  );
+  await settle(g, 250);
+  expect(
+    g,
+    "(function () { var r = [window.__n1, G.note];" +
+      " delete window.__n1; delete window.__s0; return r; })()",
+    (v) => /could not draw its towns/.test(v[0]) && v[1] === "",
+  );
   // The 3D view's input edges, driven from here because the events are the harness's to make: a
   // right-button drag tilts the board, a ctrl-drag does the same, a drag that starts on the flat
   // map brings the canvas up, a wheel while the focus beat has input locked is ignored, and a
