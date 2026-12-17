@@ -1846,6 +1846,16 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // The text ids built with a realm that has no notes and no sites on record: the list is what a
+  // save names, and a realm without them has to give none rather than fall over.
+  tryRun(
+    g,
+    "var K0 = KINGDOMS[0], n0 = K0.notes, s0 = K0.sites;" +
+      " K0.notes = undefined; K0.sites = undefined;" +
+      " TEXT_IDS = null; var ids0 = textIds();" +
+      " K0.notes = n0; K0.sites = s0; TEXT_IDS = null;" +
+      " [!!ids0.toId, ids0.toId.size > 0].join('|') === 'true|true'",
+  );
   // The Papua decision's own condition, asked with no diplomacy list at all and with the 1949 note
   // on it: the list is the thing that decides, and a save from before it existed has none.
   tryRun(
