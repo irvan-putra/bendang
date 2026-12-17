@@ -1851,10 +1851,12 @@ async function forcedStates() {
   tryRun(
     g,
     "G.t = ANT.from + 1;" +
-      " G.tech = 100; G.prod = 100; G.gold = 100;" +
+      " G.tech = 100; G.prod = 400; G.gold = 100;" +
       " G.ant = { st: 'none', nextOffer: ANT.from, k: 0, t0: 0, sup: false };" +
       " G.pending = { text: 'Card', opts: [] };" +
-      " antarcticStep() === null",
+      " var o1 = antarcticStep();" +
+      " G.pending = null; var o2 = antarcticStep();" +
+      " [o1 === null, !!o2 && o2.choice.kind].join('|') === 'true|diplomacy'",
   );
   // A world map whose site pickers name places the record does not hold, and a voyage with no
   // route on it: both give nothing rather than a made-up place or an empty line.
