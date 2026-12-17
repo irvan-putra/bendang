@@ -2273,6 +2273,50 @@ async function forcedStates() {
     'false,true,true,"",1,true',
   );
   turnPage.dom.window.close();
+  // A unit standing on the board with no vehicle picture of its own is drawn as a horse, which is
+  // the picture the flat map falls back to for a unit a save or a card left without one.
+  expect(
+    g,
+    "(function () {" +
+      " var horses = function () {" +
+      "  return Array.prototype.filter.call(gameLayer.querySelectorAll('path')," +
+      "   function (p) { return p.getAttribute('d') === VEH_P.horse; }).length; };" +
+      " var u0 = G.units, k0 = G.k;" +
+      " G.units = []; drawGame(); var none = horses();" +
+      " G.units = [{ hex: 12, path: [12, 13], cum: [10], total: 10," +
+      "  t0: G.t - 5, target: KINGDOMS[k0].cities[0] }]; drawGame();" +
+      " var one = horses();" +
+      " G.units = u0; drawGame();" +
+      " return [none === 0, one > none].join(',');" +
+      " })()",
+    "true,true",
+  );
+  // The focus beat on a page with no map handle to ask: the ring is placed from the view's own
+  // centre instead of a pan that is not there.
+  g.run(
+    "window.__bp = window.bendangPan;" +
+      " window.__bpm0 = [bendangView.state.zoom, G.fic, G.on, G.ended];" +
+      " var fr = document.getElementById('focusring'); if (fr) fr.style.left = '';" +
+      " delete window.bendangPan; G.on = true; G.ended = false; G.fic = true;" +
+      " bendangView.set('3d');" +
+      " window.__bps = bendangView.state;" +
+      " __bps.zoom = (__bps.span / 5100) * 0.4; bendangView.draw();" +
+      " __bps.zoom = 1; bendangView.draw();",
+  );
+  await settle(g, 3600);
+  expect(
+    g,
+    "(function () { var fr = document.getElementById('focusring');" +
+      " return !!fr && fr.style.left.length > 2; })()",
+    true,
+  );
+  g.run(
+    "if (window.__bp) window.bendangPan = window.__bp;" +
+      " G.fic = __bpm0[1]; G.on = __bpm0[2]; G.ended = __bpm0[3];" +
+      " bendangView.state.zoom = __bpm0[0];" +
+      " delete window.__bp, window.__bpm0, window.__bps;",
+  );
+  await settle(g, 3000);
   // The call pool and the call options with nothing to call from: a realm with no city on the map,
   // and one whose only city is a holding abroad with no hex. The pool is asked twice so the second
   // answer comes from its cache, and the war base is asked for a realm with no war entry.
