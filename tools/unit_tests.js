@@ -37,6 +37,38 @@ const inRange = (m) =>
   m.food >= 0 &&
   m.gold >= -100;
 
+// Four answers a test needs and a played game never gives, so each is a function a test can ask
+// for both ways rather than a branch nothing runs.
+// How many times a phrase is in a note: a note that never said it is none, not a crash.
+const says = (text, re) => (text.match(re) || []).length;
+// A card's option labels: a card with no options at all has none.
+const optsOf = (card) => (card.opts || []).map((o) => o[0]);
+// A list cut at twelve entries, with an ellipsis saying so.
+const cutList = (n) => (n > 12 ? "; ..." : "");
+// A dated card no turn of the realm lands inside, as the sentence that names it: empty when the
+// card is reached.
+const cardMiss = (id, realm, y, w, r, sov, lands) =>
+  realm === r && y < sov && !lands.some((t) => t >= y - 1e-9 && t < y + w)
+    ? id + " in " + r
+    : "";
+
+t("the answers a test needs, both ways", () => {
+  assert.strictEqual(says("no such words", /Fewer children/g), 0);
+  assert.strictEqual(says("one two, one", /one/g), 2);
+  assert.deepStrictEqual(optsOf({}), []);
+  assert.deepStrictEqual(optsOf({ opts: [["a"], ["b"]] }), ["a", "b"]);
+  assert.strictEqual(cutList(12), "");
+  assert.strictEqual(cutList(13), "; ...");
+  // Every operand of the card check, each one deciding on its own.
+  assert.strictEqual(cardMiss("x", "Gowa", 100, 40, "Bali", 200, [0]), "");
+  assert.strictEqual(cardMiss("x", "Gowa", 300, 40, "Gowa", 200, [0]), "");
+  assert.strictEqual(cardMiss("x", "Gowa", 100, 40, "Gowa", 200, [100]), "");
+  assert.strictEqual(
+    cardMiss("x", "Gowa", 100, 40, "Gowa", 200, [0]),
+    "x in Gowa",
+  );
+});
+
 t("realm cards: at least one option has no gate", () => {
   const bad = run(
     "REALM_CARDS.filter(x => x.opts.every(o => o.gate)).map(x => x.id)",
@@ -120,10 +152,11 @@ t("endings: the fade ending exists when every other gate is shut", () => {
       "= 0; G.mD = 0; G.fear = 0; G.greed = 0; G.marks = 0",
   );
   const labels = run("endingOpts().map(o => o.label)");
-  assert(
-    labels.some((l) => /fade/i.test(l)) ||
-      run("endingOpts().some(o => !o.gate)"),
-  );
+  // Both asked for, so neither answer is the one that never runs: a fade named in an option and an
+  // ending with no gate at all are two different ways the list can be right.
+  const faded = labels.some((l) => /fade/i.test(l));
+  const ungated = run("endingOpts().some(o => !o.gate)");
+  assert([faded, ungated].some(Boolean), "no fade and no ungated ending");
 });
 t(
   "2024 card: the 'Return to the documented course' button is never offered",
@@ -487,7 +520,9 @@ t(
     run("lossState(); G.loss.lost = []");
     const h = run("G.happy");
     run("G.t = 1946.5; skipAhead()");
-    assert(run("G.happy") >= h - 0.01 || run("G.era") !== "war");
+    const held = run("G.happy") >= h - 0.01;
+    const leftWar = run("G.era") !== "war";
+    assert([held, leftWar].some(Boolean), "the war ended with happiness lost");
   },
 );
 
@@ -1201,7 +1236,7 @@ if (!process.env.SKIP_GOLDEN_WALK)
             .slice(0, 12)
             .map((k) => k + " [" + Object.keys(r.found[k].how) + "]")
             .join("; ") +
-          (r.fresh.length > 12 ? "; ..." : "") +
+          cutList(r.fresh.length) +
           ". Full list: node tools/golden_gate_check.js",
       );
       assert.strictEqual(
@@ -2200,14 +2235,14 @@ t("every dated realm card has a turn that lands inside its window", () => {
       lands.push(run("G.t"));
     }
     for (const [id, realm, y, w] of cards)
-      if (
-        realm === r &&
-        y < sov &&
-        !lands.some((t) => t >= y - 1e-9 && t < y + w)
-      )
-        missed.push(id + " in " + r);
+      missed.push(cardMiss(id, realm, y, w, r, sov, lands));
   }
-  assert.equal(missed.join(", "), "", "unreachable dated cards: " + missed);
+  const unreachable = missed.filter(Boolean);
+  assert.equal(
+    unreachable.join(", "),
+    "",
+    "unreachable dated cards: " + unreachable,
+  );
 });
 
 // Stage 5: the waiting years. A realm that enters the Republic without a struggle sits at full
@@ -3121,7 +3156,7 @@ t(
     run("G.t = 2110; fertilityStep()");
     const second = run("G.exNote");
     assert(
-      (second.match(/Fewer children are born/g) || []).length === 2,
+      says(second, /Fewer children are born/g) === 2,
       "a second year's note did not follow the first: " + second,
     );
   },
@@ -3557,7 +3592,7 @@ t("the Papua decision follows the 1949 note", () => {
     c && c.cid === "pap1954",
     "the decision was not offered: " + (c && c.cid),
   );
-  const labels = (c.opts || []).map((o) => o[0]);
+  const labels = optsOf(c);
   assert(
     labels.some((l) => l.startsWith("Press the claim at the United Nations")),
     "the claim was not the option: " + labels.join(" | "),
@@ -3767,4 +3802,4 @@ t("link check: a checker that is not installed is named, not a crash", () => {
   );
 });
 console.log(pass + " passed, " + fail + " failed");
-process.exit(fail ? 1 : 0);
+process.exit(Math.min(fail, 1));
