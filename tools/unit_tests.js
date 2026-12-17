@@ -3147,6 +3147,23 @@ t("district and wonder offers wait with nothing on the record", () => {
     "a unit with no path did not ride the horse",
   );
 });
+// A turn's own notes written on a game that has never seen one and has nothing said on the turn:
+// the list is made where it is first written to, and the note starts the turn's line.
+t("a turn's first note is written with nothing seen and nothing said", () => {
+  const ext = run(
+    "(function () { startGame(0); delete G.seen; G.exNote = '';" +
+      " var n = EXT_NOTES.find((x) => x[0] > G.t + 2);" +
+      " if (!n) return 'no note';" +
+      " G.t = n[0] - 0.5; G.exNote = ''; G.pending = null;" +
+      " endTurn();" +
+      " return [Array.isArray(G.seen), G.exNote.indexOf(n[1]) >= 0].join(','); })()",
+  );
+  assert.strictEqual(
+    ext,
+    "true,true",
+    "the first external note was not written",
+  );
+});
 t("an expedition waits for production before it sets out", () => {
   run(
     "startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early';" +
