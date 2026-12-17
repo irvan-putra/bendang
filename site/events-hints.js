@@ -92,13 +92,16 @@ function drawHints(uc, cr, layer) {
       "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3";
     mapBox.appendChild(lay);
   }
-  const vb = svg && svg.getAttribute ? svg.getAttribute("viewBox") : null;
+  // The map svg is a page global every page with a map loads, so there is nothing to fall back to.
+  const vb = svg.getAttribute("viewBox");
   if (vb) lay.setAttribute("viewBox", vb);
   while (lay.firstChild) lay.removeChild(lay.firstChild);
   const add = (el) => {
     el.setAttribute("pointer-events", "none");
     // Page styles reach every path inside the map, so the cue's colours win outright.
-    const decl = (el.style.cssText || "").split(";");
+    // Every element here is made by this function, and an element's own style is a declaration
+    // with a cssText of its own: a fallback for a missing one would be a line nothing can run.
+    const decl = el.style.cssText.split(";");
     el.style.cssText = "";
     for (const d of decl) {
       const k = d.slice(0, d.indexOf(":")),
