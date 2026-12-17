@@ -3163,6 +3163,11 @@ t("a turn's first note is written with nothing seen and nothing said", () => {
     "true,true",
     "the first external note was not written",
   );
+  assert.strictEqual(
+    run("KINGDOMS.every((k) => Array.isArray(k.notes))"),
+    true,
+    "a realm carries no note list",
+  );
 });
 t("an expedition waits for production before it sets out", () => {
   run(
