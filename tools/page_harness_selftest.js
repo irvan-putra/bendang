@@ -1118,6 +1118,54 @@ if (!PROVE) {
     H.play(emptyPage, 3, 0) === 0,
   );
 
+  // A playthrough run that could not finish: it is reported with the realm and the year, and
+  // the playthrough carries on; a run that finished is not reported at all.
+  const runErrs = [];
+  ok(
+    "a run that could not finish is reported",
+    H.reportRun("Gowa", { error: "no start link", t: 1615.2 }, runErrs) ===
+      true,
+  );
+  ok(
+    "the report names the realm and the year: " + runErrs[0],
+    /playthrough Gowa: no start link at 1615.2/.test(runErrs[0]),
+  );
+  ok(
+    "a run that finished is not reported",
+    H.reportRun("Gowa", { clicks: 12 }, runErrs) === false &&
+      runErrs.length === 1,
+  );
+  // The playthrough's own summary: nothing reported ends zero, anything reported ends non-zero.
+  const quiet = console.log;
+  console.log = () => void 0;
+  const codeClean = H.playthroughCode([]);
+  const codeFailed = H.playthroughCode(["a run went wrong"]);
+  console.log = quiet;
+  ok(
+    "a playthrough with nothing to report ends zero: " + codeClean,
+    codeClean === 0,
+  );
+  ok(
+    "a playthrough that reported something ends non-zero: " + codeFailed,
+    codeFailed === 1,
+  );
+  // The harness's own exit: a process that leaves cannot be asked from inside, so a child is
+  // asked for it. It fails one check and has to leave with the code that check gave it.
+  const exitChild = spawnSync(
+    process.execPath,
+    [
+      "-e",
+      'const H = require("./tools/page_harness.js");' +
+        ' H.exitWith({ missed: [], unmet: ["1 + 1: got 2"], errors: [],' +
+        " allowedMiss: [] }); process.exit(0);",
+    ],
+    { cwd: path.join(__dirname, ".."), encoding: "utf8" },
+  );
+  ok(
+    "a run that failed leaves with its own code: " + exitChild.status,
+    exitChild.status === 1,
+  );
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
