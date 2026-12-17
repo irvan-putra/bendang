@@ -1336,7 +1336,7 @@ async function worldRulesTests() {
           const real = realOf(L, "regionOf");
           L.regionOf = (i) => {
             const r = real(i);
-            return i === 0 && r ? { rid: r.rid, reg: ["not the same"] } : r;
+            return i === 1 && r ? { rid: r.rid, reg: ["not the same"] } : r;
           };
           return L;
         },
