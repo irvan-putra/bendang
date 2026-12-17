@@ -100,7 +100,6 @@ async function bootstrapTests() {
       root,
       venv,
       run: bootstrapRun(log),
-      say: () => undefined,
     });
     assert.strictEqual(log.length, 1, "no venv creation, only the install");
     assert.ok(log[0].includes("pip install"));
@@ -550,7 +549,8 @@ function goldenFake(sc) {
     }
     throw new Error("unexpected script: " + src);
   };
-  return { load: () => ({}), runIn };
+  // The year the fake reached, so a test can say what the run did to it.
+  return { load: () => ({}), runIn, state };
 }
 
 const CARD = {
@@ -1280,7 +1280,6 @@ function moveFake() {
         Math.hypot(HEXES[i][0] - HEXES[j][0], HEXES[i][1] - HEXES[j][1]) *
           6.25 +
         1,
-      route: () => null,
     },
   };
 }
@@ -1620,7 +1619,9 @@ function simFake(sc) {
     if (src.startsWith("JSON.stringify")) return "{}";
     throw new Error("unexpected script: " + src.slice(0, 60));
   };
-  return { run, seen, state, random: () => 0 };
+  // No random stub: nothing here picks a random option, so the fallback the code already has
+  // is the one that would run, and a stub nothing calls is a function nobody has read.
+  return { run, seen, state };
 }
 
 const SIM_CARD = (cid, label) => ({ cid, opts: [[label, {}]] });
@@ -1846,7 +1847,7 @@ function sweepFake(sc) {
     }
     throw new Error("unexpected script: " + src.slice(0, 60));
   };
-  return { run, state, random: () => 0 };
+  return { run, state };
 }
 
 // Every fake refuses a script it does not know, and says which one: that sentence is what tells a
@@ -1870,6 +1871,32 @@ async function fakeAlarmTests() {
         );
     },
   );
+  await t("a golden fake whose year passes 1700 ends the game", async () => {
+    const fake = goldenFake({});
+    fake.runIn({}, "startGame(0)");
+    fake.runIn({}, "skipAhead()");
+    assert.strictEqual(
+      fake.state.ended,
+      false,
+      "the year passed 1700 too early",
+    );
+    fake.runIn({}, "skipAhead()");
+    assert.strictEqual(
+      fake.state.ended,
+      true,
+      "the year passed 1700 and did not end",
+    );
+  });
+
+  await t("a sweep fake answers the bar's budget question", async () => {
+    // The sweep asks this when the bar holds an open budget document; the fake has to answer it
+    // rather than refuse it as a script it does not know.
+    assert.strictEqual(
+      sweepFake({}).run("if (G.bOpen && budgetDoc()) { openBudget() }"),
+      undefined,
+    );
+  });
+
   await t(
     "a sweep whose choice throws is reported, not swallowed",
     async () => {
@@ -1933,7 +1960,6 @@ async function sweepTests() {
     const bad = (meters) =>
       sweep.play("Srivijaya", 1, "first", {
         run: sweepFake({ meters }).run,
-        random: () => 0,
       }).inv;
     assert.strictEqual(bad({ happy: 101 }), "happy out of range 101");
     assert.strictEqual(bad({ str: -1 }), "str out of range -1");
@@ -2002,7 +2028,6 @@ async function sweepTests() {
     const out = sweep.play("Srivijaya", 1, "first", {
       until: 2000,
       run: fake.run,
-      random: () => 0,
     });
     assert.strictEqual(out.guardOut, true);
     assert.strictEqual(out.t, 1000);
