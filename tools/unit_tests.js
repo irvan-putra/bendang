@@ -3087,6 +3087,55 @@ t(
     );
   },
 );
+// The offers that wait, put off on a realm that has put nothing off yet, a wonder raised with no
+// list of wonders, a wonder offered with no landmark behind it, and the ordinal running out.
+t("district and wonder offers wait with nothing on the record", () => {
+  run("startGame(0)");
+  const dist = run(
+    "(function () { delete G.dd; const c = G.cities[0];" +
+      " const o = districtOffer('ind', c).choice.opts[1];" +
+      " const said = o[1]();" +
+      " return [said, !!(G.dd && G.dd['dist-ind-' + c.name])]; })()",
+  );
+  assert(/is put off/.test(dist[0]), String(dist[0]));
+  assert.strictEqual(dist[1], true, "the district offer was not put off");
+  const raised = run(
+    "(function () { delete G.wonders; G.gold = 500; G.prod = 500;" +
+      " const said = wonderRaise('Grand Hall', G.cities[0].name)();" +
+      " return [said, Array.isArray(G.wonders), G.wonders.length]; })()",
+  );
+  assert(/^Wonder raised/.test(raised[0]), String(raised[0]));
+  assert.strictEqual(raised[1], true, "the wonder was not written to a list");
+  assert.strictEqual(raised[2], 1, "the wonder list holds " + raised[2]);
+  const offered = run(
+    "(function () { delete G.dd;" +
+      " const o = wonderOffer({ id: 'wonder-test', nm: 'the Grand Hall of Test' }).choice.opts;" +
+      " const said = o[o.length - 1][1]();" +
+      " return [said, !!(G.dd && G.dd['wonder-test'])]; })()",
+  );
+  assert(
+    /^The offer for the Grand Hall of Test is put off/.test(offered[0]),
+    String(offered[0]),
+  );
+  assert.strictEqual(offered[1], true, "the wonder offer was not put off");
+  const late = run(
+    "(function () { G.wonders = [];" +
+      " for (let i = 0; i < 60; i++) G.wonders.push({ n: 'x', k: 'happy', at: G.cities[0].name });" +
+      " const pl = wonderPlan(() => true);" +
+      " return pl && pl.nm; })()",
+  );
+  assert(/the later /.test(String(late)), String(late));
+  assert.strictEqual(
+    run("RESIST.every((c) => c.hist != null)"),
+    true,
+    "a resistance card carries no history mark",
+  );
+  assert.strictEqual(
+    run("legVehs({}).join(',')"),
+    "horse",
+    "a unit with no path did not ride the horse",
+  );
+});
 t("an expedition waits for production before it sets out", () => {
   run(
     "startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early';" +
