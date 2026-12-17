@@ -1846,6 +1846,28 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // The Antarctic offer held back because a card is already up: the offer is due and affordable,
+  // and the pending card is the only thing that stops it.
+  tryRun(
+    g,
+    "G.t = ANT.from + 1;" +
+      " G.tech = 100; G.prod = 100; G.gold = 100;" +
+      " G.ant = { st: 'none', nextOffer: ANT.from, k: 0, t0: 0, sup: false };" +
+      " G.pending = { text: 'Card', opts: [] };" +
+      " antarcticStep() === null",
+  );
+  // A world map whose site pickers name places the record does not hold, and a voyage with no
+  // route on it: both give nothing rather than a made-up place or an empty line.
+  tryRun(
+    g,
+    "var K0 = { name: 'Realm', sites: {}, caps: 1 };" +
+      " var w0 = worldInfo(K0, 'not a site', 'also not a site'," +
+      " [{ to: ['Port', 1, 2] }], []);" +
+      " var K1 = { name: 'Realm', sites: { Port: [1, 2] }, caps: 1 };" +
+      " var w1 = worldInfo(K1, 'Port', '', [], []);" +
+      " [w0.dests.length, w0.routes.length, w1.dests.length].join('|') ===" +
+      " '1|0|1'",
+  );
   // A turn taken with an arrival that is due to end, and with the year set just before a shock, so
   // the shock fires and its card is put up. Both are turn-advance arms no played game reached: the
   // arrival always cleared itself first, and the shocks the play hit were ones it had already seen.
