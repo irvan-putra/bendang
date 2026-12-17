@@ -1846,6 +1846,22 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // A rival realm with no site record at all: its towns are the capital alone, rather than a crash
+  // on the way to the list.
+  tryRun(
+    g,
+    "var rv1 = [G.fic, G.era, G.on, G.t, G.k];" +
+      " G.fic = false; G.era = 'colonial'; G.on = true; G.t = 1600;" +
+      " var i2 = -1;" +
+      " for (var i = 0; i < KINGDOMS.length; i++)" +
+      " if (i !== G.k && rivalAlive(KINGDOMS[i], G.t)) { i2 = i; break; }" +
+      " var out2 = null;" +
+      " if (i2 >= 0) {" +
+      " var K2 = KINGDOMS[i2], sv1 = K2.sites; K2.sites = undefined;" +
+      " out2 = rivalList(); K2.sites = sv1; }" +
+      " G.fic = rv1[0]; G.era = rv1[1]; G.on = rv1[2]; G.t = rv1[3];" +
+      " [i2 >= 0, !!out2].join('|') === 'true|true'",
+  );
   // Three more card shapes the six above do not reach: a card with no cid at all while the realm
   // is a fictional story, an option paid short whose note carries the story marker, and a fate note
   // that has already been seen, which stirs nothing.
