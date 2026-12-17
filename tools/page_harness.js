@@ -1846,6 +1846,34 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // Three more card shapes the six above do not reach: a card with no cid at all while the realm
+  // is a fictional story, an option paid short whose note carries the story marker, and a fate note
+  // that has already been seen, which stirs nothing.
+  tryRun(
+    g,
+    "var rv0 = [G.fic, G.gold, G.seen, G.pending, G.t, G.drift, G.lastFate, G.note];" +
+      " G.fic = true;" +
+      " G.pending = { hist: -1, opts: [['Take', () => 'A card with no cid']] };" +
+      " var k4 = choose(0);" +
+      " G.gold = 1;" +
+      " G.pending = { cid: 'soft2', hist: -1," +
+      " opts: [['Take', () => 'A short purse. A fictional story, not real history.'," +
+      " { gold: 99, soft: 3 }]] };" +
+      " var k5 = choose(0); var note5 = G.note;" +
+      " G.fic = false; G.drift = 30; G.lastFate = -99;" +
+      " var K1 = KINGDOMS[G.k]; var nd1 = (K1.notes || [])[0];" +
+      " G.t = nd1[0]; G.seen = [nd1[1]];" +
+      " G.pending = { cid: 'fate3', hist: -1, opts: [['Take', () => 'A card']] };" +
+      " var k6 = choose(0); var noStir = !G.pending;" +
+      " G.seen = undefined; G.lastFate = -99;" +
+      " G.pending = { cid: 'fate4', hist: -1, opts: [['Take', () => 'A card']] };" +
+      " var k7 = choose(0); var stir4 = !!G.pending;" +
+      " var out1 = [k4, k5, k6, /extra cost is paid/.test(note5), noStir, k7, stir4]" +
+      " .join('|');" +
+      " G.fic = rv0[0]; G.gold = rv0[1]; G.seen = rv0[2]; G.pending = rv0[3];" +
+      " G.t = rv0[4]; G.drift = rv0[5]; G.lastFate = rv0[6]; G.note = rv0[7];" +
+      " out1 === 'true|true|true|true|true|true|true'",
+  );
   // A card answered when a fate stir is due: the stir is put up in the same turn, from the first
   // note of the realm's own list that is due and has not been seen.
   tryRun(
