@@ -1540,26 +1540,9 @@ async function forcedStates() {
   // the load's guard catches it.
   var saver = boot("");
   play(saver, 40, 0);
-  const savedText = saver.win.localStorage.getItem("bendang-save") || "";
+  const savedText = autosaveText(saver.win);
   saver.dom.window.close();
-  if (savedText) {
-    var loadNoBox = boot(
-      "",
-      { "bendang-save": savedText },
-      null,
-      undefined,
-      (win) => {
-        const gb = win.Element.prototype.getBoundingClientRect;
-        win.Element.prototype.getBoundingClientRect = function () {
-          if (this.id === "map" && /fitCities/.test(new Error().stack))
-            throw new Error("no box at fit");
-          return gb.call(this);
-        };
-      },
-    );
-    await settle(loadNoBox, 300);
-    loadNoBox.dom.window.close();
-  } else errors.push("save: the played page left no autosave to load");
+  await checkSaveReload(savedText, errors);
   // Each of these gets a page of its own, so nothing an earlier state queued can change what
   // it does: the panel with a boon, the bar with nothing left to settle, the label fit in a
   // browser that will not measure, and a world map with a dozen places to sort.
@@ -2754,6 +2737,41 @@ function checkErrorReturn(what, run, want, errors) {
     errors.push(what + " was not reported: " + (run.error || "no error"));
 }
 
+// The autosave a played page leaves behind, or nothing when it left none.
+function autosaveText(win) {
+  return win.localStorage.getItem("bendang-save") || "";
+}
+
+function slotText(win, name) {
+  return win.localStorage.getItem(name) || "";
+}
+
+// A save a played page left behind has to load again in a browser whose map box cannot be
+// measured: the fit that follows the load throws and the load's own guard catches it. A page
+// that played and left no save at all is reported, and the self test asks for that answer.
+async function checkSaveReload(savedText, errors) {
+  if (!savedText) {
+    errors.push("save: the played page left no autosave to load");
+    return;
+  }
+  const loadNoBox = boot(
+    "",
+    { "bendang-save": savedText },
+    null,
+    undefined,
+    (win) => {
+      const gb = win.Element.prototype.getBoundingClientRect;
+      win.Element.prototype.getBoundingClientRect = function () {
+        if (this.id === "map" && /fitCities/.test(new Error().stack))
+          throw new Error("no box at fit");
+        return gb.call(this);
+      };
+    },
+  );
+  await settle(loadNoBox, 300);
+  loadNoBox.dom.window.close();
+}
+
 // The realm the bar offers first, which is the link a run starts from.
 function firstRealmOf(g) {
   return g.run(
@@ -3094,6 +3112,32 @@ async function playthroughRun() {
   closedBar.run("document.getElementById('gamebar').innerHTML = ''");
   play(closedBar, 3, 0);
   drop(closedBar);
+  // A bar that draws nothing at all: the run finds no Advance button to press and says so.
+  const noBar = boot("");
+  noBar.run("gameBar = () => {}");
+  checkErrorReturn(
+    "a bar that draws nothing",
+    fullGame(noBar, firstRealmOf(noBar), 6),
+    /no Advance button/,
+    errors,
+  );
+  drop(noBar);
+  // A card that draws no buttons of its own: the run renders the label it wants and finds
+  // nothing carrying it, which it reports rather than clicking the wrong thing.
+  const noCardButtons = boot("");
+  noCardButtons.run(
+    "var __gb = document.getElementById('gamebar')," +
+      " __q = __gb.querySelectorAll.bind(__gb);" +
+      " __gb.querySelectorAll = (sel) =>" +
+      " (sel === 'button' && G.pending ? [] : __q(sel));",
+  );
+  checkErrorReturn(
+    "a card that draws no buttons",
+    fullGame(noCardButtons, firstRealmOf(noCardButtons), 20),
+    /no button for/,
+    errors,
+  );
+  drop(noCardButtons);
   checkDeterminism(runs, errors);
 
   // The same card draws the same order in two separate pages, and a saved card keeps the order
@@ -3232,9 +3276,7 @@ const runHarness = async () => {
       (name) => "download: " + name + " is not the diagnostics report",
       errors,
     );
-    const good = savedState(
-      main.win.localStorage.getItem("bendang-slot-1") || "",
-    );
+    const good = savedState(slotText(main.win, "bendang-slot-1"));
     await fileLoads(main, good);
     await settle(main, 150);
     games += play(main, STEPS, 400);
@@ -3366,6 +3408,9 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // script throws, a played run that stops short, a card order that moves. Requiring this file
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
+  autosaveText,
+  checkSaveReload,
+  slotText,
   checkErrorReturn,
   checkSoundToggle,
   installBuzz,
