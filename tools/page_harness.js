@@ -1850,7 +1850,7 @@ async function forcedStates() {
   // on it: the list is the thing that decides, and a save from before it existed has none.
   tryRun(
     g,
-    "var pc = MODERN_CARDS.find((x) => x.id === 'pap1954');" +
+    "var pc = REGIONAL_CARDS.find((x) => x.id === 'pap1954');" +
       " G.dipDone = undefined; var c1 = pc.cond();" +
       " G.dipDone = ['ng1949']; var c2 = pc.cond();" +
       " [c1, c2].join('|') === 'false|true'",
