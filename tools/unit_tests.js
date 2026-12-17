@@ -3163,6 +3163,19 @@ t("a turn's first note is written with nothing seen and nothing said", () => {
     "true,true",
     "the first external note was not written",
   );
+  const foc = run(
+    "(function () { startGame(0); delete G.seen; G.exNote = ''; G.pending = null;" +
+      " var f = FOCUS.map((w) => w.notes).flat().find((n) => n[0] > G.t + 2);" +
+      " if (!f) return 'no focus note';" +
+      " G.t = f[0] - 0.5 / 365.25; G.exNote = ''; delete G.seen;" +
+      " endTurn();" +
+      " return [Array.isArray(G.seen), G.exNote.indexOf(f[1]) >= 0].join(','); })()",
+  );
+  assert.strictEqual(
+    foc,
+    "true,true",
+    "the first focus note was not written: " + foc,
+  );
   assert.strictEqual(
     run("KINGDOMS.every((k) => Array.isArray(k.notes))"),
     true,
