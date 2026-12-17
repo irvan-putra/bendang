@@ -2388,6 +2388,40 @@ async function forcedStates() {
     "true|true|Probe result.|Probe refusal.",
   );
   servePage.dom.window.close();
+  // The struggle's round closed twice: once with no front meters on record, so the round is read
+  // from the score alone, and once on a won round in a war already recognised, with the modern
+  // inheritance already given, so the sentence that closes it has nothing to add.
+  expect(
+    g,
+    "(function () {" +
+      " var era0 = G.era, w0 = G.war, i0 = G.inh, t0 = G.t, tn0 = G.turn, le0 = G.lastEv," +
+      "  let0 = G.lastEvT, dd0 = G.dipDone, in0 = G.inhNow, sn0 = G.inhSnap," +
+      "  hp0 = G.happy, pr0 = G.pressure, un0 = G.unrest, wt0 = G.warTurns," +
+      "  boons = G.boons.slice();" +
+      " var out = [];" +
+      " G.era = 'war'; G.t = 1949; G.turn = 40; G.lastEv = 0; G.lastEvT = 0;" +
+      " var mc = MODERN_CARDS.splice(0);" +
+      // Every war-era card in the diplomatic queue is on record, so the queue has nothing to
+      // answer with and the struggle's own round is what the turn rolls.
+      " G.dipDone = (DIPLO_CARDS.war || []).map(function (d) { return d.id; });" +
+      " G.war = { step: 3, score: 0, won: 0, lost: 0 };" +
+      " var c1 = rollEvent(), o1 = c1 && c1.choice && c1.choice.opts[0];" +
+      " out.push(o1 ? /round closes/.test(o1[1]()) : false);" +
+      // The next turn has its own event gap: the round that closed just now does not hold it back.
+      " G.lastEvT = 0; G.lastEv = 0;" +
+      " G.war = { step: 3, score: 5, won: 0, lost: 0, sov: true };" +
+      " G.inh = { modern: 1 };" +
+      " var c2 = rollEvent(), o2 = c2 && c2.choice && c2.choice.opts[0];" +
+      " out.push(o2 ? /independence at last/.test(o2[1]()) : false);" +
+      " MODERN_CARDS.push.apply(MODERN_CARDS, mc);" +
+      " G.era = era0; G.war = w0; G.inh = i0; G.t = t0; G.turn = tn0; G.lastEv = le0;" +
+      " G.lastEvT = let0; G.dipDone = dd0; G.inhNow = in0; G.inhSnap = sn0;" +
+      " G.happy = hp0; G.pressure = pr0; G.unrest = un0; G.warTurns = wt0;" +
+      " G.boons.length = 0; G.boons.push.apply(G.boons, boons);" +
+      " return out.join(',');" +
+      " })()",
+    "true,true",
+  );
   // A documented voyage with no route on record: the serving layer records it as done, starts the
   // expedition with no route rather than a made-up one, and says the ship sails before 1891 and
   // leaves on schedule after it. Asked twice, so both halves of that sentence run.

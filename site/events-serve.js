@@ -940,7 +940,7 @@ function rollEvent() {
       // value across rounds (each clamped to -5..5). They tilt the round by at most one point,
       // so a realm that has won its fronts can carry a level round and a realm at the floor can
       // still win one.
-      const F = G.war.f || {},
+      const F = G.war.f,
         fsum = (F.military || 0) + (F.diplomatic || 0) + (F.home || 0),
         tilt = Math.max(-1, Math.min(1, fsum / FRONT_TILT)),
         roundWon = G.war.score + tilt >= 1;
