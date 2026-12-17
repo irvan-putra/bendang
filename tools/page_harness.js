@@ -2253,6 +2253,9 @@ async function forcedStates() {
       "  ru = { hex: 0, target: 'Rail', t0: G.t, total: 10, veh: 'horse' };" +
       "  planUnit(ru); railPath = (ru.path || []).join('-') + ':' + (ru.vehs || []).join('-');" +
       "  KINGDOMS[capsK].sites = sites0; }" +
+      // The modern age's inheritance has already been given, which is what leaves the war note
+      // with nothing to add: inherit returns nothing the second time it is asked for a kind.
+      " G.inh = { modern: 1 };" +
       ' G.era = "war"; G.war = { sov: false, won: 1, lost: 0 }; G.inhNow = "";' +
       " G.k = capsK; G.food = 9999; G.happy = 50; G.unrest = 0;" +
       " G.t = SOVEREIGNTY - 0.001;" +
@@ -2261,13 +2264,13 @@ async function forcedStates() {
       "  { name: 'Two', hex: cand[2], pop: 1 }];" +
       " G.units = [{ hex: cand[3], target: siteN, t0: G.t, total: 10," +
       "  veh: 'horse' }];" +
-      " var before = !!G.units[0].path;" +
+      " var before = !!G.units[0].path, inh0 = JSON.stringify(G.inhNow);" +
       " var grown = endTurn();" +
-      " return [before, !!G.units[0].path, /1949/.test(G.exNote)," +
-      "  Array.isArray(grown) ? grown.length : -1," +
+      " return [before, !!G.units[0].path, /transfers sovereignty/.test(G.exNote)," +
+      "  inh0, Array.isArray(grown) ? grown.length : -1," +
       "  railPath === '0-' + b0 + ':train'].join(',');" +
       " })()",
-    "false,true,true,1,true",
+    'false,true,true,"",1,true',
   );
   turnPage.dom.window.close();
   // The call pool and the call options with nothing to call from: a realm with no city on the map,
