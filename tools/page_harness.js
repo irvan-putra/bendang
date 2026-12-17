@@ -2226,6 +2226,50 @@ async function forcedStates() {
     "var at0 = [G.arr, G.t]; G.arr = { until: 0 }; G.t = 1600; endTurn();" +
       " var at1 = G.arr; G.arr = at0[0]; G.t = at0[1]; String(at1)",
   );
+  // Three states a played turn does not bring together, on a page of their own so the turn's own
+  // drift lands nowhere else: a war that ends on the sovereignty date with nothing inherited to
+  // report, a unit the turn has to plan a route for because it has none, and a twin-seat realm
+  // whose larger town would pass the one that just grew. Then a route over a rail link, so the leg
+  // the search finds is a train's.
+  var turnPage = boot("");
+  turnPage.run("startGame(0)");
+  await settle(turnPage, 100);
+  expect(
+    turnPage,
+    "(function () {" +
+      " var capsK = KINGDOMS.findIndex(function (k) { return k.caps; });" +
+      " var siteN = Object.keys(KINGDOMS[capsK].sites)[0];" +
+      " var n0 = HEXES[0][0], m0 = HEXES[0][1];" +
+      " var b0 = -1, best = 1e9, cand = near(n0, m0, 40);" +
+      " for (var i = 1; i < cand.length; i++) {" +
+      "  var ddx = HEXES[cand[i]][0] - n0, ddy = HEXES[cand[i]][1] - m0;" +
+      "  var d2 = ddx * ddx + ddy * ddy;" +
+      "  if (d2 >= 30 && d2 < best) { best = d2; b0 = cand[i]; } }" +
+      " if (LINKS && b0 > 0)" +
+      "  LINKS.set(Math.min(0, b0) + ',' + Math.max(0, b0), { y: 0, kind: 'rail' });" +
+      " var sites0 = KINGDOMS[capsK].sites, ru = null, railPath = '';" +
+      " G.k = capsK; if (LINKS && b0 > 0) {" +
+      "  KINGDOMS[capsK].sites = { Rail: b0 };" +
+      "  ru = { hex: 0, target: 'Rail', t0: G.t, total: 10, veh: 'horse' };" +
+      "  planUnit(ru); railPath = (ru.path || []).join('-') + ':' + (ru.vehs || []).join('-');" +
+      "  KINGDOMS[capsK].sites = sites0; }" +
+      ' G.era = "war"; G.war = { sov: false, won: 1, lost: 0 }; G.inhNow = "";' +
+      " G.k = capsK; G.food = 9999; G.happy = 50; G.unrest = 0;" +
+      " G.t = SOVEREIGNTY - 0.001;" +
+      ' G.exNote = ""; G.drift = 0;' +
+      " G.cities = [{ name: 'One', hex: cand[1], pop: 0 }," +
+      "  { name: 'Two', hex: cand[2], pop: 1 }];" +
+      " G.units = [{ hex: cand[3], target: siteN, t0: G.t, total: 10," +
+      "  veh: 'horse' }];" +
+      " var before = !!G.units[0].path;" +
+      " var grown = endTurn();" +
+      " return [before, !!G.units[0].path, /1949/.test(G.exNote)," +
+      "  Array.isArray(grown) ? grown.length : -1," +
+      "  railPath === '0-' + b0 + ':train'].join(',');" +
+      " })()",
+    "false,true,true,1,true",
+  );
+  turnPage.dom.window.close();
   // The call pool and the call options with nothing to call from: a realm with no city on the map,
   // and one whose only city is a holding abroad with no hex. The pool is asked twice so the second
   // answer comes from its cache, and the war base is asked for a realm with no war entry.
