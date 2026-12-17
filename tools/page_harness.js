@@ -2730,6 +2730,21 @@ async function checkSoundToggle(main, errors) {
   main.win.eval("feel.set(" + (wasOn ? "true" : "false") + ")");
 }
 
+// A playthrough run that could not finish is reported with the realm and the year it stopped at,
+// and the playthrough carries on with the next realm. Both answers are driven by the self test.
+function reportRun(realm, run, errors) {
+  if (!run.error) return false;
+  errors.push("playthrough " + realm + ": " + run.error + " at " + run.t);
+  return true;
+}
+
+// The playthrough's own summary: a run that reported anything prints it and ends non-zero.
+function playthroughCode(errors) {
+  if (!errors.length) return 0;
+  console.log("playthrough errors", errors.length, errors);
+  return 1;
+}
+
 // A run that could not go on has to say why: the error a check expects, or the run reports that
 // it was not said. Its own failure arm is driven by the self test.
 function checkErrorReturn(what, run, want, errors) {
@@ -3074,10 +3089,7 @@ async function playthroughRun() {
     const r = fullGame(g, realm, +(process.env.CAP || 500));
     drop(g);
     runs.push(Object.assign({ realm: realm, clock: clock }, r));
-    if (r.error) {
-      errors.push("playthrough " + realm + ": " + r.error + " at " + r.t);
-      continue;
-    }
+    if (reportRun(realm, r, errors)) continue;
     console.log(
       "playthrough",
       realm,
@@ -3201,11 +3213,7 @@ async function playthroughRun() {
     );
     console.log("walkthrough record: tools/walkthrough.json");
   }
-  if (errors.length) {
-    console.log("playthrough errors", errors.length, errors);
-    return 1;
-  }
-  return 0;
+  return playthroughCode(errors);
 }
 
 /**
@@ -3395,9 +3403,15 @@ const runHarness = async () => {
   // this list has to name the state it excuses and why, and it fails the run the moment the
   // page stops refusing it, so the excuse cannot outlive its reason.
   const allowedMiss = [];
+  exitWith({ missed, unmet, errors, allowedMiss });
+};
+
+// What a run ends with: the exit code its checks gave it. It is a function of its own because a
+// process that leaves cannot be asked from inside, so the self test asks a child for this one.
+function exitWith({ missed, unmet, errors, allowedMiss }) {
   const code = finish({ missed, unmet, errors, allowedMiss });
   if (code) process.exit(code);
-};
+}
 
 // A plain require must not start a run: tools/page_harness_selftest.js requires this file to
 // drive its checks. tools/playthrough_check.js is the one other entry point, and it asks for the
@@ -3408,6 +3422,9 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // script throws, a played run that stops short, a card order that moves. Requiring this file
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
+  exitWith,
+  playthroughCode,
+  reportRun,
   autosaveText,
   checkSaveReload,
   slotText,
