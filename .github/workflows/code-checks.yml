@@ -160,8 +160,10 @@ jobs:
 
   # The page harness, one job per group, so three groups cost the slowest one rather than the sum.
   harness:
+    # Every commit runs every slice (Irvan, 17 Dec 2026: "don't skip"): a report is every slice
+    # or it is not a report, and a path filter that decides some slices are not needed is what
+    # left a tools-only commit reading as a pass over a smaller tree.
     needs: changes
-    if: needs.changes.outputs.harness != 'false'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
