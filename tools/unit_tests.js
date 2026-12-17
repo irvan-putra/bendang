@@ -3165,6 +3165,7 @@ t("a turn's first note is written with nothing seen and nothing said", () => {
   );
   const foc = run(
     "(function () { startGame(0); delete G.seen; G.exNote = ''; G.pending = null;" +
+      " G.shockCard = null;" +
       " var f = FOCUS.map((w) => w.notes).flat().find((n) => n[0] > G.t + 2);" +
       " if (!f) return 'no focus note';" +
       " G.t = f[0] - 0.5 / 365.25; G.exNote = ''; delete G.seen;" +
@@ -3197,6 +3198,47 @@ t("a road link carries a unit by car once cars are open", () => {
       " return [Array.isArray(u.vehs), u.path.length > 1, u.vehs.length].join(','); })()",
   );
   assert.strictEqual(r, "true,true,2", "the road plan: " + r);
+});
+// A shock that has nothing to ask: the turn says it in the note and raises no card. The record's
+// own shocks all carry two answers, so the shape is put to a turn here rather than left unrun.
+t("a shock with no answer to ask is said in the turn's note", () => {
+  const r = run(
+    "(function () { startGame(0); delete G.seen; G.exNote = ''; G.pending = null;" +
+      " G.shockCard = null;" +
+      " var keep = SHOCKS.slice();" +
+      " var when = G.t + 1;" +
+      " try {" +
+      "   SHOCKS.length = 0;" +
+      "   SHOCKS.push([when, 'A note with nothing to ask.', function () {}, null]);" +
+      "   G.t = when - 0.5;" +
+      "   endTurn();" +
+      "   return [G.exNote.indexOf('A note with nothing to ask.') >= 0," +
+      "     !G.shockCard].join(',');" +
+      " } finally {" +
+      "   SHOCKS.length = 0; for (var i = 0; i < keep.length; i++) SHOCKS.push(keep[i]);" +
+      " } })()",
+  );
+  assert.strictEqual(r, "true,true", "the note-only shock read: " + r);
+  const after = run(
+    "(function () { startGame(0); delete G.seen; G.pending = null; G.shockCard = null;" +
+      " var keep = SHOCKS.slice();" +
+      " var when = G.t + 1;" +
+      " try {" +
+      "   SHOCKS.length = 0;" +
+      "   SHOCKS.push([when, 'A second note.', function () {}, null]);" +
+      "   G.t = when - 0.5; G.exNote = 'Something already said.';" +
+      "   endTurn();" +
+      "   return [G.exNote.indexOf('Something already said. A second note.') >= 0," +
+      "     !G.shockCard].join(',');" +
+      " } finally {" +
+      "   SHOCKS.length = 0; for (var i = 0; i < keep.length; i++) SHOCKS.push(keep[i]);" +
+      " } })()",
+  );
+  assert.strictEqual(
+    after,
+    "true,true",
+    "the second note-only shock read: " + after,
+  );
 });
 t("an expedition waits for production before it sets out", () => {
   run(
