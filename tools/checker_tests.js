@@ -1284,6 +1284,24 @@ function moveFake() {
   };
 }
 
+/**
+ * The same fake world with a piece of land of its own beyond the Indonesia tiles and a route that
+ * answers, so the no-route check has a route to report instead of a missing one.
+ */
+function moveFakeRoute() {
+  const f = moveFake();
+  f.W = {
+    ...f.W,
+    n: 3,
+    lvl: [0, 0, 1],
+    nbr: [[1], [0], [0]],
+    rad: [7.2, 7.2, 7.2],
+  };
+  f.HEXES = f.HEXES.concat([[0.02, 0]]);
+  f.M = { ...f.M, route: () => ({ cost: 12.34, path: [0, 2] }) };
+  return f;
+}
+
 // The world rules check compares the game's lazy copy of the lookups against the eager one, and
 // every comparison is a return that only runs when the two disagree. Each is handed a copy that
 // answers wrongly, so the check's failure arms are ones somebody has seen work.
@@ -1497,6 +1515,18 @@ async function worldMoveTests() {
       // A world with no land of its own to ask about is not a failure of the no-route check: it
       // says so in its detail rather than pretending to have looked.
       assert.ok(ok[2].startsWith("a destination on another landmass"));
+    },
+  );
+
+  await t(
+    "world move check names the route it found between two landmasses",
+    async () => {
+      const { res } = worldMove.check(moveFakeRoute());
+      const nr = res.find((r) =>
+        r.name.startsWith("a destination on another landmass"),
+      );
+      assert.strictEqual(nr.ok, false);
+      assert.strictEqual(nr.detail, "a route of 12.3 game km");
     },
   );
 
