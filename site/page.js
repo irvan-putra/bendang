@@ -2004,6 +2004,9 @@ function voyagePts(e) {
   );
 }
 function alongPts(P, f) {
+  // A journey of one point has no leg to walk along: it sits at that point rather than dividing
+  // by a leg it does not have. An expedition planned to the hex it already stands on is one.
+  if (P.length < 2) return P[0];
   let tot = 0;
   const L = [];
   for (let i = 0; i < P.length - 1; i++) {
@@ -2534,7 +2537,13 @@ function drawGame(seed) {
   }
   {
     const vp = voyagePts(G.exp);
-    if (vp && G.t - G.exp.t0 < 0.05 * (G.exp.dueT - G.exp.t0)) {
+    // A voyage of one point has no leg to step along, so it is not a journey to animate; the
+    // dotted line above draws nothing for it too.
+    if (
+      vp &&
+      vp.length > 1 &&
+      G.t - G.exp.t0 < 0.05 * (G.exp.dueT - G.exp.t0)
+    ) {
       let c = 0;
       const cum = [];
       for (let i = 0; i < vp.length - 1; i++) {
