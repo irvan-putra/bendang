@@ -2730,6 +2730,28 @@ async function checkSoundToggle(main, errors) {
   main.win.eval("feel.set(" + (wasOn ? "true" : "false") + ")");
 }
 
+// One playthrough run: a page of its own, the whole game through the bar, and the checks that go
+// with it. A run that could not finish is reported and the caller carries on with the next realm.
+function playthroughGame(realm, clock, cap, expect, errors, runs) {
+  clockStart = clock;
+  const g = boot("");
+  const t0 = Date.now();
+  const r = fullGame(g, realm, cap);
+  drop(g);
+  runs.push(Object.assign({ realm: realm, clock: clock }, r));
+  if (reportRun(realm, r, errors)) return;
+  console.log(
+    "playthrough",
+    realm,
+    "clock " + clock,
+    r.clicks + " clicks",
+    ((Date.now() - t0) / 1000).toFixed(1) + "s",
+    r.eras,
+    JSON.stringify(r.snap),
+  );
+  checkPlayedRun(realm, r, expect[realm], errors);
+}
+
 // A playthrough run that could not finish is reported with the realm and the year it stopped at,
 // and the playthrough carries on with the next realm. Both answers are driven by the self test.
 function reportRun(realm, run, errors) {
@@ -3082,25 +3104,20 @@ async function playthroughRun() {
     ["Srivijaya", 0],
     ["Srivijaya", 600000],
     ["Gowa", 0],
-  ]) {
-    clockStart = clock;
-    const g = boot("");
-    const t0 = Date.now();
-    const r = fullGame(g, realm, +(process.env.CAP || 500));
-    drop(g);
-    runs.push(Object.assign({ realm: realm, clock: clock }, r));
-    if (reportRun(realm, r, errors)) continue;
-    console.log(
-      "playthrough",
+  ])
+    playthroughGame(
       realm,
-      "clock " + clock,
-      r.clicks + " clicks",
-      ((Date.now() - t0) / 1000).toFixed(1) + "s",
-      r.eras,
-      JSON.stringify(r.snap),
+      clock,
+      +(process.env.CAP || 500),
+      EXPECT,
+      errors,
+      runs,
     );
-    checkPlayedRun(realm, r, EXPECT[realm], errors);
-  }
+  // The run that could not finish, asked for on a realm the bar does not offer: it is reported
+  // with the realm and the year it stopped at, and the playthrough carries on with the next one
+  // instead of stopping there. The lists are its own, so a deliberate one costs the run nothing.
+  const badRuns = [];
+  playthroughGame("No Such Realm", 0, 5, EXPECT, errors, badRuns);
   clockStart = 0;
   // The playthrough's own error returns, on bars that cannot give a run what it needs: no start
   // link for the realm, a card whose every option is closed, and a bar with nothing at all to
