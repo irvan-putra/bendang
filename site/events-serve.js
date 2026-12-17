@@ -593,18 +593,15 @@ function rollEvent() {
     .sort((p, q) => p.y - q.y)
     .find(
       (d) =>
-        G.t >= d.y &&
-        G.t < d.y + 6 &&
-        !(G.dipDone || []).includes(d.id) &&
-        G.t >= jt0,
+        G.t >= d.y && G.t < d.y + 6 && !G.dipDone.includes(d.id) && G.t >= jt0,
     );
   for (const d of DIPLO_CARDS[G.era] || [])
     if (
       G.t >= d.y &&
       (G.t >= d.y + 6 || G.t < jt0) &&
-      !(G.dipDone || []).includes(d.id)
+      !G.dipDone.includes(d.id)
     )
-      G.dipDone = (G.dipDone || []).concat(d.id);
+      G.dipDone = G.dipDone.concat(d.id);
   // A diplomatic card in the last year of its window is the more urgent last chance (one year
   // left, against two for a regional card), so it goes first.
   const dipLast = dip && G.t >= dip.y + 5;
@@ -614,7 +611,7 @@ function rollEvent() {
       (c) =>
         G.t >= c.y + (c.w || 8) - 2 &&
         G.t < c.y + (c.w || 8) &&
-        !(G.dipDone || []).includes(c.id) &&
+        !G.dipDone.includes(c.id) &&
         (!c.lateJoiners || jt0 > 1945.6),
     );
   if (!dip || rgU) {
@@ -624,11 +621,11 @@ function rollEvent() {
         (c) =>
           G.t >= c.y &&
           G.t < c.y + (c.w || 8) &&
-          !(G.dipDone || []).includes(c.id) &&
+          !G.dipDone.includes(c.id) &&
           (!c.lateJoiners || jt0 > 1945.6),
       );
     if (rg) {
-      G.dipDone = (G.dipDone || []).concat(rg.id);
+      G.dipDone = G.dipDone.concat(rg.id);
       const rel = rg.lateJoiners ? "own" : reachOf(rg);
       if (rel !== "skip") {
         G.lastEv = G.turn;
@@ -708,7 +705,7 @@ function rollEvent() {
     }
   }
   if (dip) {
-    G.dipDone = (G.dipDone || []).concat(dip.id);
+    G.dipDone = G.dipDone.concat(dip.id);
     G.lastEv = G.turn;
     const applyFx = (fx) => {
       for (const k in fx) {
@@ -1015,9 +1012,9 @@ function rollEvent() {
     K.name === "Pajajaran" &&
     G.era === "early" &&
     G.t >= 1485 &&
-    !(G.dipDone || []).includes("paj1485")
+    !G.dipDone.includes("paj1485")
   ) {
-    G.dipDone = (G.dipDone || []).concat("paj1485");
+    G.dipDone = G.dipDone.concat("paj1485");
     G.lastEv = G.turn;
     return {
       choice: {
