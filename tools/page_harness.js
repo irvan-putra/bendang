@@ -2533,6 +2533,24 @@ async function forcedStates() {
     g,
     "if (window.__h1) window.__h1.remove(); delete window.__h1; delete window.__n1; drawGame();",
   );
+  // A cue layer drawn into a host with no svg of its own: the layer is still built and filled,
+  // and it takes no view box rather than asking a page global it was not given.
+  tryRun(
+    g,
+    "window.__h0 = document.getElementById('hintlayer');" +
+      " if (window.__h0) window.__h0.remove();" +
+      " drawHints({ x: 0, y: 0 }, 1, gameLayer, null);" +
+      " window.__h1 = document.getElementById('hintlayer');" +
+      " window.__n1 = window.__h1" +
+      "   ? [window.__h1.childElementCount > 0, !window.__h1.getAttribute('viewBox')]" +
+      "   : ['no layer'];",
+  );
+  await settle(g, 100);
+  expect(g, "window.__n1.join(',')", "true,true");
+  tryRun(
+    g,
+    "if (window.__h1) window.__h1.remove(); delete window.__h1; delete window.__n1; drawGame();",
+  );
   // The 3D view's input edges, driven from here because the events are the harness's to make: a
   // right-button drag tilts the board, a ctrl-drag does the same, a drag that starts on the flat
   // map brings the canvas up, a wheel while the focus beat has input locked is ignored, and a
