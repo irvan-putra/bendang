@@ -1846,6 +1846,30 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // A card chosen with a pick recorded, a fictional story's term card whose note does and does not
+  // carry the story marker, and an option whose purse is short: the pick, the toll and the extra
+  // cost are all lines only a card with a cid and a soft gate reaches.
+  tryRun(
+    g,
+    "var sv0 = [G.fic, G.picks, G.mon, G.mD, G.gold, G.note];" +
+      " G.fic = true; G.picks = undefined; G.mon = false; G.mD = 3;" +
+      " G.pending = { cid: 'term1', hist: -1," +
+      " opts: [['Take', () => 'A term: the port stays open. A fictional story']] };" +
+      " var k1 = choose(0);" +
+      " var pick1 = !!G.picks && G.picks.term1 === 0;" +
+      " G.pending = { cid: 'term2', hist: -1," +
+      " opts: [['Take', () => 'A term with no marker']] };" +
+      " var k2 = choose(0); var note2 = G.note;" +
+      " G.gold = 1;" +
+      " G.pending = { cid: 'term3', hist: -1," +
+      " opts: [['Take', () => 'A short purse', { gold: 99, soft: 3 }]] };" +
+      " var k3 = choose(0); var note3 = G.note;" +
+      " var out0 = [k1, pick1, k2, /no marker/.test(note2), k3," +
+      " /extra cost is paid/.test(note3)].join('|');" +
+      " G.fic = sv0[0]; G.picks = sv0[1]; G.mon = sv0[2]; G.mD = sv0[3];" +
+      " G.gold = sv0[4]; G.note = sv0[5];" +
+      " out0 === 'true|true|true|true|true|true'",
+  );
   // The text ids built with a realm that has no notes and no sites on record: the list is what a
   // save names, and a realm without them has to give none rather than fall over.
   tryRun(
