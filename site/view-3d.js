@@ -1430,7 +1430,12 @@
           total: u.total,
         });
     const vp = voyagePts(G.exp);
-    if (vp && G.t - G.exp.t0 < 0.05 * (G.exp.dueT - G.exp.t0)) {
+    // A voyage of one point has no leg to step along, so it is not a journey to animate.
+    if (
+      vp &&
+      vp.length > 1 &&
+      G.t - G.exp.t0 < 0.05 * (G.exp.dueT - G.exp.t0)
+    ) {
       let c = 0;
       const cum = [];
       for (let i = 0; i < vp.length - 1; i++) {

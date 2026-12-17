@@ -2393,6 +2393,26 @@ async function forcedStates() {
       "})()",
     (v) => /^true,25d,3d,25d,true,true,1,3d$/.test(v),
   );
+  // A journey of a single point, stepped by the frame above: an expedition planned to the hex it
+  // already stands on has one point and no leg, so the flat map sits it there and the 3D view
+  // walks past a leg it does not have instead of drawing from a point that is not there.
+  tryRun(
+    g,
+    "window.__e0 = [G.exp, G.pending]; G.pending = null;" +
+      " G.exp = { type: 'trade', name: 'a trading party', t0: G.t, dueT: G.t + 1," +
+      "   pay: 5, hypo: false, route: [[null, null]] };" +
+      " if (window.bendangView) window.bendangView.set('3d');" +
+      " G.note = ''; drawGame();",
+  );
+  await settle(g, 200);
+  tryRun(
+    g,
+    "window.__e1 = G.note; G.exp = window.__e0[0]; G.pending = window.__e0[1];" +
+      " delete window.__e0; drawGame();",
+  );
+  await settle(g, 100);
+  expect(g, "window.__e1 === ''", true);
+  tryRun(g, "delete window.__e1");
   // The 3D view's input edges, driven from here because the events are the harness's to make: a
   // right-button drag tilts the board, a ctrl-drag does the same, a drag that starts on the flat
   // map brings the canvas up, a wheel while the focus beat has input locked is ignored, and a
