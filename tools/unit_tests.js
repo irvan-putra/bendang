@@ -2085,23 +2085,26 @@ t(
     assert.strictEqual(out[2], null, "a realm with no end grew one");
   },
 );
-t("realm view: the year's box leaves out a town the record has no site for", () => {
-  // No realm in the data carries a city without a site, so the box is handed a kingdom shaped the
-  // way the guard exists to survive: one site the record places and one town it does not.
-  const out = rrun(
-    "(() => { const K = { name: 'Fixture', year: 1500, cities: ['Port', 'Nosite']," +
-      " sites: { Port: [100, 0] }, hex: 0 };" +
-      " KINGDOMS.push(K);" +
-      " const b = realmViewBounds();" +
-      " KINGDOMS.pop();" +
-      " return [b.x0, b.y1, b.x1]; })()",
-  );
-  assert.ok(
-    Number.isFinite(out[0]) && Number.isFinite(out[1]),
-    "a town with no site entered the year's box: " + out.join(","),
-  );
-  assert.ok(out[2] > out[0], "the box came back empty: " + out.join(","));
-});
+t(
+  "realm view: the year's box leaves out a town the record has no site for",
+  () => {
+    // No realm in the data carries a city without a site, so the box is handed a kingdom shaped the
+    // way the guard exists to survive: one site the record places and one town it does not.
+    const out = rrun(
+      "(() => { const K = { name: 'Fixture', year: 1500, cities: ['Port', 'Nosite']," +
+        " sites: { Port: [100, 0] }, hex: 0 };" +
+        " KINGDOMS.push(K);" +
+        " const b = realmViewBounds();" +
+        " KINGDOMS.pop();" +
+        " return [b.x0, b.y1, b.x1]; })()",
+    );
+    assert.ok(
+      Number.isFinite(out[0]) && Number.isFinite(out[1]),
+      "a town with no site entered the year's box: " + out.join(","),
+    );
+    assert.ok(out[2] > out[0], "the box came back empty: " + out.join(","));
+  },
+);
 
 t("realm view: the merge list carries the 1377 handover", () => {
   const m = rrun("realmMergesBy(2024)").find(
