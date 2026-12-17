@@ -504,6 +504,13 @@ ok(
     fade: "G.happy=0;G.food=0;",
   };
   const wrong = [];
+  // A cue that is missing from the map, as the sentence that names it: empty when the ending drew
+  // its own cue. A function, so the self test can hand it a cue that is wrong and read the
+  // sentence back instead of waiting for a real page to break.
+  const cueMiss = (kind, lean, shapes, words) =>
+    !new RegExp('"k":"' + kind + '"').test(lean) || shapes < 1 || !words
+      ? kind + " " + lean + " shapes " + shapes + " words " + words
+      : "";
   for (const [kind, set] of Object.entries(KINDS)) {
     f.win.eval(
       "G.on=true;G.ended=false;G.fogEnd=true;G.cities=[{hex:100,pop:1}];" +
@@ -517,12 +524,16 @@ ok(
         " return l ? l.childNodes.length : -1; })()",
     );
     const words = f.win.eval("hintCaption()");
-    if (!new RegExp('"k":"' + kind + '"').test(lean) || shapes < 1 || !words)
-      wrong.push(kind + " " + lean + " shapes " + shapes + " words " + words);
+    wrong.push(cueMiss(kind, lean, shapes, words));
   }
+  const missedCues = wrong.filter(Boolean);
   ok(
-    "every ending's cue is drawn on the map: " + wrong.join(" | "),
-    !wrong.length,
+    "every ending's cue is drawn on the map: " + missedCues.join(" | "),
+    !missedCues.length,
+  );
+  ok(
+    "a cue that is missing is named: " + cueMiss("war", "{}", 0, ""),
+    /^war \{\} shapes 0 words $/.test(cueMiss("war", "{}", 0, "")),
   );
   // The claims cue leans on every documented site of another realm being held, so the whole list
   // is taken from the game itself and a town put on each of its sites.
@@ -950,12 +961,14 @@ if (!PROVE) {
     );
     ok(got === null ? expected.null : got !== null, expected.what + " (value)");
   };
-  await reportCase([], () => true, {
+  // The two cases where the report never arrives or is not JSON never ask what a report is, so
+  // they take the built-in answer rather than an arrow of their own that nothing would call.
+  await reportCase([], Boolean, {
     said: "nothing arrived",
     null: true,
     what: "a report that never arrived says so",
   });
-  await reportCase([{ name: "report.json", text: "{not json" }], () => true, {
+  await reportCase([{ name: "report.json", text: "{not json" }], Boolean, {
     said: "report.json is not the report",
     null: true,
     what: "a report that is not JSON says so",
@@ -999,15 +1012,12 @@ if (!PROVE) {
   // fired, and a tag that already ran is left where it is.
   const tagCtx = vm.createContext({});
   let tagLoaded = 0;
-  const tagRan = H.runMissedTag(
-    { __ran: false, onload: () => (tagLoaded += 1) },
-    tagCtx,
-  );
+  // One load handler for both tags: the tag that already ran must not call it, so a handler of its
+  // own there would be a function nothing calls.
+  const bump = () => (tagLoaded += 1);
+  const tagRan = H.runMissedTag({ __ran: false, onload: bump }, tagCtx);
   const tagData = vm.runInContext("typeof REGENCY", tagCtx);
-  const tagSkipped = H.runMissedTag(
-    { __ran: true, onload: () => (tagLoaded += 1) },
-    tagCtx,
-  );
+  const tagSkipped = H.runMissedTag({ __ran: true, onload: bump }, tagCtx);
   ok(
     "a tag boot left alone is run and its load fired",
     tagRan === true && tagLoaded === 1,
@@ -1077,6 +1087,24 @@ if (!PROVE) {
   ok(
     "a toggle that agrees with the sound passes: " + soundOk[0],
     soundOk.length === 0,
+  );
+  // A page with no label of its own, no note and no buzz, and a toggle that moves when nothing
+  // asked it to: the stub's three fallbacks and its moving arm, on the one page that reaches them.
+  const soundBare = [];
+  // Both directions of the moving toggle: one page whose pressed state starts true and one whose
+  // starts false, so each side of the stub's own flip is run.
+  await H.checkSoundToggle(
+    soundPage({ pressed: "true", on: true, move: true }),
+    soundBare,
+  );
+  await H.checkSoundToggle(
+    soundPage({ pressed: "false", on: true, move: true }),
+    soundBare,
+  );
+  ok(
+    "a page with no label, no note and a toggle that moves on its own is reported: " +
+      soundBare.join(" | "),
+    soundBare.length > 0,
   );
 
   // A played page that left no save at all: the run has to say so rather than load nothing.
