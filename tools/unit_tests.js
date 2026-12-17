@@ -488,6 +488,44 @@ t("struggle: a lost round opens a regroup card, then rests 10 years", () => {
   );
   assert.strictEqual(o, 2);
 });
+t("events: the flavor rotation starts its own record and answers on it", () => {
+  const base =
+    "startGame(" +
+    idxOf("Kutai") +
+    "); G.era = 'colonial'; G.t = 1500; G.turn = 40; G.slotTurn = 6;" +
+    " G.lastEv = 0; G.exp = null; G.units = []; G.war = null; G.endDone = true;" +
+    " G.realmEnded = true;" +
+    " G.dipDone = (DIPLO_CARDS[G.era] || []).map(d => d.id)" +
+    " .concat(REGIONAL_CARDS.map(c => c.id));";
+  const roll = (setup) => run(base + setup + " (rollEvent() || {}).note || ''");
+  // A game with no record of its own: the rotation starts one, and a realm with an army
+  // sees the raiders off.
+  assert.strictEqual(
+    run(
+      base +
+        " delete G.evSeen; G.str = 60;" +
+        " (() => { const e = rollEvent();" +
+        " return [Array.isArray(G.evSeen)," +
+        " /see them off/.test(e.note || '')].join(','); })()",
+    ),
+    "true,true",
+  );
+  // The same raiders with nothing in the treasury and no army take no money.
+  assert(
+    /coffers empty/.test(roll(" G.evSeen = []; G.str = 0; G.gold = 0;")),
+    "the empty coffers were not named",
+  );
+  // The floods reach an empty store: nothing is lost because nothing is left.
+  assert(
+    /Floods pass/.test(
+      roll(
+        " G.evSeen = ['raiders', 'dues', 'spice', 'veterans', 'terraces'," +
+          " 'scholar']; G.food = 0;",
+      ),
+    ),
+    "the floods were not answered on an empty store",
+  );
+});
 t(
   "struggle: 10 years past 1949 with no win, the talks ending is offered and ends the game",
   () => {
