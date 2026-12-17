@@ -3115,9 +3115,10 @@ async function playthroughRun() {
     );
   // The run that could not finish, asked for on a realm the bar does not offer: it is reported
   // with the realm and the year it stopped at, and the playthrough carries on with the next one
-  // instead of stopping there. The lists are its own, so a deliberate one costs the run nothing.
+  // instead of stopping there. Its errors go to a list of its own, so a run asked for on purpose
+  // never fails the real one.
   const badRuns = [];
-  playthroughGame("No Such Realm", 0, 5, EXPECT, errors, badRuns);
+  playthroughGame("No Such Realm", 0, 5, EXPECT, [], badRuns);
   clockStart = 0;
   // The playthrough's own error returns, on bars that cannot give a run what it needs: no start
   // link for the realm, a card whose every option is closed, and a bar with nothing at all to
