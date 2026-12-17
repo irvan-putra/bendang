@@ -2388,6 +2388,25 @@ async function forcedStates() {
     "true|true|Probe result.|Probe refusal.",
   );
   servePage.dom.window.close();
+  // A game that has ended takes no step at all when it is asked to skip ahead, and a realm whose
+  // record carries no notes of its own adds none to the sets the page reads.
+  expect(
+    g,
+    "(function () {" +
+      " var e0 = G.ended, note0 = G.note;" +
+      " G.ended = true; G.note = 'unchanged';" +
+      " skipAhead();" +
+      " var held = G.note === 'unchanged';" +
+      " G.ended = e0; G.note = note0;" +
+      " var k0 = KINGDOMS[0], nt0 = k0.notes;" +
+      " k0.notes = undefined;" +
+      " var sets = noteSets();" +
+      " k0.notes = nt0;" +
+      " return [held, sets.some(function (s) {" +
+      "  return /^realm:/.test(s[0]); })].join(',');" +
+      " })()",
+    "true,true",
+  );
   // A realm whose record names no sites at all, and a rival that names none either: the call pool
   // reads both as naming none rather than falling over, and a candidate with no rival factor of
   // its own is paid the plain rate instead of a multiplied one.
