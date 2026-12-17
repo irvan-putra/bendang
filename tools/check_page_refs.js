@@ -89,7 +89,7 @@ function main(o) {
     console.log(
       "FAIL " + path.join("site", b.page) + ": " + b.file + " does not exist",
     );
-  if (!bad)
+  if (!bad.length)
     console.log(
       "ok   " + refs + " references in " + pages.length + " pages resolve",
     );
