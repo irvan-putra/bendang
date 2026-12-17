@@ -180,8 +180,7 @@ function endTurn() {
         (G.seen = G.seen || []).push(n[1]);
         G.exNote = (G.exNote ? G.exNote + " " : "") + n[1];
       }
-  // Every realm's record carries a note list, empty or not, and the tests hold that true.
-  for (const n of KINGDOMS[G.k].notes)
+  for (const n of KINGDOMS[G.k].notes || [])
     if (
       t0 < n[0] &&
       G.t >= n[0] &&

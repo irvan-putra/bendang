@@ -3240,6 +3240,30 @@ t("a shock with no answer to ask is said in the turn's note", () => {
     "the second note-only shock read: " + after,
   );
 });
+// A record that has lost a field the code reads: a resistance card with no history mark, and a
+// realm with no note list. Both are put to the game as the record would arrive without them.
+t(
+  "a card with no history mark and a realm with no note list are read as empty",
+  () => {
+    const card = run(
+      "(function () { startGame(0); G.era = 'colonial'; G.seenCards = [];" +
+        " var keep = RESIST[0].hist; delete RESIST[0].hist;" +
+        " try {" +
+        "   G.t = RESIST[0].y0 + 1;" +
+        "   var c = resistCard();" +
+        "   return c && c.choice ? c.choice.hist : 'no card';" +
+        " } finally { if (keep === undefined) delete RESIST[0].hist; else RESIST[0].hist = keep; } })()",
+    );
+    assert.strictEqual(card, -1, "a card with no mark read: " + card);
+    const notes = run(
+      "(function () { startGame(0); var k = G.k, keep = KINGDOMS[k].notes;" +
+        " delete KINGDOMS[k].notes; G.exNote = ''; G.pending = null;" +
+        " try { G.t = G.t + 1; endTurn(); return 'ran'; }" +
+        " finally { KINGDOMS[k].notes = keep; } })()",
+    );
+    assert.strictEqual(notes, "ran", "a realm with no note list: " + notes);
+  },
+);
 t("an expedition waits for production before it sets out", () => {
   run(
     "startGame(0); G.fog = '2'.repeat(HEXES.length); G.era = 'early';" +
