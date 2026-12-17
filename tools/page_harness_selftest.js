@@ -1079,6 +1079,45 @@ if (!PROVE) {
     soundOk.length === 0,
   );
 
+  // A played page that left no save at all: the run has to say so rather than load nothing.
+  const saveErrs = [];
+  await H.checkSaveReload("", saveErrs);
+  ok(
+    "a page that played and left no save is reported: " + saveErrs[0],
+    saveErrs.length === 1 && /left no autosave to load/.test(saveErrs[0]),
+  );
+  // A saved slot and an autosave, asked for on a page that has neither and one that has both.
+  const storePage = H.boot("");
+  ok(
+    "a slot never written is empty: " +
+      H.slotText(storePage.win, "bendang-slot-9"),
+    H.slotText(storePage.win, "bendang-slot-9") === "",
+  );
+  storePage.win.localStorage.setItem("bendang-slot-9", "kept");
+  ok(
+    "a slot that was written is read back",
+    H.slotText(storePage.win, "bendang-slot-9") === "kept",
+  );
+  ok(
+    "a page with no autosave leaves nothing behind: " +
+      H.autosaveText(storePage.win),
+    H.autosaveText(storePage.win) === "",
+  );
+  H.drop(storePage);
+  // A seeded play on a bar with no link and no button: it ends the game, finds nothing to press
+  // and stops, rather than spinning on an empty bar.
+  const emptyBar = { querySelectorAll: () => [] };
+  const emptyPage = {
+    doc: {
+      getElementById: (id) =>
+        id === "gamebar" ? emptyBar : { click: () => void 0 },
+    },
+  };
+  ok(
+    "a play on an empty bar stops at once: " + H.play(emptyPage, 3, 0),
+    H.play(emptyPage, 3, 0) === 0,
+  );
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
