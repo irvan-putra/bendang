@@ -1846,6 +1846,18 @@ async function forcedStates() {
       " feel.tick(); feel.pick(); feel.watch({ ended: true });" +
       " window.AudioContext = AC0; window.webkitAudioContext = wk0; feel.set(false); 1",
   );
+  // The hint layer with no town to hang a cue from: the cue is not drawn rather than drawn at a
+  // made-up place, and the layer is left empty.
+  tryRun(
+    g,
+    "var hv0 = [G.cities, G.on];" +
+      " G.on = true; G.cities = [];" +
+      " drawHints({ x: 0, y: 0 }, 1, gameLayer);" +
+      " var hl0 = document.getElementById('hintlayer');" +
+      " var empty0 = !!hl0 && hl0.childNodes.length === 0;" +
+      " G.cities = hv0[0]; G.on = hv0[1];" +
+      " empty0",
+  );
   // Fog built with nothing to build from: no towns on the realm, a town on no hex, and a route
   // with no path, so each of those lists is asked for and found empty rather than crashing.
   tryRun(
