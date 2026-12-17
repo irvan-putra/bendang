@@ -2388,6 +2388,28 @@ async function forcedStates() {
     "true|true|Probe result.|Probe refusal.",
   );
   servePage.dom.window.close();
+  // A documented voyage with no route on record: the serving layer records it as done, starts the
+  // expedition with no route rather than a made-up one, and says the ship sails before 1891 and
+  // leaves on schedule after it. Asked twice, so both halves of that sentence run.
+  expect(
+    g,
+    "(function () {" +
+      " var K = KINGDOMS[G.k], voy = VOYAGES[K.name] || (VOYAGES[K.name] = []);" +
+      " var n0 = voy.length, e0 = G.exp, u0 = G.units, d0 = G.docDone, t0 = G.t;" +
+      " var tn0 = G.turn, le0 = G.lastEv, era0 = G.era;" +
+      " voy.push({ name: 'Doc probe', doc: true, days: 2, pay: [1, 2], routes: [] });" +
+      " G.era = 'colonial'; G.t = 1800; G.turn = 40; G.lastEv = 0;" +
+      " G.exp = null; G.units = []; delete G.docDone;" +
+      " var got = rollEvent();" +
+      " var out = [String(got && got.note).indexOf('The ship sails') >= 0," +
+      "  Array.isArray(G.docDone)];" +
+      " G.exp = e0; G.units = u0; G.docDone = d0; G.t = t0; G.turn = tn0;" +
+      " G.lastEv = le0; G.era = era0;" +
+      " voy.length = n0;" +
+      " return out.join(',');" +
+      " })()",
+    "true,true",
+  );
   // A game that has ended takes no step at all when it is asked to skip ahead, and a realm whose
   // record carries no notes of its own adds none to the sets the page reads.
   expect(
