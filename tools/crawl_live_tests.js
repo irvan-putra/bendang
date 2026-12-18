@@ -9,10 +9,10 @@ const assert = require("assert"),
   os = require("os"),
   path = require("path");
 const { crawl, statusOf, bodyOf } = require("./crawl_live.js");
+const { failureArms } = require("./test_common.js");
 
 const made = [];
-let pass = 0,
-  fail = 0;
+const counts = { pass: 0, fail: 0 };
 // One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
 // inside the runner, so the runner's own failure line can be driven by a test that throws.
 const why = async (fn) => {
@@ -26,10 +26,10 @@ const why = async (fn) => {
 const t = async (name, fn) => {
   const reason = await why(fn);
   if (reason) {
-    fail++;
+    counts.fail++;
     console.log("FAIL " + name + ": " + reason);
   } else {
-    pass++;
+    counts.pass++;
     console.log("ok   " + name);
   }
 };
@@ -342,38 +342,11 @@ const BASE = "https://example.test/bendang/";
   );
 
   // The runner's own failure line, driven against a test that throws on purpose, and against one
-  // that throws something that is not an error at all. The counts are put back afterwards so the
-  // deliberate failure is not counted in this file's own total.
-  {
-    const before = { pass, fail };
-    const said = [];
-    const log = console.log;
-    console.log = (...a) => said.push(a.join(" "));
-    await t("a test that throws on purpose", () => {
-      throw new Error("deliberate");
-    });
-    await t("a test that throws a bare reason on purpose", () => {
-      // eslint-disable-next-line no-throw-literal
-      throw "a bare reason";
-    });
-    console.log = log;
-    assert.strictEqual(fail, before.fail + 2);
-    assert.strictEqual(pass, before.pass);
-    assert.ok(
-      said.some((l) =>
-        /^FAIL a test that throws on purpose: deliberate$/.test(l),
-      ),
-    );
-    assert.ok(
-      said.some((l) =>
-        /^FAIL a test that throws a bare reason on purpose: it threw$/.test(l),
-      ),
-    );
-    fail = before.fail;
-    pass = before.pass;
-  }
+  // that throws something that is not an error at all. The arm lives in tools/test_common.js,
+  // shared with the other runner in tools; it puts the counts back afterwards.
+  await failureArms(t, counts);
 
   for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
-  console.log(pass + " passed, " + fail + " failed");
-  process.exit(Math.min(fail, 1));
+  console.log(counts.pass + " passed, " + counts.fail + " failed");
+  process.exit(Math.min(counts.fail, 1));
 })();

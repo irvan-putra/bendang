@@ -8,6 +8,7 @@ const fs = require("fs"),
   path = require("path"),
   { spawnSync } = require("child_process");
 const { tipCheck } = require("./deploy_tip_check.js");
+const { reportArms } = require("./test_common.js");
 
 let checks = 0;
 const failed = [];
@@ -125,26 +126,6 @@ ok(
   ok("a check that holds", true, collected) === undefined &&
     collected.length === 1,
 );
-const named = [];
-let code = null;
-report(
-  ["a check"],
-  3,
-  (m) => named.push(m),
-  (c) => (code = c),
-);
-ok("a failed check is named", named[0] === "[FAIL] a check");
-ok("a failed check exits 1", code === 1);
-const passing = [];
-report(
-  [],
-  3,
-  (m) => passing.push(m),
-  (c) => void c,
-);
-ok(
-  "a clean run says how many passed",
-  passing[0] === "deploy tip check: 3 of 3 passed",
-);
+reportArms(report, "deploy tip check: 3 of 3 passed", ok);
 
 report(failed, checks);

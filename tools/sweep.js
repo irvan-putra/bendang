@@ -5,7 +5,7 @@
 // (non-finite or out-of-range meters), exceptions, and whether the step guard ran out.
 const fs = require("fs"),
   vm = require("vm");
-const { load } = require("./core_sim.js");
+const { load, startAt, runner } = require("./core_sim.js");
 function costOf(lab) {
   const m = /\(-(\d+) money/.exec(lab);
   return m ? +m[1] : 0;
@@ -41,17 +41,8 @@ function inv(G) {
 // reach the endings a real game only reaches by chance.
 function play(realm, seed, policy, opts) {
   const until = opts && opts.until ? opts.until : 2200;
-  let run = opts && opts.run,
-    random = opts && opts.random;
-  if (!run) {
-    const c = load(seed);
-    run = (s) => vm.runInContext(s, c);
-    random = () => c.Math.random();
-  }
-  const idx = run(
-    "KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")",
-  );
-  run("startGame(" + idx + ")");
+  const { run, random } = runner(seed, opts);
+  if (!startAt(run, realm)) throw new Error("no realm " + realm);
   const out = { realm, seed, policy, cards: 0 };
   let guard = 0;
   try {

@@ -290,6 +290,20 @@ t(
     run("G.picks = {}");
   },
 );
+t("the step heap hands the cheapest step back first", () => {
+  // The one heap both route searches order their steps with (site/sim-heap.js): every consumer
+  // reads its answer here, so a heap that pops the wrong step is caught once rather than twice.
+  const order = JSON.parse(
+    run(
+      "(() => { const h = [];" +
+        " for (const e of [[5, 'a'], [1, 'b'], [3, 'c'], [1, 'd'], [9, 'e'], [2, 'f']])" +
+        " heapPush(h, e);" +
+        " const out = []; while (h.length) out.push(heapPop(h));" +
+        " return JSON.stringify(out.map((e) => e[0])); })()",
+    ),
+  );
+  assert.deepStrictEqual(order, [1, 1, 2, 3, 5, 9]);
+});
 t("a target the router cannot reach is sailed to in one direct leg", () => {
   run("startGame(0)");
   const out = JSON.parse(
@@ -1249,64 +1263,7 @@ t(
     assert.strictEqual(JSON.stringify(r), "[true,true,true]");
   },
 );
-const saveTextApi = () => {
-  const vm = require("vm"),
-    fs = require("fs"),
-    file = require("path").join(__dirname, "..", "site", "save-text.js"),
-    c = vm.createContext({});
-  vm.runInContext(
-    fs.readFileSync(file, "utf8") + ";this.api={saveText,loadText};",
-    c,
-    {
-      filename: file,
-    },
-  );
-  return c.api;
-};
-t(
-  "saved text: saves are indented JSON with strings whole (site/save-text.js)",
-  () => {
-    const { saveText, loadText } = saveTextApi();
-    const long = "word ".repeat(80);
-    const state = {
-      a: 1,
-      short: "x".repeat(70),
-      long,
-      list: [long, "ok"],
-      deep: { deep: { long } },
-    };
-    const text = saveText(state);
-    assert.strictEqual(text, JSON.stringify(state, null, 2));
-    assert.ok(!text.includes('"$s"'));
-    assert.strictEqual(JSON.stringify(loadText(text)), JSON.stringify(state));
-    const emoji = "a".repeat(59) + "\u{1F600}" + "b".repeat(40);
-    assert.strictEqual(loadText(saveText({ s: emoji })).s, emoji);
-    // a save written with strings in pieces (8 Dec 2026) reads back the same
-    assert.strictEqual(loadText('{"$s":["ab","cd"]}'), "abcd");
-    // an object with a $s key and other keys is data, not a string
-    assert.deepStrictEqual(
-      JSON.parse(JSON.stringify(loadText('{"$s":["a"],"b":1}'))),
-      {
-        $s: ["a"],
-        b: 1,
-      },
-    );
-    assert.strictEqual(loadText("null"), null);
-  },
-);
-t("saved text: the stored test saves load at the current format number", () => {
-  const fs = require("fs"),
-    { loadText } = saveTextApi(),
-    dir = __dirname + "/../site/antarctic-test/",
-    fmt = +/const SAVE_FORMAT = (\d+);/.exec(
-      fs.readFileSync(__dirname + "/../site/game-start.js", "utf8"),
-    )[1];
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
-    const save = loadText(fs.readFileSync(dir + f, "utf8"));
-    assert.ok(save, f + " does not load as a save");
-    assert.strictEqual(save.sv, fmt, f + " is not the current save format");
-  }
-});
+require("./save_text_tests.js").tests(t);
 // The irrigation boon came in with the boons system and no card ever granted it, so the two arms
 // that read it could never run. Bali's subak card, which is about the farmers sharing the water,
 // now grants it, gated the way the terracing and harbor dues cards are.
@@ -1629,92 +1586,6 @@ t("a sailed voyage is not offered again, and a finished realm says so", () => {
     0,
     "a speculative voyage was still on the books after being sailed",
   );
-});
-// An uploaded save is an input nobody controls: a hand-edited or corrupted file can carry a
-// value of the wrong type, and a wrong type either spreads NaN through the economy or quietly
-// switches a rule off. So the shape is checked before any of the file reaches G.
-const shapeApi = () => {
-  const vm = require("vm"),
-    fs = require("fs"),
-    file = require("path").join(__dirname, "..", "site", "save-text.js"),
-    c = vm.createContext({
-      KINGDOMS: [{ name: "Gowa" }],
-      HEXES: new Array(5000).fill([0, 0]),
-    });
-  vm.runInContext(
-    fs.readFileSync(file, "utf8") + ";this.api={saveShapeProblem};",
-    c,
-    { filename: file },
-  );
-  return c.api;
-};
-t("an uploaded save is refused when its values have the wrong shape", () => {
-  const { saveShapeProblem } = shapeApi();
-  const game = (over) =>
-    Object.assign(
-      {
-        on: true,
-        k: 0,
-        sv: 4,
-        cities: [{ name: "Gowa", hex: 2822 }],
-        hid: { grievance: 10, attn: 0 },
-        builds: { granary: 0, market: 0, fort: 0 },
-        boons: [],
-        gold: 10,
-        food: 10,
-        prod: 10,
-        turn: 20,
-        era: "early",
-        war: null,
-        ant: null,
-      },
-      over,
-    );
-  assert.strictEqual(
-    saveShapeProblem(game({})),
-    null,
-    "a sound save was refused",
-  );
-  assert.strictEqual(
-    saveShapeProblem(game({ boons: undefined, hid: undefined })),
-    null,
-    "a save missing a field it fills was refused",
-  );
-  const cases = [
-    [
-      { cities: [{ name: "Gowa", hex: [112.45, -7.45] }] },
-      "one of its towns stands on no hex",
-    ],
-    [
-      { cities: [{ name: "Gowa", hex: "2822" }] },
-      "one of its towns stands on no hex",
-    ],
-    [
-      { cities: [{ name: "Gowa", hex: 99999 }] },
-      "one of its towns stands on no hex",
-    ],
-    [{ cities: [5] }, "one of its towns is not a town"],
-    [{ cities: [{ hex: 2822 }] }, "one of its towns has no name"],
-    [{ cities: [] }, "it has no towns"],
-    [{ k: 9 }, "it is not a game"],
-    [{ hid: 5 }, "its hidden state is not a state"],
-    [{ hid: { grievance: "10" } }, "its hidden state is not a state"],
-    [{ builds: 5 }, "its buildings are not buildings"],
-    [{ boons: "Terraced fields" }, "its boons are not a list"],
-    [{ gold: "100" }, "its gold is not a number"],
-    [{ turn: "200" }, "its turn is not a number"],
-    [{ era: 5 }, "its era is not an era"],
-    [{ war: "yes" }, "its war is not a war"],
-    [{ war: [] }, "its war is not a war"],
-    [{ ant: 5 }, "its southern station is not a station"],
-  ];
-  for (const [over, want] of cases) {
-    assert.strictEqual(
-      saveShapeProblem(game(over)),
-      want,
-      JSON.stringify(over) + " was not refused with the right reason",
-    );
-  }
 });
 t(
   "a save that arrives without a start time starts its waiting clock at -99",
@@ -2899,8 +2770,22 @@ t("world tile yields: mountain, hills, lowland, moss and closed tiles", () => {
   );
   const codes = out.match(/WYIELD = "([0-9a-z-]+)"/)[1];
   assert.equal(codes.length, rows.length * 3, "three characters per tile");
-  assert.equal(codes.slice(kMount * 3, kMount * 3 + 3), "0a0", "mountain tile");
-  assert.equal(codes.slice(kHills * 3, kHills * 3 + 3), "ak0", "hills tile");
+  // The height rows are the game's own table, read from the rules core and encoded the way the
+  // builder encodes them: a builder carrying its own copy of the table fails here the moment the
+  // game's rows move.
+  const rowCode = (r) =>
+    r.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("");
+  const ty = run("TYIELD");
+  assert.equal(
+    codes.slice(kMount * 3, kMount * 3 + 3),
+    rowCode(ty[0]),
+    "mountain tile",
+  );
+  assert.equal(
+    codes.slice(kHills * 3, kHills * 3 + 3),
+    rowCode(ty[1]),
+    "hills tile",
+  );
   assert.equal(
     codes.slice(kLow * 3, kLow * 3 + 3),
     "aak",

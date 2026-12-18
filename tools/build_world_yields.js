@@ -12,22 +12,16 @@
 // Inputs: the shares CSV (Kaji bendang/world-tile-shares/world_tile_shares.csv) and
 // site/horizon-world-elev.js (ETOPO 2022 mean elevation, one value per tile, 20 m units).
 const fs = require("fs"),
-  path = require("path");
+  path = require("path"),
+  vm = require("vm");
 const { readElevSource } = require("./world_elev_source");
-const TY = [
-  [0, 1, 0],
-  [1, 2, 0],
-  [1, 2, 0],
-  [1, 1, 0],
-  [2, 1, 0],
-  [2, 1, 1],
-  [1, 1, 2],
-  [0, 1, 1],
-  [1, 0, 1],
-  [1, 0, 1],
-  [1, 0, 2],
-  [3, 0, 1],
-];
+// The terrain yield table is the game's own, read out of site/sim-state.js rather than copied
+// here: the rows the page plays by and the rows this build weights a tile by are one table, so a
+// change to them reaches the built tiles without a second edit.
+const TY = vm.runInNewContext(
+  fs.readFileSync(path.join(__dirname, "..", "site", "sim-state.js"), "utf8") +
+    "\n;TYIELD",
+);
 // WE is one long string split into 80-character chunks: tools/world_elev_source.js reassembles it,
 // for this build and for the tests.
 const el = readElevSource(

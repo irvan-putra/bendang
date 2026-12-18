@@ -7,6 +7,7 @@
 // check fail on the defect it names.
 const vm = require("vm");
 const { loadFiles } = require("./core_sim.js");
+const { landComponents } = require("./world_common.js");
 function load() {
   const ctx = vm.createContext({});
   loadFiles(ctx, [
@@ -143,31 +144,12 @@ function check(W) {
       " wider gaps not linked",
   );
   // land masses: connected components
-  const comp = new Int32Array(W.n).fill(-1);
-  let nc = 0;
-  const size = [];
-  for (let i = 0; i < W.n; i++) {
-    if (comp[i] >= 0) continue;
-    const st = [i];
-    let c = 0;
-    comp[i] = nc;
-    while (st.length) {
-      const a = st.pop();
-      c++;
-      for (const b of W.nbr[a])
-        if (comp[b] < 0) {
-          comp[b] = nc;
-          st.push(b);
-        }
-    }
-    size.push(c);
-    nc++;
-  }
+  const { sizes: size } = landComponents(W);
   size.sort((a, b) => b - a);
   add(
     "land masses (connected pieces): reported",
     true,
-    nc +
+    size.length +
       " pieces; largest " +
       size.slice(0, 5).join(", ") +
       "; single tiles with no neighbour: " +

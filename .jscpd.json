@@ -1,7 +1,7 @@
 {
-  "note": "Duplication for the game's scripts: a clone of 70 tokens or more is reported, and the run fails when duplicated lines pass 0.80% of the JavaScript. Today is 0.79%, seven clones. The three self-clones the first run found, inside game-turn.js, events-conquest.js and world-tiles.js, are rewritten. What is left is deliberate or is a harness's own shape: the sim-* modules mirror the game's movement and state code so a headless run and a real page take the same path, and four are two pairs of tool tests and one checker pair that share tools/check_common.js. Data files are out: they are tables, and two identical rows in a table are not duplicated code.",
+  "note": "Duplication for the game's scripts: a clone of 70 tokens or more is reported, and the run fails on any of them. Today is zero clones. Every clone the first runs found is one definition now: the three inside game-turn.js, events-conquest.js and world-tiles.js were rewritten; site/world-move.js called its own copy of the heap site/sim-move.js searches with, so both call site/sim-heap.js; tools/build_world_yields.js carried its own copy of the game's TYIELD table, so it reads site/sim-state.js; the two world checks walked the same connected components, so both call tools/world_common.js; the two play loops found the realm and started it, and loaded a seed, the same way, so both call startAt and runner in tools/core_sim.js; and the two test runners' failure arms and the two checkers' report arms live in tools/test_common.js. Data files are out: they are tables, and two identical rows in a table are not duplicated code.",
   "minTokens": 70,
-  "threshold": 0.8,
+  "threshold": 0,
   "reporters": ["console"],
   "format": ["javascript"],
   "absolute": false,

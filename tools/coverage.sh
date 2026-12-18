@@ -73,6 +73,7 @@ node tools/visual_check.js
 node tools/mutation_check.js
 node tools/mutation_check.js --list > /dev/null
 node tools/checker_tests.js
+node tools/mutation_report_tests.js
 # One group on its own, which is the way the mutation check runs the tests it plants faults in.
 node tools/checker_tests.js --only mutation > /dev/null
 node tools/check_page_refs_tests.js
