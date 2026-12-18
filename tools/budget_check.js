@@ -16,16 +16,19 @@ function main(o) {
     play = o.play,
     log = o.log;
   const realms = run("KINGDOMS.filter(k => !k.nostart).map(k => k.name)");
+  const realmIds = JSON.parse(
+    run("JSON.stringify(KINGDOMS.filter(k => !k.nostart).map(k => k.id))"),
+  );
   let bad = 0;
-  for (const name of run("KINGDOMS.map(k => k.name)")) {
+  for (const name of run("KINGDOMS.map(k => k.id)")) {
     const t = run("BUDGET_HIST[" + JSON.stringify(name) + "]");
     if (!t || t.pros + t.mil + t.sci + t.keep !== 100) {
       log("missing or bad split: " + name);
       bad++;
     }
   }
-  for (const realm of realms) {
-    const has = run("!!BUDGET_HIST[" + JSON.stringify(realm) + "]");
+  realms.forEach((realm, ri) => {
+    const has = run("!!BUDGET_HIST[" + JSON.stringify(realmIds[ri]) + "]");
     const row = [realm.padEnd(18), has ? "documented" : "no documented split"];
     for (const policy of ["doc", "first"]) {
       const r = play(realm, 7, policy, 2025, false);
@@ -40,7 +43,7 @@ function main(o) {
       if (policy === "doc" && (G.penTotal || 0) !== 0) bad++;
     }
     log(row.join(" | "));
-  }
+  });
   log(
     bad
       ? "FAIL: documented split cost happiness"

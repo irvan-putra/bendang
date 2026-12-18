@@ -389,7 +389,9 @@ async function harnessTests() {
 function fakeCore(all, realms, hist) {
   const answers = {
     "KINGDOMS.filter(k => !k.nostart).map(k => k.name)": realms,
-    "KINGDOMS.map(k => k.name)": all,
+    "KINGDOMS.map(k => k.id)": all,
+    "JSON.stringify(KINGDOMS.filter(k => !k.nostart).map(k => k.id))":
+      JSON.stringify(realms),
   };
   for (const name of all) {
     answers["BUDGET_HIST[" + JSON.stringify(name) + "]"] = hist[name];
