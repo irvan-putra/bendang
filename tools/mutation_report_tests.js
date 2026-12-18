@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // The tests for tools/mutation_report.js, which turns the weekly mutation run's report into the
 // tracking issue. It is the step that decides whether a reader is told the truth about a score,
-// so each of its answers is asked for here: a clean run, a run with a gap, a run whose only
-// survivors are equivalent, and a mutant kind the groups have never seen.
+// so each of its answers is asked for here: a clean run, a run with a gap, a survivor on a line
+// that the first weekly run explained away as equivalent, and a mutant kind the groups have
+// never seen.
 //
 // Run: node tools/mutation_report_tests.js
 const assert = require("assert"),
@@ -88,40 +89,36 @@ t(
   },
 );
 
-t("an equivalent mutant is named with its reason, not filed as a gap", () => {
-  const r = report([mutant(10, "ConditionalExpression", "true", "Survived")]);
+t("every survivor is a gap, with no list of exceptions to hide behind", () => {
+  const r = report([
+    mutant(10, "ConditionalExpression", "true", "Survived"),
+    mutant(37, "ConditionalExpression", "false", "Survived"),
+  ]);
   const { body, gaps } = buildBody(r, { date: "2026-12-21" });
-  assert.strictEqual(gaps, 0, "an equivalent mutant was counted as a gap");
-  assert.ok(
-    body.includes("#### Known equivalent mutants (1)"),
-    "the equivalent mutant was not named as one",
+  assert.strictEqual(
+    gaps,
+    2,
+    "a survivor was filed as something other than a gap",
   );
   assert.ok(
-    body.includes("no $s list to join"),
-    "the equivalent mutant was named without its reason",
+    body.includes("#### A test that would pass whatever the rule says (2)"),
+    "the survivors were not filed under what their mutator means",
+  );
+  assert.ok(
+    !body.includes("Known equivalent mutants"),
+    "the issue still offers an equivalent-mutant heading",
   );
 });
 
-t(
-  "an equivalent entry stops matching when the code moves, so it becomes a gap",
-  () => {
-    const r = report([mutant(11, "ConditionalExpression", "true", "Survived")]);
-    const s = survivors(
-      r.files["site/save-text.js"].mutants,
-      "site/save-text.js",
-    );
-    assert.strictEqual(
-      s.gaps.length,
-      1,
-      "a moved line was still treated as equivalent",
-    );
-    assert.strictEqual(
-      s.same.length,
-      0,
-      "a moved line was still treated as equivalent",
-    );
-  },
-);
+t("survivors are listed with where they are and what they became", () => {
+  const s = survivors([
+    mutant(37, "LogicalOperator", "a && b", "Survived"),
+    mutant(38, "LogicalOperator", "a || b", "Killed"),
+  ]);
+  assert.deepStrictEqual(s, [
+    { line: 37, column: 5, mutator: "LogicalOperator", replacement: "a && b" },
+  ]);
+});
 
 t(
   "a mutant kind the groups have not named is listed rather than misfiled",

@@ -105,6 +105,20 @@ function tests(t) {
         },
       );
       assert.strictEqual(loadText("null"), null);
+      // a value that is not an object has nothing to join, so it comes back as it went in
+      assert.strictEqual(loadText("5"), 5);
+      assert.strictEqual(loadText('"plain"'), "plain");
+      assert.deepStrictEqual(
+        JSON.parse(
+          JSON.stringify(loadText('{"a":1,"b":"x","c":null,"d":true}')),
+        ),
+        {
+          a: 1,
+          b: "x",
+          c: null,
+          d: true,
+        },
+      );
     },
   );
   t(
@@ -156,8 +170,14 @@ function tests(t) {
       [{ cities: [] }, "it has no towns"],
       [{ k: 9 }, "it is not a game"],
       [{ hid: 5 }, "its hidden state is not a state"],
+      [{ hid: [] }, "its hidden state is not a state"],
+      [{ hid: "10" }, "its hidden state is not a state"],
+      [{ hid: {} }, "its hidden state is not a state"],
       [{ hid: { grievance: "10" } }, "its hidden state is not a state"],
       [{ builds: 5 }, "its buildings are not buildings"],
+      [{ builds: [] }, "its buildings are not buildings"],
+      [{ builds: "granary" }, "its buildings are not buildings"],
+      [{ builds: {} }, "its buildings are not buildings"],
       [{ boons: "Terraced fields" }, "its boons are not a list"],
       [{ gold: "100" }, "its gold is not a number"],
       [{ turn: "200" }, "its turn is not a number"],

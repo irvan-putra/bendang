@@ -5,13 +5,10 @@ function saveText(value) {
   return JSON.stringify(value, null, 2);
 }
 function loadText(text) {
+  // A value that is not an object has no $s list to join, so the array test alone tells the old
+  // piece-list from every other value, and a null needs the first guard before it is read.
   return JSON.parse(text, (k, v) =>
-    v &&
-    typeof v === "object" &&
-    Array.isArray(v.$s) &&
-    Object.keys(v).length === 1
-      ? v.$s.join("")
-      : v,
+    v && Array.isArray(v.$s) && Object.keys(v).length === 1 ? v.$s.join("") : v,
   );
 }
 // What a loaded file must be before it is allowed to replace the running game (15 Dec 2026).
@@ -32,19 +29,12 @@ function saveShapeProblem(s) {
     )
       return "one of its towns stands on no hex";
   }
-  if (
-    s.hid != null &&
-    (typeof s.hid !== "object" ||
-      Array.isArray(s.hid) ||
-      !Number.isFinite(s.hid.grievance))
-  )
+  // A hidden state that is not an object has no grievance number either, so the finite check
+  // refuses a number, a string and an array on its own: one rule instead of three that no test
+  // could tell apart.
+  if (s.hid != null && !Number.isFinite(s.hid.grievance))
     return "its hidden state is not a state";
-  if (
-    s.builds != null &&
-    (typeof s.builds !== "object" ||
-      Array.isArray(s.builds) ||
-      !Number.isFinite(s.builds.granary))
-  )
+  if (s.builds != null && !Number.isFinite(s.builds.granary))
     return "its buildings are not buildings";
   if (s.boons != null && !Array.isArray(s.boons))
     return "its boons are not a list";

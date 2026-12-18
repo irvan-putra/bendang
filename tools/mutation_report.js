@@ -3,17 +3,12 @@
 //
 // Stryker says which mutants survived; this says what they mean. A list of mutant ids and
 // columns is a thing nobody reads twice, so the survivors are grouped by the mistake each one
-// stands for, and each group says in a sentence what a test is missing. Two kinds of survivor
-// are worth telling apart and the issue separates them:
+// stands for, and each group says in a sentence what a test is missing.
 //
-//   - a test that does not pin the rule, which is a gap somebody should close;
-//   - an equivalent mutant, where nothing a save can carry tells the mutant from the real line,
-//     so no test can catch it and the score cannot reach 100. They are named one by one rather
-//     than hidden, because a number nobody can explain is a number nobody trusts.
-//
-// The equivalents are keyed by file and line: when the code moves they stop matching, the
-// mutants they covered show up as gaps again, and a person looks. That is the safe direction to
-// be wrong in.
+// Every survivor is a gap, with no list of explained exceptions. When the first weekly run left
+// eight, three of them looked equivalent because a redundant type guard refused the same input
+// twice; the answer was to delete the guard, not to explain the mutant. A survivor that still
+// looks equivalent is code that says the same thing twice, and the fix belongs in the code.
 //
 // Run: node tools/mutation_report.js
 //      node tools/mutation_report.js --report reports/mutation/mutation.json --out /tmp/body.md
@@ -59,35 +54,6 @@ const MODULE_NOTES = {
     "the running game",
 };
 
-/**
- * The mutants no test can catch, one sentence each on why. A save is what JSON.parse gives
- * back, so the value kinds JSON cannot carry (a function with a property, a boxed number) are
- * the only ones that would tell these apart.
- */
-const EQUIVALENT = [
-  {
-    file: "site/save-text.js",
-    line: 10,
-    why:
-      "a value from JSON that is not an object has no $s list to join, so the two checks after " +
-      "this one answer the same way whether it is there or not",
-  },
-  {
-    file: "site/save-text.js",
-    line: 37,
-    why:
-      "a hidden state from JSON that is not an object has no grievance number either, so it " +
-      "fails the finite check with the same phrase",
-  },
-  {
-    file: "site/save-text.js",
-    line: 44,
-    why:
-      "buildings from JSON that are not an object have no granary number either, so they fail " +
-      "the finite check with the same phrase",
-  },
-];
-
 /** One file's mutants, counted. */
 function count(mutants) {
   const out = {
@@ -108,24 +74,20 @@ function count(mutants) {
   return out;
 }
 
-/** The survivors of one file, split into the ones a test can catch and the equivalents. */
-function survivors(mutants, file) {
-  const gaps = [],
-    same = [];
+/** The survivors of one file: each one a test that does not pin the rule, wherever it sits. */
+function survivors(mutants) {
+  const gaps = [];
   for (const m of mutants) {
     if (m.status !== "Survived") continue;
     const at = m.location.start;
-    const found = EQUIVALENT.find((e) => e.file === file && e.line === at.line);
-    const one = {
+    gaps.push({
       line: at.line,
       column: at.column,
       mutator: m.mutatorName,
       replacement: m.replacement,
-    };
-    if (found) same.push(Object.assign(one, { why: found.why }));
-    else gaps.push(one);
+    });
   }
-  return { gaps, same };
+  return gaps;
 }
 
 /** Which group a survivor belongs to: its mutator's, or the catch-all. */
@@ -152,13 +114,11 @@ function buildBody(report, meta) {
     "## Mutation run, " + date,
     "",
   ];
-  let gaps = 0,
-    same = 0;
+  let gaps = 0;
   for (const [file, data] of Object.entries(report.files)) {
     const c = count(data.mutants);
-    const s = survivors(data.mutants, file);
-    gaps += s.gaps.length;
-    same += s.same.length;
+    const s = survivors(data.mutants);
+    gaps += s.length;
     lines.push(
       "`" +
         file +
@@ -191,7 +151,7 @@ function buildBody(report, meta) {
     lines.push("### " + c.survived + " survivors");
     lines.push("");
     const byGroup = new Map();
-    for (const g of s.gaps) {
+    for (const g of s) {
       const key = groupOf(g.mutator);
       if (!byGroup.has(key.title))
         byGroup.set(key.title, { group: key, list: [] });
@@ -216,21 +176,6 @@ function buildBody(report, meta) {
         );
       lines.push("");
     }
-    if (s.same.length) {
-      lines.push("#### Known equivalent mutants (" + s.same.length + ")");
-      lines.push("");
-      lines.push(
-        "Nothing a save can carry tells these apart from the real line, so no test can catch " +
-          "them and the score cannot reach 100. They are named rather than excluded, so the " +
-          "number above has an explanation.",
-      );
-      lines.push("");
-      for (const g of s.same)
-        lines.push(
-          "- `" + file + ":" + g.line + "` `" + g.mutator + "`: " + g.why,
-        );
-      lines.push("");
-    }
   }
   lines.push("### What to do with a survivor");
   lines.push("");
@@ -239,15 +184,15 @@ function buildBody(report, meta) {
       "fails while the mutant lives; the next run stops listing it.",
   );
   lines.push(
-    "- A survivor under the equivalent heading needs no test. If the code moves, its entry " +
-      "stops matching and it comes back as a gap, which is when to look at it again.",
+    "- A survivor that looks equivalent is not a reason to explain it away: it is code that " +
+      "says the same thing twice. Delete the redundant check and the mutant goes with it.",
   );
   lines.push("");
   lines.push(
     "Survivors are not a build failure: this issue is the signal, and the workflow itself is " +
       "red only when the run could not be carried out.",
   );
-  return { body: lines.join("\n") + "\n", gaps, same };
+  return { body: lines.join("\n") + "\n", gaps };
 }
 
 /** The one line the workflow log and its job summary carry. */
@@ -276,7 +221,6 @@ module.exports = {
   survivors,
   groupOf,
   GROUPS,
-  EQUIVALENT,
 };
 
 if (require.main === module) {
