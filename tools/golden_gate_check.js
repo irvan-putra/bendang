@@ -13,52 +13,7 @@
 const vm = require("vm"),
   fs = require("fs");
 const { load } = require("./core_sim.js");
-const KNOWN = [
-  "ba1072|0",
-  "bal2012|0",
-  "biak1|0",
-  "biak2|0",
-  "biak3|0",
-  "cap2022|0",
-  "cn235_1983|0",
-  "crisis2040|0",
-  "crisis2050|0",
-  "crisis2070|0",
-  "crisis2080|0",
-  "expedition|0",
-  "ga1593|0",
-  "go_today|0",
-  "kartika1964|0",
-  "ku_today|0",
-  "lapan1963|0",
-  "me842|0",
-  "me909|0",
-  "n250_1995|0",
-  "nw1628-bali|0",
-  "nw1628-gowa|0",
-  "nw1628-kutai|0",
-  "nw1628-raja|0",
-  "nw1628-ternate|0",
-  "nw1629-bali|0",
-  "nw1629-gowa|0",
-  "nw1629-kutai|0",
-  "nw1629-raja|0",
-  "nw1629-ternate|0",
-  "pa1297|0",
-  "pa1527|0",
-  "pa_today|0",
-  "palapa1976|0",
-  "pj_today|0",
-  "ra1500|0",
-  "ra1705|0",
-  "raja2023|0",
-  "sr1025|0",
-  "sr1275|0",
-  "te1575|0",
-  "te1606|0",
-  "tt_today|0",
-  "tubsat2007|0",
-];
+const KNOWN = [];
 const METERS = ["gold", "food", "prod", "tech", "str"];
 function walk(games, until, opts) {
   const o = Object.assign(
@@ -167,7 +122,9 @@ function walk(games, until, opts) {
 }
 function check(games = 2, until = 2100, opts) {
   const r = walk(games, until, opts);
-  const known = KNOWN;
+  // The list is empty now that the promise keeps every documented option open; a test that has to
+  // exercise the list itself brings its own.
+  const known = (opts && opts.known) || KNOWN;
   const keys = Object.keys(r.found),
     fresh = keys.filter((k) => !known.includes(k));
   const gone = known.filter((k) => !keys.includes(k));

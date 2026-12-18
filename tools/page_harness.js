@@ -1156,6 +1156,26 @@ async function forcedStates() {
       " Storage.prototype.setItem = si; Storage.prototype.getItem = gi; dn",
     isCount,
   );
+  // The golden-border promise on screen: a card whose documented option is short of its stock
+  // still shows an open button and says what the realm is short of, while the other option keeps
+  // its own gate.
+  expect(
+    g,
+    "var pp0 = G.pending, gg0 = G.gold;" +
+      " G.pending = { cid: 'probe', hist: 0, text: 'Probe', opts: [" +
+      " ['the documented one (-2 money)', () => 'taken', { gold: 2 }]," +
+      " ['another (-2 money)', () => 'other', { gold: 2 }] ] };" +
+      " G.gold = 0; gameBar();" +
+      " var bs = [...document.querySelectorAll('button')].map((b) => [b.disabled, b.textContent]);" +
+      " var doc = bs.find((x) => /documented one/.test(x[1])) || [null, ''];".replace(
+        /x\./g,
+        "x.",
+      ) +
+      " var oth = bs.find((x) => /another/.test(x[1])) || [null, ''];" +
+      " G.pending = pp0; G.gold = gg0; gameBar();" +
+      " [doc[0], /short of it/.test(doc[1]), oth[0]].join(',')",
+    "false,true,true",
+  );
   // A page that has just loaded must fit its labels without noting an error. The map's first
   // fit runs while page.js is still loading, so every name worldLabelsFit reads has to be
   // declared above the call that reaches it; when one is not, the page loads into a temporal

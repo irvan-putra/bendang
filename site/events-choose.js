@@ -235,6 +235,8 @@ function choose(i) {
       "A decision off the documented course",
     );
   G.note = o[1]();
+  const ps = promiseShort(o);
+  if (ps !== null) G.note += " The realm is short: " + ps + ".";
   if (pend.cid) fogCardDone(pend.cid);
   if (G.mon && pend.cid !== "intro1950") meterCardBonus();
   if (G.fic && /^term/.test(pend.cid || "")) {
