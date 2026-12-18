@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Medang. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "medang",
   name: "Medang",
   region: "java",
   year: 732,
@@ -28,6 +29,7 @@ KINGDOMS.push({
     {
       y: 1222,
       name: "Singhasari",
+      id: "singhasari",
       text:
         "1222: Ken Arok of Singhasari takes Kediri; the line of " +
         "rulers carries on as Singhasari.",
@@ -35,6 +37,7 @@ KINGDOMS.push({
     {
       y: 1293,
       name: "Majapahit",
+      id: "majapahit",
       text:
         "1293: Raden Wijaya, a prince of the Singhasari dynasty, " +
         "founds Majapahit after the Mongol landing; the line of " +
@@ -43,6 +46,7 @@ KINGDOMS.push({
     {
       y: 1527,
       name: "Demak",
+      id: "demak",
       text:
         "The coastal ports carry the Javanese line of rulers on as " +
         "Demak, the rising power of the north coast.",
@@ -50,6 +54,7 @@ KINGDOMS.push({
     {
       y: 1568,
       name: "Pajang",
+      id: "pajang",
       text:
         "The line of rulers carries on at Pajang, where Jaka Tingkir " +
         "rules as Sultan Hadiwijaya.",
@@ -57,6 +62,7 @@ KINGDOMS.push({
     {
       y: 1586,
       name: "Mataram Sultanate",
+      id: "mataram-sultanate",
       text:
         "The line of rulers carries on as the Mataram Sultanate, " +
         "which rises from Pajang's former vassal.",

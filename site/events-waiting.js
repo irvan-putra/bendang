@@ -3,7 +3,7 @@
 // until its own entry date it can take a petition to the residency once every five years. Costs and
 // relief are design settings, open to revision (Irvan, 10 Dec 2026).
 function waitingDue() {
-  const e = warEntryFor(KINGDOMS[G.k].name);
+  const e = warEntryFor(KINGDOMS[G.k].id);
   return (
     !!e &&
     !WAR_ENTRY_FIGHT.includes(e.kind) &&

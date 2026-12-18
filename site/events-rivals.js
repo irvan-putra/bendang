@@ -13,14 +13,14 @@
 // River 1629 (see Details).
 const RIVAL_POINT_YEARS = 10;
 const RIVAL_HEIGHT = {
-  Majapahit: [1343, 1377],
-  Gowa: [1541, 1669],
-  "Ternate & Tidore": [1575, 1606],
-  Aceh: [1524, 1629],
-  Singhasari: [1275, 1292],
-  Bali: [1645, 1645 + RIVAL_POINT_YEARS],
-  Demak: [1521, 1521 + RIVAL_POINT_YEARS],
-  "Mataram Sultanate": [1628, 1628 + RIVAL_POINT_YEARS],
+  majapahit: [1343, 1377],
+  gowa: [1541, 1669],
+  "ternate-tidore": [1575, 1606],
+  aceh: [1524, 1629],
+  singhasari: [1275, 1292],
+  bali: [1645, 1645 + RIVAL_POINT_YEARS],
+  demak: [1521, 1521 + RIVAL_POINT_YEARS],
+  "mataram-sultanate": [1628, 1628 + RIVAL_POINT_YEARS],
 };
 const RIVAL_HEIGHT_X = 1.25; // trading-call pay at a rival's documented height
 const RIVAL_FADE_YEARS = 50; // pay falls over this many years before the documented end
@@ -51,7 +51,7 @@ function rivalList() {
       if (G.t < rivalTownYear(K2, nm)) continue;
       if (G.cities.some((c) => c.hex === hx)) continue;
       seen.add(hx);
-      out.push({ realm: K2.name, name: nm, hex: hx, color: K2.color });
+      out.push({ realmId: K2.id, name: nm, hex: hx, color: K2.color });
     }
   }
   return out;
@@ -59,7 +59,7 @@ function rivalList() {
 // Pay factor for a trading call on a town of this realm.
 function rivalFactor(K2) {
   if (!K2) return 1;
-  const h = RIVAL_HEIGHT[K2.name];
+  const h = RIVAL_HEIGHT[K2.id];
   if (h && G.t >= h[0] && G.t < h[1]) return RIVAL_HEIGHT_X;
   if (K2.end && K2.end.y - G.t < RIVAL_FADE_YEARS && K2.end.y > G.t)
     return (
@@ -75,7 +75,7 @@ function rivalFactor(K2) {
 REALM_CARDS.push(
   {
     id: "ba1343",
-    realm: "Bali",
+    realmId: "bali",
     y: 1343,
     w: 20,
     kind: "diplomacy",
@@ -105,7 +105,7 @@ REALM_CARDS.push(
   },
   {
     id: "go1541",
-    realm: "Gowa",
+    realmId: "gowa",
     y: 1541,
     w: 15,
     kind: "diplomacy",
@@ -134,7 +134,7 @@ REALM_CARDS.push(
   },
   {
     id: "go1621",
-    realm: "Gowa",
+    realmId: "gowa",
     y: 1616,
     w: 10,
     kind: "diplomacy",
@@ -163,7 +163,7 @@ REALM_CARDS.push(
   },
   {
     id: "go1641",
-    realm: "Gowa",
+    realmId: "gowa",
     y: 1641,
     w: 10,
     kind: "diplomacy",
@@ -194,7 +194,7 @@ REALM_CARDS.push(
   },
   {
     id: "te1575",
-    realm: "Ternate & Tidore",
+    realmId: "ternate-tidore",
     y: 1575,
     w: 10,
     kind: "diplomacy",
@@ -223,7 +223,7 @@ REALM_CARDS.push(
   },
   {
     id: "te1606",
-    realm: "Ternate & Tidore",
+    realmId: "ternate-tidore",
     y: 1606,
     w: 10,
     kind: "diplomacy",
@@ -253,7 +253,7 @@ REALM_CARDS.push(
   },
   {
     id: "ba1645",
-    realm: "Bali",
+    realmId: "bali",
     y: 1645,
     w: 10,
     kind: "diplomacy",
@@ -282,7 +282,7 @@ REALM_CARDS.push(
   },
   {
     id: "sr1025",
-    realm: "Srivijaya",
+    realmId: "srivijaya",
     y: 1025,
     w: 20,
     kind: "diplomacy",
@@ -311,7 +311,7 @@ REALM_CARDS.push(
   },
   {
     id: "pa1527",
-    realm: "Pajajaran",
+    realmId: "pajajaran",
     y: 1527,
     w: 15,
     kind: "diplomacy",
@@ -346,8 +346,8 @@ function newsCard(id, y, w, text, a, b) {
   for (const K2 of KINGDOMS) {
     if (K2.nostart || K2.year > y || (K2.end && K2.end.y <= y)) continue;
     REALM_CARDS.push({
-      id: id + "-" + K2.name.split(" ")[0].toLowerCase(),
-      realm: K2.name,
+      id: id + "-" + K2.id.split("-")[0],
+      realmId: K2.id,
       y: y,
       w: w,
       kind: "diplomacy",
@@ -411,7 +411,7 @@ newsCard(
 );
 REALM_CARDS.push({
   id: "sr1275",
-  realm: "Srivijaya",
+  realmId: "srivijaya",
   y: 1275,
   w: 15,
   kind: "diplomacy",
@@ -444,7 +444,7 @@ REALM_CARDS.push({
 REALM_CARDS.push(
   {
     id: "ac1629",
-    realm: "Aceh",
+    realmId: "aceh",
     y: 1629,
     w: 10,
     kind: "diplomacy",
@@ -472,7 +472,7 @@ REALM_CARDS.push(
   },
   {
     id: "ms1628",
-    realm: "Mataram Sultanate",
+    realmId: "mataram-sultanate",
     y: 1628,
     w: 10,
     kind: "diplomacy",
@@ -500,7 +500,7 @@ REALM_CARDS.push(
   },
   {
     id: "de1521",
-    realm: "Demak",
+    realmId: "demak",
     y: 1521,
     w: 12,
     kind: "diplomacy",

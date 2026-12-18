@@ -291,7 +291,7 @@ t("claims: no realm claims its own site; held claims are deterministic", () => {
   for (const r of PLAY) {
     run("startGame(" + idxOf(r) + "); G.era = 'modern'; G.t = 2000");
     assert.strictEqual(
-      run("claimList().filter(cl => cl.realm === KINGDOMS[G.k].name).length"),
+      run("claimList().filter(cl => cl.realmId === KINGDOMS[G.k].id).length"),
       0,
       r,
     );
@@ -397,12 +397,53 @@ t("fertility: towns shrink by at most one per decade and never below 2", () => {
   assert(run("G.cities[0].pop") >= 2);
 });
 t(
+  "realm ids: a realm renamed in its data keeps its cards, voyages, war entry and rival events",
+  () => {
+    const got = run(
+      "(() => { const K = KINGDOMS.find((k) => k.id === 'bali');" +
+        " const was = K.name; K.name = 'Bali, renamed';" +
+        " G.k = KINGDOMS.indexOf(K); G.t = 1650; G.era = 'colonial';" +
+        " G.turn = 40; G.lastEv = 0;" +
+        " const out = [" +
+        " cardRealms(K).includes('bali')," +
+        " Array.isArray(VOYAGES[K.id]) && VOYAGES[K.id].length > 0," +
+        " !!warEntryFor(K.id)," +
+        " REALM_CARDS.some((c) => c.realmId === K.id)," +
+        " rivalList().every((r) => typeof r.realmId === 'string')" +
+        " ].join(',');" +
+        " K.name = was;" +
+        " return out; })()",
+    );
+    assert.strictEqual(got, "true,true,true,true,true");
+  },
+);
+t(
+  "realm ids: every card, war entry, voyage and rival height binds a realm id",
+  () => {
+    const bad = run(
+      "(() => { const ids = new Set(KINGDOMS.map((k) => k.id));" +
+        " const bad = [];" +
+        " for (const c of REALM_CARDS) {" +
+        "  if (!ids.has(c.realmId)) bad.push('card ' + c.id + ' -> ' + c.realmId);" +
+        "  if ('realm' in c) bad.push('name-bound card ' + c.id);" +
+        " }" +
+        " for (const w of WAR_ENTRY) if (!ids.has(w.realmId)) bad.push('war ' + w.realmId);" +
+        " for (const k of Object.keys(VOYAGES)) if (!ids.has(k)) bad.push('voyage ' + k);" +
+        " for (const k of Object.keys(RIVAL_HEIGHT)) if (!ids.has(k)) bad.push('height ' + k);" +
+        " for (const k of KINGDOMS) if (k.succ) for (const s of k.succ)" +
+        "  if (s.id !== undefined && !ids.has(s.id)) bad.push('succ ' + s.id);" +
+        " return bad.join('|'); })()",
+    );
+    assert.strictEqual(bad, "", bad);
+  },
+);
+t(
   "merge handover: merged lines draw successor cards, unmerged lines do not",
   () => {
     for (const [rn, tt, must] of [
-      ["Srivijaya", 1600, "Mataram Sultanate"],
-      ["Srivijaya", 1530, "Demak"],
-      ["Pasai", 1530, "Aceh"],
+      ["Srivijaya", 1600, "mataram-sultanate"],
+      ["Srivijaya", 1530, "demak"],
+      ["Pasai", 1530, "aceh"],
     ]) {
       run("startGame(" + idxOf(rn) + "); G.succN = 0; G.t = " + tt);
       assert(
@@ -1239,7 +1280,7 @@ t("the arms a world view and a rival list reach only in odd states", () => {
   // a trading call in a rival's high years pays the high factor
   const hi = run(
     "JSON.stringify((function () { const n = Object.keys(RIVAL_HEIGHT)[0];" +
-      " const K = KINGDOMS.find((k) => k.name === n);" +
+      " const K = KINGDOMS.find((k) => k.id === n);" +
       " G.t = RIVAL_HEIGHT[n][0] + 1; return rivalFactor(K); })())",
   );
   assert.strictEqual(
@@ -1834,7 +1875,7 @@ t("selftest: each system check names its own fault", () => {
         ", got " +
         JSON.stringify(issues.map((x) => x.issue)),
     );
-  const own = "KINGDOMS[0].name";
+  const own = "KINGDOMS[0].id";
 
   // The handover block names realms a trimmed list would not have, so those cases keep the
   // whole list and pay for the longer walk.
@@ -1853,7 +1894,7 @@ t("selftest: each system check names its own fault", () => {
   // Claims
   says(
     sys(
-      "var _c = claimList; claimList = () => [{ realm: " +
+      "var _c = claimList; claimList = () => [{ realmId: " +
         own +
         ", hex: 0, key: 'x' }];" +
         " var restore = () => { claimList = _c; };",
@@ -1862,7 +1903,7 @@ t("selftest: each system check names its own fault", () => {
   );
   says(
     sys(
-      "var _c = claimList; claimList = () => [{ realm: 'Nobody', hex: 999999, key: 'x' }];" +
+      "var _c = claimList; claimList = () => [{ realmId: 'Nobody', hex: 999999, key: 'x' }];" +
         " var restore = () => { claimList = _c; };",
     ),
     "bad hex",
@@ -1870,14 +1911,14 @@ t("selftest: each system check names its own fault", () => {
   says(
     sys(
       "var _h = claimHold; claimHold = () => Math.random();" +
-        " var _c = claimList; claimList = () => [{ realm: 'Nobody', hex: 0, key: 'x' }];" +
+        " var _c = claimList; claimList = () => [{ realmId: 'Nobody', hex: 0, key: 'x' }];" +
         " var restore = () => { claimHold = _h; claimList = _c; };",
     ),
     "hold not deterministic",
   );
   says(
     sys(
-      "var _c = claimList; claimList = () => [{ realm: 'Nobody', hex: 0, key: 'x' }];" +
+      "var _c = claimList; claimList = () => [{ realmId: 'Nobody', hex: 0, key: 'x' }];" +
         " var _g = END_GATES.arch.fn; END_GATES.arch.fn = () => false;" +
         " var restore = () => { claimList = _c; END_GATES.arch.fn = _g; };",
     ),
@@ -1894,7 +1935,7 @@ t("selftest: each system check names its own fault", () => {
   // Rivals
   says(
     sys(
-      "var _r = rivalList; rivalList = () => [{ realm: " +
+      "var _r = rivalList; rivalList = () => [{ realmId: " +
         own +
         ", hex: 0 }];" +
         " var restore = () => { rivalList = _r; };",
@@ -1910,7 +1951,7 @@ t("selftest: each system check names its own fault", () => {
   );
   says(
     sys(
-      "var _r = rivalList; rivalList = () => [{ realm: 'One', hex: 0 }];" +
+      "var _r = rivalList; rivalList = () => [{ realmId: 'One', hex: 0 }];" +
         " var restore = () => { rivalList = _r; };",
     ),
     "only capitals",
@@ -2182,8 +2223,11 @@ t(
   },
 );
 t("war entry: the table covers exactly the playable realms", () => {
-  const rows = run("WAR_ENTRY.map(r => r.realm)");
-  assert.deepStrictEqual(rows.slice().sort(), PLAY.slice().sort());
+  const rows = run("WAR_ENTRY.map(r => r.realmId)");
+  assert.deepStrictEqual(
+    rows.slice().sort(),
+    run("KINGDOMS.filter(k => !k.nostart).map(k => k.id)").sort(),
+  );
 });
 
 t("realm end: asked once, closes or diverges, and never comes back", () => {
@@ -2497,8 +2541,10 @@ t(
 );
 t("political-route card: Kutai is the only realm with one", () => {
   assert.equal(
-    run("JSON.stringify(REALM_CARDS.filter(c => c.outside).map(c => c.realm))"),
-    '["Kutai"]',
+    run(
+      "JSON.stringify(REALM_CARDS.filter(c => c.outside).map(c => c.realmId))",
+    ),
+    '["kutai"]',
     "a realm other than Kutai carries an outside card",
   );
   for (const r of PLAY) {
@@ -3982,9 +4028,9 @@ t("the struggle can be let wait, and the wait is recorded", () => {
   run("startGame(0)");
   const got = run(
     "(() => { const i = KINGDOMS.findIndex((k) => {" +
-      " const e = warEntryFor(k.name);" +
+      " const e = warEntryFor(k.id);" +
       " return e && WAR_ENTRY_FIGHT.includes(e.kind); });" +
-      " if (i < 0) return null; G.k = i; const e = warEntryFor(KINGDOMS[i].name);" +
+      " if (i < 0) return null; G.k = i; const e = warEntryFor(KINGDOMS[i].id);" +
       " G.t = e.y + 0.5; G.era = 'colonial'; G.pressure = 95; G.war = null;" +
       " G.warDefer = 0; G.unrest = 20; G.turn = 30;" +
       " const c = warStartCard(); if (!c) return null;" +

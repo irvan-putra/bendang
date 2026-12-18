@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Pajang. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "pajang",
   name: "Pajang",
   nostart: true,
   region: "java",
@@ -18,6 +19,7 @@ KINGDOMS.push({
     {
       y: 1586,
       name: "Mataram Sultanate",
+      id: "mataram-sultanate",
       text:
         "The line of rulers carries on as the Mataram Sultanate, " +
         "which rises from Pajang's former vassal.",

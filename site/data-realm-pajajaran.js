@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Pajajaran. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "pajajaran",
   name: "Pajajaran",
   region: "java",
   year: 1482,

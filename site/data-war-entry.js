@@ -8,7 +8,7 @@
 const WAR_ENTRY_FIGHT = ["armed", "capital", "split"];
 const WAR_ENTRY = [
   {
-    realm: "Pasai",
+    realmId: "pasai",
     y: dateT(1945, 8, 17),
     kind: "armed",
     src:
@@ -16,7 +16,7 @@ const WAR_ENTRY = [
       "Aceh (1983)",
   },
   {
-    realm: "Pajajaran",
+    realmId: "pajajaran",
     y: dateT(1945, 8, 17),
     kind: "armed",
     src:
@@ -24,13 +24,13 @@ const WAR_ENTRY = [
       "shooting? (1945-49)",
   },
   {
-    realm: "Ternate & Tidore",
+    realmId: "ternate-tidore",
     y: dateT(1945, 8, 17),
     kind: "split",
     src: "UGM thesis, Kesultanan Ternate pada masa revolusi 1945-1950",
   },
   {
-    realm: "Medang",
+    realmId: "medang",
     y: dateT(1946, 1, 4),
     kind: "capital",
     src:
@@ -38,25 +38,25 @@ const WAR_ENTRY = [
       "1946-1949",
   },
   {
-    realm: "Bali",
+    realmId: "bali",
     y: dateT(1946, 11, 20),
     kind: "armed",
     src: "Battle of Margarana",
   },
   {
-    realm: "Gowa",
+    realmId: "gowa",
     y: dateT(1946, 12, 10),
     kind: "armed",
     src: "South Sulawesi campaign of 1946-1947",
   },
   {
-    realm: "Srivijaya",
+    realmId: "srivijaya",
     y: dateT(1947, 1, 1),
     kind: "armed",
     src: "Tirto, Pertempuran 5 Hari 5 Malam di Palembang",
   },
   {
-    realm: "Kutai",
+    realmId: "kutai",
     y: dateT(1950, 4, 10),
     kind: "federal",
     src:
@@ -64,7 +64,7 @@ const WAR_ENTRY = [
       "bergabung NKRI",
   },
   {
-    realm: "Raja Ampat",
+    realmId: "raja-ampat",
     y: dateT(1962, 8, 15),
     kind: "transfer",
     src: "Dutch New Guinea (1949-1962); the handover itself is 1 May 1963",

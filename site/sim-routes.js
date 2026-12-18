@@ -73,7 +73,7 @@ const TRAITS = {
     "Spice islands: one clove voyage, and two starting towns to pay for.",
 };
 const VOYAGES = {
-  Srivijaya: [
+  srivijaya: [
     {
       name: "a tribute-trade mission to Guangzhou, China",
       to: ["Guangzhou", 113.26, 23.13],
@@ -147,7 +147,7 @@ const VOYAGES = {
   ],
   // The Medang line's Majapahit chapter (succ text, from 1293). The Ming missions are gated by
   // their documented years so they cannot sail centuries early.
-  Medang: [
+  medang: [
     {
       name: "a tribute mission to Nanjing, the Ming capital",
       to: ["Nanjing", 118.8, 32.06],
@@ -227,7 +227,7 @@ const VOYAGES = {
     },
   ],
   // No documented Pajajaran voyages; all four directions hypothesized (Irvan, 6 Dec 2026).
-  Pajajaran: [
+  pajajaran: [
     {
       name: "a long voyage north toward China",
       to: ["Guangzhou", 113.26, 23.13],
@@ -286,7 +286,7 @@ const VOYAGES = {
     },
   ],
   // No documented Bali voyages; all four directions hypothesized (Irvan, 6 Dec 2026).
-  Bali: [
+  bali: [
     {
       name: "a long voyage north toward Luzon",
       to: ["Luzon", 121.0, 14.6],
@@ -353,7 +353,7 @@ const VOYAGES = {
   ],
   // No documented Kutai voyages; the west is the Borneo interior, no sea. North, east
   // and south hypothesized (Irvan, 6 Dec 2026).
-  Kutai: [
+  kutai: [
     {
       name: "a long voyage north toward Luzon",
       to: ["Luzon", 121.0, 14.6],
@@ -422,7 +422,7 @@ const VOYAGES = {
       hypo: true,
     },
   ],
-  Gowa: [
+  gowa: [
     {
       name: "a trepang voyage to Marege', the northern Australian coast",
       to: ["Marege'", 134.0, -12.5],
@@ -480,7 +480,7 @@ const VOYAGES = {
       hypo: true,
     },
   ],
-  "Raja Ampat": [
+  "raja-ampat": [
     // Hypothesized (Irvan, 6 Dec 2026): same frame as the Ternate east voyage.
     {
       name: "a long voyage east into the open Pacific",
@@ -540,7 +540,7 @@ const VOYAGES = {
       hypo: true,
     },
   ],
-  "Ternate & Tidore": [
+  "ternate-tidore": [
     {
       name: "a clove run to Gresik, along the Java route",
       to: ["Gresik", 112.65, -7.16],
@@ -594,7 +594,7 @@ const VOYAGES = {
       hypo: true,
     },
   ],
-  Pasai: [
+  pasai: [
     {
       name: "a trading run to Malacca, in the strait traffic",
       to: ["Malacca", 102.25, 2.19],

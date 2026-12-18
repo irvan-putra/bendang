@@ -860,7 +860,7 @@ const PAJ_LAKE = { prod: 8, food: 10, granary: 1 },
 const REALM_CARDS = [
   {
     id: "ku550",
-    realm: "Kutai",
+    realmId: "kutai",
     y: 550,
     w: 150,
     kind: "economy",
@@ -889,7 +889,7 @@ const REALM_CARDS = [
 
   {
     id: "ra1600",
-    realm: "Raja Ampat",
+    realmId: "raja-ampat",
     y: 1600,
     w: 150,
     kind: "economy",
@@ -920,7 +920,7 @@ const REALM_CARDS = [
 
   {
     id: "ra1500",
-    realm: "Raja Ampat",
+    realmId: "raja-ampat",
     y: 1500,
     w: 50,
     kind: "economy",
@@ -950,7 +950,7 @@ const REALM_CARDS = [
 
   {
     id: "me842",
-    realm: "Medang",
+    realmId: "medang",
     y: 842,
     w: 48,
     kind: "economy",
@@ -981,7 +981,7 @@ const REALM_CARDS = [
 
   {
     id: "ba1072",
-    realm: "Bali",
+    realmId: "bali",
     y: 1072,
     w: 60,
     kind: "economy",
@@ -1020,7 +1020,7 @@ const REALM_CARDS = [
 
   {
     id: "ga1593",
-    realm: "Gowa",
+    realmId: "gowa",
     y: 1593,
     w: 47,
     kind: "economy",
@@ -1049,7 +1049,7 @@ const REALM_CARDS = [
 
   {
     id: "ga1613",
-    realm: "Gowa",
+    realmId: "gowa",
     y: 1613,
     w: 56,
     kind: "economy",
@@ -1080,7 +1080,7 @@ const REALM_CARDS = [
 
   {
     id: "pa1297",
-    realm: "Pasai",
+    realmId: "pasai",
     y: 1297,
     w: 48,
     kind: "economy",
@@ -1110,7 +1110,7 @@ const REALM_CARDS = [
 
   {
     id: "pa1345",
-    realm: "Pasai",
+    realmId: "pasai",
     y: 1345,
     w: 60,
     kind: "economy",
@@ -1141,7 +1141,7 @@ const REALM_CARDS = [
 
   {
     id: "ku_cattle",
-    realm: "Kutai",
+    realmId: "kutai",
     y: 500,
     w: 400,
     kind: "economy",
@@ -1172,7 +1172,7 @@ const REALM_CARDS = [
 
   {
     id: "ku_trib",
-    realm: "Kutai",
+    realmId: "kutai",
     y: 400,
     w: 120,
     kind: "economy",
@@ -1208,7 +1208,7 @@ const REALM_CARDS = [
 
   {
     id: "ba955",
-    realm: "Bali",
+    realmId: "bali",
     y: 955,
     w: 40,
     kind: "economy",
@@ -1241,7 +1241,7 @@ const REALM_CARDS = [
 
   {
     id: "me909",
-    realm: "Medang",
+    realmId: "medang",
     y: 909,
     w: 15,
     kind: "economy",
@@ -1279,7 +1279,7 @@ const REALM_CARDS = [
 
   {
     id: "ra1705",
-    realm: "Raja Ampat",
+    realmId: "raja-ampat",
     y: 1705,
     w: 40,
     kind: "economy",
@@ -1315,7 +1315,7 @@ const REALM_CARDS = [
 
   {
     id: "ra1515",
-    realm: "Raja Ampat",
+    realmId: "raja-ampat",
     y: 1512,
     w: 40,
     text:
@@ -1346,7 +1346,7 @@ const REALM_CARDS = [
   },
   {
     id: "ku1950",
-    realm: "Kutai",
+    realmId: "kutai",
     y: 1950.27,
     outside: 1,
     kind: "people",

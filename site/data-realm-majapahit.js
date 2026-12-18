@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Majapahit. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "majapahit",
   name: "Majapahit",
   nostart: true,
   region: "java",
@@ -20,6 +21,7 @@ KINGDOMS.push({
     {
       y: 1527,
       name: "Demak",
+      id: "demak",
       text:
         "The coastal ports carry the Javanese line of rulers on as " +
         "Demak, the rising power of the north coast.",

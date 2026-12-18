@@ -2334,7 +2334,7 @@ async function forcedStates() {
       " G.exp = { type: 'trade', name: 'at sea', t0: G.t, dueT: G.t + 1 };" +
       " var blocked = expeditionCard();" +
       " G.exp = null;" +
-      " var K = KINGDOMS[G.k], voy = VOYAGES[K.name] || (VOYAGES[K.name] = []);" +
+      " var K = KINGDOMS[G.k], voy = VOYAGES[K.id] || (VOYAGES[K.id] = []);" +
       " voy.push({ name: 'Probe', days: 2, pay: [1, 2], routes: [] });" +
       " var card = expeditionCard(), ch = card && (card.choice || card);" +
       " var opt = ch && ch.opts.filter(function (o) {" +
@@ -2428,7 +2428,7 @@ async function forcedStates() {
   expect(
     g,
     "(function () {" +
-      " var K = KINGDOMS[G.k], voy = VOYAGES[K.name] || (VOYAGES[K.name] = []);" +
+      " var K = KINGDOMS[G.k], voy = VOYAGES[K.id] || (VOYAGES[K.id] = []);" +
       " var n0 = voy.length, e0 = G.exp, u0 = G.units, d0 = G.docDone, t0 = G.t;" +
       " var tn0 = G.turn, le0 = G.lastEv, era0 = G.era;" +
       " voy.push({ name: 'Doc probe', doc: true, days: 2, pay: [1, 2], routes: [] });" +
