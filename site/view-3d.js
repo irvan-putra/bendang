@@ -592,9 +592,12 @@
       // projection is a globe, the world edge once it has unrolled. Without the clip a polygon
       // that runs past the edge paints the window.
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx0, cy0, Math.max(r, rOut), 0, 7);
-      ctx.clip();
+      // The clip is its own path: beginning one here would throw away the land path started
+      // above, and leave the clip circle as the current path for the shared fill at the end of
+      // this block, which then paints the whole disc land grey (the grey ocean, 18 Dec 2026).
+      const clipPath = new Path2D();
+      clipPath.arc(cx0, cy0, Math.max(r, rOut), 0, 7);
+      ctx.clip(clipPath);
       for (const wp of /** @type {any[]} */ (
         e > 0 ? WORLD.concat(WORLD2) : WORLD
       )) {

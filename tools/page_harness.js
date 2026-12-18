@@ -2968,6 +2968,23 @@ async function forcedStates() {
     ptr(g.win, cv, "pointermove", 15, 240, 210, { pointerType: "mouse" });
     ptr(g.win, cv, "pointerup", 15, 240, 210, { pointerType: "mouse" });
     expect(g, "bendangView.state.glon !== " + JSON.stringify(glon0), true);
+    // The world block's clip is taken with a path of its own. Taken from the context's current
+    // path instead, it threw away the land path begun above it and left the clip circle for the
+    // block's shared fill, which then painted the whole disc land grey: the globe's ocean came
+    // out land, and every early morph frame came out a grey slab (18 Dec 2026).
+    expect(
+      g,
+      "(function () {" +
+        " var cv = Array.prototype.filter.call(document.getElementById('map').querySelectorAll('canvas')," +
+        "   function (c) { return /touch-action/.test(c.style.cssText); })[0];" +
+        " var ctx = cv.getContext('2d'), own = 0, real = ctx.clip;" +
+        " ctx.clip = function (p) { if (p) own++; return real.call(this, p); };" +
+        " bendangView.draw();" +
+        " ctx.clip = real;" +
+        " return own;" +
+        "})()",
+      1,
+    );
     // The frame the view asks for when it hands the map back: the flat map is shown and
     // measured, so the pan is set again on the next frame, with the map still flat.
     g.run(
