@@ -1074,6 +1074,16 @@ async function forcedStates() {
       " bendangView.draw()",
   );
   await settle(g, 9000);
+  // A journey that loops: a vehicle in transit with no card up makes the animation wrap around
+  // instead of ending, which is the other half of the frame's progress sum.
+  g.run(
+    "window.__arr0 = G.arr;" +
+      " G.arr = { veh: 'ship', xy: [100, 50] }; G.pending = null;" +
+      " ANIMS = [{ pts: [HEXES[0], HEXES[1]], vehs: ['ship'], cum: [10], total: 10 }];" +
+      " bendangView.draw()",
+  );
+  await settle(g, 600);
+  g.run("G.arr = window.__arr0; delete window.__arr0");
   // The same journey on a map whose vehicle table has no horse at all, and one frame delivered
   // after the units are gone.
   g.run(
