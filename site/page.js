@@ -2618,7 +2618,7 @@ function toolRow(bar) {
 function budgetTarget() {
   if (G.era === "modern") return budgetDoc();
   if (!fateFull()) return null;
-  if (G.era === "early") return BUDGET_HIST[KINGDOMS[G.k].id] || null;
+  if (G.era === "early") return BUDGET_HIST[KINGDOMS[G.k].id];
   if (G.era === "colonial") return BUDGET_HIST.colonial;
   return null;
 }
@@ -3834,10 +3834,7 @@ function gameBar() {
         n1.style.cssText =
           "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
         n1.textContent =
-          cl.name +
-          " (" +
-          (KINGDOMS.find((k) => k.id === cl.realmId) || {}).name +
-          ")";
+          cl.name + " (" + KINGDOMS.find((k) => k.id === cl.realmId).name + ")";
         n2.textContent =
           "hold " + claimHold(cl) + (!weak && short ? ", will stall" : "");
         n2.style.cssText = "opacity:.8;white-space:nowrap";
