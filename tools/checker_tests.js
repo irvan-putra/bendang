@@ -2330,6 +2330,196 @@ async function checkTypesTests() {
   });
 }
 
+// ---------------------------------------------------------------- spell_check.js
+
+async function spellCheckTests() {
+  const spell = require("./spell_check.js");
+
+  await t(
+    "spell_check reads pages, Markdown and site scripts only",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "README.md"), "# Read me\n");
+      write(path.join(root, "docs", "note.md"), "text\n");
+      write(path.join(root, "site", "index.html"), "<p>text</p>\n");
+      write(path.join(root, "site", "page.js"), "var a = 'text';\n");
+      write(path.join(root, "site", "data-hyde.js"), "'AAAA'\n");
+      write(path.join(root, "site", "data-world-yields.js"), "'AAAA'\n");
+      write(path.join(root, "tools", "check.js"), "// text\n");
+      write(path.join(root, "node_modules", "x", "readme.md"), "text\n");
+      assert.deepStrictEqual(spell.filesUnder(root), [
+        "docs/note.md",
+        "README.md",
+        "site/index.html",
+        "site/page.js",
+      ]);
+    },
+  );
+
+  await t("spell_check masks a script down to its prose", async () => {
+    const src = [
+      "var nd = 1; // a comment about the card",
+      "var s = 'a string a player reads';",
+      "var t = `template text`;",
+      "if (nd) { s = t; }",
+      "",
+    ].join("\n");
+    const masked = spell.maskScript(src).split("\n");
+    assert.strictEqual(masked[0].trim(), "// a comment about the card");
+    assert.strictEqual(masked[1].trim(), "'a string a player reads'");
+    assert.strictEqual(masked[2].trim(), "`template text`");
+    assert.strictEqual(masked[3].trim(), "");
+    assert.strictEqual(masked.length, 5);
+  });
+
+  await t(
+    "spell_check spells a script that will not parse as written",
+    async () => {
+      const src = "this is not javascript at all, teh\n";
+      assert.strictEqual(spell.maskScript(src), src);
+    },
+  );
+
+  await t(
+    "spell_check reads typos' JSON lines and names the real file",
+    async () => {
+      const scans = [{ real: "site/page.js", scanned: "/tmp/x/site/page.js" }];
+      const out = [
+        "not json at all",
+        '{"type": broken',
+        '{"type":"file","path":"/tmp/x/site/page.js"}',
+        '{"type":"typo","path":"/tmp/x/site/page.js","line_num":4,"typo":"teh","corrections":["the"]}',
+        '{"type":"typo","path":"/tmp/x/site/page.js","line_num":9,"typo":"recieve"}',
+        '{"type":"typo","path":"/tmp/elsewhere.md","line_num":1,"typo":"adn"}',
+      ].join("\n");
+      assert.deepStrictEqual(spell.parse(undefined, scans), []);
+      const found = spell.parse(out, scans);
+      assert.deepStrictEqual(found, [
+        { file: "site/page.js", line: 4, word: "teh", corrections: ["the"] },
+        { file: "site/page.js", line: 9, word: "recieve", corrections: [] },
+        { file: "/tmp/elsewhere.md", line: 1, word: "adn", corrections: [] },
+      ]);
+    },
+  );
+
+  await t("spell_check fails when there is no text to read", async () => {
+    const root = tmp();
+    const r = spell.main({ root, tmp: tmp() });
+    assert.strictEqual(r.files, 0);
+    assert.match(r.error, /found no text to read/);
+    assert.strictEqual(spell.report(r), 1);
+  });
+
+  await t(
+    "spell_check reports a typo it was given, and passes a clean tree",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "index.html"), "<p>text</p>\n");
+      const scratch = tmp();
+      const clean = spell.main({
+        root,
+        tmp: scratch,
+        run: () => ({ status: 0, stdout: "", stderr: "" }),
+      });
+      assert.strictEqual(clean.files, 1);
+      assert.deepStrictEqual(clean.findings, []);
+      assert.strictEqual(spell.report(clean), 0);
+      const one = spell.main({
+        root,
+        tmp: scratch,
+        run: () => ({
+          status: 2,
+          stdout:
+            '{"type":"typo","path":"' +
+            path.join(root, "site", "index.html") +
+            '","line_num":1,"typo":"teh","corrections":["the"]}',
+          stderr: "",
+        }),
+      });
+      assert.strictEqual(one.findings.length, 1);
+      assert.strictEqual(one.findings[0].file, "site/index.html");
+      assert.strictEqual(spell.report(one), 1);
+    },
+  );
+
+  await t("spell_check says a word it has no suggestion for", async () => {
+    const said = [];
+    const log = console.log;
+    console.log = (...a) => said.push(a.join(" "));
+    try {
+      const code = spell.report({
+        files: 1,
+        error: null,
+        findings: [{ file: "a.md", line: 1, word: "zzz", corrections: [] }],
+      });
+      assert.strictEqual(code, 1);
+    } finally {
+      console.log = log;
+    }
+    assert.ok(
+      said.some((l) => l === "a.md:1: zzz -> no suggestion"),
+      said.join("\n"),
+    );
+  });
+
+  await t("spell_check names a checker that could not run", async () => {
+    const root = tmp();
+    write(path.join(root, "a.md"), "text\n");
+    const missing = spell.main({
+      root,
+      tmp: tmp(),
+      run: () => ({ error: new Error("spawn typos ENOENT") }),
+    });
+    assert.match(missing.error, /could not run: spawn typos ENOENT/);
+    const refused = spell.main({
+      root,
+      tmp: tmp(),
+      run: () => ({ status: 3, stdout: "", stderr: "bad config\n" }),
+    });
+    assert.match(refused.error, /exit 3: bad config/);
+  });
+
+  await t("spell_check runs a real process when it is given one", async () => {
+    const root = tmp();
+    write(path.join(root, "a.md"), "text\n");
+    const r = spell.main({ root, command: "true" });
+    assert.strictEqual(r.error, null);
+    assert.deepStrictEqual(r.findings, []);
+    assert.strictEqual(r.files, 1);
+  });
+
+  await t("spell_check's command line answers with an exit code", async () => {
+    const root = tmp();
+    write(path.join(root, "a.md"), "text\n");
+    const before = process.exitCode;
+    try {
+      const ok = spell.cli({
+        root,
+        tmp: tmp(),
+        run: () => ({ status: 0, stdout: "", stderr: "" }),
+      });
+      assert.strictEqual(ok, 0);
+      assert.strictEqual(process.exitCode, before);
+      const bad = spell.cli({
+        root,
+        tmp: tmp(),
+        run: () => ({
+          status: 2,
+          stdout:
+            '{"type":"typo","path":"' +
+            path.join(root, "a.md") +
+            '","line_num":1,"typo":"teh","corrections":["the"]}',
+          stderr: "",
+        }),
+      });
+      assert.strictEqual(bad, 1);
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = before;
+    }
+  });
+}
+
 (async () => {
   // The runner's own failure path, run for real: a test that throws has to be counted and named,
   // or a check in this file that stopped working would look exactly like one that passed.
@@ -2368,6 +2558,7 @@ async function checkTypesTests() {
     await fakeAlarmTests();
     await sweepTests();
     await checkTypesTests();
+    await spellCheckTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }

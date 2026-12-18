@@ -17,6 +17,7 @@ export NODE_V8_COVERAGE="${NODE_V8_COVERAGE:-coverage/tmp}"
 GATED=(
   tools/eslint_rules/no-inventing-fallback.js
   tools/link_check.js
+  tools/spell_check.js
   tools/build_world_yields.js
   tools/world_elev_source.js
   tools/playthrough_check.js

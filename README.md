@@ -45,7 +45,7 @@ step name CI prints. It is the real entry point: `npm run check` is an alias to 
 
 The tools come from `mise.toml` at exact versions, recorded in `mise.lock` with the download URL
 and sha256 of each one, and the check prints them before it starts: node, python, ruff, pyright,
-yamllint, actionlint, shellcheck, gitleaks, lychee. Prettier, eslint and the other JavaScript
+yamllint, actionlint, shellcheck, gitleaks, lychee, typos. Prettier, eslint and the other JavaScript
 checkers come from `package.json` through `npm ci`; pytest, coverage and the libraries the tests
 import come from `requirements-dev.txt` into `.tools/venv`. A fresh clone needs `mise run setup`
 once. Without mise, `node tools/bootstrap.js` builds that same venv, which is all the Python side
@@ -68,6 +68,7 @@ fails the job instead of installing some other version.
 | Script order        | `npm run order`                                 | The scripts `index.html` names are the order the files load in                                                                                                      | a script loaded before what it uses                                                        |
 | Lint                | `npm run lint`                                  | ESLint over `site` and `tools`: the four core rules (no empty catch, no useless catch, no literal throw, no empty function) plus `local/no-inventing-fallback`      | any error; the fallback rule is a warning until its 119 findings reach zero                |
 | Format              | `npm run format`                                | Prettier over everything it is not told to skip                                                                                                                     | a file it would rewrite                                                                    |
+| Spell check         | `npm run spell`                                 | typos over every page, every Markdown file and the prose in the game's scripts, read with espree first so identifiers are not read as words                         | a misspelling, a run that found no text at all, or a checker that is not installed         |
 | HTML, CSS, Markdown | `npm run html` `npm run css` `npm run markdown` | html-validate, stylelint, markdownlint over the tracked files                                                                                                       | any finding, or an empty file list                                                         |
 | YAML                | `npm run yaml`                                  | yamllint and actionlint over the tracked workflows                                                                                                                  | any finding, or an empty file list                                                         |
 | Mise lock           | `npm run locked`                                | every `mise-action` step in the workflows passes `--locked`, so the job installs what `mise.lock` records and a tool the lock does not cover fails it               | a mise step without the flag, or a run that finds no mise step                             |
@@ -125,7 +126,9 @@ making the local gate re-run what that job already proves.
   web check is a manual workflow, run by hand, and it fetches only the files whose links
   changed since they last passed.
 - **What is skipped is written down where it is skipped.** `.gitignore`, `.prettierignore` and
-  `lychee.toml` are the only places a path is left out of a check, and each says why.
+  `lychee.toml` are the only places a path is left out of a check, and each says why. The spell
+  check's word list is `typos.toml`, one word at a time with the reason beside it, and the two
+  base64 datasets it does not read are named in `tools/spell_check.js`.
 
 ## License
 

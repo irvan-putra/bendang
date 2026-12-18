@@ -30,6 +30,7 @@ actionlint = "1.7.12"
 shellcheck = "0.11.0"
 gitleaks = "8.30.1"
 lychee = "0.24.2"
+typos = "1.53.0"
 
 [tasks.setup]
 description = "Prepare a fresh clone: the JavaScript dev tools and the Python test venv"
@@ -73,6 +74,10 @@ run = "sh tools/run.sh npm run --silent css"
 [tasks."check:markdown"]
 description = "markdownlint-cli2 over the tracked Markdown"
 run = "sh tools/run.sh npm run --silent markdown"
+
+[tasks."check:spell"]
+description = "typos over the docs, the pages and the prose in the game's scripts"
+run = "sh tools/run.sh npm run --silent spell"
 
 [tasks."check:python"]
 description = "ruff lint, ruff format and pyright over tools and tests_py"

@@ -20,6 +20,7 @@
     "html": "sh tools/have_files.sh '*.html' && html-validate $(git ls-files '*.html')",
     "css": "sh tools/have_files.sh '*.html' && stylelint $(git ls-files '*.html')",
     "markdown": "sh tools/have_files.sh '*.md' && markdownlint-cli2 $(git ls-files '*.md')",
+    "spell": "sh tools/run.sh node tools/spell_check.js",
     "python": "ruff check . && ruff format --check . && pyright",
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "sh tools/have_files.sh '*.yml' && yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",

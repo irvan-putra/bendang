@@ -40,6 +40,7 @@ step "Lint" check:lint
 step "HTML check" check:html
 step "CSS check" check:css
 step "Markdown check" check:markdown
+step "Spell check" check:spell
 step "Python check" check:python
 step "Python tests with 100% coverage" check:pytest
 step "Workflow and YAML check" check:yaml
