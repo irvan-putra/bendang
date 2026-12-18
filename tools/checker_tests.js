@@ -3302,8 +3302,23 @@ async function auditTests() {
       error: new Error("spawn npm ENOENT"),
     }));
     assert.match(noNpm.error, /spawn npm ENOENT/);
-    const here = audit.sitePackages();
-    assert.ok(here === null || here.endsWith("site-packages"));
+    // Both answers sitePackages can give, from a tree built here rather than from whether this
+    // machine happens to have a venv: the packages folder, or nothing.
+    const fake = tmp();
+    write(
+      path.join(
+        fake,
+        ".tools",
+        "venv",
+        "lib",
+        "python3.12",
+        "site-packages",
+        "x.txt",
+      ),
+      "x\n",
+    );
+    assert.ok(audit.sitePackages(fake).endsWith("site-packages"));
+    assert.strictEqual(audit.sitePackages(tmp()), null);
     const bare = audit.npmSide(() => ({ status: 2, stdout: "", stderr: "" }));
     assert.match(bare.error, /exit 2/);
     const root = tmp();
