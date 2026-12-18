@@ -60,6 +60,10 @@
       .scroll {
         overflow-x: auto;
       }
+      .scroll:focus-visible {
+        outline: 3px solid #176b60;
+        outline-offset: 2px;
+      }
       footer {
         font-size: 0.85rem;
         margin-top: 32px;
@@ -202,15 +206,6 @@
         font-size: 0.84rem;
         margin: 10px 0;
         min-width: 0;
-        display: block;
-        overflow-x: auto;
-        max-width: 100%;
-      }
-      main table,
-      main > table {
-        display: block;
-        overflow-x: auto;
-        max-width: 100%;
       }
       pre,
       img {
@@ -308,7 +303,11 @@
         </button>
       </h2>
       <div class="card">
-        <div tabindex="0" class="scroll">
+        <section
+          tabindex="0"
+          aria-label="Data in the game today"
+          class="scroll"
+        >
           <table>
             <tbody>
               <tr>
@@ -475,7 +474,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
       </div>
       <h2 id="cand">
         Data from the Part 3 review page (not in the game)<button
@@ -561,7 +560,11 @@
           >. None of these is used yet. Credits go in the Details credits when
           one is used.
         </p>
-        <div tabindex="0" class="scroll">
+        <section
+          tabindex="0"
+          aria-label="Data from the Part 3 review page, not in the game"
+          class="scroll"
+        >
           <table>
             <tbody>
               <tr>
@@ -623,7 +626,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
       </div>
       <h2 id="other">
         Code, libraries, fonts and hosting<button
@@ -637,7 +640,11 @@
         </button>
       </h2>
       <div class="card">
-        <div tabindex="0" class="scroll">
+        <section
+          tabindex="0"
+          aria-label="Code, libraries, fonts and hosting"
+          class="scroll"
+        >
           <table>
             <tbody>
               <tr>
@@ -692,7 +699,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
       </div>
       <h2 id="keep">
         Keeping this page current<button

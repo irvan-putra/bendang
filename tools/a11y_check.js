@@ -20,7 +20,6 @@ const common = require("./check_common.js"),
   path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const BASELINE = path.join(__dirname, "a11y_baseline.json");
 const SKIP = new Set([
   "node_modules",
   ".git",
@@ -47,9 +46,6 @@ function pagesUnder(root) {
 function main(o) {
   const root = o.root || ROOT;
   const pages = o.pages || pagesUnder(root);
-  const baseline = JSON.parse(
-    fs.readFileSync(o.baselineFile || BASELINE, "utf8"),
-  ).allowed;
   if (!pages.length)
     return {
       pages: 0,
@@ -66,9 +62,7 @@ function main(o) {
         errors.push(r.file + ": " + r.error);
         continue;
       }
-      for (const v of r.violations) {
-        const key = r.file + "|" + v.id;
-        if (baseline[key]) continue;
+      for (const v of r.violations)
         findings.push({
           file: r.file,
           rule: v.id,
@@ -76,25 +70,7 @@ function main(o) {
           nodes: v.nodes.length,
           help: v.help,
         });
-      }
     }
-    // A baseline entry that no longer happens is a finding too: the list is a worklist, and one
-    // that is out of date would let the same violation come back unnoticed.
-    const seen = new Set(
-      results.flatMap((r) =>
-        (r.violations || []).map((v) => r.file + "|" + v.id),
-      ),
-    );
-    const audited = new Set(results.map((r) => r.file));
-    for (const key of Object.keys(baseline))
-      if (audited.has(key.split("|")[0]) && !seen.has(key))
-        findings.push({
-          file: key.split("|")[0],
-          rule: key.split("|")[1],
-          impact: "stale",
-          nodes: 0,
-          help: "the baseline names this and it no longer happens: remove the entry",
-        });
     if (errors.length)
       return { pages: results.length, findings, error: errors.join("; ") };
     return { pages: results.length, findings, error: null };

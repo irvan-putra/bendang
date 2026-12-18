@@ -101,7 +101,7 @@ description = "personal data in the files the repository carries: addresses, mob
 run = "sh tools/run.sh npm run --silent pii"
 
 [tasks."check:a11y"]
-description = "axe-core in headless Chrome over every page, against the baseline in tools/a11y_baseline.json"
+description = "axe-core in headless Chrome over every page: any violation fails"
 run = "sh tools/run.sh npm run --silent a11y"
 
 [tasks."check:mutation"]

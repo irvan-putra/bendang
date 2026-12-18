@@ -25,6 +25,10 @@
       .ptable {
         overflow-x: auto;
       }
+      .ptable:focus-visible {
+        outline: 3px solid #156c60;
+        outline-offset: 2px;
+      }
 
       th,
       td {
@@ -605,12 +609,6 @@
         border-color: #156c60;
         color: #156c60;
       }
-      main table,
-      body > table {
-        display: block;
-        overflow-x: auto;
-        max-width: 100%;
-      }
       pre,
       img {
         max-width: 100%;
@@ -661,8 +659,12 @@
         the leftover in them is the two merged entries and Pohuwato. Regency
         money is 2025 from the 2021-2025 edition.
       </p>
-      <div style="overflow-x: auto">
-        <table tabindex="0" class="nums">
+      <section
+        class="ptable"
+        tabindex="0"
+        aria-label="Regency money against the province totals"
+      >
+        <table class="nums">
           <thead>
             <tr>
               <th>Province</th>
@@ -988,7 +990,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <p class="scope">
         <strong>Population.</strong> The Kemendagri administrative count and the
         BPS mid-2025 estimate are two different official counts, so the "base
@@ -997,8 +999,12 @@
         the province total exactly, so the only loss on our side is the
         regencies still without an outline.
       </p>
-      <div style="overflow-x: auto">
-        <table tabindex="0" class="nums">
+      <section
+        class="ptable"
+        tabindex="0"
+        aria-label="Population: Kemendagri against BPS"
+      >
+        <table class="nums">
           <thead>
             <tr>
               <th>Province</th>
@@ -1324,7 +1330,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <p class="scope">
         <strong>Area.</strong> Not reconciled. Cause found for two groups.
         First, the source outlines leave out most small islands: Natuna has 3
@@ -1364,8 +1370,12 @@
         Barat up). Nothing was switched: the game still reads the outline areas.
         Which area the soft cap should read is Irvan's call.
       </p>
-      <div style="overflow-x: auto">
-        <table tabindex="0" class="nums">
+      <section
+        class="ptable"
+        tabindex="0"
+        aria-label="Land area: outlines against Kemendagri"
+      >
+        <table class="nums">
           <thead>
             <tr>
               <th>Province</th>
@@ -1611,7 +1621,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <p class="scope">
         <strong>Outlines added, and area against a second source.</strong> 7 of
         the 11 regencies without an outline now have one from geoBoundaries
@@ -1674,8 +1684,12 @@
         figure for every regency; the older edition only fills a gap. The
         largest revisions to 2024:
       </p>
-      <div style="overflow-x: auto">
-        <table tabindex="0" class="nums">
+      <section
+        class="ptable"
+        tabindex="0"
+        aria-label="Revisions to the 2024 money figures"
+      >
+        <table class="nums">
           <thead>
             <tr>
               <th>Regency</th>
@@ -1758,7 +1772,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <h2 id="data-overlap">
         Overlapping data: regency and province<button
           class="permalink"
@@ -1778,7 +1792,11 @@
         scores read the province data. The comparison below is for information,
         from the reconcile checks above.
       </p>
-      <div style="overflow-x: auto">
+      <section
+        class="ptable"
+        tabindex="0"
+        aria-label="Where the two levels overlap"
+      >
         <table style="border-collapse: collapse; width: 100%; min-width: 900px">
           <thead>
             <tr>
@@ -2176,7 +2194,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <h2 id="regency-rules">
         Regency data in the rules<button
           class="permalink"
@@ -2635,9 +2653,19 @@
       </p>
       <div id="provtable">
         <p class="tsplit">The numbers</p>
-        <div class="ptable" id="ptnums" tabindex="0"></div>
+        <section
+          class="ptable"
+          id="ptnums"
+          tabindex="0"
+          aria-label="Province numbers"
+        ></section>
         <p class="tsplit">Names and places</p>
-        <div class="ptable" id="ptnames" tabindex="0"></div>
+        <section
+          class="ptable"
+          id="ptnames"
+          tabindex="0"
+          aria-label="Province names and places"
+        ></section>
         <script>
           const TABLE = [
             {

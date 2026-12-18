@@ -1,8 +1,0 @@
-{
-  "note": "Accessibility violations that were already there when the check landed, one page-and-rule at a time with the reason beside it. The first run found 28 and most are fixed: the pages got a main landmark, a level-one heading, labels on their controls, and keyboard focus on their scroll containers. Three are left, each needing a structural change rather than an attribute. Anything not named here fails the check, and an entry that stops happening is reported as stale so the file cannot rot.",
-  "allowed": {
-    "site/notes/economy-resources/index.html|region": "a long card section sits outside the page's main landmark; it wants the section moved inside main, which is a structural edit on a 5,000-line page.",
-    "site/notes/if-commercial/index.html|scrollable-region-focusable": "a table a script fills into a scroll container: the container is focusable, the table inside it is what axe reports.",
-    "site/notes/regency-province-data/index.html|scrollable-region-focusable": "two tables a script fills into scroll containers; the same fix as the one above."
-  }
-}
