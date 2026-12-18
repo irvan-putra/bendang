@@ -496,6 +496,26 @@ const DIP_ALL =
   " G.dipDone = MODERN_CARDS.map(c => c.id)" +
   " .concat(REGIONAL_CARDS.map(c => c.id))" +
   " .concat(Object.values(DIPLO_CARDS).flat().map(c => c.id));";
+t(
+  "conversion: a realm that keeps its own course pays in strength and happiness",
+  () => {
+    run("startGame(0)");
+    const got = run(
+      "(() => { G.era = 'colonial'; G.t = 1800.5; G.turn = 40;" +
+        " G.lastEv = 0; G.side = true; G.alt = true; G.convDone = false;" +
+        " G.endDone = true; G.realmEnded = true; G.str = 50; G.happy = 50;" +
+        EVSEEN_ALL +
+        " G.seenCards = RESIST.map(r => r.id);" +
+        DIP_ALL +
+        " var e = rollEvent(), ch = e && e.choice;" +
+        " var labels = ch ? ch.opts.map(o => o[0]) : [];" +
+        " var txt = ch && ch.opts[1] ? ch.opts[1][1]() : '';" +
+        " return [/keeps its own course/.test(String(txt)), labels.length," +
+        " G.str, G.happy, G.side, G.convDone].join('|'); })()",
+    );
+    assert.strictEqual(got, "true|2|54|48|false|true");
+  },
+);
 t("skips: the turn note keeps the last six turns and no more", () => {
   run("startGame(0)");
   const got = run(

@@ -2880,6 +2880,21 @@ async function forcedStates() {
     ptr(g.win, cv, "pointermove", 15, 240, 210, { pointerType: "mouse" });
     ptr(g.win, cv, "pointerup", 15, 240, 210, { pointerType: "mouse" });
     expect(g, "bendangView.state.glon !== " + JSON.stringify(glon0), true);
+    // The frame the view asks for when it hands the map back: the flat map is shown and
+    // measured, so the pan is set again on the next frame, with the map still flat.
+    g.run(
+      "window.__raf1 = window.requestAnimationFrame;" +
+        " window.requestAnimationFrame = ((n) => (cb) => {" +
+        " if (n++ < 200) setTimeout(() => cb(performance.now()), 0);" +
+        " return n; })(0);" +
+        " window.__pan0 = window.bendangPan;" +
+        " window.bendangPan = { get: () => window.__pan0.get()," +
+        "  set: (a, b, c) => { window.__panC = [a, b, c]; } };",
+    );
+    g.run("bendangView.set('2d')");
+    await settle(g, 3000);
+    g.run("window.bendangPan = window.__pan0; delete window.__pan0");
+    expect(g, "Array.isArray(window.__panC)", true);
     // A drag that starts on the flat map brings the canvas up and tilts it.
     g.run("bendangView.set('2d')");
     await settle(g, 3000);
