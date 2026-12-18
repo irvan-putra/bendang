@@ -41,14 +41,25 @@ const table = fs.readFileSync(
   path.join(ROOT, "site/data-war-entry.js"),
   "utf8",
 );
+// The table binds a realm by its id; a run records the realm's name, because that is what the
+// page shows. The ids come from the realm data itself, so the two are read together.
+const idOf = {};
+for (const f of fs.readdirSync(path.join(ROOT, "site"))) {
+  if (!/^data-realm-.*\.js$/.test(f)) continue;
+  const src = fs.readFileSync(path.join(ROOT, "site", f), "utf8");
+  const m = src.match(
+    /KINGDOMS\.push\(\{\s*\n\s*id: "([^"]+)",\s*\n\s*name: "([^"]+)",/,
+  );
+  if (m) idOf[m[2]] = m[1];
+}
 const dates = {};
 for (const m of table.matchAll(
-  /realm: "([^"]+)",\s*\n\s*y: dateT\((\d+), (\d+), (\d+)\)/g,
+  /realmId: "([^"]+)",\s*\n\s*y: dateT\((\d+), (\d+), (\d+)\)/g,
 ))
   dates[m[1]] = m[4] + " " + MONTH[+m[3] - 1] + " " + m[2];
 const kinds = {};
 for (const m of table.matchAll(
-  /realm: "([^"]+)",[\s\S]{0,160}?kind: "([^"]+)"/g,
+  /realmId: "([^"]+)",[\s\S]{0,160}?kind: "([^"]+)"/g,
 ))
   kinds[m[1]] = m[2];
 
@@ -62,11 +73,10 @@ const row = (cells) => "        <tr>\n" + cells.join("") + "        </tr>";
 // how the run ended. Both are functions of the run they are given, so a test can hand them runs a
 // real sweep does not produce and read the sentence back.
 function entryCell(r) {
+  const id = idOf[r.realm] || r.realm;
   return r.warEntry
-    ? (dates[r.realm] ? esc(dates[r.realm]) + ", at " : "at ") +
-        r.warEntry.toFixed(2)
-    : "no struggle card" +
-        (kinds[r.realm] ? " (" + esc(kinds[r.realm]) + " entry)" : "");
+    ? (dates[id] ? esc(dates[id]) + ", at " : "at ") + r.warEntry.toFixed(2)
+    : "no struggle card" + (kinds[id] ? " (" + esc(kinds[id]) + " entry)" : "");
 }
 function endCell(r) {
   return r.ending
