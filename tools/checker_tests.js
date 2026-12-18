@@ -3319,6 +3319,11 @@ async function auditTests() {
     );
     assert.ok(audit.sitePackages(fake).endsWith("site-packages"));
     assert.strictEqual(audit.sitePackages(tmp()), null);
+    // Asked for nothing, it means this repository's root, whatever this machine has there.
+    assert.strictEqual(
+      audit.sitePackages(),
+      audit.sitePackages(path.join(__dirname, "..")),
+    );
     const bare = audit.npmSide(() => ({ status: 2, stdout: "", stderr: "" }));
     assert.match(bare.error, /exit 2/);
     const root = tmp();
