@@ -1,0 +1,17 @@
+{
+  "note": "Duplication for the game's scripts: a clone of 70 tokens or more is reported, and the run fails when duplicated lines pass 1.3% of the JavaScript. Today is 1.22%, twelve clones, and the gate is here to stop it growing rather than to claim it is zero: most of them are the sim-* modules mirroring the game's own movement and state code on purpose, so a headless run and a real page take the same path. The two that are real duplication, a block repeated inside game-turn.js and inside events-conquest.js, are named on issue #3 as work rather than fixed in this change. Data files are out: they are tables, and two identical rows in a table are not duplicated code.",
+  "minTokens": 70,
+  "threshold": 1.3,
+  "reporters": ["console"],
+  "format": ["javascript"],
+  "absolute": false,
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/.tools/**",
+    "**/coverage/**",
+    "**/data-*.js",
+    "**/antarctic-test/**",
+    "**/*.test.js"
+  ]
+}

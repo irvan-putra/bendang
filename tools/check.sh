@@ -42,6 +42,8 @@ step "CSS check" check:css
 step "Markdown check" check:markdown
 step "Spell check" check:spell
 step "Licence check" check:licences
+step "Dead code check" check:dead_code
+step "Duplication check" check:duplication
 step "Python check" check:python
 step "Python tests with 100% coverage" check:pytest
 step "Workflow and YAML check" check:yaml

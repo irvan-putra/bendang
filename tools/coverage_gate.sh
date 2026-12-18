@@ -19,6 +19,7 @@ GATED=(
   tools/link_check.js
   tools/spell_check.js
   tools/licence_check.js
+  tools/dead_code_check.js
   tools/build_world_yields.js
   tools/world_elev_source.js
   tools/playthrough_check.js

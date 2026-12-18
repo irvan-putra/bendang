@@ -83,6 +83,14 @@ run = "sh tools/run.sh npm run --silent spell"
 description = "every dependency's licence, JavaScript and Python, against tools/licences.json"
 run = "sh tools/run.sh npm run --silent licences"
 
+[tasks."check:dead_code"]
+description = "a top-level function or a tool export that nothing names anywhere else"
+run = "sh tools/run.sh npm run --silent dead_code"
+
+[tasks."check:duplication"]
+description = "jscpd over the game's scripts, 70 tokens or more, against the threshold in .jscpd.json"
+run = "sh tools/run.sh npm run --silent duplication"
+
 [tasks."check:python"]
 description = "ruff lint, ruff format and pyright over tools and tests_py"
 run = "sh tools/run.sh npm run --silent python"

@@ -62,6 +62,7 @@ case "$part" in
     # failure path is measured and not only the happy one.
     node tools/spell_check.js
     node tools/licence_check.js --js-only
+    node tools/dead_code_check.js
     node tools/checker_tests.js
     node tools/check_page_refs_tests.js
     # The build tools' destination, both arms: the file the site loads and the one a check gives.

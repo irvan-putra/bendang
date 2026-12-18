@@ -2861,6 +2861,141 @@ async function licenceCheckTests() {
   );
 }
 
+// ---------------------------------------------------------------- dead_code_check.js
+
+async function deadCodeTests() {
+  const dead = require("./dead_code_check.js");
+
+  await t("dead_code_check reads pages and scripts, not tests", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "page.js"), "function a() {}\n");
+    write(path.join(root, "site", "index.html"), "<p></p>\n");
+    write(path.join(root, "tools", "check.js"), "module.exports = {}\n");
+    write(path.join(root, "tools", "check.test.js"), "1\n");
+    write(path.join(root, "node_modules", "x", "index.js"), "1\n");
+    assert.deepStrictEqual(dead.filesUnder(root), [
+      "site/index.html",
+      "site/page.js",
+      "tools/check.js",
+    ]);
+  });
+
+  await t("dead_code_check reads the names a script declares", async () => {
+    const src = [
+      "function one() {}",
+      "var two = function () {};",
+      "const three = () => {};",
+      "let notAFunction = 1;",
+      "function four(a) { return a; }",
+    ].join("\n");
+    assert.deepStrictEqual(dead.declared(src), ["one", "two", "three", "four"]);
+    assert.deepStrictEqual(dead.declared("not javascript at all"), []);
+  });
+
+  await t("dead_code_check reads the names a tool exports", async () => {
+    const src = [
+      "module.exports = { a, b: c, 's': d, ...rest };",
+      "exports.d = 1;",
+      "module.exports = function () {};",
+    ].join("\n");
+    assert.deepStrictEqual(dead.exported(src), ["a", "b", "s", "d"]);
+    assert.deepStrictEqual(dead.exported("module.exports = 1"), []);
+    assert.deepStrictEqual(dead.exported("not javascript"), []);
+  });
+
+  await t("dead_code_check counts a name outside its own file", async () => {
+    const files = [
+      { rel: "a.js", text: "function gone() {}" },
+      { rel: "b.html", text: "gone()" },
+    ];
+    assert.strictEqual(dead.mentions(files, "gone", "a.js"), 1);
+    assert.strictEqual(dead.mentions(files, "gone", "b.html"), 1);
+    assert.strictEqual(dead.mentions(files, "nothing", "a.js"), 0);
+  });
+
+  await t(
+    "dead_code_check finds a function and an export nothing names",
+    async () => {
+      const root = tmp();
+      write(
+        path.join(root, "site", "page.js"),
+        "function live() {}\nfunction gone() {}\n",
+      );
+      write(
+        path.join(root, "site", "index.html"),
+        '<button onclick="live()"></button>\n',
+      );
+      write(path.join(root, "tools", "used.js"), "module.exports = { kept }\n");
+      write(
+        path.join(root, "tools", "caller.js"),
+        'const { kept } = require("./used.js");\n',
+      );
+      write(
+        path.join(root, "tools", "unused.js"),
+        "module.exports = { dropped }\n",
+      );
+      const r = dead.main({ root });
+      assert.deepStrictEqual(
+        r.findings.map((f) => [f.file, f.kind, f.name]),
+        [
+          ["site/page.js", "function", "gone"],
+          ["tools/unused.js", "export", "dropped"],
+        ],
+      );
+      assert.strictEqual(dead.report(r), 1);
+    },
+  );
+
+  await t("dead_code_check fails when it read no file", async () => {
+    const r = dead.main({ root: tmp() });
+    assert.strictEqual(r.files, 0);
+    assert.match(r.error, /found no file/);
+    assert.strictEqual(dead.report(r), 1);
+  });
+
+  await t(
+    "dead_code_check reports a clean tree and its own command line",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "page.js"), "function live() {}\n");
+      write(
+        path.join(root, "site", "index.html"),
+        '<b onclick="live()"></b>\n',
+      );
+      const said = [];
+      const log = console.log;
+      console.log = (...a) => said.push(a.join(" "));
+      const before = process.exitCode;
+      let code, bad;
+      try {
+        code = dead.report(dead.main({ root }));
+        bad = dead.cli({ root });
+      } finally {
+        console.log = log;
+        process.exitCode = before;
+      }
+      assert.strictEqual(code, 0);
+      assert.strictEqual(bad, 0);
+      assert.ok(
+        said.some((l) => l === "0 dead names in 2 files"),
+        said.join("\n"),
+      );
+    },
+  );
+
+  await t("dead_code_check's command line fails on a dead name", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "page.js"), "function gone() {}\n");
+    const before = process.exitCode;
+    try {
+      assert.strictEqual(dead.cli({ root }), 1);
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = before;
+    }
+  });
+}
+
 (async () => {
   // The runner's own failure path, run for real: a test that throws has to be counted and named,
   // or a check in this file that stopped working would look exactly like one that passed.
@@ -2901,6 +3036,7 @@ async function licenceCheckTests() {
     await checkTypesTests();
     await spellCheckTests();
     await licenceCheckTests();
+    await deadCodeTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
