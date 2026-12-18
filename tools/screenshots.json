@@ -1,0 +1,12 @@
+{
+  "threshold": 0.001,
+  "pages": [
+    { "name": "index.html", "width": 1100, "height": 900 },
+    { "name": "realms.html", "width": 1100, "height": 900 },
+    { "name": "details/index.html", "width": 1100, "height": 900 },
+    { "name": "notes/index.html", "width": 1100, "height": 900 },
+    { "name": "status/index.html", "width": 1100, "height": 900 },
+    { "name": "walkthrough/index.html", "width": 1100, "height": 900 },
+    { "name": "notes/if-commercial/index.html", "width": 1100, "height": 900 }
+  ]
+}

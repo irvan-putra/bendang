@@ -24,6 +24,7 @@ GATED=(
   tools/pii_check.js
   tools/audit_check.js
   tools/a11y_check.js
+  tools/visual_check.js
   tools/build_world_yields.js
   tools/world_elev_source.js
   tools/playthrough_check.js

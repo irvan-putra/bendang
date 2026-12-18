@@ -3404,6 +3404,268 @@ async function auditTests() {
   });
 }
 
+// ---------------------------------------------------------------- visual_check.js
+
+/** A picture of one flat colour, so a test can say exactly which pixels moved. */
+function picture(width, height, colour) {
+  const { PNG } = require("pngjs");
+  const p = new PNG({ width, height });
+  for (let i = 0; i < p.data.length; i += 4) {
+    p.data[i] = colour[0];
+    p.data[i + 1] = colour[1];
+    p.data[i + 2] = colour[2];
+    p.data[i + 3] = 255;
+  }
+  return p;
+}
+
+/** A page list for a throwaway repository, with one page in it. */
+function visualRoot(pages) {
+  const root = tmp("bendang-visual-");
+  write(path.join(root, "site", "index.html"), "<p>hello</p>\n");
+  write(
+    path.join(root, "tools", "screenshots.json"),
+    JSON.stringify({
+      threshold: 0.001,
+      pages: pages || [{ name: "index.html", width: 40, height: 30 }],
+    }),
+  );
+  return root;
+}
+
+async function visualTests() {
+  const visual = require("./visual_check.js");
+  const { PNG } = require("pngjs");
+
+  await t("visual_check takes what a module exports either way", async () => {
+    const fn = () => 1;
+    assert.strictEqual(visual.esmDefault(fn), fn);
+    assert.strictEqual(visual.esmDefault({ default: fn }), fn);
+  });
+
+  await t("visual_check reads the pages it looks at", async () => {
+    const root = visualRoot();
+    assert.deepStrictEqual(visual.plan(root).pages, [
+      { name: "index.html", width: 40, height: 30 },
+    ]);
+    // Given no root it reads this repository's own list, which is not empty.
+    assert.ok(visual.plan().pages.length > 0);
+  });
+
+  await t(
+    "visual_check answers with nothing for a page never shot",
+    async () => {
+      assert.strictEqual(visual.baseline(path.join(tmp(), "nope.png")), null);
+      const dir = tmp();
+      const file = path.join(dir, "yes.png");
+      fs.writeFileSync(file, PNG.sync.write(picture(4, 3, [1, 2, 3])));
+      const p = visual.baseline(file);
+      assert.strictEqual(p.width, 4);
+    },
+  );
+
+  await t(
+    "visual_check measures how far one picture is from another",
+    async () => {
+      const same = visual.compare(
+        picture(20, 20, [9, 9, 9]),
+        picture(20, 20, [9, 9, 9]),
+      );
+      assert.strictEqual(same.share, 0);
+      assert.ok(same.diff);
+      const moved = visual.compare(
+        picture(20, 20, [9, 9, 9]),
+        picture(20, 20, [250, 250, 250]),
+      );
+      assert.strictEqual(moved.share, 1);
+      // A picture of another size is all difference, and there is no image of where.
+      const sized = visual.compare(
+        picture(20, 20, [9, 9, 9]),
+        picture(10, 10, [9, 9, 9]),
+      );
+      assert.strictEqual(sized.share, 1);
+      assert.strictEqual(sized.diff, null);
+      assert.deepStrictEqual(sized.size, [20, 20, 10, 10]);
+    },
+  );
+
+  await t("visual_check takes a page's picture with the browser", async () => {
+    const root = visualRoot();
+    const dir = tmp();
+    // A browser that does what Chrome does with --screenshot: writes the file it is given.
+    const fake = path.join(tmp(), "chrome");
+    const png = path.join(tmp(), "shot.png");
+    fs.writeFileSync(png, PNG.sync.write(picture(4, 3, [7, 7, 7])));
+    fs.writeFileSync(
+      fake,
+      '#!/bin/sh\nfor a in "$@"; do case "$a" in --screenshot=*) cp "' +
+        png +
+        '" "${a#--screenshot=}";; esac; done\n',
+      { mode: 0o755 },
+    );
+    const shot = visual.shoot({
+      root,
+      dir,
+      chrome: fake,
+      name: "index.html",
+      query: "still=1",
+      width: 40,
+      height: 30,
+    });
+    assert.strictEqual(shot.error, null);
+    assert.ok(fs.existsSync(shot.file));
+    // A browser that writes nothing is named as the reason there is no picture.
+    const quiet = path.join(tmp(), "quiet");
+    fs.writeFileSync(quiet, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    assert.match(
+      visual.shoot({ root, dir: tmp(), chrome: quiet, name: "index.html" })
+        .error,
+      /wrote no picture/,
+    );
+    // And a browser that is not there at all is its own answer.
+    assert.match(
+      visual.shoot({
+        root,
+        dir: tmp(),
+        chrome: path.join(tmp(), "absent"),
+        name: "index.html",
+      }).error,
+      /ENOENT/,
+    );
+  });
+
+  await t("visual_check passes a page that has not moved", async () => {
+    const root = visualRoot();
+    const pictures = tmp();
+    const dir = tmp();
+    const shotFile = path.join(dir, "shot.png");
+    fs.writeFileSync(shotFile, PNG.sync.write(picture(40, 30, [5, 5, 5])));
+    const shoot = () => ({ file: shotFile, error: null });
+    // --update writes the picture the check then compares against.
+    assert.deepStrictEqual(
+      visual.main({ root, pictures, dir, update: true, shoot }),
+      {
+        pages: 1,
+        findings: [],
+        error: null,
+      },
+    );
+    assert.ok(fs.existsSync(path.join(pictures, "index.html.png")));
+    const r = visual.main({ root, pictures, dir, shoot });
+    assert.deepStrictEqual(r.findings, []);
+    assert.strictEqual(visual.report(r), 0);
+  });
+
+  await t(
+    "visual_check names a page that moved and writes the difference",
+    async () => {
+      const root = visualRoot();
+      const pictures = tmp();
+      const dir = tmp();
+      fs.mkdirSync(pictures, { recursive: true });
+      fs.writeFileSync(
+        path.join(pictures, "index.html.png"),
+        PNG.sync.write(picture(40, 30, [5, 5, 5])),
+      );
+      const shotFile = path.join(dir, "shot.png");
+      fs.writeFileSync(
+        shotFile,
+        PNG.sync.write(picture(40, 30, [250, 250, 250])),
+      );
+      const r = visual.main({
+        root,
+        pictures,
+        dir,
+        shoot: () => ({ file: shotFile, error: null }),
+      });
+      assert.strictEqual(r.findings.length, 1);
+      assert.match(r.findings[0].reason, /moved by 100\.00%/);
+      assert.ok(fs.existsSync(r.findings[0].diff));
+      assert.strictEqual(visual.report(r), 1);
+      // A page shot at another size says so, and has no difference to look at.
+      fs.writeFileSync(shotFile, PNG.sync.write(picture(20, 15, [5, 5, 5])));
+      const sized = visual.main({
+        root,
+        pictures,
+        dir,
+        shoot: () => ({ file: shotFile, error: null }),
+      });
+      assert.match(
+        sized.findings[0].reason,
+        /size changed from 40x30 to 20x15/,
+      );
+      assert.strictEqual(sized.findings[0].diff, null);
+    },
+  );
+
+  await t("visual_check names a page with no picture committed", async () => {
+    const root = visualRoot();
+    const dir = tmp();
+    const shotFile = path.join(dir, "shot.png");
+    fs.writeFileSync(shotFile, PNG.sync.write(picture(40, 30, [5, 5, 5])));
+    // Given no directory of its own it makes one, which is the run a person makes.
+    const r = visual.main({
+      root,
+      pictures: tmp(),
+      shoot: () => ({ file: shotFile, error: null }),
+    });
+    assert.match(r.findings[0].reason, /no picture committed/);
+    assert.strictEqual(visual.report(r), 1);
+  });
+
+  await t("visual_check names a page it could not shoot", async () => {
+    const root = visualRoot();
+    const r = visual.main({
+      root,
+      pictures: tmp(),
+      dir: tmp(),
+      shoot: () => ({ file: null, error: "no browser" }),
+    });
+    assert.match(r.error, /no browser/);
+    assert.strictEqual(visual.report(r), 1);
+    // Given no root it reads this repository's own list of pages.
+    const own = visual.main({
+      pictures: tmp(),
+      shoot: () => ({ file: null, error: "no browser" }),
+    });
+    assert.ok(own.pages > 1);
+    assert.match(own.error, /no browser/);
+  });
+
+  await t("visual_check fails when it is given no page at all", async () => {
+    const root = visualRoot([]);
+    const r = visual.main({ root, pictures: tmp(), dir: tmp() });
+    assert.strictEqual(r.pages, 0);
+    assert.match(r.error, /found no page/);
+    assert.strictEqual(visual.report(r), 1);
+  });
+
+  await t("visual_check's command line answers with an exit code", async () => {
+    const root = visualRoot();
+    const pictures = tmp();
+    const dir = tmp();
+    const shotFile = path.join(dir, "shot.png");
+    fs.writeFileSync(shotFile, PNG.sync.write(picture(40, 30, [5, 5, 5])));
+    const shoot = () => ({ file: shotFile, error: null });
+    const before = process.exitCode;
+    try {
+      assert.strictEqual(
+        visual.cli({ root, pictures, dir, update: true, shoot }),
+        0,
+      );
+      assert.strictEqual(visual.cli({ root, pictures, dir, shoot }), 0);
+      fs.writeFileSync(
+        shotFile,
+        PNG.sync.write(picture(40, 30, [250, 250, 250])),
+      );
+      assert.strictEqual(visual.cli({ root, pictures, dir, shoot }), 1);
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = before;
+    }
+  });
+}
+
 // ---------------------------------------------------------------- a11y_check.js
 
 async function a11yTests() {
@@ -3684,6 +3946,7 @@ async function a11yTests() {
     await piiTests();
     await auditTests();
     await a11yTests();
+    await visualTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }

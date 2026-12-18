@@ -62,6 +62,7 @@ node tools/dead_code_check.js
 node tools/pii_check.js
 node tools/audit_check.js --npm-only
 node tools/a11y_check.js --page index.html
+node tools/visual_check.js
 node tools/checker_tests.js
 node tools/check_page_refs_tests.js
 # The build tools' destination, both arms: the file the site loads and the one a check gives.
