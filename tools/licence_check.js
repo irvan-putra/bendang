@@ -129,6 +129,12 @@ function jsPackages(root) {
   return out.sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
+/** The venv's own interpreter when the repository has one, and python3 when it does not. */
+function venvPython(root) {
+  const venv = path.join(root || ROOT, ".tools", "venv", "bin", "python");
+  return fs.existsSync(venv) ? venv : "python3";
+}
+
 /** The Python packages the venv holds, as the same shape, read by the venv's own interpreter. */
 function pythonPackages(run, python) {
   const r = run(python || "python3", ["-c", PYTHON_DUMP]);
@@ -225,10 +231,16 @@ function main(o) {
   const policy =
     o.policy || JSON.parse(fs.readFileSync(o.policyFile || POLICY, "utf8"));
   const js = jsPackages(o.root);
-  const py = pythonPackages(
-    o.run || ((c, a) => spawnSync(c, a, { encoding: "utf8" })),
-    o.python,
-  );
+  // The Python side is the venv the checks run in, not whatever interpreter happens to be first
+  // on PATH: on a runner that is the distribution's own Python, whose packages are not ours.
+  // --js-only is for a job that has no venv at all, and it says so in what it prints.
+  const python = o.python || venvPython(o.root);
+  const py = o.jsOnly
+    ? { packages: [], error: null }
+    : pythonPackages(
+        o.run || ((c, a) => spawnSync(c, a, { encoding: "utf8" })),
+        python,
+      );
   if (py.error) return { count: 0, findings: [], error: py.error };
   const packages = js.concat(py.packages);
   if (!packages.length)
@@ -270,7 +282,8 @@ function cli(o) {
   return code;
 }
 
-if (require.main === module) cli({});
+if (require.main === module)
+  cli({ jsOnly: process.argv.includes("--js-only") });
 
 module.exports = {
   main,
@@ -283,5 +296,6 @@ module.exports = {
   stated,
   jsPackages,
   pythonPackages,
+  venvPython,
   PYTHON_DUMP,
 };

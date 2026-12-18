@@ -61,7 +61,7 @@ case "$part" in
     # The checkers get the same treatment: a fixture that breaks what they check, so the
     # failure path is measured and not only the happy one.
     node tools/spell_check.js
-    node tools/licence_check.js
+    node tools/licence_check.js --js-only
     node tools/checker_tests.js
     node tools/check_page_refs_tests.js
     # The build tools' destination, both arms: the file the site loads and the one a check gives.

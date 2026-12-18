@@ -2705,6 +2705,39 @@ async function licenceCheckTests() {
   });
 
   await t(
+    "licence_check reads the venv's python when there is one",
+    async () => {
+      const root = tmp();
+      assert.strictEqual(lic.venvPython(root), "python3");
+      write(path.join(root, ".tools", "venv", "bin", "python"), "");
+      assert.strictEqual(
+        lic.venvPython(root),
+        path.join(root, ".tools", "venv", "bin", "python"),
+      );
+      assert.match(lic.venvPython(), /python/);
+    },
+  );
+
+  await t("licence_check can check the JavaScript tree alone", async () => {
+    const root = tmp();
+    write(
+      path.join(root, "node_modules", "a", "package.json"),
+      '{"name":"a","version":"1","license":"MIT"}',
+    );
+    const r = lic.main({
+      root,
+      policy,
+      jsOnly: true,
+      run: () => {
+        throw new Error("the Python side must not be read");
+      },
+    });
+    assert.strictEqual(r.count, 1);
+    assert.deepStrictEqual(r.findings, []);
+    assert.strictEqual(r.error, null);
+  });
+
+  await t(
     "licence_check stops when the Python side cannot be read",
     async () => {
       const r = lic.main({

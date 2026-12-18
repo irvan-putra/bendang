@@ -56,7 +56,7 @@ done
 # The checkers are the same shape: each is run against a fixture that breaks what it checks, so
 # its failure path is measured instead of only its happy one.
 node tools/spell_check.js
-node tools/licence_check.js
+node tools/licence_check.js --js-only
 node tools/checker_tests.js
 node tools/check_page_refs_tests.js
 # The build tools' destination, both arms: the file the site loads and the one a check gives.
