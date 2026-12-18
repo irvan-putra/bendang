@@ -3595,6 +3595,16 @@ async function a11yTests() {
     },
   );
 
+  await t("a11y_check fails when there is no page at all", async () => {
+    const root = tmp();
+    const baselineFile = path.join(root, "baseline.json");
+    write(baselineFile, JSON.stringify({ allowed: {} }));
+    const r = await a11y.main({ root, baselineFile });
+    assert.strictEqual(r.pages, 0);
+    assert.match(r.error, /found no page/);
+    assert.strictEqual(a11y.report(r), 1);
+  });
+
   await t("a11y_check's command line answers with an exit code", async () => {
     const root = tmp();
     write(path.join(root, "site", "index.html"), "<p></p>\n");
