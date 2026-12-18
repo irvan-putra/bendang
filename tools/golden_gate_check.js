@@ -1,19 +1,26 @@
 #!/usr/bin/env node
-// Golden-path walk. The golden-border option of a card (G.pending.hist) is the documented one and
-// must never be a disabled or unusable button. This plays seeded games on the rules core, always
-// taking the documented option when it is open, and at every card checks that option:
-//   real     : disabled by gateReason() with the real stats in that game
-//   zero     : disabled when money, food, production, tech and strength are all 0
-//   full     : disabled when every meter is high (caps such as "Depots 6 or more")
+// The golden-border promise, enforced. A card's documented option (G.pending.hist) is the one the
+// golden border marks, and the game promises it is always possible: it is never greyed, and when
+// its stock is short it still runs, takes what the stock has and says what it was short of.
+//
+// This plays seeded games on the rules core, always taking the documented option, and fails when
+// any card breaks that promise:
+//   real     : the documented option is greyed by gateReason() with the real stats in that game
+//   zero     : greyed when money, food, production, tech and strength are all 0
+//   full     : greyed when every meter is high (caps such as "Depots 6 or more")
 //   broken   : open, but choose() refuses it, or taking it throws or leaves a meter not finite
-// KNOWN below is the list of offenders that already exist today. It is a baseline, not an
-// exemption: the check fails when an offender turns up that is not on it, and it fails when an
-// entry on it is fixed but not dropped, so the list cannot quietly rot. --update rewrites the
-// list in this file. Run: node tools/golden_gate_check.js [--update] [--games 2]
-const vm = require("vm"),
-  fs = require("fs");
+//   silent   : it ran short but the line does not say what it was short of
+//   short    : it ran short and left the stock it asked for below zero
+//
+// There is no allowlist and no writer: any offender fails the run, and the check has no flag that
+// can record one. To see it fail, make a documented option greyed (give a card's documented
+// option a gate that can be unmet) and run it:
+//   node tools/golden_gate_check.js --games 1
+// The card id, its label and the class above are printed, and the exit code is 1.
+//
+// Run: node tools/golden_gate_check.js [--games N] [--until YEAR]
+const vm = require("vm");
 const { load } = require("./core_sim.js");
-const KNOWN = [];
 const METERS = ["gold", "food", "prod", "tech", "str"];
 function walk(games, until, opts) {
   const o = Object.assign(
@@ -82,6 +89,13 @@ function walk(games, until, opts) {
               if (f) note(key, "full", label);
             }
           }
+          // What the promise says when it carries an option the stock cannot cover: the option
+          // runs, the line names what was short, and the stock it asked for is not left below 0.
+          const docLabel = h != null && h >= 0 && p.opts[h] ? p.opts[h][0] : "";
+          const short =
+            h != null && h >= 0 && p.opts[h]
+              ? run("promiseShort(G.pending.opts[" + h + "])")
+              : null;
           try {
             if (!run("choose(" + pick + ")"))
               note(
@@ -89,7 +103,7 @@ function walk(games, until, opts) {
                 "broken",
                 "choose() refused an open option",
               );
-            else
+            else {
               for (const k of METERS)
                 if (!Number.isFinite(run("G." + k)))
                   note(
@@ -97,6 +111,26 @@ function walk(games, until, opts) {
                     "broken",
                     k + " not finite",
                   );
+              if (short !== null) {
+                const said = run("G.note");
+                if (
+                  typeof said !== "string" ||
+                  said.indexOf("The realm is short: ") < 0
+                )
+                  note(
+                    (p.cid || "card") + "|" + pick,
+                    "silent",
+                    docLabel + " (short of " + short + ")",
+                  );
+                for (const k of METERS)
+                  if (run("G." + k) < 0)
+                    note(
+                      (p.cid || "card") + "|" + pick,
+                      "short",
+                      docLabel + " left " + k + " below 0",
+                    );
+              }
+            }
           } catch (e) {
             note(
               (p.cid || "card") + "|" + pick,
@@ -122,35 +156,38 @@ function walk(games, until, opts) {
 }
 function check(games = 2, until = 2100, opts) {
   const r = walk(games, until, opts);
-  // The list is empty now that the promise keeps every documented option open; a test that has to
-  // exercise the list itself brings its own.
-  const known = (opts && opts.known) || KNOWN;
-  const keys = Object.keys(r.found),
-    fresh = keys.filter((k) => !known.includes(k));
-  const gone = known.filter((k) => !keys.includes(k));
-  return { stats: r.stats, found: r.found, keys, known, fresh, gone };
+  // No allowlist: every offender is a failure, and there is nothing to add one to.
+  const keys = Object.keys(r.found);
+  return { stats: r.stats, found: r.found, keys };
 }
 
 /**
- * The command line entry: print the walk, optionally rewrite the KNOWN list in this file, and
- * return the exit code. Takes its file and its printing so a test can run it on a copy.
+ * The command line entry: print the walk and return the exit code. There is no writer and no
+ * allowlist, so nothing here can record an offender away.
  * @param {string[]} argv
- * @param {{file?: string, log?: Function, read?: Function, write?: Function, check?: Function}} [opts]
+ * @param {{log?: Function, check?: Function, walk?: object}} [opts]
  */
 function cli(argv, opts) {
-  const o = Object.assign(
-    {
-      file: __filename,
-      log: console.log,
-      read: fs.readFileSync,
-      write: fs.writeFileSync,
-    },
-    opts,
-  );
+  const o = Object.assign({ log: console.log }, opts);
   const get = (k, d) => {
     const i = argv.indexOf("--" + k);
     return i < 0 ? d : argv[i + 1];
   };
+  const bad = argv.filter(
+    (a) =>
+      a !== "--games" &&
+      a !== "--until" &&
+      !/^--(games|until)=/.test(a) &&
+      !/^-?\d+$/.test(a),
+  );
+  if (bad.length) {
+    o.log(
+      "this check takes only --games and --until; there is no list to update, so " +
+        bad.join(" ") +
+        " is not an option",
+    );
+    return 1;
+  }
   const r = (o.check || check)(+get("games", 2), +get("until", 2100), o.walk);
   o.log(
     "walked " +
@@ -163,41 +200,20 @@ function cli(argv, opts) {
   );
   for (const k of r.keys)
     o.log(
-      (r.fresh.includes(k) ? "NEW      " : "expected ") +
+      "GREYED   " +
         k +
         "  [" +
         Object.keys(r.found[k].how).join(",") +
         "]  " +
         r.found[k].detail,
     );
-  if (argv.includes("--update")) {
-    const src = o.read(o.file, "utf8"),
-      next = src.replace(
-        /const KNOWN = \[[\s\S]*?\n\];/,
-        "const KNOWN = [\n" +
-          r.keys
-            .sort()
-            .map((k) => "  " + JSON.stringify(k) + ",")
-            .join("\n") +
-          "\n];",
-      );
-    o.write(o.file, next);
-    o.log("wrote " + r.keys.length + " known offenders into this file");
-    return 0;
-  }
-  for (const k of r.gone)
-    o.log("listed but no longer an offender, drop it: " + k);
   o.log(
     r.keys.length +
-      " offenders, " +
-      r.fresh.length +
-      " new, " +
-      r.gone.length +
-      " listed but gone: " +
-      (r.fresh.length || r.gone.length ? "FAIL" : "ok"),
+      " greyed or unusable documented options: " +
+      (r.keys.length ? "FAIL" : "ok"),
   );
-  return r.fresh.length || r.gone.length ? 1 : 0;
+  return r.keys.length ? 1 : 0;
 }
 
-module.exports = { check, KNOWN, cli, walk };
+module.exports = { check, cli, walk };
 if (require.main === module) process.exit(cli(process.argv.slice(2)));
