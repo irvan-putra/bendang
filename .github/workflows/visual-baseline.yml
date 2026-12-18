@@ -32,8 +32,10 @@ jobs:
         run: npm ci --legacy-peer-deps
       # The same command a laptop runs, with --update: it writes each page's picture and reports
       # nothing else, so the artifact is the whole of what this job produces.
+      # Through tools/run.sh, which puts the Python venv on PATH: the check quantises every
+      # shot through tools/shrink_shot.py, and that needs the venv's pillow.
       - name: Take the pictures
-        run: node tools/visual_check.js --update
+        run: sh tools/run.sh node tools/visual_check.js --update
       - name: Keep the pictures
         uses: actions/upload-artifact@v4
         with:

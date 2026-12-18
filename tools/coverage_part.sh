@@ -73,7 +73,7 @@ fi
     node tools/pii_check.js
     node tools/audit_check.js --npm-only
     node tools/a11y_check.js --page index.html
-node tools/visual_check.js
+sh tools/run.sh node tools/visual_check.js
 # The planted faults, and the list itself asked what it would plant.
 node tools/mutation_check.js
 node tools/mutation_check.js --list > /dev/null

@@ -3819,6 +3819,7 @@ async function visualTests() {
           url: "http://127.0.0.1:1/x",
           dir: tmp(),
           chrome: quiet,
+          shrink: () => null,
           name: "index.html",
         })
       ).error,
@@ -3831,6 +3832,7 @@ async function visualTests() {
           url: "http://127.0.0.1:1/x",
           dir: tmp(),
           chrome: path.join(tmp(), "absent"),
+          shrink: () => null,
           name: "index.html",
         })
       ).error,
@@ -3842,6 +3844,7 @@ async function visualTests() {
     const seen = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: fakeBrowser({ title: "Notes" }),
+      shrink: () => null,
     });
     assert.deepStrictEqual(seen, {
       title: "Notes",
@@ -3851,16 +3854,19 @@ async function visualTests() {
     const listing = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: fakeBrowser({ title: "x", listing: true }),
+      shrink: () => null,
     });
     assert.strictEqual(listing.listing, true);
     const untitled = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: fakeBrowser({ noTitle: true }),
+      shrink: () => null,
     });
     assert.strictEqual(untitled.title, null);
     const absent = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: path.join(tmp(), "absent"),
+      shrink: () => null,
     });
     assert.match(absent.error, /ENOENT/);
   });
@@ -3920,6 +3926,7 @@ async function visualTests() {
         pictures,
         dir: tmp(),
         chrome: fakeBrowser({ picture: picture(40, 30, [250, 250, 250]) }),
+        shrink: () => null,
       });
       assert.strictEqual(r.findings.length, 1);
       assert.match(r.findings[0].reason, /moved by 100\.00%/);
@@ -3931,6 +3938,7 @@ async function visualTests() {
         pictures,
         dir: tmp(),
         chrome: fakeBrowser({ picture: picture(20, 15, [5, 5, 5]) }),
+        shrink: () => null,
       });
       assert.match(
         sized.findings[0].reason,
@@ -3946,6 +3954,7 @@ async function visualTests() {
       root,
       pictures: tmp(),
       chrome: fakeBrowser({}),
+      shrink: () => null,
     });
     assert.match(r.findings[0].reason, /no picture committed/);
     assert.strictEqual(visual.report(r), 1);
@@ -3958,6 +3967,7 @@ async function visualTests() {
       pictures: tmp(),
       dir: tmp(),
       chrome: path.join(tmp(), "absent"),
+      shrink: () => null,
     });
     assert.match(r.error, /ENOENT/);
     assert.strictEqual(visual.report(r), 1);
@@ -3972,6 +3982,7 @@ async function visualTests() {
         pictures: tmp(),
         dir: tmp(),
         chrome: fakeBrowser({}),
+        shrink: () => null,
         shoot: async () => ({ file: null, error: "the browser crashed" }),
       });
       assert.match(r.error, /the browser crashed/);
@@ -3988,6 +3999,7 @@ async function visualTests() {
         pictures: tmp(),
         dir: tmp(),
         chrome: fakeBrowser({ title: "Index of /site", listing: true }),
+        shrink: () => null,
       });
       assert.match(r.error, /directory listing/);
       assert.strictEqual(visual.report(r), 1);
@@ -4007,6 +4019,34 @@ async function visualTests() {
     const r = await visual.main({ root, pictures: tmp(), dir: tmp() });
     assert.strictEqual(r.pages, 0);
     assert.match(r.error, /found no page/);
+    assert.strictEqual(visual.report(r), 1);
+  });
+
+  await t("visual_check shrinks every shot through the helper", async () => {
+    assert.strictEqual(
+      visual.shrink("/tmp/x.png", () => ({ status: 0 })),
+      null,
+    );
+    assert.match(
+      visual.shrink("/tmp/x.png", () => ({ error: new Error("no python") })),
+      /no python/,
+    );
+    assert.match(
+      visual.shrink("/tmp/x.png", () => ({ status: 1, stderr: "no pillow\n" })),
+      /not shrunk: no pillow/,
+    );
+  });
+
+  await t("visual_check names a shot it could not shrink", async () => {
+    const root = visualRoot();
+    const r = await visual.main({
+      root,
+      pictures: tmp(),
+      dir: tmp(),
+      chrome: fakeBrowser({}),
+      shrink: () => "the picture was not shrunk: no pillow",
+    });
+    assert.match(r.error, /no pillow/);
     assert.strictEqual(visual.report(r), 1);
   });
 
@@ -4030,6 +4070,7 @@ async function visualTests() {
           pictures,
           dir: tmp(),
           chrome: fakeBrowser({ picture: picture(40, 30, [250, 250, 250]) }),
+          shrink: () => null,
         }),
         1,
       );

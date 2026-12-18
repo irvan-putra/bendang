@@ -1,7 +1,7 @@
 {
-  "note": "The phone Irvan plays on: a Galaxy A24, 411 by 891 CSS pixels at a device scale factor of 2.625, which is its 1080 by 2340 screen. The pictures are 1079 by 2339. Every page names the title it must have, so a shot of the wrong page fails instead of comparing.",
+  "note": "Irvan's phone: a Galaxy A24, 411 by 891 CSS pixels at a device scale factor of 1. The layout is the phone's; the pixels are the phone's too, at one pixel each, because a baseline is there to catch a page that moved, not to judge how type renders, and a picture at the phone's own 2.625 scale made the whole site too heavy to keep in the repository. Every shot is quantised to 256 colours by tools/shrink_shot.py before it is compared or written, so a picture is 20 KB to 110 KB rather than 300 KB to 900 KB. Every page names the title it must have, so a shot of the wrong page fails instead of comparing. Every page the site serves is here, not a sample: a page whose layout moves and is not shot is a page nothing catches.",
   "threshold": 0.001,
-  "viewport": { "width": 411, "height": 891, "scale": 2.625 },
+  "viewport": { "width": 411, "height": 891, "scale": 1 },
   "pages": [
     { "name": "index.html", "expect": "bendang: Indonesia as a strategy game" },
     { "name": "realms.html", "expect": "Realms over time" },
@@ -9,13 +9,156 @@
     { "name": "notes/index.html", "expect": "Notes" },
     { "name": "status/index.html", "expect": "Status updates" },
     { "name": "walkthrough/index.html", "expect": "Golden path walkthrough" },
+    { "name": "notes/balance-review/index.html", "expect": "Balance review" },
+    {
+      "name": "notes/bendang-flood-test/index.html",
+      "expect": "The grey flood: which inside-out test for bendang's 3D view"
+    },
+    {
+      "name": "notes/button-colors/index.html",
+      "expect": "Button colours by what the choice does"
+    },
+    {
+      "name": "notes/cards-realms-events/index.html",
+      "expect": "Card and realm rules"
+    },
+    {
+      "name": "notes/conquest-endings/index.html",
+      "expect": "Colonial history and endings"
+    },
+    {
+      "name": "notes/design-audit/index.html",
+      "expect": "Design audit: endings and gates"
+    },
+    {
+      "name": "notes/deterministic-checks/index.html",
+      "expect": "Bendang's deterministic checks against Lauren Tan's list"
+    },
+    {
+      "name": "notes/districts-wonders/index.html",
+      "expect": "Districts and wonders: prices and effects"
+    },
+    {
+      "name": "notes/economy-resources/index.html",
+      "expect": "Money, costs and yields"
+    },
+    {
+      "name": "notes/entry-shapes-deep/index.html",
+      "expect": "Five entry shapes at card level"
+    },
+    {
+      "name": "notes/entry-shapes/index.html",
+      "expect": "Five ways a realm joined: the shapes as games"
+    },
+    {
+      "name": "notes/expeditions-voyages/index.html",
+      "expect": "Travel, trade and routes"
+    },
+    {
+      "name": "notes/far-settlement-names/index.html",
+      "expect": "Naming far settlements"
+    },
+    {
+      "name": "notes/far-settlement-rules/index.html",
+      "expect": "Far settlements: no-land tiles, ships, conflict and merging"
+    },
+    {
+      "name": "notes/fate-time-and-eras/index.html",
+      "expect": "Eras and fate"
+    },
+    {
+      "name": "notes/first-view-review/index.html",
+      "expect": "Realm first view before the game starts"
+    },
+    {
+      "name": "notes/first-view-srivijaya/index.html",
+      "expect": "Realm first view before the game starts"
+    },
+    {
+      "name": "notes/game-design/index.html",
+      "expect": "How to design a game that flows: mechanics and loops"
+    },
+    {
+      "name": "notes/golden-border-money/index.html",
+      "expect": "Golden-border money shortage: fixes"
+    },
+    {
+      "name": "notes/how-the-game-plays/index.html",
+      "expect": "Rules, code and tests"
+    },
     {
       "name": "notes/if-commercial/index.html",
       "expect": "If Bendang becomes commercial"
     },
     {
-      "name": "notes/economy-resources/index.html",
-      "expect": "Money, costs and yields"
+      "name": "notes/map-views-interface/index.html",
+      "expect": "Map views and interface"
+    },
+    {
+      "name": "notes/one-archipelago/index.html",
+      "expect": "One archipelago: reachability and options"
+    },
+    {
+      "name": "notes/randomness-review/index.html",
+      "expect": "Randomness review"
+    },
+    {
+      "name": "notes/rebalance-proposal/index.html",
+      "expect": "Rebalance proposal"
+    },
+    {
+      "name": "notes/regency-province-data/index.html",
+      "expect": "Regency and province data"
+    },
+    {
+      "name": "notes/revolution-record/index.html",
+      "expect": "The revolution years, realm by realm"
+    },
+    { "name": "notes/rivals/index.html", "expect": "Rivals and fog of war" },
+    {
+      "name": "notes/rules-graph/index.html",
+      "expect": "Rules graph prototype"
+    },
+    {
+      "name": "notes/settling-outside/index.html",
+      "expect": "Settling outside Indonesia: open design questions"
+    },
+    {
+      "name": "notes/simulations/index.html",
+      "expect": "The simulations, and what each one can answer"
+    },
+    {
+      "name": "notes/six-open-items/index.html",
+      "expect": "Six unsettled items"
+    },
+    {
+      "name": "notes/source-copies/gamedev-stackexchange-6878/index.html",
+      "expect": "RTS on a 3D map e.g. a globe (copy)"
+    },
+    {
+      "name": "notes/source-copies/index.html",
+      "expect": "Source copies and licences"
+    },
+    {
+      "name": "notes/test-honesty/index.html",
+      "expect": "Tests and checks in bendang that pass without earning it"
+    },
+    {
+      "name": "notes/usaciv/index.html",
+      "expect": "usaciv: Karpathy's 7-hour Claude Code map of the US"
+    },
+    {
+      "name": "notes/war-shape-review/index.html",
+      "expect": "War shape review: when the struggle reaches each realm"
+    },
+    {
+      "name": "notes/wonder-landmarks/index.html",
+      "expect": "Wonder landmarks and no limit"
+    },
+    { "name": "notes/world-map-plan/index.html", "expect": "World hex map" },
+    {
+      "name": "notes/world-tile-shares/index.html",
+      "expect": "World tile shares, complete"
     }
   ]
 }

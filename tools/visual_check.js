@@ -31,7 +31,7 @@ const common = require("./check_common.js"),
   fs = require("fs"),
   http = require("http"),
   path = require("path"),
-  { spawn } = require("child_process"),
+  { spawn, spawnSync } = require("child_process"),
   { PNG } = require("pngjs"),
   pixelmatch = esmDefault(require("pixelmatch"));
 
@@ -46,6 +46,7 @@ function esmDefault(m) {
 
 const ROOT = path.join(__dirname, "..");
 const PICTURES = path.join(__dirname, "screenshots");
+const SHRINK = path.join(__dirname, "shrink_shot.py");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 const TYPES = {
   ".html": "text/html",
@@ -185,6 +186,21 @@ async function shoot(o) {
 }
 
 /**
+ * Quantise one shot in place, through tools/shrink_shot.py. Every shot goes through it, whether it
+ * is being compared or written, so a fresh shot and the committed picture are the same kind of
+ * picture. Answers with the reason it could not, or null when it did.
+ * @param {string} file
+ * @param {Function} run
+ */
+function shrink(file, run) {
+  const r = (run || spawnSync)("python3", [SHRINK, file], { encoding: "utf8" });
+  if (r.error) return r.error.message;
+  if (r.status !== 0)
+    return "the picture was not shrunk: " + String(r.stderr || "").trim();
+  return null;
+}
+
+/**
  * The page a shot was taken of, as the browser ended up with it: its title, and whether it is a
  * directory listing. Read from the page after its own scripts have run, which is the only way to
  * see a redirect that happened in the browser.
@@ -237,23 +253,32 @@ async function main(o) {
   try {
     for (const page of list.pages) {
       const url = site.url + "/" + page.name;
-      const seen = await readPage({ url, chrome: o.chrome });
+      // Both at once: reading the page and shooting it are two browser runs that do not need
+      // each other, and one after the other is what made 46 pages cost four minutes.
+      const [seen, shot] = await Promise.all([
+        readPage({ url, chrome: o.chrome }),
+        shootOne({
+          url,
+          chrome: o.chrome,
+          name: page.name,
+          dir,
+          width: list.viewport.width,
+          height: list.viewport.height,
+          scale: list.viewport.scale,
+        }),
+      ]);
       const wrong = seen.error ? null : wrongPage(page, seen);
       if (seen.error || wrong) {
         errors.push(page.name + ": " + (seen.error || wrong));
         continue;
       }
-      const shot = await shootOne({
-        url,
-        chrome: o.chrome,
-        name: page.name,
-        dir,
-        width: list.viewport.width,
-        height: list.viewport.height,
-        scale: list.viewport.scale,
-      });
       if (shot.error) {
         errors.push(page.name + ": " + shot.error);
+        continue;
+      }
+      const notShrunk = (o.shrink || shrink)(shot.file);
+      if (notShrunk) {
+        errors.push(page.name + ": " + notShrunk);
         continue;
       }
       const file = path.join(pictures, page.name.replace(/\//g, "-") + ".png");
@@ -334,8 +359,8 @@ if (require.main === module)
 
 module.exports = {
   main,
-  cli,
   report,
+  cli,
   plan,
   baseline,
   compare,
@@ -345,4 +370,5 @@ module.exports = {
   wrongPage,
   writeDiff,
   esmDefault,
+  shrink,
 };
