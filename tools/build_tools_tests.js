@@ -5,6 +5,7 @@
 // while they load, so their output is collected rather than shown.
 // Run: node tools/build_tools_tests.js
 const path = require("path");
+const { reportArms } = require("./test_common.js");
 
 const failed = [];
 let checks = 0;
@@ -189,27 +190,7 @@ function report(failed, checks, log = console.log, exit = process.exit) {
   );
 }
 
-const named = [];
-let code = null;
-report(
-  ["a check"],
-  3,
-  (m) => named.push(m),
-  (c) => (code = c),
-);
-ok("a failed check is named", named[0] === "[FAIL] a check");
-ok("a failed check exits 1", code === 1);
-const passing = [];
-report(
-  [],
-  3,
-  (m) => passing.push(m),
-  (c) => void c,
-);
-ok(
-  "a clean run says how many passed",
-  passing[0] === "build tools: 3 of 3 checks passed",
-);
+reportArms(report, "build tools: 3 of 3 checks passed", ok);
 
 // The runner's own failure line: a check that fails has to be named, and the name has to reach the
 // list the run reports at the end. The failure is taken back out of the list and the count so this

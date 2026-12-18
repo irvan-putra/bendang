@@ -4,6 +4,7 @@
 //   node tools/world_move_check.js
 const vm = require("vm");
 const { loadFiles } = require("./core_sim.js");
+const { landComponents } = require("./world_common.js");
 function load() {
   const ctx = vm.createContext({});
   loadFiles(ctx, [
@@ -11,6 +12,7 @@ function load() {
     "data-hexes.js",
     "data-world-tiles.js",
     "world-tiles.js",
+    "sim-heap.js",
     "world-move.js",
   ]);
   vm.runInContext(
@@ -116,26 +118,7 @@ function check(data) {
   );
   // 3. journeys: random pairs of 50 km tiles in the biggest land piece, distance steps against
   // counting steps at one ideal step each
-  const comp = new Int32Array(W.n).fill(-1);
-  let nc = 0;
-  const sizes = [];
-  for (let i = 0; i < W.n; i++) {
-    if (comp[i] >= 0) continue;
-    const st = [i];
-    let c = 0;
-    comp[i] = nc;
-    while (st.length) {
-      const a = st.pop();
-      c++;
-      for (const b of W.nbr[a])
-        if (comp[b] < 0) {
-          comp[b] = nc;
-          st.push(b);
-        }
-    }
-    sizes.push(c);
-    nc++;
-  }
+  const { comp, sizes } = landComponents(W);
   const big = sizes.indexOf(Math.max(...sizes)),
     t2 = [];
   for (let i = W.n0 + W.n1; i < W.n; i++) if (comp[i] === big) t2.push(i);

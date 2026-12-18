@@ -84,21 +84,30 @@ const snapOf = (G) => ({
   cities: G.cities.length,
 });
 
-// opts.run lets a test answer the scripts instead of a real realm, so every way a game can end
-// can be reached on purpose.
-function play(realm, seed, policy, until, trace, opts) {
-  let run = opts && opts.run,
-    random = opts && opts.random;
-  if (!run) {
-    const c = load(seed);
-    run = (s) => vm.runInContext(s, c);
-    random = () => c.Math.random();
-  }
+// Start a realm in the loaded scripts. One place, so every tool that plays a game finds the realm
+// and starts it the same way; false when the name is not a realm, and then no game was started.
+function startAt(run, realm) {
   const idx = run(
     "KINGDOMS.findIndex(k => k.name === " + JSON.stringify(realm) + ")",
   );
-  if (idx < 0) return { error: "no realm " + realm };
+  if (idx < 0) return false;
   run("startGame(" + idx + ")");
+  return true;
+}
+// The pair a play loop asks the scripts through: opts can hand its own run and random, so a test
+// can answer the scripts instead of a real realm and every way a game can end can be reached on
+// purpose; otherwise the rules core is loaded fresh at this seed.
+function runner(seed, opts) {
+  if (opts && opts.run) return { run: opts.run, random: opts.random };
+  const c = load(seed);
+  return {
+    run: (s) => vm.runInContext(s, c),
+    random: () => c.Math.random(),
+  };
+}
+function play(realm, seed, policy, until, trace, opts) {
+  const { run, random } = runner(seed, opts);
+  if (!startAt(run, realm)) return { error: "no realm " + realm };
   // The page saves as soon as the game starts (gameBar calls saveGame, which stamps the format
   // number). Stamp it here too, so the final state has the same keys in the same order.
   run("G.sv = SAVE_FORMAT");
@@ -193,7 +202,7 @@ function play(realm, seed, policy, until, trace, opts) {
   );
   return out;
 }
-module.exports = { play, load, loadFiles };
+module.exports = { play, load, loadFiles, startAt, runner };
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);

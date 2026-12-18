@@ -7,10 +7,10 @@ const assert = require("assert"),
   os = require("os"),
   path = require("path");
 const refs = require("./check_page_refs.js");
+const { failureArms } = require("./test_common.js");
 
 const BASE = "https://vanipy.com/bendang/";
-let pass = 0,
-  fail = 0;
+const counts = { pass: 0, fail: 0 };
 const made = [];
 
 /** One test's outcome: nothing when it held, or the reason it did not. The failing answer is a
@@ -27,10 +27,10 @@ function why(fn) {
 function t(name, fn) {
   const reason = why(fn);
   if (reason) {
-    fail++;
+    counts.fail++;
     console.log("FAIL " + name + ": " + reason);
   } else {
-    pass++;
+    counts.pass++;
     console.log("ok   " + name);
   }
 }
@@ -150,36 +150,11 @@ t("check_page_refs treats a path above the site root as external", () => {
 
 for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
 // The runner's own failure line: a test that throws has to be counted and named, or a broken check
-// would be read as a passing one. It runs here, against a test that throws on purpose, and the
-// counts are put back so the deliberate failure is not counted in this file's own total.
-{
-  const before = { pass, fail };
-  const said = [];
-  const log = console.log;
-  console.log = (...a) => said.push(a.join(" "));
-  t("a test that throws on purpose", () => {
-    throw new Error("deliberate");
-  });
-  // A test can throw something that is not an error at all, and the runner still has to name it.
-  t("a test that throws a bare reason on purpose", () => {
-    // eslint-disable-next-line no-throw-literal
-    throw "a bare reason";
-  });
-  console.log = log;
-  assert.strictEqual(fail, before.fail + 2);
-  assert.strictEqual(pass, before.pass);
-  assert.ok(
-    said.some((l) =>
-      /^FAIL a test that throws on purpose: deliberate$/.test(l),
-    ),
-  );
-  assert.ok(
-    said.some((l) =>
-      /^FAIL a test that throws a bare reason on purpose: it threw$/.test(l),
-    ),
-  );
-  fail = before.fail;
-  pass = before.pass;
-}
-console.log(pass + " passed, " + fail + " failed");
-process.exitCode = Math.min(fail, 1);
+// would be read as a passing one. The arm lives in tools/test_common.js, shared with the other
+// runner in tools; it runs here and puts the counts back, so the deliberate failure is not counted
+// in this file's own total.
+(async () => {
+  await failureArms(t, counts);
+  console.log(counts.pass + " passed, " + counts.fail + " failed");
+  process.exitCode = Math.min(counts.fail, 1);
+})();

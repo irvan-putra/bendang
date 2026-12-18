@@ -31,6 +31,8 @@ GATED=(
   tools/mutation_check.js
   tools/build_world_yields.js
   tools/world_elev_source.js
+  tools/world_common.js
+  tools/test_common.js
   tools/playthrough_check.js
 )
 args=()

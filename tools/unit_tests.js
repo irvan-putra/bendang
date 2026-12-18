@@ -290,6 +290,20 @@ t(
     run("G.picks = {}");
   },
 );
+t("the step heap hands the cheapest step back first", () => {
+  // The one heap both route searches order their steps with (site/sim-heap.js): every consumer
+  // reads its answer here, so a heap that pops the wrong step is caught once rather than twice.
+  const order = JSON.parse(
+    run(
+      "(() => { const h = [];" +
+        " for (const e of [[5, 'a'], [1, 'b'], [3, 'c'], [1, 'd'], [9, 'e'], [2, 'f']])" +
+        " heapPush(h, e);" +
+        " const out = []; while (h.length) out.push(heapPop(h));" +
+        " return JSON.stringify(out.map((e) => e[0])); })()",
+    ),
+  );
+  assert.deepStrictEqual(order, [1, 1, 2, 3, 5, 9]);
+});
 t("a target the router cannot reach is sailed to in one direct leg", () => {
   run("startGame(0)");
   const out = JSON.parse(
@@ -2756,8 +2770,22 @@ t("world tile yields: mountain, hills, lowland, moss and closed tiles", () => {
   );
   const codes = out.match(/WYIELD = "([0-9a-z-]+)"/)[1];
   assert.equal(codes.length, rows.length * 3, "three characters per tile");
-  assert.equal(codes.slice(kMount * 3, kMount * 3 + 3), "0a0", "mountain tile");
-  assert.equal(codes.slice(kHills * 3, kHills * 3 + 3), "ak0", "hills tile");
+  // The height rows are the game's own table, read from the rules core and encoded the way the
+  // builder encodes them: a builder carrying its own copy of the table fails here the moment the
+  // game's rows move.
+  const rowCode = (r) =>
+    r.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("");
+  const ty = run("TYIELD");
+  assert.equal(
+    codes.slice(kMount * 3, kMount * 3 + 3),
+    rowCode(ty[0]),
+    "mountain tile",
+  );
+  assert.equal(
+    codes.slice(kHills * 3, kHills * 3 + 3),
+    rowCode(ty[1]),
+    "hills tile",
+  );
   assert.equal(
     codes.slice(kLow * 3, kLow * 3 + 3),
     "aak",
