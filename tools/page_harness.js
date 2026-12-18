@@ -1156,6 +1156,20 @@ async function forcedStates() {
       " Storage.prototype.setItem = si; Storage.prototype.getItem = gi; dn",
     isCount,
   );
+  // A map whose mark labels cannot go below or above the mark: the map places them to the side
+  // instead, which is the third and fourth placement it tries. The fitting test is mocked so the
+  // placement below the mark fails and the one above it fits, which is what a crowded map does,
+  // and the clock is in a modern year so the marks are due.
+  expect(
+    g,
+    "var lf0 = labelFits, n0 = 0;" +
+      " labelFits = () => { n0 += 1; return n0 % 2 === 0; };" +
+      " G.on = true; G.ended = false; G.pending = null; G.era = 'modern'; G.t = 2024;" +
+      " drawGame();" +
+      " labelFits = lf0;" +
+      " [n0 > 0, gameLayer.childElementCount > 0].join(',')",
+    "true,true",
+  );
   // The golden-border promise on screen: a card whose documented option is short of its stock
   // still shows an open button and says what the realm is short of, while the other option keeps
   // its own gate.
