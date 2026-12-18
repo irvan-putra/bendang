@@ -3833,7 +3833,11 @@ function gameBar() {
           n2 = document.createElement("div");
         n1.style.cssText =
           "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
-        n1.textContent = cl.name + " (" + cl.realm + ")";
+        n1.textContent =
+          cl.name +
+          " (" +
+          (KINGDOMS.find((k) => k.id === cl.realmId) || {}).name +
+          ")";
         n2.textContent =
           "hold " + claimHold(cl) + (!weak && short ? ", will stall" : "");
         n2.style.cssText = "opacity:.8;white-space:nowrap";
@@ -4191,7 +4195,7 @@ if (!EMBED)
 // real autosave is not touched.
 function runCheckCase(chk) {
   try {
-    const si = KINGDOMS.findIndex((k) => k.name === "Srivijaya");
+    const si = KINGDOMS.findIndex((k) => k.id === "srivijaya");
     // eslint-disable-next-line no-empty-function -- a test game must not touch the real save
     window.saveGame = function () {};
     if (chk === "oldsave") {

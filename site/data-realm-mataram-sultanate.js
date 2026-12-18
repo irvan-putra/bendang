@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Mataram Sultanate. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "mataram-sultanate",
   name: "Mataram Sultanate",
   nostart: true,
   region: "java",

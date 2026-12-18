@@ -5,17 +5,19 @@
 // down the successor chain as its own documented merges pass (Majapahit, Demak, Pajang,
 // Mataram Sultanate).
 function cardRealms(K) {
-  const names = [K.name];
+  const out = [K.id];
   if (G.succN != null && G.succN >= 0) {
-    let nm = ((K.succ || [])[G.succN] || {}).name;
-    while (nm && !names.includes(nm)) {
-      names.push(nm);
-      const K2 = KINGDOMS.find((k) => k.name === nm),
+    let s = (K.succ || [])[G.succN];
+    // A successor that is not one of the realms has no id and no cards of its own: the chain
+    // stops there.
+    while (s && s.id && !out.includes(s.id)) {
+      out.push(s.id);
+      const K2 = KINGDOMS.find((k) => k.id === s.id),
         nx = K2 && K2.succ && K2.succ[0];
-      nm = nx && nx.y <= G.t ? nx.name : null;
+      s = nx && nx.y <= G.t ? nx : null;
     }
   }
-  return names;
+  return out;
 }
 // Direction D (cards audit, Irvan's pick of 4 Dec 2026): a non-documented option that gave a
 // gain for nothing now has a named cost, about half the gain, in a paired system (design
@@ -126,7 +128,7 @@ function realmCard(K, outsideOnly) {
   const pool = cardRealms(K);
   const c = REALM_CARDS.find(
     (c) =>
-      pool.includes(c.realm) &&
+      pool.includes(c.realmId) &&
       (!outsideOnly || c.outside) &&
       G.t + 1e-9 >= c.y &&
       G.t < c.y + (c.w || 40) &&
@@ -302,7 +304,7 @@ const MODERN_CARDS = [
         label: "Back the move (-8 production)",
         gate: { prod: 8 },
         run: (K) => {
-          const g = K.name === "Kutai" ? 10 : 8,
+          const g = K.id === "kutai" ? 10 : 8,
             h = K.region === "java" ? -1 : 4;
           G.prod -= 8;
           G.gold += g;

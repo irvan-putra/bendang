@@ -141,7 +141,7 @@ function selfTest() {
       G.t = 2000;
       const own = KINGDOMS[ki];
       for (const cl of claimList()) {
-        if (cl.realm === own.name) {
+        if (cl.realmId === own.id) {
           out.ok = false;
           out.static.push({
             src: "claims",
@@ -188,12 +188,12 @@ function selfTest() {
         G.t = t;
         G.era = t >= 1602 ? "colonial" : "early";
         for (const rv of rivalList())
-          if (rv.realm === KINGDOMS[ki].name) {
+          if (rv.realmId === KINGDOMS[ki].id) {
             out.ok = false;
             out.static.push({
               src: "rivals",
               issue: "own-realm rival",
-              text: rv.realm,
+              text: rv.realmId,
             });
           }
         for (const K2 of KINGDOMS) {
@@ -221,13 +221,13 @@ function selfTest() {
   try {
     startGame(
       KINGDOMS.findIndex((k) =>
-        k.name === "Majapahit" || k.nostart ? false : true,
+        k.id === "majapahit" || k.nostart ? false : true,
       ),
     );
     G.era = "early";
     G.t = 1400;
     const rl = rivalList(),
-      caps = new Set(rl.map((r) => r.realm));
+      caps = new Set(rl.map((r) => r.realmId));
     if (!(rl.length > caps.size)) {
       out.ok = false;
       out.static.push({
@@ -269,7 +269,7 @@ function selfTest() {
       "sr1275",
     ]) {
       const c = REALM_CARDS.find((x) => x.id === id),
-        K2 = c && KINGDOMS.find((k) => k.name === c.realm);
+        K2 = c && KINGDOMS.find((k) => k.id === c.realmId);
       if (
         !c ||
         !K2 ||
@@ -358,12 +358,12 @@ function selfTest() {
   // Merge handover: a merged line draws the successors' cards.
   try {
     const want = [
-      ["Srivijaya", 1600, "Mataram Sultanate"],
-      ["Srivijaya", 1530, "Demak"],
-      ["Pasai", 1530, "Aceh"],
+      ["srivijaya", 1600, "mataram-sultanate"],
+      ["srivijaya", 1530, "demak"],
+      ["pasai", 1530, "aceh"],
     ];
     for (const [rn, t, must] of want) {
-      startGame(KINGDOMS.findIndex((k) => k.name === rn));
+      startGame(KINGDOMS.findIndex((k) => k.id === rn));
       G.succN = 0;
       G.t = t;
       if (!cardRealms(KINGDOMS[G.k]).includes(must)) {
@@ -375,7 +375,7 @@ function selfTest() {
         });
       }
     }
-    startGame(KINGDOMS.findIndex((k) => k.name === "Srivijaya"));
+    startGame(KINGDOMS.findIndex((k) => k.id === "srivijaya"));
     G.t = 1600;
     if (cardRealms(KINGDOMS[G.k]).length !== 1) {
       out.ok = false;

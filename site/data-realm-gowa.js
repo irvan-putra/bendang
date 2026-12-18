@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Gowa. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "gowa",
   name: "Gowa",
   joinT: 1950.62,
   joinNote:

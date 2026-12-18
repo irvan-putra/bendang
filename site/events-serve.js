@@ -16,12 +16,12 @@ const MOB_PER_YEAR = 2,
 // reaches it and what kind of entry its record shows. A realm whose record shows a political
 // handover or a transfer has no war card at all; it runs to its joining date instead, until its
 // own shape lands (Irvan, 10 Dec 2026, stage 2 of the per-realm war shape).
-function warEntryFor(name) {
-  return WAR_ENTRY.find((e) => e.realm === name) || null;
+function warEntryFor(id) {
+  return WAR_ENTRY.find((e) => e.realmId === id) || null;
 }
 // Mobilisation counts from the realm's own entry year, not from one shared 1942.
 function warMobBase() {
-  const e = warEntryFor(KINGDOMS[G.k].name);
+  const e = warEntryFor(KINGDOMS[G.k].id);
   return e ? e.y : WAR_START;
 }
 const WAR_TOLL = 25,
@@ -218,7 +218,7 @@ function expeditionState() {
   if (
     !nextTarget() &&
     !nextOffmap() &&
-    !(VOYAGES[KINGDOMS[G.k].name] || []).some((v) => !v.doc && !sailedYet(v)) &&
+    !(VOYAGES[KINGDOMS[G.k].id] || []).some((v) => !v.doc && !sailedYet(v)) &&
     !callPool().length
   )
     return fogActive() && fogHidesTargets()
@@ -233,7 +233,7 @@ function expeditionCard() {
 
   const settleT = nextTarget(),
     offT = settleT == null ? nextOffmap() : null;
-  const voy = VOYAGES[K.name] || [];
+  const voy = VOYAGES[K.id] || [];
   const opts = [];
   const needProd = () => {
     if (G.prod >= 12) {
@@ -412,7 +412,7 @@ function expeditionCard() {
 function warStartCard() {
   // The struggle arrives on the realm's own documented date: an outside event, asked before the
   // realm's own cards, and a deferral only postpones the court's answer (Irvan, 10 Dec 2026).
-  const e = warEntryFor(KINGDOMS[G.k].name);
+  const e = warEntryFor(KINGDOMS[G.k].id);
   if (
     G.era !== "colonial" ||
     G.war ||
@@ -1009,7 +1009,7 @@ function rollEvent() {
     if (rc) return rc;
   }
   if (
-    K.name === "Pajajaran" &&
+    K.id === "pajajaran" &&
     G.era === "early" &&
     G.t >= 1485 &&
     !G.dipDone.includes("paj1485")
@@ -1062,7 +1062,7 @@ function rollEvent() {
     G.exp == null &&
     !G.units.length
   ) {
-    const dv = (VOYAGES[K.name] || []).find(
+    const dv = (VOYAGES[K.id] || []).find(
       (v) =>
         v.doc &&
         (v.from == null || G.t >= v.from) &&

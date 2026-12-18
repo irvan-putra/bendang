@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Pasai. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "pasai",
   name: "Pasai",
   region: "sumatra",
   year: 1267,
@@ -17,6 +18,7 @@ KINGDOMS.push({
     {
       y: 1524,
       name: "Aceh",
+      id: "aceh",
       text:
         "The line of rulers carries on under Aceh, the rising power " +
         "of the northern strait.",

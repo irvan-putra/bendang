@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Aceh. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "aceh",
   name: "Aceh",
   nostart: true,
   region: "sumatra",

@@ -26,7 +26,7 @@ function claimList() {
     for (const nm of K2.cities || []) {
       const st = K2.sites[nm];
       if (st == null || Array.isArray(st)) continue;
-      out.push({ key: k2 + ":" + nm, realm: K2.name, name: nm, hex: st });
+      out.push({ key: k2 + ":" + nm, realmId: K2.id, name: nm, hex: st });
     }
   }
   return out;

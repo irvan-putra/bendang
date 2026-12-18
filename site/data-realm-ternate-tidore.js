@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Ternate & Tidore. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "ternate-tidore",
   name: "Ternate & Tidore",
   joinT: 1950.62,
   joinNote:

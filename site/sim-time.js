@@ -496,7 +496,7 @@ function stepNow() {
   // The clock does not step past the realm's own entry date: the struggle, or a political
   // handover, lands on the day the nine-realm table gives, not on whichever turn falls after it
   // (Irvan, 10 Dec 2026).
-  const we = WAR_ENTRY.find((r) => r.realm === KINGDOMS[G.k].name);
+  const we = WAR_ENTRY.find((r) => r.realmId === KINGDOMS[G.k].id);
   if (we && G.era === "colonial" && !G.war && G.t < we.y && G.t + step > we.y)
     step = Math.max(0.06, we.y - G.t);
   // The clock stops on the realm's own sovereignty date too, so the modern era begins on the day

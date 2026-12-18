@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Raja Ampat. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "raja-ampat",
   name: "Raja Ampat",
   region: "papua",
   joinT: 1963.33,

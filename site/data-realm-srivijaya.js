@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Srivijaya. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "srivijaya",
   name: "Srivijaya",
   region: "sumatra",
   year: 671,
@@ -19,6 +20,7 @@ KINGDOMS.push({
     {
       y: 1377,
       name: "Majapahit",
+      id: "majapahit",
       text:
         "Palembang passes under Majapahit; the line of rulers " +
         "carries on under Majapahit's name.",

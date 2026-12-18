@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Demak. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "demak",
   name: "Demak",
   nostart: true,
   region: "java",
@@ -19,6 +20,7 @@ KINGDOMS.push({
     {
       y: 1568,
       name: "Pajang",
+      id: "pajang",
       text:
         "The line of rulers carries on at Pajang, where Jaka Tingkir " +
         "rules as Sultan Hadiwijaya.",

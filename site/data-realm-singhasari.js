@@ -1,5 +1,6 @@
 // bendang rules core: world data, realm: Singhasari. Pure move, no behavior change.
 KINGDOMS.push({
+  id: "singhasari",
   name: "Singhasari",
   nostart: true,
   region: "java",
@@ -19,6 +20,7 @@ KINGDOMS.push({
     {
       y: 1293,
       name: "Majapahit",
+      id: "majapahit",
       text:
         "1293: Raden Wijaya turns the Mongol landing against " +
         "Jayakatwang and founds Majapahit; the line of rulers " +
