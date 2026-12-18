@@ -593,7 +593,7 @@ async function goldenTests() {
       const r = golden.check(
         1,
         1700,
-        goldenFake({ cards: [CARD], probe: () => "gated" }),
+        goldenFake({ cards: [CARD], probe: "gated" }),
       );
       assert.deepStrictEqual(r.found["c1|0"].how, { zero: 1, full: 1 });
     },
