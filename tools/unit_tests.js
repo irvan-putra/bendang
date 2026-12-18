@@ -496,6 +496,32 @@ const DIP_ALL =
   " G.dipDone = MODERN_CARDS.map(c => c.id)" +
   " .concat(REGIONAL_CARDS.map(c => c.id))" +
   " .concat(Object.values(DIPLO_CARDS).flat().map(c => c.id));";
+t("skips: the turn note keeps the last six turns and no more", () => {
+  run("startGame(0)");
+  const got = run(
+    "(() => { var et = endTurn, re = rollEvent, on = outsideNow;" +
+      " var an = antarcticStep, n = 0;" +
+      " var t0 = G.t, note0 = G.note, ex0 = G.exNote, st0 = G.slotTurn;" +
+      " var ar0 = G.arr, zo0 = G.zoom, fi0 = G.fic;" +
+      " var pc0 = G.policyCard, sc0 = G.shockCard, lc0 = G.lossCard;" +
+      " G.policyCard = null; G.shockCard = null; G.lossCard = null;" +
+      " endTurn = () => { n++; G.exNote = 'note' + n; return null; };" +
+      " rollEvent = () => null; outsideNow = () => null;" +
+      " antarcticStep = () => null;" +
+      " G.arr = null; G.zoom = false; G.fic = false;" +
+      " skipAhead();" +
+      " var out = [n, G.note].join('|');" +
+      " endTurn = et; rollEvent = re; outsideNow = on; antarcticStep = an;" +
+      " G.t = t0; G.note = note0; G.exNote = ex0; G.slotTurn = st0;" +
+      " G.arr = ar0; G.zoom = zo0; G.fic = fi0;" +
+      " G.policyCard = pc0; G.shockCard = sc0; G.lossCard = lc0;" +
+      " return out; })()",
+  );
+  assert.strictEqual(
+    got,
+    "200|note195 note196 note197 note198 note199 note200",
+  );
+});
 t(
   "expedition: a realm with nothing left in reach says so when the fog hides what is left",
   () => {
@@ -516,6 +542,26 @@ t(
         " return out; })()",
     );
     assert.strictEqual(got, "No known place in reach");
+    // The same realm with the fog off: the sites really are all there is, and the answer says
+    // what is missing rather than blaming the fog.
+    const open = run(
+      "(() => { var nt = nextTarget, no = nextOffmap, cp = callPool;" +
+        " nextTarget = () => null; nextOffmap = () => null; callPool = () => [];" +
+        " var K = KINGDOMS[G.k]; var sv = VOYAGES[K.name];" +
+        " VOYAGES[K.name] = (sv || []).filter(v => v.doc);" +
+        " var on0 = G.on, er0 = G.era, ex0 = G.exp, un0 = G.units;" +
+        " var cd0 = G.expCd;" +
+        " G.era = 'colonial'; G.exp = null; G.units = []; G.expCd = 0;" +
+        " G.on = false;" +
+        " var out = expeditionState();" +
+        " nextTarget = nt; nextOffmap = no; callPool = cp; VOYAGES[K.name] = sv;" +
+        " G.on = on0; G.era = er0; G.exp = ex0; G.units = un0; G.expCd = cd0;" +
+        " return out; })()",
+    );
+    assert.strictEqual(
+      open,
+      "no site left to settle, no trade voyage on record and no neighbor to call on",
+    );
   },
 );
 t(
