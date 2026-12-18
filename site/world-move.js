@@ -1,3 +1,4 @@
+/// <reference path="sim-heap.js" />
 // bendang world movement, Part 2 of stage C. Pure geometry, no DOM, no game state. Not loaded
 // by the game yet.
 // A step between two touching tiles costs the distance between their centres, in "game km": the
