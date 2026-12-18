@@ -47,6 +47,7 @@ function esmDefault(m) {
 const ROOT = path.join(__dirname, "..");
 const PICTURES = path.join(__dirname, "screenshots");
 const SHRINK = path.join(__dirname, "shrink_shot.py");
+const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 
 const TYPES = {
   ".html": "text/html",
