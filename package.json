@@ -23,6 +23,8 @@
     "spell": "sh tools/run.sh node tools/spell_check.js",
     "licences": "sh tools/run.sh node tools/licence_check.js",
     "duplication": "jscpd site tools",
+    "audit": "sh tools/run.sh node tools/audit_check.js",
+    "pii": "sh tools/run.sh node tools/pii_check.js",
     "dead_code": "sh tools/run.sh node tools/dead_code_check.js",
     "python": "ruff check . && ruff format --check . && pyright",
     "pytest": "coverage run -m pytest -q tests_py && coverage report",

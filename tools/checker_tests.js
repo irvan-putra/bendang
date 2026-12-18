@@ -2996,6 +2996,399 @@ async function deadCodeTests() {
   });
 }
 
+// ---------------------------------------------------------------- pii_check.js
+
+async function piiTests() {
+  const pii = require("./pii_check.js");
+
+  await t("pii_check knows a card number from a row of digits", async () => {
+    assert.strictEqual(pii.luhn("4111111111111111"), true);
+    assert.strictEqual(pii.luhn("5555555555554444"), true);
+    assert.strictEqual(pii.luhn("4111111111111112"), false);
+    assert.strictEqual(pii.luhn("411111"), false);
+  });
+
+  await t(
+    "pii_check finds an address, a number and a card, and nothing else",
+    async () => {
+      const text = [
+        "write to someone@example.com",
+        "call +62 812-3456-7890",
+        "card 4111 1111 1111 1111",
+        "timestamp 20261027154842",
+        "row 1234567890123456789012",
+        "ours irvan.putra@gmail.com",
+      ].join("\n");
+      const found = pii.findingsIn("a.md", text, {
+        "irvan.putra@gmail.com": "his own",
+      });
+      assert.deepStrictEqual(
+        found.map((f) => [f.line, f.kind, f.value]),
+        [
+          [1, "email address", "someone@example.com"],
+          [2, "mobile number", "+62 812-3456-7890"],
+          [3, "card-shaped number", "4111111111111111"],
+        ],
+      );
+    },
+  );
+
+  await t(
+    "pii_check reads text files and skips pictures and blobs",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "a.md"), "text\n");
+      write(path.join(root, "site", "data-hyde.js"), "text\n");
+      write(path.join(root, "docs", "x.png"), "text\n");
+      write(path.join(root, "node_modules", "y", "a.md"), "text\n");
+      assert.deepStrictEqual(pii.filesUnder(root), ["a.md"]);
+    },
+  );
+
+  await t(
+    "pii_check reports a finding and fails, and passes a clean tree",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "a.md"), "mail me at someone@example.com\n");
+      const allow = path.join(root, "allow.json");
+      write(allow, JSON.stringify({ allowed: {} }));
+      const r = pii.main({ root, allowFile: allow });
+      assert.strictEqual(r.findings.length, 1);
+      assert.strictEqual(pii.report(r), 1);
+      write(path.join(root, "a.md"), "nothing here\n");
+      assert.strictEqual(pii.report(pii.main({ root, allowFile: allow })), 0);
+    },
+  );
+
+  await t("pii_check fails when it read no file", async () => {
+    const root = tmp();
+    const allow = path.join(tmp(), "allow.json");
+    write(allow, JSON.stringify({ allowed: {} }));
+    const r = pii.main({ root, allowFile: allow });
+    assert.strictEqual(r.files, 0);
+    assert.match(r.error, /found no file/);
+    assert.strictEqual(pii.report(r), 1);
+  });
+
+  await t("pii_check's command line answers with an exit code", async () => {
+    const root = tmp();
+    write(path.join(root, "a.md"), "someone@example.com\n");
+    const allow = path.join(root, "allow.json");
+    write(allow, JSON.stringify({ allowed: {} }));
+    const before = process.exitCode;
+    try {
+      assert.strictEqual(pii.cli({ root, allowFile: allow }), 1);
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = before;
+    }
+  });
+}
+
+// ---------------------------------------------------------------- audit_check.js
+
+async function auditTests() {
+  const audit = require("./audit_check.js");
+
+  await t("audit_check reads what requirements-dev.txt declares", async () => {
+    const root = tmp();
+    const req = path.join(root, "requirements-dev.txt");
+    write(
+      req,
+      "# a comment\npytest==9.2.0\nnumpy>=2\n\n  coverage==7.16.2  # pinned\n",
+    );
+    assert.deepStrictEqual(audit.declared(req), [
+      "pytest",
+      "numpy",
+      "coverage",
+    ]);
+  });
+
+  await t(
+    "audit_check finds the venv's site-packages, or nothing",
+    async () => {
+      const root = tmp();
+      assert.strictEqual(audit.sitePackages(root), null);
+      const dir = path.join(
+        root,
+        ".tools",
+        "venv",
+        "lib",
+        "python3.12",
+        "site-packages",
+      );
+      write(path.join(dir, "x.py"), "");
+      assert.strictEqual(audit.sitePackages(root), dir);
+    },
+  );
+
+  await t(
+    "audit_check reads npm's counts and fails on high or critical",
+    async () => {
+      const report = (v) => () => ({
+        status: v.high || v.critical ? 1 : 0,
+        stdout: JSON.stringify({
+          metadata: { vulnerabilities: v, dependencies: { total: 7 } },
+          vulnerabilities: { a: {} },
+        }),
+        stderr: "",
+      });
+      const high = audit.npmSide(report({ high: 2, critical: 0 }));
+      assert.deepStrictEqual(
+        high.findings.map((f) => [f.kind, f.value]),
+        [
+          ["high npm advisory", "2 packages"],
+          ["high npm advisory", "2 packages"],
+        ].slice(1),
+      );
+      assert.strictEqual(high.packages, 7);
+      const one = audit.npmSide(report({ high: 1 }));
+      assert.strictEqual(one.findings[0].value, "1 package");
+      assert.deepStrictEqual(audit.npmSide(report({ low: 3 })).findings, []);
+      const broke = audit.npmSide(() => ({
+        status: 1,
+        stdout: "not json",
+        stderr: "network",
+      }));
+      assert.match(broke.error, /npm audit gave no report: network/);
+    },
+  );
+
+  await t(
+    "audit_check reads pip-audit and keeps only the declared packages",
+    async () => {
+      const root = tmp();
+      write(
+        path.join(
+          root,
+          ".tools",
+          "venv",
+          "lib",
+          "python3.12",
+          "site-packages",
+          "x.py",
+        ),
+        "",
+      );
+      const rows = JSON.stringify({
+        dependencies: [
+          { name: "pip", version: "22.0.2", vulns: [{ id: "PIP-1" }] },
+          { name: "pillow", version: "13.0.0", vulns: [] },
+          { name: "rasterio", version: "1.4.4", vulns: [{ id: "RAS-1" }] },
+          { name: "unknown", version: "1", vulns: [{ id: "X-1" }] },
+        ],
+      });
+      const r = audit.pipSide(
+        () => ({ status: 1, stdout: rows, stderr: "" }),
+        root,
+      );
+      assert.strictEqual(r.packages, 2);
+      assert.deepStrictEqual(
+        r.findings.map((f) => [f.kind, f.value]),
+        [["RAS-1", "rasterio 1.4.4"]],
+      );
+      const empty = audit.pipSide(
+        () => ({
+          status: 0,
+          stdout: JSON.stringify({ dependencies: [] }),
+          stderr: "",
+        }),
+        root,
+      );
+      assert.match(empty.error, /read none of the packages/);
+      const noVenv = audit.pipSide(
+        () => ({ status: 0, stdout: "", stderr: "" }),
+        tmp(),
+      );
+      assert.match(noVenv.error, /no .tools\/venv to audit/);
+      const bad = audit.pipSide(
+        () => ({ status: 0, stdout: "nope", stderr: "boom" }),
+        root,
+      );
+      assert.match(bad.error, /pip-audit gave no report: boom/);
+    },
+  );
+
+  await t(
+    "audit_check runs both auditors and stops on the first that fails",
+    async () => {
+      const root = tmp();
+      write(
+        path.join(
+          root,
+          ".tools",
+          "venv",
+          "lib",
+          "python3.12",
+          "site-packages",
+          "x.py",
+        ),
+        "",
+      );
+      const run = (c) =>
+        c === "npm"
+          ? {
+              status: 0,
+              stdout: JSON.stringify({
+                metadata: { vulnerabilities: {}, dependencies: { total: 7 } },
+                vulnerabilities: {},
+              }),
+              stderr: "",
+            }
+          : {
+              status: 0,
+              stdout: JSON.stringify({
+                dependencies: [{ name: "pytest", version: "9.2.0", vulns: [] }],
+              }),
+              stderr: "",
+            };
+      const r = audit.main({ root, run });
+      assert.strictEqual(r.error, null);
+      assert.strictEqual(r.files, 8);
+      assert.deepStrictEqual(r.findings, []);
+      const failed = audit.main({
+        root,
+        run: () => ({ status: 1, stdout: "", stderr: "down" }),
+      });
+      assert.match(failed.error, /npm audit gave no report/);
+    },
+  );
+
+  await t("audit_check names what it could not read", async () => {
+    const empty = audit.npmSide(() => ({
+      status: 0,
+      stdout: JSON.stringify({}),
+      stderr: "",
+    }));
+    assert.match(empty.error, /npm audit read no package/);
+    const noNpm = audit.npmSide(() => ({
+      error: new Error("spawn npm ENOENT"),
+    }));
+    assert.match(noNpm.error, /spawn npm ENOENT/);
+    const here = audit.sitePackages();
+    assert.ok(here === null || here.endsWith("site-packages"));
+    const bare = audit.npmSide(() => ({ status: 2, stdout: "", stderr: "" }));
+    assert.match(bare.error, /exit 2/);
+    const root = tmp();
+    write(
+      path.join(
+        root,
+        ".tools",
+        "venv",
+        "lib",
+        "python3.12",
+        "site-packages",
+        "x.py",
+      ),
+      "",
+    );
+    const noDeps = audit.pipSide(
+      () => ({ status: 0, stdout: "{}", stderr: "" }),
+      root,
+    );
+    assert.match(noDeps.error, /read none of the packages/);
+    const missing = audit.pipSide(
+      () => ({ error: new Error("spawn pip-audit ENOENT") }),
+      root,
+    );
+    assert.match(missing.error, /spawn pip-audit ENOENT/);
+    const barePip = audit.pipSide(
+      () => ({ status: 3, stdout: "", stderr: "" }),
+      root,
+    );
+    assert.match(barePip.error, /exit 3/);
+    const odd = audit.pipSide(
+      () => ({
+        status: 0,
+        stdout: JSON.stringify({
+          dependencies: [
+            { name: "pytest", version: "9", vulns: [{ description: "no id" }] },
+            { name: "coverage", version: "7" },
+          ],
+        }),
+        stderr: "",
+      }),
+      root,
+    );
+    assert.strictEqual(odd.findings.length, 1);
+    assert.strictEqual(odd.findings[0].kind, "python advisory");
+    const bareLib = tmp();
+    fs.mkdirSync(path.join(bareLib, ".tools", "venv", "lib"), {
+      recursive: true,
+    });
+    assert.strictEqual(audit.sitePackages(bareLib), null);
+    const npmOk = () => ({
+      status: 0,
+      stdout: JSON.stringify({
+        metadata: { vulnerabilities: {}, dependencies: { total: 2 } },
+        vulnerabilities: {},
+      }),
+      stderr: "",
+    });
+    assert.match(
+      audit.main({ root: tmp(), run: npmOk }).error,
+      /no .tools\/venv to audit/,
+    );
+  });
+
+  await t("audit_check reports its findings and its command line", async () => {
+    const root = tmp();
+    write(
+      path.join(
+        root,
+        ".tools",
+        "venv",
+        "lib",
+        "python3.12",
+        "site-packages",
+        "x.py",
+      ),
+      "",
+    );
+    const run = (c) =>
+      c === "npm"
+        ? {
+            status: 0,
+            stdout: JSON.stringify({
+              metadata: { vulnerabilities: {}, dependencies: { total: 7 } },
+              vulnerabilities: {},
+            }),
+            stderr: "",
+          }
+        : {
+            status: 1,
+            stdout: JSON.stringify({
+              dependencies: [
+                { name: "pytest", version: "9.2.0", vulns: [{ id: "PY-1" }] },
+              ],
+            }),
+            stderr: "",
+          };
+    const said = [];
+    const log = console.log;
+    console.log = (...a) => said.push(a.join(" "));
+    const before = process.exitCode;
+    let code, cliCode;
+    try {
+      code = audit.report(audit.main({ root, run }));
+      cliCode = audit.cli({ root, run });
+    } finally {
+      console.log = log;
+      process.exitCode = before;
+    }
+    assert.strictEqual(code, 1);
+    assert.strictEqual(cliCode, 1);
+    assert.ok(
+      said.join("\n").includes("requirements-dev.txt: PY-1 (pytest 9.2.0)"),
+      said.join("\n"),
+    );
+    assert.ok(
+      said.some((l) => l === "1 dependency finding over 8 packages"),
+      said.join("\n"),
+    );
+  });
+}
+
 (async () => {
   // The runner's own failure path, run for real: a test that throws has to be counted and named,
   // or a check in this file that stopped working would look exactly like one that passed.
@@ -3037,6 +3430,8 @@ async function deadCodeTests() {
     await spellCheckTests();
     await licenceCheckTests();
     await deadCodeTests();
+    await piiTests();
+    await auditTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }

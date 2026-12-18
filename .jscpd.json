@@ -1,7 +1,7 @@
 {
-  "note": "Duplication for the game's scripts: a clone of 70 tokens or more is reported, and the run fails when duplicated lines pass 0.97% of the JavaScript. Today is 0.96%, eight clones, and every one of them is on purpose or is a test harness's own shape: the sim-* modules mirror the game's movement and state code so a headless run and a real page take the same path, and four of the eight are two pairs of tool tests and two checkers that share a helper. The three self-clones the first run found, inside game-turn.js, events-conquest.js and world-tiles.js, are rewritten, which is what took this from 1.22% to 0.96%. Data files are out: they are tables, and two identical rows in a table are not duplicated code.",
+  "note": "Duplication for the game's scripts: a clone of 70 tokens or more is reported, and the run fails when duplicated lines pass 0.80% of the JavaScript. Today is 0.79%, seven clones. The three self-clones the first run found, inside game-turn.js, events-conquest.js and world-tiles.js, are rewritten. What is left is deliberate or is a harness's own shape: the sim-* modules mirror the game's movement and state code so a headless run and a real page take the same path, and four are two pairs of tool tests and one checker pair that share tools/check_common.js. Data files are out: they are tables, and two identical rows in a table are not duplicated code.",
   "minTokens": 70,
-  "threshold": 0.97,
+  "threshold": 0.8,
   "reporters": ["console"],
   "format": ["javascript"],
   "absolute": false,

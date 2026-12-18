@@ -167,29 +167,21 @@ function main(o) {
   };
 }
 
-/** Print what the check found, in the shape the other checks print, and set the exit code. */
-function report(r) {
-  return common.finish({
-    name: "spell check",
-    result: r,
-    line: (f) =>
-      `${f.file}:${f.line}: ${f.word} -> ${f.corrections.join(", ") || "no suggestion"}`,
-    summary: (x) =>
-      x.findings.length +
-      " misspelled " +
-      (x.findings.length === 1 ? "word" : "words") +
-      " in " +
-      x.files +
-      " files",
-  });
-}
-
-/** The command line entry: the same check, over this repository. */
-function cli(o) {
-  const code = report(main(Object.assign({ root: ROOT }, o)));
-  if (code) process.exitCode = code;
-  return code;
-}
+/** The report and the command line entry, in the shape every check of this kind prints. */
+const { report, cli } = common.reportAndCli({
+  name: "spell check",
+  root: ROOT,
+  main,
+  line: (f) =>
+    `${f.file}:${f.line}: ${f.word} -> ${f.corrections.join(", ") || "no suggestion"}`,
+  summary: (x) =>
+    x.findings.length +
+    " misspelled " +
+    (x.findings.length === 1 ? "word" : "words") +
+    " in " +
+    x.files +
+    " files",
+});
 
 if (require.main === module) cli({});
 

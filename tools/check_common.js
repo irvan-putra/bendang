@@ -44,4 +44,21 @@ function finish(o) {
   return r.findings.length ? 1 : 0;
 }
 
-module.exports = { walk, finish };
+/**
+ * The pair every checker of this shape ends with: a report that prints and answers with an exit
+ * code, and a command line entry that sets it. Written once here because three checks were
+ * otherwise the same twenty lines.
+ * @param {{name: string, root: string, main: Function, line: Function, summary: Function}} o
+ */
+function reportAndCli(o) {
+  const report = (r) =>
+    finish({ name: o.name, result: r, line: o.line, summary: o.summary });
+  const cli = (opts) => {
+    const code = report(o.main(Object.assign({ root: o.root }, opts)));
+    if (code) process.exitCode = code;
+    return code;
+  };
+  return { report, cli };
+}
+
+module.exports = { walk, finish, reportAndCli };

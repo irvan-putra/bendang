@@ -182,6 +182,12 @@ aube = { path = ".mise/locks/npm-pyright/1.1.414", digest = "sha256:69cd62e5613c
 backend = "npm:pyright"
 specifiers = ["1.1.414"]
 
+[[tools."pipx:pip-audit"]]
+version = "2.10.1"
+backend = "pipx:pip-audit"
+specifiers = ["2.10.1"]
+uv = { path = ".mise/locks/pipx-pip-audit/2.10.1", digest = "sha256:01c370fa04a0109c7c127e7e062f0d4e879ea46b87473e51e22a165d821c3607" }
+
 [[tools.python]]
 version = "3.12.16"
 backend = "core:python"

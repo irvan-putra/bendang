@@ -159,28 +159,20 @@ function main(o) {
   return { files: files.length, findings, error: null };
 }
 
-/** Print what the check found, in the shape the other checks print, and set the exit code. */
-function report(r) {
-  return common.finish({
-    name: "dead code check",
-    result: r,
-    line: (f) => `${f.file}: ${f.kind} ${f.name} is named nowhere else`,
-    summary: (x) =>
-      x.findings.length +
-      " dead " +
-      (x.findings.length === 1 ? "name" : "names") +
-      " in " +
-      x.files +
-      " files",
-  });
-}
-
-/** The command line entry: the same check, over this repository. */
-function cli(o) {
-  const code = report(main(Object.assign({ root: ROOT }, o)));
-  if (code) process.exitCode = code;
-  return code;
-}
+/** The report and the command line entry, in the shape every check of this kind prints. */
+const { report, cli } = common.reportAndCli({
+  name: "dead code check",
+  root: ROOT,
+  main,
+  line: (f) => `${f.file}: ${f.kind} ${f.name} is named nowhere else`,
+  summary: (x) =>
+    x.findings.length +
+    " dead " +
+    (x.findings.length === 1 ? "name" : "names") +
+    " in " +
+    x.files +
+    " files",
+});
 
 if (require.main === module) cli({});
 

@@ -31,6 +31,7 @@ shellcheck = "0.11.0"
 gitleaks = "8.30.1"
 lychee = "0.24.2"
 typos = "1.53.0"
+"pipx:pip-audit" = "2.10.1"
 
 [tasks.setup]
 description = "Prepare a fresh clone: the JavaScript dev tools and the Python test venv"
@@ -90,6 +91,14 @@ run = "sh tools/run.sh npm run --silent dead_code"
 [tasks."check:duplication"]
 description = "jscpd over the game's scripts, 70 tokens or more, against the threshold in .jscpd.json"
 run = "sh tools/run.sh npm run --silent duplication"
+
+[tasks."check:audit"]
+description = "npm audit and pip-audit over what this repository depends on"
+run = "sh tools/run.sh npm run --silent audit"
+
+[tasks."check:pii"]
+description = "personal data in the files the repository carries: addresses, mobile numbers, cards"
+run = "sh tools/run.sh npm run --silent pii"
 
 [tasks."check:python"]
 description = "ruff lint, ruff format and pyright over tools and tests_py"

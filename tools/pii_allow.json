@@ -1,0 +1,10 @@
+{
+  "note": "Every personal detail the repository is allowed to carry, one value at a time with the reason beside it. Nothing here is a folder or a pattern: a check that could be widened by a path would stop seeing the next address in the same file.",
+  "allowed": {
+    "irvan.putra@gmail.com": "Irvan's own commit identity, published on purpose: it is the author address on every commit, the name in LICENSE, and the contact the README gives. His call on 2026-12-03 was to keep it public.",
+    "someone@example.com": "a test fixture in tools/checker_tests.js, written to be caught by the check",
+    "+62 812-3456-7890": "a test fixture in tools/checker_tests.js, written to be caught by the check",
+    "4111111111111111": "a test fixture in tools/checker_tests.js: the card number every payment test uses, which is not issued to anyone",
+    "5555555555554444": "a test fixture in tools/checker_tests.js: the Mastercard test number, which is not issued to anyone"
+  }
+}
