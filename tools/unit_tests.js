@@ -8,8 +8,19 @@ const vm = require("vm"),
 const { load } = require("./core_sim.js");
 const c = load(7),
   run = (s) => vm.runInContext(s, c);
+// A value a test needs inside the game context is handed over as a value, not spliced into the
+// source: the source stays the same whatever the value says, and the value is taken back out
+// afterwards so one test's name is not the next one's.
+const runWith = (src, name, value) => {
+  c[name] = value;
+  try {
+    return run(src);
+  } finally {
+    delete c[name];
+  }
+};
 const idxOf = (n) =>
-  run("KINGDOMS.findIndex(k => k.name === " + JSON.stringify(n) + ")");
+  runWith("KINGDOMS.findIndex(k => k.name === __realm)", "__realm", n);
 const PLAY = run("KINGDOMS.filter(k => !k.nostart).map(k => k.name)");
 let pass = 0,
   fail = 0;
@@ -66,6 +77,22 @@ t("the answers a test needs, both ways", () => {
   assert.strictEqual(
     cardMiss("x", "Gowa", 100, 40, "Gowa", 200, [0]),
     "x in Gowa",
+  );
+});
+
+// A realm name a test asks for is handed to the game as a value: what the name says is never read
+// as code, and the value is gone again when the read is over, even when the read throws.
+t("a realm name reaches the game as a value, never as code", () => {
+  assert.strictEqual(run(`KINGDOMS[${idxOf("Gowa")}].name`), "Gowa");
+  assert.strictEqual(idxOf("no such realm"), -1);
+  assert.strictEqual(run("typeof __realm"), "undefined");
+  assert.strictEqual(runWith("__t + 1", "__t", 41), 42);
+  assert.strictEqual(run("typeof __t"), "undefined");
+  assert.throws(() => runWith("throw new Error('read failed')", "__t", 1));
+  assert.strictEqual(
+    run("typeof __t"),
+    "undefined",
+    "a failed read left its value behind",
   );
 });
 
@@ -3788,9 +3815,7 @@ t("an expedition overseas makes a holding with no hex on the map", () => {
 // takes the nearest free land hex to the place it resolves to, the same one every time.
 t("a founded town takes a free hex of its own, the same one every time", () => {
   const found = (realm, before) => {
-    run(
-      `startGame(KINGDOMS.findIndex((k) => k.name === ${JSON.stringify(realm)}))`,
-    );
+    run(`startGame(${idxOf(realm)})`);
     run(`G.t = ${before}; G.pending = null; endTurn()`);
     return JSON.parse(
       run("JSON.stringify(G.cities.map((c) => [c.name, c.hex]))"),
