@@ -1,4 +1,18 @@
 // bendang rules core: game flow, turn loop: endTurn. Pure move, no behavior change.
+
+// A dated note that has come due this turn: recorded once, and added to the turn's note line.
+// `variant` asks for the realm's own wording of the line (noteVariant), which is read only when
+// the note actually fires. The three lists that carry notes (the era's, a focus window's and the
+// realm's) go through here, so "once, and in this order" is one rule in one place.
+function addNote(n, t0, variant) {
+  if (!(t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])))
+    return false;
+  (G.seen = G.seen || []).push(n[1]);
+  const text = variant ? noteVariant(n[1]) : n[1];
+  G.exNote = (G.exNote ? G.exNote + " " : "") + text;
+  return true;
+}
+
 function endTurn() {
   markTick();
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
@@ -55,11 +69,7 @@ function endTurn() {
     t0 = G.t;
   G.t += sn.step;
   G.zoom = sn.zoom;
-  for (const n of EXT_NOTES)
-    if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) {
-      (G.seen = G.seen || []).push(n[1]);
-      G.exNote = (G.exNote ? G.exNote + " " : "") + n[1];
-    }
+  for (const n of EXT_NOTES) addNote(n, t0);
   for (const L of KINGDOMS[G.k].late || [])
     if (t0 < L.y && G.t >= L.y && !G.cities.some((c) => c.name === L.name)) {
       const st = KINGDOMS[G.k].sites[L.name];
@@ -174,22 +184,9 @@ function endTurn() {
       ],
     };
   }
-  for (const w of FOCUS)
-    for (const n of w.notes)
-      if (t0 < n[0] && G.t >= n[0] && !(G.seen || []).includes(n[1])) {
-        (G.seen = G.seen || []).push(n[1]);
-        G.exNote = (G.exNote ? G.exNote + " " : "") + n[1];
-      }
+  for (const w of FOCUS) for (const n of w.notes) addNote(n, t0);
   for (const n of KINGDOMS[G.k].notes || [])
-    if (
-      t0 < n[0] &&
-      G.t >= n[0] &&
-      !(G.seen || []).includes(n[1]) &&
-      !noteSkip(n[1])
-    ) {
-      (G.seen = G.seen || []).push(n[1]);
-      G.exNote = (G.exNote ? G.exNote + " " : "") + noteVariant(n[1]);
-    }
+    if (!noteSkip(n[1])) addNote(n, t0, true);
   {
     const SC = KINGDOMS[G.k].succ || [];
     const ni = (G.succN == null ? -1 : G.succN) + 1;

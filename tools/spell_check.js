@@ -11,7 +11,8 @@
 // Run: node tools/spell_check.js
 // Exit code 1 when a word is misspelled, when the check found no text at all, or when the
 // spell checker itself is not installed: a check that checks nothing is an error here too.
-const fs = require("fs"),
+const common = require("./check_common.js"),
+  fs = require("fs"),
   os = require("os"),
   path = require("path"),
   espree = require("espree"),
@@ -33,26 +34,14 @@ const DATASETS = new Set(["site/data-hyde.js", "site/data-world-yields.js"]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;
 
-/** Every file the check reads, as paths relative to the root it was given, in a stable order. */
+/** Every file the check reads: pages and Markdown anywhere, scripts under site/. */
 function filesUnder(root) {
-  const out = [];
-  const walk = (dir, rel) => {
-    for (const e of fs
-      .readdirSync(dir, { withFileTypes: true })
-      .sort((a, b) => a.name.localeCompare(b.name, "en"))) {
-      const next = rel ? rel + "/" + e.name : e.name;
-      if (e.isDirectory()) {
-        if (!SKIP.has(e.name)) walk(path.join(dir, e.name), next);
-      } else if (
-        !DATASETS.has(next) &&
-        (PROSE.test(e.name) ||
-          (SCRIPT.test(e.name) && next.startsWith("site/")))
-      )
-        out.push(next);
-    }
-  };
-  walk(root, "");
-  return out;
+  return common.walk(root, {
+    skip: SKIP,
+    accept: (name, rel) =>
+      !DATASETS.has(rel) &&
+      (PROSE.test(name) || (SCRIPT.test(name) && rel.startsWith("site/"))),
+  });
 }
 
 /**
@@ -180,24 +169,19 @@ function main(o) {
 
 /** Print what the check found, in the shape the other checks print, and set the exit code. */
 function report(r) {
-  if (r.error) {
-    console.log("spell check: " + r.error);
-    return 1;
-  }
-  for (const f of r.findings) {
-    console.log(
+  return common.finish({
+    name: "spell check",
+    result: r,
+    line: (f) =>
       `${f.file}:${f.line}: ${f.word} -> ${f.corrections.join(", ") || "no suggestion"}`,
-    );
-  }
-  console.log(
-    r.findings.length +
+    summary: (x) =>
+      x.findings.length +
       " misspelled " +
-      (r.findings.length === 1 ? "word" : "words") +
+      (x.findings.length === 1 ? "word" : "words") +
       " in " +
-      r.files +
+      x.files +
       " files",
-  );
-  return r.findings.length ? 1 : 0;
+  });
 }
 
 /** The command line entry: the same check, over this repository. */

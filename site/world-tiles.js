@@ -255,11 +255,7 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
               rad[i] + rad[j] + 5 + SEAM_MAX
             )
               continue;
-            const mid = ((lat[i] + lat[j]) / 2) * R;
-            let dl = lon[j] - lon[i];
-            dl = ((dl + 540) % 360) - 180;
-            const bx = dl * Math.cos(mid) * WT_KM,
-              by = (lat[j] - lat[i]) * WT_KM,
+            const [bx, by] = kmOffset(i, j),
               d = polyDist(
                 oi,
                 offs(j).map((q) => [q[0] + bx, q[1] + by]),
@@ -281,14 +277,19 @@ function worldTilesBuild(HEXES, WLON, WT, hexR) {
   // Drawn shape: the outline cut at the line half way to each neighbour (weighted by tile size), so
   // drifted tiles never overlap. Cell shapes only; tile counts, centres and neighbour lists are
   // unchanged.
+  // A neighbour's centre in kilometres east and north of this tile's, taken across the seam so a
+  // tile at 179 E and one at 179 W are neighbours rather than a world apart. The seam check and
+  // the drawn shape both need it, and they have to agree, so it is one function.
+  function kmOffset(i, j) {
+    const mid = ((lat[i] + lat[j]) / 2) * R;
+    let dl = lon[j] - lon[i];
+    dl = ((dl + 540) % 360) - 180;
+    return [dl * Math.cos(mid) * WT_KM, (lat[j] - lat[i]) * WT_KM];
+  }
   function shape(i) {
     let P0 = offs(i).map((q) => [q[0], q[1]]);
     for (const j of nbr[i]) {
-      const mid = ((lat[i] + lat[j]) / 2) * R;
-      let dl = lon[j] - lon[i];
-      dl = ((dl + 540) % 360) - 180;
-      const bx = dl * Math.cos(mid) * WT_KM,
-        by = (lat[j] - lat[i]) * WT_KM,
+      const [bx, by] = kmOffset(i, j),
         lim = (bx * bx + by * by + rad[i] * rad[i] - rad[j] * rad[j]) / 2,
         out = [];
       for (let k = 0; k < P0.length; k++) {

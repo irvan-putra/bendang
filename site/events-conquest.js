@@ -111,17 +111,16 @@ function claimPress(cl) {
     " unrest)."
   );
 }
-// Justification events: documented ties retold, raising support for free.
-const CLAIM_JUST_YEARS = [1958, 1979, 2001, 2019];
-for (let ji = 0; ji < CLAIM_JUST_YEARS.length; ji++) {
+// Justification events: documented ties retold, raising support for free. The documented years
+// and the fictional ones are one card shape with different words, so the shape is written once
+// and each list brings its own year and its own text.
+function pushClaimJust(id, y, text) {
   MODERN_CARDS.push({
-    id: "just" + ji,
+    id: id,
     era: "modern",
-    y: CLAIM_JUST_YEARS[ji],
+    y: y,
     w: 60,
-    text: () =>
-      "The old records name the realm's ties across the archipelago, and the " +
-      "school texts retell them. The case for the claims finds a hearing.",
+    text: text,
     opts: [
       {
         label: "Let the telling spread (+" + CLAIM_JUST + " support)",
@@ -140,33 +139,23 @@ for (let ji = 0; ji < CLAIM_JUST_YEARS.length; ji++) {
     ],
   });
 }
+const CLAIM_JUST_YEARS = [1958, 1979, 2001, 2019];
+for (let ji = 0; ji < CLAIM_JUST_YEARS.length; ji++)
+  pushClaimJust(
+    "just" + ji,
+    CLAIM_JUST_YEARS[ji],
+    () =>
+      "The old records name the realm's ties across the archipelago, and the " +
+      "school texts retell them. The case for the claims finds a hearing.",
+  );
 const CLAIM_JUST_FIC = [2041, 2068, 2093];
-for (let ji = 0; ji < CLAIM_JUST_FIC.length; ji++) {
-  MODERN_CARDS.push({
-    id: "justf" + ji,
-    era: "modern",
-    y: CLAIM_JUST_FIC[ji],
-    w: 60,
-    text: () =>
+for (let ji = 0; ji < CLAIM_JUST_FIC.length; ji++)
+  pushClaimJust(
+    "justf" + ji,
+    CLAIM_JUST_FIC[ji],
+    () =>
       ficYear(G.t) +
       " The archives are opened again, and the old ties of the " +
       "archipelago are retold for a new generation." +
       FIC_END,
-    opts: [
-      {
-        label: "Let the telling spread (+" + CLAIM_JUST + " support)",
-        run: () => {
-          G.support = Math.min(100, G.support + CLAIM_JUST);
-          return "The telling spreads (+" + CLAIM_JUST + " support).";
-        },
-      },
-      {
-        label: "Keep the records in the archive (+1 happy)",
-        run: () => {
-          G.happy = Math.min(100, G.happy + 1);
-          return "The records stay in the archive (+1 happy).";
-        },
-      },
-    ],
-  });
-}
+  );

@@ -13,7 +13,8 @@
 //
 // Run: node tools/dead_code_check.js
 // Exit code 1 when a name is dead, or when the check read no file at all.
-const fs = require("fs"),
+const common = require("./check_common.js"),
+  fs = require("fs"),
   path = require("path"),
   espree = require("espree");
 
@@ -28,22 +29,12 @@ const SKIP = new Set([
 const TEXT = /\.(js|html)$/;
 const SCRIPT = /\.js$/;
 
-/** Every file a name could be written in, as paths relative to the root, in a stable order. */
+/** Every file a name could be written in: scripts and pages, tests excluded. */
 function filesUnder(root) {
-  const out = [];
-  const walk = (dir, rel) => {
-    for (const e of fs
-      .readdirSync(dir, { withFileTypes: true })
-      .sort((a, b) => a.name.localeCompare(b.name, "en"))) {
-      const next = rel ? rel + "/" + e.name : e.name;
-      if (e.isDirectory()) {
-        if (!SKIP.has(e.name)) walk(path.join(dir, e.name), next);
-      } else if (TEXT.test(e.name) && !e.name.endsWith(".test.js"))
-        out.push(next);
-    }
-  };
-  walk(root, "");
-  return out;
+  return common.walk(root, {
+    skip: SKIP,
+    accept: (name) => TEXT.test(name) && !name.endsWith(".test.js"),
+  });
 }
 
 /** The names a script declares at its top level, as functions a page or another script could call. */
@@ -170,21 +161,18 @@ function main(o) {
 
 /** Print what the check found, in the shape the other checks print, and set the exit code. */
 function report(r) {
-  if (r.error) {
-    console.log("dead code check: " + r.error);
-    return 1;
-  }
-  for (const f of r.findings)
-    console.log(`${f.file}: ${f.kind} ${f.name} is named nowhere else`);
-  console.log(
-    r.findings.length +
+  return common.finish({
+    name: "dead code check",
+    result: r,
+    line: (f) => `${f.file}: ${f.kind} ${f.name} is named nowhere else`,
+    summary: (x) =>
+      x.findings.length +
       " dead " +
-      (r.findings.length === 1 ? "name" : "names") +
+      (x.findings.length === 1 ? "name" : "names") +
       " in " +
-      r.files +
+      x.files +
       " files",
-  );
-  return r.findings.length ? 1 : 0;
+  });
 }
 
 /** The command line entry: the same check, over this repository. */

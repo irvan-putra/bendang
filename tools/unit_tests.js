@@ -712,6 +712,77 @@ t(
     assert.strictEqual(got, "true|2|54|48|false|true");
   },
 );
+t("notes: a note in each list fires once, and is recorded once", () => {
+  run("startGame(0)");
+  const got = run(
+    "(() => {" +
+      " var cases = [['ext', EXT_NOTES[0]]];" +
+      " var fw = FOCUS.find(w => w.notes && w.notes.length);" +
+      " cases.push(['focus', fw ? fw.notes[0] : null]);" +
+      " var rn = (KINGDOMS[G.k].notes || [])[0];" +
+      " cases.push(['realm', rn || null]);" +
+      " var out = [];" +
+      " for (const pair of cases) {" +
+      "  var kind = pair[0], n = pair[1];" +
+      "  if (!n) { out.push(kind + ':none'); continue; }" +
+      "  var text = kind === 'realm' ? noteVariant(n[1]) : n[1];" +
+      "  G.seen = []; G.exNote = ''; G.t = n[0] - 0.001;" +
+      "  endTurn();" +
+      "  var seen = (G.seen || []).indexOf(n[1]) >= 0;" +
+      "  var at = (G.exNote || '').indexOf(text);" +
+      "  var again = at < 0 ? -1 : (G.exNote || '').indexOf(text, at + 1);" +
+      "  endTurn();" +
+      "  var twice = (G.exNote || '').indexOf(text) >= 0 &&" +
+      "    (G.exNote || '').indexOf(text, (G.exNote || '').indexOf(text) + 1) >= 0;" +
+      "  out.push(kind + ':' + (seen ? 'seen' : 'missed') + ':' +" +
+      "    (at >= 0 ? 'noted' : 'unnoted') + ':' + (again < 0 ? 'once' : 'twice') + ':' +" +
+      "    (twice ? 'twice' : 'once'));" +
+      " }" +
+      " return out.join('|'); })()",
+  );
+  const parts = got.split("|");
+  assert(parts.length >= 2, got);
+  for (const part of parts)
+    assert.strictEqual(
+      part.split(":")[0] + ":" + part.split(":")[1],
+      part.split(":")[0] + ":seen",
+      part,
+    );
+  assert.ok(
+    parts.some((p) => p.startsWith("ext:")),
+    got,
+  );
+  assert.ok(
+    parts.some((p) => p.startsWith("focus:")),
+    got,
+  );
+});
+
+t(
+  "claims: a justification card for every documented year and every fictional one",
+  () => {
+    const got = run(
+      "(() => {" +
+        " var doc = MODERN_CARDS.filter(c => /^just[0-9]/.test(c.id));" +
+        " var fic = MODERN_CARDS.filter(c => /^justf[0-9]/.test(c.id));" +
+        " var labels = (c) => JSON.stringify(c.opts.map(o => o.label));" +
+        " var sameOpts = doc.every(c => labels(c) === labels(fic[0]));" +
+        " var spread = doc.concat(fic).every(c =>" +
+        "   /support/.test(c.opts[0].label) && /happy/.test(c.opts[1].label));" +
+        " return [doc.length, fic.length," +
+        "   doc.map(c => c.y).join(','), fic.map(c => c.y).join(',')," +
+        "   sameOpts, spread," +
+        "   /old records name/.test(doc[0].text())," +
+        "   fic.every(c => c.text().indexOf(FIC_END) >= 0)," +
+        "   /archives are opened/.test(fic[0].text())].join('|'); })()",
+    );
+    assert.strictEqual(
+      got,
+      "4|3|1958,1979,2001,2019|2041,2068,2093|true|true|true|true|true",
+    );
+  },
+);
+
 t("skips: the turn note keeps the last six turns and no more", () => {
   run("startGame(0)");
   const got = run(
