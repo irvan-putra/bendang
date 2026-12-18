@@ -496,6 +496,56 @@ const DIP_ALL =
   " G.dipDone = MODERN_CARDS.map(c => c.id)" +
   " .concat(REGIONAL_CARDS.map(c => c.id))" +
   " .concat(Object.values(DIPLO_CARDS).flat().map(c => c.id));";
+t(
+  "expedition: a realm with nothing left in reach says so when the fog hides what is left",
+  () => {
+    run("startGame(0)");
+    const got = run(
+      "(() => { var nt = nextTarget, no = nextOffmap, cp = callPool;" +
+        " nextTarget = () => null; nextOffmap = () => null; callPool = () => [];" +
+        " var K = KINGDOMS[G.k]; var sv = VOYAGES[K.name];" +
+        " VOYAGES[K.name] = (sv || []).filter(v => v.doc);" +
+        " var on0 = G.on, fe0 = G.fogEnd, fic0 = G.fic, er0 = G.era;" +
+        " var ex0 = G.exp, un0 = G.units, cd0 = G.expCd;" +
+        " G.era = 'colonial'; G.exp = null; G.units = []; G.expCd = 0;" +
+        " G.on = true; G.fogEnd = false; G.fic = false;" +
+        " var out = expeditionState();" +
+        " nextTarget = nt; nextOffmap = no; callPool = cp; VOYAGES[K.name] = sv;" +
+        " G.on = on0; G.fogEnd = fe0; G.fic = fic0; G.era = er0;" +
+        " G.exp = ex0; G.units = un0; G.expCd = cd0;" +
+        " return out; })()",
+    );
+    assert.strictEqual(got, "No known place in reach");
+  },
+);
+t(
+  "expedition: an overseas holding with no documented tie is noted as one",
+  () => {
+    run("startGame(0)");
+    const got = run(
+      "(() => { var er0 = G.era, ex0 = G.exp, un0 = G.units, cd0 = G.expCd;" +
+        " var pr0 = G.prod, ci0 = G.cities.length, dl0 = G.dlog.length;" +
+        " var dr0 = G.drift;" +
+        " G.era = 'colonial'; G.exp = null; G.units = []; G.expCd = 0;" +
+        " G.prod = 40;" +
+        " var nt = nextTarget, no = nextOffmap; nextTarget = () => null;" +
+        " nextOffmap = () => 'Chaiya';" +
+        " var K = KINGDOMS[G.k]; var sv = K.sites.Chaiya;" +
+        " K.sites.Chaiya = 978;" +
+        " var ec = expeditionCard();" +
+        " var labels = ec ? ec.choice.opts.map(o => o[0]) : [];" +
+        " var i = labels.findIndex(l => /overseas/.test(l));" +
+        " var txt = i >= 0 ? ec.choice.opts[i][1]() : '';" +
+        " var last = G.dlog[G.dlog.length - 1];" +
+        " var out = /no documented tie/.test(String(last)) ? 'tie' : txt;" +
+        " K.sites.Chaiya = sv; nextTarget = nt; nextOffmap = no;" +
+        " G.era = er0; G.exp = ex0; G.units = un0; G.expCd = cd0; G.prod = pr0;" +
+        " G.cities.length = ci0; G.dlog.length = dl0; G.drift = dr0;" +
+        " return out; })()",
+    );
+    assert.strictEqual(got, "tie");
+  },
+);
 const VOY_BASE =
   " G.era = 'colonial'; G.turn = 40; G.lastEv = 0; G.exp = null; G.units = [];" +
   " G.endDone = true; G.realmEnded = true;" +
