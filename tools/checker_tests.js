@@ -3913,7 +3913,13 @@ async function visualTests() {
       { pages: 1, findings: [], error: null },
     );
     assert.ok(fs.existsSync(path.join(pictures, "index.html.png")));
-    const r = await visual.main({ root, pictures, dir: tmp(), chrome });
+    const r = await visual.main({
+      root,
+      pictures,
+      dir: tmp(),
+      chrome,
+      shrink: () => null,
+    });
     assert.deepStrictEqual(r.findings, []);
     assert.strictEqual(visual.report(r), 0);
   });

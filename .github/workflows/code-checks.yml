@@ -137,8 +137,15 @@ jobs:
       - name: Install node
         uses: jdx/mise-action@v3
         with:
-          version: "2026.12.6"
-          install_args: "--locked node typos"
+          # Python too: this slice runs the visual check, which quantises every shot through
+          # tools/shrink_shot.py, and that needs the venv's pillow. The venv itself is the one
+          # the checks job builds, restored below.
+          install_args: "--locked node typos python"
+      - name: Restore the Python test venv
+        uses: actions/cache@v4
+        with:
+          path: .tools/venv
+          key: python-venv-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}-${{ hashFiles('mise.lock') }}
       - name: Restore node_modules
         id: node-modules
         uses: actions/cache@v4
