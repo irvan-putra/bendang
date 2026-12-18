@@ -10,10 +10,17 @@ const fs = require("fs"),
   path = require("path");
 const { JSDOM } = require("jsdom");
 const SITE = path.join(__dirname, "..", "site");
+// A page names its scripts with a plain tag, and this one shape is what both the listing and the
+// stripping below read, so the two cannot drift apart. It takes any case and any space before the
+// closing bracket: a tag it did not recognise would be one left in the page for jsdom to look at,
+// or skipped without a word (CodeQL js/bad-tag-filter).
+const scriptTag = () =>
+  /<script\b[^>]*\ssrc="([a-z0-9-]+\.js)"[^>]*>\s*<\/script\s*>/gi;
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-const scripts = [
-  ...html.matchAll(/<script src="([a-z0-9-]+\.js)"><\/script>/g),
-].map((m) => m[1]);
+const scripts = [...html.matchAll(scriptTag())].map((m) => m[1]);
+// The page's own scripts are the harness's to run, not jsdom's to fetch: they come out of the HTML
+// before it is parsed, and runScripts puts them back as vm scripts below.
+const withoutExternalScripts = (text) => text.replace(scriptTag(), "");
 const errors = [];
 const SEED_START = 12345;
 let seed = SEED_START;
@@ -111,7 +118,7 @@ function installBuzz(win) {
 function boot(search, store, extra, pageSeed, pre) {
   // Every page starts the click stream over: a second page only sees the same clicks if it does.
   resetSeed();
-  const dom = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, ""), {
+  const dom = new JSDOM(withoutExternalScripts(html), {
     runScripts: "outside-only",
     pretendToBeVisual: true,
     url: "http://localhost/" + (search || ""),
@@ -1191,10 +1198,7 @@ async function forcedStates() {
       " ['another (-2 money)', () => 'other', { gold: 2 }] ] };" +
       " G.gold = 0; gameBar();" +
       " var bs = [...document.querySelectorAll('button')].map((b) => [b.disabled, b.textContent]);" +
-      " var doc = bs.find((x) => /documented one/.test(x[1])) || [null, ''];".replace(
-        /x\./g,
-        "x.",
-      ) +
+      " var doc = bs.find((x) => /documented one/.test(x[1])) || [null, ''];" +
       " var oth = bs.find((x) => /another/.test(x[1])) || [null, ''];" +
       " G.pending = pp0; G.gold = gg0; gameBar();" +
       " [doc[0], /short of it/.test(doc[1]), oth[0]].join(',')",
@@ -4151,6 +4155,7 @@ module.exports = {
   checkSoundToggle,
   installBuzz,
   mapSvg,
+  withoutExternalScripts,
   runHarness,
   runMissedTag,
   readReport,

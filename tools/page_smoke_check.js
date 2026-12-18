@@ -256,10 +256,13 @@ function stubs(win, page, ink, errors, opts = {}) {
 // One page: its scripts, in order, then what a reader does to it.
 async function manual(page, file, ink, errors, opts) {
   const html = fs.readFileSync(file, "utf8");
+  // The tag takes any case and any space before the closing bracket, so a page written with
+  // <SCRIPT> or </script > has its script run rather than quietly skipped (CodeQL
+  // js/bad-tag-filter).
   const scripts = [
-    ...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g),
+    ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi),
   ].map((m) => {
-    const src = /\ssrc="([^"]+)"/.exec(m[1]);
+    const src = /\ssrc="([^"]+)"/i.exec(m[1]);
     return src
       ? {
           file: path.posix.normalize(
@@ -428,10 +431,13 @@ function permalinkPages(root = SITE) {
     const html = fs.readFileSync(file, "utf8");
     const rel = path.relative(root, file).split(path.sep).join("/");
     const buttons = html.includes('class="permalink"');
-    const inline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
-      .filter((m) => !/\ssrc=/.test(m[1]))
+    // The same shape as the drive above: any case, any space before the closing bracket.
+    const inline = [
+      ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi),
+    ]
+      .filter((m) => !/\ssrc=/i.test(m[1]))
       .some((m) => m[2].includes('closest(".permalink")'));
-    const loads = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)]
+    const loads = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)]
       .map((m) => m[1])
       .some(
         (s) =>
@@ -1419,6 +1425,41 @@ function pagesLine(total, bad, drew, strayCount) {
             JSON.stringify(found) +
             " printed " +
             JSON.stringify(printed),
+        ],
+      ),
+    );
+  }
+  // A page written in upper case: valid HTML, and a page the drive and the sweep used to skip
+  // without a word. Its inline script has to be found and run, and the sweep has to see a page
+  // that keeps its own copy of the handler.
+  {
+    const dir = fs.mkdtempSync(
+      path.join(require("os").tmpdir(), "smoke-case-"),
+    );
+    const file = path.join(dir, "upper.html");
+    fs.writeFileSync(
+      file,
+      "<SCRIPT>throw new Error('the upper case inline script ran');</SCRIPT >",
+    );
+    const errs = [];
+    await manual("upper.html", file, { n: 0 }, errs, {});
+    fs.writeFileSync(
+      path.join(dir, "upper-sweep.html"),
+      '<h2>One <button class="permalink">Copy</button></h2>' +
+        '<SCRIPT>document.addEventListener("click", (e) => {' +
+        ' e.target.closest(".permalink"); });</SCRIPT>',
+    );
+    const found = permalinkPages(dir);
+    fs.rmSync(dir, { recursive: true, force: true });
+    reportFail(
+      "upper case",
+      verdict(
+        errs.some((m) => /the upper case inline script ran/.test(m)) &&
+          found.some((m) => /upper-sweep\.html keeps its own copy/.test(m)),
+        [],
+        [
+          "an upper case script tag was skipped: " +
+            JSON.stringify({ errs, found }),
         ],
       ),
     );

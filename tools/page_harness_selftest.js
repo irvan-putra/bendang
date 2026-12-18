@@ -1208,6 +1208,20 @@ if (!PROVE) {
   );
   H.drop(audioPage);
 
+  // A page's own scripts come out of the HTML before jsdom parses it, and the tag is taken in any
+  // case with any space before the closing bracket: a tag the strip did not recognise would be
+  // one left in the page for jsdom to look at. The inline script stays, because the harness runs
+  // those itself.
+  const stripped = H.withoutExternalScripts(
+    '<SCRIPT SRC="a.js"></SCRIPT><script src="b.js"></script >' +
+      "<script>var keep = 1;</script>",
+  );
+  ok(
+    "an external script tag is stripped in any case and the inline one stays: " +
+      JSON.stringify(stripped),
+    stripped === "<script>var keep = 1;</script>",
+  );
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
