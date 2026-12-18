@@ -412,7 +412,7 @@ const html = `<!doctype html>
         means the game has changed since this page was generated.
       </p>
 ${followHtml}      <h2>What each run did</h2>
-      <div class="ptable">
+      <div class="ptable" tabindex="0">
         <table>
           <thead>
             <tr>
@@ -438,7 +438,7 @@ ${runRows}
         handover rather than a fight gets no struggle card.
       </p>
       <h2>The end state each run reached</h2>
-      <div class="ptable">
+      <div class="ptable" tabindex="0">
         <table>
           <thead>
             <tr>
@@ -459,7 +459,7 @@ ${snapRows}
         </table>
       </div>
       <h2>The numbers the test holds it to</h2>
-      <div class="ptable">
+      <div class="ptable" tabindex="0">
         <table>
           <thead>
             <tr>
