@@ -1,12 +1,17 @@
 {
+  "note": "The phone Irvan plays on: a Galaxy A24, 411 by 891 CSS pixels at a device scale factor of 2.625, which is its 1080 by 2340 screen. The pictures are 1079 by 2339. Every page names the title it must have, so a shot of the wrong page fails instead of comparing.",
   "threshold": 0.001,
+  "viewport": { "width": 411, "height": 891, "scale": 2.625 },
   "pages": [
-    { "name": "index.html", "width": 1100, "height": 900 },
-    { "name": "realms.html", "width": 1100, "height": 900 },
-    { "name": "details/index.html", "width": 1100, "height": 900 },
-    { "name": "notes/index.html", "width": 1100, "height": 900 },
-    { "name": "status/index.html", "width": 1100, "height": 900 },
-    { "name": "walkthrough/index.html", "width": 1100, "height": 900 },
-    { "name": "notes/if-commercial/index.html", "width": 1100, "height": 900 }
+    { "name": "index.html", "expect": "bendang: Indonesia as a strategy game" },
+    { "name": "realms.html", "expect": "Realms over time" },
+    { "name": "details/index.html", "expect": "Details" },
+    { "name": "notes/index.html", "expect": "Notes" },
+    { "name": "status/index.html", "expect": "Status updates" },
+    { "name": "walkthrough/index.html", "expect": "Golden path walkthrough" },
+    {
+      "name": "notes/if-commercial/index.html",
+      "expect": "If Bendang becomes commercial"
+    }
   ]
 }
