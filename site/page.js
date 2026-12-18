@@ -2618,7 +2618,7 @@ function toolRow(bar) {
 function budgetTarget() {
   if (G.era === "modern") return budgetDoc();
   if (!fateFull()) return null;
-  if (G.era === "early") return BUDGET_HIST[KINGDOMS[G.k].name] || null;
+  if (G.era === "early") return BUDGET_HIST[KINGDOMS[G.k].id] || null;
   if (G.era === "colonial") return BUDGET_HIST.colonial;
   return null;
 }
@@ -3517,7 +3517,7 @@ function gameBar() {
       .map((n) => KINGDOMS.findIndex((k) => k.name === n))
       .forEach((i) => {
         const k = KINGDOMS[i];
-        if (!k || k.nostart || !TRAITS[k.name]) return;
+        if (!k || k.nostart || !TRAITS[k.id]) return;
         const row = document.createElement("div"),
           a2 = document.createElement("a");
         row.style.margin = "7px 0";
@@ -3530,11 +3530,11 @@ function gameBar() {
         });
         row.appendChild(a2);
         row.appendChild(
-          document.createTextNode(" \u00b7 " + (INTROS[k.name] || "")),
+          document.createTextNode(" \u00b7 " + (INTROS[k.id] || "")),
         );
         const tr = document.createElement("div");
         tr.style.cssText = "color:#555;font-size:12.5px";
-        tr.textContent = TRAITS[k.name];
+        tr.textContent = TRAITS[k.id];
         row.appendChild(tr);
         tl.appendChild(row);
       });

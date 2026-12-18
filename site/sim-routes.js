@@ -36,40 +36,40 @@ const TERNATE_ROUTES = [
 // One-line realm traits for the picker (the "why" for each line is on Details). Money and food
 // words come from the balance sweep.
 const INTROS = {
-  Bali:
+  bali:
     "Warmadewa dynasty, Medang's contemporary, carrying on as " +
     "Gelgel; its notes take in Lombok's Sasak kingdom.",
-  Gowa:
+  gowa:
     "The Makassar trading power of south Sulawesi; its notes " +
     "take in Bima's sultanate on Sumbawa and Larantuka's " +
     "Portuguese centuries on Flores.",
-  Kutai: "Its Yupa stones are Indonesia's oldest inscriptions (4th century).",
-  Medang:
+  kutai: "Its Yupa stones are Indonesia's oldest inscriptions (4th century).",
+  medang:
     "Java's great early realm, its line of rulers carrying on " +
     "through Kediri, Singhasari, Majapahit and Demak.",
-  Pajajaran: "Holds West Java, its line of rulers carrying on as Banten.",
-  Pasai: "The first Islamic sultanate, its line of rulers carrying on as Aceh.",
-  "Raja Ampat": "The Four Kings stand in for Papua's coastal rajas.",
-  Srivijaya: "The great early sea empire.",
-  "Ternate & Tidore": "Two rival clove sultanates of the Moluccas.",
+  pajajaran: "Holds West Java, its line of rulers carrying on as Banten.",
+  pasai: "The first Islamic sultanate, its line of rulers carrying on as Aceh.",
+  "raja-ampat": "The Four Kings stand in for Papua's coastal rajas.",
+  srivijaya: "The great early sea empire.",
+  "ternate-tidore": "Two rival clove sultanates of the Moluccas.",
 };
 const TRAITS = {
-  Bali: "Island farm kingdom: no documented voyages, good food, little spare money.",
-  Gowa: "Sea trader with good food: two documented voyages.",
-  Kutai:
+  bali: "Island farm kingdom: no documented voyages, good food, little spare money.",
+  gowa: "Sea trader with good food: two documented voyages.",
+  kutai:
     "River kingdom: no documented voyages, thin records, quiet money and food.",
-  Medang:
+  medang:
     "Rice and temples: two documented Ming-era voyages in its later " +
     "centuries, almost no spare money.",
-  Pajajaran:
+  pajajaran:
     "Highland kingdom: no documented voyages, steady money, but " +
     "its towns can outgrow the food.",
-  Pasai: "Port town: one documented trading voyage, little food, a small army.",
-  "Raja Ampat":
+  pasai: "Port town: one documented trading voyage, little food, a small army.",
+  "raja-ampat":
     "Island chiefs under a larger lord: no documented voyages, very thin records.",
-  Srivijaya:
+  srivijaya:
     "Strait trader: three documented voyages bring the money, the home fields are thin.",
-  "Ternate & Tidore":
+  "ternate-tidore":
     "Spice islands: one clove voyage, and two starting towns to pay for.",
 };
 const VOYAGES = {

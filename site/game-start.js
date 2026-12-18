@@ -4,15 +4,15 @@ let UPKEEP_EARLY = 0.15;
 // Start terrain (design setting, Details): the starting towns take the class of their
 // documented setting instead of the modern land-cover map.
 const START_CLASS = {
-  Pasai: "k",
-  Kutai: "i",
-  Srivijaya: "k",
-  Pajajaran: "b",
-  Medang: "f",
-  Bali: "f",
-  Gowa: "k",
-  "Ternate & Tidore": "c",
-  "Raja Ampat": "k",
+  pasai: "k",
+  kutai: "i",
+  srivijaya: "k",
+  pajajaran: "b",
+  medang: "f",
+  bali: "f",
+  gowa: "k",
+  "ternate-tidore": "c",
+  "raja-ampat": "k",
 };
 function cityCls(c) {
   return (c.cls ? c.cls : TERRAIN[c.hex]).charCodeAt(0) - 97;
@@ -58,7 +58,7 @@ function startGame(i) {
       hex: hx,
       name: nm,
       pop: startPop(hx),
-      cls: START_CLASS[KI.name],
+      cls: START_CLASS[KI.id],
     });
   }
   G.units = [];
