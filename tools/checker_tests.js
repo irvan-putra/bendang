@@ -4058,6 +4058,11 @@ async function visualTests() {
       visual.shrink("/tmp/x.png", () => ({ status: 1, stderr: "no pillow\n" })),
       /not shrunk: no pillow/,
     );
+    // A failure that said nothing still names itself rather than printing "undefined".
+    assert.match(
+      visual.shrink("/tmp/x.png", () => ({ status: 1 })),
+      /not shrunk: $/,
+    );
   });
 
   await t("visual_check names a shot it could not shrink", async () => {
