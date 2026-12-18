@@ -55,6 +55,30 @@ function lineOf(source, find) {
 }
 
 /**
+ * One group of checker tests, in its own process. The coverage directory is taken out of the
+ * child's environment on purpose: the source it is about to read is the mutated one, and letting
+ * those runs write coverage would put the faults into the merged report, where a branch the fault
+ * made unreachable reads as an untested branch of the real file.
+ * @param {string} root
+ * @param {string} group
+ */
+function runGroup(root, group) {
+  // Emptied rather than removed: node hands its own coverage setting to every child it starts,
+  // so a deleted variable comes back, and an empty one is what turns collection off.
+  const env = Object.assign({}, process.env, { NODE_V8_COVERAGE: "" });
+  return spawnSync(
+    process.execPath,
+    [path.join(__dirname, "checker_tests.js"), "--only", group],
+    {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "ignore", "ignore"],
+      env,
+    },
+  ).status;
+}
+
+/**
  * Plant one fault, run the tests that should catch it, and put the source back. Answers with
  * whether it was caught and why not.
  * @param {{file: string, find: string, replace: string, group: string, why: string}} m
@@ -103,18 +127,7 @@ function main(o) {
     };
   const read = o.read || ((f) => fs.readFileSync(f, "utf8"));
   const write = o.write || ((f, t) => fs.writeFileSync(f, t, "utf8"));
-  const runCheck =
-    o.runCheck ||
-    ((group) =>
-      spawnSync(
-        process.execPath,
-        [path.join(__dirname, "checker_tests.js"), "--only", group],
-        {
-          cwd: root,
-          encoding: "utf8",
-          stdio: ["ignore", "ignore", "ignore"],
-        },
-      ).status);
+  const runCheck = o.runCheck || ((group) => runGroup(root, group));
   const findings = [];
   for (const m of list) {
     const r = plant(m, { root, runCheck, read, write });
@@ -181,6 +194,7 @@ if (require.main === module) {
 
 module.exports = {
   main,
+  runGroup,
   cli,
   report,
   listMode,
