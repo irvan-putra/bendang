@@ -3,14 +3,15 @@ const vm = require("vm");
 const MAXD = +process.argv[2] || 20,
   EXD = +process.argv[3] || 9,
   BEAM = +process.argv[4] || 200,
-  TL = +process.argv[5] || 85000;
+  TL = +process.argv[5] || 85000,
+  TRIES = +process.argv[6] || 400;
 const c = load(11),
   run = (s) => vm.runInContext(s, c);
 const t0 = Date.now();
 const REALM = run("KINGDOMS.findIndex(k=>k.name==='Srivijaya')");
-function toCard() {
+function toCard(tries = 400) {
   let g = 0;
-  while (g++ < 400) {
+  while (g++ < tries) {
     const G = run("G");
     if (G.t >= 2023) return null;
     if (G.pending)
@@ -81,7 +82,7 @@ function expand(nd, wantEdges) {
     toCard();
     run("choose(" + i + ")");
     const snap = SNAP();
-    const o2 = toCard();
+    const o2 = toCard(TRIES);
     if (o2 === null) {
       out.push({ i, end: true, info: INFO(), snap });
       continue;
@@ -111,24 +112,26 @@ for (let d = 1; d <= EXD; d++) {
     const ch = expand(nd);
     for (const x of ch) {
       raw++;
-      if (x.end) continue;
-      seenR.add(x.kr);
-      let m = seen.get(x.k);
-      if (!m) {
-        m = {
-          id: nid++,
-          d,
-          info: x.info,
-          snap: x.snap,
-          opts: x.opts,
-          k: x.k,
-          pend: x.pend,
-        };
-        seen.set(x.k, m);
-        next.push(m);
-        nodes.push(m);
+      // An option that ends the game has no card to walk on from: it is counted and dropped.
+      if (!x.end) {
+        seenR.add(x.kr);
+        let m = seen.get(x.k);
+        if (!m) {
+          m = {
+            id: nid++,
+            d,
+            info: x.info,
+            snap: x.snap,
+            opts: x.opts,
+            k: x.k,
+            pend: x.pend,
+          };
+          seen.set(x.k, m);
+          next.push(m);
+          nodes.push(m);
+        }
+        edges.push([nd.id, m.id, x.i]);
       }
-      edges.push([nd.id, m.id, x.i]);
     }
   }
   level = next;
