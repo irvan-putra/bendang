@@ -79,6 +79,10 @@ run = "sh tools/run.sh npm run --silent markdown"
 description = "typos over the docs, the pages and the prose in the game's scripts"
 run = "sh tools/run.sh npm run --silent spell"
 
+[tasks."check:licences"]
+description = "every dependency's licence, JavaScript and Python, against tools/licences.json"
+run = "sh tools/run.sh npm run --silent licences"
+
 [tasks."check:python"]
 description = "ruff lint, ruff format and pyright over tools and tests_py"
 run = "sh tools/run.sh npm run --silent python"

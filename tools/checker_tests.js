@@ -2520,6 +2520,314 @@ async function spellCheckTests() {
   });
 }
 
+// ---------------------------------------------------------------- licence_check.js
+
+async function licenceCheckTests() {
+  const lic = require("./licence_check.js");
+  const policy = {
+    allowed: {
+      MIT: "permissive",
+      "Apache-2.0": "permissive",
+      "BSD-3-Clause": "permissive",
+    },
+    exceptions: {
+      "python:setuptools": {
+        states: "UNKNOWN",
+        licence: "MIT",
+        why: "it is MIT",
+      },
+      "python:numpy": {
+        states: "BSD",
+        licence: "BSD-3-Clause",
+        why: "it is 3-clause",
+      },
+      "js:odd": { states: "MIT", licence: "MIT", why: "now allowed anyway" },
+    },
+  };
+
+  await t("licence_check normalises the spellings metadata uses", async () => {
+    assert.strictEqual(lic.normalize("MIT License"), "MIT");
+    assert.strictEqual(lic.normalize("Apache 2.0"), "Apache-2.0");
+    assert.strictEqual(lic.normalize("  BSD   License  "), "BSD");
+    assert.strictEqual(lic.normalize(undefined), "");
+  });
+
+  await t(
+    "licence_check reads an expression as groups that each have to hold",
+    async () => {
+      assert.deepStrictEqual(
+        lic.groups("MIT OR (Apache-2.0 AND BSD-3-Clause)"),
+        [["MIT"], ["Apache-2.0", "BSD-3-Clause"]],
+      );
+      assert.deepStrictEqual(lic.groups(""), []);
+      assert.strictEqual(lic.covered("MIT OR GPL-3.0", ["MIT"]), true);
+      assert.strictEqual(lic.covered("MIT AND GPL-3.0", ["MIT"]), false);
+      assert.strictEqual(lic.covered("", ["MIT"]), false);
+    },
+  );
+
+  await t("licence_check reads the licence a package states", async () => {
+    assert.strictEqual(
+      lic.stated({ expression: "MIT", licence: "BSD" }),
+      "MIT",
+    );
+    assert.strictEqual(lic.stated({ licence: "ISC" }), "ISC");
+    assert.strictEqual(lic.stated({ licence: "x".repeat(200) }), "");
+    assert.strictEqual(lic.stated({ classifiers: ["BSD"] }), "BSD");
+    assert.strictEqual(lic.stated({}), "");
+  });
+
+  await t("licence_check reads the JavaScript tree", async () => {
+    const root = tmp();
+    write(
+      path.join(root, "node_modules", "a", "package.json"),
+      '{"name":"a","version":"1.0.0","license":"MIT"}',
+    );
+    write(
+      path.join(root, "node_modules", "@s", "b", "package.json"),
+      '{"name":"@s/b","version":"2.0.0","licenses":[{"type":"MIT"},{"type":"Apache-2.0"}]}',
+    );
+    write(path.join(root, "node_modules", ".bin", "x"), "");
+    write(path.join(root, "node_modules", "broken", "package.json"), "{");
+    write(path.join(root, "node_modules", "bare", "package.json"), "{}");
+    assert.deepStrictEqual(
+      lic.jsPackages(root).map((p) => [p.name, p.licence, p.where]),
+      [
+        ["@s/b", "MIT OR Apache-2.0", "js"],
+        ["a", "MIT", "js"],
+        ["bare", "", "js"],
+      ],
+    );
+    assert.deepStrictEqual(lic.jsPackages(tmp()), []);
+  });
+
+  await t(
+    "licence_check reads the Python packages through the venv",
+    async () => {
+      const rows = JSON.stringify([
+        {
+          name: "setuptools",
+          version: "80.0.0",
+          expression: "",
+          licence: "UNKNOWN",
+          classifiers: [],
+        },
+        {
+          name: "numpy",
+          version: "2.0.0",
+          expression: "",
+          licence: "x".repeat(200),
+          classifiers: ["BSD"],
+        },
+      ]);
+      const r = lic.pythonPackages(() => ({
+        status: 0,
+        stdout: rows,
+        stderr: "",
+      }));
+      assert.deepStrictEqual(r.packages, [
+        { name: "numpy", version: "2.0.0", licence: "BSD", where: "python" },
+        {
+          name: "setuptools",
+          version: "80.0.0",
+          licence: "UNKNOWN",
+          where: "python",
+        },
+      ]);
+      const broke = lic.pythonPackages(() => ({
+        status: 2,
+        stdout: "",
+        stderr: "no venv",
+      }));
+      assert.match(broke.error, /could not be read: exit 2: no venv/);
+      const missing = lic.pythonPackages(() => ({
+        error: new Error("spawn python3 ENOENT"),
+      }));
+      assert.match(missing.error, /spawn python3 ENOENT/);
+      const garbage = lic.pythonPackages(() => ({
+        status: 0,
+        stdout: "not json",
+        stderr: "",
+      }));
+      assert.match(garbage.error, /could not be read: /);
+    },
+  );
+
+  await t("licence_check judges a licence against the policy", async () => {
+    const p = (name, licence) => ({
+      name,
+      version: "1",
+      licence,
+      where: "python",
+    });
+    assert.strictEqual(lic.judge(p("a", "MIT"), policy), null);
+    assert.strictEqual(lic.judge(p("setuptools", "UNKNOWN"), policy), null);
+    assert.strictEqual(lic.judge(p("numpy", "BSD"), policy), null);
+    const notAllowed = lic.judge(p("a", "GPL-3.0"), policy);
+    assert.strictEqual(notAllowed.kind, "not allowed");
+    assert.strictEqual(notAllowed.detail, "not on the allowed list");
+    const noLicence = lic.judge(p("a", ""), policy);
+    assert.strictEqual(noLicence.kind, "no licence");
+    const changed = lic.judge(p("setuptools", "BSD"), policy);
+    assert.strictEqual(changed.kind, "exception mismatch");
+    assert.match(changed.detail, /records UNKNOWN \(MIT\)/);
+    const stale = lic.judge(
+      { name: "odd", version: "1", licence: "MIT", where: "js" },
+      policy,
+    );
+    assert.strictEqual(stale.kind, "stale exception");
+    assert.match(stale.detail, /remove the exception \(now allowed anyway\)/);
+    const bare = lic.judge(p("a", "MIT"), {});
+    assert.strictEqual(bare.kind, "not allowed");
+    const nameless = lic.judge(
+      { name: "x", version: "1", licence: "", where: "python" },
+      {
+        allowed: {},
+        exceptions: { "python:x": { why: "no states recorded" } },
+      },
+    );
+    assert.strictEqual(nameless.kind, "no licence");
+    assert.match(nameless.detail, /records nothing/);
+    const lost = lic.judge(p("setuptools", ""), policy);
+    assert.strictEqual(lost.kind, "no licence");
+    assert.match(lost.detail, /records UNKNOWN, the package now says nothing/);
+  });
+
+  await t("licence_check fails when there is no package to judge", async () => {
+    const r = lic.main({
+      root: tmp(),
+      policy,
+      run: () => ({ status: 0, stdout: "[]", stderr: "" }),
+    });
+    assert.strictEqual(r.count, 0);
+    assert.match(r.error, /found no package/);
+    assert.strictEqual(lic.report(r), 1);
+  });
+
+  await t(
+    "licence_check stops when the Python side cannot be read",
+    async () => {
+      const r = lic.main({
+        root: tmp(),
+        policy,
+        run: () => ({ status: 1, stdout: "", stderr: "no python" }),
+      });
+      assert.match(r.error, /could not be read/);
+      assert.strictEqual(lic.report(r), 1);
+    },
+  );
+
+  await t(
+    "licence_check counts what it read and reports a finding",
+    async () => {
+      const root = tmp();
+      write(
+        path.join(root, "node_modules", "a", "package.json"),
+        '{"name":"a","version":"1","license":"GPL-3.0"}',
+      );
+      const said = [];
+      const log = console.log;
+      console.log = (...a) => said.push(a.join(" "));
+      let code, clean;
+      try {
+        const r = lic.main({
+          root,
+          policy,
+          run: () => ({ status: 0, stdout: "[]", stderr: "" }),
+        });
+        assert.strictEqual(r.count, 1);
+        assert.strictEqual(r.findings.length, 1);
+        code = lic.report(r);
+        write(
+          path.join(root, "node_modules", "a", "package.json"),
+          '{"name":"a","version":"1","license":"MIT"}',
+        );
+        clean = lic.report(
+          lic.main({
+            root,
+            policy,
+            run: () => ({ status: 0, stdout: "[]", stderr: "" }),
+          }),
+        );
+      } finally {
+        console.log = log;
+      }
+      assert.strictEqual(code, 1);
+      assert.strictEqual(clean, 0);
+      assert.ok(
+        said.some(
+          (l) => l === "js:a GPL-3.0: not allowed, not on the allowed list",
+        ),
+        said.join("\n"),
+      );
+      assert.ok(
+        said.some((l) => l === "1 licence finding in 1 packages"),
+        said.join("\n"),
+      );
+      assert.ok(
+        said.some((l) => l === "0 licence findings in 1 packages"),
+        said.join("\n"),
+      );
+      const none = [];
+      const log2 = console.log;
+      console.log = (...a) => none.push(a.join(" "));
+      try {
+        lic.report({
+          count: 1,
+          error: null,
+          findings: [
+            {
+              package: "js:a",
+              licence: "",
+              kind: "no licence",
+              detail: "states no licence",
+            },
+          ],
+        });
+      } finally {
+        console.log = log2;
+      }
+      assert.ok(
+        none.some((l) => l === "js:a (none): no licence, states no licence"),
+        none.join("\n"),
+      );
+    },
+  );
+
+  await t(
+    "licence_check's command line answers with an exit code",
+    async () => {
+      const root = tmp();
+      write(
+        path.join(root, "node_modules", "a", "package.json"),
+        '{"name":"a","version":"1","license":"MIT"}',
+      );
+      const before = process.exitCode;
+      try {
+        const ok = lic.cli({
+          root,
+          policy,
+          run: () => ({ status: 0, stdout: "[]", stderr: "" }),
+        });
+        assert.strictEqual(ok, 0);
+        write(
+          path.join(root, "node_modules", "a", "package.json"),
+          '{"name":"a","version":"1","license":"GPL-3.0"}',
+        );
+        const bad = lic.cli({
+          root,
+          policy,
+          run: () => ({ status: 0, stdout: "[]", stderr: "" }),
+        });
+        assert.strictEqual(bad, 1);
+        assert.strictEqual(process.exitCode, 1);
+      } finally {
+        process.exitCode = before;
+      }
+    },
+  );
+}
+
 (async () => {
   // The runner's own failure path, run for real: a test that throws has to be counted and named,
   // or a check in this file that stopped working would look exactly like one that passed.
@@ -2559,6 +2867,7 @@ async function spellCheckTests() {
     await sweepTests();
     await checkTypesTests();
     await spellCheckTests();
+    await licenceCheckTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
