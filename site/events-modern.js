@@ -159,26 +159,26 @@ function voyagePay(v) {
 // Details). The first option is the documented course.
 // Each fires once, in its window, on its realms (or on all when realms is left out).
 const CAP_LINE = {
-  Srivijaya:
+  srivijaya:
     "Srivijaya's heartland lay on the Musi river in South " +
     "Sumatra, far from the new capital.",
-  Medang:
+  medang:
     "Medang lay in central Java, on the island the move is meant to relieve.",
-  Pajajaran:
+  pajajaran:
     "Pajajaran lay in West Java, close to Jakarta, the city the capital leaves.",
-  Bali: "Bali lay east of Java.",
-  Gowa:
+  bali: "Bali lay east of Java.",
+  gowa:
     "Gowa lay in South Sulawesi, across the Makassar Strait, " +
     "which borders the capital zone to the east.",
-  "Ternate & Tidore":
+  "ternate-tidore":
     "Ternate and Tidore lay in northern Maluku, in the eastern " +
     "region the government says the move is meant to develop.",
-  Pasai: "Pasai lay on the north coast of Sumatra, in today's Aceh.",
-  "Raja Ampat":
+  pasai: "Pasai lay on the north coast of Sumatra, in today's Aceh.",
+  "raja-ampat":
     "The Raja Ampat islands lie off Papua's west tip, in the " +
     "same eastern region the government says the move is meant " +
     "to develop.",
-  Kutai:
+  kutai:
     "The old realm of Kutai lay in the same province, and partly " +
     "in the same regency: the capital zone lies in Kutai " +
     "Kartanegara and North Penajam Paser, while the Yupa stones " +
@@ -298,7 +298,7 @@ const MODERN_CARDS = [
       "new national capital, Nusantara, in East Kalimantan. The " +
       "government's stated reasons are Jakarta's flood and " +
       "land-subsidence risk and spreading development beyond Java. " +
-      (CAP_LINE[K.name] || ""),
+      (CAP_LINE[K.id] || ""),
     opts: [
       {
         label: "Back the move (-8 production)",

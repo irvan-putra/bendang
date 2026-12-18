@@ -418,7 +418,7 @@ t(
   },
 );
 t(
-  "realm ids: every card, war entry, voyage and rival height binds a realm id",
+  "realm ids: every card, war entry, voyage, height and display map binds a realm id",
   () => {
     const bad = run(
       "(() => { const ids = new Set(KINGDOMS.map((k) => k.id));" +
@@ -430,6 +430,10 @@ t(
         " for (const w of WAR_ENTRY) if (!ids.has(w.realmId)) bad.push('war ' + w.realmId);" +
         " for (const k of Object.keys(VOYAGES)) if (!ids.has(k)) bad.push('voyage ' + k);" +
         " for (const k of Object.keys(RIVAL_HEIGHT)) if (!ids.has(k)) bad.push('height ' + k);" +
+        " for (const m of [TRAITS, INTROS, CAP_LINE, START_CLASS])" +
+        "  for (const k of Object.keys(m)) if (!ids.has(k)) bad.push('map ' + k);" +
+        " for (const k of Object.keys(BUDGET_HIST))" +
+        "  if (k !== 'colonial' && !ids.has(k)) bad.push('budget ' + k);" +
         " for (const k of KINGDOMS) if (k.succ) for (const s of k.succ)" +
         "  if (s.id !== undefined && !ids.has(s.id)) bad.push('succ ' + s.id);" +
         " return bad.join('|'); })()",

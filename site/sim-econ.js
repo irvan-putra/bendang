@@ -319,28 +319,28 @@ function budgetNow() {
   return G.budget;
 }
 const BUDGET_HIST = {
-  Srivijaya: { pros: 30, mil: 30, sci: 20, keep: 20 },
-  Medang: { pros: 45, mil: 15, sci: 15, keep: 25 },
-  Majapahit: { pros: 30, mil: 35, sci: 10, keep: 25 },
-  Bali: { pros: 50, mil: 10, sci: 15, keep: 25 },
-  Gowa: { pros: 30, mil: 35, sci: 10, keep: 25 },
-  "Ternate & Tidore": { pros: 30, mil: 25, sci: 5, keep: 40 },
-  Kutai: { pros: 35, mil: 15, sci: 20, keep: 30 },
-  "Raja Ampat": { pros: 40, mil: 15, sci: 5, keep: 40 },
-  Pasai: { pros: 35, mil: 20, sci: 25, keep: 20 },
+  srivijaya: { pros: 30, mil: 30, sci: 20, keep: 20 },
+  medang: { pros: 45, mil: 15, sci: 15, keep: 25 },
+  majapahit: { pros: 30, mil: 35, sci: 10, keep: 25 },
+  bali: { pros: 50, mil: 10, sci: 15, keep: 25 },
+  gowa: { pros: 30, mil: 35, sci: 10, keep: 25 },
+  "ternate-tidore": { pros: 30, mil: 25, sci: 5, keep: 40 },
+  kutai: { pros: 35, mil: 15, sci: 20, keep: 30 },
+  "raja-ampat": { pros: 40, mil: 15, sci: 5, keep: 40 },
+  pasai: { pros: 35, mil: 20, sci: 25, keep: 20 },
   // Inferred from each realm's documented character, not sourced (Details says so):
-  Pajajaran: { pros: 40, mil: 25, sci: 10, keep: 25 },
-  Aceh: { pros: 30, mil: 35, sci: 15, keep: 20 },
-  Singhasari: { pros: 25, mil: 35, sci: 15, keep: 25 },
-  Demak: { pros: 30, mil: 30, sci: 15, keep: 25 },
-  Pajang: { pros: 45, mil: 15, sci: 15, keep: 25 },
-  "Mataram Sultanate": { pros: 30, mil: 35, sci: 20, keep: 15 },
+  pajajaran: { pros: 40, mil: 25, sci: 10, keep: 25 },
+  aceh: { pros: 30, mil: 35, sci: 15, keep: 20 },
+  singhasari: { pros: 25, mil: 35, sci: 15, keep: 25 },
+  demak: { pros: 30, mil: 30, sci: 15, keep: 25 },
+  pajang: { pros: 45, mil: 15, sci: 15, keep: 25 },
+  "mataram-sultanate": { pros: 30, mil: 35, sci: 20, keep: 15 },
   colonial: { pros: 40, mil: 10, sci: 20, keep: 30 },
 };
 // The documented split for a realm (gold strip on the budget bar; sources on Details). Only
 // realms with a documented emphasis have one.
 function budgetDoc() {
-  return BUDGET_HIST[KINGDOMS[G.k].name] || null;
+  return BUDGET_HIST[KINGDOMS[G.k].id] || null;
 }
 // Modern-era punishment for leaving it (design setting, labeled on Details): -2 happiness per
 // turn for every 20 points the split sits away from the documented one, at most -10. Points
