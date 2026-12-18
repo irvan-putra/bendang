@@ -3902,7 +3902,14 @@ async function visualTests() {
     const chrome = fakeBrowser({});
     // --update writes the picture the check then compares against.
     assert.deepStrictEqual(
-      await visual.main({ root, pictures, dir: tmp(), chrome, update: true }),
+      await visual.main({
+        root,
+        pictures,
+        dir: tmp(),
+        chrome,
+        shrink: () => null,
+        update: true,
+      }),
       { pages: 1, findings: [], error: null },
     );
     assert.ok(fs.existsSync(path.join(pictures, "index.html.png")));
@@ -4009,7 +4016,11 @@ async function visualTests() {
   await t(
     "visual_check reads this repository when it is given no root",
     async () => {
-      const r = await visual.main({ pictures: tmp(), chrome: fakeBrowser({}) });
+      const r = await visual.main({
+        pictures: tmp(),
+        chrome: fakeBrowser({}),
+        shrink: () => null,
+      });
       assert.ok(r.pages > 1);
     },
   );
@@ -4057,11 +4068,24 @@ async function visualTests() {
     const before = process.exitCode;
     try {
       assert.strictEqual(
-        await visual.cli({ root, pictures, dir: tmp(), chrome, update: true }),
+        await visual.cli({
+          root,
+          pictures,
+          dir: tmp(),
+          chrome,
+          shrink: () => null,
+          update: true,
+        }),
         0,
       );
       assert.strictEqual(
-        await visual.cli({ root, pictures, dir: tmp(), chrome }),
+        await visual.cli({
+          root,
+          pictures,
+          dir: tmp(),
+          chrome,
+          shrink: () => null,
+        }),
         0,
       );
       assert.strictEqual(
