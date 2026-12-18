@@ -1,0 +1,97 @@
+name: Mutation run
+
+# Stryker over one module of the game's rules, once a week. Irvan approved it on 19 December
+# 2026, after asking why the repository already has a mutation check of its own.
+#
+# Both exist because they answer different questions. tools/mutation_check.js plants five faults
+# a person chose, shaped like mistakes this repository has actually made, and it runs on every
+# push in seconds. Stryker generates mutants nobody would think of, and that is what finds a test
+# that looks fine and protects nothing. Neither replaces the other.
+#
+# Weekly, never on a push: `mise run check` and the deploy gate are exactly what they were, and
+# nothing here can slow them down or fail them. The run itself takes about twenty seconds today;
+# the module list is meant to grow, which is why it has a schedule of its own.
+#
+# Where a result lands: one tracking issue, opened or updated by the last step below, with the
+# survivors grouped by what they mean. A run that finds survivors is a normal run, not a
+# failure. The issue is the signal: it closes itself when a run finds nothing, and reopens when a
+# survivor comes back. The job is red only when the run could not be carried out at all (no
+# Stryker, no report), so a silent weekly failure is not possible: a red run with no issue
+# comment means the runner broke, and the job summary says which step.
+on:
+  schedule:
+    # Mondays, 05:17 in Jakarta (22:17 UTC on Sunday). Not on the hour: that is when GitHub's
+    # schedule queue is longest, and this is a job that has all week to run.
+    - cron: "17 22 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mutation-run
+  cancel-in-progress: false
+
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Restore node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        run: npm ci --legacy-peer-deps
+      # The whole mutation run, at the version package.json pins. Its config is
+      # stryker.config.json: one module, the command runner over that module's own tests.
+      - name: Run the mutants
+        run: npx stryker run
+      - name: Build the issue body from the report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/mutation_report.js --date "$(TZ=Asia/Jakarta date +%F)"
+      - name: How many survived
+        id: survived
+        run: |
+          node -e '
+            const report = require("./reports/mutation/mutation.json");
+            const all = Object.values(report.files).flatMap((f) => f.mutants);
+            process.stdout.write(String(all.filter((m) => m.status === "Survived").length));
+          ' > /tmp/survived.txt
+          echo "count=$(cat /tmp/survived.txt)" >> "$GITHUB_OUTPUT"
+      # One issue, never a new one per week: the body is replaced, so the issue is the current
+      # state of the tests rather than a pile of weekly logs.
+      - name: Keep the tracking issue current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SURVIVED: ${{ steps.survived.outputs.count }}
+        run: |
+          set -eu
+          title="Mutation run: mutants the tests did not catch"
+          gh label create mutation --description "The weekly Stryker run over one module of the game's rules" --color FBCA04 --force
+          number=$(gh issue list --state all --label mutation --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          cat reports/mutation/issue.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$SURVIVED" = "0" ]; then
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --body "Every mutant was caught this week ($RUN_URL), so this issue closes until one survives again."
+              gh issue close "$number" --reason completed
+            fi
+            echo "Nothing survived this week, so there is no issue to keep open." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -z "$number" ]; then
+            gh issue create --title "$title" --label mutation --body-file reports/mutation/issue.md
+            exit 0
+          fi
+          gh issue edit "$number" --body-file reports/mutation/issue.md
+          if [ "$(gh issue view "$number" --json state --jq .state)" = "CLOSED" ]; then
+            gh issue reopen "$number"
+            gh issue comment "$number" --body "A mutant survived again ($RUN_URL), so this issue is back open with the current list."
+          else
+            gh issue comment "$number" --body "This week's run ($RUN_URL) replaced the list above."
+          fi

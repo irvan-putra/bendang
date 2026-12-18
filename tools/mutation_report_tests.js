@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+// The tests for tools/mutation_report.js, which turns the weekly mutation run's report into the
+// tracking issue. It is the step that decides whether a reader is told the truth about a score,
+// so each of its answers is asked for here: a clean run, a run with a gap, a run whose only
+// survivors are equivalent, and a mutant kind the groups have never seen.
+//
+// Run: node tools/mutation_report_tests.js
+const assert = require("assert"),
+  {
+    buildBody,
+    summary,
+    count,
+    survivors,
+    groupOf,
+  } = require("./mutation_report.js");
+
+let pass = 0,
+  fail = 0;
+function t(name, fn) {
+  try {
+    fn();
+    pass++;
+    console.log("ok   " + name);
+  } catch (e) {
+    fail++;
+    console.log("FAIL " + name + ": " + (e && e.message));
+  }
+}
+
+/** A mutant as Stryker writes one. */
+const mutant = (line, mutatorName, replacement, status) => ({
+  mutatorName,
+  replacement,
+  status,
+  location: { start: { line, column: 5 }, end: { line, column: 9 } },
+});
+/** A report with one file in it. */
+const report = (mutants) => ({ files: { "site/save-text.js": { mutants } } });
+
+t("a run that caught everything says so, and counts nothing as a gap", () => {
+  const r = report([
+    mutant(1, "EqualityOperator", "a <= b", "Killed"),
+    mutant(2, "StringLiteral", '""', "Killed"),
+  ]);
+  assert.deepStrictEqual(count(r.files["site/save-text.js"].mutants), {
+    total: 2,
+    killed: 2,
+    survived: 0,
+    timeout: 0,
+    other: 0,
+    caught: 2,
+    score: 100,
+  });
+  const { body, gaps } = buildBody(r, { date: "2026-12-21" });
+  assert.strictEqual(gaps, 0, "a caught mutant was counted as a gap");
+  assert.ok(
+    body.includes("Nothing survived this week"),
+    "a clean run did not say it was clean",
+  );
+  assert.ok(body.includes("100.00%"), "a clean run did not show its score");
+});
+
+t(
+  "a survivor nobody explained is a gap, filed under what its mutator means",
+  () => {
+    const r = report([
+      mutant(31, "EqualityOperator", "c.hex <= 0", "Survived"),
+      mutant(56, "StringLiteral", '""', "Survived"),
+    ]);
+    const { body, gaps } = buildBody(r, { date: "2026-12-21" });
+    assert.strictEqual(
+      gaps,
+      2,
+      "the two survivors were not both counted as gaps",
+    );
+    assert.ok(
+      body.includes("#### A boundary nothing tests (1)"),
+      "the comparison survivor was not filed as a boundary",
+    );
+    assert.ok(
+      body.includes("#### Words nothing reads (1)"),
+      "the message survivor was not filed as words",
+    );
+    assert.ok(
+      body.includes("`site/save-text.js:31`"),
+      "the issue does not say where the survivor is",
+    );
+  },
+);
+
+t("an equivalent mutant is named with its reason, not filed as a gap", () => {
+  const r = report([mutant(10, "ConditionalExpression", "true", "Survived")]);
+  const { body, gaps } = buildBody(r, { date: "2026-12-21" });
+  assert.strictEqual(gaps, 0, "an equivalent mutant was counted as a gap");
+  assert.ok(
+    body.includes("#### Known equivalent mutants (1)"),
+    "the equivalent mutant was not named as one",
+  );
+  assert.ok(
+    body.includes("no $s list to join"),
+    "the equivalent mutant was named without its reason",
+  );
+});
+
+t(
+  "an equivalent entry stops matching when the code moves, so it becomes a gap",
+  () => {
+    const r = report([mutant(11, "ConditionalExpression", "true", "Survived")]);
+    const s = survivors(
+      r.files["site/save-text.js"].mutants,
+      "site/save-text.js",
+    );
+    assert.strictEqual(
+      s.gaps.length,
+      1,
+      "a moved line was still treated as equivalent",
+    );
+    assert.strictEqual(
+      s.same.length,
+      0,
+      "a moved line was still treated as equivalent",
+    );
+  },
+);
+
+t(
+  "a mutant kind the groups have not named is listed rather than misfiled",
+  () => {
+    const g = groupOf("RegexLiteral");
+    assert.ok(
+      g.title.includes("has not named yet"),
+      "an unknown mutator was filed under a heading that would say the wrong thing",
+    );
+  },
+);
+
+t(
+  "a run that could not finish is counted apart from one that caught something",
+  () => {
+    const r = report([
+      mutant(1, "EqualityOperator", "a < b", "Timeout"),
+      mutant(2, "EqualityOperator", "a > b", "RuntimeError"),
+    ]);
+    const c = count(r.files["site/save-text.js"].mutants);
+    assert.strictEqual(c.caught, 1, "a timeout was not counted as caught");
+    assert.strictEqual(
+      c.other,
+      1,
+      "a mutant that could not run was counted as caught",
+    );
+    assert.strictEqual(
+      c.score,
+      50,
+      "the score counted a mutant that never ran",
+    );
+  },
+);
+
+t(
+  "the one line the workflow log carries names the file, its score and its counts",
+  () => {
+    const r = report([
+      mutant(1, "EqualityOperator", "a < b", "Killed"),
+      mutant(2, "StringLiteral", '""', "Survived"),
+    ]);
+    assert.strictEqual(
+      summary(r),
+      "site/save-text.js: 50.00% (1/2 caught)",
+      "the summary line does not say what the run found",
+    );
+  },
+);
+
+t("an empty report scores nothing rather than dividing by zero", () => {
+  const c = count([]);
+  assert.strictEqual(
+    c.score,
+    100,
+    "an empty run scored something other than 100",
+  );
+  assert.strictEqual(c.total, 0, "an empty run counted mutants");
+});
+
+console.log(pass + " passed, " + fail + " failed");
+process.exit(Math.min(fail, 1));
