@@ -20,15 +20,13 @@ def make_picture(path, size=(64, 48)):
     """A picture with more colours than a palette holds and no pattern to compress, so the
     palette version is the smaller one the way a real shot is."""
     picture = Image.new("RGB", size)
-    pixels = picture.load()
     noise = random.Random(7)
-    for x in range(size[0]):
-        for y in range(size[1]):
-            pixels[x, y] = (
-                noise.randrange(256),
-                noise.randrange(256),
-                noise.randrange(256),
-            )
+    picture.putdata(
+        [
+            (noise.randrange(256), noise.randrange(256), noise.randrange(256))
+            for _ in range(size[0] * size[1])
+        ]
+    )
     picture.save(path, format="PNG")
     return path
 
@@ -41,7 +39,7 @@ def test_shrink_rewrites_the_picture_as_a_palette(tmp_path):
     after = Image.open(path)
     assert after.mode == "P"
     assert after.size == before.size
-    assert len(after.getpalette()) <= 256 * 3
+    assert len(after.getpalette() or []) <= 256 * 3
 
 
 def test_shrink_makes_the_file_smaller(tmp_path):
