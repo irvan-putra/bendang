@@ -460,6 +460,60 @@ t(
   },
 );
 
+t(
+  "realm events: every documented event of every realm still reaches play",
+  () => {
+    const missed = [];
+    let checked = 0;
+    for (const rn of PLAY) {
+      const notes = run(
+        "KINGDOMS[" + idxOf(rn) + "].notes.map((n) => [n[0], n[1]])",
+      );
+      const start = run("KINGDOMS[" + idxOf(rn) + "].year");
+      for (const [y, text] of notes) {
+        checked++;
+        if (y <= start) {
+          missed.push(
+            rn + " " + y + ": dated before the realm starts (" + start + ")",
+          );
+          continue;
+        }
+        // The capital question's 2024 note is held back until the player answers it, so the
+        // answer that lets it through is what proves the note is still reachable rather than
+        // dead behind the game's own guard.
+        const got = run(
+          "(() => { startGame(" +
+            idxOf(rn) +
+            ");" +
+            " if (noteSkip(" +
+            JSON.stringify(text) +
+            ")) G.picks = { cap2022: 0 };" +
+            " if (noteSkip(" +
+            JSON.stringify(text) +
+            ")) return 'held back by the game itself';" +
+            " G.seen = []; G.exNote = ''; G.t = " +
+            (y - 0.001) +
+            ";" +
+            " for (let i = 0; i < 80 && G.t < " +
+            y +
+            "; i++) endTurn();" +
+            " const want = noteVariant(" +
+            JSON.stringify(text) +
+            ");" +
+            " return (G.exNote || '').indexOf(want) >= 0 ? 'fired' : 'did not fire';" +
+            " })()",
+        );
+        if (got !== "fired") missed.push(rn + " " + y + ": " + got);
+      }
+    }
+    assert(
+      checked >= 60,
+      "only " + checked + " documented realm events were checked",
+    );
+    assert.deepStrictEqual(missed, [], missed.join("; "));
+  },
+);
+
 function warGame(r) {
   run(
     "startGame(" +
