@@ -2422,6 +2422,46 @@ async function forcedStates() {
       " })()",
     "true,true",
   );
+  // A game with no list of realm cards already served, asked of the realm card directly for the
+  // realm a card belongs to: the serving layer reads it as an empty list, offers the card and
+  // records its id as done.
+  tryRun(
+    g,
+    "(function () {" +
+      " var d0 = G.dipDone, e0 = G.era, t0 = G.t, tn0 = G.turn, le0 = G.lastEv, k0 = G.k;" +
+      " var b0 = G.boons, sn0 = G.succN;" +
+      " var c0 = REALM_CARDS.filter(function (c) {" +
+      "  return KINGDOMS.some(function (k) { return k.id === c.realmId; }); })[0];" +
+      " var kk = KINGDOMS.findIndex(function (k) { return k.id === c0.realmId; });" +
+      " G.k = kk; G.era = 'colonial'; G.t = c0.y + 1; G.turn = 40; G.boons = [];" +
+      " G.succN = null; delete G.dipDone;" +
+      " var card = realmCard(KINGDOMS[kk]);" +
+      " var out = [!!card, Array.isArray(G.dipDone)].join(',');" +
+      " G.k = k0; G.era = e0; G.t = t0; G.turn = tn0; G.lastEv = le0;" +
+      " G.boons = b0; G.succN = sn0; G.dipDone = d0;" +
+      " return out;" +
+      " })()",
+    "true,true",
+  );
+  // A realm with no voyage record at all: the serving layer reads its voyage list as empty rather
+  // than throwing, and the game carries on to its other events.
+  tryRun(
+    g,
+    "(function () {" +
+      " var K = KINGDOMS[G.k], k0 = G.k, e0 = G.era, t0 = G.t, tn0 = G.turn, le0 = G.lastEv;" +
+      " var x0 = G.exp, u0 = G.units, dd0 = G.docDone, v0 = VOYAGES[K.id];" +
+      " delete VOYAGES[K.id];" +
+      " G.era = 'colonial'; G.t = 1800; G.turn = 40; G.lastEv = 0;" +
+      " G.exp = null; G.units = []; delete G.docDone;" +
+      " var got = rollEvent();" +
+      " var out = [got !== undefined, !Array.isArray(G.docDone)].join(',');" +
+      " if (v0) VOYAGES[K.id] = v0;" +
+      " G.k = k0; G.era = e0; G.t = t0; G.turn = tn0; G.lastEv = le0;" +
+      " G.exp = x0; G.units = u0; G.docDone = dd0;" +
+      " return out;" +
+      " })()",
+    "true,true",
+  );
   // A documented voyage with no route on record: the serving layer records it as done, starts the
   // expedition with no route rather than a made-up one, and says the ship sails before 1891 and
   // leaves on schedule after it. Asked twice, so both halves of that sentence run.
