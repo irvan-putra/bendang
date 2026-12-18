@@ -496,6 +496,59 @@ const DIP_ALL =
   " G.dipDone = MODERN_CARDS.map(c => c.id)" +
   " .concat(REGIONAL_CARDS.map(c => c.id))" +
   " .concat(Object.values(DIPLO_CARDS).flat().map(c => c.id));";
+const VOY_BASE =
+  " G.era = 'colonial'; G.turn = 40; G.lastEv = 0; G.exp = null; G.units = [];" +
+  " G.endDone = true; G.realmEnded = true;" +
+  EVSEEN_ALL +
+  " G.seenCards = RESIST.map(r => r.id);" +
+  DIP_ALL;
+t(
+  "voyages: a documented voyage after 1891 leaves on schedule, and a realm with no record sails none",
+  () => {
+    run("startGame(0)");
+    const late = run(
+      "(() => { var K = KINGDOMS[G.k];" +
+        " var v = VOYAGES[K.name] || (VOYAGES[K.name] = []); var n0 = v.length;" +
+        " v.push({ name: 'Doc late', doc: true, days: 2, pay: [1, 2]," +
+        " routes: [] });" +
+        VOY_BASE +
+        " G.t = 1892;" +
+        // Every other documented voyage is on record, so the one served is the one with no
+        // route: the expedition starts with none rather than a made-up one.
+        " G.docDone = v.map(function (x) { return x.name; })" +
+        " .filter(function (n) { return n !== 'Doc late'; });" +
+        " var e = rollEvent(), got = String(e && e.note);" +
+        " var out = [/It leaves on schedule/.test(got), !!G.exp].join(',');" +
+        " v.length = n0;" +
+        " return out; })()",
+    );
+    assert.strictEqual(late, "true,true");
+    const none = run(
+      "(() => { var K = KINGDOMS[G.k]; var save = VOYAGES[K.name];" +
+        " delete VOYAGES[K.name];" +
+        VOY_BASE +
+        " G.t = 1700;" +
+        " var e = rollEvent(), had = typeof VOYAGES[K.name];" +
+        " VOYAGES[K.name] = save;" +
+        " return [had, e === null].join(','); })()",
+    );
+    assert.strictEqual(none, "undefined,true");
+    const routed = run(
+      "(() => { var K = KINGDOMS[G.k];" +
+        " var v = VOYAGES[K.name] || (VOYAGES[K.name] = []); var n0 = v.length;" +
+        " v.push({ name: 'Doc routed', doc: true, days: 2, pay: [1, 2]," +
+        " routes: [{ pts: [[3, 4]] }] });" +
+        VOY_BASE +
+        " G.t = 1800; delete G.docDone;" +
+        " rollEvent();" +
+        " var got = Array.isArray(G.exp && G.exp.route)" +
+        " ? 'array' : String(G.exp && G.exp.route);" +
+        " v.length = n0;" +
+        " return got; })()",
+    );
+    assert.strictEqual(routed, "array");
+  },
+);
 t(
   "regional: a card with no happiness of its own leaves happiness alone",
   () => {
