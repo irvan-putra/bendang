@@ -2738,6 +2738,21 @@ async function licenceCheckTests() {
   });
 
   await t(
+    "licence_check runs a real process when it is given one",
+    async () => {
+      const root = tmp();
+      write(
+        path.join(root, "node_modules", "a", "package.json"),
+        '{"name":"a","version":"1","license":"MIT"}',
+      );
+      // `true` answers with nothing, which the Python reader cannot parse: the point is that the
+      // default process runner runs at all, so the line is measured in the job that has no venv.
+      const r = lic.main({ root, python: "true" });
+      assert.match(r.error, /could not be read/);
+    },
+  );
+
+  await t(
     "licence_check stops when the Python side cannot be read",
     async () => {
       const r = lic.main({
