@@ -12,6 +12,10 @@
     {
       "name": "notes/if-commercial/index.html",
       "expect": "If Bendang becomes commercial"
+    },
+    {
+      "name": "notes/economy-resources/index.html",
+      "expect": "Money, costs and yields"
     }
   ]
 }
