@@ -11,11 +11,11 @@ const fs = require("fs"),
 const { JSDOM } = require("jsdom");
 const SITE = path.join(__dirname, "..", "site");
 // A page names its scripts with a plain tag, and this one shape is what both the listing and the
-// stripping below read, so the two cannot drift apart. It takes any case and any space before the
-// closing bracket: a tag it did not recognise would be one left in the page for jsdom to look at,
-// or skipped without a word (CodeQL js/bad-tag-filter).
+// stripping below read, so the two cannot drift apart. It takes any case, and a closing tag with
+// anything between its name and its bracket: a tag it did not recognise would be one left in the
+// page for jsdom to look at, or skipped without a word (CodeQL js/bad-tag-filter).
 const scriptTag = () =>
-  /<script\b[^>]*\ssrc="([a-z0-9-]+\.js)"[^>]*>\s*<\/script\s*>/gi;
+  /<script\b[^>]*\ssrc="([a-z0-9-]+\.js)"[^>]*>\s*<\/script[^>]*>/gi;
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
 const scripts = [...html.matchAll(scriptTag())].map((m) => m[1]);
 // The page's own scripts are the harness's to run, not jsdom's to fetch: they come out of the HTML

@@ -256,11 +256,11 @@ function stubs(win, page, ink, errors, opts = {}) {
 // One page: its scripts, in order, then what a reader does to it.
 async function manual(page, file, ink, errors, opts) {
   const html = fs.readFileSync(file, "utf8");
-  // The tag takes any case and any space before the closing bracket, so a page written with
-  // <SCRIPT> or </script > has its script run rather than quietly skipped (CodeQL
-  // js/bad-tag-filter).
+  // The tag takes any case, and a closing tag with anything between its name and its bracket, so
+  // a page written with <SCRIPT> or </script > has its script run rather than quietly skipped
+  // (CodeQL js/bad-tag-filter).
   const scripts = [
-    ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi),
+    ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi),
   ].map((m) => {
     const src = /\ssrc="([^"]+)"/i.exec(m[1]);
     return src
@@ -431,9 +431,9 @@ function permalinkPages(root = SITE) {
     const html = fs.readFileSync(file, "utf8");
     const rel = path.relative(root, file).split(path.sep).join("/");
     const buttons = html.includes('class="permalink"');
-    // The same shape as the drive above: any case, any space before the closing bracket.
+    // The same shape as the drive above: any case, and anything before the closing bracket.
     const inline = [
-      ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi),
+      ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi),
     ]
       .filter((m) => !/\ssrc=/i.test(m[1]))
       .some((m) => m[2].includes('closest(".permalink")'));
