@@ -71,19 +71,28 @@
     </style>
   </head>
   <body>
-    <h1>Realms over time</h1>
-    <p class="sub">
-      Drag the year to see which realms stand and who holds their sites. Grey
-      dots are sites whose realm has ended; the line runs from the old capital
-      to the realm that took it on.
-    </p>
-    <div class="bar">
-      <input id="yr" type="range" min="600" max="2024" value="1300" />
-      <span class="yr" id="yrl">1300</span>
-    </div>
-    <canvas id="cv" width="1000" height="520"></canvas>
-    <p class="cap" id="cap"></p>
-    <ol class="merges" id="mg"></ol>
+    <main>
+      <h1>Realms over time</h1>
+      <p class="sub">
+        Drag the year to see which realms stand and who holds their sites. Grey
+        dots are sites whose realm has ended; the line runs from the old capital
+        to the realm that took it on.
+      </p>
+      <div class="bar">
+        <input
+          id="yr"
+          type="range"
+          aria-label="Year"
+          min="600"
+          max="2024"
+          value="1300"
+        />
+        <span class="yr" id="yrl">1300</span>
+      </div>
+      <canvas id="cv" width="1000" height="520"></canvas>
+      <p class="cap" id="cap"></p>
+      <ol class="merges" id="mg"></ol>
+    </main>
     <script src="data-map.js"></script>
     <script src="data-hexes.js"></script>
     <script src="data-realms.js"></script>
