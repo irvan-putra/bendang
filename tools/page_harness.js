@@ -950,7 +950,7 @@ async function forcedStates() {
   tryRun(g, "G.on = false; gameBar()");
   tryRun(
     g,
-    'const T2 = TRAITS["Raja Ampat"]; delete TRAITS["Raja Ampat"]; gameBar(); TRAITS["Raja Ampat"] = T2',
+    'const T2 = TRAITS["raja-ampat"]; delete TRAITS["raja-ampat"]; gameBar(); TRAITS["raja-ampat"] = T2',
   );
   tryRun(
     g,
@@ -1431,7 +1431,7 @@ async function forcedStates() {
   // The bar in both modes, without the hint line, with a realm that has ended, and with no intro.
   tryRun(
     g,
-    "var ghc = window.hintCaptionHTML, gkn = KINGDOMS[G.k].name, giv = INTROS[gkn];" +
+    "var ghc = window.hintCaptionHTML, gkn = KINGDOMS[G.k].id, giv = INTROS[gkn];" +
       " var on0 = G.on, re0 = G.realmEnded, era0 = G.era;" +
       " try { delete window.hintCaptionHTML; delete INTROS[gkn];" +
       " for (var on of [true, false]) for (var re of [true, false]) {" +
@@ -1651,7 +1651,7 @@ async function forcedStates() {
   // The bar without the hint line, with a realm that has ended, and with no intro text.
   tryRun(
     g,
-    "var ghc = window.hintCaptionHTML, gkn = KINGDOMS[G.k].name, giv = INTROS[gkn];" +
+    "var ghc = window.hintCaptionHTML, gkn = KINGDOMS[G.k].id, giv = INTROS[gkn];" +
       " try { window.hintCaptionHTML = undefined; gameBar(); }" +
       " finally { window.hintCaptionHTML = ghc }" +
       " try { delete INTROS[gkn]; gameBar(); } finally { INTROS[gkn] = giv }" +
@@ -1679,8 +1679,8 @@ async function forcedStates() {
   await settle(g, 2000);
   tryRun(
     g,
-    "var gh = window.hintCaptionHTML, gb2 = INTROS['Bali'];" +
-      " try { delete window.hintCaptionHTML; delete INTROS['Bali'];" +
+    "var gh = window.hintCaptionHTML, gb2 = INTROS['bali'];" +
+      " try { delete window.hintCaptionHTML; delete INTROS['bali'];" +
       ' G.era = "colonial"; G.t = 1500; G.realmEnded = true; gameBar();' +
       " } finally { window.hintCaptionHTML = gh; INTROS['Bali'] = gb2 }",
   );
@@ -2431,7 +2431,7 @@ async function forcedStates() {
       " var K = KINGDOMS[G.k], voy = VOYAGES[K.id] || (VOYAGES[K.id] = []);" +
       " var n0 = voy.length, e0 = G.exp, u0 = G.units, d0 = G.docDone, t0 = G.t;" +
       " var tn0 = G.turn, le0 = G.lastEv, era0 = G.era;" +
-      " voy.push({ name: 'Doc probe', doc: true, days: 2, pay: [1, 2], routes: [] });" +
+      " voy.unshift({ name: 'Doc probe', doc: true, days: 2, pay: [1, 2], routes: [] });" +
       " G.era = 'colonial'; G.t = 1800; G.turn = 40; G.lastEv = 0;" +
       " G.exp = null; G.units = []; delete G.docDone;" +
       " var got = rollEvent();" +
@@ -2439,7 +2439,7 @@ async function forcedStates() {
       "  Array.isArray(G.docDone)];" +
       " G.exp = e0; G.units = u0; G.docDone = d0; G.t = t0; G.turn = tn0;" +
       " G.lastEv = le0; G.era = era0;" +
-      " voy.length = n0;" +
+      " voy.splice(0, 1);" +
       " return out.join(',');" +
       " })()",
     "true,true",
