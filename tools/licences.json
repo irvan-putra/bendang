@@ -12,7 +12,9 @@
     "Unlicense": "public domain dedication",
     "Python-2.0": "the Python licence, permissive",
     "PSF-2.0": "the Python Software Foundation licence, permissive",
-    "MPL-2.0": "file-level copyleft: fine for a check tool, nothing of it ships"
+    "MPL-2.0": "file-level copyleft: fine for a check tool, nothing of it ships",
+    "CC-BY-4.0": "attribution only, and it is browser data (caniuse-lite), not code",
+    "0BSD": "public domain dedication, no attribution"
   },
   "exceptions": {
     "python:click-plugins": {
