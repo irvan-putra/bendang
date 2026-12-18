@@ -488,6 +488,68 @@ t("struggle: a lost round opens a regroup card, then rests 10 years", () => {
   );
   assert.strictEqual(o, 2);
 });
+const EVSEEN_ALL =
+  " G.evSeen = ['raiders', 'dues', 'spice', 'veterans', 'terraces'," +
+  " 'scholar', 'floods', 'merchant', 'monsoon', 'company', 'alliance'," +
+  " 'treaty'];";
+const DIP_ALL =
+  " G.dipDone = MODERN_CARDS.map(c => c.id)" +
+  " .concat(REGIONAL_CARDS.map(c => c.id))" +
+  " .concat(Object.values(DIPLO_CARDS).flat().map(c => c.id));";
+t(
+  "regional: a card with no happiness of its own leaves happiness alone",
+  () => {
+    run(
+      "startGame(0); REGIONAL_CARDS.push({ id: 'probe1', y: 1960, w: 8," +
+        " yes: 'Probe the region', result: 'Probe result.' });" +
+        " INLINE_COST.probe1 = ['gold', 1];" +
+        " G.era = 'modern'; G.t = 1966.5; G.turn = 40; G.lastEv = 0;" +
+        " G.happy = 55; G.gold = 40; G.exp = null; G.units = [];" +
+        EVSEEN_ALL +
+        DIP_ALL +
+        " G.dipDone = G.dipDone.filter(function (id) {" +
+        " return id !== 'probe1'; });",
+    );
+    const got = run(
+      "(() => { var __mc = modernCard; modernCard = () => null;" +
+        " const c = (rollEvent() || {}).choice;" +
+        " const id = c && c.cid, before = G.happy;" +
+        " if (c) c.opts[0][1]();" +
+        " modernCard = __mc;" +
+        " return [id, G.happy - before, G.gold].join(','); })()",
+    );
+    run("REGIONAL_CARDS.pop(); delete INLINE_COST.probe1");
+    assert.strictEqual(got, "probe1,0,39");
+  },
+);
+t(
+  "diplomacy: a card with no refusal of its own offers to send no envoys",
+  () => {
+    run(
+      "startGame(0); (DIPLO_CARDS.modern = DIPLO_CARDS.modern || []).push({" +
+        " id: 'probe2', y: 1960, w: 8, yes: 'Probe yes'," +
+        " result: 'Probe result.' });" +
+        " G.era = 'modern'; G.t = 1961.5; G.turn = 40; G.lastEv = 0;" +
+        " G.happy = 55; G.gold = 40; G.exp = null; G.units = [];" +
+        EVSEEN_ALL +
+        DIP_ALL +
+        " G.dipDone = G.dipDone.filter(function (id) {" +
+        " return id !== 'probe2'; });",
+    );
+    const got = run(
+      "(() => { var __mc = modernCard; modernCard = () => null;" +
+        " const c = (rollEvent() || {}).choice;" +
+        " const labels = c ? c.opts.map(o => o[0]) : [];" +
+        " const gold = G.gold, happy = G.happy;" +
+        " if (c) c.opts[1][1]();" +
+        " modernCard = __mc;" +
+        " return [c && c.cid, labels[1], G.gold - gold," +
+        " G.happy - happy].join('|'); })()",
+    );
+    run("DIPLO_CARDS.modern.pop()");
+    assert.strictEqual(got, "probe2|Send no envoys|2|-1");
+  },
+);
 t("events: the flavor rotation starts its own record and answers on it", () => {
   const base =
     "startGame(" +
