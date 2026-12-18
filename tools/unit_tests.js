@@ -463,27 +463,35 @@ t(
 t(
   "realm events: every documented event of every realm still reaches play",
   () => {
-    const missed = [];
-    let checked = 0;
-    for (const rn of PLAY) {
-      const notes = run(
-        "KINGDOMS[" + idxOf(rn) + "].notes.map((n) => [n[0], n[1]])",
-      );
-      const start = run("KINGDOMS[" + idxOf(rn) + "].year");
-      for (const [y, text] of notes) {
-        checked++;
-        if (y <= start) {
-          missed.push(
-            rn + " " + y + ": dated before the realm starts (" + start + ")",
-          );
-          continue;
-        }
-        // The capital question's 2024 note is held back until the player answers it, so the
-        // answer that lets it through is what proves the note is still reachable rather than
-        // dead behind the game's own guard.
-        const got = run(
+    const rows = PLAY.map((rn) => ({
+      rn,
+      start: run("KINGDOMS[" + idxOf(rn) + "].year"),
+      notes: run("KINGDOMS[" + idxOf(rn) + "].notes.map((n) => [n[0], n[1]])"),
+    }));
+    const early = rows.flatMap((r) =>
+      r.notes
+        .filter(([y]) => y <= r.start)
+        .map(
+          ([y]) =>
+            r.rn +
+            " " +
+            y +
+            ": dated before the realm starts (" +
+            r.start +
+            ")",
+        ),
+    );
+    assert.strictEqual(early.length, 0, early.join("; "));
+    // The capital question's 2024 note is held back until the player answers it, so the answer
+    // that lets it through is part of the check: the note is reachable, not dead behind the
+    // game's own guard.
+    const got = rows.flatMap((r) =>
+      r.notes.map(([y, text]) => [
+        r.rn,
+        y,
+        run(
           "(() => { startGame(" +
-            idxOf(rn) +
+            idxOf(r.rn) +
             ");" +
             " if (noteSkip(" +
             JSON.stringify(text) +
@@ -502,15 +510,17 @@ t(
             ");" +
             " return (G.exNote || '').indexOf(want) >= 0 ? 'fired' : 'did not fire';" +
             " })()",
-        );
-        if (got !== "fired") missed.push(rn + " " + y + ": " + got);
-      }
-    }
-    assert(
-      checked >= 60,
-      "only " + checked + " documented realm events were checked",
+        ),
+      ]),
     );
-    assert.deepStrictEqual(missed, [], missed.join("; "));
+    const missed = got
+      .filter(([, , g]) => g !== "fired")
+      .map(([rn, y, g]) => rn + " " + y + ": " + g);
+    assert(
+      got.length >= 60,
+      "only " + got.length + " documented realm events were checked",
+    );
+    assert.strictEqual(missed.length, 0, missed.join("; "));
   },
 );
 
