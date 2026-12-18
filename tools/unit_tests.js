@@ -1646,13 +1646,13 @@ t(
     );
   },
 );
-// Fails when a documented (golden-border) option is disabled or unusable that is not on the
-// known list in tools/golden_gate_check.js, and when a listed one is fixed but not dropped. The
-// Pages deploy runs this walk, so a failing walk stops a deploy; .github/workflows/golden-path.yml
-// runs it as its own check too, with the walkthrough page regeneration.
+// The golden-border promise, enforced on every run of the rules tests: no documented
+// (golden-border) option may be greyed or unusable, and there is no list to add one to. The Pages
+// deploy runs these tests, so a broken promise stops a deploy; .github/workflows/golden-path.yml
+// runs the full walk as its own check too, with the walkthrough page regeneration.
 if (!process.env.SKIP_GOLDEN_WALK)
   t(
-    "golden path: no documented option is disabled or unusable for the player",
+    "golden path: every documented option is open, usable and says what it is short of",
     () => {
       const r = require("./golden_gate_check.js").check(2, 2100);
       console.log(
@@ -1662,28 +1662,19 @@ if (!process.env.SKIP_GOLDEN_WALK)
           r.stats.documented +
           " documented options, " +
           r.keys.length +
-          " offenders (" +
-          r.fresh.length +
-          " not on the expected list)",
+          " offenders",
       );
       assert.strictEqual(
-        r.fresh.length,
+        r.keys.length,
         0,
-        r.fresh.length +
-          " documented options are newly disabled or unusable: " +
-          r.fresh
+        r.keys.length +
+          " documented options are greyed or unusable: " +
+          r.keys
             .slice(0, 12)
             .map((k) => k + " [" + Object.keys(r.found[k].how) + "]")
             .join("; ") +
-          cutList(r.fresh.length) +
+          cutList(r.keys.length) +
           ". Full list: node tools/golden_gate_check.js",
-      );
-      assert.strictEqual(
-        r.gone.length,
-        0,
-        r.gone.length +
-          " known offenders are fixed and must come off the list: " +
-          r.gone.slice(0, 12).join("; "),
       );
     },
   );

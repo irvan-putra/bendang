@@ -525,6 +525,11 @@ function goldenFake(sc) {
       const i = Number(src.match(/opts\[(\d+)\]/)[1]);
       return (sc.gate || {})[i];
     }
+    if (src.startsWith("promiseShort(G.pending.opts[")) {
+      const i = Number(src.match(/opts\[(\d+)\]/)[1]);
+      return (sc.promise || {})[i] === undefined ? null : sc.promise[i];
+    }
+    if (src === "G.note") return sc.note === undefined ? "taken" : sc.note;
     if (src.includes("const s = {}")) return sc.probe || null;
     if (src.startsWith("choose(")) {
       if (sc.choose === "throw") throw new Error("it broke");
@@ -535,7 +540,9 @@ function goldenFake(sc) {
     }
     if (/^G\.\w+$/.test(src)) {
       const k = src.slice(2);
-      return sc.notFinite === k ? NaN : metres[k];
+      if (sc.notFinite === k) return NaN;
+      if (sc.after && sc.after[k] !== undefined) return sc.after[k];
+      return metres[k];
     }
     if (src.includes("expeditionState()")) {
       if (sc.expedition && !state.opened) {
@@ -743,7 +750,7 @@ async function goldenTests() {
   });
 
   await t(
-    "golden gate runs as a script and reports an empty list as clean",
+    "golden gate runs as a script and reports a clean walk as ok",
     async () => {
       const r = spawnSync(
         process.execPath,
@@ -757,135 +764,187 @@ async function goldenTests() {
         ),
         r.stdout,
       );
-      assert.ok(r.stdout.includes("0 offenders, 0 new, 0 listed but gone"));
+      assert.ok(
+        r.stdout.includes("0 greyed or unusable documented options: ok"),
+        r.stdout,
+      );
     },
   );
 
-  await t("golden gate fails when every known entry is gone", async () => {
-    const r = golden.check(1, 1700, goldenFake({ cards: [], known: ["c1|0"] }));
-    assert.deepStrictEqual(r.gone, ["c1|0"]);
-  });
-
-  await t("golden gate tells a new offender from one on the list", async () => {
-    const r = golden.check(
-      1,
-      1700,
-      goldenFake({ cards: [CARD], gate: { 0: "a" }, known: ["other|0"] }),
-    );
-    assert.deepStrictEqual(r.fresh, ["c1|0"]);
-    assert.deepStrictEqual(r.gone, ["other|0"]);
-  });
-
-  const result = (over) =>
-    Object.assign(
-      {
-        stats: { games: 1, cards: 1, documented: 1 },
-        found: { "c1|0": { how: { real: 1 }, detail: "Documented" } },
-        keys: ["c1|0"],
-        known: ["c1|0"],
-        fresh: [],
-        gone: [],
-      },
-      over,
-    );
-
   await t(
-    "golden gate prints NEW and expected, and fails on a new one",
+    "golden gate fails a greyed documented option, names it, and exits 1",
     async () => {
       const said = [];
       const code = golden.cli([], {
-        log: (s) => said.push(s),
-        check: () => result({ known: [], fresh: ["c1|0"] }),
+        log: (x) => said.push(x),
+        check: () => ({
+          stats: { games: 1, cards: 1, documented: 1 },
+          found: { "c1|0": { how: { real: 1 }, detail: "Documented" } },
+          keys: ["c1|0"],
+        }),
       });
       assert.strictEqual(code, 1);
       assert.strictEqual(
         said[0],
         "walked 1 games, 1 cards, 1 with a documented option",
       );
-      assert.ok(said[1].startsWith("NEW      c1|0  [real]  Documented"));
-      assert.ok(said[2].endsWith("FAIL"));
-    },
-  );
-
-  await t(
-    "golden gate passes when nothing is new and nothing is stale",
-    async () => {
-      const said = [];
-      const code = golden.cli(["--games", "3"], {
-        log: (s) => said.push(s),
-        check: () => result({ stats: { games: 3, cards: 0, documented: 0 } }),
-      });
-      assert.strictEqual(code, 0);
-      assert.ok(said[1].startsWith("expected c1|0"));
-      assert.ok(said[2].endsWith("ok"));
-    },
-  );
-
-  await t(
-    "golden gate names an entry that is listed but no longer an offender",
-    async () => {
-      const said = [];
-      const code = golden.cli([], {
-        log: (s) => said.push(s),
-        check: () =>
-          result({
-            found: {},
-            keys: [],
-            known: ["old|0"],
-            gone: ["old|0"],
-            stats: { games: 1, cards: 0, documented: 0 },
-          }),
-      });
-      assert.strictEqual(code, 1);
-      assert.ok(
-        said[1].startsWith("listed but no longer an offender, drop it: old|0"),
-      );
-    },
-  );
-
-  await t(
-    "golden gate --update rewrites the list in the file it is given",
-    async () => {
-      const dir = tmp();
-      const file = path.join(dir, "checker.js");
-      write(file, 'const KNOWN = [\n  "old|0",\n];\nconst after = 1;\n');
-      const said = [];
-      const code = golden.cli(["--update"], {
-        file,
-        log: (s) => said.push(s),
-        check: () =>
-          result({
-            found: {
-              "b|0": { how: { broken: 1 }, detail: "x" },
-              "a|0": { how: { real: 1 }, detail: "y" },
-            },
-            keys: ["b|0", "a|0"],
-            known: [],
-            fresh: ["b|0", "a|0"],
-          }),
-      });
-      assert.strictEqual(code, 0);
-      const text = fs.readFileSync(file, "utf8");
-      assert.ok(text.includes('const KNOWN = [\n  "a|0",\n  "b|0",\n];'));
-      assert.ok(
-        text.endsWith("const after = 1;\n"),
-        "the rest of the file is kept",
-      );
+      assert.strictEqual(said[1], "GREYED   c1|0  [real]  Documented");
       assert.strictEqual(
-        said[said.length - 1],
-        "wrote 2 known offenders into this file",
+        said[2],
+        "1 greyed or unusable documented options: FAIL",
+      );
+    },
+  );
+
+  await t("golden gate has no list and no way to write one", async () => {
+    const said = [];
+    const code = golden.cli(["--update"], { log: (x) => said.push(x) });
+    assert.strictEqual(code, 1);
+    assert.ok(said[0].includes("there is no list to update"), said[0]);
+    // And the file it is has no allowlist in it to write to.
+    const src = fs.readFileSync(
+      path.join(__dirname, "golden_gate_check.js"),
+      "utf8",
+    );
+    assert.ok(!/KNOWN/.test(src), "the check still carries a list");
+    assert.ok(!/writeFileSync/.test(src), "the check can still write a list");
+  });
+
+  await t(
+    "golden gate fails a short option whose line does not say what was short",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({
+          cards: [CARD],
+          promise: { 0: "Treasury below 2" },
+        }),
+      );
+      assert.deepStrictEqual(r.keys, ["c1|0"]);
+      assert.deepStrictEqual(r.found["c1|0"].how, { silent: 1 });
+      assert.strictEqual(
+        r.found["c1|0"].detail,
+        "Documented (short of Treasury below 2)",
+      );
+    },
+  );
+
+  await t(
+    "golden gate passes a short option that says what was short",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({
+          cards: [CARD],
+          promise: { 0: "Treasury below 2" },
+          note: "Documented taken. The realm is short: Treasury below 2.",
+        }),
+      );
+      assert.deepStrictEqual(r.keys, []);
+    },
+  );
+
+  await t(
+    "golden gate skips the promise checks on a card with no documented option",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({
+          cards: [
+            {
+              cid: "plain",
+              hist: null,
+              opts: [
+                ["One", {}],
+                ["Two", {}],
+              ],
+            },
+          ],
+        }),
+      );
+      assert.deepStrictEqual(r.keys, []);
+      assert.strictEqual(r.stats.documented, 0);
+      assert.strictEqual(r.stats.cards, 1);
+    },
+  );
+
+  await t(
+    "golden gate names an unnamed card when its short line is silent",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({
+          cards: [
+            {
+              hist: 0,
+              opts: [
+                ["Documented", {}],
+                ["Other", {}],
+              ],
+            },
+          ],
+          promise: { 0: "Treasury below 2" },
+          note: "taken",
+        }),
+      );
+      assert.deepStrictEqual(r.keys, ["card|0"]);
+      assert.deepStrictEqual(r.found["card|0"].how, { silent: 1 });
+    },
+  );
+
+  await t(
+    "golden gate names an unnamed card when a short stock goes below 0",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({
+          cards: [
+            {
+              hist: 0,
+              opts: [
+                ["Documented", {}],
+                ["Other", {}],
+              ],
+            },
+          ],
+          promise: { 0: "Treasury below 2" },
+          note: "Documented taken. The realm is short: Treasury below 2.",
+          after: { gold: -2 },
+        }),
+      );
+      assert.deepStrictEqual(r.keys, ["card|0"]);
+      assert.deepStrictEqual(r.found["card|0"].how, { short: 1 });
+    },
+  );
+
+  await t(
+    "golden gate fails a short option that leaves a stock below 0",
+    async () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({
+          cards: [CARD],
+          promise: { 0: "Treasury below 2" },
+          note: "Documented taken. The realm is short: Treasury below 2.",
+          after: { gold: -2 },
+        }),
+      );
+      assert.deepStrictEqual(r.keys, ["c1|0"]);
+      assert.deepStrictEqual(r.found["c1|0"].how, { short: 1 });
+      assert.strictEqual(
+        r.found["c1|0"].detail,
+        "Documented left gold below 0",
       );
     },
   );
 }
 
-// ---------------------------------------------------------------- card_audit.js
-
-/**
- * A rules core that answers the audit's scripts, so each way a card can come back can be
- * reached on purpose: an option that throws, a page whose options will not answer, a realm the
- * game does not have. Runs are handed out in order from realmRuns and modernRuns.
- */
 function auditFake(sc) {
   const state = Object.assign(
     Object.fromEntries(cardAudit.KEYS.map((k) => [k, 10])),
