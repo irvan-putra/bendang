@@ -4,7 +4,7 @@
     {
       "realm": "Srivijaya",
       "clock": 0,
-      "clicks": 229,
+      "clicks": 223,
       "eras": "early>colonial>war>modern",
       "warEntry": 1947,
       "warCards": 5,
@@ -320,7 +320,7 @@
           "year": 1969.11,
           "era": "modern",
           "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
-          "pick": "Encourage the association (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -30,000 work-years)"
+          "pick": "Encourage the association (-30,000 work-years)"
         },
         {
           "year": 1970.11,
@@ -337,8 +337,8 @@
         {
           "year": 1974.11,
           "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
+          "card": "The Industrial estate at Palembang could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Palembang.",
+          "pick": "Build the Industrial estate at Palembang (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1977.11,
@@ -365,12 +365,6 @@
           "pick": "Keep the border question open (-3 happy)"
         },
         {
-          "year": 1990.11,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
-        },
-        {
           "year": 1991.11,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
@@ -389,22 +383,10 @@
           "pick": "Rebuild at home (+2 happy, +2 tech, -Rp 4 trillion)"
         },
         {
-          "year": 1998.37,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
-        },
-        {
           "year": 1998.39,
           "era": "modern",
           "card": "21 May 1998: President Suharto resigns after weeks of student protests and an economic crisis. The Reformasi era begins, and the state sets its priorities again.",
           "pick": "Set the priorities"
-        },
-        {
-          "year": 1998.44,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
         },
         {
           "year": 2001.75,
@@ -434,19 +416,13 @@
           "year": 2010.75,
           "era": "modern",
           "card": "6 Oct 2009: Indonesia puts the Muarajambi temple compounds on UNESCO's tentative list, a site some scholars suggest as an early centre of Srivijaya.",
-          "pick": "Support the excavations (-Rp 8 trillion) (costs Rp 4 trillion more: Treasury below Rp 8 trillion)"
-        },
-        {
-          "year": 2013.75,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
+          "pick": "Support the excavations (-Rp 8 trillion)"
         },
         {
           "year": 2014.75,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
         },
         {
           "year": 2015.75,
@@ -483,18 +459,18 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 11,
+        "gold": 59,
         "food": 32,
-        "prod": 405,
+        "prod": 236,
         "tech": 60,
         "str": 22,
-        "happy": 98
+        "happy": 100
       }
     },
     {
       "realm": "Srivijaya",
       "clock": 600000,
-      "clicks": 229,
+      "clicks": 223,
       "eras": "early>colonial>war>modern",
       "warEntry": 1947,
       "warCards": 5,
@@ -810,7 +786,7 @@
           "year": 1969.11,
           "era": "modern",
           "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
-          "pick": "Encourage the association (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -30,000 work-years)"
+          "pick": "Encourage the association (-30,000 work-years)"
         },
         {
           "year": 1970.11,
@@ -827,8 +803,8 @@
         {
           "year": 1974.11,
           "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
+          "card": "The Industrial estate at Palembang could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Palembang.",
+          "pick": "Build the Industrial estate at Palembang (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1977.11,
@@ -855,12 +831,6 @@
           "pick": "Keep the border question open (-3 happy)"
         },
         {
-          "year": 1990.11,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
-        },
-        {
           "year": 1991.11,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
@@ -879,22 +849,10 @@
           "pick": "Rebuild at home (+2 happy, +2 tech, -Rp 4 trillion)"
         },
         {
-          "year": 1998.37,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
-        },
-        {
           "year": 1998.39,
           "era": "modern",
           "card": "21 May 1998: President Suharto resigns after weeks of student protests and an economic crisis. The Reformasi era begins, and the state sets its priorities again.",
           "pick": "Set the priorities"
-        },
-        {
-          "year": 1998.44,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
         },
         {
           "year": 2001.75,
@@ -924,19 +882,13 @@
           "year": 2010.75,
           "era": "modern",
           "card": "6 Oct 2009: Indonesia puts the Muarajambi temple compounds on UNESCO's tentative list, a site some scholars suggest as an early centre of Srivijaya.",
-          "pick": "Support the excavations (-Rp 8 trillion) (costs Rp 4 trillion more: Treasury below Rp 8 trillion)"
-        },
-        {
-          "year": 2013.75,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Not now: the Campus at Palembang waits 12 turns"
+          "pick": "Support the excavations (-Rp 8 trillion)"
         },
         {
           "year": 2014.75,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
         },
         {
           "year": 2015.75,
@@ -973,18 +925,18 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 11,
+        "gold": 59,
         "food": 32,
-        "prod": 405,
+        "prod": 236,
         "tech": 60,
         "str": 22,
-        "happy": 98
+        "happy": 100
       }
     },
     {
       "realm": "Gowa",
       "clock": 0,
-      "clicks": 240,
+      "clicks": 242,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 7,
@@ -1216,7 +1168,7 @@
           "year": 1952.37,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage keeping stocks for the army"
+          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food) (short of it: food below 4,800 tonnes of food)"
         },
         {
           "year": 1953.37,
@@ -1353,8 +1305,8 @@
         {
           "year": 1974.12,
           "era": "modern",
-          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
-          "pick": "Not now: the Campus at Gowa waits 12 turns"
+          "card": "The Industrial estate at Gowa could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Gowa.",
+          "pick": "Build the Industrial estate at Gowa (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1977.12,
@@ -1369,6 +1321,12 @@
           "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
         },
         {
+          "year": 1982.12,
+          "era": "modern",
+          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
+          "pick": "Not now: the Campus at Gowa waits 12 turns"
+        },
+        {
           "year": 1984.12,
           "era": "modern",
           "card": "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
@@ -1381,16 +1339,16 @@
           "pick": "Keep the border question open (-3 happy)"
         },
         {
-          "year": 1990.12,
-          "era": "modern",
-          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
-          "pick": "Not now: the Campus at Gowa waits 12 turns"
-        },
-        {
           "year": 1991.12,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
           "pick": "Encourage the satellite lease crews (-20,000 work-years)"
+        },
+        {
+          "year": 1994.12,
+          "era": "modern",
+          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
+          "pick": "Not now: the Campus at Gowa waits 12 turns"
         },
         {
           "year": 1996.12,
@@ -1405,7 +1363,7 @@
           "pick": "Rebuild at home (+2 happy, +2 tech, -Rp 4 trillion)"
         },
         {
-          "year": 1998.37,
+          "year": 1998.38,
           "era": "modern",
           "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
           "pick": "Not now: the Campus at Gowa waits 12 turns"
@@ -1417,7 +1375,7 @@
           "pick": "Set the priorities"
         },
         {
-          "year": 1998.44,
+          "year": 1998.66,
           "era": "modern",
           "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
           "pick": "Not now: the Campus at Gowa waits 12 turns"
@@ -1499,12 +1457,12 @@
         "era": "modern",
         "t": 2024.8,
         "cities": 1,
-        "gold": 10,
-        "food": 44,
-        "prod": 708,
+        "gold": 63,
+        "food": 40,
+        "prod": 509,
         "tech": 65,
         "str": 23,
-        "happy": 63
+        "happy": 71
       }
     }
   ],
@@ -1513,23 +1471,23 @@
       "era": "modern",
       "t": 2024.7,
       "cities": 1,
-      "gold": 11,
+      "gold": 59,
       "food": 32,
-      "prod": 405,
+      "prod": 236,
       "tech": 60,
       "str": 22,
-      "happy": 98
+      "happy": 100
     },
     "Gowa": {
       "era": "modern",
       "t": 2024.8,
       "cities": 1,
-      "gold": 10,
-      "food": 44,
-      "prod": 708,
+      "gold": 63,
+      "food": 40,
+      "prod": 509,
       "tech": 65,
       "str": 23,
-      "happy": 63
+      "happy": 71
     }
   }
 }
