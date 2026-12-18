@@ -92,6 +92,11 @@ function shoot(o) {
       "--disable-gpu",
       "--no-sandbox",
       "--hide-scrollbars",
+      // Nothing off this machine: a page that embeds a live remote frame paints whatever that
+      // frame has loaded by the time the shot is taken, which is a different picture every run.
+      // Offline, the frame is the same empty box in the picture and in the comparison. The
+      // checks are offline by design anyway; the live pages have their own runs.
+      "--host-resolver-rules=MAP * ~NOTFOUND",
       "--force-device-scale-factor=1",
       "--window-size=" + o.width + "," + o.height,
       "--virtual-time-budget=4000",
