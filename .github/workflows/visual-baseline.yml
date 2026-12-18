@@ -1,0 +1,42 @@
+name: Visual baselines
+
+# Takes the pictures tools/visual_check.js compares against, on the machine that runs the check.
+#
+# Why a workflow and not a laptop: the check compares pixels, and two machines render the same
+# page differently. The first run of the check on a runner found every page differing by 0.4% to
+# 2.7% from pictures taken on a laptop, with no change to the site: same markup, different text
+# rendering. So the pictures are taken where the check runs, and a change to a page is the only
+# thing that moves them.
+#
+# Run it by hand when a change is meant to move a page: dispatch this workflow, download the
+# artifact it leaves, and commit tools/screenshots from it. Never raise the threshold in
+# tools/screenshots.json to make a run pass.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Install the pinned tools
+        uses: jdx/mise-action@v3
+        with:
+          version: "2026.12.6"
+          install_args: "--locked"
+      - name: Install dev tools
+        run: npm ci --legacy-peer-deps
+      # The same command a laptop runs, with --update: it writes each page's picture and reports
+      # nothing else, so the artifact is the whole of what this job produces.
+      - name: Take the pictures
+        run: node tools/visual_check.js --update
+      - name: Keep the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: tools/screenshots/
+          if-no-files-found: error
