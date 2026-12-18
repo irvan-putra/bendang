@@ -3526,15 +3526,27 @@ async function mutationTests() {
     assert.strictEqual(r.findings.length, 1);
     assert.match(r.findings[0].why, /tests passed against the planted fault/);
     assert.strictEqual(mut.report(r), 1);
-    // And an entry whose text has gone is a finding too, not a quiet pass.
-    const stale = mut.main({
+    // And an entry whose text has gone is a finding too, not a quiet pass, and costs nothing:
+    // one fault in the list means one run of the tests and two writes, the fault and its restore.
+    let runs = 0;
+    let writes = 0;
+    const both = mut.main({
       root,
-      list: [Object.assign({}, one, { find: "return 99;" })],
-      runCheck: () => 1,
+      list: [one, Object.assign({}, one, { find: "return 99;" })],
+      runCheck: () => {
+        runs++;
+        return 1;
+      },
       read: (f) => fs.readFileSync(f, "utf8"),
-      write: (f, t) => fs.writeFileSync(f, t, "utf8"),
+      write: (f, t) => {
+        writes++;
+        fs.writeFileSync(f, t, "utf8");
+      },
     });
-    assert.match(stale.findings[0].why, /no longer applies/);
+    assert.strictEqual(runs, 1);
+    assert.strictEqual(writes, 2);
+    assert.strictEqual(both.findings.length, 1);
+    assert.match(both.findings[0].why, /no longer applies/);
   });
 
   await t("mutation_check passes when every fault is caught", async () => {
