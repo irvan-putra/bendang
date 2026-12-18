@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "eslint site tools",
     "order": "node tools/check_script_order.js",
-    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js",
+    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test",
     "coverage": "bash tools/coverage.sh",
     "types": "node tools/check_types.js",
     "data": "node tools/data_tests.js",
@@ -35,13 +35,15 @@
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "size": "python3 tools/size_budget.py",
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
-    "prepare": "sh tools/install-hooks.sh"
+    "prepare": "sh tools/install-hooks.sh",
+    "properties": "node tools/property_tests.js --self-test"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "axe-core": "4.11.1",
     "c8": "^10.0.0",
     "eslint": "^9.0.0",
+    "fast-check": "4.3.0",
     "globals": "^15.0.0",
     "html-validate": "11.27.0",
     "jscpd": "4.0.5",

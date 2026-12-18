@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 rm -rf coverage/tmp
 export COVER=1 NODE_V8_COVERAGE=coverage/tmp
 node tools/unit_tests.js
+node tools/property_tests.js --self-test
 node tools/data_tests.js
 # Loads the real game page in jsdom and plays it, so site/page.js is measured too. The pages
 # are split into three groups, one process each, because holding every page at once runs a

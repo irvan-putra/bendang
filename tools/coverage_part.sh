@@ -12,6 +12,7 @@ mkdir -p "$NODE_V8_COVERAGE"
 case "$part" in
   core)
     node tools/unit_tests.js
+    node tools/property_tests.js --self-test
     node tools/data_tests.js
     # The standalone test and prototype pages, so their drawing code is measured as well.
     node tools/page_smoke_check.js

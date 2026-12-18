@@ -95,8 +95,11 @@ fails the job instead of installing some other version.
 
 ### What is not in that list
 
-The unit, data and rule tests are not, and that is on purpose (Irvan, 14 December 2026). They are
-what the rules core, the data build, the checkers' own tests and the lint rule's own tests are:
+The unit, data, rule and property tests are not, and that is on purpose (Irvan, 14 December 2026).
+The property tests are the newest of them: five statements that have to hold for every input, with
+fast-check hunting for the input that breaks one, and a self test that plants a fault to prove the
+statements have teeth. They are what the rules core, the data build, the checkers' own tests and
+the lint rule's own tests are:
 `npm run unit` runs them on their own, and they run in the Coverage job of the same workflow,
 which is one of the jobs the deploy waits on. So a failing one still stops a deploy, without
 making the local gate re-run what that job already proves.
