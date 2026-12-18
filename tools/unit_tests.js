@@ -463,64 +463,49 @@ t(
 t(
   "realm events: every documented event of every realm still reaches play",
   () => {
-    const rows = PLAY.map((rn) => ({
-      rn,
-      start: run("KINGDOMS[" + idxOf(rn) + "].year"),
-      notes: run("KINGDOMS[" + idxOf(rn) + "].notes.map((n) => [n[0], n[1]])"),
-    }));
-    const early = rows.flatMap((r) =>
-      r.notes
-        .filter(([y]) => y <= r.start)
-        .map(
-          ([y]) =>
-            r.rn +
-            " " +
-            y +
-            ": dated before the realm starts (" +
-            r.start +
-            ")",
-        ),
+    // Each documented event of each playable realm, served the way the game serves it: the clock
+    // has to reach the year, and a turn across it has to put its text on the line. The capital
+    // question's 2024 note is held back until the player answers it, so the answer that lets it
+    // through is part of the check: the note is reachable, not dead behind the game's own guard.
+    const got = PLAY.flatMap((rn) =>
+      run("KINGDOMS[" + idxOf(rn) + "].notes.map((n) => [n[0], n[1]])").map(
+        ([y, text]) => [
+          rn,
+          y,
+          run(
+            "(() => { startGame(" +
+              idxOf(rn) +
+              ");" +
+              " if (" +
+              y +
+              " <= KINGDOMS[G.k].year) return 'dated before the realm starts';" +
+              " if (noteSkip(" +
+              JSON.stringify(text) +
+              ")) G.picks = { cap2022: 0 };" +
+              " if (noteSkip(" +
+              JSON.stringify(text) +
+              ")) return 'held back by the game itself';" +
+              " G.seen = []; G.exNote = ''; G.t = " +
+              (y - 0.001) +
+              ";" +
+              " for (let i = 0; i < 80 && G.t < " +
+              y +
+              "; i++) endTurn();" +
+              " const want = noteVariant(" +
+              JSON.stringify(text) +
+              ");" +
+              " return (G.exNote || '').indexOf(want) >= 0 ? 'fired' : 'did not fire';" +
+              " })()",
+          ),
+        ],
+      ),
     );
-    assert.strictEqual(early.length, 0, early.join("; "));
-    // The capital question's 2024 note is held back until the player answers it, so the answer
-    // that lets it through is part of the check: the note is reachable, not dead behind the
-    // game's own guard.
-    const got = rows.flatMap((r) =>
-      r.notes.map(([y, text]) => [
-        r.rn,
-        y,
-        run(
-          "(() => { startGame(" +
-            idxOf(r.rn) +
-            ");" +
-            " if (noteSkip(" +
-            JSON.stringify(text) +
-            ")) G.picks = { cap2022: 0 };" +
-            " if (noteSkip(" +
-            JSON.stringify(text) +
-            ")) return 'held back by the game itself';" +
-            " G.seen = []; G.exNote = ''; G.t = " +
-            (y - 0.001) +
-            ";" +
-            " for (let i = 0; i < 80 && G.t < " +
-            y +
-            "; i++) endTurn();" +
-            " const want = noteVariant(" +
-            JSON.stringify(text) +
-            ");" +
-            " return (G.exNote || '').indexOf(want) >= 0 ? 'fired' : 'did not fire';" +
-            " })()",
-        ),
-      ]),
-    );
-    const missed = got
-      .filter(([, , g]) => g !== "fired")
-      .map(([rn, y, g]) => rn + " " + y + ": " + g);
+    const missed = got.filter(([, , g]) => g !== "fired");
     assert(
       got.length >= 60,
       "only " + got.length + " documented realm events were checked",
     );
-    assert.strictEqual(missed.length, 0, missed.join("; "));
+    assert.strictEqual(missed.length, 0, JSON.stringify(missed.slice(0, 6)));
   },
 );
 
