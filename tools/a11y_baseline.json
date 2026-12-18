@@ -1,0 +1,33 @@
+{
+  "note": "Accessibility violations that were already there when the check landed, one page-and-rule at a time with the reason beside it. This is a worklist, not a policy: the next sitting fixes them and the file empties. A violation not named here fails the check, and an entry here that no longer happens is reported as stale so the list cannot rot.",
+  "allowed": {
+    "site/index.html|page-has-heading-one": "known on 2026-12-18, to be fixed: Page should contain a level-one heading",
+    "site/notes/balance-review/index.html|landmark-one-main": "known on 2026-12-18, to be fixed: Document should have one main landmark",
+    "site/notes/balance-review/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/deterministic-checks/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/economy-resources/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/economy-resources/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access",
+    "site/notes/expeditions-voyages/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access",
+    "site/notes/fate-time-and-eras/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access",
+    "site/notes/game-design/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/if-commercial/index.html|landmark-one-main": "known on 2026-12-18, to be fixed: Document should have one main landmark",
+    "site/notes/if-commercial/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/if-commercial/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access",
+    "site/notes/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/map-views-interface/index.html|empty-table-header": "known on 2026-12-18, to be fixed: Table header text should not be empty",
+    "site/notes/map-views-interface/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access",
+    "site/notes/regency-province-data/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access",
+    "site/notes/rivals/index.html|landmark-one-main": "known on 2026-12-18, to be fixed: Document should have one main landmark",
+    "site/notes/rivals/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/test-honesty/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/usaciv/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/world-map-plan/index.html|landmark-one-main": "known on 2026-12-18, to be fixed: Document should have one main landmark",
+    "site/notes/world-map-plan/index.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/notes/world-tile-shares/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access",
+    "site/realms.html|label": "known on 2026-12-18, to be fixed: Form elements must have labels",
+    "site/realms.html|landmark-one-main": "known on 2026-12-18, to be fixed: Document should have one main landmark",
+    "site/realms.html|region": "known on 2026-12-18, to be fixed: All page content should be contained by landmarks",
+    "site/status/index.html|page-has-heading-one": "known on 2026-12-18, to be fixed: Page should contain a level-one heading",
+    "site/walkthrough/index.html|scrollable-region-focusable": "known on 2026-12-18, to be fixed: Scrollable region must have keyboard access"
+  }
+}

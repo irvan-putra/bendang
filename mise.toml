@@ -100,6 +100,10 @@ run = "sh tools/run.sh npm run --silent audit"
 description = "personal data in the files the repository carries: addresses, mobile numbers, cards"
 run = "sh tools/run.sh npm run --silent pii"
 
+[tasks."check:a11y"]
+description = "axe-core in headless Chrome over every page, against the baseline in tools/a11y_baseline.json"
+run = "sh tools/run.sh npm run --silent a11y"
+
 [tasks."check:python"]
 description = "ruff lint, ruff format and pyright over tools and tests_py"
 run = "sh tools/run.sh npm run --silent python"

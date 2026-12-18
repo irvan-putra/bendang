@@ -25,6 +25,7 @@
     "duplication": "jscpd site tools",
     "audit": "sh tools/run.sh node tools/audit_check.js",
     "pii": "sh tools/run.sh node tools/pii_check.js",
+    "a11y": "sh tools/run.sh node tools/a11y_check.js",
     "dead_code": "sh tools/run.sh node tools/dead_code_check.js",
     "python": "ruff check . && ruff format --check . && pyright",
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "axe-core": "4.11.1",
     "c8": "^10.0.0",
     "eslint": "^9.0.0",
     "globals": "^15.0.0",

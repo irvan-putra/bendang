@@ -46,6 +46,7 @@ step "Dead code check" check:dead_code
 step "Duplication check" check:duplication
 step "Dependency audit" check:audit
 step "Personal-data check" check:pii
+step "Accessibility check" check:a11y
 step "Python check" check:python
 step "Python tests with 100% coverage" check:pytest
 step "Workflow and YAML check" check:yaml

@@ -3404,6 +3404,232 @@ async function auditTests() {
   });
 }
 
+// ---------------------------------------------------------------- a11y_check.js
+
+async function a11yTests() {
+  const a11y = require("./a11y_check.js");
+  const driver = require("./a11y_browser.js");
+
+  await t("a11y_check lists the pages the site serves", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "index.html"), "<p></p>\n");
+    write(path.join(root, "site", "notes", "a", "index.html"), "<p></p>\n");
+    write(path.join(root, "site", "page.js"), "1\n");
+    write(path.join(root, "site", "node_modules", "x.html"), "<p></p>\n");
+    assert.deepStrictEqual(a11y.pagesUnder(root), [
+      "index.html",
+      "notes/a/index.html",
+    ]);
+  });
+
+  await t(
+    "a11y_check reads the browser's address from what it prints",
+    async () => {
+      const seen = [];
+      driver.devtoolsUrl(
+        "starting\nDevTools listening on ws://127.0.0.1:9/devtools/browser/x\n",
+        (u) => seen.push(u),
+      );
+      assert.deepStrictEqual(seen, ["ws://127.0.0.1:9/devtools/browser/x"]);
+      driver.devtoolsUrl("nothing here", (u) => seen.push(u));
+      assert.strictEqual(seen.length, 1);
+    },
+  );
+
+  await t(
+    "a11y_check asks axe in the page and refuses an empty answer",
+    async () => {
+      const cdp = {
+        navigate: () => Promise.resolve(),
+        send: () =>
+          Promise.resolve({
+            result: { result: { value: { violations: [{ id: "region" }] } } },
+          }),
+      };
+      assert.deepStrictEqual(await driver.axeInPage(cdp, "/*axe*/"), [
+        { id: "region" },
+      ]);
+      const empty = {
+        navigate: () => Promise.resolve(),
+        send: () => Promise.resolve({}),
+      };
+      await assert.rejects(
+        () => driver.axeInPage(empty, "/*axe*/"),
+        /answered with nothing/,
+      );
+    },
+  );
+
+  await t(
+    "a11y_check judges what the audit found against the baseline",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "index.html"), "<p></p>\n");
+      const baselineFile = path.join(root, "baseline.json");
+      write(
+        baselineFile,
+        JSON.stringify({ allowed: { "site/index.html|region": "known" } }),
+      );
+      const audit = () =>
+        Promise.resolve([
+          {
+            file: "site/index.html",
+            error: null,
+            violations: [
+              {
+                id: "region",
+                impact: "moderate",
+                nodes: [1],
+                help: "known one",
+              },
+              {
+                id: "label",
+                impact: "critical",
+                nodes: [2, 3],
+                help: "a label is missing",
+              },
+            ],
+          },
+        ]);
+      const r = await a11y.main({ root, baselineFile, audit });
+      assert.strictEqual(r.pages, 1);
+      assert.deepStrictEqual(
+        r.findings.map((f) => [f.rule, f.nodes]),
+        [["label", 2]],
+      );
+      assert.strictEqual(a11y.report(r), 1);
+    },
+  );
+
+  await t(
+    "a11y_check names a baseline entry that no longer happens",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "index.html"), "<p></p>\n");
+      const baselineFile = path.join(root, "baseline.json");
+      write(
+        baselineFile,
+        JSON.stringify({ allowed: { "site/index.html|region": "known" } }),
+      );
+      const r = await a11y.main({
+        root,
+        baselineFile,
+        audit: () =>
+          Promise.resolve([
+            { file: "site/index.html", error: null, violations: [] },
+          ]),
+      });
+      assert.strictEqual(r.findings.length, 1);
+      assert.strictEqual(r.findings[0].impact, "stale");
+      assert.match(r.findings[0].help, /remove the entry/);
+    },
+  );
+
+  await t("a11y_check names a page it could not read", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "index.html"), "<p></p>\n");
+    const baselineFile = path.join(root, "baseline.json");
+    write(baselineFile, JSON.stringify({ allowed: {} }));
+    const r = await a11y.main({
+      root,
+      baselineFile,
+      audit: () =>
+        Promise.resolve([{ file: "site/index.html", error: "no browser" }]),
+    });
+    assert.match(r.error, /no browser/);
+    assert.strictEqual(a11y.report(r), 1);
+  });
+
+  await t(
+    "a11y_check reads this repository's pages when it is given no root",
+    async () => {
+      const asked = [];
+      await a11y.main({
+        audit: (pages) => {
+          asked.push(pages);
+          return Promise.resolve([]);
+        },
+      });
+      assert.ok(asked[0].length > 0);
+    },
+  );
+
+  await t(
+    "a11y_check's entry reads --page and audits everything without it",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "index.html"), "<p></p>\n");
+      write(path.join(root, "site", "notes", "a", "index.html"), "<p></p>\n");
+      const baselineFile = path.join(root, "baseline.json");
+      write(baselineFile, JSON.stringify({ allowed: {} }));
+      const asked = [];
+      const audit = (pages) => {
+        asked.push(pages);
+        return Promise.resolve(
+          pages.map((p) => ({
+            file: "site/" + p,
+            error: null,
+            violations: [],
+          })),
+        );
+      };
+      const before = process.exitCode;
+      try {
+        assert.strictEqual(
+          await a11y.entry(["--page", "index.html"], {
+            root,
+            baselineFile,
+            audit,
+          }),
+          0,
+        );
+        assert.deepStrictEqual(asked[0], ["index.html"]);
+        assert.strictEqual(
+          await a11y.entry([], { root, baselineFile, audit }),
+          0,
+        );
+        assert.deepStrictEqual(asked[1], ["index.html", "notes/a/index.html"]);
+      } finally {
+        process.exitCode = before;
+      }
+    },
+  );
+
+  await t("a11y_check's command line answers with an exit code", async () => {
+    const root = tmp();
+    write(path.join(root, "site", "index.html"), "<p></p>\n");
+    const baselineFile = path.join(root, "baseline.json");
+    write(baselineFile, JSON.stringify({ allowed: {} }));
+    const audit = () =>
+      Promise.resolve([
+        { file: "site/index.html", error: null, violations: [] },
+      ]);
+    const before = process.exitCode;
+    try {
+      const ok = await a11y.cli({ root, baselineFile, audit });
+      assert.strictEqual(ok, 0);
+      const bad = await a11y.cli({
+        root,
+        baselineFile,
+        audit: () =>
+          Promise.resolve([
+            {
+              file: "site/index.html",
+              error: null,
+              violations: [
+                { id: "region", impact: "moderate", nodes: [], help: "x" },
+              ],
+            },
+          ]),
+      });
+      assert.strictEqual(bad, 1);
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = before;
+    }
+  });
+}
+
 (async () => {
   // The runner's own failure path, run for real: a test that throws has to be counted and named,
   // or a check in this file that stopped working would look exactly like one that passed.
@@ -3447,6 +3673,7 @@ async function auditTests() {
     await deadCodeTests();
     await piiTests();
     await auditTests();
+    await a11yTests();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
