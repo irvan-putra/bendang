@@ -509,6 +509,81 @@ t(
   },
 );
 
+t(
+  "money income: the war and modern eras earn half again as much, older eras are unchanged",
+  () => {
+    const mult = (era) => {
+      run("G.era = " + JSON.stringify(era));
+      return run("moneyEraMult()");
+    };
+    assert.strictEqual(mult("early"), 1);
+    assert.strictEqual(mult("colonial"), 1);
+    assert.strictEqual(mult("war"), 1.5);
+    assert.strictEqual(mult("modern"), 1.5);
+    // A turn's money is the income term times that multiplier, less upkeep and tribute.
+    const got = run(
+      "(() => { G.era = 'modern'; G.t = 1950; G.gold = 0; G.food = 100;" +
+        " G.tech = 50; G.happy = 50; G.prod = 50; G.str = 50;" +
+        " const m = yields()[2], B = budgetNow(), sk = sinksNow();" +
+        " const want = ((m * B.keep * 1.5) / 100 - sk.up - sk.tribute);" +
+        " endTurn();" +
+        " return [want, G.gold]; })()",
+    );
+    assert.ok(got[1] > 0, "a modern turn earns money: " + got[1]);
+    assert.ok(
+      Math.abs(got[1] - got[0]) < 1e-6,
+      "modern turn gold " + got[1] + " vs " + got[0],
+    );
+  },
+);
+t(
+  "the golden-border promise: the documented option is never disabled and says what it is short of",
+  () => {
+    run(
+      "startGame(0); G.pending = { cid: 'probe', hist: 0, opts: [" +
+        " ['the documented one', () => { G.gold = Math.max(0, G.gold - 2); return 'taken'; }, { gold: 2 }]," +
+        " ['another', () => 'other', { gold: 2 }]," +
+        " ['a soft one', () => 'soft', { gold: 9, soft: 1 }]" +
+        " ] }; G.gold = 0; G.note = ''",
+    );
+    const got = run(
+      "({ doc: gateReason(G.pending.opts[0]), other: gateReason(G.pending.opts[1])," +
+        " soft: gateReason(G.pending.opts[2])," +
+        " why: promiseShort(G.pending.opts[0]), suffix: softSuffix(G.pending.opts[0])," +
+        " softWhy: promiseShort(G.pending.opts[2])," +
+        " took: choose(0), note: G.note, gold: G.gold, pending: G.pending })",
+    );
+    assert.strictEqual(got.doc, null);
+    assert.strictEqual(got.other, "Not available: Treasury below 2");
+    assert.strictEqual(got.soft, null);
+    assert.strictEqual(got.why, "Treasury below 2");
+    assert.strictEqual(got.suffix, " (short of it: Treasury below 2)");
+    assert.strictEqual(got.softWhy, null);
+    assert.strictEqual(got.took, true);
+    assert.ok(
+      got.note.indexOf("The realm is short: Treasury below 2.") >= 0,
+      got.note,
+    );
+    assert.strictEqual(got.gold, 0);
+    assert.strictEqual(got.pending, null);
+    // A card with no documented option on screen, and one whose gate is met, both leave the
+    // promise with nothing to say.
+    assert.strictEqual(
+      run(
+        "(() => { G.pending = null; return promiseShort(['x', () => 'x', { gold: 2 }]); })()",
+      ),
+      null,
+    );
+    assert.strictEqual(
+      run(
+        "(() => { G.pending = { cid: 'probe', hist: 0, opts: [['a', () => 'a', { gold: 1 }]] };" +
+          " G.gold = 50; return promiseShort(G.pending.opts[0]); })()",
+      ),
+      null,
+    );
+  },
+);
+
 function warGame(r) {
   run(
     "startGame(" +

@@ -337,6 +337,12 @@ const BUDGET_HIST = {
   "mataram-sultanate": { pros: 30, mil: 35, sci: 20, keep: 15 },
   colonial: { pros: 40, mil: 10, sci: 20, keep: 30 },
 };
+// Money income in the war and modern eras is 1.5x the older rate (golden-border review,
+// Irvan 18 Dec 2026): the late-game treasury could not cover the documented options' costs.
+const MONEY_LATE_MULT = 1.5;
+function moneyEraMult() {
+  return G.era === "war" || G.era === "modern" ? MONEY_LATE_MULT : 1;
+}
 // The documented split for a realm (gold strip on the budget bar; sources on Details). Only
 // realms with a documented emphasis have one.
 function budgetDoc() {

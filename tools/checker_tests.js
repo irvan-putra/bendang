@@ -552,7 +552,7 @@ function goldenFake(sc) {
     throw new Error("unexpected script: " + src);
   };
   // The year the fake reached, so a test can say what the run did to it.
-  return { load: () => ({}), runIn, state };
+  return { load: () => ({}), runIn, state, known: sc.known };
 }
 
 const CARD = {
@@ -743,34 +743,37 @@ async function goldenTests() {
   });
 
   await t(
-    "golden gate runs as a script, and fails when every known entry is gone",
+    "golden gate runs as a script and reports an empty list as clean",
     async () => {
       const r = spawnSync(
         process.execPath,
         [path.join(__dirname, "golden_gate_check.js"), "--games", "0"],
         { encoding: "utf8", cwd: path.join(__dirname, "..") },
       );
-      assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+      assert.strictEqual(r.status, 0, r.stdout + r.stderr);
       assert.ok(
         r.stdout.includes(
           "walked 0 games, 0 cards, 0 with a documented option",
         ),
         r.stdout,
       );
-      assert.ok(
-        r.stdout.includes("listed but no longer an offender, drop it: "),
-      );
+      assert.ok(r.stdout.includes("0 offenders, 0 new, 0 listed but gone"));
     },
   );
+
+  await t("golden gate fails when every known entry is gone", async () => {
+    const r = golden.check(1, 1700, goldenFake({ cards: [], known: ["c1|0"] }));
+    assert.deepStrictEqual(r.gone, ["c1|0"]);
+  });
 
   await t("golden gate tells a new offender from one on the list", async () => {
     const r = golden.check(
       1,
       1700,
-      goldenFake({ cards: [CARD], gate: { 0: "a" } }),
+      goldenFake({ cards: [CARD], gate: { 0: "a" }, known: ["other|0"] }),
     );
     assert.deepStrictEqual(r.fresh, ["c1|0"]);
-    assert.ok(r.gone.length > 0, "every known entry is gone in a fake walk");
+    assert.deepStrictEqual(r.gone, ["other|0"]);
   });
 
   const result = (over) =>

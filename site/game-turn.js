@@ -18,7 +18,7 @@ function endTurn() {
   const m = y[2],
     B = budgetNow();
   const sk = sinksNow();
-  G.gold += ((m * B.keep) / 100 - sk.up - sk.tribute) * f;
+  G.gold += ((m * B.keep * moneyEraMult()) / 100 - sk.up - sk.tribute) * f;
   if (G.gold < 0) {
     G.happy = Math.max(0, G.happy - Math.min(3, -G.gold * 0.5) * f);
     G.gold = 0;

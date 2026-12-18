@@ -152,6 +152,11 @@ function statLim(k, n) {
         : n;
 }
 function gateReason(o) {
+  if (promiseShort(o) !== null) return null;
+  return gateWhy(o);
+}
+// Why an option is disabled on its own gate, with no promise applied.
+function gateWhy(o) {
   const g = o && o[2];
   if (!g) return null;
   if (g.fn) return g.fn();
@@ -188,7 +193,20 @@ function softShort(o) {
 }
 function softSuffix(o) {
   const sf = softShort(o);
-  return sf ? " (costs " + sf.c + " money more: " + sf.why + ")" : "";
+  if (sf) return " (costs " + sf.c + " money more: " + sf.why + ")";
+  const ps = promiseShort(o);
+  return ps === null ? "" : " (short of it: " + ps + ")";
+}
+// The golden-border promise (Irvan, 18 Dec 2026): the documented option of the card on screen is
+// never disabled. When its stock is short the option still runs, takes what the stock has, and
+// says what it was short of. Every other option keeps its gate.
+function promiseShort(o) {
+  const pend = G.pending,
+    g = o && o[2];
+  if (!g || g.soft !== undefined) return null;
+  if (!pend || pend.hist == null || pend.opts[pend.hist] !== o) return null;
+  const why = gateWhy(o);
+  return why ? why.replace(/^Not available: /, "") : null;
 }
 // What the realm brings into a new age: the numbers are shown; food and tech convert into a
 // small start bonus (design setting, Details).
