@@ -47,16 +47,7 @@ function esmDefault(m) {
 const ROOT = path.join(__dirname, "..");
 const PICTURES = path.join(__dirname, "screenshots");
 const SHRINK = path.join(__dirname, "shrink_shot.py");
-// The Python that has pillow: the tools venv when it is there, the one on PATH otherwise.
-const VENV_PYTHON = path.join(
-  __dirname,
-  "..",
-  ".tools",
-  "venv",
-  "bin",
-  "python3",
-);
-const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
+
 const TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -202,8 +193,7 @@ async function shoot(o) {
  * @param {Function} run
  */
 function shrink(file, run) {
-  const python = fs.existsSync(VENV_PYTHON) ? VENV_PYTHON : "python3";
-  const r = (run || spawnSync)(python, [SHRINK, file], { encoding: "utf8" });
+  const r = (run || spawnSync)("python3", [SHRINK, file], { encoding: "utf8" });
   if (r.error) return r.error.message;
   if (r.status !== 0)
     return "the picture was not shrunk: " + String(r.stderr || "").trim();

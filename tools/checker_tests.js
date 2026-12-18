@@ -3697,6 +3697,12 @@ function visualRoot(pages) {
   return root;
 }
 
+/** The shrink step, stubbed: these tests hand pictures straight to the comparison, and the
+ * step itself has its own test below. */
+function noShrink() {
+  return null;
+}
+
 async function visualTests() {
   const visual = require("./visual_check.js");
   const { PNG } = require("pngjs");
@@ -3819,7 +3825,7 @@ async function visualTests() {
           url: "http://127.0.0.1:1/x",
           dir: tmp(),
           chrome: quiet,
-          shrink: () => null,
+          shrink: noShrink,
           name: "index.html",
         })
       ).error,
@@ -3832,7 +3838,7 @@ async function visualTests() {
           url: "http://127.0.0.1:1/x",
           dir: tmp(),
           chrome: path.join(tmp(), "absent"),
-          shrink: () => null,
+          shrink: noShrink,
           name: "index.html",
         })
       ).error,
@@ -3844,7 +3850,7 @@ async function visualTests() {
     const seen = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: fakeBrowser({ title: "Notes" }),
-      shrink: () => null,
+      shrink: noShrink,
     });
     assert.deepStrictEqual(seen, {
       title: "Notes",
@@ -3854,19 +3860,19 @@ async function visualTests() {
     const listing = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: fakeBrowser({ title: "x", listing: true }),
-      shrink: () => null,
+      shrink: noShrink,
     });
     assert.strictEqual(listing.listing, true);
     const untitled = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: fakeBrowser({ noTitle: true }),
-      shrink: () => null,
+      shrink: noShrink,
     });
     assert.strictEqual(untitled.title, null);
     const absent = await visual.pageAt({
       url: "http://127.0.0.1:1/index.html",
       chrome: path.join(tmp(), "absent"),
-      shrink: () => null,
+      shrink: noShrink,
     });
     assert.match(absent.error, /ENOENT/);
   });
@@ -3907,7 +3913,7 @@ async function visualTests() {
         pictures,
         dir: tmp(),
         chrome,
-        shrink: () => null,
+        shrink: noShrink,
         update: true,
       }),
       { pages: 1, findings: [], error: null },
@@ -3918,7 +3924,7 @@ async function visualTests() {
       pictures,
       dir: tmp(),
       chrome,
-      shrink: () => null,
+      shrink: noShrink,
     });
     assert.deepStrictEqual(r.findings, []);
     assert.strictEqual(visual.report(r), 0);
@@ -3939,7 +3945,7 @@ async function visualTests() {
         pictures,
         dir: tmp(),
         chrome: fakeBrowser({ picture: picture(40, 30, [250, 250, 250]) }),
-        shrink: () => null,
+        shrink: noShrink,
       });
       assert.strictEqual(r.findings.length, 1);
       assert.match(r.findings[0].reason, /moved by 100\.00%/);
@@ -3951,7 +3957,7 @@ async function visualTests() {
         pictures,
         dir: tmp(),
         chrome: fakeBrowser({ picture: picture(20, 15, [5, 5, 5]) }),
-        shrink: () => null,
+        shrink: noShrink,
       });
       assert.match(
         sized.findings[0].reason,
@@ -3967,7 +3973,7 @@ async function visualTests() {
       root,
       pictures: tmp(),
       chrome: fakeBrowser({}),
-      shrink: () => null,
+      shrink: noShrink,
     });
     assert.match(r.findings[0].reason, /no picture committed/);
     assert.strictEqual(visual.report(r), 1);
@@ -3980,7 +3986,7 @@ async function visualTests() {
       pictures: tmp(),
       dir: tmp(),
       chrome: path.join(tmp(), "absent"),
-      shrink: () => null,
+      shrink: noShrink,
     });
     assert.match(r.error, /ENOENT/);
     assert.strictEqual(visual.report(r), 1);
@@ -3995,7 +4001,7 @@ async function visualTests() {
         pictures: tmp(),
         dir: tmp(),
         chrome: fakeBrowser({}),
-        shrink: () => null,
+        shrink: noShrink,
         shoot: async () => ({ file: null, error: "the browser crashed" }),
       });
       assert.match(r.error, /the browser crashed/);
@@ -4012,7 +4018,7 @@ async function visualTests() {
         pictures: tmp(),
         dir: tmp(),
         chrome: fakeBrowser({ title: "Index of /site", listing: true }),
-        shrink: () => null,
+        shrink: noShrink,
       });
       assert.match(r.error, /directory listing/);
       assert.strictEqual(visual.report(r), 1);
@@ -4025,7 +4031,7 @@ async function visualTests() {
       const r = await visual.main({
         pictures: tmp(),
         chrome: fakeBrowser({}),
-        shrink: () => null,
+        shrink: noShrink,
       });
       assert.ok(r.pages > 1);
     },
@@ -4079,7 +4085,7 @@ async function visualTests() {
           pictures,
           dir: tmp(),
           chrome,
-          shrink: () => null,
+          shrink: noShrink,
           update: true,
         }),
         0,
@@ -4090,7 +4096,7 @@ async function visualTests() {
           pictures,
           dir: tmp(),
           chrome,
-          shrink: () => null,
+          shrink: noShrink,
         }),
         0,
       );
@@ -4100,7 +4106,7 @@ async function visualTests() {
           pictures,
           dir: tmp(),
           chrome: fakeBrowser({ picture: picture(40, 30, [250, 250, 250]) }),
-          shrink: () => null,
+          shrink: noShrink,
         }),
         1,
       );
