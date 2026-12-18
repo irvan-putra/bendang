@@ -28,6 +28,7 @@ GATED=(
   tools/checker_tests.js
   tools/property_tests.js
   tools/visual_check.js
+  tools/mutation_check.js
   tools/build_world_yields.js
   tools/world_elev_source.js
   tools/playthrough_check.js

@@ -104,6 +104,10 @@ run = "sh tools/run.sh npm run --silent pii"
 description = "axe-core in headless Chrome over every page, against the baseline in tools/a11y_baseline.json"
 run = "sh tools/run.sh npm run --silent a11y"
 
+[tasks."check:mutation"]
+description = "plant each fault in tools/mutants.json in turn and require the checker's own tests to catch it"
+run = "sh tools/run.sh npm run --silent mutation"
+
 [tasks."check:visual"]
 description = "screenshot every page in tools/screenshots.json in headless Chrome and compare it with the picture committed beside it"
 run = "sh tools/run.sh npm run --silent visual"

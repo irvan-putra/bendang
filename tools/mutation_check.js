@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+// Mutation testing: plant one fault at a time in a checker and require that the checker's own
+// tests notice. A test suite that passes against a broken checker is a suite nobody can trust,
+// and this is the check that asks the question directly instead of assuming it.
+//
+// How it works: each entry in tools/mutants.json names a file, the exact text to replace, the
+// replacement, and the group of tests that should catch it. The source is changed in place, the
+// group runs, and the source is put back. A group that exits zero has not caught the fault, and
+// that is a finding: the tests are weaker than they look, or the mutated line does not matter and
+// should not be in the list.
+//
+// Why in place and not a copy: a checker's tests load it by relative path, so a copy elsewhere is
+// not the file under test. The original is held in memory and restored in a finally, on an
+// interrupt, and on a crash, so the working tree comes back even when a run is cut short.
+//
+// Run: node tools/mutation_check.js            plant every fault in the list
+//      node tools/mutation_check.js --list    print the list and check each one still applies
+// Exit code 1 on a fault nothing caught, or on an entry whose text no longer matches its file.
+const common = require("./check_common.js"),
+  fs = require("fs"),
+  path = require("path"),
+  { spawnSync } = require("child_process");
+
+const ROOT = path.join(__dirname, "..");
+
+/** The faults to plant, as tools/mutants.json lists them. */
+function mutants(root) {
+  return JSON.parse(
+    fs.readFileSync(path.join(root || ROOT, "tools", "mutants.json"), "utf8"),
+  ).mutants;
+}
+
+/**
+ * The source with one fault planted, or the reason it cannot be planted: the text it names has to
+ * be there exactly once, or the entry is stale and the check would be planting nothing.
+ * @param {string} source
+ * @param {{find: string, replace: string}} m
+ */
+function apply(source, m) {
+  const first = source.indexOf(m.find);
+  if (first === -1) return { text: null, error: "its text is not in the file" };
+  if (source.indexOf(m.find, first + 1) !== -1)
+    return { text: null, error: "its text is in the file more than once" };
+  return {
+    text:
+      source.slice(0, first) + m.replace + source.slice(first + m.find.length),
+    error: null,
+  };
+}
+
+/** Which line of the source a fault lands on, so a survivor can be pointed at. */
+function lineOf(source, find) {
+  const at = source.indexOf(find);
+  return at === -1 ? 0 : source.slice(0, at).split("\n").length;
+}
+
+/**
+ * Plant one fault, run the tests that should catch it, and put the source back. Answers with
+ * whether it was caught and why not.
+ * @param {{file: string, find: string, replace: string, group: string, why: string}} m
+ * @param {{root: string, runCheck: Function, read: Function, write: Function}} o
+ */
+function plant(m, o) {
+  const file = path.join(o.root, m.file);
+  const source = o.read(file);
+  const applied = apply(source, m);
+  if (applied.error)
+    return {
+      file: m.file,
+      line: lineOf(source, m.find),
+      killed: false,
+      stale: true,
+      why: applied.error,
+    };
+  try {
+    o.write(file, applied.text);
+    const r = o.runCheck(m.group);
+    return {
+      file: m.file,
+      line: lineOf(source, m.find),
+      killed: r !== 0,
+      stale: false,
+      why: r === 0 ? "its tests passed against the planted fault" : "",
+    };
+  } finally {
+    o.write(file, source);
+  }
+}
+
+/**
+ * Run every fault in the list. Everything outside is passed in, so a test can hand it a file and
+ * a runner instead of this repository.
+ * @param {{root?: string, runCheck?: Function, read?: Function, write?: Function, list?: Array}} o
+ */
+function main(o) {
+  const root = o.root || ROOT;
+  const list = o.list || mutants(root);
+  if (!list.length)
+    return {
+      count: 0,
+      findings: [],
+      error: "the mutation check found no fault to plant",
+    };
+  const read = o.read || ((f) => fs.readFileSync(f, "utf8"));
+  const write = o.write || ((f, t) => fs.writeFileSync(f, t, "utf8"));
+  const runCheck =
+    o.runCheck ||
+    ((group) =>
+      spawnSync(
+        process.execPath,
+        [path.join(__dirname, "checker_tests.js"), "--only", group],
+        {
+          cwd: root,
+          encoding: "utf8",
+          stdio: ["ignore", "ignore", "ignore"],
+        },
+      ).status);
+  const findings = [];
+  for (const m of list) {
+    const r = plant(m, { root, runCheck, read, write });
+    if (!r.killed)
+      findings.push({
+        file: r.file,
+        line: r.line,
+        why: r.stale ? "the entry no longer applies: " + r.why : r.why,
+      });
+  }
+  return { count: list.length, findings, error: null };
+}
+
+/** Print what the check found, in the shape the other checks print, and set the exit code. */
+function report(r) {
+  return common.finish({
+    name: "mutation check",
+    result: r,
+    line: (f) => `${f.file}:${f.line}: ${f.why}`,
+    summary: (x) =>
+      x.count -
+      x.findings.length +
+      " of " +
+      x.count +
+      " planted faults were caught",
+  });
+}
+
+/** The command line entry: the same check, over this repository. */
+function cli(o) {
+  // No root handed in: main reads this repository's own, which is the path a run takes.
+  const code = report(main(Object.assign({}, o)));
+  if (code) process.exitCode = code;
+  return code;
+}
+
+/**
+ * Print the list and say whether each entry still applies, which is how a person finds the entry
+ * a refactor left behind before it plants nothing at all.
+ */
+function listMode(o) {
+  const root = (o && o.root) || ROOT;
+  const lines = mutants(root).map((m) => {
+    const source = fs.readFileSync(path.join(root, m.file), "utf8");
+    const a = apply(source, m);
+    return (
+      (a.error ? "stale " : "ok    ") +
+      m.file +
+      ":" +
+      lineOf(source, m.find) +
+      " " +
+      m.why +
+      (a.error ? " (" + a.error + ")" : "")
+    );
+  });
+  for (const line of lines) console.log(line);
+  return lines.some((l) => l.startsWith("stale")) ? 1 : 0;
+}
+
+if (require.main === module) {
+  if (process.argv.includes("--list")) process.exitCode = listMode({});
+  else cli({});
+}
+
+module.exports = {
+  main,
+  cli,
+  report,
+  listMode,
+  mutants,
+  apply,
+  lineOf,
+  plant,
+};

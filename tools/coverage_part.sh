@@ -74,6 +74,9 @@ fi
     node tools/audit_check.js --npm-only
     node tools/a11y_check.js --page index.html
 node tools/visual_check.js
+# The planted faults, and the list itself asked what it would plant.
+node tools/mutation_check.js
+node tools/mutation_check.js --list > /dev/null
     node tools/checker_tests.js
     node tools/check_page_refs_tests.js
     # The build tools' destination, both arms: the file the site loads and the one a check gives.

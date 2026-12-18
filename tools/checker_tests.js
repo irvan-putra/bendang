@@ -3441,6 +3441,176 @@ async function auditTests() {
   });
 }
 
+// ---------------------------------------------------------------- mutation_check.js
+
+async function mutationTests() {
+  const mut = require("./mutation_check.js");
+  const one = {
+    file: "tools/a.js",
+    find: "return 1;",
+    replace: "return 2;",
+    group: "a",
+    why: "a fault worth planting",
+  };
+
+  await t("mutation_check reads the faults it plants", async () => {
+    const root = tmp();
+    write(
+      path.join(root, "tools", "mutants.json"),
+      JSON.stringify({ mutants: [one] }),
+    );
+    assert.deepStrictEqual(mut.mutants(root), [one]);
+    // Given no root it reads this repository's own list, which is not empty.
+    assert.ok(mut.mutants().length > 0);
+  });
+
+  await t("mutation_check plants a fault only where its text is", async () => {
+    assert.deepStrictEqual(mut.apply("a\nreturn 1;\nb", one), {
+      text: "a\nreturn 2;\nb",
+      error: null,
+    });
+    assert.match(mut.apply("a\nb", one).error, /not in the file/);
+    assert.match(
+      mut.apply("return 1;\nreturn 1;", one).error,
+      /more than once/,
+    );
+    assert.strictEqual(mut.lineOf("a\nb\nreturn 1;", "return 1;"), 3);
+    assert.strictEqual(mut.lineOf("nothing", "return 1;"), 0);
+  });
+
+  await t("mutation_check puts the source back either way", async () => {
+    const root = tmp();
+    const file = path.join(root, "tools", "a.js");
+    write(file, "return 1;\n");
+    const seen = [];
+    const write2 = (f, t) => {
+      seen.push(t);
+      fs.writeFileSync(f, t, "utf8");
+    };
+    const caught = mut.plant(one, {
+      root,
+      runCheck: () => 1,
+      read: (f) => fs.readFileSync(f, "utf8"),
+      write: write2,
+    });
+    assert.strictEqual(caught.killed, true);
+    assert.strictEqual(fs.readFileSync(file, "utf8"), "return 1;\n");
+    assert.deepStrictEqual(seen, ["return 2;\n", "return 1;\n"]);
+    // A run that throws still puts the source back.
+    assert.throws(
+      () =>
+        mut.plant(one, {
+          root,
+          runCheck: () => {
+            throw new Error("the runner fell over");
+          },
+          read: (f) => fs.readFileSync(f, "utf8"),
+          write: write2,
+        }),
+      /fell over/,
+    );
+    assert.strictEqual(fs.readFileSync(file, "utf8"), "return 1;\n");
+  });
+
+  await t("mutation_check names a fault nothing caught", async () => {
+    const root = tmp();
+    write(path.join(root, "tools", "a.js"), "return 1;\n");
+    const r = mut.main({
+      root,
+      list: [one],
+      runCheck: () => 0,
+      read: (f) => fs.readFileSync(f, "utf8"),
+      write: (f, t) => fs.writeFileSync(f, t, "utf8"),
+    });
+    assert.strictEqual(r.count, 1);
+    assert.strictEqual(r.findings.length, 1);
+    assert.match(r.findings[0].why, /tests passed against the planted fault/);
+    assert.strictEqual(mut.report(r), 1);
+    // And an entry whose text has gone is a finding too, not a quiet pass.
+    const stale = mut.main({
+      root,
+      list: [Object.assign({}, one, { find: "return 99;" })],
+      runCheck: () => 1,
+      read: (f) => fs.readFileSync(f, "utf8"),
+      write: (f, t) => fs.writeFileSync(f, t, "utf8"),
+    });
+    assert.match(stale.findings[0].why, /no longer applies/);
+  });
+
+  await t("mutation_check passes when every fault is caught", async () => {
+    const root = tmp();
+    write(path.join(root, "tools", "a.js"), "return 1;\n");
+    const r = mut.main({
+      root,
+      list: [one],
+      runCheck: () => 1,
+      read: (f) => fs.readFileSync(f, "utf8"),
+      write: (f, t) => fs.writeFileSync(f, t, "utf8"),
+    });
+    assert.deepStrictEqual(r.findings, []);
+    assert.strictEqual(mut.report(r), 0);
+    const before = process.exitCode;
+    try {
+      assert.strictEqual(
+        mut.cli({
+          root,
+          list: [one],
+          runCheck: () => 1,
+          read: (f) => fs.readFileSync(f, "utf8"),
+          write: (f, t) => fs.writeFileSync(f, t, "utf8"),
+        }),
+        0,
+      );
+      assert.strictEqual(
+        mut.cli({
+          root,
+          list: [one],
+          runCheck: () => 0,
+          read: (f) => fs.readFileSync(f, "utf8"),
+          write: (f, t) => fs.writeFileSync(f, t, "utf8"),
+        }),
+        1,
+      );
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = before;
+    }
+  });
+
+  await t("mutation_check fails when it is given no fault at all", async () => {
+    const r = mut.main({ root: tmp(), list: [] });
+    assert.strictEqual(r.count, 0);
+    assert.match(r.error, /found no fault/);
+    assert.strictEqual(mut.report(r), 1);
+  });
+
+  await t("mutation_check lists the faults and names a stale one", async () => {
+    const root = tmp();
+    write(path.join(root, "tools", "a.js"), "return 1;\n");
+    write(
+      path.join(root, "tools", "mutants.json"),
+      JSON.stringify({ mutants: [one] }),
+    );
+    const log = console.log;
+    const said = [];
+    console.log = (l) => said.push(l);
+    try {
+      assert.strictEqual(mut.listMode({ root }), 0);
+      assert.match(said[0], /^ok {4}tools\/a\.js:1 /);
+      write(
+        path.join(root, "tools", "mutants.json"),
+        JSON.stringify({ mutants: [Object.assign({}, one, { find: "gone" })] }),
+      );
+      said.length = 0;
+      assert.strictEqual(mut.listMode({ root }), 1);
+      assert.match(said[0], /^stale tools\/a\.js:0 /);
+      assert.match(said[0], /not in the file/);
+    } finally {
+      console.log = log;
+    }
+  });
+}
+
 // ---------------------------------------------------------------- visual_check.js
 
 /** A picture of one flat colour, so a test can say exactly which pixels moved. */
@@ -4160,29 +4330,48 @@ async function a11yTests() {
       "runner self check: a test that threw was counted and named: " + named,
     );
   }
+  /**
+   * The test groups, by the name --only takes. A group is one checker's tests, so a run of one
+   * checker's tests costs its own seconds rather than every checker's: that is what makes it a
+   * usable runner for the mutation check, which needs one quick run per planted fault.
+   */
+  function groups() {
+    return [
+      ["bootstrap", bootstrapTests],
+      ["lint_globals", lintGlobalsTests],
+      ["script_order", scriptOrderTests],
+      ["drift", driftTests],
+      ["harness", harnessTests],
+      ["budget", budgetTests],
+      ["golden", goldenTests],
+      ["card_audit", cardAuditTests],
+      ["world_tiles", worldTilesTests],
+      ["world_move", worldMoveTests],
+      ["world_rules", worldRulesTests],
+      ["core_sim", coreSimTests],
+      ["fake_alarm", fakeAlarmTests],
+      ["sweep", sweepTests],
+      ["check_types", checkTypesTests],
+      ["spell", spellCheckTests],
+      ["licences", licenceCheckTests],
+      ["dead_code", deadCodeTests],
+      ["pii", piiTests],
+      ["audit", auditTests],
+      ["a11y", a11yTests],
+      ["visual", visualTests],
+      ["mutation", mutationTests],
+    ];
+  }
+
+  /** The one group --only names, or nothing for a run of every group. */
+  function onlyGroup() {
+    const i = process.argv.indexOf("--only");
+    return i === -1 ? null : process.argv[i + 1];
+  }
+
+  const only = onlyGroup();
   try {
-    await bootstrapTests();
-    await lintGlobalsTests();
-    await scriptOrderTests();
-    await driftTests();
-    await harnessTests();
-    await budgetTests();
-    await goldenTests();
-    await cardAuditTests();
-    await worldTilesTests();
-    await worldMoveTests();
-    await worldRulesTests();
-    await coreSimTests();
-    await fakeAlarmTests();
-    await sweepTests();
-    await checkTypesTests();
-    await spellCheckTests();
-    await licenceCheckTests();
-    await deadCodeTests();
-    await piiTests();
-    await auditTests();
-    await a11yTests();
-    await visualTests();
+    for (const [name, run] of groups()) if (!only || only === name) await run();
   } finally {
     for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
   }
