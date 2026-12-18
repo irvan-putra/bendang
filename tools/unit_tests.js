@@ -2745,13 +2745,10 @@ t("waiting years: the petition eases pressure at a cost", () => {
 const { spawnSync } = require("child_process"),
   crypto = require("crypto"),
   os = require("os");
-const WE_SRC = fs
-  .readFileSync(
-    path.join(__dirname, "..", "site", "horizon-world-elev.js"),
-    "utf8",
-  )
-  .match(/const WE =\s*((?:"[0-9a-z]+"\s*\+?\s*)+);/)[1]
-  .replace(/["+\s]/g, "");
+const { elevSource, readElevSource } = require("./world_elev_source");
+const WE_SRC = readElevSource(
+  path.join(__dirname, "..", "site", "horizon-world-elev.js"),
+);
 const elevAt = (k) => parseInt(WE_SRC.substr(k * 2, 2), 36) * 20;
 const N0 = 4505;
 const COLS = [
@@ -2839,6 +2836,28 @@ t("world tile yields: a tile out of order stops the build", () => {
     "no word of the broken order: " + r.stderr,
   );
 });
+t(
+  "world elevation source: the chunks come back joined, a broken file is refused",
+  () => {
+    assert.equal(
+      elevSource(
+        'const WE_N1 = 2,\n  WE_N2 = 1;\nconst WE =\n  "01ab" +\n  "cd" ;\n',
+      ),
+      "01abcd",
+      "the quoted chunks were not joined in order",
+    );
+    assert.throws(
+      () => elevSource("const WE_N1 = 2;\n"),
+      /no const WE = \.\.\.;/,
+      "a file with no elevation string was accepted",
+    );
+    assert.throws(
+      () => elevSource("const WE = 12345;"),
+      /holds no chunks/,
+      "a declaration with no quoted chunks was accepted",
+    );
+  },
+);
 // The link check, run as the tool it is, in a throwaway repo with a stand-in for the link
 // checker: the real script decides what to fetch, what to record and what to fail on, and the
 // stand-in only answers. Nothing here touches the network or the repo's own link record.

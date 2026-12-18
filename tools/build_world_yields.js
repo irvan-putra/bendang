@@ -13,6 +13,7 @@
 // site/horizon-world-elev.js (ETOPO 2022 mean elevation, one value per tile, 20 m units).
 const fs = require("fs"),
   path = require("path");
+const { readElevSource } = require("./world_elev_source");
 const TY = [
   [0, 1, 0],
   [1, 2, 0],
@@ -27,14 +28,11 @@ const TY = [
   [1, 0, 2],
   [3, 0, 1],
 ];
-const el = fs
-  .readFileSync(
-    path.join(__dirname, "..", "site", "horizon-world-elev.js"),
-    "utf8",
-  )
-  // WE is one long string split into 80-character chunks: reassemble it
-  .match(/const WE =\s*((?:"[0-9a-z]+"\s*\+?\s*)+);/)[1]
-  .replace(/["+\s]/g, "");
+// WE is one long string split into 80-character chunks: tools/world_elev_source.js reassembles it,
+// for this build and for the tests.
+const el = readElevSource(
+  path.join(__dirname, "..", "site", "horizon-world-elev.js"),
+);
 const rows = fs
   .readFileSync(process.argv[2], "utf8")
   .trim()
