@@ -40,6 +40,23 @@ async function t(name, fn) {
 
 /** A throwaway folder that is removed when the test file ends. */
 const made = [];
+/**
+ * Run something with the coverage flag set to a value, or unset, and put back what was there.
+ * @param {string|undefined} value
+ * @param {Function} fn
+ */
+function withCover(value, fn) {
+  const had = process.env.COVER;
+  if (value === undefined) delete process.env.COVER;
+  else process.env.COVER = value;
+  try {
+    return fn();
+  } finally {
+    if (had === undefined) delete process.env.COVER;
+    else process.env.COVER = had;
+  }
+}
+
 function tmp(prefix) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix || "bendang-test-"));
   made.push(dir);
@@ -1817,16 +1834,20 @@ async function coreSimTests() {
   await t(
     "core sim loads its scripts joined when it is not under coverage",
     async () => {
-      const had = process.env.COVER;
-      delete process.env.COVER;
-      try {
+      // Both ways: with the coverage flag unset, and with it set, which is the way the coverage
+      // run itself sets it.
+      const load = () => {
         const ctx = vm.createContext({});
         coreSim.loadFiles(ctx, ["data-map.js", "data-hexes.js"]);
         assert.strictEqual(vm.runInContext("typeof WLON", ctx), "object");
         assert.strictEqual(vm.runInContext("typeof HEXES", ctx), "object");
-      } finally {
-        if (had !== undefined) process.env.COVER = had;
-      }
+      };
+      withCover(undefined, load);
+      withCover("1", load);
+      // And both ways of putting the flag back, whichever way this run found it: a call made
+      // inside another has a known value to restore.
+      withCover("1", () => withCover(undefined, () => null));
+      withCover(undefined, () => withCover("1", () => null));
     },
   );
 
@@ -2724,14 +2745,15 @@ async function licenceCheckTests() {
       path.join(root, "node_modules", "a", "package.json"),
       '{"name":"a","version":"1","license":"MIT"}',
     );
-    const r = lic.main({
-      root,
-      policy,
-      jsOnly: true,
-      run: () => {
-        throw new Error("the Python side must not be read");
-      },
-    });
+    let reads = 0;
+    const run = () => {
+      reads++;
+      throw new Error("the Python side must not be read");
+    };
+    const r = lic.main({ root, policy, jsOnly: true, run });
+    // The counter counts when it is called, so its being zero means something.
+    assert.throws(run, /must not be read/);
+    assert.strictEqual(reads, 1);
     assert.strictEqual(r.count, 1);
     assert.deepStrictEqual(r.findings, []);
     assert.strictEqual(r.error, null);
@@ -3480,6 +3502,7 @@ async function visualTests() {
 
   await t("visual_check takes what a module exports either way", async () => {
     const fn = () => 1;
+    assert.strictEqual(fn(), 1);
     assert.strictEqual(visual.esmDefault(fn), fn);
     assert.strictEqual(visual.esmDefault({ default: fn }), fn);
   });
@@ -3846,6 +3869,55 @@ async function a11yTests() {
       assert.strictEqual(seen.length, 1);
     },
   );
+
+  await t("a11y_check records a page it could not audit", async () => {
+    const ok = await driver.auditOne({
+      rel: "index.html",
+      send: () => null,
+      navigate: () => null,
+      // The page's own send and navigate are handed to the audit; call them, so a test that
+      // passes stubs knows they are wired through rather than dropped.
+      axe: async (cdp) => {
+        cdp.send("Page.enable", {});
+        await cdp.navigate();
+        return [{ id: "region" }];
+      },
+      axeSource: "/*axe*/",
+    });
+    assert.deepStrictEqual(ok, {
+      file: "site/index.html",
+      violations: [{ id: "region" }],
+      error: null,
+    });
+    const bad = await driver.auditOne({
+      rel: "index.html",
+      send: () => null,
+      navigate: () => null,
+      axe: async (cdp) => {
+        cdp.send("Page.enable", {});
+        await cdp.navigate();
+        throw new Error("no tab");
+      },
+      axeSource: "/*axe*/",
+    });
+    assert.deepStrictEqual(bad, {
+      file: "site/index.html",
+      violations: [],
+      error: "no tab",
+    });
+  });
+
+  await t("a11y_check keeps going when the profile will not go", async () => {
+    // A profile the browser is still writing cannot be removed; that must not fail the check.
+    driver.cleanup("/tmp/nowhere", () => {
+      throw new Error("busy");
+    });
+    let seen = null;
+    driver.cleanup("/tmp/x", (dir, opts) => {
+      seen = [dir, opts.maxRetries];
+    });
+    assert.deepStrictEqual(seen, ["/tmp/x", 5]);
+  });
 
   await t(
     "a11y_check asks axe in the page and refuses an empty answer",

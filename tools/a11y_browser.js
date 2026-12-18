@@ -23,6 +23,37 @@ function devtoolsUrl(stderr, onReady) {
 }
 
 /**
+ * One page's audit, with the two answers a page can give: its violations, or the reason it could
+ * not be read. Its own function so both answers run without a browser.
+ * @param {{rel: string, send: Function, navigate: Function, axe: Function, axeSource: string}} o
+ */
+async function auditOne(o) {
+  try {
+    const violations = await o.axe(
+      { send: o.send, navigate: o.navigate },
+      o.axeSource,
+    );
+    return { file: "site/" + o.rel, violations, error: null };
+  } catch (e) {
+    return { file: "site/" + o.rel, violations: [], error: e.message };
+  }
+}
+
+/**
+ * Remove the throwaway browser profile. The browser is still writing it when it is killed, so the
+ * removal can fail, and a profile left behind in /tmp is not worth failing a check over.
+ * @param {string} dir
+ * @param {Function} rm
+ */
+function cleanup(dir, rm) {
+  try {
+    rm(dir, { recursive: true, force: true, maxRetries: 5 });
+  } catch (e) {
+    void e;
+  }
+}
+
+/**
  * Run axe against one page in a browser that is already running, and answer with its violations.
  * @param {{send: Function, navigate: Function}} cdp
  * @param {string} axeSource
@@ -48,7 +79,7 @@ async function axeInPage(cdp, axeSource) {
 async function auditAll(o) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-a11y-"));
   const child = spawn(
-    o.chrome || CHROME || CHROME,
+    o.chrome || CHROME,
     [
       "--headless=new",
       "--disable-gpu",
@@ -113,29 +144,23 @@ async function auditAll(o) {
         );
         await loaded;
       };
-      try {
-        const violations = await axeInPage(
-          { send: (m, p) => send(m, p, sessionId), navigate },
+      results.push(
+        await auditOne({
+          rel,
+          send: (m, p) => send(m, p, sessionId),
+          navigate,
+          axe: o.axe || axeInPage,
           axeSource,
-        );
-        results.push({ file: "site/" + rel, violations, error: null });
-      } catch (e) {
-        results.push({ file: "site/" + rel, violations: [], error: e.message });
-      }
+        }),
+      );
       await send("Target.closeTarget", { targetId: target.result.targetId });
     }
   } finally {
     sock.close();
     child.kill();
-    // The browser is still writing its profile when it is killed; a profile left behind in /tmp is
-    // not worth failing a check over.
-    try {
-      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
-    } catch (e) {
-      void e;
-    }
+    cleanup(dir, o.rm || fs.rmSync);
   }
   return results;
 }
 
-module.exports = { auditAll, axeInPage, devtoolsUrl };
+module.exports = { auditAll, auditOne, cleanup, axeInPage, devtoolsUrl };

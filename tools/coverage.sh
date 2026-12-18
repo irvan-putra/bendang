@@ -9,6 +9,12 @@ rm -rf coverage/tmp
 export COVER=1 NODE_V8_COVERAGE=coverage/tmp
 node tools/unit_tests.js
 node tools/property_tests.js --self-test
+# The self test's other answer: a property that cannot catch the planted fault has to say so and
+# fail, or the self test has no teeth and nobody would know.
+if node tools/property_tests.js --self-test-blind; then
+  echo "property_tests: a blind property passed the self test" >&2
+  exit 1
+fi
 node tools/data_tests.js
 # Loads the real game page in jsdom and plays it, so site/page.js is measured too. The pages
 # are split into three groups, one process each, because holding every page at once runs a

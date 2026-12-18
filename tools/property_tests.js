@@ -143,7 +143,13 @@ property("a place on the map lands on a square of the map", () =>
 // The properties have to have teeth: with a fault planted, one of them must fail. A property that
 // passes against a broken game is a property nobody can trust, which is the shape of a check that
 // checks nothing.
-if (process.argv.includes("--self-test")) {
+/**
+ * Plant a fault and check that a property catches it. `blind` plants the fault and then registers
+ * a property that cannot catch anything, which is the other answer this self test can give: the
+ * one that says so and fails. Run with --self-test-blind to see it.
+ * @param {{blind: boolean}} o
+ */
+function selfTest(o) {
   const before = fail;
   run("startGame(0)");
   run(
@@ -151,6 +157,7 @@ if (process.argv.includes("--self-test")) {
   );
   property("self test: a broken turn is caught", () =>
     fc.property(fc.constant(null), () => {
+      if (o.blind) return true;
       run("startGame(0)");
       run("endTurn()");
       return isFinite(run("G.gold"));
@@ -165,6 +172,9 @@ if (process.argv.includes("--self-test")) {
       (caught ? "" : " (it was not)"),
   );
 }
+
+if (process.argv.includes("--self-test")) selfTest({ blind: false });
+if (process.argv.includes("--self-test-blind")) selfTest({ blind: true });
 
 console.log(pass + " properties hold, " + fail + " do not");
 process.exitCode = fail ? 1 : 0;
