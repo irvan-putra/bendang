@@ -16,16 +16,10 @@ function load() {
     "data-world-tiles.js",
     "world-tiles.js",
   ]);
-  new vm.Script(
-    fs.readFileSync(path.join(SITE, "data-world-names.js"), "utf8"),
-    {
-      filename: "data-world-names.js",
-    },
-  ).runInContext(ctx);
-  new vm.Script(
-    fs.readFileSync(path.join(SITE, "data-world-yields.js"), "utf8"),
-    { filename: "data-world-yields.js" },
-  ).runInContext(ctx);
+  for (const f of ["data-world-names.js", "data-world-yields.js"])
+    new vm.Script(fs.readFileSync(path.join(SITE, f), "utf8"), {
+      filename: f,
+    }).runInContext(ctx);
   vm.runInContext(
     ";this.__n=(function(){var W=worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875);" +
       "return {n0:HEXES.length,n:W.n,names:WORLD_NAMES,yieldStr:WYIELD,yieldN0:WYIELD_N0};})()",
@@ -92,15 +86,10 @@ function check(data) {
       "data-world-tiles.js",
       "world-tiles.js",
     ]);
-    new vm.Script(
-      fs.readFileSync(path.join(SITE, "data-world-names.js"), "utf8"),
-      {
-        filename: "data-world-names.js",
-      },
-    ).runInContext(ctx);
-    new vm.Script(fs.readFileSync(path.join(SITE, "world-names.js"), "utf8"), {
-      filename: "world-names.js",
-    }).runInContext(ctx);
+    for (const f of ["data-world-names.js", "world-names.js"])
+      new vm.Script(fs.readFileSync(path.join(SITE, f), "utf8"), {
+        filename: f,
+      }).runInContext(ctx);
     return {
       named: first == null ? null : ctx.worldTileName(first),
       unnamed: unnamed == null ? null : ctx.worldTileName(unnamed),

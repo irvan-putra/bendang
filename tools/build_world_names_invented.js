@@ -11,20 +11,7 @@
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
-const ROOT = path.join(__dirname, "..");
-const arg = (k, d) => {
-  const i = process.argv.indexOf("--" + k);
-  return i < 0 ? d : process.argv[i + 1] === undefined ? true : process.argv[i + 1];
-};
-
-function ctxWith(files) {
-  const c = { console };
-  c.globalThis = c;
-  vm.createContext(c);
-  for (const f of files)
-    vm.runInContext(fs.readFileSync(path.join(ROOT, "site", f), "utf8"), c);
-  return c;
-}
+const { ROOT, arg, siteContext } = require("./name_build_common.js");
 
 // where a tile is
 const tctx = vm.createContext({});
@@ -41,7 +28,7 @@ vm.runInContext(
 );
 const T = tctx.__t;
 
-const c = ctxWith(["data-world-names.js", "data-world-yields.js"]);
+const c = siteContext(["data-world-names.js", "data-world-yields.js"]);
 const g = vm.runInContext("({names: WORLD_NAMES, W: WYIELD, n0: WYIELD_N0})", c);
 const table = g.names.tiles,
   W = g.W,

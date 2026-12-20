@@ -8,18 +8,10 @@
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
-const ROOT = path.join(__dirname, "..");
-const arg = (k, d) => {
-  const i = process.argv.indexOf("--" + k);
-  return i < 0 ? d : process.argv[i + 1];
-};
+const { ROOT, arg, siteContext } = require("./name_build_common.js");
 
 const tablePath = path.join(ROOT, "site", "data-world-names.js");
-const c = { console };
-c.globalThis = c;
-vm.createContext(c);
-vm.runInContext(fs.readFileSync(tablePath, "utf8"), c);
-const table = c.WORLD_NAMES;
+const table = siteContext(["data-world-names.js"]).WORLD_NAMES;
 const tiles = table.tiles;
 
 const before = {};
