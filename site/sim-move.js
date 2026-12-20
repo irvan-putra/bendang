@@ -128,7 +128,9 @@ function worldStep(a, b) {
 }
 function planUnit(u) {
   hexGrid();
-  const th = KINGDOMS[G.k].sites[u.target];
+  // A unit sent to a shore beyond the realm carries the world tile it is bound for (#7); every
+  // other unit names a site of its realm, which resolves to a place.
+  const th = u.tile != null ? u.tile : KINGDOMS[G.k].sites[u.target];
   // A unit whose target does not resolve to a place is left unplanned. The search below would run
   // the whole grid without ever settling, and a hang is worse than a wrong answer: a unit that
   // stands still can be seen and fixed, a frozen game cannot.

@@ -21,3 +21,28 @@ function worldTileName(i) {
   if (!row || !row[0]) return null;
   return { name: row[0], km: row[1], source: row[2] };
 }
+
+// The table is fetched the first time a rule needs a name out there, and not before: a page that
+// never plays the fictional era never pays for its 279 KB. Callers that cannot wait (a card drawn
+// this turn) ask worldNamesReady() and offer the option once it answers yes.
+let worldNamesLoading = null;
+function worldNamesLoad(after) {
+  if (worldNamesReady()) {
+    if (after) after();
+    return;
+  }
+  if (typeof document === "undefined") return;
+  if (worldNamesLoading) {
+    if (after) worldNamesLoading.push(after);
+    return;
+  }
+  worldNamesLoading = after ? [after] : [];
+  const s = document.createElement("script");
+  s.src = "data-world-names.js";
+  s.onload = () => {
+    const q = worldNamesLoading;
+    worldNamesLoading = null;
+    for (const f of q) f();
+  };
+  document.body.appendChild(s);
+}

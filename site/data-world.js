@@ -52,6 +52,37 @@ function nextSeat() {
   G.seatN = ((G.seatN == null ? -1 : G.seatN) + 1) % cs.length;
   return cs[G.seatN];
 }
+// #7: a shore beyond the realm, for the fictional era where the world map is drawn. Only tiles the
+// name table can name are offered: a town nobody can name is not a place the player chose, and the
+// table marks every tile it could not verify rather than dropping it. Only land is offered, because
+// a settlement needs a yield, and only tiles inside the reach below, so the voyage is a voyage and
+// not a step to the next island.
+const FAR_REACH = [60, 1400];
+function farShoreTiles(n) {
+  if (!G.fic || !worldNamesReady()) return [];
+  const from = G.cities.filter((c) => c.hex != null)[0];
+  if (!from) return [];
+  const o = nodeXY(from.hex),
+    out = [];
+  for (let i = HEXES.length; i < WR.count; i++) {
+    if (G.cities.some((c) => c.tile === i)) continue;
+    if (G.units.some((u) => u.tile === i)) continue;
+    const p = nodeXY(i),
+      d = Math.hypot(p[0] - o[0], p[1] - o[1]);
+    if (d < FAR_REACH[0] || d > FAR_REACH[1]) continue;
+    if (!WR.yieldOf(i)) continue;
+    const nm = worldTileName(i);
+    if (!nm) continue;
+    out.push({
+      tile: i,
+      name: nm.name,
+      y: WR.yieldOf(i),
+      km: Math.round(d * 6.25),
+    });
+    if (out.length >= n) break;
+  }
+  return out;
+}
 function nextTarget() {
   const K = KINGDOMS[G.k];
   const used = G.cities.map((c) => c.name).concat(G.units.map((u) => u.target));

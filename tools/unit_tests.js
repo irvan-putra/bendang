@@ -4634,7 +4634,7 @@ t(
   () => {
     run("startGame(" + idxOf("Srivijaya") + ")");
     const tile = run(
-      "(() => { for (let i = WR.n0; i < WR.n0 + WR.count; i++) if (!WR.yieldOf(i)) return i; return -1; })()",
+      "(() => { for (let i = WR.n0; i < WR.count; i++) if (!WR.yieldOf(i)) return i; return -1; })()",
     );
     assert.ok(tile > 0, "the world has a tile with no land");
     const o = run(`(() => {
@@ -4645,6 +4645,56 @@ t(
   })()`);
     assert.strictEqual(o.food, 0);
     assert.strictEqual(o.money, 2);
+  },
+);
+
+// #7 stage C: the card that sends settlers across the sea. The option is named after the tile's
+// place, the unit that leaves carries that tile, and when it arrives the town keeps the name and
+// earns the tile's yield.
+t(
+  "the expedition card offers a named shore, and the town that follows keeps it",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const tiles = {};
+    for (let i = 4505; i < 10505; i++) tiles[i] = ["Shore" + i, 10, "geonames"];
+    c.WORLD_NAMES = { tiles };
+    try {
+      const o = run(`(() => {
+      G.fic = true;
+      G.prod = 20;
+      const card = expeditionCard();
+      const opt = card.choice.opts.find((o) => /across the sea/.test(o[0]));
+      if (!opt) return { none: card.choice.text };
+      const said = opt[1]();
+      const u = G.units[G.units.length - 1];
+      const bound = { tile: u.tile, name: u.target, path: u.path && u.path.length };
+      // the voyage runs its course in one step, as a long voyage would
+      u.t0 = G.t - (u.total / 365.25) * 1.01;
+      endTurn();
+      const c0 = G.cities[G.cities.length - 1];
+      return {
+        label: opt[0], said, bound,
+        city: { tile: c0.tile, name: c0.name, hex: c0.hex },
+        named: u.target,
+      };
+    })()`);
+      assert.ok(!o.none, "the card offers a shore: " + o.none);
+      assert.ok(/across the sea to Shore\d+/.test(o.label), o.label);
+      assert.strictEqual(
+        o.bound.name,
+        o.city.name,
+        "the town keeps the name the card offered",
+      );
+      assert.strictEqual(
+        o.city.tile,
+        o.bound.tile,
+        "the town stands on the tile the card named",
+      );
+      assert.strictEqual(o.city.hex, null);
+      assert.ok(o.bound.path > 1, "the settlers were given a route");
+    } finally {
+      delete c.WORLD_NAMES;
+    }
   },
 );
 

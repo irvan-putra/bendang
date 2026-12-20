@@ -340,6 +340,9 @@ function worldSync() {
   const want = !!(G.on && G.fic);
   if (want === worldOn) return;
   worldOn = want;
+  // The world map is drawn only in the fictional era, and that is the only era with names out there
+  // (#7): the table is fetched now, once, rather than at load.
+  if (want && typeof worldNamesLoad === "function") worldNamesLoad();
   Object.assign(VB0, want ? VB_WORLD : VB_ID);
   for (const r of svg.querySelectorAll(".vbgrid"))
     r.style.display = want ? "none" : "";
@@ -2290,6 +2293,7 @@ function drawGame(seed) {
   for (const c of G.cities) {
     const st = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
     if (c.hex != null) mp.push(HEXES[c.hex]);
+    else if (c.tile != null) mp.push(nodeXY(c.tile));
     else if (Array.isArray(st)) mp.push(projLL(st[0], st[1]));
   }
   for (const m of MARKS) if (G.t >= m[2]) mp.push(projLL(m[1][0], m[1][1]));
@@ -2316,11 +2320,15 @@ function drawGame(seed) {
   placed = seed ? seed.slice() : [];
   for (const c of G.cities) {
     const aSite = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
-    if (c.hex == null && !Array.isArray(aSite)) continue;
+    if (c.hex == null && c.tile == null && !Array.isArray(aSite)) continue;
+    // A town on a world tile (#7) is drawn where its tile is, and named, so the picture shows the
+    // place the player chose rather than a holding with no place on the map.
     const [x, y] =
-      c.hex == null
-        ? projLL(aSite[0], aSite[1])
-        : [HEXES[c.hex][0], HEXES[c.hex][1]];
+      c.tile != null
+        ? nodeXY(c.tile)
+        : c.hex == null
+          ? projLL(aSite[0], aSite[1])
+          : [HEXES[c.hex][0], HEXES[c.hex][1]];
     const dot = hexDot(x, y, cr, KINGDOMS[G.k].color);
     dot.setAttribute("stroke", "#202b29");
     dot.setAttribute("stroke-width", 1.6 * uc * fit);

@@ -218,6 +218,7 @@ function expeditionState() {
   if (
     !nextTarget() &&
     !nextOffmap() &&
+    !farShoreTiles(1).length &&
     !(VOYAGES[KINGDOMS[G.k].id] || []).some((v) => !v.doc && !sailedYet(v)) &&
     !callPool().length
   )
@@ -234,6 +235,8 @@ function expeditionCard() {
   const settleT = nextTarget(),
     offT = settleT == null ? nextOffmap() : null;
   const voy = VOYAGES[K.id] || [];
+  // The shores beyond the realm, asked for once so the options and the card text agree (#7).
+  const far = farShoreTiles(2);
   const opts = [];
   const needProd = () => {
     if (G.prod >= 12) {
@@ -322,6 +325,45 @@ function expeditionCard() {
       },
       { prod: 12 },
     ]);
+  // #7: the shores beyond the realm, on the world map. Each is offered by the name the table gives
+  // its tile, so the player chooses a place rather than a coordinate, and the town that is founded
+  // keeps that name and that tile's yield.
+  for (const fs of far)
+    opts.push([
+      "Encourage settlers across the sea to " + fs.name,
+      () => {
+        if (!needProd())
+          return (
+            "Not enough production stockpiled for the expedition (needs " +
+            "12). It can wait."
+          );
+        const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
+        const u = { hex: org.hex, target: fs.name, tile: fs.tile };
+        G.units.push(u);
+        planUnit(u);
+        if (!u.path || !u.path.length) {
+          G.units.pop();
+          return (
+            "No route could be laid from " +
+            org.name +
+            " to " +
+            fs.name +
+            "; the settlers stay home."
+          );
+        }
+        fogRoute(u.path);
+        return (
+          "An expedition set out from " +
+          org.name +
+          " for " +
+          fs.name +
+          ", " +
+          fs.km +
+          " km across the sea."
+        );
+      },
+      { prod: 12 },
+    ]);
   for (const v of voy.filter((v) => !v.doc && sailedYet(v))) {
     const wnd = voyageWind(v);
     opts.push([
@@ -401,6 +443,11 @@ function expeditionCard() {
             : "") +
           (calls.length
             ? " A trading party could also call on a neighbor."
+            : "") +
+          (far.length
+            ? " Settlers could also cross to " +
+              far.map((f) => f.name).join(" or ") +
+              ", on the world map."
             : ""),
         opts: opts,
       },

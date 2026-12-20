@@ -207,7 +207,37 @@ function unitPlace(u) {
   const legVeh = legVehs(u);
   u.veh = legVeh[Math.min(k, legVeh.length - 1)];
 }
+// A settlement founded on a world tile (#7). Its tiles have no HEXES entry, so this runs before
+// anything that reads one: the town is stored with the tile it stands on and the name the name
+// table gives that tile, and the arrival is drawn from the tile positions rather than the hex ones.
+function foundFarTown(u) {
+  if (u.path && u.path.length > 1 && u.cum)
+    ANIMS.push({
+      pts: u.path.map((h) => nodeXY(h)),
+      vehs: legVehs(u),
+      cum: u.cum.slice(0, u.path.length - 1),
+      total: u.total,
+    });
+  // A tile the table cannot name yet is founded as a far place rather than given a name nobody
+  // checked; the table marks the tiles it could not verify, so this is a count, not a guess.
+  const nm = worldTileName(u.hex);
+  G.cities.push({
+    hex: null,
+    tile: u.hex,
+    name: nm ? nm.name : "a far place",
+    pop: 1,
+  });
+  G.units.splice(G.units.indexOf(u), 1);
+  G.arr = {
+    hex: u.hex,
+    veh: u.vehs && u.vehs.length ? u.vehs[u.vehs.length - 1] : "ship",
+    pts: u.path && u.path.length > 1 ? u.path.map((h) => nodeXY(h)) : null,
+    ttl: 2,
+    until: G.t + 1.5,
+  };
+}
 function foundCity(u) {
+  if (u.hex != null && u.hex >= HEXES.length) return foundFarTown(u);
   if (u.path && u.path.length > 1 && u.cum)
     ANIMS.push({
       pts: u.path.map((h) => [HEXES[h][0], HEXES[h][1]]),
@@ -243,23 +273,6 @@ function foundCity(u) {
             ")",
         );
     }
-  }
-  // A settlement outside Indonesia (stage C, #7): the tile carries no hex of its own, so it takes the
-  // shape the overseas holdings use, with the tile id kept beside it. Its name comes from the name
-  // table when the tile has a documented place; until the invented-name generator exists, a tile with
-  // none is founded as an unnamed far place rather than given a name nobody checked.
-  if (u.hex != null && u.hex >= HEXES.length) {
-    const nm =
-      typeof worldTileName === "function" ? worldTileName(u.hex) : null;
-    G.cities.push({
-      hex: null,
-      tile: u.hex,
-      name: nm ? nm.name : "a far place",
-      pop: 1,
-    });
-    G.units.splice(G.units.indexOf(u), 1);
-    G.arr = { hex: u.hex, veh: "ship", pts: null, ttl: 2, until: G.t + 1.5 };
-    return;
   }
   G.cities.push({ hex: u.hex, name: u.target, pop: startPop(u.hex) });
   if (u.hex != null) fogTown(u.hex);
