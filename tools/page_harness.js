@@ -3597,6 +3597,13 @@ function fullGame(g, realm, cap) {
     };
   link.click();
   clicks++;
+  // The first view stands between the realm link and the game (bendang #39): its one button is
+  // what starts the game now, and pressing it is a click like any other.
+  const fvStart = g.doc.getElementById("firstview-start");
+  if (fvStart) {
+    fvStart.click();
+    clicks++;
+  }
   steps.push({
     year: +g.run("G.t").toFixed(2),
     era: g.run("G.era"),
