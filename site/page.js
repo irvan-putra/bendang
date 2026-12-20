@@ -3459,7 +3459,12 @@ function abroadLine() {
     if (real.length || minor) txt += " ";
     txt +=
       "On the world map: " +
-      far.map((c) => c.name).join(", ") +
+      far
+        .map((c) => {
+          const nm = c.tile != null ? worldTileName(c.tile) : null;
+          return c.name + nameMark(nm && nm.source);
+        })
+        .join(", ") +
       " (" +
       far.length +
       (far.length > 1 ? " towns" : " town") +

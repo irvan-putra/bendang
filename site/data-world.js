@@ -76,6 +76,7 @@ function farShoreTiles(n) {
     out.push({
       tile: i,
       name: nm.name,
+      src: nm.source || "",
       y: WR.yieldOf(i),
       km: Math.round(d * 6.25),
     });

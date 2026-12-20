@@ -46,3 +46,10 @@ function worldNamesLoad(after) {
   };
   document.body.appendChild(s);
 }
+
+// How a name is marked where a player meets it. A name from a source is shown plain; a name the game
+// made up says so, every time, because a player must never take an invented place for a documented
+// one (Irvan, 20 Dec 2026).
+function nameMark(source) {
+  return source === "invented" ? " (an invented name)" : "";
+}

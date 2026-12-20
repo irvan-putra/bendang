@@ -333,7 +333,7 @@ function expeditionCard() {
   // keeps that name and that tile's yield.
   for (const fs of far)
     opts.push([
-      "Encourage settlers across the sea to " + fs.name,
+      "Encourage settlers across the sea to " + fs.name + nameMark(fs.src),
       () => {
         if (!needProd())
           return (
