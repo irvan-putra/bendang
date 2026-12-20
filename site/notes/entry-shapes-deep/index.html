@@ -1143,7 +1143,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

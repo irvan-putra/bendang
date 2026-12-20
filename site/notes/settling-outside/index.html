@@ -733,7 +733,7 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="where" value="P1" />P1. Only on land pieces
+          ><input type="radio" name="where" value="P1" />Only on land pieces
           within a short sea gap of Indonesia</label
         >
         <p>
@@ -743,8 +743,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="where" value="P2" />P2. Any land tile,
-          reached step by step</label
+          ><input type="radio" name="where" value="P2" />Any land tile, reached
+          step by step</label
         >
         <p>
           A realm can grow anywhere, by chaining settlements. Needs the distance
@@ -753,7 +753,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="where" value="P3" />P3. Keep the off-map
+          ><input type="radio" name="where" value="P3" />Keep the off-map
           holdings as they are, and add no new settling</label
         >
         <p>The same as today. This would take the item off the roadmap.</p>
@@ -771,14 +771,14 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="T1" />T1. From the start, in
-          every era</label
+          ><input type="radio" name="when" value="T1" />From the start, in every
+          era</label
         >
         <p>Simple. A realm in the early era could settle far away.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="T2" />T2. Only after a set era
+          ><input type="radio" name="when" value="T2" />Only after a set era
           arrives</label
         >
         <p>
@@ -787,8 +787,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="T3" />T3. Only in the
-          fictional era (2024 to 2100, labelled fictional story)</label
+          ><input type="radio" name="when" value="T3" />Only in the fictional
+          era (2024 to 2100, labelled fictional story)</label
         >
         <p>
           Keeps real history to Indonesia. Fits the rule that foreign powers
@@ -808,14 +808,14 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="reach" value="R1" />R1. An expedition card,
+          ><input type="radio" name="reach" value="R1" />An expedition card,
           like the existing expeditions</label
         >
         <p>Reuses what the game has. One card per crossing.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="reach" value="R2" />R2. A new journey with
+          ><input type="radio" name="reach" value="R2" />A new journey with
           distance steps</label
         >
         <p>More like the world epilogue. Needs a design of its own.</p>
@@ -833,15 +833,15 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Y1" />Y1. The stored
-          world-tile yield, as measured</label
+          ><input type="radio" name="yield" value="Y1" />The stored world-tile
+          yield, as measured</label
         >
         <p>No new number. A tile with no land cannot be settled.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Y2" />Y2. Fixed holding
-          income, like the off-map holdings</label
+          ><input type="radio" name="yield" value="Y2" />Fixed holding income,
+          like the off-map holdings</label
         >
         <p>One simple rule everywhere. Ignores the land.</p>
       </section>
@@ -897,7 +897,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

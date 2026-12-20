@@ -960,8 +960,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="nolimit" value="N1" />N1. Real landmark
-          first, then the type with the settlement name</label
+          ><input type="radio" name="nolimit" value="N1" />Real landmark first,
+          then the type with the settlement name</label
         >
         <p>
           A settlement that has a verified landmark raises it first, once. After
@@ -974,8 +974,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="nolimit" value="N2" />N2. Types only, no
-          real landmarks live</label
+          ><input type="radio" name="nolimit" value="N2" />Types only, no real
+          landmarks live</label
         >
         <p>
           Every wonder is a type plus the settlement, repeatable. Real landmarks
@@ -984,7 +984,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="nolimit" value="N3" />N3. Real landmarks
+          ><input type="radio" name="nolimit" value="N3" />Real landmarks
           only</label
         >
         <p>
@@ -1010,8 +1010,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="noland" value="P1" />P1. Typed wonders at
-          every settlement</label
+          ><input type="radio" name="noland" value="P1" />Typed wonders at every
+          settlement</label
         >
         <p>
           "Observatory of Tallo". No historical claim is made. Cards at such a
@@ -1020,8 +1020,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="noland" value="P2" />P2. Wonders only where
-          a real landmark exists</label
+          ><input type="radio" name="noland" value="P2" />Wonders only where a
+          real landmark exists</label
         >
         <p>
           Settlements without one never offer a wonder. This is a limit by
@@ -1078,7 +1078,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

@@ -544,8 +544,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="order" value="O1" />O1. Wikidata first,
-          then OSM, then Wikipedia</label
+          ><input type="radio" name="order" value="O1" />Wikidata first, then
+          OSM, then Wikipedia</label
         >
         <p>
           Wikidata gives one item per place with coordinates and a type, so a
@@ -555,7 +555,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="order" value="O2" />O2. OSM first, then
+          ><input type="radio" name="order" value="O2" />OSM first, then
           Wikidata, then Wikipedia</label
         >
         <p>
@@ -565,8 +565,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="order" value="O3" />O3. A place counts only
-          if two of the three sources agree</label
+          ><input type="radio" name="order" value="O3" />A place counts only if
+          two of the three sources agree</label
         >
         <p>Safest against wrong names. Fewer real names; more invented ones.</p>
       </section>
@@ -583,9 +583,9 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="invent" value="N1" />N1. A plain
-          description from its surroundings, in English: for example "Ice Shelf
-          Camp" or "Lakeside Harbour"</label
+          ><input type="radio" name="invent" value="N1" />A plain description
+          from its surroundings, in English: for example "Ice Shelf Camp" or
+          "Lakeside Harbour"</label
         >
         <p>
           Built from the tile's own class shares, elevation, ice and water. Easy
@@ -595,8 +595,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="invent" value="N2" />N2. A made-up place
-          name with a regional sound, picked by the surroundings</label
+          ><input type="radio" name="invent" value="N2" />A made-up place name
+          with a regional sound, picked by the surroundings</label
         >
         <p>
           Looks like a real name, so it could collide with a real place. The
@@ -605,8 +605,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="invent" value="N3" />N3. A description plus
-          a short made-up word: "Ice Shelf Camp, Vaelor"</label
+          ><input type="radio" name="invent" value="N3" />A description plus a
+          short made-up word: "Ice Shelf Camp, Vaelor"</label
         >
         <p>Both a hint of the place and a unique name. Longer on a phone.</p>
       </section>
@@ -623,8 +623,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="same" value="D1" />D1. Yes: the name comes
-          from the tile, so a tile is always called the same</label
+          ><input type="radio" name="same" value="D1" />Yes: the name comes from
+          the tile, so a tile is always called the same</label
         >
         <p>
           No dice. A player sees the same place name each time. Names are fixed
@@ -633,8 +633,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="same" value="D2" />D2. The name changes
-          with the era (a real name in one era, another later)</label
+          ><input type="radio" name="same" value="D2" />The name changes with
+          the era (a real name in one era, another later)</label
         >
         <p>More history, more data to source. Not proposed now.</p>
       </section>
@@ -657,8 +657,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="collide" value="C1" />C1. Exact match,
-          ignoring case and accents</label
+          ><input type="radio" name="collide" value="C1" />Exact match, ignoring
+          case and accents</label
         >
         <p>
           Simple and strict about duplicates. Misses names that only look alike.
@@ -666,8 +666,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="collide" value="C2" />C2. Exact match plus
-          a near match (one or two letters off)</label
+          ><input type="radio" name="collide" value="C2" />Exact match plus a
+          near match (one or two letters off)</label
         >
         <p>
           Catches lookalikes. Will also reject harmless names, which makes more
@@ -676,8 +676,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="collide" value="C3" />C3. C2 plus a check
-          against names of real people and companies</label
+          ><input type="radio" name="collide" value="C3" />The near match plus a
+          check against names of real people and companies</label
         >
         <p>
           Needs a people and company list from Wikidata (large). Protects
@@ -753,7 +753,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

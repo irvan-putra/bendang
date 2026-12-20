@@ -491,28 +491,27 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R1" />R1. Keep the 5%
+          ><input type="radio" name="when" value="R1" />Keep the 5%
           chance</label
         >
         <p>Today. Not reproducible between two games.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R2" />R2. Every 24
-          turns</label
+          ><input type="radio" name="when" value="R2" />Every 24 turns</label
         >
         <p>About as many cards as today, but on a fixed beat.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R3" />R3. Every 12 turns
+          ><input type="radio" name="when" value="R3" />Every 12 turns
           <span class="tag">MY PICK</span></label
         >
         <p>Twice the cards of today; a card about every 18 years.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R4" />R4. Every 6 turns</label
+          ><input type="radio" name="when" value="R4" />Every 6 turns</label
         >
         <p>
           Most cards; the same beat as the earlier eras, nearly every card in
@@ -537,14 +536,14 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="which" value="P1" />P1. Keep the random
+          ><input type="radio" name="which" value="P1" />Keep the random
           pick</label
         >
         <p>Today.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="which" value="P2" />P2. The fixed order the
+          ><input type="radio" name="which" value="P2" />The fixed order the
           earlier eras use, each card once
           <span class="tag">MY PICK</span></label
         >
@@ -556,7 +555,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="which" value="P3" />P3. By need, each card
+          ><input type="radio" name="which" value="P3" />By need, each card
           once</label
         >
         <p>
@@ -620,7 +619,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

@@ -444,8 +444,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="industrial" value="I1" />I1. 300
-          production, +2 production every turn</label
+          ><input type="radio" name="industrial" value="I1" />300 production, +2
+          production every turn</label
         >
         <p>
           The same size as Terraced fields (+2 food). Costs about a sixth of the
@@ -454,15 +454,15 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="industrial" value="I2" />I2. 600
-          production, +3 production every turn</label
+          ><input type="radio" name="industrial" value="I2" />600 production, +3
+          production every turn</label
         >
         <p>A bigger boon at a higher price. Pays back in 200 turns at +3.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="industrial" value="I3" />I3. 300 production
-          and 10 money, +2 production every turn</label
+          ><input type="radio" name="industrial" value="I3" />300 production and
+          10 money, +2 production every turn</label
         >
         <p>
           Same as I1, with a small money cost. Money is scarce, so it is a real
@@ -486,8 +486,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K1" />K1. +1 tech every 12
-          turns while the Campus stands, price 300 production</label
+          ><input type="radio" name="campus" value="K1" />+1 tech every 12 turns
+          while the Campus stands, price 300 production</label
         >
         <p>
           A steady trickle, the same beat as the war and modern cards. Largest
@@ -496,7 +496,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K2" />K2. Each science card
+          ><input type="radio" name="campus" value="K2" />Each science card
           gives +1 extra tech, price 300 production</label
         >
         <p>
@@ -506,8 +506,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K3" />K3. No Campus. The
-          second district is Harbor works (+2 money every turn, price 300
+          ><input type="radio" name="campus" value="K3" />No Campus. The second
+          district is Harbor works (+2 money every turn, price 300
           production)</label
         >
         <p>
@@ -517,7 +517,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K4" />K4. Campus only in the
+          ><input type="radio" name="campus" value="K4" />Campus only in the
           fictional era, +1 tech every 12 turns, price 300 production</label
         >
         <p>
@@ -547,7 +547,7 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="wonders" value="W1" />W1. One size: 400
+          ><input type="radio" name="wonders" value="W1" />One size: 400
           production, +2 happiness every turn</label
         >
         <p>
@@ -557,7 +557,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="wonders" value="W2" />W2. Two sizes: 300
+          ><input type="radio" name="wonders" value="W2" />Two sizes: 300
           production and a +1 boon, or 600 production and a +2 boon</label
         >
         <p>
@@ -568,8 +568,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="wonders" value="W3" />W3. Price in
-          production plus 10 money, +2 on the matching stock</label
+          ><input type="radio" name="wonders" value="W3" />Price in production
+          plus 10 money, +2 on the matching stock</label
         >
         <p>Same as W2 but with a money cost, so wonders stay rare.</p>
       </section>
@@ -586,13 +586,13 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="limit" value="L1" />L1. No limit</label
+          ><input type="radio" name="limit" value="L1" />No limit</label
         >
         <p>Production is plentiful, so a rich realm could take every wonder.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="limit" value="L2" />L2. One wonder per
+          ><input type="radio" name="limit" value="L2" />One wonder per
           era</label
         >
         <p>A card each era; the decline option names the next era's wonder.</p>
@@ -854,7 +854,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

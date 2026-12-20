@@ -435,10 +435,9 @@
         <b>Not approved at this point:</b> the no-land yield number (Z4, since
         decided on 20 December 2026: see below) and the hold value for conquest.
         Any economy change still gets the walk results reported before it is
-        pushed.
-        <b>Built:</b> nothing.
+        pushed. <b>Built:</b> nothing.
       </p>
-            <h2 id="nolandyes">
+      <h2 id="nolandyes">
         No-land yield decided by Irvan, 20 Dec 2026<button
           class="permalink"
           type="button"
@@ -456,22 +455,24 @@
         floor is derived at build time from the same table every other tile's
         yield comes from (<code>data-world-yields.js</code>, through
         <code>WR.yieldFloor()</code>), so it moves if the data moves. Today that
-        floor is 1 food, 1 production and 1 money a turn, replacing the 0 / 0 / 2
-        such a settlement earns now.
+        floor is 1 food, 1 production and 1 money a turn, replacing the 0 / 0 /
+        2 such a settlement earns now.
       </p>
       <p>
-        <b>If the data ever holds a zero in a resource, the floor is zero in that
-        resource</b>, and a no-land settlement earns nothing there. That is the
-        rule, not an accident of today's numbers: the floor follows the data
-        rather than being kept above it.
+        <b
+          >If the data ever holds a zero in a resource, the floor is zero in
+          that resource</b
+        >, and a no-land settlement earns nothing there. That is the rule, not
+        an accident of today's numbers: the floor follows the data rather than
+        being kept above it.
       </p>
       <p>
         This is an economy change, so it goes through the Z4 measurement below
         before it lands: the 72-game walk with a far-founding policy, medians of
-        production, money, tech and happiness, reported before the push and again
-        with the before and after numbers in issue #7. <b>Built:</b> the derived
-        floor, once the walk is reported. <b>Not built:</b> the far-settlement
-        conflict and merging cards.
+        production, money, tech and happiness, reported before the push and
+        again with the before and after numbers in issue #7. <b>Built:</b> the
+        derived floor, once the walk is reported. <b>Not built:</b> the
+        far-settlement conflict and merging cards.
       </p>
       <h2 id="plan">
         Build plan, and what it changes (proposed, not built)<button
@@ -824,9 +825,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z1" />Z1. Use the game's
-          existing "Coast and water" class for water tiles and "Bare" for
-          ice</label
+          ><input type="radio" name="yield" value="Z1" />Use the game's existing
+          "Coast and water" class for water tiles and "Bare" for ice</label
         >
         <p>
           Existing class numbers, no new number. A ship or an ice camp then
@@ -836,9 +836,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z2" />Z2. No tile yield: only
-          the settlement's own base, like a holding with nothing around
-          it</label
+          ><input type="radio" name="yield" value="Z2" />No tile yield: only the
+          settlement's own base, like a holding with nothing around it</label
         >
         <p>
           Existing rule, smallest effect. A far camp or ship is a foothold, not
@@ -847,8 +846,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z3" />Z3. Fixed holding
-          income, like the off-map holdings today</label
+          ><input type="radio" name="yield" value="Z3" />Fixed holding income,
+          like the off-map holdings today</label
         >
         <p>
           One simple rule, no land read. Ignores whether it is a ship or an ice
@@ -857,8 +856,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z4" />Z4. A new yield for
-          ships and ice camps</label
+          ><input type="radio" name="yield" value="Z4" />A new yield for ships
+          and ice camps</label
         >
         <p>Needs a number I would propose later, after your yes to the idea.</p>
       </section>
@@ -875,8 +874,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ship" value="S1" />S1. It stays where it
-          was founded</label
+          ><input type="radio" name="ship" value="S1" />It stays where it was
+          founded</label
         >
         <p>
           Simplest. A floating base at one tile; an icebreaker camp likewise.
@@ -884,8 +883,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ship" value="S2" />S2. It moves, as a
-          journey with distance steps</label
+          ><input type="radio" name="ship" value="S2" />It moves, as a journey
+          with distance steps</label
         >
         <p>
           Same journey rule as expeditions. A settlement that moves needs a rule
@@ -894,7 +893,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ship" value="S3" />S3. You choose when
+          ><input type="radio" name="ship" value="S3" />You choose when
           founding: anchored (stays) or voyaging (moves)</label
         >
         <p>Most choice, most rules. Needs a card for each.</p>
@@ -912,8 +911,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="held" value="H1" />H1. Nobody: far tiles
-          start empty, in every era</label
+          ><input type="radio" name="held" value="H1" />Nobody: far tiles start
+          empty, in every era</label
         >
         <p>
           Simplest, and an alternate timeline. No real peoples or powers are
@@ -922,8 +921,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="held" value="H2" />H2. Unnamed local
-          peoples hold some tiles</label
+          ><input type="radio" name="held" value="H2" />Unnamed local peoples
+          hold some tiles</label
         >
         <p>
           Gives conflict a reason to exist. Needs a source for which tiles, and
@@ -932,7 +931,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="held" value="H3" />H3. In the fictional era
+          ><input type="radio" name="held" value="H3" />In the fictional era
           only, unnamed foreign powers hold some tiles</label
         >
         <p>
@@ -959,8 +958,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X1" />X1. Trading: both
-          keep their settlements and the realms make an exchange, named in the
+          ><input type="radio" name="conflict" value="X1" />Trading: both keep
+          their settlements and the realms make an exchange, named in the
           card</label
         >
         <p>
@@ -970,8 +969,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X2" />X2. Cooperation: the
-          two settlements become one, shared</label
+          ><input type="radio" name="conflict" value="X2" />Cooperation: the two
+          settlements become one, shared</label
         >
         <p>
           Needs a rule for who gets the yield (see question 5). Not allowed
@@ -980,7 +979,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X3" />X3. Conquest: the
+          ><input type="radio" name="conflict" value="X3" />Conquest: the
           existing claims rule (support, strength against the hold), through a
           Press action</label
         >
@@ -991,8 +990,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X4" />X4. All three,
-          offered as three choices on one card</label
+          ><input type="radio" name="conflict" value="X4" />All three, offered
+          as three choices on one card</label
         >
         <p>
           Most choice. The player can see all three; the card must never label
@@ -1026,15 +1025,15 @@
       </ol>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="merge" value="G1" />G1. The older
-          settlement keeps the yield; the newer one gets a named benefit</label
+          ><input type="radio" name="merge" value="G1" />The older settlement
+          keeps the yield; the newer one gets a named benefit</label
         >
         <p>No new number. The benefit is chosen per card.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="merge" value="G2" />G2. Both yields are
-          kept, side by side, as two linked settlements</label
+          ><input type="radio" name="merge" value="G2" />Both yields are kept,
+          side by side, as two linked settlements</label
         >
         <p>
           Easy to read on the map. Doubles the income on that tile, so it is an
@@ -1043,7 +1042,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="merge" value="G3" />G3. No merging at this
+          ><input type="radio" name="merge" value="G3" />No merging at this
           stage: only trading and conquest</label
         >
         <p>Smaller build. Cooperation comes later.</p>
@@ -1100,7 +1099,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

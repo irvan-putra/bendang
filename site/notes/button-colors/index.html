@@ -596,59 +596,59 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="scheme" value="S1" />S1. Five colours:
-          Gain, Invest, Swap, Cost, Wait</label
+          ><input type="radio" name="scheme" value="S1" />Five colours: Gain,
+          Invest, Swap, Cost, Wait</label
         >
         <p>As in the screenshots.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="scheme" value="S2" />S2. Three colours:
-          Gain, Trade (Invest and Swap together), Cost, and Wait drawn as an
-          outlined button</label
+          ><input type="radio" name="scheme" value="S2" />Three colours: Gain,
+          Trade (Invest and Swap together), Cost, and Wait drawn as an outlined
+          button</label
         >
         <p>Fewer colours to learn. The Invest and Swap difference is lost.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="scheme" value="S3" />S3. Keep today's
-          colours by decision type, and only add the icons and the one-word
+          ><input type="radio" name="scheme" value="S3" />Keep today's colours
+          by decision type, and only add the icons and the one-word
           labels</label
         >
         <p>Nothing recolours; the new icon says what it does.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="label" value="L1" />L1. Icon and a one-word
+          ><input type="radio" name="label" value="L1" />Icon and a one-word
           label on every button</label
         >
         <p>As in the screenshots. Buttons get a little longer.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="label" value="L2" />L2. Icon only, the word
+          ><input type="radio" name="label" value="L2" />Icon only, the word
           appears on tap and in the legend</label
         >
         <p>Shorter buttons, but the word is hidden on a phone.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="legend" value="G1" />G1. Legend strip under
+          ><input type="radio" name="legend" value="G1" />Legend strip under
           every card</label
         >
         <p>Always visible, costs one line of space.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="legend" value="G2" />G2. Legend on Details
+          ><input type="radio" name="legend" value="G2" />Legend on Details
           only</label
         >
         <p>No extra line in the game.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="legend" value="G3" />G3. Legend strip only
-          on the first three cards of a game</label
+          ><input type="radio" name="legend" value="G3" />Legend strip only on
+          the first three cards of a game</label
         >
         <p>Teaches the colours, then gets out of the way.</p>
       </section>
@@ -703,7 +703,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

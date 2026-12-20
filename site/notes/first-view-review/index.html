@@ -529,7 +529,7 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="peak" value="V2" />V2. A peak year, with an
+          ><input type="radio" name="peak" value="V2" />A peak year, with an
           area drawn on the map</label
         >
         <p>
@@ -540,8 +540,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="peak" value="V3" />V3. A peak year, shown
-          by named places only (no drawn area)</label
+          ><input type="radio" name="peak" value="V3" />A peak year, shown by
+          named places only (no drawn area)</label
         >
         <p>
           New data needed is smaller: a peak year per realm and which of its
@@ -596,15 +596,16 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="layers" value="M1" />M1. Small: named
-          places, capital, terrain and rivers (labelled modern)</label
+          ><input type="radio" name="layers" value="M1" />Small: named places,
+          capital, terrain and rivers (labelled modern)</label
         >
         <p>All in the data now. Only the peak year needs a source.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="layers" value="M2" />M2. Medium: M1 plus
-          landmarks standing by the peak year and the population pattern</label
+          ><input type="radio" name="layers" value="M2" />Medium: the small view
+          plus landmarks standing by the peak year and the population
+          pattern</label
         >
         <p>
           Adds data checks per realm. The population pattern is modelled, so it
@@ -613,8 +614,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="layers" value="M3" />M3. Large: M2 plus a
-          drawn area, ports and routes, neighbours</label
+          ><input type="radio" name="layers" value="M3" />Large: the medium view
+          plus a drawn area, ports and routes, neighbours</label
         >
         <p>
           Needs new sourced data for 9 realms. Anything not sourced stays off
@@ -634,14 +635,14 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="card" value="C1" />C1. The existing realm
-          note, start year and capital, plus the places</label
+          ><input type="radio" name="card" value="C1" />The existing realm note,
+          start year and capital, plus the places</label
         >
         <p>All in the data. Short, but not a description of a peak.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="card" value="C2" />C2. New text written for
+          ><input type="radio" name="card" value="C2" />New text written for
           each realm, with sources on Kaji</label
         >
         <p>
@@ -662,15 +663,15 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="look" value="D1" />D1. A plain map view,
-          framed on the realm</label
+          ><input type="radio" name="look" value="D1" />A plain map view, framed
+          on the realm</label
         >
         <p>Uses the existing map. Cheap to build.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="look" value="D2" />D2. A soft, slowly
-          moving view of the realm (a gentle camera drift, a muted look)</label
+          ><input type="radio" name="look" value="D2" />A soft, slowly moving
+          view of the realm (a gentle camera drift, a muted look)</label
         >
         <p>
           Display only. Phone-first at 411px. Needs a visual prototype for you
@@ -679,8 +680,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="look" value="D3" />D3. Something else:
-          write it in the notes box</label
+          ><input type="radio" name="look" value="D3" />Something else: write it
+          in the notes box</label
         >
         <p></p>
       </section>
@@ -697,15 +698,15 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="button" value="B1" />B1. Every time a realm
-          is picked</label
+          ><input type="radio" name="button" value="B1" />Every time a realm is
+          picked</label
         >
         <p>Simple. A second tap each start.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="button" value="B2" />B2. Only the first
-          time that realm is picked on this device</label
+          ><input type="radio" name="button" value="B2" />Only the first time
+          that realm is picked on this device</label
         >
         <p>
           Needs a small remembered flag. Skips the screen for players who know
@@ -762,7 +763,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (

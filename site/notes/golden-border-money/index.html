@@ -471,20 +471,19 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="income" value="A1" />A1. Leave as it
-          is</label
+          ><input type="radio" name="income" value="A1" />Leave as it is</label
         >
         <p>Median 12 money at 2023, 34 of 72 games under 5.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="income" value="A2" />A2. x1.5 (M15)</label
+          ><input type="radio" name="income" value="A2" />x1.5</label
         >
         <p>Median 107 at 2023, 22 games under 5. Tech 76.2.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="income" value="A3" />A3. x2 (M2)</label
+          ><input type="radio" name="income" value="A3" />x2 (M2)</label
         >
         <p>
           Median 347 at 2023, 12 games under 5. Tech 77.9. Biggest change to the
@@ -504,14 +503,13 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B1" />B1. Leave as it
-          is</label
+          ><input type="radio" name="gate" value="B1" />Leave as it is</label
         >
         <p>46 offenders stay.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B2" />B2. Soft gate (S1): the
+          ><input type="radio" name="gate" value="B2" />Soft gate: the
           documented option is never disabled</label
         >
         <p>
@@ -522,7 +520,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B3" />B3. Lower the 11 modern
+          ><input type="radio" name="gate" value="B3" />Lower the 11 modern
           "Encourage ..." costs from 2 or 3 money to 1</label
         >
         <p>
@@ -532,7 +530,7 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B4" />B4. Floor: the card is
+          ><input type="radio" name="gate" value="B4" />Floor: the card is
           offered only when the realm can pay, otherwise it is skipped</label
         >
         <p>
@@ -590,7 +588,12 @@
       } catch (e) {}
       function pick(n) {
         const s = document.querySelector("input[name=" + n + "]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll(".tag").forEach((e) => e.remove());
+        return copy.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (
