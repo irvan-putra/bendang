@@ -27,10 +27,6 @@ main {
   margin: auto;
   padding: 44px 32px 100px;
 }
-nav {
-  font-size: 14px;
-  margin-bottom: 35px;
-}
 p,
 li {
   max-width: 950px;
@@ -63,13 +59,6 @@ p {
 }
 .src {
   font-size: 15px;
-}
-h1 {
-  font:
-    600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
-    serif;
-  max-width: 900px;
-  margin: 30px 0 12px;
 }
 .ptable {
   overflow-x: auto;
@@ -130,19 +119,6 @@ li {
   font-weight: 600;
   font-size: 15px;
   color: #455a64;
-}
-h2 .permalink {
-  margin-left: 0.55rem;
-  padding: 0 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  background: none;
-  color: #7d877f;
-  font: inherit;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  cursor: pointer;
-  vertical-align: middle;
 }
 .opt:has(input:checked) {
   border-color: #176b60;
@@ -343,46 +319,9 @@ button.copybtn {
 #map svg:active {
   cursor: grabbing;
 }
-.zoomctl {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 2;
-}
-.zoomctl button {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid #156c60;
-  background: #fffdf8;
-  color: #156c60;
-  font:
-    600 17px/1 system-ui,
-    sans-serif;
-  cursor: pointer;
-  padding: 0;
-}
-.gamebar button {
-  font: inherit;
-  font-size: 13px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid #156c60;
-  background: #fffdf8;
-  color: #156c60;
-  cursor: pointer;
-}
 .zoomctl button:focus-visible {
   outline: 3px solid #156c60;
   outline-offset: 2px;
-}
-.maphint {
-  font-size: 12.5px;
-  color: #7d877f;
-  margin-top: 8px;
 }
 #map path {
   fill: #e9f1e6;
@@ -414,23 +353,6 @@ button.copybtn {
   border-radius: 4px;
   display: inline-block;
 }
-.panel {
-  margin-top: 16px;
-  padding: 18px 20px;
-  background: #e9eee8;
-  border-radius: 12px;
-  font-size: 15px;
-}
-.panel h3 {
-  margin: 0 0 10px;
-  font-size: 20px;
-}
-.panel table.kv {
-  background: #fff;
-  font-size: 14px;
-  margin: 0;
-  width: 100%;
-}
 .panel table.kv th,
 .panel table.kv td {
   border: 1px solid #e0e0e0;
@@ -450,24 +372,6 @@ button.copybtn {
   font-style: italic;
   color: #40514a;
   font-size: 13.5px;
-}
-#statstrip {
-  display: none;
-}
-body.playing #statstrip {
-  display: block;
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  right: 56px;
-  z-index: 5;
-  background: rgba(255, 253, 248, 0.88);
-  border-radius: 8px;
-  padding: 3px 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #202b29;
-  pointer-events: none;
 }
 .gamebar {
   margin: 0 0 12px;
@@ -598,19 +502,6 @@ button#copy:focus-visible {
   outline: 3px solid #156c60;
   outline-offset: 2px;
 }
-.card h3 {
-  margin: 0 0 10px;
-  font:
-    500 19px/1.3 Georgia,
-    serif;
-}
-.choice {
-  display: flex;
-  gap: 12px;
-  font-weight: 700;
-  align-items: start;
-  margin: 8px 0;
-}
 .card .choice {
   display: block;
   margin: 0 0 12px;
@@ -627,34 +518,10 @@ pre {
   max-width: 950px;
   margin: 8px 0;
 }
-.card ul {
-  margin: 8px 0 0;
-}
-h2 {
-  font:
-    500 30px/1.25 Georgia,
-    serif;
-  margin: 65px 0 25px;
-  font-size: 1.35rem;
-  margin-top: 2rem;
-}
-.card li {
-  margin: 6px 0;
-}
 #status {
   margin-left: 10px;
   font-size: 14px;
   color: #455a64;
-}
-table {
-  border-collapse: collapse;
-  background: #fffdf8;
-  font-size: 15px;
-  table-layout: fixed;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  display: block;
 }
 img {
   max-width: 100%;

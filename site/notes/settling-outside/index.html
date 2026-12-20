@@ -6,6 +6,10 @@
     <title>Settling outside Indonesia: open design questions</title>
     <link rel="stylesheet" href="../../bendang.css" />
     <style>
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
       th {
         background: #dfece6;
         font-size: 13px;
@@ -70,6 +74,19 @@
         background: transparent;
         color: #176b60;
       }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
       h3 .permalink {
         margin-left: 0.55rem;
         padding: 0 0.4rem;
@@ -92,6 +109,15 @@
         font-size: 14px;
         cursor: pointer;
         list-style: none;
+      }
+      .zoomctl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 2;
       }
       button {
         font: inherit;
@@ -125,6 +151,18 @@
         color: #156c60;
         cursor: pointer;
       }
+      .maphint {
+        font-size: 12.5px;
+        color: #7d877f;
+        margin-top: 8px;
+      }
+      .panel {
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: #e9eee8;
+        border-radius: 12px;
+        font-size: 15px;
+      }
       h3 {
         font-size: 21px;
         margin-top: 36px;
@@ -132,6 +170,30 @@
       .panel h3 {
         margin: 0 0 10px;
         font-size: 20px;
+      }
+      .panel table.kv {
+        background: #fff;
+        font-size: 14px;
+        margin: 0;
+        width: 100%;
+      }
+      #statstrip {
+        display: none;
+      }
+      body.playing #statstrip {
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        right: 56px;
+        z-index: 5;
+        background: rgba(255, 253, 248, 0.88);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #202b29;
+        pointer-events: none;
       }
       :root {
         font-family: system-ui, sans-serif;
@@ -186,11 +248,12 @@
         max-width: 900px;
         padding: 24px;
       }
-      .choice input {
-        width: 22px;
-        height: 22px;
-        flex: none;
-        margin-top: 3px;
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 700;
+        align-items: start;
+        margin: 8px 0;
       }
       @media (max-width: 620px) {
         body {
@@ -206,6 +269,14 @@
           serif;
         max-width: 900px;
         margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+        font-size: 1.35rem;
+        margin-top: 2rem;
       }
       @media (max-width: 650px) {
         main {
@@ -263,6 +334,16 @@
         padding: 22px;
         background: #e1ece6;
         border-radius: 14px;
+      }
+      table {
+        border-collapse: collapse;
+        background: #fffdf8;
+        font-size: 15px;
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        display: block;
       }
       pre {
         overflow-x: auto;
