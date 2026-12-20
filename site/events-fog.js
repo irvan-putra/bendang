@@ -186,15 +186,21 @@ function fogRecede() {
   const steps = Math.max(0, G.turn || 0);
   if (steps <= (G.fogReach || 0)) return;
   G.fogReach = steps;
-  const r = FOG_RING2 + FOG_GROW * steps;
-  // One string rebuild for the whole ring, not one per hex: a ring this wide covers the map, and
-  // G.fog.slice per hex made a long run take minutes.
-  hexGrid();
-  const a = G.fog.split("");
+  const r = FOG_RING2 + FOG_GROW * steps,
+    r2 = r * r,
+    a = G.fog.split("");
+  // Straight over the hexes, squared distances, one string rebuild: near() builds an array per
+  // town per turn, and a ring this wide covers the map, which made a long auto-play take minutes.
   for (const c of G.cities) {
     if (c.hex == null) continue;
-    for (const i of near(HEXES[c.hex][0], HEXES[c.hex][1], r))
-      if (a[i] === "0") a[i] = "1";
+    const hx = HEXES[c.hex][0],
+      hy = HEXES[c.hex][1];
+    for (let i = 0; i < HEXES.length; i++) {
+      if (a[i] !== "0") continue;
+      const dx = HEXES[i][0] - hx,
+        dy = HEXES[i][1] - hy;
+      if (dx * dx + dy * dy <= r2) a[i] = "1";
+    }
   }
   G.fog = a.join("");
   fogVer++;
