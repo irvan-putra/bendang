@@ -736,6 +736,35 @@
         AI-written proposal, 8 Dec 2026. Counts come from the Wikidata and OSM
         check of the Antarctic and Greenland tiles. Nothing is built.
       </p>
+        <h2 id="built20dec">
+        Built 20 December 2026: what the checks cover, and what they do not<button
+          class="permalink"
+          type="button"
+          data-section="built20dec"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The generator is <code>tools/build_world_names_invented.js</code>. Each name is checked
+        against a stoplist of countries, capitals and common words; against every name already in
+        the table; against the 70,457 place names the Wikidata pass returned for these tiles; for a
+        one-letter near match against those; and for a real person's given name at the front of the
+        word.
+      </p>
+      <p>
+        <b>Companies are not checked.</b> C3 asks for a real-people-and-companies check, and there is
+        no company list in this project to check against, so that third check is not done. It is not
+        approximated and it is not pretended: a name that collides with a company would pass. If a
+        list is ever added, this line goes away when the check runs against it.
+      </p>
+      <p>
+        Every invented name carries the source label <code>invented</code> in the table, and the
+        game shows that label where a player meets the name, so an invented place never reads as a
+        documented one.
+      </p>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script>
@@ -809,34 +838,5 @@
       };
     </script>
     <script src="../../permalink.js"></script>
-        <h2 id="built20dec">
-        Built 20 December 2026: what the checks cover, and what they do not<button
-          class="permalink"
-          type="button"
-          data-section="built20dec"
-          aria-label="Copy link to this section"
-          title="Copy link to this section"
-        >
-          #
-        </button>
-      </h2>
-      <p>
-        The generator is <code>tools/build_world_names_invented.js</code>. Each name is checked
-        against a stoplist of countries, capitals and common words; against every name already in
-        the table; against the 70,457 place names the Wikidata pass returned for these tiles; for a
-        one-letter near match against those; and for a real person's given name at the front of the
-        word.
-      </p>
-      <p>
-        <b>Companies are not checked.</b> C3 asks for a real-people-and-companies check, and there is
-        no company list in this project to check against, so that third check is not done. It is not
-        approximated and it is not pretended: a name that collides with a company would pass. If a
-        list is ever added, this line goes away when the check runs against it.
-      </p>
-      <p>
-        Every invented name carries the source label <code>invented</code> in the table, and the
-        game shows that label where a player meets the name, so an invented place never reads as a
-        documented one.
-      </p>
 </body>
 </html>
