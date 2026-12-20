@@ -1,4 +1,4 @@
-// bendang sea crossings, Part 4 step 4b of stage C. Pure geometry, no DOM, no game state, not
+// bendang sea crossings, part of the playable world's rules work. Pure geometry, no DOM, no game state, not
 // loaded by the game. Finds the land pieces (tiles joined by neighbour links) and, for each pair
 // of pieces, the closest two tiles and the water between them. It only measures: no crossing
 // rule and no price is decided here (those need Irvan's yes).

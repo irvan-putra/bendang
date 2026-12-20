@@ -4197,7 +4197,7 @@ const runHarness = async () => {
       "smallest settlement marker, phone pixels",
       (v) => isNum(v) && v >= PEAK_MIN_MARKER_PX,
     );
-    // Stage C Part 2 in the page: the world's own movement is loaded and a journey outside Indonesia
+    // The playable world's movement in the page: the world's own movement is loaded and a journey outside Indonesia
     // routes over the tiles, priced in the same game kilometres planUnit charges. Indonesia steps are
     // held to their old price by tools/world_move_check.js, so this only has to hold the world half.
     const wm = JSON.parse(

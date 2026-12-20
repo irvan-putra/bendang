@@ -1,5 +1,5 @@
 // bendang world tiles: the whole world as hexes with neighbours. Pure data and geometry, no DOM, no
-// game state. Not loaded by the game yet (Part 1 of stage C): the test page and
+// game state. Not loaded by the game yet (the playable world, tiles and neighbours): the test page and
 // tools/world_tiles_check.js
 // use it. Three sizes: level 0 = the game's 4,505 Indonesia hexes (12.5 km), level 1 = 25 km,
 // level 2 = 50 km.

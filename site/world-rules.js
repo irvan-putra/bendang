@@ -1,4 +1,4 @@
-// bendang world rules, Part 4 step 4a of stage C. Pure data lookups, no DOM, no game state. Not
+// bendang world rules, part of the playable world's rules. Pure data lookups, no DOM, no game state. Not
 // loaded by the game yet: tools/world_rules_check.js proves first that every Indonesia tile
 // (index 0 to 4,504) answers exactly as the game does today. The three lookups the game rules need:
 // hexList(level) the tile indices, all or one size (0 = 12.5 km Indonesia, 1 = 25 km, 2 = 50

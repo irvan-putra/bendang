@@ -135,7 +135,7 @@ function planUnit(u) {
   // the whole grid without ever settling, and a hang is worse than a wrong answer: a unit that
   // stands still can be seen and fixed, a frozen game cannot.
   if (th == null) return;
-  // A plan is addressed by tile id across both sets (stage C, issue #4): 0 to the end of the hex
+  // A plan is addressed by tile id across both sets (the playable world, issue #4): 0 to the end of the hex
   // list are the Indonesia hexes, and past it are the world tiles from site/world-tiles.js. The
   // same rule as an unresolvable target applies to an id in neither set: leave the unit unplanned
   // rather than run the search to exhaustion and stop the page.

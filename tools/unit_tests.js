@@ -4563,7 +4563,7 @@ t("link check: a checker that is not installed is named, not a crash", () => {
   );
 });
 
-// #7 stage C: a settlement founded out on the world map. It has no hex of its own, so it takes the
+// #7, the playable world: a settlement founded out on the world map. It has no hex of its own, so it takes the
 // tile it stands on: the name the name table gives that tile, and that tile's stored yield. A tile
 // the table cannot name yet is founded as a far place rather than given a name nobody checked, and a
 // tile with no land earns the holding's money like the overseas holdings do.
@@ -4649,7 +4649,7 @@ t(
   },
 );
 
-// #7 stage C: the card that sends settlers across the sea. The option is named after the tile's
+// #7, the playable world: the card that sends settlers across the sea. The option is named after the tile's
 // place, the unit that leaves carries that tile, and when it arrives the town keeps the name and
 // earns the tile's yield.
 t(
