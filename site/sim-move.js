@@ -114,6 +114,11 @@ function planUnit(u) {
   // the whole grid without ever settling, and a hang is worse than a wrong answer: a unit that
   // stands still can be seen and fixed, a frozen game cannot.
   if (th == null) return;
+  // The same rule for a target id the search cannot address: the arrays below are sized by the hex
+  // list, so an id outside it runs the loop to exhaustion and the page stops. A hang cannot be seen
+  // and fixed the way a standing unit can, so the unit is left unplanned. The addressing rewrite on
+  // issue #4 widens this to both tile sets; until then this is where a world id stops.
+  if (!(th >= 0 && th < HEXES.length)) return;
   const lv = pick(landMix(G.t)),
     sv = pick(seaMix(G.t));
   const N = HEXES.length,
