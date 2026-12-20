@@ -146,7 +146,7 @@ making the local gate re-run what that job already proves.
 
 ## License
 
-Code: AGPL-3.0 (see [LICENSE](LICENSE)). Boundary data: MIT per the [GeoJson-Indonesia-38-Provinsi](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi) dataset, original source Badan Informasi Geospasial. Province statistics: figures as published by BPS, via Wikipedia's province tables. The full attribution list, item by item, is in the [Credits](https://vanipy.com/bendang/details/#credits) section on the Details page.
+Code: AGPL-3.0 (see [LICENSE](LICENSE)). Boundary data: MIT per the [GeoJson-Indonesia-38-Provinsi](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi) dataset, original source Badan Informasi Geospasial. Province statistics: figures as published by BPS, via Wikipedia's province tables. Borders on Realms over time: Cliopatria v0.2.2, Seshat Global History Databank, CC BY 4.0 (clipped, simplified and stored as change windows; release, hash and every change in [docs/borders-notice.md](docs/borders-notice.md)). The full attribution list, item by item, is in the [Credits](https://vanipy.com/bendang/details/#credits) section on the Details page.
 
 ---
 

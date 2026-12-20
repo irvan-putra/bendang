@@ -1,0 +1,48 @@
+# Border layer: what it is made of, and what was changed
+
+The borders drawn on Realms over time come from one source, pinned to a release and a file hash so a
+later run can be compared with this one rather than replacing it silently. This is the notice the
+layer's own build writes into its header, kept here where a reader can find it without opening the
+data.
+
+## Source
+
+| What         | Value                                                              |
+| ------------ | ------------------------------------------------------------------ |
+| Dataset      | Cliopatria, Seshat Global History Databank                         |
+| Release      | v0.2.2, published 25 November 2026                                 |
+| DOI          | 10.5281/zenodo.24518977                                            |
+| File         | `cliopatria.geojson` inside `cliopatria-v0.2.2.zip`                |
+| File SHA-256 | `20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003` |
+| Licence      | CC BY 4.0                                                          |
+| Paper        | doi:10.1038/s41597-025-04516-9                                     |
+
+## What was changed, in order
+
+1. Kept rows whose `Type` is `POLITY`; `RELATION` rows are dropped.
+2. Kept rows whose years overlap 600 to 2024, and trimmed their span to those years.
+3. Clipped every ring to the box 90E to 145E, 14S to 24N: Indonesia, the Malay peninsula, the
+   Philippines, southern China, the Bay of Bengal and northern Australia.
+4. Dropped rings smaller than 0.6 square degrees.
+5. Simplified every ring to 0.15 degrees (about 17 km at the equator).
+6. Rounded coordinates to two decimals.
+7. Stored the result as change windows: every distinct start or end year inside the span becomes a
+   window edge, and a year is drawn from the polities whose span covers it.
+
+Nothing is renamed, merged or reattributed: names are the source's own, as published in v0.2.2.
+
+## Not in use
+
+- historical-basemaps (A. Ourednik, GPL-3.0): the layer carries no row of it yet. If a later pass
+  fills the gaps Cliopatria leaves, its rows come in under GPL-3.0 and are listed here one by one,
+  with the same discipline.
+- The peoples layer (ArchaeoGLOBE, CC0): not used, and not planned as "who lived here".
+
+## How to rebuild
+
+```sh
+python3 tools/build_borders.py <cliopatria-v0.2.2.zip> --out site/data-borders.js
+```
+
+The tool writes the release, the DOI, the file hash, the box and the simplification into the data
+file's header, so the committed layer says what it was made from.
