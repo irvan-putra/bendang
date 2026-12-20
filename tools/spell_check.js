@@ -30,7 +30,13 @@ const SKIP = new Set([
 // The two datasets that are not text: a base64 blob per row, where a window is not a word. Every
 // other data file is read, because the card text a player reads lives in them. The secret scan
 // reads the Hyde blob on its own terms; a spelling check has nothing to say about either.
-const DATASETS = new Set(["site/data-hyde.js", "site/data-world-yields.js"]);
+const DATASETS = new Set([
+  "site/data-hyde.js",
+  "site/data-world-yields.js",
+  // 24,000 place names from GeoNames: names, not prose, and every one of them a spelling the
+  // dictionary does not carry. Their shape is checked by tools/world_names_check.js.
+  "site/data-world-names.js",
+]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;
 
