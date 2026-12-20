@@ -14,7 +14,8 @@
 // Run: node tools/build_peak_state.js
 const fs = require("fs"),
   path = require("path"),
-  vm = require("vm");
+  vm = require("vm"),
+  prettier = require("prettier");
 const { load, startAt } = require("./core_sim.js");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -114,19 +115,23 @@ function main() {
     "const FIRST_VIEW = {\n" +
     body +
     "\n};\n";
-  fs.writeFileSync(OUT, file);
-  for (const e of entries)
-    console.log(
-      e.id,
-      "peak",
-      e.got.year,
-      "towns",
-      e.got.cities,
-      "gold",
-      e.got.gold,
-      "bytes",
-      e.got.state.length,
-    );
+  // Formatted through prettier here rather than by hand, so the file the generator writes is the
+  // file the format check expects: the same arrangement build_walkthrough.js uses.
+  prettier.format(file, { filepath: OUT }).then((formatted) => {
+    fs.writeFileSync(OUT, formatted);
+    for (const e of entries)
+      console.log(
+        e.id,
+        "peak",
+        e.got.year,
+        "towns",
+        e.got.cities,
+        "gold",
+        e.got.gold,
+        "bytes",
+        e.got.state.length,
+      );
+  });
 }
 
 if (require.main === module) main();
