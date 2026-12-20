@@ -3,3 +3,8 @@ coverage/
 package-lock.json
 .tools/
 .mise/
+
+# Generated data: a 24,000-row table written by tools/build_world_names.js, one object on one line so
+# the file stays a data file rather than 24,000 lines of source. Its shape is checked by
+# tools/world_names_check.js, which is the check that matters for it.
+site/data-world-names.js
