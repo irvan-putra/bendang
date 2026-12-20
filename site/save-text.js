@@ -28,6 +28,8 @@ function saveShapeProblem(s) {
       (!Number.isInteger(c.hex) || c.hex < 0 || c.hex >= HEXES.length)
     )
       return "one of its towns stands on no hex";
+    if (c.tile != null && (!Number.isInteger(c.tile) || c.tile < 0))
+      return "one of its towns stands on no world tile";
   }
   // A hidden state that is not an object has no grievance number either, so the finite check
   // refuses a number, a string and an array on its own: one rule instead of three that no test

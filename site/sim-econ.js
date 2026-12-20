@@ -93,6 +93,18 @@ function cityYield(c) {
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
+    if (c.tile != null) {
+      // A settlement on a world tile earns the stored world-tile yield (#7): food, production and
+      // money as data-world-yields.js gives them, with no era or regency multiplier, because there is
+      // no regency data out there. A tile with no land has no yield, and earns the holding's money.
+      const w = typeof WR !== "undefined" ? WR.yieldOf(c.tile) : null;
+      if (w) {
+        y[0] += w[0];
+        y[1] += w[1];
+        y[2] += w[2];
+      } else y[2] += 2;
+      continue;
+    }
     if (c.hex == null) {
       y[2] += 2;
       continue;

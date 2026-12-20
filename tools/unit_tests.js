@@ -4562,5 +4562,91 @@ t("link check: a checker that is not installed is named, not a crash", () => {
     r.stderr,
   );
 });
+
+// #7 stage C: a settlement founded out on the world map. It has no hex of its own, so it takes the
+// tile it stands on: the name the name table gives that tile, and that tile's stored yield. A tile
+// the table cannot name yet is founded as a far place rather than given a name nobody checked, and a
+// tile with no land earns the holding's money like the overseas holdings do.
+t("a town founded on a world tile takes the tile's name and its yield", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const tile = run("HEXES.length + 5");
+  c.WORLD_NAMES = { tiles: { [tile]: ["Testhaven", 12, "geonames"] } };
+  try {
+    const o = run(`(() => {
+      const tile = ${tile};
+      const w = WR.yieldOf(tile);
+      const f0 = yields()[0], p0 = yields()[1], m0 = yields()[2];
+      const u = { target: "a far shore", hex: tile, path: [tile], cum: [1], total: 1, vehs: ["ship"] };
+      G.units.push(u);
+      foundCity(u);
+      const c0 = G.cities[G.cities.length - 1];
+      const y = yields();
+      return {
+        hex: c0.hex, tile: c0.tile, name: c0.name, pop: c0.pop,
+        stored: w, food: y[0] - f0, prod: y[1] - p0, money: y[2] - m0,
+        gone: G.units.indexOf(u), shape: saveShapeProblem(JSON.parse(JSON.stringify(G))),
+      };
+    })()`);
+    assert.strictEqual(o.tile, tile);
+    assert.strictEqual(o.hex, null, "a far town stands on no hex");
+    assert.strictEqual(o.name, "Testhaven", "the town takes the tile's name");
+    assert.strictEqual(o.pop, 1);
+    assert.strictEqual(o.gone, -1, "the settling unit leaves the map");
+    // the stored yield is a decimal, and the values come back from the game context as its own
+    // arrays, so they are compared as text rather than by prototype
+    const r3 = (v) => Math.round(v * 1000) / 1000;
+    assert.strictEqual(
+      [r3(o.food), r3(o.prod), r3(o.money)].join(","),
+      o.stored.map(r3).join(","),
+      "the town earns its tile's yield",
+    );
+    assert.strictEqual(
+      o.shape,
+      null,
+      "a save with a town on a world tile is accepted",
+    );
+  } finally {
+    delete c.WORLD_NAMES;
+  }
+});
+
+t("a world tile with no documented place founds an unnamed far place", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const tile = run("HEXES.length + 6");
+  c.WORLD_NAMES = { tiles: {} };
+  try {
+    const o = run(`(() => {
+      const u = { target: "a far shore", hex: ${tile}, path: [${tile}], cum: [1], total: 1, vehs: ["ship"] };
+      G.units.push(u);
+      foundCity(u);
+      const c0 = G.cities[G.cities.length - 1];
+      return { name: c0.name, tile: c0.tile };
+    })()`);
+    assert.strictEqual(o.tile, tile);
+    assert.strictEqual(o.name, "a far place");
+  } finally {
+    delete c.WORLD_NAMES;
+  }
+});
+
+t(
+  "a far town on a tile with no land earns money, not a yield of nothing",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const tile = run(
+      "(() => { for (let i = WR.n0; i < WR.n0 + WR.count; i++) if (!WR.yieldOf(i)) return i; return -1; })()",
+    );
+    assert.ok(tile > 0, "the world has a tile with no land");
+    const o = run(`(() => {
+    const f0 = yields()[0], m0 = yields()[2];
+    G.cities.push({ hex: null, tile: ${tile}, name: "a far place", pop: 1 });
+    const y = yields();
+    return { food: y[0] - f0, money: y[2] - m0 };
+  })()`);
+    assert.strictEqual(o.food, 0);
+    assert.strictEqual(o.money, 2);
+  },
+);
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(Math.min(fail, 1));
