@@ -4,37 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tests and checks in bendang that pass without earning it</title>
+    <link rel="stylesheet" href="../../bendang.css" />
     <style>
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        overflow-wrap: anywhere;
-        margin: 0;
-        background: #f4f1eb;
-        color: #202b29;
-        font:
-          17px/1.65 system-ui,
-          sans-serif;
-      }
-
       main {
         max-width: 1000px;
         margin: auto;
         padding: 44px 32px 100px;
       }
-
-      nav {
-        font-size: 14px;
-        margin-bottom: 35px;
-      }
-
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
-
       h1 {
         font:
           600 clamp(28px, 4.5vw, 46px)/1.15 Georgia,
@@ -42,38 +18,29 @@
         max-width: 900px;
         margin: 0 0 30px;
       }
-
       h2 {
         font:
           500 30px/1.25 Georgia,
           serif;
         margin: 65px 0 25px;
       }
-
       h3 {
         font:
           500 21px/1.3 Georgia,
           serif;
         margin: 0 0 6px;
       }
-
-      p {
-        max-width: 950px;
-      }
-
       .meta {
         margin: 0 0 14px;
         font-size: 14px;
         color: #597269;
       }
-
       table {
         border-collapse: collapse;
         width: 100%;
         font-size: 14px;
         background: #fffdf8;
       }
-
       th,
       td {
         text-align: left;
@@ -81,18 +48,15 @@
         padding: 10px 12px;
         border-bottom: 1px solid #d9dfda;
       }
-
       th {
         background: #dfece6;
         font-size: 12px;
         text-transform: uppercase;
         letter-spacing: 0.04em;
       }
-
       code {
         font-size: 0.9em;
       }
-
       .note {
         background: #fff7dd;
         border: 1px solid #e6d28a;
@@ -101,7 +65,6 @@
         margin: 22px 0;
         max-width: 950px;
       }
-
       .finding {
         background: #fffdf8;
         border: 1px solid #d9dfda;
@@ -109,11 +72,9 @@
         padding: 20px 22px;
         margin: 0 0 22px;
       }
-
       dl {
         margin: 0 0 14px;
       }
-
       dt {
         font-size: 12px;
         font-weight: 600;
@@ -122,17 +83,14 @@
         color: #597269;
         margin-top: 12px;
       }
-
       dd {
         margin: 2px 0 0;
       }
-
       .choices {
         display: grid;
         gap: 8px;
         margin: 16px 0 10px;
       }
-
       .choice {
         display: flex;
         gap: 10px;
@@ -143,19 +101,16 @@
         background: #fff;
         cursor: pointer;
       }
-
       .choice input {
         margin-top: 5px;
         width: 18px;
         height: 18px;
         flex: none;
       }
-
       .detail {
         font-size: 14px;
         color: #597269;
       }
-
       .tag {
         display: inline-block;
         margin-left: 8px;
@@ -166,14 +121,12 @@
         font-size: 11px;
         letter-spacing: 0.05em;
       }
-
       .notelabel {
         display: block;
         font-size: 13px;
         color: #597269;
         margin-bottom: 4px;
       }
-
       textarea {
         width: 100%;
         font: inherit;
@@ -184,7 +137,6 @@
         background: #fff;
         color: inherit;
       }
-
       button {
         font: inherit;
         padding: 10px 16px;
@@ -194,24 +146,14 @@
         color: #fffdf8;
         cursor: pointer;
       }
-
       #result {
         min-height: 12rem;
         font-size: 14px;
       }
-
       .muted {
         color: #597269;
         font-size: 14px;
       }
-
-      footer {
-        border-top: 1px solid #bbc8c0;
-        margin-top: 50px;
-        padding-top: 20px;
-        font-size: 14px;
-      }
-
       h2 .permalink {
         margin-left: 0.55rem;
         padding: 0 0.4rem;
@@ -225,7 +167,6 @@
         cursor: pointer;
         vertical-align: middle;
       }
-
       h3 .permalink {
         margin-left: 0.5rem;
         padding: 0 0.35rem;
@@ -238,52 +179,36 @@
         cursor: pointer;
         vertical-align: middle;
       }
-
-      h2 .permalink:hover,
-      h2 .permalink:focus-visible,
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
-
       .tscroll {
         overflow-x: auto;
         margin: 0 0 6px;
       }
-
       .glance {
         table-layout: fixed;
         min-width: 640px;
       }
-
       .glance th:nth-child(1),
       .glance td:nth-child(1) {
         width: 62px;
         white-space: nowrap;
       }
-
       .glance th:nth-child(2),
       .glance td:nth-child(2) {
         width: 92px;
         white-space: nowrap;
       }
-
       .glance th:nth-child(3),
       .glance td:nth-child(3) {
         width: 30%;
       }
-
       .glance th:nth-child(5),
       .glance td:nth-child(5) {
         width: 62px;
         white-space: nowrap;
       }
-
       .decision {
         min-width: 620px;
       }
-
       @media (max-width: 700px) {
         main {
           padding: 26px 16px 70px;

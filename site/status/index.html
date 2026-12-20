@@ -4,38 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Status updates</title>
+    <link rel="stylesheet" href="../bendang.css" />
     <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        overflow-wrap: anywhere;
-        margin: 0;
-        background: #f4f1eb;
-        color: #202b29;
-        font:
-          17px/1.65 system-ui,
-          sans-serif;
-      }
-      main {
-        max-width: 1150px;
-        margin: auto;
-        padding: 44px 32px 100px;
-      }
-      main > nav {
-        font-size: 14px;
-        margin: 12px 0 30px;
-      }
       a {
         color: #156c60;
         overflow-wrap: anywhere;
-      }
-      h1 {
-        font:
-          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
-          serif;
-        max-width: 900px;
-        margin: 30px 0 12px;
       }
       h2 {
         font:
@@ -52,9 +25,6 @@
       p {
         max-width: 950px;
       }
-      .ptable {
-        overflow-x: auto;
-      }
       table {
         border-collapse: collapse;
         background: #fff;
@@ -68,52 +38,11 @@
         vertical-align: top;
         white-space: nowrap;
       }
-      thead th {
-        position: sticky;
-        top: 0;
-        background: #fff;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #455a64;
-        font-weight: 600;
-        z-index: 2;
-      }
-      td:first-child {
-        position: sticky;
-        left: 0;
-        background: #fff;
-        font-weight: 500;
-        z-index: 1;
-      }
-      table.wrap th,
-      table.wrap td {
-        white-space: normal;
-      }
-      thead th:first-child {
-        z-index: 3;
-      }
-      .nums th:nth-child(n + 2),
-      .nums td:nth-child(n + 2) {
-        text-align: right;
-      }
-      .tsplit {
-        margin: 18px 0 8px;
-        font-weight: 600;
-        font-size: 15px;
-        color: #455a64;
-      }
       ul {
         padding-left: 24px;
       }
       li {
         margin: 8px 0;
-      }
-      footer {
-        border-top: 1px solid #bbc8c0;
-        margin-top: 50px;
-        padding-top: 20px;
-        font-size: 14px;
       }
       @media (max-width: 650px) {
         main {
@@ -149,20 +78,6 @@
           padding: 2px 6px;
         }
       }
-      h2 .permalink,
-      h3 .permalink {
-        margin-left: 0.55rem;
-        padding: 0 0.4rem;
-        border: 1px solid transparent;
-        border-radius: 5px;
-        background: none;
-        color: #7d877f;
-        font: inherit;
-        font-size: 0.9rem;
-        line-height: 1.4;
-        cursor: pointer;
-        vertical-align: middle;
-      }
       h2 .permalink:hover,
       h2 .permalink:focus-visible,
       h3 .permalink:hover,
@@ -174,25 +89,6 @@
         padding: 22px;
         border-left: 4px solid #597269;
         background: #e9eee8;
-      }
-      .mapbox {
-        margin: 0;
-      }
-      .moredetails {
-        margin-top: 10px;
-      }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
-      }
-      .moredetails summary::-webkit-details-marker {
-        display: none;
       }
       .ctlrow {
         display: flex;

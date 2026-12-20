@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>If Bendang becomes commercial</title>
+    <link rel="stylesheet" href="../../bendang.css" />
     <style>
       :root {
         font-family: system-ui, sans-serif;
@@ -11,7 +12,6 @@
         background: #f6f5ef;
         line-height: 1.55;
       }
-
       .choice {
         display: flex;
         gap: 8px;
@@ -46,7 +46,6 @@
         font-size: 0.9rem;
         color: #596967;
       }
-
       th,
       td {
         border: 1px solid #cbd8d1;
@@ -118,33 +117,6 @@
         border-color: #156c60;
         color: #156c60;
       }
-      .opt {
-        display: flex;
-        gap: 10px;
-        align-items: flex-start;
-        border: 1px solid #cbd8d1;
-        border-radius: 10px;
-        padding: 10px;
-        margin: 8px 0;
-        cursor: pointer;
-      }
-      .opt input {
-        width: 22px;
-        height: 22px;
-        flex: none;
-        margin-top: 2px;
-      }
-      .opt:has(input:checked) {
-        border-color: #176b60;
-        background: #eaf4f0;
-      }
-      .rec {
-        color: #176b60;
-        font-size: 0.85rem;
-        font-style: normal;
-        font-weight: 700;
-      }
-
       h3 .permalink:hover,
       h3 .permalink:focus-visible {
         border-color: #156c60;
@@ -168,7 +140,6 @@
         color: #176b60;
         overflow-wrap: anywhere;
       }
-
       .tag {
         color: #5b6b6f;
         font-size: 0.75rem;
@@ -176,16 +147,9 @@
         letter-spacing: 0.06em;
         margin: 10px 0 0;
       }
-
       .note {
         background: #eef4f1;
         border-left: 4px solid #176b60;
-        padding: 4px 14px;
-        margin: 14px 0;
-      }
-      .dead {
-        background: #fbf1ec;
-        border-left: 4px solid #b8501c;
         padding: 4px 14px;
         margin: 14px 0;
       }
@@ -207,14 +171,6 @@
         margin: 10px 0;
         min-width: 0;
       }
-      pre,
-      img {
-        max-width: 100%;
-      }
-      pre {
-        overflow-x: auto;
-      }
-
       .card {
         background: #fff;
         border: 1px solid #d9d6cb;

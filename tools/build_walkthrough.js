@@ -218,38 +218,11 @@ const html = `<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Golden path walkthrough</title>
+    <link rel="stylesheet" href="../bendang.css" />
     <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        overflow-wrap: anywhere;
-        margin: 0;
-        background: #f4f1eb;
-        color: #202b29;
-        font:
-          17px/1.65 system-ui,
-          sans-serif;
-      }
-      main {
-        max-width: 1150px;
-        margin: auto;
-        padding: 44px 32px 100px;
-      }
-      main > nav {
-        font-size: 14px;
-        margin: 12px 0 30px;
-      }
       a {
         color: #156c60;
         overflow-wrap: anywhere;
-      }
-      h1 {
-        font:
-          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
-          serif;
-        max-width: 900px;
-        margin: 30px 0 12px;
       }
       h2 {
         font:
@@ -260,9 +233,6 @@ const html = `<!doctype html>
       p,
       li {
         max-width: 900px;
-      }
-      ul {
-        padding-left: 24px;
       }
       li {
         margin: 7px 0;

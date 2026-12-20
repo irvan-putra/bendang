@@ -4,38 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Rules, code and tests</title>
+    <link rel="stylesheet" href="../../bendang.css" />
     <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        overflow-wrap: anywhere;
-        margin: 0;
-        background: #f4f1eb;
-        color: #202b29;
-        font:
-          17px/1.65 system-ui,
-          sans-serif;
-      }
-      main {
-        max-width: 1150px;
-        margin: auto;
-        padding: 44px 32px 100px;
-      }
-      main > nav {
-        font-size: 14px;
-        margin: 12px 0 30px;
-      }
       a {
         color: #156c60;
         overflow-wrap: anywhere;
-      }
-      h1 {
-        font:
-          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
-          serif;
-        max-width: 900px;
-        margin: 30px 0 12px;
       }
       h2 {
         font:
@@ -45,9 +18,6 @@
       }
       p {
         max-width: 950px;
-      }
-      .ptable {
-        overflow-x: auto;
       }
       table {
         border-collapse: collapse;
@@ -61,48 +31,12 @@
         vertical-align: top;
         white-space: nowrap;
       }
-      thead th {
-        position: sticky;
-        top: 0;
-        background: #fff;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #455a64;
-        font-weight: 600;
-        z-index: 2;
-      }
       td {
         border: 1px solid #e0e0e0;
         padding: 6px 10px;
         text-align: left;
         vertical-align: top;
         white-space: nowrap;
-      }
-      td:first-child {
-        position: sticky;
-        left: 0;
-        background: #fff;
-        font-weight: 500;
-        z-index: 1;
-      }
-      table.wrap th,
-      table.wrap td {
-        white-space: normal;
-      }
-
-      thead th:first-child {
-        z-index: 3;
-      }
-      .nums th:nth-child(n + 2),
-      .nums td:nth-child(n + 2) {
-        text-align: right;
-      }
-      .tsplit {
-        margin: 18px 0 8px;
-        font-weight: 600;
-        font-size: 15px;
-        color: #455a64;
       }
       ul {
         padding-left: 24px;
@@ -115,40 +49,6 @@
         margin-top: 50px;
         padding-top: 20px;
         font-size: 14px;
-      }
-      @media (max-width: 650px) {
-        main {
-          padding: 26px 18px 70px;
-        }
-        body {
-          font-size: 16px;
-        }
-        h2 {
-          font-size: 20px;
-          margin-top: 36px;
-        }
-        .mapbox #map {
-          margin: 0 -18px;
-          border-radius: 0;
-        }
-        body.playing .mapbox #map {
-          aspect-ratio: auto;
-          height: 34vh;
-        }
-        .ptable {
-          max-height: none;
-          overflow: visible;
-        }
-        table {
-          font-size: 9px;
-          line-height: 1.3;
-          -webkit-text-size-adjust: 100%;
-          text-size-adjust: 100%;
-        }
-        th,
-        td {
-          padding: 2px 6px;
-        }
       }
       h2 .permalink {
         margin-left: 0.55rem;
@@ -192,7 +92,6 @@
       .moredetails summary::-webkit-details-marker {
         display: none;
       }
-
       #endgamebtn {
         display: none;
         font: inherit;
@@ -263,7 +162,6 @@
         outline: 3px solid #156c60;
         outline-offset: 2px;
       }
-
       .viewsel:focus-visible {
         outline: 3px solid #156c60;
         outline-offset: 2px;
@@ -428,7 +326,6 @@
         padding: 8px 10px;
         gap: 6px;
       }
-
       .gamebar button.primary {
         background: #156c60;
         color: #fffdf8;
