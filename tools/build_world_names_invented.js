@@ -133,7 +133,6 @@ const hash = (i) => {
   h ^= h >>> 13;
   return h >>> 0;
 };
-const pick = (arr, h, shift) => arr[(h >>> shift) % arr.length];
 function makeName(i, lat) {
   const R = REGION[profileOf(lat)];
   // three separate hashes, so the three pieces of the name vary independently
