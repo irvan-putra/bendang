@@ -22,9 +22,13 @@ function load() {
       filename: "data-world-names.js",
     },
   ).runInContext(ctx);
+  new vm.Script(
+    fs.readFileSync(path.join(SITE, "data-world-yields.js"), "utf8"),
+    { filename: "data-world-yields.js" },
+  ).runInContext(ctx);
   vm.runInContext(
     ";this.__n=(function(){var W=worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875);" +
-      "return {n0:HEXES.length,n:W.n,names:WORLD_NAMES};})()",
+      "return {n0:HEXES.length,n:W.n,names:WORLD_NAMES,yieldStr:WYIELD,yieldN0:WYIELD_N0};})()",
     ctx,
   );
   return ctx.__n;
@@ -126,6 +130,32 @@ function check(data) {
       "%, " +
       marked +
       " marked unverified",
+  );
+  // Every land tile carries a name now (#7, 20 December 2026): the passes end with an invented name
+  // where no source had one, and every row says which source it came from, so an invented place is
+  // never counted as a documented one.
+  const { yieldStr, yieldN0 } = data;
+  let land = 0,
+    landUnnamed = 0;
+  for (let i = n0; i < n; i++) {
+    const s = yieldStr.substr((i - yieldN0) * 3, 3);
+    if (s.charAt(0) === "-") continue;
+    land++;
+    if (!names.tiles[i]) landUnnamed++;
+  }
+  add(
+    "every land tile outside Indonesia carries a name",
+    landUnnamed === 0,
+    landUnnamed + " of " + land + " land tiles unnamed",
+  );
+  const KNOWN = ["geonames", "wikidata", "openstreetmap", "invented"];
+  const unknown = Object.keys(bySrc).filter((s) => !KNOWN.includes(s));
+  add(
+    "every name says which source it came from",
+    unknown.length === 0 && (bySrc.invented || 0) > 0,
+    Object.entries(bySrc)
+      .map(([s, c]) => s + " " + c)
+      .join(", ") + (unknown.length ? ", unknown: " + unknown.join(" ") : ""),
   );
   return res;
 }
