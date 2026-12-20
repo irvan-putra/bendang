@@ -109,10 +109,10 @@ function waterClear(ax, ay, bx, by) {
 }
 // How many nodes a plan can be addressed over: the Indonesia hexes, then the world tiles when the
 // world movement rules are loaded. One number, used by the guard and the search alike.
-function planNodeCount() {
-  return typeof worldMove === "function"
-    ? HEXES.length + WR.count
-    : HEXES.length;
+function planNodeCount(th) {
+  if (th < HEXES.length) return HEXES.length;
+  if (typeof worldMove !== "function") return HEXES.length;
+  return WR.count;
 }
 // Where a node is on the map. A world tile carries latitude and longitude rather than a map
 // position, so it is put where the world movement rules put it.
