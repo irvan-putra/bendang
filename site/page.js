@@ -4248,12 +4248,44 @@ function openFirstView(i) {
   if (window.bendangView && window.bendangView.refit)
     window.bendangView.refit(frameRealm);
   else frameRealm();
+  revealPeakExtent(k);
   drawGame();
   // The bar and the panels below the map are drawn from G, so they have to be drawn after the
   // recorded state is in: the settlement count, the population, the treasury and the per-turn
   // figures are the peak's, not the starting position's.
   gameBar();
   firstViewBar();
+}
+// The peak's extent, clear. The recorded state marks the hexes the realm owned and leaves the water
+// between its towns unseen, so the strait that carried the trade was drawn as fog and the realm read
+// as a cluster on one river. Irvan, 20 December 2026: fog recedes with time and reach, and at the
+// peak everything in view is clear. This lifts the fog over every hex within sight of one of the
+// realm's towns, the overseas holdings included. It touches the preview only: what normal play
+// reached is what is recorded, and this is how that is drawn.
+function revealPeakExtent(k) {
+  if (!G.fog) return;
+  const step = HEXR * Math.sqrt(3); // centre-to-centre distance of two hexes
+  const pts = G.cities
+    .map((c) => {
+      if (c.hex != null) return HEXES[c.hex];
+      const st = k.sites[c.name];
+      return Array.isArray(st) ? projLL(st[0], st[1]) : null;
+    })
+    .filter(Boolean);
+  if (!pts.length) return;
+  const reach = step * 4.5; // four and a bit hexes of country or water around each town
+  const a = G.fog.split("");
+  for (let i = 0; i < HEXES.length && i < a.length; i++) {
+    if (a[i] !== "0") continue;
+    const h = HEXES[i];
+    for (const p of pts)
+      if (Math.hypot(h[0] - p[0], h[1] - p[1]) <= reach) {
+        a[i] = "1";
+        break;
+      }
+  }
+  G.fog = a.join("");
+  fogPaint();
 }
 // The card and the one button the first view carries. Nothing else: it is a picture, and the
 // rules are held still while it is on screen.
