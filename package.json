@@ -37,6 +37,7 @@
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "size": "python3 tools/size_budget.py",
     "first_view": "node tools/first_view_check.js",
+    "yield_floor": "node tools/yield_floor_check.js",
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
     "prepare": "sh tools/install-hooks.sh",
     "properties": "node tools/property_tests.js --self-test",
