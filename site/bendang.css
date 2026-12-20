@@ -35,39 +35,53 @@ a {
   color: #156c60;
   overflow-wrap: anywhere;
 }
-main > nav {
-  font-size: 14px;
-  margin: 12px 0 30px;
-}
-.tagv {
-  display: inline-block;
-  font:
-    700 11px system-ui,
-    sans-serif;
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: #dfeee8;
-  color: #176b60;
-  margin-right: 6px;
-}
 p {
   max-width: 950px;
-}
-.tagu {
-  background: #f6e7d5;
-  color: #8a4b1f;
-}
-.src {
-  font-size: 15px;
-}
-.ptable {
-  overflow-x: auto;
 }
 th {
   background: #dfece6;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+ul {
+  padding-left: 24px;
+}
+li {
+  margin: 8px 0;
+}
+footer {
+  border-top: 1px solid #bbc8c0;
+  margin-top: 50px;
+  padding-top: 20px;
+  font-size: 14px;
+}
+code {
+  font-size: 0.9em;
+}
+label[for="notes"] {
+  display: block;
+  margin-top: 18px;
+  font-weight: 600;
+}
+pre {
+  overflow-x: auto;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+textarea {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  min-height: 120px;
+  max-width: 950px;
+}
+main > nav {
+  font-size: 14px;
+  margin: 12px 0 30px;
 }
 thead th {
   position: sticky;
@@ -80,29 +94,26 @@ thead th {
   font-weight: 600;
   z-index: 2;
 }
-td:first-child {
-  position: sticky;
-  left: 0;
-  background: #fff;
-  font-weight: 500;
-  z-index: 1;
+.tagv {
+  display: inline-block;
+  font:
+    700 11px system-ui,
+    sans-serif;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #dfeee8;
+  color: #176b60;
+  margin-right: 6px;
 }
-ul {
-  padding-left: 24px;
+.tagu {
+  background: #f6e7d5;
+  color: #8a4b1f;
 }
-table.wrap th,
-table.wrap td {
-  white-space: normal;
+.src {
+  font-size: 15px;
 }
-thead th:first-child {
-  z-index: 3;
-}
-li {
-  margin: 8px 0;
-}
-.nums th:nth-child(n + 2),
-.nums td:nth-child(n + 2) {
-  text-align: right;
+.ptable {
+  overflow-x: auto;
 }
 .opt {
   display: flex;
@@ -120,70 +131,16 @@ li {
   font-size: 15px;
   color: #455a64;
 }
-.opt:has(input:checked) {
-  border-color: #176b60;
-  background: #eaf4f0;
-}
-h2 .permalink:hover,
-h2 .permalink:focus-visible {
-  border-color: #156c60;
-  color: #156c60;
-}
 .scope {
   padding: 22px;
   border-left: 4px solid #597269;
   background: #e9eee8;
 }
-footer {
-  border-top: 1px solid #bbc8c0;
-  margin-top: 50px;
-  padding-top: 20px;
-  font-size: 14px;
-}
-.tag.built {
-  background: #dcefe4;
-  color: #1c5b45;
-  border: 1px solid #9ecbb4;
-}
-h2 .permalink,
-h3 .permalink {
-  margin-left: 0.55rem;
-  padding: 0 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  background: none;
-  color: #7d877f;
-  font: inherit;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  cursor: pointer;
-  vertical-align: middle;
-}
 .mapbox {
   margin: 0;
 }
-.tag.inv {
-  background: #f6e9d8;
-  color: #8a5a1c;
-  border: 1px solid #dcbc8f;
-}
 .moredetails {
   margin-top: 10px;
-}
-.tag.est {
-  background: #e6e6f2;
-  color: #44436b;
-  border: 1px solid #b7b6d2;
-}
-.moredetails summary {
-  display: inline-block;
-  padding: 6px 14px;
-  border: 1px solid #156c60;
-  border-radius: 999px;
-  color: #156c60;
-  font-size: 14px;
-  cursor: pointer;
-  list-style: none;
 }
 .say {
   font-family: Georgia, serif;
@@ -194,46 +151,6 @@ h3 .permalink {
   font-size: 15px;
   color: #33413b;
   margin: 10px 0;
-}
-.moredetails summary::-webkit-details-marker {
-  display: none;
-}
-h2 .permalink:hover,
-h2 .permalink:focus-visible,
-h3 .permalink:hover,
-h3 .permalink:focus-visible {
-  border-color: #156c60;
-  color: #156c60;
-}
-label.choice {
-  display: block;
-  padding: 5px 0;
-  font-size: 15px;
-}
-#endgamebtn {
-  display: none;
-  font: inherit;
-  font-size: 13px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid #156c60;
-  background: #fffdf8;
-  color: #156c60;
-  cursor: pointer;
-}
-label.choice input {
-  margin-right: 8px;
-}
-body.playing #endgamebtn {
-  display: inline-block;
-}
-.ctlrow .moredetails {
-  margin-top: 0;
-}
-#result {
-  min-height: 210px;
-  font-family: ui-monospace, monospace;
-  font-size: 13px;
 }
 .viewsel {
   margin-top: 12px;
@@ -246,33 +163,12 @@ body.playing #endgamebtn {
   color: #fffdf8;
   cursor: pointer;
 }
-button.copybtn {
-  font: inherit;
-  font-size: 15px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid #156c60;
-  background: #156c60;
-  color: #fffdf8;
-  cursor: pointer;
-}
-.ctlrow .viewsel {
-  margin-top: 0;
-}
-.ctlrow .viewsel,
-.ctlrow .moredetails summary {
-  font-size: 13px;
-  padding: 5px 10px;
-}
 .ctlrow {
   display: flex;
   gap: 8px;
   align-items: flex-start;
   flex-wrap: wrap;
   margin-top: 10px;
-}
-.ctlrow details[open] {
-  flex-basis: 100%;
 }
 .lenses {
   display: flex;
@@ -294,50 +190,6 @@ button.copybtn {
   background: #156c60;
   color: #fffdf8;
 }
-.lens:focus-visible {
-  outline: 3px solid #156c60;
-  outline-offset: 2px;
-}
-.viewsel:focus-visible {
-  outline: 3px solid #156c60;
-  outline-offset: 2px;
-}
-#map {
-  position: relative;
-  aspect-ratio: 1670/890;
-  touch-action: none;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #fffdf8;
-}
-#map svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-}
-#map svg:active {
-  cursor: grabbing;
-}
-.zoomctl button:focus-visible {
-  outline: 3px solid #156c60;
-  outline-offset: 2px;
-}
-#map path {
-  fill: #e9f1e6;
-  stroke: #f4f1eb;
-  stroke-width: 1.2;
-  cursor: pointer;
-  transition: fill 0.25s;
-}
-#map #hexcell {
-  fill: inherit;
-}
-#map path:hover,
-#map path.sel {
-  stroke: #202b29;
-  stroke-width: 2;
-}
 .legend {
   display: flex;
   gap: 6px;
@@ -346,32 +198,6 @@ button.copybtn {
   margin-top: 12px;
   font-size: 13px;
   color: #597269;
-}
-.legend .sw {
-  width: 26px;
-  height: 14px;
-  border-radius: 4px;
-  display: inline-block;
-}
-.panel table.kv th,
-.panel table.kv td {
-  border: 1px solid #e0e0e0;
-  padding: 5px 10px;
-  text-align: left;
-}
-.panel table.kv th {
-  font-weight: 600;
-  color: #455a64;
-  white-space: nowrap;
-}
-.panel table.kv td {
-  white-space: normal;
-}
-.panel .civ {
-  margin: 10px 0 0;
-  font-style: italic;
-  color: #40514a;
-  font-size: 13.5px;
 }
 .gamebar {
   margin: 0 0 12px;
@@ -385,27 +211,59 @@ button.copybtn {
   flex-wrap: wrap;
   align-items: center;
 }
-body.playing .gamebar {
-  font-size: 12.5px;
-  padding: 8px 10px;
-  gap: 6px;
+.callout {
+  padding: 22px;
+  background: #e1ece6;
+  border-radius: 14px;
 }
-code {
-  font-size: 0.9em;
+td:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  font-weight: 500;
+  z-index: 1;
 }
-.gamebar button.primary {
+h2 .permalink,
+h3 .permalink {
+  margin-left: 0.55rem;
+  padding: 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: #7d877f;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.moredetails summary {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid #156c60;
+  border-radius: 999px;
+  color: #156c60;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+label.choice {
+  display: block;
+  padding: 5px 0;
+  font-size: 15px;
+}
+button.copybtn {
+  font: inherit;
+  font-size: 15px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #156c60;
   background: #156c60;
   color: #fffdf8;
+  cursor: pointer;
 }
-.gamebar .gstat {
-  font-weight: 600;
-  color: #40514a;
-}
-.gamebar button:disabled {
-  opacity: 0.55;
-  background: #e3e1da;
-  border-color: #b9b5aa;
-  color: #8a8a80;
+.ctlrow details[open] {
+  flex-basis: 100%;
 }
 fieldset.mv {
   display: flex;
@@ -415,6 +273,28 @@ fieldset.mv {
   border: 0;
   padding: 0;
   margin: 0;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.choice input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 3px;
+}
+table.wrap th,
+table.wrap td {
+  white-space: normal;
+}
+thead th:first-child {
+  z-index: 3;
+}
+label.choice input {
+  margin-right: 8px;
 }
 fieldset.mv legend {
   font-size: 14px;
@@ -431,6 +311,51 @@ fieldset.mv label {
   white-space: nowrap;
   cursor: pointer;
 }
+.tag.built {
+  background: #dcefe4;
+  color: #1c5b45;
+  border: 1px solid #9ecbb4;
+}
+.tag.inv {
+  background: #f6e9d8;
+  color: #8a5a1c;
+  border: 1px solid #dcbc8f;
+}
+.tag.est {
+  background: #e6e6f2;
+  color: #44436b;
+  border: 1px solid #b7b6d2;
+}
+.ctlrow .moredetails {
+  margin-top: 0;
+}
+.ctlrow .viewsel {
+  margin-top: 0;
+}
+.lens:focus-visible {
+  outline: 3px solid #156c60;
+  outline-offset: 2px;
+}
+.viewsel:focus-visible {
+  outline: 3px solid #156c60;
+  outline-offset: 2px;
+}
+.legend .sw {
+  width: 26px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.panel .civ {
+  margin: 10px 0 0;
+  font-style: italic;
+  color: #40514a;
+  font-size: 13.5px;
+}
+.gamebar .gstat {
+  font-weight: 600;
+  color: #40514a;
+}
 .switch .track {
   width: 34px;
   height: 20px;
@@ -439,6 +364,85 @@ fieldset.mv label {
   position: relative;
   transition: background 0.2s;
   flex-shrink: 0;
+}
+.card .choice {
+  display: block;
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.card .sees {
+  max-width: 950px;
+  margin: 8px 0;
+}
+.nums th:nth-child(n + 2),
+.nums td:nth-child(n + 2) {
+  text-align: right;
+}
+h2 .permalink:hover,
+h2 .permalink:focus-visible {
+  border-color: #156c60;
+  color: #156c60;
+}
+.moredetails summary::-webkit-details-marker {
+  display: none;
+}
+h2 .permalink:hover,
+h2 .permalink:focus-visible,
+h3 .permalink:hover,
+h3 .permalink:focus-visible {
+  border-color: #156c60;
+  color: #156c60;
+}
+.ctlrow .viewsel,
+.ctlrow .moredetails summary {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+.zoomctl button:focus-visible {
+  outline: 3px solid #156c60;
+  outline-offset: 2px;
+}
+body.playing .gamebar {
+  font-size: 12.5px;
+  padding: 8px 10px;
+  gap: 6px;
+}
+.gamebar button.primary {
+  background: #156c60;
+  color: #fffdf8;
+}
+.gamebar button:disabled {
+  opacity: 0.55;
+  background: #e3e1da;
+  border-color: #b9b5aa;
+  color: #8a8a80;
+}
+h3 .permalink:hover,
+h3 .permalink:focus-visible {
+  border-color: #156c60;
+  color: #156c60;
+}
+.card .choice input {
+  margin-right: 8px;
+}
+.panel table.kv th,
+.panel table.kv td {
+  border: 1px solid #e0e0e0;
+  padding: 5px 10px;
+  text-align: left;
+}
+.panel table.kv th {
+  font-weight: 600;
+  color: #455a64;
+  white-space: nowrap;
+}
+.panel table.kv td {
+  white-space: normal;
+}
+.opt:has(input:checked) {
+  border-color: #176b60;
+  background: #eaf4f0;
 }
 .switch .track::after {
   content: "";
@@ -451,37 +455,57 @@ fieldset.mv label {
   background: #fffdf8;
   transition: left 0.2s;
 }
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-h3 .permalink:hover,
-h3 .permalink:focus-visible {
-  border-color: #156c60;
-  color: #156c60;
-}
 .switch input:checked + .track {
   background: #156c60;
-}
-.switch input:checked + .track::after {
-  left: 16px;
 }
 .switch input:focus-visible + .track {
   outline: 3px solid #156c60;
   outline-offset: 2px;
 }
-.choice input {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  margin-top: 3px;
+.switch input:checked + .track::after {
+  left: 16px;
 }
-label[for="notes"] {
+#endgamebtn {
+  display: none;
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #156c60;
+  background: #fffdf8;
+  color: #156c60;
+  cursor: pointer;
+}
+#result {
+  min-height: 210px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+#map {
+  position: relative;
+  aspect-ratio: 1670/890;
+  touch-action: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+#status {
+  margin-left: 10px;
+  font-size: 14px;
+  color: #455a64;
+}
+#map svg {
   display: block;
-  margin-top: 18px;
-  font-weight: 600;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+#map path {
+  fill: #e9f1e6;
+  stroke: #f4f1eb;
+  stroke-width: 1.2;
+  cursor: pointer;
+  transition: fill 0.25s;
 }
 button#copy {
   font: inherit;
@@ -493,45 +517,21 @@ button#copy {
   color: #fffdf8;
   cursor: pointer;
 }
-.callout {
-  padding: 22px;
-  background: #e1ece6;
-  border-radius: 14px;
+body.playing #endgamebtn {
+  display: inline-block;
+}
+#map svg:active {
+  cursor: grabbing;
+}
+#map path:hover,
+#map path.sel {
+  stroke: #202b29;
+  stroke-width: 2;
 }
 button#copy:focus-visible {
   outline: 3px solid #156c60;
   outline-offset: 2px;
 }
-.card .choice {
-  display: block;
-  margin: 0 0 12px;
-  font-weight: 600;
-  font-size: 17px;
-}
-.card .choice input {
-  margin-right: 8px;
-}
-pre {
-  overflow-x: auto;
-}
-.card .sees {
-  max-width: 950px;
-  margin: 8px 0;
-}
-#status {
-  margin-left: 10px;
-  font-size: 14px;
-  color: #455a64;
-}
-img {
-  max-width: 100%;
-  height: auto;
-}
-textarea {
-  font: inherit;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px;
-  min-height: 120px;
-  max-width: 950px;
+#map #hexcell {
+  fill: inherit;
 }
