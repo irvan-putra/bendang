@@ -36,6 +36,22 @@ function worldRulesBuild(W, hexReg, hexRid) {
     neighbours: (i) => W.nbr[i].slice(),
     indonesiaNeighbours: (i) =>
       i >= 0 && i < n0 ? W.nbr[i].filter((j) => j < n0) : [],
+    // What one step between two touching tiles costs: the distance between their centres, in
+    // kilometres, which is what Irvan picked on 6 December. Rows drift, so a lattice neighbour can
+    // be a little more than one tile-width away and the cost says so instead of pretending it is 1.
+    // null when the two are not neighbours: a step that does not touch is not a step.
+    stepCost: (i, j) => {
+      if (i === j || i < 0 || j < 0 || i >= W.n || j >= W.n) return null;
+      if (!W.nbr[i].includes(j)) return null;
+      const R = Math.PI / 180,
+        la1 = W.lat[i] * R,
+        la2 = W.lat[j] * R,
+        dlon = (W.lon[j] - W.lon[i]) * R,
+        c =
+          Math.sin(la1) * Math.sin(la2) +
+          Math.cos(la1) * Math.cos(la2) * Math.cos(dlon);
+      return 6371 * Math.acos(Math.max(-1, Math.min(1, c)));
+    },
   };
 }
 // The game's own copy. Indonesia answers need no world build, so they cost nothing at start; the

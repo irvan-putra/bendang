@@ -187,6 +187,53 @@ function check(opts) {
       R.indonesiaNeighbours(4505).length === 0,
     "one Indonesia tile and one world tile",
   );
+  // Part 2 of stage C, what a step between two touching tiles costs: the distance between their
+  // centres, in kilometres, which is the rule Irvan picked on 6 December. Recomputes the distance
+  // here from the tile centres rather than trusting the function's own arithmetic.
+  const km = (i, j) => {
+    const R = Math.PI / 180,
+      la1 = W.lat[i] * R,
+      la2 = W.lat[j] * R,
+      dlon = (W.lon[j] - W.lon[i]) * R,
+      c =
+        Math.sin(la1) * Math.sin(la2) +
+        Math.cos(la1) * Math.cos(la2) * Math.cos(dlon);
+    return 6371 * Math.acos(Math.max(-1, Math.min(1, c)));
+  };
+  // A rules object with no step cost at all is the failure this check was written for, so it is
+  // reported as a failed check rather than a thrown error.
+  const hasStep = typeof R.stepCost === "function";
+  let badCost = hasStep ? 0 : 1,
+    sampled = 0;
+  for (let i = 0; i < W.n; i += 97) {
+    const ns = R.neighbours(i);
+    if (!ns.length) continue;
+    const j = ns[0];
+    sampled++;
+    if (!hasStep) continue;
+    const c = R.stepCost(i, j);
+    if (c == null || Math.abs(c - km(i, j)) > 1e-6 || R.stepCost(j, i) !== c)
+      badCost++;
+  }
+  add(
+    "a step between touching tiles costs the distance between their centres, both ways",
+    hasStep && sampled > 300 && badCost === 0,
+    sampled + " pairs, " + badCost + " wrong",
+  );
+  const farPair = (() => {
+    for (let i = 0; i < W.n; i += 13)
+      for (let j = 0; j < W.n; j += 1011)
+        if (i !== j && !R.neighbours(i).includes(j)) return [i, j];
+    return [0, 0];
+  })();
+  add(
+    "a step between tiles that do not touch has no cost at all",
+    hasStep &&
+      R.stepCost(farPair[0], farPair[1]) === null &&
+      R.stepCost(0, 0) === null &&
+      R.stepCost(-1, 5) === null,
+    "tiles " + farPair[0] + " and " + farPair[1] + ", and a tile with itself",
+  );
   add(
     "neighbours are symmetric over all tiles",
     (() => {
