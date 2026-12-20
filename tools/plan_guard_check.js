@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // A target the planner cannot address must leave the unit unplanned, not freeze the page.
+// The id used here is past both tile sets: an id inside the world tiles is addressable now that a plan
+// is addressed by tile id across both, so it would be planned, and rightly.
 //   node tools/plan_guard_check.js
 // The planner's search arrays are sized by the hex list, so a target id outside it makes the loop
 // run to exhaustion and the page stop. That is a hang, and a hang cannot be reported from inside
@@ -15,7 +17,7 @@ const CODE = `
   run("startGame(0)");
   const out = run(\`(function(){
     var K = KINGDOMS[G.k];
-    K.sites.__nowhere = HEXES.length + 4000;
+    K.sites.__nowhere = HEXES.length + 40000;
     var u = { hex: G.cities[0].hex, target: "__nowhere" };
     planUnit(u);
     return { planned: !!(u.path && u.path.length), total: u.total };

@@ -4234,6 +4234,41 @@ const runHarness = async () => {
       "a journey to a world tile routes over the tiles",
       (v) => v && v.len >= 2 && isNum(v.cost) && v.cost > 0,
     );
+    // A rule that sends a unit to a world tile: the plan comes back with a path and a cost, which is
+    // what addressing a plan by tile id across both sets buys. Indonesia plans are held by the
+    // golden-path walk and the 11,751-pair check in tools/world_move_check.js.
+    const wp = JSON.parse(
+      g.run(
+        "JSON.stringify((function () {" +
+          ' if (typeof worldMove !== "function") return { ok: false };' +
+          " var start = null, target = null;" +
+          " for (var i = 0; i < HEXES.length && start === null; i++) {" +
+          "   var ns = WR.neighbours(i);" +
+          "   for (var k = 0; k < ns.length; k++)" +
+          "     if (ns[k] >= HEXES.length) { start = i; target = ns[k]; break; }" +
+          " }" +
+          " if (start === null) return { ok: false };" +
+          " var K = KINGDOMS[G.k];" +
+          " K.sites.__world = target;" +
+          " var u = { hex: start, target: '__world' };" +
+          " try { planUnit(u); } catch (e) { return { ok: false, err: e.message }; }" +
+          " delete K.sites.__world;" +
+          " return { ok: !!(u.path && u.path.length >= 2 && u.total > 0)," +
+          "   len: u.path ? u.path.length : 0, total: u.total };" +
+          "})())",
+      ),
+    );
+    expect(
+      { run: () => wp.ok },
+      "a unit sent to a world tile gets a plan with a path and a cost",
+      (v) => v === true,
+    );
+    console.log(
+      "world plan: " +
+        (wp.ok
+          ? wp.len + " points, " + wp.total.toFixed(2) + " turns"
+          : "none"),
+    );
     console.log(
       "world movement: step " +
         (wm.step === null ? "none" : wm.step.toFixed(2)) +

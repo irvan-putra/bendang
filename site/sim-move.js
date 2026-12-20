@@ -107,6 +107,25 @@ function waterClear(ax, ay, bx, by) {
   }
   return true;
 }
+// How many nodes a plan can be addressed over: the Indonesia hexes, then the world tiles when the
+// world movement rules are loaded. One number, used by the guard and the search alike.
+function planNodeCount() {
+  return typeof worldMove === "function"
+    ? HEXES.length + WR.count
+    : HEXES.length;
+}
+// Where a node is on the map. A world tile carries latitude and longitude rather than a map
+// position, so it is put where the world movement rules put it.
+function nodeXY(i) {
+  if (i < HEXES.length) return HEXES[i];
+  const p = WR.pos(i);
+  return [WLON[0] * p[1] + WLON[1], WLON[2] * p[0] + WLON[3]];
+}
+// What one step costs between two nodes, in the game kilometres planUnit charges, when either end
+// is a world tile: the world movement rules price it, so there is one price list, not two.
+function worldStep(a, b) {
+  return worldMove().stepKm(a, b);
+}
 function planUnit(u) {
   hexGrid();
   const th = KINGDOMS[G.k].sites[u.target];
@@ -114,15 +133,15 @@ function planUnit(u) {
   // the whole grid without ever settling, and a hang is worse than a wrong answer: a unit that
   // stands still can be seen and fixed, a frozen game cannot.
   if (th == null) return;
-  // The same rule for a target id the search cannot address: the arrays below are sized by the hex
-  // list, so an id outside it runs the loop to exhaustion and the page stops. A hang cannot be seen
-  // and fixed the way a standing unit can, so the unit is left unplanned. The addressing rewrite on
-  // issue #4 widens this to both tile sets; until then this is where a world id stops.
-  if (!(th >= 0 && th < HEXES.length)) return;
+  // A plan is addressed by tile id across both sets (stage C, issue #4): 0 to the end of the hex
+  // list are the Indonesia hexes, and past it are the world tiles from site/world-tiles.js. The
+  // same rule as an unresolvable target applies to an id in neither set: leave the unit unplanned
+  // rather than run the search to exhaustion and stop the page.
+  const N = planNodeCount(th);
+  if (!(th >= 0 && th < N)) return;
   const lv = pick(landMix(G.t)),
     sv = pick(seaMix(G.t));
-  const N = HEXES.length,
-    dist = new Float64Array(N).fill(Infinity),
+  const dist = new Float64Array(N).fill(Infinity),
     prev = new Int32Array(N).fill(-1),
     pveh = new Array(N),
     done = new Uint8Array(N);
@@ -133,10 +152,36 @@ function planUnit(u) {
     if (done[a]) continue;
     done[a] = 1;
     if (a === th) break;
+    const worldA = a >= HEXES.length;
+    if (worldA) {
+      for (const b of WR.neighbours(a)) {
+        if (b === a || done[b]) continue;
+        const cost = worldStep(a, b) / SPEED[lv];
+        if (d + cost < dist[b]) {
+          dist[b] = d + cost;
+          prev[b] = a;
+          pveh[b] = lv;
+          heapPush(heap, [d + cost, b]);
+        }
+      }
+      continue;
+    }
     const ax = HEXES[a][0],
       ay = HEXES[a][1];
     for (const b of near(ax, ay, 40)) {
       if (b === a || done[b]) continue;
+      if (b >= HEXES.length) {
+        // the seam between the two sets: an Indonesia hex and a world tile that touch. Priced by
+        // the world movement rules, like every other step onto a world tile.
+        const cost = worldStep(a, b) / SPEED[lv];
+        if (d + cost < dist[b]) {
+          dist[b] = d + cost;
+          prev[b] = a;
+          pveh[b] = lv;
+          heapPush(heap, [d + cost, b]);
+        }
+        continue;
+      }
       const dx = HEXES[b][0] - ax,
         dy = HEXES[b][1] - ay,
         d2 = dx * dx + dy * dy,
@@ -186,13 +231,12 @@ function planUnit(u) {
   if (prev[th] === -1 && u.hex !== th) {
     path.push(u.hex, th);
     vehs.push(sv);
+    const pa = nodeXY(u.hex),
+      pb = nodeXY(th);
     const km =
-      Math.hypot(
-        HEXES[th][0] - HEXES[u.hex][0],
-        HEXES[th][1] - HEXES[u.hex][1],
-      ) *
-      5 *
-      1.25;
+      th >= HEXES.length
+        ? worldStep(u.hex, th)
+        : Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) * 5 * 1.25;
     u.cum = [km / SPEED[sv]];
     u.total = u.cum[0];
     u.path = path;
@@ -210,17 +254,20 @@ function planUnit(u) {
   u.cum = [];
   let tot = 0;
   for (let k = 0; k < vehs.length; k++) {
-    const km =
-      Math.hypot(
-        HEXES[path[k + 1]][0] - HEXES[path[k]][0],
-        HEXES[path[k + 1]][1] - HEXES[path[k]][1],
-      ) *
-      5 *
-      1.25;
+    const a = path[k],
+      b = path[k + 1],
+      pa = nodeXY(a),
+      pb = nodeXY(b);
+    let km;
+    if (a >= HEXES.length || b >= HEXES.length) km = worldStep(a, b);
+    else km = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) * 5 * 1.25;
     tot +=
       km /
       SPEED[
-        vehs[k] === "ship" && HRIVERLEG(path[k], path[k + 1])
+        vehs[k] === "ship" &&
+        a < HEXES.length &&
+        b < HEXES.length &&
+        HRIVERLEG(a, b)
           ? "river"
           : vehs[k]
       ];

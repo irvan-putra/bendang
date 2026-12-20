@@ -55,12 +55,20 @@ function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
   return {
     n0: n0,
     get: get,
+    // How many tiles there are, both sets: asked only when a rule addresses a world tile, so the
+    // build is paid for then and not at the start of every game.
+    get count() {
+      return get().count;
+    },
     // The built tiles themselves, for the movement rules: one build, shared, not a second copy.
     build: () => (get(), W),
     reg: (i) => hexReg(i),
     rid: (i) => hexRid(i),
     regionOf: (i) =>
       i >= 0 && i < n0 ? { rid: hexRid(i), reg: hexReg(i) } : null,
+    // Where a tile is: latitude and longitude, which is where the movement rules put a world
+    // journey on the map.
+    pos: (i) => get().pos(i),
     yieldOf: (i) => get().yieldOf(i),
     neighbours: (i) => get().neighbours(i),
     hexList: (level) =>
