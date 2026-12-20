@@ -4131,15 +4131,26 @@ const runHarness = async () => {
         "JSON.stringify((function () {" +
           " var r = mapBox.getBoundingClientRect();" +
           " var K = KINGDOMS[G.k];" +
-          " var h = (vw * r.height) / r.width;" +
-          " var x0 = cx - vw / 2, x1 = cx + vw / 2, y0 = cy - h / 2, y1 = cy + h / 2;" +
+          // What the player can see, not the rectangle the view is computed from: the board is
+          // drawn on a canvas with its own camera, and it shows more than the flat map's frame.
+          // The camera is bendangView's, in map units, and the map box is clipped to the viewport.
+          " var st = window.bendangView ? bendangView.state : null;" +
+          " var span = st ? st.span / (st.zoom || 1) : vw;" +
+          " var mcx = st ? st.cx : cx, mcy = st ? st.cy : cy;" +
+          " var vwpx = Math.min(411, r.left + r.width) - Math.max(0, r.left);" +
+          " var vhpx = Math.min(891, r.top + r.height) - Math.max(0, r.top);" +
+          " var upp = span / r.width;" +
+          " var x0 = mcx - ((411 - Math.max(0, r.left) - vwpx / 2) * upp);" +
+          " var x1 = mcx + ((411 - Math.max(0, r.left) - vwpx / 2) * upp);" +
+          " var y0 = mcy - ((891 - Math.max(0, r.top) - vhpx / 2) * upp);" +
+          " var y1 = mcy + ((891 - Math.max(0, r.top) - vhpx / 2) * upp);" +
           " var pts = G.cities.map(function (c) {" +
           "   if (c.hex != null) return [c.name, HEXES[c.hex][0], HEXES[c.hex][1]];" +
-          "   var st = K.sites[c.name];" +
-          "   if (!Array.isArray(st)) return [c.name, null, null];" +
-          "   var p = projLL(st[0], st[1]); return [c.name, p[0], p[1]];" +
+          "   var stt = K.sites[c.name];" +
+          "   if (!Array.isArray(stt)) return [c.name, null, null];" +
+          "   var p = projLL(stt[0], stt[1]); return [c.name, p[0], p[1]];" +
           " });" +
-          " var fog = 0, fogNear = 0;" +
+          " var fog = 0;" +
           " for (var i = 0; i < HEXES.length; i++) {" +
           "   if (!G.fog || G.fog.charAt(i) !== '0') continue;" +
           "   var hx = HEXES[i][0], hy = HEXES[i][1];" +
@@ -4155,15 +4166,15 @@ const runHarness = async () => {
           " var sy = Math.max.apply(null, ys) - Math.min.apply(null, ys);" +
           " var asp = r.width / r.height;" +
           " return { fog: fog, out: out, towns: pts.length," +
-          "   marginX: vw / Math.max(1, sx, sy * asp)," +
-          "   marginY: (vw / asp) / Math.max(1, sy, sx / asp)," +
-          "   markerPx: (7 * (r.width / vw)) };" +
+          "   marginX: span / Math.max(1, sx, sy * asp)," +
+          "   marginY: (span / asp) / Math.max(1, sy, sx / asp)," +
+          "   markerPx: (7 * (r.width / span)) };" +
           "})())",
       ),
     );
     expect(
       { run: () => view.fog },
-      "fogged hexes inside the peak view",
+      "fogged hexes visible in the peak viewport",
       (v) => v === 0,
     );
     expect(
@@ -4186,15 +4197,25 @@ const runHarness = async () => {
       "smallest settlement marker, phone pixels",
       (v) => isNum(v) && v >= PEAK_MIN_MARKER_PX,
     );
-    if (trace)
-      console.log(
-        "peak view:",
-        JSON.stringify(view),
-        "max margin",
-        PEAK_MAX_MARGIN,
-        "min marker px",
-        PEAK_MIN_MARKER_PX,
-      );
+    console.log(
+      "peak view: " +
+        view.towns +
+        " settlements, " +
+        view.fog +
+        " fogged hexes visible, " +
+        view.out +
+        " outside, margin " +
+        view.marginX.toFixed(2) +
+        " across and " +
+        view.marginY.toFixed(2) +
+        " down (max " +
+        PEAK_MAX_MARGIN +
+        "), smallest marker " +
+        view.markerPx.toFixed(2) +
+        " px (min " +
+        PEAK_MIN_MARKER_PX +
+        ")",
+    );
     g.dom.window.close();
   }
 
