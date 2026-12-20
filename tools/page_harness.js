@@ -3601,6 +3601,31 @@ function fullGame(g, realm, cap) {
   // what starts the game now, and pressing it is a click like any other.
   const fvStart = g.doc.getElementById("firstview-start");
   if (fvStart) {
+    // The preview has to describe one state: the map, the card and the summary under the map are
+    // all the recorded peak's. A summary left over from the starting position is the failure this
+    // catches, and it is invisible to a state comparison because the state itself is right.
+    const panel = g.doc.getElementById("realmpanel");
+    const said = panel ? panel.textContent : "";
+    const towns = g.run("G.cities.length");
+    const m = said.match(/(\d+)\s+settlement/);
+    if (m && +m[1] !== towns)
+      errors.push(
+        realm +
+          ": the first view says " +
+          m[1] +
+          " settlements, the state it is showing has " +
+          towns,
+      );
+    const gold = Math.round(g.run("G.gold"));
+    const gm = said.match(/treasury\s+([\d,]+)/);
+    if (gm && +gm[1].replace(/,/g, "") !== gold)
+      errors.push(
+        realm +
+          ": the first view says a treasury of " +
+          gm[1] +
+          ", the state it is showing has " +
+          gold,
+      );
     fvStart.click();
     clicks++;
   }

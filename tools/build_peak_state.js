@@ -42,6 +42,8 @@ const PEAKS = [
 ];
 
 function peakState(realm, until) {
+  let documented = 0;
+  const misses = [];
   const ctx = load(SEED);
   const run = (s) => vm.runInContext(s, ctx);
   if (!startAt(run, realm)) throw new Error("no realm " + realm);
@@ -51,11 +53,27 @@ function peakState(realm, until) {
     const t = run("G.t");
     if (t >= until) break;
     if (run("!!G.pending")) {
+      // The documented option, the one the golden border marks, is the walk's choice: a peak
+      // state has to be what the record says happened, not whatever the first open button was.
       const open = run(
         "G.pending.opts.map((o, i) => i).filter(i => !gateReason(G.pending.opts[i]))",
       );
       if (!open.length) throw new Error("stuck before the peak year: " + realm);
-      run("choose(" + open[0] + ")");
+      const h = run("G.pending.hist == null ? -1 : G.pending.hist");
+      if (h >= 0 && open.includes(h)) {
+        documented++;
+        run("choose(" + h + ")");
+      } else {
+        // Not offered, or offered and gated: that is a finding for the issue, not a fallback.
+        misses.push({
+          t: run("+G.t.toFixed(1)"),
+          card: run("G.pending.cid || 'expedition'"),
+          documented: h,
+          open,
+          label: run("G.pending.opts[" + Math.max(0, h) + "] ? G.pending.opts[" + Math.max(0, h) + "][0] : ''"),
+        });
+        run("choose(" + open[0] + ")");
+      }
       continue;
     }
     if (run("G.era === 'early' || G.era === 'colonial'")) {
@@ -73,7 +91,10 @@ function peakState(realm, until) {
   return {
     year: t,
     cities: run("G.cities.length"),
+    towns: run("G.cities.map((c) => c.name + (c.hex == null ? ' (overseas)' : ''))"),
     gold: run("Math.round(G.gold)"),
+    documented,
+    misses,
     state: run("saveText(saveStateFor(G))"),
   };
 }

@@ -480,7 +480,6 @@ function baseStep() {
   return (1602 - S) / 119;
 }
 function stepNow() {
-  if (G.pv) return;
   const base = baseStep();
   let step = base,
     zoom = false;
