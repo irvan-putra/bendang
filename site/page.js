@@ -4217,29 +4217,37 @@ function openFirstView(i) {
   document.body.classList.add("playing");
   // Frame the whole realm, not its capital: a strait-spanning realm whose overseas ports are off
   // screen reads as a cluster, which is exactly what a peak is not.
-  const pts = G.cities
-    .map((c) => {
-      if (c.hex != null) return HEXES[c.hex];
-      const st = k.sites[c.name];
-      return Array.isArray(st) ? ll2xy(st[0], st[1]) : null;
-    })
-    .filter(Boolean);
-  if (pts.length) {
-    const xs = pts.map((q) => q[0]),
-      ys = pts.map((q) => q[1]);
-    const x0 = Math.min(...xs),
-      x1 = Math.max(...xs),
-      y0 = Math.min(...ys),
-      y1 = Math.max(...ys);
-    cx = (x0 + x1) / 2;
-    cy = (y0 + y1) / 2;
-    vw = Math.max(60, (x1 - x0) * 1.5, (y1 - y0) * 1.5 * (VB0.w / VB0.h));
-  } else {
-    vw = 45;
-    cx = HEXES[G.cities[0].hex][0];
-    cy = HEXES[G.cities[0].hex][1];
-  }
-  applyVB();
+  const frameRealm = () => {
+    const pts = G.cities
+      .map((c) => {
+        if (c.hex != null) return HEXES[c.hex];
+        const st = k.sites[c.name];
+        return Array.isArray(st) ? projLL(st[0], st[1]) : null;
+      })
+      .filter(Boolean);
+    if (pts.length) {
+      const xs = pts.map((q) => q[0]),
+        ys = pts.map((q) => q[1]);
+      const x0 = Math.min(...xs),
+        x1 = Math.max(...xs),
+        y0 = Math.min(...ys),
+        y1 = Math.max(...ys);
+      cx = (x0 + x1) / 2;
+      cy = (y0 + y1) / 2;
+      vw = Math.max(60, (x1 - x0) * 1.5, (y1 - y0) * 1.5 * (VB0.w / VB0.h));
+    } else {
+      vw = 45;
+      cx = HEXES[G.cities[0].hex][0];
+      cy = HEXES[G.cities[0].hex][1];
+    }
+    applyVB();
+  };
+  // The board may be drawn on the 3D view's canvas, which keeps its own camera and only takes
+  // the flat map's one when it is handed over: refit is that handover. Setting cx, cy and vw
+  // alone moved the frame under the board, and the overseas holdings stayed off it.
+  if (window.bendangView && window.bendangView.refit)
+    window.bendangView.refit(frameRealm);
+  else frameRealm();
   drawGame();
   // The bar and the panels below the map are drawn from G, so they have to be drawn after the
   // recorded state is in: the settlement count, the population, the treasury and the per-turn
