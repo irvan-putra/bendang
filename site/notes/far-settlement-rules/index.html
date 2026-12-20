@@ -474,6 +474,39 @@
         derived floor, once the walk is reported. <b>Not built:</b> the
         far-settlement conflict and merging cards.
       </p>
+      <h2 id="floorall">
+        Every tile gives at least 1, in every category<button
+          class="permalink"
+          type="button"
+          data-section="floorall"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His rule, 21 December 2026: "all the tiles is at minimum 1 per
+        category". The clamp sits in the yield function
+        (<code>site/sim-econ.js</code>, <code>yields()</code>), not in the data,
+        so it holds however a tile is reached: the era factor, the regency money
+        ratio and the yieldprov factor can each take a category below 1, and one
+        place catches them all.
+      </p>
+      <p>
+        What it changes:
+        <b>the bottom of the regency money band is 1.0 from now on, not 0.7.</b>
+        1,784 Indonesian hexes rise by up to 0.30 money, 72 mountain hexes rise
+        by up to 0.29 food in the early era, and the mangrove and wet classes
+        rise by up to 0.12 production. No tile loses anything.
+      </p>
+      <p>
+        The check is <code>tools/yield_floor_check.js</code>, wired into the
+        gate as <code>check:yield_floor</code>. It asks the game's own
+        <code>yields()</code> for one town on each tile rather than recomputing
+        the rule, so it fails if the clamp is ever removed: without it the check
+        reports 13,601 hex-years below 1.
+      </p>
       <h2 id="plan">
         Build plan, and what it changes (proposed, not built)<button
           class="permalink"

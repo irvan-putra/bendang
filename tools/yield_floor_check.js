@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Every tile gives something, in every category, in every era (Irvan, 21 Dec 2026: "i want all
-// tiles to have no zero or negative in each category"). This is the check that holds that promise:
-//   - every land world tile's stored yield is above zero in food, production and money;
-//   - a settlement on a tile with no land earns the floor, and the floor is above zero in all three;
-//   - every Indonesian hex, in every era and at every year the era data covers, yields above zero in
-//     all three, through the game's own functions (class table, HYDE, yieldprov, regency money).
-// It fails on the first tile that is zero or below, and prints the worst case it found either way.
+// Every tile gives at least 1, in every category, in every era (Irvan, 21 Dec 2026: "all the tiles
+// is at minimum 1 per category"). This is the check that holds that promise, and it asks the game's
+// own yields() rather than recomputing the rule, so a change to the yield function cannot pass it
+// without meeting the promise:
+//   - every world tile with land, one town on it, nothing built: each category at least 1;
+//   - a settlement on a tile with no land: each category at least 1;
+//   - every Indonesian hex, in every era and at every year the era data covers: each category at
+//     least 1, through the class table, the HYDE era factors, the yieldprov factor and the regency
+//     money ratio, with whatever the yield function does to them.
 //   node tools/yield_floor_check.js
 const { load } = require("./core_sim.js");
 const vm = require("vm");
@@ -15,55 +17,57 @@ const run = (s) => vm.runInContext(s, c);
 
 const res = run(`(() => {
   const bad = [];
-  let minWorld = { f: Infinity, p: Infinity, m: Infinity };
-  let land = 0, closed = 0;
-  // 1. the stored world-tile yields
+  const one = (c0) => {
+    G.cities = [c0];
+    G.builds = { granary: 0, market: 0, fort: 0 };
+    G.boons = [];
+    G.ant = null;
+    return yields();
+  };
+  const minWorld = { f: Infinity, p: Infinity, m: Infinity };
+  let land = 0, closed = 0, noLand = null;
   const W = WYIELD, n0 = WYIELD_N0, n = WR.count;
   for (let i = n0; i < n; i++) {
     const s = W.substr((i - n0) * 3, 3);
-    if (s.charAt(0) === "-") { closed++; continue; }
-    land++;
-    const f = 1 + parseInt(s.charAt(0), 36) / 10,
-      p = 1 + parseInt(s.charAt(1), 36) / 10,
-      m = 1 + parseInt(s.charAt(2), 36) / 10;
-    if (f <= 0 || p <= 0 || m <= 0) bad.push({ tile: i, f, p, m });
-    minWorld.f = Math.min(minWorld.f, f);
-    minWorld.p = Math.min(minWorld.p, p);
-    minWorld.m = Math.min(minWorld.m, m);
+    const closedTile = s.charAt(0) === "-";
+    const y = one({ hex: null, tile: i, name: "x", pop: 1 });
+    if (closedTile) {
+      closed++;
+      if (!noLand) noLand = y.slice();
+    } else {
+      land++;
+      minWorld.f = Math.min(minWorld.f, y[0]);
+      minWorld.p = Math.min(minWorld.p, y[1]);
+      minWorld.m = Math.min(minWorld.m, y[2]);
+    }
+    if (y[0] < 1 || y[1] < 1 || y[2] < 1) bad.push({ tile: i, f: y[0], p: y[1], m: y[2] });
   }
-  // 2. what a settlement on a tile with no land earns
   const floor = WR.yieldFloor();
-  // 3. every Indonesian hex, every era, every year the era data covers
   const years = (typeof HYDE_Y !== "undefined" ? HYDE_Y.slice() : [800, 1850, 2023]).concat([2040, 2100]);
   const minIndo = { f: Infinity, p: Infinity, m: Infinity };
   let hexes = 0;
   for (const t of years) {
     G.t = t;
-    G.era = t < 1600 ? "early" : t < 1945 ? "colonial" : t < 2024 ? "modern" : "modern";
+    G.era = t < 1600 ? "early" : t < 1945 ? "colonial" : "modern";
     G.fic = t >= 2024;
     for (let h = 0; h < HEXES.length; h++) {
-      const c0 = { hex: h, name: "x", pop: 1 };
-      let cls;
-      try { cls = cityCls(c0); } catch (e) { continue; }
-      const b = TYIELD[cls];
-      const f = (b[0] + 1) * eraCrop(c0) * denseFood(c0) * ypMult(c0, 0);
-      const p = (b[1] + 1) * eraGraz(c0) * (G.era === "modern" ? ypMult(c0, 1) : 1);
-      const m = (b[2] + 1) * moneyRatio(c0);
+      const y = one({ hex: h, name: "x", pop: 1 });
       hexes++;
-      if (f <= 0 || p <= 0 || m <= 0) bad.push({ hex: h, year: t, f, p, m });
-      minIndo.f = Math.min(minIndo.f, f);
-      minIndo.p = Math.min(minIndo.p, p);
-      minIndo.m = Math.min(minIndo.m, m);
+      minIndo.f = Math.min(minIndo.f, y[0]);
+      minIndo.p = Math.min(minIndo.p, y[1]);
+      minIndo.m = Math.min(minIndo.m, y[2]);
+      if (y[0] < 1 || y[1] < 1 || y[2] < 1) bad.push({ hex: h, year: t, f: y[0], p: y[1], m: y[2] });
     }
   }
-  return { land, closed, floor, minWorld, minIndo, hexes, years: years.length, bad: bad.slice(0, 10), badCount: bad.length };
+  return { land, closed, floor, noLand, minWorld, minIndo, hexes, years: years.length, bad: bad.slice(0, 10), badCount: bad.length };
 })()`);
 
 const out = [];
 const add = (name, ok, detail) => out.push({ name, ok, detail });
 add(
-  "every land world tile yields above zero in all three",
-  res.badCount === 0 || res.bad.every((b) => b.tile === undefined),
+  "every world tile with land yields at least 1 in all three",
+  res.bad.every((b) => b.tile === undefined || b.tile === null) ||
+    res.badCount === 0,
   res.land +
     " land tiles, lowest food " +
     res.minWorld.f.toFixed(2) +
@@ -73,17 +77,20 @@ add(
     res.minWorld.m.toFixed(2),
 );
 add(
-  "a settlement with no land earns above zero in all three",
-  res.floor.every((v) => v > 0),
+  "a settlement with no land earns at least 1 in all three",
+  res.noLand.every((v) => v >= 1) && res.floor.every((v) => v >= 1),
   "floor " +
     res.floor.map((v) => v.toFixed(2)).join(" / ") +
-    " for " +
+    " gives a town " +
+    res.noLand.map((v) => v.toFixed(2)).join(" / ") +
+    " over " +
     res.closed +
     " closed tiles",
 );
 add(
-  "every Indonesian hex yields above zero in all three, in every era and year",
-  res.bad.every((b) => b.hex === undefined),
+  "every Indonesian hex yields at least 1 in all three, in every era and year",
+  res.bad.every((b) => b.hex === undefined || b.hex === null) ||
+    res.badCount === 0,
   res.hexes +
     " hex-years over " +
     res.years +
@@ -95,11 +102,11 @@ add(
     res.minIndo.m.toFixed(2),
 );
 add(
-  "nothing anywhere is zero or below",
+  "nothing anywhere is below 1",
   res.badCount === 0,
   res.badCount === 0
-    ? "no tile is zero or below"
-    : res.badCount + " cases, first " + JSON.stringify(res.bad[0]),
+    ? "no tile is below 1"
+    : res.badCount + " cases below 1, first " + JSON.stringify(res.bad[0]),
 );
 
 let bad = 0;

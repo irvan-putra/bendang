@@ -99,18 +99,18 @@ function yields() {
       // no regency data out there. A tile with no land has no yield, and earns the holding's money.
       const w = typeof WR !== "undefined" ? WR.yieldOf(c.tile) : null;
       if (w) {
-        y[0] += w[0];
-        y[1] += w[1];
-        y[2] += w[2];
+        y[0] += Math.max(1, w[0]);
+        y[1] += Math.max(1, w[1]);
+        y[2] += Math.max(1, w[2]);
       } else {
         // A settlement on a tile with no land (Irvan, 20 Dec 2026): the floor of the world tiles'
         // yields, resource by resource, as world-rules derives it from data-world-yields.js. Not a
         // number written here: it moves with the data, and if the data ever holds a zero the floor
         // is zero. Measured with the 72-game walk named in site/notes/far-settlement-rules (Z4).
         const fl = WR.yieldFloor();
-        y[0] += fl[0];
-        y[1] += fl[1];
-        y[2] += fl[2];
+        y[0] += Math.max(1, fl[0]);
+        y[1] += Math.max(1, fl[1]);
+        y[2] += Math.max(1, fl[2]);
       }
       continue;
     }
@@ -119,9 +119,17 @@ function yields() {
       continue;
     }
     const b = cityYield(c);
-    y[0] += (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0);
-    y[1] += (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1);
-    y[2] += (b[2] + 1) * moneyRatio(c);
+    // Every tile gives at least 1 in every category (Irvan, 21 Dec 2026). The clamp sits here, in
+    // the yield function, rather than in the data, so it holds however a tile is reached: the era
+    // factor, the regency money ratio and the yieldprov factor can each take a category below 1,
+    // and this is the one place that catches them. The bottom of the regency money band is 1.0 from
+    // now on, not 0.7.
+    y[0] += Math.max(1, (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0));
+    y[1] += Math.max(
+      1,
+      (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1),
+    );
+    y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c));
   }
   if (G.ant && G.ant.st === "station" && G.t >= G.ant.t0) y[2] += 1; // Antarctic coast tile
   y[1] += industrialCount() * 2; // Industrial estates, per settlement
