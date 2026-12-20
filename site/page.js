@@ -3425,10 +3425,12 @@ function abroadLine() {
   const K = KINGDOMS[G.k],
     abroad = G.cities.filter((c) => c.hex == null);
   if (!abroad.length) return "";
-  const real = abroad
-    .filter((c) => K.cities.includes(c.name))
-    .map((c) => c.name);
-  const minor = abroad.length - real.length;
+  // A holding on a world tile is not off the map: it stands on a named tile and earns that tile's
+  // yield, so it is listed by its name rather than counted as one of the minor holdings (#7).
+  const far = abroad.filter((c) => c.tile != null);
+  const rest = abroad.filter((c) => c.tile == null);
+  const real = rest.filter((c) => K.cities.includes(c.name)).map((c) => c.name);
+  const minor = rest.length - real.length;
   let txt = "Holdings abroad: ";
   if (real.length) txt += real.join(", ");
   if (minor)
@@ -3438,6 +3440,16 @@ function abroadLine() {
       " minor holding" +
       (minor > 1 ? "s" : "");
   txt += " (off the map, +2 money each).";
+  if (far.length) {
+    if (real.length || minor) txt += " ";
+    txt +=
+      "On the world map: " +
+      far.map((c) => c.name).join(", ") +
+      " (" +
+      far.length +
+      (far.length > 1 ? " towns" : " town") +
+      ", each earning its own tile).";
+  }
   return '<div style="margin-top:3px">' + realText(txt) + "</div>";
 }
 // Rule 6: one line saying what the regency data is doing for this realm (Details lists the rules)
