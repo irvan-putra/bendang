@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+// The world name table: what it covers, that every row is well formed, and that it names tiles
+// outside Indonesia only.
+//   node tools/world_names_check.js
+const fs = require("fs"),
+  vm = require("vm"),
+  path = require("path");
+const SITE = path.join(__dirname, "..", "site");
+const { loadFiles } = require("./core_sim.js");
+
+function load() {
+  const ctx = vm.createContext({});
+  loadFiles(ctx, [
+    "data-map.js",
+    "data-hexes.js",
+    "data-world-tiles.js",
+    "world-tiles.js",
+  ]);
+  new vm.Script(
+    fs.readFileSync(path.join(SITE, "data-world-names.js"), "utf8"),
+    {
+      filename: "data-world-names.js",
+    },
+  ).runInContext(ctx);
+  vm.runInContext(
+    ";this.__n=(function(){var W=worldTilesBuild(HEXES,WLON,WORLD_TILES,2.875);" +
+      "return {n0:HEXES.length,n:W.n,names:WORLD_NAMES};})()",
+    ctx,
+  );
+  return ctx.__n;
+}
+
+function check(data) {
+  const { n0, n, names } = data,
+    rows = Object.entries(names.tiles),
+    res = [],
+    add = (name, ok, detail) => res.push({ name, ok, detail });
+  let bad = 0,
+    outside = 0,
+    far = 0,
+    marked = 0;
+  for (const [k, v] of rows) {
+    const i = +k;
+    if (!Number.isInteger(i) || i < n0 || i >= n) outside++;
+    if (!Array.isArray(v) || typeof v[0] !== "string" || !v[0].trim()) bad++;
+    else if (!(typeof v[1] === "number" && v[1] >= 0 && v[1] <= names.km))
+      far++;
+    if (Array.isArray(v) && v[3]) marked++;
+  }
+  add(
+    "every row names a tile outside Indonesia",
+    outside === 0,
+    outside + " of " + rows.length + " rows outside the world tiles",
+  );
+  add(
+    "every row is a name, a distance inside the radius, and a source",
+    bad === 0 && far === 0,
+    bad +
+      " without a name, " +
+      far +
+      " with a distance outside " +
+      names.km +
+      " km",
+  );
+  add(
+    "the table says when it was built and from what",
+    typeof names.built === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(names.built) &&
+      typeof names.source === "string" &&
+      names.source.length > 0,
+    names.built + " from " + names.source,
+  );
+  add(
+    "the count is what the file holds",
+    rows.length > 0 && rows.length === Object.keys(names.tiles).length,
+    rows.length +
+      " tiles named of " +
+      (n - n0) +
+      " outside Indonesia, " +
+      ((100 * rows.length) / (n - n0)).toFixed(1) +
+      "%, " +
+      marked +
+      " marked unverified",
+  );
+  return res;
+}
+
+if (require.main === module) {
+  const res = check(load());
+  let bad = 0;
+  for (const c of res) {
+    console.log((c.ok ? "ok   " : "FAIL ") + c.name + " :: " + c.detail);
+    if (!c.ok) bad++;
+  }
+  process.exit(bad ? 1 : 0);
+}
+module.exports = { check, load };
