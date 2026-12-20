@@ -39,6 +39,7 @@ function check(data) {
     outside = 0,
     far = 0,
     marked = 0;
+  const bySrc = {};
   for (const [k, v] of rows) {
     const i = +k;
     if (!Number.isInteger(i) || i < n0 || i >= n) outside++;
@@ -46,6 +47,7 @@ function check(data) {
     else if (!(typeof v[1] === "number" && v[1] >= 0 && v[1] <= names.km))
       far++;
     if (Array.isArray(v) && v[3]) marked++;
+    if (Array.isArray(v) && v[2]) bySrc[v[2]] = (bySrc[v[2]] || 0) + 1;
   }
   add(
     "every row names a tile outside Indonesia",

@@ -55,12 +55,16 @@ function readPlaces(file, onPlace) {
       if (!row) return;
       const c = row.split("\t");
       // geonameid, name, asciiname, alternatenames, lat, lon, feature class, feature code, ...
-      if (c[6] !== "P") return; // populated places: the settlements pass
+      const cls = c[6];
+      // P is a populated place, the settlement pass; T, H and S are the features pass (peaks,
+      // lakes and streams, stations and buildings). Both are read in one go and the populated place
+      // wins where both hit, which is the order the proposal page measured.
+      if (cls !== "P" && cls !== "T" && cls !== "H" && cls !== "S") return;
       const lat = +c[4],
         lon = +c[5];
       if (!c[1] || !isFinite(lat) || !isFinite(lon)) return;
       n++;
-      onPlace({ id: +c[0], name: c[1], lat, lon });
+      onPlace({ id: +c[0], name: c[1], lat, lon, cls });
     });
     rl.on("close", () => resolve(n));
     rl.on("error", reject);
@@ -98,7 +102,8 @@ async function main() {
     if (!B.has(k)) B.set(k, []);
     B.get(k).push(t);
   }
-  const best = new Map();
+  const best = new Map(),
+    bestFeature = new Map();
   let places = 0;
   places = await readPlaces(gn, (p) => {
     const la = Math.floor(p.lat),
@@ -123,6 +128,7 @@ async function main() {
       }
   });
   const found = best;
+  for (const [k, v] of bestFeature) if (!found.has(k)) found.set(k, v);
   let near = found.size;
   const out = get("--out");
   const byClass = {};
