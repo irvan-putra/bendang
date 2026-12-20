@@ -13,7 +13,10 @@ const fs = require("fs"),
 const { peakState, PEAKS } = require("./build_peak_state.js");
 
 const ROOT = path.resolve(__dirname, "..");
-const SRC = fs.readFileSync(path.join(ROOT, "site", "data-first-view.js"), "utf8");
+const SRC = fs.readFileSync(
+  path.join(ROOT, "site", "data-first-view.js"),
+  "utf8",
+);
 const FIRST_VIEW = vm.runInNewContext(SRC + "\nFIRST_VIEW", {});
 
 const problems = [];
@@ -25,13 +28,19 @@ for (const p of PEAKS) {
   }
   if (!(rec.year >= rec.peak))
     problems.push(
-      p.id + ": the recorded state is at " + rec.year + ", before the peak " + rec.peak,
+      p.id +
+        ": the recorded state is at " +
+        rec.year +
+        ", before the peak " +
+        rec.peak,
     );
   let got;
   try {
     got = peakState(p.realm, p.year);
   } catch (err) {
-    problems.push(p.id + ": normal play no longer reaches the peak: " + err.message);
+    problems.push(
+      p.id + ": normal play no longer reaches the peak: " + err.message,
+    );
     continue;
   }
   if (got.state !== rec.state)
@@ -49,4 +58,9 @@ for (const id of Object.keys(FIRST_VIEW))
 if (problems.length) {
   for (const line of problems) console.error("first view: " + line);
   process.exitCode = 1;
-} else console.log("first view: " + PEAKS.length + " peak state(s) still reachable by normal play");
+} else
+  console.log(
+    "first view: " +
+      PEAKS.length +
+      " peak state(s) still reachable by normal play",
+  );
