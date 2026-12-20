@@ -3953,7 +3953,10 @@ function gameBar() {
       skipAhead();
     });
     bar.appendChild(b);
-    if (!stepNow().zoom && (G.era === "early" || G.era === "colonial")) {
+    if (
+      !stepNow().zoom &&
+      (G.era === "early" || G.era === "colonial" || G.fic)
+    ) {
       const eb = document.createElement("button");
       eb.type = "button";
       eb.className = "primary";

@@ -4661,7 +4661,9 @@ t(
     try {
       const o = run(`(() => {
       G.fic = true;
+      G.era = "modern";
       G.prod = 20;
+      const why = expeditionState();
       const card = expeditionCard();
       const opt = card.choice.opts.find((o) => /across the sea/.test(o[0]));
       if (!opt) return { none: card.choice.text };
@@ -4673,11 +4675,17 @@ t(
       endTurn();
       const c0 = G.cities[G.cities.length - 1];
       return {
+        why,
         label: opt[0], said, bound,
         city: { tile: c0.tile, name: c0.name, hex: c0.hex },
         named: u.target,
       };
     })()`);
+      assert.strictEqual(
+        o.why,
+        "",
+        "the fictional era keeps its expeditions: " + o.why,
+      );
       assert.ok(!o.none, "the card offers a shore: " + o.none);
       assert.ok(/across the sea to Shore\d+/.test(o.label), o.label);
       assert.strictEqual(

@@ -206,7 +206,10 @@ function sailedYet(v) {
   return !(G.sailed || []).includes(v.name);
 }
 function expeditionState() {
-  if (G.era === "war" || G.era === "modern")
+  // The fictional era (#7) is a story era and keeps its voyages: it is the only era where the world
+  // map is drawn, so it is the only era where a shore beyond the realm can be sailed to. The war and
+  // the documented modern age still have none.
+  if (G.era === "war" || (G.era === "modern" && !G.fic))
     return "expeditions belong to the earlier ages";
   if (G.exp != null)
     return (
