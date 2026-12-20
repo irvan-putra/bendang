@@ -94,5 +94,6 @@ node tools/checker_tests.js --only mutation > /dev/null
   harness-main) node tools/page_harness.js --only=main ;;
   harness-page) node tools/page_harness.js --only=page ;;
   harness-states) node tools/page_harness.js --only=states ;;
+  harness-peakview) node tools/page_harness.js --only=peakview ;;
   *) echo "coverage_part.sh: unknown part: $part" >&2; exit 2 ;;
 esac

@@ -175,7 +175,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [main, page, states]
+        group: [main, page, states, peakview]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
