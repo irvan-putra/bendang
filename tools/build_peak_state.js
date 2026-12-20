@@ -70,7 +70,13 @@ function peakState(realm, until) {
           card: run("G.pending.cid || 'expedition'"),
           documented: h,
           open,
-          label: run("G.pending.opts[" + Math.max(0, h) + "] ? G.pending.opts[" + Math.max(0, h) + "][0] : ''"),
+          label: run(
+            "G.pending.opts[" +
+              Math.max(0, h) +
+              "] ? G.pending.opts[" +
+              Math.max(0, h) +
+              "][0] : ''",
+          ),
         });
         run("choose(" + open[0] + ")");
       }
@@ -91,7 +97,9 @@ function peakState(realm, until) {
   return {
     year: t,
     cities: run("G.cities.length"),
-    towns: run("G.cities.map((c) => c.name + (c.hex == null ? ' (overseas)' : ''))"),
+    towns: run(
+      "G.cities.map((c) => c.name + (c.hex == null ? ' (overseas)' : ''))",
+    ),
     gold: run("Math.round(G.gold)"),
     documented,
     misses,
