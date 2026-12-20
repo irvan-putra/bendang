@@ -4113,6 +4113,91 @@ const runHarness = async () => {
     again.dom.window.close();
   }
 
+  // The peak view as the player sees it: the first view of a realm whose run has reached its
+  // recorded peak. Three things it must be, measured rather than eyeballed, and each one a number
+  // written here so a frame that drifts is caught: no fog left in the view, every settlement of the
+  // realm inside the frame, and a frame close enough to the settlements that they are readable.
+  // Viewport: Irvan's phone, 411 by 891 CSS pixels, the size tools/visual_check.js shoots.
+  if (want("peakview")) {
+    const PEAK_MAX_MARGIN = 1.25, // frame against the settlements' own span, per axis
+      PEAK_MIN_MARKER_PX = 4; // radius of the smallest settlement marker, in phone pixels
+    const g = boot("");
+    const idx = g.run(
+      "KINGDOMS.findIndex(function (k) { return k.id === 'srivijaya'; })",
+    );
+    g.run("openFirstView(" + idx + ")");
+    const view = JSON.parse(
+      g.run(
+        "JSON.stringify((function () {" +
+          " var r = mapBox.getBoundingClientRect();" +
+          " var K = KINGDOMS[G.k];" +
+          " var h = (vw * r.height) / r.width;" +
+          " var x0 = cx - vw / 2, x1 = cx + vw / 2, y0 = cy - h / 2, y1 = cy + h / 2;" +
+          " var pts = G.cities.map(function (c) {" +
+          "   if (c.hex != null) return [c.name, HEXES[c.hex][0], HEXES[c.hex][1]];" +
+          "   var st = K.sites[c.name];" +
+          "   if (!Array.isArray(st)) return [c.name, null, null];" +
+          "   var p = projLL(st[0], st[1]); return [c.name, p[0], p[1]];" +
+          " });" +
+          " var fog = 0, fogNear = 0;" +
+          " for (var i = 0; i < HEXES.length; i++) {" +
+          "   if (!G.fog || G.fog.charAt(i) !== '0') continue;" +
+          "   var hx = HEXES[i][0], hy = HEXES[i][1];" +
+          "   if (hx >= x0 && hx <= x1 && hy >= y0 && hy <= y1) fog++;" +
+          " }" +
+          " var out = 0, xs = [], ys = [];" +
+          " pts.forEach(function (p) {" +
+          "   if (p[1] == null) return;" +
+          "   xs.push(p[1]); ys.push(p[2]);" +
+          "   if (p[1] < x0 || p[1] > x1 || p[2] < y0 || p[2] > y1) out++;" +
+          " });" +
+          " var sx = Math.max.apply(null, xs) - Math.min.apply(null, xs);" +
+          " var sy = Math.max.apply(null, ys) - Math.min.apply(null, ys);" +
+          " var asp = r.width / r.height;" +
+          " return { fog: fog, out: out, towns: pts.length," +
+          "   marginX: vw / Math.max(1, sx, sy * asp)," +
+          "   marginY: (vw / asp) / Math.max(1, sy, sx / asp)," +
+          "   markerPx: (7 * (r.width / vw)) };" +
+          "})())",
+      ),
+    );
+    expect(
+      { run: () => view.fog },
+      "fogged hexes inside the peak view",
+      (v) => v === 0,
+    );
+    expect(
+      { run: () => view.out },
+      "settlements outside the peak view",
+      (v) => v === 0,
+    );
+    expect(
+      { run: () => view.marginX },
+      "frame margin across against the settlements' own span",
+      (v) => isNum(v) && v <= PEAK_MAX_MARGIN,
+    );
+    expect(
+      { run: () => view.marginY },
+      "frame margin down against the settlements' own span",
+      (v) => isNum(v) && v <= PEAK_MAX_MARGIN,
+    );
+    expect(
+      { run: () => view.markerPx },
+      "smallest settlement marker, phone pixels",
+      (v) => isNum(v) && v >= PEAK_MIN_MARKER_PX,
+    );
+    if (trace)
+      console.log(
+        "peak view:",
+        JSON.stringify(view),
+        "max margin",
+        PEAK_MAX_MARGIN,
+        "min marker px",
+        PEAK_MIN_MARKER_PX,
+      );
+    g.dom.window.close();
+  }
+
   if (want("page")) {
     lenses = JSON.parse(
       boot("?embed=1").run(

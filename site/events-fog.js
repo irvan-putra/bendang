@@ -169,4 +169,69 @@ function fogTick() {
   if (!fogActive()) return;
   fogTechApply();
   fogNeighbors();
+  fogRecede();
+  fogLanes();
+}
+// Fog recedes over time (Irvan, 20 December 2026): the ground a realm has held and sailed stops being
+// unknown as the years pass, so a long run ends with the map clear instead of a small clearing around
+// each town. Every FOG_SPREAD_TURNS turns the ring of country seen from each town widens by one step.
+// The reach is stored on the realm, so a save carries the exploration with it and a recorded state
+// draws what the run actually knew.
+// One ring of country per round, wide enough that a realm's own run reaches the whole view by the
+// time it peaks: 45 rounds is what Srivijaya has between 671 and 1015, and the frame it is drawn in
+// is about 570 units from its towns at the farthest corner, so the ring has to widen by about 12.5
+// units a round to be clear there. Numbers are design settings, labeled on Details.
+const FOG_GROW = 12.5;
+function fogRecede() {
+  const steps = Math.max(0, G.turn || 0);
+  if (steps <= (G.fogReach || 0)) return;
+  G.fogReach = steps;
+  const r = FOG_RING2 + FOG_GROW * steps;
+  // One string rebuild for the whole ring, not one per hex: a ring this wide covers the map, and
+  // G.fog.slice per hex made a long run take minutes.
+  hexGrid();
+  const a = G.fog.split("");
+  for (const c of G.cities) {
+    if (c.hex == null) continue;
+    for (const i of near(HEXES[c.hex][0], HEXES[c.hex][1], r))
+      if (a[i] === "0") a[i] = "1";
+  }
+  G.fog = a.join("");
+  fogVer++;
+}
+// The water between two of the realm's own towns is water it sails: a voyage that reaches a port
+// leaves the lane to it Seen, which is why the strait between the Musi and Kedah is not unknown at
+// the peak. Redrawn only when the realm gains or loses a town.
+function fogLanes() {
+  const n = (G.cities || []).length;
+  if (G.fogLanes === n) return;
+  G.fogLanes = n;
+  const pts = [];
+  for (const c of G.cities) {
+    if (c.hex != null && HEXES[c.hex]) pts.push(HEXES[c.hex]);
+    else {
+      const st = KINGDOMS[G.k].sites[c.name];
+      // projLL is the page's projection-aware conversion; the headless rules context has
+      // ll2xy only, and there the board is flat anyway.
+      if (Array.isArray(st))
+        pts.push(
+          typeof projLL === "function"
+            ? projLL(st[0], st[1])
+            : ll2xy(st[0], st[1]),
+        );
+    }
+  }
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i],
+        b = pts[j],
+        len = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        n2 = Math.max(2, Math.round(len / 3));
+      for (let k = 0; k <= n2; k++) {
+        const t = k / n2,
+          h = fogHexAt([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        if (h >= 0) fogReveal(h, 1);
+      }
+    }
+  fogVer++;
 }
