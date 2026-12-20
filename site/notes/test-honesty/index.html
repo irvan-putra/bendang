@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tests and checks in bendang that pass without earning it</title>
     <link rel="stylesheet" href="../../bendang.css" />
-    <link rel="stylesheet" href="../../bendang.css" />
-    <link rel="stylesheet" href="../../bendang.css" />
     <style>
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 44px 32px 100px;
+      }
       h1 {
         font:
           600 clamp(28px, 4.5vw, 46px)/1.15 Georgia,
@@ -50,6 +53,9 @@
         font-size: 12px;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+      }
+      code {
+        font-size: 0.9em;
       }
       .note {
         background: #fff7dd;
@@ -147,6 +153,19 @@
       .muted {
         color: #597269;
         font-size: 14px;
+      }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
       }
       h3 .permalink {
         margin-left: 0.5rem;

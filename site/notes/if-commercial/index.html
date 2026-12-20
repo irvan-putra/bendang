@@ -5,14 +5,20 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>If Bendang becomes commercial</title>
     <link rel="stylesheet" href="../../bendang.css" />
-    <link rel="stylesheet" href="../../bendang.css" />
-    <link rel="stylesheet" href="../../bendang.css" />
     <style>
       :root {
         font-family: system-ui, sans-serif;
         color: #202c30;
         background: #f6f5ef;
         line-height: 1.55;
+      }
+      .choice {
+        display: flex;
+        gap: 8px;
+        font-weight: 600;
+        align-items: start;
+        margin: 6px 0;
+        font-size: 0.85rem;
       }
       .choice input {
         width: 20px;
@@ -47,6 +53,12 @@
         text-align: left;
         vertical-align: top;
       }
+      th {
+        background: #eef3ee;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
       .scroll:focus-visible {
         outline: 3px solid #176b60;
         outline-offset: 2px;
@@ -74,6 +86,19 @@
         cursor: pointer;
         font: inherit;
       }
+      h2 .permalink {
+        margin-left: 0.55rem;
+        padding: 0 0.4rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: none;
+        color: #7d877f;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        cursor: pointer;
+        vertical-align: middle;
+      }
       h3 .permalink {
         margin-left: 0.55rem;
         padding: 0 0.4rem;
@@ -86,6 +111,28 @@
         line-height: 1.4;
         cursor: pointer;
         vertical-align: middle;
+      }
+      h2 .permalink:hover,
+      h2 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
+      }
+      .opt input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 2px;
+      }
+      .rec {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-style: normal;
+        font-weight: 700;
+      }
+      h3 .permalink:hover,
+      h3 .permalink:focus-visible {
+        border-color: #156c60;
+        color: #156c60;
       }
       body {
         max-width: 900px;
@@ -118,6 +165,12 @@
         padding: 4px 14px;
         margin: 14px 0;
       }
+      .dead {
+        background: #fbf1ec;
+        border-left: 4px solid #b8501c;
+        padding: 4px 14px;
+        margin: 14px 0;
+      }
       blockquote {
         margin: 10px 0;
         padding-left: 14px;
@@ -135,6 +188,10 @@
         font-size: 0.84rem;
         margin: 10px 0;
         min-width: 0;
+      }
+      pre,
+      img {
+        max-width: 100%;
       }
       .card {
         background: #fff;

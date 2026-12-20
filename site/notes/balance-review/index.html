@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Balance review</title>
     <link rel="stylesheet" href="../../bendang.css" />
-    <link rel="stylesheet" href="../../bendang.css" />
-    <link rel="stylesheet" href="../../bendang.css" />
     <style>
       :root {
         font-family: system-ui, sans-serif;
@@ -42,10 +40,28 @@
         padding: 18px;
         margin: 16px 0;
       }
+      .tag {
+        color: #176b60;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
       .note {
         border-left: 4px solid #b98642;
         padding: 12px 18px;
         background: #fff8e8;
+      }
+      .choice {
+        display: flex;
+        gap: 12px;
+        font-weight: 600;
+        align-items: start;
+        margin: 8px 0;
+      }
+      .choice input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin-top: 3px;
       }
       button {
         font: inherit;
@@ -55,6 +71,12 @@
         background: #176b60;
         color: white;
         cursor: pointer;
+      }
+      .permalink {
+        margin-left: 8px;
+        padding: 0 7px;
+        background: transparent;
+        color: #176b60;
       }
       textarea {
         font: inherit;
@@ -83,23 +105,21 @@
       th {
         background: #eef3ee;
       }
+      .scroll {
+        overflow-x: auto;
+      }
       footer {
         font-size: 0.85rem;
         margin-top: 32px;
         color: #596967;
       }
-      h2 .permalink {
-        margin-left: 0.55rem;
-        padding: 0 0.4rem;
-        border: 1px solid transparent;
-        border-radius: 5px;
-        background: none;
-        color: #7d877f;
-        font: inherit;
-        font-size: 0.9rem;
-        line-height: 1.4;
-        cursor: pointer;
-        vertical-align: middle;
+      @media (max-width: 620px) {
+        body {
+          padding: 14px;
+        }
+        h1 {
+          font-size: 1.7rem;
+        }
       }
       h3 .permalink {
         margin-left: 0.55rem;
