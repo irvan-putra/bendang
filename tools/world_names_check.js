@@ -72,6 +72,49 @@ function check(data) {
       names.source.length > 0,
     names.built + " from " + names.source,
   );
+  // The one way a rule asks for a name: a named tile answers with its name, distance and source, an
+  // unnamed tile answers null rather than an invented one, and with the table not loaded at all it
+  // says so rather than throwing.
+  const first = rows[0] ? +rows[0][0] : null,
+    unnamed = (() => {
+      for (let i = n0; i < n; i++) if (!names.tiles[i]) return i;
+      return null;
+    })();
+  const api = (() => {
+    const ctx = vm.createContext({});
+    loadFiles(ctx, [
+      "data-map.js",
+      "data-hexes.js",
+      "data-world-tiles.js",
+      "world-tiles.js",
+    ]);
+    new vm.Script(
+      fs.readFileSync(path.join(SITE, "data-world-names.js"), "utf8"),
+      {
+        filename: "data-world-names.js",
+      },
+    ).runInContext(ctx);
+    new vm.Script(fs.readFileSync(path.join(SITE, "world-names.js"), "utf8"), {
+      filename: "world-names.js",
+    }).runInContext(ctx);
+    return {
+      named: first == null ? null : ctx.worldTileName(first),
+      unnamed: unnamed == null ? null : ctx.worldTileName(unnamed),
+      outOfRange: ctx.worldTileName(-5),
+    };
+  })();
+  add(
+    "a rule can ask a tile for its name, and an unnamed tile answers nothing",
+    !!api.named &&
+      typeof api.named.name === "string" &&
+      api.named.km <= names.km &&
+      !!api.named.source &&
+      api.unnamed === null &&
+      api.outOfRange === null,
+    api.named
+      ? api.named.name + " at " + api.named.km + " km from " + api.named.source
+      : "no name",
+  );
   add(
     "the count is what the file holds",
     rows.length > 0 && rows.length === Object.keys(names.tiles).length,

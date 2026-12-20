@@ -161,7 +161,9 @@ async function main() {
       " tiles matched within " +
       MAX_KM +
       " km). Do not edit by hand.\n" +
-      "const WORLD_NAMES = " +
+      // Assigned rather than declared with const: a page script that declares it keeps the name to
+      // itself, and site/world-names.js reads it through globalThis so it can stay unloaded.
+      "globalThis.WORLD_NAMES = " +
       JSON.stringify(
         {
           built: new Date().toISOString().slice(0, 10),
