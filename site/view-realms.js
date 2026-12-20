@@ -93,6 +93,45 @@ function realmViewBounds() {
 // Draw one year on a canvas: a dot per documented site, in the realm's colour while it stands
 // and grey once its successor holds it, plus a line from the old capital to the successor's
 // capital for each merge that has happened.
+// The borders of one year, from the derived layer (#43): every polity whose row covers the year,
+// clipped and simplified by tools/build_borders.py from Cliopatria. A page that has no layer loaded
+// still draws, with the sea and the dots as before.
+function borderPolitiesAt(y) {
+  const B = typeof globalThis !== "undefined" ? globalThis.BORDERS : null;
+  if (!B || !Array.isArray(B.polities)) return [];
+  const out = [];
+  for (const p of B.polities) if (p[1] <= y && y <= p[2]) out.push(p);
+  return out;
+}
+// What a year's land is drawn in. One fill for every polity, because the layer is there to show the
+// shape of the world under the realm dots, not to colour empires bendang does not play.
+const BORDER_FILL = "#e7e2d6",
+  BORDER_EDGE = "rgba(120,112,96,0.55)";
+function drawBorders(ctx, xy, y) {
+  const ps = borderPolitiesAt(y);
+  if (!ps.length) return 0;
+  ctx.save();
+  ctx.beginPath();
+  for (const p of ps)
+    for (const ring of p[3]) {
+      if (ring.length < 3) continue;
+      const a = xy(ring[0][0], ring[0][1]);
+      ctx.moveTo(a[0], a[1]);
+      for (let i = 1; i < ring.length; i++) {
+        const q = xy(ring[i][0], ring[i][1]);
+        ctx.lineTo(q[0], q[1]);
+      }
+      ctx.closePath();
+    }
+  ctx.fillStyle = BORDER_FILL;
+  ctx.fill("nonzero");
+  ctx.strokeStyle = BORDER_EDGE;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+  return ps.length;
+}
+
 function drawRealms(cv, y) {
   const b = realmViewBounds();
   const pad = 26;
@@ -113,6 +152,8 @@ function drawRealms(cv, y) {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#dfeef7";
   ctx.fillRect(0, 0, W, H);
+  // The land and the polities of the year, under everything else (#43)
+  drawBorders(ctx, xy, y);
   for (const K of KINGDOMS) {
     const st = realmStateAt(K, y);
     const succ = st.into && KINGDOMS.find((k) => k.name === st.into);
