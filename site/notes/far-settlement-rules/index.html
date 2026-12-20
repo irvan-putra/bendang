@@ -432,10 +432,46 @@
         His words: "yes for many yields means more incomes". Read as a yes to G2
         only: merged settlements keep both yields, so income on a merged tile
         rises, and that is intended.
-        <b>Not approved:</b> the no-land yield number (Z4, still goes through
-        the measurement step above) and the hold value for conquest. Any economy
-        change still gets the walk results reported before it is pushed.
+        <b>Not approved at this point:</b> the no-land yield number (Z4, since
+        decided on 20 December 2026: see below) and the hold value for conquest.
+        Any economy change still gets the walk results reported before it is
+        pushed.
         <b>Built:</b> nothing.
+      </p>
+            <h2 id="nolandyes">
+        No-land yield decided by Irvan, 20 Dec 2026<button
+          class="permalink"
+          type="button"
+          data-section="nolandyes"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His pick, relayed on 20 December 2026: a settlement on a tile with no
+        land earns <b>the minimum of all tiles, in each resource</b> - the floor
+        of the land tiles' ranges, not a fixed pair sitting beside the data. The
+        floor is derived at build time from the same table every other tile's
+        yield comes from (<code>data-world-yields.js</code>, through
+        <code>WR.yieldFloor()</code>), so it moves if the data moves. Today that
+        floor is 1 food, 1 production and 1 money a turn, replacing the 0 / 0 / 2
+        such a settlement earns now.
+      </p>
+      <p>
+        <b>If the data ever holds a zero in a resource, the floor is zero in that
+        resource</b>, and a no-land settlement earns nothing there. That is the
+        rule, not an accident of today's numbers: the floor follows the data
+        rather than being kept above it.
+      </p>
+      <p>
+        This is an economy change, so it goes through the Z4 measurement below
+        before it lands: the 72-game walk with a far-founding policy, medians of
+        production, money, tech and happiness, reported before the push and again
+        with the before and after numbers in issue #7. <b>Built:</b> the derived
+        floor, once the walk is reported. <b>Not built:</b> the far-settlement
+        conflict and merging cards.
       </p>
       <h2 id="plan">
         Build plan, and what it changes (proposed, not built)<button

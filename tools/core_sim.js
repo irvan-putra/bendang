@@ -123,10 +123,24 @@ function play(realm, seed, policy, until, trace, opts) {
   const marks = process.env.MARKS
     ? process.env.MARKS.split(",").map(Number)
     : [1602, 1950, 2023];
+  // FAR_AT=<turn> founds one settlement on a tile with no land for the realm at that turn, so the
+  // no-land yield can be measured against a walk without it (site/notes/far-settlement-rules, Z4).
+  const farAt = +(process.env.FAR_AT || 0);
   let guard = 0;
   while (guard++ < 12000) {
     const G = run("G"),
       t = G.t;
+    if (farAt && !out.far && t >= farAt) {
+      out.far = run(
+        "(()=>{ for (let i = WR.n0; i < WR.count; i++) if (!WR.yieldOf(i)) return i; return -1; })()",
+      );
+      if (out.far > 0)
+        run(
+          "G.cities.push({ hex: null, tile: " +
+            out.far +
+            ", name: 'Ice camp', pop: 1 })",
+        );
+    }
     for (const m of marks)
       if (t >= m && !out.snaps[m]) out.snaps[m] = snapOf(G);
     if (t >= until) break;

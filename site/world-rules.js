@@ -9,6 +9,7 @@
 function worldRulesBuild(W, hexReg, hexRid) {
   const n0 = W.n0,
     all = [];
+  let yFloor = null;
   for (let i = 0; i < W.n; i++) all.push(i);
   return {
     count: W.n,
@@ -32,6 +33,25 @@ function worldRulesBuild(W, hexReg, hexRid) {
         1 + parseInt(s.charAt(1), 36) / 10,
         1 + parseInt(s.charAt(2), 36) / 10,
       ];
+    },
+    // The floor of the world tiles' yields, resource by resource: the least any land tile gives.
+    // A settlement on a tile with no land earns exactly this (Irvan, 20 Dec 2026), derived from the
+    // data rather than written down, so it moves when the data moves. If the data ever holds a zero
+    // in a resource, the floor is zero: that is the rule, not an accident of today's numbers.
+    yieldFloor: () => {
+      if (yFloor) return yFloor.slice();
+      let f = Infinity,
+        p = Infinity,
+        m = Infinity;
+      for (let i = n0; i < W.n; i++) {
+        const s = WYIELD.substr((i - WYIELD_N0) * 3, 3);
+        if (s.charAt(0) === "-") continue;
+        f = Math.min(f, 1 + parseInt(s.charAt(0), 36) / 10);
+        p = Math.min(p, 1 + parseInt(s.charAt(1), 36) / 10);
+        m = Math.min(m, 1 + parseInt(s.charAt(2), 36) / 10);
+      }
+      yFloor = [f, p, m];
+      return yFloor.slice();
     },
     neighbours: (i) => W.nbr[i].slice(),
     indonesiaNeighbours: (i) =>
@@ -70,6 +90,7 @@ function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
     // journey on the map.
     pos: (i) => get().pos(i),
     yieldOf: (i) => get().yieldOf(i),
+    yieldFloor: () => get().yieldFloor(),
     neighbours: (i) => get().neighbours(i),
     hexList: (level) =>
       level === 0

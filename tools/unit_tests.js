@@ -4630,7 +4630,7 @@ t("a world tile with no documented place founds an unnamed far place", () => {
 });
 
 t(
-  "a far town on a tile with no land earns money, not a yield of nothing",
+  "a far town on a tile with no land earns the floor of the tile yields",
   () => {
     run("startGame(" + idxOf("Srivijaya") + ")");
     const tile = run(
@@ -4643,8 +4643,9 @@ t(
     const y = yields();
     return { food: y[0] - f0, money: y[2] - m0 };
   })()`);
-    assert.strictEqual(o.food, 0);
-    assert.strictEqual(o.money, 2);
+    // the floor of the world tiles' yields, resource by resource, derived from the data
+    assert.strictEqual(o.food, run("WR.yieldFloor()[0]"));
+    assert.strictEqual(o.money, run("WR.yieldFloor()[2]"));
   },
 );
 
