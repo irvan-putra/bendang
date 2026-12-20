@@ -29,7 +29,10 @@ vm.runInContext(
 const T = tctx.__t;
 
 const c = siteContext(["data-world-names.js", "data-world-yields.js"]);
-const g = vm.runInContext("({names: WORLD_NAMES, W: WYIELD, n0: WYIELD_N0})", c);
+const g = vm.runInContext(
+  "({names: WORLD_NAMES, W: WYIELD, n0: WYIELD_N0})",
+  c,
+);
 const table = g.names.tiles,
   W = g.W,
   n0 = g.n0;
@@ -42,7 +45,8 @@ const addReal = (s) => {
 };
 for (const k in table) if (table[k] && table[k][0]) addReal(table[k][0]);
 const extra = arg("extra", null);
-if (extra) for (const r of JSON.parse(fs.readFileSync(extra, "utf8"))) addReal(r.name);
+if (extra)
+  for (const r of JSON.parse(fs.readFileSync(extra, "utf8"))) addReal(r.name);
 
 // the words a made-up place must never be: countries, capitals, common words
 const STOP = new Set(
@@ -85,24 +89,96 @@ const GPREF = new Set([...GIVEN].map((g) => g.slice(0, 4)));
 // syllables by region. Each entry is [start, middle, end] pools of made-up, pronounceable pieces.
 const REGION = {
   polar: {
-    s: ["kal", "tor", "vik", "nes", "hul", "svar", "grim", "is", "nor", "val", "bren", "skag"],
+    s: [
+      "kal",
+      "tor",
+      "vik",
+      "nes",
+      "hul",
+      "svar",
+      "grim",
+      "is",
+      "nor",
+      "val",
+      "bren",
+      "skag",
+    ],
     m: ["a", "e", "i", "o", "u", "ja", "jo"],
-    e: ["vik", "nes", "stad", "holm", "fjell", "sund", "bre", "isen", "gard", "voll"],
+    e: [
+      "vik",
+      "nes",
+      "stad",
+      "holm",
+      "fjell",
+      "sund",
+      "bre",
+      "isen",
+      "gard",
+      "voll",
+    ],
   },
   cold: {
-    s: ["kar", "bel", "dor", "mir", "tan", "ser", "vol", "rak", "lom", "kir", "sar", "zel"],
+    s: [
+      "kar",
+      "bel",
+      "dor",
+      "mir",
+      "tan",
+      "ser",
+      "vol",
+      "rak",
+      "lom",
+      "kir",
+      "sar",
+      "zel",
+    ],
     m: ["a", "e", "o", "u", "ya", "yo"],
     e: ["ovo", "ino", "ava", "sk", "ino", "ary", "ets", "ovo", "nya", "insk"],
   },
   temperate: {
-    s: ["mar", "bel", "cor", "dan", "fel", "gor", "hal", "lor", "mer", "par", "sel", "tor"],
+    s: [
+      "mar",
+      "bel",
+      "cor",
+      "dan",
+      "fel",
+      "gor",
+      "hal",
+      "lor",
+      "mer",
+      "par",
+      "sel",
+      "tor",
+    ],
     m: ["a", "e", "i", "o", "ea", "ia"],
-    e: ["ton", "ford", "ley", "mere", "wick", "dale", "bury", "stead", "haven", "combe"],
+    e: [
+      "ton",
+      "ford",
+      "ley",
+      "mere",
+      "wick",
+      "dale",
+      "bury",
+      "stead",
+      "haven",
+      "combe",
+    ],
   },
   tropical: {
     s: ["ka", "ta", "ma", "sa", "ra", "la", "na", "ba", "wa", "pa", "ga", "ha"],
     m: ["a", "i", "u", "e", "ai", "au"],
-    e: ["rang", "lan", "wan", "kan", "man", "tan", "pan", "sang", "dang", "bang"],
+    e: [
+      "rang",
+      "lan",
+      "wan",
+      "kan",
+      "man",
+      "tan",
+      "pan",
+      "sang",
+      "dang",
+      "bang",
+    ],
   },
 };
 const profileOf = (lat) => {
@@ -131,7 +207,9 @@ function makeName(i, lat) {
   let mid = b;
   if (/[aeiou]$/.test(a) && /^[aeiou]/.test(b))
     mid = R.m[hash(i * 13 + 5) % R.m.length].replace(/^[aeiou]/, "") || b;
-  const raw = (a + mid + e).replace(/(.)\1\1+/g, "$1$1").replace(/[aeiou]{3,}/g, "a");
+  const raw = (a + mid + e)
+    .replace(/(.)\1\1+/g, "$1$1")
+    .replace(/[aeiou]{3,}/g, "a");
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 // one-letter near match: same length and one letter apart, or one letter longer/shorter
@@ -140,7 +218,8 @@ function nearReal(name) {
   const cands = [n];
   for (let i = 0; i < n.length; i++) {
     cands.push(n.slice(0, i) + n.slice(i + 1));
-    for (const ch of "aeioulnrst") cands.push(n.slice(0, i) + ch + n.slice(i + 1));
+    for (const ch of "aeioulnrst")
+      cands.push(n.slice(0, i) + ch + n.slice(i + 1));
   }
   for (const k of cands) if (k !== n && real.has(k)) return k;
   return null;
@@ -213,7 +292,10 @@ if (arg("write", false)) {
     "// 8 Dec 2026: N2). Every name here passed the exact, one-letter and real-word checks against\n" +
     "// the names already in the table and the names the sources returned. Source label: invented.\n" +
     "globalThis.WORLD_NAMES_INVENTED = " +
-    JSON.stringify({ built: new Date().toISOString().slice(0, 10), tiles: rows }) +
+    JSON.stringify({
+      built: new Date().toISOString().slice(0, 10),
+      tiles: rows,
+    }) +
     ";\n";
   const p = arg("out", path.join(ROOT, "site", "data-world-names-invented.js"));
   fs.writeFileSync(p, js);

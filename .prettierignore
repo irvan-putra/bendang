@@ -8,3 +8,7 @@ package-lock.json
 # the file stays a data file rather than 24,000 lines of source. Its shape is checked by
 # tools/world_names_check.js, which is the check that matters for it.
 site/data-world-names.js
+
+# The invented-name table is generated data, same as the name table above: one object on one line so
+# it stays a data file. tools/world_names_check.js checks its shape.
+site/data-world-names-invented.js
