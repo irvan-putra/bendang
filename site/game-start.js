@@ -135,6 +135,10 @@ function startGame(i) {
   G.fogEnd = false;
   G.fogTier = 0;
   G.fogCoast = false;
+  // The fog's own progress, cleared with the fog: a new game that inherited the last one's reach
+  // and lane count would start half explored, and two runs of the same choices would differ.
+  G.fogReach = 0;
+  G.fogLanes = -1;
   fogEnsure();
   for (const c of G.cities) if (c.hex != null) fogTown(c.hex);
   UI.started();

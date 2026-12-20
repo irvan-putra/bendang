@@ -190,15 +190,27 @@ function check(opts) {
   // Part 2 of stage C, what a step between two touching tiles costs: the distance between their
   // centres, in kilometres, which is the rule Irvan picked on 6 December. Recomputes the distance
   // here from the tile centres rather than trusting the function's own arithmetic.
-  const km = (i, j) => {
+  // Computed here from the tile centres as unit vectors on a sphere, which is a different piece
+  // of arithmetic from the one the rules use, so the check is not just the function written twice.
+  const vec = (i) => {
     const R = Math.PI / 180,
-      la1 = W.lat[i] * R,
-      la2 = W.lat[j] * R,
-      dlon = (W.lon[j] - W.lon[i]) * R,
-      c =
-        Math.sin(la1) * Math.sin(la2) +
-        Math.cos(la1) * Math.cos(la2) * Math.cos(dlon);
-    return 6371 * Math.acos(Math.max(-1, Math.min(1, c)));
+      la = W.lat[i] * R,
+      lo = W.lon[i] * R;
+    return [
+      Math.cos(la) * Math.cos(lo),
+      Math.cos(la) * Math.sin(lo),
+      Math.sin(la),
+    ];
+  };
+  const km = (i, j) => {
+    const a = vec(i),
+      b = vec(j),
+      dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+      cx = a[1] * b[2] - a[2] * b[1],
+      cy = a[2] * b[0] - a[0] * b[2],
+      cz = a[0] * b[1] - a[1] * b[0],
+      cross = Math.sqrt(cx * cx + cy * cy + cz * cz);
+    return 6371 * Math.atan2(cross, dot);
   };
   // A rules object with no step cost at all is the failure this check was written for, so it is
   // reported as a failed check rather than a thrown error.
