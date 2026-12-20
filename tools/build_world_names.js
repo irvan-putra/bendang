@@ -39,19 +39,32 @@ function tiles() {
   return out;
 }
 
-function geonames(file) {
-  const rows = fs.readFileSync(file, "utf8").split("\n");
-  const places = [];
-  for (const row of rows) {
-    if (!row) continue;
-    const c = row.split("\t");
-    // geonameid, name, asciiname, alternatenames, lat, lon, feature class, feature code, ...
-    const lat = +c[4],
-      lon = +c[5];
-    if (!c[1] || !isFinite(lat) || !isFinite(lon)) continue;
-    places.push({ id: +c[0], name: c[1], lat, lon, cls: c[6], code: c[7] });
-  }
-  return places;
+// The full dump is 13 million rows and does not fit in memory as objects, so the file is read a
+// line at a time and the loop is turned around: each place looks at the tiles near it and keeps the
+// best distance on each. Only the tiles are held, 26,290 of them.
+function readPlaces(file, onPlace) {
+  const readline = require("readline"),
+    fs2 = require("fs");
+  return new Promise((resolve, reject) => {
+    const rl = readline.createInterface({
+      input: fs2.createReadStream(file),
+      crlfDelay: Infinity,
+    });
+    let n = 0;
+    rl.on("line", (row) => {
+      if (!row) return;
+      const c = row.split("\t");
+      // geonameid, name, asciiname, alternatenames, lat, lon, feature class, feature code, ...
+      if (c[6] !== "P") return; // populated places: the settlements pass
+      const lat = +c[4],
+        lon = +c[5];
+      if (!c[1] || !isFinite(lat) || !isFinite(lon)) return;
+      n++;
+      onPlace({ id: +c[0], name: c[1], lat, lon });
+    });
+    rl.on("close", () => resolve(n));
+    rl.on("error", reject);
+  });
 }
 
 function km(a, b) {
@@ -64,7 +77,7 @@ function km(a, b) {
   return 6371 * Math.acos(Math.max(-1, Math.min(1, d)));
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2),
     get = (f, d) => {
       const k = args.indexOf(f);
@@ -77,39 +90,40 @@ function main() {
     );
     process.exit(2);
   }
-  const T = tiles(),
-    P = geonames(gn);
-  // A coarse bucket so every tile does not scan every place: 1 degree cells, and the eight around.
+  const T = tiles();
+  // Tiles bucketed by one degree cell; each place looks at the nine cells around it.
   const B = new Map();
-  for (const p of P) {
-    const k = Math.floor(p.lat) + "," + Math.floor(p.lon);
-    if (!B.has(k)) B.set(k, []);
-    B.get(k).push(p);
-  }
-  const found = new Map();
-  let near = 0;
   for (const t of T) {
-    const la = Math.floor(t.lat),
-      lo = Math.floor(t.lon);
-    let best = null,
-      bd = Infinity;
+    const k = Math.floor(t.lat) + "," + Math.floor(t.lon);
+    if (!B.has(k)) B.set(k, []);
+    B.get(k).push(t);
+  }
+  const best = new Map();
+  let places = 0;
+  places = await readPlaces(gn, (p) => {
+    const la = Math.floor(p.lat),
+      lo = Math.floor(p.lon);
     for (let dla = -1; dla <= 1; dla++)
       for (let dlo = -1; dlo <= 1; dlo++) {
         const cell = B.get(la + dla + "," + (lo + dlo));
         if (!cell) continue;
-        for (const p of cell) {
+        for (const t of cell) {
           const d = km(t, p);
-          if (d < bd || (d === bd && best && p.id < best.id)) {
-            bd = d;
-            best = p;
+          if (d > MAX_KM) continue;
+          const cur = best.get(t.i);
+          if (!cur || d < cur.km || (d === cur.km && p.id < cur.id)) {
+            best.set(t.i, {
+              name: p.name,
+              km: +d.toFixed(1),
+              id: p.id,
+              src: "geonames",
+            });
           }
         }
       }
-    if (best && bd <= MAX_KM) {
-      found.set(t.i, { name: best.name, km: +bd.toFixed(1), src: "geonames" });
-      near++;
-    }
-  }
+  });
+  const found = best;
+  let near = found.size;
   const out = get("--out");
   const byClass = {};
   for (const [, v] of found) byClass[v.src] = (byClass[v.src] || 0) + 1;
@@ -124,7 +138,7 @@ function main() {
       ((100 * near) / T.length).toFixed(1) +
       "%)",
   );
-  console.log("places read: " + P.length + ", source: " + path.basename(gn));
+  console.log("places read: " + places + ", source: " + path.basename(gn));
   if (out) {
     const body =
       "// bendang world tile names: the documented place nearest each tile outside Indonesia, and the\n" +
@@ -135,7 +149,7 @@ function main() {
       path.basename(gn) +
       " (GeoNames, CC BY 4.0, https://www.geonames.org/)" +
       " (" +
-      P.length +
+      places +
       " places, " +
       near +
       " tiles matched within " +
@@ -161,4 +175,7 @@ function main() {
     );
   }
 }
-main();
+main().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});
