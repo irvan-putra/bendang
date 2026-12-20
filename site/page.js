@@ -394,6 +394,13 @@ function projLL(lon, lat) {
   const b = ll2xy(lon, lat);
   return projBlend(b[0], b[1], lon, lat);
 }
+// Where a world tile is drawn: its latitude and longitude through the same projection the hexes use,
+// so at the deep-zoom blend a town on a world tile stays on its tile (#7). nodeXY is the flat
+// position, which is right for the core's routes and wrong once the map bends.
+function tileXY(i) {
+  const p = WR.pos(i);
+  return projLL(p[1], p[0]);
+}
 function reprojApply() {
   if (wpEl) {
     const wd = worldLandD();
@@ -2293,7 +2300,7 @@ function drawGame(seed) {
   for (const c of G.cities) {
     const st = c.hex == null ? KINGDOMS[G.k].sites[c.name] : null;
     if (c.hex != null) mp.push(HEXES[c.hex]);
-    else if (c.tile != null) mp.push(nodeXY(c.tile));
+    else if (c.tile != null) mp.push(tileXY(c.tile));
     else if (Array.isArray(st)) mp.push(projLL(st[0], st[1]));
   }
   for (const m of MARKS) if (G.t >= m[2]) mp.push(projLL(m[1][0], m[1][1]));
@@ -2325,7 +2332,7 @@ function drawGame(seed) {
     // place the player chose rather than a holding with no place on the map.
     const [x, y] =
       c.tile != null
-        ? nodeXY(c.tile)
+        ? tileXY(c.tile)
         : c.hex == null
           ? projLL(aSite[0], aSite[1])
           : [HEXES[c.hex][0], HEXES[c.hex][1]];
