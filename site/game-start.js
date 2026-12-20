@@ -44,6 +44,7 @@ function placeHex(st) {
 }
 function startGame(i) {
   G.on = true;
+  G.pv = false;
   G.arr = null;
   G.k = i;
   G.turn = 1;
@@ -168,6 +169,8 @@ function dropOldSaves() {
   }
 }
 function saveGame() {
+  // The first view replays a recorded state; it must not become the player's save.
+  if (G.pv) return;
   G.sv = SAVE_FORMAT;
   try {
     if (G.on) localStorage.setItem("bendang-save", saveText(saveStateFor(G)));

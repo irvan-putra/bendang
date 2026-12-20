@@ -60,5 +60,6 @@ step "Format check" check:format
 step "Type check" check:types
 step "Data build drift" check:drift
 step "Size budget" check:size
+step "First view peak states" check:first_view
 
 echo "all checks passed (the JavaScript coverage gate runs separately: mise run coverage)"

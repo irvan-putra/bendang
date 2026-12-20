@@ -3526,7 +3526,7 @@ function gameBar() {
         a2.style.fontWeight = "600";
         a2.addEventListener("click", (e) => {
           e.preventDefault();
-          startGame(i);
+          openFirstView(i);
         });
         row.appendChild(a2);
         row.appendChild(
@@ -4190,6 +4190,74 @@ if (!EMBED)
 // Test page cases (phone-checks.html): ?check=scroll, kedah or oldsave. A test game never
 // saves, so a
 // real autosave is not touched.
+// The first view (bendang #39). After a realm is picked, the real map is loaded read-only at the
+// realm's recorded peak state, with the card and a Start from the beginning button. The state
+// comes from site/data-first-view.js, which tools/build_peak_state.js writes from normal play;
+// tools/first_view_check.js fails when normal play can no longer reach it, so the picture can
+// never drift away from what the game can produce.
+function openFirstView(i) {
+  const k = KINGDOMS[i];
+  const rec = k && typeof FIRST_VIEW !== "undefined" ? FIRST_VIEW[k.id] : null;
+  if (!rec) {
+    startGame(i);
+    return;
+  }
+  startGame(i);
+  try {
+    Object.assign(G, loadText(rec.state));
+    normalizeG();
+  } catch (err) {
+    G.note = "The peak state could not be loaded: " + err.message;
+    gameBar();
+    return;
+  }
+  G.pv = { k: i, card: rec.card, year: rec.year, source: rec.source };
+  view = "terrain";
+  applyView();
+  document.body.classList.add("playing");
+  vw = 45;
+  cx = HEXES[G.cities[0].hex][0];
+  cy = HEXES[G.cities[0].hex][1];
+  applyVB();
+  drawGame();
+  firstViewBar();
+}
+// The card and the one button the first view carries. Nothing else: it is a picture, and the
+// rules are held still while it is on screen.
+function firstViewBar() {
+  const bar = document.getElementById("gamebar");
+  if (!bar || !G.pv) return;
+  bar.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.style.cssText =
+    "width:100%;font:14px/1.55 system-ui,sans-serif;color:#26332e";
+  const card = document.createElement("p");
+  card.style.cssText = "margin:0 0 8px";
+  card.textContent = G.pv.card;
+  const when = document.createElement("p");
+  when.style.cssText = "margin:0 0 12px;font-size:12px;color:#55635e";
+  when.textContent = "A later state of the realm, not where you start.";
+  const go = document.createElement("button");
+  go.type = "button";
+  go.id = "firstview-start";
+  go.textContent = "Start from the beginning";
+  go.style.cssText =
+    "padding:12px 18px;border:0;border-radius:10px;background:#176b60;" +
+    "color:#fff;font:600 15px system-ui,sans-serif";
+  go.addEventListener("click", () => {
+    const k = G.pv.k;
+    G.pv = false;
+    startGame(k);
+    view = "terrain";
+    applyView();
+    drawGame();
+    gameBar();
+  });
+  wrap.appendChild(card);
+  wrap.appendChild(when);
+  wrap.appendChild(go);
+  bar.appendChild(wrap);
+}
 function runCheckCase(chk) {
   try {
     const si = KINGDOMS.findIndex((k) => k.id === "srivijaya");

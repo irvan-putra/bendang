@@ -136,6 +136,10 @@ run = "sh tools/run.sh npm run --silent links:local"
 description = "Every reference in every page resolves: its scripts, stylesheets, images and links"
 run = "sh tools/run.sh npm run --silent page_refs"
 
+[tasks."check:first_view"]
+description = "each realm's recorded peak state is still the one normal play produces at its peak year"
+run = "sh tools/run.sh npm run --silent first_view"
+
 [tasks."check:secrets"]
 description = "gitleaks over every commit on every branch"
 run = "sh tools/run.sh npm run --silent secrets"

@@ -1457,6 +1457,8 @@ function rollEvent() {
   return typeof pick === "function" ? { note: pick() } : pick;
 }
 function skipAhead() {
+  // A first view is a picture of a peak, not a game: nothing advances while it is on screen.
+  if (G.pv) return;
   if (G.ended) return;
   if (G.bOpen) G.budgetSet = true;
   G.bOpen = false;

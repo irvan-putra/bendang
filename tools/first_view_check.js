@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// The first view's guard (bendang #39). Each realm's first view replays a recorded peak state,
+// and that state is only honest while normal play can still reach it: this replays the same
+// seeded, documented-option walk the builder used and fails when the state at the peak year is no
+// longer the state the file records, or when the peak year is never reached at all.
+//
+// It fails rather than regenerating, because a silent regeneration is exactly what would let the
+// view show a state the game had stopped being able to produce.
+// Run: node tools/first_view_check.js
+const fs = require("fs"),
+  path = require("path"),
+  vm = require("vm");
+const { peakState, PEAKS } = require("./build_peak_state.js");
+
+const ROOT = path.resolve(__dirname, "..");
+const SRC = fs.readFileSync(path.join(ROOT, "site", "data-first-view.js"), "utf8");
+const FIRST_VIEW = vm.runInNewContext(SRC + "\nFIRST_VIEW", {});
+
+const problems = [];
+for (const p of PEAKS) {
+  const rec = FIRST_VIEW[p.id];
+  if (!rec) {
+    problems.push(p.id + ": no recorded peak state");
+    continue;
+  }
+  if (!(rec.year >= rec.peak))
+    problems.push(
+      p.id + ": the recorded state is at " + rec.year + ", before the peak " + rec.peak,
+    );
+  let got;
+  try {
+    got = peakState(p.realm, p.year);
+  } catch (err) {
+    problems.push(p.id + ": normal play no longer reaches the peak: " + err.message);
+    continue;
+  }
+  if (got.state !== rec.state)
+    problems.push(
+      p.id +
+        ": the state at " +
+        p.year +
+        " is no longer the recorded one; normal play moved, so regenerate with tools/build_peak_state.js and check the card still describes it",
+    );
+}
+for (const id of Object.keys(FIRST_VIEW))
+  if (!PEAKS.some((p) => p.id === id))
+    problems.push(id + ": a recorded peak state with no peak entry");
+
+if (problems.length) {
+  for (const line of problems) console.error("first view: " + line);
+  process.exitCode = 1;
+} else console.log("first view: " + PEAKS.length + " peak state(s) still reachable by normal play");
