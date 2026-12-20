@@ -55,6 +55,8 @@ function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
   return {
     n0: n0,
     get: get,
+    // The built tiles themselves, for the movement rules: one build, shared, not a second copy.
+    build: () => (get(), W),
     reg: (i) => hexReg(i),
     rid: (i) => hexRid(i),
     regionOf: (i) =>

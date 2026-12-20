@@ -4197,6 +4197,51 @@ const runHarness = async () => {
       "smallest settlement marker, phone pixels",
       (v) => isNum(v) && v >= PEAK_MIN_MARKER_PX,
     );
+    // Stage C Part 2 in the page: the world's own movement is loaded and a journey outside Indonesia
+    // routes over the tiles, priced in the same game kilometres planUnit charges. Indonesia steps are
+    // held to their old price by tools/world_move_check.js, so this only has to hold the world half.
+    const wm = JSON.parse(
+      g.run(
+        "JSON.stringify((function () {" +
+          ' if (typeof worldMove !== "function") return { step: null, route: null, per: null };' +
+          " var M = worldMove();" +
+          " var a = 4505, b = null, seen = {};" +
+          " var q = [a];" +
+          " while (q.length && b === null) {" +
+          "   var i = q.shift();" +
+          "   if (seen[i]) continue; seen[i] = 1;" +
+          "   for (var k = 0; k < WR.neighbours(i).length; k++) {" +
+          "     var j = WR.neighbours(i)[k];" +
+          "     if (j >= 4505) { b = j; break; }" +
+          "     q.push(j);" +
+          "   }" +
+          " }" +
+          " if (b === null) return { step: null, route: null, per: M.perTrue };" +
+          " var step = M.stepKm(a, b);" +
+          " var r = M.route(a, b, 30, null);" +
+          " return { step: step, route: r ? { cost: r.cost, len: r.path.length } : null," +
+          "   per: M.perTrue };" +
+          "})())",
+      ),
+    );
+    expect(
+      { run: () => wm.step },
+      "a step between two touching world tiles in the page, in game kilometres",
+      (v) => isNum(v) && v > 0,
+    );
+    expect(
+      { run: () => wm.route },
+      "a journey to a world tile routes over the tiles",
+      (v) => v && v.len >= 2 && isNum(v.cost) && v.cost > 0,
+    );
+    console.log(
+      "world movement: step " +
+        (wm.step === null ? "none" : wm.step.toFixed(2)) +
+        " game km, route " +
+        (wm.route
+          ? wm.route.len + " tiles at " + wm.route.cost.toFixed(2)
+          : "none"),
+    );
     console.log(
       "peak view: " +
         view.towns +
