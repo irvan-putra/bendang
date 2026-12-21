@@ -250,6 +250,38 @@ function tests(t) {
         "a town on hex " + JSON.stringify(hex) + " was not refused",
       );
   });
+  t("a far town's world tile is checked the way a hex is", () => {
+    const { saveShapeProblem } = shapeApi();
+    const townOn = (tile) =>
+      saveShapeProblem(
+        soundSave({
+          cities: [
+            tile === undefined ? { name: "Far" } : { name: "Far", tile },
+          ],
+        }),
+      );
+    assert.strictEqual(
+      townOn(0),
+      null,
+      "a town on the first world tile was refused",
+    );
+    assert.strictEqual(
+      townOn(undefined),
+      null,
+      "a town with no world tile was refused",
+    );
+    assert.strictEqual(
+      townOn(null),
+      null,
+      "a town with a null world tile was refused",
+    );
+    for (const tile of [-1, 1.5, "12"])
+      assert.strictEqual(
+        townOn(tile),
+        "one of its towns stands on no world tile",
+        "a town on world tile " + JSON.stringify(tile) + " was not refused",
+      );
+  });
   t(
     "a field the game fills itself may be missing or empty, and is not refused",
     () => {
