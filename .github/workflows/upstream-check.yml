@@ -52,6 +52,8 @@ jobs:
         id: pinned
         run: |
           set -euo pipefail
+          # Written to a file first: this step cannot read its own outputs, and a step that
+          # references itself is what actionlint rejects.
           node -e '
             const fs = require("fs");
             const src = fs.readFileSync("site/data-borders.js", "utf8");
@@ -61,10 +63,11 @@ jobs:
             console.log("release=" + (b.release || ""));
             console.log("conceptDoi=" + (b.conceptDoi || ""));
             console.log("conceptRecid=" + (b.conceptRecid || ""));
-          ' >> "$GITHUB_OUTPUT"
-          release="${{ steps.pinned.outputs.release }}"
-          concept="${{ steps.pinned.outputs.conceptDoi }}"
-          recid="${{ steps.pinned.outputs.conceptRecid }}"
+          ' > pin.env
+          cat pin.env >> "$GITHUB_OUTPUT"
+          release=$(sed -n 's/^release=//p' pin.env)
+          concept=$(sed -n 's/^conceptDoi=//p' pin.env)
+          recid=$(sed -n 's/^conceptRecid=//p' pin.env)
           if [ -z "$release" ] || [ -z "$concept" ] || [ -z "$recid" ]; then
             echo "::error::the pin is incomplete: release '$release', concept DOI '$concept', concept record '$recid'"
             exit 1
