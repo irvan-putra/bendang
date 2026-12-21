@@ -1279,25 +1279,38 @@
         const label = (t, q, col, skip) => {
           if (S.span / S.zoom > 1500) return;
           ctx.font = "700 11px system-ui,sans-serif";
-          const w = ctx.measureText(t).width,
-            x = q[0] + 8,
-            y = q[1] - 4,
-            b = [x - 2, y - 12, x + w + 2, y + 3];
-          for (const o of boxes)
-            if (
-              o !== skip &&
-              b[0] < o[2] &&
-              b[2] > o[0] &&
-              b[1] < o[3] &&
-              b[3] > o[1]
-            )
-              return;
-          boxes.push(b);
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#f4f1eb";
-          ctx.strokeText(t, x, y);
-          ctx.fillStyle = col;
-          ctx.fillText(t, x, y);
+          const w = ctx.measureText(t).width;
+          // Four places to try, the same order the city pins use, so a holding with a neighbour
+          // close by still gets its name rather than losing it to the first spot: Kedah, Chaiya
+          // and Tambralinga stand within a few pixels of each other on the Malay peninsula.
+          for (const [x, y] of [
+            [q[0] + 8, q[1] - 4],
+            [q[0] - 8 - w, q[1] - 4],
+            [q[0] - w / 2, q[1] + 14],
+            [q[0] - w / 2, q[1] - 18],
+          ]) {
+            const b = [x - 2, y - 12, x + w + 2, y + 3];
+            let hit = false;
+            for (const o of boxes)
+              if (
+                o !== skip &&
+                b[0] < o[2] &&
+                b[2] > o[0] &&
+                b[1] < o[3] &&
+                b[3] > o[1]
+              ) {
+                hit = true;
+                break;
+              }
+            if (hit) continue;
+            boxes.push(b);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#f4f1eb";
+            ctx.strokeText(t, x, y);
+            ctx.fillStyle = col;
+            ctx.fillText(t, x, y);
+            return;
+          }
         };
         const ring = (q, r, col, dash) => {
           ctx.beginPath();
