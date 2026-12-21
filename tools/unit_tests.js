@@ -1621,7 +1621,7 @@ t(
 // runs the full walk as its own check too, with the walkthrough page regeneration.
 if (!process.env.SKIP_GOLDEN_WALK)
   t(
-    "golden path: every documented option is open, usable and says what it is short of",
+    "scripted playthrough: every documented option is open, usable and says what it is short of",
     () => {
       const r = require("./golden_gate_check.js").check(2, 2100);
       console.log(
@@ -1921,7 +1921,7 @@ t("selftest: every way the realm walk can fail is reported", () => {
     ),
     "fog: never lifted",
   );
-  // A clock that creeps: the walk runs out of turns before it reaches 2026.
+  // A clock that creeps: the scripted playthrough runs out of turns before it reaches 2026.
   says(
     walk(
       "var _e = endTurn; endTurn = () => { G.t = G.t + 0.0001; };" +
@@ -2183,7 +2183,7 @@ t("selftest: each system check names its own fault", () => {
     "exception: hyde boom",
   );
 
-  // Three edges of the walk itself. Each one must leave the report healthy: they are paths the
+  // Three edges of the scripted playthrough itself. Each one must leave the report healthy: they are paths the
   // checker takes, not faults it should name.
   // The whole list here, not a trimmed one: the rival and conflict-card checks name realms that a
   // trimmed list does not have, so trimming would report faults of its own.
@@ -2227,7 +2227,7 @@ t("selftest: each system check names its own fault", () => {
     true,
     "a realm with no towns is not a fault",
   );
-  // The first town the fog does not know: the walk names it rather than carrying on.
+  // The first town the fog does not know: the scripted playthrough names it rather than carrying on.
   const fog = whole(
     "var _f = fogKnown; fogKnown = () => false;" +
       " var restore = () => { fogKnown = _f; };",
@@ -2236,7 +2236,7 @@ t("selftest: each system check names its own fault", () => {
     fog.dynamic.some((d) =>
       d.issues.some((x) => x.includes("the first town is not Known")),
     ),
-    "expected the walk to name a first town the fog does not know, got " +
+    "expected the scripted playthrough to name a first town the fog does not know, got " +
       JSON.stringify(fog.dynamic.flatMap((d) => d.issues).slice(0, 3)),
   );
   // An endGame that throws is reported as an issue naming the throw, not swallowed

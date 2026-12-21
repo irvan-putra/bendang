@@ -355,10 +355,10 @@
         <li>
           <b>v1.3.394</b> (11 Dec 2026). The default for a unit's leg vehicles
           moved to the rules core. v1.3.392 put it in site/page.js, which the
-          headless golden walk does not load, so the walk reported the helper as
-          undefined and the check went red. It now lives in site/game-start.js
-          beside the code that builds the legs, where both the page and the walk
-          can reach it.
+          headless golden walk does not load, so the scripted playthrough
+          reported the helper as undefined and the check went red. It now lives
+          in site/game-start.js beside the code that builds the legs, where both
+          the page and the scripted playthrough can reach it.
         </li>
         <li>
           <b>v1.3.393</b> (11 Dec 2026). The tilt gesture is driven and tested.
@@ -560,7 +560,8 @@
           <b>v1.3.366</b> (11 Dec 2026). The deploy waits for a green Code
           checks now: it is started by that check finishing on the same commit
           and does nothing unless it passed, so a red check cannot ship a
-          commit. The golden-path walk still gates it from inside, as before.
+          commit. The scripted playthrough still gates it from inside, as
+          before.
         </li>
         <li>
           <b>v1.3.365</b> (11 Dec 2026). The test pages note lists every page
@@ -714,12 +715,12 @@
           repo.
         </li>
         <li>
-          <b>v1.3.348</b> (11 Dec 2026). The golden-path walk now gates the
-          Pages deploy. The deploy job runs the rules tests with the walk
-          included, so a documented choice that is disabled or unusable stops
-          the deploy before anything is built or published, instead of only
-          showing up in the walk's own workflow. The walk is green on every run
-          since v1.3.346.
+          <b>v1.3.348</b> (11 Dec 2026). The scripted playthrough now gates the
+          Pages deploy. The deploy job runs the rules tests with the scripted
+          playthrough included, so a documented choice that is disabled or
+          unusable stops the deploy before anything is built or published,
+          instead of only showing up in the scripted playthrough's own workflow.
+          The scripted playthrough is green on every run since v1.3.346.
         </li>
         <li>
           <b>v1.3.347</b> (11 Dec 2026). The roadmap moved from the README to
@@ -1057,12 +1058,13 @@
           <b>v1.3.307</b> (10 Dec 2026). The roadmap speaks in plain words. The
           labels block is gone and every internal name on a line is spelled out
           where it stands: the playable world instead of the plan's old
-          shorthand, the scripted playthrough instead of the walk, the option a
-          card documents as the historical one instead of the golden-border
-          option, a later version instead of 2.x.x. Each definition moved to the
-          top of the issue that uses it, so the internal name is still written
-          down where the detail lives. The order, the numbering, the order rule
-          and the issue links are unchanged, and the section is 843 words.
+          shorthand, the scripted playthrough instead of the scripted
+          playthrough, the option a card documents as the historical one instead
+          of the golden-border option, a later version instead of 2.x.x. Each
+          definition moved to the top of the issue that uses it, so the internal
+          name is still written down where the detail lives. The order, the
+          numbering, the order rule and the issue links are unchanged, and the
+          section is 843 words.
         </li>
         <li>
           <b>v1.3.305</b> (10 Dec 2026). The Notes index lists every page again:
@@ -1108,18 +1110,19 @@
           on our own shorthand. A short block before the items now says what
           each label means, with the page that defines it: the playable world
           (the world map made playable, in five parts), the five war-shape
-          stages, the walk or golden path, the golden-border option, and the
-          2.x.x and 3.x.x version markers. The shorthand is expanded where it
-          appears: the playable world in items 4 and 7, the three war-shape
-          stages in item 1, the walk and the golden-border option in item 11,
-          the realm-end finding in item 14, and the rules model's own stages are
-          renamed model stages so they no longer collide with the war-shape
-          ones. The order line also settles one point Irvan left open: a booked
-          date outranks a version label, and among dates the earliest goes
-          first, so the 3D sphere with its booked 5 January 2027 review moves
-          ahead of the version planned for 2027 and becomes item 16. Nothing was
-          reordered otherwise, nothing renumbered beyond that swap, and no work
-          added. <code>npm run roadmap</code> still passes with 0 problems.
+          stages, the scripted playthrough or scripted playthrough, the the
+          documented option, and the 2.x.x and 3.x.x version markers. The
+          shorthand is expanded where it appears: the playable world in items 4
+          and 7, the three war-shape stages in item 1, the scripted playthrough
+          and the the documented option in item 11, the realm-end finding in
+          item 14, and the rules model's own stages are renamed model stages so
+          they no longer collide with the war-shape ones. The order line also
+          settles one point Irvan left open: a booked date outranks a version
+          label, and among dates the earliest goes first, so the 3D sphere with
+          its booked 5 January 2027 review moves ahead of the version planned
+          for 2027 and becomes item 16. Nothing was reordered otherwise, nothing
+          renumbered beyond that swap, and no work added.
+          <code>npm run roadmap</code> still passes with 0 problems.
         </li>
         <li>
           <b>v1.3.300</b> (10 Dec 2026). The roadmap check gains the rule for
@@ -1181,19 +1184,19 @@
           realm's own joining date where the record gives one, which is 1950 for
           Bali, Gowa, Kutai and Ternate and Tidore, and 1 May 1963 for Raja
           Ampat. The name and the era label read that date. Three unit tests
-          cover it. The struggle cards, the era transition itself and the walk
-          are untouched, and the walk still ends at the same state in the same
-          number of clicks.
+          cover it. The struggle cards, the era transition itself and the
+          scripted playthrough are untouched, and the scripted playthrough still
+          ends at the same state in the same number of clicks.
         </li>
         <li>
           <b>v1.3.295</b> (10 Dec 2026). The
           <a href="../walkthrough/">walkthrough page</a> now quotes every card
           in full. Irvan, on the step list: "make it as detailed as possible",
           so the trim that cut card text at 120 characters is gone, and the page
-          says so where it explains how to follow the walk. The list itself is
-          unchanged: the same cards, the same options, in the same order, and
-          still generated from the playthrough's own record rather than written
-          by hand.
+          says so where it explains how to follow the scripted playthrough. The
+          list itself is unchanged: the same cards, the same options, in the
+          same order, and still generated from the playthrough's own record
+          rather than written by hand.
         </li>
         <li>
           <b>v1.3.294</b> (10 Dec 2026). The roadmap order is settled and the
@@ -1204,11 +1207,11 @@
           features, then dated versions, then undated ideas. That puts the code
           checks at item 2 instead of behind four planned items, keeps the
           broader checks beside them, and folds the Antarctic walk gap into the
-          golden-path item where the walk lives. The realm-merge view leaves the
-          roadmap because it is built and live (v1.3.292 to v1.3.293). The
-          walkthrough sub-task now carries Irvan's answer instead of three open
-          ways to shorten it: the full literal list stays, and every card is
-          shown in full.
+          scripted playthrough item where the scripted playthrough lives. The
+          realm-merge view leaves the roadmap because it is built and live
+          (v1.3.292 to v1.3.293). The walkthrough sub-task now carries Irvan's
+          answer instead of three open ways to shorten it: the full literal list
+          stays, and every card is shown in full.
         </li>
         <li>
           <b>v1.3.293</b> (10 Dec 2026). The new map view drew an empty sea on
@@ -1250,7 +1253,7 @@
             >entry shapes</a
           >
           at card level are item 17, approved on 10 December with the numbers as
-          proposed, and the golden-path item carries the
+          proposed, and the scripted playthrough item carries the
           <a href="../walkthrough/">walkthrough page</a> as a sub-task now: 221
           clicks and 72 steps for Srivijaya, 243 and 87 for Gowa, with the
           shortening question still open. The gaps stay first, at item 1.
@@ -1274,10 +1277,10 @@
           >'s gaps first, as item 1, because Irvan asked for the broken things
           to be the first thing anyone reads. The thirteen plans that followed
           moved down one place, so the code checks are item 2 and the golden
-          path is item 10; the golden-path item's pointer to the code checks
-          moved with them. The opening line now says gaps come first. Two older
-          entries on this page named roadmap item numbers that no longer mean
-          what they said, so they name the items instead of numbering them.
+          path is item 10; the scripted playthrough item's pointer to the code
+          checks moved with them. The opening line now says gaps come first. Two
+          older entries on this page named roadmap item numbers that no longer
+          mean what they said, so they name the items instead of numbering them.
           Nothing in the game changed.
         </li>
         <li>
@@ -1305,7 +1308,8 @@
           the card now offers only its own two options, and a unit test holds it
           that way. The walkthrough page shows Srivijaya entering at 1947.00 and
           Gowa at 1946.94, with five and seven struggle cards instead of none.
-          The end states in the walk moved with it and were re-recorded.
+          The end states in the scripted playthrough moved with it and were
+          re-recorded.
         </li>
         <li>
           <b>v1.3.285</b> (10 Dec 2026). The
@@ -1331,18 +1335,20 @@
           after the artifact uploaded; this is the same content plus the link.
         </li>
         <li>
-          <b>v1.3.282</b> (10 Dec 2026). The golden path has a walkthrough page
-          now, at <a href="../walkthrough/">bendang/walkthrough</a>. It is
-          generated from the record the golden-path playthrough writes, not
-          written by hand, and the golden-path workflow regenerates it and fails
-          when the committed page differs, so it cannot drift from what the test
+          <b>v1.3.282</b> (10 Dec 2026). The scripted playthrough has a
+          walkthrough page now, at
+          <a href="../walkthrough/">bendang/walkthrough</a>. It is generated
+          from the record the scripted playthrough writes, not written by hand,
+          and the scripted playthrough workflow regenerates it and fails when
+          the committed page differs, so it cannot drift from what the test
           plays. Per run it shows the realm, the wall clock, when the struggle
           began, how many struggle cards it answered, the clicks, the eras it
           passed through, the ending and the end state the test holds it to. The
           first record already shows something worth knowing: through the page
-          the struggle begins at the end of 1949 for both realms the walk plays,
-          later than their documented dates, while the rules core enters on the
-          day. That is next to look at. No game behaviour changed here.
+          the struggle begins at the end of 1949 for both realms the scripted
+          playthrough plays, later than their documented dates, while the rules
+          core enters on the day. That is next to look at. No game behaviour
+          changed here.
         </li>
         <li>
           <b>v1.3.281</b> (10 Dec 2026). The struggle enters each realm on its
@@ -1448,13 +1454,13 @@
           and labels the invented places in the world-card states as synthetic.
         </li>
         <li>
-          <b>v1.3.268</b> (10 Dec 2026). Tooling: the golden-path walk gates
+          <b>v1.3.268</b> (10 Dec 2026). Tooling: the scripted playthrough gates
           again. The 47 offenders that already exist are now a list inside the
           checker itself, and the check fails when a new one appears or when a
           listed one is fixed and not dropped, so the list cannot rot. The
           coverage script no longer swallows its exit code and no longer skips
-          the walk, and the golden-path unit test passes instead of failing on
-          the same 47.
+          the scripted playthrough, and the scripted-playthrough unit test
+          passes instead of failing on the same 47.
         </li>
         <li>
           <b>v1.3.267</b> (10 Dec 2026). Tooling: the page harness runs on a
@@ -1676,9 +1682,10 @@
           Measured: 77.19% lines overall; the mock world is at 100%, the
           renderers at 15% on load, since driving them further needs the
           interaction harness in the code-checks roadmap item. The roadmap also
-          gains the golden-path item, fixing the golden path: for each of the 47
-          documented options that can be disabled at fire time, decide the gate,
-          the cost, or the documented option. Game unchanged.
+          gains the scripted playthrough item, fixing the scripted playthrough:
+          for each of the 47 documented options that can be disabled at fire
+          time, decide the gate, the cost, or the documented option. Game
+          unchanged.
         </li>
         <li>
           <b>v1.3.240</b> (9 Dec 2026). The antarctic-test save fixtures no
@@ -2211,8 +2218,8 @@
           counted. 25 km tiles average 2.37 food, 2.49 production, 1.14 money;
           50 km tiles 2.03, 2.48, 1.20, with 1,817 closed (no land). The data is
           stored but the game does not read it, because nothing settles outside
-          Indonesia yet. Indonesia numbers unchanged; the 72-game walk and the
-          324-run sweep are identical to before.
+          Indonesia yet. Indonesia numbers unchanged; the 72-game scripted
+          playthrough and the 324-run sweep are identical to before.
         </li>
         <li>
           <b>v1.3.167</b> (8 Dec 2026). Roadmap wording fixed: settling outside
@@ -2432,9 +2439,9 @@
         <li>
           <b>v1.3.135</b> (7 Dec 2026). Rebalance proposal: the stacked coast
           rule measured, an Antarctic settlement and report-card proposal, and a
-          weather-loss proposal, all numbers labelled as proposals. The walk
-          test can now take a list of snapshot years (MARKS), off by default. No
-          game number changed.
+          weather-loss proposal, all numbers labelled as proposals. The scripted
+          playthrough test can now take a list of snapshot years (MARKS), off by
+          default. No game number changed.
         </li>
         <li>
           <b>v1.3.134</b> (7 Dec 2026). Details References: every Kaji page now
@@ -2463,8 +2470,8 @@
           <b>v1.3.130</b> (7 Dec 2026). Rebalance proposal page for the playable
           world's yields: world tile yields from the mixed-class rule with
           numbers, and five coast and river rules for Indonesia with 72-game
-          walk tests each. A proposal only: no game number changed. See the
-          Rebalance proposal link in References.
+          scripted-playthrough tests each. A proposal only: no game number
+          changed. See the Rebalance proposal link in References.
         </li>
         <li>
           <b>v1.3.129</b> (7 Dec 2026). Every country drawn in the real-history
@@ -2518,9 +2525,10 @@
           phone-sized screen in a desktop browser, not yet on a phone.
         </li>
         <li>
-          <b>v1.3.123</b> (7 Dec 2026). Part 3 data sources: non-commercial
-          sources marked "usable now, replace if sold", FAO fish catch measured,
-          ore sources compared. Nothing shipped and no game numbers changed.
+          <b>v1.3.123</b> (7 Dec 2026). World tile yields, data sources:
+          non-commercial sources marked "usable now, replace if sold", FAO fish
+          catch measured, ore sources compared. Nothing shipped and no game
+          numbers changed.
         </li>
         <li>
           <b>v1.3.122</b> (7 Dec 2026). Rivers for Sulawesi, Maluku and Nusa
@@ -2600,7 +2608,7 @@
           <b>v1.3.112</b> (7 Dec 2026). New References page, Test pages. It
           collects the world tiles test page, the globe and horizon labs (10
           pages), the morph test, the phone bench, and the game tests (unit
-          tests, golden-path walk, sweep, in-game self test). Listed in
+          tests, scripted playthrough, sweep, in-game self test). Listed in
           References on Details. No game change.
         </li>
 
@@ -2631,19 +2639,20 @@
         <li>
           <b>v1.3.109</b> (7 Dec 2026). Irvan decided on the grey golden-border
           choices: fix the root cause (the realm running out of money along the
-          golden path) through the rebalance; the gates, the golden-border rules
-          and the expedition 12-production gate stay. The separate bug-fix
-          roadmap item is folded into the rebalance item. The review page is
-          merged into the Kaji "Balance review" page. No economy number changed;
-          the rebalance proposal comes to him for approval first.
+          scripted playthrough) through the rebalance; the gates, the
+          golden-border rules and the expedition 12-production gate stay. The
+          separate bug-fix roadmap item is folded into the rebalance item. The
+          review page is merged into the Kaji "Balance review" page. No economy
+          number changed; the rebalance proposal comes to him for approval
+          first.
         </li>
 
         <li>
           <b>v1.3.108</b> (7 Dec 2026). The roadmap bug-fix entry now says where
-          it stands: the walk test is in and fails honestly without blocking
-          publishing, the investigation points at late-game money (linked to the
-          rebalance), and the fix choice waits on Irvan's review page. "Not yet
-          tested on a phone" is removed.
+          it stands: the scripted-playthrough test is in and fails honestly
+          without blocking publishing, the investigation points at late-game
+          money (linked to the rebalance), and the fix choice waits on Irvan's
+          review page. "Not yet tested on a phone" is removed.
         </li>
 
         <li>
@@ -2655,15 +2664,15 @@
 
         <li>
           <b>v1.3.106</b> (7 Dec 2026). Decision recorded (Irvan): deploys never
-          block on the golden-path walk. It stays a visible red check on GitHub
-          while any golden-border choice is disabled, and the site still
+          block on the scripted playthrough. It stays a visible red check on
+          GitHub while any golden-border choice is disabled, and the site still
           publishes. The other 22 tests still run before each deploy and block
           it if one fails. Described on the Kaji page "Rules, code and tests".
           No code changed.
         </li>
 
         <li>
-          <b>v1.3.105</b> (7 Dec 2026). The golden-path walk test now fails
+          <b>v1.3.105</b> (7 Dec 2026). The scripted playthrough test now fails
           while any documented choice is disabled or unusable (it no longer
           skips the 47 known cases). It runs as its own check on GitHub,
           separate from the site deploy, so the failure is visible and the
@@ -2673,12 +2682,11 @@
 
         <li>
           <b>v1.3.104</b> (7 Dec 2026). Two new tests, 21 to 23: the 2005
-          Helsinki card's first choice stays open at any money, and a
-          golden-path walk plays all nine realms and fails when a documented
-          choice is disabled or unusable. 47 known cases (about 80 card options)
-          are listed and waiting for Irvan's decision; any new one fails the
-          test. The deploy now runs the tests first. No game rule or number
-          changed.
+          Helsinki card's first choice stays open at any money, and a scripted
+          playthrough plays all nine realms and fails when a documented choice
+          is disabled or unusable. 47 known cases (about 80 card options) are
+          listed and waiting for Irvan's decision; any new one fails the test.
+          The deploy now runs the tests first. No game rule or number changed.
         </li>
 
         <li>

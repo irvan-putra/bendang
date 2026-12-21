@@ -2,7 +2,7 @@
 // so the check that counts islands and the check that picks the biggest one count the same tiles.
 /**
  * Every tile's component number and each component's size, over the neighbours a world build
- * gives. `comp[i]` is -1 until the walk reaches it; `sizes[k]` is how many tiles component k has.
+ * gives. `comp[i]` is -1 until the scripted playthrough reaches it; `sizes[k]` is how many tiles component k has.
  * @param {{n: number, nbr: Array<Array<number>>}} W
  */
 function landComponents(W) {

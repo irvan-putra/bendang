@@ -3808,11 +3808,11 @@ async function playthroughRun() {
   const errors = [];
   // The end state of a full game, recorded from the build that first ran it: a rules change
   // that moves any of these numbers shows up as a failure here.
-  // Re-recorded for v1.3.280: the walk takes the first open option, and the realm-end card now
+  // Re-recorded for v1.3.280: the scripted playthrough takes the first open option, and the realm-end card now
   // puts the documented close first, so both realms close their chapter at their documented end
   // and carry on under the successor or Pre-Indonesia name instead of holding on.
   // Re-recorded again for v1.3.286: the proclamation card no longer carries the fate line's way
-  // back to the record, so the walk cannot take that option and defer the struggle for years.
+  // back to the record, so the scripted playthrough cannot take that option and defer the struggle for years.
   // Both realms now fight from their documented dates, which means many more rounds and a
   // different end state.
   // Re-recorded for v1.3.306: the modern era begins on each realm's own sovereignty date and the
@@ -3821,7 +3821,7 @@ async function playthroughRun() {
   // step and that date and their end numbers move with them.
   // Re-recorded for v1.3.281: the struggle enters on the realm's own documented date
   // (Srivijaya 1 January 1947, Gowa 10 December 1946) instead of one shared 1942, and the clock
-  // stops at that date rather than stepping past it, so the walk takes a different number of
+  // stops at that date rather than stepping past it, so the scripted playthrough takes a different number of
   // turns and its numbers move with it.
   // Re-recorded again when a settlement loss got a rule of its own: Gowa now actually loses a town
   // in a played game, so it ends with one town and everything that follows from it.
@@ -4236,7 +4236,7 @@ const runHarness = async () => {
     );
     // A rule that sends a unit to a world tile: the plan comes back with a path and a cost, which is
     // what addressing a plan by tile id across both sets buys. Indonesia plans are held by the
-    // golden-path walk and the 11,751-pair check in tools/world_move_check.js.
+    // scripted playthrough and the 11,751-pair check in tools/world_move_check.js.
     const wp = JSON.parse(
       g.run(
         "JSON.stringify((function () {" +

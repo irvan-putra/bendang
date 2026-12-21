@@ -386,10 +386,10 @@
         game code, the ESA land-cover shares (24,363 of 26,290 big world tiles
         read), the ETOPO elevation file and 72 seeded games per variant. I have
         not played any of it in a browser, and the world tiles are not in the
-        game yet (that is Part 4), so the walk tests run on Indonesia only.
-        Rivers: the Indonesia river rule you chose (OSM, rank within each
-        island) is not built, so the river part here uses the game's existing
-        Natural Earth lines and is marked as a stand-in.
+        game yet (that is the rules work), so the scripted-playthrough tests run
+        on Indonesia only. Rivers: the Indonesia river rule you chose (OSM, rank
+        within each island) is not built, so the river part here uses the game's
+        existing Natural Earth lines and is marked as a stand-in.
       </div>
       <h2 id="decisions">
         Decisions recorded, 7 Dec 2026<button
@@ -408,7 +408,7 @@
           rule: A. Indonesia coast rule: 4. World coast tiles: yes. Fish: F2.
           Ports: P0. Ore: O1. Antarctica: A2. Notes: None."
         </p>
-        <p><b>What each code means, in numbers:</b></p>
+        <p><b>What each answer means, in numbers:</b></p>
         <ul>
           <li>
             <b>A</b>: world tiles use the weighted land-cover mix as measured.
@@ -417,34 +417,35 @@
           <li>
             <b>4</b>: Indonesia gets +1 money per settlement on the 1,393 edge
             hexes. Rivers are not included yet. Money only, no class or capacity
-            change. Walk test: treasury 284/127/41 becomes 321/171/90
-            (1602/1950/2023), production unchanged, 37 of 72 runs end 2023 under
-            5 money.
+            change. Scripted-playthrough test: treasury 284/127/41 becomes
+            321/171/90 (1602/1950/2023), production unchanged, 37 of 72 runs end
+            2023 under 5 money.
           </li>
           <li>
             <b>Yes</b>: world tiles with at least 10% open water get the same +1
             money.
           </li>
           <li>
-            <b>F2</b>: this is the same rule as 4, +1 money on the edge hexes.
-            It is applied once, not twice.
+            <b>Fish money</b>: the same rule as the coast rule, +1 money on the
+            edge hexes. It is applied once, not twice.
           </li>
-          <li><b>P0</b>: no port rule.</li>
+          <li><b>Ports</b>: no port rule.</li>
           <li>
-            <b>O1</b>: +1 production on the 19 ore hexes (USGS producer sites).
+            <b>Ore</b>: +1 production on the 19 ore hexes (USGS producer sites).
             Treasury unchanged. Production stock at 2023 goes 2,422 to 2,447,
             mostly Pajajaran.
           </li>
           <li>
-            <b>Update, 7 Dec 2026, answer 1</b>, his word: "Stacked". Coast 4
-            and F2 stack: +2 money on the 1,393 edge hexes (+1 coast, +1 fish).
-            Measured below in <a href="#stacked">the stacked rule</a>. World
-            coast tiles take the same +2.
+            <b>Update, 7 Dec 2026, answer 1</b>, his word: "Stacked". The coast
+            rule and the fish rule stack: +2 money on the 1,393 edge hexes (+1
+            coast, +1 fish). Measured below in
+            <a href="#stacked">the stacked rule</a>. World coast tiles take the
+            same +2.
           </li>
           <li>
-            <b>A2, his answer 2</b>: "B, i guess having settlments on Antartica
-            will be nice event bonus. But maybe just consider the cost of
-            expeditions and how hard it is to journey there." Then: "The tech
+            <b>His answer 2 on Antarctica</b>: "B, i guess having settlments on
+            Antartica will be nice event bonus. But maybe just consider the cost
+            of expeditions and how hard it is to journey there." Then: "The tech
             bonus should be regular event cards as if they have report from that
             settlements, and make sure it is big enough to reward curious
             players, but hard enough to achieve so it won't be freebies." The
@@ -459,28 +460,28 @@
           yes. Fish: F2. Ports: P0. Ore: O1. Antarctica: A2. Antarctic gate: S2.
           Antarctic report cards: C3. Antarctic weather loss: W1. Notes: None."
         </p>
-        <p><b>The new codes, in numbers (all from the sections below):</b></p>
+        <p><b>The new answers, in numbers (all from the sections below):</b></p>
         <ul>
           <li>
-            <b>S2</b>: from 1950 a realm can send an Antarctic expedition if it
-            has tech 70 or more, 300 production and 30 money at that moment. The
-            trip goes by ship only, about 55 to 66 days one way. 33 of 72 test
-            games could afford it, mostly Kutai, Bali, Gowa, Pajajaran and Raja
-            Ampat.
+            <b>The gate</b>: from 1950 a realm can send an Antarctic expedition
+            if it has tech 70 or more, 300 production and 30 money at that
+            moment. The trip goes by ship only, about 55 to 66 days one way. 33
+            of 72 test games could afford it, mostly Kutai, Bali, Gowa,
+            Pajajaran and Raja Ampat.
           </li>
           <li>
-            <b>C3</b>: once settled, a report card from the station arrives
-            every 5 years and gives +4 tech. By 2023 that is about 12 cards and
-            about 9 tech on average (capped at 100 tech).
+            <b>Report cards</b>: once settled, a report card from the station
+            arrives every 5 years and gives +4 tech. By 2023 that is about 12
+            cards and about 9 tech on average (capped at 100 tech).
           </li>
           <li>
-            <b>W1</b>: a winter check every 10 years after settling. The station
-            holds if the realm has at least 60 production and 6 money then;
-            otherwise it is lost, its +1 money tiles close and the reports stop.
-            A warning card comes 5 years before each check offering a supply
-            ship (60 production and 6 money, the station then holds the next
-            check) or trusting the stores. No dice. In the test 4 of 33 stations
-            were lost.
+            <b>Winter checks</b>: a winter check every 10 years after settling.
+            The station holds if the realm has at least 60 production and 6
+            money then; otherwise it is lost, its +1 money tiles close and the
+            reports stop. A warning card comes 5 years before each check
+            offering a supply ship (60 production and 6 money, the station then
+            holds the next check) or trusting the stores. No dice. In the test 4
+            of 33 stations were lost.
           </li>
           <li>
             With the stacked rule, edge hexes pay +2 money (coast +1, fish +1).
@@ -495,10 +496,11 @@
           </li>
         </ul>
         <div class="note">
-          <b>Correction to A2.</b> I first wrote that 0.05 tech is a science
-          drip the game already uses for rich regencies. That was wrong: the
-          game has no per-turn tech from tiles; tech moves only through event
-          cards. Irvan's answer (recurring report cards) fits that.
+          <b>Correction to the Antarctic answer.</b> I first wrote that 0.05
+          tech is a science drip the game already uses for rich regencies. That
+          was wrong: the game has no per-turn tech from tiles; tech moves only
+          through event cards. Irvan's answer (recurring report cards) fits
+          that.
         </div>
       </div>
       <h2 id="today">
@@ -702,12 +704,12 @@
         leaves rivers out.
       </p>
       <p>
-        <b>Walk test, what I ran.</b> The same rules core the live game uses
-        (<code>tools/core_sim.js</code>), each variant on the same 72 games:
-        nine realms, four play styles (first, last, random, documented budget),
-        two seeds, to 2023. I changed only the hex class or money for the chosen
-        hexes. Averages across the 72 games. Treasury is the money left at that
-        year, after upkeep.
+        <b>Scripted-playthrough test, what I ran.</b> The same rules core the
+        live game uses (<code>tools/core_sim.js</code>), each variant on the
+        same 72 games: nine realms, four play styles (first, last, random,
+        documented budget), two seeds, to 2023. I changed only the hex class or
+        money for the chosen hexes. Averages across the 72 games. Treasury is
+        the money left at that year, after upkeep.
       </p>
       <div class="ptable nums">
         <table class="wrap">
@@ -763,9 +765,9 @@
         The 2023 columns average the games that reached 2023: 70, 70, 72, 69 and
         71 of 72 for options 0 to 4 (the others were still in the war era when
         the run stopped). All five: 0 stuck, 0 errors, 0 invariant breaks in the
-        72 games (a smaller set than the 324-run sweep; the full sweep reruns in
-        Part 4). Food and city counts barely moved (food 24, 8, 34 against 24, 7
-        to 8, 27 to 32; cities 3.3 to 3.6 in every variant).
+        72 games (a smaller set than the 324-run sweep; the full sweep reruns
+        with the rules). Food and city counts barely moved (food 24, 8, 34
+        against 24, 7 to 8, 27 to 32; cities 3.3 to 3.6 in every variant).
       </p>
       <p>
         <b>What it does to money, upkeep and income.</b> Options 1 and 2 replace
@@ -924,7 +926,7 @@
         <p>
           One new number (+1 money), money only, no class or capacity change,
           fair across islands. Rivers join when the OSM rank-within-island rule
-          is built, and I come back with the walk test for that.
+          is built, and I come back with the scripted-playthrough test for that.
         </p>
       </section>
       <h2 id="world-coast">
@@ -1027,25 +1029,25 @@
           </thead>
           <tbody>
             <tr>
-              <td>F0. No fish rule (today)</td>
+              <td>No fish rule (today)</td>
               <td>284 / 127 / 41</td>
               <td>743 / 1865 / 2422</td>
               <td>51 of 72</td>
             </tr>
             <tr>
-              <td>F1. +0.5 money</td>
+              <td>+0.5 money</td>
               <td>302 / 149 / 60</td>
               <td>743 / 1865 / 2435</td>
               <td>42 of 72</td>
             </tr>
             <tr>
-              <td>F2. +1 money</td>
+              <td>+1 money</td>
               <td>321 / 171 / 90</td>
               <td>743 / 1865 / 2423</td>
               <td>37 of 72</td>
             </tr>
             <tr>
-              <td>F3. +2 money</td>
+              <td>+2 money</td>
               <td>358 / 217 / 153</td>
               <td>743 / 1865 / 2424</td>
               <td>35 of 72</td>
@@ -1054,10 +1056,11 @@
         </table>
       </div>
       <p class="muted">
-        Production does not move in F2 and F3 (2,424 against 2,422 today). F1
-        shows 2,435 because half a point of money changes the order of choices
-        in the card games; that is play noise, not a real production effect. F2
-        and F3 raise treasury 2.2 and 3.8 times by 2023.
+        Production does not move at +1 and +2 money (2,424 against 2,422 today).
+        The half-money rule shows 2,435 because half a point of money changes
+        the order of choices in the card games; that is play noise, not a real
+        production effect. The +1 and +2 rules raise treasury 2.2 and 3.8 times
+        by 2023.
       </p>
       <p><b>Per realm, mean treasury at 2023:</b></p>
       <div class="ptable nums">
@@ -1066,9 +1069,9 @@
             <tr>
               <th>Realm</th>
               <th>Today</th>
-              <th>F1</th>
-              <th>F2</th>
-              <th>F3</th>
+              <th>+0.5 money</th>
+              <th>+1 money</th>
+              <th>+2 money</th>
             </tr>
           </thead>
           <tbody>
@@ -1197,19 +1200,19 @@
           </thead>
           <tbody>
             <tr>
-              <td>P0. No port rule (today)</td>
+              <td>No port rule (today)</td>
               <td>284 / 127 / 41</td>
               <td>743 / 1865 / 2422</td>
               <td>51 of 72</td>
             </tr>
             <tr>
-              <td>P1. +1 money</td>
+              <td>+1 money</td>
               <td>323 / 171 / 90</td>
               <td>743 / 1865 / 2423</td>
               <td>35 of 72</td>
             </tr>
             <tr>
-              <td>P2. +2 money</td>
+              <td>+2 money</td>
               <td>362 / 224 / 154</td>
               <td>743 / 1865 / 2424</td>
               <td>35 of 72</td>
@@ -1231,14 +1234,16 @@
           ><input type="radio" name="port" value="P1" />+1 money on port
           hexes</label
         >
-        <p>On top of fish F2 it makes a coast port +2 in all.</p>
+        <p>On top of the fish rule it makes a coast port +2 in all.</p>
       </section>
       <section class="card">
         <label class="choice"
           ><input type="radio" name="port" value="P2" />+2 money on port
           hexes</label
         >
-        <p>Treasury 41 to 154 by 2023 alone, about the same as fish F3.</p>
+        <p>
+          Treasury 41 to 154 by 2023 alone, about the same as the +2 fish rule.
+        </p>
       </section>
       <h2 id="ore">
         Ore: production on mine hexes<button
@@ -1269,19 +1274,19 @@
           </thead>
           <tbody>
             <tr>
-              <td>O0. No ore rule (today)</td>
+              <td>No ore rule (today)</td>
               <td>284 / 127 / 41</td>
               <td>743 / 1865 / 2422</td>
               <td>51 of 72</td>
             </tr>
             <tr>
-              <td>O1. +1 production</td>
+              <td>+1 production</td>
               <td>284 / 127 / 41</td>
               <td>751 / 1886 / 2447</td>
               <td>51 of 72</td>
             </tr>
             <tr>
-              <td>O2. +2 production</td>
+              <td>+2 production</td>
               <td>284 / 127 / 41</td>
               <td>759 / 1907 / 2472</td>
               <td>51 of 72</td>
@@ -1296,8 +1301,8 @@
             <tr>
               <th>Realm</th>
               <th>Today</th>
-              <th>O1</th>
-              <th>O2</th>
+              <th>+1 production</th>
+              <th>+2 production</th>
             </tr>
           </thead>
           <tbody>
@@ -1359,8 +1364,8 @@
         </table>
       </div>
       <p class="muted">
-        Only Pajajaran has a settlement on an ore hex (+16% production at O1,
-        +31% at O2). Ternate &amp; Tidore moves only when ore stacks with fish
+        Only Pajajaran has a settlement on an ore hex (+16% production at +1,
+        +31% at +2). Ternate &amp; Tidore moves only when ore stacks with fish
         and ports (3,668 to 3,781). Treasury does not move.
       </p>
       <section class="card">
@@ -1384,10 +1389,10 @@
         <p>Pajajaran production +31% by 2023.</p>
       </section>
       <p>
-        <b>All three together</b> (fish F2 + port P1 + ore O1): treasury 360 /
-        220 / 153 and production 751 / 1886 / 2451; 0 stuck, 0 errors. It nearly
-        equals fish F3 on treasury (153) because fish and port hit the same
-        hexes.
+        <b>All three together</b> (the fish rule, the port rule and the ore rule
+        together): treasury 360 / 220 / 153 and production 751 / 1886 / 2451; 0
+        stuck, 0 errors. It nearly equals the +2 fish rule on treasury (153)
+        because fish and port hit the same hexes.
       </p>
       <h2 id="antarctica">
         Antarctic output<button
@@ -1452,10 +1457,11 @@
         </button>
       </h2>
       <p>
-        Walk test of what he decided: +2 money on the 1,393 edge hexes (coast
-        and fish stacked) and +1 production on the 19 ore hexes. 72 games, to
-        2023, Indonesia map. 0 errors, 0 stuck, all 72 games finished their run.
-        Averages over the games that reached 2023: 71 of 72 (70 today).
+        Scripted-playthrough test of what he decided: +2 money on the 1,393 edge
+        hexes (coast and fish stacked) and +1 production on the 19 ore hexes. 72
+        games, to 2023, Indonesia map. 0 errors, 0 stuck, all 72 games finished
+        their run. Averages over the games that reached 2023: 71 of 72 (70
+        today).
       </p>
       <div class="ptable nums">
         <table class="wrap">
@@ -1558,7 +1564,7 @@
         does not rescue them; I did not add a special rate, as you ruled out
         per-realm rates. World coast tiles (water at least 10%): 546 at 25 km,
         2,549 at 50 km, and 76 of the 1,921 Antarctic tiles; the world is not in
-        the game, so this is a count, not a walk test.
+        the game, so this is a count, not a scripted-playthrough test.
       </p>
       <h2 id="antarctic-settle">
         Antarctic settlement and report cards: a proposal<button
@@ -1612,8 +1618,8 @@
           </thead>
           <tbody>
             <tr>
-              <td>S1</td>
-              <td>tech 50, 100 production, 15 money</td>
+              <td>Tech 50</td>
+              <td>100 production, 15 money</td>
               <td>42 of 72</td>
               <td>
                 Srivijaya 2, Medang 0, Kutai 6, Bali 6, Gowa 6, Ternate &amp;
@@ -1621,8 +1627,8 @@
               </td>
             </tr>
             <tr>
-              <td>S2</td>
-              <td>tech 70, 300 production, 30 money</td>
+              <td>Tech 70</td>
+              <td>300 production, 30 money</td>
               <td>33 of 72</td>
               <td>
                 Srivijaya 0, Medang 0, Kutai 4, Bali 6, Gowa 6, Ternate &amp;
@@ -1630,8 +1636,8 @@
               </td>
             </tr>
             <tr>
-              <td>S3</td>
-              <td>tech 85, 600 production, 60 money</td>
+              <td>Tech 85</td>
+              <td>600 production, 60 money</td>
               <td>22 of 72</td>
               <td>
                 Srivijaya 0, Medang 0, Kutai 4, Bali 5, Gowa 4, Ternate &amp;
@@ -1645,12 +1651,13 @@
         Findings. Production stock is large (median 1,768 at 1950), so the
         production price hardly binds; tech and money do the gating. The first
         affordable snapshot is 1950 for most runs that qualify (median 1950 for
-        S1 and S2, 1960 for S3), so the gate year of 1950 is what holds them
-        back, not the price. The gates favour rich realms by themselves (Kutai,
-        Bali, Gowa, Pajajaran, Raja Ampat) while Srivijaya and Medang almost
-        never qualify; this is not a per-realm rate, but you should know it. At
-        today's money, only 12 of 72 runs could afford S1 at 1950 and none S2 or
-        S3, so the coast rule is what makes this reachable.
+        the tech 50 and tech 70 gates, 1960 for tech 85), so the gate year of
+        1950 is what holds them back, not the price. The gates favour rich
+        realms by themselves (Kutai, Bali, Gowa, Pajajaran, Raja Ampat) while
+        Srivijaya and Medang almost never qualify; this is not a per-realm rate,
+        but you should know it. At today's money, only 12 of 72 runs could
+        afford the tech 50 gate at 1950 and none of the two dearer ones, so the
+        coast rule is what makes this reachable.
       </p>
       <section class="card">
         <label class="choice"
@@ -1698,23 +1705,23 @@
           <thead>
             <tr>
               <th>Cards</th>
-              <th>Mean cards by 2023 (S1 / S2 / S3)</th>
-              <th>Mean tech gained by 2023 (S1 / S2 / S3)</th>
+              <th>Mean cards by 2023 (tech 50 / 70 / 85)</th>
+              <th>Mean tech gained by 2023 (tech 50 / 70 / 85)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>C1. every 10 years, +2 tech</td>
+              <td>every 10 years, +2 tech</td>
               <td>6.6 / 5.8 / 5.8</td>
               <td>6.1 / 4.5 / 2.6</td>
             </tr>
             <tr>
-              <td>C2. every 10 years, +4 tech</td>
+              <td>every 10 years, +4 tech</td>
               <td>6.6 / 5.8 / 5.8</td>
               <td>9.8 / 6.5 / 3.5</td>
             </tr>
             <tr>
-              <td>C3. every 5 years, +4 tech</td>
+              <td>every 5 years, +4 tech</td>
               <td>13.3 / 11.8 / 11.8</td>
               <td>12.7 / 9.0 / 3.6</td>
             </tr>
@@ -1723,11 +1730,11 @@
       </div>
       <p class="muted">
         The gain is averaged over the runs that could settle and is capped by
-        the tech ceiling. Of those, 12 (S1), 9 (S2) and 8 (S3) gained nothing
-        because tech was already 100. So the reward is small for strong players
-        however big the card; it matters most for a realm that settles early
-        with tech under 70. To make it feel bigger for them I would pair the
-        tech with a small happiness gain (not tested), your call.
+        the tech ceiling. Of those, 12 at tech 50, 9 at tech 70 and 8 at tech 85
+        gained nothing because tech was already 100. So the reward is small for
+        strong players however big the card; it matters most for a realm that
+        settles early with tech under 70. To make it feel bigger for them I
+        would pair the tech with a small happiness gain (not tested), your call.
       </p>
       <section class="card">
         <label class="choice"
@@ -1741,21 +1748,21 @@
           ><input type="radio" name="antcard" value="C1" />Report every 10
           years, +2 tech</label
         >
-        <p>About 6 tech by 2023 at S1; 2.6 at S3.</p>
+        <p>About 6 tech by 2023 at tech 50; 2.6 at tech 85.</p>
       </section>
       <section class="card">
         <label class="choice"
           ><input type="radio" name="antcard" value="C2" />Report every 10
           years, +4 tech</label
         >
-        <p>About 10 at S1, 3.5 at S3.</p>
+        <p>About 10 at tech 50, 3.5 at tech 85.</p>
       </section>
       <section class="card">
         <label class="choice"
           ><input type="radio" name="antcard" value="C3" />Report every 5 years,
           +4 tech <span class="tag">MY PICK</span></label
         >
-        <p>About 13 at S1, 3.6 at S3. Most cards, most reward.</p>
+        <p>About 13 at tech 50, 3.6 at tech 85. Most cards, most reward.</p>
       </section>
       <p class="muted">
         Not measured: the cards themselves are not in the game, so I tested only
@@ -1800,8 +1807,8 @@
       <p>
         <b>Measured on the 72 stacked-rule games.</b> Settling at the first
         affordable snapshot (gates from the previous section), a check every 10
-        years, report cards every 5 years (C3, +4 tech) until the station is
-        lost or 2023.
+        years, report cards every 5 years (+4 tech) until the station is lost or
+        2023.
       </p>
       <div class="ptable nums">
         <table class="wrap">
@@ -1816,21 +1823,21 @@
           </thead>
           <tbody>
             <tr>
-              <td>S1</td>
+              <td>Tech 50</td>
               <td>42</td>
               <td>10</td>
               <td>10.0</td>
               <td>12.7</td>
             </tr>
             <tr>
-              <td>S2</td>
+              <td>Tech 70</td>
               <td>33</td>
               <td>4</td>
               <td>6.4</td>
               <td>9.0</td>
             </tr>
             <tr>
-              <td>S3</td>
+              <td>Tech 85</td>
               <td>22</td>
               <td>0</td>
               <td>3.6</td>
@@ -1862,8 +1869,8 @@
           60 production and 6 money <span class="tag">MY PICK</span></label
         >
         <p>
-          Lost only by realms with an empty treasury (S1 10 of 42, S2 4 of 33,
-          S3 0 of 22).
+          Lost only by realms with an empty treasury (10 of 42 at tech 50, 4 of
+          33 at tech 70, 0 of 22 at tech 85).
         </p>
       </section>
       <section class="card">
@@ -1872,8 +1879,8 @@
           120 production and 30 money</label
         >
         <p>
-          Same measured result as W1 in this test; a higher number only matters
-          if your treasuries grow later.
+          Same measured result as the lighter check in this test; a higher
+          number only matters if your treasuries grow later.
         </p>
       </section>
       <h2 id="review">

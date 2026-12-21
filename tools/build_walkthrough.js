@@ -3,8 +3,8 @@
 // playthrough writes when it finishes. Nothing on the page is typed in by hand: every date,
 // click count, card count and meter comes from that record, and the documented entry dates come
 // from site/data-war-entry.js, the same table the game reads (Irvan, 10 Dec 2026).
-// Run: node tools/build_walkthrough.js. The golden-path workflow regenerates the page and fails
-// when the committed copy differs, so a rules change that moves the walk cannot leave the page
+// Run: node tools/build_walkthrough.js. The scripted playthrough workflow regenerates the page and fails
+// when the committed copy differs, so a rules change that moves the scripted playthrough cannot leave the page
 // saying what used to be true.
 const fs = require("fs"),
   path = require("path"),
@@ -343,22 +343,22 @@ const html = `<!doctype html>
         <a href="../">bendang</a> · <a href="../details/">Details</a> ·
         <a href="../status/">Status updates</a> · Walkthrough
       </nav>
-      <h1>The golden path, as the test plays it</h1>
+      <h1>The scripted playthrough, as the test plays it</h1>
       <p class="scope">
         <strong>Generated, not written.</strong> This page is built from
         <code>tools/walkthrough.json</code>, the record the golden-path
         playthrough writes when it finishes, by
-        <code>node tools/build_walkthrough.js</code>. The golden-path workflow
+        <code>node tools/build_walkthrough.js</code>. The scripted playthrough workflow
         regenerates it on every change to the game and fails when the committed
-        page differs, so a rules change that moves the walk cannot leave this
+        page differs, so a rules change that moves the scripted playthrough cannot leave this
         page saying what used to be true. Do not edit it by hand.
       </p>
-      <h2>How the walk plays</h2>
+      <h2>How the scripted playthrough plays</h2>
       <ul>
         <li>
-          Each realm the walk plays is started from its own link, then the first
+          Each realm the scripted playthrough plays is started from its own link, then the first
           open option on every card, with Advance in between. The table below
-          names the realms this record covers; it is the walk's own list, not
+          names the realms this record covers; it is the scripted playthrough's own list, not
           every realm the game offers.
         </li>
         <li>
@@ -372,7 +372,7 @@ const html = `<!doctype html>
         </li>
         <li>
           Each run's end state is compared with the numbers the test expects, so
-          a change that moves any of them fails the walk instead of passing
+          a change that moves any of them fails the scripted playthrough instead of passing
           quietly.
         </li>
       </ul>
@@ -455,7 +455,7 @@ ${expectRows}
       <h2>What this page cannot show</h2>
       <ul>
         <li>
-          One path, not every path. The walk takes the first open option every
+          One path, not every path. The scripted playthrough takes the first open option every
           time, so a realm played differently is not on this page and its
           numbers would not match.
         </li>
@@ -470,7 +470,7 @@ ${expectRows}
       </ul>
       <footer>
         Built with AI assistance (Instinct and others). Not everything has been
-        reviewed by Irvan. Generated from the golden-path playthrough; the
+        reviewed by Irvan. Generated from the scripted playthrough; the
         record behind it is <code>tools/walkthrough.json</code>.
       </footer>
     </main>

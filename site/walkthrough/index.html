@@ -12,7 +12,7 @@
       }
       h1 {
         font:
-          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          600 clamp(24px, 3.6vw, 34px) / 1.15 Georgia,
           serif;
         max-width: 900px;
         margin: 30px 0 12px;
@@ -129,23 +129,24 @@
         <a href="../">bendang</a> · <a href="../details/">Details</a> ·
         <a href="../status/">Status updates</a> · Walkthrough
       </nav>
-      <h1>The golden path, as the test plays it</h1>
+      <h1>The scripted playthrough, as the test plays it</h1>
       <p class="scope">
         <strong>Generated, not written.</strong> This page is built from
         <code>tools/walkthrough.json</code>, the record the golden-path
         playthrough writes when it finishes, by
-        <code>node tools/build_walkthrough.js</code>. The golden-path workflow
-        regenerates it on every change to the game and fails when the committed
-        page differs, so a rules change that moves the walk cannot leave this
-        page saying what used to be true. Do not edit it by hand.
+        <code>node tools/build_walkthrough.js</code>. The scripted playthrough
+        workflow regenerates it on every change to the game and fails when the
+        committed page differs, so a rules change that moves the scripted
+        playthrough cannot leave this page saying what used to be true. Do not
+        edit it by hand.
       </p>
-      <h2>How the walk plays</h2>
+      <h2>How the scripted playthrough plays</h2>
       <ul>
         <li>
-          Each realm the walk plays is started from its own link, then the first
-          open option on every card, with Advance in between. The table below
-          names the realms this record covers; it is the walk's own list, not
-          every realm the game offers.
+          Each realm the scripted playthrough plays is started from its own
+          link, then the first open option on every card, with Advance in
+          between. The table below names the realms this record covers; it is
+          the scripted playthrough's own list, not every realm the game offers.
         </li>
         <li>
           Each run gets its own wall clock, and one realm is replayed with the
@@ -158,8 +159,8 @@
         </li>
         <li>
           Each run's end state is compared with the numbers the test expects, so
-          a change that moves any of them fails the walk instead of passing
-          quietly.
+          a change that moves any of them fails the scripted playthrough instead
+          of passing quietly.
         </li>
       </ul>
       <h2 id="follow">Follow it yourself</h2>
@@ -1843,9 +1844,9 @@
       <h2>What this page cannot show</h2>
       <ul>
         <li>
-          One path, not every path. The walk takes the first open option every
-          time, so a realm played differently is not on this page and its
-          numbers would not match.
+          One path, not every path. The scripted playthrough takes the first
+          open option every time, so a realm played differently is not on this
+          page and its numbers would not match.
         </li>
         <li>
           It is only as fresh as the last green walk. If the page and the record
@@ -1858,8 +1859,8 @@
       </ul>
       <footer>
         Built with AI assistance (Instinct and others). Not everything has been
-        reviewed by Irvan. Generated from the golden-path playthrough; the
-        record behind it is <code>tools/walkthrough.json</code>.
+        reviewed by Irvan. Generated from the scripted playthrough; the record
+        behind it is <code>tools/walkthrough.json</code>.
       </footer>
     </main>
   </body>

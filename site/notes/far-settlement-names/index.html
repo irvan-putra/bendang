@@ -428,31 +428,33 @@
         </button>
       </h2>
       <p>
-        His picks, as relayed: Source order <b>O1</b>, No-hit names <b>N2</b>,
-        Same every game <b>D1</b>, Collision check <b>C3</b>, Notes: none.
-        Scope: decision only; live behaviour unchanged until built.
+        His picks, as relayed: the source order, no-hit names, the same name
+        every game, and the collision check, each spelled out below. Notes:
+        none. Scope: decision only; live behaviour unchanged until built.
       </p>
       <ul>
         <li>
-          O1: a real name comes from Wikidata first, then OSM, then Wikipedia.
+          Source order: a real name comes from Wikidata first, then OSM, then
+          Wikipedia.
         </li>
         <li>
-          N2: a tile with no hit gets a made-up place name with a regional
-          sound, picked by its surroundings.
+          No-hit names: a tile with no hit gets a made-up place name with a
+          regional sound, picked by its surroundings.
         </li>
         <li>
-          D1: the name comes from the tile, so a tile is always called the same.
+          Same every game: the name comes from the tile, so a tile is always
+          called the same.
         </li>
         <li>
-          C3: an invented name must pass the exact, near-match and
+          Collision check: an invented name must pass the exact, near-match and
           real-people-and-companies checks.
         </li>
       </ul>
       <p>
-        <b>Plan:</b> run the full documented-places check in O1 order (result on
-        the settling page, #doublecheck). Then build the name table offline,
-        test it, and show it for review before anything reaches the game.
-        Nothing built yet. The type list for foreign powers is still open.
+        <b>Plan:</b> run the full documented-places check in that source order
+        (result on the settling page, #doublecheck). Then build the name table
+        offline, test it, and show it for review before anything reaches the
+        game. Nothing built yet. The type list for foreign powers is still open.
       </p>
       <h2 id="sourcechange">
         Source order changed to GeoNames first, 8 Dec 2026<button
@@ -467,7 +469,7 @@
       </h2>
       <p>
         Irvan asked "why not everything from GeoNames?" and said yes to this
-        change of his O1 pick:
+        change of his source-order pick:
         <b
           >GeoNames first for settlements, then Wikidata for no-hit and no-land
           tiles and for the collision lists, then OpenStreetMap for stations and
@@ -477,7 +479,7 @@
         Paris took 34 seconds; the full crawl would take days), while GeoNames
         covers the world in one file (CC BY 4.0, populated places) and matched
         all 26,290 tiles in about a minute. Wikidata keeps the jobs GeoNames
-        cannot do: a type and identifier for the collision test (C3), and
+        cannot do: a type and identifier for the collision test, and
         non-settlement documented places.
       </p>
       <h3>
@@ -499,7 +501,7 @@
         </li>
         <li>
           No documented place: 2,280 tiles (1,713 with no land, 567 with land).
-          These get an invented name (N2).
+          These get an invented name.
         </li>
       </ul>
       <p>
@@ -525,7 +527,7 @@
         Irvan's words: "yes i want", answering the note that the 4,709 tiles
         with only a GeoNames feature (peak, lake, station or glacier) are a weak
         match and invented names may be better. Decision: those tiles use
-        invented names (N2), not the feature name. Result:
+        invented names, not the feature name. Result:
         <b>19,301 tiles keep a real name</b> (19,070 GeoNames place, 209
         Wikidata, 22 OpenStreetMap) and
         <b>6,989 tiles get an invented name</b> (2,280 with no documented place
@@ -757,7 +759,7 @@
         the word.
       </p>
       <p>
-        <b>Companies are not checked.</b> C3 asks for a
+        <b>Companies are not checked.</b> The collision check asks for a
         real-people-and-companies check, and there is no company list in this
         project to check against, so that third check is not done. It is not
         approximated and it is not pretended: a name that collides with a

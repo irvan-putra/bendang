@@ -1,7 +1,7 @@
-// The two pieces every checker of this shape needs, so they are written once: the walk that lists
+// The two pieces every checker of this shape needs, so they are written once: the scripted playthrough that lists
 // the files a check reads, and the ending that prints what it found and sets the exit code.
 //
-// A check that reads files hands the walk a folder, the directory names to skip and a test for
+// A check that reads files hands the scripted playthrough a folder, the directory names to skip and a test for
 // what it reads. A check that reports a list of findings hands the ending the name it goes by, the
 // result, and one line per finding. Everything else about a check is its own.
 const fs = require("fs"),

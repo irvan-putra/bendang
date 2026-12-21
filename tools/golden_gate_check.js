@@ -162,7 +162,7 @@ function check(games = 2, until = 2100, opts) {
 }
 
 /**
- * The command line entry: print the walk and return the exit code. There is no writer and no
+ * The command line entry: print the scripted playthrough and return the exit code. There is no writer and no
  * allowlist, so nothing here can record an offender away.
  * @param {string[]} argv
  * @param {{log?: Function, check?: Function, walk?: object}} [opts]

@@ -53,7 +53,7 @@ function peakState(realm, until) {
     const t = run("G.t");
     if (t >= until) break;
     if (run("!!G.pending")) {
-      // The documented option, the one the golden border marks, is the walk's choice: a peak
+      // The documented option, the one the golden border marks, is the scripted playthrough's choice: a peak
       // state has to be what the record says happened, not whatever the first open button was.
       const open = run(
         "G.pending.opts.map((o, i) => i).filter(i => !gateReason(G.pending.opts[i]))",

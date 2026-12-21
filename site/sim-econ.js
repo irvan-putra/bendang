@@ -106,7 +106,7 @@ function yields() {
         // A settlement on a tile with no land (Irvan, 20 Dec 2026): the floor of the world tiles'
         // yields, resource by resource, as world-rules derives it from data-world-yields.js. Not a
         // number written here: it moves with the data, and if the data ever holds a zero the floor
-        // is zero. Measured with the 72-game walk named in site/notes/far-settlement-rules (Z4).
+        // is zero. Measured with the 72-game scripted playthrough named in site/notes/far-settlement-rules (Z4).
         const fl = WR.yieldFloor();
         y[0] += Math.max(1, fl[0]);
         y[1] += Math.max(1, fl[1]);

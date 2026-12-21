@@ -513,7 +513,7 @@ async function budgetTests() {
 // ---------------------------------------------------------------- golden_gate_check.js
 
 /**
- * A rules core that plays the cards a scenario names, and nothing else. Every question the walk
+ * A rules core that plays the cards a scenario names, and nothing else. Every question the scripted playthrough
  * asks gets a scripted answer, so each way the check can fail can be reached on purpose.
  */
 function goldenFake(sc) {
@@ -671,7 +671,7 @@ async function goldenTests() {
   });
 
   await t(
-    "golden gate follows an expedition card when the walk opens one",
+    "golden gate follows an expedition card when the scripted playthrough opens one",
     async () => {
       const r = golden.check(
         1,
@@ -2254,7 +2254,7 @@ function typedTree(
     '<script src="page.js"></script>\n',
   );
   write(path.join(dir, "site", "plain.html"), "<p>no scripts</p>\n");
-  // A script at depth that no page names: the walk is recursive, so this is a program of its own.
+  // A script at depth that no page names: the scripted playthrough is recursive, so this is a program of its own.
   write(path.join(dir, "site", "notes", "deep", "orphan.js"), orphan);
   write(
     path.join(dir, "types", "globals.d.ts"),

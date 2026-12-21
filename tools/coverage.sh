@@ -50,7 +50,7 @@ node site/notes/rules-graph/graph.js 8 1 4 12000
 # Again with the time limit at its smallest, so the harness's own time stop runs.
 node site/notes/rules-graph/graph.js 3 1 1 1
 # And with one card-serving try per step, which is the only way a walk reaches the harness's
-# give-up: every step that finds no card gives up at once, so the walk records the end of each
+# give-up: every step that finds no card gives up at once, so the scripted playthrough records the end of each
 # option and stops.
 node site/notes/rules-graph/graph.js 8 1 4 12000 1
 for tool in check_script_order check_types lint_globals card_audit budget_check \
