@@ -17,3 +17,7 @@ site/data-world-names-invented.js
 # tools/build_borders.py. tools/borders_check.js checks its shape, and the build rebuilds it
 # byte-identically, which prettier would break.
 site/data-borders.js
+
+# The world border layer is generated data too: one object on one line, written by
+# tools/build_borders.py with the world extent. tools/borders_check.js checks both files' shape.
+site/data-borders-world.js

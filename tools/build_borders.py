@@ -127,12 +127,17 @@ def main():
     ap.add_argument("--release", default="v0.2.2")
     ap.add_argument("--doi", default="10.5281/zenodo.24518977")
     ap.add_argument("--concept-doi", default="10.5281/zenodo.13363120")
+    ap.add_argument("--box", default=",".join(str(v) for v in BOX))
+    ap.add_argument("--simplify", type=float, default=SIMPLIFY_DEG)
+    ap.add_argument("--min-area", type=float, default=MIN_AREA)
     ap.add_argument("--concept-recid", default="13363120")
     args = ap.parse_args()
 
     src = Path(args.source)
     file_hash = sha256_of(src)
-    xmin, ymin, xmax, ymax = BOX
+    xmin, ymin, xmax, ymax = (float(v) for v in args.box.split(","))
+    box = (xmin, ymin, xmax, ymax)
+    simp_deg, min_area = args.simplify, args.min_area
 
     kept, edges = [], set()
     with zipfile.ZipFile(src) as z:
@@ -168,14 +173,14 @@ def main():
                         or min(ys) > ymax
                     ):
                         continue
-                    clipped = clip_ring(ring, BOX)
+                    clipped = clip_ring(ring, box)
                     if len(clipped) < 4:
                         continue
                     if clipped[0] != clipped[-1]:
                         clipped.append(clipped[0])
-                    if area_deg(clipped) < MIN_AREA:
+                    if area_deg(clipped) < min_area:
                         continue
-                    simp = simplify(clipped, SIMPLIFY_DEG)
+                    simp = simplify(clipped, simp_deg)
                     if len(simp) < 4:
                         continue
                     rings.append([[round(x, 2), round(y, 2)] for x, y in simp])
@@ -210,8 +215,8 @@ def main():
         "conceptRecid": args.concept_recid,
         "sha256": file_hash,
         "licence": "CC BY 4.0, Seshat Global History Databank",
-        "box": list(BOX),
-        "simplifyDeg": SIMPLIFY_DEG,
+        "box": [round(v, 3) for v in box],
+        "simplifyDeg": simp_deg,
         "from": FROM_YEAR,
         "to": TO_YEAR,
         "windows": windows,
@@ -231,9 +236,9 @@ def main():
         + file_hash
         + ".\n"
         "// Clipped to "
-        + str(BOX)
+        + str(tuple(round(v, 3) for v in box))
         + ", simplified at "
-        + str(SIMPLIFY_DEG)
+        + str(simp_deg)
         + " degrees, POLITY rows only, "
         + str(FROM_YEAR)
         + " to "
