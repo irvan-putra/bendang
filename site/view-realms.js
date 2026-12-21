@@ -258,6 +258,13 @@ function boxIsFree(boxes, box) {
       return false;
   return true;
 }
+// A name that would run off the side of the canvas is moved inside it: "Samudera Pasai Sultanate"
+// sits near the left edge of the frame, and half of it was cut off by the edge of the picture (#43).
+function fitX(ctx, text, x, base, W) {
+  ctx.font = "600 " + Math.round(base) + "px system-ui, sans-serif";
+  const w = ctx.measureText(text).width;
+  return Math.min(Math.max(x, w / 2 + 2), W - w / 2 - 2);
+}
 // Widths are measured rather than guessed, because the label is drawn at the size it is placed at.
 function placeLabel(ctx, text, x, y, base, boxes) {
   for (let size = Math.round(base); size >= base * LABEL_FLOOR; size--) {
@@ -426,14 +433,15 @@ function drawRealms(cv, y) {
     // The frame ends just above the topmost name, so the name is held inside the canvas rather
     // than cut in half by its top edge.
     const ly = Math.max(at[1], pad + base * 0.8);
-    const size = placeLabel(ctx, p[0], at[0], ly, base, boxes);
+    const lx = fitX(ctx, p[0], at[0], base, W);
+    const size = placeLabel(ctx, p[0], lx, ly, base, boxes);
     if (!size) continue;
     ctx.font = "600 " + size + "px system-ui, sans-serif";
     ctx.lineWidth = Math.max(2, size * 0.3);
     ctx.strokeStyle = "#f7f3e6";
-    ctx.strokeText(p[0], at[0], ly);
+    ctx.strokeText(p[0], lx, ly);
     ctx.fillStyle = "#463f2e";
-    ctx.fillText(p[0], at[0], ly);
+    ctx.fillText(p[0], lx, ly);
   }
   const rOwn = Math.max(2.5, W / 150);
   for (const site of realmSitesAt(y)) {
@@ -449,7 +457,14 @@ function drawRealms(cv, y) {
     if (!realmStateAt(K, y).own || K.hex == null) continue;
     const ll = realmHexLL(K.hex);
     const p = xy(ll[0], ll[1]);
-    const size = placeLabel(ctx, K.name, p[0], p[1] - base * 0.9, base, boxes);
+    const size = placeLabel(
+      ctx,
+      K.name,
+      fitX(ctx, K.name, p[0], base, W),
+      p[1] - base * 0.9,
+      base,
+      boxes,
+    );
     if (!size) continue;
     ctx.fillStyle = K.color;
     ctx.fillText(K.name, p[0], p[1] - base * 0.9);
