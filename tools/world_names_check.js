@@ -137,6 +137,16 @@ function check(data) {
     landUnnamed === 0,
     landUnnamed + " of " + land + " land tiles unnamed",
   );
+  // And every tile carries one, not only the land (#7, 21 December 2026): a settlement can stand
+  // on an ice or water tile now, and a town there must have a name like anywhere else rather than
+  // being called "a far place".
+  let allUnnamed = 0;
+  for (let i = n0; i < n; i++) if (!names.tiles[i]) allUnnamed++;
+  add(
+    "every tile outside Indonesia carries a name, land, ice and water alike",
+    allUnnamed === 0,
+    allUnnamed + " of " + (n - n0) + " tiles unnamed",
+  );
   const KNOWN = ["geonames", "wikidata", "openstreetmap", "invented"];
   const unknown = Object.keys(bySrc).filter((s) => !KNOWN.includes(s));
   add(

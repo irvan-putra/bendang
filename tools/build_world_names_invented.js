@@ -89,6 +89,9 @@ const GPREF = new Set([...GIVEN].map((g) => g.slice(0, 4)));
 // syllables by region. Each entry is [start, middle, end] pools of made-up, pronounceable pieces.
 const REGION = {
   polar: {
+    // Wide enough to name every ice tile once: the earlier pools ran out and left 1,445 tiles
+    // without a name, because a generated name refused as already used or one letter from another
+    // had nowhere else to go.
     s: [
       "kal",
       "tor",
@@ -102,8 +105,24 @@ const REGION = {
       "val",
       "bren",
       "skag",
+      "drav",
+      "elv",
+      "frost",
+      "hjal",
+      "kald",
+      "lind",
+      "myr",
+      "nord",
+      "ost",
+      "ravn",
+      "sil",
+      "snjo",
+      "tind",
+      "ull",
+      "varg",
+      "yr",
     ],
-    m: ["a", "e", "i", "o", "u", "ja", "jo"],
+    m: ["a", "e", "i", "o", "u", "ja", "jo", "y", "ae", "o", "ei", "au"],
     e: [
       "vik",
       "nes",
@@ -115,6 +134,20 @@ const REGION = {
       "isen",
       "gard",
       "voll",
+      "bo",
+      "dal",
+      "ey",
+      "hval",
+      "klett",
+      "mark",
+      "nes",
+      "rud",
+      "skog",
+      "tun",
+      "vang",
+      "oy",
+      "strand",
+      "hei",
     ],
   },
   cold: {
@@ -231,13 +264,14 @@ if (extra)
 const out = [],
   refused = [];
 for (let i = n0; i < T.n; i++) {
-  const s = W.substr((i - n0) * 3, 3);
-  if (s.charAt(0) === "-") continue; // no land
+  // Every tile outside Indonesia gets a name, including the ice and water tiles a settlement can
+  // now stand on: a town founded on one is a place with a name like any other (#7). The tile's
+  // latitude decides the sound, so an ice tile is named the way the polar pool sounds.
   if (table[i] && table[i][0]) continue;
   if (named.has(i)) continue;
   let name = null,
     why = null;
-  for (let attempt = 0; attempt < 40 && !name; attempt++) {
+  for (let attempt = 0; attempt < 200 && !name; attempt++) {
     const cand = makeName(i + attempt * 7919, T.lat[i]);
     const low = cand.toLowerCase();
     if (GIVEN.has(low) || STOP.has(low) || real.has(low)) {
@@ -264,12 +298,20 @@ for (let i = n0; i < T.n; i++) {
   if (name) out.push({ tile: i, name, profile: profileOf(T.lat[i]) });
   else refused.push({ tile: i, why });
 }
+// Why the names that were refused were refused, counted by kind: a run that leaves tiles unnamed
+// has to say which wall it hit, or the next person widens the wrong pool.
+const reasons = {};
+for (const r of refused) {
+  const k = String(r.why).replace(/:.*$/, "");
+  reasons[k] = (reasons[k] || 0) + 1;
+}
 const byProfile = {};
 for (const o of out) byProfile[o.profile] = (byProfile[o.profile] || 0) + 1;
 console.log(
   JSON.stringify({
     tiles: out.length,
     refused: refused.length,
+    reasons: reasons,
     byProfile,
     sample: Object.keys(byProfile).map(
       (p2) =>
