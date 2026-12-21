@@ -103,48 +103,93 @@ function borderPolitiesAt(y) {
   for (const p of B.polities) if (p[1] <= y && y <= p[2]) out.push(p);
   return out;
 }
-// What a year's land is drawn in. One fill for every polity, because the layer is there to show the
-// shape of the world under the realm dots, not to colour empires bendang does not play.
+// What a year's land is drawn in. Two tones, alternating by polity: with one fill, two polities that
+// share a border read as one area of land at any size, and a player cannot tell them apart (#43).
 const BORDER_FILL = "#e7e2d6",
-  BORDER_EDGE = "rgba(120,112,96,0.55)";
+  BORDER_FILL_ALT = "#dbd5c4",
+  BORDER_EDGE = "rgba(120,112,96,0.7)";
 function drawBorders(ctx, xy, y) {
   const ps = borderPolitiesAt(y);
   if (!ps.length) return 0;
   ctx.save();
-  ctx.beginPath();
-  for (const p of ps)
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = BORDER_EDGE;
+  ps.forEach((p, i) => {
+    let any = false;
+    ctx.beginPath();
     for (const ring of p[3]) {
       if (ring.length < 3) continue;
       const a = xy(ring[0][0], ring[0][1]);
       ctx.moveTo(a[0], a[1]);
-      for (let i = 1; i < ring.length; i++) {
-        const q = xy(ring[i][0], ring[i][1]);
+      for (let k = 1; k < ring.length; k++) {
+        const q = xy(ring[k][0], ring[k][1]);
         ctx.lineTo(q[0], q[1]);
       }
       ctx.closePath();
+      any = true;
     }
-  ctx.fillStyle = BORDER_FILL;
-  ctx.fill("nonzero");
-  ctx.strokeStyle = BORDER_EDGE;
-  ctx.lineWidth = 1;
-  ctx.stroke();
+    if (!any) return;
+    ctx.fillStyle = i % 2 ? BORDER_FILL_ALT : BORDER_FILL;
+    ctx.fill("nonzero");
+    ctx.stroke();
+  });
   ctx.restore();
   return ps.length;
 }
 
+// The marker rule, the same one the game map keeps: a label shrinks while it would touch another,
+// down to a readable floor, and hides rather than overlap; a dot shrinks the same way and then goes,
+// since the caption below still names every realm that stands.
+const LABEL_FLOOR = 0.55;
+function boxIsFree(boxes, box) {
+  for (const q of boxes)
+    if (box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])
+      return false;
+  return true;
+}
+// Widths are measured rather than guessed, because the label is drawn at the size it is placed at.
+function placeLabel(ctx, text, x, y, base, boxes) {
+  for (let size = Math.round(base); size >= base * LABEL_FLOOR; size--) {
+    ctx.font = "600 " + size + "px system-ui, sans-serif";
+    const w = ctx.measureText(text).width,
+      h = size * 1.25;
+    const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+    if (!boxIsFree(boxes, box)) continue;
+    boxes.push(box);
+    return size;
+  }
+  return 0;
+}
+function placeDot(boxes, x, y, r) {
+  for (const k of [1, 0.75, 0.55]) {
+    const rr = r * k,
+      box = [x - rr, y - rr, x + rr, y + rr];
+    if (!boxIsFree(boxes, box)) continue;
+    boxes.push(box);
+    return rr;
+  }
+  return 0;
+}
+
 function drawRealms(cv, y) {
   const b = realmViewBounds();
-  const pad = 26;
   const bw = b.x1 - b.x0,
     bh = b.y1 - b.y0;
-  const W = 1000,
-    H = Math.round((W * bh) / bw) + pad * 2;
-  cv.width = W;
-  cv.height = H;
+  // Drawn at the size it is shown at. It used to be drawn at a fixed 1000 by 520 and scaled to a
+  // third by CSS, which put every polity edge between pixels: at phone width the borders were there
+  // in the data and invisible on the screen (#43).
+  const W = Math.max(240, Math.round(cv.clientWidth || 1000));
+  const pad = Math.max(8, Math.round(W * 0.03));
+  const H = Math.round(((W - pad * 2) * bh) / bw) + pad * 2;
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  cv.style.height = H + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const s = Math.min((W - pad * 2) / bw, (H - pad * 2) / bh);
   const ox = (W - bw * s) / 2 - b.x0 * s,
     oy = (H - bh * s) / 2 - b.y0 * s;
-  const ctx = cv.getContext("2d");
   const xy = (lon, lat) => {
     const p = ll2xy(lon, lat);
     return [p[0] * s + ox, p[1] * s + oy];
@@ -169,20 +214,27 @@ function drawRealms(cv, y) {
     ctx.lineTo(q[0], q[1]);
     ctx.stroke();
   }
+  const boxes = [];
+  const rOwn = Math.max(2.5, W / 150);
   for (const site of realmSitesAt(y)) {
     const p = xy(site.lon, site.lat);
+    const r = placeDot(boxes, p[0], p[1], site.own ? rOwn : rOwn * 0.7);
+    if (!r) continue;
     ctx.beginPath();
-    ctx.arc(p[0], p[1], site.own ? 5 : 3, 0, Math.PI * 2);
+    ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
     ctx.fillStyle = site.own ? site.color : "rgba(90,100,105,0.45)";
     ctx.fill();
   }
-  ctx.font = "600 17px system-ui, sans-serif";
   ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const base = Math.max(9, Math.min(12, Math.round(W / 36)));
   for (const K of KINGDOMS) {
     if (!realmStateAt(K, y).own || K.hex == null) continue;
     const ll = realmHexLL(K.hex);
     const p = xy(ll[0], ll[1]);
+    const size = placeLabel(ctx, K.name, p[0], p[1] - base * 0.9, base, boxes);
+    if (!size) continue;
     ctx.fillStyle = K.color;
-    ctx.fillText(K.name, p[0], p[1] - 12);
+    ctx.fillText(K.name, p[0], p[1] - base * 0.9);
   }
 }
