@@ -221,10 +221,6 @@ const html = `<!doctype html>
     <title>The documented walkthrough</title>
     <link rel="stylesheet" href="../bendang.css" />
     <style>
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px) / 1.15 Georgia,
