@@ -229,7 +229,7 @@ function foundFarTown(u) {
     kind: farKind(u.hex),
   };
   // A shore another power holds keeps its holder on the town, so the two meet once (#7).
-  const held = farHolder(u.hex);
+  const held = farHolder(u.hex, Math.floor(G.t));
   if (held) town.holder = held;
   G.cities.push(town);
   G.units.splice(G.units.indexOf(u), 1);

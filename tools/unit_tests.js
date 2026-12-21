@@ -4753,39 +4753,137 @@ t("a ship is anchored where it is, or it sails on by the journey rule", () => {
   assert.ok(o.card, "then it is asked again at the next shore");
 });
 
-t("a held far tile carries a power, its name and one of the ten kinds", () => {
-  run("startGame(" + idxOf("Srivijaya") + ")");
-  const o = run(`(() => {
+t(
+  "the invented foreign powers hold a far tile in the fictional era, when his share is set",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
     const was = FAR_RULES.holders;
     FAR_RULES.holders = 1;
-    const a = farHolder(HEXES.length + 3), b = farHolder(HEXES.length + 3);
-    const c = farHolder(HEXES.length + 4);
-    const none = farHolder(null), neg = farHolder(-1);
+    const a = farHolder(HEXES.length + 3, 2030), b = farHolder(HEXES.length + 3, 2030);
+    const c = farHolder(HEXES.length + 4, 2030);
+    const none = farHolder(null, 2030), neg = farHolder(-1, 2030);
     FAR_RULES.holders = 0;
-    const shut = farHolder(HEXES.length + 3);
+    const shut = farHolder(HEXES.length + 3, 2030);
     FAR_RULES.holders = was;
     return {
       name: a.name, type: a.type, typeOk: POWER_TYPES.indexOf(a.type) >= 0,
       same: a.name === b.name && a.type === b.type, other: c.name !== a.name,
-      none: none, neg: neg, shut: shut, off: farHolder(HEXES.length + 5),
+      none: none, neg: neg, shut: shut, off: farHolder(HEXES.length + 5, 2030),
       terms: a.terms, holderKeys: Object.keys(a).join(","),
     };
   })()`);
-  assert.ok(o.name.length > 3, "the power has a name (" + o.name + ")");
-  assert.ok(o.typeOk, "and one of the ten kinds (" + o.type + ")");
-  assert.ok(o.same, "the same tile keeps the same power");
-  assert.ok(o.other, "a different tile gets a different name");
-  assert.strictEqual(o.none, null, "no tile, no holder");
-  assert.strictEqual(o.neg, null, "a tile below the first is no tile");
-  assert.strictEqual(o.shut, null, "a share of zero holds no tile");
+    assert.ok(o.name.length > 3, "the power has a name (" + o.name + ")");
+    assert.ok(o.typeOk, "and one of the ten kinds (" + o.type + ")");
+    assert.ok(o.same, "the same tile keeps the same power");
+    assert.ok(o.other, "a different tile gets a different name");
+    assert.strictEqual(o.none, null, "no tile, no holder");
+    assert.strictEqual(o.neg, null, "a tile below the first is no tile");
+    assert.strictEqual(o.shut, null, "a share of zero holds no tile");
+    assert.strictEqual(
+      o.off,
+      null,
+      "and while the share is unset nothing is held",
+    );
+    assert.strictEqual(o.terms, null, "a new power has no terms yet");
+    assert.strictEqual(o.holderKeys, "name,type,terms");
+  },
+);
+
+t("in the real-history years the source decides who holds a far tile", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const tiles = Object.keys(FAR_HOLDERS.tiles);
+    const tile = +tiles[0], row = FAR_HOLDERS.tiles[tile][0];
+    const y = row[1];
+    const h = farHolder(tile, y);
+    const before = farHolder(tile, row[1] - 1), after = farHolder(tile, row[row.length - 1] + 1);
+    const noTile = farHolder(null, y), neg = farHolder(-1, y);
+    let free = -1;
+    for (let i = HEXES.length; i < WR.count; i++) if (!FAR_HOLDERS.tiles[i]) { free = i; break; }
+    const uncovered = farHolder(free, y);
+    return {
+      tile: tile, name: h && h.name, from: h && h.from, to: h && h.to,
+      want: FAR_HOLDERS.names[row[0]],
+      before: before && before.name, after: after && after.name, free: free,
+      noTile: noTile, neg: neg, uncovered: uncovered,
+      fic: farHolder(tile, 2030), keys: h && Object.keys(h).join(","),
+    };
+  })()`);
   assert.strictEqual(
-    o.off,
-    null,
-    "and while the share is unset nothing is held",
+    o.name,
+    o.want,
+    "the holder is the people the source names there",
   );
-  assert.strictEqual(o.terms, null, "a new power has no terms yet");
-  assert.strictEqual(o.holderKeys, "name,type,terms");
+  assert.ok(o.to >= o.from, "and a range that runs forwards");
+  assert.strictEqual(
+    o.keys,
+    "name,from,to,terms",
+    "a holder carries its name, years and terms",
+  );
+  assert.strictEqual(o.noTile, null, "no tile, no holder");
+  assert.strictEqual(o.neg, null, "a tile below the first is no tile");
+  assert.ok(o.free > 0, "the map has a tile the source does not cover");
+  assert.strictEqual(
+    o.uncovered,
+    null,
+    "a tile the source does not cover holds no one",
+  );
+  assert.strictEqual(
+    o.fic,
+    null,
+    "the fictional era reads the invented powers, not the layer, and his share is unset",
+  );
 });
+
+t(
+  "every held tile names who holds it and the years, and raises the card",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const bad = [];
+    let tiles = 0, runs = 0, names = FAR_HOLDERS.names.length;
+    for (const [tile, rows] of Object.entries(FAR_HOLDERS.tiles)) {
+      tiles++;
+      if (+tile < HEXES.length) bad.push("indonesia:" + tile);
+      for (const row of rows) {
+        const nm = FAR_HOLDERS.names[row[0]];
+        if (!nm || !nm.length) bad.push("name:" + tile);
+        for (let i = 1; i + 1 < row.length; i += 2) {
+          runs++;
+          if (!(row[i] <= row[i + 1])) bad.push("range:" + tile);
+          if (i > 1 && row[i] <= row[i - 1]) bad.push("order:" + tile);
+        }
+      }
+    }
+    // the promise: a held tile names who holds it and the years, and its card meets them
+    const tile = +Object.keys(FAR_HOLDERS.tiles)[0];
+    const h = farHolder(tile, FAR_HOLDERS.tiles[tile][0][1]);
+    G.cities = [{ hex: 0, name: "Home" }, { hex: null, tile: tile, name: "Far Town" }];
+    const card = farConflictChoice(G.cities[1], h, FAR_RULES);
+    const free = farConflictCard({ hex: null, tile: HEXES.length + 1, name: "Free Town" });
+    return {
+      bad: bad.slice(0, 5), badCount: bad.length, tiles: tiles, runs: runs, names: names,
+      inText: card.text.indexOf(h.name) >= 0, opts: card.opts.length,
+      free: free, cid: card.cid,
+    };
+  })()`);
+    assert.strictEqual(
+      o.badCount,
+      0,
+      "every row is well formed: " + o.bad.join(", "),
+    );
+    assert.strictEqual(
+      o.tiles,
+      18862,
+      "the table covers 18,862 tiles the source names a people on",
+    );
+    assert.strictEqual(o.runs, 42466, "in 42,466 runs of years");
+    assert.ok(o.inText, "a held tile's card names who holds it");
+    assert.ok(o.opts >= 2, "and offers the choices, not a notice");
+    assert.strictEqual(o.free, null, "an unheld tile raises no card");
+  },
+);
 
 t(
   "a water tile and an ice tile can be settled, and each earns the floor",

@@ -40,6 +40,8 @@ const DATASETS = new Set([
   // so carry the same kind of real place names as the table above: names, not prose, and their
   // shape is checked by tools/world_names_check.js.
   "site/data-world-names-invented.js",
+  // the derived peoples table: people names the source writes, checked for shape by tools/far_holders_check.js
+  "site/data-far-holders.js",
 ]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;

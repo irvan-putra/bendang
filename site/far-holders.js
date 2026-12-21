@@ -3,9 +3,10 @@
 // unnamed foreign powers hold some in the fictional era, each gets an invented name and a type
 // label, the names sound regional, and merged settlements keep both yields. The ten type labels
 // below are his, unchanged, and the hold a far settlement needs before it can be taken is the
-// claims rule, his of 21 December 2026. One value is still his to give, so it is a named
-// parameter and not a literal: which far tiles hold a people (the tiles need a public source
-// first).
+// claims rule, his of 21 December 2026. Where the holders come from is his decision of 21 December
+// 2026 too: in the real-history years the source decides, and in the fictional era the invented
+// foreign powers of 8 December stay. So there are two ways a tile can be held, and one function
+// answers for both.
 const POWER_TYPES = [
   "sea-trading state",
   "island kingdom",
@@ -94,12 +95,37 @@ function farKind(tile) {
 function townKind(city) {
   return city.kind || farKind(city.tile);
 }
-// The power that holds a far tile, or null. This is the one place a held tile is decided, so
-// setting FAR_RULES.holders is a value change and not a rewrite.
-function farHolder(tile) {
-  if (FAR_RULES.holders == null || tile == null || tile < 0) return null;
-  if (farSeed(tile) / 4294967296 >= FAR_RULES.holders) return null;
-  return { name: powerName(tile), type: powerType(tile), terms: null };
+// The people who hold a far tile, or null. This is the one place a held tile is decided.
+// Real-history years: historitory.com's peoples layer decides, as derived into
+// site/data-far-holders.js. A tile is held when the layer names a people there in that year, the
+// holder is named as the source names it, and nothing else holds a tile (Irvan, 21 December 2026:
+// "yes" to letting the source decide). The layer's records end in 1900, so a year after that holds
+// nothing by the source's own limit.
+// The fictional era (2024 onward, the era far towns are founded in) keeps the invented foreign
+// powers of his 8 December decision. Their share is his to give and stays unset, so no tile is held
+// there until he names it.
+function farHolder(tile, year) {
+  if (tile == null || tile < 0) return null;
+  const y = year != null ? year : Math.floor(G.t);
+  if ((typeof G !== "undefined" && G.fic) || y >= 2024) {
+    if (FAR_RULES.holders == null) return null;
+    if (farSeed(tile) / 4294967296 >= FAR_RULES.holders) return null;
+    return { name: powerName(tile), type: powerType(tile), terms: null };
+  }
+  if (typeof FAR_HOLDERS === "undefined") return null;
+  const rows = FAR_HOLDERS.tiles[tile];
+  if (!rows) return null;
+  for (const row of rows) {
+    for (let i = 1; i + 1 < row.length; i += 2)
+      if (y >= row[i] && y <= row[i + 1])
+        return {
+          name: FAR_HOLDERS.names[row[0]],
+          from: row[i],
+          to: row[i + 1],
+          terms: null,
+        };
+  }
+  return null;
 }
 // The one card that meets a holder: trading, cooperation and conquest, none labelled. Trading
 // names the exchange and moves no number. Cooperation merges, and both settlements keep their
@@ -183,8 +209,8 @@ function farConflictChoice(city, holder, rules) {
     hist: 1,
     text:
       who +
-      " holds this shore, a " +
-      holder.type +
+      " holds this shore" +
+      (holder.type ? ", a " + holder.type : "") +
       ". " +
       (townKind(city) === "ship"
         ? "The town rides at anchor on their water, and the two have to settle how they will live on it."
