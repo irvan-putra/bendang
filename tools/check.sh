@@ -66,6 +66,7 @@ step "One stylesheet, no page copies" check:shared_css
 step "Table cells carry their headers" check:table_labels
 step "Every tile yields above zero" check:yield_floor
 step "The far-settlement drawings are the game's numbers" check:far_panels
+step "The ArchaeoGLOBE layer holds its rules" check:archaeoglobe
 step "Border layer covers every year" check:borders
 
 echo "all checks passed (the JavaScript coverage gate runs separately: mise run coverage)"

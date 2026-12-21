@@ -50,6 +50,6 @@ node tools/build_archaeoglobe.js --source ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab 
 node tools/archaeoglobe_check.js
 ```
 
-The source file is not committed: CC0 asks nothing of us, but a 72 kB assessment table is not the
-kind of thing to carry in a repository that can fetch it by DOI. The build reads the file, refuses
-it if the hash is not the one above, and writes the layer.
+The source file is committed at `data/ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab`, 72 kB under CC0, so
+the check can rebuild the layer on every run rather than only where someone has the file to hand.
+The build reads it, refuses it if the hash is not the one above, and writes the layer.
