@@ -217,7 +217,7 @@ const html = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Golden path walkthrough</title>
+    <title>The documented walkthrough</title>
     <link rel="stylesheet" href="../bendang.css" />
     <style>
       a {
@@ -346,7 +346,7 @@ const html = `<!doctype html>
       <h1>The scripted playthrough, as the test plays it</h1>
       <p class="scope">
         <strong>Generated, not written.</strong> This page is built from
-        <code>tools/walkthrough.json</code>, the record the golden-path
+        <code>tools/walkthrough.json</code>, the record the scripted
         playthrough writes when it finishes, by
         <code>node tools/build_walkthrough.js</code>. The scripted playthrough workflow
         regenerates it on every change to the game and fails when the committed
