@@ -352,10 +352,10 @@ async function manual(page, file, ink, errors, opts) {
       if (!merged && win.realmMergesBy(y).length) merged = y;
     }
     if (!empty) errors.push("realms: no year in the record has no realm");
-    else if (!/no realm in this record stands/.test(at(empty).cap))
+    else if (!/no playable realm in this record stands/.test(at(empty).cap))
       errors.push("realms: a year with no realm did not say so");
     if (!solo) errors.push("realms: no year has exactly one realm standing");
-    else if (!/1 realm stands:/.test(at(solo).cap))
+    else if (!/1 playable realm stands:/.test(at(solo).cap))
       errors.push("realms: one realm standing was not said in the singular");
     if (!merged) errors.push("realms: no year has a merge to list");
     else if (!/ passes to /.test(at(merged).mg))
