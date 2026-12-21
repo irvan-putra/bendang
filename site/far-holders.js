@@ -97,19 +97,74 @@ function townKind(city) {
 // cover, and a later year inherits this one (Irvan, 22 December 2026, in his words "i don't
 // understand why we are limited by time, unless it is 2027 of course").
 const FAR_LAST_YEAR = 2026;
-// The people or country that holds a far tile, or null. This is the one place a held tile is
-// decided, and the source is the only thing that decides it (Irvan, 21 and 22 December 2026): a
-// tile is held by whatever the layer records there at the year being played, empire, kingdom, tribe,
-// people or country alike, named as the source names it, with the years it holds them. The polities
-// layer is asked first because it carries the modern years; the peoples layer covers the rest. Both
-// records are holders on their name alone: the polities records carry no kind, and the card says who
-// holds the shore without a kind after it.
+// The two derived tables are not page scripts: 3 MB of data has no business on every page open, so
+// they are read the first time a far town is founded and this is the one way to ask for them, the
+// same way the name table is read. Read through globalThis rather than by name, because a table that
+// is not one of the page's scripts is a name the type check cannot see.
+function farHoldersTable(which) {
+  const t = globalThis[which];
+  return t && t.tiles ? t : null;
+}
+function farHoldersReady() {
+  return !!(
+    farHoldersTable("FAR_HOLDERS_POLITIES") &&
+    farHoldersTable("FAR_HOLDERS_PEOPLES")
+  );
+}
+function farHoldersFailed() {
+  return farHoldersError != null;
+}
+let farHoldersError = null,
+  farHoldersLoading = null;
+// Read both tables, then run the callbacks that were waiting on them. A fetch that fails sets
+// farHoldersError and still runs them, so a caller can say plainly that the record could not be
+// read rather than founding on an empty table.
+function farHoldersLoad(after) {
+  if (farHoldersReady()) {
+    if (after) after();
+    return;
+  }
+  if (typeof document === "undefined") return;
+  if (farHoldersLoading) {
+    if (after) farHoldersLoading.push(after);
+    return;
+  }
+  farHoldersLoading = after ? [after] : [];
+  const done = () => {
+    const q = farHoldersLoading;
+    farHoldersLoading = null;
+    for (const f of q) f();
+  };
+  const fail = () => {
+    farHoldersError = "the record of who holds this shore could not be read";
+    done();
+  };
+  const s = document.createElement("script");
+  s.src = "data-far-holders.js";
+  s.onerror = fail;
+  s.onload = () => {
+    const p = document.createElement("script");
+    p.src = "data-far-polities.js";
+    p.onerror = fail;
+    p.onload = done;
+    document.body.appendChild(p);
+  };
+  document.body.appendChild(s);
+}
+// The people or country that holds a far tile, or null when the source records nobody there. This is
+// the one place a held tile is decided, and the source is the only thing that decides it (Irvan, 21
+// and 22 December 2026): a tile is held by whatever the layer records there at the year being
+// played, empire, kingdom, tribe, people or country alike, named as the source names it, with the
+// years it holds them. The polities layer is asked first because it carries the modern years; the
+// peoples layer covers the rest. Both records are holders on their name alone. A caller that needs
+// to tell "nobody holds this" from "the tables are not loaded yet" asks farHoldersReady() first.
 function farHolder(tile, year) {
   if (tile == null || tile < 0) return null;
   const y = year != null ? year : Math.floor(G.t);
   const ask = y > FAR_LAST_YEAR ? FAR_LAST_YEAR : y;
-  for (const table of [FAR_HOLDERS_POLITIES, FAR_HOLDERS_PEOPLES]) {
-    if (typeof table === "undefined") continue;
+  for (const which of ["FAR_HOLDERS_POLITIES", "FAR_HOLDERS_PEOPLES"]) {
+    const table = farHoldersTable(which);
+    if (!table) continue;
     const rows = table.tiles[tile];
     if (!rows) continue;
     for (const row of rows)
@@ -316,6 +371,30 @@ function shipCard() {
 // whose holder is already settled with, or for a realm that draws no world map.
 function farConflictCard() {
   if (!(G.era === "early" || G.era === "colonial" || G.fic)) return null;
+  const town = G.cities.find(
+    (c) => c.hex == null && c.tile != null && c.holdUnknown,
+  );
+  if (town)
+    return {
+      cid: "farhold_unknown_" + town.tile,
+      kind: "diplomacy",
+      hist: 1,
+      text:
+        "Who holds the shore under " +
+        town.name +
+        " could not be read just now, so the town stands on ground the realm has no record of.",
+      opts: [
+        [
+          "Note it and go on",
+          () => {
+            town.holdUnknown = false;
+            return (
+              town.name + " goes on without a record of who holds its shore."
+            );
+          },
+        ],
+      ],
+    };
   const city = G.cities.find(
     (c) => c.hex == null && c.tile != null && c.holder && !c.met,
   );

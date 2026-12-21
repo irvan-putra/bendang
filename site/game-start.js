@@ -228,9 +228,19 @@ function foundFarTown(u) {
     pop: 1,
     kind: farKind(u.hex),
   };
-  // A shore another power holds keeps its holder on the town, so the two meet once (#7).
-  const held = farHolder(u.hex, Math.floor(G.t));
+  // A shore another power holds keeps its holder on the town, so the two meet once (#7). The tables
+  // are read here, on the founding path: the town is founded either way, and the card that meets its
+  // holder is raised once the record has arrived, which is the next turn that asks for one.
+  const year = Math.floor(G.t);
+  const held = farHolder(u.hex, year);
   if (held) town.holder = held;
+  else if (!farHoldersReady()) {
+    farHoldersLoad(() => {
+      const h = farHolder(town.tile, year);
+      if (h) town.holder = h;
+      else if (farHoldersFailed()) town.holdUnknown = true;
+    });
+  }
   G.cities.push(town);
   G.units.splice(G.units.indexOf(u), 1);
   G.arr = {

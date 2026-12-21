@@ -4775,6 +4775,19 @@ t(
   },
 );
 
+// The holder tables are not page scripts: they are read on the founding path, so the tests put them
+// into the context the way the page would have them.
+function loadFarHolders() {
+  const fs = require("fs"),
+    path = require("path"),
+    vm = require("vm");
+  for (const f of ["data-far-holders.js", "data-far-polities.js"]) {
+    const src = fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
+    vm.runInContext(src, c);
+  }
+}
+loadFarHolders();
+
 t("in the real-history years the source decides who holds a far tile", () => {
   run("startGame(" + idxOf("Srivijaya") + ")");
   const o = run(`(() => {
@@ -4818,6 +4831,44 @@ t("in the real-history years the source decides who holds a far tile", () => {
   );
   assert.strictEqual(o.last, 2026, "the last recorded year is 2026");
 });
+
+t(
+  "the holder tables are read on the founding path, and a failed read says so",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const P = globalThis.FAR_HOLDERS_POLITIES, H = globalThis.FAR_HOLDERS_PEOPLES;
+    const tile = +Object.keys(P.tiles)[0];
+    globalThis.FAR_HOLDERS_POLITIES = undefined;
+    globalThis.FAR_HOLDERS_PEOPLES = undefined;
+    const notLoaded = farHolder(tile, 2024), ready = farHoldersReady();
+    globalThis.FAR_HOLDERS_POLITIES = P;
+    globalThis.FAR_HOLDERS_PEOPLES = H;
+    const after = farHolder(tile, 2024);
+    // a town whose record could not be read gets one plain card, not a holder
+    const town = { hex: null, tile: tile, name: "Far Town", holdUnknown: true };
+    G.cities = [{ hex: 0, name: "Home" }, town];
+    const card = farConflictCard();
+    const text = card && card.text, opts = card && card.opts.length;
+    card.opts[0][1]();
+    const again = farConflictCard();
+    return {
+      notLoaded: notLoaded, ready: ready, after: after && after.name,
+      text: text, opts: opts, cleared: town.holdUnknown, again: again,
+    };
+  })()`);
+    assert.strictEqual(o.notLoaded, null, "an unread table holds nobody yet");
+    assert.strictEqual(o.ready, false, "and says it is not ready");
+    assert.ok(o.after, "once read, the same tile names its holder");
+    assert.ok(
+      o.text && o.text.indexOf("could not be read") >= 0,
+      "a failed read says so plainly on the card",
+    );
+    assert.strictEqual(o.opts, 1, "with one way past it");
+    assert.strictEqual(o.cleared, false, "and it does not come back");
+    assert.strictEqual(o.again, null, "so no second card");
+  },
+);
 
 t("the polities layer holds the modern world, and 2027 inherits 2026", () => {
   run("startGame(" + idxOf("Srivijaya") + ")");

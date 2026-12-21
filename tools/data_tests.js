@@ -205,5 +205,45 @@ t(
   },
 );
 
+// What a page pays to open. The two holder tables are read on the founding path rather than with the
+// page, so they are not part of that first view, but they are part of what a phone on a slow line has
+// to fetch before it can raise the far card, and a table that doubles in silence is how 3 MB becomes
+// 6. The cap is checked here so a future layer has to be a decision rather than a surprise.
+t("the page's own weight, and the weight of the tables read on demand", () => {
+  const zlib = require("zlib");
+  const gz = (f) =>
+    zlib.gzipSync(fs.readFileSync(path.join(__dirname, "..", "site", f)), {
+      level: 9,
+    }).length;
+  const html = fs.readFileSync(
+    path.join(__dirname, "..", "site", "index.html"),
+    "utf8",
+  );
+  const own = [
+    ...html.matchAll(/<script src="([a-z0-9-]+\.js)"><\/script>/g),
+  ].map((m) => m[1]);
+  let eager = 0;
+  for (const f of own) eager += gz(f);
+  const lazy = {
+    "data-far-holders.js": gz("data-far-holders.js"),
+    "data-far-polities.js": gz("data-far-polities.js"),
+  };
+  const KB = (n) => Math.round(n / 1024) + " KB";
+  assert.ok(
+    eager < 700 * 1024,
+    "the page's own scripts stay under 700 KB gzipped (" + KB(eager) + ")",
+  );
+  for (const [f, n] of Object.entries(lazy))
+    assert.ok(
+      n < 800 * 1024,
+      f + " stays under 800 KB gzipped (" + KB(n) + ")",
+    );
+  assert.ok(
+    !own.includes("data-far-holders.js") &&
+      !own.includes("data-far-polities.js"),
+    "the holder tables are not page scripts",
+  );
+});
+
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
 process.exit(code());
