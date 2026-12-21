@@ -39,6 +39,24 @@ const PEAKS = [
       "attacked in 990 and failed by 1006. In 1025 a Chola fleet from south India will raid " +
       "your ports. You are the unknown factor.",
   },
+  {
+    id: "ternate-tidore",
+    realm: "Ternate & Tidore",
+    year: 1582,
+    source:
+      "Realm history: Ternate and Tidore (site/notes/realm-history-ternate-tidore/), which cites " +
+      '"Sultanate of Ternate" on en.wikipedia.org: the sultanate at its greatest extent in the ' +
+      "reign of Sultan Baabullah (1570-1583), c. 1582, with influence over most of eastern " +
+      "Sulawesi, the Ambon and Seram area, Timor and parts of the Papuan islands.",
+    card:
+      "Ternate & Tidore, around the year 1582. Two volcanic islands off Halmahera, and between " +
+      "them the world's one great supply of cloves. The courts of Ternate and Tidore are rivals " +
+      "that have learned to use each other: Portuguese, Spanish and Dutch ships come for the " +
+      "crop, and each court plays them against the other. Ternate's reach runs to Ambon and " +
+      "Seram, most of eastern Sulawesi, Timor and the Papuan islands. In 1575 the Portuguese " +
+      "were driven out after a five-year siege; in 1683 a treaty will demote the sultanate to a " +
+      "vassal of a trading company. You are the unknown factor.",
+  },
 ];
 
 function peakState(realm, until) {
