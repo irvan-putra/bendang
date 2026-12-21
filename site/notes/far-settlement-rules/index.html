@@ -1144,6 +1144,78 @@
         shares; the Wikidata findings are verified as Wikidata items only.
         Nothing is built.
       </p>
+      <h2 id="calque">
+        The rule he chose, 21 December 2026: borrow from the nearest real
+        place<button
+          class="permalink"
+          type="button"
+          data-section="calque"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        His words: "1". An invented name borrows from the nearest real place,
+        and where there is nothing to borrow the tile is described by what is on
+        it. This replaces the 8 December "regional sounding" rule for the
+        invented names only; a documented place keeps its real name exactly as
+        it is.
+      </p>
+      <p>
+        The rule as built, in <code>tools/build_world_names_calque.js</code>:
+      </p>
+      <ul>
+        <li>
+          The nearest tile carrying a documented name, from GeoNames, Wikidata
+          or OpenStreetMap, within <b>200 km</b> decides the borrow. The radius
+          is one number in the code, not a choice made per tile.
+        </li>
+        <li>
+          Where the glossary knows the borrowed name's words, the borrow is a
+          <b>calque</b>, translated word by word: Gunung Api becomes Fire
+          Mountain. The glossary is short on purpose, only words that are
+          certainly what they look like, because a wrong translation is worse
+          than a kept name.
+        </li>
+        <li>
+          Where none of its words are known, the name is the borrowed place plus
+          what the tile is: "Pierce Peak Ice", "Roberts Ridge Water", or the
+          borrowed name alone on land.
+        </li>
+        <li>
+          With nothing documented inside 200 km, the tile is described by what
+          is on it and by the nearest documented place at any distance: "Ice of
+          Pierce Peak".
+        </li>
+        <li>
+          Two tiles that would carry the same name are told apart by the bearing
+          they lie from the place they borrowed, then by a word of their own
+          kind of ground: Reach, Shelf and Field for ice; Sound, Bay and Strait
+          for water; Upper, Lower and Inner for land. Not a counted number.
+        </li>
+      </ul>
+      <p>
+        <b>Counts, from the run of 21 December 2026:</b> 2,289 invented names
+        rewritten. 1,659 borrow from a documented place inside 200 km; 630
+        describe their own tile, which is the deep ice and the open water; 14
+        are true calques through the glossary; 1,900 collided with a name
+        already in the table and were told apart by bearing, with a ground word
+        where the bearing was not enough. Every result is checked against the
+        table's names, the country and common-word stoplist and the given-name
+        list, and every collision is counted by the tool rather than silently
+        adjusted.
+      </p>
+      <p>
+        The table still holds a name for every one of the 26,290 tiles outside
+        Indonesia, and
+        <code
+          >every tile outside Indonesia carries a name, land, ice and water
+          alike</code
+        >
+        fails if that stops being true.
+      </p>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script>
