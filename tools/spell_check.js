@@ -36,6 +36,10 @@ const DATASETS = new Set([
   // 24,000 place names from GeoNames: names, not prose, and every one of them a spelling the
   // dictionary does not carry. Their shape is checked by tools/world_names_check.js.
   "site/data-world-names.js",
+  // The invented names, which since 21 December 2026 borrow from the nearest documented place and
+  // so carry the same kind of real place names as the table above: names, not prose, and their
+  // shape is checked by tools/world_names_check.js.
+  "site/data-world-names-invented.js",
 ]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;
