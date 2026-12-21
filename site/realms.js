@@ -37,31 +37,12 @@
             : " (the source never draws it)")
         );
       });
-    var src = sourcePolitiesHere(y);
-    // The source's own polities inside this picture's corner of the world at this year. The caption
-    // names them first, because a reader who sees two shapes on the map and reads "one realm stands"
-    // takes the extra shape for a mistake.
-    function sourcePolitiesHere(y) {
-      var B = typeof globalThis !== "undefined" ? globalThis.BORDERS : null;
-      if (!B || !Array.isArray(B.polities)) return [];
-      var b = realmViewBounds(),
-        out = [];
-      for (var i = 0; i < B.polities.length; i++) {
-        var p = B.polities[i];
-        if (p[1] > y || y > p[2]) continue;
-        var here = false;
-        for (var r = 0; r < p[3].length && !here; r++)
-          for (var k = 0; k < p[3][r].length; k++) {
-            var q = ll2xy(p[3][r][k][0], p[3][r][k][1]);
-            if (q[0] >= b.x0 && q[0] <= b.x1 && q[1] >= b.y0 && q[1] <= b.y1) {
-              here = true;
-              break;
-            }
-          }
-        if (here) out.push(p[0]);
-      }
-      return out;
-    }
+    // The source's own polities inside this picture's corner of the world at this year, from the
+    // one function the map draws with. The caption names them first, because a reader who sees two
+    // shapes on the map and reads "one realm stands" takes the extra shape for a mistake.
+    var src = politiesHere(y).map(function (p) {
+      return p[0];
+    });
     function sayList(a) {
       return a.length < 2
         ? a.join("")

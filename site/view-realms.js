@@ -69,9 +69,8 @@ function realmMergesBy(y) {
   return out;
 }
 
-// The board-space box that holds every documented site, so one year is drawn at the same
-// scale as the next.
-function realmViewBounds() {
+// The board-space box that holds every documented site.
+function realmSiteBounds() {
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
@@ -88,6 +87,62 @@ function realmViewBounds() {
       y1 = Math.max(y1, p[1]);
     }
   return { x0, y0, x1, y1 };
+}
+
+// The source's own polities inside this picture's corner of the world: the ones with a ring that
+// enters the box the documented sites fill. Which polities those are does not depend on the year or
+// on the frame, so it is worked out once, with each polity's name point, and every year filters it.
+// The caption names these and the map draws and names the same set, so a name in the caption is
+// always a shape with its name on it (#43). Funan is why: it lies just north of the sites, one
+// sliver of it reached the old frame, and the caption named a realm the picture could not show.
+let HERE = null;
+function politiesHereIndex() {
+  if (HERE) return HERE;
+  HERE = [];
+  const B = typeof globalThis !== "undefined" ? globalThis.BORDERS : null;
+  if (!B || !Array.isArray(B.polities)) return HERE;
+  const b = realmSiteBounds();
+  for (const p of B.polities) {
+    let here = false;
+    for (const ring of p[3]) {
+      for (const q of ring) {
+        const r = ll2xy(q[0], q[1]);
+        if (r[0] >= b.x0 && r[0] <= b.x1 && r[1] >= b.y0 && r[1] <= b.y1) {
+          here = true;
+          break;
+        }
+      }
+      if (here) break;
+    }
+    if (here)
+      HERE.push({ p, from: p[1], to: p[2], at: polityLabelPoint(p, ll2xy) });
+  }
+  return HERE;
+}
+function politiesHere(y) {
+  const out = [];
+  for (const e of politiesHereIndex())
+    if (e.from <= y && y <= e.to) out.push(e.p);
+  return out;
+}
+
+// The frame the year is drawn in: the documented sites, stretched to hold the name of every polity
+// the caption names for that year, so a name in the caption is a shape with its name on it in the
+// picture (#43). The frame is the year's own, because one late empire's centre would stretch every
+// year's frame and shrink the islands to a strip. Room is left above the topmost name for the name.
+function realmViewBounds(y) {
+  const site = realmSiteBounds();
+  const b = { x0: site.x0, y0: site.y0, x1: site.x1, y1: site.y1 };
+  const at = y == null ? REALM_VIEW_TO : y;
+  for (const e of politiesHereIndex()) {
+    if (e.from > at || at > e.to || !e.at) continue;
+    b.x0 = Math.min(b.x0, e.at[0]);
+    b.y0 = Math.min(b.y0, e.at[1]);
+    b.x1 = Math.max(b.x1, e.at[0]);
+    b.y1 = Math.max(b.y1, e.at[1]);
+  }
+  b.y0 -= (b.y1 - b.y0) * 0.06;
+  return b;
 }
 
 // Draw one year on a canvas: a dot per documented site, in the realm's colour while it stands
@@ -137,7 +192,7 @@ function drawLand(ctx, s, ox, oy) {
   ctx.restore();
 }
 function drawBorders(ctx, xy, y) {
-  const ps = borderPolitiesAt(y);
+  const ps = politiesHere(y);
   if (!ps.length) return 0;
   ctx.save();
   ctx.lineWidth = 1.2;
@@ -277,7 +332,7 @@ function pointInPolity(pt, p) {
   return false;
 }
 function drawRealms(cv, y) {
-  const b = realmViewBounds();
+  const b = realmViewBounds(y);
   const bw = b.x1 - b.x0,
     bh = b.y1 - b.y0;
   // Drawn at the size it is shown at. It used to be drawn at a fixed 1000 by 520 and scaled to a
@@ -365,17 +420,20 @@ function drawRealms(cv, y) {
   // The source's polities, named on the map (#43). A shape a reader cannot name reads as a mistake
   // or as nothing at all, and the caption names these first, so their names claim room before the
   // playable realms' names do.
-  for (const p of borderPolitiesAt(y)) {
+  for (const p of politiesHere(y)) {
     const at = polityLabelPoint(p, xy);
     if (!at) continue;
-    const size = placeLabel(ctx, p[0], at[0], at[1], base, boxes);
+    // The frame ends just above the topmost name, so the name is held inside the canvas rather
+    // than cut in half by its top edge.
+    const ly = Math.max(at[1], pad + base * 0.8);
+    const size = placeLabel(ctx, p[0], at[0], ly, base, boxes);
     if (!size) continue;
     ctx.font = "600 " + size + "px system-ui, sans-serif";
     ctx.lineWidth = Math.max(2, size * 0.3);
     ctx.strokeStyle = "#f7f3e6";
-    ctx.strokeText(p[0], at[0], at[1]);
+    ctx.strokeText(p[0], at[0], ly);
     ctx.fillStyle = "#463f2e";
-    ctx.fillText(p[0], at[0], at[1]);
+    ctx.fillText(p[0], at[0], ly);
   }
   const rOwn = Math.max(2.5, W / 150);
   for (const site of realmSitesAt(y)) {
