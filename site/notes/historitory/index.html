@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Historitory: the world's borders, redrawn year by year</title>
+    <link rel="stylesheet" href="../../bendang.css" />
+    <style>
+      figure svg {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #d9dfda;
+        border-radius: 10px;
+        background: #fffdf8;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../../">Bendang</a> / <a href="../../notes/">Notes</a> /
+        Historitory
+      </nav>
+      <p class="tag">SOURCE CHECKED · 21 DEC 2026 · AI-WRITTEN</p>
+      <h1>Historitory: the world's borders, redrawn year by year</h1>
+      <p>
+        Irvan's ask, 21 Dec 2026, in his words: &quot;map looks cool, they
+        differ by year, Kaji it so Bendang could be like that&quot;, with
+        <a href="https://historitory.com">historitory.com</a> pasted before it.
+        This page reads the site, then reads the map files the site loads, then
+        says what <a href="https://vanipy.com/bendang/">bendang</a> could take
+        from it. The numbers below are counted from those files, not quoted from
+        the site's copy.
+      </p>
+      <div class="callout">
+        <b>Short version.</b> Historitory is a daily game: five pieces of
+        history, each with a picture and three clues, and you drop a pin on the
+        map and drag the year to when it happened. The map under the pin is the
+        real subject. It draws the world's borders for the year you drag to,
+        from 5000 BCE to 2024, out of Cliopatria, the Seshat databank's open
+        dataset of world polities. The borders change 217 times across 7,026
+        years: once a century in deep antiquity, 28 times in the 1700s and again
+        in the 1800s. What bendang could take is not the game. It is the border
+        layer, the way the data is stored as change windows rather than one map
+        per year, and the as-of field that admits when a drawn year is really an
+        earlier snapshot.
+      </div>
+
+      <h2 id="what-it-is">
+        What the site is<button
+          class="permalink"
+          type="button"
+          data-section="what-it-is"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Three things share one map. The game at the front door: five pieces of
+        history a day, each a picture and three clues, where you tap the map
+        where it happened and then drag the year to when, and the map redraws
+        its borders as the year moves. The explorer at
+        <a href="https://historitory.com/explore/">/explore/</a>: the same map
+        with a year slider from 5000 BCE to today, where tapping a place tells
+        you who held it and shows a Wikipedia summary. And
+        <a href="https://historitory.com/maps/">/maps/</a>, a map for each year,
+        grouped into named eras the site chooses for itself: Prehistory 5000 to
+        3001 BCE, Bronze Age 3000 to 1201 BCE, Antiquity 1200 BCE to 499 CE,
+        Middle Ages 500 to 1499, Early modern 1500 to 1799, Modern 1800 to 2024.
+      </p>
+      <p>
+        It is free and needs no sign-up. The domain was registered on 3 Dec
+        2026, at Cloudflare, with Cloudflare nameservers, and the edition of the
+        game on 20 Dec 2026 was numbered 18, so the daily has been running since
+        about the day the domain was bought. The only contact on the site is
+        hello@historitory.com. I found no author name on the home page, the
+        credits, the footer or the feedback page, and no public repository for
+        it.
+      </p>
+      <p>
+        The site is generous with itself in a way worth noting: the page for a
+        single year says what the map holds, in the map's own words. The 1808
+        page describes itself as &quot;the borders of the Russian Empire, the
+        Qing Dynasty, Colonial Brazil and 347 more states, and the lands of 444
+        peoples&quot;, which is 350 states and 444 peoples drawn that year.
+      </p>
+
+      <h2 id="a-round">
+        A round, and the daily schedule<button
+          class="permalink"
+          type="button"
+          data-section="a-round"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Every round comes out of one file, <code>/data/pool.json</code>: 94
+        items, of which 48 are events, 31 works, 8 technologies and 7 people,
+        each graded from difficulty 1 to 5. An item carries the clue text, the
+        picture, and a <code>rule</code> that says what counts as a right
+        answer, for example &quot;where: the besieged city&quot; and &quot;when:
+        the years of the siege&quot;.
+      </p>
+      <p>
+        The answer is not in that file in readable form. Each item carries a
+        <code>secret</code> field that is an encrypted blob, so the answers
+        cannot be lifted out of the page's own data. That is a small piece of
+        design worth copying: the client holds everything except the answer. The
+        day's five rounds are also a lookup, not a draw:
+        <code>/data/schedule.json</code> holds 19 days of five item ids each, so
+        the same date gives the same five rounds to everybody.
+      </p>
+      <p>
+        How a score is worked out I could not verify without playing a round to
+        the end. What the bundle does show is that a finished game reports a
+        score band in steps of 250, and that each of the five guesses holds a
+        map position and a year. The distance-and-year maths itself is not
+        something I read out of the code.
+      </p>
+
+      <h2 id="the-map-files">
+        The map, as files<button
+          class="permalink"
+          type="button"
+          data-section="the-map-files"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        One index, <code>/geo/atlas.json</code>, 53 KB, built on 8 Dec 2026 and
+        marked version 3. It states the span (stored as -4999 to 2026, meaning
+        5000 BCE to today) and lists the files to fetch. Then 186 geometry files
+        under <code>/geo/dated/</code>, 62.6 MB gzipped in total and 22.0
+        million vertices between them. Each file is TopoJSON: shared arcs plus
+        collections of polities, edges and labels, plus three more collections
+        that were empty in the file I opened.
+      </p>
+      <p>
+        The interesting part is what sits on each feature. Every polity, border
+        line and label carries its own validity years, its name, its owner (a
+        polity can be listed as &quot;Portuguese Cape Verde&quot; under the
+        &quot;Portuguese Empire&quot;), and, for labels, the zoom at which the
+        label may appear, its rotation and its abbreviation. So a file is not a
+        snapshot of a year: it is a slab of years with every change inside it
+        dated. One file covers 1965 to 1989 and holds 542 polities, 1,180 border
+        lines and 394 labels, each with its own start and end year inside that
+        slab.
+      </p>
+      <p>
+        Drawing is MapLibre, with raster relief tiles built from Natural Earth
+        shaded relief and a hillshade, at zoom 0 to 3. On top of that the index
+        also names five exact years kept as their own files, 2024, 1914, 1800,
+        1650 and 1500, each with a low-resolution twin. The site does not say
+        what those five are for; they are the years it keeps at full detail.
+      </p>
+
+      <h2 id="by-year">
+        How it changes by year<button
+          class="permalink"
+          type="button"
+          data-section="by-year"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The index lists 217 windows: year ranges in which the world's borders do
+        not change at all. The app loads the file for the year you pick and
+        draws the features valid in it, so dragging the year is a lookup, and
+        the map only redraws when you cross a window edge. The explorer page
+        makes that visible in its own controls: next to the year buttons it
+        offers &quot;Previous border change here: 1499&quot; and &quot;Next
+        border change here: 1501&quot;. The map's real resolution is those 217
+        edges, not 7,026 separate maps.
+      </p>
+      <figure>
+        <svg
+          viewBox="0 0 700 300"
+          role="img"
+          aria-label="Bar chart of how many times the world's borders changed in each century from 5000 BCE to 2024, counted from the map's 217 border-change windows. The count is 1 or 2 per century in antiquity, rises through the Middle Ages, and peaks at 28 in the 18th and 19th centuries."
+        >
+          <rect x="0" y="0" width="700" height="300" fill="#fffdf8" />
+          <line
+            x1="44"
+            y1="246"
+            x2="684"
+            y2="246"
+            stroke="#9aa6a0"
+            stroke-width="1"
+          />
+          <rect
+            x="44.6"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="188.8"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="351.1"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="396.1"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="432.2"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="441.2"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="450.2"
+            y="229.7"
+            width="7.8"
+            height="16.3"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="459.2"
+            y="221.6"
+            width="7.8"
+            height="24.4"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="468.3"
+            y="229.7"
+            width="7.8"
+            height="16.3"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="477.3"
+            y="221.6"
+            width="7.8"
+            height="24.4"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="486.3"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="495.3"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="504.3"
+            y="237.9"
+            width="7.8"
+            height="8.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="513.3"
+            y="229.7"
+            width="7.8"
+            height="16.3"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="522.3"
+            y="221.6"
+            width="7.8"
+            height="24.4"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="531.4"
+            y="229.7"
+            width="7.8"
+            height="16.3"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="540.4"
+            y="229.7"
+            width="7.8"
+            height="16.3"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="549.4"
+            y="213.4"
+            width="7.8"
+            height="32.6"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="558.4"
+            y="221.6"
+            width="7.8"
+            height="24.4"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="567.4"
+            y="213.4"
+            width="7.8"
+            height="32.6"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="576.4"
+            y="205.3"
+            width="7.8"
+            height="40.7"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="585.4"
+            y="180.9"
+            width="7.8"
+            height="65.1"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="594.5"
+            y="205.3"
+            width="7.8"
+            height="40.7"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="603.5"
+            y="156.4"
+            width="7.8"
+            height="89.6"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="612.5"
+            y="132.0"
+            width="7.8"
+            height="114.0"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="621.5"
+            y="115.7"
+            width="7.8"
+            height="130.3"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="630.5"
+            y="83.1"
+            width="7.8"
+            height="162.9"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="639.5"
+            y="83.1"
+            width="7.8"
+            height="162.9"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="648.5"
+            y="18.0"
+            width="7.8"
+            height="228.0"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="657.6"
+            y="18.0"
+            width="7.8"
+            height="228.0"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="666.6"
+            y="75.0"
+            width="7.8"
+            height="171.0"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <rect
+            x="675.6"
+            y="229.7"
+            width="7.8"
+            height="16.3"
+            fill="#2f6f6a"
+            rx="1.2"
+          />
+          <line x1="44.0" y1="246" x2="44.0" y2="251" stroke="#9aa6a0" />
+          <text
+            x="44.0"
+            y="265"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="middle"
+            font-family="system-ui,sans-serif"
+          >
+            5000 BCE
+          </text>
+          <line x1="224.3" y1="246" x2="224.3" y2="251" stroke="#9aa6a0" />
+          <text
+            x="224.3"
+            y="265"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="middle"
+            font-family="system-ui,sans-serif"
+          >
+            3000 BCE
+          </text>
+          <line x1="404.6" y1="246" x2="404.6" y2="251" stroke="#9aa6a0" />
+          <text
+            x="404.6"
+            y="265"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="middle"
+            font-family="system-ui,sans-serif"
+          >
+            1000 BCE
+          </text>
+          <line x1="494.7" y1="246" x2="494.7" y2="251" stroke="#9aa6a0" />
+          <text
+            x="494.7"
+            y="265"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="middle"
+            font-family="system-ui,sans-serif"
+          >
+            1 CE
+          </text>
+          <line x1="584.8" y1="246" x2="584.8" y2="251" stroke="#9aa6a0" />
+          <text
+            x="584.8"
+            y="265"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="middle"
+            font-family="system-ui,sans-serif"
+          >
+            1000
+          </text>
+          <line x1="675.0" y1="246" x2="675.0" y2="251" stroke="#9aa6a0" />
+          <text
+            x="675.0"
+            y="265"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="middle"
+            font-family="system-ui,sans-serif"
+          >
+            2000
+          </text>
+          <text
+            x="38"
+            y="249.5"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="end"
+            font-family="system-ui,sans-serif"
+          >
+            0
+          </text>
+          <text
+            x="38"
+            y="135.5"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="end"
+            font-family="system-ui,sans-serif"
+          >
+            14
+          </text>
+          <text
+            x="38"
+            y="21.5"
+            font-size="10"
+            fill="#5b6560"
+            text-anchor="end"
+            font-family="system-ui,sans-serif"
+          >
+            28
+          </text>
+          <text
+            x="44"
+            y="12"
+            font-size="10"
+            fill="#5b6560"
+            font-family="system-ui,sans-serif"
+          >
+            Border changes per century, from the map's own 217 change windows
+          </text>
+        </svg>
+        <figcaption>
+          Counted here from <code>atlas.json</code>, not taken from the site. A
+          century with no bar is one in which no window begins; the lone bar
+          near 3000 BCE is the 1,804-year window of 3400 to 1596 BCE, which
+          covers most of that stretch on its own.
+        </figcaption>
+      </figure>
+      <p>
+        The distribution is the whole story of the page. In deep antiquity one
+        window covers 1,804 years, 3400 to 1596 BCE, and the next covers 595
+        more; from 3400 BCE to about 500 BCE no century sees more than two
+        changes. The Middle Ages step up (11 changes begin in the 1200s, 16 in
+        the 1400s), and the modern centuries are the dense ones: 28 in the
+        1700s, 28 in the 1800s, 21 in the 1900s. The median window is 5 years
+        and the shortest is a single year; the 1900s windows are often two or
+        three years long, and 1914 stands alone.
+      </p>
+      <p>
+        Between 1400 and 1720 every window begins on a multiple of five, so the
+        map there is a five-yearly sample with identical neighbours merged into
+        one (1405 to 1414, 1415 to 1424, and so on). From 1720 the runs break at
+        single years, so it is effectively yearly after that. The one short
+        window before 1400 is 476 to 479. Two stretches say out loud that they
+        are approximations: 5000 to 4000 BCE is drawn as 5000 BCE and 4000 to
+        3400 BCE as 4000 BCE, both marked as circa, and 2025 and 2026 are drawn
+        as 2024. That last one is the honest part: the newest years reuse the
+        newest data rather than inventing a 2026 border.
+      </p>
+      <p>
+        Names move with the years too, not only shapes. The site's notice file
+        carries 488 dated override rows, most of them renames per snapshot year:
+        Namibia is &quot;South West Africa&quot; in the 1945 and 1960 snapshots,
+        the Czech Republic becomes Czechia from 1994, Zaire runs through several
+        names in sequence. A border map that keeps only the modern name would be
+        wrong for most of the years it draws.
+      </p>
+      <p>
+        Around the map the site also publishes a page per year, and those pages
+        are where &quot;they differ by year&quot; is easiest to see: each has a
+        map, the ten biggest states that year with their lifespans, what began
+        and what ended that year, an expandable list of every state and people
+        drawn, and links to the year before and after. The pages exist for BCE
+        years and for 1000 to 2024 CE; every year from 1 to 999 CE that I tried
+        (105, 200, 476, 480, 500, 900, 950, 999) returned the site's not-found
+        page. The century pages add one more thing: a &quot;Watch the 20th
+        century&quot; player, and a dated list of the events in it.
+      </p>
+
+      <h2 id="sources">
+        Where the data comes from<button
+          class="permalink"
+          type="button"
+          data-section="sources"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The site keeps a single notice file for all of it,
+        <code>/geo/NOTICE.txt</code>, 420 KB, and it is more precise than most
+        attribution pages: it pins the source release, gives the source file's
+        SHA-256, lists the modifications in order, and then carries a row for
+        every dated override it applied.
+      </p>
+      <table>
+        <caption>
+          What the map is made of, from the site's credits and its notice file
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Layer</th>
+            <th scope="col">Source</th>
+            <th scope="col">Licence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Layer">Borders, 3400 BCE to 2024</td>
+            <td data-label="Source">
+              Cliopatria 0.2.2, Seshat Global History Databank
+            </td>
+            <td data-label="Licence">CC BY 4.0</td>
+          </tr>
+          <tr>
+            <td data-label="Layer">
+              Maps before 3400 BCE, the peoples, the gaps Cliopatria leaves
+              empty, dependency labels
+            </td>
+            <td data-label="Source">historical-basemaps, A. Ourednik</td>
+            <td data-label="Licence">GPL-3.0</td>
+          </tr>
+          <tr>
+            <td data-label="Layer">Ways of life (the peoples layer)</td>
+            <td data-label="Source">
+              ArchaeoGLOBE, Stephens et al. 2019, Science 365:897-902
+            </td>
+            <td data-label="Licence">CC0 1.0</td>
+          </tr>
+          <tr>
+            <td data-label="Layer">Land, lakes, glaciers, rivers, relief</td>
+            <td data-label="Source">Natural Earth</td>
+            <td data-label="Licence">Public domain</td>
+          </tr>
+          <tr>
+            <td data-label="Layer">
+              One border line (the lower Chu, Turkestan, 1918-24)
+            </td>
+            <td data-label="Source">OpenStreetMap contributors</td>
+            <td data-label="Licence">ODbL 1.0</td>
+          </tr>
+          <tr>
+            <td data-label="Layer">Round text and summaries</td>
+            <td data-label="Source">Wikipedia</td>
+            <td data-label="Licence">CC BY-SA 4.0</td>
+          </tr>
+          <tr>
+            <td data-label="Layer">Pictures</td>
+            <td data-label="Source">
+              Wikimedia Commons, credited per picture inside the round once it
+              has been played
+            </td>
+            <td data-label="Licence">Per picture</td>
+          </tr>
+          <tr>
+            <td data-label="Layer">Type and logo</td>
+            <td data-label="Source">
+              Gravity by Vincenzo Vuono, Simply Mono, Archivo Narrow, JSL
+              Ancient
+            </td>
+            <td data-label="Licence">CC BY 4.0 and SIL OFL</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Cliopatria itself is worth knowing about on its own account: the Seshat
+        project's open geospatial dataset of world polities, 3400 BCE to 2024,
+        over 1,600 political entities in roughly 14,000 records, polygons in
+        EPSG:4326, each row naming a polity, its geometry, its area and whether
+        the row is a polity or a relation. The paper behind it is
+        <a href="https://doi.org/10.1038/s41597-025-04516-9"
+          >doi:10.1038/s41597-025-04516-9</a
+        >. The dataset's own README is careful about what it is not: the maps
+        reflect one reading of the territory held, border uncertainty is normal,
+        and users are responsible for judging whether the data suits their
+        purpose. Historitory's notice repeats that discipline in its own words,
+        naming each modification: leaves only, renamed per the label table,
+        extended at the coasts (up to 30 km near the sea, 10 km inland), clipped
+        to Natural Earth land, simplified at 2 km, smoothed.
+      </p>
+
+      <h2 id="licensing">
+        Licensing, and what reuse obliges<button
+          class="permalink"
+          type="button"
+          data-section="licensing"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The border data is CC BY 4.0, which asks for credit, a link to the
+        licence, and a statement of what you changed. Historitory does all
+        three, and the notice file is the model for how: source, release, hash,
+        modification list, then one row per override with the year and the name
+        used.
+      </p>
+      <p>
+        The historical-basemaps parts are the ones to be careful with. That
+        project is GPL-3.0, and the site says plainly that its modified version
+        of that data stays GPL-3.0, while its own build scripts live in
+        <code>pipeline/</code>. So the site's border layer is not one licence:
+        the Cliopatria-derived parts are CC BY 4.0 and the rest is GPL-3.0. A
+        project that wants to reuse the whole layer has to carry both.
+      </p>
+      <p>
+        The rest is easy by comparison: ArchaeoGLOBE is CC0, Natural Earth is
+        public domain, the one OpenStreetMap line is ODbL, Wikipedia text is CC
+        BY-SA 4.0, and the fonts are OFL or CC BY 4.0. This is what the files
+        say, read on 21 Dec 2026. It is not legal advice, and the site itself
+        makes no claim about what a reuser should do.
+      </p>
+
+      <h2 id="bendang">
+        What bendang could take<button
+          class="permalink"
+          type="button"
+          data-section="bendang"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Bendang already has most of what makes Historitory work: a world of
+        hexes, a year, and a map that draws the year. What it does not have is a
+        border that changes with the year, and that is exactly what the atlas
+        above supplies. Each item below names what bendang does today, in the
+        file that does it, so this is not a wish list.
+      </p>
+
+      <h3>1. Borders for the Realms over time view</h3>
+      <p>
+        Bendang has the view already. <code>site/realms.html</code> is
+        &quot;Realms over time&quot;, and <code>site/view-realms.js</code> lets
+        you pick a year from 600 to 2024 and answers, for each of the nine
+        realms, whether it still stands and which successor holds its sites. It
+        draws that on a flat sea-blue field: the file fills the canvas with
+        <code>#dfeef7</code> and puts coloured dots where the documented sites
+        are. There is no coastline, no land, and no neighbour.
+      </p>
+      <p>
+        Historitory's border layer would fill that gap with the thing the view
+        is already about. In 1500 it would draw the Mamluk Sultanate, the
+        Timurid Empire and the Ming where bendang currently draws empty water,
+        and the dots would sit on the coastlines they belong to. The world atlas
+        is 62.6 MB gzipped; an Indonesia-and-neighbours clip of the same data is
+        a fraction of that, and bendang already ships its world as data files
+        rather than fetching them.
+      </p>
+
+      <h3>2. Store windows, not one map per year</h3>
+      <p>
+        Bendang's year-indexed data is interpolated every year:
+        <code>site/sim-era.js</code> holds HYDE 3.3 anchors from 700 to 2020 and
+        reads them with <code>hydeAt(tab, h, t)</code>, which walks to the
+        bracketing pair and blends. That is right for a quantity that changes
+        smoothly. Borders are not that: they are step changes. Historitory
+        stores them as 217 windows over 7,026 years and switches at the edges,
+        which is why the whole world's borders cost 62.6 MB instead of a map per
+        year.
+      </p>
+      <p>
+        The same shape would suit bendang's map: keep a list of change years
+        with the geometry valid from each, and let the year pick an entry. It
+        would also make the map cheaper to draw, since a turn that does not
+        cross an edge needs no new geometry.
+      </p>
+
+      <h3>3. Copy the as-of field</h3>
+      <p>
+        The atlas says when a drawn year is really an earlier snapshot:
+        <code>asOf</code> and <code>circa</code>, so 2025 and 2026 draw as 2024
+        and the deep past draws as a single circa year. Bendang already labels
+        estimates, and its own rule is that numbers follow historical notes and
+        calculations rather than the other way round. A per-layer as-of year
+        would carry that rule onto the map itself, where a player is most likely
+        to read a border as a fact.
+      </p>
+
+      <h3>4. Names that change with the year</h3>
+      <p>
+        The 488 dated overrides are the least glamorous and most reusable part
+        of the site. Namibia is South West Africa in the 1945 snapshot; Zaire
+        has three names; Czechia is the Czech Republic until 1994. Bendang
+        already renames on founding (Gowa becomes Makassar in 1600, Medang
+        becomes Kahuripan in 1019), and its summaries already speak of an
+        &quot;Influenced realm&quot;. A per-year name row would let a label say
+        what the place was called in the year on screen, which is the same
+        discipline at realm scale.
+      </p>
+
+      <h3>5. Generate the &quot;what changed&quot; line from the data</h3>
+      <p>
+        Every year page lists what began and what ended that year, and the ten
+        biggest states, all derived from the same polygons. Nothing is written
+        by hand. Bendang has 64 documented events across nine realms and a
+        Ledger that records them; the same derived sentence, &quot;this year X
+        ended and Y began&quot;, would be a cheap addition to a turn, and it
+        would never drift from the map because both come from one source.
+      </p>
+
+      <h3>6. A page per year, generated</h3>
+      <p>
+        Around 4,400 year pages and about 70 century pages, each with a map, a
+        list and links to its neighbours, are generated from one dataset.
+        Bendang keeps its notes hand-written. A generated page per era, or per
+        realm-year of the golden path, would give a player something to share
+        without writing anything new, and Irvan has wanted bendang shareable
+        since before it had a name.
+      </p>
+
+      <h3>7. A daily from a fixed schedule</h3>
+      <p>
+        Historitory's day is a lookup: <code>schedule.json</code> maps a date to
+        five item ids from a pool of 94, and the answers sit in the payload
+        encrypted. Bendang is deterministic by rule (there is no
+        <code>Math.random</code> anywhere in <code>site/</code>), so a daily
+        start seeded by the date would fit that rule rather than break it: the
+        same date gives the same realm and the same cards, for everyone.
+      </p>
+
+      <h2 id="not-take">
+        What bendang should not copy<button
+          class="permalink"
+          type="button"
+          data-section="not-take"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          <b>The coarse sampling.</b> Five-year windows before 1720, and one
+          window covering 1,804 years in deep antiquity, are reasonable for a
+          world atlas and wrong for a game whose cards carry documented years.
+          Bendang's own dates are exact where the record is exact, and a border
+          that cannot change for eighteen centuries would quietly contradict
+          them.
+        </li>
+        <li>
+          <b>World-scale polities as the unit of play.</b> Cliopatria's units
+          are empires, colonies and sultanates. Bendang's units are regencies
+          and hexes with BPS and HYDE numbers behind them. The atlas can
+          decorate a map and answer &quot;who held this place&quot;, but it
+          cannot drive a yield, and it should not be asked to.
+        </li>
+        <li>
+          <b>&quot;Peoples&quot; as identity.</b> That layer is ArchaeoGLOBE's
+          ways of life, land-use categories such as foragers and herders. Read
+          as &quot;who lived here&quot; it would claim more than the data says,
+          and bendang's own sensitive-history rule makes that the wrong kind of
+          claim to invent.
+        </li>
+      </ul>
+
+      <h2 id="unverified">
+        What I could not verify<button
+          class="permalink"
+          type="button"
+          data-section="unverified"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <ul>
+        <li>
+          The scoring formula. I read the bundle, not a finished round; the
+          bands of 250 and the five guesses are all I can state.
+        </li>
+        <li>
+          Whether a source repository exists. I searched the web and GitHub and
+          found none, and the notice's mention of a <code>pipeline/</code>
+          directory suggests the build is private.
+        </li>
+        <li>
+          Who runs the site. No name appears anywhere I looked; the only address
+          is hello@historitory.com.
+        </li>
+        <li>
+          How the peoples polygons are derived from ArchaeoGLOBE. The credits
+          name the source and the notice names the licences, but not the
+          transformation.
+        </li>
+        <li>
+          Whether the 350 states in 1808 matches Cliopatria's own count for that
+          year. I did not count the entities in the source file.
+        </li>
+        <li>
+          The rule that decides which years get a page. 1000 to 2024 and BCE
+          years have them; 1 to 999 CE does not, on every URL I tried.
+        </li>
+      </ul>
+
+      <footer>
+        Desk note, 21 Dec 2026. Read the home page, the explorer, the maps
+        index, a century page, the 1808 page, the credits and the 420 KB notice
+        file; downloaded the atlas index and one geometry file and counted the
+        windows, files, sizes and vertices from them; read the app bundle for
+        the scoring bands and the encrypted answers. Nothing was measured in a
+        finished round, and nothing on the site was changed. Not sponsored; no
+        affiliate links.
+      </footer>
+    </main>
+    <footer>
+      <p
+        class="ai-disclosure"
+        style="
+          font:
+            12px/1.5 system-ui,
+            sans-serif;
+          text-align: center;
+          padding: 12px 16px;
+          margin: 20px auto;
+          max-width: 70ch;
+        "
+      >
+        Built with AI assistance (Instinct and others). Not everything has been
+        reviewed by Irvan.
+      </p>
+    </footer>
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".permalink");
+        if (!button) return;
+        const original = button.textContent;
+        const url =
+          location.origin + location.pathname + "#" + button.dataset.section;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>
