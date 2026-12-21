@@ -20,9 +20,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v3
+      - name: Install the pinned check tools
+        uses: jdx/mise-action@v3
         with:
-          install: true
+          version: "2026.12.6"
+          # --locked, as every other mise step here passes it: the pictures have to come from the
+          # tool versions mise.lock records, not from whatever mise.toml resolves to today.
+          install_args: "--locked"
           cache: true
       - name: Install dependencies
         run: |
