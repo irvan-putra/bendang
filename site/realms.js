@@ -51,9 +51,10 @@
           noBoundary.join(", ") +
           " in " +
           y +
-          ". Its shape here is simulated: grown from its documented centre outward over land, " +
-          "stopped at the coast and at ground a neighbour already holds, and capped. Sourced " +
-          "shapes keep their source; this one is drawn by a different hand.</span>"
+          ". Its shape here is simulated: grown from its documented sites outward over land, " +
+          "stopped at the coast and at ground a neighbour already holds, each site standing for " +
+          "about six hexes of 25 km. Sourced shapes keep their source; a simulated one is drawn " +
+          "by a different hand, dashed.</span>"
         : "");
     var ms = realmMergesBy(y);
     mg.innerHTML = ms.length

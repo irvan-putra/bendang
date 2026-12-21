@@ -367,24 +367,60 @@ function realmHexIndex(K) {
   }
   return bd <= SIM_HOP ? best : -1;
 }
-// Breadth-first from the capital, refusing hexes another realm already holds.
+// Growth from every documented site at once, refusing hexes another realm already holds. The size
+// comes from what is documented about the realm, not from a shared constant: each documented site
+// stands for SIM_HEXES_PER_SITE hexes, about 3,750 square kilometres at 25 km a hex, so a realm with
+// nine documented sites (Srivijaya) grows a larger area than one with a single site (Pajang) without
+// either of them being told a number.
+const SIM_HEXES_PER_SITE = 6;
+function simSeeds(K) {
+  const seeds = [];
+  const add = (h) => {
+    if (h >= 0 && h < HEXES.length && !seeds.includes(h)) seeds.push(h);
+  };
+  for (const v of Object.values(K.sites || {})) {
+    if (typeof v === "number") {
+      add(v);
+      continue;
+    }
+    if (!Array.isArray(v)) continue;
+    // A site given as a point seeds the nearest land hex within about 60 km; one that falls
+    // outside the hex grid (a place on the Malay peninsula, say) seeds nothing.
+    let best = -1,
+      bd = 1e9;
+    for (let i = 0; i < HEXES.length; i++) {
+      const d = Math.hypot(
+        HEXES[i][0] - (WLON[0] * v[0] + WLON[1]),
+        HEXES[i][1] - (WLON[2] * v[1] + WLON[3]),
+      );
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    if (bd <= SIM_HOP * 4) add(best);
+  }
+  add(realmHexIndex(K));
+  return seeds;
+}
 function simulatedHexes(K, blocked) {
-  const start = realmHexIndex(K);
-  if (start < 0) return [];
+  const seeds = simSeeds(K);
+  if (!seeds.length) return [];
+  const budget = Math.max(4, seeds.length * SIM_HEXES_PER_SITE);
   const nb = hexNeighbourIndex();
-  const seen = new Set([start]);
+  const seen = new Set(seeds);
   const out = [];
-  let frontier = [start];
+  let frontier = seeds.slice();
   for (
     let hop = 0;
-    hop <= SIM_CAP_HOPS && frontier.length && out.length < SIM_CAP_HEXES;
+    hop <= SIM_CAP_HOPS && frontier.length && out.length < budget;
     hop++
   ) {
     const next = [];
     for (const h of frontier) {
       if (blocked.has(h)) continue;
       out.push(h);
-      if (out.length >= SIM_CAP_HEXES) break;
+      if (out.length >= budget) break;
       for (const n of nb[h]) if (!seen.has(n)) (seen.add(n), next.push(n));
     }
     frontier = next;
