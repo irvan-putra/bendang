@@ -44,6 +44,10 @@ node tools/bootstrap.js
 description = "Print the version of every tool the check uses"
 run = "sh tools/run.sh sh tools/versions.sh"
 
+[tasks."check:version"]
+description = "The version guard: a commit that changes the game moves the version line"
+run = "node tools/version_guard_check.js"
+
 [tasks.check]
 description = "Every check the Code checks job runs, in the order it runs them"
 run = "sh tools/check.sh"

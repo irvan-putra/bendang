@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "eslint site tools",
     "order": "node tools/check_script_order.js",
-    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test",
+    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test",
     "coverage": "bash tools/coverage.sh",
     "types": "node tools/check_types.js",
     "data": "node tools/data_tests.js",
@@ -32,6 +32,7 @@
     "python": "ruff check . && ruff format --check . && pyright",
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "sh tools/have_files.sh '*.yml' && yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",
+    "version_guard": "node tools/version_guard_check.js",
     "locked": "python3 tools/mise_lock_check.py",
     "links": "sh tools/run.sh node tools/link_check.js",
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
@@ -40,7 +41,7 @@
     "borders": "node tools/borders_check.js",
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
     "prepare": "sh tools/install-hooks.sh",
-    "properties": "node tools/property_tests.js --self-test",
+    "properties": "node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test",
     "mutation:game": "stryker run"
   },
   "devDependencies": {
