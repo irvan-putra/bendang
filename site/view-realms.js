@@ -108,6 +108,31 @@ function borderPolitiesAt(y) {
 const BORDER_FILL = "#e7e2d6",
   BORDER_FILL_ALT = "#dbd5c4",
   BORDER_EDGE = "rgba(120,112,96,0.7)";
+// The land itself, at every year, under whatever the year's polities are (#51). Without it a year
+// whose polities are a few small shapes reads as dots on open sea instead of as a map of the
+// islands, which is what the early years looked like. One path for every land hex, filled once, so
+// the base costs one fill rather than one per hex. Class 10 is "Coast and water", the only water
+// class, the same test view-3d.js makes.
+const LAND_FILL = "#d9d3c2",
+  LAND_COAST = "rgba(90,105,115,0.5)";
+function drawLand(ctx, s, ox, oy) {
+  ctx.save();
+  ctx.beginPath();
+  let any = false;
+  for (let h = 0; h < HEXES.length && h < TERRAIN.length; h++) {
+    if (TERRAIN.charCodeAt(h) - 97 === 10) continue;
+    hexPath(ctx, [HEXES[h][0] * s + ox, HEXES[h][1] * s + oy], s * 2.83);
+    any = true;
+  }
+  if (any) {
+    ctx.fillStyle = LAND_FILL;
+    ctx.fill();
+    ctx.strokeStyle = LAND_COAST;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawBorders(ctx, xy, y) {
   const ps = borderPolitiesAt(y);
   if (!ps.length) return 0;
@@ -246,7 +271,8 @@ function drawRealms(cv, y) {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#dfeef7";
   ctx.fillRect(0, 0, W, H);
-  // The land and the polities of the year, under everything else (#43)
+  // The land, then the polities of the year, under everything else (#43, #51)
+  drawLand(ctx, s, ox, oy);
   drawBorders(ctx, xy, y);
   for (const K of KINGDOMS) {
     const st = realmStateAt(K, y);
