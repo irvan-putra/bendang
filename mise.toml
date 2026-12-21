@@ -144,6 +144,10 @@ run = "sh tools/run.sh npm run --silent first_view"
 description = "every tile yields above zero in food, production and money, in every era"
 run = "sh tools/run.sh npm run --silent yield_floor"
 
+[tasks."check:borders"]
+description = "every year Realms over time can show resolves to a window in the derived border layer"
+run = "sh tools/run.sh npm run --silent borders"
+
 [tasks."check:secrets"]
 description = "gitleaks over every commit on every branch"
 run = "sh tools/run.sh npm run --silent secrets"

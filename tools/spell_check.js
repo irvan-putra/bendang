@@ -36,6 +36,9 @@ const DATASETS = new Set([
   // 24,000 place names from GeoNames: names, not prose, and every one of them a spelling the
   // dictionary does not carry. Their shape is checked by tools/world_names_check.js.
   "site/data-world-names.js",
+  // 1,638 polity names from Cliopatria: names again, in the source's own spelling, and not words a
+  // dictionary carries. Their shape is checked by tools/borders_check.js.
+  "site/data-borders.js",
 ]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;
