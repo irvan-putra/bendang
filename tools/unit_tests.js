@@ -2800,6 +2800,30 @@ t("world tile yields: mountain, hills, lowland, moss and closed tiles", () => {
     "closed water tile",
   );
 });
+t(
+  "world tile surfaces: land, water and ice, from the same row as the yield",
+  () => {
+    const rows = [];
+    for (let k = 0; k <= Math.max(kLow, 4); k++)
+      rows.push(csvRow(k, { water: 100 }));
+    rows[0] = csvRow(0, { built: 100 });
+    rows[1] = csvRow(1, { ice: 60, water: 40 });
+    rows[2] = csvRow(2, { ice: 10, water: 90 });
+    const out = runBuilder(rows).stdout;
+    const surf = out.match(/WSURF = "([lwi]+)"/);
+    assert.ok(surf, "the builder printed no surfaces");
+    assert.equal(surf[1].length, rows.length, "one surface character per tile");
+    assert.equal(surf[1][0], "l", "a tile with a land class is land");
+    assert.equal(surf[1][1], "i", "ice outweighing the water is ice");
+    assert.equal(surf[1][2], "w", "water outweighing the ice is water");
+    assert.equal(
+      surf[1][3],
+      "w",
+      "and a tile with no land class at all is water",
+    );
+  },
+);
+
 t("world tile yields: moss counts as grassland", () => {
   const rows = [];
   for (let k = 0; k <= kLow; k++) rows.push(csvRow(k, {}));
