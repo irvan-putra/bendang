@@ -39,6 +39,9 @@ const DATASETS = new Set([
   // 1,638 polity names from Cliopatria: names again, in the source's own spelling, and not words a
   // dictionary carries. Their shape is checked by tools/borders_check.js.
   "site/data-borders.js",
+  // The same layer for the whole world, from the same source: 8,153 polity names, including ones a
+  // dictionary reads as a misspelling ("Sur"). Checked by tools/borders_check.js with the other.
+  "site/data-borders-world.js",
 ]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;
