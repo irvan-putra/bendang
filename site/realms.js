@@ -41,11 +41,18 @@
   // The canvas is drawn at its own size, so a wider window or a rotation is a redraw rather than a
   // scaled-up picture (#43).
   var t = 0;
+  function redraw() {
+    drawRealms(cv, lastY);
+  }
   window.addEventListener("resize", function () {
     clearTimeout(t);
-    t = setTimeout(function () {
-      drawRealms(cv, lastY);
-    }, 120);
+    t = setTimeout(redraw, 120);
   });
+  // The canvas is drawn at its own width, so anything that changes that width is a redraw: the
+  // window, a rotation, and the first layout after the fonts settle, which is why this listens to
+  // the element rather than only to the window (#43).
+  if (typeof ResizeObserver === "function")
+    new ResizeObserver(redraw).observe(cv);
+  window.addEventListener("load", redraw);
   show();
 })();
