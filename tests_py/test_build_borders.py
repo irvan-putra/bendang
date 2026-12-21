@@ -84,11 +84,13 @@ def test_area_and_simplify():
 def test_the_build_keeps_what_falls_in_the_box_and_names_the_source(tmp_path):
     lines = [
         feature("Inside", 600, 1500, poly(square(100, 0, 105, 5))),
+        # Starts before the layer does: its span is clamped to the first year the view shows.
+        feature("StartsBefore", 300, 700, poly(square(115, 0, 120, 5))),
         feature("Later", 1600, 2024, poly(square(106, 0, 110, 5))),
         feature("Open", 700, 900, poly(square(120, 0, 125, 5)[:-1])),
         feature("NoProps", 700, 900, poly(square(100, 0, 105, 5)), props=False),
         feature("Relation", 600, 1500, poly(square(101, 0, 105, 5)), "RELATION"),
-        feature("TooEarly", -3400, 599, poly(square(100, 0, 105, 5))),
+        feature("TooEarly", -3400, 399, poly(square(100, 0, 105, 5))),
         feature("TooLate", 2050, 2100, poly(square(100, 0, 105, 5))),
         feature("Left", 700, 900, poly(square(0, 0, 5, 5))),
         feature("Right", 700, 900, poly(square(200, 0, 205, 5))),
@@ -125,7 +127,7 @@ def test_the_build_keeps_what_falls_in_the_box_and_names_the_source(tmp_path):
         )
     )
     assert (
-        said["polities"] == 3
+        said["polities"] == 4
     )  # Inside, Later and Open; every other row is dropped for a reason
     text = out.read_text()
     assert "globalThis.BORDERS = " in text
@@ -133,8 +135,14 @@ def test_the_build_keeps_what_falls_in_the_box_and_names_the_source(tmp_path):
     assert "CC BY 4.0" in text
     assert "Do not edit by hand" in text
     payload = json.loads(text[text.index("= ") + 2 : text.rindex(";")])
-    assert [p[0] for p in payload["polities"]] == ["Inside", "Later", "Open"]
-    assert payload["windows"][0][0] == 600
+    assert [p[0] for p in payload["polities"]] == [
+        "Inside",
+        "StartsBefore",
+        "Later",
+        "Open",
+    ]
+    assert payload["polities"][1][1] == 400  # clamped to the layer's first year
+    assert payload["windows"][0][0] == 400
     assert payload["windows"][-1][1] == 2024
     later = [p for p in payload["polities"] if p[0] == "Later"][0]
     assert later[1] == 1600 and later[2] == 2024
