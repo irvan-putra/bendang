@@ -1,21 +1,31 @@
 name: Upstream data check
 
-# Monthly, by schedule only (Irvan, 21 Dec 2026: "add a workflow in Bendang to check once a month if
-# there is any new update on the data sources").
+# Quarterly, by schedule only (Irvan, 21 Dec 2026: "add a workflow in Bendang to check once a month if
+# there is any new update on the data sources", cadence settled the same morning: "yeah quarterly").
 #
-# It never runs on a push or a pull request, and it never fails a build: its job is to notice and
-# report. A red run here would mean the check itself broke, not that the data moved, so every step
-# that talks to the network carries continue-on-error and the job always ends green.
+# It never runs on a push or a pull request, so a red run here can never fail a build. What it must
+# not do is pass quietly: a watch that cannot read its source and reports "nothing moved" looks
+# healthy and is worse than no watch. Every step that talks to the network therefore fails loudly
+# when it cannot resolve the thing it is watching (Irvan, 21 Dec 2026: "the workflow should fail
+# loudly if it cannot resolve the concept or its latest version, rather than passing quietly").
 #
-# What it does: reads the pinned Cliopatria release out of site/data-borders.js, asks Zenodo for the
-# newest version of the same concept DOI, and when the two differ it opens one issue (or updates the
-# one it opened before) naming the source, the version it moved from and to. Finding new *sources*
-# is judgment, not a version comparison, and lives in the monthly review issue rather than here.
+# Two watches, two mechanisms:
+#
+# 1. Cliopatria, pinned to v0.2.2 (10.5281/zenodo.24518977). That is a *version* DOI and it never
+#    changes, so watching it would watch nothing. Zenodo keeps every version of a record under one
+#    concept id, and the concept record resolves to the newest version: this asks the concept DOI
+#    (10.5281/zenodo.13363120, carried in site/data-borders.js as conceptDoi) what the newest
+#    version is, and compares that with the pinned release.
+#
+# 2. historical-basemaps is not on Zenodo at all. It is watched at its repository, by head commit.
+#    It is held in reserve and not imported, so a move is a note for the quarterly review in #49
+#    rather than a version bump.
 
 on:
   schedule:
-    # 06:17 on the first day of each month, UTC. Not on the hour: the runner pool is busy then.
-    - cron: "17 6 1 * *"
+    # 06:17 UTC on the first day of January, April, July and October. Not on the hour: the runner
+    # pool is busy then.
+    - cron: "17 6 1 1,4,7,10 *"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +36,11 @@ concurrency:
   group: upstream-data-check
   cancel-in-progress: false
 
+env:
+  # The historical-basemaps head the last review looked at. The quarterly review updates this when
+  # it reviews the new head; until then the watch keeps saying the reserve source has moved.
+  HISTORICAL_BASEMAPS_SEEN: "2bc211ee96"
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -33,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read the pinned release
+      - name: Read the pin
         id: pinned
         run: |
           set -euo pipefail
@@ -41,34 +56,79 @@ jobs:
             const fs = require("fs");
             const src = fs.readFileSync("site/data-borders.js", "utf8");
             const m = src.match(/globalThis\.BORDERS = (\{.*\});/s);
-            if (!m) { console.log("release="); console.log("doi="); process.exit(0); }
+            if (!m) { console.error("site/data-borders.js carries no BORDERS object"); process.exit(1); }
             const b = JSON.parse(m[1]);
             console.log("release=" + (b.release || ""));
-            console.log("doi=" + (b.doi || ""));
+            console.log("conceptDoi=" + (b.conceptDoi || ""));
+            console.log("conceptRecid=" + (b.conceptRecid || ""));
           ' >> "$GITHUB_OUTPUT"
+          release="${{ steps.pinned.outputs.release }}"
+          concept="${{ steps.pinned.outputs.conceptDoi }}"
+          recid="${{ steps.pinned.outputs.conceptRecid }}"
+          if [ -z "$release" ] || [ -z "$concept" ] || [ -z "$recid" ]; then
+            echo "::error::the pin is incomplete: release '$release', concept DOI '$concept', concept record '$recid'"
+            exit 1
+          fi
+          echo "Pinned at $release, concept $concept (record $recid)."
 
-      - name: Ask Zenodo for the newest version
+      - name: Ask Zenodo for the newest version of the concept
         id: latest
-        continue-on-error: true
         run: |
           set -euo pipefail
-          doi="${{ steps.pinned.outputs.doi }}"
-          if [ -z "$doi" ]; then echo "version=" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # the concept DOI resolves to the newest version of the same record
-          concept=$(curl -sS -H 'Accept: application/json' -A 'bendang-upstream-check' \
-            "https://zenodo.org/api/records/$doi" | node -e '
-              let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
-                try { const r=JSON.parse(s); console.log(r.conceptdoi || r.doi || ""); }
-                catch (e) { console.log(""); }
-              });')
-          if [ -z "$concept" ]; then echo "version=" >> "$GITHUB_OUTPUT"; exit 0; fi
-          version=$(curl -sS -H 'Accept: application/json' -A 'bendang-upstream-check' \
-            "https://zenodo.org/api/records/$concept" | node -e '
-              let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
-                try { const r=JSON.parse(s); console.log((r.metadata && r.metadata.version) || ""); }
-                catch (e) { console.log(""); }
-              });')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          concept="${{ steps.pinned.outputs.conceptDoi }}"
+          # The concept DOI does not resolve in the API path; its record id does, and the record
+          # redirects to the newest version of the same concept.
+          url="https://zenodo.org/api/records/${{ steps.pinned.outputs.conceptRecid }}"
+          # A user agent is not optional: Zenodo answers a bare curl with 403.
+          code=$(curl -sSL --max-time 30 -A 'bendang-upstream-check/1.0 (+https://vanipy.com/bendang/)' \
+            -H 'Accept: application/json' -o latest.json -w '%{http_code}' "$url" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::Zenodo answered $code for concept record ${{ steps.pinned.outputs.conceptRecid }}"
+            head -c 400 latest.json || true
+            exit 1
+          fi
+          # The concept record redirects to its newest version. If it lands on some other record,
+          # the comparison below would be meaningless, so check that it is the same concept.
+          got=$(jq -r '.conceptdoi // ""' latest.json)
+          if [ "$got" != "$concept" ]; then
+            echo "::error::the record answered for concept '$got', not '$concept'"
+            exit 1
+          fi
+          version=$(jq -r '.metadata.version // ""' latest.json)
+          doi=$(jq -r '.doi // ""' latest.json)
+          if [ -z "$version" ]; then
+            echo "::error::the newest version of $concept carries no version string"
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "doi=$doi"
+          } >> "$GITHUB_OUTPUT"
+          echo "Zenodo's newest version of $concept is $version ($doi)."
+
+      - name: Ask historical-basemaps for its head commit
+        id: basemaps
+        run: |
+          set -euo pipefail
+          code=$(curl -sSL --max-time 30 -H 'Accept: application/vnd.github+json' \
+            -o head.json -w '%{http_code}' \
+            "https://api.github.com/repos/aourednik/historical-basemaps/commits?per_page=1" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::GitHub answered $code for the historical-basemaps commits"
+            head -c 400 head.json || true
+            exit 1
+          fi
+          sha=$(jq -r '.[0].sha // "" | .[0:10]' head.json)
+          when=$(jq -r '.[0].commit.committer.date // ""' head.json)
+          if [ -z "$sha" ]; then
+            echo "::error::the historical-basemaps commit list came back empty"
+            exit 1
+          fi
+          {
+            echo "sha=$sha"
+            echo "when=$when"
+          } >> "$GITHUB_OUTPUT"
+          echo "historical-basemaps head is $sha ($when); the last review saw $HISTORICAL_BASEMAPS_SEEN."
 
       - name: Say what moved
         id: moved
@@ -76,34 +136,40 @@ jobs:
           set -euo pipefail
           pinned="${{ steps.pinned.outputs.release }}"
           latest="${{ steps.latest.outputs.version }}"
-          if [ -z "$latest" ] || [ "$latest" = "$pinned" ]; then
-            echo "moved=false" >> "$GITHUB_OUTPUT"
-            echo "Cliopatria pinned at $pinned; upstream says ${latest:-nothing readable}."
+          if [ "$latest" = "$pinned" ]; then
+            echo "zenodo=false" >> "$GITHUB_OUTPUT"
+            echo "Cliopatria is current at $pinned."
           else
-            echo "moved=true" >> "$GITHUB_OUTPUT"
+            echo "zenodo=true" >> "$GITHUB_OUTPUT"
             echo "Cliopatria moved from $pinned to $latest."
           fi
+          if [ "${{ steps.basemaps.outputs.sha }}" = "$HISTORICAL_BASEMAPS_SEEN" ]; then
+            echo "basemaps=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "basemaps=true" >> "$GITHUB_OUTPUT"
+            echo "historical-basemaps moved to ${{ steps.basemaps.outputs.sha }}."
+          fi
 
-      - name: Open or update the one issue
-        if: steps.moved.outputs.moved == 'true'
-        continue-on-error: true
+      - name: Open or update the one issue for a moved pin
+        if: steps.moved.outputs.zenodo == 'true'
         uses: actions/github-script@v7
         with:
           script: |
             const pinned = `${{ steps.pinned.outputs.release }}`;
             const latest = `${{ steps.latest.outputs.version }}`;
+            const latestDoi = `${{ steps.latest.outputs.doi }}`;
             const title = 'Upstream data check: a pinned source has a newer release';
             const body = [
               'The monthly upstream check found that a pinned data source has moved.',
               '',
-              `- Cliopatria: pinned **${pinned}**, upstream **${latest}**`,
+              `- Cliopatria: pinned **${pinned}**, newest version **${latest}** (${latestDoi})`,
               '',
               'Nothing has been changed. Bumping the pin means rebuilding the border layer with',
               '`python3 tools/build_borders.py <new zip> --out site/data-borders.js`, checking that',
               '`node tools/borders_check.js` still passes, and updating `docs/borders-notice.md` with',
               'the new release, its file hash and what changed in it.',
               '',
-              'This issue is updated rather than reopened each month.',
+              'This issue is updated rather than reopened each quarter.',
             ].join('\n');
             const q = `repo:${context.repo.owner}/${context.repo.repo} in:title "${title}"`;
             const found = await github.rest.search.issuesAndPullRequests({ q });
@@ -113,7 +179,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: open.number,
-                body: `Still behind as of ${new Date().toISOString().slice(0, 10)}: pinned **${pinned}**, upstream **${latest}**.`,
+                body: `Still behind as of ${new Date().toISOString().slice(0, 10)}: pinned **${pinned}**, newest **${latest}**.`,
               });
             } else {
               await github.rest.issues.create({
@@ -123,3 +189,32 @@ jobs:
                 body,
               });
             }
+
+      - name: Note a moved reserve source on the quarterly review
+        if: steps.moved.outputs.basemaps == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = `${{ steps.basemaps.outputs.sha }}`;
+            const when = `${{ steps.basemaps.outputs.when }}`;
+            const seen = process.env.HISTORICAL_BASEMAPS_SEEN;
+            const title = 'Quarterly review: new data sources, and what each would cost';
+            const q = `repo:${context.repo.owner}/${context.repo.repo} in:title "${title}"`;
+            const found = await github.rest.search.issuesAndPullRequests({ q });
+            const review = found.data.items.find((i) => i.title === title);
+            if (!review) {
+              core.setFailed(`no open issue titled "${title}"; the reserve-source note has nowhere to go`);
+              return;
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: review.number,
+              body: [
+                `historical-basemaps moved: head is now \`${sha}\` (${when}), the last review looked at \`${seen}\`.`,
+                '',
+                'It is held in reserve and not imported, so nothing has changed in the page. The review',
+                'decides whether the new head is worth reading, and updates `HISTORICAL_BASEMAPS_SEEN`',
+                'in `.github/workflows/upstream-check.yml` once it has.',
+              ].join('\n'),
+            });

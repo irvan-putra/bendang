@@ -126,6 +126,8 @@ def main():
     ap.add_argument("--out", default="site/data-borders.js")
     ap.add_argument("--release", default="v0.2.2")
     ap.add_argument("--doi", default="10.5281/zenodo.24518977")
+    ap.add_argument("--concept-doi", default="10.5281/zenodo.13363120")
+    ap.add_argument("--concept-recid", default="13363120")
     args = ap.parse_args()
 
     src = Path(args.source)
@@ -204,6 +206,8 @@ def main():
         "source": "Cliopatria",
         "release": args.release,
         "doi": args.doi,
+        "conceptDoi": args.concept_doi,
+        "conceptRecid": args.concept_recid,
         "sha256": file_hash,
         "licence": "CC BY 4.0, Seshat Global History Databank",
         "box": list(BOX),

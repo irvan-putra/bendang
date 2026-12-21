@@ -11,7 +11,8 @@ data.
 | ------------ | ------------------------------------------------------------------ |
 | Dataset      | Cliopatria, Seshat Global History Databank                         |
 | Release      | v0.2.2, published 25 November 2026                                 |
-| DOI          | 10.5281/zenodo.24518977                                            |
+| DOI          | 10.5281/zenodo.24518977 (version DOI, fixed forever)               |
+| Concept DOI  | 10.5281/zenodo.13363120 (record 13363120; resolves to the newest)  |
 | File         | `cliopatria.geojson` inside `cliopatria-v0.2.2.zip`                |
 | File SHA-256 | `20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003` |
 | Licence      | CC BY 4.0                                                          |
@@ -44,5 +45,17 @@ Nothing is renamed, merged or reattributed: names are the source's own, as publi
 python3 tools/build_borders.py <cliopatria-v0.2.2.zip> --out site/data-borders.js
 ```
 
-The tool writes the release, the DOI, the file hash, the box and the simplification into the data
-file's header, so the committed layer says what it was made from.
+The tool writes the release, the DOI, the concept DOI, the file hash, the box and the simplification
+into the data file's header, so the committed layer says what it was made from.
+
+## How the pin is watched
+
+`.github/workflows/upstream-check.yml` runs quarterly, on the first day of January, April, July and
+October, by schedule only. It asks Zenodo's concept record for its newest version and compares that
+with the release pinned here; a version DOI never changes, so watching it would watch nothing. The
+reserve source, historical-basemaps, is not on Zenodo and is watched at its repository by head
+commit instead.
+
+A run that cannot resolve the concept or its newest version fails. A watch that answers "nothing
+moved" because it could not read its source is worse than no watch, so the check is only green when
+it actually read both sources.
