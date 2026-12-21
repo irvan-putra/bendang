@@ -6,14 +6,12 @@ land untested.
 """
 
 import json
-import sys
 import zipfile
 from pathlib import Path
 
-from conftest import run_script
+from conftest import load_tool, run_script
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-import build_borders as bb  # noqa: E402
+bb = load_tool("build_borders.py")
 
 
 def square(x0, y0, x1, y1):
