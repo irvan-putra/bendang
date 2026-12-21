@@ -4691,6 +4691,40 @@ t(
   },
 );
 
+t("a held far tile carries a power, its name and one of the ten kinds", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const was = FAR_RULES.holders;
+    FAR_RULES.holders = 1;
+    const a = farHolder(HEXES.length + 3), b = farHolder(HEXES.length + 3);
+    const c = farHolder(HEXES.length + 4);
+    const none = farHolder(null), neg = farHolder(-1);
+    FAR_RULES.holders = 0;
+    const shut = farHolder(HEXES.length + 3);
+    FAR_RULES.holders = was;
+    return {
+      name: a.name, type: a.type, typeOk: POWER_TYPES.indexOf(a.type) >= 0,
+      same: a.name === b.name && a.type === b.type, other: c.name !== a.name,
+      none: none, neg: neg, shut: shut, off: farHolder(HEXES.length + 5),
+      terms: a.terms, holderKeys: Object.keys(a).join(","),
+    };
+  })()`);
+  assert.ok(o.name.length > 3, "the power has a name (" + o.name + ")");
+  assert.ok(o.typeOk, "and one of the ten kinds (" + o.type + ")");
+  assert.ok(o.same, "the same tile keeps the same power");
+  assert.ok(o.other, "a different tile gets a different name");
+  assert.strictEqual(o.none, null, "no tile, no holder");
+  assert.strictEqual(o.neg, null, "a tile below the first is no tile");
+  assert.strictEqual(o.shut, null, "a share of zero holds no tile");
+  assert.strictEqual(
+    o.off,
+    null,
+    "and while the share is unset nothing is held",
+  );
+  assert.strictEqual(o.terms, null, "a new power has no terms yet");
+  assert.strictEqual(o.holderKeys, "name,type,terms");
+});
+
 t(
   "a water tile and an ice tile can be settled, and each earns the floor",
   () => {
@@ -4721,11 +4755,22 @@ t(
     }
     G.fic = true;
     const nl = farNoLandTile();
+    const noFic = (() => { const was = G.fic; G.fic = false; const r = farNoLandTile(); G.fic = was; return r; })();
+    const iceSaid = farConflictChoice({ hex: null, tile: ice, name: "a far place", pop: 1, kind: "ice camp" },
+      { name: "Kamria", type: "raiding fleet", terms: null }, { hold: null }).text;
+    const opt = farNoLandOption(nl, () => true);
+    const u0 = G.units.length;
+    const saidOut = opt[1]();
+    const sailed = G.units.length - u0;
+    const brokeSaid = farNoLandOption(nl, () => false)[1]();
     const ship = { hex: null, tile: water, name: "a far place", pop: 1, kind: "ship" };
     const said = farConflictChoice(ship, { name: "Kamria", type: "island kingdom", terms: null }, { hold: null }).text;
     return { out: out, water: water, ice: ice, said: said,
              nlTile: nl ? nl.tile : -1, nlKind: nl ? nl.kind : "",
-             nlKm: nl ? nl.km : 0, nlSurface: nl ? WR.surface(nl.tile) : "" };
+             nlKm: nl ? nl.km : 0, nlSurface: nl ? WR.surface(nl.tile) : "",
+             noFic: noFic, iceSaid: iceSaid, kindNull: farKind(null),
+             fallback: townKind({ tile: water }), label: opt[0], saidOut: saidOut,
+             sailed: sailed, brokeSaid: brokeSaid, cost: opt[2] };
   })()`);
     assert.ok(
       o.water >= 0 && o.ice >= 0,
@@ -4776,6 +4821,30 @@ t(
       o.nlKm > 0,
       "with the distance said, and no cap on it (" + o.nlKm + " km)",
     );
+    assert.strictEqual(
+      o.noFic,
+      null,
+      "no shore is offered outside the fictional era",
+    );
+    assert.strictEqual(
+      o.kindNull,
+      "land",
+      "no tile means no settlement kind to read",
+    );
+    assert.strictEqual(
+      o.fallback,
+      "ship",
+      "a town saved before the kind reads its tile",
+    );
+    assert.ok(
+      o.iceSaid.indexOf("stands on their ice") > 0,
+      "and the card says ice where it is ice",
+    );
+    assert.ok(o.label.indexOf("Encourage settlers onto") === 0, o.label);
+    assert.strictEqual(o.sailed, 1, "the option sends a settler");
+    assert.ok(o.saidOut.indexOf("An expedition set out") === 0, o.saidOut);
+    assert.strictEqual(o.cost.prod, 12, "and it costs the same 12 production");
+    assert.ok(o.brokeSaid.indexOf("Not enough production") === 0, o.brokeSaid);
   },
 );
 

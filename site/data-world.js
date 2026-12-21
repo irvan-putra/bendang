@@ -77,11 +77,10 @@ function farNoLandTile() {
     const p = nodeXY(i),
       d = Math.hypot(p[0] - o[0], p[1] - o[1]);
     if (d < FAR_REACH[0]) continue;
-    if (!best || d < best.d) best = { tile: i, d: d, km: Math.round(d * 6.25) };
+    if (!best || d < best.d)
+      best = { tile: i, d: d, km: Math.round(d * 6.25), kind: farKind(i) };
   }
-  return best
-    ? { tile: best.tile, km: best.km, kind: farKind(best.tile) }
-    : null;
+  return best;
 }
 function farShoreTiles(n) {
   if (!G.fic || !worldNamesReady()) return [];
