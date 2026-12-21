@@ -226,7 +226,7 @@ const html = `<!doctype html>
       }
       h1 {
         font:
-          600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
+          600 clamp(24px, 3.6vw, 34px) / 1.15 Georgia,
           serif;
         max-width: 900px;
         margin: 30px 0 12px;
