@@ -24,7 +24,9 @@ from pathlib import Path
 # The box round Indonesia and its neighbours: the Indian Ocean to the Pacific, China to Australia.
 BOX = (90.0, -14.0, 145.0, 24.0)
 FROM_YEAR, TO_YEAR = 600, 2024
-SIMPLIFY_DEG = 0.15  # about 28 km at the equator: half a 50 km tile, which is what the view needs
+SIMPLIFY_DEG = (
+    0.15  # about 28 km at the equator: half a 50 km tile, which is what the view needs
+)
 MIN_AREA = 0.6  # drop specks smaller than this many square degrees
 
 
@@ -115,7 +117,7 @@ def simplify(points, tol):
             keep[bi] = True
             stack.append((a, bi))
             stack.append((bi, b))
-    return [p for p, k in zip(points, keep) if k]
+    return [p for p, k in zip(points, keep, strict=True) if k]
 
 
 def main():
@@ -154,7 +156,12 @@ def main():
                 for ring in rings_of(feat.get("geometry") or {}):
                     xs = [pt[0] for pt in ring]
                     ys = [pt[1] for pt in ring]
-                    if max(xs) < xmin or min(xs) > xmax or max(ys) < ymin or min(ys) > ymax:
+                    if (
+                        max(xs) < xmin
+                        or min(xs) > xmax
+                        or max(ys) < ymin
+                        or min(ys) > ymax
+                    ):
                         continue
                     clipped = clip_ring(ring, BOX)
                     if len(clipped) < 4:
