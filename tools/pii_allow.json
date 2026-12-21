@@ -5,6 +5,7 @@
     "someone@example.com": "a test fixture in tools/checker_tests.js, written to be caught by the check",
     "+62 812-3456-7890": "a test fixture in tools/checker_tests.js, written to be caught by the check",
     "4111111111111111": "a test fixture in tools/checker_tests.js: the card number every payment test uses, which is not issued to anyone",
-    "5555555555554444": "a test fixture in tools/checker_tests.js: the Mastercard test number, which is not issued to anyone"
+    "5555555555554444": "a test fixture in tools/checker_tests.js: the Mastercard test number, which is not issued to anyone",
+    "hello@historitory.com": "historitory's own published contact address, quoted on notes/historitory/ as the way to reach the site that publishes the border data the page is about. A company's public contact, not a person's detail."
   }
 }
