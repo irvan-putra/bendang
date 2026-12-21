@@ -33,6 +33,14 @@ if (wd)
   for (const r of JSON.parse(fs.readFileSync(wd, "utf8")))
     add(r.tile, r.name, r.km, "wikidata");
 
+// A rewritten invented pass replaces the invented names already in the table rather than adding to
+// them: the tiles it names are exactly the ones the table must not keep from the pass before.
+if (process.argv.includes("--replace-invented"))
+  for (const k in tiles)
+    if (tiles[k] && tiles[k][2] === "invented") {
+      delete tiles[k];
+      before.invented = (before.invented || 1) - 1;
+    }
 const inv = arg("invented", null);
 if (inv) {
   const c2 = { console };
