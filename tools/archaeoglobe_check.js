@@ -90,19 +90,9 @@ const at = process.argv.indexOf("--source");
 const file =
   at > 0 ? process.argv[at + 1] : path.join(ROOT, "data", L.AG_PIN.file);
 if (fs.existsSync(file)) {
-  // The values, not the text: the layer is prettier-formatted like every other file here, and a
-  // reformat is not a change of rule.
-  const built = B.layer().data;
-  const want = {
-    pin: L.AG_PIN,
-    slices: L.AG_SLICES,
-    regions: L.AG_REGIONS,
-    hexregion: L.AG_HEXREGION,
-    mult: L.AG_MULT,
-    levels: L.AG_LEVELS,
-    uncovered: L.AG_UNCOVERED,
-  };
-  if (JSON.stringify(built) !== JSON.stringify(want))
+  // Byte for byte: the layer is generated data and is kept out of prettier for exactly this, so a
+  // reformat is a change and the rebuild has to match it.
+  if (B.layer().text !== src)
     fail(
       "the layer is not what the source builds: run tools/build_archaeoglobe.js",
     );
