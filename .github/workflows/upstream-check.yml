@@ -113,7 +113,12 @@ jobs:
         id: basemaps
         run: |
           set -euo pipefail
+          # Authenticated: an anonymous call from a runner's shared address is rate limited to
+          # sixty an hour and comes back 403, which is what failed the first hand run of this
+          # workflow on 22 December 2026. The run's own token answers 5,000 an hour, and reading
+          # a public repository's commit list needs nothing more than that.
           code=$(curl -sSL --max-time 30 -H 'Accept: application/vnd.github+json' \
+            -H "Authorization: Bearer ${{ github.token }}" \
             -o head.json -w '%{http_code}' \
             "https://api.github.com/repos/aourednik/historical-basemaps/commits?per_page=1" || true)
           if [ "$code" != "200" ]; then
