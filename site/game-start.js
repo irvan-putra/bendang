@@ -221,12 +221,16 @@ function foundFarTown(u) {
   // A tile the table cannot name yet is founded as a far place rather than given a name nobody
   // checked; the table marks the tiles it could not verify, so this is a count, not a guess.
   const nm = worldTileName(u.hex);
-  G.cities.push({
+  const town = {
     hex: null,
     tile: u.hex,
     name: nm ? nm.name : "a far place",
     pop: 1,
-  });
+  };
+  // A shore another power holds keeps its holder on the town, so the two meet once (#7).
+  const held = farHolder(u.hex);
+  if (held) town.holder = held;
+  G.cities.push(town);
   G.units.splice(G.units.indexOf(u), 1);
   G.arr = {
     hex: u.hex,

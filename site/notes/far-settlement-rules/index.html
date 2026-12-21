@@ -556,11 +556,15 @@
       <p>
         <b>What it changes in play:</b> a realm can hold ice camps and ships
         anywhere, far holders can meet it, and every merge keeps both yields.
-        <b>Economy:</b> merging doubles the income on a merged tile, so it is an
-        economy change. The no-land yield is a new number for a tile with no
-        land, set later. A hold value for far settlements (conquest) is also a
-        new number. None of these is set now. They need his yes after the
-        measurement below.
+        <b>Economy:</b> merging doubles the income on a merged tile, and that is
+        his yes of 8 December 2026 (see "Merged income approved" above). The
+        no-land yield is his too, of 20 December 2026: the floor derived in
+        world-rules.js through <code>WR.yieldFloor()</code>, with the clamp in
+        sim-econ.js since 21 December 2026 that holds every tile at a minimum of
+        1 in each category. One number is still open, and only one: the hold
+        value a far settlement needs before it can be taken. Until he gives it
+        the press is not offered and nothing is priced on it; it is a named
+        parameter, <code>FAR_RULES.hold</code> in site/far-holders.js.
       </p>
       <h2 id="measure">
         The no-land yield: how I would measure the number later<button
@@ -606,8 +610,9 @@
       <p>
         Irvan's answer to what "invite the name" means: "name and type". So each
         unnamed foreign power in the fictional era gets a name and a type label,
-        both modelled on real-country characteristics. <b>Built:</b> nothing.
-        The naming rule below is a proposal, not built, for his yes.
+        both modelled on real-country characteristics. <b>Built:</b> the ten
+        types and the invented names, in site/far-holders.js; the naming rule is
+        his yes of 8 December 2026.
       </p>
       <p>
         <b>Proposed naming rule.</b> (1) The name is invented by the game, never

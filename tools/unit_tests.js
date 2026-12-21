@@ -4610,6 +4610,225 @@ t("a town founded on a world tile takes the tile's name and its yield", () => {
   }
 });
 
+t("a far town on a held tile meets its holder once", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const tile = HEXES.length + 7;
+    const h = { name: "Kambania", type: "river kingdom", terms: null };
+    G.cities.push({ hex: null, tile: tile, name: "Testhaven", pop: 1, holder: h });
+    const c1 = farConflictCard();
+    const labels = c1 ? c1.opts.map((o) => o[0]) : [];
+    const said = c1 ? c1.opts[1][1]() : "";
+    const city = G.cities.find((x) => x.name === "Testhaven");
+    const c2 = farConflictCard();
+    return { text: c1 ? c1.text : "", labels: labels, said: said, again: c2,
+             met: city.met,
+             terms: h.terms, kind: c1 ? c1.kind : "", cid: c1 ? c1.cid : "" };
+  })()`);
+  assert.ok(o.text.includes("Kambania"), "the card names the holder");
+  assert.ok(
+    o.text.includes("river kingdom"),
+    "the card gives the holder's type",
+  );
+  assert.strictEqual(
+    o.labels.slice(0, 2).join("|"),
+    "Trade with them|Share the tile with them",
+  );
+  assert.strictEqual(
+    o.labels.length,
+    2,
+    "no press is offered while the hold is unset",
+  );
+  assert.strictEqual(o.again, null, "the holder is met once");
+  assert.strictEqual(o.met, true);
+  assert.strictEqual(o.terms, "merge");
+  assert.strictEqual(o.kind, "diplomacy");
+});
+
+t("trading with a holder moves no number", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const h = { name: "Savpaha", type: "merchant league", terms: null };
+    const city = { hex: null, tile: HEXES.length + 9, name: "Testhaven", pop: 1, holder: h };
+    G.cities.push(city);
+    const before = [G.gold, G.food, G.prod, G.str, G.happy, G.unrest];
+    const said = farConflictChoice(city, h, { hold: null }).opts[0][1]();
+    return { said: said, after: [G.gold, G.food, G.prod, G.str, G.happy, G.unrest],
+             before: before, terms: h.terms, kept: city.holder === h };
+  })()`);
+  assert.strictEqual(
+    o.after.join(","),
+    o.before.join(","),
+    "trade costs nothing",
+  );
+  assert.strictEqual(o.terms, "trade");
+  assert.strictEqual(o.kept, true, "the holder keeps the tile");
+  assert.ok(o.said.length > 40);
+});
+
+t(
+  "a shared tile holds two linked settlements and both keep their yield",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const tile = HEXES.length + 11;
+    const h = { name: "Talpahia", type: "island kingdom", terms: null };
+    const m0 = yields()[2];
+    const city = { hex: null, tile: tile, name: "Testhaven", pop: 1, holder: h };
+    G.cities.push(city);
+    const m1 = yields()[2];
+    farConflictChoice(city, h, { hold: null }).opts[1][1]();
+    const m2 = yields()[2];
+    const two = G.cities.filter((c) => c.tile === tile);
+    return { first: Math.round((m1 - m0) * 1000) / 1000,
+             second: Math.round((m2 - m1) * 1000) / 1000,
+             count: two.length, names: two.map((c) => c.name),
+             linked: two.map((c) => c.linked) };
+  })()`);
+    assert.strictEqual(o.count, 2, "two settlements stand on the tile");
+    assert.strictEqual(
+      o.first,
+      o.second,
+      "the second settlement keeps its own yield too",
+    );
+    assert.strictEqual(o.names.join("|"), "Testhaven|Talpahia");
+    assert.strictEqual(o.linked.join("|"), "Talpahia|Testhaven");
+  },
+);
+
+t(
+  "conquest takes the tile at the hold, and pays the claims rule when short",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const hold = 24, spend = Math.max(CLAIM_SPEND_MIN, Math.round(hold / CLAIM_SPEND_DIV));
+    const mk = () => {
+      const h = { name: "Ramriuna", type: "raiding fleet", terms: null };
+      const city = { hex: null, tile: HEXES.length + 13, name: "Testhaven", pop: 1, holder: h };
+      G.cities.push(city);
+      return { h: h, city: city };
+    };
+    const labels = farConflictChoice(mk().city, mk().h, { hold: hold }).opts.map((x) => x[0]);
+    G.str = hold; G.gold = 40;
+    let a = mk();
+    const won = farConflictChoice(a.city, a.h, { hold: hold }).opts[2][1]();
+    const afterWin = { gold: G.gold, held: a.city.holder, met: a.city.met };
+    G.str = hold - 1; G.gold = 40; G.support = 50; G.unrest = 10;
+    let b = mk();
+    const lost = farConflictChoice(b.city, b.h, { hold: hold }).opts[2][1]();
+    const afterLoss = { gold: G.gold, sup: G.support, unrest: G.unrest,
+                        held: b.city.holder === b.h, met: b.city.met };
+    return { labels: labels, spend: spend, won: won, afterWin: afterWin,
+             lost: lost, afterLoss: afterLoss };
+  })()`);
+    assert.strictEqual(o.labels.length, 3, "the hold set offers the press");
+    assert.strictEqual(o.labels[2], "Take the tile");
+    assert.strictEqual(
+      o.afterWin.gold,
+      40 - o.spend,
+      "a press spends a share of the hold",
+    );
+    assert.strictEqual(o.afterWin.held, null, "the tile is the realm's");
+    assert.strictEqual(o.afterWin.met, true);
+    assert.strictEqual(o.afterLoss.gold, 40 - o.spend);
+    assert.strictEqual(o.afterLoss.sup, 50 - run("CLAIM_STALL_SUP"));
+    assert.strictEqual(o.afterLoss.unrest, 10 + run("CLAIM_STALL_UNREST"));
+    assert.strictEqual(
+      o.afterLoss.held,
+      true,
+      "a press that falls short leaves the shore theirs",
+    );
+    assert.strictEqual(o.afterLoss.met, undefined, "and asks again next turn");
+  },
+);
+
+t(
+  "no invented power is named after a real country or a place the game draws",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const real = new Set();
+    const add = (v) => {
+      if (typeof v === "string") real.add(v.toLowerCase().replace(/[^a-z]/g, ""));
+      else if (Array.isArray(v)) v.forEach(add);
+      else if (v && typeof v === "object") Object.values(v).forEach(add);
+    };
+    add(COUNTRY_LABELS);
+    add(WORLD_TILES);
+    for (const K of KINGDOMS) { add(K.name); add(K.cities || []); }
+    const hits = [];
+    for (let tile = 0; tile < 4000; tile++) {
+      const nm = powerName(tile).toLowerCase();
+      if (real.has(nm)) hits.push(nm);
+      if (POWER_TYPES.indexOf(powerType(tile)) < 0) hits.push("type?" + tile);
+    }
+    const names = new Set();
+    for (let tile = 0; tile < 400; tile++) names.add(powerName(tile));
+    return { hits: hits.slice(0, 5), hitCount: hits.length, distinct: names.size };
+  })()`);
+    assert.strictEqual(
+      o.hitCount,
+      0,
+      "an invented name matches a real one: " + o.hits.join(", "),
+    );
+    assert.ok(
+      o.distinct > 40,
+      "the parts make many names, not a handful (" + o.distinct + ")",
+    );
+  },
+);
+
+t(
+  "documented places: every off-map place has a position and can be reached",
+  () => {
+    // #8: a realm's documented places the map does not hold are real places with a real
+    // position, and the game can reach every one of them. A place that loses its position, or
+    // that is never offered by the overseas settler, disappears from the realm without a word.
+    const bad = run(`(() => {
+      const out = [];
+      for (const K of KINGDOMS) for (const nm of K.cities || []) {
+        const s = K.sites[nm];
+        if (s == null) { out.push(K.name + ": " + nm + " has no position"); continue; }
+        if (Array.isArray(s) && !(s.length === 2 && Number.isFinite(s[0]) && Number.isFinite(s[1]) &&
+            s[0] >= -180 && s[0] <= 180 && s[1] >= -58 && s[1] <= 84))
+          out.push(K.name + ": " + nm + " sits outside the world box");
+      }
+      return out;
+    })()`);
+    assert.strictEqual(
+      bad.join("; "),
+      "",
+      "a documented place with no usable position",
+    );
+
+    const missed = run(`(() => {
+      const out = [];
+      for (let k = 0; k < KINGDOMS.length; k++) {
+        const K = KINGDOMS[k];
+        if (!K.cities || !K.cities.length) continue;
+        const want = K.cities.filter(function (nm) {
+          return K.sites[nm] == null || Array.isArray(K.sites[nm]);
+        });
+        if (!want.length) continue;
+        if (!startGame(k)) continue;
+        const got = [];
+        for (let i = 0; i < want.length + 2; i++) {
+          const nm = nextOffmap();
+          if (nm == null) break;
+          got.push(nm);
+          G.cities.push({ hex: null, name: nm, pop: 1 });
+        }
+        for (const nm of want) if (got.indexOf(nm) < 0) out.push(K.name + ": " + nm);
+      }
+      return out;
+    })()`);
+    assert.strictEqual(
+      missed.join("; "),
+      "",
+      "an off-map documented place was never offered to the settler",
+    );
+  },
+);
 t("a world tile with no documented place founds an unnamed far place", () => {
   run("startGame(" + idxOf("Srivijaya") + ")");
   const tile = run("HEXES.length + 6");

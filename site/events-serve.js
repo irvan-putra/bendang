@@ -1551,6 +1551,13 @@ function skipAhead() {
       break;
     }
     {
+      const fc = farConflictCard();
+      if (fc) {
+        G.pending = fc;
+        break;
+      }
+    }
+    {
       const ac = antarcticStep();
       if (ac) {
         G.pending = ac.choice;
