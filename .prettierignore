@@ -23,3 +23,7 @@ site/data-borders.js
 site/data-borders-world.js
 site/data-far-holders.js
 site/data-far-polities.js
+
+# The ArchaeoGLOBE layer is generated data, same as the tables above: tools/build_archaeoglobe.js
+# writes it and tools/archaeoglobe_check.js rebuilds it, so its shape is the tool's, not prettier's.
+site/data-archaeoglobe.js
