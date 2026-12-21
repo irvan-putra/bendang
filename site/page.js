@@ -254,6 +254,16 @@ function bordersAt(y, global) {
   for (const p of B.polities) if (p[1] <= y && y <= p[2]) out.push(p);
   return out;
 }
+// The last year the layer has a row for. Past it the map keeps drawing that year rather than going
+// blank (#51): a game in the fictional era still needs to see where the polities are, and a blank
+// map says "nothing was there", which the source does not say. The page states it in words.
+function bordersLastYear(global) {
+  const B = globalThis[global];
+  if (!B || !Array.isArray(B.polities)) return null;
+  let last = -Infinity;
+  for (const p of B.polities) if (p[2] > last) last = p[2];
+  return Number.isFinite(last) ? last : null;
+}
 function bordersEnsure(global, file) {
   if (borderState.asked[global]) return;
   borderState.asked[global] = true;
@@ -285,6 +295,8 @@ function borderPaths(ps, step) {
 function bordersPaint() {
   if (typeof G === "undefined" || !G.on || view !== "terrain") {
     borderLayer.style.display = "none";
+    const off = document.getElementById("bordernote");
+    if (off) off.style.display = "none";
     return;
   }
   const fine = bordersVisibleDegrees() <= BORDER_FINE_DEG;
@@ -294,11 +306,24 @@ function bordersPaint() {
     fine ? "data-borders.js" : "data-borders-world.js",
   );
   const y = Math.round(G.t);
-  const key = tier + "|" + y + "|" + PROJ.t.toFixed(3) + "|" + VB_ID.w;
+  const file = fine ? "BORDERS" : "BORDERS_WORLD";
+  const last = bordersLastYear(file);
+  const yDoc = last == null ? y : Math.min(y, last);
+  const note = document.getElementById("bordernote");
+  if (note) {
+    if (last != null && y > last) {
+      note.textContent =
+        "The source stops at " + last + ", so the map keeps drawing that year.";
+      note.style.display = "";
+    } else {
+      note.style.display = "none";
+    }
+  }
+  const key = tier + "|" + yDoc + "|" + PROJ.t.toFixed(3) + "|" + VB_ID.w;
   if (key === borderState.key) return;
   borderState.key = key;
   borderLayer.innerHTML = "";
-  const ps = bordersAt(y, fine ? "BORDERS" : "BORDERS_WORLD");
+  const ps = bordersAt(yDoc, file);
   if (!ps.length) {
     borderLayer.style.display = "none";
     return;

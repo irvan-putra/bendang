@@ -113,23 +113,22 @@ const BORDER_FILL = "#e7e2d6",
 // islands, which is what the early years looked like. One path for every land hex, filled once, so
 // the base costs one fill rather than one per hex. Class 10 is "Coast and water", the only water
 // class, the same test view-3d.js makes.
-const LAND_FILL = "#d9d3c2",
-  LAND_COAST = "rgba(90,105,115,0.5)";
+const LAND_FILL = "#e2dccb";
 function drawLand(ctx, s, ox, oy) {
   ctx.save();
   ctx.beginPath();
   let any = false;
   for (let h = 0; h < HEXES.length && h < TERRAIN.length; h++) {
     if (TERRAIN.charCodeAt(h) - 97 === 10) continue;
-    hexPath(ctx, [HEXES[h][0] * s + ox, HEXES[h][1] * s + oy], s * 2.83);
+    // Slightly over the hex radius, so neighbouring hexes overlap and the fill has no seams. The
+    // outline of each hex is never stroked: stroking draws a mesh, and the coast is the edge of the
+    // fill, not a line around every hex.
+    hexPath(ctx, [HEXES[h][0] * s + ox, HEXES[h][1] * s + oy], s * 2.95);
     any = true;
   }
   if (any) {
     ctx.fillStyle = LAND_FILL;
     ctx.fill();
-    ctx.strokeStyle = LAND_COAST;
-    ctx.lineWidth = 0.5;
-    ctx.stroke();
   }
   ctx.restore();
 }
