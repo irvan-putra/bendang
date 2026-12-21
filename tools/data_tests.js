@@ -147,5 +147,63 @@ t(
   },
 );
 
+t(
+  "world yields: every tile's surface matches the shares it was built from",
+  () => {
+    load("data-world-yields.js");
+    const csv = fs
+      .readFileSync(
+        path.join(
+          __dirname,
+          "..",
+          "site",
+          "notes",
+          "world-tile-shares",
+          "world_tile_shares.csv",
+        ),
+        "utf8",
+      )
+      .trim()
+      .split("\n")
+      .slice(1);
+    const surf = run("WSURF");
+    const y = run("WYIELD");
+    assert.strictEqual(
+      surf.length,
+      csv.length,
+      "one surface character per tile",
+    );
+    assert.strictEqual(
+      y.length,
+      csv.length * 3,
+      "three yield characters per tile",
+    );
+    const want = { l: 0, w: 0, i: 0 };
+    csv.forEach((line, k) => {
+      const r = line.split(","),
+        n = (i) => Number(r[i]),
+        land = n(4) + n(5) + n(6) + n(7) + n(8) + n(9) + n(12) + n(13) + n(14);
+      const ch = land > 0 ? "l" : n(10) > n(11) ? "i" : "w";
+      want[ch]++;
+      assert.strictEqual(
+        surf.charAt(k),
+        ch,
+        "tile " + r[0] + " is " + ch + " by its shares",
+      );
+      assert.strictEqual(
+        y.slice(k * 3, k * 3 + 3) === "---",
+        ch !== "l",
+        "tile " + r[0] + " has a yield exactly when it has land",
+      );
+    });
+    assert.ok(
+      want.l > 20000,
+      "most of the world's tiles are land (" + want.l + ")",
+    );
+    assert.ok(want.i > 1000, "the polar cap is ice (" + want.i + ")");
+    assert.ok(want.w > 0, "and some tiles are water (" + want.w + ")");
+  },
+);
+
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
 process.exit(code());

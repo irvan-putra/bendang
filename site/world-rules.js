@@ -34,6 +34,14 @@ function worldRulesBuild(W, hexReg, hexRid) {
         1 + parseInt(s.charAt(2), 36) / 10,
       ];
     },
+    // What a world tile's surface is, from data-world-yields.js: "land", "water" or "ice". The
+    // same row the yields come from, so a rule can ask what a tile is instead of reading it out of
+    // the yield. Null inside Indonesia, where the game's own class table decides.
+    surface: (i) => {
+      if (i < n0 || i >= W.n || typeof WSURF === "undefined") return null;
+      const ch = WSURF.charAt(i - WYIELD_N0);
+      return ch === "l" ? "land" : ch === "i" ? "ice" : "water";
+    },
     // The floor of the world tiles' yields, resource by resource: the least any land tile gives.
     // A settlement on a tile with no land earns exactly this (Irvan, 20 Dec 2026), derived from the
     // data rather than written down, so it moves when the data moves. If the data ever holds a zero
@@ -90,6 +98,7 @@ function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
     // journey on the map.
     pos: (i) => get().pos(i),
     yieldOf: (i) => get().yieldOf(i),
+    surface: (i) => get().surface(i),
     yieldFloor: () => get().yieldFloor(),
     neighbours: (i) => get().neighbours(i),
     hexList: (level) =>

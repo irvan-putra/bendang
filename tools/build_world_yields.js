@@ -34,11 +34,11 @@ const rows = fs
   .slice(1)
   .map((l) => l.split(","));
 const N0 = 4505;
-let s = "";
+let s = "",
+  s2 = "";
 rows.forEach((r, k) => {
   if (+r[0] !== N0 + k) throw new Error("tile order broken at " + k);
-  // positions 6 and 7 (ice, water) are in the row and not used by this build
-  const [tree, shrub, grass, crop, built, bare, , , wet, mang, moss] = r
+  const [tree, shrub, grass, crop, built, bare, ice, water, wet, mang, moss] = r
     .slice(4, 15)
     .map(Number);
   const e = parseInt(el.substr(k * 2, 2), 36) * 20,
@@ -68,19 +68,32 @@ rows.forEach((r, k) => {
   s += y
     ? y.map((v) => Math.min(35, Math.round(v * 10)).toString(36)).join("")
     : "---";
+  // What the tile's surface is, one character per tile: land where any land class covers part of
+  // it, otherwise ice where the ice share outweighs the water, otherwise water. The shares were
+  // already read for the yields and the ice and water ones were dropped; kept, so a rule can ask
+  // what a tile is instead of guessing it from the yield.
+  s2 += land > 0 ? "l" : ice > water ? "i" : "w";
 });
 console.log(
   "// World tile settlement yields, built by tools/build_world_yields.js. " +
-    "Not read by the game yet (settling outside\n" +
-    "// Indonesia is not built). Tile index 4,505 and up, 3 characters " +
+    "Read through world-rules.js: a\n" +
+    "// settlement outside Indonesia earns its tile's yield, and a tile with " +
+    "no land earns the floor of\n// the land tiles' ranges. Tile index 4,505 and up, 3 characters " +
     "per tile: food, production, money, each the base\n" +
     "// value in tenths in base 36 (so 'e' = 14 = 1.4 base, 2.4 settlement " +
     "yield). '---' = closed (no land).\n" +
     "// Sources: ESA WorldCover 2021 (CC BY 4.0), SCAR ADD (CC BY " +
     "4.0), Natural Earth, ETOPO 2022 (CC0).\n" +
+    "// WSURF: what each tile's surface is, one character per tile, from the " +
+    "same row: 'l' land, 'i' ice,\n" +
+    "// 'w' water. Land where any land class covers part of the tile; otherwise " +
+    "ice where the ice share\n" +
+    "// outweighs the water, otherwise water.\n" +
     "const WYIELD_N0 = " +
     N0 +
     ', WYIELD = "' +
     s +
+    '",\n  WSURF = "' +
+    s2 +
     '";',
 );
