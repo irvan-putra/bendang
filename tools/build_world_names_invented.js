@@ -29,12 +29,8 @@ vm.runInContext(
 const T = tctx.__t;
 
 const c = siteContext(["data-world-names.js", "data-world-yields.js"]);
-const g = vm.runInContext(
-  "({names: WORLD_NAMES, W: WYIELD, n0: WYIELD_N0})",
-  c,
-);
+const g = vm.runInContext("({names: WORLD_NAMES, n0: WYIELD_N0})", c);
 const table = g.names.tiles,
-  W = g.W,
   n0 = g.n0;
 
 // names that already exist anywhere: the table, plus whatever a source returned for these tiles
