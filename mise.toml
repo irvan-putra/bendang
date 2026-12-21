@@ -160,6 +160,10 @@ run = "sh tools/run.sh npm run --silent plain_names"
 description = "every tile yields above zero in food, production and money, in every era"
 run = "sh tools/run.sh npm run --silent yield_floor"
 
+[tasks."check:far_panels"]
+description = "the far-settlement note's drawings hold the numbers the game measures"
+run = "sh tools/run.sh npm run --silent far_panels"
+
 [tasks."check:borders"]
 description = "every year Realms over time can show resolves to a window in the derived border layer"
 run = "sh tools/run.sh npm run --silent borders"

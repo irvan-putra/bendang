@@ -41,6 +41,7 @@
     "shared_css": "node tools/shared_css_check.js",
     "table_labels": "node tools/table_labels.js",
     "yield_floor": "node tools/yield_floor_check.js",
+    "far_panels": "node tools/far_panel_check.js",
     "borders": "node tools/borders_check.js",
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
     "prepare": "sh tools/install-hooks.sh",

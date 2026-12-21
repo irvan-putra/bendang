@@ -65,6 +65,7 @@ step "Plain names in review pages" check:plain_names
 step "One stylesheet, no page copies" check:shared_css
 step "Table cells carry their headers" check:table_labels
 step "Every tile yields above zero" check:yield_floor
+step "The far-settlement drawings are the game's numbers" check:far_panels
 step "Border layer covers every year" check:borders
 
 echo "all checks passed (the JavaScript coverage gate runs separately: mise run coverage)"

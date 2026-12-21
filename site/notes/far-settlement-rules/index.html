@@ -393,8 +393,11 @@
         floor is derived at build time from the same table every other tile's
         yield comes from (<code>data-world-yields.js</code>, through
         <code>WR.yieldFloor()</code>), so it moves if the data moves. Today that
-        floor is 1 food, 1 production and 1 money a turn, replacing the 0 / 0 /
-        2 such a settlement earns now.
+        floor is 1 food, 1 production and 1 money a turn, which is what a
+        settlement with no land earns since the clamp in <code>yields()</code>
+        below: before the clamp it earned 0 / 0 / 2. The drawing under this
+        paragraph is measured from the same table through the same call, so the
+        floor in it is the floor the game gives.
       </p>
       <p>
         <b
@@ -414,6 +417,210 @@
         reported. <b>Not built:</b> the far-settlement conflict and merging
         cards.
       </p>
+      <!-- panel:yields:start -->
+      <figure style="margin: 16px 0">
+        <svg
+          viewBox="0 0 340 210"
+          width="100%"
+          role="img"
+          aria-labelledby="p-yields-t"
+          data-floor="1 1 1"
+          data-range-f="1 3"
+          data-range-p="1 3"
+          data-range-m="1 2.6"
+          data-noland="1 1 1"
+        >
+          <title id="p-yields-t">
+            The land tiles' yields, the floor at the bottom of each, and a
+            settlement with no land on that floor
+          </title>
+          <line
+            x1="46"
+            y1="150"
+            x2="334"
+            y2="150"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text x="40" y="154" font-size="9" fill="#55635e" text-anchor="end">
+            0
+          </text>
+          <line
+            x1="46"
+            y1="108.125"
+            x2="334"
+            y2="108.125"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="40"
+            y="112.125"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            1
+          </text>
+          <line
+            x1="46"
+            y1="66.25"
+            x2="334"
+            y2="66.25"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text x="40" y="70.25" font-size="9" fill="#55635e" text-anchor="end">
+            2
+          </text>
+          <line
+            x1="46"
+            y1="24.375"
+            x2="334"
+            y2="24.375"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="40"
+            y="28.375"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            3
+          </text>
+          <rect
+            x="73"
+            y="24.375"
+            width="34"
+            height="83.75"
+            fill="#176b60"
+            fill-opacity="0.16"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <line
+            x1="68"
+            y1="108.125"
+            x2="112"
+            y2="108.125"
+            stroke="#b4553f"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle cx="90" cy="108.125" r="4" fill="#b4553f" />
+          <text
+            x="90"
+            y="18.375"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            3
+          </text>
+          <text
+            x="90"
+            y="170"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            food
+          </text>
+          <rect
+            x="163"
+            y="24.375"
+            width="34"
+            height="83.75"
+            fill="#176b60"
+            fill-opacity="0.16"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <line
+            x1="158"
+            y1="108.125"
+            x2="202"
+            y2="108.125"
+            stroke="#b4553f"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle cx="180" cy="108.125" r="4" fill="#b4553f" />
+          <text
+            x="180"
+            y="18.375"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            3
+          </text>
+          <text
+            x="180"
+            y="170"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            production
+          </text>
+          <rect
+            x="253"
+            y="41.125"
+            width="34"
+            height="67"
+            fill="#176b60"
+            fill-opacity="0.16"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <line
+            x1="248"
+            y1="108.125"
+            x2="292"
+            y2="108.125"
+            stroke="#b4553f"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle cx="270" cy="108.125" r="4" fill="#b4553f" />
+          <text
+            x="270"
+            y="35.125"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2.6
+          </text>
+          <text
+            x="270"
+            y="170"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            money
+          </text>
+          <text
+            x="170"
+            y="192"
+            font-size="10"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            The dashed line is the floor, 1 / 1 / 1.
+          </text>
+        </svg>
+        <figcaption style="font-size: 11px; color: #55635e; margin-top: 6px">
+          The floor is the bottom of every land tile's range, and a settlement
+          with no land (the dot) earns exactly it. Measured from the same table
+          the game reads: 24,473 land tiles, 1,817 with no land.
+        </figcaption>
+      </figure>
+      <!-- panel:yields:end -->
       <h2 id="floorall">
         Every tile gives at least 1, in every category<button
           class="permalink"
@@ -1046,6 +1253,213 @@
         >
         <p>Smaller build. Cooperation comes later.</p>
       </section>
+      <!-- panel:merge:start -->
+      <figure style="margin: 16px 0">
+        <svg
+          viewBox="0 0 340 170"
+          width="100%"
+          role="img"
+          aria-labelledby="p-merge-t"
+          data-merge-one="2.5 2 1.1"
+          data-merge-two="5 4 2.2"
+        >
+          <title id="p-merge-t">
+            One settlement on a tile and two on the same tile, both keeping
+            their yield
+          </title>
+          <line
+            x1="30"
+            y1="120"
+            x2="334"
+            y2="120"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text x="24" y="124" font-size="9" fill="#55635e" text-anchor="end">
+            0
+          </text>
+          <line
+            x1="30"
+            y1="81.48148148148148"
+            x2="334"
+            y2="81.48148148148148"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="24"
+            y="85.48148148148148"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            2
+          </text>
+          <line
+            x1="30"
+            y1="42.96296296296296"
+            x2="334"
+            y2="42.96296296296296"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="24"
+            y="46.96296296296296"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            4
+          </text>
+          <rect
+            x="38"
+            y="71.85185185185185"
+            width="24"
+            height="48.14814814814815"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="50"
+            y="66.85185185185185"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2.5
+          </text>
+          <rect
+            x="78"
+            y="81.48148148148148"
+            width="24"
+            height="38.51851851851852"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="90"
+            y="76.48148148148148"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2
+          </text>
+          <rect
+            x="118"
+            y="98.81481481481481"
+            width="24"
+            height="21.18518518518519"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="130"
+            y="93.81481481481481"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            1.1
+          </text>
+          <text
+            x="90"
+            y="146"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            one settlement
+          </text>
+          <rect
+            x="198"
+            y="23.70370370370371"
+            width="24"
+            height="96.29629629629629"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="210"
+            y="18.70370370370371"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            5
+          </text>
+          <rect
+            x="238"
+            y="42.96296296296296"
+            width="24"
+            height="77.03703703703704"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="250"
+            y="37.96296296296296"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            4
+          </text>
+          <rect
+            x="278"
+            y="77.62962962962962"
+            width="24"
+            height="42.37037037037038"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="290"
+            y="72.62962962962962"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2.2
+          </text>
+          <text
+            x="250"
+            y="146"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            two on one tile
+          </text>
+          <text
+            x="170"
+            y="163"
+            font-size="10"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            Food, production and money.
+          </text>
+        </svg>
+        <figcaption style="font-size: 11px; color: #55635e; margin-top: 6px">
+          Both settlements keep their yield, so the tile earns twice. Measured
+          on one tile through the game's own yields().
+        </figcaption>
+      </figure>
+      <!-- panel:merge:end -->
       <h2 id="review">
         6. Return your review<button
           class="permalink"
