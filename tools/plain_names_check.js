@@ -95,14 +95,11 @@ function check() {
   return found;
 }
 
-if (require.main === module) {
-  const found = check();
-  for (const f of found) console.log(`${f.page}: ${f.what}`);
-  console.log(
-    found.length
-      ? `${found.length} codes or labels in readable text: fix them`
-      : `${PAGES.length} review pages: no code or stage label in readable text, ok`,
-  );
-  process.exit(found.length ? 1 : 0);
-}
-module.exports = { check, readable, PAGES };
+const found = check();
+for (const f of found) console.log(`${f.page}: ${f.what}`);
+console.log(
+  found.length
+    ? `${found.length} codes or labels in readable text: fix them`
+    : `${PAGES.length} review pages: no code or stage label in readable text, ok`,
+);
+process.exit(found.length ? 1 : 0);

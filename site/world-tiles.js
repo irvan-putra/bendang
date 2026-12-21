@@ -7,7 +7,7 @@
 // board).
 // The 25 and 50 km rows each have their own column count, so neighbouring rows drift out of step: a
 // lattice neighbour can sit up to about 1.2 tile-widths away instead of 1 and may not quite touch.
-// Distance steps (Part 2) price that by centre distance. Tiles of different sizes (12.5 with 25 km,
+// Distance steps (movement) price that by centre distance. Tiles of different sizes (12.5 with 25 km,
 // 25 with 50 km) are neighbours when their outlines touch or overlap, or are a sliver apart: at
 // most a
 // quarter of the smaller tile's radius. Seam gaps wider than that are counted in .seam.wider.

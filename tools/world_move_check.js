@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Part 2 checks: step prices by centre distance, what the row drift costs, and old versus new
+// Movement checks: step prices by centre distance, what the row drift costs, and old versus new
 // journeys.
 //   node tools/world_move_check.js
 const vm = require("vm");

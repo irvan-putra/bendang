@@ -9,7 +9,7 @@
 // else the cost is
 // the true centre distance times 1.4375 (6.25 map-unit km over the 4.348 true km a map unit is
 // worth).
-// Sea legs are not part of Part 2 (open water between tiles follows with the rules in Part 4).
+// Sea legs are not part of movement (open water between tiles follows with the rules in rules and tests).
 const WM_GAME_PER_TRUE = 6.25 / (12.5 / 2.875),
   WM_KM = 111.195;
 function worldMoveBuild(W, WLON) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Part 4 step 4a check: the world rules answer exactly as the game does for every Indonesia tile.
+// Rules and tests, step 4a check: the world rules answer exactly as the game does for every Indonesia tile.
 //   node tools/world_rules_check.js
 const fs = require("fs"),
   vm = require("vm"),
