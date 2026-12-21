@@ -287,7 +287,10 @@ function drawRealms(cv, y) {
     if (!hexes.length) continue;
     ctx.save();
     ctx.beginPath();
-    for (const h of hexes) hexPath(ctx, xy(HEXES[h][0], HEXES[h][1]), s * 2.83);
+    // Hexes are already in map units, so they take the map transform directly: xy() expects a
+    // longitude and a latitude, and a map unit passed through it lands off the canvas.
+    for (const h of hexes)
+      hexPath(ctx, [HEXES[h][0] * s + ox, HEXES[h][1] * s + oy], s * 2.83);
     ctx.fillStyle = K.color;
     ctx.globalAlpha = 0.18;
     ctx.fill();
