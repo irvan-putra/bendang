@@ -108,7 +108,12 @@ def test_the_build_keeps_what_falls_in_the_box_and_names_the_source(tmp_path):
         feature("Point", 700, 900, {"type": "Point", "coordinates": [0, 0]}),
         {
             "type": "Feature",
-            "properties": {"Type": "POLITY", "Name": "NoGeom"},
+            "properties": {
+                "Type": "POLITY",
+                "Name": "NoGeom",
+                "FromYear": 700,
+                "ToYear": 900,
+            },
             "geometry": None,
         },
     ]
