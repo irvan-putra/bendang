@@ -22,6 +22,20 @@ const scripts = [...html.matchAll(scriptTag())].map((m) => m[1]);
 // before it is parsed, and runScripts puts them back as vm scripts below.
 const withoutExternalScripts = (text) => text.replace(scriptTag(), "");
 const errors = [];
+// The playthrough reports its own way, through a list of its own. A check inside a whole game that
+// pushes to this one instead runs, fails, and is never printed: the playthrough still says it was
+// clean. Every run hands its list to fullGame, and whatever still lands here is caught below.
+const strayErrors = () => errors;
+// The sentence a playthrough adds when a check reported to the list it never prints, or null when
+// nothing did. Its own two answers are asked by the harness's self test, because a run that never
+// takes this branch is the only reason to write it.
+const strayErrorsReport = (list) =>
+  list.length
+    ? "playthrough: " +
+      list.length +
+      " error(s) were reported to the page harness's own list, which this run never prints: " +
+      list[0]
+    : null;
 const SEED_START = 12345;
 let seed = SEED_START;
 // The click stream is a module-level sequence, so a second page only sees the same clicks if
@@ -3458,7 +3472,7 @@ function playthroughGame(realm, clock, cap, expect, errors, runs) {
   clockStart = clock;
   const g = boot("");
   const t0 = Date.now();
-  const r = fullGame(g, realm, cap);
+  const r = fullGame(g, realm, cap, errors);
   drop(g);
   runs.push(Object.assign({ realm: realm, clock: clock }, r));
   if (reportRun(realm, r, errors)) return;
@@ -3572,7 +3586,10 @@ function play(g, steps, every) {
 // first open option on every card and Advance in between, to 2023 or the end. Each run gets
 // its own wall clock and the first realm runs twice, so the same clicks at two different
 // clocks have to end in the same save. The end state of each run is recorded below.
-function fullGame(g, realm, cap) {
+function fullGame(g, realm, cap, errs) {
+  // The run's own list, or the harness's when a caller keeps no list of its own. A check here has
+  // to fail the run that asked for the game, not a list nobody reads.
+  const errors = errs || strayErrors();
   const bar = () => g.doc.getElementById("gamebar");
   const eras = [];
   let clicks = 0;
@@ -3616,14 +3633,22 @@ function fullGame(g, realm, cap) {
           " settlements, the state it is showing has " +
           towns,
       );
-    const gold = Math.round(g.run("G.gold"));
-    const gm = said.match(/treasury\s+([\d,]+)/);
-    if (gm && +gm[1].replace(/,/g, "") !== gold)
+    // The summary prints the treasury through the page's own money formatter, which scales the
+    // stored gold by the era's money rate: at an early-era peak 119 gold reads as 11,900 units.
+    // So the comparison asks the page for the same string instead of dividing the printed number
+    // back down here, where the rate would have to be copied and could drift from the page's. The
+    // last "treasury" before the stock line is the summary's: the rows above it say "treasury +200".
+    const stockLine = said.split("(food")[0];
+    const money = stockLine.slice(stockLine.lastIndexOf("treasury") + 8).trim();
+    const gold = g.run(
+      "fmtMoney(Math.round(G.gold)).replace(' treasury units', ' units')",
+    );
+    if (money && money !== gold)
       errors.push(
         realm +
           ": the first view says a treasury of " +
-          gm[1] +
-          ", the state it is showing has " +
+          money +
+          ", the state it is showing prints " +
           gold,
       );
     fvStart.click();
@@ -3897,7 +3922,7 @@ async function playthroughRun() {
   const noLink = boot("");
   checkErrorReturn(
     "a realm the bar does not offer",
-    fullGame(noLink, "No Such Realm", 5),
+    fullGame(noLink, "No Such Realm", 5, errors),
     /no start link/,
     errors,
   );
@@ -3906,7 +3931,7 @@ async function playthroughRun() {
   closedBar.run("gateReason = () => 'closed'");
   checkErrorReturn(
     "a card with no open option",
-    fullGame(closedBar, firstRealmOf(closedBar), 40),
+    fullGame(closedBar, firstRealmOf(closedBar), 40, errors),
     /card with no open option/,
     errors,
   );
@@ -3918,7 +3943,7 @@ async function playthroughRun() {
   noBar.run("gameBar = () => {}");
   checkErrorReturn(
     "a bar that draws nothing",
-    fullGame(noBar, firstRealmOf(noBar), 6),
+    fullGame(noBar, firstRealmOf(noBar), 6, errors),
     /no Advance button/,
     errors,
   );
@@ -3934,7 +3959,7 @@ async function playthroughRun() {
   );
   checkErrorReturn(
     "a card that draws no buttons",
-    fullGame(noCardButtons, firstRealmOf(noCardButtons), 20),
+    fullGame(noCardButtons, firstRealmOf(noCardButtons), 20, errors),
     /no button for/,
     errors,
   );
@@ -4002,6 +4027,10 @@ async function playthroughRun() {
     );
     console.log("walkthrough record: tools/walkthrough.json");
   }
+  // A check that pushed to the harness's own list instead of the run's is an error nobody would
+  // print here, so it fails this run rather than vanishing.
+  const stray = strayErrorsReport(strayErrors());
+  if (stray) errors.push(stray);
   return playthroughCode(errors);
 }
 
@@ -4406,6 +4435,7 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 module.exports = {
   exitWith,
   playthroughCode,
+  strayErrorsReport,
   reportRun,
   autosaveText,
   checkSaveReload,

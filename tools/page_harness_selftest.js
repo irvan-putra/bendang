@@ -1177,6 +1177,20 @@ if (!PROVE) {
     "a playthrough that reported something ends non-zero: " + codeFailed,
     codeFailed === 1,
   );
+  // A check inside a whole game that reported to the harness's own list instead of the run's is
+  // the fault that kept every whole-game assertion from failing anything: the playthrough has to
+  // say so rather than count it into a list nobody prints.
+  const strayQuiet = H.strayErrorsReport([]);
+  const strayLoud = H.strayErrorsReport(["a check went to the wrong list"]);
+  ok(
+    "nothing in the unprinted list says nothing: " + strayQuiet,
+    strayQuiet === null,
+  );
+  ok(
+    "a check in the unprinted list is named: " + strayLoud,
+    /which this run never prints/.test(String(strayLoud)) &&
+      /a check went to the wrong list/.test(String(strayLoud)),
+  );
   // The harness's own exit: a process that leaves cannot be asked from inside, so a child is
   // asked for it. It fails one check and has to leave with the code that check gave it.
   const exitChild = spawnSync(
