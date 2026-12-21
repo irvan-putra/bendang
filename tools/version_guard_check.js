@@ -75,6 +75,35 @@ function git(root, args) {
   return r.stdout.trim();
 }
 
+function gitMaybe(root, args) {
+  const r = spawnSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return r.status === 0 ? r.stdout : null;
+}
+
+/**
+ * A file's content with its comments and blank lines taken out. A comment that
+ * names where a decision came from is not the game, so editing one does not
+ * need a version of its own.
+ */
+function codeOnly(text, file) {
+  let s = text;
+  if (file.endsWith(".html")) {
+    s = s.replace(/<!--[\s\S]*?-->/g, "");
+  } else {
+    s = s.replace(/\/\*[\s\S]*?\*\//g, "");
+    s = s.replace(/^\s*\/\/.*$/gm, "");
+  }
+  return s
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l)
+    .join("\n");
+}
+
 function readRecord() {
   if (!fs.existsSync(RECORD)) return null;
   try {
@@ -87,24 +116,17 @@ function readRecord() {
 }
 
 /** What changed under the game files since the recorded commit. */
-function gameChanges(root, record, head) {
-  const files = gameFiles(root);
+function gameChanges(root, record) {
   const out = new Set();
-  const committed = git(root, [
-    "diff",
-    "--name-only",
-    record.commit,
-    head,
-    "--",
-    ...files,
-  ]);
-  for (const f of committed ? committed.split("\n") : []) out.add(f);
-  // A change still in the working tree counts too, so the check can be run before
-  // the commit that would break it.
-  const dirty = git(root, ["status", "--porcelain", "--", ...files]);
-  for (const line of dirty ? dirty.split("\n") : []) {
-    const f = line.slice(2).trim();
-    if (f) out.add(f);
+  for (const f of gameFiles(root)) {
+    const before = gitMaybe(root, ["show", `${record.commit}:${f}`]);
+    const p = path.join(root, f);
+    const after = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
+    if (before === null || after === null) {
+      if (before !== after) out.add(f);
+      continue;
+    }
+    if (codeOnly(before, f) !== codeOnly(after, f)) out.add(f);
   }
   return [...out].sort();
 }
@@ -126,7 +148,7 @@ function check(root, head) {
   }
   let changes;
   try {
-    changes = gameChanges(root, record, head);
+    changes = gameChanges(root, record);
   } catch (e) {
     console.error(
       "version guard: cannot read the recorded commit " +
@@ -244,8 +266,17 @@ function selfTest() {
   run(["commit", "-qm", "notes only"]);
   expect("notes changed, version still", [], 0);
 
+  // A comment-only change in a game file must not need a bump.
+  fs.appendFileSync(
+    path.join(dir, "site", "page.js"),
+    "// a comment that cites a note\n",
+  );
+  run(["add", "-A"]);
+  run(["commit", "-qm", "comment only"]);
+  expect("comments changed, version still", [], 0);
+
   // A game change without a bump must fail.
-  fs.appendFileSync(path.join(dir, "site", "page.js"), "// a game change\n");
+  fs.appendFileSync(path.join(dir, "site", "page.js"), "const EXTRA = 1;\n");
   run(["add", "-A"]);
   run(["commit", "-qm", "game change, no bump"]);
   const r = expect("game changed, version still", [], 1);
@@ -257,7 +288,7 @@ function selfTest() {
   // The same change with the bump must pass.
   fs.writeFileSync(
     path.join(dir, "site", "page.js"),
-    'const VERSION = "v1.0.1";\nconst DATA = "data-map.js";\n// a game change\n',
+    'const VERSION = "v1.0.1";\nconst DATA = "data-map.js";\n// a comment that cites a note\nconst EXTRA = 1;\n',
   );
   run(["add", "-A"]);
   run(["commit", "-qm", "bump"]);
