@@ -162,6 +162,10 @@ function play(realm, seed, policy, until, trace, opts) {
       }
       const opts = G.pending.opts,
         open = [];
+      if (process.env.LABELS)
+        (out.labels = out.labels || []).push(
+          (G.pending.cid || "") + " :: " + opts.map((o) => o[0]).join(" | "),
+        );
       opts.forEach((o, i) => {
         const dis = !!run("gateReason(G.pending.opts[" + i + "])");
         const lab = opts[i][0],
@@ -183,8 +187,31 @@ function play(realm, seed, policy, until, trace, opts) {
         out.stuck = snapOf(G);
         break;
       }
+      // The far-founding policy (#7): take a far shore or a shore with no land when the card
+      // offers one, and the documented option otherwise. "faroff" is the same policy with the far
+      // option never taken, so the two arms differ in that choice alone.
+      const farOpen = open.filter((i) =>
+        /^Encourage settlers (across the sea|onto)/.test(opts[i][0]),
+      );
+      // Both arms step into the fictional era, which is the only era where a shore beyond the
+      // realm can be sailed to; the far arm also takes the far shore when one is offered, and the
+      // faroff arm never does. That single choice is the difference between them.
+      const ficOpen = open.filter((i) =>
+        /^Step into the story/.test(opts[i][0]),
+      );
       let i;
-      if (policy === "first" || policy === "doc") i = open[0];
+      if (policy === "far" || policy === "faroff") {
+        // At most one far founding a decade: a policy that took every offer founded 176 towns in
+        // one game and took 73 seconds, which is neither a plausible player nor a measurement.
+        const lastFar = out.lastFarT == null ? -99 : out.lastFarT,
+          nonFar = open.filter((x) => farOpen.indexOf(x) < 0);
+        if (ficOpen.length) i = ficOpen[0];
+        else if (policy === "far" && farOpen.length && G.t - lastFar >= 10) {
+          i = farOpen[0];
+          out.lastFarT = G.t;
+        } else i = nonFar.length ? nonFar[0] : open[0];
+        if (i === farOpen[0]) out.farFounded = (out.farFounded || 0) + 1;
+      } else if (policy === "first" || policy === "doc") i = open[0];
       else if (policy === "last") i = open[open.length - 1];
       else i = open[Math.floor(random() * open.length)];
       if (/^ant_offer/.test(G.pending.cid || "") && i === 0) {
@@ -195,7 +222,9 @@ function play(realm, seed, policy, until, trace, opts) {
       if (trace) out.steps.push(i);
       continue;
     }
-    if (G.era === "early" || G.era === "colonial") {
+    // The page shows the expedition button in the early and colonial eras and again in the
+    // fictional era, which is the only one where the world map is drawn (#7); the sim follows it.
+    if (G.era === "early" || G.era === "colonial" || G.fic) {
       const opened = run(
         "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); " +
           "if (!ec) return false; G.pending = withReturn(ec.choice); return " +
