@@ -1278,38 +1278,44 @@
         // historical mark unnamed on the board (#39, #43).
         const label = (t, q, col, skip) => {
           if (S.span / S.zoom > 1500) return;
-          ctx.font = "700 11px system-ui,sans-serif";
-          const w = ctx.measureText(t).width;
-          // Four places to try, the same order the city pins use, so a holding with a neighbour
-          // close by still gets its name rather than losing it to the first spot: Kedah, Chaiya
-          // and Tambralinga stand within a few pixels of each other on the Malay peninsula.
-          for (const [x, y] of [
-            [q[0] + 8, q[1] - 4],
-            [q[0] - 8 - w, q[1] - 4],
-            [q[0] - w / 2, q[1] + 14],
-            [q[0] - w / 2, q[1] - 18],
-          ]) {
-            const b = [x - 2, y - 12, x + w + 2, y + 3];
-            let hit = false;
-            for (const o of boxes)
-              if (
-                o !== skip &&
-                b[0] < o[2] &&
-                b[2] > o[0] &&
-                b[1] < o[3] &&
-                b[3] > o[1]
-              ) {
-                hit = true;
-                break;
-              }
-            if (hit) continue;
-            boxes.push(b);
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = "#f4f1eb";
-            ctx.strokeText(t, x, y);
-            ctx.fillStyle = col;
-            ctx.fillText(t, x, y);
-            return;
+          // Six places and three sizes, in the order the city pins try theirs. A holding with a
+          // neighbour a few pixels away needs more than one place to stand: Kedah, Chaiya and
+          // Tambralinga are within a dozen pixels of each other on the Malay peninsula, and with
+          // one place and one size the third name was dropped every time (#39).
+          for (let size = 11; size >= 9; size--) {
+            ctx.font = "700 " + size + "px system-ui,sans-serif";
+            const w = ctx.measureText(t).width,
+              h = size * 1.2;
+            for (const [x, y] of [
+              [q[0] + 8, q[1] - 4],
+              [q[0] - 8 - w, q[1] - 4],
+              [q[0] - w / 2, q[1] + 14],
+              [q[0] - w / 2, q[1] - 18],
+              [q[0] + 14, q[1] + 6],
+              [q[0] - 14 - w, q[1] + 6],
+            ]) {
+              const b = [x - 2, y - h, x + w + 2, y + 3];
+              let hit = false;
+              for (const o of boxes)
+                if (
+                  o !== skip &&
+                  b[0] < o[2] &&
+                  b[2] > o[0] &&
+                  b[1] < o[3] &&
+                  b[3] > o[1]
+                ) {
+                  hit = true;
+                  break;
+                }
+              if (hit) continue;
+              boxes.push(b);
+              ctx.lineWidth = 3;
+              ctx.strokeStyle = "#f4f1eb";
+              ctx.strokeText(t, x, y);
+              ctx.fillStyle = col;
+              ctx.fillText(t, x, y);
+              return;
+            }
           }
         };
         const ring = (q, r, col, dash) => {
@@ -1352,7 +1358,9 @@
             ctx.fillStyle = "#fff";
             ctx.font = "700 9px system-ui,sans-serif";
             ctx.fillText("\u2605", q[0] - 4, q[1] - 4);
-            const holdBox = [q[0] - 8, q[1] - 16, q[0] + 8, q[1] + 2];
+            // The marker's own box is the dot and its star, not a box wider than the dot: the
+            // room between two holdings a dozen pixels apart is what a neighbour's name needs.
+            const holdBox = [q[0] - 6, q[1] - 13, q[0] + 6, q[1] + 1];
             boxes.push(holdBox);
             label(c.name, q, "#202b29", holdBox);
           }
