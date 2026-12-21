@@ -335,8 +335,9 @@ function drawRealms(cv, y) {
 const SIM_HOP = 5.2; // hex centres 4.9 apart are neighbours; anything under this is one step
 const SIM_CAP_HOPS = 7;
 const SIM_CAP_HEXES = 90;
+let hexNeighbourCache = null;
 function hexNeighbourIndex() {
-  if (hexNeighbourIndex.cache) return hexNeighbourIndex.cache;
+  if (hexNeighbourCache) return hexNeighbourCache;
   const out = HEXES.map(() => []);
   for (let i = 0; i < HEXES.length; i++)
     for (let j = i + 1; j < HEXES.length; j++) {
@@ -347,7 +348,7 @@ function hexNeighbourIndex() {
         out[j].push(i);
       }
     }
-  hexNeighbourIndex.cache = out;
+  hexNeighbourCache = out;
   return out;
 }
 // The hex a realm's capital sits on, or -1.
