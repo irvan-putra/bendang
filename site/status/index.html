@@ -925,7 +925,7 @@
           cannot follow into the page. The checker now asks with GET, because
           several sources answer a HEAD request with a refusal and the page
           fine, and the Status page's root-relative Notes links are checked
-          against the live site like its Kaji links already were.
+          against the live site like its other links already were.
         </li>
         <li>
           <b>v1.3.322</b> (10 Dec 2026). The Details page keeps the record of
@@ -1762,8 +1762,8 @@
           Property-based interface tests join the broader-checks plan.
         </li>
         <li>
-          <b>v1.3.229</b> (8 Dec 2026). Kaji links follow the shortened Kaji
-          page names; the old Kaji URLs are removed, with no redirects.
+          <b>v1.3.229</b> (8 Dec 2026). Notes links follow the shortened page
+          names; the old addresses are removed, with no redirects.
         </li>
         <li>
           <b>v1.3.228</b> (8 Dec 2026). Save format 4: table text in a save
@@ -1792,7 +1792,7 @@
           iframe address now comes from a fixed table, not from page text.
         </li>
         <li>
-          <b>v1.3.223</b> (8 Dec 2026). The two long Kaji links below are now
+          <b>v1.3.223</b> (8 Dec 2026). The two long notes links below are now
           root-relative (they share this host, so the address the browser opens
           is unchanged, verified in real Chrome), the link checker maps them to
           the live pages, and no line in the project is over 100 characters.
@@ -1803,8 +1803,8 @@
           analysis does not gate the site deploy.
         </li>
         <li>
-          <b>v1.3.221</b> (8 Dec 2026). The two long Kaji links on this page now
-          break across lines; the browser joins them back, so the resolved
+          <b>v1.3.221</b> (8 Dec 2026). The two long notes links on this page
+          now break across lines; the browser joins them back, so the resolved
           address is unchanged. The line checker now allows zero exceptions: no
           line in the project is over 100 characters.
         </li>
@@ -1915,12 +1915,12 @@
           <b>v1.3.210</b> (8 Dec 2026). Link check added to Code checks (lychee
           0.24.2, all pages and the README, internal and external links, with
           #fragments). Measured: 322 links, 118 unique; 11 findings. Fixed: the
-          README link to a Kaji page that does not exist now goes to Kaji's
-          front page, and 6 old Status links to files that no longer exist
-          (core.js, data.js and so on) are plain text. One address is left out
-          on purpose: morph-test.html#next is a mode switch the page reads, not
-          an anchor. It runs on GitHub's network, so a site being down can fail
-          it. Game unchanged.
+          README link to a notes page that does not exist now goes to the notes
+          index, and 6 old Status links to files that no longer exist (core.js,
+          data.js and so on) are plain text. One address is left out on purpose:
+          morph-test.html#next is a mode switch the page reads, not an anchor.
+          It runs on GitHub's network, so a site being down can fail it. Game
+          unchanged.
         </li>
         <li>
           <b>v1.3.209</b> (8 Dec 2026). Fix: v1.3.208 added a scratch test
@@ -2740,7 +2740,7 @@
         </li>
 
         <li>
-          <b>v1.3.97</b> (7 Dec 2026). Kaji pages: permalink "#" buttons look
+          <b>v1.3.97</b> (7 Dec 2026). Notes pages: permalink "#" buttons look
           the same on every page (the colonial page showed big green buttons).
           First section headings no longer repeat the page title: What the cards
           do as built, Budget gates and wealth, Expedition buttons and lateness,
@@ -2749,16 +2749,16 @@
         </li>
 
         <li>
-          <b>v1.3.96</b> (7 Dec 2026). Kaji pages: breadcrumb is "Kaji / Bendang
-          details" on every bendang page; the top label (RECORD, REWRITTEN and
-          similar) is gone and the AI-assistance line sits at the bottom of
-          every page. Page titles that repeated their first heading were
-          renamed: Card and realm rules, Money, costs and yields, Eras and fate,
-          Rules, code and tests.
+          <b>v1.3.96</b> (7 Dec 2026). Notes pages: the breadcrumb is the same
+          on every bendang page; the top label (RECORD, REWRITTEN and similar)
+          is gone and the AI-assistance line sits at the bottom of every page.
+          Page titles that repeated their first heading were renamed: Card and
+          realm rules, Money, costs and yields, Eras and fate, Rules, code and
+          tests.
         </li>
 
         <li>
-          <b>v1.3.95</b> (7 Dec 2026). Kaji pages on a phone: side margins made
+          <b>v1.3.95</b> (7 Dec 2026). Notes pages on a phone: side margins made
           the same on every page, tables reflow into cards instead of clipping.
           Shorter titles: "Colonial history and endings", "Balance review",
           "World hex tiles". The page on land cap and journey times is now
@@ -2780,7 +2780,7 @@
         </li>
 
         <li>
-          <b>v1.3.92</b> (7 Dec 2026). Details: "Kaji page index" renamed
+          <b>v1.3.92</b> (7 Dec 2026). Details: the page index renamed
           "References".
         </li>
 
@@ -2790,9 +2790,9 @@
         </li>
 
         <li>
-          <b>v1.3.90</b> (7 Dec 2026). The Details "Kaji page index" is one flat
-          list with no subheadings. The separate Yields link is gone, since
-          Economy and resources now holds it.
+          <b>v1.3.90</b> (7 Dec 2026). The Details page index is one flat list
+          with no subheadings. The separate Yields link is gone, since Economy
+          and resources now holds it.
         </li>
 
         <li>
@@ -2815,9 +2815,9 @@
         </li>
 
         <li>
-          <b>v1.3.86</b> (7 Dec 2026). Kaji cleanup as Irvan picked: removed the
-          card dependence graph, fog of war (three lines of its rule moved to
-          "Rivals and fog of war") and the name page (one line on Details);
+          <b>v1.3.86</b> (7 Dec 2026). Notes cleanup as Irvan picked: removed
+          the card dependence graph, fog of war (three lines of its rule moved
+          to "Rivals and fog of war") and the name page (one line on Details);
           removed six old Details copies, answered proposals and stale option
           sections; merged 11 pages into 9 (Rivals and fog of war; Travel, trade
           and routes; Map views and interface; The whole world as hex tiles and
@@ -2828,13 +2828,13 @@
         <li>
           <b>v1.3.85</b> (7 Dec 2026). Plain names: the old world-conquest
           epilogue is now "the world epilogue"; backlog "item N" labels,
-          "Direction C" and "Pinned 1 to 3" replaced with plain words on Kaji
-          and Status.
+          "Direction C" and "Pinned 1 to 3" replaced with plain words in the
+          notes and on Status.
         </li>
 
         <li>
           <b>v1.3.84</b> (7 Dec 2026). A review page of stalled and mergeable
-          Kaji pages was published; Irvan picked, and the page was removed in
+          notes pages was published; Irvan picked, and the page was removed in
           v1.3.86 once the cleanup was done.
         </li>
 
@@ -2860,17 +2860,17 @@
         </li>
 
         <li>
-          <b>v1.3.80, 7 Dec 2026.</b> Details: the intro box under "Kaji page
-          index" removed.
+          <b>v1.3.80, 7 Dec 2026.</b> Details: the intro box under the page
+          index removed.
         </li>
         <li>
-          <b>v1.3.79, 7 Dec 2026.</b> Kaji and Status: four questions from the
-          old audit page are now written as answered, with Irvan's 6 Dec answers
-          (money label, rule sizes, the playable world's scope, real yields) and
-          the six-province area check as resolved in v1.3.48.
+          <b>v1.3.79, 7 Dec 2026.</b> The notes and Status: four questions from
+          the old audit page are now written as answered, with Irvan's 6 Dec
+          answers (money label, rule sizes, the playable world's scope, real
+          yields) and the six-province area check as resolved in v1.3.48.
         </li>
         <li>
-          <b>v1.3.78, 7 Dec 2026.</b> Kaji: 22 overlapping pages merged into 11
+          <b>v1.3.78, 7 Dec 2026.</b> Notes: 22 overlapping pages merged into 11
           and removed, with every section kept (Irvan's picks on the overlapping
           pages review). The audit page is also gone: its corrections moved to
           the pages they concern, and its by-day asks and the kept messages are
@@ -2878,44 +2878,44 @@
           on the merged page.
         </li>
         <li>
-          <b>v1.3.77, 7 Dec 2026.</b> Kaji: the Data sources page is gone. Its
+          <b>v1.3.77, 7 Dec 2026.</b> Notes: the Data sources page is gone. Its
           sources moved to All 38 provinces, Regency and province data, Map
           views and interface and From usaciv to bendang. Details no longer
           links to it.
         </li>
         <li>
-          <b>v1.3.76, 7 Dec 2026.</b> Kaji titles: the " | kaji" tab suffix,
+          <b>v1.3.76, 7 Dec 2026.</b> Page titles: the " | kaji" tab suffix,
           "bendang", "decisions", "audit", "draft", "plan", "notes" and "the
           record" wording removed or rewritten across 17 titles; Details links
           follow.
         </li>
         <li>
-          <b>v1.3.75, 7 Dec 2026.</b> Kaji: the Details archive page is gone.
+          <b>v1.3.75, 7 Dec 2026.</b> Notes: the Details archive page is gone.
           Its map-colour note moved to the map views and interface page, and its
           empty globe and morph section was dropped. "(review)" removed from
           five remaining titles.
         </li>
         <li>
-          <b>v1.3.74, 7 Dec 2026.</b> Kaji pages: remaining version numbers
+          <b>v1.3.74, 7 Dec 2026.</b> Notes pages: remaining version numbers
           removed from running text (dated notes keep just the date); "(plan)"
           removed from a page title.
         </li>
         <li>
           <p style="margin: 0 0 14px">
-            <strong>v1.3.73, 7 Dec 2026.</strong> Kaji page titles also lose the
+            <strong>v1.3.73, 7 Dec 2026.</strong> Page titles also lose the
             review, research and draft rule suffixes, here and in the index.
-            First batch of version numbers removed from Kaji text: the dated
-            notes keep the date, and the "Rewritten ... to the state" and "Moved
-            from the Details page" lines no longer carry a version. Game numbers
-            unchanged.
+            First batch of version numbers removed from the notes text: the
+            dated notes keep the date, and the "Rewritten ... to the state" and
+            "Moved from the Details page" lines no longer carry a version. Game
+            numbers unchanged.
           </p>
         </li>
         <li>
           <p style="margin: 0 0 14px">
-            <strong>v1.3.72, 7 Dec 2026.</strong> Kaji page titles for bendang
-            lose the "bendang:" prefix and the ", the record" suffix, in the
-            pages, the index and the links on Details and this page. Game
-            numbers unchanged.
+            <strong>v1.3.72, 7 Dec 2026.</strong> Page titles for bendang lose
+            the "bendang:" prefix and the ", the record" suffix, in the pages,
+            the index and the links on Details and this page. Game numbers
+            unchanged.
           </p>
         </li>
         <li>
@@ -2940,23 +2940,23 @@
             and 3D: the same gold star settlement dot and the same small vehicle
             (horse, ship and the rest), at similar sizes. Checked at 411px,
             zoomed in and on the whole-world view in 2D. Leftover version
-            numbers were removed from the Kaji pages. Game numbers unchanged.
+            numbers were removed from the notes pages. Game numbers unchanged.
           </p>
         </li>
         <li>
           <p style="margin: 0 0 14px">
             <strong>v1.3.68, 7 Dec 2026.</strong> Game rules is removed from
             Details (Irvan, 7 Dec). The two in-game "Rules" links go straight to
-            the Kaji regency and province record, and old Details anchors for
-            the rules jump to the matching Kaji record page. Game numbers
-            unchanged.
+            the regency and province record, and old Details anchors for the
+            rules jump to the matching record page. Game numbers unchanged.
           </p>
         </li>
         <li>
           <p style="margin: 0 0 14px">
             <strong>v1.3.67, 7 Dec 2026.</strong> All status updates now live on
             this page. The Roadmap lists only what is planned or in review, and
-            the Kaji pages no longer carry status lines. Game numbers unchanged.
+            the notes pages no longer carry status lines. Game numbers
+            unchanged.
           </p>
         </li>
         <li>
@@ -3024,7 +3024,7 @@
         <li>
           <p style="margin: 0 0 4px">
             v1.3.49, 6 Dec 2026. Details only. New section "Documents and review
-            pages" links the 24 Kaji pages and 4 repo documents that were
+            pages" links the 24 notes pages and 4 repo documents that were
             missing. The "Horizon tiles 3" link pointed at horizon tiles 2 and
             now points at its own page.
           </p>
@@ -3231,7 +3231,7 @@
             the flat landing view, and the flat map's own coasts fade in over it
             for a clean hand-off. It replaces the earlier crossfade from the
             wide disc. Also in this version: true tilt on the resting ball, his
-            pick from the Kaji
+            pick from the
             <a
               href="https://vanipy.com/bendang/notes/map-views-interface/#m-3d-globe"
               >3D-globe review</a
@@ -3327,7 +3327,7 @@
               href="https://vanipy.com/bendang/notes/map-views-interface/#m-3d-globe"
               >how games build 3D globes</a
             >
-            (Kaji).
+            .
           </p>
         </li>
         <li>
@@ -4934,7 +4934,7 @@
           16:11), always-on mini world map (16:22): built.
         </li>
         <li>
-          Kutai and realm-succession reviews (17:25 to 20:00): built. Link Kaji
+          Kutai and realm-succession reviews (17:25 to 20:00): built. Link notes
           pages from Details (14:01) and NICA money / ORI explanation (14:20):
           done.
         </li>
@@ -5024,7 +5024,7 @@
         </li>
         <li>
           Your picks a to f (17:44): names and notes only for eras, keep the
-          Kaji data page, full world on the map in the fictional era, keep the
+          data page, full world on the map in the fictional era, keep the
           side-switch window, own canvas 3D, wrap-up. All built.
         </li>
         <li>
@@ -5044,17 +5044,17 @@
         </li>
         <li>
           Details economy subsections (10:02). Globe research and globe lab
-          (11:09 to 13:41): Kaji pages and lab pages built.
+          (11:09 to 13:41): notes pages and lab pages built.
         </li>
         <li>Grey-land flash bugs (14:17): fixed. Bench pages built.</li>
         <li>
-          Move outdated Details sections to Kaji (15:18): partly done, then
+          Move outdated Details sections to the notes (15:18): partly done, then
           finished.
         </li>
         <li>
           World as hex tiles (16:52), ETOPO download and layered-world plan
           (17:29), real colours, rivers, lakes, rail and roads (17:53), with the
-          decisions recorded on Kaji.
+          decisions recorded in the notes.
         </li>
         <li>
           Yield lenses: you answered that lenses are not display-only. The
@@ -5103,7 +5103,7 @@
           <b>Asked:</b> You asked whether Details data could be used in the
           game. The reply said terrain, HYDE and rivers already drive the game,
           while the province and regency numbers were display only, and offered
-          a Kaji options page.
+          an options page in the notes.
         </p>
         <p>
           <b>Done:</b> Done. The options page is details-data-review. You picked
@@ -5150,7 +5150,7 @@
           (commit 52ad1bf, docs only): the Roadmap now lists only roads and
           rails in 2.5D/3D, civ yields, the playable world and
           districts/wonders. Your Dec 6 15:18 ask to move outdated sections of
-          Details into Kaji was only partly done before this.
+          Details into the notes was only partly done before this.
         </p>
       </div>
     </main>
