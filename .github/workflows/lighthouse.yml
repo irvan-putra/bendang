@@ -3,13 +3,12 @@ name: Lighthouse
 # records numbers and never fails a push or a deploy, because a slow morning on a CDN is not our
 # build breaking (Irvan, 13 December 2026).
 #
-# The pages are the game page plus the three heaviest by the size-budget gzip table, measured as
-# the gzip total of each page with every script and stylesheet it loads, in bytes:
+# The pages are the game page plus the three heaviest, measured as the gzip total of each page
+# with every script and stylesheet it loads, in bytes:
 #   index.html                         453926
 #   status/index.html                   82162
 #   notes/economy-resources/index.html  57479
 #   notes/world-map-plan/index.html     43393
-# Recompute them when the pages change: python3 tools/size_budget.py prints the table.
 # <script src> it loads, and take the top four.
 #
 # One entry per run lands in docs/lighthouse-history.json, newest first, so movement is visible

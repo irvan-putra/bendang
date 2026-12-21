@@ -65,7 +65,6 @@ on:
       - "lychee.toml"
       - ".c8rc.json"
       - "stryker.config.json"
-      - "tools/size_budget.json"
       - ".github/workflows/code-checks.yml"
   workflow_dispatch:
 

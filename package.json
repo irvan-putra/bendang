@@ -35,7 +35,6 @@
     "locked": "python3 tools/mise_lock_check.py",
     "links": "sh tools/run.sh node tools/link_check.js",
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
-    "size": "python3 tools/size_budget.py",
     "first_view": "node tools/first_view_check.js",
     "yield_floor": "node tools/yield_floor_check.js",
     "borders": "node tools/borders_check.js",

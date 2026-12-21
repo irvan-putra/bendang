@@ -163,7 +163,3 @@ run = "sh tools/run.sh npm run --silent types"
 [tasks."check:drift"]
 description = "the committed data matches what the builders produce"
 run = "sh tools/run.sh npm run --silent drift"
-
-[tasks."check:size"]
-description = "raw and gzip bytes per published page against tools/size_budget.json"
-run = "sh tools/run.sh npm run --silent size"

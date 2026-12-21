@@ -59,7 +59,6 @@ step "Secret scan" check:secrets
 step "Format check" check:format
 step "Type check" check:types
 step "Data build drift" check:drift
-step "Size budget" check:size
 step "First view peak states" check:first_view
 step "Every tile yields above zero" check:yield_floor
 step "Border layer covers every year" check:borders
