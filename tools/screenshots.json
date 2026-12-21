@@ -129,7 +129,7 @@
     },
     {
       "name": "notes/six-open-items/index.html",
-      "expect": "Six unsettled items"
+      "expect": "Six items from our conversations, answered"
     },
     {
       "name": "notes/source-copies/gamedev-stackexchange-6878/index.html",
