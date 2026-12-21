@@ -8,7 +8,10 @@
     { "name": "details/index.html", "expect": "Details" },
     { "name": "notes/index.html", "expect": "Notes" },
     { "name": "status/index.html", "expect": "Status updates" },
-    { "name": "walkthrough/index.html", "expect": "The documented walkthrough" },
+    {
+      "name": "walkthrough/index.html",
+      "expect": "The documented walkthrough"
+    },
     { "name": "notes/balance-review/index.html", "expect": "Balance review" },
     {
       "name": "notes/bendang-flood-test/index.html",
