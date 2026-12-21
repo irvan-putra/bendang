@@ -33,6 +33,15 @@ const PAGES = [
   "expeditions-voyages",
 ];
 const CODE = /\b[A-Z]\d\b/g;
+// The old name of the walkthrough, gone from the pages that carried it (Irvan, 22 Dec 2026: rename
+// it to "The documented walkthrough"). A name that comes back is a code by another route: it says
+// nothing about what the page is.
+const OLD_NAME = /\bgolden[ -]path\b/gi;
+const OLD_NAME_FILES = [
+  "site/walkthrough/index.html",
+  "site/details/index.html",
+  "README.md",
+];
 const STAGE = /\bStage [A-E]\b/g;
 const PART = /\bPart [1-5]\b/g;
 
@@ -91,6 +100,20 @@ function check() {
       for (const hit of new Set(hits))
         found.push({ page, what: hit, at: text.indexOf(hit) });
     }
+  }
+  for (const file of OLD_NAME_FILES) {
+    const at = path.join(ROOT, file);
+    if (!fs.existsSync(at)) {
+      found.push({ page: file, what: "the file is missing" });
+      continue;
+    }
+    const html = fs.readFileSync(at, "utf8");
+    const text = readable(html);
+    for (const hit of new Set(text.match(OLD_NAME) || []))
+      found.push({
+        page: file,
+        what: `"${hit}" is the old name of the walkthrough`,
+      });
   }
   return found;
 }
