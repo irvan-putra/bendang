@@ -4631,13 +4631,8 @@ t("a far town on a held tile meets its holder once", () => {
     "the card gives the holder's type",
   );
   assert.strictEqual(
-    o.labels.slice(0, 2).join("|"),
-    "Trade with them|Share the tile with them",
-  );
-  assert.strictEqual(
-    o.labels.length,
-    2,
-    "no press is offered while the hold is unset",
+    o.labels.join("|"),
+    "Trade with them|Share the tile with them|Take the tile",
   );
   assert.strictEqual(o.again, null, "the holder is met once");
   assert.strictEqual(o.met, true);
@@ -4695,6 +4690,46 @@ t(
     assert.strictEqual(o.linked.join("|"), "Talpahia|Testhaven");
   },
 );
+
+t("a far shore's hold is the claims rule, capped at 40", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const home = G.cities.find((c) => c.hex != null);
+    const out = [];
+    for (const tile of [HEXES.length, HEXES.length + 500, WR.count - 1]) {
+      const p = nodeXY(tile), q = nodeXY(home.hex);
+      const km = Math.hypot(p[0] - q[0], p[1] - q[1]) * 6.25;
+      const want = 10 + Math.min(30, Math.round(km / 120));
+      out.push({ km: Math.round(km), want: want, got: farHold(tile) });
+    }
+    const h = { name: "Banpahura", type: "island kingdom", terms: null };
+    const tile = WR.count - 1;
+    const city = { hex: null, tile: tile, name: "Testhaven", pop: 1, holder: h };
+    G.cities.push(city);
+    G.str = farHold(tile);
+    G.gold = 60;
+    const spend = Math.max(CLAIM_SPEND_MIN, Math.round(farHold(tile) / CLAIM_SPEND_DIV));
+    farConflictChoice(city, h, FAR_RULES).opts[2][1]();
+    return { out: out, gold: G.gold, spend: spend, held: city.holder };
+  })()`);
+  for (const r of o.out) {
+    assert.ok(
+      r.got >= 10 && r.got <= 40,
+      "a hold stays between 10 and 40: " + r.got,
+    );
+    assert.strictEqual(
+      r.got,
+      r.want,
+      "the hold follows the claim rule at " + r.km + " km",
+    );
+  }
+  assert.strictEqual(
+    o.gold,
+    60 - o.spend,
+    "the press spends a share of the hold",
+  );
+  assert.strictEqual(o.held, null, "strength at the hold takes the shore");
+});
 
 t(
   "conquest takes the tile at the hold, and pays the claims rule when short",

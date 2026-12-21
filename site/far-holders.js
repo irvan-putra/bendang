@@ -2,9 +2,10 @@
 // Irvan's decisions (8 December 2026): unnamed local peoples hold some far tiles in every era,
 // unnamed foreign powers hold some in the fictional era, each gets an invented name and a type
 // label, the names sound regional, and merged settlements keep both yields. The ten type labels
-// below are his, unchanged. Two values are still his to give, so they are named parameters here
-// and not literals: which far tiles hold a people (the tiles need a public source too) and the
-// hold value a far settlement needs before it can be taken.
+// below are his, unchanged, and the hold a far settlement needs before it can be taken is the
+// claims rule, his of 21 December 2026. One value is still his to give, so it is a named
+// parameter and not a literal: which far tiles hold a people (the tiles need a public source
+// first).
 const POWER_TYPES = [
   "sea-trading state",
   "island kingdom",
@@ -25,14 +26,33 @@ const POWER_NAME_PARTS = {
   mid: ["ban", "pah", "tan", "lau", "ri", "sa", "kam", "pu"],
   tail: ["a", "ia", "am", "ar", "asa", "ura", "iya"],
 };
+// The hold a far settlement needs before it can be taken, by the claims rule (Irvan, 21 Dec
+// 2026): 10 plus one point per 120 km, capped at 40. The same numbers the claims rule already
+// uses, so a far press costs what an on-map claim costs.
+const FAR_HOLD_BASE = 10;
+const FAR_HOLD_KM = 120;
+const FAR_HOLD_CAP = 40;
 const FAR_RULES = {
   // Unset: the share of far tiles that hold a local people or a foreign power. No tile is held
   // until it is set, because which tiles hold one needs a public source first.
   holders: null,
-  // Unset: the hold a far settlement needs before it can be taken. The conquest option reads it
-  // and is not offered while it is null, so no press is priced on a number he has not given.
-  hold: null,
+  // "claim" reads the hold from the tile's distance by the rule below; a number stands in its
+  // place for a test that wants one.
+  hold: "claim",
 };
+// The hold a far tile needs, by the claims rule: its distance from the realm's own town, one
+// point per 120 km over 10, and never more than 40.
+function farHold(tile) {
+  const home = G.cities.find((c) => c.hex != null);
+  const p = tile == null ? null : nodeXY(tile);
+  const o = home ? nodeXY(home.hex) : null;
+  if (!p || !o) return FAR_HOLD_CAP;
+  const km = Math.hypot(p[0] - o[0], p[1] - o[1]) * 6.25;
+  return (
+    FAR_HOLD_BASE +
+    Math.min(FAR_HOLD_CAP - FAR_HOLD_BASE, Math.round(km / FAR_HOLD_KM))
+  );
+}
 // A stable number for a tile, so the same tile keeps the same power and the same name in a game
 // and across a reload, with no dice and no timer.
 function farSeed(tile) {
@@ -105,9 +125,9 @@ function farConflictChoice(city, holder, rules) {
       },
     ],
   ];
-  if (R.hold != null) {
-    const hold = R.hold,
-      spend = Math.max(CLAIM_SPEND_MIN, Math.round(hold / CLAIM_SPEND_DIV));
+  const hold = R.hold === "claim" ? farHold(city.tile) : R.hold;
+  if (hold != null) {
+    const spend = Math.max(CLAIM_SPEND_MIN, Math.round(hold / CLAIM_SPEND_DIV));
     opts.push([
       "Take the tile",
       () => {
