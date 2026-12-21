@@ -57,12 +57,6 @@
         align-items: start;
         margin: 8px 0;
       }
-      .choice input {
-        width: 22px;
-        height: 22px;
-        flex: none;
-        margin-top: 3px;
-      }
       button {
         font: inherit;
         padding: 10px 14px;
@@ -264,40 +258,46 @@
                 <th>Other towns and their year</th>
               </tr>
               <tr>
-                <td>Srivijaya</td>
-                <td>Palembang 671</td>
-                <td>
+                <td data-label="Realm">Srivijaya</td>
+                <td data-label="Capital">Palembang 671</td>
+                <td data-label="Other towns and their year">
                   Melayu 671, Bangka 686, Kedah 200, Chaiya 775, Tambralinga
                   775, Barus 900, Muara Takus 1100, Kota Cina 1100
                 </td>
               </tr>
               <tr>
-                <td>Majapahit</td>
-                <td>Wilwatikta 1293</td>
-                <td>
+                <td data-label="Realm">Majapahit</td>
+                <td data-label="Capital">Wilwatikta 1293</td>
+                <td data-label="Other towns and their year">
                   Daha 1042, Singhasari 1222, Tuban 1293, Gresik 1350,
                   Blambangan 1365
                 </td>
               </tr>
               <tr>
-                <td>Gowa</td>
-                <td>Gowa 1300</td>
-                <td>Maros 1300, Bone 1300, Tallo 1450</td>
+                <td data-label="Realm">Gowa</td>
+                <td data-label="Capital">Gowa 1300</td>
+                <td data-label="Other towns and their year">
+                  Maros 1300, Bone 1300, Tallo 1450
+                </td>
               </tr>
               <tr>
-                <td>Aceh</td>
-                <td>Kutaraja 1205</td>
-                <td>Pedir 1250, Lamuri 1292, Pasai 1267, Daya 1450</td>
+                <td data-label="Realm">Aceh</td>
+                <td data-label="Capital">Kutaraja 1205</td>
+                <td data-label="Other towns and their year">
+                  Pedir 1250, Lamuri 1292, Pasai 1267, Daya 1450
+                </td>
               </tr>
               <tr>
-                <td>Ternate and Tidore</td>
-                <td>Ternate 1257</td>
-                <td>Tidore 1257, Jailolo 1325, Bacan 1450, Waigeo 1500</td>
+                <td data-label="Realm">Ternate and Tidore</td>
+                <td data-label="Capital">Ternate 1257</td>
+                <td data-label="Other towns and their year">
+                  Tidore 1257, Jailolo 1325, Bacan 1450, Waigeo 1500
+                </td>
               </tr>
               <tr>
-                <td>Kutai</td>
-                <td>Muara Kaman 400</td>
-                <td>
+                <td data-label="Realm">Kutai</td>
+                <td data-label="Capital">Muara Kaman 400</td>
+                <td data-label="Other towns and their year">
                   Kutai Lama 1300, Pemarangan 1300, Samarenda 1668, Tepian
                   Pandan 1782, Muara Badak 1806
                 </td>
@@ -340,61 +340,81 @@
                 <th>Window this gives</th>
               </tr>
               <tr>
-                <td>Majapahit</td>
-                <td>takes Bali 1343; sacks Palembang 1377</td>
-                <td>1343 to 1377</td>
+                <td data-label="Realm">Majapahit</td>
+                <td data-label="Documented in the game's notes">
+                  takes Bali 1343; sacks Palembang 1377
+                </td>
+                <td data-label="Window this gives">1343 to 1377</td>
               </tr>
               <tr>
-                <td>Gowa</td>
-                <td>
+                <td data-label="Realm">Gowa</td>
+                <td data-label="Documented in the game's notes">
                   takes Larantuka 1541; burns Larantuka 1641; Makassar War ends
                   1669
                 </td>
-                <td>1541 to 1669</td>
+                <td data-label="Window this gives">1541 to 1669</td>
               </tr>
               <tr>
-                <td>Ternate and Tidore</td>
-                <td>
+                <td data-label="Realm">Ternate and Tidore</td>
+                <td data-label="Documented in the game's notes">
                   Babullah's men take the Portuguese fortress 1575; a Spanish
                   fleet takes Ternate's fortress 1606
                 </td>
-                <td>1575 to 1606</td>
+                <td data-label="Window this gives">1575 to 1606</td>
               </tr>
               <tr>
-                <td>Aceh</td>
-                <td>takes Pasai 1524; Iskandar Muda's rise 1607</td>
-                <td>1524 to 1607+ (end of height needs a source; see below)</td>
+                <td data-label="Realm">Aceh</td>
+                <td data-label="Documented in the game's notes">
+                  takes Pasai 1524; Iskandar Muda's rise 1607
+                </td>
+                <td data-label="Window this gives">
+                  1524 to 1607+ (end of height needs a source; see below)
+                </td>
               </tr>
               <tr>
-                <td>Bali (Gelgel)</td>
-                <td>retakes Selaparang and Langko 22 May 1645</td>
-                <td>1645, a point, not a window</td>
+                <td data-label="Realm">Bali (Gelgel)</td>
+                <td data-label="Documented in the game's notes">
+                  retakes Selaparang and Langko 22 May 1645
+                </td>
+                <td data-label="Window this gives">
+                  1645, a point, not a window
+                </td>
               </tr>
               <tr>
-                <td>Demak</td>
-                <td>fleet against Malacca 1521</td>
-                <td>1521, a point</td>
+                <td data-label="Realm">Demak</td>
+                <td data-label="Documented in the game's notes">
+                  fleet against Malacca 1521
+                </td>
+                <td data-label="Window this gives">1521, a point</td>
               </tr>
               <tr>
-                <td>Singhasari</td>
-                <td>Pamalayu expedition 1275</td>
-                <td>1275 to 1292 (its end)</td>
+                <td data-label="Realm">Singhasari</td>
+                <td data-label="Documented in the game's notes">
+                  Pamalayu expedition 1275
+                </td>
+                <td data-label="Window this gives">1275 to 1292 (its end)</td>
               </tr>
               <tr>
-                <td>Kutai</td>
-                <td>Kutai Kartanegara conquers Martapura 1635</td>
-                <td>1635 (also its end event)</td>
+                <td data-label="Realm">Kutai</td>
+                <td data-label="Documented in the game's notes">
+                  Kutai Kartanegara conquers Martapura 1635
+                </td>
+                <td data-label="Window this gives">
+                  1635 (also its end event)
+                </td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Realm">
                   Srivijaya, Medang, Pasai, Pajajaran, Raja Ampat, Pajang,
                   Mataram Sultanate
                 </td>
-                <td>
+                <td data-label="Documented in the game's notes">
                   no attack by the realm in the notes (Srivijaya and Medang
                   appear as the target of one)
                 </td>
-                <td>no window yet: they need research, or stay at x1.0</td>
+                <td data-label="Window this gives">
+                  no window yet: they need research, or stay at x1.0
+                </td>
               </tr>
             </tbody>
           </table>

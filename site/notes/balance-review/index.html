@@ -57,12 +57,6 @@
         align-items: start;
         margin: 8px 0;
       }
-      .choice input {
-        width: 22px;
-        height: 22px;
-        flex: none;
-        margin-top: 3px;
-      }
       button {
         font: inherit;
         padding: 10px 14px;
@@ -546,37 +540,49 @@
                 <th>Where</th>
               </tr>
               <tr>
-                <td>Random buttons</td>
-                <td>360</td>
-                <td>40</td>
-                <td>Srivijaya 15, Pasai 10, Pajajaran 15</td>
+                <td data-label="Style (how the simulated player picks)">
+                  Random buttons
+                </td>
+                <td data-label="Runs">360</td>
+                <td data-label="Never ended">40</td>
+                <td data-label="Where">Srivijaya 15, Pasai 10, Pajajaran 15</td>
               </tr>
               <tr>
-                <td>Mostly first button (70%)</td>
-                <td>360</td>
-                <td>11</td>
-                <td>Pajajaran 7, Pasai 4</td>
+                <td data-label="Style (how the simulated player picks)">
+                  Mostly first button (70%)
+                </td>
+                <td data-label="Runs">360</td>
+                <td data-label="Never ended">11</td>
+                <td data-label="Where">Pajajaran 7, Pasai 4</td>
               </tr>
               <tr>
-                <td>Mostly last button (70%)</td>
-                <td>360</td>
-                <td>94</td>
-                <td>Srivijaya 20, Medang 25, Pasai 19, Pajajaran 30</td>
+                <td data-label="Style (how the simulated player picks)">
+                  Mostly last button (70%)
+                </td>
+                <td data-label="Runs">360</td>
+                <td data-label="Never ended">94</td>
+                <td data-label="Where">
+                  Srivijaya 20, Medang 25, Pasai 19, Pajajaran 30
+                </td>
               </tr>
               <tr>
-                <td>Always first, always last, cheapest, dearest</td>
-                <td>1,440</td>
-                <td>0</td>
-                <td>none</td>
+                <td data-label="Style (how the simulated player picks)">
+                  Always first, always last, cheapest, dearest
+                </td>
+                <td data-label="Runs">1,440</td>
+                <td data-label="Never ended">0</td>
+                <td data-label="Where">none</td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Style (how the simulated player picks)">
                   Documented split, and exactly the documented option every card
                   (270 runs each)
                 </td>
-                <td>540</td>
-                <td>0</td>
-                <td>none (they end by invasion, terms or fade)</td>
+                <td data-label="Runs">540</td>
+                <td data-label="Never ended">0</td>
+                <td data-label="Where">
+                  none (they end by invasion, terms or fade)
+                </td>
               </tr>
             </tbody>
           </table>
@@ -974,54 +980,60 @@
                 <th>Why here</th>
               </tr>
               <tr>
-                <td>1</td>
-                <td>E. Simulation probe</td>
-                <td>
+                <td data-label="#">1</td>
+                <td data-label="Direction">E. Simulation probe</td>
+                <td data-label="Effort">
                   Small. No player-facing change; bot runs on the existing
                   seeded sim, one report.
                 </td>
-                <td>Cheapest, and it shows which of the others matter most.</td>
+                <td data-label="Why here">
+                  Cheapest, and it shows which of the others matter most.
+                </td>
               </tr>
               <tr>
-                <td>2</td>
-                <td>D. Deeper cards, same count</td>
-                <td>
+                <td data-label="#">2</td>
+                <td data-label="Direction">D. Deeper cards, same count</td>
+                <td data-label="Effort">
                   Small to medium. An audit of every card for a second cost,
                   then text and number edits (numbers need your approval).
                 </td>
-                <td>
+                <td data-label="Why here">
                   Least new machinery; the probe tells which cards are flat.
                 </td>
               </tr>
               <tr>
-                <td>3</td>
-                <td>C. Ending paths</td>
-                <td>
+                <td data-label="#">3</td>
+                <td data-label="Direction">C. Ending paths</td>
+                <td data-label="Effort">
                   Small to medium. One quiet hint line per ending, driven by
                   gates that already exist.
                 </td>
-                <td>
+                <td data-label="Why here">
                   Now allowed, and it makes every later direction readable as
                   progress.
                 </td>
               </tr>
               <tr>
-                <td>4</td>
-                <td>B. Player-set stances</td>
-                <td>
+                <td data-label="#">4</td>
+                <td data-label="Direction">B. Player-set stances</td>
+                <td data-label="Effort">
                   Medium. Two to four stances at era boundaries, each changing
                   which cards surface; stays coarse, no sliders.
                 </td>
-                <td>Gives a course to steer. Needs the card audit first.</td>
+                <td data-label="Why here">
+                  Gives a course to steer. Needs the card audit first.
+                </td>
               </tr>
               <tr>
-                <td>5</td>
-                <td>A. Compounding development</td>
-                <td>
+                <td data-label="#">5</td>
+                <td data-label="Direction">A. Compounding development</td>
+                <td data-label="Effort">
                   Large. New persistent state per holding, map readability work,
                   and it lines up with the regency level.
                 </td>
-                <td>Most invasive; best built on the regency data.</td>
+                <td data-label="Why here">
+                  Most invasive; best built on the regency data.
+                </td>
               </tr>
             </tbody>
           </table>
@@ -1063,49 +1075,63 @@
                 <th>Eras</th>
               </tr>
               <tr>
-                <td>Envoy</td>
-                <td>a rival's capital</td>
-                <td>
+                <td data-label="Pawn">Envoy</td>
+                <td data-label="Sent to">a rival's capital</td>
+                <td
+                  data-label="Does on arrival (design settings, to be drafted per pick)"
+                >
                   opens a documented relation (trade terms, or a conflict card's
                   second option), costs money
                 </td>
-                <td>all, once rivals exist</td>
+                <td data-label="Eras">all, once rivals exist</td>
               </tr>
               <tr>
-                <td>Caravan</td>
-                <td>a town you hold or a documented site by land</td>
-                <td>
+                <td data-label="Pawn">Caravan</td>
+                <td data-label="Sent to">
+                  a town you hold or a documented site by land
+                </td>
+                <td
+                  data-label="Does on arrival (design settings, to be drafted per pick)"
+                >
                   carries food or goods between regions; the route follows the
                   road and rail layers where they exist
                 </td>
-                <td>early to modern</td>
+                <td data-label="Eras">early to modern</td>
               </tr>
               <tr>
-                <td>Fleet</td>
-                <td>a harbor or a strait</td>
-                <td>
+                <td data-label="Pawn">Fleet</td>
+                <td data-label="Sent to">a harbor or a strait</td>
+                <td
+                  data-label="Does on arrival (design settings, to be drafted per pick)"
+                >
                   sea trade and escort; the speed follows the sea routes already
                   in the data
                 </td>
-                <td>all</td>
+                <td data-label="Eras">all</td>
               </tr>
               <tr>
-                <td>Settlers</td>
-                <td>an empty hex in range</td>
-                <td>
+                <td data-label="Pawn">Settlers</td>
+                <td data-label="Sent to">an empty hex in range</td>
+                <td
+                  data-label="Does on arrival (design settings, to be drafted per pick)"
+                >
                   found a town (replaces the instant founding button with a trip
                   you can watch)
                 </td>
-                <td>early to colonial</td>
+                <td data-label="Eras">early to colonial</td>
               </tr>
               <tr>
-                <td>Army</td>
-                <td>a rival town or a claim (modern era)</td>
-                <td>
+                <td data-label="Pawn">Army</td>
+                <td data-label="Sent to">
+                  a rival town or a claim (modern era)
+                </td>
+                <td
+                  data-label="Does on arrival (design settings, to be drafted per pick)"
+                >
                   takes part in a conflict card or a claim; costs strength
                   upkeep while out
                 </td>
-                <td>colonial onward</td>
+                <td data-label="Eras">colonial onward</td>
               </tr>
             </tbody>
           </table>
@@ -1159,50 +1185,50 @@
                 <th>Map cue (design setting)</th>
               </tr>
               <tr>
-                <td>Peaceful space</td>
-                <td>
+                <td data-label="Ending">Peaceful space</td>
+                <td data-label="Map cue (design setting)">
                   a small launch-tower glyph at the equatorial yard that
                   brightens as the lean grows
                 </td>
               </tr>
               <tr>
-                <td>Settled terms</td>
-                <td>
+                <td data-label="Ending">Settled terms</td>
+                <td data-label="Map cue (design setting)">
                   thin dashed lines between your capital and the harbors that
                   carry foreign trade, like treaty routes
                 </td>
               </tr>
               <tr>
-                <td>Maritime crossroads</td>
-                <td>
+                <td data-label="Ending">Maritime crossroads</td>
+                <td data-label="Map cue (design setting)">
                   small ship marks gathering around your harbors, more of them
                   as the lean grows
                 </td>
               </tr>
               <tr>
-                <td>Island garden</td>
-                <td>
+                <td data-label="Ending">Island garden</td>
+                <td data-label="Map cue (design setting)">
                   your village hexes take a soft green wash and no ship marks
                   show at sea
                 </td>
               </tr>
               <tr>
-                <td>Fading</td>
-                <td>
+                <td data-label="Ending">Fading</td>
+                <td data-label="Map cue (design setting)">
                   your town markers draw smaller and the colour of your hexes
                   thins toward grey
                 </td>
               </tr>
               <tr>
-                <td>One archipelago</td>
-                <td>
+                <td data-label="Ending">One archipelago</td>
+                <td data-label="Map cue (design setting)">
                   each held claim gets a small flag and a faint outline joins
                   them, so the map shows what is still missing
                 </td>
               </tr>
               <tr>
-                <td>Invasion</td>
-                <td>
+                <td data-label="Ending">Invasion</td>
+                <td data-label="Map cue (design setting)">
                   depot marks with a faint arrow pointing at the open sea, dim
                   until the lean is clear
                 </td>

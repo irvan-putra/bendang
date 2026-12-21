@@ -87,16 +87,6 @@
         cursor: pointer;
         vertical-align: middle;
       }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
-      }
       .zoomctl {
         position: absolute;
         top: 10px;
@@ -219,11 +209,6 @@
           font-size: 1.7rem;
         }
       }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
       body {
         overflow-wrap: anywhere;
         margin: auto;
@@ -276,51 +261,6 @@
           font-size: 28px;
           margin-top: 48px;
         }
-        table,
-        tbody,
-        tr,
-        td {
-          display: block;
-          width: 100% !important;
-        }
-        thead {
-          display: none;
-        }
-        table {
-          background: transparent;
-        }
-        tr {
-          background: #fffdf8;
-          border: 1px solid #d9dfda;
-          border-radius: 12px;
-          margin: 0 0 18px;
-          padding: 8px 16px;
-        }
-        td {
-          border: 0;
-          padding: 10px 0;
-          font-size: 15px;
-        }
-        td:before {
-          content: attr(data-label);
-          display: block;
-          color: #597269;
-          font: 600 11px/1.5 system-ui;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          margin-bottom: 4px;
-        }
-        td:first-child {
-          font-size: 21px;
-        }
-      }
-      code {
-        font-size: 0.9em;
-      }
-      .callout {
-        padding: 22px;
-        background: #e1ece6;
-        border-radius: 14px;
       }
       table {
         border-collapse: collapse;
@@ -331,9 +271,6 @@
         max-width: 100%;
         overflow-x: auto;
         display: block;
-      }
-      pre {
-        overflow-x: auto;
       }
       .card {
         background: #fff;
@@ -635,36 +572,42 @@
           </thead>
           <tbody>
             <tr>
-              <td>Today</td>
-              <td>1,858</td>
-              <td>12.5</td>
-              <td>99</td>
-              <td>92</td>
-              <td>33</td>
+              <td data-label="Case (72 games, 2023)">Today</td>
+              <td data-label="Median production">1,858</td>
+              <td data-label="Median money">12.5</td>
+              <td data-label="Median tech">99</td>
+              <td data-label="Median happiness">92</td>
+              <td data-label="Games under 5 money">33</td>
             </tr>
             <tr>
-              <td>Two districts only (industrial estate and campus)</td>
-              <td>1,472</td>
-              <td>6</td>
-              <td>99</td>
-              <td>93</td>
-              <td>33</td>
+              <td data-label="Case (72 games, 2023)">
+                Two districts only (industrial estate and campus)
+              </td>
+              <td data-label="Median production">1,472</td>
+              <td data-label="Median money">6</td>
+              <td data-label="Median tech">99</td>
+              <td data-label="Median happiness">93</td>
+              <td data-label="Games under 5 money">33</td>
             </tr>
             <tr>
-              <td>Districts and wonders, tech wonders +2 every 12 turns</td>
-              <td>401</td>
-              <td>6</td>
-              <td>99</td>
-              <td>100</td>
-              <td>34</td>
+              <td data-label="Case (72 games, 2023)">
+                Districts and wonders, tech wonders +2 every 12 turns
+              </td>
+              <td data-label="Median production">401</td>
+              <td data-label="Median money">6</td>
+              <td data-label="Median tech">99</td>
+              <td data-label="Median happiness">100</td>
+              <td data-label="Games under 5 money">34</td>
             </tr>
             <tr>
-              <td>Districts and wonders, tech wonders +2 every turn</td>
-              <td>401</td>
-              <td>6</td>
-              <td>99</td>
-              <td>100</td>
-              <td>34</td>
+              <td data-label="Case (72 games, 2023)">
+                Districts and wonders, tech wonders +2 every turn
+              </td>
+              <td data-label="Median production">401</td>
+              <td data-label="Median money">6</td>
+              <td data-label="Median tech">99</td>
+              <td data-label="Median happiness">100</td>
+              <td data-label="Games under 5 money">34</td>
             </tr>
           </tbody>
         </table>
@@ -714,31 +657,35 @@
           </thead>
           <tbody>
             <tr>
-              <td>Once per realm, districts and wonders (first walk)</td>
-              <td>401</td>
-              <td>6</td>
-              <td>99</td>
-              <td>100</td>
-              <td>34</td>
+              <td data-label="Case (2023)">
+                Once per realm, districts and wonders (first walk)
+              </td>
+              <td data-label="Median production">401</td>
+              <td data-label="Median money">6</td>
+              <td data-label="Median tech">99</td>
+              <td data-label="Median happiness">100</td>
+              <td data-label="Games under 5 money">34</td>
             </tr>
             <tr>
-              <td>Once per settlement, districts only</td>
-              <td>388</td>
-              <td>5</td>
-              <td>99</td>
-              <td>90</td>
-              <td>35</td>
+              <td data-label="Case (2023)">
+                Once per settlement, districts only
+              </td>
+              <td data-label="Median production">388</td>
+              <td data-label="Median money">5</td>
+              <td data-label="Median tech">99</td>
+              <td data-label="Median happiness">90</td>
+              <td data-label="Games under 5 money">35</td>
             </tr>
             <tr>
-              <td>
+              <td data-label="Case (2023)">
                 Once per settlement, districts and wonders (600 production, tech
                 wonders every turn)
               </td>
-              <td>335</td>
-              <td>5</td>
-              <td>99</td>
-              <td>90</td>
-              <td>35</td>
+              <td data-label="Median production">335</td>
+              <td data-label="Median money">5</td>
+              <td data-label="Median tech">99</td>
+              <td data-label="Median happiness">90</td>
+              <td data-label="Games under 5 money">35</td>
             </tr>
           </tbody>
         </table>

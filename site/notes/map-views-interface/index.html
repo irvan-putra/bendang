@@ -87,16 +87,6 @@
         cursor: pointer;
         vertical-align: middle;
       }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
-      }
       .zoomctl {
         position: absolute;
         top: 10px;
@@ -228,11 +218,6 @@
           font-size: 1.7rem;
         }
       }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
       body {
         overflow-wrap: anywhere;
         margin: auto;
@@ -292,51 +277,6 @@
           font-size: 28px;
           margin-top: 48px;
         }
-        table,
-        tbody,
-        tr,
-        td {
-          display: block;
-          width: 100% !important;
-        }
-        thead {
-          display: none;
-        }
-        table {
-          background: transparent;
-        }
-        tr {
-          background: #fffdf8;
-          border: 1px solid #d9dfda;
-          border-radius: 12px;
-          margin: 0 0 18px;
-          padding: 8px 16px;
-        }
-        td {
-          border: 0;
-          padding: 10px 0;
-          font-size: 15px;
-        }
-        td:before {
-          content: attr(data-label);
-          display: block;
-          color: #597269;
-          font: 600 11px/1.5 system-ui;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          margin-bottom: 4px;
-        }
-        td:first-child {
-          font-size: 21px;
-        }
-      }
-      code {
-        font-size: 0.9em;
-      }
-      .callout {
-        padding: 22px;
-        background: #e1ece6;
-        border-radius: 14px;
       }
       .card {
         background: white;
@@ -355,9 +295,6 @@
         max-width: 100%;
         overflow-x: auto;
         display: block;
-      }
-      pre {
-        overflow-x: auto;
       }
     </style>
   </head>
@@ -580,43 +517,51 @@
               <th>Used for</th>
             </tr>
             <tr>
-              <td>
+              <td data-label="Need">
                 Elevation (tiles at zoom 8, about 600 m per pixel, sampled per
                 hex)
               </td>
-              <td>
+              <td data-label="Source">
                 Mapzen terrain tiles on AWS Open Data (terrarium), made from
                 USGS SRTM and GMTED2010 and NOAA ETOPO1
               </td>
-              <td>Free; attribution required, see Details, Credits</td>
-              <td>Per-hex flat / hill / mountain classes</td>
+              <td data-label="License">
+                Free; attribution required, see Details, Credits
+              </td>
+              <td data-label="Used for">
+                Per-hex flat / hill / mountain classes
+              </td>
             </tr>
             <tr>
-              <td>Land cover (10 m)</td>
-              <td>ESA WorldCover 2021</td>
-              <td>CC BY 4.0, free, attribution line in footer and README</td>
-              <td>
+              <td data-label="Need">Land cover (10 m)</td>
+              <td data-label="Source">ESA WorldCover 2021</td>
+              <td data-label="License">
+                CC BY 4.0, free, attribution line in footer and README
+              </td>
+              <td data-label="Used for">
                 Jungle / forest, cropland (sawah), mangrove, urban, water per
                 hex
               </td>
             </tr>
             <tr>
-              <td>Major rivers</td>
-              <td>Natural Earth</td>
-              <td>Public domain</td>
-              <td>
+              <td data-label="Need">Major rivers</td>
+              <td data-label="Source">Natural Earth</td>
+              <td data-label="License">Public domain</td>
+              <td data-label="Used for">
                 Kapuas, Mahakam, Barito, Musi, Solo, Brantas and friends as
                 fresh-water bonus tiles
               </td>
             </tr>
             <tr>
-              <td>Era content</td>
-              <td>
+              <td data-label="Need">Era content</td>
+              <td data-label="Source">
                 Public histories (Wikipedia and sources it cites), rewritten in
                 own words
               </td>
-              <td>CC BY-SA, attributed in repo</td>
-              <td>Tech names, units, buildings, event cards</td>
+              <td data-label="License">CC BY-SA, attributed in repo</td>
+              <td data-label="Used for">
+                Tech names, units, buildings, event cards
+              </td>
             </tr>
           </tbody>
         </table>

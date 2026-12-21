@@ -6,10 +6,6 @@
     <title>Details</title>
     <link rel="stylesheet" href="../bendang.css" />
     <style>
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
@@ -41,12 +37,6 @@
         text-align: left;
         vertical-align: top;
         white-space: nowrap;
-      }
-      ul {
-        padding-left: 24px;
-      }
-      li {
-        margin: 8px 0;
       }
       @media (max-width: 650px) {
         main {
@@ -81,25 +71,6 @@
         td {
           padding: 2px 6px;
         }
-      }
-      h2 .permalink:hover,
-      h2 .permalink:focus-visible,
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
-      .scope {
-        padding: 22px;
-        border-left: 4px solid #597269;
-        background: #e9eee8;
-      }
-      .ctlrow {
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        flex-wrap: wrap;
-        margin-top: 10px;
       }
       .zoomctl {
         position: absolute;
@@ -172,12 +143,6 @@
         line-height: 1.5;
         color: #202b29;
         pointer-events: none;
-      }
-      .gamebar button:disabled {
-        opacity: 0.55;
-        background: #e3e1da;
-        border-color: #b9b5aa;
-        color: #8a8a80;
       }
     </style>
   </head>
@@ -640,38 +605,44 @@
           </thead>
           <tbody>
             <tr>
-              <td>Let the Reserve move</td>
-              <td>Depots 7 or more, Fear 5 or more, Ledger 5 or more</td>
+              <td data-label="Ending">Let the Reserve move</td>
+              <td data-label="Opens when">
+                Depots 7 or more, Fear 5 or more, Ledger 5 or more
+              </td>
             </tr>
             <tr>
-              <td>Light the engines</td>
-              <td>
+              <td data-label="Ending">Light the engines</td>
+              <td data-label="Opens when">
                 Orbit 8 or more, Depots at most 2, Greed 5 or more, happiness 30
                 or more, food 1 or more
               </td>
             </tr>
             <tr>
-              <td>Settle the terms</td>
-              <td>
+              <td data-label="Ending">Settle the terms</td>
+              <td data-label="Opens when">
                 Harbors 6 or more, Ledger 3 or more, happiness 30 or more, food
                 1 or more
               </td>
             </tr>
             <tr>
-              <td>Keep the crossroads open</td>
-              <td>Harbors 4 or more, happiness 30 or more, food 1 or more</td>
+              <td data-label="Ending">Keep the crossroads open</td>
+              <td data-label="Opens when">
+                Harbors 4 or more, happiness 30 or more, food 1 or more
+              </td>
             </tr>
             <tr>
-              <td>Tend the garden</td>
-              <td>Harbors at most 3, happiness 50 or more, food 3 or more</td>
+              <td data-label="Ending">Tend the garden</td>
+              <td data-label="Opens when">
+                Harbors at most 3, happiness 50 or more, food 3 or more
+              </td>
             </tr>
             <tr>
-              <td>One archipelago</td>
-              <td>Every documented claim held</td>
+              <td data-label="Ending">One archipelago</td>
+              <td data-label="Opens when">Every documented claim held</td>
             </tr>
             <tr>
-              <td>Let the long game fade</td>
-              <td>
+              <td data-label="Ending">Let the long game fade</td>
+              <td data-label="Opens when">
                 What is left when no other ending is open, and the defeat
                 condition below
               </td>
@@ -704,61 +675,65 @@
           </thead>
           <tbody>
             <tr>
-              <td>10 Dec 2026</td>
-              <td>
+              <td data-label="Picked">10 Dec 2026</td>
+              <td data-label="Decision">
                 A press spends a third of a claim's hold value, at least 3,
                 instead of the whole hold
               </td>
-              <td>v1.3.315, pull request 25</td>
+              <td data-label="Where it landed">v1.3.315, pull request 25</td>
             </tr>
             <tr>
-              <td>10 Dec 2026</td>
-              <td>
+              <td data-label="Picked">10 Dec 2026</td>
+              <td data-label="Decision">
                 Fading becomes a real loss: happiness under 30 and food under 1
                 for ten turns running, with a warning card four turns earlier,
                 fictional era only
               </td>
-              <td>v1.3.321</td>
+              <td data-label="Where it landed">v1.3.321</td>
             </tr>
             <tr>
-              <td>10 Dec 2026</td>
-              <td>
+              <td data-label="Picked">10 Dec 2026</td>
+              <td data-label="Decision">
                 Ending hints: the caption line plus the map mark, faint or
                 clear, words and pictures only, no numbers, never over fogged
                 hexes, only when a realm leans clearly toward an ending, always
                 shown with no toggle
               </td>
-              <td>v1.3.328, toggle removed in v1.3.329</td>
+              <td data-label="Where it landed">
+                v1.3.328, toggle removed in v1.3.329
+              </td>
             </tr>
             <tr>
-              <td>10 Dec 2026</td>
-              <td>Sweep the link-check errors so the code checks are green</td>
-              <td>v1.3.323 to v1.3.327</td>
+              <td data-label="Picked">10 Dec 2026</td>
+              <td data-label="Decision">
+                Sweep the link-check errors so the code checks are green
+              </td>
+              <td data-label="Where it landed">v1.3.323 to v1.3.327</td>
             </tr>
             <tr>
-              <td>4 Dec 2026</td>
-              <td>
+              <td data-label="Picked">4 Dec 2026</td>
+              <td data-label="Decision">
                 Support threshold 60; hold value 10 plus 1 per 120 km from the
                 seat, at most 40; Fear and Greed 1 per claim; pressing below the
                 threshold allowed with named costs
               </td>
-              <td>in the game</td>
+              <td data-label="Where it landed">in the game</td>
             </tr>
             <tr>
-              <td>4 Dec 2026</td>
-              <td>
+              <td data-label="Picked">4 Dec 2026</td>
+              <td data-label="Decision">
                 The happiness floor of 30 and the food floor of 1 close three
                 endings
               </td>
-              <td>in the game</td>
+              <td data-label="Where it landed">in the game</td>
             </tr>
             <tr>
-              <td>3 Dec 2026</td>
-              <td>
+              <td data-label="Picked">3 Dec 2026</td>
+              <td data-label="Decision">
                 The seven endings and their gates, on Harbors, Orbit, Depots,
                 Fear, Greed and Ledger
               </td>
-              <td>in the game</td>
+              <td data-label="Where it landed">in the game</td>
             </tr>
           </tbody>
         </table>
@@ -780,49 +755,67 @@
           </thead>
           <tbody>
             <tr>
-              <td>Public support needed for a clean press</td>
-              <td>60</td>
+              <td data-label="Setting">
+                Public support needed for a clean press
+              </td>
+              <td data-label="Value">60</td>
             </tr>
             <tr>
-              <td>
+              <td data-label="Setting">
                 A claim's hold value, the strength you need before you can
                 attempt it
               </td>
-              <td>10, plus 1 per 120 km from your seat, at most 40</td>
+              <td data-label="Value">
+                10, plus 1 per 120 km from your seat, at most 40
+              </td>
             </tr>
             <tr>
-              <td>Strength a successful press spends</td>
-              <td>A third of the hold value, at least 3</td>
+              <td data-label="Setting">Strength a successful press spends</td>
+              <td data-label="Value">A third of the hold value, at least 3</td>
             </tr>
             <tr>
-              <td>Fear and Greed per claim held</td>
-              <td>1 each</td>
+              <td data-label="Setting">Fear and Greed per claim held</td>
+              <td data-label="Value">1 each</td>
             </tr>
             <tr>
-              <td>A public campaign (a persuasion card)</td>
-              <td>6 money for 8 support</td>
+              <td data-label="Setting">
+                A public campaign (a persuasion card)
+              </td>
+              <td data-label="Value">6 money for 8 support</td>
             </tr>
             <tr>
-              <td>A justification event (documented ties retold)</td>
-              <td>5 support, free, at four dates from 1958 to 2019</td>
+              <td data-label="Setting">
+                A justification event (documented ties retold)
+              </td>
+              <td data-label="Value">
+                5 support, free, at four dates from 1958 to 2019
+              </td>
             </tr>
             <tr>
-              <td>Support per turn from a content people</td>
-              <td>
+              <td data-label="Setting">
+                Support per turn from a content people
+              </td>
+              <td data-label="Value">
                 0.3 while happiness is above 60, and it leaks at the same rate
                 below 30
               </td>
             </tr>
             <tr>
-              <td>Pressing a claim below the support threshold</td>
-              <td>
+              <td data-label="Setting">
+                Pressing a claim below the support threshold
+              </td>
+              <td data-label="Value">
                 Unrest 6, happiness down 6, and the realm's course bends a
                 little
               </td>
             </tr>
             <tr>
-              <td>A press that falls short of the hold value</td>
-              <td>Support down 10, unrest 8, nothing taken</td>
+              <td data-label="Setting">
+                A press that falls short of the hold value
+              </td>
+              <td data-label="Value">
+                Support down 10, unrest 8, nothing taken
+              </td>
             </tr>
           </tbody>
         </table>

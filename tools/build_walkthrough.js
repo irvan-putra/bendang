@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds site/walkthrough/index.html from tools/walkthrough.json, the record the golden-path
+// Builds site/walkthrough/index.html from tools/walkthrough.json, the record the scripted
 // playthrough writes when it finishes. Nothing on the page is typed in by hand: every date,
 // click count, card count and meter comes from that record, and the documented entry dates come
 // from site/data-war-entry.js, the same table the game reads (Irvan, 10 Dec 2026).
@@ -9,6 +9,7 @@
 const fs = require("fs"),
   path = require("path"),
   prettier = require("prettier");
+const { labelHtml } = require("./table_labels.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const rec = JSON.parse(
@@ -486,10 +487,13 @@ function outPath(out) {
 }
 if (require.main === module) {
   const out = outPath(process.env.BENDANG_BUILD_OUT);
+  // The page's tables stack on a phone, and a stacked cell shows the column header it sits under,
+  // so the labels are written here by the same pass the rest of the site uses (#41).
+  const labelled = labelHtml(html);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   // Formatted through prettier here rather than by hand, so the file the generator writes is the
   // file `npm run format` expects and the stale check compares like for like.
-  prettier.format(html, { filepath: out }).then((formatted) => {
+  prettier.format(labelled, { filepath: out }).then((formatted) => {
     fs.writeFileSync(out, formatted);
     console.log("wrote " + out, formatted.split("\n").length, "lines");
   });

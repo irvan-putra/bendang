@@ -6,10 +6,6 @@
     <title>Rules, code and tests</title>
     <link rel="stylesheet" href="../../bendang.css" />
     <style>
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
@@ -41,18 +37,6 @@
         text-align: left;
         vertical-align: top;
         white-space: nowrap;
-      }
-      ul {
-        padding-left: 24px;
-      }
-      li {
-        margin: 8px 0;
-      }
-      footer {
-        border-top: 1px solid #bbc8c0;
-        margin-top: 50px;
-        padding-top: 20px;
-        font-size: 14px;
       }
       @media (max-width: 650px) {
         main {
@@ -100,16 +84,6 @@
         line-height: 1.4;
         cursor: pointer;
         vertical-align: middle;
-      }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
       }
       .zoomctl {
         position: absolute;
@@ -1319,27 +1293,31 @@
             <th>Drift</th>
           </tr>
           <tr>
-            <td>
+            <td data-label="Event">
               Choosing the option that matches documented history (gold border)
             </td>
-            <td>-0.5 extra, on top of the normal fall of 0.15 per turn</td>
+            <td data-label="Drift">
+              -0.5 extra, on top of the normal fall of 0.15 per turn
+            </td>
           </tr>
           <tr>
-            <td>
+            <td data-label="Event">
               Choosing another option on a card that has a documented option
             </td>
-            <td>+5</td>
+            <td data-label="Drift">+5</td>
           </tr>
           <tr>
-            <td>Founding a settlement at a documented site</td>
-            <td>0</td>
+            <td data-label="Event">
+              Founding a settlement at a documented site
+            </td>
+            <td data-label="Drift">0</td>
           </tr>
           <tr>
-            <td>
+            <td data-label="Event">
               Founding a settlement well before its first written mention (over
               150 years early; the arrival founding is exempt)
             </td>
-            <td>
+            <td data-label="Drift">
               +4. Each settle site carries its first-written-mention year (one
               source each; tradition-based years are approximate). Founding late
               is not penalised: offer pacing is the game's, not the player's, so
@@ -1347,27 +1325,27 @@
             </td>
           </tr>
           <tr>
-            <td>
+            <td data-label="Event">
               Holding abroad with a documented tie (Kedah, Chaiya, Tambralinga)
             </td>
-            <td>0</td>
+            <td data-label="Drift">0</td>
           </tr>
           <tr>
-            <td>Holding abroad with no documented tie</td>
-            <td>+5</td>
+            <td data-label="Event">Holding abroad with no documented tie</td>
+            <td data-label="Drift">+5</td>
           </tr>
           <tr>
-            <td>Losing a settlement</td>
-            <td>
+            <td data-label="Event">Losing a settlement</td>
+            <td data-label="Drift">
               +4 each (set, not yet applied: settlements cannot be lost yet)
             </td>
           </tr>
           <tr>
-            <td>
+            <td data-label="Event">
               Hypothesized voyage; reaching 27 Dec 1949 without the struggle
               having carried the realm
             </td>
-            <td>+60 (unchanged)</td>
+            <td data-label="Drift">+60 (unchanged)</td>
           </tr>
         </tbody>
       </table>

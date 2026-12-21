@@ -144,6 +144,14 @@ run = "sh tools/run.sh npm run --silent page_refs"
 description = "each realm's recorded peak state is still the one normal play produces at its peak year"
 run = "sh tools/run.sh npm run --silent first_view"
 
+[tasks."check:shared_css"]
+description = "no page carries its own copy of the site stylesheet"
+run = "sh tools/run.sh npm run --silent shared_css"
+
+[tasks."check:table_labels"]
+description = "every table cell carries its column header, so the stacked phone layout keeps it"
+run = "sh tools/run.sh npm run --silent table_labels"
+
 [tasks."check:plain_names"]
 description = "no option code or stage label in a review page's readable text"
 run = "sh tools/run.sh npm run --silent plain_names"

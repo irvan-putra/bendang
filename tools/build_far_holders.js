@@ -9,8 +9,12 @@
 // tool answers exactly that and writes nothing else: no share, no invented holder, no thinning.
 const fs = require("fs"),
   path = require("path"),
-  crypto = require("crypto"),
-  vm = require("vm");
+  crypto = require("crypto");
+// The inside test lives with the page's own copy, so there is one definition: the file sets it on
+// globalThis when it is loaded, whether that is a browser or this builder.
+require("../site/geo-ring.js");
+const inRing = globalThis.inRing;
+const vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 
 function arg(name, dflt) {
@@ -96,18 +100,6 @@ function ringPoints(cache, arcs, idx, tr) {
     for (let i = start; i < r.length; i++) pts.push(r[i]);
   }
   return pts;
-}
-function inRing(x, y, ring) {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const xi = ring[i][0],
-      yi = ring[i][1],
-      xj = ring[j][0],
-      yj = ring[j][1];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
-      inside = !inside;
-  }
-  return inside;
 }
 function box(ring) {
   let x0 = Infinity,

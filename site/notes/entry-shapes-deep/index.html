@@ -11,10 +11,6 @@
         margin: auto;
         padding: 44px 32px 100px;
       }
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
@@ -126,12 +122,6 @@
         background: #fffdf8;
         margin-top: 6px;
       }
-      footer {
-        border-top: 1px solid #bbc8c0;
-        margin-top: 50px;
-        padding-top: 20px;
-        font-size: 14px;
-      }
       @media (max-width: 650px) {
         main {
           padding: 28px 16px 80px;
@@ -235,55 +225,65 @@
           </thead>
           <tbody>
             <tr>
-              <td>Proclaim the struggle</td>
-              <td>
+              <td data-label="Card">Proclaim the struggle</td>
+              <td data-label="When it fires">
                 From the realm's own entry date, once, asked before the realm's
                 other dated cards
               </td>
-              <td>
+              <td data-label="First option">
                 Back the proclamation: the struggle begins, the meter resets to
                 zero
               </td>
-              <td>
+              <td data-label="Second option">
                 Let it wait: pressure -10, unrest +8, the card comes back at
                 once and the struggle begins anyway
               </td>
             </tr>
             <tr>
-              <td>Military front: campaign season</td>
-              <td>First card of every round</td>
-              <td>
+              <td data-label="Card">Military front: campaign season</td>
+              <td data-label="When it fires">First card of every round</td>
+              <td data-label="First option">
                 Back a decisive campaign: odds are strength plus 2 for each year
                 since the entry date; a win moves the round score +1 and the
                 front +1
               </td>
-              <td>Counsel patience: round score -0.5, front -0.5</td>
+              <td data-label="Second option">
+                Counsel patience: round score -0.5, front -0.5
+              </td>
             </tr>
             <tr>
-              <td>Diplomatic front: envoys</td>
-              <td>Second card of every round</td>
-              <td>
+              <td data-label="Card">Diplomatic front: envoys</td>
+              <td data-label="When it fires">Second card of every round</td>
+              <td data-label="First option">
                 Back the envoys: odds are technology + 20; a win moves the round
                 score +1 and the front +1
               </td>
-              <td>Counsel self-reliance: round score -0.5, front -0.5</td>
+              <td data-label="Second option">
+                Counsel self-reliance: round score -0.5, front -0.5
+              </td>
             </tr>
             <tr>
-              <td>Home front: the people strain</td>
-              <td>Third card of every round</td>
-              <td>
+              <td data-label="Card">Home front: the people strain</td>
+              <td data-label="When it fires">Third card of every round</td>
+              <td data-label="First option">
                 Share the stockpiles: costs 8 food, odds are happiness minus the
                 toll; a win moves the round score +1 and the front +1
               </td>
-              <td>
+              <td data-label="Second option">
                 Keep the stocks for the army: round score -0.5, front -0.5
               </td>
             </tr>
             <tr>
-              <td>Regroup</td>
-              <td>After a lost round, at most once every 10 years</td>
-              <td>Regroup: the thinnest front gains 5</td>
-              <td>Press on: +0.5 to the next round's score</td>
+              <td data-label="Card">Regroup</td>
+              <td data-label="When it fires">
+                After a lost round, at most once every 10 years
+              </td>
+              <td data-label="First option">
+                Regroup: the thinnest front gains 5
+              </td>
+              <td data-label="Second option">
+                Press on: +0.5 to the next round's score
+              </td>
             </tr>
           </tbody>
         </table>
@@ -375,44 +375,60 @@
           </thead>
           <tbody>
             <tr>
-              <td>The seat comes to the realm</td>
-              <td>4 January 1946, once</td>
-              <td>
+              <td data-label="Card">The seat comes to the realm</td>
+              <td data-label="When it fires">4 January 1946, once</td>
+              <td data-label="First option">
                 Take the seat in: trust +1, happiness +4, pressure +8, food -10
               </td>
-              <td>
+              <td data-label="Second option">
                 Keep the court at arm's length: pressure -4, technology -3,
                 happiness -2, and no seasons at all
               </td>
             </tr>
             <tr>
-              <td>The city asks the realm to carry it</td>
-              <td>First card of each season</td>
-              <td>Carry it: gold -12, trust +1, strain +2</td>
-              <td>
+              <td data-label="Card">The city asks the realm to carry it</td>
+              <td data-label="When it fires">First card of each season</td>
+              <td data-label="First option">
+                Carry it: gold -12, trust +1, strain +2
+              </td>
+              <td data-label="Second option">
                 Ask the other realms to share the cost: trust -0.5, strain -1,
                 technology +2
               </td>
             </tr>
             <tr>
-              <td>A delegation comes to be shown the realm</td>
-              <td>Second card of each season</td>
-              <td>Show them the works: happiness +3, trust +1, gold -6</td>
-              <td>
+              <td data-label="Card">
+                A delegation comes to be shown the realm
+              </td>
+              <td data-label="When it fires">Second card of each season</td>
+              <td data-label="First option">
+                Show them the works: happiness +3, trust +1, gold -6
+              </td>
+              <td data-label="Second option">
                 Keep the books closed: trust -1, technology -1, pressure -2
               </td>
             </tr>
             <tr>
-              <td>The city and the realm share one market</td>
-              <td>Third card of each season</td>
-              <td>Open the granaries: food -8, happiness +4, strain -1</td>
-              <td>Keep the granaries: happiness -3, strain +2, food +4</td>
+              <td data-label="Card">The city and the realm share one market</td>
+              <td data-label="When it fires">Third card of each season</td>
+              <td data-label="First option">
+                Open the granaries: food -8, happiness +4, strain -1
+              </td>
+              <td data-label="Second option">
+                Keep the granaries: happiness -3, strain +2, food +4
+              </td>
             </tr>
             <tr>
-              <td>The city asks to move</td>
-              <td>Opens the season after a lost one</td>
-              <td>Escort it out: pressure +10, happiness -6</td>
-              <td>Ask it to stay: trust +2, pressure +15</td>
+              <td data-label="Card">The city asks to move</td>
+              <td data-label="When it fires">
+                Opens the season after a lost one
+              </td>
+              <td data-label="First option">
+                Escort it out: pressure +10, happiness -6
+              </td>
+              <td data-label="Second option">
+                Ask it to stay: trust +2, pressure +15
+              </td>
             </tr>
           </tbody>
         </table>
@@ -509,33 +525,43 @@
           </thead>
           <tbody>
             <tr>
-              <td>Two courts, one archipelago</td>
-              <td>17 August 1945, once</td>
-              <td>Answer with one voice: both courts +1, pressure +8</td>
-              <td>
+              <td data-label="Card">Two courts, one archipelago</td>
+              <td data-label="When it fires">17 August 1945, once</td>
+              <td data-label="First option">
+                Answer with one voice: both courts +1, pressure +8
+              </td>
+              <td data-label="Second option">
                 Let each court answer for itself: the first court +2, the second
                 -1, unrest +6
               </td>
             </tr>
             <tr>
-              <td>The first court calls for men</td>
-              <td>First card of each season</td>
-              <td>Send the men: that court +1, happiness -3, pressure +2</td>
-              <td>Hold them back: that court -1, the other +1, happiness +2</td>
+              <td data-label="Card">The first court calls for men</td>
+              <td data-label="When it fires">First card of each season</td>
+              <td data-label="First option">
+                Send the men: that court +1, happiness -3, pressure +2
+              </td>
+              <td data-label="Second option">
+                Hold them back: that court -1, the other +1, happiness +2
+              </td>
             </tr>
             <tr>
-              <td>The second court asks for the same</td>
-              <td>Second card of each season</td>
-              <td>Send the men: that court +1, happiness -3, pressure +2</td>
-              <td>Hold them back: that court -1, the other +1, happiness +2</td>
+              <td data-label="Card">The second court asks for the same</td>
+              <td data-label="When it fires">Second card of each season</td>
+              <td data-label="First option">
+                Send the men: that court +1, happiness -3, pressure +2
+              </td>
+              <td data-label="Second option">
+                Hold them back: that court -1, the other +1, happiness +2
+              </td>
             </tr>
             <tr>
-              <td>The two courts must send one envoy</td>
-              <td>Third card of each season</td>
-              <td>
+              <td data-label="Card">The two courts must send one envoy</td>
+              <td data-label="When it fires">Third card of each season</td>
+              <td data-label="First option">
                 One envoy, both seals: both courts +0.5, technology +2, gold -8
               </td>
-              <td>
+              <td data-label="Second option">
                 Two envoys, one each: both courts -0.5, technology +3, pressure
                 -2
               </td>
@@ -637,40 +663,58 @@
           </thead>
           <tbody>
             <tr>
-              <td>The terms of the union</td>
-              <td>First card of each session</td>
-              <td>Ask for a wide autonomy: terms +2, pressure +8</td>
-              <td>Accept the standard terms: terms -1, happiness +3</td>
+              <td data-label="Card">The terms of the union</td>
+              <td data-label="When it fires">First card of each session</td>
+              <td data-label="First option">
+                Ask for a wide autonomy: terms +2, pressure +8
+              </td>
+              <td data-label="Second option">
+                Accept the standard terms: terms -1, happiness +3
+              </td>
             </tr>
             <tr>
-              <td>The levy the union asks for</td>
-              <td>Second card of each session</td>
-              <td>Pay it in produce: levy +2, food -12</td>
-              <td>Pay it in coin: levy +1, gold -15</td>
+              <td data-label="Card">The levy the union asks for</td>
+              <td data-label="When it fires">Second card of each session</td>
+              <td data-label="First option">
+                Pay it in produce: levy +2, food -12
+              </td>
+              <td data-label="Second option">
+                Pay it in coin: levy +1, gold -15
+              </td>
             </tr>
             <tr>
-              <td>Where the council sits</td>
-              <td>Third card of each session</td>
-              <td>
+              <td data-label="Card">Where the council sits</td>
+              <td data-label="When it fires">Third card of each session</td>
+              <td data-label="First option">
                 In the old capital: the seat is here, happiness +4, technology
                 -2
               </td>
-              <td>
+              <td data-label="Second option">
                 Where the roads meet: the seat is here, technology +2, happiness
                 -2
               </td>
             </tr>
             <tr>
-              <td>The talks resume with less on the table</td>
-              <td>Opens the session after a deadlock</td>
-              <td>Take what is offered: terms +1, pressure -5</td>
-              <td>Ask again next year: pressure +10, deadlock +1</td>
+              <td data-label="Card">The talks resume with less on the table</td>
+              <td data-label="When it fires">
+                Opens the session after a deadlock
+              </td>
+              <td data-label="First option">
+                Take what is offered: terms +1, pressure -5
+              </td>
+              <td data-label="Second option">
+                Ask again next year: pressure +10, deadlock +1
+              </td>
             </tr>
             <tr>
-              <td>The handover</td>
-              <td>10 April 1950, once, after the sessions</td>
-              <td>Sign the record as it stands: the chapter closes</td>
-              <td>
+              <td data-label="Card">The handover</td>
+              <td data-label="When it fires">
+                10 April 1950, once, after the sessions
+              </td>
+              <td data-label="First option">
+                Sign the record as it stands: the chapter closes
+              </td>
+              <td data-label="Second option">
                 Refuse the record: +10 strength, -8 happiness, +10 pressure,
                 drift 60
               </td>
@@ -775,41 +819,43 @@
           </thead>
           <tbody>
             <tr>
-              <td>The two powers meet about the territory</td>
-              <td>First card of each season</td>
-              <td>
+              <td data-label="Card">The two powers meet about the territory</td>
+              <td data-label="When it fires">First card of each season</td>
+              <td data-label="First option">
                 Send a petition under the council's seal: voice +1, gold -8
               </td>
-              <td>
+              <td data-label="Second option">
                 Keep the villages calm and say nothing: wait +2, happiness +2
               </td>
             </tr>
             <tr>
-              <td>A survey party comes ashore</td>
-              <td>Second card of each season</td>
-              <td>
+              <td data-label="Card">A survey party comes ashore</td>
+              <td data-label="When it fires">Second card of each season</td>
+              <td data-label="First option">
                 Show them the villages and the gardens: voice +1, technology +2,
                 pressure +4
               </td>
-              <td>
+              <td data-label="Second option">
                 Keep them to the coast: wait +2, pressure -2, technology -2
               </td>
             </tr>
             <tr>
-              <td>The handover is announced</td>
-              <td>Third card of each season</td>
-              <td>
+              <td data-label="Card">The handover is announced</td>
+              <td data-label="When it fires">Third card of each season</td>
+              <td data-label="First option">
                 Ask for the council to be recognised: voice +2, pressure +6
               </td>
-              <td>
+              <td data-label="Second option">
                 Prepare the villages for a new flag: wait +2, happiness +3
               </td>
             </tr>
             <tr>
-              <td>The handover</td>
-              <td>15 August 1962, once</td>
-              <td>Accept it as the record has it: the chapter closes</td>
-              <td>
+              <td data-label="Card">The handover</td>
+              <td data-label="When it fires">15 August 1962, once</td>
+              <td data-label="First option">
+                Accept it as the record has it: the chapter closes
+              </td>
+              <td data-label="Second option">
                 Refuse the record: +10 strength, -8 happiness, +10 pressure,
                 drift 60
               </td>
@@ -909,44 +955,52 @@
           </thead>
           <tbody>
             <tr>
-              <td>Armed</td>
-              <td>160, built</td>
-              <td>5, built</td>
-              <td>Nothing; it is the yardstick</td>
+              <td data-label="Shape">Armed</td>
+              <td data-label="Lines, estimate">160, built</td>
+              <td data-label="Tests, estimate">5, built</td>
+              <td data-label="What is genuinely new">
+                Nothing; it is the yardstick
+              </td>
             </tr>
             <tr>
-              <td>Capital</td>
-              <td>120</td>
-              <td>3</td>
-              <td>
+              <td data-label="Shape">Capital</td>
+              <td data-label="Lines, estimate">120</td>
+              <td data-label="Tests, estimate">3</td>
+              <td data-label="What is genuinely new">
                 Two meters instead of three, and a shape that can be declined
               </td>
             </tr>
             <tr>
-              <td>Split</td>
-              <td>180</td>
-              <td>4</td>
-              <td>
+              <td data-label="Shape">Split</td>
+              <td data-label="Lines, estimate">180</td>
+              <td data-label="Tests, estimate">4</td>
+              <td data-label="What is genuinely new">
                 Two courts, a second divergence door, an ending of its own
               </td>
             </tr>
             <tr>
-              <td>Federal</td>
-              <td>200</td>
-              <td>4</td>
-              <td>A second record card at 1950 with its own one-time flag</td>
+              <td data-label="Shape">Federal</td>
+              <td data-label="Lines, estimate">200</td>
+              <td data-label="Tests, estimate">4</td>
+              <td data-label="What is genuinely new">
+                A second record card at 1950 with its own one-time flag
+              </td>
             </tr>
             <tr>
-              <td>Transfer</td>
-              <td>150</td>
-              <td>3</td>
-              <td>A shape with no struggle in it at all, only waiting</td>
+              <td data-label="Shape">Transfer</td>
+              <td data-label="Lines, estimate">150</td>
+              <td data-label="Tests, estimate">3</td>
+              <td data-label="What is genuinely new">
+                A shape with no struggle in it at all, only waiting
+              </td>
             </tr>
             <tr>
-              <td>Shared runner</td>
-              <td>60</td>
-              <td>2</td>
-              <td>Moved out of the armed code, not added</td>
+              <td data-label="Shape">Shared runner</td>
+              <td data-label="Lines, estimate">60</td>
+              <td data-label="Tests, estimate">2</td>
+              <td data-label="What is genuinely new">
+                Moved out of the armed code, not added
+              </td>
             </tr>
           </tbody>
         </table>

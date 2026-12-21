@@ -62,6 +62,8 @@ step "Type check" check:types
 step "Data build drift" check:drift
 step "First view peak states" check:first_view
 step "Plain names in review pages" check:plain_names
+step "One stylesheet, no page copies" check:shared_css
+step "Table cells carry their headers" check:table_labels
 step "Every tile yields above zero" check:yield_floor
 step "Border layer covers every year" check:borders
 

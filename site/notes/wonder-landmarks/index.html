@@ -87,16 +87,6 @@
         cursor: pointer;
         vertical-align: middle;
       }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
-      }
       .zoomctl {
         position: absolute;
         top: 10px;
@@ -219,11 +209,6 @@
           font-size: 1.7rem;
         }
       }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
       body {
         overflow-wrap: anywhere;
         margin: auto;
@@ -276,51 +261,6 @@
           font-size: 28px;
           margin-top: 48px;
         }
-        table,
-        tbody,
-        tr,
-        td {
-          display: block;
-          width: 100% !important;
-        }
-        thead {
-          display: none;
-        }
-        table {
-          background: transparent;
-        }
-        tr {
-          background: #fffdf8;
-          border: 1px solid #d9dfda;
-          border-radius: 12px;
-          margin: 0 0 18px;
-          padding: 8px 16px;
-        }
-        td {
-          border: 0;
-          padding: 10px 0;
-          font-size: 15px;
-        }
-        td:before {
-          content: attr(data-label);
-          display: block;
-          color: #597269;
-          font: 600 11px/1.5 system-ui;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          margin-bottom: 4px;
-        }
-        td:first-child {
-          font-size: 21px;
-        }
-      }
-      code {
-        font-size: 0.9em;
-      }
-      .callout {
-        padding: 22px;
-        background: #e1ece6;
-        border-radius: 14px;
       }
       table {
         border-collapse: collapse;
@@ -331,9 +271,6 @@
         max-width: 100%;
         overflow-x: auto;
         display: block;
-      }
-      pre {
-        overflow-x: auto;
       }
       .card {
         background: #fff;
@@ -467,19 +404,19 @@
           </thead>
           <tbody>
             <tr>
-              <td>
+              <td data-label="Landmark">
                 Batutulis inscription (stone set up in memory of King Sri
                 Baduga)
               </td>
-              <td>Pakuan</td>
-              <td>
+              <td data-label="Game settlement">Pakuan</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Dated 1533, set up by King Surawisesa. Three pages agree on the
                 year.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a href="https://en.wikipedia.org/wiki/Batutulis_inscription"
                   >Wikipedia</a
                 >;
@@ -492,17 +429,21 @@
                   >Bogor tourism</a
                 >
               </td>
-              <td>Two or more sources agree. Not yet read in full.</td>
+              <td data-label="Status">
+                Two or more sources agree. Not yet read in full.
+              </td>
             </tr>
             <tr>
-              <td>Baiturrahman Grand Mosque</td>
-              <td>Kutaraja (Banda Aceh)</td>
-              <td>
+              <td data-label="Landmark">Baiturrahman Grand Mosque</td>
+              <td data-label="Game settlement">Kutaraja (Banda Aceh)</td>
+              <td data-label="Can a player get this settlement?">
                 Unchecked: this settlement name appears in the game for a later
                 realm, not a start realm
               </td>
-              <td>First built 1612 under Sultan Iskandar Muda.</td>
-              <td>
+              <td data-label="What the sources say">
+                First built 1612 under Sultan Iskandar Muda.
+              </td>
+              <td data-label="Sources">
                 <a
                   href="https://www.kompas.id/artikel/en-belum-ke-aceh-kalau-belum-ke-jantung-hati-ureueng-aceh-masjid-raya-baiturrahman"
                   >Kompas.id</a
@@ -512,21 +453,21 @@
                   >Aceh Tourism</a
                 >
               </td>
-              <td>
+              <td data-label="Status">
                 Two sources agree. Aceh Tourism also notes that some say an
                 earlier mosque stood there.
               </td>
             </tr>
             <tr>
-              <td>Fort Somba Opu</td>
-              <td>Gowa</td>
-              <td>
+              <td data-label="Landmark">Fort Somba Opu</td>
+              <td data-label="Game settlement">Gowa</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Built 1525 by the 9th ruler of Gowa, finished over later reigns.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://disbudpar.sulselprov.go.id/page/budaya/180/benteng-somba-opu"
                   >South Sulawesi culture office</a
@@ -536,22 +477,24 @@
                   >Kompas 2018</a
                 >
               </td>
-              <td>
+              <td data-label="Status">
                 Two sources agree. The ruins are at Makassar, next to the game's
                 Gowa settlement, so the exact settlement fit is unchecked.
               </td>
             </tr>
             <tr>
-              <td>Fort Kastela and Fort Tolukko (Portuguese forts)</td>
-              <td>Ternate</td>
-              <td>
+              <td data-label="Landmark">
+                Fort Kastela and Fort Tolukko (Portuguese forts)
+              </td>
+              <td data-label="Game settlement">Ternate</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Both built 1522 by the Portuguese (Kastela finished 15 Feb
                 1523).
               </td>
-              <td>
+              <td data-label="Sources">
                 <a href="https://en.wikipedia.org/wiki/Fort_Kastela"
                   >Wikipedia, Kastela</a
                 >;
@@ -560,22 +503,22 @@
                   >Ternate city page, Tolukko</a
                 >
               </td>
-              <td>
+              <td data-label="Status">
                 Tolukko has two sources, Kastela one. Built by a foreign power,
                 so the card would say so.
               </td>
             </tr>
             <tr>
-              <td>Fort Oranje (Dutch fort)</td>
-              <td>Ternate</td>
-              <td>
+              <td data-label="Landmark">Fort Oranje (Dutch fort)</td>
+              <td data-label="Game settlement">Ternate</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Dutch fort of the 17th century; the Dutch took it up after the
                 Spanish held Ternate in 1606.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://www.atlasofmutualheritage.nl/page/7064/oranje-fort-ternate"
                   >Atlas of Mutual Heritage</a
@@ -584,19 +527,23 @@
                   >Wikipedia</a
                 >
               </td>
-              <td>No year read yet. Needs a date from the Atlas page.</td>
+              <td data-label="Status">
+                No year read yet. Needs a date from the Atlas page.
+              </td>
             </tr>
             <tr>
-              <td>Tomb of Sultan al-Malik al-Salih (Malikussaleh)</td>
-              <td>Pasai</td>
-              <td>
+              <td data-label="Landmark">
+                Tomb of Sultan al-Malik al-Salih (Malikussaleh)
+              </td>
+              <td data-label="Game settlement">Pasai</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Tombstone dated 696 H (1297). One scholar (Lambourn 2008) argues
                 the stones are later replacements for an older grave.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://kebudayaan.kemdikbud.go.id/dpk/kompleks-makam-kuno-leubok-tuwe-makam-syuhada-awal-samudra-pasai/"
                   >Ministry of Education and Culture</a
@@ -618,24 +565,24 @@
                   >archived copy</a
                 >)
               </td>
-              <td>
+              <td data-label="Status">
                 Date on the stone has two sources; whether the stone is original
                 is disputed. The site is at Samudra village, not necessarily at
                 the game's Pasai point.
               </td>
             </tr>
             <tr>
-              <td>Pura Tirta Empul (spring temple)</td>
-              <td>Tampaksiring</td>
-              <td>
+              <td data-label="Landmark">Pura Tirta Empul (spring temple)</td>
+              <td data-label="Game settlement">Tampaksiring</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 The Manukaya inscription of King Indrajayasingha Warmadewa
                 mentions repair of the water works. Year given as 960 in one
                 source and 884 Saka (962) in another.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://diparda.gianyarkab.go.id/destinasi/tirta-empul-temple"
                   >Gianyar tourism</a
@@ -649,19 +596,21 @@
                   >BRIN journal Amerta</a
                 >
               </td>
-              <td>The two sources disagree by two years. Needs a third.</td>
+              <td data-label="Status">
+                The two sources disagree by two years. Needs a third.
+              </td>
             </tr>
             <tr>
-              <td>Goa Gajah (Elephant Cave)</td>
-              <td>Bedulu</td>
-              <td>
+              <td data-label="Landmark">Goa Gajah (Elephant Cave)</td>
+              <td data-label="Game settlement">Bedulu</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Dated to about the 11th century by two sources and to the 9th
                 century by a third.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://asia-archive.si.edu/collections-area/southeast-asian/sacred-sites-in-southeast-asia-goa-gajah/"
                   >Smithsonian</a
@@ -671,24 +620,24 @@
                 >;
                 <a href="https://en.wikipedia.org/wiki/Goa_Gajah">Wikipedia</a>
               </td>
-              <td>
+              <td data-label="Status">
                 Sources disagree. Would say only "around the 9th to 11th
                 century".
               </td>
             </tr>
             <tr>
-              <td>Demak Great Mosque</td>
-              <td>Demak</td>
-              <td>
+              <td data-label="Landmark">Demak Great Mosque</td>
+              <td data-label="Game settlement">Demak</td>
+              <td data-label="Can a player get this settlement?">
                 Unchecked: this settlement name appears in the game for a later
                 realm, not a start realm
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Central Java tourism page: first stone placed 1338 Saka (1466
                 CE) per the chronogram. Wikipedia: completed 1479 (marked
                 uncertain).
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://visitjawatengah.jatengprov.go.id/en/destinations/demak-great-mosque"
                   >Central Java tourism</a
@@ -697,21 +646,21 @@
                   >Wikipedia</a
                 >
               </td>
-              <td>
+              <td data-label="Status">
                 Sources disagree (1466 or 1479). Could say "15th century".
               </td>
             </tr>
             <tr>
-              <td>Keraton Kasepuhan (palace)</td>
-              <td>Cirebon</td>
-              <td>
+              <td data-label="Landmark">Keraton Kasepuhan (palace)</td>
+              <td data-label="Game settlement">Cirebon</td>
+              <td data-label="Can a player get this settlement?">
                 Listed for its own start realm; founding it in play is unchecked
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Palace founded 1529 by Prince Mas Zainul Arifin, on an older
                 Pakungwati compound said to date from 1430.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://en.republika.co.id/berita/lzjgpa/welcome-to-concrete-sultanate"
                   >Republika</a
@@ -725,20 +674,22 @@
                   >Kompas 2021</a
                 >
               </td>
-              <td>1529 has two sources; the 1430 part has one.</td>
+              <td data-label="Status">
+                1529 has two sources; the 1430 part has one.
+              </td>
             </tr>
             <tr>
-              <td>Candi Singosari</td>
-              <td>Singhasari</td>
-              <td>
+              <td data-label="Landmark">Candi Singosari</td>
+              <td data-label="Game settlement">Singhasari</td>
+              <td data-label="Can a player get this settlement?">
                 Unchecked: this settlement name appears in the game for a later
                 realm, not a start realm
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Given as built 1300, 1304 or about the 14th century, in memory
                 of King Kertanegara (died 1292).
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://www.antaranews.com/berita/4452281/mengenal-candi-singosari-salah-satu-ikon-wisata-sejarah-di-malang"
                   >Antara</a
@@ -751,20 +702,24 @@
                   >Indonesian Wikipedia</a
                 >
               </td>
-              <td>Sources disagree. Could say "around 1300".</td>
+              <td data-label="Status">
+                Sources disagree. Could say "around 1300".
+              </td>
             </tr>
             <tr>
-              <td>Trowulan, the Majapahit capital site</td>
-              <td>Wilwatikta</td>
-              <td>
+              <td data-label="Landmark">
+                Trowulan, the Majapahit capital site
+              </td>
+              <td data-label="Game settlement">Wilwatikta</td>
+              <td data-label="Can a player get this settlement?">
                 Unchecked: this settlement name appears in the game for a later
                 realm, not a start realm
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Capital of Majapahit; described in the 14th-century
                 Nagarakretagama; city razed in 1478 per Wikipedia.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a href="https://whc.unesco.org/en/tentativelists/5466/"
                   >UNESCO tentative list</a
                 >;
@@ -774,40 +729,46 @@
                   >IIAS newsletter 2010</a
                 >
               </td>
-              <td>
+              <td data-label="Status">
                 Three sources. Not one building, so it would be named as a site.
               </td>
             </tr>
             <tr>
-              <td>Royal cemetery and Great Mosque of Mataram, Kotagede</td>
-              <td>Kota Gede</td>
-              <td>
+              <td data-label="Landmark">
+                Royal cemetery and Great Mosque of Mataram, Kotagede
+              </td>
+              <td data-label="Game settlement">Kota Gede</td>
+              <td data-label="Can a player get this settlement?">
                 Unchecked: this settlement name appears in the game for a later
                 realm, not a start realm
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Cemetery built together with the mosque, 1511 Saka (1589 CE), on
                 Panembahan Senopati's order.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://budaya.jogjaprov.go.id/artikel/detail/362-kotagede"
                   >Yogyakarta culture office</a
                 >;
                 <a href="https://en.wikipedia.org/wiki/Kotagede">Wikipedia</a>
               </td>
-              <td>One source for the year. Needs a second.</td>
+              <td data-label="Status">
+                One source for the year. Needs a second.
+              </td>
             </tr>
             <tr>
-              <td>Muaro Jambi temple compound</td>
-              <td>Melayu</td>
-              <td>Unchecked: listed for Srivijaya</td>
-              <td>
+              <td data-label="Landmark">Muaro Jambi temple compound</td>
+              <td data-label="Game settlement">Melayu</td>
+              <td data-label="Can a player get this settlement?">
+                Unchecked: listed for Srivijaya
+              </td>
+              <td data-label="What the sources say">
                 Dated about 7th to 13th century (Wikipedia); carbon dating
                 points to the 6th century at earliest, most bricks 9th to 10th
                 (National Geographic).
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://en.wikipedia.org/wiki/Muaro_Jambi_Temple_Compounds"
                   >Wikipedia</a
@@ -820,19 +781,21 @@
                   >National Geographic</a
                 >
               </td>
-              <td>
+              <td data-label="Status">
                 Date is a range. The compound is Melayu land, the game's Melayu
                 settlement.
               </td>
             </tr>
             <tr>
-              <td>Muara Takus temple compound</td>
-              <td>Muara Takus</td>
-              <td>Unchecked: listed for Srivijaya</td>
-              <td>
+              <td data-label="Landmark">Muara Takus temple compound</td>
+              <td data-label="Game settlement">Muara Takus</td>
+              <td data-label="Can a player get this settlement?">
+                Unchecked: listed for Srivijaya
+              </td>
+              <td data-label="What the sources say">
                 Buddhist temple compound in Riau, on UNESCO's tentative list.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a href="https://whc.unesco.org/en/tentativelists/5464/"
                   >UNESCO tentative list</a
                 >;
@@ -840,20 +803,22 @@
                   >Wikipedia</a
                 >
               </td>
-              <td>No date read yet. Held back.</td>
+              <td data-label="Status">No date read yet. Held back.</td>
             </tr>
             <tr>
-              <td>Phra Borommathat Chaiya (Srivijaya-style stupa)</td>
-              <td>Chaiya</td>
-              <td>
+              <td data-label="Landmark">
+                Phra Borommathat Chaiya (Srivijaya-style stupa)
+              </td>
+              <td data-label="Game settlement">Chaiya</td>
+              <td data-label="Can a player get this settlement?">
                 Unchecked: listed for Srivijaya, but the place is in present-day
                 Thailand or Malaysia
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Date not known; style resembles Javanese candi of the 8th to
                 10th century.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a href="https://seaarts.sac.or.th/artwork/85?lang=en"
                   >Southeast Asian arts archive</a
                 >;
@@ -862,22 +827,22 @@
                   >Siam Society</a
                 >
               </td>
-              <td>
+              <td data-label="Status">
                 Two sources say the date is uncertain. A player may not reach
                 Chaiya; check before use.
               </td>
             </tr>
             <tr>
-              <td>Candi of the Bujang Valley</td>
-              <td>Kedah</td>
-              <td>
+              <td data-label="Landmark">Candi of the Bujang Valley</td>
+              <td data-label="Game settlement">Kedah</td>
+              <td data-label="Can a player get this settlement?">
                 Unchecked: listed for Srivijaya, but the place is in present-day
                 Thailand or Malaysia
               </td>
-              <td>
+              <td data-label="What the sources say">
                 Temple remains at the foot of Mount Jerai; no single date read.
               </td>
-              <td>
+              <td data-label="Sources">
                 <a
                   href="https://www.tourism.gov.my/media/view/the-ancient-kingdom-of-bujang-valley-1"
                   >Tourism Malaysia</a
@@ -887,7 +852,7 @@
                   >Archaeology magazine</a
                 >
               </td>
-              <td>No date read. Held back.</td>
+              <td data-label="Status">No date read. Held back.</td>
             </tr>
           </tbody>
         </table>

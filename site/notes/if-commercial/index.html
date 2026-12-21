@@ -112,11 +112,6 @@
         cursor: pointer;
         vertical-align: middle;
       }
-      h2 .permalink:hover,
-      h2 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
       .opt input {
         width: 22px;
         height: 22px;
@@ -128,11 +123,6 @@
         font-size: 0.85rem;
         font-style: normal;
         font-weight: 700;
-      }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
       }
       body {
         max-width: 900px;
@@ -298,157 +288,215 @@
                 <th>Checked?</th>
               </tr>
               <tr>
-                <td>ESA WorldCover 2021</td>
-                <td>Land cover per hex and per world tile</td>
-                <td>CC BY 4.0</td>
-                <td>Yes</td>
-                <td>Credit ESA, link the licence, say it is modified</td>
-                <td>Keep the credit. Nothing to replace</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Source">ESA WorldCover 2021</td>
+                <td data-label="Used for">
+                  Land cover per hex and per world tile
+                </td>
+                <td data-label="Licence">CC BY 4.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  Credit ESA, link the licence, say it is modified
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Keep the credit. Nothing to replace
+                </td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Source">
                   Mapzen terrain tiles on AWS (USGS SRTM, GMTED2010, NOAA
                   ETOPO1)
                 </td>
-                <td>Elevation per hex, hills and mountains, 3D view</td>
-                <td>AWS Open Data. USGS and NOAA parts are public data</td>
-                <td>Probably yes</td>
-                <td>Credit as in the Details credits</td>
-                <td>
+                <td data-label="Used for">
+                  Elevation per hex, hills and mountains, 3D view
+                </td>
+                <td data-label="Licence">
+                  AWS Open Data. USGS and NOAA parts are public data
+                </td>
+                <td data-label="Commercial use?">Probably yes</td>
+                <td data-label="Condition">Credit as in the Details credits</td>
+                <td data-label="If Bendang goes commercial">
                   Read the AWS Open Data page for the Mapzen terrain tiles
                   before launch
                 </td>
-                <td>Not checked</td>
+                <td data-label="Checked?">Not checked</td>
               </tr>
               <tr>
-                <td>NOAA ETOPO 2022</td>
-                <td>Elevation per world tile</td>
-                <td>CC0 1.0</td>
-                <td>Yes</td>
-                <td>None required. The repo cites DOI 10.25921/fd45-gt74</td>
-                <td>Nothing to do</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Source">NOAA ETOPO 2022</td>
+                <td data-label="Used for">Elevation per world tile</td>
+                <td data-label="Licence">CC0 1.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  None required. The repo cites DOI 10.25921/fd45-gt74
+                </td>
+                <td data-label="If Bendang goes commercial">Nothing to do</td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>Natural Earth</td>
-                <td>
+                <td data-label="Source">Natural Earth</td>
+                <td data-label="Used for">
                   World outline, rivers, lakes, rail and roads on the world
                   pages
                 </td>
-                <td>Public domain</td>
-                <td>Yes</td>
-                <td>None</td>
-                <td>Nothing to do</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Licence">Public domain</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">None</td>
+                <td data-label="If Bendang goes commercial">Nothing to do</td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Source">
                   GeoJson-Indonesia-38-Provinsi (original source: Badan
                   Informasi Geospasial)
                 </td>
-                <td>Province and regency boundaries</td>
-                <td>MIT for the repackaged file</td>
-                <td>Unclear</td>
-                <td>
+                <td data-label="Used for">Province and regency boundaries</td>
+                <td data-label="Licence">MIT for the repackaged file</td>
+                <td data-label="Commercial use?">Unclear</td>
+                <td data-label="Condition">
                   MIT: keep the notice. The licence of the original BIG data is
                   a separate question
                 </td>
-                <td>
+                <td data-label="If Bendang goes commercial">
                   Check what BIG allows. If unclear, redraw from geoBoundaries
                 </td>
-                <td>Not checked</td>
+                <td data-label="Checked?">Not checked</td>
               </tr>
               <tr>
-                <td>geoBoundaries gbOpen Indonesia level 2 (2020)</td>
-                <td>Outlines for 7 regencies</td>
-                <td>CC BY 3.0 IGO</td>
-                <td>Yes</td>
-                <td>Credit the source</td>
-                <td>Keep the credit</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Source">
+                  geoBoundaries gbOpen Indonesia level 2 (2020)
+                </td>
+                <td data-label="Used for">Outlines for 7 regencies</td>
+                <td data-label="Licence">CC BY 3.0 IGO</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">Credit the source</td>
+                <td data-label="If Bendang goes commercial">Keep the credit</td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>cahyadsn/wilayah (Kemendagri regency area)</td>
-                <td>Regency area</td>
-                <td>MIT for the file; the figures are government data</td>
-                <td>Probably yes</td>
-                <td>MIT: keep the notice</td>
-                <td>Check the terms on the Kemendagri figures themselves</td>
-                <td>Not checked</td>
+                <td data-label="Source">
+                  cahyadsn/wilayah (Kemendagri regency area)
+                </td>
+                <td data-label="Used for">Regency area</td>
+                <td data-label="Licence">
+                  MIT for the file; the figures are government data
+                </td>
+                <td data-label="Commercial use?">Probably yes</td>
+                <td data-label="Condition">MIT: keep the notice</td>
+                <td data-label="If Bendang goes commercial">
+                  Check the terms on the Kemendagri figures themselves
+                </td>
+                <td data-label="Checked?">Not checked</td>
               </tr>
               <tr>
-                <td>BPS figures read from Wikipedia province tables</td>
-                <td>Province population, area, density, PDRB</td>
-                <td>Wikipedia text is CC BY-SA. BPS terms not read</td>
-                <td>Unclear</td>
-                <td>
+                <td data-label="Source">
+                  BPS figures read from Wikipedia province tables
+                </td>
+                <td data-label="Used for">
+                  Province population, area, density, PDRB
+                </td>
+                <td data-label="Licence">
+                  Wikipedia text is CC BY-SA. BPS terms not read
+                </td>
+                <td data-label="Commercial use?">Unclear</td>
+                <td data-label="Condition">
                   Facts are not the same as text, but the BPS terms decide
                 </td>
-                <td>Read BPS terms. Prefer figures from BPS directly</td>
-                <td>Not checked</td>
+                <td data-label="If Bendang goes commercial">
+                  Read BPS terms. Prefer figures from BPS directly
+                </td>
+                <td data-label="Checked?">Not checked</td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Source">
                   Ministry of Agriculture crop tonnage 2023; Databoks/BPS
                   manufacturing jobs and colleges 2024
                 </td>
-                <td>Province yield scores</td>
-                <td>Terms not read</td>
-                <td>Unclear</td>
-                <td>Unknown</td>
-                <td>
+                <td data-label="Used for">Province yield scores</td>
+                <td data-label="Licence">Terms not read</td>
+                <td data-label="Commercial use?">Unclear</td>
+                <td data-label="Condition">Unknown</td>
+                <td data-label="If Bendang goes commercial">
                   Check each publisher. Databoks is run by a private publisher,
                   so its terms may be stricter
                 </td>
-                <td>Not checked</td>
+                <td data-label="Checked?">Not checked</td>
               </tr>
               <tr>
-                <td>HYDE 3.3 (Utrecht University)</td>
-                <td>Land and people patterns by era, density</td>
-                <td>CC BY 4.0</td>
-                <td>Yes</td>
-                <td>Credit HYDE and the method paper</td>
-                <td>Keep the credit</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Source">HYDE 3.3 (Utrecht University)</td>
+                <td data-label="Used for">
+                  Land and people patterns by era, density
+                </td>
+                <td data-label="Licence">CC BY 4.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">Credit HYDE and the method paper</td>
+                <td data-label="If Bendang goes commercial">Keep the credit</td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>Wikipedia and its sources</td>
-                <td>Era text, rewritten in our own words</td>
-                <td>CC BY-SA for any copied text</td>
-                <td>Yes, if rewritten</td>
-                <td>
+                <td data-label="Source">Wikipedia and its sources</td>
+                <td data-label="Used for">
+                  Era text, rewritten in our own words
+                </td>
+                <td data-label="Licence">CC BY-SA for any copied text</td>
+                <td data-label="Commercial use?">Yes, if rewritten</td>
+                <td data-label="Condition">
                   Share-alike applies to copied text. Own words carry no licence
                 </td>
-                <td>Do not copy sentences. Keep the sources listed</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="If Bendang goes commercial">
+                  Do not copy sentences. Keep the sources listed
+                </td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Source">
                   Globe skin (Wikimedia Commons,
                   Equirectangular_projection_SW.jpg)
                 </td>
-                <td>The globe lab page only, not the game</td>
-                <td>CC BY-SA 3.0</td>
-                <td>Yes</td>
-                <td>Credit and share-alike for the image</td>
-                <td>Drop it or keep the credit. It is a lab page</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Used for">
+                  The globe lab page only, not the game
+                </td>
+                <td data-label="Licence">CC BY-SA 3.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  Credit and share-alike for the image
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Drop it or keep the credit. It is a lab page
+                </td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://vanipy.com/bendang/notes/expeditions-voyages/#m-rail-road-layers"
                     >Rail and road layers</a
                   >
                   (sources per row on that page)
                 </td>
-                <td>Rail and road lines by year</td>
-                <td>Per row, not checked</td>
-                <td>Unclear</td>
-                <td>Town positions are rounded centres, not copied tracks</td>
-                <td>Check the sources per row</td>
-                <td>Not checked</td>
+                <td data-label="Used for">Rail and road lines by year</td>
+                <td data-label="Licence">Per row, not checked</td>
+                <td data-label="Commercial use?">Unclear</td>
+                <td data-label="Condition">
+                  Town positions are rounded centres, not copied tracks
+                </td>
+                <td data-label="If Bendang goes commercial">
+                  Check the sources per row
+                </td>
+                <td data-label="Checked?">Not checked</td>
               </tr>
             </tbody>
           </table>
@@ -555,52 +603,70 @@
                 <th>Checked?</th>
               </tr>
               <tr>
-                <td>FAO GAEZ v4 crop suitability</td>
-                <td>Candidate: crop score on world tiles (world yields)</td>
-                <td>
+                <td data-label="Source">FAO GAEZ v4 crop suitability</td>
+                <td data-label="Used for">
+                  Candidate: crop score on world tiles (world yields)
+                </td>
+                <td data-label="Licence">
                   CC BY-NC-SA 4.0 on the FAO catalog page; the user guide says
                   CC BY-NC-SA 3.0 IGO
                 </td>
-                <td>No</td>
-                <td>Credit FAO and IIASA. Non-commercial only. Share-alike</td>
-                <td>
+                <td data-label="Commercial use?">No</td>
+                <td data-label="Condition">
+                  Credit FAO and IIASA. Non-commercial only. Share-alike
+                </td>
+                <td data-label="If Bendang goes commercial">
                   Usable now, replace if sold. Not used because Irvan chose the
                   simulated crop score
                 </td>
-                <td>Read at the source on 7 Dec 2026</td>
+                <td data-label="Checked?">Read at the source on 7 Dec 2026</td>
               </tr>
               <tr>
-                <td>Kummu et al. gridded GDP and HDI (Dryad)</td>
-                <td>Candidate: money ratio and output proxy on world tiles</td>
-                <td>Dataset CC0 1.0. Paper CC BY 4.0</td>
-                <td>Yes</td>
-                <td>
+                <td data-label="Source">
+                  Kummu et al. gridded GDP and HDI (Dryad)
+                </td>
+                <td data-label="Used for">
+                  Candidate: money ratio and output proxy on world tiles
+                </td>
+                <td data-label="Licence">Dataset CC0 1.0. Paper CC BY 4.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
                   None required. Crediting the authors is good practice
                   (Scientific Data 2018, doi 10.5061/dryad.dk1j0)
                 </td>
-                <td>No change</td>
-                <td>
+                <td data-label="If Bendang goes commercial">No change</td>
+                <td data-label="Checked?">
                   Read at the source on 7 Dec 2026 (Dryad API record and Aalto
                   page)
                 </td>
               </tr>
               <tr>
-                <td>HYDE 3.3, world files</td>
-                <td>Candidate: density and people on world tiles</td>
-                <td>CC BY 4.0</td>
-                <td>Yes</td>
-                <td>Credit HYDE</td>
-                <td>Keep the credit. World file sizes not checked</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Source">HYDE 3.3, world files</td>
+                <td data-label="Used for">
+                  Candidate: density and people on world tiles
+                </td>
+                <td data-label="Licence">CC BY 4.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">Credit HYDE</td>
+                <td data-label="If Bendang goes commercial">
+                  Keep the credit. World file sizes not checked
+                </td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>VIIRS night lights (Earth Observation Group)</td>
-                <td>Candidate: another industry proxy</td>
-                <td>CC BY 4.0</td>
-                <td>Yes</td>
-                <td>Credit the Earth Observation Group</td>
-                <td>Keep the credit</td>
-                <td>Read at the source on 7 Dec 2026</td>
+                <td data-label="Source">
+                  VIIRS night lights (Earth Observation Group)
+                </td>
+                <td data-label="Used for">Candidate: another industry proxy</td>
+                <td data-label="Licence">CC BY 4.0</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">
+                  Credit the Earth Observation Group
+                </td>
+                <td data-label="If Bendang goes commercial">Keep the credit</td>
+                <td data-label="Checked?">Read at the source on 7 Dec 2026</td>
               </tr>
             </tbody>
           </table>
@@ -635,45 +701,55 @@
                 <th>Checked?</th>
               </tr>
               <tr>
-                <td>Bendang code</td>
-                <td>The game, tools and pages</td>
-                <td>MIT (LICENSE file)</td>
-                <td>Yes</td>
-                <td>Keep the copyright notice</td>
-                <td>Nothing to do</td>
-                <td>Read at the source on 7 Dec 2026</td>
+                <td data-label="Source">Bendang code</td>
+                <td data-label="Used for">The game, tools and pages</td>
+                <td data-label="Licence">MIT (LICENSE file)</td>
+                <td data-label="Commercial use?">Yes</td>
+                <td data-label="Condition">Keep the copyright notice</td>
+                <td data-label="If Bendang goes commercial">Nothing to do</td>
+                <td data-label="Checked?">Read at the source on 7 Dec 2026</td>
               </tr>
               <tr>
-                <td>Libraries</td>
-                <td>
+                <td data-label="Source">Libraries</td>
+                <td data-label="Used for">
                   None found: the game pages load only their own scripts and no
                   CDN links
                 </td>
-                <td>n/a</td>
-                <td>n/a</td>
-                <td>n/a</td>
-                <td>This is not a full dependency audit</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Licence">n/a</td>
+                <td data-label="Commercial use?">n/a</td>
+                <td data-label="Condition">n/a</td>
+                <td data-label="If Bendang goes commercial">
+                  This is not a full dependency audit
+                </td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>Fonts</td>
-                <td>System fonts only. No font files or font links found</td>
-                <td>n/a</td>
-                <td>n/a</td>
-                <td>n/a</td>
-                <td>Nothing to do</td>
-                <td>Stated in the repo, source not reopened</td>
+                <td data-label="Source">Fonts</td>
+                <td data-label="Used for">
+                  System fonts only. No font files or font links found
+                </td>
+                <td data-label="Licence">n/a</td>
+                <td data-label="Commercial use?">n/a</td>
+                <td data-label="Condition">n/a</td>
+                <td data-label="If Bendang goes commercial">Nothing to do</td>
+                <td data-label="Checked?">
+                  Stated in the repo, source not reopened
+                </td>
               </tr>
               <tr>
-                <td>Hosting: GitHub Pages and the vanipy.com domain</td>
-                <td>Serves the game</td>
-                <td>GitHub terms apply</td>
-                <td>Unclear</td>
-                <td>Terms not read</td>
-                <td>
+                <td data-label="Source">
+                  Hosting: GitHub Pages and the vanipy.com domain
+                </td>
+                <td data-label="Used for">Serves the game</td>
+                <td data-label="Licence">GitHub terms apply</td>
+                <td data-label="Commercial use?">Unclear</td>
+                <td data-label="Condition">Terms not read</td>
+                <td data-label="If Bendang goes commercial">
                   Read the GitHub Pages terms on commercial use before launch
                 </td>
-                <td>Not checked</td>
+                <td data-label="Checked?">Not checked</td>
               </tr>
             </tbody>
           </table>

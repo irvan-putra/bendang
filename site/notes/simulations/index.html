@@ -11,10 +11,6 @@
         margin: auto;
         padding: 44px 32px 100px;
       }
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
@@ -126,12 +122,6 @@
         background: #fffdf8;
         margin-top: 6px;
       }
-      footer {
-        border-top: 1px solid #bbc8c0;
-        margin-top: 50px;
-        padding-top: 20px;
-        font-size: 14px;
-      }
       @media (max-width: 650px) {
         main {
           padding: 28px 16px 80px;
@@ -201,58 +191,62 @@
         </thead>
         <tbody>
           <tr>
-            <td><code>tools/core_sim.js</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/core_sim.js</code></td>
+            <td data-label="Answers">
               How one seeded game plays out, with a per-step trace of every card
               and choice.
             </td>
-            <td>
+            <td data-label="Run it">
               <code>node tools/core_sim.js one Srivijaya 7 first 1650</code>
             </td>
-            <td>
+            <td data-label="Cannot do">
               Anything on the page: no map, no buttons, no drawing. It also does
               not press claims or move units, so conquest is invisible to it.
             </td>
           </tr>
           <tr>
-            <td><code>tools/sweep.js</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/sweep.js</code></td>
+            <td data-label="Answers">
               Which endings happen, how often, and whether any run gets stuck or
               breaks an invariant, across realms, policies and seeds.
             </td>
-            <td>
+            <td data-label="Run it">
               <code
                 >node tools/sweep.js --shard 0 --of 3 --games 3 --out
                 /tmp/sw0.json</code
               >
             </td>
-            <td>
+            <td data-label="Cannot do">
               The same two blind spots as the core, and it is slow: about 45
               seconds per 81 runs.
             </td>
           </tr>
           <tr>
-            <td><code>tools/balance_sim.py</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/balance_sim.py</code></td>
+            <td data-label="Answers">
               Balance numbers: money, food, production, tech and support over
               time, with knobs patched in from outside so the game file is never
               edited.
             </td>
-            <td><code>python3 tools/balance_sim.py --help</code></td>
-            <td>
+            <td data-label="Run it">
+              <code>python3 tools/balance_sim.py --help</code>
+            </td>
+            <td data-label="Cannot do">
               Needs headless Chrome. It reads the page, so it is slower than the
               core and its numbers can drift if the page changes.
             </td>
           </tr>
           <tr>
-            <td><code>tools/card_audit.js</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/card_audit.js</code></td>
+            <td data-label="Answers">
               Which systems each card option touches, from one mid-range state.
               That is the "deeper cards" question: does an option cost something
               the player will feel later.
             </td>
-            <td><code>node tools/card_audit.js /tmp/audit.json</code></td>
-            <td>
+            <td data-label="Run it">
+              <code>node tools/card_audit.js /tmp/audit.json</code>
+            </td>
+            <td data-label="Cannot do">
               One state, not many, so it says what an option can touch, not how
               it plays out.
             </td>
@@ -281,51 +275,59 @@
         </thead>
         <tbody>
           <tr>
-            <td><code>tools/page_harness.js</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/page_harness.js</code></td>
+            <td data-label="Answers">
               Does the page itself work: the game bar, map drag, pinch and
               wheel, save and load, sound, diagnostics, embed views. Also the
               coverage measurement for page code.
             </td>
-            <td><code>npm run coverage</code></td>
-            <td>
+            <td data-label="Run it"><code>npm run coverage</code></td>
+            <td data-label="Cannot do">
               It is a test harness, not a balance tool: it does not tell you
               whether a run was fair, only that the page did what it was told.
             </td>
           </tr>
           <tr>
-            <td><code>tools/playthrough_check.js</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/playthrough_check.js</code></td>
+            <td data-label="Answers">
               Does a whole game play through the interface, in the right era
               order, ending in the recorded state, and the same at two different
               wall clocks.
             </td>
-            <td><code>node tools/playthrough_check.js</code></td>
-            <td>
+            <td data-label="Run it">
+              <code>node tools/playthrough_check.js</code>
+            </td>
+            <td data-label="Cannot do">
               A few fixed paths, not every realm and policy. It proves a path
               exists, not that the path is good.
             </td>
           </tr>
           <tr>
-            <td><code>tools/golden_gate_check.js</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/golden_gate_check.js</code></td>
+            <td data-label="Answers">
               Whether the documented (golden-border) option of every card is
               ever disabled when its card fires.
             </td>
-            <td><code>node tools/golden_gate_check.js</code></td>
-            <td>
+            <td data-label="Run it">
+              <code>node tools/golden_gate_check.js</code>
+            </td>
+            <td data-label="Cannot do">
               It reports the collision; it does not decide whether the gate, the
               cost or the documented option should change.
             </td>
           </tr>
           <tr>
-            <td><code>tools/parity_check.py</code></td>
-            <td>
+            <td data-label="Tool"><code>tools/parity_check.py</code></td>
+            <td data-label="Answers">
               Whether the browser game and the headless core give the same
               result for the same seed, choice by choice.
             </td>
-            <td><code>python3 tools/parity_check.py</code></td>
-            <td>Only proves the two agree; if both are wrong, it passes.</td>
+            <td data-label="Run it">
+              <code>python3 tools/parity_check.py</code>
+            </td>
+            <td data-label="Cannot do">
+              Only proves the two agree; if both are wrong, it passes.
+            </td>
           </tr>
         </tbody>
       </table>

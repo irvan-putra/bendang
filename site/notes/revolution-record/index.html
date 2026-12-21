@@ -6,10 +6,6 @@
     <title>The revolution years, realm by realm</title>
     <link rel="stylesheet" href="../../bendang.css" />
     <style>
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
@@ -41,18 +37,6 @@
         text-align: left;
         vertical-align: top;
         white-space: nowrap;
-      }
-      ul {
-        padding-left: 24px;
-      }
-      li {
-        margin: 8px 0;
-      }
-      footer {
-        border-top: 1px solid #bbc8c0;
-        margin-top: 50px;
-        padding-top: 20px;
-        font-size: 14px;
       }
       @media (max-width: 650px) {
         main {
@@ -100,16 +84,6 @@
         line-height: 1.4;
         cursor: pointer;
         vertical-align: middle;
-      }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
       }
       .zoomctl {
         position: absolute;
@@ -228,13 +202,13 @@
         </thead>
         <tbody>
           <tr>
-            <td>Pasai (Aceh)</td>
-            <td>
+            <td data-label="Realm">Pasai (Aceh)</td>
+            <td data-label="What the record shows">
               Armed and political struggle, treated as a province-wide
               revolution
             </td>
-            <td>1945-1949</td>
-            <td>
+            <td data-label="Key dates">1945-1949</td>
+            <td data-label="Source">
               <a href="https://repositori.kemendikdasmen.go.id/27536/"
                 >Direktorat Sejarah, Sejarah revolusi kemerdekaan Daerah
                 Istimewa Aceh (1983)</a
@@ -246,10 +220,12 @@
             </td>
           </tr>
           <tr>
-            <td>Srivijaya (Palembang)</td>
-            <td>Armed struggle in the city and its oil country</td>
-            <td>1-5 January 1947</td>
-            <td>
+            <td data-label="Realm">Srivijaya (Palembang)</td>
+            <td data-label="What the record shows">
+              Armed struggle in the city and its oil country
+            </td>
+            <td data-label="Key dates">1-5 January 1947</td>
+            <td data-label="Source">
               <a
                 href="https://tirto.id/sejarah-pertempuran-5-hari-palembang-awal-kronologi-akhir-perang-giLm"
                 >Tirto, Pertempuran 5 Hari 5 Malam di Palembang</a
@@ -257,13 +233,13 @@
             </td>
           </tr>
           <tr>
-            <td>Pajajaran (West Java)</td>
-            <td>
+            <td data-label="Realm">Pajajaran (West Java)</td>
+            <td data-label="What the record shows">
               Armed and irregular struggle, with republican, Dutch and Islamic
               forces all in play
             </td>
-            <td>1945-1949</td>
-            <td>
+            <td data-label="Key dates">1945-1949</td>
+            <td data-label="Source">
               <a
                 href="https://www.cambridge.org/core/journals/journal-of-southeast-asian-studies/article/abs/why-did-kartosuwiryo-start-shooting-an-account-of-dutchrepublicanislamic-forces-interaction-in-west-java-194549/BFFFDA99B2D2E1C3C361A173AF06A9D4"
                 >Journal of Southeast Asian Studies, Why did Kartosuwiryo start
@@ -272,10 +248,12 @@
             </td>
           </tr>
           <tr>
-            <td>Medang (Yogyakarta)</td>
-            <td>The Republic's capital for almost the whole revolution</td>
-            <td>4 January 1946 to 27 December 1949</td>
-            <td>
+            <td data-label="Realm">Medang (Yogyakarta)</td>
+            <td data-label="What the record shows">
+              The Republic's capital for almost the whole revolution
+            </td>
+            <td data-label="Key dates">4 January 1946 to 27 December 1949</td>
+            <td data-label="Source">
               <a
                 href="https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949"
                 >ANRI, Arsip Yogyakarta sebagai Ibu Kota Republik Indonesia
@@ -284,23 +262,25 @@
             </td>
           </tr>
           <tr>
-            <td>Bali</td>
-            <td>Armed struggle, ending in a last stand</td>
-            <td>20 November 1946</td>
-            <td>
+            <td data-label="Realm">Bali</td>
+            <td data-label="What the record shows">
+              Armed struggle, ending in a last stand
+            </td>
+            <td data-label="Key dates">20 November 1946</td>
+            <td data-label="Source">
               <a href="https://en.wikipedia.org/wiki/Battle_of_Margarana"
                 >Battle of Margarana</a
               >
             </td>
           </tr>
           <tr>
-            <td>Kutai (East Kalimantan)</td>
-            <td>
+            <td data-label="Realm">Kutai (East Kalimantan)</td>
+            <td data-label="What the record shows">
               Political and federal route: an autonomous region of RIS, then
               into the Republic
             </td>
-            <td>27 December 1949, then 10 April 1950</td>
-            <td>
+            <td data-label="Key dates">27 December 1949, then 10 April 1950</td>
+            <td data-label="Source">
               <a
                 href="https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya"
                 >Kaltim Kece, Kaltim jadi daerah pertama di luar Jawa-Sumatra
@@ -309,10 +289,12 @@
             </td>
           </tr>
           <tr>
-            <td>Gowa (South Sulawesi)</td>
-            <td>Armed struggle, then a Dutch campaign that broke it</td>
-            <td>10 December 1946 to 21 February 1947</td>
-            <td>
+            <td data-label="Realm">Gowa (South Sulawesi)</td>
+            <td data-label="What the record shows">
+              Armed struggle, then a Dutch campaign that broke it
+            </td>
+            <td data-label="Key dates">10 December 1946 to 21 February 1947</td>
+            <td data-label="Source">
               <a
                 href="https://en.wikipedia.org/wiki/South_Sulawesi_campaign_of_1946%E2%80%931947"
                 >South Sulawesi campaign of 1946-1947</a
@@ -320,22 +302,24 @@
             </td>
           </tr>
           <tr>
-            <td>Ternate and Tidore (Maluku)</td>
-            <td>
+            <td data-label="Realm">Ternate and Tidore (Maluku)</td>
+            <td data-label="What the record shows">
               Split elite: republican politicians against a federalist court
             </td>
-            <td>1945-1950</td>
-            <td>
+            <td data-label="Key dates">1945-1950</td>
+            <td data-label="Source">
               <a href="https://etd.repository.ugm.ac.id/penelitian/detail/70804"
                 >UGM thesis, Kesultanan Ternate pada masa revolusi 1945-1950</a
               >
             </td>
           </tr>
           <tr>
-            <td>Raja Ampat (Papua)</td>
-            <td>Outside the Republic entirely: Dutch New Guinea</td>
-            <td>1949 to 1962, handover 1 May 1963</td>
-            <td>
+            <td data-label="Realm">Raja Ampat (Papua)</td>
+            <td data-label="What the record shows">
+              Outside the Republic entirely: Dutch New Guinea
+            </td>
+            <td data-label="Key dates">1949 to 1962, handover 1 May 1963</td>
+            <td data-label="Source">
               <a href="https://en.wikipedia.org/wiki/Dutch_New_Guinea"
                 >Dutch New Guinea (1949-1962)</a
               >

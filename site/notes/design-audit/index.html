@@ -11,10 +11,6 @@
         margin: auto;
         padding: 44px 32px 100px;
       }
-      a {
-        color: #156c60;
-        overflow-wrap: anywhere;
-      }
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px)/1.15 Georgia,
@@ -126,12 +122,6 @@
         background: #fffdf8;
         margin-top: 6px;
       }
-      footer {
-        border-top: 1px solid #bbc8c0;
-        margin-top: 50px;
-        padding-top: 20px;
-        font-size: 14px;
-      }
       @media (max-width: 650px) {
         main {
           padding: 28px 16px 80px;
@@ -233,98 +223,120 @@
         </thead>
         <tbody>
           <tr>
-            <td>Invasion (2100)</td>
-            <td>conquest-endings, balance-review (approved)</td>
-            <td>
+            <td data-label="Condition">Invasion (2100)</td>
+            <td data-label="Specified">
+              conquest-endings, balance-review (approved)
+            </td>
+            <td data-label="In the code">
               <span class="tag built">built</span> Depots 7, Fear 5, Ledger 5
             </td>
-            <td>43 of 243 (16 of 72)</td>
+            <td data-label="Reached by runs">43 of 243 (16 of 72)</td>
           </tr>
           <tr>
-            <td>Peaceful space (2100)</td>
-            <td>conquest-endings, balance-review (approved)</td>
-            <td>
+            <td data-label="Condition">Peaceful space (2100)</td>
+            <td data-label="Specified">
+              conquest-endings, balance-review (approved)
+            </td>
+            <td data-label="In the code">
               <span class="tag built">built</span> Orbit 8, Depots at most 2,
               Greed 5, happy 30, food 1
             </td>
-            <td>
+            <td data-label="Reached by runs">
               2 of 243, 0 of 72. Closed for Orbit below 8 in 52 of the 72, for
               Depots above 2 in 18
             </td>
           </tr>
           <tr>
-            <td>Settled terms (2100)</td>
-            <td>conquest-endings, balance-review (approved)</td>
-            <td>
+            <td data-label="Condition">Settled terms (2100)</td>
+            <td data-label="Specified">
+              conquest-endings, balance-review (approved)
+            </td>
+            <td data-label="In the code">
               <span class="tag built">built</span> Harbors 6, Ledger 3, happy
               30, food 1
             </td>
-            <td>99 of 243 (22 of 72), the commonest ending</td>
+            <td data-label="Reached by runs">
+              99 of 243 (22 of 72), the commonest ending
+            </td>
           </tr>
           <tr>
-            <td>Maritime crossroads (2100)</td>
-            <td>conquest-endings, balance-review (approved)</td>
-            <td>
+            <td data-label="Condition">Maritime crossroads (2100)</td>
+            <td data-label="Specified">
+              conquest-endings, balance-review (approved)
+            </td>
+            <td data-label="In the code">
               <span class="tag built">built</span> Harbors 4, happy 30, food 1
             </td>
-            <td>17 of 243 (6 of 72)</td>
+            <td data-label="Reached by runs">17 of 243 (6 of 72)</td>
           </tr>
           <tr>
-            <td>Island garden (2100)</td>
-            <td>conquest-endings, balance-review (approved)</td>
-            <td>
+            <td data-label="Condition">Island garden (2100)</td>
+            <td data-label="Specified">
+              conquest-endings, balance-review (approved)
+            </td>
+            <td data-label="In the code">
               <span class="tag built">built</span> Harbors at most 3, happy 50,
               food 3
             </td>
-            <td>
+            <td data-label="Reached by runs">
               10 of 243 (4 of 72). Closed for Harbors above 3 in 57 of the 72
             </td>
           </tr>
           <tr>
-            <td>One archipelago (2100)</td>
-            <td>conquest-endings, option (b) chosen by Irvan 4 Dec</td>
-            <td>
+            <td data-label="Condition">One archipelago (2100)</td>
+            <td data-label="Specified">
+              conquest-endings, option (b) chosen by Irvan 4 Dec
+            </td>
+            <td data-label="In the code">
               <span class="tag built">built</span> every documented claim held
             </td>
-            <td>
+            <td data-label="Reached by runs">
               <strong>0 of 243, 0 of 72.</strong> The claim bot held at most 30
               of 50
             </td>
           </tr>
           <tr>
-            <td>Fading</td>
-            <td>balance-review (approved)</td>
-            <td>
+            <td data-label="Condition">Fading</td>
+            <td data-label="Specified">balance-review (approved)</td>
+            <td data-label="In the code">
               <span class="tag built">built</span> the only option when no gate
               is open
             </td>
-            <td>54 of 243 (17 of 72)</td>
+            <td data-label="Reached by runs">54 of 243 (17 of 72)</td>
           </tr>
           <tr>
-            <td>Talks (ends the struggle)</td>
-            <td>how-the-game-plays, war-shape work</td>
-            <td>
+            <td data-label="Condition">Talks (ends the struggle)</td>
+            <td data-label="Specified">how-the-game-plays, war-shape work</td>
+            <td data-label="In the code">
               <span class="tag built">built</span> struggle unresolved ten years
               after 1949
             </td>
-            <td>18 of 243 (7 of 72), all at 1960</td>
+            <td data-label="Reached by runs">
+              18 of 243 (7 of 72), all at 1960
+            </td>
           </tr>
           <tr>
-            <td>Realm ends in the real era</td>
-            <td>cards-realms-events, rivals, conquest-endings</td>
-            <td>
+            <td data-label="Condition">Realm ends in the real era</td>
+            <td data-label="Specified">
+              cards-realms-events, rivals, conquest-endings
+            </td>
+            <td data-label="In the code">
               <span class="tag built">built</span> as events: Palembang 1377,
               Pasai 1524, Kutai 1950 handover, Raja Ampat handover
             </td>
-            <td>Every run that reaches those years; two gaps in group 2</td>
+            <td data-label="Reached by runs">
+              Every run that reaches those years; two gaps in group 2
+            </td>
           </tr>
           <tr>
-            <td>Defeat or loss</td>
-            <td>no page specifies one</td>
-            <td>
+            <td data-label="Condition">Defeat or loss</td>
+            <td data-label="Specified">no page specifies one</td>
+            <td data-label="In the code">
               <span class="tag est">absent</span> nothing ends a run in failure
             </td>
-            <td>0 of 243, 0 of 72. No run can be lost, only ended</td>
+            <td data-label="Reached by runs">
+              0 of 243, 0 of 72. No run can be lost, only ended
+            </td>
           </tr>
         </tbody>
       </table>
@@ -372,49 +384,55 @@
         </thead>
         <tbody>
           <tr>
-            <td>Ending hints on the map and one word-level caption</td>
-            <td>
+            <td data-label="Item">
+              Ending hints on the map and one word-level caption
+            </td>
+            <td data-label="Specified">
               balance-review, Irvan 4 Dec: "I am okay with removing that rule"
               and "more map hints"
             </td>
-            <td><span class="tag est">not built</span></td>
-            <td>
+            <td data-label="State"><span class="tag est">not built</span></td>
+            <td data-label="What it blocks">
               The endings stay gates the player cannot see coming, which is why
               a run still reads as reacting rather than steering
             </td>
           </tr>
           <tr>
-            <td>Ending gates and claim numbers labeled on the Details page</td>
-            <td>
+            <td data-label="Item">
+              Ending gates and claim numbers labeled on the Details page
+            </td>
+            <td data-label="Specified">
               Code comments in events-modern.js and events-conquest.js: "design
               settings, labeled on the Details page"
             </td>
-            <td><span class="tag est">not on the page</span></td>
-            <td>
+            <td data-label="State">
+              <span class="tag est">not on the page</span>
+            </td>
+            <td data-label="What it blocks">
               The player cannot look up what an ending asks for, and the page
               that is supposed to say so does not
             </td>
           </tr>
           <tr>
-            <td>
+            <td data-label="Item">
               War-shape stages 3, 4 and 5: per-realm sovereignty and name rule,
               Kutai's political route card, an outlet in the waiting years
             </td>
-            <td>war-shape-review, queued with Irvan</td>
-            <td><span class="tag est">not built</span></td>
-            <td>
+            <td data-label="Specified">war-shape-review, queued with Irvan</td>
+            <td data-label="State"><span class="tag est">not built</span></td>
+            <td data-label="What it blocks">
               Decides what the last decades of the real era look like, and
               whether a realm arrives at 2100 with a story or just a tally
             </td>
           </tr>
           <tr>
-            <td>
+            <td data-label="Item">
               Kutai's 1950 handover card one-time flag, and Raja Ampat's modern
               era starting 1965.20 against a 1963.33 handover
             </td>
-            <td>revolution-record, war-shape-review</td>
-            <td><span class="tag est">open</span></td>
-            <td>
+            <td data-label="Specified">revolution-record, war-shape-review</td>
+            <td data-label="State"><span class="tag est">open</span></td>
+            <td data-label="What it blocks">
               Two realms can leave the real era on the wrong date or on a card
               that fires twice
             </td>
@@ -443,35 +461,37 @@
         </thead>
         <tbody>
           <tr>
-            <td>How many endings there are</td>
-            <td>
+            <td data-label="Mechanic">How many endings there are</td>
+            <td data-label="The pages say">
               conquest-endings: "six fictional-era endings at 2100";
               balance-review: "the six endings" in several places
             </td>
-            <td>
+            <td data-label="The code does">
               Seven: <em>One archipelago</em> was built after Irvan chose option
               (b) on 4 December, so both pages are out of date
             </td>
           </tr>
           <tr>
-            <td>Whether the player sees fate mechanics</td>
-            <td>
+            <td data-label="Mechanic">
+              Whether the player sees fate mechanics
+            </td>
+            <td data-label="The pages say">
               balance-review records the rule that hints stay at word and
               picture level: "no numbers, no gates, no bar", and the standing
               rule is that fate mechanics stay hidden
             </td>
-            <td>
+            <td data-label="The code does">
               A closed ending prints its own gate in numbers on the button, for
               example "Not available: Orbit below 8"
             </td>
           </tr>
           <tr>
-            <td>Where the numbers are labeled</td>
-            <td>
+            <td data-label="Mechanic">Where the numbers are labeled</td>
+            <td data-label="The pages say">
               The rules files say all of these numbers are design settings
               "labeled on the Details page"
             </td>
-            <td>
+            <td data-label="The code does">
               The Details page has no ending, claim, Orbit or Depots number on
               it at all
             </td>

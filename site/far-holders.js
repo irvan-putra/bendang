@@ -182,7 +182,8 @@ function farHolder(tile, year) {
 // The polity the borders layer records on a tile in a year, or null. The layer is the one the map
 // already draws (#43, #51), so a far shore and the drawn borders can never disagree about who is
 // there. The test is in the layer's own coordinates: the tile's latitude and longitude come from the
-// world tile lattice, and the rings are longitude and latitude, so no projection is involved.
+// world tile lattice, and the rings are longitude and latitude, so no projection is involved. The
+// inside test itself is site/geo-ring.js, so this and the builder cannot disagree.
 function farPolityAt(tile, year) {
   const B = globalThis.BORDERS_WORLD;
   if (!B || !Array.isArray(B.polities)) return null;
@@ -195,19 +196,7 @@ function farPolityAt(tile, year) {
     if (!(pol[1] <= year && year <= pol[2])) continue;
     for (const ring of pol[3]) {
       if (ring.length < 3) continue;
-      let inside = false;
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const xi = ring[i][0],
-          yi = ring[i][1],
-          xj = ring[j][0],
-          yj = ring[j][1];
-        if (
-          yi > lat !== yj > lat &&
-          lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi
-        )
-          inside = !inside;
-      }
-      if (inside)
+      if (inRing(lon, lat, ring))
         return { name: pol[0], from: pol[1], to: pol[2], terms: null };
     }
   }

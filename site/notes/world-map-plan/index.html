@@ -108,11 +108,6 @@
         cursor: pointer;
         vertical-align: middle;
       }
-      h2 .permalink:hover,
-      h2 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
       .opt input {
         width: 22px;
         height: 22px;
@@ -124,11 +119,6 @@
         font-size: 0.85rem;
         font-style: normal;
         font-weight: 700;
-      }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
       }
       body {
         max-width: 900px;
@@ -824,22 +814,22 @@
               <th style="text-align: left">Area</th>
             </tr>
             <tr>
-              <td>Game tile (Indonesia)</td>
-              <td>12.5 km</td>
-              <td>21.7 km</td>
-              <td>406 km2</td>
+              <td data-label="Tile">Game tile (Indonesia)</td>
+              <td data-label="Radius">12.5 km</td>
+              <td data-label="Across flats">21.7 km</td>
+              <td data-label="Area">406 km2</td>
             </tr>
             <tr>
-              <td>Neighbour level on the test page</td>
-              <td>25 km</td>
-              <td>43.3 km</td>
-              <td>1,624 km2</td>
+              <td data-label="Tile">Neighbour level on the test page</td>
+              <td data-label="Radius">25 km</td>
+              <td data-label="Across flats">43.3 km</td>
+              <td data-label="Area">1,624 km2</td>
             </tr>
             <tr>
-              <td>Rest of the world on the test page</td>
-              <td>50 km</td>
-              <td>86.6 km</td>
-              <td>6,495 km2</td>
+              <td data-label="Tile">Rest of the world on the test page</td>
+              <td data-label="Radius">50 km</td>
+              <td data-label="Across flats">86.6 km</td>
+              <td data-label="Area">6,495 km2</td>
             </tr>
           </tbody>
         </table>
@@ -873,24 +863,28 @@
               <th style="text-align: left">Land tiles</th>
             </tr>
             <tr>
-              <td>12.5 km (the game's size)</td>
-              <td>about 367,000</td>
+              <td data-label="Whole world at one radius">
+                12.5 km (the game's size)
+              </td>
+              <td data-label="Land tiles">about 367,000</td>
             </tr>
             <tr>
-              <td>14.4 km (25 km across)</td>
-              <td>about 276,000</td>
+              <td data-label="Whole world at one radius">
+                14.4 km (25 km across)
+              </td>
+              <td data-label="Land tiles">about 276,000</td>
             </tr>
             <tr>
-              <td>25 km</td>
-              <td>about 92,000</td>
+              <td data-label="Whole world at one radius">25 km</td>
+              <td data-label="Land tiles">about 92,000</td>
             </tr>
             <tr>
-              <td>50 km</td>
-              <td>about 23,000</td>
+              <td data-label="Whole world at one radius">50 km</td>
+              <td data-label="Land tiles">about 23,000</td>
             </tr>
             <tr>
-              <td>100 km</td>
-              <td>about 5,700</td>
+              <td data-label="Whole world at one radius">100 km</td>
+              <td data-label="Land tiles">about 5,700</td>
             </tr>
           </tbody>
         </table>
@@ -911,29 +905,29 @@
               <th style="text-align: left">Tiles</th>
             </tr>
             <tr>
-              <td>12.5 km</td>
-              <td>
+              <td data-label="Level">12.5 km</td>
+              <td data-label="Where">
                 Indonesia, the game's own tiles with real terrain and elevation
               </td>
-              <td>4,505</td>
+              <td data-label="Tiles">4,505</td>
             </tr>
             <tr>
-              <td>25 km</td>
-              <td>
+              <td data-label="Level">25 km</td>
+              <td data-label="Where">
                 land inside latitude -25 to 25, longitude 80 to 160, except
                 within 30 km of a game tile
               </td>
-              <td>5,078</td>
+              <td data-label="Tiles">5,078</td>
             </tr>
             <tr>
-              <td>50 km</td>
-              <td>all other land, including Antarctica</td>
-              <td>21,212</td>
+              <td data-label="Level">50 km</td>
+              <td data-label="Where">all other land, including Antarctica</td>
+              <td data-label="Tiles">21,212</td>
             </tr>
             <tr>
-              <td><b>Total</b></td>
-              <td></td>
-              <td><b>30,795</b></td>
+              <td data-label="Level"><b>Total</b></td>
+              <td data-label="Where"></td>
+              <td data-label="Tiles"><b>30,795</b></td>
             </tr>
           </tbody>
         </table>
@@ -1008,35 +1002,49 @@
               <th style="text-align: left">Tiles drawn</th>
             </tr>
             <tr>
-              <td>World tiles (30,795 tiles, built in 821 ms)</td>
-              <td>48 / 39 / 59 / 60</td>
-              <td>15,369 / 14,500 / 7,476 / 2,095</td>
+              <td data-label="Page">
+                World tiles (30,795 tiles, built in 821 ms)
+              </td>
+              <td data-label="fps at 0 / 0.25 / 0.6 / 0.9">
+                48 / 39 / 59 / 60
+              </td>
+              <td data-label="Tiles drawn">15,369 / 14,500 / 7,476 / 2,095</td>
             </tr>
             <tr>
-              <td>World tiles 2 (far tiles batched)</td>
-              <td>60 / 60 / 59 / 60</td>
-              <td>same</td>
+              <td data-label="Page">World tiles 2 (far tiles batched)</td>
+              <td data-label="fps at 0 / 0.25 / 0.6 / 0.9">
+                60 / 60 / 59 / 60
+              </td>
+              <td data-label="Tiles drawn">same</td>
             </tr>
             <tr>
-              <td>World tiles 3 (small world tiles as flat squares)</td>
-              <td>60 / 60 / 60 / 59</td>
-              <td>same, prisms at 0.6 down to 201</td>
+              <td data-label="Page">
+                World tiles 3 (small world tiles as flat squares)
+              </td>
+              <td data-label="fps at 0 / 0.25 / 0.6 / 0.9">
+                60 / 60 / 60 / 59
+              </td>
+              <td data-label="Tiles drawn">same, prisms at 0.6 down to 201</td>
             </tr>
             <tr>
-              <td>
+              <td data-label="Page">
                 World tiles 4 (real heights for world tiles, NOAA ETOPO 2022)
               </td>
-              <td>60 / 60 / 60 / 58 (worst frame 33 / 17 / 17 / 50 ms)</td>
-              <td>
+              <td data-label="fps at 0 / 0.25 / 0.6 / 0.9">
+                60 / 60 / 60 / 58 (worst frame 33 / 17 / 17 / 50 ms)
+              </td>
+              <td data-label="Tiles drawn">
                 draw 3.9 / 3.6 / 2.9 / 7.1 ms. Heights cost nothing measurable
               </td>
             </tr>
             <tr>
-              <td>
+              <td data-label="Page">
                 World tiles 5 (land cover, lakes, rivers, rail, roads; lines on)
               </td>
-              <td>60 / 60 / 60 / 59 (worst frame 17 / 17 / 33 / 33 ms)</td>
-              <td>
+              <td data-label="fps at 0 / 0.25 / 0.6 / 0.9">
+                60 / 60 / 60 / 59 (worst frame 17 / 17 / 33 / 33 ms)
+              </td>
+              <td data-label="Tiles drawn">
                 draw 4.7 / 6.8 / 7.2 / 8.7 ms, 30,795 tiles, build 1.1 s. The
                 lines cost about 1 to 4 ms of draw per frame, no visible fps
                 loss
@@ -1362,46 +1370,48 @@
               <th>Size in the game</th>
             </tr>
             <tr>
-              <td>Land cover colour</td>
-              <td>
+              <td data-label="Layer">Land cover colour</td>
+              <td data-label="What you see">
                 Per 25 km hex: mountain, hills, tree cover, scrub, grassland,
                 cropland, urban, bare ground, wetland, mangrove, coast and
                 water, plus crop field (my own rule: cropland below 100 m)
               </td>
-              <td>
+              <td data-label="Where it comes from">
                 ESA WorldCover 2021 (10 m), sampled per hex; height from Mapzen
                 terrain tiles on AWS (USGS and NOAA data)
               </td>
-              <td>CC BY 4.0 (WorldCover)</td>
-              <td>5 KB for all hexes</td>
+              <td data-label="Licence">CC BY 4.0 (WorldCover)</td>
+              <td data-label="Size in the game">5 KB for all hexes</td>
             </tr>
             <tr>
-              <td>Rivers</td>
-              <td>Blue lines. Boats are faster along them</td>
-              <td>
+              <td data-label="Layer">Rivers</td>
+              <td data-label="What you see">
+                Blue lines. Boats are faster along them
+              </td>
+              <td data-label="Where it comes from">
                 Natural Earth 10 m rivers for Kalimantan, Papua, Indragiri and
                 Asahan. Seven more (Musi, Batang Hari, Kampar, Siak, Brantas,
                 Bengawan Solo, Citarum) traced by hand, approximate
               </td>
-              <td>Natural Earth: public domain</td>
-              <td>27 KB, 37 line pieces</td>
+              <td data-label="Licence">Natural Earth: public domain</td>
+              <td data-label="Size in the game">27 KB, 37 line pieces</td>
             </tr>
             <tr>
-              <td>Lakes</td>
-              <td>
+              <td data-label="Layer">Lakes</td>
+              <td data-label="What you see">
                 No lake layer. Water shows only as the "coast and water" colour.
                 The one lake in the game is a card (Pajajaran, about 1485)
               </td>
-              <td>none</td>
-              <td>none</td>
-              <td>0</td>
+              <td data-label="Where it comes from">none</td>
+              <td data-label="Licence">none</td>
+              <td data-label="Size in the game">0</td>
             </tr>
             <tr>
-              <td>Rail</td>
-              <td>
+              <td data-label="Layer">Rail</td>
+              <td data-label="What you see">
                 Dashed crimson line, appears in the year the segment opens
               </td>
-              <td>
+              <td data-label="Where it comes from">
                 62 town-to-town segments, hand-collected with sources per row on
                 the
                 <a
@@ -1409,31 +1419,35 @@
                   >rail and road page</a
                 >. Straight lines between towns, not surveyed tracks
               </td>
-              <td>My own compilation from cited sources</td>
-              <td>about 7 KB with roads</td>
+              <td data-label="Licence">
+                My own compilation from cited sources
+              </td>
+              <td data-label="Size in the game">about 7 KB with roads</td>
             </tr>
             <tr>
-              <td>Roads</td>
-              <td>Amber line, appears in the year it opens</td>
-              <td>
+              <td data-label="Layer">Roads</td>
+              <td data-label="What you see">
+                Amber line, appears in the year it opens
+              </td>
+              <td data-label="Where it comes from">
                 24 segments (for example the Post Road, Anyer to Batavia), same
                 method as rail
               </td>
-              <td>as above</td>
-              <td>(in the 7 KB above)</td>
+              <td data-label="Licence">as above</td>
+              <td data-label="Size in the game">(in the 7 KB above)</td>
             </tr>
             <tr>
-              <td>Also on the map</td>
-              <td>
+              <td data-label="Layer">Also on the map</td>
+              <td data-label="What you see">
                 Province and regency outlines, population and money per regency,
                 era patterns of farmland and people per hex, the world outline
               </td>
-              <td>
+              <td data-label="Where it comes from">
                 BIG boundaries via a MIT-licensed file; BPS and Kemendagri
                 figures; HYDE 3.3; Natural Earth 110 m land
               </td>
-              <td>MIT, CC BY 4.0, public domain</td>
-              <td>regency 257 KB, HYDE 132 KB</td>
+              <td data-label="Licence">MIT, CC BY 4.0, public domain</td>
+              <td data-label="Size in the game">regency 257 KB, HYDE 132 KB</td>
             </tr>
           </tbody>
         </table>
@@ -1467,88 +1481,98 @@
               <th>Fits in the layered world tiles?</th>
             </tr>
             <tr>
-              <td>Land cover colour</td>
-              <td>
+              <td data-label="Layer">Land cover colour</td>
+              <td data-label="World source">
                 ESA WorldCover 2021, the same product the game uses: 2,631 files
               </td>
-              <td>CC BY 4.0, credit needed</td>
-              <td>
+              <td data-label="Licence">CC BY 4.0, credit needed</td>
+              <td data-label="Download size">
                 about 124 GB (ESA's figure). Output for the page: one byte per
                 tile, about 26 KB for the 26,290 world tiles
               </td>
-              <td>Yes, once, build machine only</td>
-              <td>
+              <td data-label="One time?">Yes, once, build machine only</td>
+              <td data-label="Fits in the layered world tiles?">
                 Yes. Colour only, no new tile data. Not checked: I believe it
                 stops near 60 S, so Antarctica would stay height-only
               </td>
             </tr>
             <tr>
-              <td>Land cover, lighter option</td>
-              <td>Copernicus Global Land Cover 100 m (2019)</td>
-              <td>CC BY 4.0 (to confirm)</td>
-              <td>
+              <td data-label="Layer">Land cover, lighter option</td>
+              <td data-label="World source">
+                Copernicus Global Land Cover 100 m (2019)
+              </td>
+              <td data-label="Licence">CC BY 4.0 (to confirm)</td>
+              <td data-label="Download size">
                 Not checked yet. Coarser (100 m), probably far smaller than 124
                 GB
               </td>
-              <td>Yes, once</td>
-              <td>
+              <td data-label="One time?">Yes, once</td>
+              <td data-label="Fits in the layered world tiles?">
                 Yes, same as above. Different class list, so colours may differ
                 slightly from Indonesia
               </td>
             </tr>
             <tr>
-              <td>Rivers</td>
-              <td>
+              <td data-label="Layer">Rivers</td>
+              <td data-label="World source">
                 Natural Earth 10 m rivers and lake centerlines (the same source
                 as the game rivers)
               </td>
-              <td>Public domain</td>
-              <td>
+              <td data-label="Licence">Public domain</td>
+              <td data-label="Download size">
                 about 4 MB (the shapefile). Output after simplifying: my
                 estimate 150 to 300 KB, not measured
               </td>
-              <td>Yes, once</td>
-              <td>
+              <td data-label="One time?">Yes, once</td>
+              <td data-label="Fits in the layered world tiles?">
                 Yes as lines drawn over the tiles. At 25 and 50 km tiles only
                 big rivers would read well
               </td>
             </tr>
             <tr>
-              <td>Lakes</td>
-              <td>Natural Earth 10 m lakes and reservoirs</td>
-              <td>Public domain</td>
-              <td>about 2.2 MB. Output: my estimate under 100 KB</td>
-              <td>Yes, once</td>
-              <td>
+              <td data-label="Layer">Lakes</td>
+              <td data-label="World source">
+                Natural Earth 10 m lakes and reservoirs
+              </td>
+              <td data-label="Licence">Public domain</td>
+              <td data-label="Download size">
+                about 2.2 MB. Output: my estimate under 100 KB
+              </td>
+              <td data-label="One time?">Yes, once</td>
+              <td data-label="Fits in the layered world tiles?">
                 Yes: a tile whose area is mostly lake takes the water colour.
                 Small lakes would not show. The game has no lake layer today, so
                 this would be new for Indonesia too
               </td>
             </tr>
             <tr>
-              <td>Rail</td>
-              <td>
+              <td data-label="Layer">Rail</td>
+              <td data-label="World source">
                 Natural Earth 10 m railroads (or OpenStreetMap, which is much
                 larger and has share-alike terms)
               </td>
-              <td>Natural Earth: public domain. OpenStreetMap: ODbL</td>
-              <td>Natural Earth about 14 MB</td>
-              <td>Yes, once</td>
-              <td>
+              <td data-label="Licence">
+                Natural Earth: public domain. OpenStreetMap: ODbL
+              </td>
+              <td data-label="Download size">Natural Earth about 14 MB</td>
+              <td data-label="One time?">Yes, once</td>
+              <td data-label="Fits in the layered world tiles?">
                 Lines can be drawn. Problem: it shows today's network with no
                 opening years. The game rail opens year by year, so a world
                 network would be wrong for every era before now
               </td>
             </tr>
             <tr>
-              <td>Roads</td>
-              <td>
+              <td data-label="Layer">Roads</td>
+              <td data-label="World source">
                 Natural Earth 10 m roads (size not checked), or OpenStreetMap
               </td>
-              <td>Natural Earth: public domain</td>
-              <td>not checked</td>
-              <td>Yes, once</td>
-              <td>Same problem as rail: no dates</td>
+              <td data-label="Licence">Natural Earth: public domain</td>
+              <td data-label="Download size">not checked</td>
+              <td data-label="One time?">Yes, once</td>
+              <td data-label="Fits in the layered world tiles?">
+                Same problem as rail: no dates
+              </td>
             </tr>
           </tbody>
         </table>
@@ -1789,94 +1813,214 @@
               </th>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 flat-1.5k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">60 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                60 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 flat-5k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">60 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                60 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 flat-15k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">57 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                57 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 flat-50k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">26 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                26 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 flat-150k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">9 / 40 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                9 / 40 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-1.5k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">60 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                60 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-5k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">52 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                52 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-15k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">22 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                22 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-15k-sharp
               </td>
-              <td style="border-top: 1px solid #d9d6cb">22 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                22 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-50k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">8 / 33 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                8 / 33 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-50k-sharp
               </td>
-              <td style="border-top: 1px solid #d9d6cb">7 / 32 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                7 / 32 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-150k
               </td>
-              <td style="border-top: 1px solid #d9d6cb">2 / 9 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                2 / 9 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-lod-50k (finest 50k, built about 66k)
               </td>
-              <td style="border-top: 1px solid #d9d6cb">35 / 60 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                35 / 60 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-lod-150k (finest 150k, built about 197k)
               </td>
-              <td style="border-top: 1px solid #d9d6cb">13 / 46 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                13 / 46 / 60
+              </td>
             </tr>
             <tr>
-              <td style="border-top: 1px solid #d9d6cb; padding: 4px 0">
+              <td
+                data-label="Page"
+                style="border-top: 1px solid #d9d6cb; padding: 4px 0"
+              >
                 stack-lod-150k-sharp (finest 150k, built about 197k)
               </td>
-              <td style="border-top: 1px solid #d9d6cb">13 / 58 / 60</td>
+              <td
+                data-label="fps at camera height 0.25 / 0.6 / 0.9"
+                style="border-top: 1px solid #d9d6cb"
+              >
+                13 / 58 / 60
+              </td>
             </tr>
           </tbody>
         </table>
@@ -2819,88 +2963,88 @@
               <th class="n">50 km</th>
             </tr>
             <tr>
-              <td>Mountain</td>
-              <td>0/1/0</td>
-              <td class="n">140</td>
-              <td class="n">113</td>
-              <td class="n">1,810</td>
+              <td data-label="Class">Mountain</td>
+              <td data-label="Base">0/1/0</td>
+              <td data-label="12.5 km" class="n">140</td>
+              <td data-label="25 km" class="n">113</td>
+              <td data-label="50 km" class="n">1,810</td>
             </tr>
             <tr>
-              <td>Hills</td>
-              <td>1/2/0</td>
-              <td class="n">734</td>
-              <td class="n">666</td>
-              <td class="n">4,905</td>
+              <td data-label="Class">Hills</td>
+              <td data-label="Base">1/2/0</td>
+              <td data-label="12.5 km" class="n">734</td>
+              <td data-label="25 km" class="n">666</td>
+              <td data-label="50 km" class="n">4,905</td>
             </tr>
             <tr>
-              <td>Tree cover</td>
-              <td>1/2/0</td>
-              <td class="n">3,380</td>
-              <td class="n">1,971</td>
-              <td class="n">4,920</td>
+              <td data-label="Class">Tree cover</td>
+              <td data-label="Base">1/2/0</td>
+              <td data-label="12.5 km" class="n">3,380</td>
+              <td data-label="25 km" class="n">1,971</td>
+              <td data-label="50 km" class="n">4,920</td>
             </tr>
             <tr>
-              <td>Scrub</td>
-              <td>1/1/0</td>
-              <td class="n">4</td>
-              <td class="n">173</td>
-              <td class="n">699</td>
+              <td data-label="Class">Scrub</td>
+              <td data-label="Base">1/1/0</td>
+              <td data-label="12.5 km" class="n">4</td>
+              <td data-label="25 km" class="n">173</td>
+              <td data-label="50 km" class="n">699</td>
             </tr>
             <tr>
-              <td>Grassland</td>
-              <td>2/1/0</td>
-              <td class="n">56</td>
-              <td class="n">1,523</td>
-              <td class="n">2,882</td>
+              <td data-label="Class">Grassland</td>
+              <td data-label="Base">2/1/0</td>
+              <td data-label="12.5 km" class="n">56</td>
+              <td data-label="25 km" class="n">1,523</td>
+              <td data-label="50 km" class="n">2,882</td>
             </tr>
             <tr>
-              <td>Cropland</td>
-              <td>2/1/1</td>
-              <td class="n">10</td>
-              <td class="n">510</td>
-              <td class="n">1,488</td>
+              <td data-label="Class">Cropland</td>
+              <td data-label="Base">2/1/1</td>
+              <td data-label="12.5 km" class="n">10</td>
+              <td data-label="25 km" class="n">510</td>
+              <td data-label="50 km" class="n">1,488</td>
             </tr>
             <tr>
-              <td>Urban</td>
-              <td>1/1/2</td>
-              <td class="n">13</td>
-              <td class="n">16</td>
-              <td class="n">21</td>
+              <td data-label="Class">Urban</td>
+              <td data-label="Base">1/1/2</td>
+              <td data-label="12.5 km" class="n">13</td>
+              <td data-label="25 km" class="n">16</td>
+              <td data-label="50 km" class="n">21</td>
             </tr>
             <tr>
-              <td>Bare ground</td>
-              <td>0/1/1</td>
-              <td class="n">1</td>
-              <td class="n">39</td>
-              <td class="n">1,804</td>
+              <td data-label="Class">Bare ground</td>
+              <td data-label="Base">0/1/1</td>
+              <td data-label="12.5 km" class="n">1</td>
+              <td data-label="25 km" class="n">39</td>
+              <td data-label="50 km" class="n">1,804</td>
             </tr>
             <tr>
-              <td>Wetland</td>
-              <td>1/0/1</td>
-              <td class="n">11</td>
-              <td class="n">2</td>
-              <td class="n">240</td>
+              <td data-label="Class">Wetland</td>
+              <td data-label="Base">1/0/1</td>
+              <td data-label="12.5 km" class="n">11</td>
+              <td data-label="25 km" class="n">2</td>
+              <td data-label="50 km" class="n">240</td>
             </tr>
             <tr>
-              <td>Mangrove</td>
-              <td>1/0/1</td>
-              <td class="n">54</td>
-              <td class="n">15</td>
-              <td class="n">5</td>
+              <td data-label="Class">Mangrove</td>
+              <td data-label="Base">1/0/1</td>
+              <td data-label="12.5 km" class="n">54</td>
+              <td data-label="25 km" class="n">15</td>
+              <td data-label="50 km" class="n">5</td>
             </tr>
             <tr>
-              <td>Coast and water</td>
-              <td>1/0/2</td>
-              <td class="n">31</td>
-              <td class="n">50</td>
-              <td class="n">201</td>
+              <td data-label="Class">Coast and water</td>
+              <td data-label="Base">1/0/2</td>
+              <td data-label="12.5 km" class="n">31</td>
+              <td data-label="25 km" class="n">50</td>
+              <td data-label="50 km" class="n">201</td>
             </tr>
             <tr>
-              <td>Crop field</td>
-              <td>3/0/1</td>
-              <td class="n">71</td>
-              <td class="n">0</td>
-              <td class="n">0</td>
+              <td data-label="Class">Crop field</td>
+              <td data-label="Base">3/0/1</td>
+              <td data-label="12.5 km" class="n">71</td>
+              <td data-label="25 km" class="n">0</td>
+              <td data-label="50 km" class="n">0</td>
             </tr>
           </tbody>
         </table>
@@ -2950,34 +3094,38 @@
             <th>50 km</th>
           </tr>
           <tr>
-            <td>A. Same everywhere</td>
-            <td>2.0 / 2.9 / 1.1</td>
-            <td>2.4 / 2.5 / 1.1</td>
-            <td>2.0 / 2.5 / 1.2</td>
+            <td data-label="Option">A. Same everywhere</td>
+            <td data-label="12.5 km">2.0 / 2.9 / 1.1</td>
+            <td data-label="25 km">2.4 / 2.5 / 1.1</td>
+            <td data-label="50 km">2.0 / 2.5 / 1.2</td>
           </tr>
           <tr>
-            <td>B. Square root of area (x2, x4)</td>
-            <td>2.0 / 2.9 / 1.1</td>
-            <td>4.8 / 5.0 / 2.2</td>
-            <td>8.0 / 10.0 / 4.8</td>
+            <td data-label="Option">B. Square root of area (x2, x4)</td>
+            <td data-label="12.5 km">2.0 / 2.9 / 1.1</td>
+            <td data-label="25 km">4.8 / 5.0 / 2.2</td>
+            <td data-label="50 km">8.0 / 10.0 / 4.8</td>
           </tr>
           <tr>
-            <td>D. Covers neighbours, average of the area</td>
-            <td>2.0 / 2.9 / 1.0</td>
-            <td>2.4 / 2.5 / 1.1</td>
-            <td>2.0 / 2.5 / 1.2</td>
+            <td data-label="Option">
+              D. Covers neighbours, average of the area
+            </td>
+            <td data-label="12.5 km">2.0 / 2.9 / 1.0</td>
+            <td data-label="25 km">2.4 / 2.5 / 1.1</td>
+            <td data-label="50 km">2.0 / 2.5 / 1.2</td>
           </tr>
           <tr>
-            <td>E. One class, or a mix of classes (needs shares)</td>
-            <td>2.0 / 2.9 / 1.1</td>
-            <td>2.4 / 2.5 / 1.1</td>
-            <td>2.0 / 2.5 / 1.2</td>
+            <td data-label="Option">
+              E. One class, or a mix of classes (needs shares)
+            </td>
+            <td data-label="12.5 km">2.0 / 2.9 / 1.1</td>
+            <td data-label="25 km">2.4 / 2.5 / 1.1</td>
+            <td data-label="50 km">2.0 / 2.5 / 1.2</td>
           </tr>
           <tr>
-            <td>C. By area (x4, x16)</td>
-            <td>2.0 / 2.9 / 1.1</td>
-            <td>9.6 / 10.0 / 4.4</td>
-            <td>32 / 40 / 19</td>
+            <td data-label="Option">C. By area (x4, x16)</td>
+            <td data-label="12.5 km">2.0 / 2.9 / 1.1</td>
+            <td data-label="25 km">9.6 / 10.0 / 4.4</td>
+            <td data-label="50 km">32 / 40 / 19</td>
           </tr>
         </tbody>
       </table>
@@ -3463,81 +3611,87 @@
                 <th>Game lacks</th>
               </tr>
               <tr>
-                <td>Maluku (Ambon, Buru, Seram)</td>
-                <td>
+                <td data-label="Island">Maluku (Ambon, Buru, Seram)</td>
+                <td data-label="Wikipedia lists">
                   8: Sikula, Waeapo, Eti, Kawa, Masiwang, Sapalewa, Salawai,
                   Tala
                 </td>
-                <td>0</td>
-                <td>all 8</td>
+                <td data-label="Game has">0</td>
+                <td data-label="Game lacks">all 8</td>
               </tr>
               <tr>
-                <td>Sulawesi</td>
-                <td>
+                <td data-label="Island">Sulawesi</td>
+                <td data-label="Wikipedia lists">
                   18: Bongka, Jeneberang, Kalaena, Karama, Laa, Lariang, Lasolo,
                   Lalindu, Manado, Marisa, Paguyaman, Palu, Pangkajene, Poso,
                   Sadang, Mamasa, Sampara, Walanae
                 </td>
-                <td>0</td>
-                <td>all 18</td>
+                <td data-label="Game has">0</td>
+                <td data-label="Game lacks">all 18</td>
               </tr>
               <tr>
-                <td>Nusa Tenggara</td>
-                <td>
+                <td data-label="Island">Nusa Tenggara</td>
+                <td data-label="Wikipedia lists">
                   20: Bali 3 (Ayung, Sungi, Telaga Waja), Lombok 3 (Babak,
                   Dodokan, Jangkok), Sumbawa 2 (Brang Biji, Moyo), Flores 2
                   (Sissa, Wera), Sumba 6, West Timor 4
                 </td>
-                <td>0</td>
-                <td>all 20</td>
+                <td data-label="Game has">0</td>
+                <td data-label="Game lacks">all 20</td>
               </tr>
               <tr>
-                <td>Java</td>
-                <td>
+                <td data-label="Island">Java</td>
+                <td data-label="Wikipedia lists">
                   50, including Serayu, Progo, Ci Manuk, Madiun, Comal, Pemali,
                   Ci Tanduy, Ci Liwung
                 </td>
-                <td>
+                <td data-label="Game has">
                   3: Brantas, Bengawan Solo (Wikipedia: Solo), Citarum
                   (Wikipedia: Ci Tarum)
                 </td>
-                <td>47</td>
+                <td data-label="Game lacks">47</td>
               </tr>
               <tr>
-                <td>Sumatra</td>
-                <td>
+                <td data-label="Island">Sumatra</td>
+                <td data-label="Wikipedia lists">
                   45, including Rokan, Barumun, Komering, Ogan, Tulangbawang,
                   Tamiang, Singkil (major table)
                 </td>
-                <td>6: Asahan, Indragiri, Musi, Batang Hari, Kampar, Siak</td>
-                <td>
+                <td data-label="Game has">
+                  6: Asahan, Indragiri, Musi, Batang Hari, Kampar, Siak
+                </td>
+                <td data-label="Game lacks">
                   39, among them Rokan, Barumun, Singkil, Ogan, Komering,
                   Tulangbawang
                 </td>
               </tr>
               <tr>
-                <td>Kalimantan</td>
-                <td>
+                <td data-label="Island">Kalimantan</td>
+                <td data-label="Wikipedia lists">
                   33, including Kahayan, Mendawai, Berau, Sembakung, Sesayap,
                   Sampit, Seruyan, Kotawaringin, Martapura
                 </td>
-                <td>5: Barito, Kapuas, Kayan, Mahakam, Pembuang</td>
-                <td>
+                <td data-label="Game has">
+                  5: Barito, Kapuas, Kayan, Mahakam, Pembuang
+                </td>
+                <td data-label="Game lacks">
                   28, among them Kahayan, Mendawai, Berau, Sembakung, Seruyan,
                   Sesayap
                 </td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Island">
                   Papua (island list is empty on the page; the major table has
                   12 New Guinea rivers)
                 </td>
-                <td>
+                <td data-label="Wikipedia lists">
                   Mamberamo, Digul, Sepik, Fly, Bian, Eilanden, Maro, Momats,
                   Kamundan, Derewo, Kumbe, Lorentz
                 </td>
-                <td>Mamberamo, Digul, Sepik, Fly, plus Baliem and Taritatu</td>
-                <td>
+                <td data-label="Game has">
+                  Mamberamo, Digul, Sepik, Fly, plus Baliem and Taritatu
+                </td>
+                <td data-label="Game lacks">
                   Bian, Eilanden, Maro, Momats, Kamundan, Derewo, Kumbe, Lorentz
                 </td>
               </tr>
@@ -3667,62 +3821,76 @@
                 <th>Missing? Labelled simulation</th>
               </tr>
               <tr>
-                <td>Crop score: 2023 crop tonnage by province</td>
-                <td>Food about 0.9 to 1.1</td>
-                <td>
+                <td data-label="Modifier (Indonesia today)">
+                  Crop score: 2023 crop tonnage by province
+                </td>
+                <td data-label="Effect size">Food about 0.9 to 1.1</td>
+                <td data-label="World source, coarse">
                   FAO GAEZ v4 crop suitability, about 9 km, GeoTIFF files.
                   Licence CC BY-NC-SA (non-commercial, see the licence table).
                   Or HYDE 3.3 cropland share per tile (CC BY 4.0)
                 </td>
-                <td>
+                <td data-label="Missing? Labelled simulation">
                   Not needed if GAEZ is used. Otherwise from data already in the
                   repo: warmth from latitude and elevation plus land cover
                 </td>
               </tr>
               <tr>
-                <td>
+                <td data-label="Modifier (Indonesia today)">
                   Industry: 2024 manufacturing jobs by province, top 10 only
                 </td>
-                <td>Production 0.9 to 1.1, modern era only</td>
-                <td>
+                <td data-label="Effect size">
+                  Production 0.9 to 1.1, modern era only
+                </td>
+                <td data-label="World source, coarse">
                   Kummu et al. gridded GDP (PPP), 5 arc minutes, 1990 to 2015.
                   GDP per capita file is 12.26 MB, total GDP file 134 MB (Dryad
                   page). No world manufacturing-jobs grid found
                 </td>
-                <td>
+                <td data-label="Missing? Labelled simulation">
                   GDP per capita times HYDE people, labelled "output proxy, not
                   factories". Another proxy: VIIRS night lights (Earth
                   Observation Group, CC BY 4.0), size not checked
                 </td>
               </tr>
               <tr>
-                <td>Colleges: 2024 count by province</td>
-                <td>Tiny tech drip, modern era</td>
-                <td>
+                <td data-label="Modifier (Indonesia today)">
+                  Colleges: 2024 count by province
+                </td>
+                <td data-label="Effect size">Tiny tech drip, modern era</td>
+                <td data-label="World source, coarse">
                   No gridded world source found. I did not look up national
                   tertiary-enrolment tables
                 </td>
-                <td>Simulated from GDP per capita and city size, labelled</td>
+                <td data-label="Missing? Labelled simulation">
+                  Simulated from GDP per capita and city size, labelled
+                </td>
               </tr>
               <tr>
-                <td>Money ratio: regency GDP rank</td>
-                <td>Money x0.7 to x1.3</td>
-                <td>
+                <td data-label="Modifier (Indonesia today)">
+                  Money ratio: regency GDP rank
+                </td>
+                <td data-label="Effect size">Money x0.7 to x1.3</td>
+                <td data-label="World source, coarse">
                   Kummu GDP per capita (same 12.26 MB file), ranked across world
                   tiles. Dataset is CC0 1.0 (Dryad record and Aalto page, read 7
                   Dec 2026), paper CC BY 4.0
                 </td>
-                <td>Not needed if the file is used</td>
+                <td data-label="Missing? Labelled simulation">
+                  Not needed if the file is used
+                </td>
               </tr>
               <tr>
-                <td>Density: HYDE people per hex</td>
-                <td>Food +5% on dense hexes</td>
-                <td>
+                <td data-label="Modifier (Indonesia today)">
+                  Density: HYDE people per hex
+                </td>
+                <td data-label="Effect size">Food +5% on dense hexes</td>
+                <td data-label="World source, coarse">
                   HYDE 3.3 is global (CC BY 4.0), already used for Indonesia,
                   same files. I did not check the world file sizes. Check before
                   any download
                 </td>
-                <td>Not needed</td>
+                <td data-label="Missing? Labelled simulation">Not needed</td>
               </tr>
             </tbody>
           </table>
@@ -3743,45 +3911,51 @@
                 <th>If Bendang goes commercial</th>
               </tr>
               <tr>
-                <td>FAO GAEZ v4</td>
-                <td>
+                <td data-label="Source">FAO GAEZ v4</td>
+                <td data-label="Licence">
                   CC BY-NC-SA 4.0 (FAO catalog page); the user guide says CC
                   BY-NC-SA 3.0 IGO
                 </td>
-                <td>
+                <td data-label="Condition">
                   Credit FAO and IIASA. Non-commercial only. Share-alike:
                   anything built from it must carry the same licence
                 </td>
-                <td>
+                <td data-label="If Bendang goes commercial">
                   Usable now, replace if sold. Not used here because Irvan chose
                   the simulation
                 </td>
               </tr>
               <tr>
-                <td>Kummu et al. gridded GDP</td>
-                <td>
+                <td data-label="Source">Kummu et al. gridded GDP</td>
+                <td data-label="Licence">
                   Dataset CC0 1.0 (Dryad API record and Aalto page). Paper CC BY
                   4.0
                 </td>
-                <td>
+                <td data-label="Condition">
                   None required. Crediting the authors is good practice
                   (Scientific Data 2018, Dryad doi 10.5061/dryad.dk1j0)
                 </td>
-                <td>No change. Commercial use is allowed</td>
+                <td data-label="If Bendang goes commercial">
+                  No change. Commercial use is allowed
+                </td>
               </tr>
               <tr>
-                <td>HYDE 3.3</td>
-                <td>CC BY 4.0 (also stated in the repo's build script)</td>
-                <td>Credit HYDE, Utrecht University</td>
-                <td>No change</td>
+                <td data-label="Source">HYDE 3.3</td>
+                <td data-label="Licence">
+                  CC BY 4.0 (also stated in the repo's build script)
+                </td>
+                <td data-label="Condition">Credit HYDE, Utrecht University</td>
+                <td data-label="If Bendang goes commercial">No change</td>
               </tr>
               <tr>
-                <td>VIIRS night lights</td>
-                <td>CC BY 4.0 (Earth Observation Group PDF)</td>
-                <td>
+                <td data-label="Source">VIIRS night lights</td>
+                <td data-label="Licence">
+                  CC BY 4.0 (Earth Observation Group PDF)
+                </td>
+                <td data-label="Condition">
                   Credit the Earth Observation Group, Colorado School of Mines
                 </td>
-                <td>No change</td>
+                <td data-label="If Bendang goes commercial">No change</td>
               </tr>
             </tbody>
           </table>

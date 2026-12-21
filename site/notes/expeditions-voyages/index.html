@@ -17,12 +17,6 @@
       th {
         background: #eef3ee;
       }
-      ul {
-        padding-left: 24px;
-      }
-      li {
-        margin: 8px 0;
-      }
       @media (max-width: 650px) {
         main {
           padding: 26px 18px 70px;
@@ -82,16 +76,6 @@
         line-height: 1.4;
         cursor: pointer;
         vertical-align: middle;
-      }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
       }
       .zoomctl {
         position: absolute;
@@ -274,11 +258,6 @@
           font-size: 1.7rem;
         }
       }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
     </style>
   </head>
   <body>
@@ -404,12 +383,12 @@
                 <th>Source</th>
               </tr>
               <tr>
-                <td>Mar 1911</td>
-                <td>
+                <td data-label="When">Mar 1911</td>
+                <td data-label="What is documented">
                   First powered flight in the Indies: Gijs Küller's flying
                   display. A display, not transport.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://aviahistoria.com/2018/04/20/kuller-pilot-pionir-pertama-yang-terbang-di-hindia-belanda/"
                     >Aviahistoria on Küller</a
@@ -422,21 +401,23 @@
                 </td>
               </tr>
               <tr>
-                <td>1 Nov 1928</td>
-                <td>
+                <td data-label="When">1 Nov 1928</td>
+                <td data-label="What is documented">
                   KNILM (founded 16 Jul 1928) starts flying in the Indies: the
                   first scheduled airline there.
                 </td>
-                <td><a href="https://en.wikipedia.org/wiki/KNILM">KNILM</a></td>
+                <td data-label="Source">
+                  <a href="https://en.wikipedia.org/wiki/KNILM">KNILM</a>
+                </td>
               </tr>
               <tr>
-                <td>Oct 1948 to 26 Jan 1949</td>
-                <td>
+                <td data-label="When">Oct 1948 to 26 Jan 1949</td>
+                <td data-label="What is documented">
                   Republic's first aircraft, Dakota RI-001 "Seulawah", bought
                   with Aceh donations in mid-1948, arrived Oct 1948; first
                   commercial flight 26 Jan 1949 (Calcutta to Rangoon).
                 </td>
-                <td>
+                <td data-label="Source">
                   <a href="https://id.wikipedia.org/wiki/Dakota_RI-001_Seulawah"
                     >id.wikipedia, Dakota RI-001</a
                   >
@@ -448,12 +429,12 @@
                 </td>
               </tr>
               <tr>
-                <td>Dec 1949</td>
-                <td>
+                <td data-label="When">Dec 1949</td>
+                <td data-label="What is documented">
                   KLM's interinsular service in the Indies is nationalized, the
                   predecessor of Garuda.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/Garuda_Indonesia_Airways"
                     >Garuda Indonesia history</a
@@ -491,27 +472,27 @@
                 <th>Source</th>
               </tr>
               <tr>
-                <td>8th to 9th century</td>
-                <td>
+                <td data-label="When">8th to 9th century</td>
+                <td data-label="What is documented">
                   Borobudur ship: wooden double-outrigger sailing vessel, shown
                   in reliefs at Borobudur; similar vessels were still used in
                   East Java coastal trade into the 1940s.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a href="https://en.wikipedia.org/wiki/Borobudur_ship"
                     >Borobudur ship</a
                   >
                 </td>
               </tr>
               <tr>
-                <td>About 1,000 years ago and later</td>
-                <td>
+                <td data-label="When">About 1,000 years ago and later</td>
+                <td data-label="What is documented">
                   Sewn-plank and lug-lashed boats about 15 m long (Punjulharjo,
                   Rembang; Lambur, Jambi). Plank-and-peg ships from the 5th to
                   13th century in Sumatra (Paya Pasir and other sites) tie to
                   the Srivijaya world.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://artsandculture.google.com/story/a-glimpse-on-4-000-years-of-boat-making-marine-heritage-gallery-indonesia/sAVhmeZqseqoqQ?hl=en"
                     >Google Arts and Culture, marine heritage</a
@@ -528,13 +509,13 @@
                 </td>
               </tr>
               <tr>
-                <td>1512 and later (Maluku)</td>
-                <td>
+                <td data-label="When">1512 and later (Maluku)</td>
+                <td data-label="What is documented">
                   Kora-kora: long outrigger rowing war canoes. Ternate and
                   Tidore sent kora-kora fleets to Ambon in 1512 (the ship is
                   older). Used for war and ceremony, not trade.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a href="https://losse-eindj.es/maluku">Maluku kora-kora</a> ·
                   <a href="https://en.wikipedia.org/wiki/Kora_kora"
                     >Kora-kora</a
@@ -542,12 +523,12 @@
                 </td>
               </tr>
               <tr>
-                <td>Archive names</td>
-                <td>
+                <td data-label="When">Archive names</td>
+                <td data-label="What is documented">
                   Other boat types named in the national archive: sampan,
                   perahu, pencalang, gonting, paduakan.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://sejarah-nusantara.anri.go.id/hartakarun/category/5/"
                     >ANRI, The Maritime World</a
@@ -559,12 +540,12 @@
                 </td>
               </tr>
               <tr>
-                <td>From 1 Jan 1891</td>
-                <td>
+                <td data-label="When">From 1 Jan 1891</td>
+                <td data-label="What is documented">
                   KPM (Royal Packet Navigation Company, founded 1888) runs
                   steamship services linking the islands.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a href="http://www.kpm1888.nl/">KPM history</a> ·
                   <a
                     href="https://en.wikipedia.org/wiki/Koninklijke_Paketvaart-Maatschappij"
@@ -604,13 +585,13 @@
                 <th>Source</th>
               </tr>
               <tr>
-                <td>17 Jun 1864 and 10 Aug 1867</td>
-                <td>
+                <td data-label="When">17 Jun 1864 and 10 Aug 1867</td>
+                <td data-label="What is documented">
                   Groundbreaking at Kemijen, Semarang; the Semarang to Tanggung
                   line (about 25 km, standard gauge 1,435 mm) opens, built by
                   the NIS.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://www.kai.id/en/publikasi/artikel-berita/naik-kereta-menyusuri-sejarah-kai-heritage-week-ajak-jelajah-jejak-awal-rel-indonesia"
                     >KAI, heritage week</a
@@ -623,35 +604,35 @@
                 </td>
               </tr>
               <tr>
-                <td>From 1874</td>
-                <td>
+                <td data-label="When">From 1874</td>
+                <td data-label="What is documented">
                   Aceh Tram: a military railway built by the colonial army's
                   engineers, starting as a loop at Oleh Leh.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a href="https://en.wikipedia.org/wiki/Atjeh_Tram"
                     >Atjeh Tram</a
                   >
                 </td>
               </tr>
               <tr>
-                <td>1883</td>
-                <td>
+                <td data-label="When">1883</td>
+                <td data-label="What is documented">
                   Deli Railway Company founded near Medan, 1,067 mm gauge.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a href="https://en.wikipedia.org/wiki/Deli_Railway_Company"
                     >Deli Railway Company</a
                   >
                 </td>
               </tr>
               <tr>
-                <td>1942 to 1945</td>
-                <td>
+                <td data-label="When">1942 to 1945</td>
+                <td data-label="What is documented">
                   Java's lines run as one system under the Japanese military;
                   Sumatra's stay separate.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >History of rail transport in Indonesia</a
@@ -659,9 +640,11 @@
                 </td>
               </tr>
               <tr>
-                <td>1939</td>
-                <td>Track length in the Indies: 6,702 km.</td>
-                <td>
+                <td data-label="When">1939</td>
+                <td data-label="What is documented">
+                  Track length in the Indies: 6,702 km.
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/62/e3sconf_icenis2020_07049.pdf"
                     >E3S Web of Conferences 2020</a
@@ -703,12 +686,12 @@
                 <th>Source</th>
               </tr>
               <tr>
-                <td>1808 to 1811</td>
-                <td>
+                <td data-label="When">1808 to 1811</td>
+                <td data-label="What is documented">
                   Great Post Road (Groote Postweg) from Anyer to Panarukan,
                   about 1,000 km, ordered by Governor-General Daendels.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a href="https://dbmpr.jabarprov.go.id/sejarah-jalan"
                     >Dinas Bina Marga, West Java</a
                   >
@@ -723,13 +706,13 @@
                 </td>
               </tr>
               <tr>
-                <td>19th century</td>
-                <td>
+                <td data-label="When">19th century</td>
+                <td data-label="What is documented">
                   Delman, bendi, dokar: horse carriages, first for elites; in
                   1885 a traveller hired a delman for Bogor to Bandung in 13
                   hours. Sado appears about 1897.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://www.kompas.com/stori/read/2026/11/14/130544279/sejarah-delman-di-indonesia-dari-transportasi-antardaerah-hingga-jadi"
                     >Kompas Stori, 14 Nov 2026</a
@@ -786,67 +769,67 @@
                 <th>River legs</th>
               </tr>
               <tr>
-                <td>Srivijaya</td>
-                <td>6</td>
-                <td>16</td>
-                <td>41</td>
-                <td>23</td>
+                <td data-label="Realm">Srivijaya</td>
+                <td data-label="Sites">6</td>
+                <td data-label="Land legs">16</td>
+                <td data-label="Water crossings">41</td>
+                <td data-label="River legs">23</td>
               </tr>
               <tr>
-                <td>Medang</td>
-                <td>6</td>
-                <td>19</td>
-                <td>11</td>
-                <td>7</td>
+                <td data-label="Realm">Medang</td>
+                <td data-label="Sites">6</td>
+                <td data-label="Land legs">19</td>
+                <td data-label="Water crossings">11</td>
+                <td data-label="River legs">7</td>
               </tr>
               <tr>
-                <td>Kutai</td>
-                <td>6</td>
-                <td>1</td>
-                <td>1</td>
-                <td>14</td>
+                <td data-label="Realm">Kutai</td>
+                <td data-label="Sites">6</td>
+                <td data-label="Land legs">1</td>
+                <td data-label="Water crossings">1</td>
+                <td data-label="River legs">14</td>
               </tr>
               <tr>
-                <td>Bali</td>
-                <td>4</td>
-                <td>4</td>
-                <td>0</td>
-                <td>0</td>
+                <td data-label="Realm">Bali</td>
+                <td data-label="Sites">4</td>
+                <td data-label="Land legs">4</td>
+                <td data-label="Water crossings">0</td>
+                <td data-label="River legs">0</td>
               </tr>
               <tr>
-                <td>Gowa</td>
-                <td>4</td>
-                <td>5</td>
-                <td>5</td>
-                <td>0</td>
+                <td data-label="Realm">Gowa</td>
+                <td data-label="Sites">4</td>
+                <td data-label="Land legs">5</td>
+                <td data-label="Water crossings">5</td>
+                <td data-label="River legs">0</td>
               </tr>
               <tr>
-                <td>Ternate &amp; Tidore</td>
-                <td>5</td>
-                <td>1</td>
-                <td>11</td>
-                <td>0</td>
+                <td data-label="Realm">Ternate &amp; Tidore</td>
+                <td data-label="Sites">5</td>
+                <td data-label="Land legs">1</td>
+                <td data-label="Water crossings">11</td>
+                <td data-label="River legs">0</td>
               </tr>
               <tr>
-                <td>Pasai</td>
-                <td>4</td>
-                <td>13</td>
-                <td>7</td>
-                <td>0</td>
+                <td data-label="Realm">Pasai</td>
+                <td data-label="Sites">4</td>
+                <td data-label="Land legs">13</td>
+                <td data-label="Water crossings">7</td>
+                <td data-label="River legs">0</td>
               </tr>
               <tr>
-                <td>Pajajaran</td>
-                <td>2</td>
-                <td>1</td>
-                <td>2</td>
-                <td>0</td>
+                <td data-label="Realm">Pajajaran</td>
+                <td data-label="Sites">2</td>
+                <td data-label="Land legs">1</td>
+                <td data-label="Water crossings">2</td>
+                <td data-label="River legs">0</td>
               </tr>
               <tr>
-                <td>Raja Ampat</td>
-                <td>4</td>
-                <td>1</td>
-                <td>4</td>
-                <td>0</td>
+                <td data-label="Realm">Raja Ampat</td>
+                <td data-label="Sites">4</td>
+                <td data-label="Land legs">1</td>
+                <td data-label="Water crossings">4</td>
+                <td data-label="River legs">0</td>
               </tr>
             </tbody>
           </table>
@@ -987,117 +970,121 @@
                 <th>Nearest map marks</th>
               </tr>
               <tr>
-                <td>Srivijaya</td>
-                <td>Bangka and Kedah overseas</td>
-                <td>
+                <td data-label="Realm">Srivijaya</td>
+                <td data-label="Settle targets at the start">
+                  Bangka and Kedah overseas
+                </td>
+                <td data-label="Nearest other-realm sites">
                   Sunda Kelapa (Pajajaran) 593km 5L/7W<br />Pakuan (Pajajaran)
                   647km 4L/11W<br />Jepara (Demak) 1089km 10L/12W<br />Wwatan
                   (Medang) 1101km 12L/13W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Bengkulu 1714 298km<br />Banten 1681 371km<br />Batavia 1619
                   415km
                 </td>
               </tr>
               <tr>
-                <td>Medang</td>
-                <td>Poh Pitu</td>
-                <td>
+                <td data-label="Realm">Medang</td>
+                <td data-label="Settle targets at the start">Poh Pitu</td>
+                <td data-label="Nearest other-realm sites">
                   Kota Gede (Mataram Sultanate) 31km 1L/0W<br />Pajang (Pajang)
                   62km 2L/0W<br />Demak (Demak) 143km 5L/0W<br />Jepara (Demak)
                   204km 2L/4W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Yogyakarta 1760 20km (this realm's own place)<br />Batavia
                   1619 453km<br />Banten 1681 524km
                 </td>
               </tr>
               <tr>
-                <td>Kutai</td>
-                <td>Kutai Lama</td>
-                <td>
+                <td data-label="Realm">Kutai</td>
+                <td data-label="Settle targets at the start">Kutai Lama</td>
+                <td data-label="Nearest other-realm sites">
                   Tallo (Gowa) 890km 4L/17W<br />Maros (Gowa) 891km 3L/21W<br />Bone
                   (Gowa) 906km 3L/16W<br />Gowa (Gowa) 916km 4L/22W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Banjarmasin 1787 419km<br />Makassar 1667 635km<br />Manado
                   1658 932km
                 </td>
               </tr>
               <tr>
-                <td>Bali</td>
-                <td>Sembiran</td>
-                <td>
+                <td data-label="Realm">Bali</td>
+                <td data-label="Settle targets at the start">Sembiran</td>
+                <td data-label="Nearest other-realm sites">
                   Blambangan (Majapahit) 164km 1L/2W<br />Singhasari
                   (Singhasari) 412km 3L/4W<br />Tumapel (Singhasari) 412km
                   3L/4W<br />Singhasari (Majapahit) 436km 3L/5W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Yogyakarta 1760 544km<br />Banjarmasin 1787 572km<br />Makassar
                   1667 585km
                 </td>
               </tr>
               <tr>
-                <td>Gowa</td>
-                <td>Maros</td>
-                <td>
+                <td data-label="Realm">Gowa</td>
+                <td data-label="Settle targets at the start">Maros</td>
+                <td data-label="Nearest other-realm sites">
                   Tampaksiring (Bali) 798km 0L/1W<br />Samarenda (Kutai) 811km
                   2L/22W<br />Sembiran (Bali) 811km 0L/1W<br />Julah (Bali)
                   825km 0L/1W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Makassar 1667 19km (this realm's own place)<br />Solor 1566
                   527km<br />Banjarmasin 1787 585km
                 </td>
               </tr>
               <tr>
-                <td>Ternate &amp; Tidore</td>
-                <td>Jailolo</td>
-                <td>
+                <td data-label="Realm">Ternate &amp; Tidore</td>
+                <td data-label="Settle targets at the start">Jailolo</td>
+                <td data-label="Nearest other-realm sites">
                   Batanta (Raja Ampat) 562km 0L/5W<br />Misool (Raja Ampat)
                   591km 1L/6W<br />Salawati (Raja Ampat) 624km 0L/6W<br />Bone
                   (Gowa) 1391km 2L/17W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Ternate 1522 15km (this realm's own place)<br />Manado 1658
                   300km<br />Ambon 1605 487km
                 </td>
               </tr>
               <tr>
-                <td>Pasai</td>
-                <td>Perlak</td>
-                <td>
+                <td data-label="Realm">Pasai</td>
+                <td data-label="Settle targets at the start">Perlak</td>
+                <td data-label="Nearest other-realm sites">
                   Kota Cina (Srivijaya) 300km 7L/1W<br />Kutaraja (Aceh) 330km
                   7L/4W<br />Barus (Srivijaya) 596km 1L/8W<br />Muara Takus
                   (Srivijaya) 893km 3L/12W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Malacca 1512 628km<br />Padang 1663 748km<br />Bengkulu 1714
                   1127km
                 </td>
               </tr>
               <tr>
-                <td>Pajajaran</td>
-                <td>Sunda Kelapa and Banten Girang overseas</td>
-                <td>
+                <td data-label="Realm">Pajajaran</td>
+                <td data-label="Settle targets at the start">
+                  Sunda Kelapa and Banten Girang overseas
+                </td>
+                <td data-label="Nearest other-realm sites">
                   Wwatan (Medang) 554km 8L/5W<br />Kota Gede (Mataram Sultanate)
                   601km 10L/6W<br />Tamwlang (Medang) 613km 9L/7W<br />Jepara
                   (Demak) 620km 6L/4W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Batavia 1619 53km<br />Banten 1681 99km<br />Yogyakarta 1760
                   412km
                 </td>
               </tr>
               <tr>
-                <td>Raja Ampat</td>
-                <td>Misool</td>
-                <td>
+                <td data-label="Realm">Raja Ampat</td>
+                <td data-label="Settle targets at the start">Misool</td>
+                <td data-label="Nearest other-realm sites">
                   Bacan (Ternate &amp; Tidore) 514km 0L/5W<br />Tidore (Ternate
                   &amp; Tidore) 531km 0L/6W<br />Ternate (Ternate &amp; Tidore)
                   561km 0L/6W<br />Jailolo (Ternate &amp; Tidore) 581km 0L/7W
                 </td>
-                <td>
+                <td data-label="Nearest map marks">
                   Fakfak 1898 333km<br />Manokwari 1898 369km<br />Ternate 1522
                   399km
                 </td>
@@ -1189,52 +1176,60 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Semarang to Tanggung</td>
-                <td>1867 (10 Aug)</td>
-                <td>110.42,-6.97 to 110.50,-6.95</td>
-                <td>
+                <td data-label="Segment">Semarang to Tanggung</td>
+                <td data-label="Opened">1867 (10 Aug)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  110.42,-6.97 to 110.50,-6.95
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://www.kai.id/en/heritage/stasiun/kisah-panjang-stasiun-semarang-tawang"
                     >KAI, Semarang Tawang</a
                   >
                 </td>
-                <td>NIS, standard gauge, about 25 km</td>
+                <td data-label="Note">NIS, standard gauge, about 25 km</td>
               </tr>
               <tr>
-                <td>Tanggung to Gundih</td>
-                <td>1867 to 1870</td>
-                <td>110.50,-6.95 to 110.97,-7.05</td>
-                <td>
+                <td data-label="Segment">Tanggung to Gundih</td>
+                <td data-label="Opened">1867 to 1870</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  110.50,-6.95 to 110.97,-7.05
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>table says 1867 to 1870</td>
+                <td data-label="Note">table says 1867 to 1870</td>
               </tr>
               <tr>
-                <td>Gundih to Solo</td>
-                <td>1870 (10 Feb)</td>
-                <td>110.97,-7.05 to 110.82,-7.56</td>
-                <td>
+                <td data-label="Segment">Gundih to Solo</td>
+                <td data-label="Opened">1870 (10 Feb)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  110.97,-7.05 to 110.82,-7.56
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Solo to Yogyakarta</td>
-                <td>1871 to 1872</td>
-                <td>110.82,-7.56 to 110.36,-7.79</td>
-                <td>
+                <td data-label="Segment">Solo to Yogyakarta</td>
+                <td data-label="Opened">1871 to 1872</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  110.82,-7.56 to 110.36,-7.79
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
             </tbody>
           </table>
@@ -1253,103 +1248,119 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Batavia to Buitenzorg</td>
-                <td>1873 (31 Jan)</td>
-                <td>106.81,-6.13 to 106.79,-6.60</td>
-                <td>
+                <td data-label="Segment">Batavia to Buitenzorg</td>
+                <td data-label="Opened">1873 (31 Jan)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.81,-6.13 to 106.79,-6.60
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   the history text says 1880; the table says 1873. I used the
                   table
                 </td>
               </tr>
               <tr>
-                <td>Buitenzorg to Sukabumi</td>
-                <td>1881 to 1882</td>
-                <td>106.79,-6.60 to 106.93,-6.92</td>
-                <td>
+                <td data-label="Segment">Buitenzorg to Sukabumi</td>
+                <td data-label="Opened">1881 to 1882</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.79,-6.60 to 106.93,-6.92
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Sukabumi to Cianjur</td>
-                <td>1883</td>
-                <td>106.93,-6.92 to 107.14,-6.82</td>
-                <td>
+                <td data-label="Segment">Sukabumi to Cianjur</td>
+                <td data-label="Opened">1883</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.93,-6.92 to 107.14,-6.82
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Cianjur to Padalarang</td>
-                <td>1884</td>
-                <td>107.14,-6.82 to 107.48,-6.84</td>
-                <td>
+                <td data-label="Segment">Cianjur to Padalarang</td>
+                <td data-label="Opened">1884</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.14,-6.82 to 107.48,-6.84
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Padalarang to Bandung</td>
-                <td>1884</td>
-                <td>107.48,-6.84 to 107.61,-6.91</td>
-                <td>
+                <td data-label="Segment">Padalarang to Bandung</td>
+                <td data-label="Opened">1884</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.48,-6.84 to 107.61,-6.91
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Bandung to Cicalengka</td>
-                <td>1884</td>
-                <td>107.61,-6.91 to 107.83,-6.99</td>
-                <td>
+                <td data-label="Segment">Bandung to Cicalengka</td>
+                <td data-label="Opened">1884</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.61,-6.91 to 107.83,-6.99
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Cicalengka to Tasikmalaya</td>
-                <td>1889 to 1893</td>
-                <td>107.83,-6.99 to 108.22,-7.33</td>
-                <td>
+                <td data-label="Segment">Cicalengka to Tasikmalaya</td>
+                <td data-label="Opened">1889 to 1893</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.83,-6.99 to 108.22,-7.33
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Garut branch from Cibatu, 1889</td>
+                <td data-label="Note">Garut branch from Cibatu, 1889</td>
               </tr>
               <tr>
-                <td>Tasikmalaya to Banjar</td>
-                <td>1894</td>
-                <td>108.22,-7.33 to 108.54,-7.37</td>
-                <td>
+                <td data-label="Segment">Tasikmalaya to Banjar</td>
+                <td data-label="Opened">1894</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  108.22,-7.33 to 108.54,-7.37
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
             </tbody>
           </table>
@@ -1368,43 +1379,51 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Yogyakarta to Kutoarjo</td>
-                <td>by 1888</td>
-                <td>110.36,-7.79 to 109.91,-7.72</td>
-                <td>
+                <td data-label="Segment">Yogyakarta to Kutoarjo</td>
+                <td data-label="Opened">by 1888</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  110.36,-7.79 to 109.91,-7.72
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia history text</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   the table gives no date; the history text lists Cilacap,
                   Kutoarjo and Yogyakarta among the lines built by 1888
                 </td>
               </tr>
               <tr>
-                <td>Kutoarjo to Kroya</td>
-                <td>1887</td>
-                <td>109.91,-7.72 to 109.25,-7.63</td>
-                <td>
+                <td data-label="Segment">Kutoarjo to Kroya</td>
+                <td data-label="Opened">1887</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  109.91,-7.72 to 109.25,-7.63
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Kroya to Cilacap line opened 20 Jul 1887</td>
+                <td data-label="Note">
+                  Kroya to Cilacap line opened 20 Jul 1887
+                </td>
               </tr>
               <tr>
-                <td>Kroya to Cilacap</td>
-                <td>1887 (20 Jul)</td>
-                <td>109.25,-7.63 to 109.01,-7.72</td>
-                <td>
+                <td data-label="Segment">Kroya to Cilacap</td>
+                <td data-label="Opened">1887 (20 Jul)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  109.25,-7.63 to 109.01,-7.72
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
             </tbody>
           </table>
@@ -1423,160 +1442,190 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Surabaya to Bangil</td>
-                <td>1878 (16 May)</td>
-                <td>112.74,-7.25 to 112.79,-7.60</td>
-                <td>
+                <td data-label="Segment">Surabaya to Bangil</td>
+                <td data-label="Opened">1878 (16 May)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.74,-7.25 to 112.79,-7.60
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Bangil to Malang</td>
-                <td>1879</td>
-                <td>112.79,-7.60 to 112.63,-7.98</td>
-                <td>
+                <td data-label="Segment">Bangil to Malang</td>
+                <td data-label="Opened">1879</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.79,-7.60 to 112.63,-7.98
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>opened in pieces, May to Nov 1879</td>
+                <td data-label="Note">opened in pieces, May to Nov 1879</td>
               </tr>
               <tr>
-                <td>Surabaya to Mojokerto</td>
-                <td>1880</td>
-                <td>112.74,-7.25 to 112.43,-7.47</td>
-                <td>
+                <td data-label="Segment">Surabaya to Mojokerto</td>
+                <td data-label="Opened">1880</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.74,-7.25 to 112.43,-7.47
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>to Sidoarjo 16 Oct 1880; Mojokerto 1880 to 1881</td>
+                <td data-label="Note">
+                  to Sidoarjo 16 Oct 1880; Mojokerto 1880 to 1881
+                </td>
               </tr>
               <tr>
-                <td>Mojokerto to Kertosono</td>
-                <td>1881</td>
-                <td>112.43,-7.47 to 112.10,-7.58</td>
-                <td>
+                <td data-label="Segment">Mojokerto to Kertosono</td>
+                <td data-label="Opened">1881</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.43,-7.47 to 112.10,-7.58
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Kertosono to Madiun</td>
-                <td>1881 to 1882</td>
-                <td>112.10,-7.58 to 111.52,-7.63</td>
-                <td>
+                <td data-label="Segment">Kertosono to Madiun</td>
+                <td data-label="Opened">1881 to 1882</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.10,-7.58 to 111.52,-7.63
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Madiun to Solo</td>
-                <td>1882 to 1884</td>
-                <td>111.52,-7.63 to 110.82,-7.56</td>
-                <td>
+                <td data-label="Segment">Madiun to Solo</td>
+                <td data-label="Opened">1882 to 1884</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  111.52,-7.63 to 110.82,-7.56
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Madiun to Ngawi 1883, Sragen 1884, Solo Jebres 1884</td>
+                <td data-label="Note">
+                  Madiun to Ngawi 1883, Sragen 1884, Solo Jebres 1884
+                </td>
               </tr>
               <tr>
-                <td>Kertosono to Kediri</td>
-                <td>1882</td>
-                <td>112.10,-7.58 to 112.02,-7.82</td>
-                <td>
+                <td data-label="Segment">Kertosono to Kediri</td>
+                <td data-label="Opened">1882</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.10,-7.58 to 112.02,-7.82
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Kediri to Blitar</td>
-                <td>1883 to 1884</td>
-                <td>112.02,-7.82 to 112.17,-8.10</td>
-                <td>
+                <td data-label="Segment">Kediri to Blitar</td>
+                <td data-label="Opened">1883 to 1884</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.02,-7.82 to 112.17,-8.10
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Bangil to Pasuruan</td>
-                <td>1884 or earlier</td>
-                <td>112.79,-7.60 to 112.91,-7.65</td>
-                <td>
+                <td data-label="Segment">Bangil to Pasuruan</td>
+                <td data-label="Opened">1884 or earlier</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.79,-7.60 to 112.91,-7.65
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>date blank in the table</td>
+                <td data-label="Note">date blank in the table</td>
               </tr>
               <tr>
-                <td>Pasuruan to Probolinggo</td>
-                <td>1884 (3 May)</td>
-                <td>112.91,-7.65 to 113.21,-7.75</td>
-                <td>
+                <td data-label="Segment">Pasuruan to Probolinggo</td>
+                <td data-label="Opened">1884 (3 May)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  112.91,-7.65 to 113.21,-7.75
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Probolinggo to Jember</td>
-                <td>1895 to 1897</td>
-                <td>113.21,-7.75 to 113.70,-8.17</td>
-                <td>
+                <td data-label="Segment">Probolinggo to Jember</td>
+                <td data-label="Opened">1895 to 1897</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  113.21,-7.75 to 113.70,-8.17
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Jember to Kalisat</td>
-                <td>1897</td>
-                <td>113.70,-8.17 to 113.80,-8.13</td>
-                <td>
+                <td data-label="Segment">Jember to Kalisat</td>
+                <td data-label="Opened">1897</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  113.70,-8.17 to 113.80,-8.13
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Kalisat to Kabat</td>
-                <td>1902 to 1903</td>
-                <td>113.80,-8.13 to 114.20,-8.17</td>
-                <td>
+                <td data-label="Segment">Kalisat to Kabat</td>
+                <td data-label="Opened">1902 to 1903</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  113.80,-8.13 to 114.20,-8.17
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   Banyuwangi end: Ketapang 1985; the town itself I did not
                   verify
                 </td>
@@ -1598,52 +1647,60 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Batavia to Tanjung Priok</td>
-                <td>1885</td>
-                <td>106.81,-6.13 to 106.88,-6.10</td>
-                <td>
+                <td data-label="Segment">Batavia to Tanjung Priok</td>
+                <td data-label="Opened">1885</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.81,-6.13 to 106.88,-6.10
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Batavia to Rangkasbitung</td>
-                <td>1899</td>
-                <td>106.81,-6.13 to 106.25,-6.36</td>
-                <td>
+                <td data-label="Segment">Batavia to Rangkasbitung</td>
+                <td data-label="Opened">1899</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.81,-6.13 to 106.25,-6.36
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Rangkasbitung to Serang</td>
-                <td>1900</td>
-                <td>106.25,-6.36 to 106.15,-6.12</td>
-                <td>
+                <td data-label="Segment">Rangkasbitung to Serang</td>
+                <td data-label="Opened">1900</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.25,-6.36 to 106.15,-6.12
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Serang to Merak</td>
-                <td>1900 to 1914</td>
-                <td>106.15,-6.12 to 106.00,-5.93</td>
-                <td>
+                <td data-label="Segment">Serang to Merak</td>
+                <td data-label="Opened">1900 to 1914</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.15,-6.12 to 106.00,-5.93
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Cilegon to Merak 1914</td>
+                <td data-label="Note">Cilegon to Merak 1914</td>
               </tr>
             </tbody>
           </table>
@@ -1662,126 +1719,148 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Batavia to Bekasi</td>
-                <td>1887</td>
-                <td>106.81,-6.13 to 107.00,-6.24</td>
-                <td>
+                <td data-label="Segment">Batavia to Bekasi</td>
+                <td data-label="Opened">1887</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  106.81,-6.13 to 107.00,-6.24
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Batavia to Karawang by 1887 per the table</td>
+                <td data-label="Note">
+                  Batavia to Karawang by 1887 per the table
+                </td>
               </tr>
               <tr>
-                <td>Bekasi to Karawang</td>
-                <td>1887</td>
-                <td>107.00,-6.24 to 107.30,-6.31</td>
-                <td>
+                <td data-label="Segment">Bekasi to Karawang</td>
+                <td data-label="Opened">1887</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.00,-6.24 to 107.30,-6.31
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Karawang to Cikampek</td>
-                <td>1902 (27 Dec)</td>
-                <td>107.30,-6.31 to 107.45,-6.41</td>
-                <td>
+                <td data-label="Segment">Karawang to Cikampek</td>
+                <td data-label="Opened">1902 (27 Dec)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.30,-6.31 to 107.45,-6.41
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Cikampek to Padalarang</td>
-                <td>1902 (27 Dec)</td>
-                <td>107.45,-6.41 to 107.48,-6.84</td>
-                <td>
+                <td data-label="Segment">Cikampek to Padalarang</td>
+                <td data-label="Opened">1902 (27 Dec)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.45,-6.41 to 107.48,-6.84
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>via Purwakarta</td>
+                <td data-label="Note">via Purwakarta</td>
               </tr>
               <tr>
-                <td>Cikampek to Cirebon</td>
-                <td>1912 (3 Jun)</td>
-                <td>107.45,-6.41 to 108.55,-6.71</td>
-                <td>
+                <td data-label="Segment">Cikampek to Cirebon</td>
+                <td data-label="Opened">1912 (3 Jun)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  107.45,-6.41 to 108.55,-6.71
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Cirebon to Tegal</td>
-                <td>1897</td>
-                <td>108.55,-6.71 to 109.14,-6.87</td>
-                <td>
+                <td data-label="Segment">Cirebon to Tegal</td>
+                <td data-label="Opened">1897</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  108.55,-6.71 to 109.14,-6.87
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Semarang-Cheribon tram company</td>
+                <td data-label="Note">Semarang-Cheribon tram company</td>
               </tr>
               <tr>
-                <td>Tegal to Pekalongan</td>
-                <td>1897</td>
-                <td>109.14,-6.87 to 109.68,-6.89</td>
-                <td>
+                <td data-label="Segment">Tegal to Pekalongan</td>
+                <td data-label="Opened">1897</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  109.14,-6.87 to 109.68,-6.89
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   to Semarang 1897; Pekalongan is on that route (my reading)
                 </td>
               </tr>
               <tr>
-                <td>Pekalongan to Semarang</td>
-                <td>1897</td>
-                <td>109.68,-6.89 to 110.42,-6.97</td>
-                <td>
+                <td data-label="Segment">Pekalongan to Semarang</td>
+                <td data-label="Opened">1897</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  109.68,-6.89 to 110.42,-6.97
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Tegal to Prupuk</td>
-                <td>1885 to 1916</td>
-                <td>109.14,-6.87 to 109.03,-7.00</td>
-                <td>
+                <td data-label="Segment">Tegal to Prupuk</td>
+                <td data-label="Opened">1885 to 1916</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  109.14,-6.87 to 109.03,-7.00
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>1885, extended 1 Jul 1916</td>
+                <td data-label="Note">1885, extended 1 Jul 1916</td>
               </tr>
               <tr>
-                <td>Prupuk to Kroya</td>
-                <td>1916 to 1917</td>
-                <td>109.03,-7.00 to 109.25,-7.63</td>
-                <td>
+                <td data-label="Segment">Prupuk to Kroya</td>
+                <td data-label="Opened">1916 to 1917</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  109.03,-7.00 to 109.25,-7.63
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
             </tbody>
           </table>
@@ -1800,16 +1879,18 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Ulee Lheue to Banda Aceh</td>
-                <td>1876</td>
-                <td>95.29,5.57 to 95.32,5.55</td>
-                <td>
+                <td data-label="Segment">Ulee Lheue to Banda Aceh</td>
+                <td data-label="Opened">1876</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  95.29,5.57 to 95.32,5.55
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia history text</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   military line; an earlier page of mine said 1874 (Atjeh Tram),
                   the two differ by a year. Later extensions south: dates
                   unverified
@@ -1832,91 +1913,107 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Belawan to Medan</td>
-                <td>1886 to 1888</td>
-                <td>98.69,3.78 to 98.67,3.59</td>
-                <td>
+                <td data-label="Segment">Belawan to Medan</td>
+                <td data-label="Opened">1886 to 1888</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  98.69,3.78 to 98.67,3.59
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Labuan to Medan 25 Jul 1886; Belawan 16 Feb 1888</td>
+                <td data-label="Note">
+                  Labuan to Medan 25 Jul 1886; Belawan 16 Feb 1888
+                </td>
               </tr>
               <tr>
-                <td>Medan to Lubuk Pakam</td>
-                <td>1889 to 1890</td>
-                <td>98.67,3.59 to 98.88,3.55</td>
-                <td>
+                <td data-label="Segment">Medan to Lubuk Pakam</td>
+                <td data-label="Opened">1889 to 1890</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  98.67,3.59 to 98.88,3.55
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Serdang 1889, Perbaungan 1890</td>
+                <td data-label="Note">Serdang 1889, Perbaungan 1890</td>
               </tr>
               <tr>
-                <td>Lubuk Pakam to Tebing Tinggi</td>
-                <td>1902 to 1903</td>
-                <td>98.88,3.55 to 99.16,3.33</td>
-                <td>
+                <td data-label="Segment">Lubuk Pakam to Tebing Tinggi</td>
+                <td data-label="Opened">1902 to 1903</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  98.88,3.55 to 99.16,3.33
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Medan to Besitang</td>
-                <td>1887</td>
-                <td>98.67,3.59 to 98.12,3.97</td>
-                <td>
+                <td data-label="Segment">Medan to Besitang</td>
+                <td data-label="Opened">1887</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  98.67,3.59 to 98.12,3.97
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   the table lists the Binjai to Medan part, 1 May 1887; the rest
                   of the way to Besitang is not dated there
                 </td>
               </tr>
               <tr>
-                <td>Tebing Tinggi to Pematangsiantar</td>
-                <td>1916 (5 May)</td>
-                <td>99.16,3.33 to 99.06,2.96</td>
-                <td>
+                <td data-label="Segment">Tebing Tinggi to Pematangsiantar</td>
+                <td data-label="Opened">1916 (5 May)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  99.16,3.33 to 99.06,2.96
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Tebing Tinggi to Kisaran</td>
-                <td>1915</td>
-                <td>99.16,3.33 to 99.62,2.98</td>
-                <td>
+                <td data-label="Segment">Tebing Tinggi to Kisaran</td>
+                <td data-label="Opened">1915</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  99.16,3.33 to 99.62,2.98
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Kisaran to Tanjungbalai</td>
-                <td>1915</td>
-                <td>99.62,2.98 to 99.80,2.97</td>
-                <td>
+                <td data-label="Segment">Kisaran to Tanjungbalai</td>
+                <td data-label="Opened">1915</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  99.62,2.98 to 99.80,2.97
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
             </tbody>
           </table>
@@ -1935,67 +2032,77 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Padang to Lubuk Alung</td>
-                <td>1891 (1 Jul)</td>
-                <td>100.35,-0.95 to 100.32,-0.68</td>
-                <td>
+                <td data-label="Segment">Padang to Lubuk Alung</td>
+                <td data-label="Opened">1891 (1 Jul)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  100.35,-0.95 to 100.32,-0.68
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Teluk Bayur to Padang</td>
-                <td>1892 (1 Oct)</td>
-                <td>100.37,-1.00 to 100.35,-0.95</td>
-                <td>
+                <td data-label="Segment">Teluk Bayur to Padang</td>
+                <td data-label="Opened">1892 (1 Oct)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  100.37,-1.00 to 100.35,-0.95
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>shunting only at first</td>
+                <td data-label="Note">shunting only at first</td>
               </tr>
               <tr>
-                <td>Lubuk Alung to Padang Panjang</td>
-                <td>1891 to 1894</td>
-                <td>100.32,-0.68 to 100.40,-0.46</td>
-                <td>
+                <td data-label="Segment">Lubuk Alung to Padang Panjang</td>
+                <td data-label="Opened">1891 to 1894</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  100.32,-0.68 to 100.40,-0.46
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia history text</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   text gives the system as built 1891 to 1894; the segment dates
                   are blank
                 </td>
               </tr>
               <tr>
-                <td>Padang Panjang to Sawahlunto</td>
-                <td>1891 to 1894</td>
-                <td>100.40,-0.46 to 100.78,-0.68</td>
-                <td>
+                <td data-label="Segment">Padang Panjang to Sawahlunto</td>
+                <td data-label="Opened">1891 to 1894</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  100.40,-0.46 to 100.78,-0.68
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia history text</a
                   >
                 </td>
-                <td>coal line</td>
+                <td data-label="Note">coal line</td>
               </tr>
               <tr>
-                <td>Lubuk Alung to Pariaman</td>
-                <td>1908 (9 Dec)</td>
-                <td>100.32,-0.68 to 100.12,-0.63</td>
-                <td>
+                <td data-label="Segment">Lubuk Alung to Pariaman</td>
+                <td data-label="Opened">1908 (9 Dec)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  100.32,-0.68 to 100.12,-0.63
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>to Naras 1911</td>
+                <td data-label="Note">to Naras 1911</td>
               </tr>
             </tbody>
           </table>
@@ -2017,79 +2124,93 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Tanjungkarang to Kotabumi</td>
-                <td>1914 to 1923</td>
-                <td>105.26,-5.43 to 104.90,-4.83</td>
-                <td>
+                <td data-label="Segment">Tanjungkarang to Kotabumi</td>
+                <td data-label="Opened">1914 to 1923</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  105.26,-5.43 to 104.90,-4.83
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Tanjungkarang to Pidada 1914; Kotabumi 1921 to 1923</td>
+                <td data-label="Note">
+                  Tanjungkarang to Pidada 1914; Kotabumi 1921 to 1923
+                </td>
               </tr>
               <tr>
-                <td>Kotabumi to Baturaja</td>
-                <td>1921 to 1927</td>
-                <td>104.90,-4.83 to 104.17,-4.13</td>
-                <td>
+                <td data-label="Segment">Kotabumi to Baturaja</td>
+                <td data-label="Opened">1921 to 1927</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  104.90,-4.83 to 104.17,-4.13
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   by way of Martapura (Cempaka, Negararatu, Martapura); order
                   differs by segment
                 </td>
               </tr>
               <tr>
-                <td>Baturaja to Prabumulih</td>
-                <td>1922 to 1923</td>
-                <td>104.17,-4.13 to 104.24,-3.43</td>
-                <td>
+                <td data-label="Segment">Baturaja to Prabumulih</td>
+                <td data-label="Opened">1922 to 1923</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  104.17,-4.13 to 104.24,-3.43
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Prabumulih to Palembang</td>
-                <td>1915 (1 Nov)</td>
-                <td>104.24,-3.43 to 104.75,-2.99</td>
-                <td>
+                <td data-label="Segment">Prabumulih to Palembang</td>
+                <td data-label="Opened">1915 (1 Nov)</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  104.24,-3.43 to 104.75,-2.99
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td>Kertapati end</td>
+                <td data-label="Note">Kertapati end</td>
               </tr>
               <tr>
-                <td>Prabumulih to Muara Enim</td>
-                <td>1916 to 1917</td>
-                <td>104.24,-3.43 to 103.77,-3.65</td>
-                <td>
+                <td data-label="Segment">Prabumulih to Muara Enim</td>
+                <td data-label="Opened">1916 to 1917</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  104.24,-3.43 to 103.77,-3.65
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
               <tr>
-                <td>Muara Enim to Lubuklinggau</td>
-                <td>1920 to 1933</td>
-                <td>103.77,-3.65 to 102.86,-3.30</td>
-                <td>
+                <td data-label="Segment">Muara Enim to Lubuklinggau</td>
+                <td data-label="Opened">1920 to 1933</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  103.77,-3.65 to 102.86,-3.30
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia table</a
                   >
                 </td>
-                <td></td>
+                <td data-label="Note"></td>
               </tr>
             </tbody>
           </table>
@@ -2108,16 +2229,18 @@
                 <th>Note</th>
               </tr>
               <tr>
-                <td>Makassar to Takalar</td>
-                <td>1922 (Jul) to 1930</td>
-                <td>119.41,-5.15 to 119.48,-5.42</td>
-                <td>
+                <td data-label="Segment">Makassar to Takalar</td>
+                <td data-label="Opened">1922 (Jul) to 1930</td>
+                <td data-label="lon,lat of the two towns (approx.)">
+                  119.41,-5.15 to 119.48,-5.42
+                </td>
+                <td data-label="Source">
                   <a
                     href="https://en.wikipedia.org/wiki/History_of_rail_transport_in_Indonesia"
                     >Wikipedia history text</a
                   >
                 </td>
-                <td>
+                <td data-label="Note">
                   47 km; I could not find which year Takalar opened; the
                   Parepare line is modern and is not part of this list
                 </td>
@@ -2165,80 +2288,80 @@
                 <th>lon,lat (approx.)</th>
               </tr>
               <tr>
-                <td>Anyer</td>
-                <td>106.05,-6.05</td>
+                <td data-label="Waypoint">Anyer</td>
+                <td data-label="lon,lat (approx.)">106.05,-6.05</td>
               </tr>
               <tr>
-                <td>Batavia</td>
-                <td>106.81,-6.13</td>
+                <td data-label="Waypoint">Batavia</td>
+                <td data-label="lon,lat (approx.)">106.81,-6.13</td>
               </tr>
               <tr>
-                <td>Buitenzorg</td>
-                <td>106.79,-6.60</td>
+                <td data-label="Waypoint">Buitenzorg</td>
+                <td data-label="lon,lat (approx.)">106.79,-6.60</td>
               </tr>
               <tr>
-                <td>Cianjur</td>
-                <td>107.14,-6.82</td>
+                <td data-label="Waypoint">Cianjur</td>
+                <td data-label="lon,lat (approx.)">107.14,-6.82</td>
               </tr>
               <tr>
-                <td>Bandung</td>
-                <td>107.61,-6.91</td>
+                <td data-label="Waypoint">Bandung</td>
+                <td data-label="lon,lat (approx.)">107.61,-6.91</td>
               </tr>
               <tr>
-                <td>Sumedang</td>
-                <td>107.92,-6.86</td>
+                <td data-label="Waypoint">Sumedang</td>
+                <td data-label="lon,lat (approx.)">107.92,-6.86</td>
               </tr>
               <tr>
-                <td>Cirebon</td>
-                <td>108.55,-6.71</td>
+                <td data-label="Waypoint">Cirebon</td>
+                <td data-label="lon,lat (approx.)">108.55,-6.71</td>
               </tr>
               <tr>
-                <td>Tegal</td>
-                <td>109.14,-6.87</td>
+                <td data-label="Waypoint">Tegal</td>
+                <td data-label="lon,lat (approx.)">109.14,-6.87</td>
               </tr>
               <tr>
-                <td>Pekalongan</td>
-                <td>109.68,-6.89</td>
+                <td data-label="Waypoint">Pekalongan</td>
+                <td data-label="lon,lat (approx.)">109.68,-6.89</td>
               </tr>
               <tr>
-                <td>Semarang</td>
-                <td>110.42,-6.97</td>
+                <td data-label="Waypoint">Semarang</td>
+                <td data-label="lon,lat (approx.)">110.42,-6.97</td>
               </tr>
               <tr>
-                <td>Demak</td>
-                <td>110.64,-6.89</td>
+                <td data-label="Waypoint">Demak</td>
+                <td data-label="lon,lat (approx.)">110.64,-6.89</td>
               </tr>
               <tr>
-                <td>Kudus</td>
-                <td>110.84,-6.80</td>
+                <td data-label="Waypoint">Kudus</td>
+                <td data-label="lon,lat (approx.)">110.84,-6.80</td>
               </tr>
               <tr>
-                <td>Rembang</td>
-                <td>111.34,-6.71</td>
+                <td data-label="Waypoint">Rembang</td>
+                <td data-label="lon,lat (approx.)">111.34,-6.71</td>
               </tr>
               <tr>
-                <td>Tuban</td>
-                <td>112.05,-6.90</td>
+                <td data-label="Waypoint">Tuban</td>
+                <td data-label="lon,lat (approx.)">112.05,-6.90</td>
               </tr>
               <tr>
-                <td>Gresik</td>
-                <td>112.65,-7.16</td>
+                <td data-label="Waypoint">Gresik</td>
+                <td data-label="lon,lat (approx.)">112.65,-7.16</td>
               </tr>
               <tr>
-                <td>Surabaya</td>
-                <td>112.74,-7.25</td>
+                <td data-label="Waypoint">Surabaya</td>
+                <td data-label="lon,lat (approx.)">112.74,-7.25</td>
               </tr>
               <tr>
-                <td>Pasuruan</td>
-                <td>112.91,-7.65</td>
+                <td data-label="Waypoint">Pasuruan</td>
+                <td data-label="lon,lat (approx.)">112.91,-7.65</td>
               </tr>
               <tr>
-                <td>Probolinggo</td>
-                <td>113.21,-7.75</td>
+                <td data-label="Waypoint">Probolinggo</td>
+                <td data-label="lon,lat (approx.)">113.21,-7.75</td>
               </tr>
               <tr>
-                <td>Panarukan</td>
-                <td>113.94,-7.71</td>
+                <td data-label="Waypoint">Panarukan</td>
+                <td data-label="lon,lat (approx.)">113.94,-7.71</td>
               </tr>
             </tbody>
           </table>
@@ -2270,89 +2393,93 @@
                 <th>In the game</th>
               </tr>
               <tr>
-                <td>Sumatra: road plan</td>
-                <td>
+                <td data-label="Road">Sumatra: road plan</td>
+                <td data-label="What is documented">
                   The head of the colonial public works department fixed a
                   general road plan for Sumatra in 1914.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="http://repo.unand.ac.id/37133/1/2020-08-04%20Jalan%20Raya%20di%20Sumatera.pdf"
                     >Unand lecture slides, Jalan Raya di Sumatera</a
                   >
                 </td>
-                <td>Not drawn, no route</td>
+                <td data-label="In the game">Not drawn, no route</td>
               </tr>
               <tr>
-                <td>Sumatra: Medan to Pematangsiantar (to Parapat)</td>
-                <td>
+                <td data-label="Road">
+                  Sumatra: Medan to Pematangsiantar (to Parapat)
+                </td>
+                <td data-label="What is documented">
                   A road joining Medan and Pematangsiantar was built from 1917,
                   then continued to Parapat on Lake Toba.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://suma.id/berita-utama/melintasi-sejarah-panjang-jalinsum/"
                     >Suma.id, citing Anthony Reid (2011)</a
                   >
                 </td>
-                <td>Medan to Pematangsiantar from 1917</td>
+                <td data-label="In the game">
+                  Medan to Pematangsiantar from 1917
+                </td>
               </tr>
               <tr>
-                <td>Sumatra: the through road (Jalinsum)</td>
-                <td>
+                <td data-label="Road">Sumatra: the through road (Jalinsum)</td>
+                <td data-label="What is documented">
                   An effort began in 1916; the road was finished in 1938,
                   joining Medan, Padang and Palembang.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://suma.id/berita-utama/melintasi-sejarah-panjang-jalinsum/"
                     >Suma.id, citing Reid (2011)</a
                   >
                 </td>
-                <td>
+                <td data-label="In the game">
                   Drawn from 1938 as an estimate. The towns between the three
                   cities are my reading, not sourced
                 </td>
               </tr>
               <tr>
-                <td>Cars</td>
-                <td>
+                <td data-label="Road">Cars</td>
+                <td data-label="What is documented">
                   Private car imports in the Indies rose from 539 (1924) to
                   3,059 (1926). No first-car date found.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://suma.id/berita-utama/melintasi-sejarah-panjang-jalinsum/"
                     >Suma.id, citing Reid (2011)</a
                   >
                 </td>
-                <td>
+                <td data-label="In the game">
                   Cars on open roads from 1924: a design setting from the
                   earliest figure
                 </td>
               </tr>
               <tr>
-                <td>South Kalimantan</td>
-                <td>
+                <td data-label="Road">South Kalimantan</td>
+                <td data-label="What is documented">
                   A thesis covers road building there from the 1890s to 1940,
                   driven by rubber. I found no route list.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="http://etd.repository.ugm.ac.id/home/detail_pencarian/159176"
                     >UGM thesis abstract (2018)</a
                   >
                 </td>
-                <td>Not drawn, no route</td>
+                <td data-label="In the game">Not drawn, no route</td>
               </tr>
               <tr>
-                <td>Bali</td>
-                <td>
+                <td data-label="Road">Bali</td>
+                <td data-label="What is documented">
                   A blog says intensive road building began in the late 19th
                   century and sped up after 1908, with class A arterial roads
                   out of Singaraja. No routes or dates per road.
                 </td>
-                <td>
+                <td data-label="Source">
                   <a
                     href="https://kembangkuning.com/pembangunan-infrastruktur-kolonial-jalan-raya-dan-jaringan-komunikasi-di-bali-utara"
                     >Kembang Kuning (a blog, weak source)</a
@@ -2362,7 +2489,7 @@
                     >archived copy</a
                   >)
                 </td>
-                <td>Not drawn</td>
+                <td data-label="In the game">Not drawn</td>
               </tr>
             </tbody>
           </table>

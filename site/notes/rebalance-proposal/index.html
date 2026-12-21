@@ -87,16 +87,6 @@
         cursor: pointer;
         vertical-align: middle;
       }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
-      }
       .zoomctl {
         position: absolute;
         top: 10px;
@@ -219,11 +209,6 @@
           font-size: 1.7rem;
         }
       }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
-      }
       body {
         overflow-wrap: anywhere;
         margin: auto;
@@ -276,51 +261,6 @@
           font-size: 28px;
           margin-top: 48px;
         }
-        table,
-        tbody,
-        tr,
-        td {
-          display: block;
-          width: 100% !important;
-        }
-        thead {
-          display: none;
-        }
-        table {
-          background: transparent;
-        }
-        tr {
-          background: #fffdf8;
-          border: 1px solid #d9dfda;
-          border-radius: 12px;
-          margin: 0 0 18px;
-          padding: 8px 16px;
-        }
-        td {
-          border: 0;
-          padding: 10px 0;
-          font-size: 15px;
-        }
-        td:before {
-          content: attr(data-label);
-          display: block;
-          color: #597269;
-          font: 600 11px/1.5 system-ui;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          margin-bottom: 4px;
-        }
-        td:first-child {
-          font-size: 21px;
-        }
-      }
-      code {
-        font-size: 0.9em;
-      }
-      .callout {
-        padding: 22px;
-        background: #e1ece6;
-        border-radius: 14px;
       }
       table {
         border-collapse: collapse;
@@ -331,9 +271,6 @@
         max-width: 100%;
         overflow-x: auto;
         display: block;
-      }
-      pre {
-        overflow-x: auto;
       }
       .card {
         background: #fff;
@@ -544,52 +481,52 @@
           </thead>
           <tbody>
             <tr>
-              <td>Mountain</td>
-              <td>0 / 1 / 0</td>
+              <td data-label="Class">Mountain</td>
+              <td data-label="Base food / production / money">0 / 1 / 0</td>
             </tr>
             <tr>
-              <td>Hills</td>
-              <td>1 / 2 / 0</td>
+              <td data-label="Class">Hills</td>
+              <td data-label="Base food / production / money">1 / 2 / 0</td>
             </tr>
             <tr>
-              <td>Tree cover</td>
-              <td>1 / 2 / 0</td>
+              <td data-label="Class">Tree cover</td>
+              <td data-label="Base food / production / money">1 / 2 / 0</td>
             </tr>
             <tr>
-              <td>Scrub</td>
-              <td>1 / 1 / 0</td>
+              <td data-label="Class">Scrub</td>
+              <td data-label="Base food / production / money">1 / 1 / 0</td>
             </tr>
             <tr>
-              <td>Grassland</td>
-              <td>2 / 1 / 0</td>
+              <td data-label="Class">Grassland</td>
+              <td data-label="Base food / production / money">2 / 1 / 0</td>
             </tr>
             <tr>
-              <td>Cropland (dryland)</td>
-              <td>2 / 1 / 1</td>
+              <td data-label="Class">Cropland (dryland)</td>
+              <td data-label="Base food / production / money">2 / 1 / 1</td>
             </tr>
             <tr>
-              <td>Urban</td>
-              <td>1 / 1 / 2</td>
+              <td data-label="Class">Urban</td>
+              <td data-label="Base food / production / money">1 / 1 / 2</td>
             </tr>
             <tr>
-              <td>Bare ground</td>
-              <td>0 / 1 / 1</td>
+              <td data-label="Class">Bare ground</td>
+              <td data-label="Base food / production / money">0 / 1 / 1</td>
             </tr>
             <tr>
-              <td>Wetland</td>
-              <td>1 / 0 / 1</td>
+              <td data-label="Class">Wetland</td>
+              <td data-label="Base food / production / money">1 / 0 / 1</td>
             </tr>
             <tr>
-              <td>Mangrove</td>
-              <td>1 / 0 / 1</td>
+              <td data-label="Class">Mangrove</td>
+              <td data-label="Base food / production / money">1 / 0 / 1</td>
             </tr>
             <tr>
-              <td>Coast and water</td>
-              <td>1 / 0 / 2</td>
+              <td data-label="Class">Coast and water</td>
+              <td data-label="Base food / production / money">1 / 0 / 2</td>
             </tr>
             <tr>
-              <td>Crop field (sawah)</td>
-              <td>3 / 0 / 1</td>
+              <td data-label="Class">Crop field (sawah)</td>
+              <td data-label="Base food / production / money">3 / 0 / 1</td>
             </tr>
           </tbody>
         </table>
@@ -634,40 +571,52 @@
           </thead>
           <tbody>
             <tr>
-              <td>Tiles measured</td>
-              <td>5,078 of 5,078</td>
-              <td>19,285 of 21,212</td>
-              <td>4,505</td>
+              <td data-label="Settlement yield (food / production / money)">
+                Tiles measured
+              </td>
+              <td data-label="25 km tiles">5,078 of 5,078</td>
+              <td data-label="50 km tiles">19,285 of 21,212</td>
+              <td data-label="Indonesia hexes today">4,505</td>
             </tr>
             <tr>
-              <td>Mean, base plus 1</td>
-              <td>2.4 / 2.5 / 1.1</td>
-              <td>2.0 / 2.5 / 1.2</td>
-              <td>2.0 / 2.9 / 1.1</td>
+              <td data-label="Settlement yield (food / production / money)">
+                Mean, base plus 1
+              </td>
+              <td data-label="25 km tiles">2.4 / 2.5 / 1.1</td>
+              <td data-label="50 km tiles">2.0 / 2.5 / 1.2</td>
+              <td data-label="Indonesia hexes today">2.0 / 2.9 / 1.1</td>
             </tr>
             <tr>
-              <td>Food, 10th to 90th percentile</td>
-              <td>2.0 to 2.9</td>
-              <td>1.0 to 2.8</td>
-              <td>-</td>
+              <td data-label="Settlement yield (food / production / money)">
+                Food, 10th to 90th percentile
+              </td>
+              <td data-label="25 km tiles">2.0 to 2.9</td>
+              <td data-label="50 km tiles">1.0 to 2.8</td>
+              <td data-label="Indonesia hexes today">-</td>
             </tr>
             <tr>
-              <td>Production, 10th to 90th percentile</td>
-              <td>2.0 to 3.0</td>
-              <td>2.0 to 3.0</td>
-              <td>-</td>
+              <td data-label="Settlement yield (food / production / money)">
+                Production, 10th to 90th percentile
+              </td>
+              <td data-label="25 km tiles">2.0 to 3.0</td>
+              <td data-label="50 km tiles">2.0 to 3.0</td>
+              <td data-label="Indonesia hexes today">-</td>
             </tr>
             <tr>
-              <td>Money, 10th to 90th percentile</td>
-              <td>1.0 to 1.6</td>
-              <td>1.0 to 1.9</td>
-              <td>-</td>
+              <td data-label="Settlement yield (food / production / money)">
+                Money, 10th to 90th percentile
+              </td>
+              <td data-label="25 km tiles">1.0 to 1.6</td>
+              <td data-label="50 km tiles">1.0 to 1.9</td>
+              <td data-label="Indonesia hexes today">-</td>
             </tr>
             <tr>
-              <td>No land at all (closed)</td>
-              <td>0</td>
-              <td>230 (199 ice sheet)</td>
-              <td>0</td>
+              <td data-label="Settlement yield (food / production / money)">
+                No land at all (closed)
+              </td>
+              <td data-label="25 km tiles">0</td>
+              <td data-label="50 km tiles">230 (199 ice sheet)</td>
+              <td data-label="Indonesia hexes today">0</td>
             </tr>
           </tbody>
         </table>
@@ -737,39 +686,61 @@
           </thead>
           <tbody>
             <tr>
-              <td>0. No change (today)</td>
-              <td>0</td>
-              <td>284 / 127 / 41</td>
-              <td>742 / 1,865 / 2,422</td>
-              <td>51 of 72</td>
+              <td data-label="Option">0. No change (today)</td>
+              <td data-label="Hexes touched">0</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                284 / 127 / 41
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                742 / 1,865 / 2,422
+              </td>
+              <td data-label="Runs ending 2023 with under 5 money">51 of 72</td>
             </tr>
             <tr>
-              <td>1. Full Coast base on edge and river hexes</td>
-              <td>1,693</td>
-              <td>374 / 237 / 168</td>
-              <td>458 / 1,131 / 1,469</td>
-              <td>32 of 72</td>
+              <td data-label="Option">
+                1. Full Coast base on edge and river hexes
+              </td>
+              <td data-label="Hexes touched">1,693</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                374 / 237 / 168
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                458 / 1,131 / 1,469
+              </td>
+              <td data-label="Runs ending 2023 with under 5 money">32 of 72</td>
             </tr>
             <tr>
-              <td>2. Coast base on edge hexes only</td>
-              <td>1,393</td>
-              <td>346 / 203 / 128</td>
-              <td>513 / 1,280 / 1,662</td>
-              <td>35 of 72</td>
+              <td data-label="Option">2. Coast base on edge hexes only</td>
+              <td data-label="Hexes touched">1,393</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                346 / 203 / 128
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                513 / 1,280 / 1,662
+              </td>
+              <td data-label="Runs ending 2023 with under 5 money">35 of 72</td>
             </tr>
             <tr>
-              <td>3. +1 money on edge and river hexes</td>
-              <td>1,693</td>
-              <td>334 / 184 / 105</td>
-              <td>743 / 1,864 / 2,422</td>
-              <td>37 of 72</td>
+              <td data-label="Option">3. +1 money on edge and river hexes</td>
+              <td data-label="Hexes touched">1,693</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                334 / 184 / 105
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1,864 / 2,422
+              </td>
+              <td data-label="Runs ending 2023 with under 5 money">37 of 72</td>
             </tr>
             <tr>
-              <td>4. +1 money on edge hexes only</td>
-              <td>1,393</td>
-              <td>321 / 171 / 90</td>
-              <td>743 / 1,865 / 2,424</td>
-              <td>37 of 72</td>
+              <td data-label="Option">4. +1 money on edge hexes only</td>
+              <td data-label="Hexes touched">1,393</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                321 / 171 / 90
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1,865 / 2,424
+              </td>
+              <td data-label="Runs ending 2023 with under 5 money">37 of 72</td>
             </tr>
           </tbody>
         </table>
@@ -812,76 +783,76 @@
           </thead>
           <tbody>
             <tr>
-              <td>Srivijaya</td>
-              <td>24</td>
-              <td>20</td>
-              <td>8</td>
-              <td>30</td>
-              <td>29</td>
+              <td data-label="Realm">Srivijaya</td>
+              <td data-label="Today">24</td>
+              <td data-label="1">20</td>
+              <td data-label="2">8</td>
+              <td data-label="3">30</td>
+              <td data-label="4">29</td>
             </tr>
             <tr>
-              <td>Medang</td>
-              <td>0</td>
-              <td>18</td>
-              <td>0</td>
-              <td>2</td>
-              <td>0</td>
+              <td data-label="Realm">Medang</td>
+              <td data-label="Today">0</td>
+              <td data-label="1">18</td>
+              <td data-label="2">0</td>
+              <td data-label="3">2</td>
+              <td data-label="4">0</td>
             </tr>
             <tr>
-              <td>Kutai</td>
-              <td>161</td>
-              <td>675</td>
-              <td>339</td>
-              <td>398</td>
-              <td>249</td>
+              <td data-label="Realm">Kutai</td>
+              <td data-label="Today">161</td>
+              <td data-label="1">675</td>
+              <td data-label="2">339</td>
+              <td data-label="3">398</td>
+              <td data-label="4">249</td>
             </tr>
             <tr>
-              <td>Bali</td>
-              <td>1</td>
-              <td>160</td>
-              <td>160</td>
-              <td>114</td>
-              <td>114</td>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Today">1</td>
+              <td data-label="1">160</td>
+              <td data-label="2">160</td>
+              <td data-label="3">114</td>
+              <td data-label="4">114</td>
             </tr>
             <tr>
-              <td>Gowa</td>
-              <td>17</td>
-              <td>177</td>
-              <td>177</td>
-              <td>54</td>
-              <td>54</td>
+              <td data-label="Realm">Gowa</td>
+              <td data-label="Today">17</td>
+              <td data-label="1">177</td>
+              <td data-label="2">177</td>
+              <td data-label="3">54</td>
+              <td data-label="4">54</td>
             </tr>
             <tr>
-              <td>Ternate &amp; Tidore</td>
-              <td>1</td>
-              <td>2</td>
-              <td>2</td>
-              <td>1</td>
-              <td>-</td>
+              <td data-label="Realm">Ternate &amp; Tidore</td>
+              <td data-label="Today">1</td>
+              <td data-label="1">2</td>
+              <td data-label="2">2</td>
+              <td data-label="3">1</td>
+              <td data-label="4">-</td>
             </tr>
             <tr>
-              <td>Pasai</td>
-              <td>34</td>
-              <td>42</td>
-              <td>42</td>
-              <td>38</td>
-              <td>38</td>
+              <td data-label="Realm">Pasai</td>
+              <td data-label="Today">34</td>
+              <td data-label="1">42</td>
+              <td data-label="2">42</td>
+              <td data-label="3">38</td>
+              <td data-label="4">38</td>
             </tr>
             <tr>
-              <td>Pajajaran</td>
-              <td>123</td>
-              <td>140</td>
-              <td>140</td>
-              <td>204</td>
-              <td>204</td>
+              <td data-label="Realm">Pajajaran</td>
+              <td data-label="Today">123</td>
+              <td data-label="1">140</td>
+              <td data-label="2">140</td>
+              <td data-label="3">204</td>
+              <td data-label="4">204</td>
             </tr>
             <tr>
-              <td>Raja Ampat</td>
-              <td>10</td>
-              <td>252</td>
-              <td>252</td>
-              <td>104</td>
-              <td>104</td>
+              <td data-label="Realm">Raja Ampat</td>
+              <td data-label="Today">10</td>
+              <td data-label="1">252</td>
+              <td data-label="2">252</td>
+              <td data-label="3">104</td>
+              <td data-label="4">104</td>
             </tr>
           </tbody>
         </table>
@@ -1042,28 +1013,44 @@
           </thead>
           <tbody>
             <tr>
-              <td>No fish rule (today)</td>
-              <td>284 / 127 / 41</td>
-              <td>743 / 1865 / 2422</td>
-              <td>51 of 72</td>
+              <td data-label="Option">No fish rule (today)</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                284 / 127 / 41
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2422
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">51 of 72</td>
             </tr>
             <tr>
-              <td>+0.5 money</td>
-              <td>302 / 149 / 60</td>
-              <td>743 / 1865 / 2435</td>
-              <td>42 of 72</td>
+              <td data-label="Option">+0.5 money</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                302 / 149 / 60
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2435
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">42 of 72</td>
             </tr>
             <tr>
-              <td>+1 money</td>
-              <td>321 / 171 / 90</td>
-              <td>743 / 1865 / 2423</td>
-              <td>37 of 72</td>
+              <td data-label="Option">+1 money</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                321 / 171 / 90
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2423
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">37 of 72</td>
             </tr>
             <tr>
-              <td>+2 money</td>
-              <td>358 / 217 / 153</td>
-              <td>743 / 1865 / 2424</td>
-              <td>35 of 72</td>
+              <td data-label="Option">+2 money</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                358 / 217 / 153
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2424
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">35 of 72</td>
             </tr>
           </tbody>
         </table>
@@ -1089,67 +1076,67 @@
           </thead>
           <tbody>
             <tr>
-              <td>Srivijaya</td>
-              <td>24</td>
-              <td>27</td>
-              <td>29</td>
-              <td>34</td>
+              <td data-label="Realm">Srivijaya</td>
+              <td data-label="Today">24</td>
+              <td data-label="+0.5 money">27</td>
+              <td data-label="+1 money">29</td>
+              <td data-label="+2 money">34</td>
             </tr>
             <tr>
-              <td>Medang</td>
-              <td>0</td>
-              <td>0</td>
-              <td>0</td>
-              <td>0</td>
+              <td data-label="Realm">Medang</td>
+              <td data-label="Today">0</td>
+              <td data-label="+0.5 money">0</td>
+              <td data-label="+1 money">0</td>
+              <td data-label="+2 money">0</td>
             </tr>
             <tr>
-              <td>Kutai</td>
-              <td>161</td>
-              <td>205</td>
-              <td>249</td>
-              <td>338</td>
+              <td data-label="Realm">Kutai</td>
+              <td data-label="Today">161</td>
+              <td data-label="+0.5 money">205</td>
+              <td data-label="+1 money">249</td>
+              <td data-label="+2 money">338</td>
             </tr>
             <tr>
-              <td>Bali</td>
-              <td>1</td>
-              <td>43</td>
-              <td>114</td>
-              <td>257</td>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Today">1</td>
+              <td data-label="+0.5 money">43</td>
+              <td data-label="+1 money">114</td>
+              <td data-label="+2 money">257</td>
             </tr>
             <tr>
-              <td>Gowa</td>
-              <td>17</td>
-              <td>26</td>
-              <td>54</td>
-              <td>169</td>
+              <td data-label="Realm">Gowa</td>
+              <td data-label="Today">17</td>
+              <td data-label="+0.5 money">26</td>
+              <td data-label="+1 money">54</td>
+              <td data-label="+2 money">169</td>
             </tr>
             <tr>
-              <td>Ternate &amp; Tidore</td>
-              <td>1</td>
-              <td>1</td>
-              <td>1</td>
-              <td>2</td>
+              <td data-label="Realm">Ternate &amp; Tidore</td>
+              <td data-label="Today">1</td>
+              <td data-label="+0.5 money">1</td>
+              <td data-label="+1 money">1</td>
+              <td data-label="+2 money">2</td>
             </tr>
             <tr>
-              <td>Pasai</td>
-              <td>34</td>
-              <td>36</td>
-              <td>38</td>
-              <td>42</td>
+              <td data-label="Realm">Pasai</td>
+              <td data-label="Today">34</td>
+              <td data-label="+0.5 money">36</td>
+              <td data-label="+1 money">38</td>
+              <td data-label="+2 money">42</td>
             </tr>
             <tr>
-              <td>Pajajaran</td>
-              <td>123</td>
-              <td>162</td>
-              <td>204</td>
-              <td>283</td>
+              <td data-label="Realm">Pajajaran</td>
+              <td data-label="Today">123</td>
+              <td data-label="+0.5 money">162</td>
+              <td data-label="+1 money">204</td>
+              <td data-label="+2 money">283</td>
             </tr>
             <tr>
-              <td>Raja Ampat</td>
-              <td>10</td>
-              <td>45</td>
-              <td>104</td>
-              <td>232</td>
+              <td data-label="Realm">Raja Ampat</td>
+              <td data-label="Today">10</td>
+              <td data-label="+0.5 money">45</td>
+              <td data-label="+1 money">104</td>
+              <td data-label="+2 money">232</td>
             </tr>
           </tbody>
         </table>
@@ -1213,22 +1200,34 @@
           </thead>
           <tbody>
             <tr>
-              <td>No port rule (today)</td>
-              <td>284 / 127 / 41</td>
-              <td>743 / 1865 / 2422</td>
-              <td>51 of 72</td>
+              <td data-label="Option">No port rule (today)</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                284 / 127 / 41
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2422
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">51 of 72</td>
             </tr>
             <tr>
-              <td>+1 money</td>
-              <td>323 / 171 / 90</td>
-              <td>743 / 1865 / 2423</td>
-              <td>35 of 72</td>
+              <td data-label="Option">+1 money</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                323 / 171 / 90
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2423
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">35 of 72</td>
             </tr>
             <tr>
-              <td>+2 money</td>
-              <td>362 / 224 / 154</td>
-              <td>743 / 1865 / 2424</td>
-              <td>35 of 72</td>
+              <td data-label="Option">+2 money</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                362 / 224 / 154
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2424
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">35 of 72</td>
             </tr>
           </tbody>
         </table>
@@ -1287,22 +1286,34 @@
           </thead>
           <tbody>
             <tr>
-              <td>No ore rule (today)</td>
-              <td>284 / 127 / 41</td>
-              <td>743 / 1865 / 2422</td>
-              <td>51 of 72</td>
+              <td data-label="Option">No ore rule (today)</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                284 / 127 / 41
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1865 / 2422
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">51 of 72</td>
             </tr>
             <tr>
-              <td>+1 production</td>
-              <td>284 / 127 / 41</td>
-              <td>751 / 1886 / 2447</td>
-              <td>51 of 72</td>
+              <td data-label="Option">+1 production</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                284 / 127 / 41
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                751 / 1886 / 2447
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">51 of 72</td>
             </tr>
             <tr>
-              <td>+2 production</td>
-              <td>284 / 127 / 41</td>
-              <td>759 / 1907 / 2472</td>
-              <td>51 of 72</td>
+              <td data-label="Option">+2 production</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                284 / 127 / 41
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                759 / 1907 / 2472
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">51 of 72</td>
             </tr>
           </tbody>
         </table>
@@ -1320,58 +1331,58 @@
           </thead>
           <tbody>
             <tr>
-              <td>Srivijaya</td>
-              <td>3013</td>
-              <td>3013</td>
-              <td>3013</td>
+              <td data-label="Realm">Srivijaya</td>
+              <td data-label="Today">3013</td>
+              <td data-label="+1 production">3013</td>
+              <td data-label="+2 production">3013</td>
             </tr>
             <tr>
-              <td>Medang</td>
-              <td>2915</td>
-              <td>2915</td>
-              <td>2915</td>
+              <td data-label="Realm">Medang</td>
+              <td data-label="Today">2915</td>
+              <td data-label="+1 production">2915</td>
+              <td data-label="+2 production">2915</td>
             </tr>
             <tr>
-              <td>Kutai</td>
-              <td>2791</td>
-              <td>2791</td>
-              <td>2791</td>
+              <td data-label="Realm">Kutai</td>
+              <td data-label="Today">2791</td>
+              <td data-label="+1 production">2791</td>
+              <td data-label="+2 production">2791</td>
             </tr>
             <tr>
-              <td>Bali</td>
-              <td>2264</td>
-              <td>2264</td>
-              <td>2264</td>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Today">2264</td>
+              <td data-label="+1 production">2264</td>
+              <td data-label="+2 production">2264</td>
             </tr>
             <tr>
-              <td>Gowa</td>
-              <td>1699</td>
-              <td>1699</td>
-              <td>1699</td>
+              <td data-label="Realm">Gowa</td>
+              <td data-label="Today">1699</td>
+              <td data-label="+1 production">1699</td>
+              <td data-label="+2 production">1699</td>
             </tr>
             <tr>
-              <td>Ternate &amp; Tidore</td>
-              <td>3668</td>
-              <td>3668</td>
-              <td>3668</td>
+              <td data-label="Realm">Ternate &amp; Tidore</td>
+              <td data-label="Today">3668</td>
+              <td data-label="+1 production">3668</td>
+              <td data-label="+2 production">3668</td>
             </tr>
             <tr>
-              <td>Pasai</td>
-              <td>1807</td>
-              <td>1807</td>
-              <td>1807</td>
+              <td data-label="Realm">Pasai</td>
+              <td data-label="Today">1807</td>
+              <td data-label="+1 production">1807</td>
+              <td data-label="+2 production">1807</td>
             </tr>
             <tr>
-              <td>Pajajaran</td>
-              <td>1588</td>
-              <td>1835</td>
-              <td>2082</td>
+              <td data-label="Realm">Pajajaran</td>
+              <td data-label="Today">1588</td>
+              <td data-label="+1 production">1835</td>
+              <td data-label="+2 production">2082</td>
             </tr>
             <tr>
-              <td>Raja Ampat</td>
-              <td>2012</td>
-              <td>2012</td>
-              <td>2012</td>
+              <td data-label="Realm">Raja Ampat</td>
+              <td data-label="Today">2012</td>
+              <td data-label="+1 production">2012</td>
+              <td data-label="+2 production">2012</td>
             </tr>
           </tbody>
         </table>
@@ -1488,22 +1499,34 @@
           </thead>
           <tbody>
             <tr>
-              <td>Today (no rule)</td>
-              <td>284 / 127 / 41</td>
-              <td>743 / 1,865 / 2,422</td>
-              <td>51 of 72</td>
+              <td data-label="Version">Today (no rule)</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                284 / 127 / 41
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1,865 / 2,422
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">51 of 72</td>
             </tr>
             <tr>
-              <td>Coast 4 only (+1)</td>
-              <td>321 / 171 / 90</td>
-              <td>743 / 1,865 / 2,424</td>
-              <td>37 of 72</td>
+              <td data-label="Version">Coast 4 only (+1)</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                321 / 171 / 90
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                743 / 1,865 / 2,424
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">37 of 72</td>
             </tr>
             <tr>
-              <td>Stacked +2, plus ore +1 (decided)</td>
-              <td>358 / 217 / 153</td>
-              <td>751 / 1,886 / 2,451</td>
-              <td>35 of 72</td>
+              <td data-label="Version">Stacked +2, plus ore +1 (decided)</td>
+              <td data-label="Mean treasury 1602 / 1950 / 2023">
+                358 / 217 / 153
+              </td>
+              <td data-label="Mean production stock 1602 / 1950 / 2023">
+                751 / 1,886 / 2,451
+              </td>
+              <td data-label="Runs ending 2023 under 5 money">35 of 72</td>
             </tr>
           </tbody>
         </table>
@@ -1525,49 +1548,49 @@
           </thead>
           <tbody>
             <tr>
-              <td>Srivijaya</td>
-              <td>24 to 34</td>
-              <td>3,013 to 3,014</td>
+              <td data-label="Realm">Srivijaya</td>
+              <td data-label="Treasury 2023">24 to 34</td>
+              <td data-label="Production 2023">3,013 to 3,014</td>
             </tr>
             <tr>
-              <td>Medang</td>
-              <td>0 to 0</td>
-              <td>2,915 to 2,915</td>
+              <td data-label="Realm">Medang</td>
+              <td data-label="Treasury 2023">0 to 0</td>
+              <td data-label="Production 2023">2,915 to 2,915</td>
             </tr>
             <tr>
-              <td>Kutai</td>
-              <td>161 to 338</td>
-              <td>2,791 to 2,791</td>
+              <td data-label="Realm">Kutai</td>
+              <td data-label="Treasury 2023">161 to 338</td>
+              <td data-label="Production 2023">2,791 to 2,791</td>
             </tr>
             <tr>
-              <td>Bali</td>
-              <td>1 to 257</td>
-              <td>2,264 to 2,264</td>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Treasury 2023">1 to 257</td>
+              <td data-label="Production 2023">2,264 to 2,264</td>
             </tr>
             <tr>
-              <td>Gowa</td>
-              <td>17 to 169</td>
-              <td>1,699 to 1,699</td>
+              <td data-label="Realm">Gowa</td>
+              <td data-label="Treasury 2023">17 to 169</td>
+              <td data-label="Production 2023">1,699 to 1,699</td>
             </tr>
             <tr>
-              <td>Ternate &amp; Tidore</td>
-              <td>1 to 2</td>
-              <td>3,668 to 3,781</td>
+              <td data-label="Realm">Ternate &amp; Tidore</td>
+              <td data-label="Treasury 2023">1 to 2</td>
+              <td data-label="Production 2023">3,668 to 3,781</td>
             </tr>
             <tr>
-              <td>Pasai</td>
-              <td>34 to 42</td>
-              <td>1,807 to 1,807</td>
+              <td data-label="Realm">Pasai</td>
+              <td data-label="Treasury 2023">34 to 42</td>
+              <td data-label="Production 2023">1,807 to 1,807</td>
             </tr>
             <tr>
-              <td>Pajajaran</td>
-              <td>123 to 283</td>
-              <td>1,588 to 1,837</td>
+              <td data-label="Realm">Pajajaran</td>
+              <td data-label="Treasury 2023">123 to 283</td>
+              <td data-label="Production 2023">1,588 to 1,837</td>
             </tr>
             <tr>
-              <td>Raja Ampat</td>
-              <td>10 to 232</td>
-              <td>2,012 to 2,012</td>
+              <td data-label="Realm">Raja Ampat</td>
+              <td data-label="Treasury 2023">10 to 232</td>
+              <td data-label="Production 2023">2,012 to 2,012</td>
             </tr>
           </tbody>
         </table>
@@ -1631,28 +1654,28 @@
           </thead>
           <tbody>
             <tr>
-              <td>Tech 50</td>
-              <td>100 production, 15 money</td>
-              <td>42 of 72</td>
-              <td>
+              <td data-label="Gate">Tech 50</td>
+              <td data-label="Needs">100 production, 15 money</td>
+              <td data-label="Runs that ever afford it by 2020">42 of 72</td>
+              <td data-label="By realm (of 8 runs each)">
                 Srivijaya 2, Medang 0, Kutai 6, Bali 6, Gowa 6, Ternate &amp;
                 Tidore 5, Pasai 5, Pajajaran 6, Raja Ampat 6
               </td>
             </tr>
             <tr>
-              <td>Tech 70</td>
-              <td>300 production, 30 money</td>
-              <td>33 of 72</td>
-              <td>
+              <td data-label="Gate">Tech 70</td>
+              <td data-label="Needs">300 production, 30 money</td>
+              <td data-label="Runs that ever afford it by 2020">33 of 72</td>
+              <td data-label="By realm (of 8 runs each)">
                 Srivijaya 0, Medang 0, Kutai 4, Bali 6, Gowa 6, Ternate &amp;
                 Tidore 4, Pasai 1, Pajajaran 6, Raja Ampat 6
               </td>
             </tr>
             <tr>
-              <td>Tech 85</td>
-              <td>600 production, 60 money</td>
-              <td>22 of 72</td>
-              <td>
+              <td data-label="Gate">Tech 85</td>
+              <td data-label="Needs">600 production, 60 money</td>
+              <td data-label="Runs that ever afford it by 2020">22 of 72</td>
+              <td data-label="By realm (of 8 runs each)">
                 Srivijaya 0, Medang 0, Kutai 4, Bali 5, Gowa 4, Ternate &amp;
                 Tidore 0, Pasai 0, Pajajaran 5, Raja Ampat 4
               </td>
@@ -1724,19 +1747,31 @@
           </thead>
           <tbody>
             <tr>
-              <td>every 10 years, +2 tech</td>
-              <td>6.6 / 5.8 / 5.8</td>
-              <td>6.1 / 4.5 / 2.6</td>
+              <td data-label="Cards">every 10 years, +2 tech</td>
+              <td data-label="Mean cards by 2023 (tech 50 / 70 / 85)">
+                6.6 / 5.8 / 5.8
+              </td>
+              <td data-label="Mean tech gained by 2023 (tech 50 / 70 / 85)">
+                6.1 / 4.5 / 2.6
+              </td>
             </tr>
             <tr>
-              <td>every 10 years, +4 tech</td>
-              <td>6.6 / 5.8 / 5.8</td>
-              <td>9.8 / 6.5 / 3.5</td>
+              <td data-label="Cards">every 10 years, +4 tech</td>
+              <td data-label="Mean cards by 2023 (tech 50 / 70 / 85)">
+                6.6 / 5.8 / 5.8
+              </td>
+              <td data-label="Mean tech gained by 2023 (tech 50 / 70 / 85)">
+                9.8 / 6.5 / 3.5
+              </td>
             </tr>
             <tr>
-              <td>every 5 years, +4 tech</td>
-              <td>13.3 / 11.8 / 11.8</td>
-              <td>12.7 / 9.0 / 3.6</td>
+              <td data-label="Cards">every 5 years, +4 tech</td>
+              <td data-label="Mean cards by 2023 (tech 50 / 70 / 85)">
+                13.3 / 11.8 / 11.8
+              </td>
+              <td data-label="Mean tech gained by 2023 (tech 50 / 70 / 85)">
+                12.7 / 9.0 / 3.6
+              </td>
             </tr>
           </tbody>
         </table>
@@ -1836,25 +1871,25 @@
           </thead>
           <tbody>
             <tr>
-              <td>Tech 50</td>
-              <td>42</td>
-              <td>10</td>
-              <td>10.0</td>
-              <td>12.7</td>
+              <td data-label="Gate">Tech 50</td>
+              <td data-label="Stations settled">42</td>
+              <td data-label="Lost by 2023">10</td>
+              <td data-label="Mean tech gained with loss">10.0</td>
+              <td data-label="Without loss rule">12.7</td>
             </tr>
             <tr>
-              <td>Tech 70</td>
-              <td>33</td>
-              <td>4</td>
-              <td>6.4</td>
-              <td>9.0</td>
+              <td data-label="Gate">Tech 70</td>
+              <td data-label="Stations settled">33</td>
+              <td data-label="Lost by 2023">4</td>
+              <td data-label="Mean tech gained with loss">6.4</td>
+              <td data-label="Without loss rule">9.0</td>
             </tr>
             <tr>
-              <td>Tech 85</td>
-              <td>22</td>
-              <td>0</td>
-              <td>3.6</td>
-              <td>3.6</td>
+              <td data-label="Gate">Tech 85</td>
+              <td data-label="Stations settled">22</td>
+              <td data-label="Lost by 2023">0</td>
+              <td data-label="Mean tech gained with loss">3.6</td>
+              <td data-label="Without loss rule">3.6</td>
             </tr>
           </tbody>
         </table>

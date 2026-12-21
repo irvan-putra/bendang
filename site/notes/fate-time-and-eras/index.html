@@ -18,12 +18,6 @@
       th {
         background: #eef3ee;
       }
-      ul {
-        padding-left: 24px;
-      }
-      li {
-        margin: 8px 0;
-      }
       @media (max-width: 650px) {
         main {
           padding: 26px 18px 70px;
@@ -89,16 +83,6 @@
         line-height: 1.4;
         cursor: pointer;
         vertical-align: middle;
-      }
-      .moredetails summary {
-        display: inline-block;
-        padding: 6px 14px;
-        border: 1px solid #156c60;
-        border-radius: 999px;
-        color: #156c60;
-        font-size: 14px;
-        cursor: pointer;
-        list-style: none;
       }
       .zoomctl {
         position: absolute;
@@ -246,11 +230,6 @@
         h1 {
           font-size: 1.7rem;
         }
-      }
-      h3 .permalink:hover,
-      h3 .permalink:focus-visible {
-        border-color: #156c60;
-        color: #156c60;
       }
       body {
         overflow-wrap: anywhere;
@@ -628,29 +607,43 @@
               <th>Realms the plan named</th>
             </tr>
             <tr>
-              <td>Early kingdoms</td>
-              <td>c. 400-1200</td>
-              <td>Kutai, Tarumanagara, Srivijaya, Medang</td>
+              <td data-label="Era">Early kingdoms</td>
+              <td data-label="Years (approximate, overlapping in the plan)">
+                c. 400-1200
+              </td>
+              <td data-label="Realms the plan named">
+                Kutai, Tarumanagara, Srivijaya, Medang
+              </td>
             </tr>
             <tr>
-              <td>Classical empires</td>
-              <td>c. 1200-1527</td>
-              <td>Singhasari, Majapahit</td>
+              <td data-label="Era">Classical empires</td>
+              <td data-label="Years (approximate, overlapping in the plan)">
+                c. 1200-1527
+              </td>
+              <td data-label="Realms the plan named">Singhasari, Majapahit</td>
             </tr>
             <tr>
-              <td>Sultanates</td>
-              <td>c. 1400-1700</td>
-              <td>Demak, Mataram, Ternate-Tidore, Gowa-Tallo</td>
+              <td data-label="Era">Sultanates</td>
+              <td data-label="Years (approximate, overlapping in the plan)">
+                c. 1400-1700
+              </td>
+              <td data-label="Realms the plan named">
+                Demak, Mataram, Ternate-Tidore, Gowa-Tallo
+              </td>
             </tr>
             <tr>
-              <td>Colonial</td>
-              <td>c. 1600-1945</td>
-              <td>VOC, Dutch East Indies</td>
+              <td data-label="Era">Colonial</td>
+              <td data-label="Years (approximate, overlapping in the plan)">
+                c. 1600-1945
+              </td>
+              <td data-label="Realms the plan named">VOC, Dutch East Indies</td>
             </tr>
             <tr>
-              <td>Independence and modern</td>
-              <td>1945 onward</td>
-              <td>the Republic</td>
+              <td data-label="Era">Independence and modern</td>
+              <td data-label="Years (approximate, overlapping in the plan)">
+                1945 onward
+              </td>
+              <td data-label="Realms the plan named">the Republic</td>
             </tr>
           </tbody>
         </table>
@@ -680,45 +673,53 @@
               <th>Nine eras</th>
             </tr>
             <tr>
-              <td>1</td>
-              <td>First kingdoms, c. 400-700 (Kutai, Tarumanagara)</td>
-              <td>same</td>
+              <td data-label="Step">1</td>
+              <td data-label="Seven eras">
+                First kingdoms, c. 400-700 (Kutai, Tarumanagara)
+              </td>
+              <td data-label="Nine eras">same</td>
             </tr>
             <tr>
-              <td>2</td>
-              <td>Sea and temple kingdoms, c. 700-1200 (Srivijaya, Medang)</td>
-              <td>same</td>
+              <td data-label="Step">2</td>
+              <td data-label="Seven eras">
+                Sea and temple kingdoms, c. 700-1200 (Srivijaya, Medang)
+              </td>
+              <td data-label="Nine eras">same</td>
             </tr>
             <tr>
-              <td>3</td>
-              <td>Classical empires, c. 1200-1527</td>
-              <td>same</td>
+              <td data-label="Step">3</td>
+              <td data-label="Seven eras">Classical empires, c. 1200-1527</td>
+              <td data-label="Nine eras">same</td>
             </tr>
             <tr>
-              <td>4</td>
-              <td>
+              <td data-label="Step">4</td>
+              <td data-label="Seven eras">
                 Sultanates, c. 1527-1602 (before the colonial age starts in the
                 game)
               </td>
-              <td>same</td>
+              <td data-label="Nine eras">same</td>
             </tr>
             <tr>
-              <td>5</td>
-              <td>Colonial, 1602-1941</td>
-              <td>
+              <td data-label="Step">5</td>
+              <td data-label="Seven eras">Colonial, 1602-1941</td>
+              <td data-label="Nine eras">
                 Company age 1602-1829; Colony age 1830-1900; Awakening age
                 1901-1941
               </td>
             </tr>
             <tr>
-              <td>6</td>
-              <td>Independence struggle, 1942-1949</td>
-              <td>same</td>
+              <td data-label="Step">6</td>
+              <td data-label="Seven eras">Independence struggle, 1942-1949</td>
+              <td data-label="Nine eras">same</td>
             </tr>
             <tr>
-              <td>7</td>
-              <td>Independence and modern, 1950 to 2100</td>
-              <td>Republic, 1950-2023; fictional era, 2024-2100</td>
+              <td data-label="Step">7</td>
+              <td data-label="Seven eras">
+                Independence and modern, 1950 to 2100
+              </td>
+              <td data-label="Nine eras">
+                Republic, 1950-2023; fictional era, 2024-2100
+              </td>
             </tr>
           </tbody>
         </table>
@@ -1066,69 +1067,83 @@
               <th>Gain</th>
             </tr>
             <tr>
-              <td>Linggadjati 1947</td>
-              <td>Keep the envoys' purse (+2 money, -1 happy)</td>
-              <td>Hold the army ready instead</td>
-              <td>-3 money</td>
-              <td>+4 strength, -2 happy</td>
+              <td data-label="Card">Linggadjati 1947</td>
+              <td data-label="Now">
+                Keep the envoys' purse (+2 money, -1 happy)
+              </td>
+              <td data-label="Proposed second option">
+                Hold the army ready instead
+              </td>
+              <td data-label="Cost">-3 money</td>
+              <td data-label="Gain">+4 strength, -2 happy</td>
             </tr>
             <tr>
-              <td>Renville 1948</td>
-              <td>same</td>
-              <td>Keep the units behind the lines</td>
-              <td>-4 food</td>
-              <td>+3 strength, +2 happy</td>
+              <td data-label="Card">Renville 1948</td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">
+                Keep the units behind the lines
+              </td>
+              <td data-label="Cost">-4 food</td>
+              <td data-label="Gain">+3 strength, +2 happy</td>
             </tr>
             <tr>
-              <td>UN 1950</td>
-              <td>same</td>
-              <td>Build the regional case first</td>
-              <td>-2 money</td>
-              <td>+3 tech, +2 happy</td>
+              <td data-label="Card">UN 1950</td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">
+                Build the regional case first
+              </td>
+              <td data-label="Cost">-2 money</td>
+              <td data-label="Gain">+3 tech, +2 happy</td>
             </tr>
             <tr>
-              <td>Bandung 1955</td>
-              <td>same</td>
-              <td>Host a small meeting of the sponsors at home</td>
-              <td>-2 money</td>
-              <td>+2 happy, +2 tech</td>
+              <td data-label="Card">Bandung 1955</td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">
+                Host a small meeting of the sponsors at home
+              </td>
+              <td data-label="Cost">-2 money</td>
+              <td data-label="Gain">+2 happy, +2 tech</td>
             </tr>
             <tr>
-              <td>Non-Aligned 1961</td>
-              <td>same</td>
-              <td>Court both blocs for aid</td>
-              <td>-3 happy</td>
-              <td>+6 money</td>
+              <td data-label="Card">Non-Aligned 1961</td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">
+                Court both blocs for aid
+              </td>
+              <td data-label="Cost">-3 happy</td>
+              <td data-label="Gain">+6 money</td>
             </tr>
             <tr>
-              <td>ASEAN 1967</td>
-              <td>same</td>
-              <td>Open talks with the neighbours' rivals first</td>
-              <td>-2 happy</td>
-              <td>+4 money</td>
+              <td data-label="Card">ASEAN 1967</td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">
+                Open talks with the neighbours' rivals first
+              </td>
+              <td data-label="Cost">-2 happy</td>
+              <td data-label="Gain">+4 money</td>
             </tr>
             <tr>
-              <td>Free Choice 1969</td>
-              <td>same</td>
-              <td>Ask for a wider vote</td>
-              <td>-3 money</td>
-              <td>+3 happy</td>
+              <td data-label="Card">Free Choice 1969</td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">Ask for a wider vote</td>
+              <td data-label="Cost">-3 money</td>
+              <td data-label="Gain">+3 happy</td>
             </tr>
             <tr>
-              <td>Konfrontasi 1963</td>
-              <td>same</td>
-              <td>Seek talks early</td>
-              <td>-2 money</td>
-              <td>+3 happy, -1 production</td>
+              <td data-label="Card">Konfrontasi 1963</td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">Seek talks early</td>
+              <td data-label="Cost">-2 money</td>
+              <td data-label="Gain">+3 happy, -1 production</td>
             </tr>
             <tr>
-              <td><b>New York Agreement 1962 (HELD)</b></td>
-              <td>same</td>
-              <td>
+              <td data-label="Card"><b>New York Agreement 1962 (HELD)</b></td>
+              <td data-label="Now">same</td>
+              <td data-label="Proposed second option">
                 Press the claim by mobilising (-4 money; +4 strength, -2 happy)
               </td>
-              <td></td>
-              <td>
+              <td data-label="Cost"></td>
+              <td data-label="Gain">
                 <b
                   >Held: touches the modern-conflict gate. Not built until
                   cleared.</b
@@ -1153,58 +1168,76 @@
               <th>Proposed</th>
             </tr>
             <tr>
-              <td>LAPAN 1963</td>
-              <td>Keep the funds for the granaries</td>
-              <td>+2 money, -2 happy</td>
-              <td>+6 food, -2 tech</td>
+              <td data-label="Card">LAPAN 1963</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the funds for the granaries
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+6 food, -2 tech</td>
             </tr>
             <tr>
-              <td>Kartika 1964</td>
-              <td>Keep the workshops to the air force</td>
-              <td>+2 money, -2 happy</td>
-              <td>+3 strength, -2 tech</td>
+              <td data-label="Card">Kartika 1964</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the workshops to the air force
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+3 strength, -2 tech</td>
             </tr>
             <tr>
-              <td>Palapa 1976</td>
-              <td>Keep the lines to the telegraph</td>
-              <td>+2 money, -2 happy</td>
-              <td>+4 money, -2 tech</td>
+              <td data-label="Card">Palapa 1976</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the lines to the telegraph
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+4 money, -2 tech</td>
             </tr>
             <tr>
-              <td>CN235 1983</td>
-              <td>Keep the hangars to imported aircraft</td>
-              <td>+2 money, -2 happy</td>
-              <td>+4 money, -2 tech</td>
+              <td data-label="Card">CN235 1983</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the hangars to imported aircraft
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+4 money, -2 tech</td>
             </tr>
             <tr>
-              <td>N250 1995</td>
-              <td>Keep the airfields to the old fleet</td>
-              <td>+2 money, -2 happy</td>
-              <td>+3 money, -3 tech</td>
+              <td data-label="Card">N250 1995</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the airfields to the old fleet
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+3 money, -3 tech</td>
             </tr>
             <tr>
-              <td>TUBSAT 2007</td>
-              <td>Keep the satellite funds for the ministries</td>
-              <td>+2 money, -2 happy</td>
-              <td>+3 money, -2 tech</td>
+              <td data-label="Card">TUBSAT 2007</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the satellite funds for the ministries
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+3 money, -2 tech</td>
             </tr>
             <tr>
-              <td>Vote 2004</td>
-              <td>Keep the old assembly vote</td>
-              <td>+2 money, -2 happy</td>
-              <td>+3 money, -3 happy</td>
+              <td data-label="Card">Vote 2004</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the old assembly vote
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+3 money, -3 happy</td>
             </tr>
             <tr>
-              <td>Vote 2014</td>
-              <td>Keep the budget for the ministries</td>
-              <td>+2 money, -2 happy</td>
-              <td>+2 money, -4 happy</td>
+              <td data-label="Card">Vote 2014</td>
+              <td data-label="Decline label (unchanged)">
+                Keep the budget for the ministries
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+2 money, -4 happy</td>
             </tr>
             <tr>
-              <td>UN 1966</td>
-              <td>Keep away from the assembly</td>
-              <td>+2 money, -2 happy</td>
-              <td>+3 money, -3 happy</td>
+              <td data-label="Card">UN 1966</td>
+              <td data-label="Decline label (unchanged)">
+                Keep away from the assembly
+              </td>
+              <td data-label="Now">+2 money, -2 happy</td>
+              <td data-label="Proposed">+3 money, -3 happy</td>
             </tr>
           </tbody>
         </table>
@@ -1227,31 +1260,49 @@
               <th>Option B</th>
             </tr>
             <tr>
-              <td>Samalas 1257</td>
-              <td>Share the stored grain (-5 food): +3 happy</td>
-              <td>Send foragers to the hills (-4 production): +6 food</td>
+              <td data-label="Shock">Samalas 1257</td>
+              <td data-label="Option A">
+                Share the stored grain (-5 food): +3 happy
+              </td>
+              <td data-label="Option B">
+                Send foragers to the hills (-4 production): +6 food
+              </td>
             </tr>
             <tr>
-              <td>Tambora 1815</td>
-              <td>Open the barns to the coast (-6 food): +4 happy</td>
-              <td>Move the villages inland (-5 production): +5 food</td>
+              <td data-label="Shock">Tambora 1815</td>
+              <td data-label="Option A">
+                Open the barns to the coast (-6 food): +4 happy
+              </td>
+              <td data-label="Option B">
+                Move the villages inland (-5 production): +5 food
+              </td>
             </tr>
             <tr>
-              <td>Krakatau 1883</td>
-              <td>
+              <td data-label="Shock">Krakatau 1883</td>
+              <td data-label="Option A">
                 Build warning drums on the coast (-4 production): +3 happy
               </td>
-              <td>Move the harbors upriver (-5 money): +4 food</td>
+              <td data-label="Option B">
+                Move the harbors upriver (-5 money): +4 food
+              </td>
             </tr>
             <tr>
-              <td>Influenza 1918</td>
-              <td>Close the markets for a season (-4 money): +4 happy</td>
-              <td>Keep the markets open (-3 happy): +4 money</td>
+              <td data-label="Shock">Influenza 1918</td>
+              <td data-label="Option A">
+                Close the markets for a season (-4 money): +4 happy
+              </td>
+              <td data-label="Option B">
+                Keep the markets open (-3 happy): +4 money
+              </td>
             </tr>
             <tr>
-              <td>Famine 1944</td>
-              <td>Share the stores with the villages (-6 food): +3 happy</td>
-              <td>Hold the stores for the towns (-3 happy): +4 production</td>
+              <td data-label="Shock">Famine 1944</td>
+              <td data-label="Option A">
+                Share the stores with the villages (-6 food): +3 happy
+              </td>
+              <td data-label="Option B">
+                Hold the stores for the towns (-3 happy): +4 production
+              </td>
             </tr>
           </tbody>
         </table>
@@ -1284,63 +1335,69 @@
               <th>Source</th>
             </tr>
             <tr>
-              <td>Medang</td>
-              <td>
+              <td data-label="Realm">Medang</td>
+              <td data-label="Card text">
                 1991: UNESCO inscribes Borobudur on the World Heritage List.
               </td>
-              <td>Fund the temple's care (-4 money): +5 happy, +4 tech</td>
-              <td>
+              <td data-label="Option 1">
+                Fund the temple's care (-4 money): +5 happy, +4 tech
+              </td>
+              <td data-label="Option 2">
                 Keep it closed to outsiders (-3 happy): +4 production (fictional
                 story)
               </td>
-              <td>UNESCO list entry 592</td>
+              <td data-label="Source">UNESCO list entry 592</td>
             </tr>
             <tr>
-              <td>Bali</td>
-              <td>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Card text">
                 2012: UNESCO inscribes the subak water-temple landscape of Bali.
               </td>
-              <td>
+              <td data-label="Option 1">
                 Back the farmers' associations (-4 production): +4 happy, +4
                 food
               </td>
-              <td>
+              <td data-label="Option 2">
                 Keep the water to each village (-2 food): +3 money (fictional
                 story)
               </td>
-              <td>
+              <td data-label="Source">
                 UNESCO Cultural Landscape of Bali Province; year to re-check
                 before build
               </td>
             </tr>
             <tr>
-              <td>Srivijaya</td>
-              <td>
+              <td data-label="Realm">Srivijaya</td>
+              <td data-label="Card text">
                 2009: Indonesia puts the Muarajambi temple compounds on UNESCO's
                 tentative list, a site some scholars suggest as an early centre
                 of Srivijaya.
               </td>
-              <td>Support the excavations (-4 money): +5 tech, +2 happy</td>
-              <td>
+              <td data-label="Option 1">
+                Support the excavations (-4 money): +5 tech, +2 happy
+              </td>
+              <td data-label="Option 2">
                 Leave the ground to the villages (-2 tech): +4 food (fictional
                 story)
               </td>
-              <td>
+              <td data-label="Source">
                 UNESCO tentative list 5465 (6 Oct 2009); en.wikipedia Muaro
                 Jambi
               </td>
             </tr>
             <tr>
-              <td>Raja Ampat</td>
-              <td>2023: UNESCO names Raja Ampat a Global Geopark.</td>
-              <td>
+              <td data-label="Realm">Raja Ampat</td>
+              <td data-label="Card text">
+                2023: UNESCO names Raja Ampat a Global Geopark.
+              </td>
+              <td data-label="Option 1">
                 Protect the reefs and karst (-4 production): +5 happy, +3 food
               </td>
-              <td>
+              <td data-label="Option 2">
                 Open the islands to more visitors (-3 happy): +6 money
                 (fictional story)
               </td>
-              <td>
+              <td data-label="Source">
                 unesco.org Raja Ampat Global Geopark; Papua Barat Daya
                 certificate note, Sept 2023
               </td>
@@ -1502,94 +1559,94 @@
               <th>8-year cycles (windu) in span</th>
             </tr>
             <tr>
-              <td>Kutai</td>
-              <td>400</td>
-              <td>10.10 y</td>
-              <td>150.2</td>
+              <td data-label="Realm">Kutai</td>
+              <td data-label="Starts">400</td>
+              <td data-label="One turn">10.10 y</td>
+              <td data-label="8-year cycles (windu) in span">150.2</td>
             </tr>
             <tr>
-              <td>Srivijaya</td>
-              <td>671</td>
-              <td>7.82 y</td>
-              <td>116.4</td>
+              <td data-label="Realm">Srivijaya</td>
+              <td data-label="Starts">671</td>
+              <td data-label="One turn">7.82 y</td>
+              <td data-label="8-year cycles (windu) in span">116.4</td>
             </tr>
             <tr>
-              <td>Medang</td>
-              <td>732</td>
-              <td>7.31 y</td>
-              <td>108.8</td>
+              <td data-label="Realm">Medang</td>
+              <td data-label="Starts">732</td>
+              <td data-label="One turn">7.31 y</td>
+              <td data-label="8-year cycles (windu) in span">108.8</td>
             </tr>
             <tr>
-              <td>Bali</td>
-              <td>914</td>
-              <td>5.78 y</td>
-              <td>86.0</td>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Starts">914</td>
+              <td data-label="One turn">5.78 y</td>
+              <td data-label="8-year cycles (windu) in span">86.0</td>
             </tr>
             <tr>
-              <td>Singhasari</td>
-              <td>1222</td>
-              <td>3.19 y</td>
-              <td>47.5</td>
+              <td data-label="Realm">Singhasari</td>
+              <td data-label="Starts">1222</td>
+              <td data-label="One turn">3.19 y</td>
+              <td data-label="8-year cycles (windu) in span">47.5</td>
             </tr>
             <tr>
-              <td>Pasai</td>
-              <td>1267</td>
-              <td>2.82 y</td>
-              <td>41.9</td>
+              <td data-label="Realm">Pasai</td>
+              <td data-label="Starts">1267</td>
+              <td data-label="One turn">2.82 y</td>
+              <td data-label="8-year cycles (windu) in span">41.9</td>
             </tr>
             <tr>
-              <td>Ternate &amp; Tidore</td>
-              <td>1257</td>
-              <td>2.90 y</td>
-              <td>43.1</td>
+              <td data-label="Realm">Ternate &amp; Tidore</td>
+              <td data-label="Starts">1257</td>
+              <td data-label="One turn">2.90 y</td>
+              <td data-label="8-year cycles (windu) in span">43.1</td>
             </tr>
             <tr>
-              <td>Gowa</td>
-              <td>1300</td>
-              <td>2.54 y</td>
-              <td>37.8</td>
+              <td data-label="Realm">Gowa</td>
+              <td data-label="Starts">1300</td>
+              <td data-label="One turn">2.54 y</td>
+              <td data-label="8-year cycles (windu) in span">37.8</td>
             </tr>
             <tr>
-              <td>Majapahit</td>
-              <td>1293</td>
-              <td>2.60 y</td>
-              <td>38.6</td>
+              <td data-label="Realm">Majapahit</td>
+              <td data-label="Starts">1293</td>
+              <td data-label="One turn">2.60 y</td>
+              <td data-label="8-year cycles (windu) in span">38.6</td>
             </tr>
             <tr>
-              <td>Demak</td>
-              <td>1478</td>
-              <td>1.04 y</td>
-              <td>15.5</td>
+              <td data-label="Realm">Demak</td>
+              <td data-label="Starts">1478</td>
+              <td data-label="One turn">1.04 y</td>
+              <td data-label="8-year cycles (windu) in span">15.5</td>
             </tr>
             <tr>
-              <td>Pajajaran</td>
-              <td>1482</td>
-              <td>1.01 y</td>
-              <td>15.0</td>
+              <td data-label="Realm">Pajajaran</td>
+              <td data-label="Starts">1482</td>
+              <td data-label="One turn">1.01 y</td>
+              <td data-label="8-year cycles (windu) in span">15.0</td>
             </tr>
             <tr>
-              <td>Raja Ampat</td>
-              <td>1500</td>
-              <td>0.86 y</td>
-              <td>12.8</td>
+              <td data-label="Realm">Raja Ampat</td>
+              <td data-label="Starts">1500</td>
+              <td data-label="One turn">0.86 y</td>
+              <td data-label="8-year cycles (windu) in span">12.8</td>
             </tr>
             <tr>
-              <td>Aceh</td>
-              <td>1514</td>
-              <td>0.74 y</td>
-              <td>11.0</td>
+              <td data-label="Realm">Aceh</td>
+              <td data-label="Starts">1514</td>
+              <td data-label="One turn">0.74 y</td>
+              <td data-label="8-year cycles (windu) in span">11.0</td>
             </tr>
             <tr>
-              <td>Pajang</td>
-              <td>1568</td>
-              <td>0.29 y</td>
-              <td>4.2</td>
+              <td data-label="Realm">Pajang</td>
+              <td data-label="Starts">1568</td>
+              <td data-label="One turn">0.29 y</td>
+              <td data-label="8-year cycles (windu) in span">4.2</td>
             </tr>
             <tr>
-              <td>Mataram Sultanate</td>
-              <td>1586</td>
-              <td>0.13 y</td>
-              <td>2.0</td>
+              <td data-label="Realm">Mataram Sultanate</td>
+              <td data-label="Starts">1586</td>
+              <td data-label="One turn">0.13 y</td>
+              <td data-label="8-year cycles (windu) in span">2.0</td>
             </tr>
           </tbody>
         </table>
@@ -1681,9 +1738,9 @@
                 <th>Source or label</th>
               </tr>
               <tr>
-                <td>Raiders strike the coast</td>
-                <td>from the realm's start</td>
-                <td>
+                <td data-label="Encounter">Raiders strike the coast</td>
+                <td data-label="Window">from the realm's start</td>
+                <td data-label="Source or label">
                   Documented: piracy in the archipelago, in the Melaka Strait,
                   since about the 5th century, and many pirates in the Srivijaya
                   period (7th to 12th century).
@@ -1697,9 +1754,11 @@
                 </td>
               </tr>
               <tr>
-                <td>Harbor masters propose dues</td>
-                <td>from 700, formal harbor master from 1400</td>
-                <td>
+                <td data-label="Encounter">Harbor masters propose dues</td>
+                <td data-label="Window">
+                  from 700, formal harbor master from 1400
+                </td>
+                <td data-label="Source or label">
                   Documented: Srivijaya taxed traders in return for protection
                   (<a
                     href="https://factsanddetails.com/indonesia/History_and_Religion/sub6_1a/entry-3940.html"
@@ -1712,9 +1771,11 @@
                 </td>
               </tr>
               <tr>
-                <td>A spice merchant offers his cargo</td>
-                <td>from the realm's start</td>
-                <td>
+                <td data-label="Encounter">
+                  A spice merchant offers his cargo
+                </td>
+                <td data-label="Window">from the realm's start</td>
+                <td data-label="Source or label">
                   Documented: cloves and nutmeg come from the Maluku and were
                   sought far away, with Ternate the main trading port (<a
                     href="https://www.sil.si.edu/DigitalCollections/anthropology/ternate/introduction.pdf"
@@ -1724,16 +1785,20 @@
                 </td>
               </tr>
               <tr>
-                <td>Veterans offer to train village guards</td>
-                <td>from the realm's start</td>
-                <td>
+                <td data-label="Encounter">
+                  Veterans offer to train village guards
+                </td>
+                <td data-label="Window">from the realm's start</td>
+                <td data-label="Source or label">
                   No source found in this pass. Inference: any age with an army.
                 </td>
               </tr>
               <tr>
-                <td>Farmers ask to terrace the high fields</td>
-                <td>from 800</td>
-                <td>
+                <td data-label="Encounter">
+                  Farmers ask to terrace the high fields
+                </td>
+                <td data-label="Window">from 800</td>
+                <td data-label="Source or label">
                   Documented: irrigated rice and water management in Bali by the
                   9th century, with inscriptions of 881, 882 and 896 (<a
                     href="https://whc.unesco.org/en/list/1194/"
@@ -1748,9 +1813,11 @@
                 </td>
               </tr>
               <tr>
-                <td>A wandering scholar teaches at the court</td>
-                <td>from 650</td>
-                <td>
+                <td data-label="Encounter">
+                  A wandering scholar teaches at the court
+                </td>
+                <td data-label="Window">from 650</td>
+                <td data-label="Source or label">
                   Documented: Srivijaya was a center of Buddhist learning,
                   dominant 7th to 11th century (<a
                     href="https://www.asiasocietymuseum.org/buddhist_trade/seasia_shrivijayan.html"
@@ -1760,9 +1827,9 @@
                 </td>
               </tr>
               <tr>
-                <td>Floods spoil the harvest</td>
-                <td>from the realm's start</td>
-                <td>
+                <td data-label="Encounter">Floods spoil the harvest</td>
+                <td data-label="Window">from the realm's start</td>
+                <td data-label="Source or label">
                   Documented: Indonesia has two main seasons, dry and wet (<a
                     href="https://scholarspace.manoa.hawaii.edu/server/api/core/bitstreams/1accf800-195a-41f6-a9c3-b07199a65926/content"
                     >University of Hawaii, Indonesian geography text</a
@@ -1770,9 +1837,9 @@
                 </td>
               </tr>
               <tr>
-                <td>A merchant ship docks</td>
-                <td>from the realm's start</td>
-                <td>
+                <td data-label="Encounter">A merchant ship docks</td>
+                <td data-label="Window">from the realm's start</td>
+                <td data-label="Source or label">
                   Seasonal winds shaped the archipelago's trade (<a
                     href="https://doi.org/10.1080/00438243.1973.9979566"
                     >World Archaeology, 1973</a
@@ -1784,14 +1851,18 @@
                 </td>
               </tr>
               <tr>
-                <td>A kind monsoon</td>
-                <td>from the realm's start</td>
-                <td>Same source as the floods. Any age.</td>
+                <td data-label="Encounter">A kind monsoon</td>
+                <td data-label="Window">from the realm's start</td>
+                <td data-label="Source or label">
+                  Same source as the floods. Any age.
+                </td>
               </tr>
               <tr>
-                <td>A chartered company asks for a trading post</td>
-                <td>from 1602</td>
-                <td>
+                <td data-label="Encounter">
+                  A chartered company asks for a trading post
+                </td>
+                <td data-label="Window">from 1602</td>
+                <td data-label="Source or label">
                   Documented: the Dutch East India Company was founded on 20
                   March 1602 (<a
                     href="https://en.wikipedia.org/wiki/Dutch_East_India_Company"
@@ -1800,9 +1871,11 @@
                 </td>
               </tr>
               <tr>
-                <td>A one-sided treaty is pressed on the court</td>
-                <td>from 1602</td>
-                <td>
+                <td data-label="Encounter">
+                  A one-sided treaty is pressed on the court
+                </td>
+                <td data-label="Window">from 1602</td>
+                <td data-label="Source or label">
                   Colonial age only. Inference: follows the company's founding.
                 </td>
               </tr>
