@@ -18,25 +18,20 @@
       return s.realm;
     });
     // A realm the source has no boundary for is said in words, with the year the source first
-    // draws it, rather than drawn as a hole in the map (#43).
-    var noBoundary = own
-      .map(function (s) {
-        return KINGDOMS.filter(function (k) {
-          return k.name === s.realm;
-        })[0];
-      })
-      .filter(function (k) {
-        return k && !realmCoveredAt(k, y);
-      })
-      .map(function (k) {
-        var first = realmFirstCovered(k, y);
-        return (
-          k.name +
-          (first
-            ? " (the source first draws it in " + first + ")"
-            : " (the source never draws it)")
-        );
-      });
+    // draws it, rather than drawn as a hole in the map (#43). Each realm is named once, in the
+    // group its reason puts it in, because the same clause four times over read as a stutter and
+    // left "its shape" with no owner.
+    var neverDrawn = [],
+      drawnLater = [];
+    own.forEach(function (s) {
+      var k = KINGDOMS.filter(function (k2) {
+        return k2.name === s.realm;
+      })[0];
+      if (!k || realmCoveredAt(k, y)) return;
+      var first = realmFirstCovered(k, y);
+      if (first) drawnLater.push(k.name + " in " + first);
+      else neverDrawn.push(k.name);
+    });
     // The source's own polities inside this picture's corner of the world at this year, from the
     // one function the map draws with. The caption names them first, because a reader who sees two
     // shapes on the map and reads "one realm stands" takes the extra shape for a mistake.
@@ -72,15 +67,21 @@
       "<span class='ln'>" +
       line +
       "</span>" +
-      (noBoundary.length
-        ? "<span class='ln nb'>The source has no boundary for " +
-          noBoundary.join(", ") +
-          " in " +
-          y +
-          ". Its shape here is simulated: grown from its documented sites outward over land, " +
-          "stopped at the coast and at ground a neighbour already holds, each site standing for " +
-          "about six hexes of 25 km. Sourced shapes keep their source; a simulated one is drawn " +
-          "by a different hand, dashed.</span>"
+      (neverDrawn.length || drawnLater.length
+        ? "<span class='ln nb'>" +
+          (neverDrawn.length
+            ? "The source never draws a boundary for " +
+              sayList(neverDrawn) +
+              ". "
+            : "") +
+          (drawnLater.length
+            ? "It first draws " + sayList(drawnLater) + ". "
+            : "") +
+          "</span>" +
+          "<span class='ln nb'>A realm above with no source boundary is drawn simulated: its " +
+          "shape is grown from its documented sites outward over land, stopped at the coast and " +
+          "at ground a neighbour already holds, each site about six hexes of 25 km. A simulated " +
+          "shape is dashed; a shape the source draws is solid.</span>"
         : "") +
       "<span class='ln nb'>The coast is today's coast, drawn from the game's grid. " +
       "It does not change with the year: what changes as you drag is the realms and their sites.</span>";
