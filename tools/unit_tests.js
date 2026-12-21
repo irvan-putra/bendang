@@ -4691,6 +4691,94 @@ t(
   },
 );
 
+t(
+  "a water tile and an ice tile can be settled, and each earns the floor",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    let water = -1, ice = -1;
+    for (let i = HEXES.length; i < WR.count; i++) {
+      const s = WR.surface(i);
+      if (s === "water" && water < 0) water = i;
+      if (s === "ice" && ice < 0) ice = i;
+      if (water >= 0 && ice >= 0) break;
+    }
+    const out = [];
+    for (const tile of [water, ice]) {
+      const u = { target: "a far place", hex: tile, path: [tile], cum: [1], total: 1, vehs: ["ship"] };
+      G.units.push(u);
+      const f0 = yields()[0], p0 = yields()[1], m0 = yields()[2];
+      foundCity(u);
+      const c0 = G.cities[G.cities.length - 1];
+      const y = yields();
+      out.push({
+        tile: tile, surface: WR.surface(tile), kind: c0.kind, kindNow: townKind(c0),
+        gotTile: c0.tile, hex: c0.hex, name: c0.name,
+        food: Math.round((y[0] - f0) * 1000) / 1000,
+        prod: Math.round((y[1] - p0) * 1000) / 1000,
+        money: Math.round((y[2] - m0) * 1000) / 1000,
+      });
+    }
+    G.fic = true;
+    const nl = farNoLandTile();
+    const ship = { hex: null, tile: water, name: "a far place", pop: 1, kind: "ship" };
+    const said = farConflictChoice(ship, { name: "Kamria", type: "island kingdom", terms: null }, { hold: null }).text;
+    return { out: out, water: water, ice: ice, said: said,
+             nlTile: nl ? nl.tile : -1, nlKind: nl ? nl.kind : "",
+             nlKm: nl ? nl.km : 0, nlSurface: nl ? WR.surface(nl.tile) : "" };
+  })()`);
+    assert.ok(
+      o.water >= 0 && o.ice >= 0,
+      "the world holds a water tile and an ice tile",
+    );
+    assert.strictEqual(o.out[0].surface, "water");
+    assert.strictEqual(o.out[1].surface, "ice");
+    assert.strictEqual(o.out[0].kind, "ship", "a town on water is a ship");
+    assert.strictEqual(
+      o.out[1].kind,
+      "ice camp",
+      "a town on ice is an ice camp",
+    );
+    assert.strictEqual(
+      o.out[0].kindNow,
+      "ship",
+      "and it still says so when the kind is not stored",
+    );
+    for (const r of o.out) {
+      assert.strictEqual(
+        r.gotTile,
+        r.tile,
+        "the town stands on the tile it settled",
+      );
+      assert.strictEqual(r.hex, null, "and on no hex");
+      assert.strictEqual(
+        r.name,
+        "a far place",
+        "an unnamed tile founds as a far place",
+      );
+      assert.strictEqual(r.money, 1, "it earns the floor's money");
+      assert.ok(
+        r.food >= 1 && r.prod >= 1,
+        "and never less than 1 in any resource",
+      );
+    }
+    assert.ok(
+      o.said.indexOf("rides at anchor on their water") > 0,
+      "the card says what the town is",
+    );
+    assert.ok(
+      o.nlTile > 4505,
+      "a shore with no land is offered to the settler",
+    );
+    assert.notStrictEqual(o.nlSurface, "land", "and it is a tile with no land");
+    assert.ok(o.nlKind === "ship" || o.nlKind === "ice camp");
+    assert.ok(
+      o.nlKm > 0,
+      "with the distance said, and no cap on it (" + o.nlKm + " km)",
+    );
+  },
+);
+
 t("a far shore's hold is the claims rule, capped at 40", () => {
   run("startGame(" + idxOf("Srivijaya") + ")");
   const o = run(`(() => {

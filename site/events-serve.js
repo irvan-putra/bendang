@@ -367,6 +367,46 @@ function expeditionCard() {
       },
       { prod: 12 },
     ]);
+  // #7: a shore with no land at all. Ice and water are open to settlers too (his words, 8 Dec
+  // 2026), with no cap on the distance (his "yes, no cap", 21 Dec 2026), and the town that lands
+  // there keeps the tile's floor yield.
+  const nl = farNoLandTile();
+  if (nl) {
+    const what = nl.kind === "ice camp" ? "the ice" : "the open water";
+    opts.push([
+      "Encourage settlers onto " + what + ", " + nl.km + " km away",
+      () => {
+        if (!needProd())
+          return (
+            "Not enough production stockpiled for the expedition (needs " +
+            "12). It can wait."
+          );
+        const org = KINGDOMS[G.k].caps ? nextSeat() : G.cities[0];
+        const u = { hex: org.hex, target: "a far place", tile: nl.tile };
+        G.units.push(u);
+        planUnit(u);
+        if (!u.path || !u.path.length) {
+          G.units.pop();
+          return (
+            "No route could be laid from " +
+            org.name +
+            " to that shore; the settlers stay home."
+          );
+        }
+        fogRoute(u.path);
+        return (
+          "An expedition set out from " +
+          org.name +
+          " for " +
+          what +
+          ", " +
+          nl.km +
+          " km away."
+        );
+      },
+      { prod: 12 },
+    ]);
+  }
   for (const v of voy.filter((v) => !v.doc && sailedYet(v))) {
     const wnd = voyageWind(v);
     opts.push([

@@ -58,6 +58,31 @@ function nextSeat() {
 // a settlement needs a yield, and only tiles inside the reach below, so the voyage is a voyage and
 // not a step to the next island.
 const FAR_REACH = [60, 1400];
+// The nearest tile with no land that a settler could reach: open water, or ice inside the polar
+// circles. His words, 8 Dec 2026: "seems like humans can settle anywhere, including living on ship
+// for water and icebreaker ships, let's enable that for our players", and on the distance, 21 Dec
+// 2026: "yes, no cap". A ship can sail anywhere, so there is no upper limit, only the same minimum
+// a far shore has; a tile the table cannot name is offered by what it is, never by a name nobody
+// checked.
+function farNoLandTile() {
+  if (!G.fic) return null;
+  const from = G.cities.filter((c) => c.hex != null)[0];
+  if (!from) return null;
+  const o = nodeXY(from.hex);
+  let best = null;
+  for (let i = HEXES.length; i < WR.count; i++) {
+    if (WR.surface(i) === "land") continue;
+    if (G.cities.some((c) => c.tile === i)) continue;
+    if (G.units.some((u) => u.tile === i)) continue;
+    const p = nodeXY(i),
+      d = Math.hypot(p[0] - o[0], p[1] - o[1]);
+    if (d < FAR_REACH[0]) continue;
+    if (!best || d < best.d) best = { tile: i, d: d, km: Math.round(d * 6.25) };
+  }
+  return best
+    ? { tile: best.tile, km: best.km, kind: farKind(best.tile) }
+    : null;
+}
 function farShoreTiles(n) {
   if (!G.fic || !worldNamesReady()) return [];
   const from = G.cities.filter((c) => c.hex != null)[0];

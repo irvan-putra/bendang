@@ -226,6 +226,7 @@ function foundFarTown(u) {
     tile: u.hex,
     name: nm ? nm.name : "a far place",
     pop: 1,
+    kind: farKind(u.hex),
   };
   // A shore another power holds keeps its holder on the town, so the two meet once (#7).
   const held = farHolder(u.hex);

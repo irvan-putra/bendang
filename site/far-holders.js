@@ -76,6 +76,24 @@ function powerName(tile) {
 function powerType(tile) {
   return POWER_TYPES[(farSeed(tile) >>> 17) % POWER_TYPES.length];
 }
+// What a far settlement is, read from the tile it stands on through WR.surface(): land, a ship on
+// water, or an ice camp on the ice. Derived rather than stored, so a save cannot disagree with the
+// tile and an older save needs no migration. His words, 8 Dec 2026: "seems like humans can settle
+// anywhere, including living on ship for water and icebreaker ships, let's enable that for our
+// players".
+function farKind(tile) {
+  if (tile == null) return "land";
+  const surf = typeof WR === "undefined" ? null : WR.surface(tile);
+  if (surf === "water") return "ship";
+  if (surf === "ice") return "ice camp";
+  return "land";
+}
+// What a far town is: the kind it was founded with, and the tile's own surface when a save from
+// before the kind was written is loaded. One answer for every caller, so the town and its tile
+// cannot disagree.
+function townKind(city) {
+  return city.kind || farKind(city.tile);
+}
 // The power that holds a far tile, or null. This is the one place a held tile is decided, so
 // setting FAR_RULES.holders is a value change and not a rewrite.
 function farHolder(tile) {
@@ -167,7 +185,12 @@ function farConflictChoice(city, holder, rules) {
       who +
       " holds this shore, a " +
       holder.type +
-      ". The town stands on their ground, and the two have to settle how they will live on it.",
+      ". " +
+      (townKind(city) === "ship"
+        ? "The town rides at anchor on their water, and the two have to settle how they will live on it."
+        : townKind(city) === "ice camp"
+          ? "The town stands on their ice, and the two have to settle how they will live on it."
+          : "The town stands on their ground, and the two have to settle how they will live on it."),
     opts: opts,
   };
 }
