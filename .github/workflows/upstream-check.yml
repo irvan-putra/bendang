@@ -199,6 +199,42 @@ jobs:
               });
             }
 
+      # A quarter where nothing moved is still a finding, and a green run with no trace is the
+      # quiet failure this workflow exists to avoid: it looks the same as a watch that never ran.
+      # One line on the review issue, every quarter, either way.
+      - name: Record the quarter's result on the review, moved or not
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pinned = `${{ steps.pinned.outputs.release }}`;
+            const latest = `${{ steps.latest.outputs.version }}`;
+            const basemaps = `${{ steps.basemaps.outputs.sha }}`;
+            const seen = process.env.HISTORICAL_BASEMAPS_SEEN;
+            const movedPin = `${{ steps.moved.outputs.zenodo }}` === 'true';
+            const movedReserve = `${{ steps.moved.outputs.basemaps }}` === 'true';
+            const title = 'Quarterly review: new data sources, and what each would cost';
+            const q = `repo:${context.repo.owner}/${context.repo.repo} in:title "${title}"`;
+            const found = await github.rest.search.issuesAndPullRequests({ q });
+            const review = found.data.items.find((i) => i.title === title);
+            if (!review) {
+              core.setFailed(`no open issue titled "${title}"; this quarter's result has nowhere to go`);
+              return;
+            }
+            const day = new Date().toISOString().slice(0, 10);
+            const line = movedPin || movedReserve
+              ? [
+                  `**${day}:** a source moved.`,
+                  `- Cliopatria: pinned **${pinned}**, newest **${latest}**${movedPin ? ' (moved)' : ' (current)'}`,
+                  `- historical-basemaps: head \`${basemaps}\`, last review saw \`${seen}\`${movedReserve ? ' (moved)' : ' (current)'}`,
+                ].join('\n')
+              : `**${day}:** both sources checked, nothing moved. Cliopatria is still **${pinned}**, historical-basemaps is still \`${basemaps}\`.`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: review.number,
+              body: line,
+            });
+
       - name: Note a moved reserve source on the quarterly review
         if: steps.moved.outputs.basemaps == 'true'
         uses: actions/github-script@v7
