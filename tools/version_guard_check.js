@@ -64,6 +64,11 @@ function gameFiles(root) {
     )) {
       out.add("site/" + m[1]);
     }
+    // A script the page loads by setting .src is as much part of the game as one
+    // index.html names directly.
+    for (const m of src.matchAll(/\.src\s*=\s*"([\w./-]+\.js)"/g)) {
+      out.add(path.posix.join("site", m[1].replace(/^\.\//, "")));
+    }
   }
   return [...out].sort();
 }
@@ -228,7 +233,7 @@ function selfTest() {
     "<html>notes</html>\n",
   );
   run(["init", "-q"]);
-  run(["config", "user.email", "t@example.com"]);
+  run(["config", "user.email", "guard-test"]);
   run(["config", "user.name", "t"]);
   run(["add", "-A"]);
   run(["commit", "-qm", "first"]);
