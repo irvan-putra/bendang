@@ -364,7 +364,41 @@ svg.appendChild(fogLayer);
 let fogEls = null,
   fogSeenVer = -1;
 const MARKHX = [];
+// Land that is in view and held by nobody carries its own wash, so "nobody holds this, it is
+// open" cannot be mistaken for "you cannot see this yet" (Irvan, 21 Dec 2026). The terrain stays
+// readable under it, and the same colour is what the 3D board paints.
+const openLayer = document.createElementNS(svgNS, "g");
+openLayer.setAttribute("pointer-events", "none");
+openLayer.style.display = "none";
+// Under the fog, never over it: fog is what the realm cannot see, and it has to stay on top.
+svg.insertBefore(openLayer, fogLayer);
+let openEls = null;
+function openPaint() {
+  if (typeof G === "undefined" || !G.on || view !== "terrain") {
+    openLayer.style.display = "none";
+    return;
+  }
+  if (!openEls) {
+    openEls = [];
+    for (let i = 0; i < HEXES.length; i++) {
+      if (TERRAIN.charCodeAt(i) - 97 === WATER_CLASS) {
+        openEls.push(null);
+        continue;
+      }
+      const u = document.createElementNS(svgNS, "use");
+      u.setAttribute("href", "#hexcell");
+      u.setAttribute("x", HEXES[i][0]);
+      u.setAttribute("y", HEXES[i][1]);
+      u.style.fill = OPEN_LAND;
+      u.style.opacity = String(OPEN_LAND_ALPHA);
+      openLayer.appendChild(u);
+      openEls.push(u);
+    }
+  }
+  openLayer.style.display = "";
+}
 function fogPaint() {
+  openPaint();
   if (typeof fogActive !== "function" || !fogActive() || view !== "terrain") {
     fogLayer.style.display = "none";
     return;
@@ -377,7 +411,7 @@ function fogPaint() {
       u.setAttribute("href", "#hexcell");
       u.setAttribute("x", HEXES[i][0]);
       u.setAttribute("y", HEXES[i][1]);
-      u.style.fill = "#2e3a36";
+      u.style.fill = FOG_HEX;
       fogLayer.appendChild(u);
       fogEls.push(u);
     }
@@ -558,6 +592,10 @@ function reprojApply() {
     if (fogEls) {
       fogEls[i].setAttribute("x", x);
       fogEls[i].setAttribute("y", y);
+    }
+    if (openEls && openEls[i]) {
+      openEls[i].setAttribute("x", x);
+      openEls[i].setAttribute("y", y);
     }
   }
   for (const [pl, str] of riverEls) riverPath(pl, str);

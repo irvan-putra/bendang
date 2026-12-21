@@ -790,10 +790,9 @@
         ll = toLL(h[0], h[1]),
         g = sph(ll[0], ll[1]);
       if (g[2] <= 0.02 && e < 0.5) continue;
-      ctx.fillStyle =
-        fogOn && G.fog.charAt(i) === "0"
-          ? "#8f9895"
-          : TCOLOR[TERRAIN.charCodeAt(i) - 97];
+      const globeFogged = !!(fogOn && G.fog.charAt(i) === "0"),
+        globeBase = globeFogged ? FOG_HEX : TCOLOR[TERRAIN.charCodeAt(i) - 97];
+      ctx.fillStyle = globeBase;
       if (e <= 0) {
         ctx.globalAlpha = 1;
         ctx.fillRect(g[0] - sz / 2, g[1] - sz / 2, sz, sz);
@@ -938,7 +937,7 @@
     for (const [, i, X, Y0] of items) {
       const fogged = fogOn && G.fog.charAt(i) === "0";
       const z = fogged ? 0.15 : hz(i),
-        base = fogged ? "#8f9895" : TCOLOR[TERRAIN.charCodeAt(i) - 97];
+        base = fogged ? FOG_HEX : TCOLOR[TERRAIN.charCodeAt(i) - 97];
       const zs = z * R * ct * sc * 0.55,
         rs = R2 * sc;
       const top = [];
@@ -977,6 +976,13 @@
       ctx.closePath();
       ctx.fillStyle = shade(base, 1.0);
       ctx.fill();
+      // The same wash the flat map lays over open ground, in the same colour (Irvan, 21 Dec 2026).
+      if (!fogged && TERRAIN.charCodeAt(i) - 97 !== WATER_CLASS) {
+        ctx.globalAlpha = OPEN_LAND_ALPHA;
+        ctx.fillStyle = OPEN_LAND;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       ctx.strokeStyle = "rgba(255,255,255,.25)";
       ctx.lineWidth = 0.4;
       ctx.stroke();
@@ -1267,7 +1273,10 @@
         };
         const ll = (lo, la) => projLL(lo, la);
         const fgHex = (xy) => fogHexAt(xy);
-        const label = (t, q, col) => {
+        // skip is the marker's own box: a label that must clear other labels is not blocked by the
+        // marker it belongs to, which is the fault that left every overseas holding and every
+        // historical mark unnamed on the board (#39, #43).
+        const label = (t, q, col, skip) => {
           if (S.span / S.zoom > 1500) return;
           ctx.font = "700 11px system-ui,sans-serif";
           const w = ctx.measureText(t).width,
@@ -1275,7 +1284,13 @@
             y = q[1] - 4,
             b = [x - 2, y - 12, x + w + 2, y + 3];
           for (const o of boxes)
-            if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
+            if (
+              o !== skip &&
+              b[0] < o[2] &&
+              b[2] > o[0] &&
+              b[1] < o[3] &&
+              b[3] > o[1]
+            )
               return;
           boxes.push(b);
           ctx.lineWidth = 3;
@@ -1324,8 +1339,9 @@
             ctx.fillStyle = "#fff";
             ctx.font = "700 9px system-ui,sans-serif";
             ctx.fillText("\u2605", q[0] - 4, q[1] - 4);
-            boxes.push([q[0] - 8, q[1] - 16, q[0] + 8, q[1] + 2]);
-            label(c.name, q, "#202b29");
+            const holdBox = [q[0] - 8, q[1] - 16, q[0] + 8, q[1] + 2];
+            boxes.push(holdBox);
+            label(c.name, q, "#202b29", holdBox);
           }
         if (typeof MARKS !== "undefined")
           for (let mi = 0; mi < MARKS.length; mi++) {
@@ -1339,8 +1355,9 @@
             const q = at(xy);
             if (!q) continue;
             ring(q, rr * 0.7, "#202b29");
-            boxes.push([q[0] - 6, q[1] - 14, q[0] + 6, q[1] + 2]);
-            label(m[0], q, "#202b29");
+            const markBox = [q[0] - 6, q[1] - 14, q[0] + 6, q[1] + 2];
+            boxes.push(markBox);
+            label(m[0], q, "#202b29", markBox);
           }
         if (kc)
           for (const nm of kc.cities) {

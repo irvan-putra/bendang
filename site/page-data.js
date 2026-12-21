@@ -3069,6 +3069,14 @@ const TCOLOR = [
   "#7fc4d8",
   "#9ccb4f",
 ];
+// Two shades with one meaning each, used by the flat map and the 3D board alike so the same
+// meaning is the same colour in both views (Irvan, 21 Dec 2026): FOG_HEX is land the realm cannot
+// see yet, and OPEN_LAND is land that is in view and held by nobody. The board drew fog in a grey
+// that read as open ground, which is the one thing it must not look like.
+const FOG_HEX = "#2e3a36",
+  OPEN_LAND = "#cfd0c6",
+  OPEN_LAND_ALPHA = 0.45;
+const WATER_CLASS = 10;
 const HEXR = 2.875;
 const HEXOUTLINES = [
   [
