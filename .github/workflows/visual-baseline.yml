@@ -1,16 +1,13 @@
-name: Visual baselines
+name: Visual baseline
 
-# Takes the pictures tools/visual_check.js compares against, on the machine that runs the check.
+# The pictures the visual check compares against, regenerated on a runner. The check shoots the
+# pages in headless Chrome and compares them with the committed pictures; a picture taken on a
+# machine whose fonts or Chrome differ is a picture that never matches, so the only reliable place
+# to take a new baseline is the same image the check runs on. This workflow exists for that: run it
+# by hand, download the artifact, and commit the pages it says moved.
 #
-# Why a workflow and not a laptop: the check compares pixels, and two machines render the same
-# page differently. The first run of the check on a runner found every page differing by 0.4% to
-# 2.7% from pictures taken on a laptop, with no change to the site: same markup, different text
-# rendering. So the pictures are taken where the check runs, and a change to a page is the only
-# thing that moves them.
-#
-# Run it by hand when a change is meant to move a page: dispatch this workflow, download the
-# artifact it leaves, and commit tools/screenshots from it. Never raise the threshold in
-# tools/screenshots.json to make a run pass.
+# It never runs on a push or a schedule: it writes pictures, and a picture committed by accident is
+# a check that passes because it was told to.
 on:
   workflow_dispatch:
 
@@ -20,25 +17,23 @@ permissions:
 jobs:
   shots:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@v6
-      - name: Install the pinned tools
-        uses: jdx/mise-action@v3
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v3
         with:
-          version: "2026.12.6"
-          install_args: "--locked"
-      - name: Install dev tools
-        run: npm ci --legacy-peer-deps
-      # The same command a laptop runs, with --update: it writes each page's picture and reports
-      # nothing else, so the artifact is the whole of what this job produces.
-      # Through tools/run.sh, which puts the Python venv on PATH: the check quantises every
-      # shot through tools/shrink_shot.py, and that needs the venv's pillow.
+          install: true
+          cache: true
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps
+          pip install -r requirements-dev.txt
       - name: Take the pictures
-        run: sh tools/run.sh node tools/visual_check.js --update
-      - name: Keep the pictures
+        run: node tools/visual_check.js --update
+      - name: Upload them
         uses: actions/upload-artifact@v4
         with:
-          name: visual-baselines
-          path: tools/screenshots/
+          name: screenshots
+          path: tools/screenshots
           if-no-files-found: error
+          retention-days: 7
