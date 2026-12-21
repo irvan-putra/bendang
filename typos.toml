@@ -42,3 +42,8 @@ lod = "lod"
 GAE = "GAE"
 # A place name in the map notes.
 Ake = "Ake"
+# Polity names from Cliopatria, in the source's own spelling (site/data-borders.js and
+# site/data-borders-world.js). The layer is read as text by the check, which is right: a polity name
+# is a name, so the word list carries it rather than the data being renamed to please the checker.
+# The Sur Empire, 1540 to 1555, in northern India.
+Sur = "Sur"
