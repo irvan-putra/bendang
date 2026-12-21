@@ -5,8 +5,8 @@
 // compared. The walkthrough page is compared byte for byte, because its generator formats it
 // with prettier itself.
 //   node tools/build_drift_check.js    exit 1 and name the file that drifted
-// The world yields file is not here: its input is a CSV that lives outside the repo (Kaji
-// bendang/world-tile-shares), so the generator cannot run from the repo alone.
+// The world yields file is not here: its input is a CSV that lives outside the repo, so the generator
+// cannot run from the repo alone.
 const fs = require("fs"),
   os = require("os"),
   path = require("path"),

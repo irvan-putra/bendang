@@ -1,6 +1,6 @@
 # bendang and colonial history: how the game frames it
 
-Source note, moved here from the kaji repo (kaji `b51b2c2`) on 20 December 2026: bendang material lives in bendang. The published page it feeds is [notes/conquest-endings](https://vanipy.com/bendang/notes/conquest-endings/#m-colonial-framing), so this file is the working note and the page is the reading.
+Source note, checked 20 December 2026: bendang material lives in bendang. The published page it feeds is [notes/conquest-endings](https://vanipy.com/bendang/notes/conquest-endings/#m-colonial-framing), so this file is the working note and the page is the reading.
 
 Checked 2 December 2026. Public sources only. Framing note for the colonial and war content in [bendang](https://vanipy.com/bendang/); not a history of the period.
 

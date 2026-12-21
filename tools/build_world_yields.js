@@ -2,14 +2,14 @@
 // Builds site/data-world-yields.js: settlement yield (food / production / money, "base plus 1"
 // as the
 // game counts it) for each of the 26,290 world tiles (tile index 4,505 and up). The rule is Irvan's
-// pick of 7 Dec 2026 (Kaji bendang/rebalance-proposal, section 2): elevation first (mean 1,500 m or
+// pick of 7 Dec 2026 (the rebalance-proposal note, section 2): elevation first (mean 1,500 m or
 // more is Mountain, 600 m or more is Hills, as in Indonesia), otherwise the mix of the land-cover
 // classes inside the tile, weighted by their ESA / SCAR / Natural Earth shares. Ice and water
 // do not
 // count as land; a tile with no land is closed. Moss counts as Grassland. No new number is
 // invented.
 //   node tools/build_world_yields.js <world_tile_shares.csv> > site/data-world-yields.js
-// Inputs: the shares CSV (Kaji bendang/world-tile-shares/world_tile_shares.csv) and
+// Inputs: the shares CSV (the world-tile-shares note, world_tile_shares.csv) and
 // site/horizon-world-elev.js (ETOPO 2022 mean elevation, one value per tile, 20 m units).
 const fs = require("fs"),
   path = require("path"),

@@ -13,13 +13,9 @@ accept = ["200..=299", "429"]
 # A browser user agent, because several publishers refuse the checker's default one.
 user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 root_dir = "site"
-# The Status page links to Kaji pages as root-relative URLs (they share the vanipy.com
-# host); remap their local resolution to the live site so they are checked online.
-remap = [
-  "file://.*/site/kaji/(.*) https://vanipy.com/kaji/$1",
-  # The same for the Notes pages, which the Status page links root-relative.
-  "file://.*/site/bendang/(.*) https://vanipy.com/bendang/$1",
-]
+# The Status page links to Notes pages as root-relative URLs; remap their local resolution
+# to the live site so they are checked online.
+remap = ["file://.*/site/bendang/(.*) https://vanipy.com/bendang/$1"]
 # Sites that answer a browser but not an automated check: they block, throttle, refuse the
 # certificate, or have no route from the CI runner. Each source stays cited on its page; the
 # checker cannot verify it from CI, so it is excluded here rather than dropped.
