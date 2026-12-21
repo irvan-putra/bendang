@@ -51,6 +51,21 @@ on:
       - "tests_py/**"
       - "pyrightconfig.json"
       - ".coveragerc"
+      # The check configs themselves. A push that only changed one of these changed what the
+      # checks do, and without them it ran nothing: the prettier ignore for the generated border
+      # layer (21 December 2026) landed with no checks at all, which is how a config change could
+      # break a gate and never be run against it.
+      - ".prettierignore"
+      - ".jscpd.json"
+      - ".htmlvalidate.json"
+      - ".stylelintrc.json"
+      - ".markdownlint-cli2.jsonc"
+      - ".yamllint.yml"
+      - "typos.toml"
+      - "lychee.toml"
+      - ".c8rc.json"
+      - "stryker.config.json"
+      - "tools/size_budget.json"
       - ".github/workflows/code-checks.yml"
   workflow_dispatch:
 
