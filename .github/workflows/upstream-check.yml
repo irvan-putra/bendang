@@ -199,6 +199,7 @@ jobs:
                   ? 'historical-basemaps moved'
                   : 'nothing moved';
             const title = `${quarterPrefix}, ${outcome}`;
+            const moved = movedPin || movedReserve;
 
             const findings = [
               `- Cliopatria: pinned **${pinned}**, newest **${latest}** (${latestDoi}), ${movedPin ? 'moved' : 'current'}`,
@@ -263,12 +264,27 @@ jobs:
                   title,
                 });
               }
-              if (current.state === 'closed') {
+              // A quarter where nothing moved closes its own record as soon as the findings are
+              // written: the record exists without sitting open. A quarter where a source moved
+              // leaves it open until Irvan acts, and the next quarter's first run closes it if he
+              // has not. So a re-run either keeps the closed record closed, or reopens it because
+              // there is now something to act on.
+              if (moved) {
+                if (current.state === 'closed') {
+                  await github.rest.issues.update({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: current.number,
+                    state: 'open',
+                  });
+                }
+              } else if (current.state === 'open') {
                 await github.rest.issues.update({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   issue_number: current.number,
-                  state: 'open',
+                  state: 'closed',
+                  state_reason: 'completed',
                 });
               }
               core.info(`${year} Q${quarter} already has its issue: #${current.number}, updated.`);
@@ -291,6 +307,19 @@ jobs:
                 `This issue is ${year} Q${quarter}'s record. Another run in the same quarter adds its findings here rather than opening a new issue; the first run of the next quarter opens its own and closes this one.`,
               ].join('\n'),
             });
+
+            // A quarter where nothing moved is closed as soon as its findings are written, so the
+            // record exists without sitting open. A quarter where a source moved stays open until
+            // Irvan acts on it.
+            if (!moved) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: created.data.number,
+                state: 'closed',
+                state_reason: 'completed',
+              });
+            }
 
             // The previous quarter's record is closed by this quarter's first run, so exactly one is
             // ever open and the closed ones stay as history.
