@@ -27,9 +27,9 @@ was fetched once on 21 December 2026.
 - 2 December 2026: <https://pmc.ncbi.nlm.nih.gov/articles/PMC2894049> - Checking your browser - reCAPTCHA. Not used in this repo.
 - 2 December 2026: <https://mingdynastyhistory.com/zheng-he-7-voyages-timeline> - 1405–1433: The Complete Timeline of Zheng He’s 7 Voyages. Not used in this repo.
 - 2 December 2026: <https://kids.kiddle.co/Srivijaya> - Srivijaya Facts for Kids. Not used in this repo.
-- 2 December 2026: `kaltimkece.id/historia/peristiwa/perang-kolosal-kutai-kertanegara-versus-kerajaan-martapura-di-muara-kaman-yang-tak-berkaitan-agama` - Perang kolosal kutai kertanegara versus kerajaan martapura di muara kaman yang tak berk.... Could not be checked on 21 Dec 2026. Not used in this repo.
+- 2 December 2026: `kaltimkece.id/historia/peristiwa/perang-kolosal-kutai-kertanegara-versus-kerajaan-martapura-di-muara-kaman-yang-tak-berkaitan-agama` - Kaltimkece article on the Kutai Kartanegara and Martapura war at Muara Kaman. Could not be checked on 21 Dec 2026. Not used in this repo.
 - 2 December 2026: <https://id.wikipedia.org/wiki/Salasilah_Kutai> - Salasilah Kutai. Not used in this repo.
-- 2 December 2026: <https://id.scribd.com/document/738624061/Arsha-sejarah> - 1. Kutai Martapura and Kutai Kartanegara | Topic / Question | Claim | Year / Range | Source (Title, Author/Institution, Year, URL) | Quote or Close Paraphrase | Confid.... Not used in this repo.
+- 2 December 2026: <https://id.scribd.com/document/738624061/Arsha-sejarah> - Scribd document "Arsha sejarah", a row of the Kutai research table he sent. Not used in this repo.
 - 2 December 2026: <https://en.wikipedia.org/wiki/Western_New_Guinea> - Western New Guinea. Not used in this repo.
 - 2 December 2026: <https://en.wikipedia.org/wiki/Timeline_of_Indonesian_history> - Timeline of Indonesian history. Not used in this repo.
 - 2 December 2026: <https://en.wikipedia.org/wiki/Srivijaya> - 1. Kutai Martapura and Kutai Kartanegara | Topic / Question | Claim | Year / Range | Source (Title, Author/Institution, Year, URL) | Quote or Close Paraphrase | Confid.... Used in `site/notes/first-view-srivijaya/index.html`, `site/notes/how-the-game-plays/index.html`, `site/notes/realm-history-srivijaya/index.html`.
