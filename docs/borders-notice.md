@@ -37,11 +37,12 @@ Nothing is renamed, merged or reattributed: names are the source's own, as publi
 - historical-basemaps (A. Ourednik, GPL-3.0): the layer carries no row of it yet. If a later pass
   fills the gaps Cliopatria leaves, its rows come in under GPL-3.0 and are listed here one by one,
   with the same discipline.
-- ArchaeoGLOBE (CC0, Harvard Dataverse doi:10.7910/DVN/CNCANQ): not used. It is not gridded: the
-  public release is 147 regions by 10 time slices by five land-use variables on a five-level
-  ordinal scale, and the maps in the paper are produced from those region values by their R
-  compendium. It carries no per-hex number, so it cannot feed a yield without inventing both an
-  ordinal-to-multiplier mapping and a region-to-hex rule. The evaluation is on #49.
+- ArchaeoGLOBE (CC0, Harvard Dataverse doi:10.7910/DVN/CNCANQ): not a border source, and it never
+  will be. It is not gridded: the public release is 146 regions by 10 time slices by five land-use
+  variables on a five-level ordinal scale, and the maps in the paper are produced from those region
+  values by their R compendium. It is now used as a yield model instead, with the two invented rules
+  written down in [archaeoglobe-rules.md](archaeoglobe-rules.md) and its release pinned in
+  [archaeoglobe-notice.md](archaeoglobe-notice.md).
 
 ## How to rebuild
 
