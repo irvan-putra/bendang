@@ -79,34 +79,34 @@ made one variable worth more than another would be a second invention stacked on
 
 ## Rule two: region to hex
 
-Each hex takes the value of exactly one region, by where it is:
+**Not settled yet, and this section says why.** The five regions are not five areas on the board.
+The board is 4,505 Indonesian land hexes running from 95.4 E to 140.9 E and from 10.8 S to 5.6 N:
+Sumatra, Java and the Lesser Sundas, Borneo, Sulawesi, Maluku and New Guinea. The Philippines is not
+on it, and the Malay Peninsula reaches only to 5.6 N.
 
-| Region              | Bounds (longitude, latitude) |
-| ------------------- | ---------------------------- |
-| Peninsular Malaysia | 99 E to 105 E, 1 N to 7 N    |
-| Sumatra             | 95 E to 107 E, 6 N to 6 S    |
-| Java and Timor      | 105 E to 135 E, 6 S to 11 S  |
-| Borneo              | 108 E to 120 E, 7 N to 5 S   |
-| Philippines         | 116 E to 127 E, 4 N to 21 N  |
+Fitting five latitude and longitude boxes to the source's regions and measuring every hex against
+them gives: Sumatra 1,121 hexes, Java and Timor 516, Borneo 1,396, Peninsular Malaysia 12, the
+Philippines 3, and 1,457 hexes in none of them. Two things follow. The Philippines row has no hexes
+to apply to (the three it reaches are the Talaud and Sangihe islands, which are Indonesian), and a
+box rule leaves a third of the board with no value for no better reason than where a line was drawn.
 
-A hex's position is its own centre in latitude and longitude, taken by inverting the game's own
-projection (`ll2xy`) at build time, so the boxes are drawn against the same map the player sees.
+So the rule that will be built is a rule about the map rather than about latitude: **each hex takes
+the region of the island it is connected to on the board**, with each island mapped once to one of
+the source's regions and the mapping listed in the build. The islands are few, the mapping is
+readable, and the check that no hex outside the five regions gets a value becomes a check that every
+hex belongs to a listed island.
 
-The boxes overlap, in the Malacca Strait and the Java Sea, and that is deliberate: a hard line drawn
-through open water is a line the source does not have either. A hex inside two boxes takes the one
-whose centre is nearer; a hex in no box takes **no value at all**, and the check fails if one gets
-one. That is the honest answer for Sulawesi, Maluku and New Guinea: the source's five regions do not
-cover them, and the "Indonesia" row is not read, so the model is silent there rather than borrowing
-a neighbour's number.
+Until that mapping is written here and built, no hex has a value.
 
 ### Alternatives rejected for the region rule
 
+- **Latitude and longitude boxes.** Measured above: a third of the board unassigned, and the
+  Philippines unreachable.
 - **Smoothing across region borders** (a hex taking a blend of the two nearest regions). It would
   make the layer look like a continuous field, which is a claim about the data's resolution that the
   data does not make: the source assesses regions, not distances.
-- **Filling the rest of Indonesia from the "Indonesia" row.** It would put two different
-  assessments on neighbouring hexes, and it is the row the source itself defines as the union of
-  the others.
+- **Filling the rest of Indonesia from the "Indonesia" row.** It would put two different assessments
+  on neighbouring hexes, and it is the row the source itself defines as the union of the others.
 - **Nearest-region-centre for every hex.** It assigns a hex to Sumatra across the Malacca Strait
   whenever the geometry is close, which is how a coastal hex on the wrong island ends up with a
   neighbour's number.

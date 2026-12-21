@@ -36,7 +36,9 @@ no per-hex number.
 1. The four slices the layer reads (1000 BCE, 1500 CE, 1750 CE, 1850 CE) and the rule that a played
    year reads the nearest one.
 2. The ordinal-to-multiplier table.
-3. The region-to-hex rule, including that a hex outside the five regions gets no value.
+3. The region-to-hex rule, including that a hex outside the five regions gets no value. It is not
+   settled yet: the board does not carry the Philippines, and a box rule leaves a third of its
+   hexes unassigned, so the rule will be built on the islands the board actually has.
 
 All three are argued in [archaeoglobe-rules.md](archaeoglobe-rules.md). The levels are expert
 assessments; the multiplier is ours, and every place the effect appears says so.
