@@ -1,4 +1,4 @@
-// Antarctic station (Irvan's decisions, 7 Dec 2026; Kaji bendang/rebalance-proposal,
+// Antarctic station (Irvan's decisions, 7 Dec 2026; the rebalance-proposal note,
 // #antarctic-settle
 // and #antarctic-weather). Fixed numbers, no dice, no random timers.
 // Offer: from 1950, when tech >= 70, production >= 300 and money >= 30. Settling pays 300

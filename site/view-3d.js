@@ -461,7 +461,7 @@
         H * 0.55 + dy * fSt * fSc - 0.3 * R * fCt * fSc * 0.55,
       ];
     };
-    // True tilt on the ball (his pick B from the Kaji 3D-globe review, approved 6 Dec 2026,
+    // True tilt on the ball (his pick B from the 3D-globe review, approved 6 Dec 2026,
     // default on since v1.3.35; set window.BENDANG_TILTBALL = false to switch it off): the
     // map content rotates with the view tilt, so a tilted
     // globe shows a tilted world with a foreshortened horizon instead of a face-on map with

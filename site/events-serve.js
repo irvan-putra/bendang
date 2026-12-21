@@ -71,8 +71,8 @@ function fateStirs(kn) {
 // "Outfit an expedition": a standing action, always present in the early and colonial ages
 // (Irvan's pick, 3 Dec). No random offer timer: the player opens these choices from the panel
 // button. Documented voyages above still sail as stated facts.
-// Trading calls on neighbors outside the realm (Irvan's picks of 3 Dec, Kaji
-// bendang/neighbor-trade):
+// Trading calls on neighbors outside the realm (Irvan's picks of 3 Dec, the
+// neighbor-trade note):
 // other realms' sites and dated map marks count as neighbors. A call founds nothing. It pays
 // money by distance (design setting, 20 to 60), and the crews rest as after any voyage.
 const CALL_PAY = [20, 60],
@@ -1148,7 +1148,7 @@ function rollEvent() {
     }
   }
   // Early and colonial flavor events come on fixed slots, one per windu (8 years, the Javanese
-  // cycle) with a floor of one per 6 turns; see the Kaji page bendang/event-rotation.
+  // cycle) with a floor of one per 6 turns; see the event-rotation note.
   // War and modern eras use the same fixed order, one card every 12 turns, each card once
   // (Irvan's randomness review, 7 Dec 2026: R3 and P2). No random draw is left in this file.
   const slotted = true;
@@ -1442,8 +1442,8 @@ function rollEvent() {
   }
   let pick;
   if (slotted) {
-    // Rotation order, most noticeable first, each with the year it can first appear (Kaji page
-    // bendang/event-rotation, accepted by Irvan 3 Dec 2026). A slot shows the first unseen
+    // Rotation order, most noticeable first, each with the year it can first appear (the
+    // event-rotation note, accepted by Irvan 3 Dec 2026). A slot shows the first unseen
     // event whose year has come; if none, the slot waits.
     const key = (x) =>
       typeof x === "function"

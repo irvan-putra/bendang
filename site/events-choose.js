@@ -32,7 +32,7 @@ function memoryCue(pend) {
   G.cueN = (G.cueN || 0) + 1;
   return forms[G.cueN % forms.length];
 }
-// Options whose money size is an estimate, not a documented figure (Irvan's picks on the Kaji
+// Options whose money size is an estimate, not a documented figure (Irvan's picks on the
 // estimates review, 3 Dec 2026). Their outcome line ends with "(estimate)".
 const ESTIMATE_OPTS = {
   bal2012: [1],

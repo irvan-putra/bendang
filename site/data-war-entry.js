@@ -1,6 +1,6 @@
 // bendang rules core: world data, when the struggle reaches each realm. The war shape Irvan
 // picked on 10 Dec 2026 (option B: the struggle enters each realm on its own documented clock),
-// with Kutai's joining date moved to 10 April 1950. Dates and sources are the record on Kaji:
+// with Kutai's joining date moved to 10 April 1950. Dates and sources are the revolution record:
 // https://vanipy.com/bendang/notes/revolution-record/
 // kind names what the record shows: armed (a fight), capital (the Republic's seat), split (a
 // divided elite), federal (the political route), transfer (outside the Republic until 1963).

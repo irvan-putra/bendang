@@ -1,4 +1,4 @@
-// bendang rules core: rail and road layers (Kaji section "Rail and Road Layers", picks of 3 Dec
+// bendang rules core: rail and road layers (the rail and road layers section, picks of 3 Dec
 // 2026).
 // Each row: [opened, estimate, name, [lon, lat] of one town, [lon, lat] of the other].
 // opened: the year the segment opens in the game (the later year when the source gives a range).

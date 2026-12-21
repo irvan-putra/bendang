@@ -75,7 +75,7 @@ function ypSummary() {
 function moneyRatio(c) {
   return c.hex == null ? 1 : 0.7 + (0.6 * WR.reg(c.hex)[2]) / 6;
 }
-// Rebalance decided by Irvan, 7 Dec 2026 (Kaji bendang/rebalance-proposal): +2 money (coast +1,
+// Rebalance decided by Irvan, 7 Dec 2026 (the rebalance-proposal note): +2 money (coast +1,
 // fish +1) on edge hexes, +1 production on the 19 ore hexes (USGS MRDS producer sites, snapped to
 // the nearest hex). Money and production only, no class or capacity change. No per-realm rates.
 const ORE_HEX = new Set([
