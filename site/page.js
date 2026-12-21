@@ -225,6 +225,81 @@ function outlinePath(p, rings) {
 }
 outlineLayer.style.display = "none";
 svg.appendChild(outlineLayer);
+// Historical context under the game's own marks (#51): the polities of the year the game is in,
+// from the layer #43 derived and tools/build_borders.py rebuilt for the whole world. It is fetched
+// after the first paint, because the world file is 254 KB gzipped and the map must not wait for it:
+// until it lands the map draws exactly as it did before. Nothing here is clickable, and it is added
+// before the fog layer, so an unexplored hex stays unexplored and the player's own marks stay on top.
+const borderLayer = document.createElementNS(svgNS, "g");
+borderLayer.setAttribute("pointer-events", "none");
+borderLayer.style.display = "none";
+svg.appendChild(borderLayer);
+// Two muted tones, alternating by polity: one fill made neighbours read as a single area of land
+// (#43), and neither tone competes with a realm's own colour.
+const BORDER_TONES = ["#e6e1d4", "#d8d2c0"];
+const borderState = { asked: false, loaded: false, key: "" };
+function borderPolities(y) {
+  const B = globalThis.BORDERS;
+  if (!B || !Array.isArray(B.polities)) return [];
+  const out = [];
+  for (const p of B.polities) if (p[1] <= y && y <= p[2]) out.push(p);
+  return out;
+}
+function bordersEnsure() {
+  if (borderState.asked) return;
+  borderState.asked = true;
+  const s = document.createElement("script");
+  s.src = "data-borders-world.js";
+  s.onload = function () {
+    borderState.loaded = true;
+    borderState.key = "";
+    drawGame();
+  };
+  document.head.appendChild(s);
+}
+function bordersPaint() {
+  if (typeof G === "undefined" || !G.on || view !== "terrain") {
+    borderLayer.style.display = "none";
+    return;
+  }
+  bordersEnsure();
+  if (!borderState.loaded) {
+    borderLayer.style.display = "none";
+    return;
+  }
+  const y = Math.round(G.t);
+  const key = y + "|" + PROJ.t.toFixed(3) + "|" + VB_ID.w;
+  if (key === borderState.key) return;
+  borderState.key = key;
+  borderLayer.innerHTML = "";
+  const ps = borderPolities(y);
+  if (!ps.length) {
+    borderLayer.style.display = "none";
+    return;
+  }
+  ps.forEach(function (p, i) {
+    const d = [];
+    for (const ring of p[3]) {
+      if (ring.length < 3) continue;
+      let path = "";
+      for (let k = 0; k < ring.length; k++) {
+        const q = projLL(ring[k][0], ring[k][1]);
+        path += (k ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1);
+      }
+      d.push(path + "Z");
+    }
+    if (!d.length) return;
+    const el = document.createElementNS(svgNS, "path");
+    el.setAttribute("d", d.join(""));
+    el.setAttribute("fill", BORDER_TONES[i % 2]);
+    el.setAttribute("fill-opacity", "0.55");
+    el.setAttribute("stroke", "#8d8471");
+    el.setAttribute("stroke-opacity", "0.35");
+    el.setAttribute("stroke-width", "0.5");
+    borderLayer.appendChild(el);
+  });
+  borderLayer.style.display = "";
+}
 // Fog of war: one dark hex per Unknown hex over the terrain (events-fog.js owns the state).
 const fogLayer = document.createElementNS(svgNS, "g");
 fogLayer.setAttribute("pointer-events", "none");
@@ -2287,6 +2362,7 @@ function drawGame(seed) {
   worldLabelsFit();
   gameLayer.innerHTML = "";
   moveOpts = [];
+  bordersPaint();
   fogPaint();
   drawStart();
   if (!G.on) return;
