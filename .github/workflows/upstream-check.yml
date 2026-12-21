@@ -17,6 +17,9 @@ name: Upstream data check
 #    (10.5281/zenodo.13363120, carried in site/data-borders.js as conceptDoi) what the newest
 #    version is, and compares that with the pinned release.
 #
+# Every run opens its own issue, and closes the previous quarter's, so exactly one record is ever
+# open and the closed ones stay as history.
+#
 # 2. historical-basemaps is not on Zenodo at all. It is watched at its repository, by head commit.
 #    It is held in reserve and not imported, so a move is a line in the quarter's issue rather than a
 #    version bump.
@@ -225,9 +228,39 @@ jobs:
               lines.push('Both sources are where they were last quarter, so there is nothing to take and nothing to decide. The next scheduled run is the first day of the next quarter, 06:17 UTC.');
             }
 
-            await github.rest.issues.create({
+            const created = await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title,
               body: lines.join('\n'),
             });
+
+            // Exactly one record issue is ever open: this run closes the previous quarter's, so a
+            // quarter's record cannot pile up and nobody has to remember to close it (22 Dec 2026).
+            // The closed ones stay as the history of what each quarter found.
+            // Listed rather than searched: the search index lags a fresh issue by seconds to minutes,
+            // and this has to see the open ones exactly as they are at this moment.
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            for (const item of open.data) {
+              if (item.number === created.data.number) continue;
+              if (item.pull_request) continue;
+              if (!item.title.startsWith('Upstream data check:')) continue;
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: item.number,
+                body: `Superseded by #${created.data.number}, ${title}. This quarter's record stays here as history.`,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: item.number,
+                state: 'closed',
+                state_reason: 'completed',
+              });
+            }
