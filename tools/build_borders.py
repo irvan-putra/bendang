@@ -128,6 +128,7 @@ def main():
     ap.add_argument("--doi", default="10.5281/zenodo.24518977")
     ap.add_argument("--concept-doi", default="10.5281/zenodo.13363120")
     ap.add_argument("--box", default=",".join(str(v) for v in BOX))
+    ap.add_argument("--global", dest="global_name", default="BORDERS")
     ap.add_argument("--simplify", type=float, default=SIMPLIFY_DEG)
     ap.add_argument("--min-area", type=float, default=MIN_AREA)
     ap.add_argument("--concept-recid", default="13363120")
@@ -245,7 +246,11 @@ def main():
         + str(TO_YEAR)
         + ".\n"
         "// Stored as change windows, not one map per year. Do not edit by hand.\n"
-        "globalThis.BORDERS = " + json.dumps(data, separators=(",", ":")) + ";\n"
+        "globalThis."
+        + args.global_name
+        + " = "
+        + json.dumps(data, separators=(",", ":"))
+        + ";\n"
     )
     out.write_text(js)
     verts = sum(len(ring) for _, _, _, rings in rows for ring in rings)

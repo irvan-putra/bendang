@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// The border layer behind Realms over time (#43): that every year the view can show resolves to a
-// window, that every polity sits inside the box it was clipped to, that each row carries a span and
-// rings a canvas can draw, and that the file says which source release and file hash it came from.
+// The border layers (#43, #51): that every year the view can show resolves to a window, that every
+// polity sits inside the box it was clipped to, that each row carries a span and rings a canvas can
+// draw, that the file says which source release and file hash it came from, and that the world file
+// carries the same source as the Indonesia one, so the game map and Realms over time cannot drift
+// apart.
 //   node tools/borders_check.js
 const fs = require("fs"),
   vm = require("vm"),
@@ -14,6 +16,13 @@ new vm.Script(fs.readFileSync(path.join(SITE, "data-borders.js"), "utf8"), {
   filename: "data-borders.js",
 }).runInContext(ctx);
 const B = ctx.BORDERS;
+new vm.Script(
+  fs.readFileSync(path.join(SITE, "data-borders-world.js"), "utf8"),
+  {
+    filename: "data-borders-world.js",
+  },
+).runInContext(ctx);
+const W = ctx.BORDERS_WORLD;
 const view = vm.createContext({});
 new vm.Script(fs.readFileSync(path.join(SITE, "view-realms.js"), "utf8"), {
   filename: "view-realms.js",
@@ -24,6 +33,39 @@ const FROM = vm.runInContext("REALM_VIEW_FROM", view),
 
 const res = [];
 const add = (name, ok, detail) => res.push({ name, ok, detail });
+
+// The world file: same source, same release, same hash, and a box that covers the world.
+add(
+  "the world file comes from the same pinned source as the Indonesia one",
+  W &&
+    W.release === B.release &&
+    W.sha256 === B.sha256 &&
+    W.from === B.from &&
+    W.to === B.to,
+  W
+    ? W.release + ", sha256 " + String(W.sha256).slice(0, 12) + "..."
+    : "not loaded",
+);
+add(
+  "the world file's box covers the whole world and its rows sit inside it",
+  !!W &&
+    W.box[0] <= -179 &&
+    W.box[2] >= 179 &&
+    W.polities.every((p) =>
+      p[3].every((r) =>
+        r.every(
+          (pt) =>
+            pt[0] >= W.box[0] - 0.01 &&
+            pt[0] <= W.box[2] + 0.01 &&
+            pt[1] >= W.box[1] - 0.01 &&
+            pt[1] <= W.box[3] + 0.01,
+        ),
+      ),
+    ),
+  W
+    ? W.polities.length + " polities, box " + JSON.stringify(W.box)
+    : "not loaded",
+);
 
 const windows = B.windows || [];
 let uncovered = [];

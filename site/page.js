@@ -226,78 +226,109 @@ function outlinePath(p, rings) {
 outlineLayer.style.display = "none";
 svg.appendChild(outlineLayer);
 // Historical context under the game's own marks (#51): the polities of the year the game is in,
-// from the layer #43 derived and tools/build_borders.py rebuilt for the whole world. It is fetched
-// after the first paint, because the world file is 254 KB gzipped and the map must not wait for it:
-// until it lands the map draws exactly as it did before. Nothing here is clickable, and it is added
-// before the fog layer, so an unexplored hex stays unexplored and the player's own marks stay on top.
+// from the layer #43 derived and tools/build_borders.py rebuilt for the whole world. Fetched after
+// the first paint, because the files are 254 KB and 77 KB gzipped and the map must not wait for
+// them: until they land the map draws exactly as it did before. Nothing here is clickable, and it
+// is added before the fog layer, so an unexplored hex stays unexplored and the player's own marks
+// stay on top.
+//
+// Two treatments, because one does not work at both ends of the zoom. At globe scale a 1.2 degree
+// polity edge is under a pixel and 8,153 separate shapes read as noise, so the world draws as one
+// stronger tone over every documented polity: a player can tell at a glance which land the layer
+// knows about. Down at the archipelago the fine file draws polity by polity in two alternating
+// tones with edges, which is where a shared border has to read (#43). The change of treatment is a
+// switch at a stated zoom, not a fade: a fade is a layer nobody notices is there.
 const borderLayer = document.createElementNS(svgNS, "g");
 borderLayer.setAttribute("pointer-events", "none");
 borderLayer.style.display = "none";
 svg.appendChild(borderLayer);
-// Two muted tones, alternating by polity: one fill made neighbours read as a single area of land
-// (#43), and neither tone competes with a realm's own colour.
 const BORDER_TONES = ["#e6e1d4", "#d8d2c0"];
-const borderState = { asked: false, loaded: false, key: "" };
-function borderPolities(y) {
-  const B = globalThis.BORDERS;
+// The view is that many degrees of longitude wide before the fine file is used. The archipelago is
+// about 55 degrees across; 70 leaves a margin so the fine layer is in place before the box's edge.
+const BORDER_FINE_DEG = 70;
+const borderState = { asked: {}, key: "" };
+function bordersAt(y, global) {
+  const B = globalThis[global];
   if (!B || !Array.isArray(B.polities)) return [];
   const out = [];
   for (const p of B.polities) if (p[1] <= y && y <= p[2]) out.push(p);
   return out;
 }
-function bordersEnsure() {
-  if (borderState.asked) return;
-  borderState.asked = true;
+function bordersEnsure(global, file) {
+  if (borderState.asked[global]) return;
+  borderState.asked[global] = true;
   const s = document.createElement("script");
-  s.src = "data-borders-world.js";
+  s.src = file;
   s.onload = function () {
-    borderState.loaded = true;
     borderState.key = "";
     drawGame();
   };
   document.head.appendChild(s);
+}
+function bordersVisibleDegrees() {
+  return WLON[0] ? VB_ID.w / WLON[0] : 360;
+}
+function borderPaths(ps, step) {
+  const d = [];
+  for (const p of ps)
+    for (const ring of p[3]) {
+      if (ring.length < 3) continue;
+      let path = "";
+      for (let k = 0; k < ring.length; k += step) {
+        const q = projLL(ring[k][0], ring[k][1]);
+        path += (k ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1);
+      }
+      d.push(path + "Z");
+    }
+  return d.join("");
 }
 function bordersPaint() {
   if (typeof G === "undefined" || !G.on || view !== "terrain") {
     borderLayer.style.display = "none";
     return;
   }
-  bordersEnsure();
-  if (!borderState.loaded) {
-    borderLayer.style.display = "none";
-    return;
-  }
+  const fine = bordersVisibleDegrees() <= BORDER_FINE_DEG;
+  const tier = fine ? "fine" : "world";
+  bordersEnsure(
+    fine ? "BORDERS" : "BORDERS_WORLD",
+    fine ? "data-borders.js" : "data-borders-world.js",
+  );
   const y = Math.round(G.t);
-  const key = y + "|" + PROJ.t.toFixed(3) + "|" + VB_ID.w;
+  const key = tier + "|" + y + "|" + PROJ.t.toFixed(3) + "|" + VB_ID.w;
   if (key === borderState.key) return;
   borderState.key = key;
   borderLayer.innerHTML = "";
-  const ps = borderPolities(y);
+  const ps = bordersAt(y, fine ? "BORDERS" : "BORDERS_WORLD");
   if (!ps.length) {
     borderLayer.style.display = "none";
     return;
   }
-  ps.forEach(function (p, i) {
-    const d = [];
-    for (const ring of p[3]) {
-      if (ring.length < 3) continue;
-      let path = "";
-      for (let k = 0; k < ring.length; k++) {
-        const q = projLL(ring[k][0], ring[k][1]);
-        path += (k ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1);
-      }
-      d.push(path + "Z");
-    }
-    if (!d.length) return;
+  if (fine) {
+    ps.forEach(function (p, i) {
+      const d = borderPaths([p], 1);
+      if (!d) return;
+      const el = document.createElementNS(svgNS, "path");
+      el.setAttribute("d", d);
+      el.setAttribute("fill", BORDER_TONES[i % 2]);
+      el.setAttribute("fill-opacity", "0.55");
+      el.setAttribute("stroke", "#8d8471");
+      el.setAttribute("stroke-opacity", "0.35");
+      el.setAttribute("stroke-width", "0.5");
+      borderLayer.appendChild(el);
+    });
+  } else {
+    // One shape, every documented polity, in one stronger tone: at globe scale the point is which
+    // land the layer knows, not which empire held it.
     const el = document.createElementNS(svgNS, "path");
-    el.setAttribute("d", d.join(""));
-    el.setAttribute("fill", BORDER_TONES[i % 2]);
+    el.setAttribute("d", borderPaths(ps, 2));
+    el.setAttribute("fill", "#b9ad8e");
     el.setAttribute("fill-opacity", "0.55");
+    el.setAttribute("fill-rule", "evenodd");
     el.setAttribute("stroke", "#8d8471");
-    el.setAttribute("stroke-opacity", "0.35");
-    el.setAttribute("stroke-width", "0.5");
+    el.setAttribute("stroke-opacity", "0.4");
+    el.setAttribute("stroke-width", "0.6");
     borderLayer.appendChild(el);
-  });
+  }
   borderLayer.style.display = "";
 }
 // Fog of war: one dark hex per Unknown hex over the terrain (events-fog.js owns the state).
