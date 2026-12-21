@@ -4715,6 +4715,44 @@ t(
   },
 );
 
+t("a ship is anchored where it is, or it sails on by the journey rule", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    let water = -1;
+    for (let i = HEXES.length; i < WR.count; i++)
+      if (WR.surface(i) === "water") { water = i; break; }
+    const mk = () => ({ hex: null, tile: water, name: "a far place", pop: 1, kind: "ship" });
+    const keep = mk();
+    G.cities.push(keep);
+    const labels = shipChoice(keep).opts.map((x) => x[0]);
+    const kept = shipChoice(keep).opts[0][1]();
+    const after = shipChoice(keep);
+    const mover = mk();
+    G.cities.push(mover);
+    const said = shipChoice(mover).opts[1][1]();
+    const sail = mover.sail, from = mover.tile;
+    G.t = sail.due;
+    shipStep();
+    const once = mover.tile;
+    for (let k = 0; k < 40 && mover.sail; k++) { G.t += 1; shipStep(); }
+    const end = mover.tile, asked = shipChoice(mover);
+    return { labels: labels, kept: kept, anchored: keep.sail, after: after,
+             said: said, hasPath: !!(sail && sail.path), legs: sail.path.length,
+             from: from, once: once, end: end, card: !!asked };
+  })()`);
+  assert.strictEqual(
+    o.labels.join("|"),
+    "Keep the ship anchored here|Sail on to the next shore",
+  );
+  assert.strictEqual(o.anchored, "anchored", "an anchored ship stays put");
+  assert.strictEqual(o.after, null, "and is not asked again");
+  assert.ok(o.hasPath, "a voyaging ship has a route");
+  assert.ok(o.legs > 1, "with more than one leg");
+  assert.notStrictEqual(o.once, o.from, "and moves on its first leg");
+  assert.notStrictEqual(o.end, o.once, "and keeps moving");
+  assert.ok(o.card, "then it is asked again at the next shore");
+});
+
 t("a held far tile carries a power, its name and one of the ten kinds", () => {
   run("startGame(" + idxOf("Srivijaya") + ")");
   const o = run(`(() => {

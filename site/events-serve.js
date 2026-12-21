@@ -1593,6 +1593,16 @@ function skipAhead() {
       notes.push(G.note);
       break;
     }
+    // #7: a ship moves on when its leg is up, and a ship that has not chosen anchored or voyaging
+    // is asked before anything else that turn.
+    shipStep();
+    {
+      const sc = shipCard();
+      if (sc) {
+        G.pending = sc;
+        break;
+      }
+    }
     {
       const fc = farConflictCard();
       if (fc) {

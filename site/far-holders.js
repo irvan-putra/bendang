@@ -194,6 +194,101 @@ function farConflictChoice(city, holder, rules) {
     opts: opts,
   };
 }
+// A ship is anchored where it was founded, or it voyages on. His answer of 8 Dec 2026: "you
+// choose when founding: anchored (stays) or voyaging (moves)", and the design page's own note that
+// it needs a card for each. The card asks once when the ship is founded and again each time it
+// reaches a shore; a ship that has chosen and is staying is not asked again.
+function shipChoice(city) {
+  if (townKind(city) !== "ship" || city.sail != null) return null;
+  const next = nextNoLandTile(city.tile);
+  return {
+    cid: "ship_" + city.tile,
+    kind: "diplomacy",
+    hist: 1,
+    text:
+      city.name +
+      " is a ship, not a town on ground. It can stay where it is, a floating base on this water, or sail on to the next shore.",
+    opts: [
+      [
+        "Keep the ship anchored here",
+        () => {
+          city.sail = "anchored";
+          return city.name + " stays at anchor on this water.";
+        },
+      ],
+      [
+        "Sail on to the next shore",
+        () => {
+          if (!next)
+            return (
+              "No other shore with no land is left to sail to. " +
+              city.name +
+              " stays at anchor here."
+            );
+          const u = { hex: city.tile, tile: next, vehs: ["ship"] };
+          planUnit(u);
+          if (!u.path || u.path.length < 2) {
+            city.sail = "anchored";
+            return (
+              "No route could be laid from " +
+              city.name +
+              " to that shore, so the ship stays at anchor here."
+            );
+          }
+          city.sail = {
+            path: u.path.slice(),
+            cum: (u.cum || []).slice(),
+            step: 0,
+            due: G.t + legTime(u.cum, 0),
+          };
+          return city.name + " weighs anchor and sails for the next shore.";
+        },
+      ],
+    ],
+  };
+}
+// How long one leg of a voyage takes: the journey rule's own cumulative times, so a ship moves on
+// the same steps an expedition does and no new number is invented.
+function legTime(cum, i) {
+  const a = cum && cum.length > i ? cum[i] : 0,
+    b = cum && cum.length > i + 1 ? cum[i + 1] : a + 1;
+  return Math.max(0.01, b - a);
+}
+// One turn of every voyage: a ship that is sailing moves on to the next point of its route when
+// its leg is up, and asks again once it arrives. The tile it stands on is the tile it earns, so the
+// yield follows it without a second rule.
+function shipStep() {
+  for (const c of G.cities) {
+    if (!c.sail || c.sail === "anchored") continue;
+    if (G.t < c.sail.due) continue;
+    c.sail.step++;
+    if (c.sail.step >= c.sail.path.length - 1) {
+      c.tile = c.sail.path[c.sail.path.length - 1];
+      c.sail = undefined;
+      continue;
+    }
+    c.tile = c.sail.path[c.sail.step];
+    c.sail.due = G.t + legTime(c.sail.cum, c.sail.step);
+  }
+}
+// The nearest shore with no land other than the one a ship is already on.
+function nextNoLandTile(from) {
+  const o = nodeXY(from);
+  let best = null;
+  for (let i = HEXES.length; i < WR.count; i++) {
+    if (i === from || WR.surface(i) === "land") continue;
+    if (G.cities.some((c) => c.tile === i && c.sail !== undefined)) continue;
+    const p = nodeXY(i),
+      d = Math.hypot(p[0] - o[0], p[1] - o[1]);
+    if (!best || d < best.d) best = { tile: i, d: d };
+  }
+  return best ? best.tile : null;
+}
+// A ship that has not chosen yet is asked once, the first one in the list.
+function shipCard() {
+  const city = G.cities.find((c) => townKind(c) === "ship" && c.sail == null);
+  return city ? shipChoice(city) : null;
+}
 // A far town that stands on a held tile meets its holder once. No card is raised for a town
 // whose holder is already settled with, or for a realm that draws no world map.
 function farConflictCard() {
