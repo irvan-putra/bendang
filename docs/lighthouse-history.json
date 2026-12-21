@@ -1,5 +1,39 @@
 [
   {
+    "run_at": "2026-12-21T01:47:22Z",
+    "commit": "e0eba8d",
+    "pages": [
+      {
+        "url": "https://vanipy.com/bendang/",
+        "performance": 63.0,
+        "lcp_ms": 1500.98,
+        "tbt_ms": 463.0,
+        "cls": 0.908
+      },
+      {
+        "url": "https://vanipy.com/bendang/notes/economy-resources/",
+        "performance": 100,
+        "lcp_ms": 1299.235,
+        "tbt_ms": 8.5,
+        "cls": 0.033
+      },
+      {
+        "url": "https://vanipy.com/bendang/notes/world-map-plan/",
+        "performance": 86.0,
+        "lcp_ms": 1681.203,
+        "tbt_ms": 0.0,
+        "cls": 0.28
+      },
+      {
+        "url": "https://vanipy.com/bendang/status/",
+        "performance": 100,
+        "lcp_ms": 1335.624,
+        "tbt_ms": 0.0,
+        "cls": 0.0
+      }
+    ]
+  },
+  {
     "run_at": "2026-12-14T10:25:59Z",
     "commit": "482489c",
     "pages": [
