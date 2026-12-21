@@ -144,6 +144,10 @@ run = "sh tools/run.sh npm run --silent page_refs"
 description = "each realm's recorded peak state is still the one normal play produces at its peak year"
 run = "sh tools/run.sh npm run --silent first_view"
 
+[tasks."check:plain_names"]
+description = "no option code or stage label in a review page's readable text"
+run = "sh tools/run.sh npm run --silent plain_names"
+
 [tasks."check:yield_floor"]
 description = "every tile yields above zero in food, production and money, in every era"
 run = "sh tools/run.sh npm run --silent yield_floor"

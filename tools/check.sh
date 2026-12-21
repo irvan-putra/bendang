@@ -61,6 +61,7 @@ step "Format check" check:format
 step "Type check" check:types
 step "Data build drift" check:drift
 step "First view peak states" check:first_view
+step "Plain names in review pages" check:plain_names
 step "Every tile yields above zero" check:yield_floor
 step "Border layer covers every year" check:borders
 

@@ -899,9 +899,19 @@
     </script>
     <script>
       const svg = document.getElementById("map");
+      // The value is the code the page saves (Y1, Y2, Y3); the words are what a reader picks and
+      // what the copied answer must carry. Irvan, 22 Dec 2026: the option codes are not something he
+      // can read as a decision.
+      function pickValue() {
+        const s = document.querySelector("input[name=year]:checked");
+        return s ? s.value : "";
+      }
       function pick() {
         const s = document.querySelector("input[name=year]:checked");
-        return s ? s.value : "Not selected";
+        if (!s) return "Not selected";
+        const label = s.closest("label");
+        if (!label) return s.value;
+        return label.textContent.trim().replace(/\s+/g, " ");
       }
       function text() {
         return (
@@ -936,7 +946,7 @@
           localStorage.setItem(
             "bendang-rfv-srivijaya-v1",
             JSON.stringify({
-              y: pick(),
+              y: pickValue(),
               n: document.querySelector("#notes").value,
             }),
           );

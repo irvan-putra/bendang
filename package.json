@@ -37,6 +37,7 @@
     "links": "sh tools/run.sh node tools/link_check.js",
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "first_view": "node tools/first_view_check.js",
+    "plain_names": "node tools/plain_names_check.js",
     "yield_floor": "node tools/yield_floor_check.js",
     "borders": "node tools/borders_check.js",
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
