@@ -4754,60 +4754,47 @@ t("a ship is anchored where it is, or it sails on by the journey rule", () => {
 });
 
 t(
-  "the invented foreign powers hold a far tile in the fictional era, when his share is set",
+  "the invented foreign powers keep their names and kinds as expedition targets",
   () => {
-    run("startGame(" + idxOf("Srivijaya") + ")");
     const o = run(`(() => {
-    const was = FAR_RULES.holders;
-    FAR_RULES.holders = 1;
-    const a = farHolder(HEXES.length + 3, 2030), b = farHolder(HEXES.length + 3, 2030);
-    const c = farHolder(HEXES.length + 4, 2030);
-    const none = farHolder(null, 2030), neg = farHolder(-1, 2030);
-    FAR_RULES.holders = 0;
-    const shut = farHolder(HEXES.length + 3, 2030);
-    FAR_RULES.holders = was;
-    return {
-      name: a.name, type: a.type, typeOk: POWER_TYPES.indexOf(a.type) >= 0,
-      same: a.name === b.name && a.type === b.type, other: c.name !== a.name,
-      none: none, neg: neg, shut: shut, off: farHolder(HEXES.length + 5, 2030),
-      terms: a.terms, holderKeys: Object.keys(a).join(","),
-    };
+    const names = new Set(), types = new Set();
+    for (let tile = 0; tile < 400; tile++) {
+      names.add(powerName(tile));
+      types.add(powerType(tile));
+    }
+    const a = powerName(HEXES.length + 3), b = powerName(HEXES.length + 3);
+    return { names: names.size, types: types.size, same: a === b, typesOk: types.size <= POWER_TYPES.length };
   })()`);
-    assert.ok(o.name.length > 3, "the power has a name (" + o.name + ")");
-    assert.ok(o.typeOk, "and one of the ten kinds (" + o.type + ")");
-    assert.ok(o.same, "the same tile keeps the same power");
-    assert.ok(o.other, "a different tile gets a different name");
-    assert.strictEqual(o.none, null, "no tile, no holder");
-    assert.strictEqual(o.neg, null, "a tile below the first is no tile");
-    assert.strictEqual(o.shut, null, "a share of zero holds no tile");
-    assert.strictEqual(
-      o.off,
-      null,
-      "and while the share is unset nothing is held",
+    assert.ok(
+      o.names > 40,
+      "the parts make many names, not a handful (" + o.names + ")",
     );
-    assert.strictEqual(o.terms, null, "a new power has no terms yet");
-    assert.strictEqual(o.holderKeys, "name,type,terms");
+    assert.ok(o.types > 1, "and more than one kind (" + o.types + ")");
+    assert.ok(o.typesOk, "all of them from the ten labels he set");
+    assert.ok(o.same, "the same tile keeps the same name");
   },
 );
 
 t("in the real-history years the source decides who holds a far tile", () => {
   run("startGame(" + idxOf("Srivijaya") + ")");
   const o = run(`(() => {
-    const tiles = Object.keys(FAR_HOLDERS.tiles);
-    const tile = +tiles[0], row = FAR_HOLDERS.tiles[tile][0];
+    const tiles = Object.keys(FAR_HOLDERS_PEOPLES.tiles);
+    const tile = +tiles[0], row = FAR_HOLDERS_PEOPLES.tiles[tile][0];
     const y = row[1];
     const h = farHolder(tile, y);
     const before = farHolder(tile, row[1] - 1), after = farHolder(tile, row[row.length - 1] + 1);
     const noTile = farHolder(null, y), neg = farHolder(-1, y);
     let free = -1;
-    for (let i = HEXES.length; i < WR.count; i++) if (!FAR_HOLDERS.tiles[i]) { free = i; break; }
+    for (let i = HEXES.length; i < WR.count; i++)
+      if (!FAR_HOLDERS_PEOPLES.tiles[i] && !FAR_HOLDERS_POLITIES.tiles[i]) { free = i; break; }
     const uncovered = farHolder(free, y);
     return {
       tile: tile, name: h && h.name, from: h && h.from, to: h && h.to,
-      want: FAR_HOLDERS.names[row[0]],
+      want: FAR_HOLDERS_PEOPLES.names[row[0]],
       before: before && before.name, after: after && after.name, free: free,
       noTile: noTile, neg: neg, uncovered: uncovered,
-      fic: farHolder(tile, 2030), keys: h && Object.keys(h).join(","),
+      keys: h && Object.keys(h).join(","),
+      last: FAR_LAST_YEAR,
     };
   })()`);
   assert.strictEqual(
@@ -4829,10 +4816,52 @@ t("in the real-history years the source decides who holds a far tile", () => {
     null,
     "a tile the source does not cover holds no one",
   );
+  assert.strictEqual(o.last, 2026, "the last recorded year is 2026");
+});
+
+t("the polities layer holds the modern world, and 2027 inherits 2026", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const held = (table, yr) => {
+      let n = 0;
+      for (const rows of Object.values(table.tiles))
+        for (const row of rows)
+          for (let i = 1; i + 1 < row.length; i += 2)
+            if (row[i] <= yr && yr <= row[i + 1]) { n++; break; }
+      return n;
+    };
+    const P = FAR_HOLDERS_POLITIES;
+    const tiles = Object.keys(P.tiles);
+    const t0 = +tiles[0];
+    const y2026 = farHolder(t0, 2026), y2050 = farHolder(t0, 2050);
+    let free = -1;
+    for (let i = HEXES.length; i < WR.count; i++)
+      if (!P.tiles[i] && !FAR_HOLDERS_PEOPLES.tiles[i]) { free = i; break; }
+    return {
+      last: FAR_LAST_YEAR,
+      at1900: held(P, 1900), at1945: held(P, 1945), at1990: held(P, 1990), at2024: held(P, 2024), at2026: held(P, 2026),
+      tiles: tiles.length, names: P.names.length,
+      a: y2026 && y2026.name, b: y2050 && y2050.name,
+      same: y2026 && y2050 && y2026.name === y2050.name,
+      free: farHolder(free, 2050),
+    };
+  })()`);
+  assert.strictEqual(o.last, 2026, "the last recorded year is 2026");
+  assert.strictEqual(o.tiles, 24307, "the polities table covers 24,307 tiles");
+  assert.strictEqual(o.at1900, 23519, "23,519 of them are held in 1900");
+  assert.strictEqual(o.at1945, 24302, "24,302 in 1945");
+  assert.strictEqual(o.at1990, 24306, "24,306 in 1990");
+  assert.strictEqual(o.at2024, 24306, "24,306 in 2024");
   assert.strictEqual(
-    o.fic,
+    o.at2026,
+    24306,
+    "24,306 in 2026, the last recorded state",
+  );
+  assert.ok(o.same, "2050 inherits the 2026 holder (" + o.a + ")");
+  assert.strictEqual(
+    o.free,
     null,
-    "the fictional era reads the invented powers, not the layer, and his share is unset",
+    "a tile the source records nobody on holds nobody",
   );
 });
 
@@ -4842,30 +4871,35 @@ t(
     run("startGame(" + idxOf("Srivijaya") + ")");
     const o = run(`(() => {
     const bad = [];
-    let tiles = 0, runs = 0, names = FAR_HOLDERS.names.length;
-    for (const [tile, rows] of Object.entries(FAR_HOLDERS.tiles)) {
-      tiles++;
-      if (+tile < HEXES.length) bad.push("indonesia:" + tile);
-      for (const row of rows) {
-        const nm = FAR_HOLDERS.names[row[0]];
-        if (!nm || !nm.length) bad.push("name:" + tile);
-        for (let i = 1; i + 1 < row.length; i += 2) {
-          runs++;
-          if (!(row[i] <= row[i + 1])) bad.push("range:" + tile);
-          if (i > 1 && row[i] <= row[i - 1]) bad.push("order:" + tile);
+    let tiles = 0, runs = 0;
+    for (const table of [FAR_HOLDERS_PEOPLES, FAR_HOLDERS_POLITIES])
+      for (const [tile, rows] of Object.entries(table.tiles)) {
+        tiles++;
+        if (+tile < HEXES.length) bad.push("indonesia:" + tile);
+        for (const row of rows) {
+          const nm = table.names[row[0]];
+          if (!nm || !nm.length) bad.push("name:" + tile);
+          for (let i = 1; i + 1 < row.length; i += 2) {
+            runs++;
+            if (!(row[i] <= row[i + 1])) bad.push("range:" + tile);
+            if (i > 1 && row[i] <= row[i - 1]) bad.push("order:" + tile);
+          }
         }
       }
-    }
     // the promise: a held tile names who holds it and the years, and its card meets them
-    const tile = +Object.keys(FAR_HOLDERS.tiles)[0];
-    const h = farHolder(tile, FAR_HOLDERS.tiles[tile][0][1]);
+    const tile = +Object.keys(FAR_HOLDERS_POLITIES.tiles)[0];
+    const h = farHolder(tile, 2024);
     G.cities = [{ hex: 0, name: "Home" }, { hex: null, tile: tile, name: "Far Town" }];
     const card = farConflictChoice(G.cities[1], h, FAR_RULES);
-    const free = farConflictCard({ hex: null, tile: HEXES.length + 1, name: "Free Town" });
+    let free = -1;
+    for (let i = HEXES.length; i < WR.count; i++)
+      if (!FAR_HOLDERS_POLITIES.tiles[i] && !FAR_HOLDERS_PEOPLES.tiles[i]) { free = i; break; }
     return {
-      bad: bad.slice(0, 5), badCount: bad.length, tiles: tiles, runs: runs, names: names,
+      bad: bad.slice(0, 5), badCount: bad.length, tiles: tiles, runs: runs,
+      peoples: Object.keys(FAR_HOLDERS_PEOPLES.tiles).length,
+      polities: Object.keys(FAR_HOLDERS_POLITIES.tiles).length,
       inText: card.text.indexOf(h.name) >= 0, opts: card.opts.length,
-      free: free, cid: card.cid,
+      free: farConflictCard({ hex: null, tile: free, name: "Free Town" }), cid: card.cid,
     };
   })()`);
     assert.strictEqual(
@@ -4874,11 +4908,16 @@ t(
       "every row is well formed: " + o.bad.join(", "),
     );
     assert.strictEqual(
-      o.tiles,
-      18862,
-      "the table covers 18,862 tiles the source names a people on",
+      o.peoples,
+      23919,
+      "the peoples table covers 23,919 tiles the source names a holder on",
     );
-    assert.strictEqual(o.runs, 42466, "in 42,466 runs of years");
+    assert.strictEqual(
+      o.polities,
+      24307,
+      "the polities table covers 24,307 tiles a country or empire holds",
+    );
+    assert.ok(o.runs > 80000, "with the years of both layers (" + o.runs + ")");
     assert.ok(o.inText, "a held tile's card names who holds it");
     assert.ok(o.opts >= 2, "and offers the choices, not a notice");
     assert.strictEqual(o.free, null, "an unheld tile raises no card");

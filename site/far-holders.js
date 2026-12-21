@@ -1,12 +1,13 @@
-// #7 Far settlements: the powers that hold far tiles, and the one card that meets them.
-// Irvan's decisions (8 December 2026): unnamed local peoples hold some far tiles in every era,
-// unnamed foreign powers hold some in the fictional era, each gets an invented name and a type
-// label, the names sound regional, and merged settlements keep both yields. The ten type labels
-// below are his, unchanged, and the hold a far settlement needs before it can be taken is the
-// claims rule, his of 21 December 2026. Where the holders come from is his decision of 21 December
-// 2026 too: in the real-history years the source decides, and in the fictional era the invented
-// foreign powers of 8 December stay. So there are two ways a tile can be held, and one function
-// answers for both.
+// #7 Far settlements: who holds a far tile, and the one card that meets them.
+// Irvan's decisions: unnamed local peoples hold some far tiles (8 December 2026); on 21 December
+// 2026 he said "yes" to letting the source decide where holders come from; on 22 December 2026 he
+// widened that to one rule, in his words "why not countries, empires, kingdoms, tribesz etc. if
+// available too?", so a far tile is held by whatever historitory.com's atlas records there at the
+// year being played, empire, kingdom, tribe, people or country alike, named as the source names it,
+// with the years it holds them. The game reads the layers directly for the years they cover and
+// inherits the last recorded year, 2026, after that. The ten invented power types and their names
+// below stay his, unchanged, as expedition targets; they are not holders. The hold a far settlement
+// needs before it can be taken is the claims rule, his of 21 December 2026.
 const POWER_TYPES = [
   "sea-trading state",
   "island kingdom",
@@ -34,9 +35,6 @@ const FAR_HOLD_BASE = 10;
 const FAR_HOLD_KM = 120;
 const FAR_HOLD_CAP = 40;
 const FAR_RULES = {
-  // Unset: the share of far tiles that hold a local people or a foreign power. No tile is held
-  // until it is set, because which tiles hold one needs a public source first.
-  holders: null,
   // "claim" reads the hold from the tile's distance by the rule below; a number stands in its
   // place for a test that wants one.
   hold: "claim",
@@ -95,35 +93,34 @@ function farKind(tile) {
 function townKind(city) {
   return city.kind || farKind(city.tile);
 }
-// The people who hold a far tile, or null. This is the one place a held tile is decided.
-// Real-history years: historitory.com's peoples layer decides, as derived into
-// site/data-far-holders.js. A tile is held when the layer names a people there in that year, the
-// holder is named as the source names it, and nothing else holds a tile (Irvan, 21 December 2026:
-// "yes" to letting the source decide). The layer's records end in 1900, so a year after that holds
-// nothing by the source's own limit.
-// The fictional era (2024 onward, the era far towns are founded in) keeps the invented foreign
-// powers of his 8 December decision. Their share is his to give and stays unset, so no tile is held
-// there until he names it.
+// The last year the source records, 2026: the game reads the layers directly for every year they
+// cover, and a later year inherits this one (Irvan, 22 December 2026, in his words "i don't
+// understand why we are limited by time, unless it is 2027 of course").
+const FAR_LAST_YEAR = 2026;
+// The people or country that holds a far tile, or null. This is the one place a held tile is
+// decided, and the source is the only thing that decides it (Irvan, 21 and 22 December 2026): a
+// tile is held by whatever the layer records there at the year being played, empire, kingdom, tribe,
+// people or country alike, named as the source names it, with the years it holds them. The polities
+// layer is asked first because it carries the modern years; the peoples layer covers the rest. Both
+// records are holders on their name alone: the polities records carry no kind, and the card says who
+// holds the shore without a kind after it.
 function farHolder(tile, year) {
   if (tile == null || tile < 0) return null;
   const y = year != null ? year : Math.floor(G.t);
-  if ((typeof G !== "undefined" && G.fic) || y >= 2024) {
-    if (FAR_RULES.holders == null) return null;
-    if (farSeed(tile) / 4294967296 >= FAR_RULES.holders) return null;
-    return { name: powerName(tile), type: powerType(tile), terms: null };
-  }
-  if (typeof FAR_HOLDERS === "undefined") return null;
-  const rows = FAR_HOLDERS.tiles[tile];
-  if (!rows) return null;
-  for (const row of rows) {
-    for (let i = 1; i + 1 < row.length; i += 2)
-      if (y >= row[i] && y <= row[i + 1])
-        return {
-          name: FAR_HOLDERS.names[row[0]],
-          from: row[i],
-          to: row[i + 1],
-          terms: null,
-        };
+  const ask = y > FAR_LAST_YEAR ? FAR_LAST_YEAR : y;
+  for (const table of [FAR_HOLDERS_POLITIES, FAR_HOLDERS_PEOPLES]) {
+    if (typeof table === "undefined") continue;
+    const rows = table.tiles[tile];
+    if (!rows) continue;
+    for (const row of rows)
+      for (let i = 1; i + 1 < row.length; i += 2)
+        if (ask >= row[i] && ask <= row[i + 1])
+          return {
+            name: table.names[row[0]],
+            from: row[i],
+            to: row[i + 1],
+            terms: null,
+          };
   }
   return null;
 }

@@ -21,3 +21,5 @@ site/data-borders.js
 # The world border layer is generated data too: one object on one line, written by
 # tools/build_borders.py with the world extent. tools/borders_check.js checks both files' shape.
 site/data-borders-world.js
+site/data-far-holders.js
+site/data-far-polities.js
