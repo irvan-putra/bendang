@@ -187,23 +187,39 @@ function realmCoveredAt(K, y) {
   if (K.hex == null) return false;
   const ll = realmHexLL(K.hex);
   const pt = [ll[0], ll[1]];
-  for (const p of borderPolitiesAt(y))
-    for (const ring of p[3]) {
-      let c = false;
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const a = ring[i],
-          b = ring[j];
-        if (
-          a[1] > pt[1] !== b[1] > pt[1] &&
-          pt[0] < ((b[0] - a[0]) * (pt[1] - a[1])) / (b[1] - a[1]) + a[0]
-        )
-          c = !c;
-      }
-      if (c) return true;
-    }
+  for (const p of borderPolitiesAt(y)) if (pointInPolity(pt, p)) return true;
   return false;
 }
 
+// One hexagon of the game's grid, centred on a point: the same cell the game draws, so a simulated
+// area lands on real ground rather than on a blob near it.
+function hexPath(ctx, c, r) {
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 6;
+    const x = c[0] + r * Math.cos(a),
+      y = c[1] + r * Math.sin(a);
+    if (i) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+// Whether a point falls inside one polity's rings.
+function pointInPolity(pt, p) {
+  for (const ring of p[3]) {
+    let c = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[i],
+        b = ring[j];
+      if (
+        a[1] > pt[1] !== b[1] > pt[1] &&
+        pt[0] < ((b[0] - a[0]) * (pt[1] - a[1])) / (b[1] - a[1]) + a[0]
+      )
+        c = !c;
+    }
+    if (c) return true;
+  }
+  return false;
+}
 function drawRealms(cv, y) {
   const b = realmViewBounds();
   const bw = b.x1 - b.x0,
@@ -247,6 +263,41 @@ function drawRealms(cv, y) {
     ctx.lineTo(q[0], q[1]);
     ctx.stroke();
   }
+  // Simulated territory for the realms the source has no boundary for (#43): hexes grown from the
+  // realm's centre, never over a sourced polity and never over another simulated realm, filled in
+  // the realm's own colour with a dashed edge so it reads as the same kind of thing, drawn by a
+  // different hand.
+  const standing = KINGDOMS.filter(
+    (K) => realmStateAt(K, y).own && K.hex != null,
+  );
+  const blocked = new Set();
+  for (const p of borderPolitiesAt(y))
+    for (let h = 0; h < HEXES.length; h++) {
+      if (blocked.has(h)) continue;
+      const pt = [
+        (HEXES[h][0] - WLON[1]) / WLON[0],
+        (HEXES[h][1] - WLON[3]) / WLON[2],
+      ];
+      if (pointInPolity(pt, p)) blocked.add(h);
+    }
+  for (const K of standing) {
+    if (realmCoveredAt(K, y)) continue;
+    const hexes = simulatedHexes(K, blocked);
+    for (const h of hexes) blocked.add(h);
+    if (!hexes.length) continue;
+    ctx.save();
+    ctx.beginPath();
+    for (const h of hexes) hexPath(ctx, xy(HEXES[h][0], HEXES[h][1]), s * 2.83);
+    ctx.fillStyle = K.color;
+    ctx.globalAlpha = 0.18;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = K.color;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
   const boxes = [];
   const rOwn = Math.max(2.5, W / 150);
   for (const site of realmSitesAt(y)) {
@@ -270,4 +321,73 @@ function drawRealms(cv, y) {
     ctx.fillStyle = K.color;
     ctx.fillText(K.name, p[0], p[1] - base * 0.9);
   }
+}
+
+// Where the source has no boundary, the page draws simulated territory rather than a hole (Irvan,
+// 21 Dec 2026: "naming source isn't enough, so let's simulate the land"). The rule, in words, is the
+// one the page prints beside the shapes:
+//
+//   grown from the realm's documented centre outward over land, stopped at the coast, stopped at
+//   ground another realm already holds, and capped.
+//
+// The hex grid is land only, so the coast is where the hexes end. Sourced shapes are never touched:
+// a realm with a boundary in the source keeps it, and only the ones without get a simulated area.
+const SIM_HOP = 5.2; // hex centres 4.9 apart are neighbours; anything under this is one step
+const SIM_CAP_HOPS = 7;
+const SIM_CAP_HEXES = 90;
+function hexNeighbourIndex() {
+  if (hexNeighbourIndex.cache) return hexNeighbourIndex.cache;
+  const out = HEXES.map(() => []);
+  for (let i = 0; i < HEXES.length; i++)
+    for (let j = i + 1; j < HEXES.length; j++) {
+      const dx = HEXES[i][0] - HEXES[j][0],
+        dy = HEXES[i][1] - HEXES[j][1];
+      if (dx * dx + dy * dy <= SIM_HOP * SIM_HOP) {
+        out[i].push(j);
+        out[j].push(i);
+      }
+    }
+  hexNeighbourIndex.cache = out;
+  return out;
+}
+// The hex a realm's capital sits on, or -1.
+function realmHexIndex(K) {
+  if (K.hex == null) return -1;
+  let best = -1,
+    bd = 1e9;
+  for (let i = 0; i < HEXES.length; i++) {
+    const d = Math.hypot(
+      HEXES[i][0] - HEXES[K.hex][0],
+      HEXES[i][1] - HEXES[K.hex][1],
+    );
+    if (d < bd) {
+      bd = d;
+      best = i;
+    }
+  }
+  return bd <= SIM_HOP ? best : -1;
+}
+// Breadth-first from the capital, refusing hexes another realm already holds.
+function simulatedHexes(K, blocked) {
+  const start = realmHexIndex(K);
+  if (start < 0) return [];
+  const nb = hexNeighbourIndex();
+  const seen = new Set([start]);
+  const out = [];
+  let frontier = [start];
+  for (
+    let hop = 0;
+    hop <= SIM_CAP_HOPS && frontier.length && out.length < SIM_CAP_HEXES;
+    hop++
+  ) {
+    const next = [];
+    for (const h of frontier) {
+      if (blocked.has(h)) continue;
+      out.push(h);
+      if (out.length >= SIM_CAP_HEXES) break;
+      for (const n of nb[h]) if (!seen.has(n)) (seen.add(n), next.push(n));
+    }
+    frontier = next;
+  }
+  return out;
 }

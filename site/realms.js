@@ -51,7 +51,9 @@
           noBoundary.join(", ") +
           " in " +
           y +
-          ", so only the sites are drawn.</span>"
+          ". Its shape here is simulated: grown from its documented centre outward over land, " +
+          "stopped at the coast and at ground a neighbour already holds, and capped. Sourced " +
+          "shapes keep their source; this one is drawn by a different hand.</span>"
         : "");
     var ms = realmMergesBy(y);
     mg.innerHTML = ms.length
