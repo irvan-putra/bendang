@@ -12,3 +12,8 @@ site/data-world-names.js
 # The invented-name table is generated data, same as the name table above: one object on one line so
 # it stays a data file. tools/world_names_check.js checks its shape.
 site/data-world-names-invented.js
+
+# The border layer is generated data, same as the name tables: one object on one line, written by
+# tools/build_borders.py. tools/borders_check.js checks its shape, and the build rebuilds it
+# byte-identically, which prettier would break.
+site/data-borders.js
