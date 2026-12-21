@@ -360,8 +360,8 @@ async function manual(page, file, ink, errors, opts) {
     if (!merged) errors.push("realms: no year has a merge to list");
     else if (!/ passes to /.test(at(merged).mg))
       errors.push("realms: a merge was not listed");
-    if (!merged && !/no merge yet/.test(at(600).mg))
-      errors.push("realms: a year with no merge did not say so");
+    if (win.realmMergesBy(400).length === 0 && at(400).mg.trim())
+      errors.push("realms: a year with no merge listed one anyway");
     at(1300);
   }
   if (opts.tables) {

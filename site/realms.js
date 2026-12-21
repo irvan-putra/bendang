@@ -67,7 +67,9 @@
         ? a.join("")
         : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
     }
-    cap.innerHTML =
+    // Three lines, not one block (#43): the year and who stands, then the shape rule, then the
+    // coast, so a reader on a phone can see where one statement ends and the next begins.
+    var line =
       "<b>" +
       y +
       "</b> " +
@@ -84,9 +86,13 @@
             ? " playable realm stands: "
             : " playable realms stand: ") +
           names.join(", ")
-        : "no playable realm in this record stands.") +
+        : "no playable realm in this record stands.");
+    cap.innerHTML =
+      "<span class='ln'>" +
+      line +
+      "</span>" +
       (noBoundary.length
-        ? "<br /><span class='nb'>The source has no boundary for " +
+        ? "<span class='ln nb'>The source has no boundary for " +
           noBoundary.join(", ") +
           " in " +
           y +
@@ -95,7 +101,7 @@
           "about six hexes of 25 km. Sourced shapes keep their source; a simulated one is drawn " +
           "by a different hand, dashed.</span>"
         : "") +
-      "<br /><span class='nb'>The coast is today's coast, drawn from the game's grid. " +
+      "<span class='ln nb'>The coast is today's coast, drawn from the game's grid. " +
       "It does not change with the year: what changes as you drag is the realms and their sites.</span>";
     var ms = realmMergesBy(y);
     mg.innerHTML = ms.length
@@ -106,7 +112,7 @@
             );
           })
           .join("")
-      : "<li>no merge yet</li>";
+      : "";
   }
   yr.addEventListener("input", show);
   // The canvas is drawn at its own size, so a wider window or a rotation is a redraw rather than a

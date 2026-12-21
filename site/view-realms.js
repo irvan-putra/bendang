@@ -105,9 +105,13 @@ function borderPolitiesAt(y) {
 }
 // What a year's land is drawn in. Two tones, alternating by polity: with one fill, two polities that
 // share a border read as one area of land at any size, and a player cannot tell them apart (#43).
-const BORDER_FILL = "#e7e2d6",
-  BORDER_FILL_ALT = "#dbd5c4",
-  BORDER_EDGE = "rgba(120,112,96,0.7)";
+// Two tones a reader can see against the land (#43): the first fill was so close to LAND_FILL that
+// the source's own polities were in the data and invisible on the screen, which reads as a map with
+// nothing on it. A polity's fill is the darker territory tone and its edge is drawn at 1.2, so a
+// sourced shape is a shape, not a slightly different shade of coast.
+const BORDER_FILL = "#c9bb98",
+  BORDER_FILL_ALT = "#bbac86",
+  BORDER_EDGE = "rgba(84,76,58,0.85)";
 // The land itself, at every year, under whatever the year's polities are (#51). Without it a year
 // whose polities are a few small shapes reads as dots on open sea instead of as a map of the
 // islands, which is what the early years looked like. One path for every land hex, filled once, so
@@ -136,7 +140,7 @@ function drawBorders(ctx, xy, y) {
   const ps = borderPolitiesAt(y);
   if (!ps.length) return 0;
   ctx.save();
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.2;
   ctx.strokeStyle = BORDER_EDGE;
   ps.forEach((p, i) => {
     let any = false;
@@ -159,6 +163,34 @@ function drawBorders(ctx, xy, y) {
   });
   ctx.restore();
   return ps.length;
+}
+
+// Where a polity's name goes: the middle of the box around its biggest ring. The layer holds a
+// polity as one or more rings, and the biggest ring is the body of it; a name placed there sits on
+// the shape, and placeLabel leaves it out when it would touch another name.
+function polityLabelPoint(p, xy) {
+  let best = null,
+    bestArea = 0;
+  for (const ring of p[3]) {
+    if (ring.length < 3) continue;
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
+    for (const q of ring) {
+      const r = xy(q[0], q[1]);
+      x0 = Math.min(x0, r[0]);
+      y0 = Math.min(y0, r[1]);
+      x1 = Math.max(x1, r[0]);
+      y1 = Math.max(y1, r[1]);
+    }
+    const area = (x1 - x0) * (y1 - y0);
+    if (area > bestArea) {
+      bestArea = area;
+      best = [(x0 + x1) / 2, (y0 + y1) / 2];
+    }
+  }
+  return best;
 }
 
 // The marker rule, the same one the game map keeps: a label shrinks while it would touch another,
@@ -327,6 +359,24 @@ function drawRealms(cv, y) {
     ctx.restore();
   }
   const boxes = [];
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const base = Math.max(9, Math.min(12, Math.round(W / 36)));
+  // The source's polities, named on the map (#43). A shape a reader cannot name reads as a mistake
+  // or as nothing at all, and the caption names these first, so their names claim room before the
+  // playable realms' names do.
+  for (const p of borderPolitiesAt(y)) {
+    const at = polityLabelPoint(p, xy);
+    if (!at) continue;
+    const size = placeLabel(ctx, p[0], at[0], at[1], base, boxes);
+    if (!size) continue;
+    ctx.font = "600 " + size + "px system-ui, sans-serif";
+    ctx.lineWidth = Math.max(2, size * 0.3);
+    ctx.strokeStyle = "#f7f3e6";
+    ctx.strokeText(p[0], at[0], at[1]);
+    ctx.fillStyle = "#463f2e";
+    ctx.fillText(p[0], at[0], at[1]);
+  }
   const rOwn = Math.max(2.5, W / 150);
   for (const site of realmSitesAt(y)) {
     const p = xy(site.lon, site.lat);
@@ -337,9 +387,6 @@ function drawRealms(cv, y) {
     ctx.fillStyle = site.own ? site.color : "rgba(90,100,105,0.45)";
     ctx.fill();
   }
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const base = Math.max(9, Math.min(12, Math.round(W / 36)));
   for (const K of KINGDOMS) {
     if (!realmStateAt(K, y).own || K.hex == null) continue;
     const ll = realmHexLL(K.hex);
