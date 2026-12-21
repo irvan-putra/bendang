@@ -40,9 +40,9 @@ def sha256_of(path):
 
 def rings_of(geom):
     """Every ring of a Polygon or MultiPolygon."""
-    if geom["type"] == "Polygon":
+    if geom.get("type") == "Polygon":
         return [geom["coordinates"][0]]
-    if geom["type"] == "MultiPolygon":
+    if geom.get("type") == "MultiPolygon":
         return [poly[0] for poly in geom["coordinates"]]
     return []
 
@@ -67,11 +67,11 @@ def clip_ring(ring, box):
         return out
 
     def ix_vertical(p, q, x):
-        t = (x - p[0]) / (q[0] - p[0]) if q[0] != p[0] else 0
+        t = (x - p[0]) / (q[0] - p[0])
         return [x, p[1] + t * (q[1] - p[1])]
 
     def ix_horizontal(p, q, y):
-        t = (y - p[1]) / (q[1] - p[1]) if q[1] != p[1] else 0
+        t = (y - p[1]) / (q[1] - p[1])
         return [p[0] + t * (q[0] - p[0]), y]
 
     pts = list(ring)
@@ -152,8 +152,11 @@ def main():
                 f0, f1 = int(p.get("FromYear", 0)), int(p.get("ToYear", 0))
                 if f1 < FROM_YEAR or f0 > TO_YEAR:
                     continue
+                geom = feat.get("geometry")
+                if not geom:
+                    continue
                 rings = []
-                for ring in rings_of(feat.get("geometry") or {}):
+                for ring in rings_of(geom):
                     xs = [pt[0] for pt in ring]
                     ys = [pt[1] for pt in ring]
                     if (
@@ -193,8 +196,7 @@ def main():
     windows = []
     for i, e in enumerate(edges):
         end = edges[i + 1] - 1 if i + 1 < len(edges) else TO_YEAR
-        if end >= e:
-            windows.append([e, end])
+        windows.append([e, end])
 
     rows = [[k["n"], k["a"], k["b"], k["r"]] for k in kept]
     data = {
@@ -237,7 +239,6 @@ def main():
         "globalThis.BORDERS = " + json.dumps(data, separators=(",", ":")) + ";\n"
     )
     out.write_text(js)
-    verts = sum(len(r[0]) for r in rows for r in [r[3][0]]) if rows else 0
     verts = sum(len(ring) for _, _, _, rings in rows for ring in rings)
     print(
         json.dumps(
