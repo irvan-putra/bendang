@@ -3628,6 +3628,23 @@ function fullGame(g, realm, cap) {
       );
     fvStart.click();
     clicks++;
+    // The one button starts the realm itself, at the realm's own start year (#5). The year is read
+    // from the page's own realm list, never typed into the test, so a realm whose start moves takes
+    // the assertion with it.
+    const startYear = g.run(
+      "(KINGDOMS.find((k) => k.name === " +
+        JSON.stringify(realm) +
+        ") || {}).year",
+    );
+    const began = Math.round(g.run("G.t"));
+    if (startYear && began !== startYear)
+      errors.push(
+        realm +
+          ": Start from the beginning began the game at " +
+          began +
+          ", not the realm's start year " +
+          startYear,
+      );
   }
   steps.push({
     year: +g.run("G.t").toFixed(2),
@@ -4058,6 +4075,13 @@ const runHarness = async () => {
     );
     const good = savedState(slotText(main.win, "bendang-slot-1"));
     await fileLoads(main, good);
+    // A save loaded through Load goes straight into the running game: the first view is what a
+    // realm pick shows, never what a load shows (#5). A second page instance would prove it on a
+    // page that never started a game, and that is what the harness cannot afford: one more jsdom
+    // page of the game is what pushes this process over its heap (see the playthrough note above).
+    // So this holds the promise on the page that has a game running, which is where a load lands.
+    if (main.run("G.pv") || main.doc.getElementById("firstview-start"))
+      errors.push("load: a save loaded through Load shows the first view");
     await settle(main, 150);
     games += play(main, STEPS, 400);
     await deepZoom(main);
