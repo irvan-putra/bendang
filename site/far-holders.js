@@ -93,10 +93,12 @@ function farKind(tile) {
 function townKind(city) {
   return city.kind || farKind(city.tile);
 }
-// The last year the source records, 2026: the game reads the layers directly for every year they
-// cover, and a later year inherits this one (Irvan, 22 December 2026, in his words "i don't
-// understand why we are limited by time, unless it is 2027 of course").
-const FAR_LAST_YEAR = 2026;
+// The last year the polities layer records, 2024: the game reads the layer directly for every year it
+// covers, and a later year inherits this one (Irvan, 22 December 2026, in his words "i don't
+// understand why we are limited by time, unless it is 2027 of course"). The layer is the borders
+// layer the map already draws (#43, #51): Cliopatria v0.2.2, CC BY 4.0, worldwide, 400 to 2024. It is
+// read here rather than derived into a second table of its own.
+const FAR_LAST_YEAR = 2024;
 // The two derived tables are not page scripts: 3 MB of data has no business on every page open, so
 // they are read the first time a far town is founded and this is the one way to ask for them, the
 // same way the name table is read. Read through globalThis rather than by name, because a table that
@@ -106,16 +108,14 @@ function farHoldersTable(which) {
   return t && t.tiles ? t : null;
 }
 function farHoldersReady() {
-  return !!(
-    farHoldersTable("FAR_HOLDERS_POLITIES") &&
-    farHoldersTable("FAR_HOLDERS_PEOPLES")
-  );
+  return !!(farHoldersTable("FAR_HOLDERS_PEOPLES") && globalThis.BORDERS_WORLD);
 }
 function farHoldersFailed() {
   return farHoldersError != null;
 }
 let farHoldersError = null,
-  farHoldersLoading = null;
+  farHoldersLoading = null,
+  farHoldersAsked = false;
 // Read both tables, then run the callbacks that were waiting on them. A fetch that fails sets
 // farHoldersError and still runs them, so a caller can say plainly that the record could not be
 // read rather than founding on an empty table.
@@ -125,31 +125,31 @@ function farHoldersLoad(after) {
     return;
   }
   if (typeof document === "undefined") return;
-  if (farHoldersLoading) {
-    if (after) farHoldersLoading.push(after);
-    return;
+  if (after) {
+    if (farHoldersLoading) farHoldersLoading.push(after);
+    else farHoldersLoading = [after];
   }
-  farHoldersLoading = after ? [after] : [];
-  const done = () => {
-    const q = farHoldersLoading;
-    farHoldersLoading = null;
-    for (const f of q) f();
-  };
-  const fail = () => {
-    farHoldersError = "the record of who holds this shore could not be read";
-    done();
-  };
-  const s = document.createElement("script");
-  s.src = "data-far-holders.js";
-  s.onerror = fail;
-  s.onload = () => {
-    const p = document.createElement("script");
-    p.src = "data-far-polities.js";
-    p.onerror = fail;
-    p.onload = done;
-    document.body.appendChild(p);
-  };
-  document.body.appendChild(s);
+  // The polities come from the borders layer the map already draws, fetched the way the map fetches
+  // it, so there is one copy of it and one fetch.
+  if (!globalThis.BORDERS_WORLD && typeof bordersEnsure === "function")
+    bordersEnsure("BORDERS_WORLD", "data-borders-world.js");
+  if (!farHoldersTable("FAR_HOLDERS_PEOPLES") && !farHoldersAsked) {
+    farHoldersAsked = true;
+    const s = document.createElement("script");
+    s.src = "data-far-holders.js";
+    s.onerror = () => {
+      farHoldersError = "the record of who holds this shore could not be read";
+      const q = farHoldersLoading;
+      farHoldersLoading = null;
+      for (const f of q || []) f();
+    };
+    s.onload = () => {
+      const q = farHoldersLoading;
+      farHoldersLoading = null;
+      for (const f of q || []) f();
+    };
+    document.body.appendChild(s);
+  }
 }
 // The people or country that holds a far tile, or null when the source records nobody there. This is
 // the one place a held tile is decided, and the source is the only thing that decides it (Irvan, 21
@@ -162,20 +162,54 @@ function farHolder(tile, year) {
   if (tile == null || tile < 0) return null;
   const y = year != null ? year : Math.floor(G.t);
   const ask = y > FAR_LAST_YEAR ? FAR_LAST_YEAR : y;
-  for (const which of ["FAR_HOLDERS_POLITIES", "FAR_HOLDERS_PEOPLES"]) {
-    const table = farHoldersTable(which);
-    if (!table) continue;
-    const rows = table.tiles[tile];
-    if (!rows) continue;
-    for (const row of rows)
-      for (let i = 1; i + 1 < row.length; i += 2)
-        if (ask >= row[i] && ask <= row[i + 1])
-          return {
-            name: table.names[row[0]],
-            from: row[i],
-            to: row[i + 1],
-            terms: null,
-          };
+  const pol = farPolityAt(tile, ask);
+  if (pol) return pol;
+  const table = farHoldersTable("FAR_HOLDERS_PEOPLES");
+  if (!table) return null;
+  const rows = table.tiles[tile];
+  if (!rows) return null;
+  for (const row of rows)
+    for (let i = 1; i + 1 < row.length; i += 2)
+      if (ask >= row[i] && ask <= row[i + 1])
+        return {
+          name: table.names[row[0]],
+          from: row[i],
+          to: row[i + 1],
+          terms: null,
+        };
+  return null;
+}
+// The polity the borders layer records on a tile in a year, or null. The layer is the one the map
+// already draws (#43, #51), so a far shore and the drawn borders can never disagree about who is
+// there. The test is in the layer's own coordinates: the tile's latitude and longitude come from the
+// world tile lattice, and the rings are longitude and latitude, so no projection is involved.
+function farPolityAt(tile, year) {
+  const B = globalThis.BORDERS_WORLD;
+  if (!B || !Array.isArray(B.polities)) return null;
+  if (typeof WR === "undefined" || !WR.pos) return null;
+  const p = WR.pos(tile);
+  if (!p) return null;
+  const lon = p[1],
+    lat = p[0];
+  for (const pol of B.polities) {
+    if (!(pol[1] <= year && year <= pol[2])) continue;
+    for (const ring of pol[3]) {
+      if (ring.length < 3) continue;
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0],
+          yi = ring[i][1],
+          xj = ring[j][0],
+          yj = ring[j][1];
+        if (
+          yi > lat !== yj > lat &&
+          lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi
+        )
+          inside = !inside;
+      }
+      if (inside)
+        return { name: pol[0], from: pol[1], to: pol[2], terms: null };
+    }
   }
   return null;
 }
@@ -371,6 +405,16 @@ function shipCard() {
 // whose holder is already settled with, or for a realm that draws no world map.
 function farConflictCard() {
   if (!(G.era === "early" || G.era === "colonial" || G.fic)) return null;
+  // A town founded before the layers were in gets its holder the moment they arrive, and is dropped
+  // from the pending list then: the card waits for the record rather than founding as if nobody is
+  // there.
+  if (farHoldersReady())
+    for (const c of G.cities)
+      if (c.holdPending != null) {
+        const h = farHolder(c.tile, c.holdPending);
+        if (h) c.holder = h;
+        delete c.holdPending;
+      }
   const town = G.cities.find(
     (c) => c.hex == null && c.tile != null && c.holdUnknown,
   );

@@ -226,7 +226,7 @@ t("the page's own weight, and the weight of the tables read on demand", () => {
   for (const f of own) eager += gz(f);
   const lazy = {
     "data-far-holders.js": gz("data-far-holders.js"),
-    "data-far-polities.js": gz("data-far-polities.js"),
+    "data-borders-world.js": gz("data-borders-world.js"),
   };
   const KB = (n) => Math.round(n / 1024) + " KB";
   assert.ok(
@@ -235,12 +235,12 @@ t("the page's own weight, and the weight of the tables read on demand", () => {
   );
   for (const [f, n] of Object.entries(lazy))
     assert.ok(
-      n < 800 * 1024,
-      f + " stays under 800 KB gzipped (" + KB(n) + ")",
+      n < 1400 * 1024,
+      f + " stays under 1.4 MB gzipped (" + KB(n) + ")",
     );
   assert.ok(
     !own.includes("data-far-holders.js") &&
-      !own.includes("data-far-polities.js"),
+      !own.includes("data-borders-world.js"),
     "the holder tables are not page scripts",
   );
 });

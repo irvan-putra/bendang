@@ -42,7 +42,6 @@ const DATASETS = new Set([
   "site/data-world-names-invented.js",
   // the derived peoples table: people names the source writes, checked for shape by tools/far_holders_check.js
   "site/data-far-holders.js",
-  "site/data-far-polities.js",
 ]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;

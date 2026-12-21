@@ -234,11 +234,10 @@ function foundFarTown(u) {
   const year = Math.floor(G.t);
   const held = farHolder(u.hex, year);
   if (held) town.holder = held;
-  else if (!farHoldersReady()) {
+  else {
+    town.holdPending = year;
     farHoldersLoad(() => {
-      const h = farHolder(town.tile, year);
-      if (h) town.holder = h;
-      else if (farHoldersFailed()) town.holdUnknown = true;
+      if (farHoldersFailed()) town.holdUnknown = true;
     });
   }
   G.cities.push(town);
