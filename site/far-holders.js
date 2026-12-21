@@ -21,7 +21,7 @@ const POWER_TYPES = [
 // check in tools/unit_tests.js holds every name this makes against the place names the game
 // already draws, so no power is named after a real country, city or company.
 const POWER_NAME_PARTS = {
-  head: ["Kam", "Sra", "Tam", "Nak", "Pal", "Ram", "Sav", "Tal", "Ban", "Dvar"],
+  head: ["Kam", "Sra", "Tam", "Nak", "Pal", "Ram", "San", "Tal", "Ban", "Dvar"],
   mid: ["ban", "pah", "tan", "lau", "ri", "sa", "kam", "pu"],
   tail: ["a", "ia", "am", "ar", "asa", "ura", "iya"],
 };
