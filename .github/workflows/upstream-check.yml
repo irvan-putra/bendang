@@ -18,8 +18,8 @@ name: Upstream data check
 #    version is, and compares that with the pinned release.
 #
 # 2. historical-basemaps is not on Zenodo at all. It is watched at its repository, by head commit.
-#    It is held in reserve and not imported, so a move is a note for the quarterly review in #49
-#    rather than a version bump.
+#    It is held in reserve and not imported, so a move is a line in the quarter's issue rather than a
+#    version bump.
 
 on:
   schedule:
@@ -159,107 +159,75 @@ jobs:
             echo "historical-basemaps moved to ${{ steps.basemaps.outputs.sha }}."
           fi
 
-      - name: Open or update the one issue for a moved pin
-        if: steps.moved.outputs.zenodo == 'true'
+      # Every run opens its own issue, whether or not a source moved (Irvan, 22 Dec 2026: "hm, let's
+      # make them open issue either way"). The title carries the quarter and the outcome so a list of
+      # them is skimmable; the body carries the findings, the pinned versions that were checked, and,
+      # when something moved, what taking it would cost and what it would touch. The reserve source
+      # gets its own line here rather than an issue of its own, so one quarter is one issue.
+      #
+      # A run that cannot resolve a source never reaches this step: the steps above exit non-zero, so
+      # the loud case stays loud and opens nothing cheerful.
+      - name: Open this quarter's issue, moved or not
         uses: actions/github-script@v7
         with:
           script: |
             const pinned = `${{ steps.pinned.outputs.release }}`;
+            const conceptDoi = `${{ steps.pinned.outputs.conceptDoi }}`;
+            const conceptRecid = `${{ steps.pinned.outputs.conceptRecid }}`;
             const latest = `${{ steps.latest.outputs.version }}`;
             const latestDoi = `${{ steps.latest.outputs.doi }}`;
-            const title = 'Upstream data check: a pinned source has a newer release';
-            const body = [
-              'The monthly upstream check found that a pinned data source has moved.',
-              '',
-              `- Cliopatria: pinned **${pinned}**, newest version **${latest}** (${latestDoi})`,
-              '',
-              'Nothing has been changed. Bumping the pin means rebuilding the border layer with',
-              '`python3 tools/build_borders.py <new zip> --out site/data-borders.js`, checking that',
-              '`node tools/borders_check.js` still passes, and updating `docs/borders-notice.md` with',
-              'the new release, its file hash and what changed in it.',
-              '',
-              'This issue is updated rather than reopened each quarter.',
-            ].join('\n');
-            const q = `repo:${context.repo.owner}/${context.repo.repo} in:title "${title}"`;
-            const found = await github.rest.search.issuesAndPullRequests({ q });
-            const open = found.data.items.find((i) => i.title === title);
-            if (open) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: open.number,
-                body: `Still behind as of ${new Date().toISOString().slice(0, 10)}: pinned **${pinned}**, newest **${latest}**.`,
-              });
-            } else {
-              await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title,
-                body,
-              });
-            }
-
-      # A quarter where nothing moved is still a finding, and a green run with no trace is the
-      # quiet failure this workflow exists to avoid: it looks the same as a watch that never ran.
-      # One line on the review issue, every quarter, either way.
-      - name: Record the quarter's result on the review, moved or not
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const pinned = `${{ steps.pinned.outputs.release }}`;
-            const latest = `${{ steps.latest.outputs.version }}`;
             const basemaps = `${{ steps.basemaps.outputs.sha }}`;
+            const basemapsWhen = `${{ steps.basemaps.outputs.when }}`;
             const seen = process.env.HISTORICAL_BASEMAPS_SEEN;
             const movedPin = `${{ steps.moved.outputs.zenodo }}` === 'true';
             const movedReserve = `${{ steps.moved.outputs.basemaps }}` === 'true';
-            const title = 'Quarterly review: new data sources, and what each would cost';
-            const q = `repo:${context.repo.owner}/${context.repo.repo} in:title "${title}"`;
-            const found = await github.rest.search.issuesAndPullRequests({ q });
-            const review = found.data.items.find((i) => i.title === title);
-            if (!review) {
-              core.setFailed(`no open issue titled "${title}"; this quarter's result has nowhere to go`);
-              return;
-            }
-            const day = new Date().toISOString().slice(0, 10);
-            const line = movedPin || movedReserve
-              ? [
-                  `**${day}:** a source moved.`,
-                  `- Cliopatria: pinned **${pinned}**, newest **${latest}**${movedPin ? ' (moved)' : ' (current)'}`,
-                  `- historical-basemaps: head \`${basemaps}\`, last review saw \`${seen}\`${movedReserve ? ' (moved)' : ' (current)'}`,
-                ].join('\n')
-              : `**${day}:** both sources checked, nothing moved. Cliopatria is still **${pinned}**, historical-basemaps is still \`${basemaps}\`.`;
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: review.number,
-              body: line,
-            });
 
-      - name: Note a moved reserve source on the quarterly review
-        if: steps.moved.outputs.basemaps == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const sha = `${{ steps.basemaps.outputs.sha }}`;
-            const when = `${{ steps.basemaps.outputs.when }}`;
-            const seen = process.env.HISTORICAL_BASEMAPS_SEEN;
-            const title = 'Quarterly review: new data sources, and what each would cost';
-            const q = `repo:${context.repo.owner}/${context.repo.repo} in:title "${title}"`;
-            const found = await github.rest.search.issuesAndPullRequests({ q });
-            const review = found.data.items.find((i) => i.title === title);
-            if (!review) {
-              core.setFailed(`no open issue titled "${title}"; the reserve-source note has nowhere to go`);
-              return;
+            const now = new Date();
+            const quarter = Math.floor(now.getUTCMonth() / 3) + 1;
+            const year = now.getUTCFullYear();
+            const day = now.toISOString().slice(0, 10);
+            const outcome = movedPin && movedReserve
+              ? `Cliopatria moved to ${latest}, historical-basemaps moved`
+              : movedPin
+                ? `Cliopatria moved to ${latest}`
+                : movedReserve
+                  ? 'historical-basemaps moved'
+                  : 'nothing moved';
+            const title = `Upstream data check: ${year} Q${quarter}, ${outcome}`;
+
+            const lines = [];
+            lines.push(`The quarterly upstream check ran on ${day} from \`${{ github.sha }}\`. Nothing has been changed by this run.`);
+            lines.push('');
+            lines.push('## What it found');
+            lines.push('');
+            lines.push(`- Cliopatria: pinned **${pinned}**, newest **${latest}** (${latestDoi}), ${movedPin ? 'moved' : 'current'}`);
+            lines.push(`- historical-basemaps: head \`${basemaps}\` (${basemapsWhen}), last review saw \`${seen}\`, ${movedReserve ? 'moved' : 'current'}`);
+            lines.push('');
+            lines.push('## What it checked');
+            lines.push('');
+            lines.push(`- Cliopatria at the concept record ${conceptRecid} for concept DOI ${conceptDoi}, which resolves to the newest version of the record the page is pinned to.`);
+            lines.push('- historical-basemaps at its repository head commit. It is held in reserve and not imported, so a move there changes nothing in the page until the review decides to read it.');
+
+            if (movedPin) {
+              lines.push('');
+              lines.push('## Taking the Cliopatria move');
+              lines.push('');
+              lines.push(`Rebuilding the border layer from ${latest} means running \`python3 tools/build_borders.py <new zip> --out site/data-borders.js\`, then \`node tools/borders_check.js\`, then updating \`docs/borders-notice.md\` with the new release, its file hash and what changed in it. It touches the border layer, every page that draws borders, the version record and the visual baseline, so it lands as one change with a fresh baseline in the same push.`);
             }
-            await github.rest.issues.createComment({
+            if (movedReserve) {
+              lines.push('');
+              lines.push('## Taking the historical-basemaps move');
+              lines.push('');
+              lines.push(`Reading the new head \`${basemaps}\` means diffing it against \`${seen}\` for the periods the map covers, deciding whether it fills a gap the current layer has, and only then importing it. It is reserve data: until that decision, nothing in the page changes. Once the review has read it, it updates \`HISTORICAL_BASEMAPS_SEEN\` in \`.github/workflows/upstream-check.yml\` so the next quarter compares against the new head.`);
+            }
+            if (!movedPin && !movedReserve) {
+              lines.push('');
+              lines.push('Both sources are where they were last quarter, so there is nothing to take and nothing to decide. The next scheduled run is the first day of the next quarter, 06:17 UTC.');
+            }
+
+            await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: review.number,
-              body: [
-                `historical-basemaps moved: head is now \`${sha}\` (${when}), the last review looked at \`${seen}\`.`,
-                '',
-                'It is held in reserve and not imported, so nothing has changed in the page. The review',
-                'decides whether the new head is worth reading, and updates `HISTORICAL_BASEMAPS_SEEN`',
-                'in `.github/workflows/upstream-check.yml` once it has.',
-              ].join('\n'),
+              title,
+              body: lines.join('\n'),
             });
