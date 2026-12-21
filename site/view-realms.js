@@ -7,7 +7,7 @@
 function realmHexLL(h) {
   return [(HEXES[h][0] - WLON[1]) / WLON[0], (HEXES[h][1] - WLON[3]) / WLON[2]];
 }
-const REALM_VIEW_FROM = 600;
+const REALM_VIEW_FROM = 400;
 const REALM_VIEW_TO = 2024;
 
 // One realm at one year: whether it still stands, and what holds its sites if it does not.
@@ -169,6 +169,39 @@ function placeDot(boxes, x, y, r) {
     return rr;
   }
   return 0;
+}
+
+// Whether the source has a boundary over a realm's capital in this year. Nine of the fifteen realms
+// start in a year where it does not, Kutai most of all: its record begins in 400 and the layer's
+// first row is 600, so for two centuries there is nothing there to draw. A page that draws the realm
+// as an empty shape claims something the source does not say, so the caption says it in words and
+// the sites stay as dots (#43).
+// The first year at or after y where the source has a boundary over this realm's capital, or null.
+function realmFirstCovered(K, y) {
+  const until = K.end ? K.end.y : REALM_VIEW_TO;
+  for (let t = y; t <= Math.min(until, REALM_VIEW_TO); t += 4)
+    if (realmCoveredAt(K, t)) return t;
+  return null;
+}
+function realmCoveredAt(K, y) {
+  if (K.hex == null) return false;
+  const ll = realmHexLL(K.hex);
+  const pt = [ll[0], ll[1]];
+  for (const p of borderPolitiesAt(y))
+    for (const ring of p[3]) {
+      let c = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const a = ring[i],
+          b = ring[j];
+        if (
+          a[1] > pt[1] !== b[1] > pt[1] &&
+          pt[0] < ((b[0] - a[0]) * (pt[1] - a[1])) / (b[1] - a[1]) + a[0]
+        )
+          c = !c;
+      }
+      if (c) return true;
+    }
+  return false;
 }
 
 function drawRealms(cv, y) {

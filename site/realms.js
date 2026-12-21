@@ -17,6 +17,26 @@
     var names = own.map(function (s) {
       return s.realm;
     });
+    // A realm the source has no boundary for is said in words, with the year the source first
+    // draws it, rather than drawn as a hole in the map (#43).
+    var noBoundary = own
+      .map(function (s) {
+        return KINGDOMS.filter(function (k) {
+          return k.name === s.realm;
+        })[0];
+      })
+      .filter(function (k) {
+        return k && !realmCoveredAt(k, y);
+      })
+      .map(function (k) {
+        var first = realmFirstCovered(k, y);
+        return (
+          k.name +
+          (first
+            ? " (the source first draws it in " + first + ")"
+            : " (the source never draws it)")
+        );
+      });
     cap.innerHTML =
       "<b>" +
       y +
@@ -25,7 +45,14 @@
         ? names.length +
           (names.length === 1 ? " realm stands: " : " realms stand: ") +
           names.join(", ")
-        : "no realm in this record stands.");
+        : "no realm in this record stands.") +
+      (noBoundary.length
+        ? "<br /><span class='nb'>The source has no boundary for " +
+          noBoundary.join(", ") +
+          " in " +
+          y +
+          ", so only the sites are drawn.</span>"
+        : "");
     var ms = realmMergesBy(y);
     mg.innerHTML = ms.length
       ? ms

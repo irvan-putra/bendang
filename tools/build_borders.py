@@ -23,7 +23,10 @@ from pathlib import Path
 
 # The box round Indonesia and its neighbours: the Indian Ocean to the Pacific, China to Australia.
 BOX = (90.0, -14.0, 145.0, 24.0)
-FROM_YEAR, TO_YEAR = 600, 2024
+# The earliest realm start we have (Kutai, 400), to the last year the view shows. The source has rows
+# before 400 and they are not used: no realm of ours exists that early, and a layer that starts before
+# the first realm invites reading it as history we are claiming (Irvan, 21 Dec 2026).
+FROM_YEAR, TO_YEAR = 400, 2024
 SIMPLIFY_DEG = (
     0.15  # about 28 km at the equator: half a 50 km tile, which is what the view needs
 )
@@ -129,6 +132,8 @@ def main():
     ap.add_argument("--concept-doi", default="10.5281/zenodo.13363120")
     ap.add_argument("--box", default=",".join(str(v) for v in BOX))
     ap.add_argument("--global", dest="global_name", default="BORDERS")
+    ap.add_argument("--from-year", type=int, default=FROM_YEAR)
+    ap.add_argument("--to-year", type=int, default=TO_YEAR)
     ap.add_argument("--simplify", type=float, default=SIMPLIFY_DEG)
     ap.add_argument("--min-area", type=float, default=MIN_AREA)
     ap.add_argument("--concept-recid", default="13363120")
@@ -139,6 +144,7 @@ def main():
     xmin, ymin, xmax, ymax = (float(v) for v in args.box.split(","))
     box = (xmin, ymin, xmax, ymax)
     simp_deg, min_area = args.simplify, args.min_area
+    from_year, to_year = args.from_year, args.to_year
 
     kept, edges = [], set()
     with zipfile.ZipFile(src) as z:
@@ -158,7 +164,7 @@ def main():
                 if p.get("Type") != "POLITY":
                     continue
                 f0, f1 = int(p.get("FromYear", 0)), int(p.get("ToYear", 0))
-                if f1 < FROM_YEAR or f0 > TO_YEAR:
+                if f1 < from_year or f0 > to_year:
                     continue
                 geom = feat.get("geometry")
                 if not geom:
@@ -187,8 +193,8 @@ def main():
                     rings.append([[round(x, 2), round(y, 2)] for x, y in simp])
                 if not rings:
                     continue
-                start = max(f0, FROM_YEAR)
-                end = min(f1, TO_YEAR)
+                start = max(f0, from_year)
+                end = min(f1, to_year)
                 kept.append(
                     {
                         "n": p.get("Name", ""),
@@ -200,10 +206,10 @@ def main():
                 edges.add(start)
                 edges.add(end)
 
-    edges = sorted(e for e in edges if FROM_YEAR <= e <= TO_YEAR)
+    edges = sorted(e for e in edges if from_year <= e <= to_year)
     windows = []
     for i, e in enumerate(edges):
-        end = edges[i + 1] - 1 if i + 1 < len(edges) else TO_YEAR
+        end = edges[i + 1] - 1 if i + 1 < len(edges) else to_year
         windows.append([e, end])
 
     rows = [[k["n"], k["a"], k["b"], k["r"]] for k in kept]
@@ -218,8 +224,8 @@ def main():
         "licence": "CC BY 4.0, Seshat Global History Databank",
         "box": [round(v, 3) for v in box],
         "simplifyDeg": simp_deg,
-        "from": FROM_YEAR,
-        "to": TO_YEAR,
+        "from": from_year,
+        "to": to_year,
         "windows": windows,
         "polities": rows,
     }
@@ -243,7 +249,7 @@ def main():
         + " degrees, POLITY rows only, "
         + str(FROM_YEAR)
         + " to "
-        + str(TO_YEAR)
+        + str(to_year)
         + ".\n"
         "// Stored as change windows, not one map per year. Do not edit by hand.\n"
         "globalThis."
