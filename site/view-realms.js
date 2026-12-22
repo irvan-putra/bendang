@@ -386,24 +386,8 @@ function drawRealms(cv, y) {
   // realm's centre, never over a sourced polity and never over another simulated realm, filled in
   // the realm's own colour with a dashed edge so it reads as the same kind of thing, drawn by a
   // different hand.
-  const standing = KINGDOMS.filter(
-    (K) => realmStateAt(K, y).own && K.hex != null,
-  );
-  const blocked = new Set();
-  for (const p of borderPolitiesAt(y))
-    for (let h = 0; h < HEXES.length; h++) {
-      if (blocked.has(h)) continue;
-      const pt = [
-        (HEXES[h][0] - WLON[1]) / WLON[0],
-        (HEXES[h][1] - WLON[3]) / WLON[2],
-      ];
-      if (pointInPolity(pt, p)) blocked.add(h);
-    }
-  for (const K of standing) {
-    if (realmCoveredAt(K, y)) continue;
-    const hexes = simulatedHexes(K, blocked);
-    for (const h of hexes) blocked.add(h);
-    if (!hexes.length) continue;
+  const held = heldGround(y);
+  for (const { K, hexes } of held) {
     ctx.save();
     ctx.beginPath();
     // Hexes are already in map units, so they take the map transform directly: xy() expects a
@@ -521,6 +505,35 @@ function realmHexIndex(K) {
 // stands for SIM_HEXES_PER_SITE hexes, about 3,750 square kilometres at 25 km a hex, so a realm with
 // nine documented sites (Srivijaya) grows a larger area than one with a single site (Pajang) without
 // either of them being told a number.
+// The ground a realm holds in a year, one entry per realm that holds any, as the hexes it stands
+// on. The layer is what decides it: a hex the source draws a polity over is not grown into, and a
+// realm's own hexes are then held against the next realm, so the order KINGDOMS is in matters and
+// is the order the map has always used. `withLayer` false is the same walk with nothing blocked,
+// which is the figure the map showed before the layer existed; the record beside this file lists
+// both, so a figure that moves without the record moving is a failing check.
+function heldGround(y, withLayer) {
+  const useLayer = withLayer !== false;
+  const blocked = new Set();
+  if (useLayer)
+    for (const p of borderPolitiesAt(y))
+      for (let h = 0; h < HEXES.length; h++) {
+        if (blocked.has(h)) continue;
+        const pt = [
+          (HEXES[h][0] - WLON[1]) / WLON[0],
+          (HEXES[h][1] - WLON[3]) / WLON[2],
+        ];
+        if (pointInPolity(pt, p)) blocked.add(h);
+      }
+  const out = [];
+  for (const K of KINGDOMS) {
+    if (!realmStateAt(K, y).own || K.hex == null) continue;
+    if (realmCoveredAt(K, y)) continue;
+    const hexes = simulatedHexes(K, blocked);
+    for (const h of hexes) blocked.add(h);
+    if (hexes.length) out.push({ K: K, hexes: hexes });
+  }
+  return out;
+}
 const SIM_HEXES_PER_SITE = 6;
 function simSeeds(K) {
   const seeds = [];
