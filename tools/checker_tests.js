@@ -4529,7 +4529,7 @@ async function a11yTests() {
         rows: [
           {
             label: "Press the claim on Medang",
-            text: "Medang (Medang)hold 17",
+            text: "Medang (Medang)needs strength 17, spends 6",
           },
         ],
         threshold: 60,
@@ -4658,6 +4658,24 @@ async function a11yTests() {
       assert.deepStrictEqual(claimWhat(findings), ["hold"]);
       assert.match(findings[0].detail, /hold value 17 for Medang/);
     });
+
+    await t(
+      "claim_reference names a row that states a strength other than the hold",
+      () => {
+        const findings = claim.cardFrom(
+          claimReader({
+            read: () =>
+              claimCard({
+                rows: [
+                  { label: "Press", text: "Medang (Medang)needs strength 16" },
+                ],
+              }),
+          }),
+        );
+        assert.deepStrictEqual(claimWhat(findings), ["hold"]);
+        assert.match(findings[0].detail, /hold value 17 for Medang/);
+      },
+    );
 
     await t("claim_reference names a card with no press row at all", () => {
       const findings = claim.cardFrom(

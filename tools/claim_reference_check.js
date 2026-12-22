@@ -12,6 +12,11 @@
 //              press spends. The card is not the place for the table, and it must not quietly
 //              stop saying what a press needs either.
 //
+// The row states the hold in the card's own words, which moved on 22 December 2026 from "hold 17"
+// to "needs strength 17, spends 6" (Irvan: the card says the strength it needs and the strength it
+// spends). The check reads either wording, and still binds the number: a row that names a
+// different strength fails.
+//
 // Run: node tools/claim_reference_check.js
 // Exit code 1 when either half is missing.
 const fs = require("fs"),
@@ -161,7 +166,12 @@ function cardFrom(r) {
       detail: "the modern era offers no open claim to press",
     });
   const row = card.rows[0];
-  if (!row || !row.text.includes("hold " + claim.hold))
+  const statesHold =
+    !!row &&
+    new RegExp("\\b(?:hold|needs strength) " + claim.hold + "\\b").test(
+      row.text,
+    );
+  if (!statesHold)
     findings.push({
       what: "hold",
       detail:
