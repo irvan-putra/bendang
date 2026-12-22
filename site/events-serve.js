@@ -492,24 +492,20 @@ function expeditionCard() {
     const hypoNote = "";
     const hist =
       settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1;
-    // The order the rows are drawn in: the documented option first, because the record marks it
-    // and the star points at it; then the voyages outward, nearest first, by each voyage's own
-    // days; then the rows that have no distance at all (settlers, a neighbour's call, the crews
-    // on the harbor), in the order the card builds them. A row with no distance cannot be placed
-    // on that scale without inventing one, so it does not get a place on it.
-    const order = [];
-    if (hist >= 0 && hist < opts.length) order.push(hist);
-    const rest = [];
-    for (let i = 0; i < opts.length; i++) if (!order.includes(i)) rest.push(i);
-    rest.sort((a, b) => {
-      const da = voyYears.has(a) ? voyYears.get(a) : null;
-      const db = voyYears.has(b) ? voyYears.get(b) : null;
-      if (da !== null && db !== null) return da - db || a - b;
-      if (da !== null) return -1;
-      if (db !== null) return 1;
-      return a - b;
-    });
-    order.push(...rest);
+    // The order the rows are drawn in (Irvan, 22 Dec 2026: "no distance first, then other
+    // expeditions, including documented one, based on distance"). The rows with no distance at
+    // all (settlers, a neighbour's call, the crews on the harbor) come first in the order the card
+    // builds them, because they have no place on a scale of days; then every voyage, the
+    // documented one among them, nearest first by its own days. Nothing is pinned: the star marks
+    // the documented row wherever it lands, and the walk finds it by identity rather than by
+    // position.
+    const near = [],
+      sails = [];
+    for (let i = 0; i < opts.length; i++)
+      if (voyYears.has(i)) sails.push(i);
+      else near.push(i);
+    sails.sort((a, b) => voyYears.get(a) - voyYears.get(b) || a - b);
+    const order = near.concat(sails);
     return {
       choice: {
         exp: true,
