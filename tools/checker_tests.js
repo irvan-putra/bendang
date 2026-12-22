@@ -3214,6 +3214,8 @@ async function auditTests() {
       assert.strictEqual(audit.isAccepted("GHSA-not-a-thing"), false);
       assert.deepStrictEqual(audit.viaIds({ via: ["minimatch"] }), []);
       assert.deepStrictEqual(audit.viaIds({}), []);
+      // An entry with no url at all has no id to name, so it is not counted as one.
+      assert.deepStrictEqual(audit.viaIds({ via: [{ title: "no url" }] }), []);
       const broke = audit.npmSide(() => ({
         status: 1,
         stdout: "not json",
