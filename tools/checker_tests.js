@@ -3664,56 +3664,56 @@ async function mutationTests() {
 
 // ---------------------------------------------------------------- visual_check.js
 
-/** A picture of one flat colour, so a test can say exactly which pixels moved. */
-function picture(width, height, colour) {
-  const { PNG } = require("pngjs");
-  const p = new PNG({ width, height });
-  for (let i = 0; i < p.data.length; i += 4) {
-    p.data[i] = colour[0];
-    p.data[i + 1] = colour[1];
-    p.data[i + 2] = colour[2];
-    p.data[i + 3] = 255;
-  }
-  return p;
+/** A box on a page, as the browser reads one: what it is, where it sits and whose it is. */
+function boxAt(over) {
+  return Object.assign(
+    {
+      k: "h1#1",
+      tag: "h1",
+      x: 0,
+      y: 0,
+      w: 411,
+      h: 40,
+      in: null,
+      t: "A heading",
+    },
+    over || {},
+  );
 }
 
-/**
- * A browser that answers both of the ways this check runs one: asked for a screenshot it copies a
- * picture to the file it is given, asked for the page it prints the page's own document.
- */
-function fakeBrowser(o) {
-  const { PNG } = require("pngjs");
-  const dir = tmp("bendang-browser-");
-  const png = path.join(dir, "shot.png");
-  fs.writeFileSync(
-    png,
-    PNG.sync.write(o.picture || picture(40, 30, [5, 5, 5])),
+/** A page as the browser answers one: its title, its width, and its boxes. */
+function pageAt(over) {
+  return Object.assign(
+    {
+      title: "Index",
+      innerWidth: 411,
+      scrollWidth: 411,
+      boxes: [boxAt()],
+      texts: [{ x: 0, y: 0, w: 100, h: 20, own: "h1#1" }],
+    },
+    over || {},
   );
-  const file = path.join(dir, "chrome");
-  const dom =
-    "<html><head>" +
-    (o.noTitle
-      ? ""
-      : "<title>" + (o.title === undefined ? "Index" : o.title) + "</title>") +
-    "</head><body>" +
-    (o.listing ? "Index of /site" : "a page") +
-    "</body></html>";
-  fs.writeFileSync(
-    file,
-    [
-      "#!/bin/sh",
-      'for a in "$@"; do',
-      '  case "$a" in',
-      '    --dump-dom) printf "%s" ' + JSON.stringify(dom) + "; exit 0;;",
-      "    --screenshot=*) cp " + png + ' "${a#--screenshot=}"; exit 0;;',
-      "  esac",
-      "done",
-      "exit 0",
-      "",
-    ].join("\n"),
-    { mode: 0o755 },
-  );
-  return file;
+}
+
+/** A committed set of boxes for one page. */
+function boxesFor(over) {
+  const page = pageAt(over);
+  return {
+    page: "index.html",
+    expect: "Index",
+    viewport: { width: 411, height: 891, scale: 1 },
+    overlaps: page.overlaps || [],
+    covers: page.covers || [],
+    boxes: page.boxes.map((b) => ({
+      k: b.k,
+      tag: b.tag,
+      x: b.x,
+      y: b.y,
+      w: b.w,
+      h: b.h,
+      in: b.in,
+    })),
+  };
 }
 
 /** A page list for a throwaway repository, with one page in it. */
@@ -3723,31 +3723,23 @@ function visualRoot(pages) {
   write(
     path.join(root, "tools", "screenshots.json"),
     JSON.stringify({
-      threshold: 0.001,
-      viewport: { width: 411, height: 891, scale: 2.625 },
+      viewport: { width: 411, height: 891, scale: 1 },
       pages: pages || [{ name: "index.html", expect: "Index" }],
     }),
   );
   return root;
 }
 
-/** The shrink step, stubbed: these tests hand pictures straight to the comparison, and the
- * step itself has its own test below. */
-function noShrink() {
-  return null;
+/** The browser, stubbed: what it reads for each page, and the error it says instead. */
+function fakeRead(answer) {
+  return async (o) =>
+    o.pages.map((name) => Object.assign({ page: name }, answer(name, o)));
 }
 
 async function visualTests() {
   const visual = require("./visual_check.js");
-  const { PNG } = require("pngjs");
+  const pageBrowser = require("./page_browser.js");
   const http = require("http");
-
-  await t("visual_check takes what a module exports either way", async () => {
-    const fn = () => 1;
-    assert.strictEqual(fn(), 1);
-    assert.strictEqual(visual.esmDefault(fn), fn);
-    assert.strictEqual(visual.esmDefault({ default: fn }), fn);
-  });
 
   await t("visual_check reads the pages it looks at", async () => {
     const root = visualRoot();
@@ -3758,314 +3750,352 @@ async function visualTests() {
     assert.deepStrictEqual(list.viewport, {
       width: 411,
       height: 891,
-      scale: 2.625,
+      scale: 1,
     });
-    // Given no root it reads this repository's own list, which is not empty.
-    assert.ok(visual.plan().pages.length > 0);
+    // With no root it reads this repository's own list.
+    assert.ok(visual.plan().pages.length > 1);
   });
 
-  await t(
-    "visual_check answers with nothing for a page never shot",
-    async () => {
-      assert.strictEqual(visual.baseline(path.join(tmp(), "nope.png")), null);
-      const dir = tmp();
-      const file = path.join(dir, "yes.png");
-      fs.writeFileSync(file, PNG.sync.write(picture(4, 3, [1, 2, 3])));
-      assert.strictEqual(visual.baseline(file).width, 4);
-    },
-  );
-
-  await t(
-    "visual_check measures how far one picture is from another",
-    async () => {
-      const same = visual.compare(
-        picture(20, 20, [9, 9, 9]),
-        picture(20, 20, [9, 9, 9]),
-      );
-      assert.strictEqual(same.share, 0);
-      assert.ok(same.diff);
-      const moved = visual.compare(
-        picture(20, 20, [9, 9, 9]),
-        picture(20, 20, [250, 250, 250]),
-      );
-      assert.strictEqual(moved.share, 1);
-      // A picture of another size is all difference, and there is no image of where.
-      const sized = visual.compare(
-        picture(20, 20, [9, 9, 9]),
-        picture(10, 10, [9, 9, 9]),
-      );
-      assert.strictEqual(sized.share, 1);
-      assert.strictEqual(sized.diff, null);
-      assert.deepStrictEqual(sized.size, [20, 20, 10, 10]);
-    },
-  );
-
-  await t("visual_check serves the pages it shoots", async () => {
+  await t("visual_check names one page's boxes and reads them", async () => {
     const root = visualRoot();
+    const file = visual.boxFile(root, "notes/decisions/index.html");
+    assert.strictEqual(
+      file,
+      path.join(root, "tools/geometry/notes-decisions-index.html.json"),
+    );
+    assert.strictEqual(visual.baseline(file), null);
+    write(file, JSON.stringify({ page: "index.html", boxes: [] }));
+    assert.deepStrictEqual(visual.baseline(file), {
+      page: "index.html",
+      boxes: [],
+    });
+  });
+
+  await t("visual_check serves the pages it reads", async () => {
+    const root = visualRoot();
+    write(path.join(root, "site", "sub", "index.html"), "<p>sub</p>\n");
+    write(path.join(root, "site", "a.css"), "body{}");
     const site = await visual.serve(root);
     const get = (p) =>
       new Promise((resolve) => {
         http.get(site.url + p, (res) => {
           let body = "";
           res.on("data", (d) => (body += d));
-          res.on("end", () => resolve([res.statusCode, body]));
+          res.on("end", () => resolve({ code: res.statusCode, body }));
         });
       });
-    try {
-      assert.deepStrictEqual(await get("/index.html"), [200, "<p>hello</p>\n"]);
-      // A folder is its index.html, which is what the page's own iframe relies on.
-      assert.deepStrictEqual(await get("/"), [200, "<p>hello</p>\n"]);
-      assert.deepStrictEqual(await get("/nothing.html"), [404, "not here"]);
-      // A file of a kind the server has no type for is still served, as plain bytes.
-      write(path.join(root, "site", "notes", "x.bin"), "raw\n");
-      assert.deepStrictEqual(await get("/notes/x.bin"), [200, "raw\n"]);
-      // Given no root it serves this repository's own site.
-      const own = await visual.serve();
-      try {
-        const [code] = await new Promise((resolve) => {
-          http.get(own.url + "/index.html", (res) => {
-            res.resume();
-            res.on("end", () => resolve([res.statusCode]));
-          });
-        });
-        assert.strictEqual(code, 200);
-      } finally {
-        own.close();
-      }
-    } finally {
-      site.close();
-    }
+    assert.strictEqual((await get("/index.html")).code, 200);
+    assert.match((await get("/sub/")).body, /sub/);
+    assert.strictEqual((await get("/a.css")).code, 200);
+    assert.strictEqual((await get("/nothing.html")).code, 404);
+    // With no root it serves this repository's site.
+    const own = await visual.serve();
+    assert.match(own.url, /^http:\/\/127\.0\.0\.1:\d+$/);
+    own.close();
+    site.close();
   });
 
-  await t("visual_check takes a page's picture with the browser", async () => {
-    const chrome = fakeBrowser({});
-    const shot = await visual.shoot({
-      url: "http://127.0.0.1:1/index.html",
-      dir: tmp(),
-      chrome,
-      name: "index.html",
-      width: 411,
-      height: 891,
-      scale: 2.625,
+  await t(
+    "visual_check reads the browser's address from what it prints",
+    async () => {
+      const seen = [];
+      pageBrowser.devtoolsUrl(
+        "starting\nDevTools listening on ws://127.0.0.1:9/devtools/browser/x\n",
+        (u) => seen.push(u),
+      );
+      assert.deepStrictEqual(seen, ["ws://127.0.0.1:9/devtools/browser/x"]);
+      pageBrowser.devtoolsUrl("nothing here", (u) => seen.push(u));
+      assert.strictEqual(seen.length, 1);
+    },
+  );
+
+  await t("visual_check keeps going when the profile will not go", async () => {
+    pageBrowser.cleanup("/tmp/nowhere", () => {
+      throw new Error("busy");
     });
-    assert.strictEqual(shot.error, null);
-    assert.ok(fs.existsSync(shot.file));
-    // A browser that writes nothing is named as the reason there is no picture.
-    const quiet = path.join(tmp(), "quiet");
-    fs.writeFileSync(quiet, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    assert.match(
-      (
-        await visual.shoot({
-          url: "http://127.0.0.1:1/x",
-          dir: tmp(),
-          chrome: quiet,
-          shrink: noShrink,
-          name: "index.html",
-        })
-      ).error,
-      /wrote no picture/,
-    );
-    // And a browser that is not there at all is its own answer.
-    assert.match(
-      (
-        await visual.shoot({
-          url: "http://127.0.0.1:1/x",
-          dir: tmp(),
+    let seen = null;
+    pageBrowser.cleanup("/tmp/x", (dir, opts) => {
+      seen = [dir, opts.maxRetries];
+    });
+    assert.deepStrictEqual(seen, ["/tmp/x", 5]);
+  });
+
+  await t("visual_check refuses a browser it cannot start", async () => {
+    await assert.rejects(
+      () =>
+        visual.readPages({
+          pages: ["index.html"],
+          url: () => "http://127.0.0.1:1/",
           chrome: path.join(tmp(), "absent"),
-          shrink: noShrink,
-          name: "index.html",
-        })
-      ).error,
+          width: 411,
+          height: 891,
+          scale: 1,
+        }),
       /ENOENT/,
     );
   });
 
-  await t("visual_check reads the page a shot was taken of", async () => {
-    const seen = await visual.pageAt({
-      url: "http://127.0.0.1:1/index.html",
-      chrome: fakeBrowser({ title: "Notes" }),
-      shrink: noShrink,
-    });
-    assert.deepStrictEqual(seen, {
-      title: "Notes",
-      listing: false,
-      error: null,
-    });
-    const listing = await visual.pageAt({
-      url: "http://127.0.0.1:1/index.html",
-      chrome: fakeBrowser({ title: "x", listing: true }),
-      shrink: noShrink,
-    });
-    assert.strictEqual(listing.listing, true);
-    const untitled = await visual.pageAt({
-      url: "http://127.0.0.1:1/index.html",
-      chrome: fakeBrowser({ noTitle: true }),
-      shrink: noShrink,
-    });
-    assert.strictEqual(untitled.title, null);
-    const absent = await visual.pageAt({
-      url: "http://127.0.0.1:1/index.html",
-      chrome: path.join(tmp(), "absent"),
-      shrink: noShrink,
-    });
-    assert.match(absent.error, /ENOENT/);
+  await t("visual_check passes a page whose boxes have not moved", () => {
+    assert.deepStrictEqual(
+      visual.compare(
+        { name: "index.html", expect: "Index" },
+        boxesFor(),
+        pageAt(),
+        {
+          width: 411,
+          height: 891,
+        },
+      ),
+      [],
+    );
   });
 
-  await t("visual_check refuses a page that is not the page", async () => {
+  await t("visual_check names a box that moved sideways", () => {
+    const table = (x) =>
+      boxAt({ k: "table#1", tag: "table", x: x, y: 100, w: 300 });
+    const want = boxesFor({ boxes: [boxAt(), table(40)] });
+    const right = visual.compare(
+      { name: "index.html" },
+      want,
+      pageAt({ boxes: [boxAt(), table(80)], texts: [] }),
+      { width: 411, height: 891 },
+    );
+    assert.strictEqual(right.length, 1);
+    assert.match(right[0].reason, /table "A heading" moved 40 pixels right/);
+    const left = visual.compare(
+      { name: "index.html" },
+      want,
+      pageAt({ boxes: [boxAt(), table(0)], texts: [] }),
+      { width: 411, height: 891 },
+    );
+    assert.match(left[0].reason, /moved 40 pixels left/);
+  });
+
+  await t("visual_check names a block that lost its width", () => {
+    const got = pageAt({ boxes: [boxAt({ w: 200 })] });
+    const r = visual.compare({ name: "index.html" }, boxesFor(), got, {
+      width: 411,
+      height: 891,
+    });
+    assert.match(r[0].reason, /h1 "A heading" is 200 pixels wide, not 411/);
+  });
+
+  await t("visual_check names a landmark that is gone", () => {
+    const want = boxesFor({
+      boxes: [boxAt(), boxAt({ k: "h2#1", tag: "h2" })],
+    });
+    const r = visual.compare({ name: "index.html" }, want, pageAt(), {
+      width: 411,
+      height: 891,
+    });
+    assert.match(r[0].reason, /its h2 number 1 is gone/);
+  });
+
+  await t("visual_check names the landmarks that changed places", () => {
+    const want = boxesFor({
+      boxes: [boxAt(), boxAt({ k: "h2#1", tag: "h2", y: 60 })],
+    });
+    const got = pageAt({
+      boxes: [boxAt({ k: "h2#1", tag: "h2" }), boxAt({ y: 60 })],
+    });
+    const r = visual.compare({ name: "index.html" }, want, got, {
+      width: 411,
+      height: 891,
+    });
+    assert.ok(r.some((f) => /no longer comes where it did/.test(f.reason)));
+  });
+
+  await t("visual_check names a box that runs off the screen", () => {
+    const got = pageAt({
+      boxes: [boxAt({ x: 0, w: 900 })],
+      texts: [],
+      scrollWidth: 900,
+    });
+    const r = visual.compare({ name: "index.html" }, boxesFor(), got, {
+      width: 411,
+      height: 891,
+    });
+    assert.ok(
+      r.some((f) =>
+        /runs off the screen: it ends at 900 of 411/.test(f.reason),
+      ),
+    );
+    assert.ok(
+      r.some((f) =>
+        /the page is 900 pixels wide and scrolls sideways/.test(f.reason),
+      ),
+    );
+  });
+
+  await t("visual_check names boxes that sit on top of each other", () => {
+    const got = pageAt({
+      boxes: [boxAt(), boxAt({ k: "h2#1", tag: "h2", y: 10 })],
+      texts: [],
+    });
+    const r = visual.compare({ name: "index.html" }, boxesFor(), got, {
+      width: 411,
+      height: 891,
+    });
+    assert.match(r[0].reason, /h1 "A heading" overlaps h2 "A heading"/);
+  });
+
+  await t("visual_check leaves an overlap the page already had", () => {
+    const got = pageAt({
+      boxes: [boxAt(), boxAt({ k: "h2#1", tag: "h2", y: 10 })],
+      texts: [],
+    });
+    const want = boxesFor({
+      boxes: [boxAt(), boxAt({ k: "h2#1", tag: "h2", y: 10 })],
+    });
+    want.overlaps = ["h1#1>h2#1"];
+    assert.deepStrictEqual(
+      visual.compare({ name: "index.html" }, want, got, {
+        width: 411,
+        height: 891,
+      }),
+      [],
+    );
+  });
+
+  await t("visual_check names a box over words that are not its own", () => {
+    const got = pageAt({
+      boxes: [boxAt(), boxAt({ k: "nav#1", tag: "nav", y: 0 })],
+      texts: [{ x: 0, y: 0, w: 100, h: 20, own: "h1#1" }],
+    });
+    const r = visual.compare({ name: "index.html" }, boxesFor(), got, {
+      width: 411,
+      height: 891,
+    });
+    assert.ok(
+      r.some((f) => /covers words that are not its own/.test(f.reason)),
+    );
+  });
+
+  await t(
+    "visual_check leaves a box over its own words, and a parent's",
+    () => {
+      const got = pageAt({
+        boxes: [
+          boxAt({ k: "main#1", tag: "main" }),
+          boxAt({ k: "h1#1", in: "main#1" }),
+        ],
+        texts: [{ x: 0, y: 0, w: 100, h: 20, own: "h1#1" }],
+      });
+      const want = boxesFor({
+        boxes: [
+          boxAt({ k: "main#1", tag: "main" }),
+          boxAt({ k: "h1#1", in: "main#1" }),
+        ],
+      });
+      assert.deepStrictEqual(
+        visual.compare({ name: "index.html" }, want, got, {
+          width: 411,
+          height: 891,
+        }),
+        [],
+      );
+    },
+  );
+
+  await t("visual_check refuses a page that is not the page", () => {
     assert.strictEqual(
-      visual.wrongPage({ expect: "Notes" }, { title: "Notes" }),
+      visual.wrongPage(
+        { expect: "Notes" },
+        { title: "Notes", boxes: [boxAt()] },
+      ),
       null,
     );
     assert.match(
-      visual.wrongPage({ expect: "Notes" }, { title: null, listing: false }),
+      visual.wrongPage({ expect: "Notes" }, { title: null, boxes: [boxAt()] }),
       /no title/,
     );
     assert.match(
       visual.wrongPage(
         { expect: "Notes" },
-        { title: "Index of /site", listing: true },
+        { title: "Index", boxes: [boxAt()] },
       ),
-      /directory listing/,
+      /it is "Index", not "Notes"/,
     );
     assert.match(
-      visual.wrongPage(
-        { expect: "Notes" },
-        { title: "Status updates", listing: false },
-      ),
-      /not "Notes"/,
+      visual.wrongPage({ expect: "Notes" }, { title: "Notes", boxes: [] }),
+      /no landmark/,
     );
   });
 
-  await t("visual_check passes a page that has not moved", async () => {
-    const root = visualRoot();
-    const pictures = tmp();
-    const chrome = fakeBrowser({});
-    // --update writes the picture the check then compares against.
-    assert.deepStrictEqual(
-      await visual.main({
-        root,
-        pictures,
-        dir: tmp(),
-        chrome,
-        shrink: noShrink,
-        update: true,
-      }),
-      { pages: 1, findings: [], error: null },
-    );
-    assert.ok(fs.existsSync(path.join(pictures, "index.html.png")));
-    const r = await visual.main({
-      root,
-      pictures,
-      dir: tmp(),
-      chrome,
-      shrink: noShrink,
-    });
-    assert.deepStrictEqual(r.findings, []);
-    assert.strictEqual(visual.report(r), 0);
-  });
-
   await t(
-    "visual_check names a page that moved and writes the difference",
+    "visual_check writes the boxes it reads, and then passes on them",
     async () => {
       const root = visualRoot();
-      const pictures = tmp();
-      fs.mkdirSync(pictures, { recursive: true });
-      fs.writeFileSync(
-        path.join(pictures, "index.html.png"),
-        PNG.sync.write(picture(40, 30, [5, 5, 5])),
-      );
-      const r = await visual.main({
-        root,
-        pictures,
-        dir: tmp(),
-        chrome: fakeBrowser({ picture: picture(40, 30, [250, 250, 250]) }),
-        shrink: noShrink,
+      const read = fakeRead(() => ({ value: pageAt(), error: null }));
+      assert.deepStrictEqual(await visual.main({ root, read, update: true }), {
+        pages: 1,
+        findings: [],
+        error: null,
       });
-      assert.strictEqual(r.findings.length, 1);
-      assert.match(r.findings[0].reason, /moved by 100\.00%/);
-      assert.ok(fs.existsSync(r.findings[0].diff));
-      assert.strictEqual(visual.report(r), 1);
-      // A page shot at another size says so, and has no difference to look at.
-      const sized = await visual.main({
-        root,
-        pictures,
-        dir: tmp(),
-        chrome: fakeBrowser({ picture: picture(20, 15, [5, 5, 5]) }),
-        shrink: noShrink,
+      const file = visual.boxFile(root, "index.html");
+      const written = JSON.parse(fs.readFileSync(file, "utf8"));
+      assert.strictEqual(written.page, "index.html");
+      assert.strictEqual(written.expect, "Index");
+      assert.deepStrictEqual(written.boxes[0], {
+        k: "h1#1",
+        tag: "h1",
+        x: 0,
+        y: 0,
+        w: 411,
+        h: 40,
+        in: null,
       });
-      assert.match(
-        sized.findings[0].reason,
-        /size changed from 40x30 to 20x15/,
-      );
-      assert.strictEqual(sized.findings[0].diff, null);
+      const r = await visual.main({ root, read });
+      assert.deepStrictEqual(r, { pages: 1, findings: [], error: null });
+      assert.strictEqual(visual.report(r), 0);
     },
   );
 
-  await t("visual_check names a page with no picture committed", async () => {
+  await t("visual_check names a page with no boxes committed", async () => {
     const root = visualRoot();
     const r = await visual.main({
       root,
-      pictures: tmp(),
-      chrome: fakeBrowser({}),
-      shrink: noShrink,
+      read: fakeRead(() => ({ value: pageAt(), error: null })),
     });
-    assert.match(r.findings[0].reason, /no picture committed/);
+    assert.match(r.findings[0].reason, /no boxes committed/);
     assert.strictEqual(visual.report(r), 1);
   });
 
-  await t("visual_check names a page it could not shoot", async () => {
+  await t("visual_check names a page the browser could not read", async () => {
     const root = visualRoot();
     const r = await visual.main({
       root,
-      pictures: tmp(),
-      dir: tmp(),
-      chrome: path.join(tmp(), "absent"),
-      shrink: noShrink,
+      read: fakeRead(() => ({ value: null, error: "the tab closed" })),
     });
-    assert.match(r.error, /ENOENT/);
+    assert.match(r.error, /the tab closed/);
     assert.strictEqual(visual.report(r), 1);
+    const silent = await visual.main({
+      root,
+      read: fakeRead(() => ({ value: null, error: null })),
+    });
+    assert.match(silent.error, /answered with nothing/);
+    const missing = await visual.main({ root, read: async () => [] });
+    assert.match(missing.error, /read nothing/);
   });
 
-  await t(
-    "visual_check names a page whose picture could not be taken",
-    async () => {
-      const root = visualRoot();
-      const r = await visual.main({
-        root,
-        pictures: tmp(),
-        dir: tmp(),
-        chrome: fakeBrowser({}),
-        shrink: noShrink,
-        shoot: async () => ({ file: null, error: "the browser crashed" }),
-      });
-      assert.match(r.error, /the browser crashed/);
-      assert.strictEqual(visual.report(r), 1);
-    },
-  );
-
-  await t(
-    "visual_check fails on a page that is a directory listing",
-    async () => {
-      const root = visualRoot();
-      const r = await visual.main({
-        root,
-        pictures: tmp(),
-        dir: tmp(),
-        chrome: fakeBrowser({ title: "Index of /site", listing: true }),
-        shrink: noShrink,
-      });
-      assert.match(r.error, /directory listing/);
-      assert.strictEqual(visual.report(r), 1);
-    },
-  );
+  await t("visual_check fails on a page that is not the page", async () => {
+    const root = visualRoot();
+    const r = await visual.main({
+      root,
+      read: fakeRead(() => ({
+        value: pageAt({ title: "Index of /site" }),
+        error: null,
+      })),
+    });
+    assert.match(r.error, /it is "Index of \/site", not "Index"/);
+    assert.strictEqual(visual.report(r), 1);
+  });
 
   await t(
     "visual_check reads this repository when it is given no root",
     async () => {
       const r = await visual.main({
-        pictures: tmp(),
-        chrome: fakeBrowser({}),
-        shrink: noShrink,
+        read: fakeRead(() => ({ value: null, error: "stub" })),
       });
       assert.ok(r.pages > 1);
     },
@@ -4073,86 +4103,79 @@ async function visualTests() {
 
   await t("visual_check fails when it is given no page at all", async () => {
     const root = visualRoot([]);
-    const r = await visual.main({ root, pictures: tmp(), dir: tmp() });
+    const r = await visual.main({ root });
     assert.strictEqual(r.pages, 0);
     assert.match(r.error, /found no page/);
     assert.strictEqual(visual.report(r), 1);
   });
 
-  await t("visual_check shrinks every shot through the helper", async () => {
-    assert.strictEqual(
-      visual.shrink("/tmp/x.png", () => ({ status: 0 })),
-      null,
-    );
-    assert.match(
-      visual.shrink("/tmp/x.png", () => ({ error: new Error("no python") })),
-      /no python/,
-    );
-    assert.match(
-      visual.shrink("/tmp/x.png", () => ({ status: 1, stderr: "no pillow\n" })),
-      /not shrunk: no pillow/,
-    );
-    // A failure that said nothing still names itself rather than printing "undefined".
-    assert.match(
-      visual.shrink("/tmp/x.png", () => ({ status: 1 })),
-      /not shrunk: $/,
-    );
-  });
-
-  await t("visual_check names a shot it could not shrink", async () => {
-    const root = visualRoot();
-    const r = await visual.main({
-      root,
-      pictures: tmp(),
-      dir: tmp(),
-      chrome: fakeBrowser({}),
-      shrink: () => "the picture was not shrunk: no pillow",
-    });
-    assert.match(r.error, /no pillow/);
-    assert.strictEqual(visual.report(r), 1);
-  });
-
-  await t("visual_check's command line answers with an exit code", async () => {
-    const root = visualRoot();
-    const pictures = tmp();
-    const chrome = fakeBrowser({});
-    const before = process.exitCode;
+  await t("visual_check counts what moved in its summary", () => {
+    const said = [];
+    const log = console.log;
+    console.log = (line) => said.push(line);
     try {
       assert.strictEqual(
-        await visual.cli({
-          root,
-          pictures,
-          dir: tmp(),
-          chrome,
-          shrink: noShrink,
-          update: true,
-        }),
-        0,
-      );
-      assert.strictEqual(
-        await visual.cli({
-          root,
-          pictures,
-          dir: tmp(),
-          chrome,
-          shrink: noShrink,
-        }),
-        0,
-      );
-      assert.strictEqual(
-        await visual.cli({
-          root,
-          pictures,
-          dir: tmp(),
-          chrome: fakeBrowser({ picture: picture(40, 30, [250, 250, 250]) }),
-          shrink: noShrink,
+        visual.report({
+          pages: 2,
+          findings: [{ page: "a", reason: "x" }],
+          error: null,
         }),
         1,
       );
-      assert.strictEqual(process.exitCode, 1);
+      assert.deepStrictEqual(said, ["a: x", "1 thing moved of 2 pages"]);
+      said.length = 0;
+      assert.strictEqual(
+        visual.report({ pages: 2, findings: [], error: null }),
+        0,
+      );
+      assert.deepStrictEqual(said, ["0 things moved of 2 pages"]);
     } finally {
-      process.exitCode = before;
+      console.log = log;
     }
+  });
+}
+
+// ---------------------------------------------------------------- page_weight.js
+
+async function pageWeightTests() {
+  const weight = require("./page_weight.js");
+
+  await t("page_weight passes a page inside its band", () => {
+    assert.deepStrictEqual(
+      weight.over({ eager: 400 * 1024, lazy: { "big.js": 300 * 1024 } }),
+      [],
+    );
+    assert.deepStrictEqual(
+      weight.lines({ eager: 400 * 1024, lazy: { "big.js": 300 * 1024 } }),
+      [
+        "the page's own scripts weigh 400 KB gzipped, inside the 700 KB band",
+        "big.js weigh 300 KB gzipped, inside the 1400 KB band",
+      ],
+    );
+  });
+
+  await t(
+    "page_weight names a page over its band and a table over its own",
+    () => {
+      const over = weight.over({
+        eager: 1262 * 1024,
+        lazy: { "big.js": 1500 * 1024 },
+      });
+      assert.deepStrictEqual(over, [
+        { what: "the page's own scripts", size: 1262 * 1024, band: 700 * 1024 },
+        { what: "big.js", size: 1500 * 1024, band: 1400 * 1024 },
+      ]);
+      assert.match(
+        weight.line(over[0]),
+        /weigh 1262 KB gzipped, over the 700 KB band/,
+      );
+      assert.match(weight.line(over[1]), /over the 1400 KB band/);
+    },
+  );
+
+  await t("page_weight reads a page with no tables on demand", () => {
+    assert.deepStrictEqual(weight.over({ eager: 1 }), []);
+    assert.strictEqual(weight.lines({ eager: 1 }).length, 1);
   });
 }
 
@@ -4189,40 +4212,20 @@ async function a11yTests() {
   );
 
   await t("a11y_check records a page it could not audit", async () => {
-    const ok = await driver.auditOne({
-      rel: "index.html",
-      send: () => null,
-      navigate: () => null,
-      // The page's own send and navigate are handed to the audit; call them, so a test that
-      // passes stubs knows they are wired through rather than dropped.
-      axe: async (cdp) => {
-        cdp.send("Page.enable", {});
-        await cdp.navigate();
-        return [{ id: "region" }];
-      },
-      axeSource: "/*axe*/",
-    });
-    assert.deepStrictEqual(ok, {
-      file: "site/index.html",
-      violations: [{ id: "region" }],
-      error: null,
-    });
-    const bad = await driver.auditOne({
-      rel: "index.html",
-      send: () => null,
-      navigate: () => null,
-      axe: async (cdp) => {
-        cdp.send("Page.enable", {});
-        await cdp.navigate();
-        throw new Error("no tab");
-      },
-      axeSource: "/*axe*/",
-    });
-    assert.deepStrictEqual(bad, {
-      file: "site/index.html",
-      violations: [],
-      error: "no tab",
-    });
+    // What the browser answered, as the check records it: its violations, or the reason there
+    // are none. Both answers, because a page the browser could not read is a finding too.
+    assert.deepStrictEqual(
+      driver.auditResult({
+        page: "index.html",
+        value: { violations: [{ id: "region" }] },
+        error: null,
+      }),
+      { file: "site/index.html", violations: [{ id: "region" }], error: null },
+    );
+    assert.deepStrictEqual(
+      driver.auditResult({ page: "index.html", value: null, error: "no tab" }),
+      { file: "site/index.html", violations: [], error: "no tab" },
+    );
   });
 
   await t("a11y_check keeps going when the profile will not go", async () => {
@@ -4238,25 +4241,15 @@ async function a11yTests() {
   });
 
   await t(
-    "a11y_check asks axe in the page and refuses an empty answer",
+    "a11y_check refuses an answer that carries no violations",
     async () => {
-      const cdp = {
-        navigate: () => Promise.resolve(),
-        send: () =>
-          Promise.resolve({
-            result: { result: { value: { violations: [{ id: "region" }] } } },
-          }),
-      };
-      assert.deepStrictEqual(await driver.axeInPage(cdp, "/*axe*/"), [
-        { id: "region" },
-      ]);
-      const empty = {
-        navigate: () => Promise.resolve(),
-        send: () => Promise.resolve({}),
-      };
-      await assert.rejects(
-        () => driver.axeInPage(empty, "/*axe*/"),
-        /answered with nothing/,
+      assert.deepStrictEqual(
+        driver.auditResult({ page: "index.html", value: {}, error: null }),
+        {
+          file: "site/index.html",
+          violations: [],
+          error: "axe answered with nothing",
+        },
       );
     },
   );
@@ -4446,6 +4439,7 @@ async function a11yTests() {
       ["audit", auditTests],
       ["a11y", a11yTests],
       ["visual", visualTests],
+      ["page_weight", pageWeightTests],
       ["mutation", mutationTests],
     ];
   }

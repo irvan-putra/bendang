@@ -39,6 +39,7 @@
     "first_view": "node tools/first_view_check.js",
     "plain_names": "node tools/plain_names_check.js",
     "shared_css": "node tools/shared_css_check.js",
+    "claim_reference": "node tools/claim_reference_check.js",
     "table_labels": "node tools/table_labels.js",
     "yield_floor": "node tools/yield_floor_check.js",
     "far_panels": "node tools/far_panel_check.js",
@@ -63,8 +64,6 @@
     "jscpd": "4.0.5",
     "jsdom": "^31.0.1",
     "markdownlint-cli2": "0.24.2",
-    "pixelmatch": "7.1.0",
-    "pngjs": "7.0.0",
     "postcss-html": "2.0.1",
     "prettier": "3.10.2",
     "stylelint": "18.2.0",
@@ -78,7 +77,6 @@
     "glob": "^14.0.6",
     "test-exclude": {
       "minimatch": "^11.0.8"
-    },
-    "qs": "^6.17.2"
+    }
   }
 }

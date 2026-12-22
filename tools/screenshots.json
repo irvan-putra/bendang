@@ -1,6 +1,5 @@
 {
-  "note": "Irvan's phone: a Galaxy A24, 411 by 891 CSS pixels at a device scale factor of 1. The layout is the phone's; the pixels are the phone's too, at one pixel each, because a baseline is there to catch a page that moved, not to judge how type renders, and a picture at the phone's own 2.625 scale made the whole site too heavy to keep in the repository. Every shot is quantised to 256 colours by tools/shrink_shot.py before it is compared or written, so a picture is 20 KB to 110 KB rather than 300 KB to 900 KB. Every page names the title it must have, so a shot of the wrong page fails instead of comparing. Every page the site serves is here, not a sample: a page whose layout moves and is not shot is a page nothing catches.",
-  "threshold": 0.001,
+  "note": "Irvan's phone: a Galaxy A24, 411 by 891 CSS pixels at a device scale factor of 1. Every page names the title it must have, so a page that is not the page fails instead of comparing, and every page the site serves is here, not a sample: a page whose layout moves and is not read is a page nothing catches. The boxes each page's landmarks sat in are committed in tools/geometry, and tools/visual_check.js compares them: where an element sits, how wide it is, whether it still fits the screen, whether anything overlaps or vanished. The words are free to change (bendang #59).",
   "viewport": {
     "width": 411,
     "height": 891,

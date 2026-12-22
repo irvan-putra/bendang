@@ -208,9 +208,12 @@ t(
 // What a page pays to open. The two holder tables are read on the founding path rather than with the
 // page, so they are not part of that first view, but they are part of what a phone on a slow line has
 // to fetch before it can raise the far card, and a table that doubles in silence is how 3 MB becomes
-// 6. The cap is checked here so a future layer has to be a decision rather than a surprise.
+// 6. The band is printed every run and a page over it says so and carries on: the weekly Lighthouse
+// run already watches weight (bendang #59, Irvan 22 December 2026), so this is a warning and not a
+// gate.
 t("the page's own weight, and the weight of the tables read on demand", () => {
   const zlib = require("zlib");
+  const weight = require("./page_weight.js");
   const gz = (f) =>
     zlib.gzipSync(fs.readFileSync(path.join(__dirname, "..", "site", f)), {
       level: 9,
@@ -228,16 +231,9 @@ t("the page's own weight, and the weight of the tables read on demand", () => {
     "data-far-holders.js": gz("data-far-holders.js"),
     "data-borders-world.js": gz("data-borders-world.js"),
   };
-  const KB = (n) => Math.round(n / 1024) + " KB";
-  assert.ok(
-    eager < 700 * 1024,
-    "the page's own scripts stay under 700 KB gzipped (" + KB(eager) + ")",
-  );
-  for (const [f, n] of Object.entries(lazy))
-    assert.ok(
-      n < 1400 * 1024,
-      f + " stays under 1.4 MB gzipped (" + KB(n) + ")",
-    );
+  for (const l of weight.lines({ eager, lazy })) console.log("     " + l);
+  for (const w of weight.over({ eager, lazy }))
+    console.log("warn " + weight.line(w));
   assert.ok(
     !own.includes("data-far-holders.js") &&
       !own.includes("data-borders-world.js"),

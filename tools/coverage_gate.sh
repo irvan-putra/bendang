@@ -25,6 +25,8 @@ GATED=(
   tools/audit_check.js
   tools/a11y_check.js
   tools/a11y_browser.js
+  tools/page_browser.js
+  tools/page_weight.js
   tools/checker_tests.js
   tools/property_tests.js
   tools/visual_check.js

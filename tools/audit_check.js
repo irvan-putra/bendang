@@ -53,9 +53,9 @@ const ACCEPTED = {
   "CVE-2026-137940": {
     date: "2026-12-22",
     why:
-      "Pillow 13.0.0 is a dev-only dependency of two hand-run build tools (tools/fetch_elevation.py " +
-      "and tools/shrink_shot.py). The advisory is in ImageMath, which is never called anywhere in " +
-      "this repository, and both tools convert to RGB before they touch a pixel. No fixed release " +
+      "Pillow 13.0.0 is a dev-only dependency of one hand-run build tool (tools/fetch_elevation.py). " +
+      "The advisory is in ImageMath, which is never called anywhere in this repository, and the tool " +
+      "converts to RGB before it touches a pixel. No fixed release " +
       "exists yet; this entry goes when one does.",
   },
 };
