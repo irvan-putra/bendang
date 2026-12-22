@@ -3746,8 +3746,14 @@ function fullGame(g, realm, cap, errs) {
       if (era === "war") warCards++;
       // The first option the card drew that is open, then the button whose label is exactly
       // what the page renders for it.
+      // The documented option, by identity: the card says which one history offers, and the walk
+      // follows it. A card with no documented option falls back to the first open one by index,
+      // never by drawn position, so a presentation order cannot move the walk (Irvan, 22 Dec 2026:
+      // "of course walkthrough should follow documented options").
       const i = g.run(
-        "(() => { const p = G.pending; for (const [j] of p.look || [])" +
+        "(() => { const p = G.pending;" +
+          " if (p.hist != null && p.hist >= 0) return p.hist;" +
+          " for (let j = 0; j < p.opts.length; j++)" +
           " if (!gateReason(p.opts[j])) return j; return -1; })()",
       );
       if (i < 0)
@@ -3764,7 +3770,19 @@ function fullGame(g, realm, cap, errs) {
       const b = bs.find(
         (x) => !x.disabled && (x.dataset.label || x.textContent) === want,
       );
-      if (!b) return { error: "no button for " + want, t: G.t, clicks };
+      if (!b)
+        return {
+          error:
+            "no button for " +
+            want +
+            " (the card was drawn at " +
+            G.t.toFixed(1) +
+            ", click " +
+            clicks +
+            ")",
+          t: G.t,
+          clicks,
+        };
       steps.push({
         year: +G.t.toFixed(2),
         era: era,

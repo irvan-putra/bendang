@@ -3974,6 +3974,15 @@ function gameBar() {
       // The row's own words are split across two lines, so the option's full label is kept on the
       // element for anything that has to find this button by what the card offers.
       b.dataset.label = realText(full);
+      // A row has no fill to look pressable with, so it answers the finger itself: the moment one
+      // lands it takes a wash, and the wash stays until the turn resolves (Irvan, 22 Dec 2026:
+      // "i wonder if players know where to click to choose the option").
+      b.className = "row";
+      b.addEventListener("pointerdown", () => {
+        if (!b.disabled) b.classList.add("pressed");
+      });
+      for (const ev of ["pointerup", "pointercancel", "pointerleave"])
+        b.addEventListener(ev, () => b.classList.remove("pressed"));
       b.style.display = "grid";
       b.style.gridTemplateColumns = "46px minmax(0, 1fr)";
       b.style.columnGap = "8px";
@@ -4013,6 +4022,14 @@ function gameBar() {
       });
       bar.appendChild(b);
     });
+    {
+      // One line under the table, in the voice of the map hints, saying how a row is chosen.
+      const hint = document.createElement("span");
+      hint.style.cssText =
+        "display:block;width:100%;flex:0 0 100%;font-size:11.5px;color:#66706a;margin-top:6px";
+      hint.textContent = realText("Tap a row to choose it.");
+      bar.appendChild(hint);
+    }
     {
       const lg = document.createElement("div");
       lg.className = "fxleg";
