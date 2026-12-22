@@ -11,7 +11,8 @@
 // goes through, so the picture cannot drift from the rule: run the tool and the drawing follows.
 // tools/expedition_panel_check.js fails when the page's drawing is not what this tool draws.
 // Run: node tools/build_expedition_panels.js
-const fs = require("fs");
+const fs = require("fs"),
+  prettier = require("prettier");
 const path = require("path");
 const vm = require("vm");
 const { load } = require("./core_sim.js");
@@ -212,15 +213,28 @@ function main() {
         `${n.margin}-year grace, and the +${n.fateCost} fate zone after it.`,
     ),
   );
-  fs.writeFileSync(PAGE, html);
-  console.log(
-    "travel panels: " +
-      n.rows.length +
-      " voyages, " +
-      n.late.length +
-      " realms, margin " +
-      n.margin,
-  );
+  // Formatted through prettier here rather than by hand, so the file the generator writes is the
+  // file `npm run format` expects: the page is checked by the same format pass as the rest of the
+  // site, and a hand-formatted copy would fail it on the next regeneration.
+  prettier
+    .format(html, { filepath: PAGE })
+    .then((formatted) => {
+      fs.writeFileSync(PAGE, formatted);
+      console.log(
+        "travel panels: " +
+          n.rows.length +
+          " voyages, " +
+          n.late.length +
+          " realms, margin " +
+          n.margin,
+      );
+    })
+    .catch((e) => {
+      console.error(
+        "travel panels: the page could not be formatted: " + e.message,
+      );
+      process.exitCode = 1;
+    });
 }
 
 module.exports = { numbers, svgRoutes, svgLateness, MARK, PAGE };
