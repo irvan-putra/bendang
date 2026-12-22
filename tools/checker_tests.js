@@ -3825,7 +3825,8 @@ async function visualTests() {
       () =>
         visual.readPages({
           pages: ["index.html"],
-          url: () => "http://127.0.0.1:1/",
+          // The browser never starts, so no address is ever asked for: the point of the test is
+          // that the spawn's refusal comes back as the check's own error.
           chrome: path.join(tmp(), "absent"),
           width: 411,
           height: 891,
