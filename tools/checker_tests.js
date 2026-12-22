@@ -4512,10 +4512,11 @@ async function a11yTests() {
     if (o.page)
       files["site/" + claimPage] = claimHtml("<h1>The claim numbers</h1>");
     if (o.picture)
-      files["tools/geometry/notes-claim-numbers-index.html.json"] = JSON.stringify({
-        page: claimPage,
-        boxes: [],
-      });
+      files["tools/geometry/notes-claim-numbers-index.html.json"] =
+        JSON.stringify({
+          page: claimPage,
+          boxes: [],
+        });
     return claimRepo(files);
   }
   const claimWhat = (findings) => findings.map((f) => f.what);
