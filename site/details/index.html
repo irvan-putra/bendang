@@ -771,10 +771,55 @@
         <li>
           Borders on Realms over time (since v1.3.406):
           <a href="https://zenodo.org/records/24518977">Cliopatria</a> v0.2.2,
-          Seshat Global History Databank, CC BY 4.0. Clipped to 90E to 145E and
-          14S to 24N, POLITY rows only, simplified to 0.15 degrees, 600 to 2024.
-          The release, the source file's SHA-256 and every change made are
-          listed in
+          Seshat Global History Databank, CC BY 4.0, version DOI
+          10.5281/zenodo.24518977. Built from
+          <code>cliopatria.geojson</code> inside
+          <code>cliopatria-v0.2.2.zip</code>, SHA-256
+          <code
+            >20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003</code
+          >. What was changed, in the order it was done:
+          <ol>
+            <li>Kept rows whose type is POLITY; relation rows are dropped.</li>
+            <li>
+              Kept rows whose years overlap 400 to 2024, and trimmed their span
+              to those years.
+            </li>
+            <li>Clipped every ring to 90E to 145E and 14S to 24N.</li>
+            <li>Dropped rings smaller than 0.6 square degrees.</li>
+            <li>Simplified every ring to 0.15 degrees.</li>
+            <li>Rounded coordinates to two decimals.</li>
+            <li>
+              Stored the result as change windows: every start or end year
+              inside the span is a window edge, and a year is drawn from the
+              polities whose span covers it.
+            </li>
+          </ol>
+          Overrides, one row each:
+          <table class="overrides">
+            <caption>
+              What the layer changes about the source, polity by polity
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Polity</th>
+                <th scope="col">What was changed</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Polity">None</td>
+                <td data-label="What was changed">
+                  No row is renamed, merged or reattributed
+                </td>
+                <td data-label="Why">
+                  Names are the source's own, as published in v0.2.2
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          The same record, with the rebuild command and the quarterly check on
+          the pinned release, is in
           <a
             href="https://github.com/irvan-putra/bendang/blob/main/docs/borders-notice.md"
             >docs/borders-notice.md</a

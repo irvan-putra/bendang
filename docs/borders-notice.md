@@ -21,7 +21,7 @@ data.
 ## What was changed, in order
 
 1. Kept rows whose `Type` is `POLITY`; `RELATION` rows are dropped.
-2. Kept rows whose years overlap 600 to 2024, and trimmed their span to those years.
+2. Kept rows whose years overlap 400 to 2024, and trimmed their span to those years.
 3. Clipped every ring to the box 90E to 145E, 14S to 24N: Indonesia, the Malay peninsula, the
    Philippines, southern China, the Bay of Bengal and northern Australia.
 4. Dropped rings smaller than 0.6 square degrees.
