@@ -3859,7 +3859,22 @@ function checkPlayedRun(realm, r, want, errors) {
       );
   if (r.snap.cities < 1)
     errors.push("playthrough " + realm + ": no cities left");
-  if (JSON.stringify(r.snap) !== JSON.stringify(want))
+  // Only the end state itself is compared: the record beside it also names the realm's era
+  // sequence, which the check above has already read.
+  const wantSnap =
+    want &&
+    JSON.stringify({
+      era: want.era,
+      t: want.t,
+      cities: want.cities,
+      gold: want.gold,
+      food: want.food,
+      prod: want.prod,
+      tech: want.tech,
+      str: want.str,
+      happy: want.happy,
+    });
+  if (JSON.stringify(r.snap) !== wantSnap)
     errors.push(
       "playthrough " + realm + ": end state " + JSON.stringify(r.snap),
     );
