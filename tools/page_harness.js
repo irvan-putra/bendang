@@ -4407,17 +4407,19 @@ const runHarness = async () => {
     // pointer events (bendang #9, the third of its four closing checks). The layer loads after the
     // first paint, so the check asks the page for it rather than assuming it has landed.
     {
+      // The border layer arrives as a script the page adds after the first paint, and the harness
+      // otherwise runs the scripts a page adds only at boot. Running it here is what lets the
+      // check see the coastlines and the polity paths rather than an empty layer (bendang #9).
+      runAddedScripts(main.win, main.ctx, new Set(), errors, "map");
+      await settle(main, 200);
       const seen = main.run(
         `(() => {
           const svg = document.querySelector("#map svg");
           if (!svg) return "no map svg";
           const layer = svg.querySelector('[data-layer="borders"]');
           if (!layer) return "no border layer on the map";
-          // The layer is fetched as a script after the first paint, and the harness runs the
-          // scripts a page adds only at boot, so an empty layer here is the fetch and not the
-          // drawing. What this check can hold today is that the layer is on the map, takes no
-          // pointer events and sits where it must; the drawn shapes are the next step.
           const kids = layer.children.length;
+          if (!kids) return "the border layer drew nothing for " + Math.round(G.t);
           if (layer.getAttribute("pointer-events") !== "none")
             return "the border layer takes pointer events";
           const order = [...svg.children];
