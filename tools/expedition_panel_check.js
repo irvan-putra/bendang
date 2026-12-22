@@ -28,7 +28,12 @@ const attr = (svg, name) => {
   return m ? m[1] : "";
 };
 
-const list = (s) => s.trim().split(/\s+/).filter(Boolean).map(Number);
+const list = (s) =>
+  s
+    .trim()
+    .split(/[,\s]+/)
+    .filter(Boolean)
+    .map(Number);
 
 const html = fs.readFileSync(PAGE, "utf8");
 const panel = block(html, MARK.routes);

@@ -146,8 +146,8 @@ function svgLateness(n) {
   let s =
     `<svg viewBox="0 0 ${WIDTH} ${rows.length * ROWH + 66}" width="100%" role="img" ` +
     `aria-labelledby="p-late-t" style="max-width: ${WIDTH}px; height: auto" ` +
-    `data-end="${rows.map((r) => r.end).join(" ")}" ` +
-    `data-grace="${rows.map((r) => r.grace).join(" ")}" ` +
+    `data-end="${rows.map((r) => r.end).join(", ")}" ` +
+    `data-grace="${rows.map((r) => r.grace).join(", ")}" ` +
     `data-margin="${n.margin}" data-cost="${n.fateCost}">` +
     `<title id="p-late-t">The lateness band for each realm: in period, the 150-year grace, and the +4 fate zone</title>`;
   // The axis, once at the top.
