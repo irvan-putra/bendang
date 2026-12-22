@@ -10,3 +10,7 @@
 # someone new records them here on its own (.github/workflows/contributors.yml),
 # so recording a contributor is part of accepting their pull request and nobody
 # has to remember it. An empty list means every commit here is the maintainer's.
+
+N: Instinct Agent
+E: agent@instinct.com
+D: author of pull request #63
