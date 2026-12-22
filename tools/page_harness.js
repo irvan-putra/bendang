@@ -3750,12 +3750,25 @@ function fullGame(g, realm, cap, errs) {
       // follows it. A card with no documented option falls back to the first open one by index,
       // never by drawn position, so a presentation order cannot move the walk (Irvan, 22 Dec 2026:
       // "of course walkthrough should follow documented options").
+      // -2 says the card marks a documented option and it cannot be taken: that is the finding,
+      // not something to walk around by choosing another option.
       const i = g.run(
         "(() => { const p = G.pending;" +
-          " if (p.hist != null && p.hist >= 0) return p.hist;" +
+          " if (p.hist != null && p.hist >= 0)" +
+          " return gateReason(p.opts[p.hist]) ? -2 : p.hist;" +
           " for (let j = 0; j < p.opts.length; j++)" +
           " if (!gateReason(p.opts[j])) return j; return -1; })()",
       );
+      if (i === -2)
+        return {
+          error:
+            "card with no open option: the documented option is closed (" +
+            g.run("G.pending.opts[G.pending.hist][0]") +
+            ") at " +
+            G.t.toFixed(1),
+          t: G.t,
+          clicks: clicks,
+        };
       if (i < 0)
         return { error: "card with no open option", t: G.t, clicks: clicks };
       const want = g.run(
@@ -3955,28 +3968,32 @@ async function playthroughRun() {
   // Re-recorded again when the uncovered hexes took Indonesia's own figure (bendang #50, Irvan's
   // "yes, two" on 22 December 2026): Gowa's ground outside the five regions now carries a
   // multiplier too, so its stores, production and happiness move with it.
+  // Re-recorded when the walk started following the documented option on every card by identity
+  // (bendang #53, Irvan 22 December 2026: "of course walkthrough should follow documented options"):
+  // the walk used to take the first open option in drawn order, which was the shuffle, so the
+  // documented path had never actually been walked.
   const EXPECT = {
     Srivijaya: {
       era: "modern",
       t: 2024.7,
       cities: 1,
-      gold: 57,
-      food: 28,
-      prod: 235,
-      tech: 60,
+      gold: 63,
+      food: 15,
+      prod: 131,
+      tech: 85,
       str: 22,
       happy: 100,
     },
     Gowa: {
       era: "modern",
-      t: 2024.8,
+      t: 2024.7,
       cities: 1,
-      gold: 56,
-      food: 28,
-      prod: 468,
-      tech: 63,
+      gold: 64,
+      food: 90,
+      prod: 267,
+      tech: 80,
       str: 22,
-      happy: 69,
+      happy: 99,
     },
   };
   const runs = [];
