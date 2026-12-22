@@ -3988,8 +3988,7 @@ function gameBar() {
       b.style.background = "transparent";
       b.style.color = gr ? "#6b6a63" : "#22302a";
       if (gr) b.disabled = true;
-      if (G.pending.hist === i && (fateFull() || toolSt().lensOn))
-        b.style.boxShadow = "inset 3px 0 0 #d4a017";
+
       b.insertAdjacentHTML(
         "afterbegin",
         '<span style="font-size:10px;font-weight:700;letter-spacing:.04em;' +
@@ -3997,6 +3996,13 @@ function gameBar() {
           col +
           '">' +
           (gr ? "" : realText(FX_NAME[fx])) +
+          // The documented option is marked in the same column as the swap badge, under it, so the
+          // mark repeats down a straight line: a small gold star, because the record line already
+          // uses coloured dots and a second dot would read as part of that set (Irvan, 22 Dec 2026:
+          // "i prefer the golden mark as a symbol below the swap").
+          (G.pending.hist === i && (fateFull() || toolSt().lensOn)
+            ? '<span style="display:block;color:#d4a017;font-size:12px;line-height:1">\u2605</span>'
+            : "") +
           "</span>",
       );
       b.addEventListener("click", () => {
@@ -4010,18 +4016,24 @@ function gameBar() {
     {
       const lg = document.createElement("div");
       lg.className = "fxleg";
-      lg.innerHTML = Object.keys(FX_NAME)
-        .map(
-          (k) =>
-            '<span><i style="background:' +
-            FX_COLOR[k] +
-            '"></i><b>' +
-            FX_NAME[k] +
-            "</b> " +
-            FX_MEAN[k] +
-            "</span>",
-        )
-        .join("");
+      lg.innerHTML =
+        Object.keys(FX_NAME)
+          .map(
+            (k) =>
+              '<span><i style="background:' +
+              FX_COLOR[k] +
+              '"></i><b>' +
+              FX_NAME[k] +
+              "</b> " +
+              FX_MEAN[k] +
+              "</span>",
+          )
+          .join("") +
+        // The documented option's mark is stated in the legend rather than assumed (Irvan, 22 Dec
+        // 2026). It is a word and a star, so it wraps like the rest of the legend and never cuts.
+        (G.pending.hist >= 0
+          ? '<span><b style="color:#d4a017">\u2605</b> the documented option</span>'
+          : "");
       bar.appendChild(lg);
     }
     toolRow(bar);

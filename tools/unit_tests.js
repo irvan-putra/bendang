@@ -598,7 +598,10 @@ t(
     assert.strictEqual(got.other, "Not available: Treasury below 2");
     assert.strictEqual(got.soft, null);
     assert.strictEqual(got.why, "Treasury below 2");
-    assert.strictEqual(got.suffix, " (short of it: Treasury below 2)");
+    assert.strictEqual(
+      got.suffix,
+      " (not enough to set out: Treasury below 2, so pressing this only waits)",
+    );
     assert.strictEqual(got.softWhy, null);
     assert.strictEqual(got.took, true);
     assert.ok(

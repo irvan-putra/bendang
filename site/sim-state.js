@@ -195,7 +195,12 @@ function softSuffix(o) {
   const sf = softShort(o);
   if (sf) return " (costs " + sf.c + " money more: " + sf.why + ")";
   const ps = promiseShort(o);
-  return ps === null ? "" : " (short of it: " + ps + ")";
+  // The documented option is never disabled, so a short stock is a state the player has to be
+  // told plainly: what is short, and what pressing it does (nothing but wait). Irvan, 22 Dec 2026:
+  // "i agree the short of it is unclear, make it clear".
+  return ps === null
+    ? ""
+    : " (not enough to set out: " + ps + ", so pressing this only waits)";
 }
 // The golden-border promise (Irvan, 18 Dec 2026): the documented option of the card on screen is
 // never disabled. When its stock is short the option still runs, takes what the stock has, and
