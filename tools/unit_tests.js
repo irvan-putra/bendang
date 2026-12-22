@@ -1320,6 +1320,29 @@ t(
     );
   },
 );
+// A card from the realm-card family always marks its first option as the documented one, because
+// that is how the golden-border promise knows what to protect (bendang #53). A card that marked
+// none would leave the promise with nothing to hold, and no check would have noticed.
+t("every realm card marks its first option as the documented one", () => {
+  const bad = JSON.parse(
+    run(
+      "JSON.stringify((() => {" +
+        " const out = [];" +
+        " for (const c of REALM_CARDS) {" +
+        "  G.dipDone = []; G.era = 'early'; G.t = c.y + 1;" +
+        "  G.k = KINGDOMS.findIndex((k) => k.id === c.realmId);" +
+        "  if (G.k < 0) continue;" +
+        "  const r = realmCard(KINGDOMS[G.k], false);" +
+        "  if (r && r.choice.cid === c.id && r.choice.hist !== 0) out.push(c.id);" +
+        " } return out; })())",
+    ),
+  );
+  assert.deepStrictEqual(
+    bad,
+    [],
+    "these cards mark no documented option: " + bad.join(", "),
+  );
+});
 // The irrigation boon came in with the boons system and no card ever granted it, so the two arms
 // that read it could never run. Two things now grant it: Bali's subak card, which is about the
 // farmers sharing the water, and the colonial decision about schools and irrigation.
