@@ -81,7 +81,8 @@ same rules, not an old game's save. It does not count the land drawn directly
 from the source as simulated land.
 
 Run `node tools/border_record_check.js` to compare the record and attribution
-with the code. Run it with `--record` only to record an intended change.
+with the code. To record an intended change, run it with `--record`, then run
+`npx prettier --write tools/border_record.json`.
 
 The game trials also replay Srivijaya's home and one far town with and without
 Cliopatria's world layer, leaving the separate peoples table in place. The
