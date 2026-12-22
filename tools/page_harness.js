@@ -67,26 +67,15 @@ function runScripts(ctx, files, errors, where) {
   for (const f of files) {
     const p = path.isAbsolute(f) ? f : path.join(SITE, f);
     try {
-      compile(p).runInContext(ctx);
+      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
+        ctx,
+      );
     } catch (e) {
       errors.push(where + " " + f + ": " + e.message);
     }
   }
 }
 
-// A page's script is compiled once and run in every context that loads it. Compiling it again for
-// each page is what makes a run of ten pages need gigabytes of heap: the code objects pile up and
-// a small machine runs out. A compiled script carries no state of its own, so one copy serves
-// every page, and the coverage report still lands on the same file.
-const scriptCache = new Map();
-function compile(p) {
-  let s = scriptCache.get(p);
-  if (!s) {
-    s = new vm.Script(fs.readFileSync(p, "utf8"), { filename: p });
-    scriptCache.set(p, s);
-  }
-  return s;
-}
 
 // A page that adds a script of its own at runtime needs it run: page.js loads the 3D view that
 // way, and jsdom does not execute a script the page adds. The harness runs it and fires its
