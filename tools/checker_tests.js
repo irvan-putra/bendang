@@ -4799,6 +4799,18 @@ async function a11yTests() {
         assert.ok(result > 0);
       },
     );
+    await t(
+      "border record catches a changed yield and a changed holder rule",
+      () => {
+        const changed = clone();
+        changed.game.trials[0].withLayer.townYield[0]++;
+        assert.equal(border.figureFindings(changed, now)[0].what, "game");
+        changed.game.trials[0].withLayer.townYield[0] =
+          now.game.trials[0].withLayer.townYield[0];
+        changed.game.values.holdCap++;
+        assert.equal(border.figureFindings(changed, now)[0].what, "game");
+      },
+    );
     await t("border record reports drift in source and rules", () => {
       const changed = clone();
       changed.source.from = 600;
