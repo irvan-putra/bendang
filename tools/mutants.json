@@ -24,10 +24,10 @@
     },
     {
       "file": "tools/visual_check.js",
-      "find": "if (seen.listing) return \"it is a directory listing, not the page\";",
-      "replace": "if (false) return \"\";",
+      "find": "if (Math.abs(b.w - a.w) > Math.max(SLACK, a.w * WIDTH_SHARE))",
+      "replace": "if (false)",
       "group": "visual",
-      "why": "a baseline of a directory listing passed this check for an hour before anyone opened one"
+      "why": "a block that lost its width is the one thing this rule exists to catch, and a page that lost one passed the pixel check for an hour before anyone looked"
     },
     {
       "file": "tools/check_common.js",
