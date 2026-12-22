@@ -2994,7 +2994,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.430";
+const VERSION = "v1.3.431";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3911,13 +3911,23 @@ function gameBar() {
     // draws the same order, so the same clicks end in the same state and a reload shows the
     // buttons where they were. Color shows the type of decision.
     if (!G.pending.look) {
-      const ids = G.pending.opts.map((o, i) => i),
-        rnd = lookRand(lookKey(G.pending));
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(rnd() * (i + 1)),
-          sw = ids[i];
-        ids[i] = ids[j];
-        ids[j] = sw;
+      // A card that names its own order keeps it: the expedition card orders its rows by each
+      // voyage's own days, which is a fact about the voyage and not a presentation choice
+      // (bendang #53, Irvan 22 Dec 2026). Every other card is drawn from the seeded shuffle.
+      const ids =
+        G.pending.order && G.pending.order.length === G.pending.opts.length
+          ? G.pending.order.slice()
+          : G.pending.opts.map((o, i) => i);
+      if (!(
+        G.pending.order && G.pending.order.length === G.pending.opts.length
+      )) {
+        const rnd = lookRand(lookKey(G.pending));
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(rnd() * (i + 1)),
+            sw = ids[i];
+          ids[i] = ids[j];
+          ids[j] = sw;
+        }
       }
       G.pending.look = ids.map((i) => [
         i,

@@ -430,8 +430,13 @@ function expeditionCard() {
   // there keeps the tile's floor yield.
   const nl = farNoLandTile();
   if (nl) opts.push(farNoLandOption(nl, needProd));
+  // Each voyage row carries its own distance, in years, the same number its own sentence says
+  // ("Expected back ..."), so the order a card draws is that distance and not a second measure
+  // invented for sorting (bendang #53, Irvan 22 Dec 2026).
+  const voyYears = new Map();
   for (const v of voy.filter((v) => !v.doc && sailedYet(v))) {
     const wnd = voyageWind(v);
+    voyYears.set(opts.length, (v.days * wnd.f) / 365.25);
     opts.push([
       "Encourage " + v.name + " (" + wnd.note + ")",
       () => {
@@ -485,12 +490,33 @@ function expeditionCard() {
       },
     ]);
     const hypoNote = "";
+    const hist =
+      settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1;
+    // The order the rows are drawn in: the documented option first, because the record marks it
+    // and the star points at it; then the voyages outward, nearest first, by each voyage's own
+    // days; then the rows that have no distance at all (settlers, a neighbour's call, the crews
+    // on the harbor), in the order the card builds them. A row with no distance cannot be placed
+    // on that scale without inventing one, so it does not get a place on it.
+    const order = [];
+    if (hist >= 0 && hist < opts.length) order.push(hist);
+    const rest = [];
+    for (let i = 0; i < opts.length; i++) if (!order.includes(i)) rest.push(i);
+    rest.sort((a, b) => {
+      const da = voyYears.has(a) ? voyYears.get(a) : null;
+      const db = voyYears.has(b) ? voyYears.get(b) : null;
+      if (da !== null && db !== null) return da - db || a - b;
+      if (da !== null) return -1;
+      if (db !== null) return 1;
+      return a - b;
+    });
+    order.push(...rest);
     return {
       choice: {
         exp: true,
+        order: order,
         record: settleT ? recordEffect(settleT) : null,
         recordSite: settleT || null,
-        hist: settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1,
+        hist: hist,
         expLand: !!settleT,
         world: worldInfo(
           K,
