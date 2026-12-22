@@ -73,7 +73,7 @@ const LEVEL = {
 // `--uncovered indonesia` switches it, so the choice is one flag rather than a rewrite.
 const UNCOVERED = (() => {
   const i = process.argv.indexOf("--uncovered");
-  const v = i > 0 ? process.argv[i + 1] : "none";
+  const v = i > 0 ? process.argv[i + 1] : process.env.AG_UNCOVERED || "none";
   if (v !== "none" && v !== "indonesia")
     throw new Error("--uncovered takes none or indonesia, not " + v);
   return v;

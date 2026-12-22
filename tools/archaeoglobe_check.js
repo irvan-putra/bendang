@@ -15,7 +15,9 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const B = require("./build_archaeoglobe.js");
+// The builder is required after the layer is read: its uncovered choice is fixed when the module
+// loads, and it has to be the choice the layer records.
+let B = null;
 
 const ROOT = path.join(__dirname, "..");
 const LAYER = path.join(ROOT, "site", "data-archaeoglobe.js");
@@ -36,7 +38,9 @@ for (const [slice] of L.AG_SLICES) {
     fail("the layer has no intensities for " + slice);
     continue;
   }
-  const names = Object.keys(levels);
+  // The mean the ladder measures against is the five regions', never Indonesia's own row: the
+  // uncovered choice reads that row for hexes outside the five, it is not a sixth region.
+  const names = Object.keys(levels).filter((r) => r !== "indonesia");
   const Ibar = names.reduce((a, r) => a + levels[r][0], 0) / names.length;
   const Ubar = names.reduce((a, r) => a + levels[r][1], 0) / names.length;
   for (const r of names) {
@@ -70,7 +74,10 @@ for (const ch of Object.keys(counts)) {
   if (!L.AG_REGIONS[i])
     fail("hex region " + ch + " is not one of the layer's regions");
 }
-const none = counts["0"] || 0;
+// Uncovered means the hex carries the region the layer calls "none". With the Indonesia choice there
+// is no such region and no hex is uncovered, which is the point of that choice.
+const noneAt = L.AG_REGIONS.indexOf("none");
+const none = noneAt < 0 ? 0 : counts[noneAt.toString(36)] || 0;
 if (L.AG_UNCOVERED === "none" && none === 0)
   fail('no hex is left uncovered, but the uncovered choice is "none"');
 if (L.AG_UNCOVERED === "indonesia" && none > 0)
@@ -92,6 +99,9 @@ const file =
 if (fs.existsSync(file)) {
   // Byte for byte: the layer is generated data and is kept out of prettier for exactly this, so a
   // reformat is a change and the rebuild has to match it.
+  // The rebuild reads the uncovered choice the layer records, so it builds the same layer.
+  process.env.AG_UNCOVERED = L.AG_UNCOVERED;
+  B = B || require("./build_archaeoglobe.js");
   if (B.layer().text !== src)
     fail(
       "the layer is not what the source builds: run tools/build_archaeoglobe.js",
