@@ -71,5 +71,6 @@ step "The far-settlement drawings are the game's numbers" check:far_panels
 step "The ArchaeoGLOBE layer holds its rules" check:archaeoglobe
 step "The yields read the layer" check:archaeoglobe_yields
 step "Border layer covers every year" check:borders
+step "The border layer's figures and its attribution" check:border_record
 
 echo "all checks passed (the JavaScript coverage gate runs separately: mise run coverage)"

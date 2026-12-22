@@ -1,0 +1,301 @@
+#!/usr/bin/env node
+// The record around the border layer (bendang #9): the figures the layer moved, in one place,
+// with the walk that produces them, and the attribution on Details kept in step with the layer's
+// own header.
+//
+// Why: the layer changed what the map shows without anything saying by how much. A realm's held
+// ground is grown over land the source draws no polity on, so a layer that covers more of the map
+// quietly shrinks every realm's ground, and nothing notices. This check recomputes the figures
+// from the page's own code and fails when one moves and the record does not move with it, and it
+// fails when Details stops stating the release, the file hash and the span the data file carries.
+//
+// Run: node tools/border_record_check.js            check the record against the page
+//      node tools/border_record_check.js --record    write the record from the page
+// Exit code 1 when a figure or the attribution disagrees with the record.
+const fs = require("fs"),
+  vm = require("vm"),
+  path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const RECORD = path.join(__dirname, "border_record.json");
+const DETAILS = path.join("site", "details", "index.html");
+const NOTICE = path.join("docs", "borders-notice.md");
+/** The page that draws the map, as the scripts it names, in the order it names them. */
+function pageScripts(root) {
+  const html = fs.readFileSync(path.join(root, "site", "realms.html"), "utf8");
+  return [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((s) => s !== "realms.js");
+}
+
+/**
+ * The map's own code in a context of its own: the data files, the realm files, the layer and the
+ * view. realms.js is left out, since it wires a page this check does not have.
+ * @param {string} root
+ */
+function mapContext(root) {
+  const ctx = { console };
+  ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  for (const s of pageScripts(root))
+    new vm.Script(fs.readFileSync(path.join(root, "site", s), "utf8"), {
+      filename: s,
+    }).runInContext(ctx);
+  return ctx;
+}
+
+/** What the layer carries, read out of the data file rather than restated here. */
+function source(ctx) {
+  return vm.runInContext(
+    "({release: BORDERS.release, sha256: BORDERS.sha256, from: BORDERS.from, to: BORDERS.to})",
+    ctx,
+  );
+}
+
+/** The values the territory walk reads; capHexesDeclared is not used by simulatedHexes. */
+function rules(ctx) {
+  return vm.runInContext(
+    "({perSite: SIM_HEXES_PER_SITE, capHops: SIM_CAP_HOPS, neighbourDistance: SIM_HOP, capHexesDeclared: SIM_CAP_HEXES})",
+    ctx,
+  );
+}
+
+/** Every map change point, including the year after a polity's inclusive end. */
+function years(ctx) {
+  return vm.runInContext(
+    `(() => {
+    const edges = new Set([REALM_VIEW_FROM, REALM_VIEW_TO]);
+    for (const [, from, to] of BORDERS.polities) {
+      edges.add(from);
+      edges.add(to + 1);
+    }
+    for (const K of KINGDOMS) {
+      edges.add(K.year);
+      if (K.end) edges.add(K.end.y);
+    }
+    return [...edges].filter(y => y >= REALM_VIEW_FROM && y <= REALM_VIEW_TO).sort((a,b) => a-b);
+  })()`,
+    ctx,
+  );
+}
+
+/** Exact land per realm: a same-size move must still change the record. */
+function figures(ctx) {
+  const out = {};
+  let previous = "";
+  for (const year of years(ctx)) {
+    ctx.year = year;
+    const row = vm.runInContext(
+      `(() => {
+      const byRealm = list => Object.fromEntries(list.map(({ K, hexes }) => [K.id, [...hexes].sort((a,b) => a-b)]));
+      return {withoutLayer: byRealm(heldGround(year, false)), withLayer: byRealm(heldGround(year))};
+    })()`,
+      ctx,
+    );
+    const serial = JSON.stringify(row);
+    if (serial !== previous) out[year] = row;
+    previous = serial;
+  }
+  return out;
+}
+
+/** The record as it should be, from the page. */
+function recordFrom(root) {
+  const ctx = mapContext(root);
+  return { source: source(ctx), rules: rules(ctx), years: figures(ctx) };
+}
+
+/** The record as it is committed, or null. */
+function readRecord(file) {
+  const p = file || RECORD;
+  if (!fs.existsSync(p)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(p, "utf8"));
+  } catch (e) {
+    return null;
+  }
+}
+
+/** One finding per figure that moved, and one per figure the record does not carry. */
+function figureFindings(record, now) {
+  const findings = [];
+  if (!record)
+    return [
+      { what: "record", detail: "tools/border_record.json is not there" },
+    ];
+  for (const key of ["release", "sha256", "from", "to"]) {
+    const was = record.source ? record.source[key] : undefined;
+    if (was !== now.source[key])
+      findings.push({
+        what: "source",
+        detail:
+          "the layer's " +
+          key +
+          " reads " +
+          String(now.source[key]) +
+          " and the record says " +
+          String(was),
+      });
+  }
+  for (const key of Object.keys(now.rules)) {
+    const was = record.rules ? record.rules[key] : undefined;
+    if (was !== now.rules[key])
+      findings.push({
+        what: "rule",
+        detail:
+          "the rule " +
+          key +
+          " reads " +
+          String(now.rules[key]) +
+          " and the record says " +
+          String(was),
+      });
+  }
+  const oldYears = record.years || {};
+  for (const year of new Set([
+    ...Object.keys(oldYears),
+    ...Object.keys(now.years),
+  ])) {
+    if (JSON.stringify(oldYears[year]) !== JSON.stringify(now.years[year]))
+      findings.push({
+        what: "figure",
+        detail:
+          "held ground at change point " +
+          year +
+          " no longer matches the record",
+      });
+  }
+  return findings;
+}
+
+/** One finding per thing Details no longer says about the layer it credits. */
+function attributionFindings(root, now) {
+  const findings = [];
+  const page = path.join(root, DETAILS);
+  const text = fs.existsSync(page) ? fs.readFileSync(page, "utf8") : "";
+  if (!text)
+    return [
+      { what: "details", detail: "site/details/index.html is not there" },
+    ];
+  const credit =
+    text.split('<li id="border-credit">')[1]?.split("</table>")[0] || "";
+  if (!credit.includes(now.source.sha256))
+    findings.push({
+      what: "hash",
+      detail: "Details does not state the source file's SHA-256",
+    });
+  if (!credit.includes(now.source.release))
+    findings.push({
+      what: "release",
+      detail: "Details does not state the release " + now.source.release,
+    });
+  const span = now.source.from + " to " + now.source.to;
+  if (!credit.includes(span))
+    findings.push({
+      what: "span",
+      detail: "Details does not state the span " + span,
+    });
+  const notice = path.join(root, NOTICE);
+  const words = fs.existsSync(notice) ? fs.readFileSync(notice, "utf8") : "";
+  if (!words)
+    findings.push({ what: "notice", detail: NOTICE + " is not there" });
+  else if (!words.includes(span))
+    findings.push({
+      what: "notice",
+      detail: "the notice does not state the span " + span,
+    });
+  return findings;
+}
+
+/**
+ * Run the check. The record and the figures are passed in, so a test can hand it a fixture tree
+ * and a page of its own instead of loading one.
+ * @param {{root?: string, record?: object, now?: object}} o
+ */
+function main(o) {
+  const root = o.root || ROOT;
+  let now = o.now;
+  try {
+    if (!now) now = recordFrom(root);
+  } catch (e) {
+    return {
+      findings: [],
+      error: "the map's own code could not be read: " + e.message,
+    };
+  }
+  const record =
+    o.record !== undefined
+      ? o.record
+      : readRecord(path.join(root, "tools", "border_record.json"));
+  let findings;
+  try {
+    findings = figureFindings(record, now).concat(
+      attributionFindings(root, now),
+    );
+  } catch (e) {
+    return { findings: [], error: e.message };
+  }
+  return { findings, error: null };
+}
+
+/** Print what the check found, in the shape the other checks print, and set the exit code. */
+function report(r) {
+  const line = (f) => f.what + ": " + f.detail;
+  if (r.error) {
+    console.error("border record check: " + r.error);
+    return 1;
+  }
+  for (const f of r.findings) console.error("  " + line(f));
+  console.log(
+    r.findings.length
+      ? r.findings.length +
+          " figure(s) and attribution(s) disagree with the record"
+      : "the record matches the map, the source and the rules",
+  );
+  return r.findings.length ? 1 : 0;
+}
+
+/**
+ * Write the record from the page. The file is a parameter so a test can write one of its own
+ * rather than the record this repository keeps.
+ * @param {string} root
+ * @param {string} [file]
+ */
+function writeRecord(root, file) {
+  const rec = recordFrom(root);
+  fs.writeFileSync(file || RECORD, JSON.stringify(rec, null, 2) + "\n");
+  console.log(
+    "border record: written from the map, " +
+      Object.keys(rec.years).length +
+      " changes",
+  );
+  return 0;
+}
+
+/** The command line entry: the same check, over this repository. */
+function cli(o) {
+  const code = report(main(Object.assign({ root: ROOT }, o)));
+  if (code) process.exitCode = code;
+  return code;
+}
+
+if (require.main === module) {
+  if (process.argv.includes("--record")) process.exitCode = writeRecord(ROOT);
+  else cli({});
+}
+
+module.exports = {
+  main,
+  report,
+  cli,
+  writeRecord,
+  recordFrom,
+  figures,
+  figureFindings,
+  attributionFindings,
+  mapContext,
+  source,
+  rules,
+  pageScripts,
+  RECORD,
+};

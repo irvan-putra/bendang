@@ -156,6 +156,10 @@ run = "sh tools/run.sh npm run --silent table_labels"
 description = "the claim numbers page is indexed and shot, and a press still states what it needs"
 run = "sh tools/run.sh npm run --silent claim_reference"
 
+[tasks."check:border_record"]
+description = "the layer's figures and the attribution on Details still match the record"
+run = "sh tools/run.sh npm run --silent border_record"
+
 [tasks."check:plain_names"]
 description = "no option code or stage label in a review page's readable text"
 run = "sh tools/run.sh npm run --silent plain_names"

@@ -64,3 +64,19 @@ commit instead.
 A run that cannot resolve the concept or its newest version fails. A watch that answers "nothing
 moved" because it could not read its source is worse than no watch, so the check is only green when
 it actually read both sources.
+
+## Land shown with and without the layer
+
+`tools/border_record.json` lists exact land hexes by realm whenever those sets
+change. Each row applies until the next year listed. The check walks every
+polity boundary date and realm start and end in the timeline. It uses the
+same growth as the map: start at the realm's documented sites and capital,
+then grow outward in the realm list's order. A realm cannot take a hex
+already assigned to another realm. The comparison without the layer removes
+sourced polities from that same walk, including the test that skips a realm
+when its capital already has a sourced boundary. This is a comparison of the
+same rules, not an old game's save. It does not count the land drawn directly
+from the source as simulated land.
+
+Run `node tools/border_record_check.js` to compare the record and attribution
+with the code. Run it with `--record` only to record an intended change.

@@ -508,9 +508,8 @@ function realmHexIndex(K) {
 // The ground a realm holds in a year, one entry per realm that holds any, as the hexes it stands
 // on. The layer is what decides it: a hex the source draws a polity over is not grown into, and a
 // realm's own hexes are then held against the next realm, so the order KINGDOMS is in matters and
-// is the order the map has always used. `withLayer` false is the same walk with nothing blocked,
-// which is the figure the map showed before the layer existed; the record beside this file lists
-// both, so a figure that moves without the record moving is a failing check.
+// is the order the map has always used. `withLayer` false removes the source
+// from the same walk, including the test for a sourced capital. The record compares the two.
 function heldGround(y, withLayer) {
   const useLayer = withLayer !== false;
   const blocked = new Set();
@@ -527,7 +526,7 @@ function heldGround(y, withLayer) {
   const out = [];
   for (const K of KINGDOMS) {
     if (!realmStateAt(K, y).own || K.hex == null) continue;
-    if (realmCoveredAt(K, y)) continue;
+    if (useLayer && realmCoveredAt(K, y)) continue;
     const hexes = simulatedHexes(K, blocked);
     for (const h of hexes) blocked.add(h);
     if (hexes.length) out.push({ K: K, hexes: hexes });
