@@ -3759,7 +3759,11 @@ function fullGame(g, realm, cap, errs) {
           i +
           "]))",
       );
-      const b = bs.find((x) => !x.disabled && x.textContent === want);
+      // A row draws its label across two lines, so the label the page rendered is kept on the
+      // element; the fallback covers any button that is still plain text.
+      const b = bs.find(
+        (x) => !x.disabled && (x.dataset.label || x.textContent) === want,
+      );
       if (!b) return { error: "no button for " + want, t: G.t, clicks };
       steps.push({
         year: +G.t.toFixed(2),

@@ -3971,6 +3971,9 @@ function gameBar() {
             "</span>"
           : "") +
         recordHTML;
+      // The row's own words are split across two lines, so the option's full label is kept on the
+      // element for anything that has to find this button by what the card offers.
+      b.dataset.label = realText(full);
       b.style.display = "grid";
       b.style.gridTemplateColumns = "46px minmax(0, 1fr)";
       b.style.columnGap = "8px";
