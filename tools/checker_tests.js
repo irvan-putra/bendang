@@ -4479,6 +4479,257 @@ async function a11yTests() {
       "runner self check: a test that threw was counted and named: " + named,
     );
   }
+  // ---------------------------------------------------------------- claim_reference_check.js
+
+  /** A throwaway repository for the claim reference check: files written under one folder. */
+  function claimRepo(files) {
+    const dir = tmp("bendang-claim-");
+    for (const [name, body] of Object.entries(files))
+      write(path.join(dir, name), body);
+    return dir;
+  }
+  const claimPage = "notes/claim-numbers/index.html";
+  const claimHtml = (body) =>
+    "<!doctype html>\n<html><body>\n" + body + "</body></html>\n";
+  /** The tree a passing check needs: the page, an index that links it, the shots list, a picture. */
+  function claimGood(over) {
+    const o = Object.assign(
+      { page: true, link: "./claim-numbers/", entry: true, picture: true },
+      over || {},
+    );
+    const files = {
+      "site/notes/index.html": claimHtml(
+        o.link === null
+          ? '<a href="./decisions/">The decisions</a>'
+          : '<a href="' + o.link + '">The claim numbers</a>',
+      ),
+      "tools/screenshots.json": JSON.stringify({
+        pages: o.entry
+          ? [{ name: claimPage, expect: "The claim numbers" }]
+          : [],
+      }),
+    };
+    if (o.page)
+      files["site/" + claimPage] = claimHtml("<h1>The claim numbers</h1>");
+    if (o.picture)
+      files["tools/geometry/notes-claim-numbers-index.html.json"] =
+        JSON.stringify({
+          page: claimPage,
+          boxes: [],
+        });
+    return claimRepo(files);
+  }
+  const claimWhat = (findings) => findings.map((f) => f.what);
+  /** A card that states everything, and one of each thing a card can stop saying. */
+  const claimCard = (over) =>
+    Object.assign(
+      {
+        head: "Claims (support 70 of 60):",
+        key: "Make the case: -6 money, +8 support.",
+        rows: [
+          {
+            label: "Press the claim on Medang",
+            text: "Medang (Medang)hold 17",
+          },
+        ],
+        threshold: 60,
+      },
+      over || {},
+    );
+  const CLAIM_ONE = { name: "Medang", hold: 17, spend: 6 };
+  const claimPress = (note) => ({ label: "Press the claim on Medang", note });
+  const claimReader = (o) =>
+    Object.assign(
+      {
+        read: () => claimCard(),
+        claim: () => CLAIM_ONE,
+        press: () =>
+          claimPress(
+            "Medang is held: the site joins the realm's towns (-6 strength, +1 town).",
+          ),
+      },
+      o || {},
+    );
+
+  async function claimReferenceTests() {
+    const claim = require("./claim_reference_check.js");
+
+    await t(
+      "claim_reference passes when the page is there, linked and shot",
+      () => {
+        assert.deepStrictEqual(claim.pageFindings(claimGood()), []);
+      },
+    );
+
+    await t("claim_reference names a page that is not there", () => {
+      assert.deepStrictEqual(
+        claimWhat(claim.pageFindings(claimGood({ page: false }))),
+        ["page"],
+      );
+    });
+
+    await t(
+      "claim_reference names an index that does not link the page",
+      () => {
+        const findings = claim.pageFindings(claimGood({ link: null }));
+        assert.deepStrictEqual(claimWhat(findings), ["index"]);
+        assert.match(findings[0].detail, /does not link/);
+      },
+    );
+
+    await t(
+      "claim_reference does not take a link to another notes page",
+      () => {
+        const findings = claim.pageFindings(
+          claimGood({ link: "./claim-numbers-old/" }),
+        );
+        assert.deepStrictEqual(claimWhat(findings), ["index"]);
+      },
+    );
+
+    await t(
+      "claim_reference names a shots list that does not carry the page",
+      () => {
+        assert.deepStrictEqual(
+          claimWhat(claim.pageFindings(claimGood({ entry: false }))),
+          ["shots"],
+        );
+      },
+    );
+
+    await t("claim_reference names a page with no boxes committed", () => {
+      const findings = claim.pageFindings(claimGood({ picture: false }));
+      assert.deepStrictEqual(claimWhat(findings), ["boxes"]);
+      assert.match(findings[0].detail, /no boxes/);
+    });
+
+    await t(
+      "claim_reference says so when there is no shots list at all",
+      () => {
+        const dir = claimRepo({
+          "site/notes/index.html": claimHtml(
+            '<a href="./claim-numbers/">x</a>',
+          ),
+          ["site/" + claimPage]: claimHtml("<h1>x</h1>"),
+        });
+        assert.deepStrictEqual(claimWhat(claim.pageFindings(dir)), ["shots"]);
+      },
+    );
+
+    await t(
+      "claim_reference passes when the card and the press state all three",
+      () => {
+        assert.deepStrictEqual(claim.cardFrom(claimReader()), []);
+      },
+    );
+
+    await t("claim_reference names a press card that did not open", () => {
+      assert.deepStrictEqual(
+        claimWhat(claim.cardFrom(claimReader({ read: () => null }))),
+        ["card"],
+      );
+    });
+
+    await t(
+      "claim_reference names a card that drops the support needed",
+      () => {
+        const findings = claim.cardFrom(
+          claimReader({ read: () => claimCard({ head: "Claims:" }) }),
+        );
+        assert.deepStrictEqual(claimWhat(findings), ["support"]);
+        assert.match(findings[0].detail, /60/);
+      },
+    );
+
+    await t("claim_reference names a modern era with no open claim", () => {
+      assert.deepStrictEqual(
+        claimWhat(claim.cardFrom(claimReader({ claim: () => null }))),
+        ["claim"],
+      );
+    });
+
+    await t("claim_reference names a row that drops the hold value", () => {
+      const findings = claim.cardFrom(
+        claimReader({
+          read: () =>
+            claimCard({ rows: [{ label: "Press", text: "Medang (Medang)" }] }),
+        }),
+      );
+      assert.deepStrictEqual(claimWhat(findings), ["hold"]);
+      assert.match(findings[0].detail, /hold value 17 for Medang/);
+    });
+
+    await t("claim_reference names a card with no press row at all", () => {
+      const findings = claim.cardFrom(
+        claimReader({ read: () => claimCard({ rows: [] }) }),
+      );
+      assert.deepStrictEqual(claimWhat(findings), ["hold"]);
+      assert.match(findings[0].detail, /no row for it/);
+    });
+
+    await t(
+      "claim_reference names a press that drops the strength spent",
+      () => {
+        const findings = claim.cardFrom(
+          claimReader({
+            press: () =>
+              claimPress("Medang is held: the site joins the towns."),
+          }),
+        );
+        assert.deepStrictEqual(claimWhat(findings), ["spend"]);
+        assert.match(findings[0].detail, /6 strength it spends/);
+      },
+    );
+
+    await t("claim_reference names a press that said nothing at all", () => {
+      const findings = claim.cardFrom(claimReader({ press: () => null }));
+      assert.deepStrictEqual(claimWhat(findings), ["spend"]);
+      assert.match(findings[0].detail, /said nothing/);
+    });
+
+    await t("claim_reference puts both halves together and counts them", () => {
+      const r = claim.main({
+        root: claimGood({ picture: false }),
+        card: () => claim.cardFrom(claimReader({ press: () => null })),
+      });
+      assert.strictEqual(r.error, null);
+      assert.deepStrictEqual(claimWhat(r.findings), ["boxes", "spend"]);
+      assert.strictEqual(claim.report(r), 1);
+    });
+
+    await t("claim_reference answers clean when both halves hold", () => {
+      const r = claim.main({ root: claimGood(), card: () => [] });
+      assert.deepStrictEqual(r, { findings: [], error: null });
+      assert.strictEqual(claim.report(r), 0);
+    });
+
+    await t("claim_reference reports a page half it could not read", () => {
+      const dir = claimRepo({
+        "site/notes/index.html": claimHtml('<a href="./x/">x</a>'),
+        "tools/screenshots.json": "not json",
+      });
+      // No card is handed in: the page half throws before the card is asked for, which is the
+      // path this test is for.
+      const r = claim.main({ root: dir });
+      assert.match(r.error, /JSON/);
+      assert.strictEqual(claim.report(r), 1);
+    });
+
+    await t("claim_reference reports a card half that threw", () => {
+      const r = claim.main({
+        root: claimGood(),
+        card: () => {
+          throw new Error("the page would not load");
+        },
+      });
+      assert.match(
+        r.error,
+        /press card could not be opened: the page would not load/,
+      );
+      assert.strictEqual(claim.report(r), 1);
+    });
+  }
+
   /**
    * The test groups, by the name --only takes. A group is one checker's tests, so a run of one
    * checker's tests costs its own seconds rather than every checker's: that is what makes it a
@@ -4508,6 +4759,7 @@ async function a11yTests() {
       ["audit", auditTests],
       ["a11y", a11yTests],
       ["visual", visualTests],
+      ["claim_reference", claimReferenceTests],
       ["page_weight", pageWeightTests],
       ["mutation", mutationTests],
     ];

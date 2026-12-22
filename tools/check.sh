@@ -64,6 +64,7 @@ step "First view peak states" check:first_view
 step "Plain names in review pages" check:plain_names
 step "One stylesheet, no page copies" check:shared_css
 step "Table cells carry their headers" check:table_labels
+step "The claim numbers page and the press card" check:claim_reference
 step "Every tile yields above zero" check:yield_floor
 step "The travel note's days drawing is the voyage table's" check:expedition_panel
 step "The far-settlement drawings are the game's numbers" check:far_panels
