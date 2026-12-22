@@ -196,7 +196,6 @@ function pipSide(run, root) {
         "pip-audit read none of the packages requirements-dev.txt declares",
     };
   const findings = [];
-  const accepted = [];
   for (const d of deps)
     for (const v of d.vulns || []) {
       const f = {
