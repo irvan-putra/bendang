@@ -109,6 +109,21 @@ function codeOnly(text, file) {
     .join("\n");
 }
 
+/**
+ * The version the Details page states, since that page shows the game's version
+ * to a player and a written string goes stale on the next bump.
+ *
+ * null when the page states none, undefined when there is no such page: a repo
+ * without the page has nothing to keep in step, but a page without a version is
+ * a page that has lost the line it is supposed to carry.
+ */
+function detailsVersion(root) {
+  const p = path.join(root, "site", "details", "index.html");
+  if (!fs.existsSync(p)) return undefined;
+  const m = fs.readFileSync(p, "utf8").match(/bendang\s*<b>(v[0-9.]+)<\/b>/);
+  return m ? m[1] : null;
+}
+
 function readRecord() {
   if (!fs.existsSync(RECORD)) return null;
   try {
@@ -148,6 +163,19 @@ function check(root, head) {
   if (!now) {
     console.error(
       'version guard: site/page.js has no `const VERSION = "v..."` line',
+    );
+    return 1;
+  }
+  const shown = detailsVersion(root);
+  if (shown !== undefined && shown !== now) {
+    console.error(
+      "version guard: the Details page states " +
+        (shown === null ? "no version" : shown) +
+        " and the game reads " +
+        now,
+    );
+    console.error(
+      "  site/details/index.html states the version the game carries",
     );
     return 1;
   }
@@ -312,6 +340,41 @@ function selfTest() {
   expect("game changed with a bump", [], 0);
   expect("record the new version", ["--record"], 0);
   expect("nothing changed after recording", [], 0);
+
+  // The Details page states the game's version, and the guard holds the two
+  // together: a bump in page.js alone fails, naming both strings.
+  fs.mkdirSync(path.join(dir, "site", "details"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "site", "details", "index.html"),
+    "<p>bendang <b>v1.0.1</b></p>\n",
+  );
+  run(["add", "-A"]);
+  run(["commit", "-qm", "details states the version"]);
+  expect("details states the current version", [], 0);
+
+  fs.writeFileSync(
+    path.join(dir, "site", "page.js"),
+    'const VERSION = "v1.0.2";\nconst DATA = "data-map.js";\n// a comment that cites a note\nconst EXTRA = 1;\n',
+  );
+  run(["add", "-A"]);
+  run(["commit", "-qm", "the version moves, details does not"]);
+  const stale = expect("version moved, details still", [], 1);
+  if (
+    stale.status === 1 &&
+    !/states v1\.0\.1 and the game reads v1\.0\.2/.test(stale.stderr)
+  ) {
+    console.log("FAIL the failure did not name both versions");
+    failures++;
+  }
+
+  fs.writeFileSync(
+    path.join(dir, "site", "details", "index.html"),
+    "<p>bendang <b>v1.0.2</b></p>\n",
+  );
+  run(["add", "-A"]);
+  run(["commit", "-qm", "details follows"]);
+  expect("version moved, details follows", [], 0);
+  expect("record the newer version", ["--record"], 0);
 
   // A missing record must fail rather than pass.
   fs.unlinkSync(path.join(dir, "tools", "version_record.json"));
