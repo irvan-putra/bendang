@@ -205,10 +205,16 @@ function pipSide(run, root) {
         value: d.name + " " + d.version,
         id: v.id || "",
       };
-      if (isAccepted(f.kind)) accepted.push(f);
-      else findings.push(f);
+      findings.push(f);
     }
-  return { findings, accepted, error: null, packages: deps.length };
+  // Split at the end rather than in the loop: one predicate, tested on its own, instead of a
+  // branch inside a branch for every advisory.
+  return {
+    findings: findings.filter((f) => !isAccepted(f.kind)),
+    accepted: findings.filter((f) => isAccepted(f.kind)),
+    error: null,
+    packages: deps.length,
+  };
 }
 
 /**
