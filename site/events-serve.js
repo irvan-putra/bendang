@@ -269,6 +269,26 @@ function farNoLandOption(nl, needProd) {
     { prod: 12 },
   ];
 }
+/**
+ * What settling a named site would do to the record, for the chip line under the card (bendang
+ * #53). The fate check runs when a settlement is founded, not when a voyage is sent, and only for
+ * a site the table can date (SITE_DOC): a trade voyage founds nothing, so it gets no chip at all.
+ * The words name the direction the drift moves, never the number (Irvan, 22 Dec 2026: "so this
+ * fate direction confuse me and the players").
+ */
+function recordEffect(site) {
+  const doc = SITE_DOC[site];
+  if (!doc) return null;
+  const endY = KINGDOMS[G.k].end && KINGDOMS[G.k].end.y;
+  if (Math.abs(G.t - doc) <= FOUND_MARGIN)
+    return { word: "would keep to the record", colour: "#5b8c5a" };
+  if (endY && G.t > endY + FOUND_MARGIN)
+    return { word: "would drift off the record", colour: "#b4553f" };
+  if (endY && G.t > endY)
+    return { word: "would bend the record", colour: "#a8862f" };
+  return { word: "would keep to the record", colour: "#5b8c5a" };
+}
+
 function expeditionCard() {
   if (expeditionState()) return null;
   const K = KINGDOMS[G.k];
@@ -468,6 +488,8 @@ function expeditionCard() {
     return {
       choice: {
         exp: true,
+        record: settleT ? recordEffect(settleT) : null,
+        recordSite: settleT || null,
         hist: settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1,
         expLand: !!settleT,
         world: worldInfo(

@@ -3906,6 +3906,25 @@ function gameBar() {
     p.textContent = realText(G.pending.text);
     p.style.cssText = "display:block;width:100%;flex:0 0 100%";
     bar.appendChild(p);
+    // What settling the named site would do to the record, under the card text (bendang #53). It
+    // is the effect of that option, not a status of the player: the fate check runs when the
+    // settlement is founded, so the words are conditional and no number appears.
+    const rec = G.pending.exp && G.pending.record ? G.pending.record : null;
+    if (rec) {
+      const line = document.createElement("span");
+      line.style.cssText =
+        "display:block;width:100%;flex:0 0 100%;font-size:0.8rem;color:#55635e";
+      const dot = document.createElement("span");
+      dot.textContent = "\u25cf ";
+      dot.style.color = rec.colour;
+      line.appendChild(dot);
+      line.appendChild(
+        document.createTextNode(
+          "Settling " + G.pending.recordSite + " " + rec.word,
+        ),
+      );
+      bar.appendChild(line);
+    }
     // Order is drawn from the realm and the card, never from the clock: the same card always
     // draws the same order, so the same clicks end in the same state and a reload shows the
     // buttons where they were. Color shows the type of decision.
