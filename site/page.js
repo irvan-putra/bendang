@@ -3973,7 +3973,10 @@ function gameBar() {
         recordHTML;
       // The row's own words are split across two lines, so the option's full label is kept on the
       // element for anything that has to find this button by what the card offers.
-      b.dataset.label = realText(full);
+      // The label the card offers, without the gate reason: a row that cannot be taken still says
+      // why on its second line, and anything looking for the option finds it by what the card
+      // offers rather than by what stopped it.
+      b.dataset.label = realText(o[0] + softSuffix(o));
       // A row has no fill to look pressable with, so it answers the finger itself: the moment one
       // lands it takes a wash, and the wash stays until the turn resolves (Irvan, 22 Dec 2026:
       // "i wonder if players know where to click to choose the option").
