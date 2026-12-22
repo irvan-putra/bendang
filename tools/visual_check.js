@@ -210,8 +210,21 @@ async function pageAt(o) {
   const r = await runBrowser(o.chrome, flags({ url: o.url }, ["--dump-dom"]));
   if (r.error) return { title: null, listing: false, error: r.error };
   const m = r.out.match(/<title>([^<]*)<\/title>/);
+  // --dump-dom serialises the DOM back to HTML, so a title with an ampersand in it comes back as
+  // the entity. The page's own words are what the list names, so the entity is read back as the
+  // character it stands for.
+  const text = (t) =>
+    t === null
+      ? null
+      : t
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'")
+          .replace(/&amp;/g, "&")
+          .trim();
   return {
-    title: m ? m[1].trim() : null,
+    title: text(m ? m[1] : null),
     listing: /Index of \//.test(r.out),
     error: null,
   };

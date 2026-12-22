@@ -1,18 +1,40 @@
 {
   "note": "Irvan's phone: a Galaxy A24, 411 by 891 CSS pixels at a device scale factor of 1. The layout is the phone's; the pixels are the phone's too, at one pixel each, because a baseline is there to catch a page that moved, not to judge how type renders, and a picture at the phone's own 2.625 scale made the whole site too heavy to keep in the repository. Every shot is quantised to 256 colours by tools/shrink_shot.py before it is compared or written, so a picture is 20 KB to 110 KB rather than 300 KB to 900 KB. Every page names the title it must have, so a shot of the wrong page fails instead of comparing. Every page the site serves is here, not a sample: a page whose layout moves and is not shot is a page nothing catches.",
   "threshold": 0.001,
-  "viewport": { "width": 411, "height": 891, "scale": 1 },
+  "viewport": {
+    "width": 411,
+    "height": 891,
+    "scale": 1
+  },
   "pages": [
-    { "name": "index.html", "expect": "bendang: Indonesia as a strategy game" },
-    { "name": "realms.html", "expect": "Realms over time" },
-    { "name": "details/index.html", "expect": "Details" },
-    { "name": "notes/index.html", "expect": "Notes" },
-    { "name": "status/index.html", "expect": "Status updates" },
+    {
+      "name": "index.html",
+      "expect": "bendang: Indonesia as a strategy game"
+    },
+    {
+      "name": "realms.html",
+      "expect": "Realms over time"
+    },
+    {
+      "name": "details/index.html",
+      "expect": "Details"
+    },
+    {
+      "name": "notes/index.html",
+      "expect": "Notes"
+    },
+    {
+      "name": "status/index.html",
+      "expect": "Status updates"
+    },
     {
       "name": "walkthrough/index.html",
       "expect": "The documented walkthrough"
     },
-    { "name": "notes/balance-review/index.html", "expect": "Balance review" },
+    {
+      "name": "notes/balance-review/index.html",
+      "expect": "Balance review"
+    },
     {
       "name": "notes/bendang-flood-test/index.html",
       "expect": "The grey flood: which inside-out test for bendang's 3D view"
@@ -117,7 +139,10 @@
       "name": "notes/revolution-record/index.html",
       "expect": "The revolution years, realm by realm"
     },
-    { "name": "notes/rivals/index.html", "expect": "Rivals and fog of war" },
+    {
+      "name": "notes/rivals/index.html",
+      "expect": "Rivals and fog of war"
+    },
     {
       "name": "notes/rules-graph/index.html",
       "expect": "Rules graph prototype"
@@ -158,10 +183,49 @@
       "name": "notes/wonder-landmarks/index.html",
       "expect": "Wonder landmarks and no limit"
     },
-    { "name": "notes/world-map-plan/index.html", "expect": "World hex map" },
+    {
+      "name": "notes/world-map-plan/index.html",
+      "expect": "World hex map"
+    },
     {
       "name": "notes/world-tile-shares/index.html",
       "expect": "World tile shares, complete"
+    },
+    {
+      "name": "walkthrough/pasai.html",
+      "expect": "The documented walkthrough, Pasai"
+    },
+    {
+      "name": "walkthrough/kutai.html",
+      "expect": "The documented walkthrough, Kutai"
+    },
+    {
+      "name": "walkthrough/srivijaya.html",
+      "expect": "The documented walkthrough, Srivijaya"
+    },
+    {
+      "name": "walkthrough/pajajaran.html",
+      "expect": "The documented walkthrough, Pajajaran"
+    },
+    {
+      "name": "walkthrough/medang.html",
+      "expect": "The documented walkthrough, Medang"
+    },
+    {
+      "name": "walkthrough/bali.html",
+      "expect": "The documented walkthrough, Bali"
+    },
+    {
+      "name": "walkthrough/gowa.html",
+      "expect": "The documented walkthrough, Gowa"
+    },
+    {
+      "name": "walkthrough/ternate-tidore.html",
+      "expect": "The documented walkthrough, Ternate & Tidore"
+    },
+    {
+      "name": "walkthrough/raja-ampat.html",
+      "expect": "The documented walkthrough, Raja Ampat"
     }
   ]
 }
