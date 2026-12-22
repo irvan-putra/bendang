@@ -5,7 +5,7 @@
 // game keeps only what a press states at the moment of pressing. Both halves are checked here:
 //
 //   the page   site/notes/claim-numbers/index.html is there, the notes index links it, and the
-//              shots list carries it with the picture the visual check compares against. A page
+//              shots list carries it with the boxes the visual check compares against. A page
 //              nobody can reach is a page that fails, however good its table is.
 //   the card   a claim's press card, opened in the page harness's own jsdom, still states the
 //              support a clean press needs, the hold a claim's site carries, and the strength a
@@ -17,16 +17,11 @@
 const fs = require("fs"),
   path = require("path");
 const common = require("./check_common.js"),
-  refs = require("./check_page_refs.js");
+  refs = require("./check_page_refs.js"),
+  visual = require("./visual_check.js");
 
 const ROOT = path.join(__dirname, "..");
 const PAGE = "notes/claim-numbers/index.html";
-const PICTURES = path.join("tools", "screenshots");
-
-/** Where the picture for a page is committed, as the visual check names it. */
-const pictureOf = (name) =>
-  path.join(PICTURES, name.replace(/\//g, "-") + ".png");
-
 /**
  * The page half: it exists, the notes index links it, and the shots list carries it with a
  * picture. Answers with one finding per thing that is missing.
@@ -61,10 +56,10 @@ function pageFindings(root) {
       what: "shots",
       detail: "the shots list does not carry " + PAGE,
     });
-  else if (!fs.existsSync(path.join(root, pictureOf(PAGE))))
+  else if (!fs.existsSync(visual.boxFile(root, PAGE)))
     findings.push({
-      what: "picture",
-      detail: "no picture is committed for " + PAGE,
+      what: "boxes",
+      detail: "no boxes are committed for " + PAGE,
     });
   return findings;
 }
