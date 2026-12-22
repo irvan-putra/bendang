@@ -298,6 +298,26 @@ function expeditionCard() {
   const voy = VOYAGES[K.id] || [];
   // The shores beyond the realm, asked for once so the options and the card text agree (#7).
   const far = farShoreTiles(2);
+  // One scale for the card's order (Irvan, 22 Dec 2026: "Put the crews should be the top"): the
+  // distance in map tiles from the realm's own town, the same tiles a voyage's days are derived
+  // from. The printed days stay exactly as they are on the rows that print them; the order reads
+  // the distance itself, so a row that prints no days still has a place on the scale.
+  const homePt = () => {
+    const o = G.cities.filter((c) => c.hex != null)[0];
+    return o ? HEXES[o.hex] : null;
+  };
+  const tilesTo = (pt) => {
+    const a = homePt();
+    return a && pt ? Math.hypot(pt[0] - a[0], pt[1] - a[1]) : null;
+  };
+  const sitePt = (name) => {
+    const s = K.sites[name];
+    if (typeof s === "number") return HEXES[s];
+    if (Array.isArray(s)) return ll2xy(s[0], s[1]);
+    return null;
+  };
+  const distOf = new Map();
+  let harborIdx = null;
   const opts = [];
   const needProd = () => {
     if (G.prod >= 12) {
@@ -307,7 +327,8 @@ function expeditionCard() {
     G.expCd = 2;
     return false;
   };
-  if (settleT)
+  if (settleT) {
+    distOf.set(opts.length, tilesTo(sitePt(settleT)));
     opts.push([
       "Encourage settlers toward " + settleT,
       () => {
@@ -335,7 +356,8 @@ function expeditionCard() {
       },
       { fn: () => landFull(settleT) || gateReason([0, 0, { prod: 12 }]) },
     ]);
-  else if (offT)
+  } else if (offT) {
+    distOf.set(opts.length, tilesTo(sitePt(offT)));
     opts.push([
       "Encourage settlers toward " + offT + " overseas",
       () => {
@@ -386,10 +408,12 @@ function expeditionCard() {
       },
       { prod: 12 },
     ]);
+  }
   // #7: the shores beyond the realm, on the world map. Each is offered by the name the table gives
   // its tile, so the player chooses a place rather than a coordinate, and the town that is founded
   // keeps that name and that tile's yield.
-  for (const fs of far)
+  for (const fs of far) {
+    distOf.set(opts.length, fs.km / 6.25);
     opts.push([
       "Encourage settlers across the sea to " + fs.name + nameMark(fs.src),
       () => {
@@ -425,11 +449,15 @@ function expeditionCard() {
       },
       { prod: 12 },
     ]);
+  }
   // #7: a shore with no land at all. Ice and water are open to settlers too (his words, 8 Dec
   // 2026), with no cap on the distance (his "yes, no cap", 21 Dec 2026), and the town that lands
   // there keeps the tile's floor yield.
   const nl = farNoLandTile();
-  if (nl) opts.push(farNoLandOption(nl, needProd));
+  if (nl) {
+    distOf.set(opts.length, nl.km != null ? nl.km / 6.25 : null);
+    opts.push(farNoLandOption(nl, needProd));
+  }
   // Each voyage row carries its own distance, in years, the same number its own sentence says
   // ("Expected back ..."), so the order a card draws is that distance and not a second measure
   // invented for sorting (bendang #53, Irvan 22 Dec 2026).
@@ -437,6 +465,16 @@ function expeditionCard() {
   for (const v of voy.filter((v) => !v.doc && sailedYet(v))) {
     const wnd = voyageWind(v);
     voyYears.set(opts.length, (v.days * wnd.f) / 365.25);
+    {
+      // The straight-line distance to where the voyage ends, so every row is measured the same
+      // way: a founding row has no path to walk, and a path length beside a straight line would
+      // be two scales rather than one.
+      const pts = v.routes && v.routes[0] ? v.routes[0].pts : null;
+      distOf.set(
+        opts.length,
+        pts && pts.length ? tilesTo(pts[pts.length - 1]) : null,
+      );
+    }
     opts.push([
       "Encourage " + v.name + " (" + wnd.note + ")",
       () => {
@@ -475,8 +513,16 @@ function expeditionCard() {
   }
   const nonDoc = voy.filter((v) => !v.doc).length;
   const calls = callOpts();
-  for (const o of calls) opts.push(o);
+  const poolCalls = calls.length ? callPool().slice(0, 2) : [];
+  calls.forEach((o, i) => {
+    distOf.set(
+      opts.length,
+      poolCalls[i] && poolCalls[i].km != null ? poolCalls[i].km / 6.25 : null,
+    );
+    opts.push(o);
+  });
   if (opts.length) {
+    harborIdx = opts.length;
     opts.push([
       "Put the crews to work on the harbor",
       () => {
@@ -492,20 +538,25 @@ function expeditionCard() {
     const hypoNote = "";
     const hist =
       settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1;
-    // The order the rows are drawn in (Irvan, 22 Dec 2026: "no distance first, then other
-    // expeditions, including documented one, based on distance"). The rows with no distance at
-    // all (settlers, a neighbour's call, the crews on the harbor) come first in the order the card
-    // builds them, because they have no place on a scale of days; then every voyage, the
-    // documented one among them, nearest first by its own days. Nothing is pinned: the star marks
-    // the documented row wherever it lands, and the walk finds it by identity rather than by
-    // position.
-    const near = [],
-      sails = [];
-    for (let i = 0; i < opts.length; i++)
-      if (voyYears.has(i)) sails.push(i);
-      else near.push(i);
-    sails.sort((a, b) => voyYears.get(a) - voyYears.get(b) || a - b);
-    const order = near.concat(sails);
+    // The order the rows are drawn in (Irvan, 22 Dec 2026: "Put the crews should be the top").
+    // The row that sends nobody anywhere comes first, on its own; everything with a destination
+    // follows it, nearest first, on one scale of map tiles: the founding row and the voyages and
+    // the trading parties all measured the same way, so a row that prints no days still has a
+    // place on the scale. Nothing is pinned or grouped: the documented row sorts like any other
+    // and keeps its star, and the walk finds it by identity rather than by position.
+    const order = [];
+    if (harborIdx != null) order.push(harborIdx);
+    const withDest = [];
+    for (let i = 0; i < opts.length; i++) if (i !== harborIdx) withDest.push(i);
+    withDest.sort((a, b) => {
+      const da = distOf.has(a) ? distOf.get(a) : null;
+      const db = distOf.has(b) ? distOf.get(b) : null;
+      if (da !== null && db !== null) return da - db || a - b;
+      if (da !== null) return -1;
+      if (db !== null) return 1;
+      return a - b;
+    });
+    order.push(...withDest);
     return {
       choice: {
         exp: true,
