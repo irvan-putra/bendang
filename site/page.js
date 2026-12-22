@@ -904,7 +904,9 @@ function paint() {
           "WorldCover counts tree gardens as tree cover, so Java still " +
           "reads greener than its farmland suggests. (c) ESA " +
           "WorldCover project / Contains modified Copernicus Sentinel " +
-          "data (2021) processed by ESA WorldCover consortium.</span>";
+          "data (2021) processed by ESA WorldCover consortium.</span>" +
+          "<span style='width:100%'>In play, pale land is in view with no holder shown. " +
+          "Dark land is still unseen.</span>";
     }
     return;
   } else {
@@ -2997,7 +2999,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.435";
+const VERSION = "v1.3.436";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

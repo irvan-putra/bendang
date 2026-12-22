@@ -291,7 +291,8 @@ function farConflictChoice(city, holder, rules) {
         ? "The town rides at anchor on their water, and the two have to settle how they will live on it."
         : townKind(city) === "ice camp"
           ? "The town stands on their ice, and the two have to settle how they will live on it."
-          : "The town stands on their ground, and the two have to settle how they will live on it."),
+          : "The town stands on their ground, and the two have to settle how they will live on it.") +
+      (hold == null ? "" : " Taking the tile needs strength " + hold + "."),
     opts: opts,
   };
 }
