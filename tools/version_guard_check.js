@@ -18,6 +18,14 @@
 // the game files; if any of them moved and the version line did not, it fails.
 // After a bump, `node tools/version_guard_check.js --record` moves the record on.
 //
+// A record written on a branch names a branch commit, and a squash merge rewrites
+// the branch's commits into one new commit on main. The record then names a commit
+// that is not in main's history, the guard cannot read the version it carries, and
+// it fails the run, which skips the deploy (this happened on 23 December 2026 with
+// the press card, 22eee6c). So: after a squash merge that carries a version bump,
+// run `--record` on main and commit the record in a follow-up commit on main. The
+// guard is right to fail here; a guard that cannot tell is a guard that passes.
+//
 // Run: node tools/version_guard_check.js            check the record against HEAD
 //      node tools/version_guard_check.js --record    record the current version and HEAD
 //      node tools/version_guard_check.js --self-test prove both ways in a temp repo
