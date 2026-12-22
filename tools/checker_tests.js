@@ -4764,6 +4764,41 @@ async function a11yTests() {
         assert.match(border.figureFindings(changed, now)[0].detail, /400/);
       },
     );
+    await t(
+      "held ground closes the outside of exactly the recorded hexes",
+      () => {
+        const ctx = border.mapContext(root);
+        ctx.recorded = now.years;
+        const result = require("node:vm").runInContext(
+          `(() => {
+        let checked = 0;
+        for (const {withLayer, withoutLayer} of Object.values(recorded)) {
+          for (const held of [withLayer, withoutLayer]) for (const hexes of Object.values(held)) {
+            const rings = heldOutline(hexes);
+            let twiceArea = 0;
+            const edges = new Set();
+            for (const ring of rings) {
+              if (ring[0].join() !== ring.at(-1).join()) throw new Error("open outline");
+              for (let i = 1; i < ring.length; i++) {
+                const [x,y] = ring[i-1], [u,v] = ring[i];
+                const key = [ring[i-1].join(), ring[i].join()].sort().join(":");
+                if (edges.has(key)) throw new Error("inside edge drawn");
+                edges.add(key);
+                twiceArea += x*v-y*u;
+              }
+            }
+            if (twiceArea !== 12*hexes.length) throw new Error("area changed");
+            if (edges.size < 6 || edges.size > 6*hexes.length) throw new Error("invalid perimeter");
+            checked++;
+          }
+        }
+        return checked;
+      })()`,
+          ctx,
+        );
+        assert.ok(result > 0);
+      },
+    );
     await t("border record reports drift in source and rules", () => {
       const changed = clone();
       changed.source.from = 600;

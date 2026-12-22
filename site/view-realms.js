@@ -321,6 +321,64 @@ function hexPath(ctx, c, r) {
   }
   ctx.closePath();
 }
+// The hex centres are stored to one decimal. Snap to the grid first, so two neighbours share
+// exactly the same edge. Keep only exterior edges, then join them into closed rings. Islands and
+// holes remain separate rings of the same area; no line bridges the water between them.
+const HELD_X = 2.875 / 2;
+const HELD_Y = Math.sqrt(3) * HELD_X;
+const HELD_CORNERS = [
+  [2, 0],
+  [1, 1],
+  [-1, 1],
+  [-2, 0],
+  [-1, -1],
+  [1, -1],
+];
+function heldOutline(hexes) {
+  const edges = new Map();
+  for (const h of hexes) {
+    const [x, y] = HEXES[h];
+    const col = 3 * Math.round((x - HEXES[0][0]) / (3 * HELD_X));
+    const row = Math.round((y - HEXES[0][1]) / HELD_Y);
+    const corners = HELD_CORNERS.map(([u, v]) => [u + col, v + row]);
+    for (let i = 0; i < corners.length; i++) {
+      const a = corners[i],
+        b = corners[(i + 1) % corners.length];
+      const forward = a.join(",") + ":" + b.join(",");
+      const reverse = b.join(",") + ":" + a.join(",");
+      if (!edges.delete(reverse)) edges.set(forward, [a, b]);
+    }
+  }
+  const nextByStart = new Map();
+  for (const [a, b] of edges.values()) nextByStart.set(a.join(","), b);
+  const rings = [];
+  while (nextByStart.size) {
+    const first = nextByStart.keys().next().value;
+    const ring = [first.split(",").map(Number)];
+    let key = first;
+    do {
+      const next = nextByStart.get(key);
+      nextByStart.delete(key);
+      key = next.join(",");
+      ring.push(next);
+    } while (key !== first);
+    rings.push(ring);
+  }
+  return rings;
+}
+
+function drawHeldOutline(ctx, hexes, s, ox, oy) {
+  for (const ring of heldOutline(hexes)) {
+    for (const [i, [x, y]] of ring.entries()) {
+      const px = (HEXES[0][0] + x * HELD_X) * s + ox;
+      const py = (HEXES[0][1] + y * HELD_Y) * s + oy;
+      if (i) ctx.lineTo(px, py);
+      else ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+}
+
 // Whether a point falls inside one polity's rings.
 function pointInPolity(pt, p) {
   for (const ring of p[3]) {
@@ -390,13 +448,10 @@ function drawRealms(cv, y) {
   for (const { K, hexes } of held) {
     ctx.save();
     ctx.beginPath();
-    // Hexes are already in map units, so they take the map transform directly: xy() expects a
-    // longitude and a latitude, and a map unit passed through it lands off the canvas.
-    for (const h of hexes)
-      hexPath(ctx, [HEXES[h][0] * s + ox, HEXES[h][1] * s + oy], s * 2.83);
+    drawHeldOutline(ctx, hexes, s, ox, oy);
     ctx.fillStyle = K.color;
     ctx.globalAlpha = 0.18;
-    ctx.fill();
+    ctx.fill("evenodd");
     ctx.globalAlpha = 1;
     ctx.setLineDash([3, 3]);
     ctx.strokeStyle = K.color;
