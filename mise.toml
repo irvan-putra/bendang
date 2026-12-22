@@ -113,7 +113,7 @@ description = "plant each fault in tools/mutants.json in turn and require the ch
 run = "sh tools/run.sh npm run --silent mutation"
 
 [tasks."check:visual"]
-description = "screenshot every page in tools/screenshots.json in headless Chrome and compare it with the picture committed beside it"
+description = "read every page's landmark boxes in headless Chrome and compare them with the boxes committed for it"
 run = "sh tools/run.sh npm run --silent visual"
 
 [tasks."check:python"]
@@ -151,6 +151,10 @@ run = "sh tools/run.sh npm run --silent shared_css"
 [tasks."check:table_labels"]
 description = "every table cell carries its column header, so the stacked phone layout keeps it"
 run = "sh tools/run.sh npm run --silent table_labels"
+
+[tasks."check:claim_reference"]
+description = "the claim numbers page is indexed and shot, and a press still states what it needs"
+run = "sh tools/run.sh npm run --silent claim_reference"
 
 [tasks."check:plain_names"]
 description = "no option code or stage label in a review page's readable text"

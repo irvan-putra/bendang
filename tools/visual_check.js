@@ -1,53 +1,47 @@
 #!/usr/bin/env node
-// The pages as pixels: every page in the list is screenshotted in headless Chrome at a phone's
-// size and compared with the picture committed beside it. A page that moved by more than a few
-// pixels fails, and the difference is written out so a person can look at what moved.
+// The pages as boxes: every page in the list is opened in headless Chrome at a phone's size, and
+// the boxes of its landmarks are compared with the boxes committed beside it. A page whose table
+// runs off the screen, whose header sits on top of the words, whose block lost its width or whose
+// landmark is gone fails; a page whose words changed passes.
 //
-// Why this exists next to the HTML, CSS and accessibility checks: those read the source. A change
-// to a stylesheet, a font that stops loading, a table that stops fitting a phone, an element that
-// overlaps another: all of it passes every one of them and none of it is visible until somebody
-// looks. This is the check that looks.
+// Why boxes and not pixels: the check used to shoot every page and fail when more than a tenth of
+// a percent of the pixels differed. That caught a page that moved, and it failed on every intended
+// text change too, which is most of what the page work is: a sentence that grows by a line moves
+// every pixel under it. Boxes separate the two. Where an element sits and how wide it is does not
+// depend on what the words say; whether the words fit does, and that is what the width, the fit
+// and the overlap rules are for (bendang #59, Irvan's approval 22 December 2026).
 //
-// Two things it learned the hard way, both now guards rather than comments:
+// Two things it keeps from the pixel check, because both were learned the hard way:
 //
 // The pages are served over HTTP, not opened as files. details/index.html embeds the game page in
 // an iframe by the relative address "../?embed=1&view=terrain", which over file:// is the site
-// folder, so the shot was the page with a directory listing inside it: a picture of nothing that
-// compared equal to another picture of nothing. Served, that address is the map the page means.
+// folder, so the page was a directory listing with a directory listing inside it.
 //
-// Every shot is checked against the page it is supposed to be before it is compared: the document
-// title has to be the one the list names, and the document must not be a directory listing. A
-// baseline of the wrong page is worse than no baseline, because it passes.
+// Every page is checked against the title the list names before it is compared: a baseline of the
+// wrong page is worse than no baseline, because it passes.
 //
-// The size is Irvan's phone, because that is where he plays: a Galaxy A24, 411 by 891 CSS pixels
-// at a device scale factor of 2.625, which is its 1080 by 2340 screen. The pictures are therefore
-// 1079 by 2339. A desktop window is not shot: it would double the pictures and the minutes for a
-// size he does not use.
+// The size is Irvan's phone, because that is where he plays: a Galaxy A24, 411 by 891 CSS pixels at
+// a device scale factor of 1. The browser is driven over the DevTools protocol with no client
+// library, node's own WebSocket and the browser's own port, because a headless browser started
+// with --window-size still lays the page out at 500 pixels wide.
 //
-// Run: node tools/visual_check.js            compare every page with its picture
-//      node tools/visual_check.js --update   rewrite the pictures from what is there now
-// Exit code 1 on a page that moved, a page that is not the page, or no page at all.
+// Run: node tools/visual_check.js            compare every page with its boxes
+//      node tools/visual_check.js --update   rewrite the boxes from what is there now
+// Exit code 1 on a page that broke, a page that is not the page, or no page at all.
 const common = require("./check_common.js"),
   fs = require("fs"),
   http = require("http"),
   path = require("path"),
-  { spawn, spawnSync } = require("child_process"),
-  { PNG } = require("pngjs"),
-  pixelmatch = esmDefault(require("pixelmatch"));
-
-/**
- * What a module exports, whether it is a CommonJS module or an ES module require hands back as
- * its namespace. pixelmatch is the second kind.
- * @param {any} m
- */
-function esmDefault(m) {
-  return m.default || m;
-}
+  pageBrowser = require("./page_browser.js");
 
 const ROOT = path.join(__dirname, "..");
-const PICTURES = path.join(__dirname, "screenshots");
-const SHRINK = path.join(__dirname, "shrink_shot.py");
-const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
+// How far a box may move before it counts as moved, in pixels, and how far a width may change as a
+// share of itself. The share is there because a table's width follows its words: the same table
+// measures a few pixels wider on a machine whose fonts are a little different, and a check that
+// called that a break would fail on the runner for a page nobody touched. A block that lost its
+// width, or a table that ran off the screen, changes by far more than either.
+const SLACK = 2;
+const WIDTH_SHARE = 0.02;
 
 const TYPES = {
   ".html": "text/html",
@@ -59,7 +53,74 @@ const TYPES = {
   ".svg": "image/svg+xml",
 };
 
-/** The pages this check looks at, the phone it looks at them on, and how far they may move. */
+/**
+ * What the browser reads from a page: the boxes of its landmarks, the boxes of its words, and how
+ * wide the page ended up. The landmarks are the elements that carry a page's structure; the words
+ * are the rectangles of its text nodes, which is what an overlapping header covers.
+ */
+const COLLECTOR = `(function () {
+  var SEL = "header,nav,main,footer,h1,h2,h3,table,figure,img,ul,ol,pre,blockquote";
+  var els = document.querySelectorAll(SEL);
+  var keyOf = new Map();
+  var counts = {};
+  var boxes = [];
+  var round = function (n) { return Math.round(n * 10) / 10; };
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    var r = el.getBoundingClientRect();
+    var tag = el.tagName.toLowerCase();
+    counts[tag] = (counts[tag] || 0) + 1;
+    var k = tag + "#" + counts[tag];
+    var parent = null;
+    for (var p = el.parentElement; p && !parent; p = p.parentElement) {
+      if (keyOf.has(p)) parent = keyOf.get(p);
+    }
+    keyOf.set(el, k);
+    boxes.push({
+      k: k,
+      tag: tag,
+      x: round(r.left + window.scrollX),
+      y: round(r.top + window.scrollY),
+      w: round(r.width),
+      h: round(r.height),
+      in: parent,
+      t: (el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 60)
+    });
+  }
+  var texts = [];
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  var n;
+  while ((n = walker.nextNode())) {
+    if (!n.nodeValue || !n.nodeValue.trim()) continue;
+    var owner = null;
+    for (var q = n.parentElement; q && !owner; q = q.parentElement) {
+      if (keyOf.has(q)) owner = keyOf.get(q);
+    }
+    var range = document.createRange();
+    range.selectNodeContents(n);
+    var rects = range.getClientRects();
+    for (var j = 0; j < rects.length; j++) {
+      var b = rects[j];
+      if (b.width <= 0 || b.height <= 0) continue;
+      texts.push({
+        x: round(b.left + window.scrollX),
+        y: round(b.top + window.scrollY),
+        w: round(b.width),
+        h: round(b.height),
+        own: owner
+      });
+    }
+  }
+  return {
+    title: document.title,
+    innerWidth: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    boxes: boxes,
+    texts: texts
+  };
+})()`;
+
+/** The pages this check looks at, the phone it looks at them on, and how far a box may move. */
 function plan(root) {
   return JSON.parse(
     fs.readFileSync(
@@ -69,36 +130,20 @@ function plan(root) {
   );
 }
 
-/** The picture committed for one page, or nothing when it has never been taken. */
-function baseline(file) {
-  if (!fs.existsSync(file)) return null;
-  return PNG.sync.read(fs.readFileSync(file));
+/** Where one page's boxes are committed. */
+function boxFile(root, name) {
+  return path.join(
+    root || ROOT,
+    "tools",
+    "geometry",
+    name.replace(/\//g, "-") + ".json",
+  );
 }
 
-/**
- * How far one picture is from another: the share of pixels that differ, and the image of where.
- * Two pictures of different sizes are all difference, which is a change of size and not a
- * difference of pixels.
- * @param {PNG} want
- * @param {PNG} got
- */
-function compare(want, got) {
-  if (want.width !== got.width || want.height !== got.height)
-    return {
-      share: 1,
-      diff: null,
-      size: [want.width, want.height, got.width, got.height],
-    };
-  const diff = new PNG({ width: want.width, height: want.height });
-  const pixels = pixelmatch(
-    want.data,
-    got.data,
-    diff.data,
-    want.width,
-    want.height,
-    { threshold: 0.1 },
-  );
-  return { share: pixels / (want.width * want.height), diff, size: null };
+/** The boxes committed for one page, or nothing when they have never been taken. */
+function baseline(file) {
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
 /**
@@ -135,199 +180,257 @@ function serve(root) {
   });
 }
 
-/** The flags every shot and every page read is taken with. */
-function flags(o, extra) {
-  return [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-sandbox",
-    "--hide-scrollbars",
-    // Nothing off this machine, the server excepted: a page that embeds a live remote frame
-    // paints whatever that frame has loaded by the time the shot is taken.
-    "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
-    "--virtual-time-budget=4000",
-  ].concat(extra, [o.url]);
-}
-
 /**
- * Run the browser once and answer with what it wrote and said. Asynchronous on purpose: the site
- * is served from this process, so a synchronous child would block the server that child is
- * waiting on.
- * @param {string[]} args
+ * Read every page's boxes: one browser for the run, a tab per page, sized to the phone.
+ * @param {{pages: string[], url: Function, chrome?: string, width: number, height: number,
+ *   scale: number, script?: string, rm?: Function}} o
  */
-function runBrowser(chrome, args) {
-  return new Promise((resolve) => {
-    const child = spawn(chrome || CHROME, args, {
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-    let out = "";
-    child.stdout.on("data", (d) => (out += d.toString()));
-    child.on("error", (e) => resolve({ out, error: e.message }));
-    child.on("close", () => resolve({ out, error: null }));
+function readPages(o) {
+  return pageBrowser.inPages({
+    pages: o.pages,
+    url: o.url,
+    script: o.script || COLLECTOR,
+    chrome: o.chrome,
+    width: o.width,
+    height: o.height,
+    scale: o.scale,
+    rm: o.rm,
   });
 }
 
-/** Take one page's picture with the browser the accessibility check also uses. */
-async function shoot(o) {
-  const file = path.join(o.dir, o.name.replace(/\//g, "-") + ".png");
-  const r = await runBrowser(
-    o.chrome,
-    flags({ url: o.url, chrome: o.chrome }, [
-      "--force-device-scale-factor=" + o.scale,
-      "--window-size=" + o.width + "," + o.height,
-      "--screenshot=" + file,
-    ]),
+/** How one box reads in a failure message: what it is, where it is, and its first words. */
+function name(box) {
+  return box.t ? box.tag + ' "' + box.t + '"' : box.tag + " at " + box.k;
+}
+
+/** Whether one box is inside another, by the landmark chain the collector recorded. */
+function inside(box, other, byKey) {
+  for (let cur = box; cur && cur.in;) {
+    if (cur.in === other.k) return true;
+    cur = byKey.get(cur.in);
+  }
+  return false;
+}
+
+/** Two boxes overlapping by more than a pixel in both directions. */
+function overlaps(a, b) {
+  return (
+    a.x < b.x + b.w - 1 &&
+    b.x < a.x + a.w - 1 &&
+    a.y < b.y + b.h - 1 &&
+    b.y < a.y + a.h - 1
   );
-  if (r.error || !fs.existsSync(file))
-    return {
-      file: null,
-      error: r.error ? r.error : "the browser wrote no picture",
-    };
-  return { file, error: null };
 }
 
 /**
- * Quantise one shot in place, through tools/shrink_shot.py. Every shot goes through it, whether it
- * is being compared or written, so a fresh shot and the committed picture are the same kind of
- * picture. Answers with the reason it could not, or null when it did.
- * @param {string} file
- * @param {Function} run
+ * The pairs of boxes that sit on top of each other, and the pairs where one box covers another's
+ * words: `key>key` for both, with the names to print beside them. A box inside another is not an
+ * overlap, and a box's own words are not covered by it.
+ * @param {{boxes: any[], texts: any[]}} got
  */
-function shrink(file, run) {
-  const r = (run || spawnSync)("python3", [SHRINK, file], { encoding: "utf8" });
-  if (r.error) return r.error.message;
-  if (r.status !== 0)
-    return "the picture was not shrunk: " + String(r.stderr || "").trim();
-  return null;
-}
-
-/**
- * The page a shot was taken of, as the browser ended up with it: its title, and whether it is a
- * directory listing. Read from the page after its own scripts have run, which is the only way to
- * see a redirect that happened in the browser.
- */
-async function pageAt(o) {
-  const r = await runBrowser(o.chrome, flags({ url: o.url }, ["--dump-dom"]));
-  if (r.error) return { title: null, listing: false, error: r.error };
-  const m = r.out.match(/<title>([^<]*)<\/title>/);
-  // --dump-dom serialises the DOM back to HTML, so a title with an ampersand in it comes back as
-  // the entity. The page's own words are what the list names, so the entity is read back as the
-  // character it stands for.
-  const text = (t) =>
-    t === null
-      ? null
-      : t
-          .replace(/&lt;/g, "<")
-          .replace(/&gt;/g, ">")
-          .replace(/&quot;/g, '"')
-          .replace(/&#39;/g, "'")
-          .replace(/&amp;/g, "&")
-          .trim();
-  return {
-    title: text(m ? m[1] : null),
-    listing: /Index of \//.test(r.out),
-    error: null,
+function overlapsOf(got) {
+  const byKey = new Map(got.boxes.map((b) => [b.k, b]));
+  const pairs = { overlaps: [], covers: [], names: {} };
+  const note = (k, a, b) => {
+    pairs.names[k] = [name(a), name(b)];
   };
+  for (let i = 0; i < got.boxes.length; i++)
+    for (let j = i + 1; j < got.boxes.length; j++) {
+      const a = got.boxes[i],
+        b = got.boxes[j];
+      if (inside(a, b, byKey) || inside(b, a, byKey)) continue;
+      if (!overlaps(a, b)) continue;
+      const k = a.k + ">" + b.k;
+      pairs.overlaps.push(k);
+      note(k, a, b);
+    }
+  for (const t of got.texts)
+    for (const b of got.boxes) {
+      if (b.k === t.own) continue;
+      const owner = t.own ? byKey.get(t.own) : null;
+      if (owner && inside(owner, b, byKey)) continue;
+      if (!overlaps(b, t)) continue;
+      const k = b.k + ">" + (t.own || "-");
+      if (!pairs.covers.includes(k)) pairs.covers.push(k);
+      // A box over words that belong to no landmark is still a box over words, and it needs a
+      // name to print even when there is no owner to name beside it.
+      if (!pairs.names[k])
+        pairs.names[k] = [name(b), owner ? name(owner) : "the page"];
+    }
+  return pairs;
 }
 
 /**
- * Why a page is not the page it is supposed to be, or nothing when it is.
- * @param {{expect: string}} page
- * @param {{title: ?string, listing: boolean}} seen
+ * What is wrong with one page's boxes, given the boxes committed for it. Everything is passed in,
+ * so a test can hand it boxes instead of a browser.
+ * @param {{name: string, expect: string}} page
+ * @param {any} want the committed boxes
+ * @param {any} got what the browser read
+ * @param {{width: number, height: number}} viewport
  */
-function wrongPage(page, seen) {
-  if (seen.listing) return "it is a directory listing, not the page";
-  if (!seen.title) return "it has no title at all";
-  if (seen.title !== page.expect)
-    return 'it is "' + seen.title + '", not "' + page.expect + '"';
-  return null;
+function compare(page, want, got, viewport) {
+  const out = [];
+  const add = (reason) => out.push({ page: page.name, reason });
+  const before = new Map();
+  for (const b of want.boxes) {
+    if (!before.has(b.tag)) before.set(b.tag, []);
+    before.get(b.tag).push(b);
+  }
+  const after = new Map();
+  for (const b of got.boxes) {
+    if (!after.has(b.tag)) after.set(b.tag, []);
+    after.get(b.tag).push(b);
+  }
+  // What the page had and no longer has, tag by tag: a landmark that vanished is a page that lost
+  // something, which is the one direction a change of words never goes.
+  for (const [tag, was] of before) {
+    const now = after.get(tag) || [];
+    for (let i = now.length; i < was.length; i++)
+      add("its " + tag + " number " + (i + 1) + " is gone");
+  }
+  // Where the ones that are still there sit, and how wide they are.
+  for (const [tag, was] of before) {
+    const now = after.get(tag) || [];
+    for (let i = 0; i < Math.min(was.length, now.length); i++) {
+      const a = was[i],
+        b = now[i];
+      if (Math.abs(b.x - a.x) > SLACK)
+        add(
+          name(b) +
+            " moved " +
+            Math.round(Math.abs(b.x - a.x)) +
+            " pixels " +
+            (b.x > a.x ? "right" : "left"),
+        );
+      if (Math.abs(b.w - a.w) > Math.max(SLACK, a.w * WIDTH_SHARE))
+        add(
+          name(b) +
+            " is " +
+            Math.round(b.w) +
+            " pixels wide, not " +
+            Math.round(a.w),
+        );
+    }
+  }
+  // The order the landmarks come in, which is the page's structure: the ones it had must still be
+  // in that order. A landmark added between two others is a page that gained something.
+  const order = want.boxes.map((b) => b.tag);
+  let at = 0;
+  for (const b of got.boxes) if (at < order.length && b.tag === order[at]) at++;
+  if (at < order.length)
+    add("its " + order[at] + " no longer comes where it did");
+  // What does not fit the phone: a box past its right edge, and a page that scrolls sideways.
+  for (const b of got.boxes)
+    if (b.x < -1 || b.x + b.w > viewport.width + 1)
+      add(
+        name(b) +
+          " runs off the screen: it ends at " +
+          Math.round(b.x + b.w) +
+          " of " +
+          viewport.width,
+      );
+  if (got.scrollWidth > viewport.width + 1)
+    add(
+      "the page is " +
+        got.scrollWidth +
+        " pixels wide and scrolls sideways on a " +
+        viewport.width +
+        " pixel screen",
+    );
+  // Boxes on top of each other, and boxes over words that are not their own: the header over the
+  // text is this rule. Both are compared with the pairs the page already had, because a page can
+  // carry a deliberate overlap (a sticky table head, a caption on a picture) and a check that
+  // called it a break would fail on a page nobody touched. What is new is what fails.
+  const pairs = overlapsOf(got);
+  for (const k of pairs.overlaps)
+    if (!want.overlaps.includes(k))
+      add(pairs.names[k][0] + " overlaps " + pairs.names[k][1]);
+  for (const k of pairs.covers)
+    if (!want.covers.includes(k))
+      add(pairs.names[k][0] + " covers words that are not its own");
+  return out;
 }
 
 /**
- * Run the check. Everything outside is passed in, so a test can hand it pictures and pages
- * instead of a browser.
- * @param {{root?: string, dir?: string, pictures?: string, update?: boolean, shoot?: Function,
- *   pageAt?: Function, serve?: Function}} o
+ * Run the check. Everything outside is passed in, so a test can hand it boxes and pages instead
+ * of a browser.
+ * @param {{root?: string, update?: boolean, read?: Function,
+ *   serve?: Function, chrome?: string}} o
  */
 async function main(o) {
   const root = o.root || ROOT;
   const list = plan(root);
   if (!list.pages.length)
     return { pages: 0, findings: [], error: "the visual check found no page" };
-  const dir =
-    o.dir ||
-    fs.mkdtempSync(path.join(require("os").tmpdir(), "bendang-shots-"));
-  fs.mkdirSync(dir, { recursive: true });
-  const pictures = o.pictures || PICTURES;
   const site = await (o.serve || serve)(root);
-  const shootOne = o.shoot || shoot;
-  const readPage = o.pageAt || pageAt;
+  const read = o.read || readPages;
   const findings = [];
   const errors = [];
   try {
+    const got = await read({
+      pages: list.pages.map((p) => p.name),
+      url: (name) => site.url + "/" + name,
+      chrome: o.chrome,
+      width: list.viewport.width,
+      height: list.viewport.height,
+      scale: list.viewport.scale,
+    });
+    const seen = new Map(got.map((r) => [r.page, r]));
     for (const page of list.pages) {
-      const url = site.url + "/" + page.name;
-      // Both at once: reading the page and shooting it are two browser runs that do not need
-      // each other, and one after the other is what made 46 pages cost four minutes.
-      const [seen, shot] = await Promise.all([
-        readPage({ url, chrome: o.chrome }),
-        shootOne({
-          url,
-          chrome: o.chrome,
-          name: page.name,
-          dir,
-          width: list.viewport.width,
-          height: list.viewport.height,
-          scale: list.viewport.scale,
-        }),
-      ]);
-      const wrong = seen.error ? null : wrongPage(page, seen);
-      if (seen.error || wrong) {
-        errors.push(page.name + ": " + (seen.error || wrong));
+      const r = seen.get(page.name);
+      if (!r) {
+        errors.push(page.name + ": the browser read nothing");
         continue;
       }
-      if (shot.error) {
-        errors.push(page.name + ": " + shot.error);
+      if (r.error || !r.value) {
+        errors.push(
+          page.name + ": " + (r.error || "the page answered with nothing"),
+        );
         continue;
       }
-      const notShrunk = (o.shrink || shrink)(shot.file);
-      if (notShrunk) {
-        errors.push(page.name + ": " + notShrunk);
+      const wrong = wrongPage(page, r.value);
+      if (wrong) {
+        errors.push(page.name + ": " + wrong);
         continue;
       }
-      const file = path.join(pictures, page.name.replace(/\//g, "-") + ".png");
-      const got = PNG.sync.read(fs.readFileSync(shot.file));
+      const file = boxFile(root, page.name);
       if (o.update) {
-        fs.mkdirSync(pictures, { recursive: true });
-        fs.copyFileSync(shot.file, file);
+        const pairs = overlapsOf(r.value);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(
+          file,
+          JSON.stringify(
+            {
+              page: page.name,
+              expect: page.expect,
+              viewport: list.viewport,
+              overlaps: pairs.overlaps,
+              covers: pairs.covers,
+              boxes: r.value.boxes.map((b) => ({
+                k: b.k,
+                tag: b.tag,
+                x: b.x,
+                y: b.y,
+                w: b.w,
+                h: b.h,
+                in: b.in,
+              })),
+            },
+            null,
+            2,
+          ) + "\n",
+        );
         continue;
       }
       const want = baseline(file);
       if (!want) {
         findings.push({
           page: page.name,
-          share: 1,
-          reason: "no picture committed for it",
+          reason: "no boxes committed for it",
         });
         continue;
       }
-      const r = compare(want, got);
-      if (r.share > list.threshold)
-        findings.push({
-          page: page.name,
-          share: r.share,
-          reason: r.size
-            ? "size changed from " +
-              r.size[0] +
-              "x" +
-              r.size[1] +
-              " to " +
-              r.size[2] +
-              "x" +
-              r.size[3]
-            : "moved by " + (r.share * 100).toFixed(2) + "% of its pixels",
-          diff: r.diff ? writeDiff(dir, page, r.diff) : null,
-        });
+      findings.push(...compare(page, want, r.value, list.viewport));
     }
   } finally {
     site.close();
@@ -337,11 +440,17 @@ async function main(o) {
   return { pages: list.pages.length, findings, error: null };
 }
 
-/** Where the difference is, so a person can look at it rather than at a number. */
-function writeDiff(dir, page, diff) {
-  const file = path.join(dir, page.name.replace(/\//g, "-") + "-diff.png");
-  fs.writeFileSync(file, PNG.sync.write(diff));
-  return file;
+/**
+ * Why a page is not the page it is supposed to be, or nothing when it is.
+ * @param {{expect: string}} page
+ * @param {{title: string, boxes: any[]}} seen
+ */
+function wrongPage(page, seen) {
+  if (!seen.title) return "it has no title at all";
+  if (seen.title !== page.expect)
+    return 'it is "' + seen.title + '", not "' + page.expect + '"';
+  if (!seen.boxes.length) return "it has no landmark on it at all";
+  return null;
 }
 
 /** Print what the check found, in the shape the other checks print, and set the exit code. */
@@ -349,15 +458,14 @@ function report(r) {
   return common.finish({
     name: "visual check",
     result: r,
-    line: (f) =>
-      `${f.page}: ${f.reason}` +
-      (f.diff ? " (difference at " + f.diff + ")" : ""),
+    line: (f) => f.page + ": " + f.reason,
     summary: (x) =>
       x.findings.length +
-      " page" +
+      " thing" +
       (x.findings.length === 1 ? "" : "s") +
       " moved of " +
-      x.pages,
+      x.pages +
+      " pages",
   });
 }
 
@@ -376,13 +484,11 @@ module.exports = {
   report,
   cli,
   plan,
+  boxFile,
   baseline,
   compare,
   serve,
-  shoot,
-  pageAt,
+  readPages,
   wrongPage,
-  writeDiff,
-  esmDefault,
-  shrink,
+  COLLECTOR,
 };
