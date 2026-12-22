@@ -4109,6 +4109,74 @@ async function visualTests() {
     assert.strictEqual(visual.report(r), 1);
   });
 
+  await t("visual_check names a page's boxes with no root", () => {
+    assert.strictEqual(
+      visual.boxFile(null, "index.html"),
+      path.join(
+        path.join(__dirname, ".."),
+        "tools",
+        "geometry",
+        "index.html.json",
+      ),
+    );
+  });
+
+  await t("visual_check serves a file it has no type for", async () => {
+    const root = visualRoot();
+    write(path.join(root, "site", "a.bin"), "bytes");
+    const site = await visual.serve(root);
+    const type = await new Promise((resolve) => {
+      http.get(site.url + "/a.bin", (res) => {
+        res.resume();
+        resolve(res.headers["content-type"]);
+      });
+    });
+    site.close();
+    assert.strictEqual(type, "application/octet-stream");
+  });
+
+  await t("visual_check names a box with no words in it", () => {
+    const got = pageAt({ boxes: [boxAt({ t: "", w: 200 })], texts: [] });
+    const r = visual.compare({ name: "index.html" }, boxesFor(), got, {
+      width: 411,
+      height: 891,
+    });
+    assert.match(r[0].reason, /h1 at h1#1 is 200 pixels wide/);
+  });
+
+  await t("visual_check names words that belong to no landmark", () => {
+    const got = pageAt({
+      boxes: [boxAt({ k: "nav#1", tag: "nav" })],
+      texts: [{ x: 0, y: 0, w: 100, h: 20, own: null }],
+    });
+    const want = boxesFor({ boxes: [boxAt({ k: "nav#1", tag: "nav" })] });
+    const said = visual
+      .compare({ name: "index.html" }, want, got, { width: 411, height: 891 })
+      .map((f) => f.reason);
+    assert.match(said[0], /nav "A heading" covers words that are not its own/);
+  });
+
+  await t("visual_check's command line answers with an exit code", async () => {
+    const before = process.exitCode;
+    try {
+      const root = visualRoot();
+      const read = fakeRead(() => ({ value: pageAt(), error: null }));
+      assert.strictEqual(await visual.cli({ root, read, update: true }), 0);
+      assert.strictEqual(process.exitCode, before);
+      const moved = await visual.cli({
+        root,
+        read: fakeRead(() => ({
+          value: pageAt({ boxes: [boxAt({ w: 200 })], texts: [] }),
+          error: null,
+        })),
+      });
+      assert.strictEqual(moved, 1);
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = before;
+    }
+  });
+
   await t("visual_check counts what moved in its summary", () => {
     const said = [];
     const log = console.log;

@@ -252,7 +252,10 @@ function overlapsOf(got) {
       if (!overlaps(b, t)) continue;
       const k = b.k + ">" + (t.own || "-");
       if (!pairs.covers.includes(k)) pairs.covers.push(k);
-      if (!pairs.names[k] && owner) note(k, b, owner);
+      // A box over words that belong to no landmark is still a box over words, and it needs a
+      // name to print even when there is no owner to name beside it.
+      if (!pairs.names[k])
+        pairs.names[k] = [name(b), owner ? name(owner) : "the page"];
     }
   return pairs;
 }
