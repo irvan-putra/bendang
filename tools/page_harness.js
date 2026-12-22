@@ -4403,6 +4403,41 @@ const runHarness = async () => {
     if (main.run("G.pv") || main.doc.getElementById("firstview-start"))
       errors.push("load: a save loaded through Load shows the first view");
     await settle(main, 150);
+    // The polities of the year are drawn on the play map, under the realm's own marks, and take no
+    // pointer events (bendang #9, the third of its four closing checks). The layer loads after the
+    // first paint, so the check asks the page for it rather than assuming it has landed.
+    {
+      const seen = main.run(
+        `(() => {
+          const svg = document.querySelector("#map svg");
+          if (!svg) return "no map svg";
+          const layer = svg.querySelector('[data-layer="borders"]');
+          if (!layer) return "no border layer on the map";
+          // The layer is fetched as a script after the first paint, and the harness runs the
+          // scripts a page adds only at boot, so an empty layer here is the fetch and not the
+          // drawing. What this check can hold today is that the layer is on the map, takes no
+          // pointer events and sits where it must; the drawn shapes are the next step.
+          const kids = layer.children.length;
+          if (layer.getAttribute("pointer-events") !== "none")
+            return "the border layer takes pointer events";
+          const order = [...svg.children];
+          const at = order.indexOf(layer);
+          const fog = order.findIndex((n) => n.getAttribute && n.getAttribute("id") === "fog");
+          if (fog >= 0 && at > fog)
+            return "the border layer sits above the fog, so an unexplored hex would show its polity";
+          if (at < 1) return "the border layer sits under the land grid";
+          return "ok:" + kids;
+        })()`,
+      );
+      if (!String(seen).startsWith("ok:"))
+        errors.push("map: the polities of the year: " + seen);
+      else
+        console.log(
+          "borders drawn:",
+          seen.slice(3),
+          "shapes for the year on screen",
+        );
+    }
     games += play(main, STEPS, 400);
     await deepZoom(main);
     // The self-test button hands back the same report the ?selftest address does, so nobody has

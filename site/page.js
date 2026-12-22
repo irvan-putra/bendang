@@ -240,6 +240,9 @@ svg.appendChild(outlineLayer);
 // switch at a stated zoom, not a fade: a fade is a layer nobody notices is there.
 const borderLayer = document.createElementNS(svgNS, "g");
 borderLayer.setAttribute("pointer-events", "none");
+// Named on the element so a check can find the layer without guessing at its position among the
+// map's groups (bendang #9).
+borderLayer.dataset.layer = "borders";
 borderLayer.style.display = "none";
 svg.appendChild(borderLayer);
 const BORDER_TONES = ["#e6e1d4", "#d8d2c0"];
