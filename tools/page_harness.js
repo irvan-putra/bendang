@@ -3834,11 +3834,19 @@ function fullGame(g, realm, cap, errs) {
 // state this build first recorded. The war is an outside event on the historical clock, so a
 // realm that skips it is a failure, not a legitimate path.
 function checkPlayedRun(realm, r, want, errors) {
-  const order = ["early", "colonial", "war", "modern"];
-  let k = 0;
-  for (const e of r.eras.split(">")) if (e === order[k]) k++;
-  if (k !== order.length)
-    errors.push("playthrough " + realm + ": eras ran " + r.eras);
+  // The realm's own sequence when the record names one (a handover realm has no struggle card),
+  // and otherwise every era in order: the war is an outside event on the historical clock, so a
+  // realm with a fight entry that skips it is a failure, not a legitimate path.
+  if (want && want.eras) {
+    if (r.eras !== want.eras)
+      errors.push("playthrough " + realm + ": eras ran " + r.eras);
+  } else {
+    const order = ["early", "colonial", "war", "modern"];
+    let k = 0;
+    for (const e of r.eras.split(">")) if (e === order[k]) k++;
+    if (k !== order.length)
+      errors.push("playthrough " + realm + ": eras ran " + r.eras);
+  }
   if (r.snap.t < 2023)
     errors.push("playthrough " + realm + ": stopped at " + r.snap.t);
   for (const m of ["gold", "food", "prod", "tech", "str", "happy"])
@@ -3973,6 +3981,34 @@ async function playthroughRun() {
   // the walk used to take the first open option in drawn order, which was the shuffle, so the
   // documented path had never actually been walked.
   const EXPECT = {
+    Pasai: {
+      era: "modern",
+      t: 2024.7,
+      cities: 1,
+      gold: 48,
+      food: 76,
+      prod: 138,
+      tech: 79,
+      str: 20,
+      happy: 100,
+      eras: "early>colonial>war>modern",
+    },
+    // Kutai and Raja Ampat carry a handover entry, not a fight: Kutai joins the Republic on 10
+    // April 1950 (federal) and Raja Ampat is transferred in 1963, so neither realm has a struggle
+    // card at all (site/data-war-entry.js, kinds federal and transfer). Their eras run from the
+    // colonial straight to the modern, and that is the sequence recorded here, not a skipped war.
+    Kutai: {
+      era: "modern",
+      t: 2024.9,
+      cities: 1,
+      gold: 11,
+      food: 66,
+      prod: 111,
+      tech: 70,
+      str: 14,
+      happy: 100,
+      eras: "early>colonial>modern",
+    },
     Srivijaya: {
       era: "modern",
       t: 2024.7,
@@ -3983,6 +4019,43 @@ async function playthroughRun() {
       tech: 85,
       str: 22,
       happy: 100,
+      eras: "early>colonial>war>modern",
+    },
+    Pajajaran: {
+      era: "modern",
+      t: 2024.7,
+      cities: 1,
+      gold: 7,
+      food: 118,
+      prod: 996,
+      tech: 71,
+      str: 15,
+      happy: 68,
+      eras: "early>colonial>war>modern",
+    },
+    Medang: {
+      era: "modern",
+      t: 2024.8,
+      cities: 1,
+      gold: 8,
+      food: 51,
+      prod: 735,
+      tech: 78,
+      str: 18,
+      happy: 74,
+      eras: "early>colonial>war>modern",
+    },
+    Bali: {
+      era: "modern",
+      t: 2024.7,
+      cities: 1,
+      gold: 8,
+      food: 196,
+      prod: 756,
+      tech: 70,
+      str: 18,
+      happy: 14,
+      eras: "early>colonial>war>modern",
     },
     Gowa: {
       era: "modern",
@@ -3994,13 +4067,52 @@ async function playthroughRun() {
       tech: 80,
       str: 22,
       happy: 99,
+      eras: "early>colonial>war>modern",
+    },
+    "Ternate & Tidore": {
+      era: "modern",
+      t: 2024.4,
+      cities: 1,
+      gold: 9,
+      food: 96,
+      prod: 1244,
+      tech: 67,
+      str: 14,
+      happy: 66,
+      eras: "early>colonial>war>modern",
+    },
+    "Raja Ampat": {
+      era: "modern",
+      t: 2023.8,
+      cities: 1,
+      gold: 2,
+      food: 20,
+      prod: 55,
+      tech: 57,
+      str: 13,
+      happy: 60,
+      eras: "early>colonial>modern",
     },
   };
   const runs = [];
+  // Every realm the picker offers, in the picker's order (bendang #53, Irvan 22 Dec 2026: "those
+  // should be walkthrough for all realms"). Srivijaya is walked twice, at two wall clocks, so the
+  // determinism check still has a pair to compare.
+  const WALKED = [
+    "Pasai",
+    "Kutai",
+    "Srivijaya",
+    "Pajajaran",
+    "Medang",
+    "Bali",
+    "Gowa",
+    "Ternate & Tidore",
+    "Raja Ampat",
+  ];
   for (const [realm, clock] of [
-    ["Srivijaya", 0],
-    ["Srivijaya", 600000],
-    ["Gowa", 0],
+    [WALKED[0], 0],
+    [WALKED[0], 600000],
+    ...WALKED.slice(1).map((n) => [n, 0]),
   ])
     playthroughGame(
       realm,
