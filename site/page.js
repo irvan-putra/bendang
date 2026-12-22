@@ -3906,25 +3906,7 @@ function gameBar() {
     p.textContent = realText(G.pending.text);
     p.style.cssText = "display:block;width:100%;flex:0 0 100%";
     bar.appendChild(p);
-    // What settling the named site would do to the record, under the card text (bendang #53). It
-    // is the effect of that option, not a status of the player: the fate check runs when the
-    // settlement is founded, so the words are conditional and no number appears.
-    const rec = G.pending.exp && G.pending.record ? G.pending.record : null;
-    if (rec) {
-      const line = document.createElement("span");
-      line.style.cssText =
-        "display:block;width:100%;flex:0 0 100%;font-size:0.8rem;color:#55635e";
-      const dot = document.createElement("span");
-      dot.textContent = "\u25cf ";
-      dot.style.color = rec.colour;
-      line.appendChild(dot);
-      line.appendChild(
-        document.createTextNode(
-          "Settling " + G.pending.recordSite + " " + rec.word,
-        ),
-      );
-      bar.appendChild(line);
-    }
+
     // Order is drawn from the realm and the card, never from the clock: the same card always
     // draws the same order, so the same clicks end in the same state and a reload shows the
     // buttons where they were. Color shows the type of decision.
@@ -3950,11 +3932,56 @@ function gameBar() {
       b.type = "button";
       b.className = "primary";
       const gr = gateReason(o);
+      // A row, not a slab of text: the option's name on its own line, what it does and what it
+      // costs underneath (bendang #53, Irvan 22 Dec 2026: "i actually prefer the settlement
+      // claims UI that feels like table, rather than these unordered buttons"). Nothing is cut:
+      // both lines wrap, the row grows to its own text, and there is no fixed-width column.
+      const full = gr ? o[0] + " (" + gr + ")" : o[0] + softSuffix(o);
+      const split = full.match(/^(.*?)\s\(([^()]*)\)$/);
+      const rowName = split ? split[1] : full;
+      const rowDetail = split ? split[2] : "";
+      const line = (cls, extra, display) =>
+        '<span style="display:' +
+        (display || "block") +
+        ";white-space:normal;overflow-wrap:anywhere;line-height:1.25;" +
+        extra +
+        '" class="' +
+        cls +
+        '">';
+      b.innerHTML =
+        line("row-name", "font-size:13px", "inline") +
+        realText(rowName) +
+        "</span>" +
+        (rowDetail
+          ? line("row-detail", "font-size:11.5px;opacity:.85;margin-top:2px") +
+            realText(rowDetail) +
+            "</span>"
+          : "");
+      if (
+        G.pending.record &&
+        G.pending.recordSite &&
+        o[0].indexOf("settlers") >= 0 &&
+        o[0].indexOf(G.pending.recordSite) >= 0
+      ) {
+        b.insertAdjacentHTML(
+          "beforeend",
+          line("row-record", "font-size:11.5px;margin-top:3px;color:#fff3ec") +
+            '<span style="color:' +
+            G.pending.record.colour +
+            '">\u25cf</span> Settling ' +
+            realText(G.pending.recordSite + " " + G.pending.record.word) +
+            "</span>",
+        );
+      }
+      b.style.display = "block";
+      b.style.width = "100%";
+      b.style.height = "auto";
+      b.style.textAlign = "left";
+      b.style.padding = "7px 10px";
+      b.style.borderRadius = "8px";
+      b.style.marginTop = "4px";
       if (gr) {
         b.disabled = true;
-        b.textContent = realText(o[0]) + " (" + gr + ")";
-      } else b.textContent = realText(o[0] + softSuffix(o));
-      if (gr) {
         b.style.opacity = "1";
         b.style.background = "#ece8dd";
         b.style.color = "#3b3a34";
@@ -4077,13 +4104,15 @@ function gameBar() {
         nm.style.cssText = "font-size:13px;flex:1;min-width:0;line-height:1.3";
         const n1 = document.createElement("div"),
           n2 = document.createElement("div");
-        n1.style.cssText =
-          "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+        // Nothing on this row is cut (bendang #53, Irvan 22 Dec 2026: "make sure you fix the
+        // truncation problem with the tables, so it should not truncate"): the name and its realm
+        // wrap, the row grows to fit them, and no fixed width is set anywhere.
+        n1.style.cssText = "white-space:normal;overflow-wrap:anywhere";
         n1.textContent =
           cl.name + " (" + KINGDOMS.find((k) => k.id === cl.realmId).name + ")";
         n2.textContent =
           "hold " + claimHold(cl) + (!weak && short ? ", will stall" : "");
-        n2.style.cssText = "opacity:.8;white-space:nowrap";
+        n2.style.cssText = "opacity:.8;white-space:normal";
         nm.append(n1, n2);
         row.appendChild(nm);
         const cb = document.createElement("button");
