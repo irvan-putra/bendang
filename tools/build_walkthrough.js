@@ -288,10 +288,10 @@ function shell(title, here, body) {
   return (
     '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n' +
     '    <meta name="viewport" content="width=device-width,initial-scale=1" />\n' +
-    // The title is the page's own words, not markup: a realm named with an ampersand reads as one
-    // in the tab, so it is written as it is.
+    // The title is markup like the rest of the page, so an ampersand in a realm's name is
+    // written as the entity the HTML validator wants.
     "    <title>" +
-    title +
+    esc(title) +
     "</title>\n" +
     '    <link rel="stylesheet" href="../bendang.css" />\n' +
     STYLE +

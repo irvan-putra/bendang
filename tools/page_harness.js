@@ -76,7 +76,6 @@ function runScripts(ctx, files, errors, where) {
   }
 }
 
-
 // A page that adds a script of its own at runtime needs it run: page.js loads the 3D view that
 // way, and jsdom does not execute a script the page adds. The harness runs it and fires its
 // load event, so the page's own hook still decides what happens next.
@@ -652,14 +651,26 @@ async function forcedStates() {
     g,
     `(() => {
       // A realm at sea, cooling down, or with every voyage already sailed offers no card at all,
-      // so the state is put back to one that does before the card is asked for.
+      // so the state is put back to one that does before the card is asked for, and put back
+      // afterwards: every probe after this one shares the same page.
+      // The whole state is put back, not just the fields this probe sets: taking a voyage option
+      // spends what it costs, and every probe after this one shares the same page.
+      const snap = JSON.stringify(G);
+      const restore = () => {
+        const back = JSON.parse(snap);
+        for (const k of Object.keys(G)) delete G[k];
+        Object.assign(G, back);
+      };
       G.expCd = 0;
       G.sailed = [];
       G.exp = null;
       G.t = 1400;
       G.era = "early";
       const card = expeditionCard();
-      if (!card) return "no expedition card offered in this state";
+      if (!card) {
+        restore();
+        return "no expedition card offered in this state";
+      }
       const opts = card.choice.opts;
       const voy = (VOYAGES[KINGDOMS[G.k].id] || []).filter((x) => x.to && x.days);
       let v = null, i = -1;
@@ -667,10 +678,13 @@ async function forcedStates() {
         const k = opts.findIndex((o) => o[0].indexOf(cand.name) >= 0);
         if (k >= 0) { v = cand; i = k; break; }
       }
-      if (i < 0)
+      if (i < 0) {
+        restore();
         return "no voyage option offered | offered: " + opts.map((o) => o[0]).join(" / ");
+      }
       const want = whenText((v.days * voyageWind(v).f) / 365.25);
       const said = opts[i][1]();
+      restore();
       return said.indexOf(want) >= 0 ? true : said + " | the rule says " + want;
     })()`,
     true,
