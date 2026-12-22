@@ -3987,7 +3987,12 @@ function gameBar() {
       for (const ev of ["pointerup", "pointercancel", "pointerleave"])
         b.addEventListener(ev, () => b.classList.remove("pressed"));
       b.style.display = "grid";
-      b.style.gridTemplateColumns = "46px minmax(0, 1fr)";
+      // Three columns: the mark, the text, and the edge the chevron sits in. The edge column is
+      // the same width on every row, so a name starts where it always started and a row that
+      // cannot be taken simply leaves that column empty (bendang #53, Irvan 22 Dec 2026:
+      // "show me the chevron", and main's shape: inside the row's own right edge, on rows that
+      // can be taken only).
+      b.style.gridTemplateColumns = "46px minmax(0, 1fr) 14px";
       b.style.columnGap = "8px";
       b.style.alignItems = "start";
       b.style.width = "100%";
@@ -4015,6 +4020,18 @@ function gameBar() {
           (G.pending.hist === i && (fateFull() || toolSt().lensOn)
             ? '<span style="display:block;color:#d4a017;font-size:12px;line-height:1">\u2605</span>'
             : "") +
+          "</span>",
+      );
+      // The chevron: the row's own right edge, on a row that can be taken. It is a column of the
+      // row rather than an overlay, so it cannot sit over the text, and a row that cannot be
+      // taken keeps the column empty so unavailable still reads as unavailable without a fill.
+      b.insertAdjacentHTML(
+        "beforeend",
+        '<span aria-hidden="true" style="grid-column:3;justify-self:end;align-self:center;' +
+          "font-size:15px;line-height:1;color:" +
+          (gr ? "transparent" : "#7d8a83") +
+          '">' +
+          (gr ? "" : "\u203a") +
           "</span>",
       );
       b.addEventListener("click", () => {
