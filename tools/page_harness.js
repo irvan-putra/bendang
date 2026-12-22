@@ -673,6 +673,28 @@ async function forcedStates() {
     })()`,
     true,
   );
+  // The record line on a founding row says the same three things the rule does, at the three
+  // points that matter: on the site's own year, inside the grace, and past it (bendang #53).
+  expect(
+    g,
+    `(() => {
+      const site = "Palembang";
+      const endY = KINGDOMS[G.k].end.y;
+      const saved = G.t;
+      const at = (y) => {
+        G.t = y;
+        return recordEffect(site).word;
+      };
+      const words = [at(SITE_DOC[site]), at(endY + 50), at(endY + 400)];
+      G.t = saved;
+      return JSON.stringify(words);
+    })()`,
+    JSON.stringify([
+      "would keep to the record",
+      "would bend the record",
+      "would drift off the record",
+    ]),
+  );
   // Fog everywhere, so the province lens has unknown provinces to report.
   tryRun(
     g,

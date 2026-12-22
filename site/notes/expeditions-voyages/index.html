@@ -308,18 +308,602 @@
       </ul>
 
       <!-- panel:routes:start -->
-<figure style="margin: 16px 0">
-<svg viewBox="0 0 440 378" width="100%" role="img" aria-labelledby="p-routes-t" style="max-width: 440px; height: auto" data-days="365 365 540 480 300" data-kinds="documented design no-record no-record no-record" data-with="0.85" data-against="1.25"><title id="p-routes-t">Days at sea for the voyages, with the monsoon behind the ship and against it</title><text x="2" y="20" font-size="11" fill="#2c3a34">Guangzhou<tspan font-size="9" fill="#55635e"> · documented</tspan></text><rect x="0" y="27" width="140.59259259259258" height="9" rx="2" fill="#1d4e89" /><text x="146.59259259259258" y="35" font-size="10" fill="#2c3a34">365 days</text><rect x="0" y="40" width="119.50370370370369" height="6" rx="2" fill="#7fa8c9" /><text x="125.50370370370369" y="46" font-size="9" fill="#55635e">0.8 y with the wind</text><rect x="0" y="50" width="175.74074074074073" height="6" rx="2" fill="#c9a77f" /><text x="181.74074074074073" y="56" font-size="9" fill="#55635e">1.2 y against it</text><text x="2" y="78" font-size="11" fill="#2c3a34">Nagapattinam<tspan font-size="9" fill="#55635e"> · design</tspan></text><rect x="0" y="85" width="140.59259259259258" height="9" rx="2" fill="#1d4e89" /><text x="146.59259259259258" y="93" font-size="10" fill="#2c3a34">365 days</text><rect x="0" y="98" width="119.50370370370369" height="6" rx="2" fill="#7fa8c9" /><text x="125.50370370370369" y="104" font-size="9" fill="#55635e">0.8 y with the wind</text><rect x="0" y="108" width="175.74074074074073" height="6" rx="2" fill="#c9a77f" /><text x="181.74074074074073" y="114" font-size="9" fill="#55635e">1.2 y against it</text><text x="2" y="136" font-size="11" fill="#2c3a34">Madagascar<tspan font-size="9" fill="#55635e"> · no record</tspan></text><rect x="0" y="143" width="208" height="9" rx="2" fill="#1d4e89" /><text x="214" y="151" font-size="10" fill="#2c3a34">540 days</text><rect x="0" y="156" width="176.8" height="6" rx="2" fill="#7fa8c9" /><text x="182.8" y="162" font-size="9" fill="#55635e">1.3 y with the wind</text><rect x="0" y="166" width="260" height="6" rx="2" fill="#c9a77f" /><text x="266" y="172" font-size="9" fill="#55635e">1.8 y against it</text><text x="2" y="194" font-size="11" fill="#2c3a34">the Spice Islands<tspan font-size="9" fill="#55635e"> · no record</tspan></text><rect x="0" y="201" width="184.88888888888889" height="9" rx="2" fill="#1d4e89" /><text x="190.88888888888889" y="209" font-size="10" fill="#2c3a34">480 days</text><rect x="0" y="214" width="157.15555555555557" height="6" rx="2" fill="#7fa8c9" /><text x="163.15555555555557" y="220" font-size="9" fill="#55635e">1.1 y with the wind</text><rect x="0" y="224" width="231.1111111111111" height="6" rx="2" fill="#c9a77f" /><text x="237.1111111111111" y="230" font-size="9" fill="#55635e">1.6 y against it</text><text x="2" y="252" font-size="11" fill="#2c3a34">the open ocean<tspan font-size="9" fill="#55635e"> · no record</tspan></text><rect x="0" y="259" width="115.55555555555554" height="9" rx="2" fill="#1d4e89" /><text x="121.55555555555554" y="267" font-size="10" fill="#2c3a34">300 days</text><rect x="0" y="272" width="98.22222222222221" height="6" rx="2" fill="#7fa8c9" /><text x="104.22222222222221" y="278" font-size="9" fill="#55635e">0.7 y with the wind</text><rect x="0" y="282" width="144.44444444444446" height="6" rx="2" fill="#c9a77f" /><text x="150.44444444444446" y="288" font-size="9" fill="#55635e">1 y against it</text><text x="2" y="312" font-size="10" fill="#55635e">The dark bar is the days the game counts, from the voyage table.</text><text x="2" y="325" font-size="10" fill="#55635e">The two thin bars are the same voyage under sail, with the monsoon behind</text><text x="0" y="338" font-size="10" fill="#55635e">the ship (x0.85) and against it (x1.25). Steam keeps a timetable from 1891.</text></svg>
-<figcaption style="font-size: 0.85rem; color: #55635e">Days for the voyages of Srivijaya, drawn from the game's own voyage table and its wind rule. Today's rules, not the proposed ones: the Expedition Design review is still open.</figcaption>
-</figure>
-<!-- panel:routes:end -->
+      <figure style="margin: 16px 0">
+        <svg
+          viewBox="0 0 440 378"
+          width="100%"
+          role="img"
+          aria-labelledby="p-routes-t"
+          style="max-width: 440px; height: auto"
+          data-days="365 365 540 480 300"
+          data-kinds="documented design no-record no-record no-record"
+          data-with="0.85"
+          data-against="1.25"
+        >
+          <title id="p-routes-t">
+            Days at sea for the voyages, with the monsoon behind the ship and
+            against it
+          </title>
+          <text x="2" y="20" font-size="11" fill="#2c3a34">
+            Guangzhou
+            <tspan font-size="9" fill="#55635e">· documented</tspan>
+          </text>
+          <rect
+            x="0"
+            y="27"
+            width="140.59259259259258"
+            height="9"
+            rx="2"
+            fill="#1d4e89"
+          />
+          <text x="146.59259259259258" y="35" font-size="10" fill="#2c3a34">
+            365 days
+          </text>
+          <rect
+            x="0"
+            y="40"
+            width="119.50370370370369"
+            height="6"
+            rx="2"
+            fill="#7fa8c9"
+          />
+          <text x="125.50370370370369" y="46" font-size="9" fill="#55635e">
+            0.8 y with the wind
+          </text>
+          <rect
+            x="0"
+            y="50"
+            width="175.74074074074073"
+            height="6"
+            rx="2"
+            fill="#c9a77f"
+          />
+          <text x="181.74074074074073" y="56" font-size="9" fill="#55635e">
+            1.2 y against it
+          </text>
+          <text x="2" y="78" font-size="11" fill="#2c3a34">
+            Nagapattinam
+            <tspan font-size="9" fill="#55635e">· design</tspan>
+          </text>
+          <rect
+            x="0"
+            y="85"
+            width="140.59259259259258"
+            height="9"
+            rx="2"
+            fill="#1d4e89"
+          />
+          <text x="146.59259259259258" y="93" font-size="10" fill="#2c3a34">
+            365 days
+          </text>
+          <rect
+            x="0"
+            y="98"
+            width="119.50370370370369"
+            height="6"
+            rx="2"
+            fill="#7fa8c9"
+          />
+          <text x="125.50370370370369" y="104" font-size="9" fill="#55635e">
+            0.8 y with the wind
+          </text>
+          <rect
+            x="0"
+            y="108"
+            width="175.74074074074073"
+            height="6"
+            rx="2"
+            fill="#c9a77f"
+          />
+          <text x="181.74074074074073" y="114" font-size="9" fill="#55635e">
+            1.2 y against it
+          </text>
+          <text x="2" y="136" font-size="11" fill="#2c3a34">
+            Madagascar
+            <tspan font-size="9" fill="#55635e">· no record</tspan>
+          </text>
+          <rect x="0" y="143" width="208" height="9" rx="2" fill="#1d4e89" />
+          <text x="214" y="151" font-size="10" fill="#2c3a34">540 days</text>
+          <rect x="0" y="156" width="176.8" height="6" rx="2" fill="#7fa8c9" />
+          <text x="182.8" y="162" font-size="9" fill="#55635e">
+            1.3 y with the wind
+          </text>
+          <rect x="0" y="166" width="260" height="6" rx="2" fill="#c9a77f" />
+          <text x="266" y="172" font-size="9" fill="#55635e">
+            1.8 y against it
+          </text>
+          <text x="2" y="194" font-size="11" fill="#2c3a34">
+            the Spice Islands
+            <tspan font-size="9" fill="#55635e">· no record</tspan>
+          </text>
+          <rect
+            x="0"
+            y="201"
+            width="184.88888888888889"
+            height="9"
+            rx="2"
+            fill="#1d4e89"
+          />
+          <text x="190.88888888888889" y="209" font-size="10" fill="#2c3a34">
+            480 days
+          </text>
+          <rect
+            x="0"
+            y="214"
+            width="157.15555555555557"
+            height="6"
+            rx="2"
+            fill="#7fa8c9"
+          />
+          <text x="163.15555555555557" y="220" font-size="9" fill="#55635e">
+            1.1 y with the wind
+          </text>
+          <rect
+            x="0"
+            y="224"
+            width="231.1111111111111"
+            height="6"
+            rx="2"
+            fill="#c9a77f"
+          />
+          <text x="237.1111111111111" y="230" font-size="9" fill="#55635e">
+            1.6 y against it
+          </text>
+          <text x="2" y="252" font-size="11" fill="#2c3a34">
+            the open ocean
+            <tspan font-size="9" fill="#55635e">· no record</tspan>
+          </text>
+          <rect
+            x="0"
+            y="259"
+            width="115.55555555555554"
+            height="9"
+            rx="2"
+            fill="#1d4e89"
+          />
+          <text x="121.55555555555554" y="267" font-size="10" fill="#2c3a34">
+            300 days
+          </text>
+          <rect
+            x="0"
+            y="272"
+            width="98.22222222222221"
+            height="6"
+            rx="2"
+            fill="#7fa8c9"
+          />
+          <text x="104.22222222222221" y="278" font-size="9" fill="#55635e">
+            0.7 y with the wind
+          </text>
+          <rect
+            x="0"
+            y="282"
+            width="144.44444444444446"
+            height="6"
+            rx="2"
+            fill="#c9a77f"
+          />
+          <text x="150.44444444444446" y="288" font-size="9" fill="#55635e">
+            1 y against it
+          </text>
+          <text x="2" y="312" font-size="10" fill="#55635e">
+            The dark bar is the days the game counts, from the voyage table.
+          </text>
+          <text x="2" y="325" font-size="10" fill="#55635e">
+            The two thin bars are the same voyage under sail, with the monsoon
+            behind
+          </text>
+          <text x="0" y="338" font-size="10" fill="#55635e">
+            the ship (x0.85) and against it (x1.25). Steam keeps a timetable
+            from 1891.
+          </text>
+        </svg>
+        <figcaption style="font-size: 0.85rem; color: #55635e">
+          Days for the voyages of Srivijaya, drawn from the game's own voyage
+          table and its wind rule. Today's rules, not the proposed ones: the
+          Expedition Design review is still open.
+        </figcaption>
+      </figure>
+      <!-- panel:routes:end -->
 
       <!-- panel:lateness:start -->
-<figure style="margin: 16px 0">
-<svg viewBox="0 0 440 321" width="100%" role="img" aria-labelledby="p-late-t" style="max-width: 440px; height: auto" data-end="1377 1042 1635 1527 1908 1669 1683 1524 1579 1911 1904 1292 1546 1586 1755" data-grace="1527 1192 1785 1677 2058 1819 1833 1674 1729 2061 2054 1442 1696 1736 1905" data-margin="150" data-cost="4"><title id="p-late-t">The lateness band for each realm: in period, the 150-year grace, and the +4 fate zone</title><text x="118" y="10" font-size="8" fill="#55635e" text-anchor="middle">600</text><text x="190" y="10" font-size="8" fill="#55635e" text-anchor="middle">1000</text><text x="262" y="10" font-size="8" fill="#55635e" text-anchor="middle">1400</text><text x="334" y="10" font-size="8" fill="#55635e" text-anchor="middle">1800</text><text x="388" y="10" font-size="8" fill="#55635e" text-anchor="middle">2100</text><text x="0" y="26" font-size="9" fill="#2c3a34">Srivijaya</text><rect x="118" y="18" width="139.86" height="8" rx="1" fill="#8aa88f" /><rect x="257.86" y="18" width="27" height="8" fill="#d8c27a" /><rect x="284.86" y="18" width="121.13999999999999" height="8" rx="1" fill="#c98b7f" /><text x="288.86" y="25" font-size="8" fill="#3d4a44">1527</text><text x="0" y="43" font-size="9" fill="#2c3a34">Medang</text><rect x="118" y="35" width="79.56" height="8" rx="1" fill="#8aa88f" /><rect x="197.56" y="35" width="27" height="8" fill="#d8c27a" /><rect x="224.56" y="35" width="181.44" height="8" rx="1" fill="#c98b7f" /><text x="228.56" y="42" font-size="8" fill="#3d4a44">1192</text><text x="0" y="60" font-size="9" fill="#2c3a34">Kutai</text><rect x="118" y="52" width="186.29999999999995" height="8" rx="1" fill="#8aa88f" /><rect x="304.29999999999995" y="52" width="27" height="8" fill="#d8c27a" /><rect x="331.29999999999995" y="52" width="74.70000000000005" height="8" rx="1" fill="#c98b7f" /><text x="335.29999999999995" y="59" font-size="8" fill="#3d4a44">1785</text><text x="0" y="77" font-size="9" fill="#2c3a34">Majapahit</text><rect x="118" y="69" width="166.86" height="8" rx="1" fill="#8aa88f" /><rect x="284.86" y="69" width="27" height="8" fill="#d8c27a" /><rect x="311.86" y="69" width="94.13999999999999" height="8" rx="1" fill="#c98b7f" /><text x="315.86" y="76" font-size="8" fill="#3d4a44">1677</text><text x="0" y="94" font-size="9" fill="#2c3a34">Bali</text><rect x="118" y="86" width="235.44" height="8" rx="1" fill="#8aa88f" /><rect x="353.44" y="86" width="27" height="8" fill="#d8c27a" /><rect x="380.44" y="86" width="25.560000000000002" height="8" rx="1" fill="#c98b7f" /><text x="384.44" y="93" font-size="8" fill="#3d4a44">2058</text><text x="0" y="111" font-size="9" fill="#2c3a34">Gowa</text><rect x="118" y="103" width="192.41999999999996" height="8" rx="1" fill="#8aa88f" /><rect x="310.41999999999996" y="103" width="27" height="8" fill="#d8c27a" /><rect x="337.41999999999996" y="103" width="68.58000000000004" height="8" rx="1" fill="#c98b7f" /><text x="341.41999999999996" y="110" font-size="8" fill="#3d4a44">1819</text><text x="0" y="128" font-size="9" fill="#2c3a34">Ternate Tidore</text><rect x="118" y="120" width="194.94" height="8" rx="1" fill="#8aa88f" /><rect x="312.94" y="120" width="27" height="8" fill="#d8c27a" /><rect x="339.94" y="120" width="66.06" height="8" rx="1" fill="#c98b7f" /><text x="343.94" y="127" font-size="8" fill="#3d4a44">1833</text><text x="0" y="145" font-size="9" fill="#2c3a34">Pasai</text><rect x="118" y="137" width="166.32" height="8" rx="1" fill="#8aa88f" /><rect x="284.32" y="137" width="27" height="8" fill="#d8c27a" /><rect x="311.32" y="137" width="94.68" height="8" rx="1" fill="#c98b7f" /><text x="315.32" y="144" font-size="8" fill="#3d4a44">1674</text><text x="0" y="162" font-size="9" fill="#2c3a34">Pajajaran</text><rect x="118" y="154" width="176.21999999999997" height="8" rx="1" fill="#8aa88f" /><rect x="294.21999999999997" y="154" width="27" height="8" fill="#d8c27a" /><rect x="321.21999999999997" y="154" width="84.78000000000003" height="8" rx="1" fill="#c98b7f" /><text x="325.21999999999997" y="161" font-size="8" fill="#3d4a44">1729</text><text x="0" y="179" font-size="9" fill="#2c3a34">Raja Ampat</text><rect x="118" y="171" width="235.98000000000002" height="8" rx="1" fill="#8aa88f" /><rect x="353.98" y="171" width="27" height="8" fill="#d8c27a" /><rect x="380.98" y="171" width="25.019999999999982" height="8" rx="1" fill="#c98b7f" /><text x="384.98" y="178" font-size="8" fill="#3d4a44">2061</text><text x="0" y="196" font-size="9" fill="#2c3a34">Aceh</text><rect x="118" y="188" width="234.71999999999997" height="8" rx="1" fill="#8aa88f" /><rect x="352.71999999999997" y="188" width="27" height="8" fill="#d8c27a" /><rect x="379.71999999999997" y="188" width="26.28000000000003" height="8" rx="1" fill="#c98b7f" /><text x="383.71999999999997" y="195" font-size="8" fill="#3d4a44">2054</text><text x="0" y="213" font-size="9" fill="#2c3a34">Singhasari</text><rect x="118" y="205" width="124.56" height="8" rx="1" fill="#8aa88f" /><rect x="242.56" y="205" width="27" height="8" fill="#d8c27a" /><rect x="269.56" y="205" width="136.44" height="8" rx="1" fill="#c98b7f" /><text x="273.56" y="212" font-size="8" fill="#3d4a44">1442</text><text x="0" y="230" font-size="9" fill="#2c3a34">Demak</text><rect x="118" y="222" width="170.28000000000003" height="8" rx="1" fill="#8aa88f" /><rect x="288.28000000000003" y="222" width="27" height="8" fill="#d8c27a" /><rect x="315.28000000000003" y="222" width="90.71999999999997" height="8" rx="1" fill="#c98b7f" /><text x="319.28000000000003" y="229" font-size="8" fill="#3d4a44">1696</text><text x="0" y="247" font-size="9" fill="#2c3a34">Pajang</text><rect x="118" y="239" width="177.48000000000002" height="8" rx="1" fill="#8aa88f" /><rect x="295.48" y="239" width="27" height="8" fill="#d8c27a" /><rect x="322.48" y="239" width="83.51999999999998" height="8" rx="1" fill="#c98b7f" /><text x="326.48" y="246" font-size="8" fill="#3d4a44">1736</text><text x="0" y="264" font-size="9" fill="#2c3a34">Mataram Sultanate</text><rect x="118" y="256" width="207.89999999999998" height="8" rx="1" fill="#8aa88f" /><rect x="325.9" y="256" width="27" height="8" fill="#d8c27a" /><rect x="352.9" y="256" width="53.10000000000002" height="8" rx="1" fill="#c98b7f" /><text x="356.9" y="263" font-size="8" fill="#3d4a44">1905</text><text x="2" y="281" font-size="10" fill="#55635e">Green is in period, yellow the 150-year grace after the realm's documented end,</text><text x="2" y="294" font-size="10" fill="#55635e">red the +4 fate zone. A site founded within 150 years of its own first written mention is always in period.</text></svg>
-<figcaption style="font-size: 0.85rem; color: #55635e">The lateness band for every realm, from the fate check's own constants: the documented end, the 150-year grace, and the +4 fate zone after it.</figcaption>
-</figure>
-<!-- panel:lateness:end -->
+      <figure style="margin: 16px 0">
+        <svg
+          viewBox="0 0 440 321"
+          width="100%"
+          role="img"
+          aria-labelledby="p-late-t"
+          style="max-width: 440px; height: auto"
+          data-end="1377 1042 1635 1527 1908 1669 1683 1524 1579 1911 1904 1292 1546 1586 1755"
+          data-grace="1527 1192 1785 1677 2058 1819 1833 1674 1729 2061 2054 1442 1696 1736 1905"
+          data-margin="150"
+          data-cost="4"
+        >
+          <title id="p-late-t">
+            The lateness band for each realm: in period, the 150-year grace, and
+            the +4 fate zone
+          </title>
+          <text
+            x="118"
+            y="10"
+            font-size="8"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            600
+          </text>
+          <text
+            x="190"
+            y="10"
+            font-size="8"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            1000
+          </text>
+          <text
+            x="262"
+            y="10"
+            font-size="8"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            1400
+          </text>
+          <text
+            x="334"
+            y="10"
+            font-size="8"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            1800
+          </text>
+          <text
+            x="388"
+            y="10"
+            font-size="8"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            2100
+          </text>
+          <text x="0" y="26" font-size="9" fill="#2c3a34">Srivijaya</text>
+          <rect
+            x="118"
+            y="18"
+            width="139.86"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="257.86" y="18" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="284.86"
+            y="18"
+            width="121.13999999999999"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="288.86" y="25" font-size="8" fill="#3d4a44">1527</text>
+          <text x="0" y="43" font-size="9" fill="#2c3a34">Medang</text>
+          <rect x="118" y="35" width="79.56" height="8" rx="1" fill="#8aa88f" />
+          <rect x="197.56" y="35" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="224.56"
+            y="35"
+            width="181.44"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="228.56" y="42" font-size="8" fill="#3d4a44">1192</text>
+          <text x="0" y="60" font-size="9" fill="#2c3a34">Kutai</text>
+          <rect
+            x="118"
+            y="52"
+            width="186.29999999999995"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect
+            x="304.29999999999995"
+            y="52"
+            width="27"
+            height="8"
+            fill="#d8c27a"
+          />
+          <rect
+            x="331.29999999999995"
+            y="52"
+            width="74.70000000000005"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="335.29999999999995" y="59" font-size="8" fill="#3d4a44">
+            1785
+          </text>
+          <text x="0" y="77" font-size="9" fill="#2c3a34">Majapahit</text>
+          <rect
+            x="118"
+            y="69"
+            width="166.86"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="284.86" y="69" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="311.86"
+            y="69"
+            width="94.13999999999999"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="315.86" y="76" font-size="8" fill="#3d4a44">1677</text>
+          <text x="0" y="94" font-size="9" fill="#2c3a34">Bali</text>
+          <rect
+            x="118"
+            y="86"
+            width="235.44"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="353.44" y="86" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="380.44"
+            y="86"
+            width="25.560000000000002"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="384.44" y="93" font-size="8" fill="#3d4a44">2058</text>
+          <text x="0" y="111" font-size="9" fill="#2c3a34">Gowa</text>
+          <rect
+            x="118"
+            y="103"
+            width="192.41999999999996"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect
+            x="310.41999999999996"
+            y="103"
+            width="27"
+            height="8"
+            fill="#d8c27a"
+          />
+          <rect
+            x="337.41999999999996"
+            y="103"
+            width="68.58000000000004"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="341.41999999999996" y="110" font-size="8" fill="#3d4a44">
+            1819
+          </text>
+          <text x="0" y="128" font-size="9" fill="#2c3a34">Ternate Tidore</text>
+          <rect
+            x="118"
+            y="120"
+            width="194.94"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="312.94" y="120" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="339.94"
+            y="120"
+            width="66.06"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="343.94" y="127" font-size="8" fill="#3d4a44">1833</text>
+          <text x="0" y="145" font-size="9" fill="#2c3a34">Pasai</text>
+          <rect
+            x="118"
+            y="137"
+            width="166.32"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="284.32" y="137" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="311.32"
+            y="137"
+            width="94.68"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="315.32" y="144" font-size="8" fill="#3d4a44">1674</text>
+          <text x="0" y="162" font-size="9" fill="#2c3a34">Pajajaran</text>
+          <rect
+            x="118"
+            y="154"
+            width="176.21999999999997"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect
+            x="294.21999999999997"
+            y="154"
+            width="27"
+            height="8"
+            fill="#d8c27a"
+          />
+          <rect
+            x="321.21999999999997"
+            y="154"
+            width="84.78000000000003"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="325.21999999999997" y="161" font-size="8" fill="#3d4a44">
+            1729
+          </text>
+          <text x="0" y="179" font-size="9" fill="#2c3a34">Raja Ampat</text>
+          <rect
+            x="118"
+            y="171"
+            width="235.98000000000002"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="353.98" y="171" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="380.98"
+            y="171"
+            width="25.019999999999982"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="384.98" y="178" font-size="8" fill="#3d4a44">2061</text>
+          <text x="0" y="196" font-size="9" fill="#2c3a34">Aceh</text>
+          <rect
+            x="118"
+            y="188"
+            width="234.71999999999997"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect
+            x="352.71999999999997"
+            y="188"
+            width="27"
+            height="8"
+            fill="#d8c27a"
+          />
+          <rect
+            x="379.71999999999997"
+            y="188"
+            width="26.28000000000003"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="383.71999999999997" y="195" font-size="8" fill="#3d4a44">
+            2054
+          </text>
+          <text x="0" y="213" font-size="9" fill="#2c3a34">Singhasari</text>
+          <rect
+            x="118"
+            y="205"
+            width="124.56"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="242.56" y="205" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="269.56"
+            y="205"
+            width="136.44"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="273.56" y="212" font-size="8" fill="#3d4a44">1442</text>
+          <text x="0" y="230" font-size="9" fill="#2c3a34">Demak</text>
+          <rect
+            x="118"
+            y="222"
+            width="170.28000000000003"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect
+            x="288.28000000000003"
+            y="222"
+            width="27"
+            height="8"
+            fill="#d8c27a"
+          />
+          <rect
+            x="315.28000000000003"
+            y="222"
+            width="90.71999999999997"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="319.28000000000003" y="229" font-size="8" fill="#3d4a44">
+            1696
+          </text>
+          <text x="0" y="247" font-size="9" fill="#2c3a34">Pajang</text>
+          <rect
+            x="118"
+            y="239"
+            width="177.48000000000002"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="295.48" y="239" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="322.48"
+            y="239"
+            width="83.51999999999998"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="326.48" y="246" font-size="8" fill="#3d4a44">1736</text>
+          <text x="0" y="264" font-size="9" fill="#2c3a34">
+            Mataram Sultanate
+          </text>
+          <rect
+            x="118"
+            y="256"
+            width="207.89999999999998"
+            height="8"
+            rx="1"
+            fill="#8aa88f"
+          />
+          <rect x="325.9" y="256" width="27" height="8" fill="#d8c27a" />
+          <rect
+            x="352.9"
+            y="256"
+            width="53.10000000000002"
+            height="8"
+            rx="1"
+            fill="#c98b7f"
+          />
+          <text x="356.9" y="263" font-size="8" fill="#3d4a44">1905</text>
+          <text x="2" y="281" font-size="10" fill="#55635e">
+            Green is in period, yellow the 150-year grace after the realm's
+            documented end,
+          </text>
+          <text x="2" y="294" font-size="10" fill="#55635e">
+            red the +4 fate zone. A site founded within 150 years of its own
+            first written mention is always in period.
+          </text>
+        </svg>
+        <figcaption style="font-size: 0.85rem; color: #55635e">
+          The lateness band for every realm, from the fate check's own
+          constants: the documented end, the 150-year grace, and the +4 fate
+          zone after it.
+        </figcaption>
+      </figure>
+      <!-- panel:lateness:end -->
 
       <h2 id="m-expedition-design">
         Expedition Design<button

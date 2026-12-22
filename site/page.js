@@ -3932,79 +3932,70 @@ function gameBar() {
       b.type = "button";
       b.className = "primary";
       const gr = gateReason(o);
-      // A row, not a slab of text: the option's name on its own line, what it does and what it
-      // costs underneath (bendang #53, Irvan 22 Dec 2026: "i actually prefer the settlement
-      // claims UI that feels like table, rather than these unordered buttons"). Nothing is cut:
-      // both lines wrap, the row grows to its own text, and there is no fixed-width column.
+      // A row of a table, not a button: the swap mark in one narrow leading column, the option's
+      // name and then what it does and what it costs in the column beside it (bendang #53, Irvan
+      // 22 Dec 2026: "i actually prefer the settlement claims UI that feels like table, rather
+      // than these unordered buttons"). Rows sit on the card's own background with a thin rule
+      // between them, so they read as one table; the only fixed width is the short mark column,
+      // and the text columns wrap, so nothing is ever cut.
       const full = gr ? o[0] + " (" + gr + ")" : o[0] + softSuffix(o);
       const split = full.match(/^(.*?)\s\(([^()]*)\)$/);
       const rowName = split ? split[1] : full;
       const rowDetail = split ? split[2] : "";
-      const line = (cls, extra, display) =>
-        '<span style="display:' +
-        (display || "block") +
-        ";white-space:normal;overflow-wrap:anywhere;line-height:1.25;" +
+      const cell = (extra) =>
+        '<span style="display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.3;' +
         extra +
-        '" class="' +
-        cls +
         '">';
-      b.innerHTML =
-        line("row-name", "font-size:13px", "inline") +
-        realText(rowName) +
-        "</span>" +
-        (rowDetail
-          ? line("row-detail", "font-size:11.5px;opacity:.85;margin-top:2px") +
-            realText(rowDetail) +
-            "</span>"
-          : "");
-      if (
+      // The record line belongs inside the text column, as the founding row's third line; putting
+      // it after the row's own cells would land it in the mark column instead.
+      const recordHTML =
         G.pending.record &&
         G.pending.recordSite &&
         o[0].indexOf("settlers") >= 0 &&
         o[0].indexOf(G.pending.recordSite) >= 0
-      ) {
-        b.insertAdjacentHTML(
-          "beforeend",
-          line("row-record", "font-size:11.5px;margin-top:3px;color:#fff3ec") +
+          ? cell("font-size:11.5px;margin-top:2px;color:#4a5a52") +
             '<span style="color:' +
             G.pending.record.colour +
             '">\u25cf</span> Settling ' +
             realText(G.pending.recordSite + " " + G.pending.record.word) +
-            "</span>",
-        );
-      }
-      b.style.display = "block";
+            "</span>"
+          : "";
+      b.innerHTML =
+        '<span style="display:block;width:100%;text-align:left">' +
+        cell("font-size:13px") +
+        realText(rowName) +
+        "</span>" +
+        (rowDetail
+          ? cell("font-size:11.5px;opacity:.8;margin-top:1px") +
+            realText(rowDetail) +
+            "</span>"
+          : "") +
+        recordHTML;
+      b.style.display = "grid";
+      b.style.gridTemplateColumns = "46px minmax(0, 1fr)";
+      b.style.columnGap = "8px";
+      b.style.alignItems = "start";
       b.style.width = "100%";
       b.style.height = "auto";
       b.style.textAlign = "left";
-      b.style.padding = "7px 10px";
-      b.style.borderRadius = "8px";
-      b.style.marginTop = "4px";
-      if (gr) {
-        b.disabled = true;
-        b.style.opacity = "1";
-        b.style.background = "#ece8dd";
-        b.style.color = "#3b3a34";
-        b.style.border = "2px dashed " + col;
-      } else {
-        b.style.background = col;
-        b.style.borderColor = col;
-      }
-      if (G.pending.hist === i && (fateFull() || toolSt().lensOn)) {
-        b.style.border = "3px solid #d4a017";
-        b.style.boxShadow = "0 0 0 2px #f3d675";
-      }
-      if (!gr) {
-        b.dataset.fx = FX_NAME[fx];
-        b.classList.add("fx");
-        b.insertAdjacentHTML(
-          "afterbegin",
-          '<svg class="fxi" aria-hidden="true" ' +
-            'viewBox="0 0 16 16"><path d="' +
-            FX_ICON[fx] +
-            '"/></svg>',
-        );
-      }
+      b.style.padding = "7px 2px";
+      b.style.borderRadius = "0";
+      b.style.border = "0";
+      b.style.borderTop = "1px solid rgba(44,58,52,0.16)";
+      b.style.background = "transparent";
+      b.style.color = gr ? "#6b6a63" : "#22302a";
+      if (gr) b.disabled = true;
+      if (G.pending.hist === i && (fateFull() || toolSt().lensOn))
+        b.style.boxShadow = "inset 3px 0 0 #d4a017";
+      b.insertAdjacentHTML(
+        "afterbegin",
+        '<span style="font-size:10px;font-weight:700;letter-spacing:.04em;' +
+          "text-transform:uppercase;color:" +
+          col +
+          '">' +
+          (gr ? "" : realText(FX_NAME[fx])) +
+          "</span>",
+      );
       b.addEventListener("click", () => {
         if (choose(i)) {
           feel.pick();
