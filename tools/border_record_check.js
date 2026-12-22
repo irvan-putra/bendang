@@ -99,10 +99,63 @@ function figures(ctx) {
   return out;
 }
 
+/** Replay the same game state with and without the world polity layer. */
+function gameFigures(root) {
+  const core = require(path.join(root, "tools", "core_sim.js"));
+  const ctx = core.load(0);
+  core.loadFiles(ctx, ["data-far-holders.js", "data-borders-world.js"]);
+  return vm.runInContext(
+    `(() => {
+    const layer = globalThis.BORDERS_WORLD;
+    const trials = [[1300, 7102], [1900, 4505], [2024, 4505], [2050, 4505], [2024, 10676]];
+    const read = (year, tile, useLayer) => {
+      globalThis.BORDERS_WORLD = useLayer ? layer : undefined;
+      startGame(KINGDOMS.findIndex(K => K.id === 'srivijaya'));
+      G.t = year;
+      if (year >= 1950) G.era = 'modern';
+      const holder = farHolder(tile, year);
+      const town = {hex: null, tile, name: 'Far town', pop: 1, holder};
+      const homeYield = yields();
+      G.cities.push(town);
+      const townYield = yields();
+      if (!holder) return {holder, homeYield, townYield, conflict: null};
+      const hold = farHold(tile);
+      const snapshot = () => ({yield: yields(), money: G.gold, support: G.support, unrest: G.unrest, strength: G.str, towns: G.cities.length});
+      const outcome = (index, strength) => {
+        G.str = strength;
+        G.gold = 100;
+        G.support = 50;
+        G.unrest = 0;
+        G.cities = [G.cities[0], town];
+        town.holder = {...holder};
+        town.met = false;
+        town.linked = undefined;
+        const before = snapshot();
+        farConflictChoice(town, town.holder).opts[index][1]();
+        return {before, after: snapshot(), holderKept: !!town.holder};
+      };
+      const conflict = {hold, trade: outcome(0, hold), share: outcome(1, hold), short: outcome(2, hold - 1), enough: outcome(2, hold)};
+      return {holder, homeYield, townYield, conflict};
+    };
+    return {
+      floor: WR.yieldFloor(),
+      values: {holdBase: FAR_HOLD_BASE, holdKm: FAR_HOLD_KM, holdCap: FAR_HOLD_CAP, minSpend: CLAIM_SPEND_MIN, spendDivisor: CLAIM_SPEND_DIV, stallSupport: CLAIM_STALL_SUP, stallUnrest: CLAIM_STALL_UNREST, lastYear: FAR_LAST_YEAR},
+      trials: trials.map(([year, tile]) => ({year, tile, withoutLayer: read(year, tile, false), withLayer: read(year, tile, true)})),
+    };
+  })()`,
+    ctx,
+  );
+}
+
 /** The record as it should be, from the page. */
 function recordFrom(root) {
   const ctx = mapContext(root);
-  return { source: source(ctx), rules: rules(ctx), years: figures(ctx) };
+  return {
+    source: source(ctx),
+    rules: rules(ctx),
+    years: figures(ctx),
+    game: gameFigures(root),
+  };
 }
 
 /** The record as it is committed, or null. */
@@ -165,6 +218,11 @@ function figureFindings(record, now) {
           " no longer matches the record",
       });
   }
+  if (JSON.stringify(record.game) !== JSON.stringify(now.game))
+    findings.push({
+      what: "game",
+      detail: "the yield and holder trials no longer match the record",
+    });
   return findings;
 }
 

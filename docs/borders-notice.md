@@ -80,3 +80,13 @@ from the source as simulated land.
 
 Run `node tools/border_record_check.js` to compare the record and attribution
 with the code. Run it with `--record` only to record an intended change.
+
+The game trials also replay Srivijaya's home and one far town with and without
+Cliopatria's world layer, leaving the separate peoples table in place. The
+same tile keeps its food, production and money in both runs. The world layer
+can give it a recorded holder, which adds the choice to trade, share the tile
+or take it. The record measures what those options do to yield, money,
+support, unrest, strength and settlement count, including trying to take a
+tile with one point too little strength. The trials keep an early shore, the
+same shore in 1900, 2024 and 2050, and one open water tile. The years after
+2024 use the last recorded year for the holder, not for the whole game.

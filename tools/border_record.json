@@ -10208,5 +10208,644 @@
       "withoutLayer": {},
       "withLayer": {}
     }
+  },
+  "game": {
+    "floor": [
+      1,
+      1,
+      1
+    ],
+    "values": {
+      "holdBase": 10,
+      "holdKm": 120,
+      "holdCap": 40,
+      "minSpend": 3,
+      "spendDivisor": 3,
+      "stallSupport": 10,
+      "stallUnrest": 8,
+      "lastYear": 2024
+    },
+    "trials": [
+      {
+        "year": 1300,
+        "tile": 7102,
+        "withoutLayer": {
+          "holder": null,
+          "homeYield": [
+            2.7935177666666666,
+            1.14975,
+            3.9857999999999993
+          ],
+          "townYield": [
+            4.793517766666667,
+            4.14975,
+            4.985799999999999
+          ],
+          "conflict": null
+        },
+        "withLayer": {
+          "holder": {
+            "name": "Malaya",
+            "from": 1294,
+            "to": 1304,
+            "terms": null
+          },
+          "homeYield": [
+            2.7935177666666666,
+            1.14975,
+            3.9857999999999993
+          ],
+          "townYield": [
+            4.793517766666667,
+            4.14975,
+            4.985799999999999
+          ],
+          "conflict": {
+            "hold": 17,
+            "trade": {
+              "before": {
+                "yield": [
+                  4.793517766666667,
+                  4.14975,
+                  4.985799999999999
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 17,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.793517766666667,
+                  4.14975,
+                  4.985799999999999
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 17,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "share": {
+              "before": {
+                "yield": [
+                  4.793517766666667,
+                  4.14975,
+                  4.985799999999999
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 17,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  6.793517766666667,
+                  7.14975,
+                  5.985799999999999
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 17,
+                "towns": 3
+              },
+              "holderKept": true
+            },
+            "short": {
+              "before": {
+                "yield": [
+                  4.793517766666667,
+                  4.14975,
+                  4.985799999999999
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 16,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.793517766666667,
+                  4.14975,
+                  4.985799999999999
+                ],
+                "money": 94,
+                "support": 40,
+                "unrest": 8,
+                "strength": 16,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "enough": {
+              "before": {
+                "yield": [
+                  4.793517766666667,
+                  4.14975,
+                  4.985799999999999
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 17,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.793517766666667,
+                  4.14975,
+                  4.985799999999999
+                ],
+                "money": 94,
+                "support": 50,
+                "unrest": 0,
+                "strength": 17,
+                "towns": 2
+              },
+              "holderKept": false
+            }
+          }
+        }
+      },
+      {
+        "year": 1900,
+        "tile": 4505,
+        "withoutLayer": {
+          "holder": null,
+          "homeYield": [
+            2.6787156666666667,
+            1.1025,
+            3.8219999999999996
+          ],
+          "townYield": [
+            5.178715666666667,
+            3.1025,
+            4.922
+          ],
+          "conflict": null
+        },
+        "withLayer": {
+          "holder": {
+            "name": "British Colonial Empire",
+            "from": 1900,
+            "to": 1904,
+            "terms": null
+          },
+          "homeYield": [
+            2.6787156666666667,
+            1.1025,
+            3.8219999999999996
+          ],
+          "townYield": [
+            5.178715666666667,
+            3.1025,
+            4.922
+          ],
+          "conflict": {
+            "hold": 40,
+            "trade": {
+              "before": {
+                "yield": [
+                  5.178715666666667,
+                  3.1025,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  5.178715666666667,
+                  3.1025,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "share": {
+              "before": {
+                "yield": [
+                  5.178715666666667,
+                  3.1025,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  7.678715666666667,
+                  5.1025,
+                  6.022
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 3
+              },
+              "holderKept": true
+            },
+            "short": {
+              "before": {
+                "yield": [
+                  5.178715666666667,
+                  3.1025,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 39,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  5.178715666666667,
+                  3.1025,
+                  4.922
+                ],
+                "money": 87,
+                "support": 40,
+                "unrest": 8,
+                "strength": 39,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "enough": {
+              "before": {
+                "yield": [
+                  5.178715666666667,
+                  3.1025,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  5.178715666666667,
+                  3.1025,
+                  4.922
+                ],
+                "money": 87,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "holderKept": false
+            }
+          }
+        }
+      },
+      {
+        "year": 2024,
+        "tile": 4505,
+        "withoutLayer": {
+          "holder": null,
+          "homeYield": [
+            2.151476392592593,
+            1,
+            3.8219999999999996
+          ],
+          "townYield": [
+            4.651476392592593,
+            3,
+            4.922
+          ],
+          "conflict": null
+        },
+        "withLayer": {
+          "holder": {
+            "name": "Commonwealth of Australia",
+            "from": 1976,
+            "to": 2024,
+            "terms": null
+          },
+          "homeYield": [
+            2.151476392592593,
+            1,
+            3.8219999999999996
+          ],
+          "townYield": [
+            4.651476392592593,
+            3,
+            4.922
+          ],
+          "conflict": {
+            "hold": 40,
+            "trade": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "share": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  7.151476392592593,
+                  5,
+                  6.022
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 3
+              },
+              "holderKept": true
+            },
+            "short": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 39,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 87,
+                "support": 40,
+                "unrest": 8,
+                "strength": 39,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "enough": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 87,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "holderKept": false
+            }
+          }
+        }
+      },
+      {
+        "year": 2050,
+        "tile": 4505,
+        "withoutLayer": {
+          "holder": null,
+          "homeYield": [
+            2.151476392592593,
+            1,
+            3.8219999999999996
+          ],
+          "townYield": [
+            4.651476392592593,
+            3,
+            4.922
+          ],
+          "conflict": null
+        },
+        "withLayer": {
+          "holder": {
+            "name": "Commonwealth of Australia",
+            "from": 1976,
+            "to": 2024,
+            "terms": null
+          },
+          "homeYield": [
+            2.151476392592593,
+            1,
+            3.8219999999999996
+          ],
+          "townYield": [
+            4.651476392592593,
+            3,
+            4.922
+          ],
+          "conflict": {
+            "hold": 40,
+            "trade": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "share": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  7.151476392592593,
+                  5,
+                  6.022
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 3
+              },
+              "holderKept": true
+            },
+            "short": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 39,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 87,
+                "support": 40,
+                "unrest": 8,
+                "strength": 39,
+                "towns": 2
+              },
+              "holderKept": true
+            },
+            "enough": {
+              "before": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 100,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "after": {
+                "yield": [
+                  4.651476392592593,
+                  3,
+                  4.922
+                ],
+                "money": 87,
+                "support": 50,
+                "unrest": 0,
+                "strength": 40,
+                "towns": 2
+              },
+              "holderKept": false
+            }
+          }
+        }
+      },
+      {
+        "year": 2024,
+        "tile": 10676,
+        "withoutLayer": {
+          "holder": null,
+          "homeYield": [
+            2.151476392592593,
+            1,
+            3.8219999999999996
+          ],
+          "townYield": [
+            3.151476392592593,
+            2,
+            4.821999999999999
+          ],
+          "conflict": null
+        },
+        "withLayer": {
+          "holder": null,
+          "homeYield": [
+            2.151476392592593,
+            1,
+            3.8219999999999996
+          ],
+          "townYield": [
+            3.151476392592593,
+            2,
+            4.821999999999999
+          ],
+          "conflict": null
+        }
+      }
+    ]
   }
 }
