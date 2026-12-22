@@ -65,6 +65,7 @@ step "Plain names in review pages" check:plain_names
 step "One stylesheet, no page copies" check:shared_css
 step "Table cells carry their headers" check:table_labels
 step "Every tile yields above zero" check:yield_floor
+step "The travel note's days drawing is the voyage table's" check:expedition_panel
 step "The far-settlement drawings are the game's numbers" check:far_panels
 step "The ArchaeoGLOBE layer holds its rules" check:archaeoglobe
 step "The yields read the layer" check:archaeoglobe_yields

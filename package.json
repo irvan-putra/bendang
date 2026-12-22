@@ -42,6 +42,7 @@
     "table_labels": "node tools/table_labels.js",
     "yield_floor": "node tools/yield_floor_check.js",
     "far_panels": "node tools/far_panel_check.js",
+    "expedition_panel": "node tools/expedition_panel_check.js",
     "archaeoglobe": "node tools/archaeoglobe_check.js",
     "archaeoglobe_yields": "node tools/archaeoglobe_yields_check.js",
     "borders": "node tools/borders_check.js",

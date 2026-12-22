@@ -168,6 +168,10 @@ run = "sh tools/run.sh npm run --silent archaeoglobe_yields"
 description = "the ArchaeoGLOBE layer holds its ladder, its coverage and its release"
 run = "sh tools/run.sh npm run --silent archaeoglobe"
 
+[tasks."check:expedition_panel"]
+description = "the travel note's days drawing is the voyage table's and the wind rule's"
+run = "sh tools/run.sh npm run --silent expedition_panel"
+
 [tasks."check:far_panels"]
 description = "the far-settlement note's drawings hold the numbers the game measures"
 run = "sh tools/run.sh npm run --silent far_panels"
