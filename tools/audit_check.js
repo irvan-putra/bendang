@@ -63,6 +63,19 @@ const REQUIREMENTS = path.join(ROOT, "requirements-dev.txt");
 // What the venv holds that is not a dependency: the installer, and the build backend it needs.
 const NOT_A_DEPENDENCY = new Set(["pip", "setuptools", "wheel"]);
 
+/** The advisory ids a package's `via` carries, as the tail of each advisory URL. */
+function viaIds(v) {
+  return (v.via || [])
+    .filter((x) => x && typeof x === "object")
+    .map((x) => (x.url || "").split("/").pop())
+    .filter(Boolean);
+}
+
+/** Whether an advisory id is one of the accepted ones. */
+function isAccepted(id) {
+  return Object.prototype.hasOwnProperty.call(ACCEPTED, id);
+}
+
 /** The package names requirements-dev.txt declares, in order, without versions or comments. */
 function declared(file) {
   return fs
@@ -115,17 +128,12 @@ function npmSide(run) {
     let moved = false;
     for (const [name, v] of Object.entries(vulns)) {
       if (excused.has(name)) continue;
-      const vias = v.via || [];
-      const ids = vias
-        .filter((x) => x && typeof x === "object")
-        .map((x) => (x.url || "").split("/").pop())
-        .filter(Boolean);
-      const through = vias.filter((x) => typeof x === "string");
+      const ids = viaIds(v);
+      const through = (v.via || []).filter((x) => typeof x === "string");
       // No advisories of its own is not a pass by itself: a package is excused either for its own
       // accepted advisories or for depending only on packages that are excused.
       const ownOk =
-        (ids.length > 0 || through.length > 0) &&
-        ids.every((id) => ACCEPTED[id]);
+        (ids.length > 0 || through.length > 0) && ids.every(isAccepted);
       const throughOk = through.every((n) => excused.has(n));
       if (ownOk && throughOk) {
         excused.add(name);
@@ -135,10 +143,7 @@ function npmSide(run) {
     if (!moved) break;
   }
   for (const [name, v] of Object.entries(vulns)) {
-    const ids = (v.via || [])
-      .filter((x) => x && typeof x === "object")
-      .map((x) => (x.url || "").split("/").pop())
-      .filter(Boolean);
+    const ids = viaIds(v);
     const f = {
       file: "package-lock.json",
       kind: (v.severity || "unknown") + " npm advisory",
@@ -200,7 +205,7 @@ function pipSide(run, root) {
         value: d.name + " " + d.version,
         id: v.id || "",
       };
-      if (ACCEPTED[f.kind]) accepted.push(f);
+      if (isAccepted(f.kind)) accepted.push(f);
       else findings.push(f);
     }
   return { findings, accepted, error: null, packages: deps.length };
@@ -225,7 +230,7 @@ function main(o) {
   return {
     files: npm.packages + pip.packages,
     findings: npm.findings.concat(pip.findings),
-    accepted: (npm.accepted || []).concat(pip.accepted || []),
+    accepted: npm.accepted.concat(pip.accepted),
     error: null,
   };
 }
@@ -265,6 +270,8 @@ module.exports = {
   cli,
   report,
   declared,
+  viaIds,
+  isAccepted,
   sitePackages,
   npmSide,
   pipSide,

@@ -3162,9 +3162,9 @@ async function auditTests() {
   await t(
     "audit_check fails on any npm advisory, at any severity, unless it is accepted",
     async () => {
-      // The npm half answers like the Python half (bendang, Irvan 22 Dec 2026: "i would rather
-      // npm like Python, not filtering out"), so a moderate advisory is a finding, and the only
-      // way one is excused is a dated entry in the acceptance list.
+      // The npm half answers like the Python half (Irvan, 22 Dec 2026: "i would rather npm like
+      // Python, not filtering out"), so a moderate advisory is a finding and the only way one is
+      // excused is a dated entry in the acceptance list.
       const report = (vulns) => () => ({
         status: 1,
         stdout: JSON.stringify({
@@ -3184,23 +3184,36 @@ async function auditTests() {
         [["moderate npm advisory", "qs (GHSA-aaaa-bbbb-cccc)"]],
       );
       assert.strictEqual(one.packages, 7);
-      // A package vulnerable only through an accepted one is excused with it.
-      const through = audit.npmSide(
+      // A low one is still a finding: nothing is filtered by severity.
+      const low = audit.npmSide(
+        report({ x: { severity: "low", via: [ghsa("GHSA-dddd-eeee-ffff")] } }),
+      );
+      assert.strictEqual(low.findings.length, 1);
+      // A package that states neither a severity nor a via is still a finding, named for what npm
+      // said rather than more.
+      const bare = audit.npmSide(report({ z: {} }));
+      assert.deepStrictEqual(
+        bare.findings.map((f) => [f.kind, f.value]),
+        [["unknown npm advisory", "z"]],
+      );
+      // Excusal runs down a chain however deep, and a package already excused is passed over when
+      // it comes round again.
+      const chain = audit.npmSide(
         report({
           minimatch: {
             severity: "moderate",
             via: [ghsa("GHSA-g3hv-75wg-m249")],
           },
           "the tool": { severity: "moderate", via: ["minimatch"] },
+          "a third": { severity: "moderate", via: ["the tool"] },
         }),
       );
-      assert.deepStrictEqual(through.findings, []);
-      assert.strictEqual(through.accepted.length, 2);
-      // A low one is still a finding: nothing is filtered by severity.
-      const low = audit.npmSide(
-        report({ x: { severity: "low", via: [ghsa("GHSA-dddd-eeee-ffff")] } }),
-      );
-      assert.strictEqual(low.findings.length, 1);
+      assert.deepStrictEqual(chain.findings, []);
+      assert.strictEqual(chain.accepted.length, 3);
+      assert.strictEqual(audit.isAccepted("GHSA-g3hv-75wg-m249"), true);
+      assert.strictEqual(audit.isAccepted("GHSA-not-a-thing"), false);
+      assert.deepStrictEqual(audit.viaIds({ via: ["minimatch"] }), []);
+      assert.deepStrictEqual(audit.viaIds({}), []);
       const broke = audit.npmSide(() => ({
         status: 1,
         stdout: "not json",
