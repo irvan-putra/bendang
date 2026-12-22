@@ -240,6 +240,9 @@ svg.appendChild(outlineLayer);
 // switch at a stated zoom, not a fade: a fade is a layer nobody notices is there.
 const borderLayer = document.createElementNS(svgNS, "g");
 borderLayer.setAttribute("pointer-events", "none");
+// Named on the element so a check can find the layer without guessing at its position among the
+// map's groups (bendang #9).
+borderLayer.dataset.layer = "borders";
 borderLayer.style.display = "none";
 svg.appendChild(borderLayer);
 const BORDER_TONES = ["#e6e1d4", "#d8d2c0"];
@@ -901,7 +904,9 @@ function paint() {
           "WorldCover counts tree gardens as tree cover, so Java still " +
           "reads greener than its farmland suggests. (c) ESA " +
           "WorldCover project / Contains modified Copernicus Sentinel " +
-          "data (2021) processed by ESA WorldCover consortium.</span>";
+          "data (2021) processed by ESA WorldCover consortium.</span>" +
+          "<span style='width:100%'>In play, pale land is in view with no holder shown. " +
+          "Dark land is still unseen.</span>";
     }
     return;
   } else {
@@ -2994,7 +2999,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.434";
+const VERSION = "v1.3.436";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

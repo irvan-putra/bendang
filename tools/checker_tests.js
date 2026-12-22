@@ -4748,6 +4748,99 @@ async function a11yTests() {
     });
   }
 
+  async function borderRecordTests() {
+    const border = require("./border_record_check.js");
+    const root = path.join(__dirname, "..");
+    const now = border.recordFrom(root);
+    const clone = () => JSON.parse(JSON.stringify(now));
+    await t(
+      "border record recomputes the real map and catches a same-size move",
+      () => {
+        assert.deepStrictEqual(border.main({ root, now }).findings, []);
+        const changed = clone();
+        changed.years[400].withLayer.kutai[0] = -1;
+        assert.match(border.figureFindings(changed, now)[0].detail, /400/);
+        delete changed.years[400];
+        assert.match(border.figureFindings(changed, now)[0].detail, /400/);
+      },
+    );
+    await t(
+      "held ground closes the outside of exactly the recorded hexes",
+      () => {
+        const ctx = border.mapContext(root);
+        ctx.recorded = now.years;
+        const result = require("node:vm").runInContext(
+          `(() => {
+        let checked = 0;
+        for (const {withLayer, withoutLayer} of Object.values(recorded)) {
+          for (const held of [withLayer, withoutLayer]) for (const hexes of Object.values(held)) {
+            const rings = heldOutline(hexes);
+            let twiceArea = 0;
+            const edges = new Set();
+            for (const ring of rings) {
+              if (ring[0].join() !== ring.at(-1).join()) throw new Error("open outline");
+              for (let i = 1; i < ring.length; i++) {
+                const [x,y] = ring[i-1], [u,v] = ring[i];
+                const key = [ring[i-1].join(), ring[i].join()].sort().join(":");
+                if (edges.has(key)) throw new Error("inside edge drawn");
+                edges.add(key);
+                twiceArea += x*v-y*u;
+              }
+            }
+            if (twiceArea !== 12*hexes.length) throw new Error("area changed");
+            if (edges.size < 6 || edges.size > 6*hexes.length) throw new Error("invalid perimeter");
+            checked++;
+          }
+        }
+        return checked;
+      })()`,
+          ctx,
+        );
+        assert.ok(result > 0);
+      },
+    );
+    await t(
+      "border record catches a changed yield and a changed holder rule",
+      () => {
+        const changed = clone();
+        changed.game.trials[0].withLayer.townYield[0]++;
+        assert.equal(border.figureFindings(changed, now)[0].what, "game");
+        changed.game.trials[0].withLayer.townYield[0] =
+          now.game.trials[0].withLayer.townYield[0];
+        changed.game.values.holdCap++;
+        assert.equal(border.figureFindings(changed, now)[0].what, "game");
+      },
+    );
+    await t("border record reports drift in source and rules", () => {
+      const changed = clone();
+      changed.source.from = 600;
+      changed.rules.capHops++;
+      assert.deepStrictEqual(
+        border.figureFindings(changed, now).map((f) => f.what),
+        ["source", "rule"],
+      );
+      assert.equal(border.figureFindings(null, now)[0].what, "record");
+    });
+    await t(
+      "border attribution cannot borrow the hash or release from another credit",
+      () => {
+        const dir = claimRepo({
+          "site/details/index.html": `<li>${now.source.release} ${now.source.sha256}</li><li id="border-credit">600 to 2024</li>`,
+          "docs/borders-notice.md": "600 to 2024",
+        });
+        assert.deepStrictEqual(
+          border.attributionFindings(dir, now).map((f) => f.what),
+          ["hash", "release", "span", "notice"],
+        );
+        assert.equal(
+          border.attributionFindings(tmp("bendang-border-"), now)[0].what,
+          "details",
+        );
+        assert.match(border.main({ root: dir }).error, /could not be read/);
+      },
+    );
+  }
+
   /**
    * The test groups, by the name --only takes. A group is one checker's tests, so a run of one
    * checker's tests costs its own seconds rather than every checker's: that is what makes it a
@@ -4778,6 +4871,7 @@ async function a11yTests() {
       ["a11y", a11yTests],
       ["visual", visualTests],
       ["claim_reference", claimReferenceTests],
+      ["border_record", borderRecordTests],
       ["page_weight", pageWeightTests],
       ["mutation", mutationTests],
     ];

@@ -7,21 +7,21 @@ data.
 
 ## Source
 
-| What         | Value                                                              |
-| ------------ | ------------------------------------------------------------------ |
-| Dataset      | Cliopatria, Seshat Global History Databank                         |
-| Release      | v0.2.2, published 25 November 2026                                 |
-| DOI          | 10.5281/zenodo.24518977 (version DOI, fixed forever)               |
-| Concept DOI  | 10.5281/zenodo.13363120 (record 13363120; resolves to the newest)  |
-| File         | `cliopatria.geojson` inside `cliopatria-v0.2.2.zip`                |
-| File SHA-256 | `20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003` |
-| Licence      | CC BY 4.0                                                          |
-| Paper        | doi:10.1038/s41597-025-04516-9                                     |
+| What            | Value                                                              |
+| --------------- | ------------------------------------------------------------------ |
+| Dataset         | Cliopatria, Seshat Global History Databank                         |
+| Release         | v0.2.2, published 25 November 2026                                 |
+| DOI             | 10.5281/zenodo.24518977 (version DOI, fixed forever)               |
+| Concept DOI     | 10.5281/zenodo.13363120 (record 13363120; resolves to the newest)  |
+| File            | `cliopatria.geojson` inside `cliopatria-v0.2.2.zip`                |
+| Archive SHA-256 | `20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003` |
+| Licence         | CC BY 4.0                                                          |
+| Paper           | doi:10.1038/s41597-025-04516-9                                     |
 
 ## What was changed, in order
 
 1. Kept rows whose `Type` is `POLITY`; `RELATION` rows are dropped.
-2. Kept rows whose years overlap 600 to 2024, and trimmed their span to those years.
+2. Kept rows whose years overlap 400 to 2024, and trimmed their span to those years.
 3. Clipped every ring to the box 90E to 145E, 14S to 24N: Indonesia, the Malay peninsula, the
    Philippines, southern China, the Bay of Bengal and northern Australia.
 4. Dropped rings smaller than 0.6 square degrees.
@@ -29,6 +29,8 @@ data.
 6. Rounded coordinates to two decimals.
 7. Stored the result as change windows: every distinct start or end year inside the span becomes a
    window edge, and a year is drawn from the polities whose span covers it.
+
+The world layer uses the same release and archive. Its extent is 180W to 180E, 58S to 84N, and it is simplified to 1.2 degrees.
 
 Nothing is renamed, merged or reattributed: names are the source's own, as published in v0.2.2.
 
@@ -64,3 +66,30 @@ commit instead.
 A run that cannot resolve the concept or its newest version fails. A watch that answers "nothing
 moved" because it could not read its source is worse than no watch, so the check is only green when
 it actually read both sources.
+
+## Land shown with and without the layer
+
+`tools/border_record.json` lists exact land hexes by realm whenever those sets
+change. Each row applies until the next year listed. The check walks every
+polity boundary date and realm start and end in the timeline. It uses the
+same growth as the map: start at the realm's documented sites and capital,
+then grow outward in the realm list's order. A realm cannot take a hex
+already assigned to another realm. The comparison without the layer removes
+sourced polities from that same walk, including the test that skips a realm
+when its capital already has a sourced boundary. This is a comparison of the
+same rules, not an old game's save. It does not count the land drawn directly
+from the source as simulated land.
+
+Run `node tools/border_record_check.js` to compare the record and attribution
+with the code. To record an intended change, run it with `--record`, then run
+`npx prettier --write tools/border_record.json`.
+
+The game trials also replay Srivijaya's home and one far town with and without
+Cliopatria's world layer, leaving the separate peoples table in place. The
+same tile keeps its food, production and money in both runs. The world layer
+can give it a recorded holder, which adds the choice to trade, share the tile
+or take it. The record measures what those options do to yield, money,
+support, unrest, strength and settlement count, including trying to take a
+tile with one point too little strength. The trials keep an early shore, the
+same shore in 1900, 2024 and 2050, and one open water tile. The years after
+2024 use the last recorded year for the holder, not for the whole game.

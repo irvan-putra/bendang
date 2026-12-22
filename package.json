@@ -40,6 +40,7 @@
     "plain_names": "node tools/plain_names_check.js",
     "shared_css": "node tools/shared_css_check.js",
     "claim_reference": "node tools/claim_reference_check.js",
+    "border_record": "node tools/border_record_check.js",
     "table_labels": "node tools/table_labels.js",
     "yield_floor": "node tools/yield_floor_check.js",
     "far_panels": "node tools/far_panel_check.js",
