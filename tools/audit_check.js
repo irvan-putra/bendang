@@ -15,14 +15,50 @@
 // nobody can trust.
 //
 // Run: node tools/audit_check.js
-// Exit code 1 on a high or critical finding, a run that read no package, or an auditor that could
-// not reach its advisory service.
+// Exit code 1 on any dependency finding, on either side, except one listed in ACCEPTED below with a
+// date and a reason; also on a run that read no package, or an auditor that could not reach its
+// advisory service. Both halves answer the same way: no severity is filtered out anywhere, so a
+// moderate advisory fails the build exactly as a critical one does.
 const common = require("./check_common.js"),
   fs = require("fs"),
   path = require("path"),
   { spawnSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+
+/**
+ * Advisories accepted for now, each with the day it was accepted and why. A finding whose advisory
+ * id is here is printed as accepted and does not fail the build; everything else does, at every
+ * severity. An entry is not a mute button: it says what the code does, and it goes when a fixed
+ * release exists.
+ */
+const ACCEPTED = {
+  "GHSA-g3hv-75wg-m249": {
+    date: "2026-12-22",
+    why:
+      "minimatch is reached only through @stryker-mutator/core, the mutation-testing dev tool that " +
+      "runs by hand on this repository's own code. Its ReDoS needs attacker-controlled glob " +
+      "patterns, and the patterns it sees come from this repository's config, not from anything " +
+      "outside. The only npm answer is a semver-major downgrade of @stryker-mutator/core, which " +
+      "costs tooling to close a path that is not reachable here; this entry goes when a fixed " +
+      "release exists.",
+  },
+  "GHSA-c859-jr93-m5j4": {
+    date: "2026-12-22",
+    why:
+      "The second minimatch advisory on the same package and the same path: @stryker-mutator/core " +
+      "as a dev-only tool over this repository's own glob patterns. Same reasoning, same date, and " +
+      "it goes when a fixed release exists.",
+  },
+  "CVE-2026-137940": {
+    date: "2026-12-22",
+    why:
+      "Pillow 13.0.0 is a dev-only dependency of two hand-run build tools (tools/fetch_elevation.py " +
+      "and tools/shrink_shot.py). The advisory is in ImageMath, which is never called anywhere in " +
+      "this repository, and both tools convert to RGB before they touch a pixel. No fixed release " +
+      "exists yet; this entry goes when one does.",
+  },
+};
 const REQUIREMENTS = path.join(ROOT, "requirements-dev.txt");
 // What the venv holds that is not a dependency: the installer, and the build backend it needs.
 const NOT_A_DEPENDENCY = new Set(["pip", "setuptools", "wheel"]);
@@ -65,21 +101,59 @@ function npmSide(run) {
           : (r.stderr || "").trim() || "exit " + r.status),
     };
   }
-  const v = (j.metadata && j.metadata.vulnerabilities) || {};
+  // Every severity, like the Python half: a moderate advisory in a package this repository installs
+  // is a finding, and the acceptance list is the only way one is excused.
   const findings = [];
-  for (const level of ["critical", "high"]) {
-    if (v[level])
-      findings.push({
-        file: "package-lock.json",
-        kind: level + " npm advisory",
-        value: v[level] + " package" + (v[level] === 1 ? "" : "s"),
-      });
+  const accepted = [];
+  const vulns = j.vulnerabilities || {};
+  // A package's own advisories come as objects; a string in `via` means it is vulnerable only
+  // because it depends on that package. So a package is excused when every advisory on it is
+  // accepted and every package it is vulnerable through is excused too, which is settled by
+  // repeating the pass until nothing new is excused.
+  const excused = new Set();
+  for (let pass = 0; pass <= Object.keys(vulns).length; pass++) {
+    let moved = false;
+    for (const [name, v] of Object.entries(vulns)) {
+      if (excused.has(name)) continue;
+      const vias = v.via || [];
+      const ids = vias
+        .filter((x) => x && typeof x === "object")
+        .map((x) => (x.url || "").split("/").pop())
+        .filter(Boolean);
+      const through = vias.filter((x) => typeof x === "string");
+      // No advisories of its own is not a pass by itself: a package is excused either for its own
+      // accepted advisories or for depending only on packages that are excused.
+      const ownOk =
+        (ids.length > 0 || through.length > 0) &&
+        ids.every((id) => ACCEPTED[id]);
+      const throughOk = through.every((n) => excused.has(n));
+      if (ownOk && throughOk) {
+        excused.add(name);
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  for (const [name, v] of Object.entries(vulns)) {
+    const ids = (v.via || [])
+      .filter((x) => x && typeof x === "object")
+      .map((x) => (x.url || "").split("/").pop())
+      .filter(Boolean);
+    const f = {
+      file: "package-lock.json",
+      kind: (v.severity || "unknown") + " npm advisory",
+      value: name + (ids.length ? " (" + ids.join(", ") + ")" : ""),
+      id: ids[0] || "",
+    };
+    if (excused.has(name)) accepted.push(f);
+    else findings.push(f);
   }
   const total =
     (j.metadata && j.metadata.dependencies && j.metadata.dependencies.total) ||
     0;
-  if (!total) return { findings: [], error: "npm audit read no package" };
-  return { findings, error: null, packages: total };
+  if (!total)
+    return { findings: [], accepted: [], error: "npm audit read no package" };
+  return { findings, accepted, error: null, packages: total };
 }
 
 /** What pip-audit says about the declared packages: their findings, and how many were read. */
@@ -117,14 +191,19 @@ function pipSide(run, root) {
         "pip-audit read none of the packages requirements-dev.txt declares",
     };
   const findings = [];
+  const accepted = [];
   for (const d of deps)
-    for (const v of d.vulns || [])
-      findings.push({
+    for (const v of d.vulns || []) {
+      const f = {
         file: "requirements-dev.txt",
         kind: v.id || "python advisory",
         value: d.name + " " + d.version,
-      });
-  return { findings, error: null, packages: deps.length };
+        id: v.id || "",
+      };
+      if (ACCEPTED[f.kind]) accepted.push(f);
+      else findings.push(f);
+    }
+  return { findings, accepted, error: null, packages: deps.length };
 }
 
 /**
@@ -139,12 +218,14 @@ function main(o) {
   // --npm-only is for a job with no venv at all, and it says in its own output what it did not
   // read rather than quietly checking half the dependencies.
   const pip = o.npmOnly
-    ? { findings: [], error: null, packages: 0 }
+    ? { findings: [], accepted: [], error: null, packages: 0 }
     : pipSide(run, o.root);
-  if (pip.error) return { files: 0, findings: [], error: pip.error };
+  if (pip.error)
+    return { files: 0, findings: [], accepted: [], error: pip.error };
   return {
     files: npm.packages + pip.packages,
     findings: npm.findings.concat(pip.findings),
+    accepted: (npm.accepted || []).concat(pip.accepted || []),
     error: null,
   };
 }
@@ -161,7 +242,19 @@ const { report, cli } = common.reportAndCli({
     (x.findings.length === 1 ? "finding" : "findings") +
     " over " +
     x.files +
-    " packages",
+    " packages" +
+    (x.accepted && x.accepted.length
+      ? ", " +
+        x.accepted.length +
+        " accepted: " +
+        x.accepted
+          .map(
+            (f) =>
+              (f.id || f.value) +
+              (ACCEPTED[f.id] ? " (" + ACCEPTED[f.id].date + ")" : ""),
+          )
+          .join(", ")
+      : ""),
 });
 
 if (require.main === module)

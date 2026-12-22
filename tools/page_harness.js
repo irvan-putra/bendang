@@ -644,6 +644,35 @@ async function forcedStates() {
     'G.pending = { exp: true, expLand: false, text: "Voyage", opts: [] }; drawGame()',
   );
   tryRun(g, "G.pending = null; drawGame()");
+  // The expedition card's travel time is the voyage table's own days times the wind, not a second
+  // table (bendang #53): the option is taken for real and the words it returns are read back.
+  expect(
+    g,
+    `(() => {
+      // A realm at sea, cooling down, or with every voyage already sailed offers no card at all,
+      // so the state is put back to one that does before the card is asked for.
+      G.expCd = 0;
+      G.sailed = [];
+      G.exp = null;
+      G.t = 1400;
+      G.era = "early";
+      const card = expeditionCard();
+      if (!card) return "no expedition card offered in this state";
+      const opts = card.choice.opts;
+      const voy = (VOYAGES[KINGDOMS[G.k].id] || []).filter((x) => x.to && x.days);
+      let v = null, i = -1;
+      for (const cand of voy) {
+        const k = opts.findIndex((o) => o[0].indexOf(cand.name) >= 0);
+        if (k >= 0) { v = cand; i = k; break; }
+      }
+      if (i < 0)
+        return "no voyage option offered | offered: " + opts.map((o) => o[0]).join(" / ");
+      const want = whenText((v.days * voyageWind(v).f) / 365.25);
+      const said = opts[i][1]();
+      return said.indexOf(want) >= 0 ? true : said + " | the rule says " + want;
+    })()`,
+    true,
+  );
   // Fog everywhere, so the province lens has unknown provinces to report.
   tryRun(
     g,
