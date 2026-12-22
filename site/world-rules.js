@@ -46,6 +46,38 @@ function worldRulesBuild(W, hexReg, hexRid) {
     // A settlement on a tile with no land earns exactly this (Irvan, 20 Dec 2026), derived from the
     // data rather than written down, so it moves when the data moves. If the data ever holds a zero
     // in a resource, the floor is zero: that is the rule, not an accident of today's numbers.
+    // The ArchaeoGLOBE modifier for a hex at a year (bendang #50): the region the hex's island
+    // belongs to, and that region's multiplier at the nearest slice. 1 where the hex has no region
+    // or the layer is not loaded, so the model changes nothing where it has nothing to say. The
+    // slice's own year is what the pages print beside the figure, never the played year.
+    agMult: (i, year) => {
+      if (
+        typeof AG_HEXREGION === "undefined" ||
+        i < 0 ||
+        i >= AG_HEXREGION.length
+      )
+        return 1;
+      const r = AG_REGIONS[parseInt(AG_HEXREGION.charAt(i), 36)];
+      if (!r || r === "none") return 1;
+      const slices = /** @type {[string, number][]} */ (AG_SLICES);
+      let best = null;
+      for (const [name, y] of slices) {
+        const d = Math.abs(year - y);
+        if (!best || d < best.d) best = { d, name };
+      }
+      const m = AG_MULT[best.name][r];
+      return typeof m === "number" ? m : 1;
+    },
+    // The slice a year reads, with its stated year: what the label says beside the figure.
+    agSlice: (year) => {
+      const slices = /** @type {[string, number][]} */ (AG_SLICES);
+      let best = null;
+      for (const [name, y] of slices) {
+        const d = Math.abs(year - y);
+        if (!best || d < best.d) best = { d, name, year: y };
+      }
+      return best ? { slice: best.name, year: best.year } : null;
+    },
     yieldFloor: () => {
       if (yFloor) return yFloor.slice();
       let f = Infinity,
@@ -100,6 +132,8 @@ function worldRulesLazy(HEXES, WLON, WT, hexR, hexReg, hexRid) {
     yieldOf: (i) => get().yieldOf(i),
     surface: (i) => get().surface(i),
     yieldFloor: () => get().yieldFloor(),
+    agMult: (i, year) => get().agMult(i, year),
+    agSlice: (year) => get().agSlice(year),
     neighbours: (i) => get().neighbours(i),
     hexList: (level) =>
       level === 0

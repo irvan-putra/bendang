@@ -124,12 +124,20 @@ function yields() {
     // factor, the regency money ratio and the yieldprov factor can each take a category below 1,
     // and this is the one place that catches them. The bottom of the regency money band is 1.0 from
     // now on, not 0.7.
-    y[0] += Math.max(1, (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0));
+    // The ArchaeoGLOBE modifier (bendang #50) multiplies the tile's own yield: the levels are expert
+    // assessments of how the land was used, the multiplier is ours, and it is labelled an estimate
+    // wherever the game shows it.
+    const agm =
+      typeof WR !== "undefined" && WR.agMult ? WR.agMult(c.hex, G.t) : 1;
+    y[0] += Math.max(
+      1,
+      (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0) * agm,
+    );
     y[1] += Math.max(
       1,
-      (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1),
+      (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1) * agm,
     );
-    y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c));
+    y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c) * agm);
   }
   if (G.ant && G.ant.st === "station" && G.t >= G.ant.t0) y[2] += 1; // Antarctic coast tile
   y[1] += industrialCount() * 2; // Industrial estates, per settlement

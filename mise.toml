@@ -160,6 +160,10 @@ run = "sh tools/run.sh npm run --silent plain_names"
 description = "every tile yields above zero in food, production and money, in every era"
 run = "sh tools/run.sh npm run --silent yield_floor"
 
+[tasks."check:archaeoglobe_yields"]
+description = "the yields read the ArchaeoGLOBE layer's multiplier and nothing else"
+run = "sh tools/run.sh npm run --silent archaeoglobe_yields"
+
 [tasks."check:archaeoglobe"]
 description = "the ArchaeoGLOBE layer holds its ladder, its coverage and its release"
 run = "sh tools/run.sh npm run --silent archaeoglobe"

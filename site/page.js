@@ -3601,6 +3601,7 @@ function settlementPanel(y, hideRows) {
     abroadLine() +
     regencyNote() +
     yieldNote() +
+    archaeoNote() +
     "</span>"
   );
 }
@@ -3660,6 +3661,30 @@ function regencyNote() {
   );
 }
 // Rules 7 to 9: one line with what the BPS province data does for this realm (Details lists them)
+// The ArchaeoGLOBE estimate (bendang #50). The levels are expert assessments of how the land was
+// used, the multiplier that turns them into a yield is ours, and the slice's own year is printed
+// beside the figure so a reader can see which year the statement belongs to, never the played year.
+function archaeoNote() {
+  if (typeof WR === "undefined" || !WR.agSlice) return "";
+  const hexes = G.cities.filter((c) => c.hex != null).map((c) => c.hex);
+  const mults = [...new Set(hexes.map((h) => WR.agMult(h, G.t)))].filter(
+    (m) => m !== 1,
+  );
+  if (!mults.length) return "";
+  const s = WR.agSlice(G.t);
+  const when = s.year < 0 ? Math.abs(s.year) + " BCE" : s.year + " CE";
+  const pc = (m) =>
+    (m >= 1 ? "+" : "-") + Math.abs((m - 1) * 100).toFixed(0) + "%";
+  return (
+    '<div style="margin-top:3px;opacity:.8">Land use (estimate): ArchaeoGLOBE ' +
+    s.slice +
+    ", " +
+    when +
+    ": " +
+    mults.map(pc).join(", ") +
+    " on the tile's yield. The levels are expert assessments; the multiplier is ours.</div>"
+  );
+}
 function yieldNote() {
   const s = ypSummary();
   if (!s) return "";

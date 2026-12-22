@@ -482,14 +482,20 @@ async function fileLoads(g, goodText) {
   const state = () =>
     g.win.eval("JSON.stringify([G.k, G.t, G.turn, G.cities.length, G.gold])");
   const give = async (text) => {
+    const was = g.run("G.note");
     const f = new g.win.File([text], "s.json", { type: "application/json" });
     Object.defineProperty(input, "files", { value: [f], configurable: true });
     input.dispatchEvent(new g.win.Event("change"));
     // a real turn of the event loop as well as the page's own clock: the read lands on jsdom's
-    // own queue, which the fake clock does not drive
-    await new Promise((r) => setTimeout(r, 20));
-    g.win.__clock.advance(20);
-    await new Promise((r) => setImmediate(r));
+    // own queue, which the fake clock does not drive. The wait is until the page says something
+    // new rather than a fixed pair of ticks: the read is a real FileReader, and a page carrying
+    // more scripts gets to it later than a fixed delay assumes.
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 20));
+      g.win.__clock.advance(20);
+      await new Promise((r) => setImmediate(r));
+      if (g.run("G.note") !== was) return;
+    }
   };
   await give(goodText);
   expect(g, "/^Save file loaded/.test(G.note || '')", true);
@@ -3871,14 +3877,16 @@ async function playthroughRun() {
   // subak card or by the colonial schools decision, so both walks carry its food and money; and a
   // town founded later stands on a free hex of its own instead of the realm's, so Gowa's fields
   // and stores move with the ground Makassar actually stands on.
+  // Re-recorded for the ArchaeoGLOBE modifier (bendang #50): a hex's yield now carries its
+  // region's land-use multiplier, so the scripted walk's stores and production move with it.
   const EXPECT = {
     Srivijaya: {
       era: "modern",
       t: 2024.7,
       cities: 1,
-      gold: 59,
-      food: 32,
-      prod: 236,
+      gold: 57,
+      food: 28,
+      prod: 235,
       tech: 60,
       str: 22,
       happy: 100,
