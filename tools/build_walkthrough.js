@@ -273,7 +273,7 @@ const STYLE = `    <style>
 const navBar = (here) =>
   "      <nav>\n" +
   '        <a href="../">bendang</a> · <a href="../details/">Details</a> ·\n' +
-  '        <a href="../status/">Status updates</a> · <a href="./">Walkthrough</a>' +
+  '        <a href="./">Walkthrough</a>' +
   (here ? " · " + esc(here) : "") +
   "\n      </nav>\n";
 

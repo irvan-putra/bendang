@@ -8,28 +8,12 @@
   },
   "pages": [
     {
-      "name": "index.html",
-      "expect": "bendang: Indonesia as a strategy game"
-    },
-    {
-      "name": "realms.html",
-      "expect": "Realms over time"
-    },
-    {
       "name": "details/index.html",
       "expect": "Details"
     },
     {
-      "name": "notes/index.html",
-      "expect": "Notes"
-    },
-    {
-      "name": "status/index.html",
-      "expect": "Status updates"
-    },
-    {
-      "name": "walkthrough/index.html",
-      "expect": "The documented walkthrough"
+      "name": "index.html",
+      "expect": "bendang: Indonesia as a strategy game"
     },
     {
       "name": "notes/balance-review/index.html",
@@ -50,6 +34,10 @@
     {
       "name": "notes/conquest-endings/index.html",
       "expect": "Colonial history and endings"
+    },
+    {
+      "name": "notes/decisions/index.html",
+      "expect": "The decisions behind bendang"
     },
     {
       "name": "notes/design-audit/index.html",
@@ -110,6 +98,10 @@
     {
       "name": "notes/if-commercial/index.html",
       "expect": "If Bendang becomes commercial"
+    },
+    {
+      "name": "notes/index.html",
+      "expect": "Notes"
     },
     {
       "name": "notes/map-views-interface/index.html",
@@ -188,24 +180,8 @@
       "expect": "World tile shares, complete"
     },
     {
-      "name": "walkthrough/pasai.html",
-      "expect": "The documented walkthrough, Pasai"
-    },
-    {
-      "name": "walkthrough/kutai.html",
-      "expect": "The documented walkthrough, Kutai"
-    },
-    {
-      "name": "walkthrough/srivijaya.html",
-      "expect": "The documented walkthrough, Srivijaya"
-    },
-    {
-      "name": "walkthrough/pajajaran.html",
-      "expect": "The documented walkthrough, Pajajaran"
-    },
-    {
-      "name": "walkthrough/medang.html",
-      "expect": "The documented walkthrough, Medang"
+      "name": "realms.html",
+      "expect": "Realms over time"
     },
     {
       "name": "walkthrough/bali.html",
@@ -216,12 +192,36 @@
       "expect": "The documented walkthrough, Gowa"
     },
     {
-      "name": "walkthrough/ternate-tidore.html",
-      "expect": "The documented walkthrough, Ternate & Tidore"
+      "name": "walkthrough/index.html",
+      "expect": "The documented walkthrough"
+    },
+    {
+      "name": "walkthrough/kutai.html",
+      "expect": "The documented walkthrough, Kutai"
+    },
+    {
+      "name": "walkthrough/medang.html",
+      "expect": "The documented walkthrough, Medang"
+    },
+    {
+      "name": "walkthrough/pajajaran.html",
+      "expect": "The documented walkthrough, Pajajaran"
+    },
+    {
+      "name": "walkthrough/pasai.html",
+      "expect": "The documented walkthrough, Pasai"
     },
     {
       "name": "walkthrough/raja-ampat.html",
       "expect": "The documented walkthrough, Raja Ampat"
+    },
+    {
+      "name": "walkthrough/srivijaya.html",
+      "expect": "The documented walkthrough, Srivijaya"
+    },
+    {
+      "name": "walkthrough/ternate-tidore.html",
+      "expect": "The documented walkthrough, Ternate & Tidore"
     }
   ]
 }
