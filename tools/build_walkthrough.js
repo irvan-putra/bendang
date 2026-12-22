@@ -87,60 +87,6 @@ function endCell(r) {
       : "stopped at " + r.snap.t.toFixed(1);
 }
 module.exports = { entryCell, endCell, followFor, one, outPath };
-const runRows = rec.runs
-  .map((r) => {
-    const entry = entryCell(r);
-    const end = endCell(r);
-    return row([
-      cell(esc(r.realm)),
-      cell("clock " + (r.clock ? "+" + r.clock + " ms" : "0")),
-      cell(entry),
-      cell(String(r.warCards)),
-      cell(String(r.clicks)),
-      cell(esc(erasCell(r.eras))),
-      cell(end),
-    ]);
-  })
-  .join("\n");
-
-const snapRows = rec.runs
-  .map((r) =>
-    row([
-      cell(esc(r.realm)),
-      cell(r.snap.t.toFixed(1)),
-      cell(String(r.snap.cities)),
-      cell(String(r.snap.gold)),
-      cell(String(r.snap.food)),
-      cell(String(r.snap.prod)),
-      cell(String(r.snap.tech)),
-      cell(String(r.snap.str)),
-      cell(String(r.snap.happy)),
-    ]),
-  )
-  .join("\n");
-
-const expectRows = Object.keys(rec.expect)
-  .map((realm) => {
-    const e = rec.expect[realm];
-    return row([
-      cell(esc(realm)),
-      cell(
-        [
-          e.era,
-          e.t,
-          e.cities,
-          e.gold,
-          e.food,
-          e.prod,
-          e.tech,
-          e.str,
-          e.happy,
-        ].join(" · "),
-      ),
-    ]);
-  })
-  .join("\n");
-
 // One followable sequence per realm, from the first run recorded for it. Advance clicks are not
 // in the record: a person presses Advance until the next card appears, so the list is the cards.
 // Irvan, 10 December 2026, on the step list: "make it as detailed as possible". So a card is
@@ -207,11 +153,6 @@ function followFor(r) {
     out
   );
 }
-const seen = new Set();
-const followHtml = rec.runs
-  .filter((r) => !seen.has(r.realm) && seen.add(r.realm))
-  .map(followFor)
-  .join("");
 
 // --- the page shell ---------------------------------------------------
 const STYLE = `    <style>
