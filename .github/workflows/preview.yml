@@ -17,6 +17,16 @@ name: Deploy pull request previews
 # branch, which needs Pages set to "Deploy from branch". This repo deploys from an artifact with
 # actions/deploy-pages, and the action's README says the "GitHub Actions" source does not work
 # with it.
+#
+# Because this deploys the root as well as the previews, it applies pages.yml's rule before it
+# uploads anything: main's tip has to carry a green Code checks run, or nothing is published
+# (tools/preview_gate_check.js, and its own test drives both answers). Without it a pull request
+# event could put main's tree live while main was red.
+#
+# What proves a commit is live, for this site: not the deployment record, which names the run's
+# commit rather than the tree that was published, and not the pages.yml run list. It is byte
+# equality: fetch the live file with a cache-buster and compare its sha256 with
+# `git show <commit>:<path>`. Two workflows publish here, so a record is context, not proof.
 
 on:
   pull_request:
@@ -83,6 +93,14 @@ jobs:
             git worktree remove --force "worktree-${number}"
           done < "$RUNNER_TEMP/open-prs.txt"
           rm -f "$RUNNER_TEMP/open-prs.txt"
+      - name: Main's tip has passed its checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tip=$(git rev-parse HEAD)
+          gh api "repos/${{ github.repository }}/actions/workflows/code-checks.yml/runs?head_sha=$tip&per_page=20" > "$RUNNER_TEMP/code-checks.json"
+          node tools/preview_gate_check.js "$RUNNER_TEMP/code-checks.json" "$tip"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
       - name: Upload Pages artifact
