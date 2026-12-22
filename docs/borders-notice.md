@@ -7,16 +7,16 @@ data.
 
 ## Source
 
-| What         | Value                                                              |
-| ------------ | ------------------------------------------------------------------ |
-| Dataset      | Cliopatria, Seshat Global History Databank                         |
-| Release      | v0.2.2, published 25 November 2026                                 |
-| DOI          | 10.5281/zenodo.24518977 (version DOI, fixed forever)               |
-| Concept DOI  | 10.5281/zenodo.13363120 (record 13363120; resolves to the newest)  |
-| File         | `cliopatria.geojson` inside `cliopatria-v0.2.2.zip`                |
-| File SHA-256 | `20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003` |
-| Licence      | CC BY 4.0                                                          |
-| Paper        | doi:10.1038/s41597-025-04516-9                                     |
+| What            | Value                                                              |
+| --------------- | ------------------------------------------------------------------ |
+| Dataset         | Cliopatria, Seshat Global History Databank                         |
+| Release         | v0.2.2, published 25 November 2026                                 |
+| DOI             | 10.5281/zenodo.24518977 (version DOI, fixed forever)               |
+| Concept DOI     | 10.5281/zenodo.13363120 (record 13363120; resolves to the newest)  |
+| File            | `cliopatria.geojson` inside `cliopatria-v0.2.2.zip`                |
+| Archive SHA-256 | `20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003` |
+| Licence         | CC BY 4.0                                                          |
+| Paper           | doi:10.1038/s41597-025-04516-9                                     |
 
 ## What was changed, in order
 
@@ -29,6 +29,8 @@ data.
 6. Rounded coordinates to two decimals.
 7. Stored the result as change windows: every distinct start or end year inside the span becomes a
    window edge, and a year is drawn from the polities whose span covers it.
+
+The world layer uses the same release and archive. Its extent is 180W to 180E, 58S to 84N, and it is simplified to 1.2 degrees.
 
 Nothing is renamed, merged or reattributed: names are the source's own, as published in v0.2.2.
 

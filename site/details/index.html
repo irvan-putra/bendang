@@ -779,24 +779,30 @@
           domain.
         </li>
         <li id="border-credit">
-          Borders on Realms over time (since v1.3.406):
+          Borders on Realms over time and the play map:
           <a href="https://zenodo.org/records/24518977">Cliopatria</a> v0.2.2,
           Seshat Global History Databank, CC BY 4.0, version DOI
           10.5281/zenodo.24518977. Built from
           <code>cliopatria.geojson</code> inside
-          <code>cliopatria-v0.2.2.zip</code>, SHA-256
+          <code>cliopatria-v0.2.2.zip</code> (archive SHA-256
           <code
             >20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003</code
-          >. What was changed, in the order it was done:
+          >). What was changed, in the order it was done:
           <ol>
             <li>Kept rows whose type is POLITY; relation rows are dropped.</li>
             <li>
               Kept rows whose years overlap 400 to 2024, and trimmed their span
               to those years.
             </li>
-            <li>Clipped every ring to 90E to 145E and 14S to 24N.</li>
-            <li>Dropped rings smaller than 0.6 square degrees.</li>
-            <li>Simplified every ring to 0.15 degrees.</li>
+            <li>
+              Clipped the regional rings to 90E to 145E and 14S to 24N. The
+              world layer runs from 180W to 180E and 58S to 84N.
+            </li>
+            <li>Dropped regional rings smaller than 0.6 square degrees.</li>
+            <li>
+              Simplified the regional rings to 0.15 degrees and the world rings
+              to 1.2 degrees.
+            </li>
             <li>Rounded coordinates to two decimals.</li>
             <li>
               Stored the result as change windows: every start or end year
