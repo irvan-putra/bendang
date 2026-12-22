@@ -4708,7 +4708,9 @@ async function a11yTests() {
         "site/notes/index.html": claimHtml('<a href="./x/">x</a>'),
         "tools/screenshots.json": "not json",
       });
-      const r = claim.main({ root: dir, card: () => [] });
+      // No card is handed in: the page half throws before the card is asked for, which is the
+      // path this test is for.
+      const r = claim.main({ root: dir });
       assert.match(r.error, /JSON/);
       assert.strictEqual(claim.report(r), 1);
     });
