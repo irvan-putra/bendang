@@ -38,6 +38,16 @@
         vertical-align: top;
         white-space: nowrap;
       }
+      /* The border layer's override table holds sentences, not numbers, so its
+         cells wrap; every other table on this page is short cells that read
+         better unwrapped. */
+      .overrides th,
+      .overrides td {
+        white-space: normal;
+      }
+      .overrides code {
+        overflow-wrap: anywhere;
+      }
       @media (max-width: 650px) {
         main {
           padding: 26px 18px 70px;
