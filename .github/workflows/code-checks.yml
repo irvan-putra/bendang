@@ -43,6 +43,12 @@ on:
       - "lychee.toml"
       - "*.md"
       - ".github/**"
+      # The guard, the recorded lists and the recorder: a push that changes who may
+      # author a commit changes what the checks do, and the same reasoning that put
+      # the check configs below here applies to them.
+      - "ci/**"
+      - "MAINTAINERS"
+      - "CONTRIBUTORS"
       - "eslint.config.js"
       - "types/**"
       # The Python side is checked here too, so a change to the tests, the type-check config or
