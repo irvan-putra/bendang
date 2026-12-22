@@ -96,10 +96,6 @@
       "expect": "Realm first view before the game starts"
     },
     {
-      "name": "notes/first-view-srivijaya/index.html",
-      "expect": "Realm first view before the game starts"
-    },
-    {
       "name": "notes/game-design/index.html",
       "expect": "How to design a game that flows: mechanics and loops"
     },

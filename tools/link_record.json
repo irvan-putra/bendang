@@ -43,7 +43,6 @@
         "https://vanipy.com/bendang/notes/far-settlement-rules/": "2026-12-12",
         "https://vanipy.com/bendang/notes/fate-time-and-eras/": "2026-12-12",
         "https://vanipy.com/bendang/notes/first-view-review/": "2026-12-12",
-        "https://vanipy.com/bendang/notes/first-view-srivijaya/": "2026-12-12",
         "https://vanipy.com/bendang/notes/game-design/": "2026-12-12",
         "https://vanipy.com/bendang/notes/golden-border-money/": "2026-12-12",
         "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-12",
@@ -229,13 +228,6 @@
     "site/notes/first-view-review/index.html": {
       "sha": "0a16a7fcc04838d028b6c5f785bd4b51b91551074425479f718f9e53f0239a32",
       "links": {}
-    },
-    "site/notes/first-view-srivijaya/index.html": {
-      "sha": "934bad0fe73ef7694144b231424734757ebb095f4425a94c9f175d2353cf5f9c",
-      "links": {
-        "https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya": "2026-12-12",
-        "https://en.wikipedia.org/wiki/Srivijaya": "2026-12-12"
-      }
     },
     "site/notes/game-design/index.html": {
       "sha": "1e11c97473e31342909734f07b08b862a6a6d39d2254571eed24295e90c00b77",

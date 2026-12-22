@@ -312,6 +312,95 @@
         color: #596967;
       }
     </style>
+    <style>
+      .dream {
+        aspect-ratio: 409/444;
+        margin: 14px 0;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #cbd8d1;
+        max-width: 520px;
+        background: #cfe3df;
+        position: relative;
+      }
+      .dream svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 409/444;
+      }
+      .dream .lb {
+        font:
+          600 13px system-ui,
+          sans-serif;
+        fill: #3b2a1a;
+        paint-order: stroke;
+        stroke: #f4f1eb;
+        stroke-width: 2.2px;
+      }
+      .dream .cap {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 8px;
+        font:
+          600 12px system-ui,
+          sans-serif;
+        color: #2b3a36;
+        text-shadow: 0 0 4px #fff;
+      }
+      #area {
+        animation: grow 7s ease-out both;
+        transform-origin: 50% 55%;
+      }
+      .dream circle,
+      .dream .lb {
+        animation: fadein 5s ease-out 1.5s both;
+      }
+      svg.still #area,
+      svg.still circle,
+      svg.still .lb {
+        animation: none;
+      }
+      @keyframes grow {
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes fadein {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #area,
+        .dream circle,
+        .dream .lb {
+          animation: none;
+        }
+      }
+      .startbtn {
+        display: block;
+        width: 100%;
+        max-width: 520px;
+        padding: 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #176b60;
+        color: #fff;
+        font:
+          600 17px system-ui,
+          sans-serif;
+      }
+    </style>
   </head>
   <body>
     <main>
@@ -319,13 +408,14 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 8 DEC 2026 · FIRST VIEWS IN THE GAME</p>
       <h1>Realm first view before the game starts</h1>
       <p>
         Irvan's words (8 Dec 2026): "Let's start the game, after the player pick
         the realm, to a dream view of the realm peak, the card describing it as
-        it is, and the button of 'Start from the beginning'". Nothing is built.
-        Irvan then confirmed the reading: "yes something like that, so the
+        it is, and the button of 'Start from the beginning'". The view is in the
+        game for two realms, Srivijaya at about 1000 and Ternate and Tidore at
+        1582. Irvan then confirmed the reading: "yes something like that, so the
         player can see the map with many things". So the view is the realm at
         its greatest extent, on a map with many things, with a card and a "Start
         from the beginning" button. This page lists what each of those would
@@ -348,14 +438,199 @@
         pattern, drawn area, ports and routes and neighbours; the dream look is
         a soft, slowly moving view; and it is shown every time a realm is
         picked. Notes: "also write tests and validations that normal gameplay
-        can reach this view". Scope: decision only. <b>Built:</b> nothing.
+        can reach this view". Scope: decision only. <b>Built:</b> the view, in
+        the game, for the realms whose peak state is recorded.
         <b>Proposed only:</b> the plan below.
       </p>
       <p>
         <b>First prototype and research (8 Dec 2026):</b>
-        <a href="../first-view-srivijaya/">Srivijaya, look and year choices</a>.
-        Nothing is in the game.
+        <a href="#srivijaya">Srivijaya, look and year choices</a>, kept in full
+        in the section below.
       </p>
+      <h2 id="srivijaya">
+        Srivijaya, the first realm, and its sourced record<button
+          class="permalink"
+          type="button"
+          data-section="srivijaya"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        The first realm's own record: the look he was shown, the year candidates
+        and the sources. Tags: <span class="tagv">verified</span> means a source
+        below says it; <span class="tagu tagv">unverified</span> means my own
+        placement or reading, to check. The look below is the 8 December sketch,
+        drawn before the game drew the real map.
+      </p>
+      <h3 id="srivijaya-look">
+        1. The look (the 8 December sketch, 411 px first)
+      </h3>
+      <p>
+        Sumatra is drawn from the game's own coastline outlines. The game has no
+        Malay Peninsula outline, so the peninsula is a rough hand-drawn shape
+        with a dashed edge (unverified, not a survey). This sketch is what he
+        was shown on 8 December and is kept as it was; the game itself draws the
+        real map. The orange area and the dots appear slowly over seven seconds.
+        With reduced-motion set on the phone, or with the button below, it shows
+        still.
+      </p>
+      <div class="dream">
+        <svg
+          id="map"
+          style="width: 100%; height: 100%; max-width: none"
+          viewBox="0 0 409 444"
+          role="img"
+          aria-label="Preview of Srivijaya around the year 1000 on the game's own tiles: Sumatra and the Malay Peninsula, the realm's area in gold, its places as dots"
+        ></svg>
+        <div class="cap">Preview of a later state, not where you start.</div>
+      </div>
+      <p>
+        <button id="replay" type="button">Replay the slow look</button>
+        <button id="stillb" type="button">Show it still</button>
+      </p>
+      <section class="card">
+        <p>
+          <b>Srivijaya, around the year 1000.</b> A trading realm on the Musi
+          river in south Sumatra. Its ports on both sides of the Strait of
+          Malacca decide who may sail between China and India. A ruler in 903
+          was said to be richer than any other king (an Arab writer, Ibn
+          Rustah). Java is a rival: it attacked in 990 and failed by 1006. In
+          1025 a Chola fleet from south India will raid your ports. You are the
+          unknown factor.
+        </p>
+        <button class="startbtn" type="button">Start from the beginning</button>
+      </section>
+      <p>
+        <span class="tagu tagv">unverified</span> Card text is my draft from the
+        sources below. The gold area is my rule, not a source: every tile within
+        110 km of a Srivijaya place in Sumatra, and within 70 km of a place on
+        the peninsula. No source gives a border. Place positions are the game's
+        own (hex or longitude and latitude in the realm data file), not checked
+        against a source.
+      </p>
+      <h3 id="srivijaya-picked">Irvan's review, 8 Dec 2026</h3>
+      <p>
+        Peak year <b>about 1000</b>. Notes: none. Scope: decision only; live
+        behaviour unchanged. The soft look is not yet reviewed: Irvan asked
+        "what soft look", so he has not judged it and it is not approved. Next:
+        Gowa, researched the same way.
+      </p>
+      <h3 id="srivijaya-years">
+        2. The three peak years, and the one he picked (about 1000)
+      </h3>
+      <p>
+        Sources do not give one peak year or border. Wikipedia's Srivijaya page
+        says "maximum extent around the 8th to the 11th century" and dates the
+        state c. 671 to 1025. Three candidates from what that page and the
+        Miksic chapter report:
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="year" value="Y1" />About 700: just after
+          the first conquests</label
+        >
+        <p>
+          <span class="tagv">verified</span> Kedah taken c. 682 to 685; the Kota
+          Kapur inscription (686) says south Sumatra and Bangka were conquered
+          as far as Lampung; Melayu (Jambi) joined in the 680s. Smallest area,
+          the founding push.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="year" value="Y2" />Late 700s: Sailendra
+          era, peninsula and Java links</label
+        >
+        <p>
+          <span class="tagv">verified</span> Langkasuka, then Pan Pan and
+          Tambralinga, came under Srivijaya in the 7th century; the Ligor
+          inscription names a Srivijaya ruler building sanctuaries on the
+          northern peninsula; Sailendra rule ties Java in the second half of the
+          8th century. Largest reach on the map, but the Java link is argued by
+          historians (the Wikipedia page says the relation is unknown).
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="year" value="Y3" />About 1000: wealth and
+          trade height, just before the Chola raid</label
+        >
+        <p>
+          <span class="tagv">verified</span> About 903 Ibn Rustah calls the
+          ruler richer than any king; main towns then were Palembang, Muara
+          Jambi and Kedah; in 1003 an envoy reached the Song court; 1006
+          Srivijaya repels Java; 1025 Chola raid on 14 ports ends the height.
+          Best-documented moment and the one the prototype shows.
+        </p>
+      </section>
+      <h3 id="srivijaya-facts">
+        3. What the first view needs from the research
+      </h3>
+      <p>
+        The realm's history, its towns, neighbours, dates and sources, now lives
+        on its own page:
+        <a href="../realm-history-srivijaya/">Realm history: Srivijaya</a>. It
+        was moved there on 20 December 2026 so this page keeps only first-view
+        material and neither page restates the other.
+      </p>
+      <ul>
+        <li>
+          <span class="tagv">verified</span> The card says "trading realm" and
+          avoids "empire of the seas": recent research reads Srivijaya as mainly
+          land-based rather than only a sea power.
+        </li>
+        <li>
+          <span class="tagu tagv">unverified</span> Population pattern for the
+          realm peak: HYDE steps start 700 and 800, then 900 and 1300, so a
+          first view at 1000 would interpolate; not done.
+        </li>
+        <li>
+          Not found: any source that gives a border or an area in square
+          kilometres for a peak year. The drawn area has to be labelled
+          schematic in the game too, or drawn from a named scholar's map I have
+          not found.
+        </li>
+      </ul>
+      <h3 id="srivijaya-src">4. Sources</h3>
+      <ul>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Srivijaya"
+            >Srivijaya, Wikipedia</a
+          >
+          (page dated 29 Oct 2026; secondary source, summarises inscriptions and
+          Chinese and Arab records).
+        </li>
+        <li>
+          <a
+            href="https://academic.oup.com/book/39071/chapter-abstract/338392642"
+            >Miksic, "Srivijaya", in Bang et al. (eds.), Oxford, 2021</a
+          >
+          (<a
+            href="http://web.archive.org/web/20261210152917/https://academic.oup.com/book/39071/chapter-abstract/338392642"
+            >archived copy</a
+          >) (abstract read only, not the full chapter).
+        </li>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya"
+            >Chola invasion of Srivijaya, Wikipedia</a
+          >
+          (title and infobox only).
+        </li>
+        <li>
+          Game coastline: the outlines already in the game page; no new data.
+        </li>
+      </ul>
+      <p>
+        <span class="tagu tagv">unverified</span> I searched the Wikipedia
+        Srivijaya page for the extent, towns, rivals and the 1025 raid and read
+        those parts; the other sources I read only in part. Before any in-game
+        text I would check the card claims against the Miksic chapter or another
+        scholarly source.
+      </p>
+
       <h2 id="plan">
         Build plan and sourcing (proposed, not built)<button
           class="permalink"
@@ -682,9 +957,25 @@
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Counts come from the realm data files.
-        Nothing is built for this. No economy number is involved.
+        The first view is in the game for two realms; this page keeps his
+        decisions and the plan. No economy number is involved.
       </p>
     </main>
+    <script>
+      (function () {
+        const svg = document.getElementById("map");
+        if (!svg) return;
+        const r = document.getElementById("replay"),
+          still = document.getElementById("stillb");
+        if (r)
+          r.onclick = () => {
+            svg.classList.remove("still");
+            const c = svg.cloneNode(true);
+            svg.replaceWith(c);
+          };
+        if (still) still.onclick = () => svg.classList.add("still");
+      })();
+    </script>
     <script src="../phone-fit.js" defer></script>
     <script>
       const inputs = [...document.querySelectorAll("input,#notes")];

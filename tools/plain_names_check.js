@@ -23,7 +23,6 @@ const PAGES = [
   "settling-outside",
   "randomness-review",
   "first-view-review",
-  "first-view-srivijaya",
   "button-colors",
   "districts-wonders",
   "wonder-landmarks",
@@ -77,7 +76,7 @@ function check() {
     const html = fs.readFileSync(file, "utf8");
     const text = readable(html);
     // The answer the page copies is built by pick(): it has to read the label's words. A pick() that
-    // returns the input's value is how a code reached the copied answer on first-view-srivijaya.
+    // returns the input's value is how a code reached the copied answer on the first-view page.
     const pick = (html.match(/function pick\(\)[\s\S]*?\n {6}\}/) || [""])[0];
     const valueAt = pick.search(/\.value/),
       labelAt = pick.search(/label/);
