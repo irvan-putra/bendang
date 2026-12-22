@@ -31,6 +31,10 @@
       "expect": "Card and realm rules"
     },
     {
+      "name": "notes/claim-numbers/index.html",
+      "expect": "The claim numbers: what a press needs"
+    },
+    {
       "name": "notes/conquest-endings/index.html",
       "expect": "Colonial history and endings"
     },
