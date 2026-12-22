@@ -24,10 +24,11 @@ const PAGE = path.join(
   "expeditions-voyages",
   "index.html",
 );
-const MARK = ["<!-- panel:routes:start -->", "<!-- panel:routes:end -->"];
+const MARK = {
+  routes: ["<!-- panel:routes:start -->", "<!-- panel:routes:end -->"],
+  lateness: ["<!-- panel:lateness:start -->", "<!-- panel:lateness:end -->"],
+};
 const INK = "#2c3a34";
-const W = 340;
-const ROW = 46;
 
 /** The realm whose documented voyages the panel draws: the note's own worked example. */
 const REALM = "srivijaya";
@@ -53,12 +54,26 @@ function numbers() {
         days: v.days,
         kind: v.doc ? "documented" : v.hypo ? "no record" : "design",
       }));
+    // The lateness rule, read from the same constants the fate check uses: a founding after the
+    // realm's documented end plus the margin costs fate, and a site found near its own first
+    // written mention is always in period.
+    const late = KINGDOMS.filter((k) => k.end && k.end.y).map((k) => ({
+      id: k.id,
+      end: k.end.y,
+      grace: k.end.y + FOUND_MARGIN,
+    }));
+    const sites = Object.keys(SITE_DOC).length;
     return {
       rows: rows,
       withWind: withWind,
       against: against,
       away: away,
       sailUntil: 1891,
+      late: late,
+      margin: FOUND_MARGIN,
+      fateCost: FATE_FX.foundOffPeriod,
+      sites: sites,
+      firstMention: SITE_DOC.Palembang,
     };
   })()`);
 }
@@ -100,10 +115,10 @@ function svgRoutes(n) {
   });
   const base = rows.length * ROWH + 22;
   s +=
-    `<text x="0" y="${base}" font-size="10" fill="#55635e">` +
+    `<text x="2" y="${base}" font-size="10" fill="#55635e">` +
     `The dark bar is the days the game counts, from the voyage table.` +
     `</text>` +
-    `<text x="0" y="${base + 13}" font-size="10" fill="#55635e">` +
+    `<text x="2" y="${base + 13}" font-size="10" fill="#55635e">` +
     `The two thin bars are the same voyage under sail, with the monsoon behind` +
     `</text>` +
     `<text x="0" y="${base + 26}" font-size="10" fill="#55635e">` +
@@ -112,27 +127,102 @@ function svgRoutes(n) {
   return s;
 }
 
-function figure(svg) {
+/** A realm id as a reader says it: srivijaya is Srivijaya, mataram-sultanate is Mataram Sultanate. */
+const title = (id) =>
+  id
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+function svgLateness(n) {
+  const rows = n.late;
+  const WIDTH = 440;
+  const ROWH = 17;
+  const X0 = 118;
+  const X1 = WIDTH - 34;
+  const from = 600,
+    to = 2200;
+  const px = (y) => X0 + ((y - from) / (to - from)) * (X1 - X0);
+  let s =
+    `<svg viewBox="0 0 ${WIDTH} ${rows.length * ROWH + 66}" width="100%" role="img" ` +
+    `aria-labelledby="p-late-t" style="max-width: ${WIDTH}px; height: auto" ` +
+    `data-end="${rows.map((r) => r.end).join(" ")}" ` +
+    `data-grace="${rows.map((r) => r.grace).join(" ")}" ` +
+    `data-margin="${n.margin}" data-cost="${n.fateCost}">` +
+    `<title id="p-late-t">The lateness band for each realm: in period, the 150-year grace, and the +4 fate zone</title>`;
+  // The axis, once at the top.
+  for (const y of [600, 1000, 1400, 1800, 2100]) {
+    s += `<text x="${px(y)}" y="10" font-size="8" fill="#55635e" text-anchor="middle">${y}</text>`;
+  }
+  rows.forEach((r, i) => {
+    const y = 18 + i * ROWH;
+    s +=
+      `<text x="0" y="${y + 8}" font-size="9" fill="${INK}">${title(r.id)}</text>` +
+      `<rect x="${X0}" y="${y}" width="${px(r.end) - X0}" height="8" rx="1" fill="#8aa88f" />` +
+      `<rect x="${px(r.end)}" y="${y}" width="${px(r.grace) - px(r.end)}" height="8" fill="#d8c27a" />` +
+      `<rect x="${px(r.grace)}" y="${y}" width="${X1 - px(r.grace)}" height="8" rx="1" fill="#c98b7f" />` +
+      `<text x="${px(r.grace) + 4}" y="${y + 7}" font-size="8" fill="#3d4a44">${r.grace}</text>`;
+  });
+  const base = rows.length * ROWH + 26;
+  s +=
+    `<text x="2" y="${base}" font-size="10" fill="#55635e">` +
+    `Green is in period, yellow the ${n.margin}-year grace after the realm's documented end,` +
+    `</text>` +
+    `<text x="2" y="${base + 13}" font-size="10" fill="#55635e">` +
+    `red the +${n.fateCost} fate zone. A site founded within ${n.margin} years of its own first written mention is always in period.` +
+    `</text></svg>`;
+  return s;
+}
+
+function figure(svg, caption) {
   return (
     `<figure style="margin: 16px 0">\n${svg}\n` +
-    `<figcaption style="font-size: 0.85rem; color: #55635e">` +
-    `Days for the documented voyages of Srivijaya, drawn from the game's own voyage table and its wind rule. ` +
-    `Today's rules, not the proposed ones: the Expedition Design review is still open.</figcaption>\n</figure>`
+    `<figcaption style="font-size: 0.85rem; color: #55635e">${caption}</figcaption>\n</figure>`
+  );
+}
+
+/** Put one drawing between its markers, leaving everything else on the page alone. */
+function put(html, mark, block) {
+  const a = html.indexOf(mark[0]);
+  const b = html.indexOf(mark[1]);
+  if (a < 0 || b < 0) throw new Error("the page has no markers: " + mark[0]);
+  return (
+    html.slice(0, a + mark[0].length) + "\n" + block + "\n" + html.slice(b)
   );
 }
 
 function main() {
-  const html = fs.readFileSync(PAGE, "utf8");
-  const a = html.indexOf(MARK[0]);
-  const b = html.indexOf(MARK[1]);
-  if (a < 0 || b < 0) throw new Error("the page has no routes panel markers");
-  const block = figure(svgRoutes(numbers()));
-  const next =
-    html.slice(0, a + MARK[0].length) + "\n" + block + "\n" + html.slice(b);
-  fs.writeFileSync(PAGE, next);
-  console.log("routes panel: " + numbers().rows.length + " documented voyages");
+  const n = numbers();
+  let html = fs.readFileSync(PAGE, "utf8");
+  html = put(
+    html,
+    MARK.routes,
+    figure(
+      svgRoutes(n),
+      "Days for the voyages of Srivijaya, drawn from the game's own voyage table and its wind rule. " +
+        "Today's rules, not the proposed ones: the Expedition Design review is still open.",
+    ),
+  );
+  html = put(
+    html,
+    MARK.lateness,
+    figure(
+      svgLateness(n),
+      "The lateness band for every realm, from the fate check's own constants: the documented end, the " +
+        `${n.margin}-year grace, and the +${n.fateCost} fate zone after it.`,
+    ),
+  );
+  fs.writeFileSync(PAGE, html);
+  console.log(
+    "travel panels: " +
+      n.rows.length +
+      " voyages, " +
+      n.late.length +
+      " realms, margin " +
+      n.margin,
+  );
 }
 
-module.exports = { numbers, svgRoutes, MARK, PAGE };
+module.exports = { numbers, svgRoutes, svgLateness, MARK, PAGE };
 
 if (require.main === module) main();

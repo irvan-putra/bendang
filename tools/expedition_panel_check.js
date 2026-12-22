@@ -31,7 +31,7 @@ const attr = (svg, name) => {
 const list = (s) => s.trim().split(/\s+/).filter(Boolean).map(Number);
 
 const html = fs.readFileSync(PAGE, "utf8");
-const panel = block(html, MARK);
+const panel = block(html, MARK.routes);
 if (!panel) fail("the routes panel is missing from the travel note");
 
 if (panel) {
@@ -73,6 +73,45 @@ if (panel) {
   if (!panel.includes('data-with="' + fresh.withWind + '"'))
     fail(
       "the panel was not built by this tool: run tools/build_expedition_panels.js",
+    );
+}
+
+// The lateness band: every realm's end and grace, and the two constants, read from the game.
+const late = block(html, MARK.lateness);
+if (!late) fail("the lateness panel is missing from the travel note");
+else {
+  const c2 = load(7);
+  const ends = vm.runInContext(
+    `KINGDOMS.filter((k) => k.end && k.end.y).map((k) => k.end.y)`,
+    c2,
+  );
+  const margin = vm.runInContext(`FOUND_MARGIN`, c2);
+  const cost = vm.runInContext(`FATE_FX.foundOffPeriod`, c2);
+  if (list(attr(late, "data-end")).join(" ") !== ends.join(" "))
+    fail(
+      "the band's realm ends are " +
+        attr(late, "data-end") +
+        ", the game's are " +
+        ends.join(" "),
+    );
+  if (
+    list(attr(late, "data-grace")).join(" ") !==
+    ends.map((y) => y + margin).join(" ")
+  )
+    fail("the band's grace years are not the realm ends plus " + margin);
+  if (+attr(late, "data-margin") !== margin)
+    fail(
+      "the band's margin is " +
+        attr(late, "data-margin") +
+        ", the game's is " +
+        margin,
+    );
+  if (+attr(late, "data-cost") !== cost)
+    fail(
+      "the band's fate cost is " +
+        attr(late, "data-cost") +
+        ", the game's is " +
+        cost,
     );
 }
 
