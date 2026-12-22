@@ -56,9 +56,12 @@ const cases = [
     exprs: ["JSON.stringify(WORLD_TILES)"],
   },
   {
+    // The walkthrough is a page per realm plus the index, so the whole directory is compared:
+    // every page the generator writes, and nothing committed that it no longer writes.
     committed: "site/walkthrough/index.html",
     tool: "build_walkthrough.js",
     bytes: true,
+    dir: true,
   },
 ];
 
@@ -85,6 +88,51 @@ function check(opts) {
     } catch (e) {
       bad++;
       console.log("[FAIL] " + c.committed + ": " + e.message);
+      continue;
+    }
+    if (c.dir) {
+      const dirOf = (p) => path.dirname(path.join(o.root, p));
+      const names = (d) => fs.readdirSync(d).filter((f) => f.endsWith(".html"));
+      const gen = names(path.dirname(out));
+      const com = names(dirOf(c.committed));
+      for (const f of com)
+        if (!gen.includes(f)) {
+          bad++;
+          console.log(
+            "[FAIL] " +
+              path.join(path.dirname(c.committed), f) +
+              " is committed but " +
+              c.tool +
+              " no longer writes it",
+          );
+        }
+      for (const f of gen) {
+        const g = fs.readFileSync(path.join(path.dirname(out), f), "utf8");
+        const cp = path.join(dirOf(c.committed), f);
+        if (!fs.existsSync(cp)) {
+          bad++;
+          console.log(
+            "[FAIL] " + cp + " is written by " + c.tool + " but not committed",
+          );
+          continue;
+        }
+        if (g === fs.readFileSync(cp, "utf8")) {
+          console.log("ok   " + cp + " matches " + c.tool);
+          continue;
+        }
+        bad++;
+        const gl = g.split("\n"),
+          ml = fs.readFileSync(cp, "utf8").split("\n");
+        const at = gl.findIndex((l, i) => l !== ml[i]);
+        console.log(
+          "[FAIL] " +
+            cp +
+            " differs from what " +
+            c.tool +
+            " makes: first difference on line " +
+            (at + 1),
+        );
+      }
       continue;
     }
     const gen = fs.readFileSync(out, "utf8"),

@@ -213,14 +213,8 @@ const followHtml = rec.runs
   .map(followFor)
   .join("");
 
-const html = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>The documented walkthrough</title>
-    <link rel="stylesheet" href="../bendang.css" />
-    <style>
+// --- the page shell ---------------------------------------------------
+const STYLE = `    <style>
       h1 {
         font:
           600 clamp(24px, 3.6vw, 34px) / 1.15 Georgia,
@@ -333,164 +327,284 @@ const html = `<!doctype html>
         }
       }
     </style>
-  </head>
-  <body>
-    <main>
-      <nav>
-        <a href="../">bendang</a> · <a href="../details/">Details</a> ·
-        <a href="../status/">Status updates</a> · Walkthrough
-      </nav>
-      <h1>The scripted playthrough, as the test plays it</h1>
-      <p class="scope">
-        <strong>Generated, not written.</strong> This page is built from
-        <code>tools/walkthrough.json</code>, the record the scripted
-        playthrough writes when it finishes, by
-        <code>node tools/build_walkthrough.js</code>. The scripted playthrough workflow
-        regenerates it on every change to the game and fails when the committed
-        page differs, so a rules change that moves the scripted playthrough cannot leave this
-        page saying what used to be true. Do not edit it by hand.
-      </p>
-      <h2>How the scripted playthrough plays</h2>
-      <ul>
-        <li>
-          Each realm the scripted playthrough plays is started from its own link, then the first
-          open option on every card, with Advance in between. The table below
-          names the realms this record covers; it is the scripted playthrough's own list, not
-          every realm the game offers.
-        </li>
-        <li>
-          Each run gets its own wall clock, and one realm is replayed with the
-          clock set 600000 ms later: the same clicks have to produce the same
-          save byte for byte, so nothing in the game reads the clock.
-        </li>
-        <li>
-          A run ends when the game ends or at 2023, whichever comes first, and
-          is capped at ${rec.cap} clicks.
-        </li>
-        <li>
-          Each run's end state is compared with the numbers the test expects, so
-          a change that moves any of them fails the scripted playthrough instead of passing
-          quietly.
-        </li>
-      </ul>
-      <h2 id="follow">Follow it yourself</h2>
-      <p>
-        The same sequence the test plays, in order, so a person can follow it on
-        the live game at
-        <a href="https://vanipy.com/bendang/">vanipy.com/bendang</a>. Pick the
-        realm from the realm bar, then take each option below when its card
-        appears. Between two steps you press Advance until the next card shows.
-        Each card is quoted in full, exactly as the game shows it, with only its
-        line breaks closed up. The year beside each step is the year the run was
-        in when it took that decision, so a card that arrives at a different year
-        means the game has changed since this page was generated.
-      </p>
-${followHtml}      <h2>What each run did</h2>
-      <div class="ptable" tabindex="0">
-        <table>
-          <thead>
-            <tr>
-              <th>Realm</th>
-              <th>Wall clock</th>
-              <th>Struggle begins</th>
-              <th>Struggle cards</th>
-              <th>Clicks</th>
-              <th>Eras</th>
-              <th>Ending</th>
-            </tr>
-          </thead>
-          <tbody>
-${runRows}
-          </tbody>
-        </table>
-      </div>
-      <p class="muted">
-        The struggle column carries the documented date from the game's own
-        table and, after it, the year the run actually entered the struggle at.
-        Both are shown on purpose: when the two disagree, the run entered late
-        and this page says so instead of hiding it. A realm whose record shows a
-        handover rather than a fight gets no struggle card.
-      </p>
-      <h2>The end state each run reached</h2>
-      <div class="ptable" tabindex="0">
-        <table>
-          <thead>
-            <tr>
-              <th>Realm</th>
-              <th>Year</th>
-              <th>Cities</th>
-              <th>Gold</th>
-              <th>Food</th>
-              <th>Production</th>
-              <th>Technology</th>
-              <th>Strength</th>
-              <th>Happiness</th>
-            </tr>
-          </thead>
-          <tbody>
-${snapRows}
-          </tbody>
-        </table>
-      </div>
-      <h2>The numbers the test holds it to</h2>
-      <div class="ptable" tabindex="0">
-        <table>
-          <thead>
-            <tr>
-              <th>Realm</th>
-              <th>
-                Expected end state, as era, year, cities, gold, food,
-                production, technology, strength, happiness
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-${expectRows}
-          </tbody>
-        </table>
-      </div>
-      <h2>What this page cannot show</h2>
-      <ul>
-        <li>
-          One path, not every path. The scripted playthrough takes the first open option every
-          time, so a realm played differently is not on this page and its
-          numbers would not match.
-        </li>
-        <li>
-          It is only as fresh as the last green walk. If the page and the record
-          disagree, the workflow fails rather than picking one.
-        </li>
-        <li>
-          No timing. The record deliberately holds no clock and no duration, so
-          the page says what happened, not how fast.
-        </li>
-      </ul>
-      <footer>
-        Built with AI assistance (Instinct and others). Not everything has been
-        reviewed by Irvan. Generated from the scripted playthrough; the
-        record behind it is <code>tools/walkthrough.json</code>.
-      </footer>
-    </main>
-  </body>
-</html>
 `;
 
-// BENDANG_BUILD_OUT lets a check write the page somewhere else, so it can compare what the
-// generator makes today with the page that is committed. The destination is a function so both of
-// its arms can be reached: tools/build_tools_tests.js calls it with one and without.
+const navBar = (here) =>
+  "      <nav>\n" +
+  '        <a href="../">bendang</a> · <a href="../details/">Details</a> ·\n' +
+  '        <a href="../status/">Status updates</a> · <a href="./">Walkthrough</a>' +
+  (here ? " · " + esc(here) : "") +
+  "\n      </nav>\n";
+
+const footer =
+  "      <footer>\n" +
+  "        Built with AI assistance (Instinct and others). Not everything has been\n" +
+  "        reviewed by Irvan. Generated from the scripted playthrough; the\n" +
+  "        record behind it is <code>tools/walkthrough.json</code>.\n" +
+  "      </footer>\n";
+
+function shell(title, here, body) {
+  return (
+    '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n' +
+    '    <meta name="viewport" content="width=device-width,initial-scale=1" />\n' +
+    "    <title>" +
+    esc(title) +
+    "</title>\n" +
+    '    <link rel="stylesheet" href="../bendang.css" />\n' +
+    STYLE +
+    "  </head>\n  <body>\n    <main>\n" +
+    navBar(here) +
+    body +
+    footer +
+    "    </main>\n  </body>\n</html>\n"
+  );
+}
+
+// --- the tables -------------------------------------------------------
+const runTable = (runs) =>
+  '      <div class="ptable" tabindex="0">\n        <table>\n          <thead>\n' +
+  "            <tr>\n              <th>Realm</th>\n              <th>Wall clock</th>\n" +
+  "              <th>Struggle begins</th>\n              <th>Struggle cards</th>\n" +
+  "              <th>Clicks</th>\n              <th>Eras</th>\n              <th>Ending</th>\n" +
+  "            </tr>\n          </thead>\n          <tbody>\n" +
+  runs
+    .map((r) =>
+      row([
+        cell(esc(r.realm)),
+        cell("clock " + (r.clock ? "+" + r.clock + " ms" : "0")),
+        cell(entryCell(r)),
+        cell(String(r.warCards)),
+        cell(String(r.clicks)),
+        cell(esc(erasCell(r.eras))),
+        cell(endCell(r)),
+      ]),
+    )
+    .join("\n") +
+  "\n          </tbody>\n        </table>\n      </div>\n";
+
+const snapTable = (runs) =>
+  '      <div class="ptable" tabindex="0">\n        <table>\n          <thead>\n' +
+  "            <tr>\n              <th>Realm</th>\n              <th>Year</th>\n" +
+  "              <th>Cities</th>\n              <th>Gold</th>\n              <th>Food</th>\n" +
+  "              <th>Production</th>\n              <th>Technology</th>\n              <th>Strength</th>\n" +
+  "              <th>Happiness</th>\n            </tr>\n          </thead>\n          <tbody>\n" +
+  runs
+    .map((r) =>
+      row([
+        cell(esc(r.realm)),
+        cell(r.snap.t.toFixed(1)),
+        cell(String(r.snap.cities)),
+        cell(String(r.snap.gold)),
+        cell(String(r.snap.food)),
+        cell(String(r.snap.prod)),
+        cell(String(r.snap.tech)),
+        cell(String(r.snap.str)),
+        cell(String(r.snap.happy)),
+      ]),
+    )
+    .join("\n") +
+  "\n          </tbody>\n        </table>\n      </div>\n";
+
+const expectTable = (realms) =>
+  '      <div class="ptable" tabindex="0">\n        <table>\n          <thead>\n' +
+  "            <tr>\n              <th>Realm</th>\n              <th>\n" +
+  "                Expected end state, as era, year, cities, gold, food,\n" +
+  "                production, technology, strength, happiness\n" +
+  "              </th>\n            </tr>\n          </thead>\n          <tbody>\n" +
+  realms
+    .map((realm) => {
+      const e = rec.expect[realm];
+      return row([
+        cell(esc(realm)),
+        cell(
+          [
+            e.era,
+            e.t,
+            e.cities,
+            e.gold,
+            e.food,
+            e.prod,
+            e.tech,
+            e.str,
+            e.happy,
+          ].join(" · "),
+        ),
+      ]);
+    })
+    .join("\n") +
+  "\n          </tbody>\n        </table>\n      </div>\n";
+
+const scope =
+  '      <p class="scope">\n' +
+  "        <strong>Generated, not written.</strong> This page is built from\n" +
+  "        <code>tools/walkthrough.json</code>, the record the scripted\n" +
+  "        playthrough writes when it finishes, by\n" +
+  "        <code>node tools/build_walkthrough.js</code>. The scripted playthrough workflow\n" +
+  "        regenerates it on every change to the game and fails when the committed\n" +
+  "        page differs, so a rules change that moves the scripted playthrough cannot leave this\n" +
+  "        page saying what used to be true. Do not edit it by hand.\n" +
+  "      </p>\n";
+
+const howItPlays = () =>
+  "      <h2>How the scripted playthrough plays</h2>\n      <ul>\n" +
+  "        <li>\n          Each realm is started from its own link, then the documented option on\n" +
+  "          every card, with Advance in between. One page per realm lists that\n" +
+  "          realm's own sequence.\n        </li>\n" +
+  "        <li>\n          Each run gets its own wall clock, and one realm is replayed with the\n" +
+  "          clock set 600000 ms later: the same clicks have to produce the same\n" +
+  "          save byte for byte, so nothing in the game reads the clock.\n        </li>\n" +
+  "        <li>\n          A run ends when the game ends or at 2023, whichever comes first, and\n" +
+  "          is capped at " +
+  rec.cap +
+  " clicks.\n        </li>\n" +
+  "        <li>\n          Each run's end state is compared with the numbers the test expects, so\n" +
+  "          a change that moves any of them fails the scripted playthrough instead of passing\n" +
+  "          quietly.\n        </li>\n      </ul>\n";
+
+const cannotShow =
+  "      <h2>What this page cannot show</h2>\n      <ul>\n" +
+  "        <li>\n          One path, not every path. The scripted playthrough takes the documented\n" +
+  "          option every time, so a realm played differently is not on this page and its\n" +
+  "          numbers would not match.\n        </li>\n" +
+  "        <li>\n          It is only as fresh as the last green walk. If the page and the record\n" +
+  "          disagree, the workflow fails rather than picking one.\n        </li>\n" +
+  "        <li>\n          No timing. The record deliberately holds no clock and no duration, so\n" +
+  "          the page says what happened, not how fast.\n        </li>\n      </ul>\n";
+
+// The realms the record covers, in the order the walks ran, which is the picker's own order.
+const realmsWalked = () => {
+  const seen = new Set();
+  return rec.runs
+    .filter((r) => !seen.has(r.realm) && seen.add(r.realm))
+    .map((r) => r.realm);
+};
+
+// The index: every realm the walks cover, in the picker's order, with the end state each one
+// reached and a link to the page that follows it step by step (bendang #53, Irvan 22 Dec 2026:
+// "those should be walkthrough for all realms").
+function indexPage() {
+  const rows = realmsWalked()
+    .map((realm) => {
+      const runs = rec.runs.filter((r) => r.realm === realm);
+      const last = runs[runs.length - 1];
+      return row([
+        cell('<a href="' + slug(realm) + '.html">' + esc(realm) + "</a>"),
+        cell(entryCell(last)),
+        cell(String(last.clicks)),
+        cell(esc(erasCell(last.eras))),
+        cell(
+          last.snap.t.toFixed(1) +
+            " · gold " +
+            last.snap.gold +
+            " · food " +
+            last.snap.food +
+            " · production " +
+            last.snap.prod +
+            " · technology " +
+            last.snap.tech +
+            " · strength " +
+            last.snap.str +
+            " · happiness " +
+            last.snap.happy,
+        ),
+      ]);
+    })
+    .join("\n");
+  const body =
+    "      <h1>The documented walkthrough, realm by realm</h1>\n" +
+    scope +
+    howItPlays() +
+    "      <h2>Every realm, in the picker's order</h2>\n" +
+    "      <p>\n        Each row is one realm the scripted playthrough walks, with the end state\n" +
+    "        that walk reached. The realm's name opens the page that follows it card by\n" +
+    "        card.\n      </p>\n" +
+    '      <div class="ptable" tabindex="0">\n        <table>\n          <thead>\n' +
+    "            <tr>\n              <th>Realm</th>\n              <th>Struggle begins</th>\n" +
+    "              <th>Clicks</th>\n              <th>Eras</th>\n              <th>End state</th>\n" +
+    "            </tr>\n          </thead>\n          <tbody>\n" +
+    rows +
+    "\n          </tbody>\n        </table>\n      </div>\n" +
+    cannotShow;
+  return shell("The documented walkthrough", "", body);
+}
+
+// One realm's page: its own sequence, quoted in full, and the numbers its walk ended with.
+function realmPage(r) {
+  const runs = rec.runs.filter((x) => x.realm === r.realm);
+  const body =
+    "      <h1>The documented walkthrough, " +
+    esc(r.realm) +
+    "</h1>\n" +
+    scope +
+    '      <h2 id="follow">Follow it yourself</h2>\n' +
+    "      <p>\n        The same sequence the test plays, in order, so a person can follow it on\n" +
+    '        the live game at\n        <a href="https://vanipy.com/bendang/">vanipy.com/bendang</a>. Pick\n' +
+    "        " +
+    esc(r.realm) +
+    " from the realm bar, then take each option below when its card\n" +
+    "        appears. Between two steps you press Advance until the next card shows.\n" +
+    "        Each card is quoted in full, exactly as the game shows it, with only its\n" +
+    "        line breaks closed up. The year beside each step is the year the run was\n" +
+    "        in when it took that decision, so a card that arrives at a different year\n" +
+    "        means the game has changed since this page was generated.\n      </p>\n" +
+    followFor(r) +
+    "      <h2>What the run did</h2>\n" +
+    runTable(runs) +
+    '      <p class="muted">\n        The struggle column carries the documented date from the game\'s own\n' +
+    "        table and, after it, the year the run actually entered the struggle at.\n" +
+    "        Both are shown on purpose: when the two disagree, the run entered late\n" +
+    "        and this page says so instead of hiding it. A realm whose record shows a\n" +
+    "        handover rather than a fight gets no struggle card.\n      </p>\n" +
+    "      <h2>The end state the run reached</h2>\n" +
+    snapTable(runs) +
+    "      <h2>The numbers the test holds it to</h2>\n" +
+    expectTable([r.realm]) +
+    cannotShow;
+  return shell("The documented walkthrough, " + r.realm, esc(r.realm), body);
+}
+
+// Every page the generator writes, by file name. The index is first, and each realm the record
+// covers gets one page of its own, so the stale check can compare all of them.
+function pages() {
+  const out = new Map();
+  out.set("index.html", indexPage());
+  for (const realm of realmsWalked())
+    out.set(
+      slug(realm) + ".html",
+      realmPage(rec.runs.find((r) => r.realm === realm)),
+    );
+  return out;
+}
+
+// BENDANG_BUILD_OUT lets a check write the pages somewhere else, so it can compare what the
+// generator makes today with what is committed. The index goes exactly where it is told and the
+// realm pages go beside it. The destination is a function so both of its arms can be reached:
+// tools/build_tools_tests.js calls it with one and without.
 function outPath(out) {
   return out || path.join(ROOT, "site/walkthrough/index.html");
 }
 if (require.main === module) {
   const out = outPath(process.env.BENDANG_BUILD_OUT);
-  // The page's tables stack on a phone, and a stacked cell shows the column header it sits under,
-  // so the labels are written here by the same pass the rest of the site uses (#41).
-  const labelled = labelHtml(html);
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  // Formatted through prettier here rather than by hand, so the file the generator writes is the
-  // file `npm run format` expects and the stale check compares like for like.
-  prettier.format(labelled, { filepath: out }).then((formatted) => {
-    fs.writeFileSync(out, formatted);
-    console.log("wrote " + out, formatted.split("\n").length, "lines");
+  const dir = path.dirname(out);
+  fs.mkdirSync(dir, { recursive: true });
+  const all = pages();
+  const writes = [];
+  for (const [name, html] of all) {
+    const dest = name === "index.html" ? out : path.join(dir, name);
+    // The page's tables stack on a phone, and a stacked cell shows the column header it sits
+    // under, so the labels are written here by the same pass the rest of the site uses (#41).
+    const labelled = labelHtml(html);
+    // Formatted through prettier here rather than by hand, so the file the generator writes is
+    // the file `npm run format` expects and the stale check compares like for like.
+    writes.push(
+      prettier.format(labelled, { filepath: dest }).then((formatted) => {
+        fs.writeFileSync(dest, formatted);
+        return dest + " " + formatted.split("\n").length + " lines";
+      }),
+    );
+  }
+  Promise.all(writes).then((lines) => {
+    for (const l of lines) console.log("wrote " + l);
   });
 }
+module.exports = { entryCell, endCell, followFor, one, outPath, pages };
