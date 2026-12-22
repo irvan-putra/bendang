@@ -425,6 +425,31 @@ t(
     );
   },
 );
+// Irvan, 22 December 2026: the press card states the strength it needs and the strength it
+// spends. Both numbers come from claimHold and claimSpend, the same two the press itself reads, so
+// this fails if the card prints a number the press does not charge.
+t("claims: the card prints the strength a press actually spends", () => {
+  run("startGame(0); G.era = 'modern'; G.t = 2000; G.support = 100");
+  const hold = run("claimHold(claimList()[0])"),
+    spend = run("claimSpend(claimList()[0])");
+  assert.strictEqual(
+    run("claimRowLine(claimList()[0], false, false)"),
+    "needs strength " + hold + ", spends " + spend,
+    "the card's line does not state the hold and the spend",
+  );
+  assert.strictEqual(
+    run("claimRowLine(claimList()[0], false, true)"),
+    "needs strength " + hold + ", spends " + spend + ", will stall",
+    "a press that will stall does not say so",
+  );
+  run("G.str = 100; globalThis.__p2 = claimPress(claimList()[0])");
+  assert.strictEqual(
+    run("G.str"),
+    100 - spend,
+    "the press spent a different amount from the one the card printed",
+  );
+  assert.ok(/is held/.test(run("__p2")), run("__p2"));
+});
 t("fertility: towns shrink by at most one per decade and never below 2", () => {
   run(
     "startGame(0); G.fic = true; G.era = 'modern'; G.cities[0].pop " +

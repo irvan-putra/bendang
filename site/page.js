@@ -2994,7 +2994,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.433";
+const VERSION = "v1.3.434";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -4163,8 +4163,7 @@ function gameBar() {
         n1.style.cssText = "white-space:normal;overflow-wrap:anywhere";
         n1.textContent =
           cl.name + " (" + KINGDOMS.find((k) => k.id === cl.realmId).name + ")";
-        n2.textContent =
-          "hold " + claimHold(cl) + (!weak && short ? ", will stall" : "");
+        n2.textContent = claimRowLine(cl, weak, short);
         n2.style.cssText = "opacity:.8;white-space:normal";
         nm.append(n1, n2);
         row.appendChild(nm);

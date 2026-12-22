@@ -53,6 +53,18 @@ function claimHold(cl) {
 function claimSpend(cl) {
   return Math.max(CLAIM_SPEND_MIN, Math.round(claimHold(cl) / CLAIM_SPEND_DIV));
 }
+// The line under a claim's name: the strength it needs and the strength a press spends, both read
+// from the same functions the press itself reads, so what the card says and what a press does
+// cannot drift (Irvan, 22 December 2026: "needs strength 12, spends 4").
+function claimRowLine(cl, weak, short) {
+  return (
+    "needs strength " +
+    claimHold(cl) +
+    ", spends " +
+    claimSpend(cl) +
+    (weak ? "" : short ? ", will stall" : "")
+  );
+}
 function claimCampaign(cl) {
   G.gold = Math.max(0, G.gold - CLAIM_COST);
   G.support = Math.min(100, G.support + CLAIM_GAIN);
