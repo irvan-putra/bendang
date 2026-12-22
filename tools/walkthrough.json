@@ -1457,12 +1457,12 @@
         "era": "modern",
         "t": 2024.8,
         "cities": 1,
-        "gold": 63,
-        "food": 40,
-        "prod": 509,
-        "tech": 65,
-        "str": 23,
-        "happy": 71
+        "gold": 56,
+        "food": 28,
+        "prod": 468,
+        "tech": 63,
+        "str": 22,
+        "happy": 69
       }
     }
   ],
@@ -1482,12 +1482,12 @@
       "era": "modern",
       "t": 2024.8,
       "cities": 1,
-      "gold": 63,
-      "food": 40,
-      "prod": 509,
-      "tech": 65,
-      "str": 23,
-      "happy": 71
+      "gold": 56,
+      "food": 28,
+      "prod": 468,
+      "tech": 63,
+      "str": 22,
+      "happy": 69
     }
   }
 }

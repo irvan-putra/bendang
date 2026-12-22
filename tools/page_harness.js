@@ -3879,6 +3879,9 @@ async function playthroughRun() {
   // and stores move with the ground Makassar actually stands on.
   // Re-recorded for the ArchaeoGLOBE modifier (bendang #50): a hex's yield now carries its
   // region's land-use multiplier, so the scripted walk's stores and production move with it.
+  // Re-recorded again when the uncovered hexes took Indonesia's own figure (bendang #50, Irvan's
+  // "yes, two" on 22 December 2026): Gowa's ground outside the five regions now carries a
+  // multiplier too, so its stores, production and happiness move with it.
   const EXPECT = {
     Srivijaya: {
       era: "modern",
@@ -3895,12 +3898,12 @@ async function playthroughRun() {
       era: "modern",
       t: 2024.8,
       cities: 1,
-      gold: 63,
-      food: 40,
-      prod: 509,
-      tech: 65,
-      str: 23,
-      happy: 71,
+      gold: 56,
+      food: 28,
+      prod: 468,
+      tech: 63,
+      str: 22,
+      happy: 69,
     },
   };
   const runs = [];
