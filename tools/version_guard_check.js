@@ -169,9 +169,21 @@ function check(root, head) {
     );
     return 0;
   }
-  const before = git(root, ["show", `${record.commit}:site/page.js`]).match(
-    /const VERSION = "(v[0-9.]+)";/,
-  );
+  // The recorded commit has to be readable before its version line can be
+  // compared, and a shallow clone or a history rewrite can leave it out. Saying
+  // so is the only honest answer: the guard cannot tell whether the version
+  // moved, and a guard that cannot tell is a guard that passes.
+  const recorded = gitMaybe(root, ["show", `${record.commit}:site/page.js`]);
+  if (recorded === null) {
+    console.error(
+      "version guard: the recorded commit " +
+        record.commit.slice(0, 7) +
+        " is not in this checkout, so the version it carries cannot be read",
+    );
+    console.error("version guard: run --record on a commit that is here");
+    return 1;
+  }
+  const before = recorded.match(/const VERSION = "(v[0-9.]+)";/);
   if (before && before[1] !== now) {
     console.log(
       `version guard: the game changed and the version moved ${before[1]} -> ${now}, over ${changes.length} file(s)`,
