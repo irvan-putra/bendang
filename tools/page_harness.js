@@ -5,6 +5,7 @@
 // Scenarios: a seeded auto-play through the game bar, map drag, pinch and wheel, the save
 // and load dialogs, the sound and diagnostics buttons, the embed views and the test-page
 // check cases. Exits 1 on any error thrown by the page. Run: node tools/page_harness.js
+const { spawnSync } = require("child_process");
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
@@ -66,13 +67,25 @@ function runScripts(ctx, files, errors, where) {
   for (const f of files) {
     const p = path.isAbsolute(f) ? f : path.join(SITE, f);
     try {
-      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
-        ctx,
-      );
+      compile(p).runInContext(ctx);
     } catch (e) {
       errors.push(where + " " + f + ": " + e.message);
     }
   }
+}
+
+// A page's script is compiled once and run in every context that loads it. Compiling it again for
+// each page is what makes a run of ten pages need gigabytes of heap: the code objects pile up and
+// a small machine runs out. A compiled script carries no state of its own, so one copy serves
+// every page, and the coverage report still lands on the same file.
+const scriptCache = new Map();
+function compile(p) {
+  let s = scriptCache.get(p);
+  if (!s) {
+    s = new vm.Script(fs.readFileSync(p, "utf8"), { filename: p });
+    scriptCache.set(p, s);
+  }
+  return s;
 }
 
 // A page that adds a script of its own at runtime needs it run: page.js loads the 3D view that
@@ -4124,19 +4137,71 @@ async function playthroughRun() {
     "Ternate & Tidore",
     "Raja Ampat",
   ];
+  // A walk runs in a child process of its own. A page of this game is not given back when it
+  // closes: about 38 MB stays behind with every page that runs the site's scripts, so ten pages in
+  // one heap is what ran a small machine out of memory. The child prints the record it measured as
+  // one RESULT line, and the parent compares it and keeps it, exactly as it did in one process.
+  const walkInOwnProcess = (realm, clock, expect, errors, runs) => {
+    const res = spawnSync(
+      process.execPath,
+      ["--expose-gc", path.join(__dirname, "playthrough_check.js")],
+      {
+        env: Object.assign({}, process.env, {
+          PLAYTHROUGH_REALM: realm,
+          PLAYTHROUGH_CLOCK: String(clock),
+          CAP: String(process.env.CAP || 500),
+        }),
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+    const line = (res.stdout || "")
+      .split("\n")
+      .find((l) => l.startsWith("RESULT "));
+    if (!line) {
+      errors.push(
+        "playthrough " +
+          realm +
+          ": the walk in its own process printed no result: " +
+          ((res.stderr || "").trim().split("\n").pop() || "exit " + res.status),
+      );
+      return;
+    }
+    const r = JSON.parse(line.slice("RESULT ".length));
+    runs.push(Object.assign({ realm: realm, clock: clock }, r));
+    if (reportRun(realm, r, errors)) return;
+    console.log(
+      "playthrough",
+      realm,
+      "clock " + clock,
+      r.clicks + " clicks",
+      r.eras,
+      JSON.stringify(r.snap),
+    );
+    checkPlayedRun(realm, r, expect[realm], errors);
+  };
+  // The child: one realm, one walk, its record printed for the parent to compare.
+  if (process.env.PLAYTHROUGH_REALM) {
+    const childRuns = [];
+    const childErrors = [];
+    playthroughGame(
+      process.env.PLAYTHROUGH_REALM,
+      +(process.env.PLAYTHROUGH_CLOCK || 0),
+      +(process.env.CAP || 500),
+      EXPECT,
+      childErrors,
+      childRuns,
+    );
+    if (childRuns.length) console.log("RESULT " + JSON.stringify(childRuns[0]));
+    exitWith({ missed: [], unmet: [], errors: childErrors, allowedMiss: [] });
+    return;
+  }
   for (const [realm, clock] of [
     [WALKED[0], 0],
     [WALKED[0], 600000],
     ...WALKED.slice(1).map((n) => [n, 0]),
   ])
-    playthroughGame(
-      realm,
-      clock,
-      +(process.env.CAP || 500),
-      EXPECT,
-      errors,
-      runs,
-    );
+    walkInOwnProcess(realm, clock, EXPECT, errors, runs);
   // The run that could not finish, asked for on a realm the bar does not offer: it is reported
   // with the realm and the year it stopped at, and the playthrough carries on with the next one
   // instead of stopping there. Its errors go to a list of its own, so a run asked for on purpose
