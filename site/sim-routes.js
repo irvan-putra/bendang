@@ -61,9 +61,7 @@ const TRAITS = {
   kutai:
     "River kingdom: no documented voyages, thin records, the thinnest " +
     "fields of the nine and the strongest treasury at the start.",
-  medang:
-    "Rice and temples: two documented Ming-era voyages in its later " +
-    "centuries, almost no spare money.",
+  medang: "The evenest start.",
   pajajaran:
     "Highland kingdom: no documented voyages, steady money, but " +
     "its towns can outgrow the food.",
