@@ -37,7 +37,7 @@ const TERNATE_ROUTES = [
 // words come from the balance sweep.
 const INTROS = {
   bali: "An island kingdom.",
-  gowa: "The great port between two seas.",
+  gowa: "The spice emporium.",
   kutai: "The oldest in Indonesia.",
   medang: "Java's great early realm.",
   pajajaran: "The Sundanese homeland.",
@@ -48,7 +48,7 @@ const INTROS = {
 };
 const TRAITS = {
   bali: "The best food.",
-  gowa: "Sea trader with good food: two documented voyages.",
+  gowa: "The richest voyage to send.",
   kutai: "The most money at the start.",
   medang: "The evenest start.",
   pajajaran: "The most ports of the realms.",
