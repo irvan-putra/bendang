@@ -1012,16 +1012,20 @@ t(
         " return out; })()",
     );
     assert.strictEqual(late, "true,true");
+    // The voyage table is keyed by the realm's id, and that is the key every read uses. This case
+    // emptied a list nothing reads, by the realm's name, and passed only because the real list
+    // happened to have no voyage to sail at that year (fixed 23 December 2026): it now empties the
+    // list the game reads, and puts it back.
     const none = run(
-      "(() => { var K = KINGDOMS[G.k]; var save = VOYAGES[K.name];" +
-        " delete VOYAGES[K.name];" +
+      "(() => { var K = KINGDOMS[G.k]; var save = VOYAGES[K.id];" +
+        " VOYAGES[K.id] = [];" +
         VOY_BASE +
         " G.t = 1700;" +
-        " var e = rollEvent(), had = typeof VOYAGES[K.name];" +
-        " VOYAGES[K.name] = save;" +
+        " var e = rollEvent(), had = typeof VOYAGES[K.id];" +
+        " VOYAGES[K.id] = save;" +
         " return [had, e === null].join(','); })()",
     );
-    assert.strictEqual(none, "undefined,true");
+    assert.strictEqual(none, "object,true");
     const routed = run(
       "(() => { var K = KINGDOMS[G.k];" +
         " var v = VOYAGES[K.name] || (VOYAGES[K.name] = []); var n0 = v.length;" +
