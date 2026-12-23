@@ -49,7 +49,7 @@ const INTROS = {
 const TRAITS = {
   bali: "The best food.",
   gowa: "The richest voyage to send.",
-  kutai: "The most money at the start.",
+  kutai: "The richest at the start.",
   medang: "The evenest start.",
   pajajaran: "The most ports of the realms.",
   perlak: "Richest gold of the realms.",
@@ -439,7 +439,9 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: 83,
+      // 100 a run, Irvan's figure of 24 Dec 2026: the table's top is 60, and the stake below is
+      // what makes the hundred earned.
+      pay: 100,
       stake: { food: 300, prod: 30 },
       line: 200,
     },

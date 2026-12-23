@@ -126,7 +126,7 @@ claim(
 );
 // Kutai, "The most money at the start."
 claim(
-  'Kutai "The most money at the start."',
+  'Kutai "The richest at the start."',
   held("Kutai", "goldAtStart"),
   "it starts with " +
     f("Kutai").goldAtStart +
