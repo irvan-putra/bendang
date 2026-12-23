@@ -74,6 +74,12 @@ KINGDOMS.push({
   note:
     "Samudera Pasai, the first Islamic sultanate of the " +
     "archipelago (13th century), on the Aceh coast",
-  cities: ["Pasai", "Perlak", "Pedir", "Lamuri"],
-  sites: { Pasai: 84, Perlak: 98, Lamuri: 0, Pedir: 20 },
+  cities: ["Pasai", "Perlak", "Pedir", "Lamuri", "Samudra"],
+  sites: {
+    Pasai: 84,
+    Perlak: 98,
+    Lamuri: 0,
+    Pedir: 20,
+    Samudra: [97.15, 5.18],
+  },
 });

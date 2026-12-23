@@ -47,11 +47,22 @@ KINGDOMS.push({
         "Jakarta as the capital of the Republic.",
     ],
   ],
-  cities: ["Pakuan", "Banten Girang", "Cirebon", "Sunda Kelapa"],
+  cities: [
+    "Pakuan",
+    "Banten Girang",
+    "Cirebon",
+    "Sunda Kelapa",
+    "Pontang",
+    "Cikande",
+    "Cimanuk",
+  ],
   sites: {
     Pakuan: 1153,
     "Sunda Kelapa": 1151,
     "Banten Girang": [106.15, -6.03],
     Cirebon: [108.56, -6.73],
+    Pontang: [106.3, -6.03],
+    Cikande: [106.33, -6.2],
+    Cimanuk: [108.32, -6.32],
   },
 });
