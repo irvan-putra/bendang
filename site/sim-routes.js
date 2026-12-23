@@ -36,22 +36,15 @@ const TERNATE_ROUTES = [
 // One-line realm traits for the picker (the "why" for each line is on Details). Money and food
 // words come from the balance sweep.
 const INTROS = {
-  bali:
-    "Warmadewa dynasty, Medang's contemporary, carrying on as " +
-    "Gelgel; its notes take in Lombok's Sasak kingdom.",
-  gowa:
-    "The Makassar trading power of south Sulawesi; its notes " +
-    "take in Bima's sultanate on Sumbawa and Larantuka's " +
-    "Portuguese centuries on Flores.",
-  kutai: "Its Yupa stones are Indonesia's oldest inscriptions (4th century).",
-  medang:
-    "Java's great early realm, its line of rulers carrying on " +
-    "through Kediri, Singhasari, Majapahit and Demak.",
-  pajajaran: "Holds West Java, its line of rulers carrying on as Banten.",
+  bali: "A Warmadewa island kingdom.",
+  gowa: "The Makassar trading power.",
+  kutai: "The oldest inscriptions in Indonesia.",
+  medang: "Java's great early realm.",
+  pajajaran: "Holds West Java and the Sunda Strait.",
   perlak: "The first Islamic sultanate.",
-  "raja-ampat": "The Four Kings stand in for Papua's coastal rajas.",
+  "raja-ampat": "The Four Kings of the Papuan coast.",
   srivijaya: "The great early sea empire.",
-  "ternate-tidore": "Two rival clove sultanates of the Moluccas.",
+  "ternate-tidore": "Two rival clove sultanates.",
 };
 const TRAITS = {
   bali: "The best food.",
@@ -62,8 +55,7 @@ const TRAITS = {
   perlak: "Richest gold of the realms.",
   "raja-ampat": "Four kingdoms in one realm.",
   srivijaya: "The most voyages to send.",
-  "ternate-tidore":
-    "Spice islands: one clove voyage, and two starting towns to pay for.",
+  "ternate-tidore": "Two capitals at the start.",
 };
 const VOYAGES = {
   srivijaya: [
