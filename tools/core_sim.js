@@ -230,7 +230,10 @@ function play(realm, seed, policy, until, trace, opts) {
       // Advance must never skip a card a player has not answered or lock a split a player is
       // setting: pressing it with the bar open is what made the documented arm pay the penalty the
       // documented split is supposed to avoid.
-      if (!run("G.pending") && !run("G.bOpen") && run("G.t") === t) {
+      // G is the live game object, so its own fields answer this without another script: the
+      // checker tests pin the exact sequence the sim asks for, and a new question there is a
+      // change to what is measured, not just to how it is measured.
+      if (!G.pending && !G.bOpen && G.t === t) {
         out.noMove = (out.noMove || 0) + 1;
         run("skipAhead()");
       }
