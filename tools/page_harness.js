@@ -10,6 +10,7 @@ const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
 const { JSDOM } = require("jsdom");
+const prettier = require("prettier");
 const SITE = path.join(__dirname, "..", "site");
 // A page names its scripts with a plain tag, and this one shape is what both the listing and the
 // stripping below read, so the two cannot drift apart. It takes any case, and a closing tag with
@@ -4336,8 +4337,8 @@ async function playthroughRun() {
   if (!errors.length) {
     fs.writeFileSync(
       path.join(__dirname, "walkthrough.json"),
-      JSON.stringify(
-        {
+      await prettier.format(
+        JSON.stringify({
           cap: +(process.env.CAP || 500),
           runs: runs.map((r) => ({
             realm: r.realm,
@@ -4352,10 +4353,9 @@ async function playthroughRun() {
             snap: r.snap,
           })),
           expect: EXPECT,
-        },
-        null,
-        2,
-      ) + "\n",
+        }),
+        { parser: "json" },
+      ),
     );
     console.log("walkthrough record: tools/walkthrough.json");
   }
