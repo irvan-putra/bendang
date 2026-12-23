@@ -49,8 +49,8 @@ const INTROS = {
     "through Kediri, Singhasari, Majapahit and Demak.",
   pajajaran: "Holds West Java, its line of rulers carrying on as Banten.",
   perlak:
-    "Perlak, one of the first Islamic sultanates, its line carrying on as " +
-    "Samudera Pasai and then Aceh.",
+    "The first Islamic sultanate, its line carrying on as Samudera Pasai and " +
+    "then Aceh.",
   "raja-ampat": "The Four Kings stand in for Papua's coastal rajas.",
   srivijaya: "The great early sea empire.",
   "ternate-tidore": "Two rival clove sultanates of the Moluccas.",
