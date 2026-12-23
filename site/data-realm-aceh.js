@@ -28,12 +28,14 @@ KINGDOMS.push({
         "power reaches its height across the strait.",
     ],
   ],
-  cities: ["Kutaraja", "Pedir", "Pasai", "Lamuri", "Daya"],
+  // Pasai is not one of Aceh's settlements at this date: the sultanate takes it in
+  // 1524, which this realm's own note records, so at 1514 it is reach carried by the
+  // text, not a town of the realm (the same test applied to Waigeo on Ternate).
+  cities: ["Kutaraja", "Pedir", "Lamuri", "Daya"],
   sites: {
     Kutaraja: 0,
     Pedir: [95.96, 5.38],
     Daya: [95.42, 4.87],
-    Pasai: [97.15, 5.18],
     Lamuri: [95.42, 5.6],
   },
 });
