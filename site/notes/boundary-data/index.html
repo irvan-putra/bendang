@@ -119,43 +119,16 @@
         The edition is BIG's <em>Edisi Tahun 2026 Semester 1</em>, June 2026,
         taken from Ina-Geoportal and Geoportal BIG.
       </p>
-      <div class="ptable">
-        <table>
-          <thead>
-            <tr>
-              <th>Level</th>
-              <th>What it holds</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="Level">01 national</td>
-              <td data-label="What it holds">The country outline</td>
-            </tr>
-            <tr>
-              <td data-label="Level">02 province</td>
-              <td data-label="What it holds">38 provinces</td>
-            </tr>
-            <tr>
-              <td data-label="Level">03 kabupaten/kota</td>
-              <td data-label="What it holds">514 districts and cities</td>
-            </tr>
-            <tr>
-              <td data-label="Level">04 kecamatan</td>
-              <td data-label="What it holds">
-                7,432 subdistricts in the source records
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Level">05 desa/kelurahan</td>
-              <td data-label="What it holds">
-                84,503 villages in the source records, 83,536 coded in the
-                processed web tiers
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <ul>
+        <li><b>01 national</b>: The country outline</li>
+        <li><b>02 province</b>: 38 provinces</li>
+        <li><b>03 kabupaten/kota</b>: 514 districts and cities</li>
+        <li><b>04 kecamatan</b>: 7,432 subdistricts in the source records</li>
+        <li>
+          <b>05 desa/kelurahan</b>: 84,503 villages in the source records,
+          83,536 coded in the processed web tiers
+        </li>
+      </ul>
       <p>
         Each level comes in three resolutions: the official outlines with no
         simplification (a release download of 518 MiB to 1.5 GiB per pack), a
@@ -245,63 +218,33 @@
           #
         </button>
       </h2>
-      <div class="ptable">
-        <table>
-          <thead>
-            <tr>
-              <th>Question</th>
-              <th>What the map uses</th>
-              <th>This source</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="Question">Currency</td>
-              <td data-label="What the map uses">
-                Undated province file, simplified in November 2026; seven
-                regencies from 2020
-              </td>
-              <td data-label="This source">BIG, June 2026</td>
-            </tr>
-            <tr>
-              <td data-label="Question">Completeness</td>
-              <td data-label="What the map uses">
-                One file, with seven regency outlines from a second source
-              </td>
-              <td data-label="This source">
-                All 514 regencies from one source, down to subdistricts and
-                villages
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Question">Licence</td>
-              <td data-label="What the map uses">
-                MIT wrapper, then CC BY 3.0 IGO for the seven fills
-              </td>
-              <td data-label="This source">
-                BIG's terms, with credit required and no resale of the raw data
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Question">Reproducibility</td>
-              <td data-label="What the map uses">
-                The published file, with the simplification done here
-              </td>
-              <td data-label="This source">
-                The scripts that built the files, in three resolutions
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Question">Levels the game uses</td>
-              <td data-label="What the map uses">Province and regency</td>
-              <td data-label="This source">
-                The same two, plus subdistricts and villages the game has no use
-                for
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <ul>
+        <li>
+          <b>Currency</b>: the map used undated province file, simplified in
+          November 2026; seven regencies from 2020; this source gives BIG, June
+          2026.
+        </li>
+        <li>
+          <b>Completeness</b>: the map used one file, with seven regency
+          outlines from a second source; this source gives all 514 regencies
+          from one source, down to subdistricts and villages.
+        </li>
+        <li>
+          <b>Licence</b>: the map used an MIT wrapper, then CC BY 3.0 IGO for
+          the seven fills; this source gives BIG's terms, with credit required
+          and no resale of the raw data.
+        </li>
+        <li>
+          <b>Reproducibility</b>: the map used the published file, with the
+          simplification done here; this source gives the scripts that built the
+          files, in three resolutions.
+        </li>
+        <li>
+          <b>Levels the game uses</b>: the map used province and regency; this
+          source gives the same two, plus subdistricts and villages the game has
+          no use for.
+        </li>
+      </ul>
 
       <h2 id="change">
         What adopting it changed<button
@@ -329,12 +272,12 @@
           bands: population band, density band, money index, area allowance.
         </li>
         <li>
-          Three realm end states moved and six did not. Pajajaran ends at tech
-          69, strength 14 and happiness 56 where it ended at 71, 15 and 68. Gowa
-          ends at tech 81 where it ended at 80. Ternate and Tidore end at food
-          188 where it ended at 139. Pasai, Kutai, Srivijaya, Medang, Bali and
-          Raja Ampat end exactly where they did, and no realm's era sequence or
-          entry chapter changed.
+          Three realm end states moved and six did not, measured by the same
+          documented playthrough before and after the swap. Ternate and Tidore
+          end at food 179, production 1450 and tech 68 where they ended at 139,
+          1451 and 67. Gowa ends at tech 81 where it ended at 80. Medang ends at
+          food 41 where it ended at 42. Pasai, Kutai, Srivijaya, Pajajaran, Bali
+          and Raja Ampat end exactly where they did.
         </li>
         <li>
           Every realm still reaches an ending on the new map, and every
