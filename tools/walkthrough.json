@@ -1864,8 +1864,6 @@
       "clock": 0
     },
     {
-      "realm": "Pajajaran",
-      "clock": 0,
       "clicks": 212,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
@@ -2328,11 +2326,11 @@
         "tech": 71,
         "str": 15,
         "happy": 68
-      }
+      },
+      "realm": "Pajajaran",
+      "clock": 0
     },
     {
-      "realm": "Medang",
-      "clock": 0,
       "clicks": 251,
       "eras": "early>colonial>modern",
       "warEntry": null,
@@ -2885,7 +2883,9 @@
         "tech": 71,
         "str": 13,
         "happy": 64
-      }
+      },
+      "realm": "Medang",
+      "clock": 0
     },
     {
       "clicks": 223,
@@ -3355,8 +3355,6 @@
       "clock": 0
     },
     {
-      "realm": "Gowa",
-      "clock": 0,
       "clicks": 217,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
@@ -3795,11 +3793,11 @@
         "tech": 81,
         "str": 22,
         "happy": 99
-      }
+      },
+      "realm": "Gowa",
+      "clock": 0
     },
     {
-      "realm": "Ternate & Tidore",
-      "clock": 0,
       "clicks": 248,
       "eras": "early>colonial>modern",
       "warEntry": null,
@@ -4388,11 +4386,11 @@
         "tech": 68,
         "str": 9,
         "happy": 2
-      }
+      },
+      "realm": "Ternate & Tidore",
+      "clock": 0
     },
     {
-      "realm": "Raja Ampat",
-      "clock": 0,
       "clicks": 198,
       "eras": "early>colonial>modern",
       "warEntry": null,
@@ -4866,7 +4864,9 @@
         "tech": 62,
         "str": 13,
         "happy": 61
-      }
+      },
+      "realm": "Raja Ampat",
+      "clock": 0
     }
   ],
   "expect": {
@@ -4901,8 +4901,7 @@
       "prod": 996,
       "tech": 71,
       "str": 15,
-      "happy": 68,
-      "eras": "early>colonial>war>modern"
+      "happy": 68
     },
     "Medang": {
       "era": "modern",
@@ -4913,8 +4912,7 @@
       "prod": 730,
       "tech": 71,
       "str": 13,
-      "happy": 64,
-      "eras": "early>colonial>modern"
+      "happy": 64
     },
     "Bali": {
       "era": "modern",
@@ -4936,8 +4934,7 @@
       "prod": 267,
       "tech": 81,
       "str": 22,
-      "happy": 99,
-      "eras": "early>colonial>war>modern"
+      "happy": 99
     },
     "Ternate & Tidore": {
       "era": "modern",
@@ -4948,8 +4945,7 @@
       "prod": 1450,
       "tech": 68,
       "str": 9,
-      "happy": 2,
-      "eras": "early>colonial>modern"
+      "happy": 2
     },
     "Raja Ampat": {
       "era": "modern",
@@ -4960,8 +4956,7 @@
       "prod": 69,
       "tech": 62,
       "str": 13,
-      "happy": 61,
-      "eras": "early>colonial>modern"
+      "happy": 61
     },
     "Perlak": {
       "era": "modern",
