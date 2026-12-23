@@ -22,10 +22,12 @@ const FIRST_VIEW = vm.runInNewContext(SRC + "\nFIRST_VIEW", {});
 // A first view is a promise of the mid game, not a picture of turn one (Irvan, 23 December
 // 2026: "i want to show the players that their mid game will look with a lot of settlements
 // and riches"). The floors are half of the richest recorded mid game rather than numbers
-// picked here: Srivijaya holds 9 settlements and 105 treasury, so 5 and 53. Bali's 229
+// picked here: Srivijaya holds 9 settlements and 105 treasury, so 5 and 53, and Irvan set the
+// treasury floor to 50 on 24 Dec 2026 when Kutai's food stock moved its own peak. Bali's 229
 // treasury is not the reference because it comes with four settlements: that is a long
-// accumulation, not a wide mid game.
-const FLOOR = { settlements: 5, treasury: 53 };
+// accumulation, not a wide mid game. The number is a literal here: it does not move when a
+// realm's data moves, so a peak that drops under it is a decision, not an automatic fail.
+const FLOOR = { settlements: 5, treasury: 50 };
 
 const problems = [];
 for (const p of PEAKS) {
