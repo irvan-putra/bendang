@@ -1219,30 +1219,32 @@
       }
       ctx.closePath();
       ctx.fill();
-      if (S.span / S.zoom > 1500) continue;
       // 8 Dec 2026: labels never touch. Try right, left, below, above; hide it if none is clear.
+      // 23 Dec 2026: the four sides are measured from the marker's own edge, so a name is never
+      // drawn under its star, and nothing is skipped for being far away: a name hides only when
+      // all four sides are blocked.
       ctx.font = "700 11px system-ui,sans-serif";
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#fff";
       // Every pin is a city with a hex, so its name is always there: no fallback is carried.
       const nm = cityHex.get(i),
         w = ctx.measureText(nm).width;
-      const cand = [
-        [cx0 + 8, cy0 - 4],
-        [cx0 - 8 - w, cy0 - 4],
-        [cx0 - w / 2, cy0 + 12],
-        [cx0 - w / 2, cy0 - 2 * cr - 8],
-      ];
+      // A cluster of stars a few pixels apart has no side free at the marker's own edge, so each
+      // side is tried again a little further out before the name is dropped: a settlement gets its
+      // name whenever any of its four sides is free, and the gap is measured from the marker so a
+      // name never sits under its own star (Irvan, 23 Dec 2026).
+      const cand = [];
+      for (const d of [4, 12, 22, 34]) {
+        cand.push([cx0 + cr + d, cy0 - 4]);
+        cand.push([cx0 - cr - d - w, cy0 - 4]);
+        cand.push([cx0 - w / 2, cy1 + cr + d + 8]);
+        cand.push([cx0 - w / 2, cy1 - cr - d]);
+      }
       for (const [x, y] of cand) {
         const b = [x - 2, y - 12, x + w + 2, y + 3];
         if (
           cityBoxes.some(
-            (o) =>
-              o !== pinBox.get(i) &&
-              b[0] < o[2] &&
-              b[2] > o[0] &&
-              b[1] < o[3] &&
-              b[3] > o[1],
+            (o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1],
           )
         )
           continue;
@@ -1277,7 +1279,9 @@
         // marker it belongs to, which is the fault that left every overseas holding and every
         // historical mark unnamed on the board (#39, #43).
         const label = (t, q, col, skip) => {
-          if (S.span / S.zoom > 1500) return;
+          // The four sides are measured from the marker's own box, so a name never sits under its
+          // own marker, and nothing is skipped for being far away: a name hides only when all
+          // four sides are blocked (Irvan, 23 Dec 2026).
           // Six places and three sizes, in the order the city pins try theirs. A holding with a
           // neighbour a few pixels away needs more than one place to stand: Kedah, Chaiya and
           // Tambralinga are within a dozen pixels of each other on the Malay peninsula, and with
@@ -1286,14 +1290,15 @@
             ctx.font = "700 " + size + "px system-ui,sans-serif";
             const w = ctx.measureText(t).width,
               h = size * 1.2;
-            for (const [x, y] of [
-              [q[0] + 8, q[1] - 4],
-              [q[0] - 8 - w, q[1] - 4],
-              [q[0] - w / 2, q[1] + 14],
-              [q[0] - w / 2, q[1] - 18],
-              [q[0] + 14, q[1] + 6],
-              [q[0] - 14 - w, q[1] + 6],
-            ]) {
+            const mb = skip || [q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6];
+            const places = [];
+            for (const d of [3, 10, 18, 26]) {
+              places.push([mb[2] + d, q[1] - 4]);
+              places.push([mb[0] - d - w, q[1] - 4]);
+              places.push([q[0] - w / 2, mb[3] + d + 10]);
+              places.push([q[0] - w / 2, mb[1] - d]);
+            }
+            for (const [x, y] of places) {
               const b = [x - 2, y - h, x + w + 2, y + 3];
               let hit = false;
               for (const o of boxes)
