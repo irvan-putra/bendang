@@ -57,7 +57,8 @@ const TRAITS = {
   bali: "Island farm kingdom: no documented voyages, good food, little spare money.",
   gowa: "Sea trader with good food: two documented voyages.",
   kutai:
-    "River kingdom: no documented voyages, thin records, quiet money and food.",
+    "River kingdom: no documented voyages, thin records, the thinnest " +
+    "fields of the nine and the strongest treasury at the start.",
   medang:
     "Rice and temples: two documented Ming-era voyages in its later " +
     "centuries, almost no spare money.",
