@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Randomness review</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -306,12 +307,59 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 7 DEC 2026</p>
       <h1>Removing randomness from Bendang</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>7 December 2026 at 19:24 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="when" data-chosen="R3">
+                <td data-label="Question">When a card comes</td>
+                <td data-label="Decided">Every 12 turns</td>
+              </tr>
+              <tr data-q="which" data-chosen="P2">
+                <td data-label="Question">Which card comes</td>
+                <td data-label="Decided">
+                  The fixed order the earlier eras use, each card once
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Both landed the same evening: no randomness is left in the game, and
+          72 of 72 scripted games repeat.
+        </p>
+      </section>
       <p>
         Irvan asked: "Can we remove randomness?" This page says what was
         removed, what is left, and proposes fixed replacements for the two
-        places that still use chance. Nothing live changes until you pick.
+        places that still use chance. Nothing live changed until he picked; the
+        answers are at the top of the page.
       </p>
       <h2 id="decision">
         Decision, 7 Dec 2026<button
@@ -440,27 +488,30 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R1" />Keep the 5%
+          ><input type="radio" name="when" value="R1" disabled />Keep the 5%
           chance</label
         >
         <p>Today. Not reproducible between two games.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R2" />Every 24 turns</label
+          ><input type="radio" name="when" value="R2" disabled />Every 24
+          turns</label
         >
         <p>About as many cards as today, but on a fixed beat.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R3" />Every 12 turns
-          <span class="tag">MY PICK</span></label
+          ><input type="radio" name="when" value="R3" checked disabled />Every
+          12 turns <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>Twice the cards of today; a card about every 18 years.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="R4" />Every 6 turns</label
+          ><input type="radio" name="when" value="R4" disabled />Every 6
+          turns</label
         >
         <p>
           Most cards; the same beat as the earlier eras, nearly every card in
@@ -485,16 +536,17 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="which" value="P1" />Keep the random
-          pick</label
+          ><input type="radio" name="which" value="P1" disabled />Keep the
+          random pick</label
         >
         <p>Today.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="which" value="P2" />The fixed order the
-          earlier eras use, each card once
-          <span class="tag">MY PICK</span></label
+          ><input type="radio" name="which" value="P2" checked disabled />The
+          fixed order the earlier eras use, each card once
+          <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Raiders, dues, spice, veterans, terraces, scholar, floods, merchant,
@@ -505,8 +557,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="which" value="P3" />By need, each card
-          once</label
+          ><input type="radio" name="which" value="P3" disabled />By need, each
+          card once</label
         >
         <p>
           The card answers the weakest stock at that moment: the lowest of food,
@@ -534,6 +586,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -545,9 +598,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 7 Dec 2026. Counts come from a probe of the game's

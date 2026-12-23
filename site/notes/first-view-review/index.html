@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Realm first view before the game starts</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -410,6 +411,82 @@
       </nav>
       <p class="tag">DECIDED 8 DEC 2026 · FIRST VIEWS IN THE GAME</p>
       <h1>Realm first view before the game starts</h1>
+      <section class="decision" id="what-was-decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="what-was-decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>8 December 2026 at 09:15 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                data-q="year"
+                data-chosen="Y3"
+                data-when="8 December 2026 at 14:01"
+              >
+                <td data-label="Question">Srivijaya's peak year</td>
+                <td data-label="Decided">
+                  About 1000, wealth and trade at its height before the Chola
+                  raid
+                </td>
+              </tr>
+              <tr data-q="peak" data-chosen="V2">
+                <td data-label="Question">How far the first view goes</td>
+                <td data-label="Decided">
+                  A peak year, with an area drawn on the map
+                </td>
+              </tr>
+              <tr data-q="layers" data-chosen="M3">
+                <td data-label="Question">What the map shows</td>
+                <td data-label="Decided">
+                  The medium view plus a drawn area, ports, routes and
+                  neighbours
+                </td>
+              </tr>
+              <tr data-q="card" data-chosen="C2">
+                <td data-label="Question">The card's text</td>
+                <td data-label="Decided">
+                  New text written for each realm, with sources in the notes
+                </td>
+              </tr>
+              <tr data-q="look" data-chosen="D2">
+                <td data-label="Question">The look</td>
+                <td data-label="Decided">
+                  A soft, slowly moving view of the realm
+                </td>
+              </tr>
+              <tr data-q="button" data-chosen="B1">
+                <td data-label="Question">When it is shown</td>
+                <td data-label="Decided">Every time a realm is picked</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          His note on the form: also write the tests and the validations that
+          normal play can reach this view.
+        </p>
+      </section>
       <p>
         Irvan's words (8 Dec 2026): "Let's start the game, after the player pick
         the realm, to a dream view of the realm peak, the card describing it as
@@ -529,8 +606,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="year" value="Y1" />About 700: just after
-          the first conquests</label
+          ><input type="radio" name="year" value="Y1" disabled />About 700: just
+          after the first conquests</label
         >
         <p>
           <span class="tagv">verified</span> Kedah taken c. 682 to 685; the Kota
@@ -541,8 +618,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="year" value="Y2" />Late 700s: Sailendra
-          era, peninsula and Java links</label
+          ><input type="radio" name="year" value="Y2" disabled />Late 700s:
+          Sailendra era, peninsula and Java links</label
         >
         <p>
           <span class="tagv">verified</span> Langkasuka, then Pan Pan and
@@ -555,8 +632,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="year" value="Y3" />About 1000: wealth and
-          trade height, just before the Chola raid</label
+          ><input type="radio" name="year" value="Y3" checked disabled />About
+          1000: wealth and trade height, just before the Chola raid
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           <span class="tagv">verified</span> About 903 Ibn Rustah calls the
@@ -741,8 +819,9 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="peak" value="V2" />A peak year, with an
-          area drawn on the map</label
+          ><input type="radio" name="peak" value="V2" checked disabled />A peak
+          year, with an area drawn on the map
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Needs a peak year and a map area for each of 9 realms, from sources.
@@ -752,8 +831,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="peak" value="V3" />A peak year, shown by
-          named places only (no drawn area)</label
+          ><input type="radio" name="peak" value="V3" disabled />A peak year,
+          shown by named places only (no drawn area)</label
         >
         <p>
           New data needed is smaller: a peak year per realm and which of its
@@ -808,15 +887,15 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="layers" value="M1" />Small: named places,
-          capital, terrain and rivers (labelled modern)</label
+          ><input type="radio" name="layers" value="M1" disabled />Small: named
+          places, capital, terrain and rivers (labelled modern)</label
         >
         <p>All in the data now. Only the peak year needs a source.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="layers" value="M2" />Medium: the small view
-          plus landmarks standing by the peak year and the population
+          ><input type="radio" name="layers" value="M2" disabled />Medium: the
+          small view plus landmarks standing by the peak year and the population
           pattern</label
         >
         <p>
@@ -826,8 +905,14 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="layers" value="M3" />Large: the medium view
-          plus a drawn area, ports and routes, neighbours</label
+          ><input
+            type="radio"
+            name="layers"
+            value="M3"
+            checked
+            disabled
+          />Large: the medium view plus a drawn area, ports and routes,
+          neighbours <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Needs new sourced data for 9 realms. Anything not sourced stays off
@@ -847,15 +932,16 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="card" value="C1" />The existing realm note,
-          start year and capital, plus the places</label
+          ><input type="radio" name="card" value="C1" disabled />The existing
+          realm note, start year and capital, plus the places</label
         >
         <p>All in the data. Short, but not a description of a peak.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="card" value="C2" />New text written for
-          each realm, with sources in the notes</label
+          ><input type="radio" name="card" value="C2" checked disabled />New
+          text written for each realm, with sources in the notes
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Fits either extent answer. Each line sourced; sensitive rules apply
@@ -875,15 +961,16 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="look" value="D1" />A plain map view, framed
-          on the realm</label
+          ><input type="radio" name="look" value="D1" disabled />A plain map
+          view, framed on the realm</label
         >
         <p>Uses the existing map. Cheap to build.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="look" value="D2" />A soft, slowly moving
-          view of the realm (a gentle camera drift, a muted look)</label
+          ><input type="radio" name="look" value="D2" checked disabled />A soft,
+          slowly moving view of the realm (a gentle camera drift, a muted look)
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Display only. Phone-first at 411px. Needs a visual prototype for you
@@ -892,8 +979,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="look" value="D3" />Something else: write it
-          in the notes box</label
+          ><input type="radio" name="look" value="D3" disabled />Something else:
+          write it in the notes box</label
         >
         <p></p>
       </section>
@@ -910,15 +997,15 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="button" value="B1" />Every time a realm is
-          picked</label
+          ><input type="radio" name="button" value="B1" checked disabled />Every
+          time a realm is picked <span class="tag chosen">CHOSEN</span></label
         >
         <p>Simple. A second tap each start.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="button" value="B2" />Only the first time
-          that realm is picked on this device</label
+          ><input type="radio" name="button" value="B2" disabled />Only the
+          first time that realm is picked on this device</label
         >
         <p>
           Needs a small remembered flag. Skips the screen for players who know
@@ -940,6 +1027,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -951,9 +1039,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Counts come from the realm data files.

@@ -164,6 +164,10 @@ run = "sh tools/run.sh npm run --silent border_record"
 description = "no option code or stage label in a review page's readable text"
 run = "sh tools/run.sh npm run --silent plain_names"
 
+[tasks."check:decisions"]
+description = "every review page says what was decided, and a settled page has its inputs disabled"
+run = "sh tools/run.sh npm run --silent decisions"
+
 [tasks."check:yield_floor"]
 description = "every tile yields above zero in food, production and money, in every era"
 run = "sh tools/run.sh npm run --silent yield_floor"

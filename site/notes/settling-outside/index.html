@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Settling outside Indonesia: open design questions</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -319,8 +320,65 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 8 DEC 2026</p>
       <h1>Settling outside Indonesia: open design questions</h1>
+      <section class="decision" id="what-was-decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="what-was-decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>8 December 2026 at 09:10 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="where" data-chosen="P2">
+                <td data-label="Question">Where a realm can settle</td>
+                <td data-label="Decided">
+                  Any land tile, reached step by step
+                </td>
+              </tr>
+              <tr data-q="when" data-chosen="T1">
+                <td data-label="Question">When it can start</td>
+                <td data-label="Decided">From the start, in every era</td>
+              </tr>
+              <tr data-q="reach" data-chosen="R2">
+                <td data-label="Question">How it gets there</td>
+                <td data-label="Decided">A new journey with distance steps</td>
+              </tr>
+              <tr data-q="yield" data-chosen="Y1">
+                <td data-label="Question">What a far settlement earns</td>
+                <td data-label="Decided">
+                  The stored world-tile yield, as measured
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          His note on the form was "wait, what tile with no land?". That
+          question was answered on 20 December 2026 and is recorded on
+          <a href="../far-settlement-rules/#nolandyes">Far settlements</a>.
+        </p>
+      </section>
       <p>
         Irvan said "yes" (8 Dec 2026) to having settling outside Indonesia on
         the plan. Nothing is built, and nothing will be until he picks. This
@@ -669,8 +727,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="where" value="P1" />Only on land pieces
-          within a short sea gap of Indonesia</label
+          ><input type="radio" name="where" value="P1" disabled />Only on land
+          pieces within a short sea gap of Indonesia</label
         >
         <p>
           The 400 km gap measured on the test page is the natural limit. Keeps
@@ -679,8 +737,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="where" value="P2" />Any land tile, reached
-          step by step</label
+          ><input type="radio" name="where" value="P2" checked disabled />Any
+          land tile, reached step by step
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           A realm can grow anywhere, by chaining settlements. Needs the distance
@@ -689,8 +748,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="where" value="P3" />Keep the off-map
-          holdings as they are, and add no new settling</label
+          ><input type="radio" name="where" value="P3" disabled />Keep the
+          off-map holdings as they are, and add no new settling</label
         >
         <p>The same as today. This would take the item off the roadmap.</p>
       </section>
@@ -707,15 +766,15 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="T1" />From the start, in every
-          era</label
+          ><input type="radio" name="when" value="T1" checked disabled />From
+          the start, in every era <span class="tag chosen">CHOSEN</span></label
         >
         <p>Simple. A realm in the early era could settle far away.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="T2" />Only after a set era
-          arrives</label
+          ><input type="radio" name="when" value="T2" disabled />Only after a
+          set era arrives</label
         >
         <p>
           The era is your pick; later eras give the realm the means to cross.
@@ -723,8 +782,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="when" value="T3" />Only in the fictional
-          era (2024 to 2100, labelled fictional story)</label
+          ><input type="radio" name="when" value="T3" disabled />Only in the
+          fictional era (2024 to 2100, labelled fictional story)</label
         >
         <p>
           Keeps real history to Indonesia. Fits the rule that foreign powers
@@ -744,15 +803,16 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="reach" value="R1" />An expedition card,
-          like the existing expeditions</label
+          ><input type="radio" name="reach" value="R1" disabled />An expedition
+          card, like the existing expeditions</label
         >
         <p>Reuses what the game has. One card per crossing.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="reach" value="R2" />A new journey with
-          distance steps</label
+          ><input type="radio" name="reach" value="R2" checked disabled />A new
+          journey with distance steps
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>More like the world epilogue. Needs a design of its own.</p>
       </section>
@@ -769,15 +829,16 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Y1" />The stored world-tile
-          yield, as measured</label
+          ><input type="radio" name="yield" value="Y1" checked disabled />The
+          stored world-tile yield, as measured
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>No new number. A tile with no land cannot be settled.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Y2" />Fixed holding income,
-          like the off-map holdings</label
+          ><input type="radio" name="yield" value="Y2" disabled />Fixed holding
+          income, like the off-map holdings</label
         >
         <p>One simple rule everywhere. Ignores the land.</p>
       </section>
@@ -796,6 +857,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -807,9 +869,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Counts come from the world-tile shares

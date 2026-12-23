@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Golden-border money shortage: fixes</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -306,13 +307,66 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 18 DEC 2026</p>
       <h1>Golden-border money shortage: fixes</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on the app chat on
+          <b>18 December 2026 at 12:35 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="income" data-chosen="A2">
+                <td data-label="Question">Money income</td>
+                <td data-label="Decided">
+                  Money income x1.5 in the war and modern eras
+                </td>
+              </tr>
+              <tr data-q="gate" data-chosen="B2">
+                <td data-label="Question">The golden-border promise</td>
+                <td data-label="Decided">
+                  The soft gate: the documented option is never disabled
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          He did not pick between these himself. On 18 December 2026 at 12:35
+          WIB in the app chat he said "yes you should, you don't need me for
+          this", and Instinct took the two above. Both landed in 2cbd520, with a
+          guard that fails on any greyed or unusable documented option
+          (e1535aa), and issue 15 closed. The page's first round, on 7 December,
+          was a different question: it picked the investigation and kept the
+          expedition gate.
+        </p>
+      </section>
       <p>
         Irvan asked for a fix to the money shortage at the golden-border cards.
         A golden-border choice is one the game promises is always possible. The
         check found 46 choices that can be disabled for lack of a stock. Nothing
-        live changes until you pick.
+        live changed until he picked; the answers are at the top of the page.
       </p>
       <h2 id="measured">
         What I measured<button
@@ -414,19 +468,21 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="income" value="A1" />Leave as it is</label
+          ><input type="radio" name="income" value="A1" disabled />Leave as it
+          is</label
         >
         <p>Median 12 money at 2023, 34 of 72 games under 5.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="income" value="A2" />x1.5</label
+          ><input type="radio" name="income" value="A2" checked disabled />x1.5
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>Median 107 at 2023, 22 games under 5. Tech 76.2.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="income" value="A3" />x2</label
+          ><input type="radio" name="income" value="A3" disabled />x2</label
         >
         <p>
           Median 347 at 2023, 12 games under 5. Tech 77.9. Biggest change to the
@@ -446,14 +502,16 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B1" />Leave as it is</label
+          ><input type="radio" name="gate" value="B1" disabled />Leave as it
+          is</label
         >
         <p>46 offenders stay.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B2" />Soft gate: the
-          documented option is never disabled</label
+          ><input type="radio" name="gate" value="B2" checked disabled />Soft
+          gate: the documented option is never disabled
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Like the existing soft gate. If the stock is short, the choice still
@@ -463,8 +521,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B3" />Lower the 11 modern
-          "Encourage ..." costs from 2 or 3 money to 1</label
+          ><input type="radio" name="gate" value="B3" disabled />Lower the 11
+          modern "Encourage ..." costs from 2 or 3 money to 1</label
         >
         <p>
           Removes most of the 12 real cases without a rule change. Not measured;
@@ -473,8 +531,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="gate" value="B4" />Floor: the card is
-          offered only when the realm can pay, otherwise it is skipped</label
+          ><input type="radio" name="gate" value="B4" disabled />Floor: the card
+          is offered only when the realm can pay, otherwise it is skipped</label
         >
         <p>
           Never shows a disabled button. Fewer cards come in poor games. Not
@@ -496,6 +554,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -507,9 +566,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Counts come from the 72-game scripted

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Far settlements: no-land tiles, ships, conflict and merging</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -319,8 +320,83 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 8 DEC 2026</p>
       <h1>Far settlements: no-land tiles, ships, conflict and merging</h1>
+      <section class="decision" id="what-was-decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="what-was-decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>8 December 2026 at 09:38 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="yield" data-chosen="Z4" data-when="20 December 2026">
+                <td data-label="Question">
+                  A settlement on a tile with no land
+                </td>
+                <td data-label="Decided">
+                  The floor of the land tiles in each resource (decided 20
+                  December 2026)
+                </td>
+              </tr>
+              <tr data-q="ship" data-chosen="S3">
+                <td data-label="Question">Does a ship settlement move</td>
+                <td data-label="Decided">
+                  He chooses when founding: anchored or voyaging
+                </td>
+              </tr>
+              <tr data-q="held" data-chosen="H2">
+                <td data-label="Question">Who already holds a far tile</td>
+                <td data-label="Decided">
+                  Unnamed local peoples hold some tiles
+                </td>
+              </tr>
+              <tr data-q="conflict" data-chosen="X4">
+                <td data-label="Question">Trading, cooperation or conquest</td>
+                <td data-label="Decided">
+                  All three, offered as three choices on one card
+                </td>
+              </tr>
+              <tr data-q="merge" data-chosen="G2">
+                <td data-label="Question">When two settlements merge</td>
+                <td data-label="Decided">
+                  Both yields are kept, side by side, as two linked settlements
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          His word on the no-land yield came on 20 December 2026 at 22:37 WIB in
+          the app chat: "that's okay, let's make it the minimum of all tiles".
+          The next morning he added that every tile carries a floor of at least
+          1 in each resource, which is what
+          <code>tools/yield_floor_check.js</code> holds. That answer is the
+          section
+          <a href="#nolandyes">No-land yield decided by Irvan, 20 Dec 2026</a>
+          below.
+        </p>
+      </section>
       <p>
         Irvan's answers (8 Dec 2026): far tiles stay open "but just let it be
         Alternate timelines"; "Draw a conflict resolution and merging checks by
@@ -940,6 +1016,7 @@
             id="tpnotes"
             rows="3"
             style="width: 100%; box-sizing: border-box"
+            disabled
           ></textarea>
         </label>
       </p>
@@ -1030,8 +1107,9 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z1" />Use the game's existing
-          "Coast and water" class for water tiles and "Bare" for ice</label
+          ><input type="radio" name="yield" value="Z1" disabled />Use the game's
+          existing "Coast and water" class for water tiles and "Bare" for
+          ice</label
         >
         <p>
           Existing class numbers, no new number. A ship or an ice camp then
@@ -1041,8 +1119,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z2" />No tile yield: only the
-          settlement's own base, like a holding with nothing around it</label
+          ><input type="radio" name="yield" value="Z2" disabled />No tile yield:
+          only the settlement's own base, like a holding with nothing around
+          it</label
         >
         <p>
           Existing rule, smallest effect. A far camp or ship is a foothold, not
@@ -1051,8 +1130,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z3" />Fixed holding income,
-          like the off-map holdings today</label
+          ><input type="radio" name="yield" value="Z3" disabled />Fixed holding
+          income, like the off-map holdings today</label
         >
         <p>
           One simple rule, no land read. Ignores whether it is a ship or an ice
@@ -1061,8 +1140,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="yield" value="Z4" />A new yield for ships
-          and ice camps</label
+          ><input type="radio" name="yield" value="Z4" checked disabled />A new
+          yield for ships and ice camps
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>Needs a number I would propose later, after your yes to the idea.</p>
       </section>
@@ -1079,8 +1159,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ship" value="S1" />It stays where it was
-          founded</label
+          ><input type="radio" name="ship" value="S1" disabled />It stays where
+          it was founded</label
         >
         <p>
           Simplest. A floating base at one tile; an icebreaker camp likewise.
@@ -1088,8 +1168,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ship" value="S2" />It moves, as a journey
-          with distance steps</label
+          ><input type="radio" name="ship" value="S2" disabled />It moves, as a
+          journey with distance steps</label
         >
         <p>
           Same journey rule as expeditions. A settlement that moves needs a rule
@@ -1098,8 +1178,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ship" value="S3" />You choose when
-          founding: anchored (stays) or voyaging (moves)</label
+          ><input type="radio" name="ship" value="S3" checked disabled />You
+          choose when founding: anchored (stays) or voyaging (moves)
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>Most choice, most rules. Needs a card for each.</p>
       </section>
@@ -1116,8 +1197,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="held" value="H1" />Nobody: far tiles start
-          empty, in every era</label
+          ><input type="radio" name="held" value="H1" disabled />Nobody: far
+          tiles start empty, in every era</label
         >
         <p>
           Simplest, and an alternate timeline. No real peoples or powers are
@@ -1126,8 +1207,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="held" value="H2" />Unnamed local peoples
-          hold some tiles</label
+          ><input type="radio" name="held" value="H2" checked disabled />Unnamed
+          local peoples hold some tiles
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Gives conflict a reason to exist. Needs a source for which tiles, and
@@ -1136,8 +1218,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="held" value="H3" />In the fictional era
-          only, unnamed foreign powers hold some tiles</label
+          ><input type="radio" name="held" value="H3" disabled />In the
+          fictional era only, unnamed foreign powers hold some tiles</label
         >
         <p>
           Matches the rule that foreign powers stay unnamed in fiction.
@@ -1163,9 +1245,9 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X1" />Trading: both keep
-          their settlements and the realms make an exchange, named in the
-          card</label
+          ><input type="radio" name="conflict" value="X1" disabled />Trading:
+          both keep their settlements and the realms make an exchange, named in
+          the card</label
         >
         <p>
           Uses the card system as it is. What is exchanged is named in the card;
@@ -1174,8 +1256,12 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X2" />Cooperation: the two
-          settlements become one, shared</label
+          ><input
+            type="radio"
+            name="conflict"
+            value="X2"
+            disabled
+          />Cooperation: the two settlements become one, shared</label
         >
         <p>
           Needs a rule for who gets the yield (see question 5). Not allowed
@@ -1184,9 +1270,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X3" />Conquest: the
-          existing claims rule (support, strength against the hold), through a
-          Press action</label
+          ><input type="radio" name="conflict" value="X3" disabled />Conquest:
+          the existing claims rule (support, strength against the hold), through
+          a Press action</label
         >
         <p>
           Reuses what the game has for claims. The hold value is decided: 10
@@ -1195,8 +1281,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="conflict" value="X4" />All three, offered
-          as three choices on one card</label
+          ><input type="radio" name="conflict" value="X4" checked disabled />All
+          three, offered as three choices on one card
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Most choice. The player can see all three; the card must never label
@@ -1230,15 +1317,16 @@
       </ol>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="merge" value="G1" />The older settlement
-          keeps the yield; the newer one gets a named benefit</label
+          ><input type="radio" name="merge" value="G1" disabled />The older
+          settlement keeps the yield; the newer one gets a named benefit</label
         >
         <p>No new number. The benefit is chosen per card.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="merge" value="G2" />Both yields are kept,
-          side by side, as two linked settlements</label
+          ><input type="radio" name="merge" value="G2" checked disabled />Both
+          yields are kept, side by side, as two linked settlements
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Easy to read on the map. Doubles the income on that tile, so it is an
@@ -1247,8 +1335,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="merge" value="G3" />No merging at this
-          stage: only trading and conquest</label
+          ><input type="radio" name="merge" value="G3" disabled />No merging at
+          this stage: only trading and conquest</label
         >
         <p>Smaller build. Cooperation comes later.</p>
       </section>
@@ -1474,6 +1562,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -1485,9 +1574,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Counts are measured from the world tile

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tests and checks in bendang that pass without earning it</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       main {
         max-width: 1000px;
@@ -301,6 +302,158 @@
         <a href="../../details/">Details</a>
       </nav>
       <h1>Tests and checks in bendang that pass without earning it</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>10 December 2026 at 06:56 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="b1" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  A forced state that throws still counts as a pass
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended: the run fails on any miss, after an
+                  allow-list
+                </td>
+              </tr>
+              <tr data-q="b2" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  A failing golden check cannot fail the script
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended: the ignore is gone and the 47 are in the
+                  checker
+                </td>
+              </tr>
+              <tr data-q="b12" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  The unit tests fail by hand and pass in CI
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended: one offender list, then the skip flag
+                  goes
+                </td>
+              </tr>
+              <tr data-q="b3" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  The harness drives the game and asserts nothing
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended: behavioural assertions on the main
+                  states
+                </td>
+              </tr>
+              <tr data-q="b4" data-chosen="fix as recommended">
+                <td data-label="Question">The save-to-file path never runs</td>
+                <td data-label="Decided">
+                  Fixed as recommended: the download is recorded and the blob
+                  asserted
+                </td>
+              </tr>
+              <tr data-q="b5" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  Every fit decision is made against geometry no browser
+                  produces
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended, and kept: the page says the geometry is
+                  synthetic
+                </td>
+              </tr>
+              <tr data-q="b6" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  One seed samples the game along one sequence
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended: a second boot with a different seed
+                </td>
+              </tr>
+              <tr data-q="b7" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  In-state overrides replace browser behaviour
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended, and kept: one comment each
+                </td>
+              </tr>
+              <tr data-q="b8" data-chosen="fix as recommended">
+                <td data-label="Question">Real code, invented data</td>
+                <td data-label="Decided">
+                  Fixed as recommended: the synthetic inputs are labelled
+                </td>
+              </tr>
+              <tr data-q="b9" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  A storage override that covers nothing and poisons later
+                  states
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended: the state is deleted
+                </td>
+              </tr>
+              <tr data-q="b10" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  A dead leftover that reads like a hook
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended: the line is deleted
+                </td>
+              </tr>
+              <tr data-q="b11" data-chosen="fix as recommended">
+                <td data-label="Question">
+                  The dialog shim is not a dialog test
+                </td>
+                <td data-label="Decided">
+                  Fixed as recommended, and kept: it is no longer called dialog
+                  coverage
+                </td>
+              </tr>
+              <tr
+                data-q="d1"
+                data-chosen="yes, refresh the size budget for those two files"
+              >
+                <td data-label="Question">
+                  Realm data: refresh the size budget so Kartasura and Surabaya
+                  fit
+                </td>
+                <td data-label="Decided">
+                  Yes: the two towns are added and the two caps go up
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          He answered all 19 items the page put to him. The six coverage
+          findings in part 2 are not askable here: five were fixed as
+          recommended, and the Android checks finding was left as it is. The
+          whole set landed the same morning, and the golden walk went green for
+          the first time at 07:35.
+        </p>
+      </section>
       <p>
         Audit of <a href="https://github.com/irvan-putra/bendang">bendang</a> at
         <code>d32f470</code>, 10 December 2026. Twelve findings about tests,
@@ -531,12 +684,15 @@
               value="fix as recommended"
               data-fid="b1"
               data-title="A forced state that throws still counts as a pass"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >fail the run on any miss, after an allow-list</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -545,6 +701,7 @@
               value="fix differently"
               data-fid="b1"
               data-title="A forced state that throws still counts as a pass"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -558,6 +715,7 @@
               value="leave it"
               data-fid="b1"
               data-title="A forced state that throws still counts as a pass"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -571,6 +729,7 @@
           data-note="b1"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b2">
@@ -614,12 +773,15 @@
               value="fix as recommended"
               data-fid="b2"
               data-title="A failing golden check cannot fail the script"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >drop the || true, move the 47 into the checker</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -628,6 +790,7 @@
               value="fix differently"
               data-fid="b2"
               data-title="A failing golden check cannot fail the script"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -641,6 +804,7 @@
               value="leave it"
               data-fid="b2"
               data-title="A failing golden check cannot fail the script"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -654,6 +818,7 @@
           data-note="b2"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b12">
@@ -703,12 +868,15 @@
               value="fix as recommended"
               data-fid="b12"
               data-title="The unit tests fail by hand and pass in CI"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >one offender list, then drop the skip flag</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -717,6 +885,7 @@
               value="fix differently"
               data-fid="b12"
               data-title="The unit tests fail by hand and pass in CI"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -730,6 +899,7 @@
               value="leave it"
               data-fid="b12"
               data-title="The unit tests fail by hand and pass in CI"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -743,6 +913,7 @@
           data-note="b12"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b3">
@@ -788,12 +959,15 @@
               value="fix as recommended"
               data-fid="b3"
               data-title="The harness drives the game and asserts nothing"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >add behavioural assertions to the main states</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -802,6 +976,7 @@
               value="fix differently"
               data-fid="b3"
               data-title="The harness drives the game and asserts nothing"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -815,6 +990,7 @@
               value="leave it"
               data-fid="b3"
               data-title="The harness drives the game and asserts nothing"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -828,6 +1004,7 @@
           data-note="b3"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <h2 id="part-2">
@@ -888,12 +1065,15 @@
               value="fix as recommended"
               data-fid="b4"
               data-title="The save-to-file path never runs"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >record the download and assert the blob</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -902,6 +1082,7 @@
               value="fix differently"
               data-fid="b4"
               data-title="The save-to-file path never runs"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -915,6 +1096,7 @@
               value="leave it"
               data-fid="b4"
               data-title="The save-to-file path never runs"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -928,6 +1110,7 @@
           data-note="b4"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b5">
@@ -976,12 +1159,15 @@
               value="fix as recommended"
               data-fid="b5"
               data-title="Every fit decision is made against geometry no browser produces"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >keep, document that geometry is synthetic</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -990,6 +1176,7 @@
               value="fix differently"
               data-fid="b5"
               data-title="Every fit decision is made against geometry no browser produces"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -1003,6 +1190,7 @@
               value="leave it"
               data-fid="b5"
               data-title="Every fit decision is made against geometry no browser produces"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -1016,6 +1204,7 @@
           data-note="b5"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b6">
@@ -1060,12 +1249,15 @@
               value="fix as recommended"
               data-fid="b6"
               data-title="One seed samples the game&#x27;s randomness along one sequence"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >add a second boot with a different seed</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -1074,6 +1266,7 @@
               value="fix differently"
               data-fid="b6"
               data-title="One seed samples the game&#x27;s randomness along one sequence"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -1087,6 +1280,7 @@
               value="leave it"
               data-fid="b6"
               data-title="One seed samples the game&#x27;s randomness along one sequence"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -1100,6 +1294,7 @@
           data-note="b6"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b7">
@@ -1148,10 +1343,13 @@
               value="fix as recommended"
               data-fid="b7"
               data-title="In-state overrides force branches by replacing browser behaviour"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail">keep, one comment each</span></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -1160,6 +1358,7 @@
               value="fix differently"
               data-fid="b7"
               data-title="In-state overrides force branches by replacing browser behaviour"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -1173,6 +1372,7 @@
               value="leave it"
               data-fid="b7"
               data-title="In-state overrides force branches by replacing browser behaviour"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -1186,6 +1386,7 @@
           data-note="b7"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b8">
@@ -1227,12 +1428,15 @@
               value="fix as recommended"
               data-fid="b8"
               data-title="Real code, invented data"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >label the synthetic inputs, let the realm state go</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -1241,6 +1445,7 @@
               value="fix differently"
               data-fid="b8"
               data-title="Real code, invented data"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -1254,6 +1459,7 @@
               value="leave it"
               data-fid="b8"
               data-title="Real code, invented data"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -1267,6 +1473,7 @@
           data-note="b8"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <h2 id="part-3">
@@ -1326,10 +1533,13 @@
               value="fix as recommended"
               data-fid="b9"
               data-title="A storage override that covers nothing and poisons later states"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail">delete the state</span></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -1338,6 +1548,7 @@
               value="fix differently"
               data-fid="b9"
               data-title="A storage override that covers nothing and poisons later states"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -1351,6 +1562,7 @@
               value="leave it"
               data-fid="b9"
               data-title="A storage override that covers nothing and poisons later states"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -1364,6 +1576,7 @@
           data-note="b9"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b10">
@@ -1401,10 +1614,13 @@
               value="fix as recommended"
               data-fid="b10"
               data-title="A dead leftover that reads like a hook"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail">delete the line</span></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -1413,6 +1629,7 @@
               value="fix differently"
               data-fid="b10"
               data-title="A dead leftover that reads like a hook"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -1426,6 +1643,7 @@
               value="leave it"
               data-fid="b10"
               data-title="A dead leftover that reads like a hook"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -1439,6 +1657,7 @@
           data-note="b10"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <section class="finding" id="b11">
@@ -1480,12 +1699,15 @@
               value="fix as recommended"
               data-fid="b11"
               data-title="The dialog shim is not a dialog test"
+              checked
+              disabled
             /><span
-              ><b>Fix as recommended</b><span class="tag">MY PICK</span
+              ><b>Fix as recommended</b><span class="tag">RECOMMENDED</span
               ><br /><span class="detail"
                 >keep, stop calling it dialog coverage</span
               ></span
-            ></label
+            >
+            <span class="tag chosen">CHOSEN</span></label
           >
           <label class="choice"
             ><input
@@ -1494,6 +1716,7 @@
               value="fix differently"
               data-fid="b11"
               data-title="The dialog shim is not a dialog test"
+              disabled
             /><span
               ><b>Fix differently</b><br /><span class="detail"
                 >Say how in the note below.</span
@@ -1507,6 +1730,7 @@
               value="leave it"
               data-fid="b11"
               data-title="The dialog shim is not a dialog test"
+              disabled
             /><span
               ><b>Leave it as it is</b><br /><span class="detail"
                 >No change for now.</span
@@ -1520,6 +1744,7 @@
           data-note="b11"
           rows="2"
           placeholder="Optional note for this finding"
+          disabled
         ></textarea>
       </section>
       <h2 id="realm-decision">
@@ -1594,12 +1819,15 @@
             value="yes, refresh the size budget for those two files"
             data-fid="d1"
             data-title="Realm data: refresh the size budget for Mataram and Majapahit so Kartasura and Surabaya fit"
+            checked
+            disabled
           /><span
             ><b>Yes, refresh the size budget for those two files</b
-            ><span class="tag">MY PICK</span><br /><span class="detail"
+            ><span class="tag">RECOMMENDED</span><br /><span class="detail"
               >Kartasura and Surabaya get added, and the two caps go up.</span
             ></span
-          ></label
+          >
+          <span class="tag chosen">CHOSEN</span></label
         >
         <label class="choice"
           ><input
@@ -1608,6 +1836,7 @@
             value="no, leave both realms without a later town"
             data-fid="d1"
             data-title="Realm data: refresh the size budget for Mataram and Majapahit so Kartasura and Surabaya fit"
+            disabled
           /><span
             ><b>No, leave both realms without a later town</b><br /><span
               class="detail"
@@ -1623,6 +1852,7 @@
             value="something else, see note"
             data-fid="d1"
             data-title="Realm data: refresh the size budget for Mataram and Majapahit so Kartasura and Surabaya fit"
+            disabled
           /><span
             ><b>Something else</b><br /><span class="detail"
               >Say what in the note below.</span
@@ -1638,6 +1868,7 @@
         data-note="d1"
         rows="2"
         placeholder="Optional note for this decision"
+        disabled
       ></textarea>
 
       <h2 id="return">
@@ -1662,6 +1893,7 @@
         id="notes"
         rows="3"
         placeholder="Anything that applies across findings"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>

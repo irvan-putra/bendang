@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Districts and wonders: prices and effects</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -306,8 +307,70 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 8 DEC 2026</p>
       <h1>Districts and wonders: prices and effects</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>8 December 2026 at 07:01 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="industrial" data-chosen="I3">
+                <td data-label="Question">The industrial estate</td>
+                <td data-label="Decided">
+                  300 production and 10 money, for +2 production a turn
+                </td>
+              </tr>
+              <tr data-q="campus" data-chosen="K1">
+                <td data-label="Question">The Campus</td>
+                <td data-label="Decided">
+                  +1 tech every 12 turns while it stands, price 300 production
+                </td>
+              </tr>
+              <tr data-q="wonders" data-chosen="W3">
+                <td data-label="Question">A wonder</td>
+                <td data-label="Decided">
+                  Production plus 10 money, and +2 on the matching stock
+                </td>
+              </tr>
+              <tr data-q="limit" data-chosen="L1">
+                <td data-label="Question">
+                  How many wonders one realm can own
+                </td>
+                <td data-label="Decided">No limit</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The shape was settled the evening before, on 7 December 2026 at 15:01
+          WIB on WhatsApp: the boon as the district to build first, two
+          districts, and wonders as cards. The prices and effects above are the
+          second question, answered the next morning.
+        </p>
+      </section>
       <p>
         Irvan decided the design on 7 Dec 2026: districts are lasting boons, two
         of them, and wonders are cards. This page proposes the prices and
@@ -380,8 +443,8 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="industrial" value="I1" />300 production, +2
-          production every turn</label
+          ><input type="radio" name="industrial" value="I1" disabled />300
+          production, +2 production every turn</label
         >
         <p>
           The same size as Terraced fields (+2 food). Costs about a sixth of the
@@ -390,15 +453,21 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="industrial" value="I2" />600 production, +3
-          production every turn</label
+          ><input type="radio" name="industrial" value="I2" disabled />600
+          production, +3 production every turn</label
         >
         <p>A bigger boon at a higher price. Pays back in 200 turns at +3.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="industrial" value="I3" />300 production and
-          10 money, +2 production every turn</label
+          ><input
+            type="radio"
+            name="industrial"
+            value="I3"
+            checked
+            disabled
+          />300 production and 10 money, +2 production every turn
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Same as the 300-production option, with a small money cost. Money is
@@ -422,8 +491,9 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K1" />+1 tech every 12 turns
-          while the Campus stands, price 300 production</label
+          ><input type="radio" name="campus" value="K1" checked disabled />+1
+          tech every 12 turns while the Campus stands, price 300 production
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           A steady trickle, the same beat as the war and modern cards. Largest
@@ -432,8 +502,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K2" />Each science card
-          gives +1 extra tech, price 300 production</label
+          ><input type="radio" name="campus" value="K2" disabled />Each science
+          card gives +1 extra tech, price 300 production</label
         >
         <p>
           No new timer; it only strengthens cards already in the game. Does
@@ -442,8 +512,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K3" />No Campus. The second
-          district is Harbor works (+2 money every turn, price 300
+          ><input type="radio" name="campus" value="K3" disabled />No Campus.
+          The second district is Harbor works (+2 money every turn, price 300
           production)</label
         >
         <p>
@@ -453,8 +523,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="campus" value="K4" />Campus only in the
-          fictional era, +1 tech every 12 turns, price 300 production</label
+          ><input type="radio" name="campus" value="K4" disabled />Campus only
+          in the fictional era, +1 tech every 12 turns, price 300
+          production</label
         >
         <p>
           Avoids changing the modern era where tech is near the top already.
@@ -483,8 +554,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="wonders" value="W1" />One size: 400
-          production, +2 happiness every turn</label
+          ><input type="radio" name="wonders" value="W1" disabled />One size:
+          400 production, +2 happiness every turn</label
         >
         <p>
           One price and one effect for all of them. Easy to learn. Does not tell
@@ -493,8 +564,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="wonders" value="W2" />Two sizes: 300
-          production and a +1 boon, or 600 production and a +2 boon</label
+          ><input type="radio" name="wonders" value="W2" disabled />Two sizes:
+          300 production and a +1 boon, or 600 production and a +2 boon</label
         >
         <p>
           Older and larger landmarks take the larger size. The boon matches the
@@ -504,8 +575,14 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="wonders" value="W3" />Price in production
-          plus 10 money, +2 on the matching stock</label
+          ><input
+            type="radio"
+            name="wonders"
+            value="W3"
+            checked
+            disabled
+          />Price in production plus 10 money, +2 on the matching stock
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Same as the two-size option but with a money cost, so wonders stay
@@ -525,13 +602,14 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="limit" value="L1" />No limit</label
+          ><input type="radio" name="limit" value="L1" checked disabled />No
+          limit <span class="tag chosen">CHOSEN</span></label
         >
         <p>Production is plentiful, so a rich realm could take every wonder.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="limit" value="L2" />One wonder per
+          ><input type="radio" name="limit" value="L2" disabled />One wonder per
           era</label
         >
         <p>A card each era; the decline option names the next era's wonder.</p>
@@ -768,6 +846,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -779,9 +858,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Counts come from the 72-game scripted

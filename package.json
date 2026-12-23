@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "eslint site tools",
     "order": "node tools/check_script_order.js",
-    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test",
+    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test && node tools/notes_decision_check.js --self-test",
     "coverage": "bash tools/coverage.sh",
     "types": "node tools/check_types.js",
     "data": "node tools/data_tests.js",
@@ -38,6 +38,7 @@
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "first_view": "node tools/first_view_check.js",
     "plain_names": "node tools/plain_names_check.js",
+    "decisions": "node tools/notes_decision_check.js",
     "shared_css": "node tools/shared_css_check.js",
     "claim_reference": "node tools/claim_reference_check.js",
     "border_record": "node tools/border_record_check.js",
