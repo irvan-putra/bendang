@@ -40,7 +40,7 @@ const INTROS = {
   gowa: "The Makassar trading power.",
   kutai: "The oldest inscriptions in Indonesia.",
   medang: "Java's great early realm.",
-  pajajaran: "Holds West Java and the Sunda Strait.",
+  pajajaran: "The Sundanese homeland.",
   perlak: "The first Islamic sultanate.",
   "raja-ampat": "The Four Kings of the Papuan coast.",
   srivijaya: "The great early sea empire.",
