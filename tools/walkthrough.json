@@ -4870,6 +4870,17 @@
     }
   ],
   "expect": {
+    "Perlak": {
+      "era": "modern",
+      "t": 2024.7,
+      "cities": 1,
+      "gold": 208,
+      "food": 115,
+      "prod": 220,
+      "tech": 89,
+      "str": 29,
+      "happy": 100
+    },
     "Kutai": {
       "era": "modern",
       "t": 2024.4,
@@ -4957,17 +4968,6 @@
       "tech": 62,
       "str": 13,
       "happy": 61
-    },
-    "Perlak": {
-      "era": "modern",
-      "t": 2024.7,
-      "cities": 1,
-      "gold": 208,
-      "food": 115,
-      "prod": 220,
-      "tech": 89,
-      "str": 29,
-      "happy": 100
     }
   }
 }

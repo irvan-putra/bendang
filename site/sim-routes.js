@@ -36,7 +36,7 @@ const TERNATE_ROUTES = [
 // One-line realm traits for the picker (the "why" for each line is on Details). Money and food
 // words come from the balance sweep.
 const INTROS = {
-  bali: "A Warmadewa island kingdom.",
+  bali: "An island kingdom.",
   gowa: "The Makassar trading power.",
   kutai: "The oldest in Indonesia.",
   medang: "Java's great early realm.",
