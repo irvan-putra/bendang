@@ -1713,17 +1713,21 @@ function modernCard(jt0) {
   if (!c) return null;
   G.dipDone = (G.dipDone || []).concat(c.id);
   G.lastEv = G.turn;
+  return { choice: modernCardFrom(c) };
+}
+// One modern card, built from its row. The draw path calls this and so does the save rebuild in
+// site/cards.js, so a card saved mid-question comes back the same card (bendang #5).
+function modernCardFrom(c) {
+  const K = KINGDOMS[G.k];
   const ol = typeof c.opts === "function" ? c.opts(K) : c.opts;
   return {
-    choice: {
-      cid: c.id,
-      text: typeof c.text === "function" ? c.text(K) : c.text,
-      kind: "diplomacy",
-      hist: 0,
-      opts: ol.map((o, i) =>
-        extraCost(c.id, i, o.label, () => o.run(K)).concat([o.gate]),
-      ),
-    },
+    cid: c.id,
+    text: typeof c.text === "function" ? c.text(K) : c.text,
+    kind: "diplomacy",
+    hist: 0,
+    opts: ol.map((o, i) =>
+      extraCost(c.id, i, o.label, () => o.run(K)).concat([o.gate]),
+    ),
   };
 }
 // Fate recovery (approved design settings, Details): 1a player-driven return, 1b Fate-driven

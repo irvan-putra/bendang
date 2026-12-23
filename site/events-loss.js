@@ -142,7 +142,7 @@ function lossCardFor(cause, c) {
     ]);
   }
   return {
-    cid: "loss-" + cause,
+    cid: "loss:" + cause + ":" + nm,
     text: LOSS_WORDS[cause].replace("NAME", nm),
     kind: "people",
     hist: -1,

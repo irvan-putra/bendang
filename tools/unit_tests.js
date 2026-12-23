@@ -1336,6 +1336,7 @@ t(
   },
 );
 require("./save_text_tests.js").tests(t);
+require("./card_rebuild_tests.js").tests(t);
 // The irrigation boon came in with the boons system and no card ever granted it, so the two arms
 // that read it could never run. Bali's subak card, which is about the farmers sharing the water,
 // now grants it, gated the way the terracing and harbor dues cards are.
@@ -3650,7 +3651,7 @@ t(
     run("G.turn += 1; lossTick(false)");
     assert.strictEqual(
       run("G.lossCard.cid"),
-      "loss-press",
+      "loss:press:Test Town",
       "the streak raised no card",
     );
     assert.strictEqual(

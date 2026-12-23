@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// The tests for site/card-rebuild.js: a card saved mid-question comes back as the same card, built
+// again from its id (bendang #5; Irvan's rule that everything in a save is derivable from ids).
+//
+// Each family is tested on its own, with the builder it names stubbed so the test is about the id
+// and the rebuild, not about the card's contents. The whole-game test that a save taken mid-card
+// loads and continues lives in the page harness, where a real game can be driven.
+//
+// Run on its own: node tools/card_rebuild_tests.js
+const fs = require("fs"),
+  path = require("path"),
+  vm = require("vm"),
+  assert = require("assert");
+const FILE = path.join(__dirname, "..", "site", "card-rebuild.js");
+
+/** The registry, in a context with the families it reads as stubs that record their arguments. */
+const api = (over) => {
+  const seen = [];
+  const c = vm.createContext({
+    seen,
+    G: Object.assign(
+      {
+        cities: [{ name: "Gowa" }, { name: "Tallo" }],
+        loss: { back: { name: "Maros", hex: 12, pop: 2, cause: "hunger" } },
+      },
+      (over || {}).G || {},
+    ),
+    lossState: () => c.G.loss || {},
+    lossCardFor: (cause, city) => {
+      seen.push(["loss", cause, city && city.name]);
+      return { cid: "loss:" + cause + ":" + (city && city.name), opts: [] };
+    },
+    lossBackCard: (b) => {
+      seen.push(["loss-back", b && b.name]);
+      return { cid: "loss-back", opts: [] };
+    },
+    MODERN_CARDS: [
+      { id: "padri", y: 1803, opts: [] },
+      { id: "cultivation", y: 1830, opts: [] },
+    ],
+    modernCardFrom: (row) => {
+      seen.push(["modern", row.id]);
+      return { cid: row.id, opts: [] };
+    },
+  });
+  vm.runInContext(
+    fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild};",
+    c,
+    { filename: FILE },
+  );
+  return { cardRebuild: c.api.cardRebuild, seen, ctx: c };
+};
+
+const tests = (t) => {
+  t("a card is rebuilt from the id a save carries", () => {
+    const { cardRebuild, seen } = api();
+    const card = cardRebuild("loss:hunger:Gowa");
+    assert.strictEqual(card.cid, "loss:hunger:Gowa");
+    assert.deepStrictEqual(seen, [["loss", "hunger", "Gowa"]]);
+  });
+
+  t("a loss card is rebuilt against the town the id names", () => {
+    const { cardRebuild, seen } = api();
+    cardRebuild("loss:unrest:Tallo");
+    assert.deepStrictEqual(
+      seen,
+      [["loss", "unrest", "Tallo"]],
+      "the wrong town",
+    );
+  });
+
+  t("a town asking to come back is rebuilt from the loss state", () => {
+    const { cardRebuild, seen } = api();
+    const card = cardRebuild("loss-back");
+    assert.strictEqual(card.cid, "loss-back");
+    assert.deepStrictEqual(seen, [["loss-back", "Maros"]]);
+  });
+
+  t("a modern card is rebuilt from its own row", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("padri").cid, "padri");
+    assert.deepStrictEqual(seen, [["modern", "padri"]]);
+  });
+
+  t(
+    "an id nothing answers comes back empty, so a broken file can be refused",
+    () => {
+      const { cardRebuild, seen } = api();
+      assert.strictEqual(cardRebuild("no-such-card"), null);
+      assert.strictEqual(cardRebuild("loss:hunger:Nowhere"), null);
+      assert.strictEqual(cardRebuild(""), null);
+      assert.strictEqual(cardRebuild(null), null);
+      assert.deepStrictEqual(seen, [], "a miss still called a builder");
+    },
+  );
+};
+
+module.exports = { tests };
+if (require.main === module) {
+  let failed = 0;
+  const t = (name, fn) => {
+    try {
+      fn();
+      console.log("ok   " + name);
+    } catch (e) {
+      failed++;
+      console.log("FAIL " + name + "\n     " + e.message);
+    }
+  };
+  tests(t);
+  process.exit(failed ? 1 : 0);
+}
