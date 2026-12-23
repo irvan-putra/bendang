@@ -103,7 +103,9 @@ function labelled(html, at) {
 function checkPage(html) {
   const found = [];
   if (RAW_ID.test(html) || /data-message/.test(html))
-    found.push("a raw message id or data-message attribute, neither of which belongs in public pages");
+    found.push(
+      "a raw message id or data-message attribute, neither of which belongs in public pages",
+    );
   const qs = questions(html);
   if (!qs.size) return found;
   const b = block(html);
