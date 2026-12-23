@@ -226,9 +226,11 @@ function play(realm, seed, policy, until, trace, opts) {
       // again and again and the clock never moves: Perlak sat at 1839.6 for the whole 12000-step
       // guard, which is why the coverage slice ran past every time limit. The count is kept, so a
       // row that changes nothing is still visible in the measurement rather than silently stepped
-      // over, and the press is only made when no card is open, because Advance must never skip a
-      // card a player has not answered.
-      if (!run("G.pending") && run("G.t") === t) {
+      // over, and the press is only made when no card is open and no budget bar is open, because
+      // Advance must never skip a card a player has not answered or lock a split a player is
+      // setting: pressing it with the bar open is what made the documented arm pay the penalty the
+      // documented split is supposed to avoid.
+      if (!run("G.pending") && !run("G.bOpen") && run("G.t") === t) {
         out.noMove = (out.noMove || 0) + 1;
         run("skipAhead()");
       }
