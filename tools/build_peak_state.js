@@ -57,6 +57,22 @@ const PEAKS = [
       "were driven out after a five-year siege; in 1683 a treaty will demote the sultanate to a " +
       "vassal of a trading company. You are the unknown factor.",
   },
+  {
+    id: "gowa",
+    realm: "Gowa",
+    year: 1658,
+    source:
+      "Realm history: Gowa (site/notes/realm-history-gowa/): the realm's greatest extent is " +
+      "placed around 1658, before the 1667 treaty, and the page names that year as the one to " +
+      "draw the first view from.",
+    card:
+      "Gowa, around the year 1658. A trading realm on the south-west coast of Sulawesi, at its " +
+      "widest: the harbour at Makassar takes the spice, cloth and sandalwood trade that " +
+      "European and Chinese ships come for, and the realm's influence runs inland into the " +
+      "peninsula and along the neighbouring coasts. In 1667 a treaty with the Dutch East India " +
+      "Company will bar every European but the Dutch from the harbour, hand its dependencies " +
+      "over and make the realm a vassal. You are the unknown factor.",
+  },
 ];
 
 function peakState(realm, until) {
