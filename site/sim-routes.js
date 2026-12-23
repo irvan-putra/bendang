@@ -38,7 +38,7 @@ const TERNATE_ROUTES = [
 const INTROS = {
   bali: "A Warmadewa island kingdom.",
   gowa: "The Makassar trading power.",
-  kutai: "The oldest inscriptions in Indonesia.",
+  kutai: "The oldest in Indonesia.",
   medang: "Java's great early realm.",
   pajajaran: "The Sundanese homeland.",
   perlak: "The first Islamic sultanate.",
