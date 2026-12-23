@@ -60,12 +60,9 @@ const TRAITS = {
   gowa: "Sea trader with good food: two documented voyages.",
   kutai: "The most money at the start.",
   medang: "The evenest start.",
-  pajajaran:
-    "Highland kingdom: no documented voyages, steady money, but " +
-    "its towns can outgrow the food.",
+  pajajaran: "The most ports of the realms.",
   perlak: "Richest gold of the realms.",
-  "raja-ampat":
-    "Island chiefs under a larger lord: no documented voyages, very thin records.",
+  "raja-ampat": "Four kingdoms in one realm.",
   srivijaya: "The most voyages to send.",
   "ternate-tidore":
     "Spice islands: one clove voyage, and two starting towns to pay for.",
