@@ -35,7 +35,6 @@ jobs:
           node tools/build_walkthrough.js
           if ! git diff --quiet; then
             git --no-pager diff --stat
-            git --no-pager diff
             echo 'The walkthrough page or its record is stale: run node tools/playthrough_check.js and node tools/build_walkthrough.js, then commit both.' >&2
             exit 1
           fi
