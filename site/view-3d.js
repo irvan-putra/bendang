@@ -1326,7 +1326,10 @@
                 b[2] > cv.clientWidth - 2 ||
                 b[3] > cv.clientHeight - 2
               ) {
-                x = Math.max(w / 2 + 2, Math.min(cv.clientWidth - w / 2 - 2, x));
+                x = Math.max(
+                  w / 2 + 2,
+                  Math.min(cv.clientWidth - w / 2 - 2, x),
+                );
                 y = Math.max(h + 2, Math.min(cv.clientHeight - 4, y));
                 b[0] = x - w / 2 - 2;
                 b[2] = x + w / 2 + 2;
