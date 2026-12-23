@@ -96,6 +96,7 @@ function walk(games, until, opts) {
             h != null && h >= 0 && p.opts[h]
               ? run("promiseShort(G.pending.opts[" + h + "])")
               : null;
+          const t0 = G.t;
           try {
             if (!run("choose(" + pick + ")"))
               note(
@@ -139,6 +140,10 @@ function walk(games, until, opts) {
             );
             break;
           }
+          // A pick that changes nothing leaves the clock where it was, and a walk that keeps
+          // opening the same card never gets anywhere: a voyage the realm cannot provision says
+          // so and waits, which is a real answer and not a turn. The clock moves on.
+          if (run("G.t") === t0 && !run("G.pending")) run("skipAhead()");
           continue;
         }
         if (G.era === "early" || G.era === "colonial") {
