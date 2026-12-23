@@ -4,7 +4,7 @@
     {
       "realm": "Pasai",
       "clock": 0,
-      "clicks": 211,
+      "clicks": 212,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 8,
@@ -477,7 +477,7 @@
     {
       "realm": "Pasai",
       "clock": 600000,
-      "clicks": 211,
+      "clicks": 212,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 8,
@@ -950,7 +950,7 @@
     {
       "realm": "Kutai",
       "clock": 0,
-      "clicks": 197,
+      "clicks": 198,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -1866,7 +1866,7 @@
     {
       "realm": "Pajajaran",
       "clock": 0,
-      "clicks": 211,
+      "clicks": 212,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 7,
@@ -2333,7 +2333,7 @@
     {
       "realm": "Medang",
       "clock": 0,
-      "clicks": 250,
+      "clicks": 251,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -2890,7 +2890,7 @@
     {
       "realm": "Bali",
       "clock": 0,
-      "clicks": 208,
+      "clicks": 209,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.88,
       "warCards": 4,
@@ -3309,7 +3309,7 @@
     {
       "realm": "Gowa",
       "clock": 0,
-      "clicks": 218,
+      "clicks": 217,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 4,
@@ -3372,12 +3372,6 @@
         },
         {
           "year": 1607.18,
-          "era": "colonial",
-          "card": "1602: the Dutch East India Company is chartered and claims the right to buy the realm's produce on its own terms. The court must decide how much goes to the company's ships.",
-          "pick": "Encourage the deliveries"
-        },
-        {
-          "year": 1609.82,
           "era": "colonial",
           "card": "The villages ask whether the fields should feed the villages or the ships.",
           "pick": "Encourage the village fields"

@@ -228,6 +228,23 @@ function peakState(realm, until) {
     // (Irvan, 23 Dec 2026: the first view stops on the year the card and the realm history name).
     run("endTurn()");
   }
+  // A peak state has to be a state real play can be in, and one a saved state can carry. A card
+  // still open at the snapshot is neither: a shock card's options are built with a handler and
+  // written to a save as null (site/game-turn.js), so a first view that restored one would offer
+  // buttons nothing can finish, and tools/playthrough_check.js dies in choose(). So answer
+  // whatever is open on this turn, without moving the clock: serving the card is what the next
+  // turn would do, and answering it is what a player standing on this year would do.
+  for (let settle = 0; settle < 10; settle++) {
+    if (run("!!G.shockCard"))
+      run("G.pending = G.shockCard; G.shockCard = null;");
+    if (!run("!!G.pending")) break;
+    const open = run(
+      "G.pending.opts.map((o, i) => i).filter(i => !gateReason(G.pending.opts[i]))",
+    );
+    if (!open.length) break;
+    const h = run("G.pending.hist == null ? -1 : G.pending.hist");
+    run("choose(" + (h >= 0 && open.includes(h) ? h : open[0]) + ")");
+  }
   const t = run("+G.t.toFixed(1)");
   if (t < until)
     throw new Error(realm + " never reached " + until + ": stopped at " + t);
