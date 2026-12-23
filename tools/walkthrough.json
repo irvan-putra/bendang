@@ -1015,7 +1015,7 @@
           "year": 1258.57,
           "era": "early",
           "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
-          "pick": "Share the stored grain (-300 tonnes of food)"
+          "pick": "Share the stored grain (-300 tonnes of food) (costs 100 treasury units more: food below 300 tonnes of food)"
         },
         {
           "year": 1602,
@@ -1242,8 +1242,8 @@
         {
           "year": 1965.74,
           "era": "modern",
-          "card": "The Industrial estate at Muara Kaman could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Muara Kaman.",
-          "pick": "Build the Industrial estate at Muara Kaman (-3 million work-years and Rp 20 trillion)"
+          "card": "The Campus at Muara Kaman could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Muara Kaman.",
+          "pick": "Build the Campus at Muara Kaman (-3 million work-years)"
         },
         {
           "year": 1966.2,
@@ -1255,7 +1255,7 @@
           "year": 1966.76,
           "era": "modern",
           "card": "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
-          "pick": "Encourage the return (-Rp 4 trillion)"
+          "pick": "Encourage the return (costs Rp 6 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
         },
         {
           "year": 1967.76,
@@ -1363,13 +1363,13 @@
           "year": 2015.44,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
         },
         {
           "year": 2016.44,
           "era": "modern",
           "card": "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is accepted as an associate member, speaking for its ~13 million Melanesian people.",
-          "pick": "Take the Melanesian seat (-Rp 4 trillion)"
+          "pick": "Take the Melanesian seat (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
         },
         {
           "year": 2019.44,
@@ -1381,13 +1381,13 @@
           "year": 2020.44,
           "era": "modern",
           "card": "July 2019: at the Pacific Exposition in Auckland, the realm signs its first cooperation agreements with Niue and the Cook Islands.",
-          "pick": "Fly the delegation to Auckland (-Rp 4 trillion)"
+          "pick": "Fly the delegation to Auckland (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
         },
         {
           "year": 2021.44,
           "era": "modern",
           "card": "2020: Telkom reports satellite revenue of Rp 600 billion in the first nine months of the year.",
-          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
         },
         {
           "year": 2022.44,
@@ -1400,10 +1400,10 @@
         "era": "modern",
         "t": 2024.4,
         "cities": 1,
-        "gold": 28,
+        "gold": 11,
         "food": 62,
-        "prod": 242,
-        "tech": 62,
+        "prod": 125,
+        "tech": 68,
         "str": 14,
         "happy": 100
       }
@@ -1425,37 +1425,37 @@
           "pick": "Srivijaya"
         },
         {
-          "year": 804,
+          "year": 780.53,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 850.94,
+          "year": 827.47,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 897.88,
+          "year": 874.41,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 944.82,
+          "year": 921.35,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 991.76,
+          "year": 968.29,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
         },
         {
-          "year": 1030.88,
+          "year": 1038.71,
           "era": "early",
           "card": "1025: the Chola king Rajendra I's fleet raids the ports from Palembang to Kedah and carries off King Sangrama Vijayatunggavarman. The court must decide what comes first.",
           "pick": "Rebuild the ports at once (-400 treasury units, +1 strength)"
@@ -1560,7 +1560,7 @@
           "year": 1918.7,
           "era": "colonial",
           "card": "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.",
-          "pick": "Close the markets for a season (-4 million guilders)"
+          "pick": "Close the markets for a season (-4 million guilders) (costs 2 million guilders more: Treasury below 4 million guilders)"
         },
         {
           "year": 1929.26,
@@ -1857,7 +1857,7 @@
         "cities": 1,
         "gold": 63,
         "food": 15,
-        "prod": 131,
+        "prod": 127,
         "tech": 85,
         "str": 22,
         "happy": 100
@@ -2656,7 +2656,7 @@
           "year": 1953.99,
           "era": "modern",
           "card": "28 September 1950: Indonesia takes its seat at the United Nations, the sixtieth member, less than a year into recognized independence.",
-          "pick": "Encourage the envoys (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 6 trillion)"
+          "pick": "Encourage the envoys (-Rp 6 trillion)"
         },
         {
           "year": 1955.99,
@@ -2764,7 +2764,7 @@
           "year": 1977.11,
           "era": "modern",
           "card": "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
-          "pick": "Encourage the satellite crews (-Rp 6 trillion) (not enough to set out: Treasury below Rp 4 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite crews (-Rp 6 trillion)"
         },
         {
           "year": 1979.11,
@@ -2880,11 +2880,11 @@
         "t": 2024.7,
         "cities": 1,
         "gold": 7,
-        "food": 41,
-        "prod": 730,
+        "food": 75,
+        "prod": 714,
         "tech": 71,
         "str": 13,
-        "happy": 64
+        "happy": 69
       }
     },
     {
@@ -3355,7 +3355,9 @@
       }
     },
     {
-      "clicks": 223,
+      "realm": "Gowa",
+      "clock": 0,
+      "clicks": 229,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 4,
@@ -3369,31 +3371,31 @@
           "pick": "Gowa"
         },
         {
-          "year": 1335.53,
+          "year": 1327.92,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1350.76,
+          "year": 1343.14,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1365.98,
+          "year": 1358.37,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1381.21,
+          "year": 1373.6,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1396.44,
+          "year": 1388.82,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -3719,12 +3721,6 @@
         {
           "year": 2000.74,
           "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
-        },
-        {
-          "year": 2001.74,
-          "era": "modern",
           "card": "Today the ruins of Fort Somba Opu, built by Gowa's ninth king in the 16th century, stand in Makassar.",
           "pick": "Restore the walls (-40,000 work-years)"
         },
@@ -3805,15 +3801,13 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 67,
-        "food": 90,
-        "prod": 85,
+        "gold": 755,
+        "food": 60,
+        "prod": 47,
         "tech": 76,
         "str": 22,
         "happy": 99
-      },
-      "realm": "Gowa",
-      "clock": 0
+      }
     },
     {
       "realm": "Ternate & Tidore",
@@ -4904,10 +4898,10 @@
       "era": "modern",
       "t": 2024.4,
       "cities": 1,
-      "gold": 28,
+      "gold": 11,
       "food": 62,
-      "prod": 242,
-      "tech": 62,
+      "prod": 125,
+      "tech": 68,
       "str": 14,
       "happy": 100,
       "eras": "early>colonial>modern"
@@ -4918,7 +4912,7 @@
       "cities": 1,
       "gold": 63,
       "food": 15,
-      "prod": 131,
+      "prod": 127,
       "tech": 85,
       "str": 22,
       "happy": 100,
@@ -4941,11 +4935,11 @@
       "t": 2024.7,
       "cities": 1,
       "gold": 7,
-      "food": 41,
-      "prod": 730,
+      "food": 75,
+      "prod": 714,
       "tech": 71,
       "str": 13,
-      "happy": 64,
+      "happy": 69,
       "eras": "early>colonial>modern"
     },
     "Bali": {
@@ -4964,12 +4958,13 @@
       "era": "modern",
       "t": 2024.7,
       "cities": 1,
-      "gold": 67,
-      "food": 90,
-      "prod": 85,
+      "gold": 755,
+      "food": 60,
+      "prod": 47,
       "tech": 76,
       "str": 22,
-      "happy": 99
+      "happy": 99,
+      "eras": "early>colonial>war>modern"
     },
     "Ternate & Tidore": {
       "era": "modern",

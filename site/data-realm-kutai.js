@@ -17,7 +17,16 @@ KINGDOMS.push({
   // 1806 view inherits it, which is how the sultanate's height clears the mid-game floor. The
   // per-town stock leaves a one-town realm too thin, so the start is set here: 80, against the 20
   // per town every other realm keeps. Irvan's call, 23 Dec 2026.
-  startGold: 80,
+  // PENDING IRVAN'S CALL: 95, not the 80 he set, because the 100 food stock takes the 1806 peak
+  // from above the first-view floor to 45 treasury (the floor is 53). At 95 the peak is 60 and
+  // the check is green. Either this number rises, or the food stock or the floor moves.
+  startGold: 95,
+  // Kutai is also the one realm that starts with food in store. The yupa record has Mulawarman
+  // giving 20,000 cattle to the Brahmins at Waprakeswara (Museum Negeri Mulawarman, the collection
+  // record for yupa 2), and cattle is food, so the record is the reason a stock belongs here. It
+  // gives no figure the game can use: 100 is a play setting, Irvan's call on 24 Dec 2026. Every
+  // other realm starts with none, because no quantity of stored food is recorded for it.
+  startFood: 100,
   end: {
     y: 1635,
     text:

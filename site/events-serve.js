@@ -483,9 +483,29 @@ function expeditionCard() {
         pts && pts.length ? tilesTo(pts[pts.length - 1]) : null,
       );
     }
+    // A voyage off the record carries the same stake and the same line as one the record names
+    // (Irvan, 24 Dec 2026): going off the record is not free, and the card says what it takes
+    // aboard before the player picks it.
+    const st = voyageStake(v),
+      aboard = [st.food ? st.food + " food" : "", st.prod ? st.prod + " production" : ""]
+        .filter(Boolean)
+        .join(" and ");
     opts.push([
-      "Encourage " + v.name + " (" + wnd.note + ")",
+      "Encourage " +
+        v.name +
+        " (" +
+        wnd.note +
+        (aboard ? "; " + aboard + " aboard" : "") +
+        ")",
       () => {
+        if (!voyageStakeOk(v))
+          return (
+            "Not enough stores aboard for the voyage (needs " +
+            aboard +
+            "). It can wait."
+          );
+        G.food = Math.max(0, G.food - st.food);
+        G.prod = Math.max(0, G.prod - st.prod);
         const pay = v.pay;
         fogRouteLL(v.routes && v.routes[0] ? v.routes[0].pts : null);
         G.exp = {
@@ -495,6 +515,7 @@ function expeditionCard() {
           dueT: G.t + (v.days * wnd.f) / 365.25,
           pay: pay,
           hypo: !!v.hypo,
+          line: v.line == null ? null : v.line,
           route: v.routes && v.routes[0] ? v.routes[0].pts : null,
         };
         // A voyage that has been sailed is recorded, so it is not offered again and a realm that
@@ -510,11 +531,14 @@ function expeditionCard() {
           ". " +
           wnd.note.charAt(0).toUpperCase() +
           wnd.note.slice(1) +
-          ". Expected back " +
+          ". " +
+          stakeText(v) +
+          "Expected back " +
           whenText((v.days * wnd.f) / 365.25) +
           ", +" +
           pay +
-          " money."
+          " money." +
+          lineText(v)
         );
       },
     ]);
@@ -1267,16 +1291,30 @@ function rollEvent() {
     // A voyage with a stake sails only when the realm can put it aboard: the stores and gear go
     // before the ships do, so a realm short of them keeps the voyage on the record and sends it
     // when it can (Irvan, 23 Dec 2026).
-    const dv = (VOYAGES[K.id] || []).find(
+    // A fresh documented voyage comes first; a voyage that repeats (the Marege' industry) waits
+    // until the realm has sailed everything else on its record, so a repeat never crowds out a
+    // voyage the realm has not sent yet.
+    const pool = (VOYAGES[K.id] || []).filter(
       (v) =>
         v.doc &&
         (v.from == null || G.t >= v.from) &&
-        !(G.docDone || []).includes(v.name) &&
-        voyageStakeOk(v),
+        voyageStakeOk(v) &&
+        (!v.repeat || G.t - lastRepeat(v.name) >= (v.cooldown || 0)),
     );
+    const dv =
+      pool.find((v) => !(G.docDone || []).includes(v.name)) ||
+      pool.find((v) => v.repeat);
     if (dv) {
-      G.docDone = (G.docDone || []).concat(dv.name);
-      const pay = dv.pay,
+      // A voyage that repeats stays on the record, so the realm can send it again once the fleet
+      // is home and its cooldown is out; every other documented voyage is sailed once. Whether
+      // this is a repeat is read before the date is stamped, so a first run is a first run.
+      const repeated = !!(dv.repeat && G.repAt && G.repAt[dv.name] != null);
+      if (!dv.repeat) G.docDone = (G.docDone || []).concat(dv.name);
+      else {
+        G.repAt = G.repAt || {};
+        G.repAt[dv.name] = G.t;
+      }
+      const pay = repeated && dv.repeatPay != null ? dv.repeatPay : dv.pay,
         wnd = voyageWind(dv),
         st = voyageStake(dv);
       G.food = Math.max(0, G.food - st.food);

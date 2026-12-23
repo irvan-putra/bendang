@@ -53,6 +53,7 @@ const facts = JSON.parse(
           spice: K.spice || "",
           gold: y[2], food: y[0], prod: y[1],
           goldAtStart: G.gold,
+          foodAtStart: G.food,
           towns: G.cities.length,
           ports,
           voyages: voy.length,
@@ -112,11 +113,13 @@ claim(
     ", and Perlak starts earliest, in " +
     f("Perlak").year,
 );
-// Perlak, "Richest gold of the realms."
+// Perlak, "The best initial economy." The measure is money a turn at the start, which is the
+// economic figure the realm opens with and the one the line names; gold and food together also
+// put Perlak first, but by 0.17 over Bali, which is too thin to hang a claim on.
 claim(
-  'Perlak "Richest gold of the realms."',
+  'Perlak "The best initial economy."',
   held("Perlak", "gold"),
-  "its " +
+  "money a turn at the start: its " +
     round(f("Perlak").gold) +
     " gold a turn is the most of the nine (next " +
     round(
@@ -124,15 +127,22 @@ claim(
     ) +
     ")",
 );
-// Kutai, "The most money at the start."
+// Kutai, "Start with more than others." Two figures carry it: the treasury it opens with and
+// the food it opens with, each the highest of the nine.
 claim(
-  'Kutai "The richest at the start."',
-  held("Kutai", "goldAtStart"),
+  'Kutai "Start with more than others."',
+  held("Kutai", "goldAtStart") && held("Kutai", "foodAtStart"),
   "it starts with " +
     f("Kutai").goldAtStart +
     " treasury, the most of the nine (next " +
     Math.max(
       ...PICKER.filter((n) => n !== "Kutai").map((n) => f(n).goldAtStart),
+    ) +
+    "), and " +
+    f("Kutai").foodAtStart +
+    " food in store, the most of the nine (next " +
+    Math.max(
+      ...PICKER.filter((n) => n !== "Kutai").map((n) => f(n).foodAtStart),
     ) +
     ")",
 );

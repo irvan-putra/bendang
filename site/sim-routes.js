@@ -49,10 +49,10 @@ const INTROS = {
 const TRAITS = {
   bali: "The best food.",
   gowa: "The richest voyage to send.",
-  kutai: "The richest at the start.",
+  kutai: "Start with more than others.",
   medang: "The evenest start.",
   pajajaran: "The most ports of the realms.",
-  perlak: "Richest gold of the realms.",
+  perlak: "The best initial economy.",
   "raja-ampat": "Four kingdoms in one realm.",
   srivijaya: "The most voyages to send.",
   "ternate-tidore": "Two capitals at the start.",
@@ -71,7 +71,9 @@ const VOYAGES = {
         },
       ],
       days: 365,
-      pay: 42,
+      pay: 47,
+      stake: { food: 15, prod: 4 },
+      line: 8,
     },
     {
       // Kedukan Bukit, 1 May 683: Dapunta Hiyang took boats for the siddhayatra, left Minanga with
@@ -84,7 +86,9 @@ const VOYAGES = {
         { n: "To Upang", col: "#1d4e89", pts: [[null], [104.75, -2.98]] },
       ],
       days: 30,
-      pay: 14,
+      pay: 4,
+      stake: { food: 1, prod: 0 },
+      line: 1,
     },
     {
       name: "a voyage to Nagapattinam, India, renewing the Nalanda ties",
@@ -97,7 +101,9 @@ const VOYAGES = {
         },
       ],
       days: 365,
-      pay: 35,
+      pay: 47,
+      stake: { food: 15, prod: 4 },
+      line: 8,
     },
     {
       name: "a long voyage west toward Madagascar",
@@ -110,7 +116,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 60,
+      pay: 71,
+      stake: { food: 23, prod: 6 },
+      line: 11,
       hypo: true,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
@@ -125,7 +133,9 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: 60,
+      pay: 61,
+      stake: { food: 20, prod: 5 },
+      line: 10,
       hypo: true,
     },
     {
@@ -139,7 +149,9 @@ const VOYAGES = {
         },
       ],
       days: 300,
-      pay: 35,
+      pay: 38,
+      stake: { food: 13, prod: 3 },
+      line: 6,
       hypo: true,
     },
   ],
@@ -166,7 +178,9 @@ const VOYAGES = {
         },
       ],
       days: 730,
-      pay: 42,
+      pay: 90,
+      stake: { food: 30, prod: 8 },
+      line: 15,
     },
     // The fifth treasure-fleet voyage (1417-1419) called at Java, then reached Mogadishu,
     // Brava and Malindi on the East African coast (Mills, Ying-yai Sheng-lan; Duyvendak).
@@ -192,7 +206,9 @@ const VOYAGES = {
         },
       ],
       days: 730,
-      pay: 42,
+      pay: 90,
+      stake: { food: 30, prod: 8 },
+      line: 15,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
     {
@@ -206,7 +222,9 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: 60,
+      pay: 61,
+      stake: { food: 20, prod: 5 },
+      line: 10,
       hypo: true,
     },
     {
@@ -220,7 +238,9 @@ const VOYAGES = {
         },
       ],
       days: 270,
-      pay: 35,
+      pay: 34,
+      stake: { food: 11, prod: 3 },
+      line: 6,
       hypo: true,
     },
   ],
@@ -237,7 +257,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 60,
+      pay: 69,
+      stake: { food: 23, prod: 6 },
+      line: 11,
       hypo: true,
     },
     {
@@ -251,7 +273,9 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: 60,
+      pay: 61,
+      stake: { food: 20, prod: 5 },
+      line: 10,
       hypo: true,
     },
     {
@@ -265,7 +289,9 @@ const VOYAGES = {
         },
       ],
       days: 270,
-      pay: 35,
+      pay: 34,
+      stake: { food: 11, prod: 3 },
+      line: 6,
       hypo: true,
     },
     {
@@ -279,7 +305,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 60,
+      pay: 69,
+      stake: { food: 23, prod: 6 },
+      line: 11,
       hypo: true,
     },
   ],
@@ -296,7 +324,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 60,
+      pay: 69,
+      stake: { food: 23, prod: 6 },
+      line: 11,
       hypo: true,
     },
     {
@@ -310,7 +340,9 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: 60,
+      pay: 53,
+      stake: { food: 18, prod: 4 },
+      line: 9,
       hypo: true,
     },
     {
@@ -324,7 +356,9 @@ const VOYAGES = {
         },
       ],
       days: 240,
-      pay: 35,
+      pay: 30,
+      stake: { food: 10, prod: 3 },
+      line: 5,
       hypo: true,
     },
     {
@@ -345,7 +379,9 @@ const VOYAGES = {
         },
       ],
       days: 600,
-      pay: 60,
+      pay: 77,
+      stake: { food: 25, prod: 6 },
+      line: 13,
       hypo: true,
     },
   ],
@@ -363,7 +399,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 60,
+      pay: 68,
+      stake: { food: 23, prod: 6 },
+      line: 11,
       hypo: true,
     },
     {
@@ -377,7 +415,9 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: 60,
+      pay: 53,
+      stake: { food: 18, prod: 4 },
+      line: 9,
       hypo: true,
     },
     {
@@ -391,7 +431,9 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: 60,
+      pay: 61,
+      stake: { food: 20, prod: 5 },
+      line: 10,
       hypo: true,
     },
     // Two legs, his pick (6 Dec 2026: "landlocked can go through land first then continue on
@@ -416,17 +458,20 @@ const VOYAGES = {
         },
       ],
       days: 660,
-      pay: 60,
+      pay: 85,
+      stake: { food: 28, prod: 7 },
+      line: 14,
       hypo: true,
     },
   ],
   gowa: [
-    // The richest voyage in the game and the heaviest stake (Irvan, 23 Dec 2026). The record has
-    // the Macassan trepang fleets at Marege' from about 1750 to 1906 (Macknight, The Voyage to
-    // Marege', 1976), so it is documented; the numbers are a play setting on top of that. It pays
-    // more than any other voyage and costs stores before it sails: a realm that cannot put that
-    // food and gear aboard cannot send it. While the ships are away the realm must keep its own
-    // people fed above the line it names, and falls below it loses the fleet.
+    // The industry Irvan picked (24 Dec 2026): the Macassan trepang fleets at Marege' from about
+    // 1750 to 1906 (Macknight, The Voyage to Marege', 1976). A fleet that reprovisions at
+    // Selayar, Flores, Alor and Kisar sails again each time it comes home, so this voyage repeats
+    // and never leaves the record. It pays 100 a run, the one figure above the scale's cap of 90,
+    // so "The richest voyage to send." holds on every trip. Its stake is the light one the scale
+    // gives, and it carries no line to fall below: a reprovisioning industry does not lose the
+    // fleet to a bad season.
     {
       name: "a trepang voyage to Marege', the northern Australian coast",
       to: ["Marege'", 134.0, -12.5],
@@ -439,11 +484,15 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      // 100 a run, Irvan's figure of 24 Dec 2026: the table's top is 60, and the stake below is
-      // what makes the hundred earned.
+      // The industry runs from 1750, the date the realm's own note and Macknight give, so the
+      // voyage cannot sail in the sultanate's own life or in the century after Bungaya (Irvan,
+      // 24 Dec 2026).
+      from: 1750,
+      // Flat 100 a run (Irvan, 24 Dec 2026): the scale caps every other voyage at 90, so this is
+      // the one figure above the table, and it is the same figure on every trip.
       pay: 100,
-      stake: { food: 300, prod: 30 },
-      line: 200,
+      stake: { food: 20, prod: 5 },
+      repeat: true,
     },
     {
       // Documented: Makassar's trade with Malacca is in the record, and the two long voyages
@@ -459,7 +508,9 @@ const VOYAGES = {
           pts: [[null], [115, -3.5], [106, -3.5], [103.5, 1.5], [102.25, 2.19]],
         },
       ],
-      pay: 28,
+      pay: 35,
+      stake: { food: 11, prod: 3 },
+      line: 6,
     },
     // Hypothesized (Irvan, 6 Dec 2026): same frame as the Ternate east voyage.
     {
@@ -473,7 +524,9 @@ const VOYAGES = {
         },
       ],
       days: 600,
-      pay: 60,
+      pay: 77,
+      stake: { food: 25, prod: 6 },
+      line: 13,
       hypo: true,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north.
@@ -488,7 +541,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 60,
+      pay: 69,
+      stake: { food: 23, prod: 6 },
+      line: 11,
       hypo: true,
     },
   ],
@@ -505,7 +560,9 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: 60,
+      pay: 61,
+      stake: { food: 20, prod: 5 },
+      line: 10,
       hypo: true,
     },
     // Documented tie without a dated voyage: the Four Kings under Ternate and Tidore.
@@ -520,7 +577,9 @@ const VOYAGES = {
         },
       ],
       days: 120,
-      pay: 28,
+      pay: 15,
+      stake: { food: 5, prod: 1 },
+      line: 3,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north or south.
     {
@@ -534,7 +593,9 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: 60,
+      pay: 53,
+      stake: { food: 18, prod: 4 },
+      line: 9,
       hypo: true,
     },
     {
@@ -548,7 +609,9 @@ const VOYAGES = {
         },
       ],
       days: 300,
-      pay: 35,
+      pay: 38,
+      stake: { food: 13, prod: 3 },
+      line: 6,
       hypo: true,
     },
   ],
@@ -558,7 +621,9 @@ const VOYAGES = {
       to: ["Gresik", 112.65, -7.16],
       routes: TERNATE_ROUTES,
       days: 365,
-      pay: 35,
+      pay: 47,
+      stake: { food: 15, prod: 4 },
+      line: 8,
     },
     // Hypothesized, Irvan's pick (6 Dec 2026): no documented voyage east of Papua; same frame as
     // Madagascar (hypo tag, alternative timeline, +60 drift).
@@ -573,7 +638,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 60,
+      pay: 69,
+      stake: { food: 23, prod: 6 },
+      line: 11,
       hypo: true,
     },
     // The Sulu Sea ran between the Moluccas and China (Ptak, cited on Details).
@@ -588,7 +655,9 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: 42,
+      pay: 69,
+      stake: { food: 23, prod: 6 },
+      line: 11,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record south.
     {
@@ -602,7 +671,9 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: 60,
+      pay: 61,
+      stake: { food: 20, prod: 5 },
+      line: 10,
       hypo: true,
     },
   ],
@@ -618,7 +689,9 @@ const VOYAGES = {
           pts: [[null], [99.5, 4], [102.25, 2.19]],
         },
       ],
-      pay: 28,
+      pay: 30,
+      stake: { food: 10, prod: 3 },
+      line: 5,
     },
     // Ibn Battuta's pattern: Pasai sat on the Coromandel run across the strait.
     {
@@ -633,6 +706,8 @@ const VOYAGES = {
       ],
       days: 270,
       pay: 35,
+      stake: { food: 11, prod: 3 },
+      line: 6,
     },
     // Hypothesized (Irvan, 6 Dec 2026): the south is the Sumatra interior, no sea.
     {
@@ -646,7 +721,9 @@ const VOYAGES = {
         },
       ],
       days: 300,
-      pay: 35,
+      pay: 38,
+      stake: { food: 13, prod: 3 },
+      line: 6,
       hypo: true,
     },
     // Two legs, his pick (6 Dec 2026, same steer as Kutai's west): down Sumatra's rivers to
@@ -662,7 +739,9 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: 60,
+      pay: 53,
+      stake: { food: 18, prod: 4 },
+      line: 9,
       hypo: true,
     },
   ],
@@ -720,6 +799,10 @@ function windSail(t, dLon, dLat) {
 function voyageStake(v) {
   const s = v.stake || {};
   return { food: s.food || 0, prod: s.prod || 0 };
+}
+// When a repeating voyage last sailed: -1e9 for never, so a first run is always out of cooldown.
+function lastRepeat(name) {
+  return G.repAt && G.repAt[name] != null ? G.repAt[name] : -1e9;
 }
 // Whether the realm can put the stake aboard: the voyage waits on the record until it can.
 function voyageStakeOk(v) {

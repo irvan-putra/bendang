@@ -985,7 +985,10 @@ t(
     assert.strictEqual(got, "tie");
   },
 );
+// Every voyage now carries a stake, so a realm with empty stores cannot put one aboard and no
+// documented voyage would sail here: the stores below are what the case needs to reach the sail.
 const VOY_BASE =
+  " G.food = 400; G.prod = 200;" +
   " G.era = 'colonial'; G.turn = 40; G.lastEv = 0; G.exp = null; G.units = [];" +
   " G.endDone = true; G.realmEnded = true;" +
   EVSEEN_ALL +
