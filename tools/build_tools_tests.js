@@ -152,7 +152,7 @@ const follow = walk.followFor({
     { era: "modern", year: 2000.0, pick: "Advance" },
   ],
 });
-ok("the follow heading counts the steps", /Pasai, 2 steps<\/h3>/.test(follow));
+ok("the follow heading counts the steps", /Perlak, 2 steps<\/h3>/.test(follow));
 ok(
   "a quoted card",
   /<span class="q">a card<\/span> then <b>Press<\/b>/.test(follow),
@@ -170,12 +170,12 @@ ok(
 ok(
   "a run with no steps",
   walk.followFor({ realm: "Perlak", steps: [] }) ===
-    '      <h3 id="follow-pasai">Pasai, 0 steps</h3>\n',
+    '      <h3 id="follow-perlak">Perlak, 0 steps</h3>\n',
 );
 ok(
   "a run that recorded no steps at all",
   walk.followFor({ realm: "Perlak" }) ===
-    '      <h3 id="follow-pasai">Pasai, 0 steps</h3>\n',
+    '      <h3 id="follow-perlak">Perlak, 0 steps</h3>\n',
 );
 
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
