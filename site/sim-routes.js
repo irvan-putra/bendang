@@ -42,7 +42,7 @@ const INTROS = {
   medang: "Java's great early realm.",
   pajajaran: "The Sundanese homeland.",
   perlak: "The first Islamic sultanate.",
-  "raja-ampat": "The Four Kings of the Papuan coast.",
+  "raja-ampat": "The last realm to join.",
   srivijaya: "The great early sea empire.",
   "ternate-tidore": "Two rival clove sultanates.",
 };
