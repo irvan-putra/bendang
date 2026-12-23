@@ -504,20 +504,9 @@ function expeditionCard() {
             aboard +
             "). It can wait."
           );
-        G.food = Math.max(0, G.food - st.food);
-        G.prod = Math.max(0, G.prod - st.prod);
         const pay = v.pay;
         fogRouteLL(v.routes && v.routes[0] ? v.routes[0].pts : null);
-        G.exp = {
-          type: "trade",
-          name: v.name,
-          t0: G.t,
-          dueT: G.t + (v.days * wnd.f) / 365.25,
-          pay: pay,
-          hypo: !!v.hypo,
-          line: v.line == null ? null : v.line,
-          route: v.routes && v.routes[0] ? v.routes[0].pts : null,
-        };
+        sailVoyage(v, wnd, pay, v.hypo);
         // A voyage that has been sailed is recorded, so it is not offered again and a realm that
         // has sailed everything can say so.
         if (!G.sailed.includes(v.name)) G.sailed.push(v.name);
@@ -1315,20 +1304,8 @@ function rollEvent() {
         G.repAt[dv.name] = G.t;
       }
       const pay = repeated && dv.repeatPay != null ? dv.repeatPay : dv.pay,
-        wnd = voyageWind(dv),
-        st = voyageStake(dv);
-      G.food = Math.max(0, G.food - st.food);
-      G.prod = Math.max(0, G.prod - st.prod);
-      G.exp = {
-        type: "trade",
-        name: dv.name,
-        t0: G.t,
-        dueT: G.t + (dv.days * wnd.f) / 365.25,
-        pay: pay,
-        hypo: false,
-        line: dv.line == null ? null : dv.line,
-        route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null,
-      };
+        wnd = voyageWind(dv);
+      sailVoyage(dv, wnd, pay, false);
       G.lastEv = G.turn;
       const sail = G.t < 1891;
       return {

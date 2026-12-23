@@ -800,6 +800,24 @@ function voyageStake(v) {
   const s = v.stake || {};
   return { food: s.food || 0, prod: s.prod || 0 };
 }
+// Putting a voyage to sea: the stake goes aboard, the expedition is recorded, and the documented
+// path and the offered one do it the same way. Returns the stake that was taken.
+function sailVoyage(v, wnd, pay, hypo) {
+  const st = voyageStake(v);
+  G.food = Math.max(0, G.food - st.food);
+  G.prod = Math.max(0, G.prod - st.prod);
+  G.exp = {
+    type: "trade",
+    name: v.name,
+    t0: G.t,
+    dueT: G.t + (v.days * wnd.f) / 365.25,
+    pay: pay,
+    hypo: !!hypo,
+    line: v.line == null ? null : v.line,
+    route: v.routes && v.routes[0] ? v.routes[0].pts : null,
+  };
+  return st;
+}
 // When a repeating voyage last sailed: -1e9 for never, so a first run is always out of cooldown.
 function lastRepeat(name) {
   return G.repAt && G.repAt[name] != null ? G.repAt[name] : -1e9;

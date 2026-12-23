@@ -2534,6 +2534,10 @@ async function forcedStates() {
       "  boons = G.boons.slice();" +
       " var out = [];" +
       " G.era = 'war'; G.t = 1949; G.turn = 40; G.lastEv = 0; G.lastEvT = 0;" +
+      // The probes on this page share its game, so the state this one reads is put back: no
+      // expedition out, nothing pending, and the realm's own record already closed, or a
+      // realm-end card answers the roll instead of the struggle's round.
+      " G.exp = null; G.pending = null; G.endDone = true; G.realmEnded = true;" +
       " var mc = MODERN_CARDS.splice(0);" +
       // Every war-era card in the diplomatic queue is on record, so the queue has nothing to
       // answer with and the struggle's own round is what the turn rolls.
