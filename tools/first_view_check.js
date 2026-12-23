@@ -19,6 +19,14 @@ const SRC = fs.readFileSync(
 );
 const FIRST_VIEW = vm.runInNewContext(SRC + "\nFIRST_VIEW", {});
 
+// A first view is a promise of the mid game, not a picture of turn one (Irvan, 23 December
+// 2026: "i want to show the players that their mid game will look with a lot of settlements
+// and riches"). The floors are half of the richest recorded mid game rather than numbers
+// picked here: Srivijaya holds 9 settlements and 105 treasury, so 5 and 53. Bali's 229
+// treasury is not the reference because it comes with four settlements: that is a long
+// accumulation, not a wide mid game.
+const FLOOR = { settlements: 5, treasury: 53 };
+
 const problems = [];
 for (const p of PEAKS) {
   const rec = FIRST_VIEW[p.id];
@@ -33,6 +41,26 @@ for (const p of PEAKS) {
         rec.year +
         ", before the peak " +
         rec.peak,
+    );
+  const st = JSON.parse(rec.state);
+  const settlements = st.cities.length;
+  const treasury = Math.round(st.gold);
+  if (settlements < FLOOR.settlements)
+    problems.push(
+      p.id +
+        ": " +
+        settlements +
+        " settlements at the peak, under the mid-game floor of " +
+        FLOOR.settlements +
+        "; the first view has to promise the mid game, not turn one",
+    );
+  if (treasury < FLOOR.treasury)
+    problems.push(
+      p.id +
+        ": " +
+        treasury +
+        " treasury at the peak, under the mid-game floor of " +
+        FLOOR.treasury,
     );
   let got;
   try {

@@ -29,8 +29,14 @@ KINGDOMS.push({
       "the Residency of the Moluccas at Ambon. The line passes " +
       "under colonial rule.",
   },
-  cities: ["Waigeo", "Misool", "Salawati", "Batanta"],
-  sites: { Waigeo: 3500, Misool: 3482, Salawati: 3507, Batanta: 3495 },
+  cities: ["Waigeo", "Misool", "Salawati", "Batanta", "Kofiau"],
+  sites: {
+    Waigeo: 3500,
+    Misool: 3482,
+    Salawati: 3507,
+    Batanta: 3495,
+    Kofiau: [129.85, -1.18],
+  },
   notes: [
     [
       1526,

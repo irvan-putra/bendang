@@ -344,6 +344,7 @@ const SITE_DOC = {
   Misool: 1500,
   Salawati: 1500,
   Batanta: 1500,
+  Kofiau: 1582,
   Pasai: 1267,
   Perlak: 840,
   Lamuri: 1292,
