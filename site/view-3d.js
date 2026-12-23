@@ -23,6 +23,69 @@
     COAST = "#f4f1eb",
     SPACE = "#3f7fa6"; // same as the 2D map
   const T = { "2d": Math.PI / 2, "25d": 1.0, "3d": 0.6 }; // tilt of each view, in radians
+  // Where a name goes: eight sides around its marker, in rings that step further out, the font
+  // shrinking to its floor, and each place pulled inside the map's bounds before it is tested. The
+  // horizontal sides come first, then below and above, then the four diagonals, which is the order
+  // Irvan set; a name hides only when nothing on the map is free (23 Dec 2026).
+  function placeLabel(t, boxes, mb, skip) {
+    const W = cv.clientWidth,
+      H = cv.clientHeight,
+      cx = (mb[0] + mb[2]) / 2,
+      cy = (mb[1] + mb[3]) / 2,
+      sides = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+      ];
+    ctx.textBaseline = "middle";
+    // The canvas starts left-aligned, so a name drawn at spot.x ran half its width past the right
+    // edge and over its neighbour: that is the "cut off by zoom" fault Irvan saw on Medang (#81).
+    // placeLabel's box is symmetric around spot.x, so the drawing must be centred too.
+    ctx.textAlign = "center";
+    for (let size = 11; size >= 9; size--) {
+      ctx.font = "700 " + size + "px system-ui,sans-serif";
+      const w = ctx.measureText(t).width,
+        h = size * 1.2;
+      for (let ring = 0; ring < 8; ring++) {
+        const gap = 3 + ring * 9;
+        for (const [sx, sy] of sides) {
+          let x =
+            sx > 0 ? mb[2] + gap + w / 2 : sx < 0 ? mb[0] - gap - w / 2 : cx;
+          let y =
+            sy > 0 ? mb[3] + gap + h / 2 : sy < 0 ? mb[1] - gap - h / 2 : cy;
+          x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
+          y = Math.max(h / 2 + 2, Math.min(H - h / 2 - 2, y));
+          const b = [
+            x - w / 2 - 2,
+            y - h / 2 - 2,
+            x + w / 2 + 2,
+            y + h / 2 + 2,
+          ];
+          let hit = false;
+          for (const o of boxes)
+            if (
+              o !== skip &&
+              b[0] < o[2] &&
+              b[2] > o[0] &&
+              b[1] < o[3] &&
+              b[3] > o[1]
+            ) {
+              hit = true;
+              break;
+            }
+          if (hit) continue;
+          boxes.push(b);
+          return { x: x, y: y, size: size };
+        }
+      }
+    }
+    return null;
+  }
   const live = () => typeof G !== "undefined" && G && G.on;
   let mode = "2d"; // "2d": the flat SVG map is shown; otherwise this canvas is
   const S = {
@@ -1228,49 +1291,17 @@
       ctx.strokeStyle = "#fff";
       // Every pin is a city with a hex, so its name is always there: no fallback is carried.
       const nm = cityHex.get(i),
-        w = ctx.measureText(nm).width;
-      // A cluster of stars a few pixels apart has no side free at the marker's own edge, so each
-      // side is tried again a little further out before the name is dropped: a settlement gets its
-      // name whenever any of its four sides is free, and the gap is measured from the marker so a
-      // name never sits under its own star (Irvan, 23 Dec 2026).
-      const cand = [];
-      for (const d of [4, 12, 22, 34, 48]) {
-        cand.push([cx0 + cr + d, cy0 - 4]);
-        cand.push([cx0 - cr - d - w, cy0 - 4]);
-        cand.push([cx0 - w / 2, cy1 + cr + d + 8]);
-        cand.push([cx0 - w / 2, cy1 - cr - d]);
-      }
-      for (let [x, y] of cand) {
-        const b = [x - 2, y - 12, x + w + 2, y + 3];
-        // A name is never clipped by the map's edge: a side that would run past it is not used,
-        // and the next side is tried, so a name near the edge flips inward (Irvan, 23 Dec 2026).
-        if (
-          b[0] < 2 ||
-          b[1] < 2 ||
-          b[2] > cv.clientWidth - 2 ||
-          b[3] > cv.clientHeight - 2
-        ) {
-          // A side that would run past the map is pulled inside rather than dropped, so a name at
-          // the edge stays readable instead of disappearing; the pulled place is still tested
-          // against every other box below (Irvan, 23 Dec 2026: Medang's names were cut at the edge).
-          x = Math.max(w / 2 + 2, Math.min(cv.clientWidth - w / 2 - 2, x));
-          y = Math.max(14, Math.min(cv.clientHeight - 4, y));
-          b[0] = x - w / 2 - 2;
-          b[2] = x + w / 2 + 2;
-          b[1] = y - 12;
-          b[3] = y + 3;
-        }
-        if (
-          cityBoxes.some(
-            (o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1],
-          )
-        )
-          continue;
-        cityBoxes.push(b);
-        ctx.strokeText(nm, x, y);
+        spot = placeLabel(
+          nm,
+          cityBoxes,
+          [cx0 - cr, cy1 - cr, cx0 + cr, cy1 + cr],
+          null,
+        );
+      if (spot) {
+        ctx.font = "700 " + spot.size + "px system-ui,sans-serif";
+        ctx.strokeText(nm, spot.x, spot.y);
         ctx.fillStyle = "#26332e";
-        ctx.fillText(nm, x, y);
-        break;
+        ctx.fillText(nm, spot.x, spot.y);
       }
     }
     // 7 Dec 2026: what the flat map shows and this view lacked. Display only, same data and the
@@ -1297,67 +1328,19 @@
         // marker it belongs to, which is the fault that left every overseas holding and every
         // historical mark unnamed on the board (#39, #43).
         const label = (t, q, col, skip) => {
-          // The four sides are measured from the marker's own box, so a name never sits under its
-          // own marker, and nothing is skipped for being far away: a name hides only when all
-          // four sides are blocked (Irvan, 23 Dec 2026).
-          // Six places and three sizes, in the order the city pins try theirs. A holding with a
-          // neighbour a few pixels away needs more than one place to stand: Kedah, Chaiya and
-          // Tambralinga are within a dozen pixels of each other on the Malay peninsula, and with
-          // one place and one size the third name was dropped every time (#39).
-          for (let size = 11; size >= 9; size--) {
-            ctx.font = "700 " + size + "px system-ui,sans-serif";
-            const w = ctx.measureText(t).width,
-              h = size * 1.2;
-            const mb = skip || [q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6];
-            const places = [];
-            for (const d of [3, 10, 18, 26, 40]) {
-              places.push([mb[2] + d, q[1] - 4]);
-              places.push([mb[0] - d - w, q[1] - 4]);
-              places.push([q[0] - w / 2, mb[3] + d + 10]);
-              places.push([q[0] - w / 2, mb[1] - d]);
-            }
-            for (let [x, y] of places) {
-              const b = [x - 2, y - h, x + w + 2, y + 3];
-              // Same edge rule as the pins: a side that would run past the map is not used, and
-              // the next side is tried, so a name near the edge flips inward.
-              if (
-                b[0] < 2 ||
-                b[1] < 2 ||
-                b[2] > cv.clientWidth - 2 ||
-                b[3] > cv.clientHeight - 2
-              ) {
-                x = Math.max(
-                  w / 2 + 2,
-                  Math.min(cv.clientWidth - w / 2 - 2, x),
-                );
-                y = Math.max(h + 2, Math.min(cv.clientHeight - 4, y));
-                b[0] = x - w / 2 - 2;
-                b[2] = x + w / 2 + 2;
-                b[1] = y - h;
-                b[3] = y + 3;
-              }
-              let hit = false;
-              for (const o of boxes)
-                if (
-                  o !== skip &&
-                  b[0] < o[2] &&
-                  b[2] > o[0] &&
-                  b[1] < o[3] &&
-                  b[3] > o[1]
-                ) {
-                  hit = true;
-                  break;
-                }
-              if (hit) continue;
-              boxes.push(b);
-              ctx.lineWidth = 3;
-              ctx.strokeStyle = "#f4f1eb";
-              ctx.strokeText(t, x, y);
-              ctx.fillStyle = col;
-              ctx.fillText(t, x, y);
-              return;
-            }
-          }
+          const spot = placeLabel(
+            t,
+            boxes,
+            skip || [q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6],
+            skip,
+          );
+          if (!spot) return;
+          ctx.font = "700 " + spot.size + "px system-ui,sans-serif";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#f4f1eb";
+          ctx.strokeText(t, spot.x, spot.y);
+          ctx.fillStyle = col;
+          ctx.fillText(t, spot.x, spot.y);
         };
         const ring = (q, r, col, dash) => {
           ctx.beginPath();
@@ -1382,13 +1365,25 @@
         };
         if (typeof voyagePts === "function") dots(voyagePts(G.exp));
         if (G.arr && G.arr.pts) dots(G.arr.pts);
-        if (kc)
+        if (kc) {
+          // Two passes: every holding's dot is on the board before any holding is named, so a
+          // name can never sit over the next holding's star (Banten Girang over Pontang).
+          const holds = [];
           for (const c of G.cities) {
             if (c.hex != null) continue;
             const st0 = kc.sites[c.name];
             if (!Array.isArray(st0)) continue;
             const q = at(ll(st0[0], st0[1]));
             if (!q) continue;
+            holds.push({
+              c: c,
+              q: q,
+              box: [q[0] - 6, q[1] - 13, q[0] + 6, q[1] + 1],
+            });
+          }
+          for (const h of holds) boxes.push(h.box);
+          for (const h of holds) {
+            const q = h.q;
             ctx.beginPath();
             ctx.arc(q[0], q[1] - 7, 6, 0, 7);
             ctx.fillStyle = kc.color;
@@ -1399,12 +1394,9 @@
             ctx.fillStyle = "#fff";
             ctx.font = "700 9px system-ui,sans-serif";
             ctx.fillText("\u2605", q[0] - 4, q[1] - 4);
-            // The marker's own box is the dot and its star, not a box wider than the dot: the
-            // room between two holdings a dozen pixels apart is what a neighbour's name needs.
-            const holdBox = [q[0] - 6, q[1] - 13, q[0] + 6, q[1] + 1];
-            boxes.push(holdBox);
-            label(c.name, q, "#202b29", holdBox);
+            label(h.c.name, q, "#202b29", h.box);
           }
+        }
         if (typeof MARKS !== "undefined")
           for (let mi = 0; mi < MARKS.length; mi++) {
             const m = MARKS[mi];
