@@ -4474,8 +4474,8 @@ loadInput.addEventListener("change", () => {
         gameBar();
       } else {
         G.note = bad
-          ? "That file is not a bendang save: " + bad + "."
-          : "That file is not a bendang save.";
+          ? "That file, " + f.name + ", is not a bendang save: " + bad + "."
+          : "That file, " + f.name + ", is not a bendang save.";
         gameBar();
       }
     } catch (_) {

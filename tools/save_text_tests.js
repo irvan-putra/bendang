@@ -185,6 +185,18 @@ function tests(t) {
       [{ war: "yes" }, "its war is not a war"],
       [{ war: [] }, "its war is not a war"],
       [{ ant: 5 }, "its southern station is not a station"],
+      [{ pending: 5 }, "its open card is not a card"],
+      [{ pending: [] }, "its open card is not a card"],
+      [{ pending: {} }, "its open card has no options"],
+      [{ pending: { opts: [] } }, "its open card has no options"],
+      [
+        { pending: { opts: [5] } },
+        "one of its open card's options is not an option",
+      ],
+      [
+        { pending: { opts: [["Share the stored grain", null, { food: 5 }]] } },
+        "it is waiting on a card a file cannot carry",
+      ],
     ];
     for (const [over, want] of cases) {
       assert.strictEqual(
@@ -193,6 +205,34 @@ function tests(t) {
         JSON.stringify(over) + " was not refused with the right reason",
       );
     }
+  });
+
+  // A card's options carry the function that answers them, and JSON cannot hold a function, so a
+  // file saved with a card open comes back with buttons that throw on the first click: on
+  // 23 December 2026 a first-view state carried a shock card, and the scripted playthrough died
+  // in choose() with "o[1] is not a function". This test is the one that fails while that crash
+  // is still reachable: the guard refuses the file, so nothing that cannot be finished loads.
+  t("a save waiting on a card is refused, so no click can crash", () => {
+    const { saveShapeProblem } = shapeApi();
+    const shock = {
+      text: "1257: the Samalas eruption on Lombok buries fields under ash.",
+      kind: "people",
+      hist: -1,
+      opts: [
+        ["Share the stored grain (-5 food)", null, { food: 5, soft: 1 }],
+        ["Send foragers to the hills (-4 production)", null, { prod: 4 }],
+      ],
+    };
+    assert.strictEqual(
+      saveShapeProblem(soundSave({ pending: shock })),
+      "it is waiting on a card a file cannot carry",
+      "a save waiting on a shock card was accepted",
+    );
+    assert.strictEqual(
+      saveShapeProblem(soundSave({ pending: null })),
+      null,
+      "a save between cards was refused",
+    );
   });
 
   // The survivors of the first weekly mutation run (19 Dec 2026) said what these are for: the

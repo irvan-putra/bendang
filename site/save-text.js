@@ -49,5 +49,21 @@ function saveShapeProblem(s) {
     return "its war is not a war";
   if (s.ant != null && (typeof s.ant !== "object" || Array.isArray(s.ant)))
     return "its southern station is not a station";
+  // A card is a list of options, and an option carries the function that answers it: the game
+  // builds them that way (site/game-turn.js) and site/events-choose.js calls that function when
+  // the button is pressed. JSON cannot hold a function, so a file saved with a card open comes
+  // back with buttons that throw on the first click. The game saves between cards, so a file
+  // waiting on one is not a state it can continue: refuse it rather than load a game that dies
+  // on its next click (found on 23 December 2026, when a first-view state carried a shock card).
+  if (s.pending != null) {
+    if (typeof s.pending !== "object" || Array.isArray(s.pending))
+      return "its open card is not a card";
+    if (!Array.isArray(s.pending.opts) || !s.pending.opts.length)
+      return "its open card has no options";
+    for (const o of s.pending.opts)
+      if (!Array.isArray(o) || typeof o[0] !== "string")
+        return "one of its open card's options is not an option";
+    return "it is waiting on a card a file cannot carry";
+  }
   return null;
 }
