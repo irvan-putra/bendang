@@ -143,6 +143,23 @@ const PEAKS = [
       "become something new. In 1651 a succession dispute will break the united kingdom, and " +
       "in 1906 and 1908 Dutch columns will end the courts. You are the unknown factor.",
   },
+  {
+    id: "kutai",
+    realm: "Kutai",
+    year: 400,
+    source:
+      "Realm history: Kutai (site/notes/realm-history-kutai/): the one height the record shows, the " +
+      "reign the yupa name, dated to the second half of the fourth century; 400 is the game's " +
+      'start for the realm, so the peak and the start are the same year. S. Supomo, "The ' +
+      'Earliest Indic State: Kutai", in The Austronesians (ANU E Press).',
+    card:
+      "Kutai, around the year 400. A river kingdom on the Mahakam in east Kalimantan, the " +
+      "earliest state on the record in the islands. Its king is named on seven stone posts, the " +
+      "yupa, in Sanskrit: he sacrificed, and he conquered other kings and made them tributaries, " +
+      "as the epic kings did. Beyond that the record gives a river, a capital and seven stones, " +
+      "and then silence for twelve centuries, until a later sultanate downstream takes the old " +
+      "capital in 1635. You are the unknown factor.",
+  },
 ];
 
 function peakState(realm, until) {
