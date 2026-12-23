@@ -83,6 +83,24 @@ KINGDOMS.push({
       "1901: the sultan cedes South New Guinea to the Netherlands; " +
         "Tidore's old eastern sphere slips away.",
     ],
+    [
+      dateT(1946, 7, 16),
+      "July 1946: at Malino in Makassar the eastern delegates agree " +
+        "to a federation, and in December at Denpasar the State of " +
+        "East Indonesia is founded; Ternate's sultan argues for it, " +
+        "and Tidore's sultan against the border it draws.",
+    ],
+    [
+      dateT(1949, 12, 27),
+      "27 December 1949: the sultan becomes the new state's minister " +
+        "of home affairs, the post he holds while the state is wound up.",
+    ],
+    [
+      1950,
+      "1950: the sultanate is left without a sultan and run by the " +
+        "board of eighteen, and the royal house loses the hold it had " +
+        "on the region's politics.",
+    ],
   ],
   cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Waigeo"],
   sites: {

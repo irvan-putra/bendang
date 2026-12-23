@@ -95,6 +95,16 @@ KINGDOMS.push({
         "in 1958.",
     ],
     [1962, "1962: the young republic makes Larantuka a district."],
+    [
+      1950.25,
+      "April 1950: a rising in Makassar brings the eastern state's " +
+        "cabinet down, and the state's own days are numbered.",
+    ],
+    [
+      dateT(1950, 4, 26),
+      "26 April 1950: South Sulawesi's ruler proclaims the region part " +
+        "of the Republic, months before the state dissolves.",
+    ],
   ],
   cities: ["Gowa", "Maros", "Bone", "Tallo"],
   late: [{ y: 1600, name: "Makassar", text: "1600: Makassar grows." }],

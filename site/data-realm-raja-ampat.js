@@ -72,6 +72,12 @@ KINGDOMS.push({
         "Guinea border, the first post in the far south; east of the " +
         "Bird's Head the record names no kingdoms, its peoples " +
         "living in clan and tribal lands.",
+      [
+        dateT(1949, 6, 12),
+        "12 June 1949: a contract separates Papua from Tidore; the kings " +
+          "of Papua and Raja Ampat are said to have approved it, and " +
+          "Tidore's protest goes unanswered.",
+      ],
     ],
   ],
 });

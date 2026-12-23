@@ -77,6 +77,11 @@ KINGDOMS.push({
         "(chronicle tradition). The line of rulers carries on as " +
         "Gelgel.",
     },
+    [
+      dateT(1946, 12, 24),
+      "24 December 1946: the Denpasar conference closes and founds the " +
+        "State of East Indonesia, with a Balinese prince as its first head.",
+    ],
   ],
   cities: ["Bedulu", "Sembiran", "Julah", "Tampaksiring"],
   sites: { Bedulu: 2268, Tampaksiring: 2305, Sembiran: 2267, Julah: 2230 },
