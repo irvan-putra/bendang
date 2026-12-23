@@ -56,7 +56,7 @@ const INTROS = {
   "ternate-tidore": "Two rival clove sultanates of the Moluccas.",
 };
 const TRAITS = {
-  bali: "Island farm kingdom: no documented voyages, good food, little spare money.",
+  bali: "The best food.",
   gowa: "Sea trader with good food: two documented voyages.",
   kutai: "The most money at the start.",
   medang: "The evenest start.",

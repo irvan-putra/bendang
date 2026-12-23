@@ -90,11 +90,13 @@ function cityYield(c) {
     p = ORE_HEX.has(c.hex) ? 1 : 0;
   return m || p ? [b[0], b[1] + p, b[2] + m] : b;
 }
-// One named per-realm term, and the only one in the economy (Irvan, 23 Dec 2026): a realm whose
-// record describes a rich trading port carries portGold, one or more gold a turn, written beside
-// the source in its own data file. Perlak is the realm that has it: its port is "Poure", rich and
-// valuable, in the eleventh-century Journal of the South China Sea, and Ferlec in Marco Polo's
-// account of 1292.
+// Named per-realm terms, and the only two in the economy (Irvan, 23 Dec 2026): each is written
+// beside its source in the realm's own data file, and each is a play setting on top of what the
+// record supports. portGold: a realm whose record describes a rich trading port carries gold a
+// turn; Perlak has it, its port "Poure", rich and valuable, in the eleventh-century Journal of the
+// South China Sea, and Ferlec in Marco Polo's account of 1292. fieldFood: a realm whose record
+// describes the richest farming carries food a turn; Bali has it, wet rice under the subak
+// irrigation works.
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
@@ -160,6 +162,7 @@ function yields() {
     }
   }
   if (KINGDOMS[G.k] && KINGDOMS[G.k].portGold) y[2] += KINGDOMS[G.k].portGold;
+  if (KINGDOMS[G.k] && KINGDOMS[G.k].fieldFood) y[0] += KINGDOMS[G.k].fieldFood;
   return y;
 }
 const CAPT = [2, 4, 6, 4, 6, 10, 14, 2, 3, 2, 4, 16];

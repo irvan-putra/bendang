@@ -83,6 +83,12 @@ KINGDOMS.push({
         "State of East Indonesia, with a Balinese prince as its first head.",
     ],
   ],
+  // A named economy term (site/sim-econ.js, yields), and a play setting: two food a turn from the
+  // island's wet-rice fields and the subak works that water them, so Bali earns 6 food a turn at
+  // its start, the richest of the nine. The record supports the ranking, not the arithmetic: the
+  // island's farming is wet rice under irrigation, and the game's own terrain model already puts
+  // it first at 4.17 food a turn before this adjustment. 6 is Irvan's call of 23 Dec 2026.
+  fieldFood: 2,
   cities: [
     "Bedulu",
     "Sembiran",

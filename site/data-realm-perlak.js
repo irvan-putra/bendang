@@ -100,7 +100,7 @@ KINGDOMS.push({
   // The sources support the ranking, not the arithmetic: "Poure", a rich and valuable port, in the
   // eleventh-century Journal of the South China Sea as the Sangkhakala paper reports it
   // (doi:10.24832/bas.v24i1.444), and Ferlec in Marco Polo's account of 1292, regularly visited by
-  // Muslim traders. Our own terrain model gives 4.07 gold a turn before this adjustment; 6 is
+  // Muslim traders. Our own terrain model gives 3.07 gold a turn before this adjustment; 6 is
   // Irvan's call of 23 Dec 2026, made for play.
   portGold: 3,
   cities: ["Pasai", "Perlak", "Pedir", "Lamuri", "Samudra"],
