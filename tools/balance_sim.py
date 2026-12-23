@@ -55,10 +55,9 @@ PLAY_JS = r"""
   const V = JSON.parse(window.__V0);
   for (const k in V) {
     VOYAGES[k].forEach((v, i) => {
-      v.pay = [
-        Math.round(V[k][i].pay[0] * cfg.voyagePay),
-        Math.round(V[k][i].pay[1] * cfg.voyagePay),
-      ];
+      // One figure per voyage now, scaled by the sweep's own factor: the pair it used to be
+      // was the storm roll's range, and that roll is gone.
+      v.pay = Math.round(V[k][i].pay * cfg.voyagePay);
     });
   }
   const origSinks = window.sinksNow,

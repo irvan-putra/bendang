@@ -71,7 +71,7 @@ const VOYAGES = {
         },
       ],
       days: 365,
-      pay: [30, 60],
+      pay: 42,
     },
     {
       // Kedukan Bukit, 1 May 683: Dapunta Hiyang took boats for the siddhayatra, left Minanga with
@@ -84,7 +84,7 @@ const VOYAGES = {
         { n: "To Upang", col: "#1d4e89", pts: [[null], [104.75, -2.98]] },
       ],
       days: 30,
-      pay: [10, 20],
+      pay: 14,
     },
     {
       name: "a voyage to Nagapattinam, India, renewing the Nalanda ties",
@@ -97,7 +97,7 @@ const VOYAGES = {
         },
       ],
       days: 365,
-      pay: [25, 50],
+      pay: 35,
     },
     {
       name: "a long voyage west toward Madagascar",
@@ -110,7 +110,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
@@ -125,7 +125,7 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -139,7 +139,7 @@ const VOYAGES = {
         },
       ],
       days: 300,
-      pay: [25, 50],
+      pay: 35,
       hypo: true,
     },
   ],
@@ -166,7 +166,7 @@ const VOYAGES = {
         },
       ],
       days: 730,
-      pay: [30, 60],
+      pay: 42,
     },
     // The fifth treasure-fleet voyage (1417-1419) called at Java, then reached Mogadishu,
     // Brava and Malindi on the East African coast (Mills, Ying-yai Sheng-lan; Duyvendak).
@@ -192,7 +192,7 @@ const VOYAGES = {
         },
       ],
       days: 730,
-      pay: [30, 60],
+      pay: 42,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
     {
@@ -206,7 +206,7 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -220,7 +220,7 @@ const VOYAGES = {
         },
       ],
       days: 270,
-      pay: [25, 50],
+      pay: 35,
       hypo: true,
     },
   ],
@@ -237,7 +237,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -251,7 +251,7 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -265,7 +265,7 @@ const VOYAGES = {
         },
       ],
       days: 270,
-      pay: [25, 50],
+      pay: 35,
       hypo: true,
     },
     {
@@ -279,7 +279,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
   ],
@@ -296,7 +296,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -310,7 +310,7 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -324,7 +324,7 @@ const VOYAGES = {
         },
       ],
       days: 240,
-      pay: [25, 50],
+      pay: 35,
       hypo: true,
     },
     {
@@ -345,7 +345,7 @@ const VOYAGES = {
         },
       ],
       days: 600,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
   ],
@@ -363,7 +363,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -377,7 +377,7 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -391,7 +391,7 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     // Two legs, his pick (6 Dec 2026: "landlocked can go through land first then continue on
@@ -416,7 +416,7 @@ const VOYAGES = {
         },
       ],
       days: 660,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
   ],
@@ -439,7 +439,7 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: [60, 120],
+      pay: 83,
       stake: { food: 300, prod: 30 },
       line: 200,
     },
@@ -457,7 +457,7 @@ const VOYAGES = {
           pts: [[null], [115, -3.5], [106, -3.5], [103.5, 1.5], [102.25, 2.19]],
         },
       ],
-      pay: [20, 40],
+      pay: 28,
     },
     // Hypothesized (Irvan, 6 Dec 2026): same frame as the Ternate east voyage.
     {
@@ -471,7 +471,7 @@ const VOYAGES = {
         },
       ],
       days: 600,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north.
@@ -486,7 +486,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
   ],
@@ -503,7 +503,7 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     // Documented tie without a dated voyage: the Four Kings under Ternate and Tidore.
@@ -518,7 +518,7 @@ const VOYAGES = {
         },
       ],
       days: 120,
-      pay: [20, 40],
+      pay: 28,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north or south.
     {
@@ -532,7 +532,7 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     {
@@ -546,7 +546,7 @@ const VOYAGES = {
         },
       ],
       days: 300,
-      pay: [25, 50],
+      pay: 35,
       hypo: true,
     },
   ],
@@ -556,7 +556,7 @@ const VOYAGES = {
       to: ["Gresik", 112.65, -7.16],
       routes: TERNATE_ROUTES,
       days: 365,
-      pay: [25, 50],
+      pay: 35,
     },
     // Hypothesized, Irvan's pick (6 Dec 2026): no documented voyage east of Papua; same frame as
     // Madagascar (hypo tag, alternative timeline, +60 drift).
@@ -571,7 +571,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
     // The Sulu Sea ran between the Moluccas and China (Ptak, cited on Details).
@@ -586,7 +586,7 @@ const VOYAGES = {
         },
       ],
       days: 540,
-      pay: [30, 60],
+      pay: 42,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record south.
     {
@@ -600,7 +600,7 @@ const VOYAGES = {
         },
       ],
       days: 480,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
   ],
@@ -616,7 +616,7 @@ const VOYAGES = {
           pts: [[null], [99.5, 4], [102.25, 2.19]],
         },
       ],
-      pay: [20, 40],
+      pay: 28,
     },
     // Ibn Battuta's pattern: Pasai sat on the Coromandel run across the strait.
     {
@@ -630,7 +630,7 @@ const VOYAGES = {
         },
       ],
       days: 270,
-      pay: [25, 50],
+      pay: 35,
     },
     // Hypothesized (Irvan, 6 Dec 2026): the south is the Sumatra interior, no sea.
     {
@@ -644,7 +644,7 @@ const VOYAGES = {
         },
       ],
       days: 300,
-      pay: [25, 50],
+      pay: 35,
       hypo: true,
     },
     // Two legs, his pick (6 Dec 2026, same steer as Kutai's west): down Sumatra's rivers to
@@ -660,7 +660,7 @@ const VOYAGES = {
         },
       ],
       days: 420,
-      pay: [40, 90],
+      pay: 60,
       hypo: true,
     },
   ],

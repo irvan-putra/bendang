@@ -998,7 +998,7 @@ t(
     const late = run(
       "(() => { var K = KINGDOMS[G.k];" +
         " var v = VOYAGES[K.name] || (VOYAGES[K.name] = []); var n0 = v.length;" +
-        " v.push({ name: 'Doc late', doc: true, days: 2, pay: [1, 2]," +
+        " v.push({ name: 'Doc late', doc: true, days: 2, pay: 1," +
         " routes: [] });" +
         VOY_BASE +
         " G.t = 1892;" +
@@ -1029,7 +1029,7 @@ t(
     const routed = run(
       "(() => { var K = KINGDOMS[G.k];" +
         " var v = VOYAGES[K.name] || (VOYAGES[K.name] = []); var n0 = v.length;" +
-        " v.push({ name: 'Doc routed', doc: true, days: 2, pay: [1, 2]," +
+        " v.push({ name: 'Doc routed', doc: true, days: 2, pay: 1," +
         " routes: [{ pts: [[3, 4]] }] });" +
         VOY_BASE +
         " G.t = 1800; delete G.docDone;" +

@@ -149,11 +149,6 @@ function realmCard(K) {
     },
   };
 }
-// Voyage pay is a fixed figure per voyage (design setting): 0.925 x the middle of the old
-// range, so the average is unchanged and the 15% storm roll is gone.
-function voyagePay(v) {
-  return Math.round(((v.pay[0] + v.pay[1]) / 2) * 0.925);
-}
 // Dated cards for the war and modern eras with real options (design-setting sizes, labeled on
 // Details). The first option is the documented course.
 // Each fires once, in its window, on its realms (or on all when realms is left out).

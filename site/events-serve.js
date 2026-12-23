@@ -486,7 +486,7 @@ function expeditionCard() {
     opts.push([
       "Encourage " + v.name + " (" + wnd.note + ")",
       () => {
-        const pay = voyagePay(v);
+        const pay = v.pay;
         fogRouteLL(v.routes && v.routes[0] ? v.routes[0].pts : null);
         G.exp = {
           type: "trade",
@@ -1276,7 +1276,7 @@ function rollEvent() {
     );
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
-      const pay = voyagePay(dv),
+      const pay = dv.pay,
         wnd = voyageWind(dv),
         st = voyageStake(dv);
       G.food = Math.max(0, G.food - st.food);

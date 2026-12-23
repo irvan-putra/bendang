@@ -2466,7 +2466,7 @@ async function forcedStates() {
       " var blocked = expeditionCard();" +
       " G.exp = null;" +
       " var K = KINGDOMS[G.k], voy = VOYAGES[K.id] || (VOYAGES[K.id] = []);" +
-      " voy.push({ name: 'Probe', days: 2, pay: [1, 2], routes: [] });" +
+      " voy.push({ name: 'Probe', days: 2, pay: 1, routes: [] });" +
       " var card = expeditionCard(), ch = card && (card.choice || card);" +
       " var opt = ch && ch.opts.filter(function (o) {" +
       "  return /Encourage Probe/.test(o[0]); })[0];" +
@@ -2602,7 +2602,7 @@ async function forcedStates() {
       " var K = KINGDOMS[G.k], voy = VOYAGES[K.id] || (VOYAGES[K.id] = []);" +
       " var n0 = voy.length, e0 = G.exp, u0 = G.units, d0 = G.docDone, t0 = G.t;" +
       " var tn0 = G.turn, le0 = G.lastEv, era0 = G.era;" +
-      " voy.unshift({ name: 'Doc probe', doc: true, days: 2, pay: [1, 2], routes: [] });" +
+      " voy.unshift({ name: 'Doc probe', doc: true, days: 2, pay: 1, routes: [] });" +
       " G.era = 'colonial'; G.t = 1800; G.turn = 40; G.lastEv = 0;" +
       " G.exp = null; G.units = []; delete G.docDone;" +
       " var got = rollEvent();" +
