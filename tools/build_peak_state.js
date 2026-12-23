@@ -156,7 +156,9 @@ const PEAKS = [
       "Kutai, around the year 400. A river kingdom on the Mahakam in east Kalimantan, the " +
       "earliest state on the record in the islands. Its king is named on seven stone posts, the " +
       "yupa, in Sanskrit: he sacrificed, and he conquered other kings and made them tributaries, " +
-      "as the epic kings did. Beyond that the record gives a river, a capital and seven stones, " +
+      "as the epic kings did. The one height the record shows is the one it opens with: the same " +
+      "reading has the realm declining soon after, and the inscriptions stop. Beyond that the " +
+      "record gives a river, a capital and seven stones, " +
       "and then silence for twelve centuries, until a later sultanate downstream takes the old " +
       "capital in 1635. You are the unknown factor.",
   },
