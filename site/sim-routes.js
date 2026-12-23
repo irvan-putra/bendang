@@ -70,8 +70,7 @@ const TRAITS = {
   perlak: "Richest gold of the realms.",
   "raja-ampat":
     "Island chiefs under a larger lord: no documented voyages, very thin records.",
-  srivijaya:
-    "Strait trader: three documented voyages bring the money, the home fields are thin.",
+  srivijaya: "The most voyages to send.",
   "ternate-tidore":
     "Spice islands: one clove voyage, and two starting towns to pay for.",
 };
