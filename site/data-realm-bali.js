@@ -90,7 +90,6 @@ KINGDOMS.push({
     "Tampaksiring",
     "Samprangan",
     "Gelgel",
-    "Klungkung",
   ],
   sites: {
     Bedulu: 2268,
@@ -99,6 +98,5 @@ KINGDOMS.push({
     Julah: 2230,
     Samprangan: [115.32, -8.53],
     Gelgel: [115.4, -8.55],
-    Klungkung: [115.4, -8.53],
   },
 });
