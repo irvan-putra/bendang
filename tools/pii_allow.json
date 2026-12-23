@@ -9,6 +9,7 @@
     "hello@historitory.com": "historitory's own published contact address, quoted on notes/historitory/ as the way to reach the site that publishes the border data the page is about. A company's public contact, not a person's detail.",
     "3563388682968807": "a run of digits inside the serialized game save in tools/walkthrough.json, where one number ends and the next begins; not a card number and not issued to anyone",
     "3999999999999915": "a run of digits inside the serialized first-view save in site/data-first-view.js, where one number ends and the next begins; not a card number and not issued to anyone",
-    "2213437990003058": "the digits of Creese's DOI (10.1163/22134379-90003058) with the punctuation removed, cited on notes/realm-history-bali/ as the source for Gelgel's height; a publisher's article identifier, not a card number and not issued to anyone"
+    "2213437990003058": "the digits of Creese's DOI (10.1163/22134379-90003058) with the punctuation removed, cited on notes/realm-history-bali/ as the source for Gelgel's height; a publisher's article identifier, not a card number and not issued to anyone",
+    "6000000000000023": "a run of digits inside the serialized first-view save in site/data-first-view.js (Medang's grievance, 2.6000000000000023, as the float prints), where one number ends and the next begins; not a card number and not issued to anyone"
   }
 }
