@@ -92,6 +92,19 @@ const VOYAGES = {
       pay: [30, 60],
     },
     {
+      // Kedukan Bukit, 1 May 683: Dapunta Hiyang took boats for the siddhayatra, left Minanga with
+      // 20,000 men and 200 chests of supplies, and came to Upang. A Srivijayan voyage the record
+      // itself carries, not a route inferred from trade.
+      name: "the siddhayatra of 683, upriver to Upang",
+      to: ["Upang", 104.75, -2.98],
+      doc: true,
+      routes: [
+        { n: "To Upang", col: "#1d4e89", pts: [[null], [104.75, -2.98]] },
+      ],
+      days: 30,
+      pay: [10, 20],
+    },
+    {
       name: "a voyage to Nagapattinam, India, renewing the Nalanda ties",
       to: ["Nagapattinam", 79.84, 10.77],
       routes: [
