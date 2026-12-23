@@ -14,9 +14,8 @@
 //   - a decided row names a value the form actually offers, and that option is checked and disabled;
 //   - a settled page disables every input; an open page disables none and says it is open;
 //   - the chosen option carries the CHOSEN tag, so the mark and the block cannot disagree;
-//   - the page carries no raw message id. A WhatsApp id (wamid.) and an app chat event id
-//     (ingressevent-) both encode a phone number in their prefix, and the repository is public, so
-//     the block states the date, the time and the channel instead; the id stays in Irvan's memory.
+//   - the page carries no raw message id. WhatsApp ids carry a phone-number prefix; app-chat event
+//     ids are internal conversation identifiers, so neither belongs in public HTML.
 //
 // Run: node tools/notes_decision_check.js
 //      node tools/notes_decision_check.js --self-test
@@ -25,7 +24,7 @@ const path = require("path");
 const os = require("os");
 const ROOT = path.join(__dirname, "..");
 
-/** A raw message id, whose prefix encodes the phone number of the person in the conversation. */
+/** Identifiers that must not appear in public pages: WhatsApp ids expose a phone-number prefix; app-chat ids are internal conversation identifiers. */
 const RAW_ID = /wamid\.|ingressevent-/;
 
 /** The review pages that carry choices, from #69. */
@@ -104,7 +103,7 @@ function labelled(html, at) {
 function checkPage(html) {
   const found = [];
   if (RAW_ID.test(html) || /data-message/.test(html))
-    found.push("a raw message id, which carries a phone number");
+    found.push("a raw message id or data-message attribute, neither of which belongs in public pages");
   const qs = questions(html);
   if (!qs.size) return found;
   const b = block(html);
