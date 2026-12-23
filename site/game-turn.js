@@ -221,17 +221,24 @@ function endTurn() {
   fertilityStep();
   G.turn++;
   const H = G.hid;
-  H.grievance = Math.min(
-    100,
-    Math.max(
-      0,
-      H.grievance +
-        (G.happy < 40 ? 0.4 : 0) +
-        (G.era === "colonial" ? G.pressure / 300 : 0) +
-        0.05 * (G.hid.passed || 0) -
-        (G.happy > 60 ? 0.2 : 0),
-    ),
-  );
+  // Rounded where it is written, to the precision the game shows (Irvan, 23 Dec 2026): the
+  // fractions added here leave float tails, and a hidden value of two and six tenths that carries
+  // a long tail is a number nobody sees and a run of digits a check cannot tell from a card
+  // number. Two decimals is finer than any threshold this value is compared against.
+  H.grievance =
+    Math.round(
+      Math.min(
+        100,
+        Math.max(
+          0,
+          H.grievance +
+            (G.happy < 40 ? 0.4 : 0) +
+            (G.era === "colonial" ? G.pressure / 300 : 0) +
+            0.05 * (G.hid.passed || 0) -
+            (G.happy > 60 ? 0.2 : 0),
+        ),
+      ) * 100,
+    ) / 100;
   H.attn = Math.min(
     100,
     Math.max(
