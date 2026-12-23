@@ -48,9 +48,7 @@ const INTROS = {
     "Java's great early realm, its line of rulers carrying on " +
     "through Kediri, Singhasari, Majapahit and Demak.",
   pajajaran: "Holds West Java, its line of rulers carrying on as Banten.",
-  perlak:
-    "The first Islamic sultanate, its line carrying on as Samudera Pasai and " +
-    "then Aceh.",
+  perlak: "The first Islamic sultanate.",
   "raja-ampat": "The Four Kings stand in for Papua's coastal rajas.",
   srivijaya: "The great early sea empire.",
   "ternate-tidore": "Two rival clove sultanates of the Moluccas.",
