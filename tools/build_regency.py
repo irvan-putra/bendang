@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Build site/data-regency.js from the Kabupaten GeoJSON (ardian28/GeoJson-Indonesia-38-Provinsi,
-MIT, from BIG data). Usage:
+"""Build site/data-regency.js from the district GeoJSON of dmxsan/indonesia-admin-boundaries,
+which republishes Badan Informasi Geospasial (BIG) boundaries (Edisi Tahun 2026 Semester 1,
+June 2026) under BIG's terms: credit BIG, no resale of the raw data, indicative boundaries are
+not a legal reference. Usage:
 python3 tools/build_regency.py /path/kab.json [/path/wilayah_penduduk.sql [gdp.json]]
 Population: Kemendagri file (cahyadsn/wilayah, MIT), matched by regency code, then by name.
 gdp.json: {"<code or name>": billion Rp} from the BPS regency PDRB tables.
@@ -106,7 +108,10 @@ for f in json.load(open(sys.argv[1]))["features"]:
     pv = pop.get(code) or popn.get((base(p["WADMKK"]), kota))
     if pop and pv is None:
         nomatch.append(p["WADMKK"])
-    out.append([p["WADMKK"], p["WADMPR"], round(km), "".join(segs), pv, gdp.get(code)])
+    gp = gdp.get(code)
+    if gp is None:
+        gp = gdp.get(p["WADMKK"]) or gdp.get(p["WADMKK"] + "|" + p["WADMPR"])
+    out.append([p["WADMKK"], p["WADMPR"], round(km), "".join(segs), pv, gp])
 
 
 def wrap(d, n=90):
@@ -115,8 +120,9 @@ def wrap(d, n=90):
 
 with open("site/data-regency.js", "w") as fh:
     fh.write(
-        "// Regency outlines (kabupaten and kota) in game map coordinates. Source: ardian28/\n"
-        "// GeoJson-Indonesia-38-Provinsi (MIT), from BIG boundary data. "
+        "// Regency outlines (kabupaten and kota) in game map coordinates. Source: BIG\n"
+        "// (Badan Informasi Geospasial), Edisi Tahun 2026 Semester 1, via dmxsan/\n"
+        "// indonesia-admin-boundaries. "
         "Built by tools/build_regency.py.\n"
         "// Fields: name, province, area km2 (from the polygons), SVG path, population, "
         "PDRB (billion Rp).\n"

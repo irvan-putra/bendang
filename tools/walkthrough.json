@@ -2404,7 +2404,7 @@
           "year": 1258.39,
           "era": "early",
           "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
-          "pick": "Share the stored grain (-300 tonnes of food)"
+          "pick": "Share the stored grain (-300 tonnes of food) (costs 100 treasury units more: food below 300 tonnes of food)"
         },
         {
           "year": 1528.89,
@@ -2880,7 +2880,7 @@
         "t": 2024.7,
         "cities": 1,
         "gold": 7,
-        "food": 42,
+        "food": 41,
         "prod": 730,
         "tech": 71,
         "str": 13,
@@ -3750,7 +3750,7 @@
         "gold": 64,
         "food": 90,
         "prod": 267,
-        "tech": 80,
+        "tech": 81,
         "str": 22,
         "happy": 99
       }
@@ -4341,9 +4341,9 @@
         "t": 2024.9,
         "cities": 1,
         "gold": 7,
-        "food": 139,
-        "prod": 1451,
-        "tech": 67,
+        "food": 179,
+        "prod": 1450,
+        "tech": 68,
         "str": 9,
         "happy": 2
       }
@@ -4881,7 +4881,7 @@
       "t": 2024.7,
       "cities": 1,
       "gold": 7,
-      "food": 42,
+      "food": 41,
       "prod": 730,
       "tech": 71,
       "str": 13,
@@ -4907,7 +4907,7 @@
       "gold": 64,
       "food": 90,
       "prod": 267,
-      "tech": 80,
+      "tech": 81,
       "str": 22,
       "happy": 99,
       "eras": "early>colonial>war>modern"
@@ -4917,9 +4917,9 @@
       "t": 2024.9,
       "cities": 1,
       "gold": 7,
-      "food": 139,
-      "prod": 1451,
-      "tech": 67,
+      "food": 179,
+      "prod": 1450,
+      "tech": 68,
       "str": 9,
       "happy": 2,
       "eras": "early>colonial>modern"
