@@ -72,8 +72,6 @@ const VOYAGES = {
       ],
       days: 365,
       pay: 47,
-      stake: { food: 15, prod: 4 },
-      line: 8,
     },
     {
       // Kedukan Bukit, 1 May 683: Dapunta Hiyang took boats for the siddhayatra, left Minanga with
@@ -87,8 +85,6 @@ const VOYAGES = {
       ],
       days: 30,
       pay: 4,
-      stake: { food: 1, prod: 0 },
-      line: 1,
     },
     {
       name: "a voyage to Nagapattinam, India, renewing the Nalanda ties",
@@ -102,8 +98,6 @@ const VOYAGES = {
       ],
       days: 365,
       pay: 47,
-      stake: { food: 15, prod: 4 },
-      line: 8,
     },
     {
       name: "a long voyage west toward Madagascar",
@@ -117,8 +111,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 71,
-      stake: { food: 23, prod: 6 },
-      line: 11,
       hypo: true,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
@@ -134,8 +126,6 @@ const VOYAGES = {
       ],
       days: 480,
       pay: 61,
-      stake: { food: 20, prod: 5 },
-      line: 10,
       hypo: true,
     },
     {
@@ -150,8 +140,6 @@ const VOYAGES = {
       ],
       days: 300,
       pay: 38,
-      stake: { food: 13, prod: 3 },
-      line: 6,
       hypo: true,
     },
   ],
@@ -179,8 +167,6 @@ const VOYAGES = {
       ],
       days: 730,
       pay: 90,
-      stake: { food: 30, prod: 8 },
-      line: 15,
     },
     // The fifth treasure-fleet voyage (1417-1419) called at Java, then reached Mogadishu,
     // Brava and Malindi on the East African coast (Mills, Ying-yai Sheng-lan; Duyvendak).
@@ -207,8 +193,6 @@ const VOYAGES = {
       ],
       days: 730,
       pay: 90,
-      stake: { food: 30, prod: 8 },
-      line: 15,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record east or south.
     {
@@ -223,8 +207,6 @@ const VOYAGES = {
       ],
       days: 480,
       pay: 61,
-      stake: { food: 20, prod: 5 },
-      line: 10,
       hypo: true,
     },
     {
@@ -239,8 +221,6 @@ const VOYAGES = {
       ],
       days: 270,
       pay: 34,
-      stake: { food: 11, prod: 3 },
-      line: 6,
       hypo: true,
     },
   ],
@@ -258,8 +238,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 69,
-      stake: { food: 23, prod: 6 },
-      line: 11,
       hypo: true,
     },
     {
@@ -274,8 +252,6 @@ const VOYAGES = {
       ],
       days: 480,
       pay: 61,
-      stake: { food: 20, prod: 5 },
-      line: 10,
       hypo: true,
     },
     {
@@ -290,8 +266,6 @@ const VOYAGES = {
       ],
       days: 270,
       pay: 34,
-      stake: { food: 11, prod: 3 },
-      line: 6,
       hypo: true,
     },
     {
@@ -306,8 +280,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 69,
-      stake: { food: 23, prod: 6 },
-      line: 11,
       hypo: true,
     },
   ],
@@ -325,8 +297,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 69,
-      stake: { food: 23, prod: 6 },
-      line: 11,
       hypo: true,
     },
     {
@@ -341,8 +311,6 @@ const VOYAGES = {
       ],
       days: 420,
       pay: 53,
-      stake: { food: 18, prod: 4 },
-      line: 9,
       hypo: true,
     },
     {
@@ -357,8 +325,6 @@ const VOYAGES = {
       ],
       days: 240,
       pay: 30,
-      stake: { food: 10, prod: 3 },
-      line: 5,
       hypo: true,
     },
     {
@@ -380,8 +346,6 @@ const VOYAGES = {
       ],
       days: 600,
       pay: 77,
-      stake: { food: 25, prod: 6 },
-      line: 13,
       hypo: true,
     },
   ],
@@ -400,8 +364,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 68,
-      stake: { food: 23, prod: 6 },
-      line: 11,
       hypo: true,
     },
     {
@@ -416,8 +378,6 @@ const VOYAGES = {
       ],
       days: 420,
       pay: 53,
-      stake: { food: 18, prod: 4 },
-      line: 9,
       hypo: true,
     },
     {
@@ -432,8 +392,6 @@ const VOYAGES = {
       ],
       days: 480,
       pay: 61,
-      stake: { food: 20, prod: 5 },
-      line: 10,
       hypo: true,
     },
     // Two legs, his pick (6 Dec 2026: "landlocked can go through land first then continue on
@@ -459,8 +417,6 @@ const VOYAGES = {
       ],
       days: 660,
       pay: 85,
-      stake: { food: 28, prod: 7 },
-      line: 14,
       hypo: true,
     },
   ],
@@ -491,7 +447,8 @@ const VOYAGES = {
       // Flat 100 a run (Irvan, 24 Dec 2026): the scale caps every other voyage at 90, so this is
       // the one figure above the table, and it is the same figure on every trip.
       pay: 100,
-      stake: { food: 20, prod: 5 },
+      // The industry does not lose the fleet to a bad season, so this voyage carries no line.
+      noLine: true,
       repeat: true,
     },
     {
@@ -509,8 +466,6 @@ const VOYAGES = {
         },
       ],
       pay: 35,
-      stake: { food: 11, prod: 3 },
-      line: 6,
     },
     // Hypothesized (Irvan, 6 Dec 2026): same frame as the Ternate east voyage.
     {
@@ -525,8 +480,6 @@ const VOYAGES = {
       ],
       days: 600,
       pay: 77,
-      stake: { food: 25, prod: 6 },
-      line: 13,
       hypo: true,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north.
@@ -542,8 +495,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 69,
-      stake: { food: 23, prod: 6 },
-      line: 11,
       hypo: true,
     },
   ],
@@ -561,8 +512,6 @@ const VOYAGES = {
       ],
       days: 480,
       pay: 61,
-      stake: { food: 20, prod: 5 },
-      line: 10,
       hypo: true,
     },
     // Documented tie without a dated voyage: the Four Kings under Ternate and Tidore.
@@ -578,8 +527,6 @@ const VOYAGES = {
       ],
       days: 120,
       pay: 15,
-      stake: { food: 5, prod: 1 },
-      line: 3,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record north or south.
     {
@@ -594,8 +541,6 @@ const VOYAGES = {
       ],
       days: 420,
       pay: 53,
-      stake: { food: 18, prod: 4 },
-      line: 9,
       hypo: true,
     },
     {
@@ -610,8 +555,6 @@ const VOYAGES = {
       ],
       days: 300,
       pay: 38,
-      stake: { food: 13, prod: 3 },
-      line: 6,
       hypo: true,
     },
   ],
@@ -622,8 +565,6 @@ const VOYAGES = {
       routes: TERNATE_ROUTES,
       days: 365,
       pay: 47,
-      stake: { food: 15, prod: 4 },
-      line: 8,
     },
     // Hypothesized, Irvan's pick (6 Dec 2026): no documented voyage east of Papua; same frame as
     // Madagascar (hypo tag, alternative timeline, +60 drift).
@@ -639,8 +580,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 69,
-      stake: { food: 23, prod: 6 },
-      line: 11,
       hypo: true,
     },
     // The Sulu Sea ran between the Moluccas and China (Ptak, cited on Details).
@@ -656,8 +595,6 @@ const VOYAGES = {
       ],
       days: 540,
       pay: 69,
-      stake: { food: 23, prod: 6 },
-      line: 11,
     },
     // Hypothesized (Irvan, 6 Dec 2026): every direction offered; no record south.
     {
@@ -672,8 +609,6 @@ const VOYAGES = {
       ],
       days: 480,
       pay: 61,
-      stake: { food: 20, prod: 5 },
-      line: 10,
       hypo: true,
     },
   ],
@@ -690,8 +625,6 @@ const VOYAGES = {
         },
       ],
       pay: 30,
-      stake: { food: 10, prod: 3 },
-      line: 5,
     },
     // Ibn Battuta's pattern: Pasai sat on the Coromandel run across the strait.
     {
@@ -706,8 +639,6 @@ const VOYAGES = {
       ],
       days: 270,
       pay: 35,
-      stake: { food: 11, prod: 3 },
-      line: 6,
     },
     // Hypothesized (Irvan, 6 Dec 2026): the south is the Sumatra interior, no sea.
     {
@@ -722,8 +653,6 @@ const VOYAGES = {
       ],
       days: 300,
       pay: 38,
-      stake: { food: 13, prod: 3 },
-      line: 6,
       hypo: true,
     },
     // Two legs, his pick (6 Dec 2026, same steer as Kutai's west): down Sumatra's rivers to
@@ -740,8 +669,6 @@ const VOYAGES = {
       ],
       days: 420,
       pay: 53,
-      stake: { food: 18, prod: 4 },
-      line: 9,
       hypo: true,
     },
   ],
@@ -796,9 +723,19 @@ function windSail(t, dLon, dLat) {
 // Wind on a voyage's outward leg, from the home port toward the destination.
 // A voyage's stake: the stores and gear that go aboard before the ships sail (Irvan, 23 Dec
 // 2026). A voyage without one costs nothing up front, which is every voyage but the Marege' run.
+// What a voyage takes aboard and the line it must keep: both scale with its days (Irvan, 23 Dec
+// 2026, "stake and food line scaled to days"), so they are read off the voyage's own days here
+// rather than typed beside every one of the 38. A voyage may still name its own figures, and
+// `noLine: true` is a voyage that carries no line at all.
 function voyageStake(v) {
-  const s = v.stake || {};
-  return { food: s.food || 0, prod: s.prod || 0 };
+  const s = v.stake;
+  if (s) return { food: s.food || 0, prod: s.prod || 0 };
+  return { food: Math.round((v.days || 0) / 24), prod: Math.round((v.days || 0) / 96) };
+}
+function voyageLine(v) {
+  if (v.noLine) return null;
+  if (v.line != null) return v.line;
+  return Math.round((v.days || 0) / 48);
 }
 // Putting a voyage to sea: the stake goes aboard, the expedition is recorded, and the documented
 // path and the offered one do it the same way. Returns the stake that was taken.
@@ -813,7 +750,7 @@ function sailVoyage(v, wnd, pay, hypo) {
     dueT: G.t + (v.days * wnd.f) / 365.25,
     pay: pay,
     hypo: !!hypo,
-    line: v.line == null ? null : v.line,
+    line: voyageLine(v),
     route: v.routes && v.routes[0] ? v.routes[0].pts : null,
   };
   return st;
@@ -838,10 +775,11 @@ function stakeText(v) {
   return "The fleet takes " + parts.join(" and ") + " aboard before it sails. ";
 }
 function lineText(v) {
-  if (v.line == null) return "";
+  const ln = voyageLine(v);
+  if (ln == null) return "";
   return (
     " If the realm's stores fall below " +
-    v.line +
+    ln +
     " food while the ships are away, the voyage is lost."
   );
 }
