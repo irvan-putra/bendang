@@ -58,9 +58,7 @@ const INTROS = {
 const TRAITS = {
   bali: "Island farm kingdom: no documented voyages, good food, little spare money.",
   gowa: "Sea trader with good food: two documented voyages.",
-  kutai:
-    "River kingdom: no documented voyages, thin records, the thinnest " +
-    "fields of the nine and the strongest treasury at the start.",
+  kutai: "The most money at the start.",
   medang: "The evenest start.",
   pajajaran:
     "Highland kingdom: no documented voyages, steady money, but " +
