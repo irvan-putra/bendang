@@ -2377,6 +2377,34 @@ function labelFits(lx, ly, nm, fs) {
   }
   return false;
 }
+// Where a settlement's own name goes: never under its own marker, never past the map's edge, and
+// on the first side that is free. Right, left, below, above, each tried again a little further
+// out, and the name hides only when all four are blocked (Irvan, 23 Dec 2026: Pasai's name sat
+// under its star, and Medang's were clipped by the edge of the map).
+function townLabel(x, y, nm, fs, gap) {
+  const vb = svg.viewBox.baseVal,
+    h = fs * 1.2,
+    w = nm.length * fs * 0.62;
+  for (const d of [0, gap * 0.6, gap * 1.3, gap * 2]) {
+    for (const t of [
+      [x + gap + d + w / 2, y],
+      [x - gap - d - w / 2, y],
+      [x, y + gap + d + h / 2],
+      [x, y - gap - d - h / 2],
+    ]) {
+      const b = [t[0] - w / 2, t[1] - h / 2, t[0] + w / 2, t[1] + h / 2];
+      if (
+        b[0] < vb.x ||
+        b[1] < vb.y ||
+        b[2] > vb.x + vb.width ||
+        b[3] > vb.y + vb.height
+      )
+        continue;
+      if (labelFits(t[0], t[1], nm, fs)) return [t[0], t[1], lastFit];
+    }
+  }
+  return null;
+}
 function runAnims(uw, fs, extra) {
   extra = extra || [];
   const list = ANIMS.concat(extra),
@@ -2518,12 +2546,15 @@ function drawGame(seed) {
     gameLayer.appendChild(hexText(x, y, "\u2605", ss, "#ffffff"));
     placed.push([x - cr * 1.6, y - cr * 1.6, x + cr * 1.6, y + cr * 1.6]);
     if (c.hex == null) {
-      const lb = hexText(x, y + cr * 2.4, c.name, fs, "#202b29");
-      lb.style.paintOrder = "stroke";
-      lb.style.stroke = "#f4f1eb";
-      lb.style.strokeWidth = 2.6 * uw + "px";
-      lb.style.fontWeight = "700";
-      gameLayer.appendChild(lb);
+      const spot = townLabel(x, y, c.name, fs, cr + fs * 0.45);
+      if (spot) {
+        const lb = hexText(spot[0], spot[1], c.name, spot[2], "#202b29");
+        lb.style.paintOrder = "stroke";
+        lb.style.stroke = "#f4f1eb";
+        lb.style.strokeWidth = 2.6 * uw + "px";
+        lb.style.fontWeight = "700";
+        gameLayer.appendChild(lb);
+      }
     }
   }
   if (typeof drawHints === "function") drawHints(cr, cr, gameLayer);
@@ -2567,7 +2598,6 @@ function drawGame(seed) {
   {
     const K = KINGDOMS[G.k];
     const r = 5 * uc * fit;
-    let si = 0;
     for (const nm of K.cities) {
       const site = K.sites[nm];
       if (site == null || G.cities.some((c) => c.name === nm)) continue;
@@ -2589,22 +2619,15 @@ function drawGame(seed) {
       ring.setAttribute("stroke-width", 0.9 * uc * fit);
       ring.setAttribute("stroke-dasharray", 2.4 * uc + " " + 1.7 * uc);
       gameLayer.appendChild(ring);
-      const occupied =
-        hx >= 0 &&
-        (G.units.some((u) => u.hex === hx) ||
-          G.cities.some((c) => c.hex === hx));
-      const ang = si * 2.4;
-      const lx = occupied ? x - r * 6.5 : x + Math.cos(ang) * r * 3.2;
-      const ly = occupied ? y + fs * 0.5 : y + Math.sin(ang) * r * 3.2;
-      if (labelFits(lx, ly, nm, fs)) {
-        const lbl = hexText(lx, ly, nm, lastFit, "#202b29");
+      const spot = townLabel(x, y, nm, fs, r + fs * 0.45);
+      if (spot) {
+        const lbl = hexText(spot[0], spot[1], nm, spot[2], "#202b29");
         lbl.style.paintOrder = "stroke";
         lbl.style.stroke = "#f4f1eb";
         lbl.style.strokeWidth = 2.6 * uw + "px";
         lbl.style.fontWeight = "700";
         gameLayer.appendChild(lbl);
       }
-      si++;
     }
   }
   if (typeof rivalList === "function") {
@@ -2999,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.446";
+const VERSION = "v1.3.447";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

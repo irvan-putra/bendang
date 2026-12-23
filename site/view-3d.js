@@ -1234,14 +1234,32 @@
       // name whenever any of its four sides is free, and the gap is measured from the marker so a
       // name never sits under its own star (Irvan, 23 Dec 2026).
       const cand = [];
-      for (const d of [4, 12, 22, 34]) {
+      for (const d of [4, 12, 22, 34, 48]) {
         cand.push([cx0 + cr + d, cy0 - 4]);
         cand.push([cx0 - cr - d - w, cy0 - 4]);
         cand.push([cx0 - w / 2, cy1 + cr + d + 8]);
         cand.push([cx0 - w / 2, cy1 - cr - d]);
       }
-      for (const [x, y] of cand) {
+      for (let [x, y] of cand) {
         const b = [x - 2, y - 12, x + w + 2, y + 3];
+        // A name is never clipped by the map's edge: a side that would run past it is not used,
+        // and the next side is tried, so a name near the edge flips inward (Irvan, 23 Dec 2026).
+        if (
+          b[0] < 2 ||
+          b[1] < 2 ||
+          b[2] > cv.clientWidth - 2 ||
+          b[3] > cv.clientHeight - 2
+        ) {
+          // A side that would run past the map is pulled inside rather than dropped, so a name at
+          // the edge stays readable instead of disappearing; the pulled place is still tested
+          // against every other box below (Irvan, 23 Dec 2026: Medang's names were cut at the edge).
+          x = Math.max(w / 2 + 2, Math.min(cv.clientWidth - w / 2 - 2, x));
+          y = Math.max(14, Math.min(cv.clientHeight - 4, y));
+          b[0] = x - w / 2 - 2;
+          b[2] = x + w / 2 + 2;
+          b[1] = y - 12;
+          b[3] = y + 3;
+        }
         if (
           cityBoxes.some(
             (o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1],
@@ -1292,14 +1310,29 @@
               h = size * 1.2;
             const mb = skip || [q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6];
             const places = [];
-            for (const d of [3, 10, 18, 26]) {
+            for (const d of [3, 10, 18, 26, 40]) {
               places.push([mb[2] + d, q[1] - 4]);
               places.push([mb[0] - d - w, q[1] - 4]);
               places.push([q[0] - w / 2, mb[3] + d + 10]);
               places.push([q[0] - w / 2, mb[1] - d]);
             }
-            for (const [x, y] of places) {
+            for (let [x, y] of places) {
               const b = [x - 2, y - h, x + w + 2, y + 3];
+              // Same edge rule as the pins: a side that would run past the map is not used, and
+              // the next side is tried, so a name near the edge flips inward.
+              if (
+                b[0] < 2 ||
+                b[1] < 2 ||
+                b[2] > cv.clientWidth - 2 ||
+                b[3] > cv.clientHeight - 2
+              ) {
+                x = Math.max(w / 2 + 2, Math.min(cv.clientWidth - w / 2 - 2, x));
+                y = Math.max(h + 2, Math.min(cv.clientHeight - 4, y));
+                b[0] = x - w / 2 - 2;
+                b[2] = x + w / 2 + 2;
+                b[1] = y - h;
+                b[3] = y + 3;
+              }
               let hit = false;
               for (const o of boxes)
                 if (
