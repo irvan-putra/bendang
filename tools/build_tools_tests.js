@@ -80,6 +80,12 @@ ok(
   ),
 );
 ok(
+  "a distinct entry chapter gives the documented date rather than a missing war card",
+  walk.entryCell(
+    run({ realm: "Kutai", warEntry: null, entryCards: ["ku1950"] }),
+  ) === "10 April 1950 (federal entry)",
+);
+ok(
   "a run with no struggle card and no entry kind",
   walk.entryCell(run({ warEntry: null, realm: "Nowhere" })) ===
     "no struggle card",

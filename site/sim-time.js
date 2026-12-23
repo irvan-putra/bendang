@@ -473,8 +473,8 @@ const MARKS = [
 ];
 const SOVEREIGNTY = dateT(1949, 12, 27);
 function baseStep() {
+  if (G.era === "war" || entrySeasonActive()) return 0.25;
   if (G.era === "colonial") return 2.64;
-  if (G.era === "war") return 0.25;
   if (G.era === "modern") return 1;
   const S = KINGDOMS[G.k].year;
   return (1602 - S) / 119;
@@ -498,12 +498,17 @@ function stepNow() {
   // (Irvan, 10 Dec 2026).
   const we = WAR_ENTRY.find((r) => r.realmId === KINGDOMS[G.k].id);
   if (we && G.era === "colonial" && !G.war && G.t < we.y && G.t + step > we.y)
-    step = Math.max(0.06, we.y - G.t);
+    step = we.kind === "armed" ? Math.max(0.06, we.y - G.t) : we.y - G.t;
   // The clock stops on the realm's own sovereignty date too, so the modern era begins on the day
   // the record gives (Irvan, 10 Dec 2026).
+  if (splitActive() && G.t < SOVEREIGNTY && G.t + step > SOVEREIGNTY)
+    step = SOVEREIGNTY - G.t;
   const sovT = sovereigntyT(KINGDOMS[G.k]);
-  if (G.era !== "modern" && G.t < sovT && G.t + step > sovT)
-    step = Math.min(step, Math.max(0.06, sovT - G.t));
+  if (G.era !== "modern" && G.t < sovT && G.t + step > sovT) {
+    const toSovereignty = sovT - G.t;
+    step =
+      we && we.kind !== "armed" ? toSovereignty : Math.max(0.06, toSovereignty);
+  }
   return { base: base, step: step, zoom: zoom && step < base };
 }
 const MON = [
@@ -675,6 +680,10 @@ function saveStateFor(G) {
   if (G.inhSnap) delete out.inhNow;
   delete out.exNote;
   delete out.note;
+  // A save made before an entry chapter begins is unchanged from earlier saves.
+  for (const key of ["cap", "split", "fed", "trans"])
+    if (out[key] == null) delete out[key];
+  if (!out.capHost) delete out.capHost;
   return out;
 }
 // And back into memory on load (normalizeG calls this).

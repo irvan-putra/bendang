@@ -2,11 +2,10 @@
 KINGDOMS.push({
   id: "kutai",
   name: "Kutai",
-  joinT: 1950.62,
+  joinT: dateT(1950, 4, 10),
   joinNote:
-    "17 August 1950: the federal states dissolve into the " +
-    "unitary Republic of Indonesia, and the region joins the " +
-    "Republic. The modern era begins.",
+    "10 April 1950: East Kalimantan transfers authority to the Republic. " +
+    "The modern era begins.",
   region: "kalimantan",
   year: 400,
   hex: 2566,
