@@ -4338,22 +4338,26 @@ async function playthroughRun() {
     fs.writeFileSync(
       path.join(__dirname, "walkthrough.json"),
       await prettier.format(
-        JSON.stringify({
-          cap: +(process.env.CAP || 500),
-          runs: runs.map((r) => ({
-            realm: r.realm,
-            clock: r.clock,
-            clicks: r.clicks,
-            eras: r.eras,
-            warEntry: r.warEntry,
-            warCards: r.warCards,
-            entryCards: r.entryCards,
-            ending: r.ending,
-            steps: r.steps,
-            snap: r.snap,
-          })),
-          expect: EXPECT,
-        }),
+        JSON.stringify(
+          {
+            cap: +(process.env.CAP || 500),
+            runs: runs.map((r) => ({
+              realm: r.realm,
+              clock: r.clock,
+              clicks: r.clicks,
+              eras: r.eras,
+              warEntry: r.warEntry,
+              warCards: r.warCards,
+              entryCards: r.entryCards,
+              ending: r.ending,
+              steps: r.steps,
+              snap: r.snap,
+            })),
+            expect: EXPECT,
+          },
+          null,
+          2,
+        ),
         { parser: "json" },
       ),
     );
