@@ -730,7 +730,10 @@ function windSail(t, dLon, dLat) {
 function voyageStake(v) {
   const s = v.stake;
   if (s) return { food: s.food || 0, prod: s.prod || 0 };
-  return { food: Math.round((v.days || 0) / 24), prod: Math.round((v.days || 0) / 96) };
+  return {
+    food: Math.round((v.days || 0) / 24),
+    prod: Math.round((v.days || 0) / 96),
+  };
 }
 function voyageLine(v) {
   if (v.noLine) return null;

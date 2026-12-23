@@ -487,7 +487,10 @@ function expeditionCard() {
     // (Irvan, 24 Dec 2026): going off the record is not free, and the card says what it takes
     // aboard before the player picks it.
     const st = voyageStake(v),
-      aboard = [st.food ? st.food + " food" : "", st.prod ? st.prod + " production" : ""]
+      aboard = [
+        st.food ? st.food + " food" : "",
+        st.prod ? st.prod + " production" : "",
+      ]
         .filter(Boolean)
         .join(" and ");
     opts.push([

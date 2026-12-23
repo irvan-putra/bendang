@@ -83,4 +83,6 @@ for (const r of rows)
       (r.doc ? "doc " : r.hypo ? "hypo " : "     ") + r.name,
     ].join(" "),
   );
-console.log(rows.length + " voyages; top pay " + Math.max(...rows.map((r) => r.pay)));
+console.log(
+  rows.length + " voyages; top pay " + Math.max(...rows.map((r) => r.pay)),
+);
