@@ -102,13 +102,15 @@ KINGDOMS.push({
         "on the region's politics.",
     ],
   ],
-  cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Waigeo", "Ambon"],
+  // Waigeo is one of Raja Ampat's four kingdoms, not a Ternate holding: what the
+  // sultanates had in the Papuan islands was tribute and overlordship (see the 1495
+  // note below), so the island is not carried here as a settlement of this realm.
+  cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Ambon"],
   sites: {
     Ternate: 3380,
     Tidore: 3387,
     Jailolo: 3379,
     Bacan: 3389,
-    Waigeo: 3500,
     Ambon: [128.18, -3.7],
   },
 });
