@@ -61,6 +61,7 @@ step "Format check" check:format
 step "Type check" check:types
 step "Data build drift" check:drift
 step "First view peak states" check:first_view
+step "Picker image" check:picker_shot
 step "Plain names in review pages" check:plain_names
 step "Every review page's decision" check:decisions
 step "One stylesheet, no page copies" check:shared_css

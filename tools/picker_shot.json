@@ -1,0 +1,15 @@
+{
+  "note": "The hash of the picker's own words and of docs/realm-picker.png, written by tools/picker_shot.js --record. The words are the nine realms' first lines and hint lines in the picker's order; the image is a screenshot of that list at Irvan's phone size. A text change without a new image fails the check.",
+  "viewport": {
+    "width": 411,
+    "height": 891,
+    "scale": 1
+  },
+  "clip": {
+    "width": 411,
+    "height": 813,
+    "rows": 10
+  },
+  "text_sha256": "e32882f91725ee1f7cbe4c3816212eb8ae7169b7c617ecca904bfd0f0b39c2e7",
+  "image_sha256": "5d588486d29b93d19db8bc346e24772b7216b05390f41bb9b1f93cc30605de72"
+}
