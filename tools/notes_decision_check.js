@@ -39,6 +39,7 @@ const PAGES = [
   "golden-border-money",
   "one-archipelago",
   "randomness-review",
+  "realm-1949-proposal",
   "rebalance-proposal",
   "settling-outside",
   "six-open-items",
