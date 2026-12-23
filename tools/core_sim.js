@@ -220,6 +220,18 @@ function play(realm, seed, policy, until, trace, opts) {
       }
       run("choose(" + i + ")");
       if (trace) out.steps.push(i);
+      // A pick that leaves the clock where it was is answered the way a player answers it: with the
+      // game's own Advance. Without this, a card the realm can reopen at the same year (the
+      // expedition card, whose first open row is a row that refuses for want of stores) is served
+      // again and again and the clock never moves: Perlak sat at 1839.6 for the whole 12000-step
+      // guard, which is why the coverage slice ran past every time limit. The count is kept, so a
+      // row that changes nothing is still visible in the measurement rather than silently stepped
+      // over, and the press is only made when no card is open, because Advance must never skip a
+      // card a player has not answered.
+      if (!run("G.pending") && run("G.t") === t) {
+        out.noMove = (out.noMove || 0) + 1;
+        run("skipAhead()");
+      }
       continue;
     }
     // The page shows the expedition button in the early and colonial eras and again in the
