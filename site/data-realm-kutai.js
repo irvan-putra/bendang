@@ -12,6 +12,12 @@ KINGDOMS.push({
   cap: "Muara Kaman",
   color: "#1d4e89",
   note: "oldest known kingdom, Kalimantan",
+  // Kutai's documented strong moment is the start itself, the fourth-century yupa kingdom, whose
+  // king is styled lord of kings over tributary kings. The starting treasury sits there, and the
+  // 1806 view inherits it, which is how the sultanate's height clears the mid-game floor. The
+  // per-town stock leaves a one-town realm too thin, so the start is set here: 65, against the 20
+  // per town every other realm keeps. Irvan's call, 23 Dec 2026.
+  startGold: 65,
   end: {
     y: 1635,
     text:

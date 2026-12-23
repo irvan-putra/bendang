@@ -66,7 +66,13 @@ function startGame(i) {
   G.seatN = null;
   G.food = 0;
   G.prod = 0;
-  G.gold = START_STOCK_PER_TOWN * G.cities.length;
+  // A realm may set its own starting treasury (KI.startGold) where the stock rule leaves it too
+  // thin to reach the height its first view shows. Kutai is the one realm that does; every other
+  // realm keeps START_STOCK_PER_TOWN per town (Irvan, 23 Dec 2026).
+  G.gold =
+    KI.startGold != null
+      ? KI.startGold
+      : START_STOCK_PER_TOWN * G.cities.length;
   G.builds = { granary: 0, market: 0, fort: 0 };
   G.lastEv = 0;
   G.docDone = [];
