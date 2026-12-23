@@ -4397,8 +4397,7 @@ function openSlots(mode) {
           G.note = "Could not save: browser storage is full or blocked.";
         }
       } else {
-        Object.assign(G, info.state);
-        normalizeG();
+        restoreGameState(info.state);
         view = "terrain";
         applyView();
         document.body.classList.add("playing");
@@ -4456,8 +4455,7 @@ loadInput.addEventListener("change", () => {
         G.note = "That file is from an older version and cannot be loaded.";
         gameBar();
       } else if (s && s.on && !bad) {
-        Object.assign(G, s);
-        normalizeG();
+        restoreGameState(s);
         view = "terrain";
         applyView();
         document.body.classList.add("playing");
@@ -4503,8 +4501,7 @@ if (!EMBED)
   try {
     const sv = loadText(localStorage.getItem("bendang-save") || "null");
     if (sv && sv.on && KINGDOMS[sv.k]) {
-      Object.assign(G, sv);
-      normalizeG();
+      restoreGameState(sv);
       view = "terrain";
       applyView();
       document.body.classList.add("playing");
@@ -4539,8 +4536,7 @@ function openFirstView(i) {
   }
   startGame(i);
   try {
-    Object.assign(G, loadText(rec.state));
-    normalizeG();
+    restoreGameState(loadText(rec.state));
   } catch (err) {
     G.note = "The peak state could not be loaded: " + err.message;
     gameBar();

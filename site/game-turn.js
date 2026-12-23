@@ -13,6 +13,28 @@ function addNote(n, t0, variant) {
   return true;
 }
 
+// The modern era opens on the realm's own documented date. The one-time handover
+// card, if there is one, closes first, without advancing the calendar again.
+function enterModernIfDue() {
+  const K = KINGDOMS[G.k];
+  if (
+    G.era !== "colonial" ||
+    G.t < sovereigntyT(K) - 1e-9 ||
+    capitalActive() ||
+    splitActive() ||
+    (K.id === "kutai" && G.fed != null && !G.fed.done)
+  )
+    return;
+  G.era = "modern";
+  if (G.indT == null) G.indT = G.turn;
+  G.exNote =
+    (G.exNote ? G.exNote + " " : "") +
+    (K.joinNote ||
+      "The modern era begins; independence has come through the long struggle of the islands.") +
+    " " +
+    inherit("modern");
+}
+
 function endTurn() {
   markTick();
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
@@ -236,7 +258,7 @@ function endTurn() {
       "answers it. " +
       inherit("colonial");
   }
-  if (G.era === "colonial")
+  if (G.era === "colonial" && !entrySeasonActive())
     G.pressure = Math.min(100, G.pressure + 1 + (G.hid.attn > 50 ? 0.5 : 0));
   if (G.unrest > 0) G.unrest = Math.max(0, G.unrest - 1);
   lossTick(fed);
@@ -280,22 +302,7 @@ function endTurn() {
         "timeline.";
     }
   }
-  {
-    // The modern-era gate: one rule for every realm, on its own documented date (Irvan, 10 Dec
-    // 2026). A realm that joined in 1950, or in 1963, stays colonial until that day.
-    const K0 = KINGDOMS[G.k];
-    if (G.era === "colonial" && G.t >= sovereigntyT(K0) - 1e-9) {
-      G.era = "modern";
-      if (G.indT == null) G.indT = G.turn;
-      G.exNote =
-        (G.exNote ? G.exNote + " " : "") +
-        (K0.joinNote ||
-          "The modern era begins; independence has come through the " +
-            "long struggle of the islands.") +
-        " " +
-        inherit("modern");
-    }
-  }
+  enterModernIfDue();
   if (G.exp && G.exp.dueT == null)
     G.exp.dueT = G.t + Math.max(0, (G.exp.due || G.turn) - G.turn) * baseStep();
   if (G.exp && G.t >= G.exp.dueT) {

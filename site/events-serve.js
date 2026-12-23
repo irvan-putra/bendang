@@ -26,6 +26,14 @@ function warMobBase() {
 }
 const WAR_TOLL = 25,
   WAR_EASE = 10;
+// A round settles its shape's result against the same pressure meter. Each shape supplies
+// its own win rule and what happens to its own counters.
+function settleEntryRound(won) {
+  G.pressure = won
+    ? Math.max(0, G.pressure - WAR_EASE)
+    : Math.min(100, G.pressure + WAR_TOLL);
+  return won;
+}
 function fateDue() {
   return (
     !G.fic &&
@@ -601,13 +609,7 @@ function warStartCard() {
   // The struggle arrives on the realm's own documented date: an outside event, asked before the
   // realm's own cards, and a deferral only postpones the court's answer (Irvan, 10 Dec 2026).
   const e = warEntryFor(KINGDOMS[G.k].id);
-  if (
-    G.era !== "colonial" ||
-    G.war ||
-    !e ||
-    !WAR_ENTRY_FIGHT.includes(e.kind) ||
-    G.t < e.y
-  )
+  if (G.era !== "colonial" || G.war || !e || e.kind !== "armed" || G.t < e.y)
     return null;
   const start = (note) => {
     meterAdd("fear", 1);
@@ -680,7 +682,21 @@ function warStartCard() {
 }
 // Kutai's handover chapter: an outside event on the documented date, asked before the backlog.
 function outsideNow() {
-  return G.fic ? null : realmCard(KINGDOMS[G.k], 1);
+  if (G.fic) return null;
+  const K = KINGDOMS[G.k];
+  const entry = warEntryFor(K.id);
+  switch (entry?.kind) {
+    case "capital":
+      return capitalCard(entry);
+    case "split":
+      return splitCard(entry);
+    case "federal":
+      return federalCard(entry);
+    case "transfer":
+      return transferCard(entry);
+    default:
+      return null;
+  }
 }
 function realmEndCard() {
   // The realm's documented end is asked once and never comes back (Irvan, 10 Dec 2026): either
@@ -1128,13 +1144,11 @@ function rollEvent() {
       const F = G.war.f,
         fsum = (F.military || 0) + (F.diplomatic || 0) + (F.home || 0),
         tilt = Math.max(-1, Math.min(1, fsum / FRONT_TILT)),
-        roundWon = G.war.score + tilt >= 1;
+        roundWon = settleEntryRound(G.war.score + tilt >= 1);
       if (roundWon) {
         G.war.won = (G.war.won || 0) + 1;
-        G.pressure = Math.max(0, G.pressure - WAR_EASE);
       } else {
         G.war.lost = (G.war.lost || 0) + 1;
-        G.pressure = Math.min(100, G.pressure + WAR_TOLL);
         if (G.t >= (G.war.regT || -1e9) + TOOL_REST) G.war.regroup = true;
       }
       if (roundWon && G.war.sov) {

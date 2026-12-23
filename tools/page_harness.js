@@ -3654,12 +3654,37 @@ function play(g, steps, every) {
 // first open option on every card and Advance in between, to 2023 or the end. Each run gets
 // its own wall clock and the first realm runs twice, so the same clicks at two different
 // clocks have to end in the same save. The end state of each run is recorded below.
+// The taps-only run proves it meets each shape in order, not merely the realm's generic era.
+const ENTRY_CARDS = {
+  Medang: [
+    "capital-seat",
+    "capital-support",
+    "capital-delegation",
+    "capital-market",
+    "capital-result",
+  ],
+  "Ternate & Tidore": [
+    "split-entry",
+    "split-court-t",
+    "split-court-d",
+    "split-envoy",
+    "split-sign-together",
+  ],
+  Kutai: ["federal-terms", "federal-levy", "federal-seat", "ku1950"],
+  "Raja Ampat": [
+    "transfer-petition",
+    "transfer-survey",
+    "transfer-announcement",
+    "transfer-agreement",
+  ],
+};
 function fullGame(g, realm, cap, errs) {
   // The run's own list, or the harness's when a caller keeps no list of its own. A check here has
   // to fail the run that asked for the game, not a list nobody reads.
   const errors = errs || strayErrors();
   const bar = () => g.doc.getElementById("gamebar");
-  const eras = [];
+  const eras = [],
+    entryCards = [];
   let clicks = 0;
   // What the walkthrough page reports: when the struggle arrived, how many struggle cards the
   // run answered, and which ending it reached. Recorded from the run, never typed in.
@@ -3755,6 +3780,11 @@ function fullGame(g, realm, cap, errs) {
     const adv = (b) => /^(Advance|Approve Budget)/.test(b.textContent);
     if (G.pending) {
       if (era === "war") warCards++;
+      if (
+        ENTRY_CARDS[realm]?.includes(G.pending.cid) &&
+        !entryCards.includes(G.pending.cid)
+      )
+        entryCards.push(G.pending.cid);
       // The first option the card drew that is open, then the button whose label is exactly
       // what the page renders for it.
       // The documented option, by identity: the card says which one history offers, and the walk
@@ -3826,6 +3856,7 @@ function fullGame(g, realm, cap, errs) {
     ended: g.run("!!(G.ended || G.realmEnded)"),
     warEntry: warEntry,
     warCards: warCards,
+    entryCards: entryCards,
     ending: g.run("G.ended || ''"),
     steps: steps,
     save: g.run("saveText(saveStateFor(G))"),
@@ -3845,6 +3876,15 @@ function fullGame(g, realm, cap, errs) {
 // state this build first recorded. The war is an outside event on the historical clock, so a
 // realm that skips it is a failure, not a legitimate path.
 function checkPlayedRun(realm, r, want, errors) {
+  if (
+    ENTRY_CARDS[realm] &&
+    JSON.stringify(r.entryCards) !== JSON.stringify(ENTRY_CARDS[realm])
+  )
+    errors.push(
+      "playthrough " +
+        realm +
+        ": the entry chapter did not reach its cards in order",
+    );
   // The realm's own sequence when the record names one (a handover realm has no struggle card),
   // and otherwise every era in order: the war is an outside event on the historical clock, so a
   // realm with a fight entry that skips it is a failure, not a legitimate path.
@@ -4306,6 +4346,7 @@ async function playthroughRun() {
             eras: r.eras,
             warEntry: r.warEntry,
             warCards: r.warCards,
+            entryCards: r.entryCards,
             ending: r.ending,
             steps: r.steps,
             snap: r.snap,

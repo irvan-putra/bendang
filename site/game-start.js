@@ -130,6 +130,11 @@ function startGame(i) {
   G.unrest = 0;
   G.war = null;
   G.warTurns = 0;
+  G.cap = null;
+  G.capHost = false;
+  G.split = null;
+  G.fed = null;
+  G.trans = null;
   G.support = 40;
   G.fog = null;
   G.fogEnd = false;

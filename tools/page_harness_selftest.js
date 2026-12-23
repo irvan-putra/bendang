@@ -67,6 +67,17 @@ const withRun = (over) => Object.assign({}, run, over);
 let errors = [];
 H.checkPlayedRun("Srivijaya", run, snap, errors);
 ok("a good run passes", errors.length === 0);
+errors = [];
+H.checkPlayedRun(
+  "Medang",
+  withRun({ entryCards: ["capital-seat"] }),
+  snap,
+  errors,
+);
+ok(
+  "a run that misses its entry cards fails",
+  messages(errors).includes("entry chapter did not reach its cards in order"),
+);
 
 errors = [];
 H.checkPlayedRun("Srivijaya", withRun({ eras: "early>war" }), snap, errors);

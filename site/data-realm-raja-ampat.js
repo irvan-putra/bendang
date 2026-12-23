@@ -3,7 +3,7 @@ KINGDOMS.push({
   id: "raja-ampat",
   name: "Raja Ampat",
   region: "papua",
-  joinT: 1963.33,
+  joinT: dateT(1963, 5, 1),
   joinNote:
     "1 May 1963: administration passes from the United Nations " +
     "temporary authority to Indonesia under the New York " +

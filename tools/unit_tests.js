@@ -96,6 +96,50 @@ t("a realm name reaches the game as a value, never as code", () => {
   );
 });
 
+t("an entry round eases a win or raises the toll on a loss", () => {
+  run("startGame(0); G.pressure = 40");
+  assert.equal(run("settleEntryRound(true)"), true);
+  assert.equal(run("G.pressure"), 30);
+  assert.equal(run("settleEntryRound(false)"), false);
+  assert.equal(run("G.pressure"), 55);
+  run("G.pressure = 5; settleEntryRound(true)");
+  assert.equal(run("G.pressure"), 0);
+  run("G.pressure = 82; settleEntryRound(false)");
+  assert.equal(run("G.pressure"), 100);
+});
+
+t("Medang: the seat card uses food, not the later season's gold", () => {
+  run(
+    "startGame(KINGDOMS.findIndex(k=>k.id==='medang')); G.era='colonial'; G.food=50; G.gold=100; G.pressure=10",
+  );
+  run("G.t=warEntryFor('medang').y-0.01");
+  assert.equal(run("capitalCard(warEntryFor('medang'))"), null);
+  run("G.t=warEntryFor('medang').y; G.pending=outsideNow().choice");
+  assert.equal(run("G.pending.cid"), "capital-seat");
+  assert(run("choose(0)"));
+  assert.equal(run("G.food"), 40);
+  assert.equal(run("G.gold"), 100);
+  assert.equal(run("G.pressure"), 18);
+  assert.equal(run("G.cap.trust"), 1);
+  for (const cid of [
+    "capital-support",
+    "capital-delegation",
+    "capital-market",
+  ]) {
+    assert.equal(run("G.pending=outsideNow().choice; G.pending.cid"), cid);
+    assert(run("choose(0)"));
+  }
+  assert.equal(run("G.cap.rounds"), 1);
+  assert.equal(run("G.cap.trust"), 4);
+  assert.equal(run("G.gold"), 82);
+  assert.equal(run("G.pressure"), 8);
+  run("G.t=SOVEREIGNTY; G.cap.trust=5; G.pending=outsideNow().choice");
+  assert.equal(run("G.pending.cid"), "capital-result");
+  assert(run("choose(0)"));
+  assert(run("G.boons.includes('Seat of the Republic')"));
+  assert.equal(run("capitalActive()"), false);
+});
+
 t("realm cards: at least one option has no gate", () => {
   const bad = run(
     "REALM_CARDS.filter(x => x.opts.every(o => o.gate)).map(x => x.id)",
@@ -2435,7 +2479,12 @@ t("war start: each realm enters on its own documented date", () => {
   assert(run("warStartCard()"), "Srivijaya enters after 1 Jan 1947");
   // Ternate and Tidore are split from the proclamation, 17 August 1945.
   at("Ternate & Tidore", "dateT(1945, 8, 20)");
-  assert(run("warStartCard()"), "Ternate and Tidore enter after 17 Aug 1945");
+  assert.equal(
+    run("warStartCard()"),
+    null,
+    "Ternate and Tidore do not get Armed",
+  );
+  assert.equal(run("outsideNow().choice.cid"), "split-entry");
   // Kutai and Raja Ampat have no war card: their record shows a handover, not a fight.
   for (const realm of ["Kutai", "Raja Ampat"]) {
     at(realm, "dateT(1955, 1, 1)");
@@ -2643,55 +2692,94 @@ t("modern-era gate: the clock lands on the sovereignty date", () => {
   }
 });
 
-// Stage 4: Kutai's political route. The realm's chapter opens on the day the residency handed its
-// authority to the Republic, as an outside event that a policy card cannot hold back.
 t(
-  "political-route card: Kutai's handover card fires once on its documented date",
+  "entry shapes: Kutai negotiates before the handover and enters modern on 10 April",
   () => {
-    const i = idxOf("Kutai");
-    run("startGame(" + i + ")");
-    let n = 0,
-      hits = 0,
-      at = null,
-      era = null,
-      cid = null;
-    while (n++ < 4000 && run("G.t") < 1960) {
-      run("endTurn()");
-      const c = run("outsideNow()");
-      if (c) {
-        hits++;
-        cid = c.choice.cid;
-        at = run("G.t");
-        era = run("G.era");
+    run(
+      "startGame(KINGDOMS.findIndex(k=>k.id==='kutai')); G.era='colonial'; G.t=1942; G.food=100; G.gold=100",
+    );
+    for (let round = 0; round < 3; round++) {
+      for (const cid of ["federal-terms", "federal-levy", "federal-seat"]) {
+        assert.equal(run("G.pending=outsideNow().choice; G.pending.cid"), cid);
+        assert(run("choose(0)"));
       }
     }
-    assert.equal(hits, 1, "Kutai saw the handover card " + hits + " times");
-    assert.equal(cid, "ku1950", "the handover card carries the wrong id");
-    assert.equal(
-      era,
-      "colonial",
-      "the card came after the realm was Indonesia",
+    assert.equal(run("G.fed.rounds"), 3);
+    assert.equal(run("G.fed.terms"), 9);
+    assert.equal(run("G.fed.levy"), 6);
+    assert.equal(run("G.fed.seat"), "old");
+    assert.equal(run("outsideNow()"), null);
+    run(
+      "G.t=dateT(1950,4,10); enterModernIfDue(); G.pending=outsideNow().choice",
     );
-    assert.ok(
-      at >= 1950.27 - 1e-6 && at < 1950.62,
-      "the card fired at " + at + ", after the handover date",
-    );
+    assert.equal(run("G.era"), "colonial");
+    assert.equal(run("G.pending.cid"), "ku1950");
+    assert(run("choose(0)"));
+    assert.equal(run("G.era"), "modern");
+    assert.equal(run("G.t"), run("dateT(1950,4,10)"));
+    assert(run("G.boons.includes('Own Council')"));
+    assert.equal(run("outsideNow()"), null);
   },
 );
-t("political-route card: Kutai is the only realm with one", () => {
-  assert.equal(
+
+t(
+  "entry shapes: the two courts' signature does not advance the joining date",
+  () => {
     run(
-      "JSON.stringify(REALM_CARDS.filter(c => c.outside).map(c => c.realmId))",
-    ),
-    '["kutai"]',
-    "a realm other than Kutai carries an outside card",
-  );
-  for (const r of PLAY) {
-    if (r === "Kutai") continue;
-    run("startGame(" + idxOf(r) + ")");
-    assert.equal(run("outsideNow()"), null, r + " was handed one too");
-  }
-});
+      "startGame(KINGDOMS.findIndex(k=>k.id==='ternate-tidore')); G.era='colonial'; G.t=warEntryFor('ternate-tidore').y; G.pending=outsideNow().choice",
+    );
+    assert.equal(run("G.pending.cid"), "split-entry");
+    assert(run("choose(0)"));
+    for (const cid of ["split-court-t", "split-court-d", "split-envoy"]) {
+      assert.equal(run("G.pending=outsideNow().choice; G.pending.cid"), cid);
+      assert(run("choose(0)"));
+    }
+    assert.equal(run("G.split.t"), 3.5);
+    assert.equal(run("G.split.d"), 3.5);
+    run(
+      "G.t=SOVEREIGNTY; G.split.t=5; G.split.d=7; G.pending=outsideNow().choice",
+    );
+    assert.equal(run("G.pending.cid"), "split-sign-together");
+    assert(run("choose(0)"));
+    assert(run("G.boons.includes('Two Courts One Signature')"));
+    assert.equal(run("G.era"), "colonial");
+    run("G.t=sovereigntyT(KINGDOMS[G.k]); enterModernIfDue()");
+    assert.equal(run("G.era"), "modern");
+  },
+);
+
+t(
+  "entry shapes: the transfer agreement and administration use separate dates",
+  () => {
+    run(
+      "startGame(KINGDOMS.findIndex(k=>k.id==='raja-ampat')); G.era='colonial'; G.t=1942; G.gold=100",
+    );
+    for (const cid of [
+      "transfer-petition",
+      "transfer-survey",
+      "transfer-announcement",
+    ]) {
+      assert.equal(run("G.pending=outsideNow().choice; G.pending.cid"), cid);
+      assert(run("choose(0)"));
+    }
+    assert.equal(run("G.trans.voice"), 5);
+    assert.equal(run("G.gold"), 92);
+    assert.equal(run("outsideNow()"), null);
+    run("G.t=warEntryFor('raja-ampat').y; G.pending=outsideNow().choice");
+    assert.equal(run("G.pending.cid"), "transfer-agreement");
+    assert(run("choose(0)"));
+    assert.equal(run("G.era"), "colonial");
+    assert.equal(run("outsideNow()"), null);
+    run(
+      "G.t=sovereigntyT(KINGDOMS[G.k]); enterModernIfDue(); G.pending=outsideNow().choice",
+    );
+    assert.equal(run("G.era"), "modern");
+    assert.equal(run("G.pending.cid"), "transfer-later");
+    assert(run("choose(0)"));
+    assert.equal(run("outsideNow()"), null);
+  },
+);
+
 // A dated card the clock can step over is a card nobody reads. Every realm's colonial-era cards
 // must have a turn that lands inside their window.
 t("every dated realm card has a turn that lands inside its window", () => {

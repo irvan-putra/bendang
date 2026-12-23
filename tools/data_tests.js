@@ -147,6 +147,24 @@ t(
   },
 );
 
+for (const [kind, ids] of Object.entries({
+  armed: ["bali", "gowa", "pajajaran", "pasai", "srivijaya"],
+  capital: ["medang"],
+  split: ["ternate-tidore"],
+  federal: ["kutai"],
+  transfer: ["raja-ampat"],
+}))
+  t("war entry: " + kind + " belongs to its reviewed realms", () => {
+    const rows = run("WAR_ENTRY");
+    assert.deepStrictEqual(
+      Array.from(
+        rows.filter((r) => r.kind === kind),
+        (r) => r.realmId,
+      ).sort(),
+      ids,
+    );
+  });
+
 t(
   "world yields: every tile's surface matches the shares it was built from",
   () => {

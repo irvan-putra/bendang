@@ -29,6 +29,11 @@ const G = {
   tech: 0,
   budget: { pros: 40, mil: 20, sci: 20, keep: 20 },
   boons: [],
+  cap: null,
+  capHost: false,
+  split: null,
+  fed: null,
+  trans: null,
   exp: null,
   expCd: 0,
   builds: { granary: 0, market: 0, fort: 0 },
@@ -84,6 +89,15 @@ function meterCardBonus() {
 const MARK_YEARS = [1602, 1830, 1901, 1942, 1958, 1965.15];
 function markTick() {
   G.marks = MARK_YEARS.filter((y) => G.t >= y).length;
+}
+// Older saves lack the chapter fields. Reset them before copying a save over a running game.
+function restoreGameState(saved) {
+  Object.assign(
+    G,
+    { cap: null, capHost: false, split: null, fed: null, trans: null },
+    saved,
+  );
+  normalizeG();
 }
 function normalizeG() {
   if (typeof G.marks !== "number") G.marks = 0;
