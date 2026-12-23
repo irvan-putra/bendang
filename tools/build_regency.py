@@ -108,7 +108,10 @@ for f in json.load(open(sys.argv[1]))["features"]:
     pv = pop.get(code) or popn.get((base(p["WADMKK"]), kota))
     if pop and pv is None:
         nomatch.append(p["WADMKK"])
-    out.append([p["WADMKK"], p["WADMPR"], round(km), "".join(segs), pv, gdp.get(code)])
+    gp = gdp.get(code)
+    if gp is None:
+        gp = gdp.get(p["WADMKK"]) or gdp.get(p["WADMKK"] + "|" + p["WADMPR"])
+    out.append([p["WADMKK"], p["WADMPR"], round(km), "".join(segs), pv, gp])
 
 
 def wrap(d, n=90):
