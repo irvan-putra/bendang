@@ -3,6 +3,9 @@ KINGDOMS.push({
   id: "pajajaran",
   name: "Pajajaran",
   region: "java",
+  // The people whose homeland it is, which the picker's first line names: the Sundanese, whose
+  // western Java the realm holds (site/notes/realm-history-pajajaran/).
+  people: "Sundanese",
   year: 1482,
   hex: 1153,
   cap: "Pakuan",

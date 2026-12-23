@@ -3,6 +3,10 @@ KINGDOMS.push({
   id: "raja-ampat",
   name: "Raja Ampat",
   region: "papua",
+  // Four kingdoms in the one realm, which the picker's hint line names: Waigeo, Misool, Salawati
+  // and Batanta, each with its own raja, as the Portuguese account of 1582 describes them
+  // (site/notes/realm-history-raja-ampat/).
+  kingdoms: 4,
   joinT: dateT(1963, 5, 1),
   joinNote:
     "1 May 1963: administration passes from the United Nations " +

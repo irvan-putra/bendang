@@ -144,6 +144,10 @@ run = "sh tools/run.sh npm run --silent page_refs"
 description = "each realm's recorded peak state is still the one normal play produces at its peak year"
 run = "sh tools/run.sh npm run --silent first_view"
 
+[tasks."check:intro_claims"]
+description = "every picker line that names a fact is still true of the realm data"
+run = "sh tools/run.sh npm run --silent intro_claims"
+
 [tasks."check:picker_shot"]
 description = "docs/realm-picker.png is still the picker the game draws, word for word"
 run = "sh tools/run.sh npm run --silent picker_shot"

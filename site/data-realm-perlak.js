@@ -3,6 +3,9 @@ KINGDOMS.push({
   id: "perlak",
   name: "Perlak",
   region: "sumatra",
+  // The realm's religion at its start, which the picker's first line names: the coast's court is
+  // the first Islamic sultanate in the archipelago, in 840 (site/notes/realm-history-perlak/).
+  religion: "Islam",
   year: 840,
   hex: 98,
   cap: "Perlak",

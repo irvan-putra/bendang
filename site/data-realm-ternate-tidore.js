@@ -8,6 +8,9 @@ KINGDOMS.push({
     "unitary Republic of Indonesia, and the region joins the " +
     "Republic. The modern era begins.",
   region: "maluku",
+  // Clove country, which the picker's first line names: the two sultanates' islands were the
+  // world's clove source (site/notes/realm-history-ternate-tidore/).
+  spice: "clove",
   year: 1257,
   hex: 3380,
   cap: "Ternate",
