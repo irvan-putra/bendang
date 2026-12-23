@@ -147,10 +147,12 @@ function walk(games, until, opts) {
             );
             break;
           }
-          // A pick that changes nothing leaves the clock where it was, and a walk that keeps
-          // opening the same card never gets anywhere: a voyage the realm cannot provision says
-          // so and waits, which is a real answer and not a turn. The clock moves on.
-          if (run("G.t") === t0 && !run("G.pending")) run("skipAhead()");
+          // Answering a card never moves the clock by itself: the next thing a player presses is
+          // Advance, and Advance is skipAhead(), the button's own handler in site/page.js. The
+          // walk presses it, so every clock move here comes from a press a player makes. A modern
+          // card that hands over to the next one in the same turn leaves one pending, and then
+          // the loop answers that instead.
+          if (!run("G.pending") && run("G.t") === t0) run("skipAhead()");
           continue;
         }
         if (G.era === "early" || G.era === "colonial") {
@@ -161,6 +163,8 @@ function walk(games, until, opts) {
           );
           if (opened) continue;
         }
+        // The game's own Advance button, which is the only thing that moves the clock here: the
+        // button's handler in site/page.js runs feel.tick() and then this same skipAhead().
         run("skipAhead()");
       }
     }
