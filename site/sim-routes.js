@@ -67,8 +67,7 @@ const TRAITS = {
   pajajaran:
     "Highland kingdom: no documented voyages, steady money, but " +
     "its towns can outgrow the food.",
-  perlak:
-    "Port town: one documented trading voyage, little food, a small army.",
+  perlak: "Richest gold of the realms.",
   "raja-ampat":
     "Island chiefs under a larger lord: no documented voyages, very thin records.",
   srivijaya:
