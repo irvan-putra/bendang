@@ -1264,16 +1264,23 @@ function rollEvent() {
     G.exp == null &&
     !G.units.length
   ) {
+    // A voyage with a stake sails only when the realm can put it aboard: the stores and gear go
+    // before the ships do, so a realm short of them keeps the voyage on the record and sends it
+    // when it can (Irvan, 23 Dec 2026).
     const dv = (VOYAGES[K.id] || []).find(
       (v) =>
         v.doc &&
         (v.from == null || G.t >= v.from) &&
-        !(G.docDone || []).includes(v.name),
+        !(G.docDone || []).includes(v.name) &&
+        voyageStakeOk(v),
     );
     if (dv) {
       G.docDone = (G.docDone || []).concat(dv.name);
       const pay = voyagePay(dv),
-        wnd = voyageWind(dv);
+        wnd = voyageWind(dv),
+        st = voyageStake(dv);
+      G.food = Math.max(0, G.food - st.food);
+      G.prod = Math.max(0, G.prod - st.prod);
       G.exp = {
         type: "trade",
         name: dv.name,
@@ -1281,6 +1288,7 @@ function rollEvent() {
         dueT: G.t + (dv.days * wnd.f) / 365.25,
         pay: pay,
         hypo: false,
+        line: dv.line == null ? null : dv.line,
         route: dv.routes && dv.routes[0] ? dv.routes[0].pts : null,
       };
       G.lastEv = G.turn;
@@ -1291,11 +1299,14 @@ function rollEvent() {
           dv.name +
           ". " +
           (sail ? "The ship sails; " + wnd.note : "It leaves on schedule") +
-          ". Expected back " +
+          ". " +
+          stakeText(dv) +
+          "Expected back " +
           whenText((dv.days * wnd.f) / 365.25) +
           ", +" +
           pay +
-          " money.",
+          " money." +
+          lineText(dv),
       };
     }
   }

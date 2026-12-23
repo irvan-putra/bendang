@@ -421,9 +421,16 @@ const VOYAGES = {
     },
   ],
   gowa: [
+    // The richest voyage in the game and the heaviest stake (Irvan, 23 Dec 2026). The record has
+    // the Macassan trepang fleets at Marege' from about 1750 to 1906 (Macknight, The Voyage to
+    // Marege', 1976), so it is documented; the numbers are a play setting on top of that. It pays
+    // more than any other voyage and costs stores before it sails: a realm that cannot put that
+    // food and gear aboard cannot send it. While the ships are away the realm must keep its own
+    // people fed above the line it names, and falls below it loses the fleet.
     {
       name: "a trepang voyage to Marege', the northern Australian coast",
       to: ["Marege'", 134.0, -12.5],
+      doc: true,
       routes: [
         {
           n: "To Marege'",
@@ -431,12 +438,17 @@ const VOYAGES = {
           pts: [[null], [124, -9], [130, -11.5], [134, -12.5]],
         },
       ],
-      days: 240,
-      pay: [25, 45],
+      days: 480,
+      pay: [60, 120],
+      stake: { food: 300, prod: 30 },
+      line: 200,
     },
     {
+      // Documented: Makassar's trade with Malacca is in the record, and the two long voyages
+      // below are the ones with no record behind them.
       name: "a Makassar trading run to Malacca",
       to: ["Malacca", 102.25, 2.19],
+      doc: true,
       days: 270,
       routes: [
         {
@@ -701,6 +713,35 @@ function windSail(t, dLon, dLat) {
   return { f: 1, note: w.name };
 }
 // Wind on a voyage's outward leg, from the home port toward the destination.
+// A voyage's stake: the stores and gear that go aboard before the ships sail (Irvan, 23 Dec
+// 2026). A voyage without one costs nothing up front, which is every voyage but the Marege' run.
+function voyageStake(v) {
+  const s = v.stake || {};
+  return { food: s.food || 0, prod: s.prod || 0 };
+}
+// Whether the realm can put the stake aboard: the voyage waits on the record until it can.
+function voyageStakeOk(v) {
+  const s = voyageStake(v);
+  return G.food >= s.food && G.prod >= s.prod;
+}
+// What the card says about the stake, and what it says about the line the stores must stay above
+// while the ships are away. Both are read off the voyage's own data, never typed into the card.
+function stakeText(v) {
+  const s = voyageStake(v),
+    parts = [];
+  if (s.food) parts.push(s.food + " food");
+  if (s.prod) parts.push(s.prod + " production");
+  if (!parts.length) return "";
+  return "The fleet takes " + parts.join(" and ") + " aboard before it sails. ";
+}
+function lineText(v) {
+  if (v.line == null) return "";
+  return (
+    " If the realm's stores fall below " +
+    v.line +
+    " food while the ships are away, the voyage is lost."
+  );
+}
 function voyageWind(v) {
   const o =
     G.cities.length && G.cities[0].hex != null ? hexLL(G.cities[0].hex) : null;

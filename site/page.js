@@ -3022,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.477";
+const VERSION = "v1.3.478";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3924,7 +3924,16 @@ function gameBar() {
         whenText(Math.max(0, (G.exp.dueT == null ? G.t : G.exp.dueT) - G.t)) +
         ", +" +
         G.exp.pay +
-        " money",
+        " money" +
+        // The line the voyage is lost below, with the stores it is being kept above (Irvan,
+        // 23 Dec 2026): a player watching the bar can see it coming.
+        (G.exp.line == null
+          ? ""
+          : ", lost below " +
+            G.exp.line +
+            " food (at " +
+            Math.round(G.food) +
+            ")"),
     );
   if (etas.length) html += "<span>Next up - " + etas.join(" · ") + "</span>";
   if (G.note) html += "<span>" + G.note + "</span>";

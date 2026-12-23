@@ -316,13 +316,25 @@ function endTurn() {
     const e = G.exp;
     G.exp = null;
     G.expCd = 8;
-    G.gold += e.pay;
-    G.happy = Math.min(100, G.happy + 2);
-    G.exNote =
-      (G.exNote ? G.exNote + " " : "") +
-      "The expedition returned as expected: +" +
-      e.pay +
-      " money.";
+    // A voyage with a line is lost when the realm's own stores fell below it while the ships were
+    // away (Irvan, 23 Dec 2026): the risk is the realm's food, which the player can see, not a
+    // dice roll. The line and the stores are both on the card and in the bar while it is out.
+    if (e.line != null && G.food < e.line) {
+      G.happy = Math.max(0, G.happy - 4);
+      G.exNote =
+        (G.exNote ? G.exNote + " " : "") +
+        "The expedition was lost: the stores fell below " +
+        e.line +
+        " food while it was away, and the fleet did not come back.";
+    } else {
+      G.gold += e.pay;
+      G.happy = Math.min(100, G.happy + 2);
+      G.exNote =
+        (G.exNote ? G.exNote + " " : "") +
+        "The expedition returned as expected: +" +
+        e.pay +
+        " money.";
+    }
   }
   const founded = [];
   for (const u of [...G.units]) {

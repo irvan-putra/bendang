@@ -3355,9 +3355,7 @@
       }
     },
     {
-      "realm": "Gowa",
-      "clock": 0,
-      "clicks": 217,
+      "clicks": 223,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 4,
@@ -3371,31 +3369,31 @@
           "pick": "Gowa"
         },
         {
-          "year": 1327.92,
+          "year": 1335.53,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1343.14,
+          "year": 1350.76,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1358.37,
+          "year": 1365.98,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1373.6,
+          "year": 1381.21,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1388.82,
+          "year": 1396.44,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -3631,8 +3629,8 @@
         {
           "year": 1965.74,
           "era": "modern",
-          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
-          "pick": "Build the Campus at Gowa (-3 million work-years)"
+          "card": "The Industrial estate at Gowa could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Gowa.",
+          "pick": "Build the Industrial estate at Gowa (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1966.35,
@@ -3721,6 +3719,12 @@
         {
           "year": 2000.74,
           "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 2001.74,
+          "era": "modern",
           "card": "Today the ruins of Fort Somba Opu, built by Gowa's ninth king in the 16th century, stand in Makassar.",
           "pick": "Restore the walls (-40,000 work-years)"
         },
@@ -3747,6 +3751,18 @@
           "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
           "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
+        },
+        {
+          "year": 2010.74,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 2011.74,
+          "era": "modern",
+          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
+          "pick": "Build the Campus at Gowa (-3 million work-years)"
         },
         {
           "year": 2014.74,
@@ -3789,13 +3805,15 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 64,
+        "gold": 67,
         "food": 90,
-        "prod": 267,
-        "tech": 81,
+        "prod": 85,
+        "tech": 76,
         "str": 22,
         "happy": 99
-      }
+      },
+      "realm": "Gowa",
+      "clock": 0
     },
     {
       "realm": "Ternate & Tidore",
@@ -4946,13 +4964,12 @@
       "era": "modern",
       "t": 2024.7,
       "cities": 1,
-      "gold": 64,
+      "gold": 67,
       "food": 90,
-      "prod": 267,
-      "tech": 81,
+      "prod": 85,
+      "tech": 76,
       "str": 22,
-      "happy": 99,
-      "eras": "early>colonial>war>modern"
+      "happy": 99
     },
     "Ternate & Tidore": {
       "era": "modern",

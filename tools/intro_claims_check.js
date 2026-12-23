@@ -56,7 +56,9 @@ const facts = JSON.parse(
           towns: G.cities.length,
           ports,
           voyages: voy.length,
-          topPay: Math.max(0, ...voy.map((v) => (v.pay ? v.pay[1] : 0))),
+          // What the game actually pays for a voyage, not the top of its legacy range: the pay is
+          // the middle of the range with the old storm roll removed (voyagePay, site/sim-routes.js).
+          topPay: Math.max(0, ...voy.map((v) => voyagePay(v))),
           caps: (K.caps || [K.cap]).length,
           join: sovereigntyT(K),
           west,
@@ -177,9 +179,9 @@ claim(
   held("Gowa", "topPay"),
   "its best voyage pays " +
     f("Gowa").topPay +
-    ", the most of the nine (next " +
+    " money a run, the most of the nine (next " +
     Math.max(...PICKER.filter((n) => n !== "Gowa").map((n) => f(n).topPay)) +
-    ")",
+    "), computed with voyagePay",
 );
 // Medang, "The evenest start."
 claim(
