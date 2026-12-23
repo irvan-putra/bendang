@@ -75,7 +75,19 @@ function play(realm, seed, policy, opts) {
           };
           break;
         }
+        const tBefore = G.t;
         run("choose(" + pick(policy, open, opts, random, G.pending.hist) + ")");
+        // A pick that leaves the clock where it was is answered the way a player answers it: with
+        // the game's own Advance, and only when no card and no budget bar are open, so Advance
+        // never skips a card nobody answered or locks a split a player is setting. Without it a
+        // card the realm can reopen at the same year (the expedition card, whose first open row is
+        // a row that refuses for want of stores) is served again and again and this loop runs to
+        // its guard instead of finishing the game. The count is kept per run, so a row that
+        // changes nothing is visible in the sweep rather than silently stepped over.
+        if (!G.pending && !G.bOpen && G.t === tBefore) {
+          out.noMove = (out.noMove || 0) + 1;
+          run("skipAhead()");
+        }
         continue;
       }
       if (G.era === "early" || G.era === "colonial") {
