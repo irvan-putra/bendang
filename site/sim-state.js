@@ -341,6 +341,7 @@ const SITE_DOC = {
   Bone: 1300,
   Ternate: 1257,
   Tidore: 1257,
+  Ambon: 1512,
   Jailolo: 1325,
   Bacan: 1450,
   Waigeo: 1500,

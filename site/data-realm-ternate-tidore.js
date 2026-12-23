@@ -102,12 +102,13 @@ KINGDOMS.push({
         "on the region's politics.",
     ],
   ],
-  cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Waigeo"],
+  cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Waigeo", "Ambon"],
   sites: {
     Ternate: 3380,
     Tidore: 3387,
     Jailolo: 3379,
     Bacan: 3389,
     Waigeo: 3500,
+    Ambon: [128.18, -3.7],
   },
 });
