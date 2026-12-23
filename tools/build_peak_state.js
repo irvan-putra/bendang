@@ -76,12 +76,14 @@ const PEAKS = [
   {
     id: "medang",
     realm: "Medang",
-    year: 907,
+    year: 1000,
     source:
       "Realm history: Medang (site/notes/realm-history-medang/): the inscriptions of the reign " +
-      "of 899-910, read as a territorial expansion into Central and East Java; 907 is the year " +
-      "of the dated charter that lists the realm's kings from its founder. Tjahjono and " +
-      "Rangkuti, Berkala Arkeologi (2024); Yamasaki, Southeast Asian Studies 44 (2015).",
+      "of 899-910 read as a territorial expansion into Central and East Java, and the move east " +
+      "in 929 that follows it. Irvan moved this view from 907 to 1000 on 23 Dec 2026 so that the " +
+      "realm's later capitals (Tamwlang 929, Watugaluh 937, Wwatan 990, Hujung Galuh 1000) fall " +
+      "inside the year the view is drawn at. Tjahjono and Rangkuti, Berkala Arkeologi (2024); " +
+      "Yamasaki, Southeast Asian Studies 44 (2015).",
     card:
       "Medang, around the year 907. A rice kingdom in the plain around what is now Yogyakarta, " +
       "with its temples behind it: Borobudur finished in 825, Prambanan raised beside it. In " +
