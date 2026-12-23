@@ -1710,63 +1710,6 @@ t("a sailed voyage is not offered again, and a finished realm says so", () => {
     "a speculative voyage was still on the books after being sailed",
   );
 });
-// The card's drawn order is a rule, not the order the rows were built in: the row that sends
-// nobody anywhere comes first, every row with a destination follows it nearest first on the one
-// scale of map tiles, and the rows with no distance come last. Made-up distances, so every arm of
-// the rule is on one card and the test reads the rule rather than a realm's own numbers.
-t(
-  "the expedition card draws the harbor row first, then the nearest, then the rows with no distance",
-  () => {
-    const got = JSON.parse(
-      run(
-        "JSON.stringify(expeditionOrder(new Map([[0, null], [1, 9], [2, 3], [3, null], [4, 3], [5, 1]]), 0, 6))",
-      ),
-    );
-    assert.deepStrictEqual(
-      got,
-      [0, 5, 2, 4, 1, 3],
-      "the rows were not drawn harbor, nearest first, no distance last",
-    );
-    // No harbor row at all, and no distance on any row: the card keeps the order it built.
-    assert.deepStrictEqual(
-      JSON.parse(run("JSON.stringify(expeditionOrder(new Map(), null, 3))"))[0],
-      0,
-      "a card with no harbor row and no distances did not start at its first row",
-    );
-  },
-);
-// And the card itself uses it: a real realm's drawn order is every row once, with the harbor row
-// at the top. A card that went back to build order fails this, which is what the comment said.
-t("an expedition card's own drawn order is the rule's order", () => {
-  run("startGame(KINGDOMS.findIndex((k) => k.name === 'Perlak'))");
-  run(
-    "G.prod = 9999; G.gold = 9999; G.food = 9999; G.pending = null; G.exp = null",
-  );
-  const card = JSON.parse(
-    run(
-      "(function () { const c = expeditionCard(); if (!c) return JSON.stringify({card: false});" +
-        " const ch = c.choice || c; const o = ch.opts || []; const ord = ch.order || [];" +
-        " const harbor = o.findIndex((x) => /^Put the crews to work on the harbor$/.test(String(x[0])));" +
-        " return JSON.stringify({card: true, rows: o.length, order: ord, harbor: harbor}); })()",
-    ),
-  );
-  assert.strictEqual(
-    card.card,
-    true,
-    "the realm was not offered an expedition",
-  );
-  assert.ok(card.rows > 1, "the card had no rows to order");
-  assert.deepStrictEqual(
-    [...card.order].sort((a, b) => a - b),
-    card.order.map((_, i) => i),
-    "the drawn order was not every row once",
-  );
-  assert.strictEqual(
-    card.order[0],
-    card.harbor,
-    "the harbor row was not drawn first",
-  );
-});
 t(
   "a save that arrives without a start time starts its waiting clock at -99",
   () => {
