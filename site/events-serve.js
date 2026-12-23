@@ -297,6 +297,33 @@ function recordEffect(site) {
   return { word: "would keep to the record", colour: "#5b8c5a" };
 }
 
+/**
+ * The order an expedition card draws its rows in: the row that sends nobody anywhere comes first,
+ * on its own; every row with a destination follows it, nearest first, on one scale of map tiles;
+ * and the rows with no distance come last. Two rows at the same distance keep the order they were
+ * built in, so the card is the same card twice.
+ * @param {Map<number, number|null>} distOf each row's distance in tiles, or null when it has none
+ * @param {number|null} harborIdx the row that sends nobody anywhere, or null when the card has none
+ * @param {number} n how many rows the card built
+ * @returns {number[]} the row indexes, in the order they are drawn
+ */
+function expeditionOrder(distOf, harborIdx, n) {
+  const order = [];
+  if (harborIdx != null) order.push(harborIdx);
+  const withDest = [];
+  for (let i = 0; i < n; i++) if (i !== harborIdx) withDest.push(i);
+  withDest.sort((a, b) => {
+    const da = distOf.has(a) ? distOf.get(a) : null;
+    const db = distOf.has(b) ? distOf.get(b) : null;
+    if (da !== null && db !== null) return da - db || a - b;
+    if (da !== null) return -1;
+    if (db !== null) return 1;
+    return a - b;
+  });
+  order.push(...withDest);
+  return order;
+}
+
 function expeditionCard() {
   if (expeditionState()) return null;
   const K = KINGDOMS[G.k];
@@ -562,25 +589,7 @@ function expeditionCard() {
     const hypoNote = "";
     const hist =
       settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1;
-    // The order the rows are drawn in (Irvan, 22 Dec 2026: "Put the crews should be the top").
-    // The row that sends nobody anywhere comes first, on its own; everything with a destination
-    // follows it, nearest first, on one scale of map tiles: the founding row and the voyages and
-    // the trading parties all measured the same way, so a row that prints no days still has a
-    // place on the scale. Nothing is pinned or grouped: the documented row sorts like any other
-    // and keeps its star, and the walk finds it by identity rather than by position.
-    const order = [];
-    if (harborIdx != null) order.push(harborIdx);
-    const withDest = [];
-    for (let i = 0; i < opts.length; i++) if (i !== harborIdx) withDest.push(i);
-    withDest.sort((a, b) => {
-      const da = distOf.has(a) ? distOf.get(a) : null;
-      const db = distOf.has(b) ? distOf.get(b) : null;
-      if (da !== null && db !== null) return da - db || a - b;
-      if (da !== null) return -1;
-      if (db !== null) return 1;
-      return a - b;
-    });
-    order.push(...withDest);
+    const order = expeditionOrder(distOf, harborIdx, opts.length);
     return {
       choice: {
         exp: true,
