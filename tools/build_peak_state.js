@@ -66,6 +66,17 @@ function peakState(realm, until) {
   const run = (s) => vm.runInContext(s, ctx);
   if (!startAt(run, realm)) throw new Error("no realm " + realm);
   run("G.sv = SAVE_FORMAT");
+  // The clock has a way to land on a chosen date: a focus window halves the step as the clock
+  // comes near it (site/sim-time.js, the rule Irvan set on 10 Dec for the struggle dates). The
+  // peak uses the same mechanism so the first view stands on the year its card and its realm
+  // history name, not on the turn after it.
+  run(
+    "FOCUS.push({ a: " +
+      until +
+      ", b: " +
+      until +
+      ", step: 0.1, title: 'peak', sober: true, notes: [] })",
+  );
   let guard = 0;
   while (guard++ < 12000) {
     const t = run("G.t");
@@ -107,7 +118,10 @@ function peakState(realm, until) {
       );
       if (opened) continue;
     }
-    run("skipAhead()");
+    // One turn at a time, not a run to the next card: the peak has to land on the documented
+    // year, and skipAhead() stops at whatever card the clock reached, which can be years past it
+    // (Irvan, 23 Dec 2026: the first view stops on the year the card and the realm history name).
+    run("endTurn()");
   }
   const t = run("+G.t.toFixed(1)");
   if (t < until)
