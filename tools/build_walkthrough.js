@@ -75,6 +75,8 @@ const row = (cells) => "        <tr>\n" + cells.join("") + "        </tr>";
 // real sweep does not produce and read the sentence back.
 function entryCell(r) {
   const id = idOf[r.realm] || r.realm;
+  if (r.entryCards?.length && dates[id])
+    return esc(dates[id]) + " (" + esc(kinds[id]) + " entry)";
   return r.warEntry
     ? (dates[id] ? esc(dates[id]) + ", at " : "at ") + r.warEntry.toFixed(2)
     : "no struggle card" + (kinds[id] ? " (" + esc(kinds[id]) + " entry)" : "");
@@ -307,7 +309,7 @@ function shell(title, here, body) {
 const runTable = (runs) =>
   '      <div class="ptable" tabindex="0">\n        <table>\n          <thead>\n' +
   "            <tr>\n              <th>Realm</th>\n              <th>Wall clock</th>\n" +
-  "              <th>Struggle begins</th>\n              <th>Struggle cards</th>\n" +
+  "              <th>Entry date</th>\n              <th>Struggle cards</th>\n" +
   "              <th>Clicks</th>\n              <th>Eras</th>\n              <th>Ending</th>\n" +
   "            </tr>\n          </thead>\n          <tbody>\n" +
   runs
@@ -462,7 +464,7 @@ function indexPage() {
     "        that walk reached. The realm's name opens the page that follows it card by\n" +
     "        card.\n      </p>\n" +
     '      <div class="ptable" tabindex="0">\n        <table>\n          <thead>\n' +
-    "            <tr>\n              <th>Realm</th>\n              <th>Struggle begins</th>\n" +
+    "            <tr>\n              <th>Realm</th>\n              <th>Entry date</th>\n" +
     "              <th>Clicks</th>\n              <th>Eras</th>\n              <th>End state</th>\n" +
     "            </tr>\n          </thead>\n          <tbody>\n" +
     rows +
@@ -493,11 +495,9 @@ function realmPage(r) {
     followFor(r) +
     "      <h2>What the run did</h2>\n" +
     runTable(runs) +
-    '      <p class="muted">\n        The struggle column carries the documented date from the game\'s own\n' +
-    "        table and, after it, the year the run actually entered the struggle at.\n" +
-    "        Both are shown on purpose: when the two disagree, the run entered late\n" +
-    "        and this page says so instead of hiding it. A realm whose record shows a\n" +
-    "        handover rather than a fight gets no struggle card.\n      </p>\n" +
+    '      <p class="muted">\n        The entry column shows the documented date from the game table.\n' +
+    "        For an armed entry it also shows when the run actually entered the struggle.\n" +
+    "        The other entries have their own chapters rather than an armed struggle.\n      </p>\n" +
     "      <h2>The end state the run reached</h2>\n" +
     snapTable(runs) +
     "      <h2>The numbers the test holds it to</h2>\n" +

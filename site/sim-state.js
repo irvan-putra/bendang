@@ -98,6 +98,7 @@ function restoreGameState(saved) {
     saved,
   );
   normalizeG();
+  restoreEntryCard();
 }
 function normalizeG() {
   if (typeof G.marks !== "number") G.marks = 0;

@@ -2780,6 +2780,92 @@ t(
   },
 );
 
+t("entry shapes: a saved Medang choice resumes in the same order", () => {
+  run(
+    "startGame(KINGDOMS.findIndex(k=>k.id==='medang')); G.era='colonial'; G.t=warEntryFor('medang').y; G.food=3; G.pending=outsideNow().choice; G.pending.look=[1,0]",
+  );
+  const packed = run("JSON.parse(saveText(saveStateFor(G)))");
+  runWith("restoreGameState(__save)", "__save", packed);
+  assert.equal(run("G.t"), run("warEntryFor('medang').y"));
+  assert.equal(run("JSON.stringify(G.pending.look)"), "[1,0]");
+  assert(run("choose(0)"));
+  assert.equal(run("G.food"), 0);
+  assert(run("G.note.includes('The realm is short: food')"));
+  const oldSave = { ...packed, pending: null };
+  runWith("restoreGameState(__save)", "__save", oldSave);
+  assert.equal(run("G.cap"), null);
+  assert.equal(run("G.capHost"), false);
+  assert.equal(run("G.pending"), null);
+});
+
+t(
+  "entry shapes: Medang can decline entirely or play one last season without a new fee",
+  () => {
+    const start = () =>
+      run(
+        "startGame(KINGDOMS.findIndex(k=>k.id==='medang')); G.era='colonial'; G.t=warEntryFor('medang').y; G.pressure=0; G.pending=outsideNow().choice",
+      );
+    start();
+    assert(run("choose(1)"));
+    assert.equal(run("outsideNow()"), null);
+    start();
+    assert(run("choose(0)"));
+    for (let i = 0; i < 3; i++)
+      assert(run("G.pending=outsideNow().choice; choose(1)"));
+    assert.equal(run("outsideNow().choice.cid"), "capital-move");
+    assert(run("G.pending=outsideNow().choice; choose(0)"));
+    const pressure = run("G.pressure");
+    assert.equal(run("outsideNow().choice.cid"), "capital-final-season");
+    assert(run("G.pending=outsideNow().choice; choose(0)"));
+    assert.equal(run("G.pressure"), pressure);
+    for (let i = 0; i < 3; i++)
+      assert(run("G.pending=outsideNow().choice; choose(0)"));
+    assert.equal(run("G.pressure"), pressure - 10);
+    assert.equal(run("outsideNow()"), null);
+  },
+);
+
+t(
+  "entry shapes: one court can sign alone and the two meet ten years later",
+  () => {
+    run(
+      "startGame(KINGDOMS.findIndex(k=>k.id==='ternate-tidore')); G.era='colonial'; G.t=warEntryFor('ternate-tidore').y; G.pending=outsideNow().choice",
+    );
+    assert(run("choose(1)"));
+    run("G.t=SOVEREIGNTY; G.pending=outsideNow().choice");
+    assert.equal(run("G.pending.cid"), "split-sign-alone");
+    assert.equal(run("G.alt"), false);
+    assert(run("choose(0)"));
+    assert(run("G.alt && G.drift === 60"));
+    assert.equal(run("outsideNow()"), null);
+    run("G.t=SOVEREIGNTY+TOOL_REST; G.pending=outsideNow().choice");
+    assert.equal(run("G.pending.cid"), "split-one-table");
+    assert(run("choose(0)"));
+    assert.equal(run("outsideNow()"), null);
+  },
+);
+
+t(
+  "entry shapes: a deadlock before Kutai's refusal cannot move the handover",
+  () => {
+    run(
+      "startGame(KINGDOMS.findIndex(k=>k.id==='kutai')); G.era='colonial'; G.t=1942",
+    );
+    for (let i = 0; i < 3; i++)
+      assert(run("G.pending=outsideNow().choice; choose(1)"));
+    assert.equal(run("G.fed.deadlock"), 1);
+    assert.equal(run("outsideNow().choice.cid"), "federal-deadlock");
+    assert(run("G.pending=outsideNow().choice; choose(1)"));
+    assert.equal(run("G.fed.deadlock"), 2);
+    run("G.t=dateT(1950,4,10); G.pending=outsideNow().choice");
+    assert.equal(run("G.pending.cid"), "ku1950");
+    assert(run("choose(1)"));
+    assert(run("G.alt && G.drift === 60"));
+    assert.equal(run("G.t"), run("dateT(1950,4,10)"));
+    assert.equal(run("outsideNow()"), null);
+  },
+);
+
 // A dated card the clock can step over is a card nobody reads. Every realm's colonial-era cards
 // must have a turn that lands inside their window.
 t("every dated realm card has a turn that lands inside its window", () => {

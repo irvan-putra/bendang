@@ -2,15 +2,18 @@
 // transfer, not a struggle, sits at full colonial pressure with nothing to spend it on. From 1942
 // until its own entry date it can take a petition to the residency once every five years. Costs and
 // relief are design settings, open to revision (Irvan, 10 Dec 2026).
+const CHAPTER_WAIT_START = 1942,
+  CHAPTER_WAIT_GAP = 5,
+  FEDERAL_SESSIONS = 3;
 function waitingDue() {
   const e = warEntryFor(KINGDOMS[G.k].id);
   return (
     !!e &&
     !WAR_ENTRY_FIGHT.includes(e.kind) &&
-    G.t >= 1942 &&
+    G.t >= CHAPTER_WAIT_START &&
     G.t < e.y &&
     G.pressure >= 70 &&
-    G.t - G.outT >= 5
+    G.t - G.outT >= CHAPTER_WAIT_GAP
   );
 }
 function waitingCard() {
@@ -293,7 +296,8 @@ function capitalCard(e) {
           [
             "Close the chapter",
             () => {
-              state.done = true;
+              state.done = held;
+              state.seatLeft = !held;
               if (held && !G.boons.includes("Seat of the Republic"))
                 G.boons.push("Seat of the Republic");
               G.happy = Math.max(0, Math.min(100, G.happy + (held ? 10 : -6)));
@@ -491,13 +495,12 @@ function splitCard(e) {
   return G.t >= SOVEREIGNTY - 1e-9 ? splitSign(state) : splitSeason(state);
 }
 
-const CHAPTER_WAIT_START = 1942;
 function entrySeasonActive() {
   return (
     capitalActive() ||
     (G.cap != null && G.cap.extra && !G.cap.done) ||
     splitActive() ||
-    (G.fed != null && !G.fed.done && G.fed.rounds < 3) ||
+    (G.fed != null && !G.fed.done && G.fed.rounds < FEDERAL_SESSIONS) ||
     (G.trans != null && !G.trans.done && G.trans.step > 0)
   );
 }
@@ -667,7 +670,7 @@ function federalCard(e) {
       },
     );
   }
-  if (state.rounds >= 3) return null;
+  if (state.rounds >= FEDERAL_SESSIONS) return null;
   if (state.recovery)
     return entryMoveCard(state, FEDERAL_RECOVERY, (i) => {
       state.recovery = false;
@@ -780,15 +783,31 @@ function transferCard(e) {
   return entrySeasonCard(
     state,
     TRANSFER_SEASON,
-    () => {},
+    () => undefined,
     () => state.voice >= 3,
     (won) => {
       entryMove(state, { game: {}, chapter: won ? { voice: 1 } : { wait: 1 } });
       // Keep the cadence of the waiting-years pressure outlet the chapter replaces.
-      state.next = G.t + 5;
+      state.next = G.t + CHAPTER_WAIT_GAP;
       return won
         ? "The council is heard (-10 pressure)."
         : "The villages wait again (+25 pressure).";
     },
   );
+}
+
+// JSON cannot keep choice callbacks. A saved entry card can be read again from its
+// chapter and date, without advancing time or reshuffling the saved choice order.
+function restoreEntryCard() {
+  const saved = G.pending;
+  if (
+    !saved?.cid ||
+    !/^(capital-|split-|federal-|transfer-|ku1950$)/.test(saved.cid)
+  )
+    return;
+  const card = outsideNow();
+  if (card?.choice.cid !== saved.cid) return;
+  const choice = card.choice;
+  if (saved.look) choice.look = saved.look;
+  G.pending = choice;
 }
