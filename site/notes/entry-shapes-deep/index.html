@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Five entry shapes at card level</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       main {
         max-width: 1000px;
@@ -140,6 +141,87 @@
         <a href="../../details/">Details</a>
       </nav>
       <h1>Five ways in, taken to card level</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>10 December 2026 at 16:21 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                data-q="armed"
+                data-chosen="Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya): numbers as proposed"
+              >
+                <td data-label="Question">
+                  Armed (Pasai, Pajajaran, Bali, Gowa, Srivijaya)
+                </td>
+                <td data-label="Decided">
+                  The numbers as proposed, kept as built
+                </td>
+              </tr>
+              <tr
+                data-q="capital"
+                data-chosen="Capital (Medang): numbers as proposed"
+              >
+                <td data-label="Question">Capital (Medang)</td>
+                <td data-label="Decided">The numbers as proposed</td>
+              </tr>
+              <tr
+                data-q="split"
+                data-chosen="Split (Ternate and Tidore): numbers as proposed"
+              >
+                <td data-label="Question">Split (Ternate and Tidore)</td>
+                <td data-label="Decided">The numbers as proposed</td>
+              </tr>
+              <tr
+                data-q="federal"
+                data-chosen="Federal (Kutai): numbers as proposed"
+              >
+                <td data-label="Question">Federal (Kutai)</td>
+                <td data-label="Decided">The numbers as proposed</td>
+              </tr>
+              <tr
+                data-q="transfer"
+                data-chosen="Transfer (Raja Ampat): numbers as proposed"
+              >
+                <td data-label="Question">Transfer (Raja Ampat)</td>
+                <td data-label="Decided">The numbers as proposed</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          His answer came 25 minutes after the reaction sketch, where all five
+          came back as sketch further; this one replaced it. The closing line
+          the form copied back, "Scope: reaction only; nothing built and nothing
+          approved", is the page footer rather than a choice: the 16:06 answer
+          carried the same line and chose something else. What separates the two
+          is the per-shape pick. Armed is built in the game; the other four are
+          <a href="https://github.com/irvan-putra/bendang/issues/14">issue 14</a
+          >.
+        </p>
+      </section>
 
       <p class="scope">
         <strong>What this page is.</strong> The second pass on
@@ -1037,13 +1119,16 @@
             type="radio"
             name="armed"
             value="Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya): numbers as proposed"
-          />Numbers as proposed</label
+            checked
+            disabled
+          />Numbers as proposed <span class="tag chosen">CHOSEN</span></label
         >
         <label class="choice"
           ><input
             type="radio"
             name="armed"
             value="Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya): change these numbers"
+            disabled
           />Change these numbers</label
         >
         <label class="choice"
@@ -1051,6 +1136,7 @@
             type="radio"
             name="armed"
             value="Armed, built (Pasai, Pajajaran, Bali, Gowa, Srivijaya): leave it out"
+            disabled
           />Leave it out</label
         >
       </section>
@@ -1061,13 +1147,16 @@
             type="radio"
             name="capital"
             value="Capital (Medang): numbers as proposed"
-          />Numbers as proposed</label
+            checked
+            disabled
+          />Numbers as proposed <span class="tag chosen">CHOSEN</span></label
         >
         <label class="choice"
           ><input
             type="radio"
             name="capital"
             value="Capital (Medang): change these numbers"
+            disabled
           />Change these numbers</label
         >
         <label class="choice"
@@ -1075,6 +1164,7 @@
             type="radio"
             name="capital"
             value="Capital (Medang): leave it out"
+            disabled
           />Leave it out</label
         >
       </section>
@@ -1085,13 +1175,16 @@
             type="radio"
             name="split"
             value="Split (Ternate and Tidore): numbers as proposed"
-          />Numbers as proposed</label
+            checked
+            disabled
+          />Numbers as proposed <span class="tag chosen">CHOSEN</span></label
         >
         <label class="choice"
           ><input
             type="radio"
             name="split"
             value="Split (Ternate and Tidore): change these numbers"
+            disabled
           />Change these numbers</label
         >
         <label class="choice"
@@ -1099,6 +1192,7 @@
             type="radio"
             name="split"
             value="Split (Ternate and Tidore): leave it out"
+            disabled
           />Leave it out</label
         >
       </section>
@@ -1109,13 +1203,16 @@
             type="radio"
             name="federal"
             value="Federal (Kutai): numbers as proposed"
-          />Numbers as proposed</label
+            checked
+            disabled
+          />Numbers as proposed <span class="tag chosen">CHOSEN</span></label
         >
         <label class="choice"
           ><input
             type="radio"
             name="federal"
             value="Federal (Kutai): change these numbers"
+            disabled
           />Change these numbers</label
         >
         <label class="choice"
@@ -1123,6 +1220,7 @@
             type="radio"
             name="federal"
             value="Federal (Kutai): leave it out"
+            disabled
           />Leave it out</label
         >
       </section>
@@ -1133,13 +1231,16 @@
             type="radio"
             name="transfer"
             value="Transfer (Raja Ampat): numbers as proposed"
-          />Numbers as proposed</label
+            checked
+            disabled
+          />Numbers as proposed <span class="tag chosen">CHOSEN</span></label
         >
         <label class="choice"
           ><input
             type="radio"
             name="transfer"
             value="Transfer (Raja Ampat): change these numbers"
+            disabled
           />Change these numbers</label
         >
         <label class="choice"
@@ -1147,6 +1248,7 @@
             type="radio"
             name="transfer"
             value="Transfer (Raja Ampat): leave it out"
+            disabled
           />Leave it out</label
         >
       </section>
@@ -1154,6 +1256,7 @@
       ><textarea
         id="notes"
         placeholder="Optional: which numbers, and to what"
+        disabled
       ></textarea>
       <p>
         <button id="copy" class="copybtn" type="button">

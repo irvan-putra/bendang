@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Wonder landmarks and no limit</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -306,8 +307,50 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 8 DEC 2026</p>
       <h1>Wonder landmarks and no limit</h1>
+      <section class="decision" id="what-was-decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="what-was-decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>8 December 2026 at 07:42 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="nolimit" data-chosen="N1">
+                <td data-label="Question">What a wonder is called</td>
+                <td data-label="Decided">
+                  A real landmark first, then the type with the settlement name
+                </td>
+              </tr>
+              <tr data-q="noland" data-chosen="P1">
+                <td data-label="Question">Settlements with no landmark</td>
+                <td data-label="Decided">Typed wonders at every settlement</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <p>
         Irvan, 8 Dec 2026: "Give them real name only if it is on the settlement
         that actually has it in history. Check settlements that player can't
@@ -924,8 +967,9 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="nolimit" value="N1" />Real landmark first,
-          then the type with the settlement name</label
+          ><input type="radio" name="nolimit" value="N1" checked disabled />Real
+          landmark first, then the type with the settlement name
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           A settlement that has a verified landmark raises it first, once. After
@@ -938,8 +982,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="nolimit" value="N2" />Types only, no real
-          landmarks live</label
+          ><input type="radio" name="nolimit" value="N2" disabled />Types only,
+          no real landmarks live</label
         >
         <p>
           Every wonder is a type plus the settlement, repeatable. Real landmarks
@@ -948,8 +992,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="nolimit" value="N3" />Real landmarks
-          only</label
+          ><input type="radio" name="nolimit" value="N3" disabled />Real
+          landmarks only</label
         >
         <p>
           A settlement can raise only its own landmark, once. This is a limit
@@ -974,8 +1018,9 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="noland" value="P1" />Typed wonders at every
-          settlement</label
+          ><input type="radio" name="noland" value="P1" checked disabled />Typed
+          wonders at every settlement
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           "Observatory of Tallo". No historical claim is made. Cards at such a
@@ -984,8 +1029,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="noland" value="P2" />Wonders only where a
-          real landmark exists</label
+          ><input type="radio" name="noland" value="P2" disabled />Wonders only
+          where a real landmark exists</label
         >
         <p>
           Settlements without one never offer a wonder. This is a limit by
@@ -1007,6 +1052,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -1018,9 +1064,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written research, 8 Dec 2026, from search results and page excerpts.

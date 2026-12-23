@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Button colours by what the choice does</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -319,16 +320,64 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 8 DEC 2026</p>
       <h1>Button colours by what the choice does</h1>
+      <section class="decision" id="what-was-decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="what-was-decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>8 December 2026 at 07:01 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="scheme" data-chosen="S1">
+                <td data-label="Question">The colour scheme</td>
+                <td data-label="Decided">
+                  Five colours: gain, invest, swap, cost and wait
+                </td>
+              </tr>
+              <tr data-q="label" data-chosen="L1">
+                <td data-label="Question">Button labels</td>
+                <td data-label="Decided">
+                  An icon and a one-word label on every button
+                </td>
+              </tr>
+              <tr data-q="legend" data-chosen="G1">
+                <td data-label="Question">The legend</td>
+                <td data-label="Decided">A legend strip under every card</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <p>
         Irvan, 8 Dec 2026: "let's change the button color not based on decision
         type, but based on the mix of cost/benefit/else it does". Today a
         button's colour shows the type of card (economy, diplomacy and so on).
         This page proposes colouring each button by what choosing it does.
-        Display only. Nothing is live until you pick. The screenshots are real
-        cards of the live game at phone width (411px), recoloured only for this
-        page.
+        Display only. Nothing was live until he picked; the answers are at the
+        top of the page. The screenshots are real cards of the live game at
+        phone width (411px), recoloured only for this page.
       </p>
       <h2 id="decided">
         Decided by Irvan, 8 Dec 2026<button
@@ -533,59 +582,67 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="scheme" value="S1" />Five colours: Gain,
-          Invest, Swap, Cost, Wait</label
+          ><input type="radio" name="scheme" value="S1" checked disabled />Five
+          colours: Gain, Invest, Swap, Cost, Wait
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>As in the screenshots.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="scheme" value="S2" />Three colours: Gain,
-          Trade (Invest and Swap together), Cost, and Wait drawn as an outlined
-          button</label
+          ><input type="radio" name="scheme" value="S2" disabled />Three
+          colours: Gain, Trade (Invest and Swap together), Cost, and Wait drawn
+          as an outlined button</label
         >
         <p>Fewer colours to learn. The Invest and Swap difference is lost.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="scheme" value="S3" />Keep today's colours
-          by decision type, and only add the icons and the one-word
+          ><input type="radio" name="scheme" value="S3" disabled />Keep today's
+          colours by decision type, and only add the icons and the one-word
           labels</label
         >
         <p>Nothing recolours; the new icon says what it does.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="label" value="L1" />Icon and a one-word
-          label on every button</label
+          ><input type="radio" name="label" value="L1" checked disabled />Icon
+          and a one-word label on every button
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>As in the screenshots. Buttons get a little longer.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="label" value="L2" />Icon only, the word
-          appears on tap and in the legend</label
+          ><input type="radio" name="label" value="L2" disabled />Icon only, the
+          word appears on tap and in the legend</label
         >
         <p>Shorter buttons, but the word is hidden on a phone.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="legend" value="G1" />Legend strip under
-          every card</label
+          ><input
+            type="radio"
+            name="legend"
+            value="G1"
+            checked
+            disabled
+          />Legend strip under every card
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>Always visible, costs one line of space.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="legend" value="G2" />Legend on Details
-          only</label
+          ><input type="radio" name="legend" value="G2" disabled />Legend on
+          Details only</label
         >
         <p>No extra line in the game.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="legend" value="G3" />Legend strip only on
-          the first three cards of a game</label
+          ><input type="radio" name="legend" value="G3" disabled />Legend strip
+          only on the first three cards of a game</label
         >
         <p>Teaches the colours, then gets out of the way.</p>
       </section>
@@ -604,6 +661,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -615,9 +673,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Screenshots from the live game at

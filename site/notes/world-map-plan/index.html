@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>World hex map</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       :root {
         font-family: system-ui, sans-serif;
@@ -205,6 +206,75 @@
         <a href="../../details/">Details</a>
       </nav>
       <h1>World hex map</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>6 December 2026 at 21:31 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                data-q="g1"
+                data-chosen="b) Playable: world tiles become real hexes the rules use"
+              >
+                <td data-label="Question">The world in the game</td>
+                <td data-label="Decided">
+                  Playable: world tiles become real hexes the rules use
+                </td>
+              </tr>
+              <tr
+                data-q="g2"
+                data-chosen="a) Keep today&#x27;s counts (4,505 / 5,078 / 21,212)"
+              >
+                <td data-label="Question">Per-level tile counts</td>
+                <td data-label="Decided">Keep the counts of today</td>
+              </tr>
+              <tr
+                data-q="g3"
+                data-chosen="a) Distance steps everywhere: touching tiles are neighbours, a step costs the distance between centres"
+              >
+                <td data-label="Question">How tiles touch</td>
+                <td data-label="Decided">Distance steps everywhere</td>
+              </tr>
+              <tr
+                data-q="g4"
+                data-chosen="c) Start fresh: old saves stop working"
+              >
+                <td data-label="Question">Saved games</td>
+                <td data-label="Decided">
+                  Start fresh: old saves stop working
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The four gates were answered together on 6 December 2026 at 21:31 WIB.
+          The page keeps the earlier 4 December answer and the correction card
+          as the record of what was weighed.
+        </p>
+      </section>
       <p class="scope">
         <strong
           >Item numbers here are as the roadmap stood when this page was
@@ -399,6 +469,7 @@
             type="radio"
             name="g1"
             value="a) Show only: world tiles are scenery you can look at, behind a switch"
+            disabled
           /><span
             ><b
               >a) Show only: world tiles are scenery you can look at, behind a
@@ -417,6 +488,8 @@
             type="radio"
             name="g1"
             value="b) Playable: world tiles become real hexes the rules use"
+            checked
+            disabled
           /><span
             ><b>b) Playable: world tiles become real hexes the rules use</b>
             <em class="rec">Biggest change, most work, not measured in play.</em
@@ -426,12 +499,14 @@
               economy. Limit: no per-realm rate changes, population scaling
               stays off.</span
             ></span
-          ></label
+          >
+          <span class="tag chosen">CHOSEN</span></label
         ><label class="opt"
           ><input
             type="radio"
             name="g1"
             value="c) Not yet: world stays on the test pages"
+            disabled
           /><span
             ><b>c) Not yet: world stays on the test pages</b><br /><span
               class="muted"
@@ -444,6 +519,7 @@
             type="radio"
             name="g1"
             value="d) No: do not put the world in the game"
+            disabled
           /><span
             ><b>d) No: do not put the world in the game</b><br /><span
               class="muted"
@@ -456,6 +532,7 @@
             type="radio"
             name="g1"
             value="Other (written in notes)"
+            disabled
           /><span
             ><b>Other</b><br /><span class="muted"
               >Write what you want in the notes at the bottom.</span
@@ -491,6 +568,8 @@
             type="radio"
             name="g2"
             value="a) Keep today&#x27;s counts (4,505 / 5,078 / 21,212)"
+            checked
+            disabled
           /><span
             ><b>a) Keep today&#x27;s counts (4,505 / 5,078 / 21,212)</b>
             <em class="rec"
@@ -499,12 +578,14 @@
               >Measured: 60 / 60 / 60 / 59 fps on your A24. Limit: none, nothing
               changes.</span
             ></span
-          ></label
+          >
+          <span class="tag chosen">CHOSEN</span></label
         ><label class="opt"
           ><input
             type="radio"
             name="g2"
             value="b) Widen the 25 km zone (more detail around Indonesia)"
+            disabled
           /><span
             ><b>b) Widen the 25 km zone (more detail around Indonesia)</b
             ><br /><span class="muted"
@@ -518,6 +599,7 @@
             type="radio"
             name="g2"
             value="c) Shrink the 25 km zone (faster, coarser)"
+            disabled
           /><span
             ><b>c) Shrink the 25 km zone (faster, coarser)</b><br /><span
               class="muted"
@@ -530,6 +612,7 @@
             type="radio"
             name="g2"
             value="d) Not yet, ask me later"
+            disabled
           /><span
             ><b>d) Not yet, ask me later</b><br /><span class="muted"
               >Counts stay as on the test pages; nothing is lost.</span
@@ -540,6 +623,7 @@
             type="radio"
             name="g2"
             value="Other (written in notes)"
+            disabled
           /><span
             ><b>Other</b><br /><span class="muted"
               >Write what you want in the notes at the bottom.</span
@@ -574,6 +658,8 @@
             type="radio"
             name="g3"
             value="a) Distance steps everywhere: touching tiles are neighbours, a step costs the distance between centres"
+            checked
+            disabled
           /><span
             ><b
               >a) Distance steps everywhere: touching tiles are neighbours, a
@@ -583,12 +669,14 @@
               changes Indonesia journey times, which touch your balance, so it
               needs the existing balance runs first.</span
             ></span
-          ></label
+          >
+          <span class="tag chosen">CHOSEN</span></label
         ><label class="opt"
           ><input
             type="radio"
             name="g3"
             value="b) One step per tile everywhere"
+            disabled
           /><span
             ><b>b) One step per tile everywhere</b><br /><span class="muted"
               >Simple, but a 50 km tile costs the same as a 12.5 km one. Limit:
@@ -601,6 +689,7 @@
             type="radio"
             name="g3"
             value="c) Indonesia untouched, distance steps only for world tiles"
+            disabled
           /><span
             ><b>c) Indonesia untouched, distance steps only for world tiles</b>
             <em class="rec"
@@ -616,6 +705,7 @@
             type="radio"
             name="g3"
             value="d) Not yet, ask me later"
+            disabled
           /><span
             ><b>d) Not yet, ask me later</b><br /><span class="muted"
               >World tiles stay unreachable in play; fine for show only (item
@@ -627,6 +717,7 @@
             type="radio"
             name="g3"
             value="Other (written in notes)"
+            disabled
           /><span
             ><b>Other</b><br /><span class="muted"
               >Write what you want in the notes at the bottom.</span
@@ -662,6 +753,7 @@
             type="radio"
             name="g4"
             value="a) Upgrade old saves on load, with a backup"
+            disabled
           /><span
             ><b>a) Upgrade old saves on load, with a backup</b>
             <em class="rec"
@@ -679,6 +771,7 @@
             type="radio"
             name="g4"
             value="b) Old saves stay Indonesia-only, new games get the full world"
+            disabled
           /><span
             ><b
               >b) Old saves stay Indonesia-only, new games get the full world</b
@@ -691,18 +784,22 @@
             type="radio"
             name="g4"
             value="c) Start fresh: old saves stop working"
+            checked
+            disabled
           /><span
             ><b>c) Start fresh: old saves stop working</b><br /><span
               class="muted"
               >Simplest code. Limit: you lose every existing save. I would not
               do this without a separate yes.</span
             ></span
-          ></label
+          >
+          <span class="tag chosen">CHOSEN</span></label
         ><label class="opt"
           ><input
             type="radio"
             name="g4"
             value="d) No change needed (the world map is show only) or not yet"
+            disabled
           /><span
             ><b>d) No change needed (the world map is show only) or not yet</b>
             <em class="rec">Right pick if the world map is show only.</em
@@ -713,6 +810,7 @@
             type="radio"
             name="g4"
             value="Other (written in notes)"
+            disabled
           /><span
             ><b>Other</b><br /><span class="muted"
               >Write what you want in the notes at the bottom.</span
@@ -1704,7 +1802,10 @@
       </h3>
       <div class="card">
         <ul>
-          <li>No download starts until you answer.</li>
+          <li>
+            No download starts until he answered. This page is settled and the
+            form is closed.
+          </li>
           <li>
             The game, its saves and its rules are not touched. These layers
             would be on test pages first.

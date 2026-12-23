@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Naming far settlements</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -319,8 +320,67 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · LIVE BEHAVIOUR UNCHANGED</p>
+      <p class="tag">DECIDED 8 DEC 2026</p>
       <h1>Naming far settlements</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>8 December 2026 at 09:56 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="order" data-chosen="O1">
+                <td data-label="Question">Where a name comes from</td>
+                <td data-label="Decided">
+                  Wikidata first, then OSM, then Wikipedia
+                </td>
+              </tr>
+              <tr data-q="invent" data-chosen="N2">
+                <td data-label="Question">A tile with no match</td>
+                <td data-label="Decided">
+                  A made-up name with a regional sound, picked by the
+                  surroundings
+                </td>
+              </tr>
+              <tr data-q="same" data-chosen="D1">
+                <td data-label="Question">Is a tile always called the same</td>
+                <td data-label="Decided">
+                  Yes, the name comes from the tile, so it never changes
+                </td>
+              </tr>
+              <tr data-q="collide" data-chosen="C3">
+                <td data-label="Question">
+                  Names that could hit a real person or company
+                </td>
+                <td data-label="Decided">
+                  The near match plus a check against real people and companies
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <p>
         Irvan, 8 Dec 2026: "documented sites checks need to be picked so we can
         name the settlement if there is any, if not, let's invent a name by the
@@ -486,8 +546,14 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="order" value="O1" />Wikidata first, then
-          OSM, then Wikipedia</label
+          ><input
+            type="radio"
+            name="order"
+            value="O1"
+            checked
+            disabled
+          />Wikidata first, then OSM, then Wikipedia
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Wikidata gives one item per place with coordinates and a type, so a
@@ -497,8 +563,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="order" value="O2" />OSM first, then
-          Wikidata, then Wikipedia</label
+          ><input type="radio" name="order" value="O2" disabled />OSM first,
+          then Wikidata, then Wikipedia</label
         >
         <p>
           OSM has more small places. Its names are local and can mix languages
@@ -507,8 +573,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="order" value="O3" />A place counts only if
-          two of the three sources agree</label
+          ><input type="radio" name="order" value="O3" disabled />A place counts
+          only if two of the three sources agree</label
         >
         <p>Safest against wrong names. Fewer real names; more invented ones.</p>
       </section>
@@ -525,9 +591,9 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="invent" value="N1" />A plain description
-          from its surroundings, in English: for example "Ice Shelf Camp" or
-          "Lakeside Harbour"</label
+          ><input type="radio" name="invent" value="N1" disabled />A plain
+          description from its surroundings, in English: for example "Ice Shelf
+          Camp" or "Lakeside Harbour"</label
         >
         <p>
           Built from the tile's own class shares, elevation, ice and water. Easy
@@ -537,8 +603,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="invent" value="N2" />A made-up place name
-          with a regional sound, picked by the surroundings</label
+          ><input type="radio" name="invent" value="N2" checked disabled />A
+          made-up place name with a regional sound, picked by the surroundings
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Looks like a real name, so it could collide with a real place. The
@@ -547,8 +614,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="invent" value="N3" />A description plus a
-          short made-up word: "Ice Shelf Camp, Vaelor"</label
+          ><input type="radio" name="invent" value="N3" disabled />A description
+          plus a short made-up word: "Ice Shelf Camp, Vaelor"</label
         >
         <p>Both a hint of the place and a unique name. Longer on a phone.</p>
       </section>
@@ -565,8 +632,9 @@
       </h2>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="same" value="D1" />Yes: the name comes from
-          the tile, so a tile is always called the same</label
+          ><input type="radio" name="same" value="D1" checked disabled />Yes:
+          the name comes from the tile, so a tile is always called the same
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           No dice. A player sees the same place name each time. Names are fixed
@@ -575,8 +643,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="same" value="D2" />The name changes with
-          the era (a real name in one era, another later)</label
+          ><input type="radio" name="same" value="D2" disabled />The name
+          changes with the era (a real name in one era, another later)</label
         >
         <p>More history, more data to source. Not proposed now.</p>
       </section>
@@ -599,8 +667,8 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="collide" value="C1" />Exact match, ignoring
-          case and accents</label
+          ><input type="radio" name="collide" value="C1" disabled />Exact match,
+          ignoring case and accents</label
         >
         <p>
           Simple and strict about duplicates. Misses names that only look alike.
@@ -608,8 +676,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="collide" value="C2" />Exact match plus a
-          near match (one or two letters off)</label
+          ><input type="radio" name="collide" value="C2" disabled />Exact match
+          plus a near match (one or two letters off)</label
         >
         <p>
           Catches lookalikes. Will also reject harmless names, which makes more
@@ -618,8 +686,9 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="collide" value="C3" />The near match plus a
-          check against names of real people and companies</label
+          ><input type="radio" name="collide" value="C3" checked disabled />The
+          near match plus a check against names of real people and companies
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Needs a people and company list from Wikidata (large). Protects
@@ -659,6 +728,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -670,9 +740,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 8 Dec 2026. Counts come from the Wikidata and OSM

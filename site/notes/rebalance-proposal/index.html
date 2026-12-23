@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Rebalance proposal</title>
     <link rel="stylesheet" href="../../bendang.css" />
+    <link rel="stylesheet" href="../review.css" />
     <style>
       nav {
         font-size: 14px;
@@ -306,8 +307,101 @@
         <a href="../../">Bendang</a> /
         <a href="../../details/">Details</a>
       </nav>
-      <p class="tag">PROPOSAL ONLY · NO GAME NUMBER HAS CHANGED</p>
+      <p class="tag">DECIDED 7 DEC 2026</p>
       <h1>Rebalance proposal: world tile yields and the coast rule</h1>
+      <section class="decision" id="decided">
+        <h2>
+          What was decided<button
+            class="permalink"
+            type="button"
+            data-section="decided"
+            aria-label="Copy link to this section"
+            title="Copy link to this section"
+          >
+            #
+          </button>
+        </h2>
+        <p>
+          <strong>Settled.</strong> Every question on this page has Irvan's
+          answer, from the review form he returned on WhatsApp on
+          <b>7 December 2026 at 19:17 WIB</b>. The option he took is marked
+          <span class="tag chosen">CHOSEN</span> below, and the form is
+          disabled: this page is a record now, not an open review.
+        </p>
+        <div class="ptable">
+          <table class="wrap">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Decided</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="mix" data-chosen="A">
+                <td data-label="Question">The world mix rule</td>
+                <td data-label="Decided">
+                  Use the mix rule as measured, with moss counted as Grassland
+                </td>
+              </tr>
+              <tr data-q="coast" data-chosen="4">
+                <td data-label="Question">The Indonesia coast rule</td>
+                <td data-label="Decided">
+                  +1 money on edge hexes only, with rivers later
+                </td>
+              </tr>
+              <tr data-q="worldcoast" data-chosen="yes">
+                <td data-label="Question">World coast tiles</td>
+                <td data-label="Decided">
+                  The same +1 money on world tiles with at least 10% water
+                </td>
+              </tr>
+              <tr data-q="fish" data-chosen="F2">
+                <td data-label="Question">Fish</td>
+                <td data-label="Decided">+1 money on coast</td>
+              </tr>
+              <tr data-q="port" data-chosen="P0">
+                <td data-label="Question">Ports</td>
+                <td data-label="Decided">
+                  No port rule now, wait for port data
+                </td>
+              </tr>
+              <tr data-q="ore" data-chosen="O1">
+                <td data-label="Question">Ore</td>
+                <td data-label="Decided">+1 production on ore hexes</td>
+              </tr>
+              <tr data-q="ant" data-chosen="A2">
+                <td data-label="Question">Antarctica</td>
+                <td data-label="Decided">
+                  Antarctica is open: an expedition can found a station, and its
+                  reports come back as event cards
+                </td>
+              </tr>
+              <tr data-q="antgate" data-chosen="S2">
+                <td data-label="Question">The expedition's price</td>
+                <td data-label="Decided">
+                  Tech 70, 300 production and 30 money, from 1950
+                </td>
+              </tr>
+              <tr data-q="antcard" data-chosen="C3">
+                <td data-label="Question">The report cards</td>
+                <td data-label="Decided">A report every 5 years, +4 tech</td>
+              </tr>
+              <tr data-q="antwx" data-chosen="W1">
+                <td data-label="Question">Weather</td>
+                <td data-label="Decided">
+                  A 10-year winter check costing 60 production and 6 money
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          His Antarctic answer came first as free text at 19:05 WIB, "having
+          settlements on Antarctica will be nice event bonus", and the option on
+          this page records that it was superseded by it. The station went live
+          the same evening in v1.3.139.
+        </p>
+      </section>
       <p>
         This is the playable world's economy proposal. It puts concrete numbers
         on the decisions you already made (see
@@ -629,15 +723,17 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="mix" value="A" />A. Use the mix rule as
-          measured <span class="tag">MY PICK</span></label
+          ><input type="radio" name="mix" value="A" checked disabled />A. Use
+          the mix rule as measured <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>No invented number. Moss counts as Grassland.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="mix" value="B" />B. Use the mix rule but
-          tell me a different class for moss, built or bare ground</label
+          ><input type="radio" name="mix" value="B" disabled />B. Use the mix
+          rule but tell me a different class for moss, built or bare
+          ground</label
         >
         <p>Write it in the notes below.</p>
       </section>
@@ -866,7 +962,7 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="coast" value="0" />0. No change to
+          ><input type="radio" name="coast" value="0" disabled />0. No change to
           Indonesia</label
         >
         <p>
@@ -877,8 +973,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="coast" value="1" />1. Full Coast base on
-          edge and river hexes</label
+          ><input type="radio" name="coast" value="1" disabled />1. Full Coast
+          base on edge and river hexes</label
         >
         <p>
           Biggest move. Production falls about 39% and treasury rises 4 times.
@@ -887,15 +983,15 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="coast" value="2" />2. Coast base on edge
-          hexes only</label
+          ><input type="radio" name="coast" value="2" disabled />2. Coast base
+          on edge hexes only</label
         >
         <p>Still changes production by about 31%. Not recommended.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="coast" value="3" />3. +1 money on edge and
-          river hexes</label
+          ><input type="radio" name="coast" value="3" disabled />3. +1 money on
+          edge and river hexes</label
         >
         <p>
           Money only. Uses the Natural Earth lines, which skip three island
@@ -904,8 +1000,10 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="coast" value="4" />4. +1 money on edge
-          hexes only, add rivers later <span class="tag">MY PICK</span></label
+          ><input type="radio" name="coast" value="4" checked disabled />4. +1
+          money on edge hexes only, add rivers later
+          <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           One new number (+1 money), money only, no class or capacity change,
@@ -935,21 +1033,27 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="worldcoast" value="yes" />Apply the same +1
-          money to world tiles with at least 10% water
-          <span class="tag">MY PICK</span></label
+          ><input
+            type="radio"
+            name="worldcoast"
+            value="yes"
+            checked
+            disabled
+          />Apply the same +1 money to world tiles with at least 10% water
+          <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="worldcoast" value="no" />Leave world coast
-          tiles at their crop-based yield</label
+          ><input type="radio" name="worldcoast" value="no" disabled />Leave
+          world coast tiles at their crop-based yield</label
         >
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="worldcoast" value="cut" />Yes, but with a
-          different water cut-off (write it in the notes)</label
+          ><input type="radio" name="worldcoast" value="cut" disabled />Yes, but
+          with a different water cut-off (write it in the notes)</label
         >
       </section>
       <h2 id="outputs">
@@ -1143,27 +1247,30 @@
       </div>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="fish" value="F0" />No fish rule</label
+          ><input type="radio" name="fish" value="F0" disabled />No fish
+          rule</label
         >
         <p>Coast earns only its crop-based yield.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="fish" value="F1" />+0.5 money on
+          ><input type="radio" name="fish" value="F1" disabled />+0.5 money on
           coast</label
         >
         <p>Smallest move: treasury 41 to 60 by 2023.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="fish" value="F2" />+1 money on coast
-          <span class="tag">MY PICK</span></label
+          ><input type="radio" name="fish" value="F2" checked disabled />+1
+          money on coast <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>Same as option 4 in section 3. One number, money only.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="fish" value="F3" />+2 money on coast</label
+          ><input type="radio" name="fish" value="F3" disabled />+2 money on
+          coast</label
         >
         <p>
           Treasury 41 to 153 by 2023; Bali, Gowa and Raja Ampat gain 20 times or
@@ -1234,8 +1341,9 @@
       </div>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="port" value="P0" />No port rule now, wait
-          for port data <span class="tag">MY PICK</span></label
+          ><input type="radio" name="port" value="P0" checked disabled />No port
+          rule now, wait for port data <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Avoids paying coast sites twice before the data says which are ports.
@@ -1243,15 +1351,15 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="port" value="P1" />+1 money on port
-          hexes</label
+          ><input type="radio" name="port" value="P1" disabled />+1 money on
+          port hexes</label
         >
         <p>On top of the fish rule it makes a coast port +2 in all.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="port" value="P2" />+2 money on port
-          hexes</label
+          ><input type="radio" name="port" value="P2" disabled />+2 money on
+          port hexes</label
         >
         <p>
           Treasury 41 to 154 by 2023 alone, about the same as the +2 fish rule.
@@ -1394,21 +1502,23 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ore" value="O0" />No ore rule</label
+          ><input type="radio" name="ore" value="O0" disabled />No ore
+          rule</label
         >
         <p>Ore sites are not used.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ore" value="O1" />+1 production on ore
-          hexes <span class="tag">MY PICK</span></label
+          ><input type="radio" name="ore" value="O1" checked disabled />+1
+          production on ore hexes <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>Tiny overall (+1% production), clear for the realm that has one.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ore" value="O2" />+2 production on ore
-          hexes</label
+          ><input type="radio" name="ore" value="O2" disabled />+2 production on
+          ore hexes</label
         >
         <p>Pajajaran production +31% by 2023.</p>
       </section>
@@ -1443,15 +1553,15 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ant" value="A0" />Antarctica stays closed
-          <span class="tag">MY PICK</span></label
+          ><input type="radio" name="ant" value="A0" disabled />Antarctica stays
+          closed <span class="tag">RECOMMENDED</span></label
         >
         <p>No output. The only Antarctic option that needs no number.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ant" value="A1" />Coast tiles give +1 money
-          (krill and toothfish fishing, ship tourism)</label
+          ><input type="radio" name="ant" value="A1" disabled />Coast tiles give
+          +1 money (krill and toothfish fishing, ship tourism)</label
         >
         <p>
           Same +1 as fish. Land stays closed to settling; only the coast tiles
@@ -1460,8 +1570,14 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="ant" value="A2" />Superseded by his answer
-          B, see Antarctic settlement and reports</label
+          ><input
+            type="radio"
+            name="ant"
+            value="A2"
+            checked
+            disabled
+          />Superseded by his answer B, see Antarctic settlement and reports
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           The 0.05 is a number I made up. I first wrote that the game already
@@ -1697,29 +1813,30 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antgate" value="S0" />Antarctica
+          ><input type="radio" name="antgate" value="S0" disabled />Antarctica
           closed</label
         >
         <p>No expedition, no cards.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antgate" value="S1" />tech 50, 100
+          ><input type="radio" name="antgate" value="S1" disabled />tech 50, 100
           production, 15 money, from 1950</label
         >
         <p>42 of 72 runs can afford it. Closest to a freebie.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antgate" value="S2" />tech 70, 300
-          production, 30 money, from 1950
-          <span class="tag">MY PICK</span></label
+          ><input type="radio" name="antgate" value="S2" checked disabled />tech
+          70, 300 production, 30 money, from 1950
+          <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>33 of 72. Rich realms mostly.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antgate" value="S3" />tech 85, 600
+          ><input type="radio" name="antgate" value="S3" disabled />tech 85, 600
           production, 60 money, from 1950</label
         >
         <p>
@@ -1786,29 +1903,35 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antcard" value="C0" />No report cards, only
-          +1 money</label
+          ><input type="radio" name="antcard" value="C0" disabled />No report
+          cards, only +1 money</label
         >
         <p>Antarctica is a small money bonus.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antcard" value="C1" />Report every 10
-          years, +2 tech</label
+          ><input type="radio" name="antcard" value="C1" disabled />Report every
+          10 years, +2 tech</label
         >
         <p>About 6 tech by 2023 at tech 50; 2.6 at tech 85.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antcard" value="C2" />Report every 10
-          years, +4 tech</label
+          ><input type="radio" name="antcard" value="C2" disabled />Report every
+          10 years, +4 tech</label
         >
         <p>About 10 at tech 50, 3.5 at tech 85.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antcard" value="C3" />Report every 5 years,
-          +4 tech <span class="tag">MY PICK</span></label
+          ><input
+            type="radio"
+            name="antcard"
+            value="C3"
+            checked
+            disabled
+          />Report every 5 years, +4 tech <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>About 13 at tech 50, 3.6 at tech 85. Most cards, most reward.</p>
       </section>
@@ -1907,14 +2030,22 @@
       </p>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antwx" value="W0" />No weather loss</label
+          ><input type="radio" name="antwx" value="W0" disabled />No weather
+          loss</label
         >
         <p>The station stays once settled.</p>
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antwx" value="W1" />10-year winter check:
-          60 production and 6 money <span class="tag">MY PICK</span></label
+          ><input
+            type="radio"
+            name="antwx"
+            value="W1"
+            checked
+            disabled
+          />10-year winter check: 60 production and 6 money
+          <span class="tag">RECOMMENDED</span>
+          <span class="tag chosen">CHOSEN</span></label
         >
         <p>
           Lost only by realms with an empty treasury (10 of 42 at tech 50, 4 of
@@ -1923,8 +2054,8 @@
       </section>
       <section class="card">
         <label class="choice"
-          ><input type="radio" name="antwx" value="W2" />10-year winter check:
-          120 production and 30 money</label
+          ><input type="radio" name="antwx" value="W2" disabled />10-year winter
+          check: 120 production and 30 money</label
         >
         <p>
           Same measured result as the lighter check in this test; a higher
@@ -1946,6 +2077,7 @@
       ><textarea
         id="notes"
         placeholder="Optional notes, or write your own candidate here"
+        disabled
       ></textarea>
       <p>
         <button id="copy" type="button">Copy my review as text</button>
@@ -1957,9 +2089,10 @@
         aria-label="Review text ready to copy"
       ></textarea>
       <p class="muted">
-        Selections stay in this browser. Nothing is sent. Paste the review into
-        your conversation when ready. A choice covers only these decisions; no
-        game number changes until you answer.
+        Selections stayed in this browser. Nothing was sent. Paste the review
+        into your conversation when ready. A choice covers only these decisions;
+        no game number changes until he answered. This page is settled and the
+        form is closed.
       </p>
       <p class="muted">
         AI-written proposal, 7 Dec 2026. Scripts:
