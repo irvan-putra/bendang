@@ -53,7 +53,7 @@ const walk = loaded.find(([t]) => t === "build_walkthrough")[1];
 const run = (over) =>
   Object.assign(
     {
-      realm: "Pasai",
+      realm: "Perlak",
       warEntry: 1945.3,
       warCards: 2,
       clicks: 9,
@@ -146,7 +146,7 @@ ok(
 // The walkthrough's followable sequence: a run with steps in two eras, and a run that recorded
 // none at all.
 const follow = walk.followFor({
-  realm: "Pasai",
+  realm: "Perlak",
   steps: [
     { era: "war", year: 1945.0, card: "a card", pick: "Press" },
     { era: "modern", year: 2000.0, pick: "Advance" },
@@ -169,12 +169,12 @@ ok(
 );
 ok(
   "a run with no steps",
-  walk.followFor({ realm: "Pasai", steps: [] }) ===
+  walk.followFor({ realm: "Perlak", steps: [] }) ===
     '      <h3 id="follow-pasai">Pasai, 0 steps</h3>\n',
 );
 ok(
   "a run that recorded no steps at all",
-  walk.followFor({ realm: "Pasai" }) ===
+  walk.followFor({ realm: "Perlak" }) ===
     '      <h3 id="follow-pasai">Pasai, 0 steps</h3>\n',
 );
 

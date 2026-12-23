@@ -4048,7 +4048,7 @@ async function playthroughRun() {
   // the walk used to take the first open option in drawn order, which was the shuffle, so the
   // documented path had never actually been walked.
   const EXPECT = {
-    Pasai: {
+    Perlak: {
       era: "modern",
       t: 2024.7,
       cities: 1,
@@ -4166,7 +4166,7 @@ async function playthroughRun() {
   // should be walkthrough for all realms"). Srivijaya is walked twice, at two wall clocks, so the
   // determinism check still has a pair to compare.
   const WALKED = [
-    "Pasai",
+    "Perlak",
     "Kutai",
     "Srivijaya",
     "Pajajaran",

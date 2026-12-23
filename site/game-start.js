@@ -4,7 +4,7 @@ let UPKEEP_EARLY = 0.15;
 // Start terrain (design setting, Details): the starting towns take the class of their
 // documented setting instead of the modern land-cover map.
 const START_CLASS = {
-  pasai: "k",
+  perlak: "k",
   kutai: "i",
   srivijaya: "k",
   pajajaran: "b",

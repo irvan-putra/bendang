@@ -172,7 +172,7 @@ const CAP_LINE = {
   "ternate-tidore":
     "Ternate and Tidore lay in northern Maluku, in the eastern " +
     "region the government says the move is meant to develop.",
-  pasai: "Pasai lay on the north coast of Sumatra, in today's Aceh.",
+  perlak: "Perlak lay on the north coast of Sumatra, in today's Aceh.",
   "raja-ampat":
     "The Raja Ampat islands lie off Papua's west tip, in the " +
     "same eastern region the government says the move is meant " +
@@ -207,7 +207,7 @@ const MODERN_CARDS = [
   {
     id: "tsu2004",
     era: "modern",
-    realms: ["Pasai"],
+    realms: ["Perlak"],
     y: 2004.98,
     w: 3.0,
     text:
@@ -251,7 +251,7 @@ const MODERN_CARDS = [
   {
     id: "hel2005",
     era: "modern",
-    realms: ["Pasai"],
+    realms: ["Perlak"],
     y: 2005.6,
     w: 3.0,
     text: (K) => {
@@ -864,7 +864,7 @@ const MODERN_CARDS = [
   {
     id: "pa_today",
     era: "modern",
-    realms: ["Pasai"],
+    realms: ["Perlak"],
     y: 2000.0,
     w: 3.0,
     text:

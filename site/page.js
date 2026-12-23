@@ -3022,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.457";
+const VERSION = "v1.3.458";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3172,7 +3172,7 @@ const ERA_NOTES = [
 const ERA_REALM = {
   Singhasari: 1,
   Majapahit: 1,
-  Pasai: 2,
+  Perlak: 2,
   Demak: 2,
   Pajang: 2,
   "Mataram Sultanate": 2,
@@ -3759,7 +3759,7 @@ function gameBar() {
     tl.style.cssText =
       "width:100%;flex:0 0 100%;margin-top:8px;font-size:13px;line-height:1.35";
     [
-      "Pasai",
+      "Perlak",
       "Kutai",
       "Srivijaya",
       "Pajajaran",

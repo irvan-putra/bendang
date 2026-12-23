@@ -2,155 +2,162 @@
   "cap": 500,
   "runs": [
     {
-      "realm": "Pasai",
+      "realm": "Perlak",
       "clock": 0,
-      "clicks": 212,
+      "clicks": 213,
       "eras": "early>colonial>war>modern",
+      "ended": true,
       "warEntry": 1945.68,
-      "warCards": 8,
+      "warCards": 7,
       "entryCards": [],
       "ending": "",
       "steps": [
         {
-          "year": 1267,
+          "year": 840,
           "era": "early",
           "card": "",
-          "pick": "Pasai"
+          "pick": "Perlak"
         },
         {
-          "year": 1297.97,
-          "era": "early",
-          "card": "The sultan, Muhammad Malik al-Zahir (1297 to 1326), has gold dirhams struck in his name. They are regarded as the oldest gold coins of an Islamic kingdom in Southeast Asia.",
-          "pick": "Strike the gold coins (-120 work-years)"
-        },
-        {
-          "year": 1306.41,
+          "year": 910.44,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1323.3,
+          "year": 948.86,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1340.19,
+          "year": 987.28,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1348.64,
-          "era": "early",
-          "card": "In 1345 the Moroccan traveller Ibn Battuta stays about two weeks in Samudera as the guest of the sultan, al-Malik al-Zahir, and writes of his piety.",
-          "pick": "Host him at court (-300 tonnes of food)"
-        },
-        {
-          "year": 1357.08,
+          "year": 1025.7,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1373.97,
+          "year": 1064.12,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
         },
         {
-          "year": 1525.99,
+          "year": 1262.62,
+          "era": "early",
+          "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
+          "pick": "Share the stored grain (-300 tonnes of food)"
+        },
+        {
+          "year": 1301.04,
+          "era": "early",
+          "card": "The sultan, Muhammad Malik al-Zahir (1297 to 1326), has gold dirhams struck in his name. They are regarded as the oldest gold coins of an Islamic kingdom in Southeast Asia.",
+          "pick": "Strike the gold coins (-120 work-years)"
+        },
+        {
+          "year": 1345.87,
+          "era": "early",
+          "card": "In 1345 the Moroccan traveller Ibn Battuta stays about two weeks in Samudera as the guest of the sultan, al-Malik al-Zahir, and writes of his piety.",
+          "pick": "Host him at court (-300 tonnes of food)"
+        },
+        {
+          "year": 1525.16,
           "era": "early",
           "card": "1524: Aceh takes Pasai; the first sultanate's port passes under Acehnese rule. The record ends the realm here. What does the court do?",
           "pick": "Let the chapter close, as the record has it"
         },
         {
-          "year": 1604.82,
+          "year": 1602,
           "era": "colonial",
           "card": "A chartered company asks for a trading post on the coast.",
           "pick": "Allow it"
         },
         {
-          "year": 1607.46,
+          "year": 1604.64,
           "era": "colonial",
           "card": "1602: the Dutch East India Company is chartered and claims the right to buy the realm's produce on its own terms. The court must decide how much goes to the company's ships.",
           "pick": "Encourage the deliveries"
         },
         {
-          "year": 1610.1,
+          "year": 1607.28,
           "era": "colonial",
           "card": "The villages ask whether the fields should feed the villages or the ships.",
           "pick": "Encourage the village fields"
         },
         {
-          "year": 1620.66,
-          "era": "colonial",
-          "card": "The chartered company offers the court an alliance: supplies and a seat at its table, in return for trade on its terms. Several courts signed contracts like it.",
-          "pick": "Sign the alliance (+12 million guilders, pressure +4)"
-        },
-        {
-          "year": 1631.22,
-          "era": "colonial",
-          "card": "1629: Aceh's great fleet is ready to lay siege to Portuguese Malacca, from June to December. The court must decide how hard to press it.",
-          "pick": "Press the siege through the monsoon (-3 million guilders, +2 strength)"
-        },
-        {
-          "year": 1800.18,
-          "era": "colonial",
-          "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
-          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
-        },
-        {
-          "year": 1808.1,
-          "era": "colonial",
-          "card": "Padri War. Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The pilgrims' movement clashes with the Adat leaders. At first the Padri conflict is inside Minangkabau, not yet a war against outside rule.",
-          "pick": "Encourage talks and petitions (-1 million guilders)"
-        },
-        {
-          "year": 1816.02,
-          "era": "colonial",
-          "card": "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.",
-          "pick": "Open the barns to the coast (-2,400 tonnes of food)"
-        },
-        {
-          "year": 1818.66,
+          "year": 1617.84,
           "era": "colonial",
           "card": "A one-sided treaty is pressed on the court.",
           "pick": "Sign it"
         },
         {
-          "year": 1874.1,
+          "year": 1631.04,
+          "era": "colonial",
+          "card": "1629: Aceh's great fleet is ready to lay siege to Portuguese Malacca, from June to December. The court must decide how hard to press it.",
+          "pick": "Press the siege through the monsoon (-3 million guilders, +2 strength)"
+        },
+        {
+          "year": 1638.96,
+          "era": "colonial",
+          "card": "The chartered company offers the court an alliance: supplies and a seat at its table, in return for trade on its terms. Several courts signed contracts like it.",
+          "pick": "Sign the alliance (+12 million guilders, pressure +4)"
+        },
+        {
+          "year": 1800,
+          "era": "colonial",
+          "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
+          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
+        },
+        {
+          "year": 1807.92,
+          "era": "colonial",
+          "card": "Padri War. Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The pilgrims' movement clashes with the Adat leaders. At first the Padri conflict is inside Minangkabau, not yet a war against outside rule.",
+          "pick": "Encourage talks and petitions (-1 million guilders)"
+        },
+        {
+          "year": 1815.84,
+          "era": "colonial",
+          "card": "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.",
+          "pick": "Open the barns to the coast (-2,400 tonnes of food)"
+        },
+        {
+          "year": 1873.92,
           "era": "colonial",
           "card": "Aceh War. Northern Sumatra, 1873: after talks between Aceh and the United States in Singapore, the Netherlands sends two expeditions against the Sultanate of Aceh.",
           "pick": "Encourage support for Aceh"
         },
         {
-          "year": 1884.66,
+          "year": 1884.48,
           "era": "colonial",
           "card": "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.",
           "pick": "Build warning drums on the coast (-800 work-years)"
         },
         {
-          "year": 1903.14,
+          "year": 1902.96,
           "era": "colonial",
           "card": "1901: the Dutch queen's speech names irrigation, education and emigration as the colony's duties. The court must decide whether to press for them.",
           "pick": "Encourage the schools and irrigation"
         },
         {
-          "year": 1918.98,
+          "year": 1918.8,
           "era": "colonial",
           "card": "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.",
           "pick": "Close the markets for a season (-4 million guilders) (costs 2 million guilders more: Treasury below 4 million guilders)"
         },
         {
-          "year": 1929.54,
+          "year": 1929.36,
           "era": "colonial",
           "card": "Youth Pledge. 28 October 1928: the Second Youth Congress ends with the Youth Pledge, which defined the identity of Indonesians.",
           "pick": "Encourage support for the youth congress"
         },
         {
-          "year": 1945.38,
+          "year": 1945.2,
           "era": "colonial",
           "card": "1944-45: under the occupation, famine and forced labour take a terrible toll.",
           "pick": "Share the stores with the villages (-2,400 tonnes of food) (costs 1 million guilders more: food below 2,400 tonnes of food)"
@@ -168,46 +175,40 @@
           "pick": "Back a decisive campaign"
         },
         {
-          "year": 1946.28,
+          "year": 1946.3,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
         },
         {
-          "year": 1947.03,
+          "year": 1947.05,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
           "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
         },
         {
-          "year": 1947.28,
+          "year": 1947.3,
           "era": "war",
           "card": "25 March 1947: the Linggadjati talks close with an agreement; the Netherlands recognizes the Republic's authority over Java, Madura and Sumatra on paper, while its forces hold much of the ground.",
           "pick": "Encourage the talks (-10 million ORI)"
         },
         {
-          "year": 1948.03,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
-          "year": 1948.28,
+          "year": 1948.05,
           "era": "war",
           "card": "17 January 1948: the Renville agreement is signed aboard the USS Renville; the ceasefire line leaves the Republic a narrow hold, and the struggle goes on.",
           "pick": "Encourage the ceasefire talks (-10 million ORI)"
         },
         {
-          "year": 1949.03,
+          "year": 1948.8,
+          "era": "war",
+          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
+          "pick": "Back a decisive campaign"
+        },
+        {
+          "year": 1949.55,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
-        },
-        {
-          "year": 1949.78,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
         },
         {
           "year": 1950.99,
@@ -296,8 +297,8 @@
         {
           "year": 1965.74,
           "era": "modern",
-          "card": "The Campus at Pasai could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Pasai.",
-          "pick": "Build the Campus at Pasai (-3 million work-years)"
+          "card": "The Campus at Perlak could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Perlak.",
+          "pick": "Build the Campus at Perlak (-3 million work-years)"
         },
         {
           "year": 1966.35,
@@ -458,172 +459,180 @@
         {
           "year": 2022.75,
           "era": "modern",
-          "card": "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, in East Kalimantan. The government's stated reasons are Jakarta's flood and land-subsidence risk and spreading development beyond Java. Pasai lay on the north coast of Sumatra, in today's Aceh.",
+          "card": "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, in East Kalimantan. The government's stated reasons are Jakarta's flood and land-subsidence risk and spreading development beyond Java. Perlak lay on the north coast of Sumatra, in today's Aceh.",
           "pick": "Back the move (-80,000 work-years)"
         }
       ],
+      "save": "{\n  \"on\": true,\n  \"k\": 7,\n  \"turn\": 402,\n  \"era\": \"modern\",\n  \"cities\": [\n    {\n      \"hex\": 98,\n      \"name\": \"t141\",\n      \"pop\": 11.25,\n      \"cls\": \"k\",\n      \"cam\": 1,\n      \"camT\": 400\n    }\n  ],\n  \"units\": [],\n  \"food\": 114.61792247141545,\n  \"prod\": 102.09791855451277,\n  \"gold\": 35.52100065056256,\n  \"happy\": 99.85886737059872,\n  \"str\": 19.52979680875051,\n  \"tech\": 77.56901740419336,\n  \"budget\": {\n    \"pros\": 30,\n    \"mil\": 20,\n    \"sci\": 20,\n    \"keep\": 30\n  },\n  \"boons\": [\n    \"Harbor dues\",\n    \"Terraced fields\",\n    \"Irrigated rice fields\",\n    \"Merdeka\"\n  ],\n  \"exp\": null,\n  \"expCd\": 0,\n  \"builds\": {\n    \"granary\": 0,\n    \"market\": 0,\n    \"fort\": 0\n  },\n  \"lastEv\": 402,\n  \"pending\": {\n    \"cid\": \"fic2024\",\n    \"text\": \"The documented record ends here. What follows is a fictional story, not real history.\",\n    \"kind\": \"diplomacy\",\n    \"hist\": 0,\n    \"opts\": [\n      [\n        \"Step into the story\",\n        null,\n        null\n      ]\n    ],\n    \"look\": [\n      [\n        0,\n        \"#2b50b0\"\n      ]\n    ]\n  },\n  \"pv\": false,\n  \"arr\": null,\n  \"seatN\": null,\n  \"docDone\": [],\n  \"dipDone\": [\n    \"pa1297\",\n    \"pa1345\",\n    \"ac1629\",\n    \"linggadjati\",\n    \"renville\",\n    \"intro1950\",\n    \"apra1950\",\n    \"un1950\",\n    \"ng1949\",\n    \"bandung1955\",\n    \"pap1954\",\n    \"sputnik1957\",\n    \"just0\",\n    \"ambon1958\",\n    \"nam1961\",\n    \"nya1962\",\n    \"lapan1963\",\n    \"kartika1964\",\n    \"un1965\",\n    \"memo1965\",\n    \"unty1963\",\n    \"konfrontasi\",\n    \"un1966\",\n    \"fil1967\",\n    \"asean1967\",\n    \"apollo1969\",\n    \"afc1969\",\n    \"palapa1976\",\n    \"just1\",\n    \"cn235_1983\",\n    \"dip1986\",\n    \"b2p1990\",\n    \"n250_1995\",\n    \"imf1998\",\n    \"pa_today\",\n    \"just2\",\n    \"dip2002\",\n    \"vote2004\",\n    \"tsu2004\",\n    \"hel2005\",\n    \"tubsat2007\",\n    \"vote2014\",\n    \"dip2015\",\n    \"dip2019\",\n    \"just3\",\n    \"telkom2020\",\n    \"cap2022\",\n    \"fic2024\"\n  ],\n  \"realmEnded\": true,\n  \"endDone\": true,\n  \"inh\": {\n    \"colonial\": 1,\n    \"modern\": 1\n  },\n  \"alt\": false,\n  \"side\": false,\n  \"sideDone\": true,\n  \"fic\": false,\n  \"succN\": 0,\n  \"fertMark\": null,\n  \"t\": 2024.7480937358062,\n  \"drift\": 0,\n  \"dpeak\": 60,\n  \"dlog\": [],\n  \"hid\": {\n    \"grievance\": 0,\n    \"attn\": 36.96574287173859\n  },\n  \"zoom\": false,\n  \"seen\": [\n    \"t142\",\n    \"t32\",\n    \"t143\",\n    \"t144\",\n    \"t146\",\n    \"t147\",\n    \"t145\",\n    \"t33\",\n    \"t0\",\n    \"t34\",\n    \"t1\",\n    \"t2\",\n    \"t3\",\n    \"t35\",\n    \"t4\",\n    \"t5\",\n    \"t6\",\n    \"t36\",\n    \"t37\",\n    \"t7\",\n    \"t8\",\n    \"t38\",\n    \"t9\",\n    \"t10\",\n    \"t11\",\n    \"t12\",\n    \"t13\",\n    \"t15\",\n    \"t14\",\n    \"t16\",\n    \"t17\",\n    \"t148\",\n    \"t30\",\n    \"t31\",\n    \"t18\",\n    \"t19\",\n    \"t20\",\n    \"t27\",\n    \"t21\",\n    \"t26\",\n    \"t22\",\n    \"t23\",\n    \"t149\",\n    \"t24\",\n    \"t150\",\n    \"t151\",\n    \"t25\",\n    \"t28\",\n    \"t29\"\n  ],\n  \"seenCards\": [\n    \"padri\",\n    \"pattimura\",\n    \"java\",\n    \"aceh\",\n    \"bu\",\n    \"ip\",\n    \"yp\"\n  ],\n  \"indT\": 282,\n  \"picks\": {\n    \"pa1297\": 0,\n    \"pa1345\": 0,\n    \"ac1629\": 0,\n    \"linggadjati\": 0,\n    \"renville\": 0,\n    \"intro1950\": 0,\n    \"apra1950\": 0,\n    \"un1950\": 0,\n    \"bandung1955\": 0,\n    \"sputnik1957\": 0,\n    \"just0\": 0,\n    \"ambon1958\": 0,\n    \"nam1961\": 0,\n    \"lapan1963\": 0,\n    \"kartika1964\": 0,\n    \"un1965\": 0,\n    \"memo1965\": 0,\n    \"dist-cam-Perlak\": 0,\n    \"un1966\": 0,\n    \"fil1967\": 0,\n    \"asean1967\": 0,\n    \"apollo1969\": 0,\n    \"palapa1976\": 0,\n    \"just1\": 0,\n    \"cn235_1983\": 0,\n    \"dip1986\": 0,\n    \"b2p1990\": 0,\n    \"n250_1995\": 0,\n    \"imf1998\": 0,\n    \"pa_today\": 0,\n    \"just2\": 0,\n    \"dip2002\": 0,\n    \"vote2004\": 0,\n    \"tsu2004\": 0,\n    \"hel2005\": 0,\n    \"tubsat2007\": 0,\n    \"vote2014\": 0,\n    \"dip2015\": 0,\n    \"dip2019\": 0,\n    \"just3\": 0,\n    \"telkom2020\": 0,\n    \"cap2022\": 0\n  },\n  \"sailed\": [],\n  \"wonders\": [],\n  \"dd\": {},\n  \"ant\": {\n    \"st\": \"none\",\n    \"nextOffer\": 1950,\n    \"k\": 0,\n    \"t0\": 0,\n    \"sup\": false\n  },\n  \"lastCall\": null,\n  \"slotTurn\": 140,\n  \"evSeen\": [\n    \"raiders\",\n    \"dues\",\n    \"spice\",\n    \"veterans\",\n    \"terraces\",\n    \"scholar\",\n    \"floods\",\n    \"merchant\",\n    \"monsoon\",\n    \"company\",\n    \"treaty\",\n    \"alliance\"\n  ],\n  \"famPlan\": true,\n  \"famPlanOffered\": true,\n  \"policyCard\": null,\n  \"mH\": 6,\n  \"mO\": 6,\n  \"mD\": 10,\n  \"fear\": 5,\n  \"greed\": 5,\n  \"mon\": true,\n  \"marks\": 6,\n  \"ended\": null,\n  \"floorT\": 0,\n  \"tl\": {\n    \"doc\": 53,\n    \"best\": 53,\n    \"hard\": 30,\n    \"fr\": {\n      \"economy\": 1,\n      \"military\": 1,\n      \"learning\": 1,\n      \"people\": 1,\n      \"diplomacy\": 1\n    },\n    \"used\": {},\n    \"lantT\": -1000000000,\n    \"msg\": null,\n    \"lensOn\": false\n  },\n  \"endStage\": null,\n  \"biak\": 0,\n  \"biakT\": 0,\n  \"pressure\": 0,\n  \"outT\": -99,\n  \"unrest\": 0,\n  \"war\": null,\n  \"warTurns\": 0,\n  \"support\": 90.42874023573171,\n  \"fog\": \"11111111111111111111111111111111111111111111111111111111111111111111111111111111111122111111111111221111111111121111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\",\n  \"fogEnd\": true,\n  \"fogTier\": 1,\n  \"fogCoast\": false,\n  \"fogReach\": 249,\n  \"fogLanes\": 1,\n  \"sv\": 4,\n  \"cueN\": 88,\n  \"penTotal\": 73.76246745243967,\n  \"loss\": {\n    \"hunger\": 0,\n    \"unrest\": 0,\n    \"press\": 0,\n    \"warn\": null,\n    \"lost\": [],\n    \"back\": null\n  },\n  \"shockCard\": null,\n  \"bOpen\": false,\n  \"ccDone\": [\n    \"c1602\",\n    \"c1830\",\n    \"c1901\"\n  ],\n  \"ccFood\": false,\n  \"convDone\": true,\n  \"lastEvT\": 1949.5455098779184,\n  \"inhSnap\": [\n    0,\n    21,\n    33,\n    15\n  ],\n  \"budgetM\": true,\n  \"bmDone\": [\n    \"b1950\",\n    \"b1959\",\n    \"b1966\",\n    \"b1998\"\n  ],\n  \"budgetSet\": true\n}",
       "snap": {
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 48,
-        "food": 76,
-        "prod": 138,
-        "tech": 79,
+        "gold": 36,
+        "food": 115,
+        "prod": 102,
+        "tech": 78,
         "str": 20,
         "happy": 100
       }
     },
     {
-      "realm": "Pasai",
+      "realm": "Perlak",
       "clock": 600000,
-      "clicks": 212,
+      "clicks": 213,
       "eras": "early>colonial>war>modern",
+      "ended": true,
       "warEntry": 1945.68,
-      "warCards": 8,
+      "warCards": 7,
       "entryCards": [],
       "ending": "",
       "steps": [
         {
-          "year": 1267,
+          "year": 840,
           "era": "early",
           "card": "",
-          "pick": "Pasai"
+          "pick": "Perlak"
         },
         {
-          "year": 1297.97,
-          "era": "early",
-          "card": "The sultan, Muhammad Malik al-Zahir (1297 to 1326), has gold dirhams struck in his name. They are regarded as the oldest gold coins of an Islamic kingdom in Southeast Asia.",
-          "pick": "Strike the gold coins (-120 work-years)"
-        },
-        {
-          "year": 1306.41,
+          "year": 910.44,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1323.3,
+          "year": 948.86,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1340.19,
+          "year": 987.28,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1348.64,
-          "era": "early",
-          "card": "In 1345 the Moroccan traveller Ibn Battuta stays about two weeks in Samudera as the guest of the sultan, al-Malik al-Zahir, and writes of his piety.",
-          "pick": "Host him at court (-300 tonnes of food)"
-        },
-        {
-          "year": 1357.08,
+          "year": 1025.7,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1373.97,
+          "year": 1064.12,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
         },
         {
-          "year": 1525.99,
+          "year": 1262.62,
+          "era": "early",
+          "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
+          "pick": "Share the stored grain (-300 tonnes of food)"
+        },
+        {
+          "year": 1301.04,
+          "era": "early",
+          "card": "The sultan, Muhammad Malik al-Zahir (1297 to 1326), has gold dirhams struck in his name. They are regarded as the oldest gold coins of an Islamic kingdom in Southeast Asia.",
+          "pick": "Strike the gold coins (-120 work-years)"
+        },
+        {
+          "year": 1345.87,
+          "era": "early",
+          "card": "In 1345 the Moroccan traveller Ibn Battuta stays about two weeks in Samudera as the guest of the sultan, al-Malik al-Zahir, and writes of his piety.",
+          "pick": "Host him at court (-300 tonnes of food)"
+        },
+        {
+          "year": 1525.16,
           "era": "early",
           "card": "1524: Aceh takes Pasai; the first sultanate's port passes under Acehnese rule. The record ends the realm here. What does the court do?",
           "pick": "Let the chapter close, as the record has it"
         },
         {
-          "year": 1604.82,
+          "year": 1602,
           "era": "colonial",
           "card": "A chartered company asks for a trading post on the coast.",
           "pick": "Allow it"
         },
         {
-          "year": 1607.46,
+          "year": 1604.64,
           "era": "colonial",
           "card": "1602: the Dutch East India Company is chartered and claims the right to buy the realm's produce on its own terms. The court must decide how much goes to the company's ships.",
           "pick": "Encourage the deliveries"
         },
         {
-          "year": 1610.1,
+          "year": 1607.28,
           "era": "colonial",
           "card": "The villages ask whether the fields should feed the villages or the ships.",
           "pick": "Encourage the village fields"
         },
         {
-          "year": 1620.66,
-          "era": "colonial",
-          "card": "The chartered company offers the court an alliance: supplies and a seat at its table, in return for trade on its terms. Several courts signed contracts like it.",
-          "pick": "Sign the alliance (+12 million guilders, pressure +4)"
-        },
-        {
-          "year": 1631.22,
-          "era": "colonial",
-          "card": "1629: Aceh's great fleet is ready to lay siege to Portuguese Malacca, from June to December. The court must decide how hard to press it.",
-          "pick": "Press the siege through the monsoon (-3 million guilders, +2 strength)"
-        },
-        {
-          "year": 1800.18,
-          "era": "colonial",
-          "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
-          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
-        },
-        {
-          "year": 1808.1,
-          "era": "colonial",
-          "card": "Padri War. Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The pilgrims' movement clashes with the Adat leaders. At first the Padri conflict is inside Minangkabau, not yet a war against outside rule.",
-          "pick": "Encourage talks and petitions (-1 million guilders)"
-        },
-        {
-          "year": 1816.02,
-          "era": "colonial",
-          "card": "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.",
-          "pick": "Open the barns to the coast (-2,400 tonnes of food)"
-        },
-        {
-          "year": 1818.66,
+          "year": 1617.84,
           "era": "colonial",
           "card": "A one-sided treaty is pressed on the court.",
           "pick": "Sign it"
         },
         {
-          "year": 1874.1,
+          "year": 1631.04,
+          "era": "colonial",
+          "card": "1629: Aceh's great fleet is ready to lay siege to Portuguese Malacca, from June to December. The court must decide how hard to press it.",
+          "pick": "Press the siege through the monsoon (-3 million guilders, +2 strength)"
+        },
+        {
+          "year": 1638.96,
+          "era": "colonial",
+          "card": "The chartered company offers the court an alliance: supplies and a seat at its table, in return for trade on its terms. Several courts signed contracts like it.",
+          "pick": "Sign the alliance (+12 million guilders, pressure +4)"
+        },
+        {
+          "year": 1800,
+          "era": "colonial",
+          "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
+          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
+        },
+        {
+          "year": 1807.92,
+          "era": "colonial",
+          "card": "Padri War. Minangkabau, West Sumatra, about 1803: pilgrims returning from Mecca press for stricter Islamic practice. The pilgrims' movement clashes with the Adat leaders. At first the Padri conflict is inside Minangkabau, not yet a war against outside rule.",
+          "pick": "Encourage talks and petitions (-1 million guilders)"
+        },
+        {
+          "year": 1815.84,
+          "era": "colonial",
+          "card": "10 Apr 1815: Tambora on Sumbawa erupts. Tens of thousands die on Sumbawa, Lombok and Bali, and many more in the famine that follows; the next year is the year without a summer.",
+          "pick": "Open the barns to the coast (-2,400 tonnes of food)"
+        },
+        {
+          "year": 1873.92,
           "era": "colonial",
           "card": "Aceh War. Northern Sumatra, 1873: after talks between Aceh and the United States in Singapore, the Netherlands sends two expeditions against the Sultanate of Aceh.",
           "pick": "Encourage support for Aceh"
         },
         {
-          "year": 1884.66,
+          "year": 1884.48,
           "era": "colonial",
           "card": "27 Aug 1883: Krakatau tears itself apart in the Sunda Strait; its tsunamis take more than 36,000 lives along the coasts.",
           "pick": "Build warning drums on the coast (-800 work-years)"
         },
         {
-          "year": 1903.14,
+          "year": 1902.96,
           "era": "colonial",
           "card": "1901: the Dutch queen's speech names irrigation, education and emigration as the colony's duties. The court must decide whether to press for them.",
           "pick": "Encourage the schools and irrigation"
         },
         {
-          "year": 1918.98,
+          "year": 1918.8,
           "era": "colonial",
           "card": "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.",
           "pick": "Close the markets for a season (-4 million guilders) (costs 2 million guilders more: Treasury below 4 million guilders)"
         },
         {
-          "year": 1929.54,
+          "year": 1929.36,
           "era": "colonial",
           "card": "Youth Pledge. 28 October 1928: the Second Youth Congress ends with the Youth Pledge, which defined the identity of Indonesians.",
           "pick": "Encourage support for the youth congress"
         },
         {
-          "year": 1945.38,
+          "year": 1945.2,
           "era": "colonial",
           "card": "1944-45: under the occupation, famine and forced labour take a terrible toll.",
           "pick": "Share the stores with the villages (-2,400 tonnes of food) (costs 1 million guilders more: food below 2,400 tonnes of food)"
@@ -641,46 +650,40 @@
           "pick": "Back a decisive campaign"
         },
         {
-          "year": 1946.28,
+          "year": 1946.3,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
         },
         {
-          "year": 1947.03,
+          "year": 1947.05,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
           "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
         },
         {
-          "year": 1947.28,
+          "year": 1947.3,
           "era": "war",
           "card": "25 March 1947: the Linggadjati talks close with an agreement; the Netherlands recognizes the Republic's authority over Java, Madura and Sumatra on paper, while its forces hold much of the ground.",
           "pick": "Encourage the talks (-10 million ORI)"
         },
         {
-          "year": 1948.03,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
-          "year": 1948.28,
+          "year": 1948.05,
           "era": "war",
           "card": "17 January 1948: the Renville agreement is signed aboard the USS Renville; the ceasefire line leaves the Republic a narrow hold, and the struggle goes on.",
           "pick": "Encourage the ceasefire talks (-10 million ORI)"
         },
         {
-          "year": 1949.03,
+          "year": 1948.8,
+          "era": "war",
+          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
+          "pick": "Back a decisive campaign"
+        },
+        {
+          "year": 1949.55,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
-        },
-        {
-          "year": 1949.78,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
         },
         {
           "year": 1950.99,
@@ -769,8 +772,8 @@
         {
           "year": 1965.74,
           "era": "modern",
-          "card": "The Campus at Pasai could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Pasai.",
-          "pick": "Build the Campus at Pasai (-3 million work-years)"
+          "card": "The Campus at Perlak could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Perlak.",
+          "pick": "Build the Campus at Perlak (-3 million work-years)"
         },
         {
           "year": 1966.35,
@@ -931,18 +934,19 @@
         {
           "year": 2022.75,
           "era": "modern",
-          "card": "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, in East Kalimantan. The government's stated reasons are Jakarta's flood and land-subsidence risk and spreading development beyond Java. Pasai lay on the north coast of Sumatra, in today's Aceh.",
+          "card": "2022: Act 3 of 2022, an Act of Parliament, provides for a new national capital, Nusantara, in East Kalimantan. The government's stated reasons are Jakarta's flood and land-subsidence risk and spreading development beyond Java. Perlak lay on the north coast of Sumatra, in today's Aceh.",
           "pick": "Back the move (-80,000 work-years)"
         }
       ],
+      "save": "{\n  \"on\": true,\n  \"k\": 7,\n  \"turn\": 402,\n  \"era\": \"modern\",\n  \"cities\": [\n    {\n      \"hex\": 98,\n      \"name\": \"t141\",\n      \"pop\": 11.25,\n      \"cls\": \"k\",\n      \"cam\": 1,\n      \"camT\": 400\n    }\n  ],\n  \"units\": [],\n  \"food\": 114.61792247141545,\n  \"prod\": 102.09791855451277,\n  \"gold\": 35.52100065056256,\n  \"happy\": 99.85886737059872,\n  \"str\": 19.52979680875051,\n  \"tech\": 77.56901740419336,\n  \"budget\": {\n    \"pros\": 30,\n    \"mil\": 20,\n    \"sci\": 20,\n    \"keep\": 30\n  },\n  \"boons\": [\n    \"Harbor dues\",\n    \"Terraced fields\",\n    \"Irrigated rice fields\",\n    \"Merdeka\"\n  ],\n  \"exp\": null,\n  \"expCd\": 0,\n  \"builds\": {\n    \"granary\": 0,\n    \"market\": 0,\n    \"fort\": 0\n  },\n  \"lastEv\": 402,\n  \"pending\": {\n    \"cid\": \"fic2024\",\n    \"text\": \"The documented record ends here. What follows is a fictional story, not real history.\",\n    \"kind\": \"diplomacy\",\n    \"hist\": 0,\n    \"opts\": [\n      [\n        \"Step into the story\",\n        null,\n        null\n      ]\n    ],\n    \"look\": [\n      [\n        0,\n        \"#2b50b0\"\n      ]\n    ]\n  },\n  \"pv\": false,\n  \"arr\": null,\n  \"seatN\": null,\n  \"docDone\": [],\n  \"dipDone\": [\n    \"pa1297\",\n    \"pa1345\",\n    \"ac1629\",\n    \"linggadjati\",\n    \"renville\",\n    \"intro1950\",\n    \"apra1950\",\n    \"un1950\",\n    \"ng1949\",\n    \"bandung1955\",\n    \"pap1954\",\n    \"sputnik1957\",\n    \"just0\",\n    \"ambon1958\",\n    \"nam1961\",\n    \"nya1962\",\n    \"lapan1963\",\n    \"kartika1964\",\n    \"un1965\",\n    \"memo1965\",\n    \"unty1963\",\n    \"konfrontasi\",\n    \"un1966\",\n    \"fil1967\",\n    \"asean1967\",\n    \"apollo1969\",\n    \"afc1969\",\n    \"palapa1976\",\n    \"just1\",\n    \"cn235_1983\",\n    \"dip1986\",\n    \"b2p1990\",\n    \"n250_1995\",\n    \"imf1998\",\n    \"pa_today\",\n    \"just2\",\n    \"dip2002\",\n    \"vote2004\",\n    \"tsu2004\",\n    \"hel2005\",\n    \"tubsat2007\",\n    \"vote2014\",\n    \"dip2015\",\n    \"dip2019\",\n    \"just3\",\n    \"telkom2020\",\n    \"cap2022\",\n    \"fic2024\"\n  ],\n  \"realmEnded\": true,\n  \"endDone\": true,\n  \"inh\": {\n    \"colonial\": 1,\n    \"modern\": 1\n  },\n  \"alt\": false,\n  \"side\": false,\n  \"sideDone\": true,\n  \"fic\": false,\n  \"succN\": 0,\n  \"fertMark\": null,\n  \"t\": 2024.7480937358062,\n  \"drift\": 0,\n  \"dpeak\": 60,\n  \"dlog\": [],\n  \"hid\": {\n    \"grievance\": 0,\n    \"attn\": 36.96574287173859\n  },\n  \"zoom\": false,\n  \"seen\": [\n    \"t142\",\n    \"t32\",\n    \"t143\",\n    \"t144\",\n    \"t146\",\n    \"t147\",\n    \"t145\",\n    \"t33\",\n    \"t0\",\n    \"t34\",\n    \"t1\",\n    \"t2\",\n    \"t3\",\n    \"t35\",\n    \"t4\",\n    \"t5\",\n    \"t6\",\n    \"t36\",\n    \"t37\",\n    \"t7\",\n    \"t8\",\n    \"t38\",\n    \"t9\",\n    \"t10\",\n    \"t11\",\n    \"t12\",\n    \"t13\",\n    \"t15\",\n    \"t14\",\n    \"t16\",\n    \"t17\",\n    \"t148\",\n    \"t30\",\n    \"t31\",\n    \"t18\",\n    \"t19\",\n    \"t20\",\n    \"t27\",\n    \"t21\",\n    \"t26\",\n    \"t22\",\n    \"t23\",\n    \"t149\",\n    \"t24\",\n    \"t150\",\n    \"t151\",\n    \"t25\",\n    \"t28\",\n    \"t29\"\n  ],\n  \"seenCards\": [\n    \"padri\",\n    \"pattimura\",\n    \"java\",\n    \"aceh\",\n    \"bu\",\n    \"ip\",\n    \"yp\"\n  ],\n  \"indT\": 282,\n  \"picks\": {\n    \"pa1297\": 0,\n    \"pa1345\": 0,\n    \"ac1629\": 0,\n    \"linggadjati\": 0,\n    \"renville\": 0,\n    \"intro1950\": 0,\n    \"apra1950\": 0,\n    \"un1950\": 0,\n    \"bandung1955\": 0,\n    \"sputnik1957\": 0,\n    \"just0\": 0,\n    \"ambon1958\": 0,\n    \"nam1961\": 0,\n    \"lapan1963\": 0,\n    \"kartika1964\": 0,\n    \"un1965\": 0,\n    \"memo1965\": 0,\n    \"dist-cam-Perlak\": 0,\n    \"un1966\": 0,\n    \"fil1967\": 0,\n    \"asean1967\": 0,\n    \"apollo1969\": 0,\n    \"palapa1976\": 0,\n    \"just1\": 0,\n    \"cn235_1983\": 0,\n    \"dip1986\": 0,\n    \"b2p1990\": 0,\n    \"n250_1995\": 0,\n    \"imf1998\": 0,\n    \"pa_today\": 0,\n    \"just2\": 0,\n    \"dip2002\": 0,\n    \"vote2004\": 0,\n    \"tsu2004\": 0,\n    \"hel2005\": 0,\n    \"tubsat2007\": 0,\n    \"vote2014\": 0,\n    \"dip2015\": 0,\n    \"dip2019\": 0,\n    \"just3\": 0,\n    \"telkom2020\": 0,\n    \"cap2022\": 0\n  },\n  \"sailed\": [],\n  \"wonders\": [],\n  \"dd\": {},\n  \"ant\": {\n    \"st\": \"none\",\n    \"nextOffer\": 1950,\n    \"k\": 0,\n    \"t0\": 0,\n    \"sup\": false\n  },\n  \"lastCall\": null,\n  \"slotTurn\": 140,\n  \"evSeen\": [\n    \"raiders\",\n    \"dues\",\n    \"spice\",\n    \"veterans\",\n    \"terraces\",\n    \"scholar\",\n    \"floods\",\n    \"merchant\",\n    \"monsoon\",\n    \"company\",\n    \"treaty\",\n    \"alliance\"\n  ],\n  \"famPlan\": true,\n  \"famPlanOffered\": true,\n  \"policyCard\": null,\n  \"mH\": 6,\n  \"mO\": 6,\n  \"mD\": 10,\n  \"fear\": 5,\n  \"greed\": 5,\n  \"mon\": true,\n  \"marks\": 6,\n  \"ended\": null,\n  \"floorT\": 0,\n  \"tl\": {\n    \"doc\": 53,\n    \"best\": 53,\n    \"hard\": 30,\n    \"fr\": {\n      \"economy\": 1,\n      \"military\": 1,\n      \"learning\": 1,\n      \"people\": 1,\n      \"diplomacy\": 1\n    },\n    \"used\": {},\n    \"lantT\": -1000000000,\n    \"msg\": null,\n    \"lensOn\": false\n  },\n  \"endStage\": null,\n  \"biak\": 0,\n  \"biakT\": 0,\n  \"pressure\": 0,\n  \"outT\": -99,\n  \"unrest\": 0,\n  \"war\": null,\n  \"warTurns\": 0,\n  \"support\": 90.42874023573171,\n  \"fog\": \"11111111111111111111111111111111111111111111111111111111111111111111111111111111111122111111111111221111111111121111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\",\n  \"fogEnd\": true,\n  \"fogTier\": 1,\n  \"fogCoast\": false,\n  \"fogReach\": 249,\n  \"fogLanes\": 1,\n  \"sv\": 4,\n  \"cueN\": 88,\n  \"penTotal\": 73.76246745243967,\n  \"loss\": {\n    \"hunger\": 0,\n    \"unrest\": 0,\n    \"press\": 0,\n    \"warn\": null,\n    \"lost\": [],\n    \"back\": null\n  },\n  \"shockCard\": null,\n  \"bOpen\": false,\n  \"ccDone\": [\n    \"c1602\",\n    \"c1830\",\n    \"c1901\"\n  ],\n  \"ccFood\": false,\n  \"convDone\": true,\n  \"lastEvT\": 1949.5455098779184,\n  \"inhSnap\": [\n    0,\n    21,\n    33,\n    15\n  ],\n  \"budgetM\": true,\n  \"bmDone\": [\n    \"b1950\",\n    \"b1959\",\n    \"b1966\",\n    \"b1998\"\n  ],\n  \"budgetSet\": true\n}",
       "snap": {
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 48,
-        "food": 76,
-        "prod": 138,
-        "tech": 79,
+        "gold": 36,
+        "food": 115,
+        "prod": 102,
+        "tech": 78,
         "str": 20,
         "happy": 100
       }
@@ -4372,7 +4376,7 @@
         {
           "year": 1512,
           "era": "early",
-          "card": "Plumes of the birds of paradise from the Papuan coast reach the traders of Melaka; the Portuguese writer Tomé Pires notes the trade in his Suma Oriental (written 1512 to 1515). The chiefs can send a cargo through Tidore's network.",
+          "card": "Plumes of the birds of paradise from the Papuan coast reach the traders of Melaka; the Portuguese writer Tom\u00e9 Pires notes the trade in his Suma Oriental (written 1512 to 1515). The chiefs can send a cargo through Tidore's network.",
           "pick": "Send the plumes (-1 happy)"
         },
         {
@@ -4822,18 +4826,6 @@
     }
   ],
   "expect": {
-    "Pasai": {
-      "era": "modern",
-      "t": 2024.7,
-      "cities": 1,
-      "gold": 48,
-      "food": 76,
-      "prod": 138,
-      "tech": 79,
-      "str": 20,
-      "happy": 100,
-      "eras": "early>colonial>war>modern"
-    },
     "Kutai": {
       "era": "modern",
       "t": 2024.4,
@@ -4929,6 +4921,18 @@
       "str": 13,
       "happy": 61,
       "eras": "early>colonial>modern"
+    },
+    "Perlak": {
+      "era": "modern",
+      "t": 2024.7,
+      "cities": 1,
+      "gold": 36,
+      "food": 115,
+      "prod": 102,
+      "tech": 78,
+      "str": 20,
+      "happy": 100,
+      "eras": "early>colonial>war>modern"
     }
   }
 }

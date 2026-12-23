@@ -360,7 +360,7 @@ function selfTest() {
     const want = [
       ["srivijaya", 1600, "mataram-sultanate"],
       ["srivijaya", 1530, "demak"],
-      ["pasai", 1530, "aceh"],
+      ["perlak", 1530, "aceh"],
     ];
     for (const [rn, t, must] of want) {
       startGame(KINGDOMS.findIndex((k) => k.id === rn));

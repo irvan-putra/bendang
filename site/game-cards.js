@@ -1080,7 +1080,7 @@ const REALM_CARDS = [
 
   {
     id: "pa1297",
-    realmId: "pasai",
+    realmId: "perlak",
     y: 1297,
     w: 48,
     kind: "economy",
@@ -1110,7 +1110,7 @@ const REALM_CARDS = [
 
   {
     id: "pa1345",
-    realmId: "pasai",
+    realmId: "perlak",
     y: 1345,
     w: 60,
     kind: "economy",

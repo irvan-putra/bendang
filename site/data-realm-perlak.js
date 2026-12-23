@@ -1,11 +1,11 @@
-// bendang rules core: world data, realm: Pasai. Pure move, no behavior change.
+// bendang rules core: world data, realm: Perlak. Pure move, no behavior change.
 KINGDOMS.push({
-  id: "pasai",
-  name: "Pasai",
+  id: "perlak",
+  name: "Perlak",
   region: "sumatra",
-  year: 1267,
-  hex: 84,
-  cap: "Pasai",
+  year: 840,
+  hex: 98,
+  cap: "Perlak",
   color: "#2e5e4e",
   lab: [-4.4, 0.6],
   end: {
@@ -25,6 +25,13 @@ KINGDOMS.push({
     },
   ],
   notes: [
+    [
+      dateT(840, 2, 1),
+      "840: Perlak, on the same coast, is founded on 1 Muharram 225 H, " +
+        "the date the chronicles give it. It is the earlier of the realm's " +
+        "two courts, and the date is the chronicles' rather than " +
+        "contemporary evidence.",
+    ],
     [
       dateT(1282, 1, 1),
       "1282: envoys from Pasai-Samudra appear in the Yuan record, " +
@@ -72,8 +79,22 @@ KINGDOMS.push({
     ],
   ],
   note:
-    "Samudera Pasai, the first Islamic sultanate of the " +
-    "archipelago (13th century), on the Aceh coast",
+    "Perlak from 840, Samudera Pasai from 1267: the first Islamic " +
+    "courts on the Aceh coast",
+  // The realm begins where the record begins: Perlak, dated 840 by the chronicles, then Samudera
+  // Pasai from 1267, when the contemporary record takes over. The join is the marriage alliance the
+  // Hikayat Raja-Raja Pasai carries, as the Sangkhakala paper reports it, and 1297 is the year this
+  // data gives it: the last Perlak sultan's daughter married into the line that held Pasai.
+  pred: [
+    {
+      y: 1297,
+      name: "Perlak",
+      text:
+        "Perlak, the coast's earlier court, joins Samudera Pasai in 1297 " +
+        "through the marriage of its last sultan's daughter into the Pasai " +
+        "line, and the realm carries on as Pasai.",
+    },
+  ],
   cities: ["Pasai", "Perlak", "Pedir", "Lamuri", "Samudra"],
   sites: {
     Pasai: 84,

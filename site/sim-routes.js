@@ -48,7 +48,9 @@ const INTROS = {
     "Java's great early realm, its line of rulers carrying on " +
     "through Kediri, Singhasari, Majapahit and Demak.",
   pajajaran: "Holds West Java, its line of rulers carrying on as Banten.",
-  pasai: "The first Islamic sultanate, its line of rulers carrying on as Aceh.",
+  perlak:
+    "Perlak, one of the first Islamic sultanates, its line carrying on as " +
+    "Samudera Pasai and then Aceh.",
   "raja-ampat": "The Four Kings stand in for Papua's coastal rajas.",
   srivijaya: "The great early sea empire.",
   "ternate-tidore": "Two rival clove sultanates of the Moluccas.",
@@ -65,7 +67,8 @@ const TRAITS = {
   pajajaran:
     "Highland kingdom: no documented voyages, steady money, but " +
     "its towns can outgrow the food.",
-  pasai: "Port town: one documented trading voyage, little food, a small army.",
+  perlak:
+    "Port town: one documented trading voyage, little food, a small army.",
   "raja-ampat":
     "Island chiefs under a larger lord: no documented voyages, very thin records.",
   srivijaya:
@@ -595,7 +598,7 @@ const VOYAGES = {
       hypo: true,
     },
   ],
-  pasai: [
+  perlak: [
     {
       name: "a trading run to Malacca, in the strait traffic",
       to: ["Malacca", 102.25, 2.19],

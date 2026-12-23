@@ -364,7 +364,7 @@ const BUDGET_HIST = {
   "ternate-tidore": { pros: 30, mil: 25, sci: 5, keep: 40 },
   kutai: { pros: 35, mil: 15, sci: 20, keep: 30 },
   "raja-ampat": { pros: 40, mil: 15, sci: 5, keep: 40 },
-  pasai: { pros: 35, mil: 20, sci: 25, keep: 20 },
+  perlak: { pros: 35, mil: 20, sci: 25, keep: 20 },
   // Inferred from each realm's documented character, not sourced (Details says so):
   pajajaran: { pros: 40, mil: 25, sci: 10, keep: 25 },
   aceh: { pros: 30, mil: 35, sci: 15, keep: 20 },

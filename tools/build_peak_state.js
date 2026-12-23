@@ -109,20 +109,23 @@ const PEAKS = [
       "will pass to a colonial residency. You are the unknown factor.",
   },
   {
-    id: "pasai",
-    realm: "Pasai",
+    id: "perlak",
+    realm: "Perlak",
     year: 1345,
     source:
-      "Realm history: Pasai (site/notes/realm-history-pasai/): the fourteenth century, when it " +
+      "Realm history: Perlak (site/notes/realm-history-perlak/): the realm begins as Perlak in 840 and " +
+      "is Samudera Pasai from 1267; the view shows Samudera Pasai in the fourteenth century, when it " +
       "was the chief port on the north Sumatran coast; 1345 is the year of Ibn Battuta's " +
       "description of the court. Kenneth R. Hall, Asian Review of World Histories 5:1 (2017); " +
       'Toyo Bunko, "The Rise of Muslim Coastal States in North Sumatra".',
     card:
-      "Pasai, around the year 1345. A Muslim port on the north coast of Sumatra, facing the " +
+      "Perlak, around the year 1345. The map shows what the realm became: Samudera Pasai, the " +
+      "Muslim port on the north coast of Sumatra that takes the coast over from Perlak in 1267, " +
+      "facing the " +
       "Malacca Strait, with gold, forest produce and pepper coming down to it from the " +
       "interior. Its court is the eastern edge of the Muslim world: a traveller from Morocco " +
       "who stayed a fortnight found a pious ruler, scholars and ships, and wrote that nothing " +
-      "east of Pasai was ruled by a Muslim king. Envoys from the coast have gone to the " +
+      "east of it was ruled by a Muslim king. Envoys from the coast have gone to the " +
       "Chinese court since 1282. In 1524 Aceh will take the port, and the line will carry on " +
       "under Aceh. You are the unknown factor.",
   },

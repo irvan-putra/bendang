@@ -546,18 +546,38 @@ t(
         "  if (k !== 'colonial' && !ids.has(k)) bad.push('budget ' + k);" +
         " for (const k of KINGDOMS) if (k.succ) for (const s of k.succ)" +
         "  if (s.id !== undefined && !ids.has(s.id)) bad.push('succ ' + s.id);" +
+        // A predecessor is a court of the same realm, not another realm, so it is checked against
+        // the realm's own towns rather than the realm list (Pasai's is Perlak, 23 Dec 2026).
+        " for (const k of KINGDOMS) if (k.pred) for (const p of k.pred)" +
+        "  if (!(k.cities || []).includes(p.name)) bad.push('pred ' + p.name);" +
         " return bad.join('|'); })()",
     );
     assert.strictEqual(bad, "", bad);
   },
 );
+t("the Pasai realm records Perlak as its predecessor, and starts there", () => {
+  const k = run("KINGDOMS.find((x) => x.id === 'perlak')");
+  assert.strictEqual(k.cap, "Perlak", "the realm does not start at Perlak");
+  assert.strictEqual(
+    Math.round(k.year),
+    840,
+    "the realm does not start in 840",
+  );
+  assert.strictEqual(
+    k.pred && k.pred[0] && k.pred[0].name,
+    "Perlak",
+    "Perlak is not recorded as the predecessor",
+  );
+  assert.strictEqual(k.pred[0].y, 1297, "the join is not dated 1297");
+});
+
 t(
   "merge handover: merged lines draw successor cards, unmerged lines do not",
   () => {
     for (const [rn, tt, must] of [
       ["Srivijaya", 1600, "mataram-sultanate"],
       ["Srivijaya", 1530, "demak"],
-      ["Pasai", 1530, "aceh"],
+      ["Perlak", 1530, "aceh"],
     ]) {
       run("startGame(" + idxOf(rn) + "); G.succN = 0; G.t = " + tt);
       assert(
@@ -1222,7 +1242,7 @@ t(
     for (const gold of [50, 4, 3, 0, -3]) {
       run(
         "startGame(" +
-          idxOf("Pasai") +
+          idxOf("Perlak") +
           "); G.era = 'modern'; G.t = 2005.6; G.gold = " +
           gold +
           "; G.pending = null; G.dipDone = ['tsu2004']",
@@ -2617,7 +2637,7 @@ t("realm view: the merge list carries the 1377 handover", () => {
 });
 
 t("sovereignty: the realms the Republic held take 27 December 1949", () => {
-  for (const n of ["Pasai", "Pajajaran", "Medang", "Srivijaya"])
+  for (const n of ["Perlak", "Pajajaran", "Medang", "Srivijaya"])
     assert.strictEqual(
       run("sovereigntyT(KINGDOMS[" + idxOf(n) + "])"),
       run("SOVEREIGNTY"),

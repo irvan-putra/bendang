@@ -148,7 +148,7 @@ t(
 );
 
 for (const [kind, ids] of Object.entries({
-  armed: ["bali", "gowa", "pajajaran", "pasai", "srivijaya"],
+  armed: ["bali", "gowa", "pajajaran", "perlak", "srivijaya"],
   capital: ["medang"],
   split: ["ternate-tidore"],
   federal: ["kutai"],

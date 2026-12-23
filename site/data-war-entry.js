@@ -8,7 +8,7 @@
 const WAR_ENTRY_FIGHT = ["armed", "capital", "split"];
 const WAR_ENTRY = [
   {
-    realmId: "pasai",
+    realmId: "perlak",
     y: dateT(1945, 8, 17),
     kind: "armed",
     src:
