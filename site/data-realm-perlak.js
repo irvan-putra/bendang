@@ -95,6 +95,14 @@ KINGDOMS.push({
         "line, and the realm carries on as Pasai.",
     },
   ],
+  // The one named economy term in the game (site/sim-econ.js, yields), and a play setting: three
+  // gold a turn from the port, so Perlak earns 6 gold a turn at its start, the richest of the nine.
+  // The sources support the ranking, not the arithmetic: "Poure", a rich and valuable port, in the
+  // eleventh-century Journal of the South China Sea as the Sangkhakala paper reports it
+  // (doi:10.24832/bas.v24i1.444), and Ferlec in Marco Polo's account of 1292, regularly visited by
+  // Muslim traders. Our own terrain model gives 4.07 gold a turn before this adjustment; 6 is
+  // Irvan's call of 23 Dec 2026, made for play.
+  portGold: 3,
   cities: ["Pasai", "Perlak", "Pedir", "Lamuri", "Samudra"],
   sites: {
     Pasai: 84,
