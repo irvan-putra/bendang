@@ -350,6 +350,13 @@ const SITE_DOC = {
   Batanta: 1500,
   Kofiau: 1582,
   Pasai: 1267,
+  // Perlak is dated 840 (1 Muharram 225 H), the founding date the chronicles give: Idharatul Haq fi
+  // Mamlakatil Ferlah wal Fasi, Tazkirah Thabakat Jumu Sultan as Salathin, and Silsilah Raja-raja
+  // Perlak dan Pasai. It is a chronicle date, not contemporary evidence, which is why the realm's
+  // page is built on Pasai's record instead. Wikipedia, "Peureulak Sultanate", dates the sultanate
+  // 840-1292 and calls it the first Muslim state in Southeast Asia (Tanasaldy 2012); the Indonesian
+  // account of the same chronicles is Kontan, 28 Jan 2023, "Kerajaan Islam Pertama di Indonesia
+  // Perlak". Irvan raised it on 23 Dec 2026 (bendang #5).
   Perlak: 840,
   Lamuri: 1292,
   Pedir: 1250,
