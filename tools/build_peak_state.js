@@ -164,20 +164,21 @@ const PEAKS = [
   {
     id: "kutai",
     realm: "Kutai",
-    year: 750,
+    year: 1806,
     source:
-      "Realm history: Kutai (site/notes/realm-history-kutai/): the record has nothing between the " +
-      "yupa and 1635, so this is not a documented height. It is the game's own growth: six " +
-      'settlements by about 650 and the treasury over the floor by 750. S. Supomo, "The Earliest ' +
-      'Indic State: Kutai", in The Austronesians (ANU E Press).',
+      "Realm history: Kutai (site/notes/realm-history-kutai/): the yupa kingdom ends in 1635, when " +
+      "the sultanate of Kutai Kartanegara comes up the Mahakam from downstream and takes the old " +
+      "capital at Muara Kaman. The view is drawn at 1806, the year of the last of the sultanate's " +
+      "sites, and it shows the sultanate at its height: Kutai Lama and Pemarangan (1300), " +
+      "Samarenda (1668), Tepian Pandan (1782) and Muara Badak (1806). Irvan set the year on " +
+      '23 Dec 2026. S. Supomo, "The Earliest Indic State: Kutai", in The Austronesians (ANU E Press).',
     card:
-      "Kutai, around the year 750. A river kingdom on the Mahakam in east Kalimantan, the " +
-      "earliest state on the record in the islands, three and a half centuries after its seven " +
-      "stone posts were raised. The record says nothing between those inscriptions and 1635: no " +
-      "second town, no event, no name. What the map shows here is the game's own growth, a realm " +
-      "that filled its river over centuries of quiet, not a height any source describes. In 1635 " +
-      "a sultanate downstream will take the old capital and the line will end. You are the " +
-      "unknown factor.",
+      "Kutai, around the year 1806. What the map shows is the Kutai Sultanate, Kutai Kartanegara, " +
+      "not the kingdom of the seven stone posts: that older line ended in 1635, when the " +
+      "sultanate came up the Mahakam from downstream and took the old capital at Muara Kaman. " +
+      "The sultanate holds the same river now, its seat at Tepian Pandan since 1782, with Kutai " +
+      "Lama, Pemarangan, Samarenda and Muara Badak along the water. The yupa are three and a half " +
+      "centuries of quiet behind it. You are the unknown factor.",
   },
 ];
 
