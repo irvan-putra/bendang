@@ -664,6 +664,9 @@ async function forcedStates() {
         G.exp = null;
         G.t = 1400;
         G.era = "early";
+        // Every voyage now carries a stake, so the probe stocks the stores it would take aboard.
+        G.food = 500;
+        G.prod = 200;
         const card = expeditionCard();
         if (!card) return "no expedition card offered in this state";
         const opts = card.choice.opts;

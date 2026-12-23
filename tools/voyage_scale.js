@@ -4,8 +4,6 @@
 // figure is changed here and nowhere else.
 //   node tools/voyage_scale.js            print the table
 //   node tools/voyage_scale.js --apply    write the figures into site/sim-routes.js
-const fs = require("fs"),
-  path = require("path");
 const { load } = require("./core_sim.js");
 
 // The scale. A voyage pays for the time it takes and the water it covers; the stores it carries
@@ -18,12 +16,9 @@ const S = {
   stakeProdDay: 96, // one production of gear for every 96 days out
   lineDay: 48, // the food line the realm must hold while the ships are away
 };
-// The Marege' run is the industry Irvan picked (24 Dec 2026): the first run of the season pays
-// the table's top, the repeats pay what the scale gives, the stake is light and there is no line
-// to fall below, because a fleet that reprovisions at Selayar, Flores, Alor and Kisar does not
-// lose the voyage to a bad season.
-const MAREGE = "a trepang voyage to Marege', the northern Australian coast";
-const OVERRIDE = { [MAREGE]: { firstPay: 100, noLine: true } };
+// The Marege' run is the industry Irvan picked (24 Dec 2026) and its own data says so: flat 100 a
+// run, gated to 1750, light stake, no line to fall below. The scale below is what every other
+// voyage pays and carries, and the one this run would carry if it were not the table's top.
 const R = (n) => Math.round(n);
 
 function scale(days, km) {
