@@ -62,7 +62,14 @@ function walk(games, until, opts) {
             note((p.cid || "card") + "|no-open-option", "broken", realm);
             break;
           }
-          let pick = open[0];
+          // The row the player taps first is the first row the card draws, which is not the
+          // first option the card built: the drawn order is G.pending.order (harbor row, then
+          // nearest first). Taking build order here reached for the longest voyage.
+          const ord =
+            Array.isArray(p.order) && p.order.length === p.opts.length
+              ? p.order
+              : null;
+          let pick = ord ? ord.find((i) => open.includes(i)) : open[0];
           if (h != null && h >= 0 && p.opts[h]) {
             stats.documented++;
             const key = (p.exp || !p.cid ? "expedition" : p.cid) + "|" + h;

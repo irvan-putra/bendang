@@ -4898,10 +4898,10 @@
       "era": "modern",
       "t": 2024.4,
       "cities": 1,
-      "gold": 11,
+      "gold": 20,
       "food": 62,
-      "prod": 125,
-      "tech": 68,
+      "prod": 242,
+      "tech": 62,
       "str": 14,
       "happy": 100,
       "eras": "early>colonial>modern"
