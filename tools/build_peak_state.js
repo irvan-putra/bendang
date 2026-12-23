@@ -73,6 +73,76 @@ const PEAKS = [
       "Company will bar every European but the Dutch from the harbour, hand its dependencies " +
       "over and make the realm a vassal. You are the unknown factor.",
   },
+  {
+    id: "pasai",
+    realm: "Pasai",
+    year: 1345,
+    source:
+      "Realm history: Pasai (site/notes/realm-history-pasai/): the fourteenth century, when it " +
+      "was the chief port on the north Sumatran coast; 1345 is the year of Ibn Battuta's " +
+      "description of the court. Kenneth R. Hall, Asian Review of World Histories 5:1 (2017); " +
+      'Toyo Bunko, "The Rise of Muslim Coastal States in North Sumatra".',
+    card:
+      "Pasai, around the year 1345. A Muslim port on the north coast of Sumatra, facing the " +
+      "Malacca Strait, with gold, forest produce and pepper coming down to it from the " +
+      "interior. Its court is the eastern edge of the Muslim world: a traveller from Morocco " +
+      "who stayed a fortnight found a pious ruler, scholars and ships, and wrote that nothing " +
+      "east of Pasai was ruled by a Muslim king. Envoys from the coast have gone to the " +
+      "Chinese court since 1282. In 1524 Aceh will take the port, and the line will carry on " +
+      "under Aceh. You are the unknown factor.",
+  },
+  {
+    id: "medang",
+    realm: "Medang",
+    year: 907,
+    source:
+      "Realm history: Medang (site/notes/realm-history-medang/): the inscriptions of the reign " +
+      "of 899-910, read as a territorial expansion into Central and East Java; 907 is the year " +
+      "of the dated charter that lists the realm's kings from its founder. Tjahjono and " +
+      "Rangkuti, Berkala Arkeologi (2024); Yamasaki, Southeast Asian Studies 44 (2015).",
+    card:
+      "Medang, around the year 907. A rice kingdom in the plain around what is now Yogyakarta, " +
+      "with its temples behind it: Borobudur finished in 825, Prambanan raised beside it. In " +
+      "this reign the charters run from Central Java into East Java, and the court records " +
+      "land given tax-free to temples, which is how rice became stone. In 929 the centre will " +
+      "move east, in 1017 a vassal will break the realm apart, and in 1042 it will divide " +
+      "between heirs. You are the unknown factor.",
+  },
+  {
+    id: "pajajaran",
+    realm: "Pajajaran",
+    year: 1513,
+    source:
+      "Realm history: Pajajaran (site/notes/realm-history-pajajaran/): the golden age placed in " +
+      "the reign of 1482-1521; 1513 is the year of the Portuguese account of the capital and " +
+      "its six north-coast harbours. Nina Herlina, Kabuyutan 3:3 (2024).",
+    card:
+      "Pajajaran, around the year 1513. A Sundanese Hindu kingdom in western Java, holding " +
+      "both coasts of the Sunda Strait, with its capital inland at Pakuan between two rivers. " +
+      "Six harbours run along the north coast, from Banten and Kalapa east to Cimanuk, and a " +
+      "Portuguese account of this year calls the capital a great city and the ports busy with " +
+      "traders from many nations. In 1522 the court will sign a treaty with the Portuguese, in " +
+      "1527 Demak will take the harbour at Kalapa, and in 1579 Banten will take the capital. " +
+      "You are the unknown factor.",
+  },
+  {
+    id: "bali",
+    realm: "Bali",
+    year: 1550,
+    source:
+      "Realm history: Bali (site/notes/realm-history-bali/): the golden age placed in the " +
+      "middle of the sixteenth century, under the fourth ruler of the Gelgel line; 1550 is the " +
+      "end of that reign as the Balinese chronicle gives it. Helen Creese, Bijdragen tot de " +
+      'Taal-, Land- en Volkenkunde 147 (1991); "Gambuh: A Dance-Drama of the Balinese ' +
+      'Courts", Explorations (University of Hawaii).',
+    card:
+      "Bali, around the year 1550. An island of wet rice, irrigation societies and temple " +
+      "networks, ruled from Gelgel by the line a Javanese conquest installed two centuries " +
+      "before. In this reign the court's reach runs past the island: Blambangan in East Java, " +
+      "Lombok and Sumbawa answer to it, and the courtly arts of Java meet Balinese forms and " +
+      "become something new. In 1651 a succession dispute will break the united kingdom, and " +
+      "in 1906 and 1908 Dutch columns will end the courts. You are the unknown factor.",
+  },
 ];
 
 function peakState(realm, until) {
