@@ -31,7 +31,7 @@ const PAGE = path.join(
 );
 
 /** Every realm the data carries, loaded the way the game loads them. */
-function realms() {
+function realmContext() {
   const ctx = {
     KINGDOMS: [],
     dateT: (y, m, d) => y + (m - 1) / 12 + (d - 1) / 365,
@@ -42,7 +42,24 @@ function realms() {
     if (!/^data-realm-.*\.js$/.test(f)) continue;
     vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx);
   }
-  return ctx.KINGDOMS;
+  // The naming rule itself, so a side can be named the way the game names it at a year rather
+  // than the way its file starts (site/realm-name.js).
+  vm.runInContext(
+    fs.readFileSync(path.join(dir, "realm-name.js"), "utf8"),
+    ctx,
+  );
+  // And the view the realms-over-time list is drawn from, so the list is read as the page draws it
+  // rather than as a copy of it.
+  vm.runInContext(
+    fs.readFileSync(path.join(dir, "view-realms.js"), "utf8"),
+    ctx,
+  );
+  return ctx;
+}
+
+/** Every realm the data carries, loaded the way the game loads them. */
+function realms() {
+  return realmContext().KINGDOMS;
 }
 
 /**
@@ -60,9 +77,16 @@ function handovers(KINGDOMS) {
   const out = [];
   for (const K of KINGDOMS) {
     for (const p of K.pred || [])
-      out.push({ realm: K.name, into: p.as, y: yearOf(p.y), kind: "pred" });
+      out.push({
+        id: K.id,
+        realm: K.name,
+        into: p.as,
+        y: yearOf(p.y),
+        kind: "pred",
+      });
     for (const s of K.succ || [])
       out.push({
+        id: K.id,
         realm: K.name,
         into: s.name,
         y: yearOf(s.y),
@@ -80,21 +104,73 @@ function page(html) {
     html.lastIndexOf("<svg", at),
     html.indexOf("</svg>", at),
   );
-  const labels = [...svg.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((m) =>
-    m[1].trim(),
-  );
+  // A box's label can be two lines, and then it is two <text> elements: the texts inside one group
+  // that carries a rect are one name ("Negara Indonesia" over "Timur" is Negara Indonesia Timur).
+  const labels = [];
+  const scan = /<g>\s*<rect[\s\S]*?<\/g>|<text[^>]*>([^<]+)<\/text>/g;
+  for (const m of svg.matchAll(scan)) {
+    if (m[1] !== undefined) labels.push(m[1].trim());
+    else
+      labels.push(
+        [...m[0].matchAll(/<text[^>]*>([^<]+)<\/text>/g)]
+          .map((t) => t[1].trim())
+          .join(" "),
+      );
+  }
+  // The page writes the arrow as the escape \u2192 inside its own script, so it is read back the way
+  // the page reads it.
   const arrows = [...html.matchAll(/\[\s*"([a-z0-9-]+)",\s*"([^"]+)",/g)].map(
-    (m) => m[2],
+    (m) => ({ id: m[1], label: m[2].replace(/\\u2192/g, "\u2192") }),
   );
   return { labels: labels, arrows: arrows };
 }
 
-function check(html, KINGDOMS) {
+/**
+ * The name the data gives each side of a handover at the handover's own year. The from side is
+ * named as the realm was named the moment before it, the to side as the successor is named in that
+ * year: Perlak's file dates a pred to Samudera Pasai in 1297 and a succ to Aceh in 1524, so the
+ * arrow into Aceh starts at Samudera Pasai, not at Perlak (Irvan, 24 December 2026).
+ */
+function sideNames(ctx, h) {
+  const K = ctx.KINGDOMS.find((k) => k.id === h.id);
+  const from = K ? ctx.realmNameAt(K, h.y - 0.001) : h.realm;
+  const into = ctx.KINGDOMS.find((k) => k.name === h.into);
+  return { from: from, into: into ? ctx.realmNameAt(into, h.y) : h.into };
+}
+
+/**
+ * The realms-over-time list, which is drawn from the same data at the year the reader picks. Every
+ * handover the data states has to be one of its lines, named on both sides the way the game names
+ * them: the list used to draw successors only, so the 1297 join into Samudera Pasai was missing
+ * while the map drew it (Irvan, 24 December 2026). `list` is the context the list is drawn from,
+ * so a self test can draw it from data with one entry taken out.
+ */
+function listProblems(data, list) {
+  const problems = [];
+  const lines = list.realmMergesBy(9999);
+  for (const h of handovers(data.KINGDOMS)) {
+    const want = sideNames(data, h);
+    const shown = lines.some(
+      (l) => l.y === h.y && l.realm === want.from && l.into === want.into,
+    );
+    if (!shown)
+      problems.push(
+        `the realms-over-time list does not show ${want.from} \u2192 ${want.into} (${h.y})`,
+      );
+  }
+  return problems;
+}
+
+function check(html, KINGDOMS, ctx) {
   const problems = [];
   const hs = handovers(KINGDOMS);
   const names = new Set(KINGDOMS.map((k) => k.name));
   const shown = page(html);
-  const text = shown.labels.join(" \n ") + " \n " + shown.arrows.join(" \n ");
+  if (ctx) problems.push(...listProblems(ctx, ctx));
+  const text =
+    shown.labels.join(" \n ") +
+    " \n " +
+    shown.arrows.map((a) => a.label).join(" \n ");
 
   // Direction one: the data's handovers have to be on the page, by name and by year.
   for (const h of hs) {
@@ -121,17 +197,35 @@ function check(html, KINGDOMS) {
     );
   }
   for (const arrow of shown.arrows) {
-    const m = arrow.match(/^(.+?)\s*\u2192\s*(.+?)\s*\((\d{3,4})/);
-    if (!m) continue;
-    const [, from, into, year] = m;
-    const found = hs.some(
-      (h) =>
-        (h.into === into.trim() || h.realm === into.trim()) &&
-        String(h.y) === year,
-    );
-    if (!found)
+    const m = arrow.label.match(/^(.+?)\s*\u2192\s*(.+?)\s*\(([^)]*)\)/);
+    if (!m) {
       problems.push(
-        `the review list draws ${from} \u2192 ${into} (${year}), which the data does not state`,
+        `the review list carries an arrow with no from, to and year: ${arrow.label}`,
+      );
+      continue;
+    }
+    const from = m[1].trim(),
+      into = m[2].trim(),
+      years = (m[3].match(/\d{3,4}/g) || []).map(Number);
+    const found = hs.find(
+      (h) => (h.into === into || h.realm === into) && years.includes(h.y),
+    );
+    if (!found) {
+      problems.push(
+        `the review list draws ${from} \u2192 ${into} (${m[3]}), which the data does not state`,
+      );
+      continue;
+    }
+    // The pair on the arrow, not just the two names somewhere on the page: an arrow drawn from the
+    // realm's starting name tells a reader a succession happened that the game does not have.
+    const want = sideNames(ctx, found);
+    if (from !== want.from)
+      problems.push(
+        `the review list draws ${from} \u2192 ${into} (${found.y}), but the data names that realm ${want.from} in ${found.y}`,
+      );
+    if (into !== want.into)
+      problems.push(
+        `the review list draws ${from} \u2192 ${into} (${found.y}), but the data names the successor ${want.into} in ${found.y}`,
       );
   }
   return problems;
@@ -139,7 +233,8 @@ function check(html, KINGDOMS) {
 
 if (require.main === module) {
   const html = fs.readFileSync(PAGE, "utf8");
-  const KINGDOMS = realms();
+  const ctx = realmContext();
+  const KINGDOMS = ctx.KINGDOMS;
   if (process.argv.includes("--self-test")) {
     // The Perlak fault itself: a page with the Pasai handover taken out of it - the box and the
     // review-list arrow - must fail, or this check has no teeth.
@@ -150,20 +245,50 @@ if (require.main === module) {
       );
       process.exit(1);
     }
-    const broken = check(without, KINGDOMS);
+    const broken = check(without, KINGDOMS, ctx);
     if (!broken.some((p) => p.includes("Samudera Pasai"))) {
       console.error(
         "succession self-test: removing the Pasai handover was not reported",
       );
       process.exit(1);
     }
+    // The pair on the arrow: the old wrong label, named from the realm's starting name, has to
+    // fail now that both sides are named through realmNameAt.
+    const wrong = html.replace(
+      "Samudera Pasai \\u2192 Aceh (1524)",
+      "Perlak \\u2192 Aceh (1524)",
+    );
+    if (wrong === html) {
+      console.error(
+        "succession self-test: the page carries no Samudera Pasai arrow to misname",
+      );
+      process.exit(1);
+    }
+    const misnamed = check(wrong, KINGDOMS, ctx);
+    if (!misnamed.some((p) => p.includes("Perlak") && p.includes("1524"))) {
+      console.error(
+        "succession self-test: the old wrong label on the 1524 arrow was not reported",
+      );
+      process.exit(1);
+    }
+    // And the list: drawn from data with the 1297 join taken out, it has to be reported missing.
+    const short = realmContext();
+    for (const k of short.KINGDOMS) if (k.id === "perlak") k.pred = [];
+    const missing = listProblems(ctx, short);
+    if (!missing.some((p) => p.includes("1297"))) {
+      console.error(
+        "succession self-test: a list without the 1297 join was not reported",
+      );
+      process.exit(1);
+    }
     console.log(
-      "succession self-test: the Perlak fault is caught, " +
-        broken.length +
-        " problem(s)",
+      "succession self-test: the Perlak fault is caught, the wrong pair on an arrow is caught, " +
+        "the missing 1297 join is caught, " +
+        (broken.length + misnamed.length + missing.length) +
+        " problem(s) across the three",
     );
   }
-  const problems = check(html, KINGDOMS);
+  const problems = check(html, KINGDOMS, ctx);
   for (const p of problems) console.error("FAIL " + p);
   const hs = handovers(KINGDOMS);
   console.log(
@@ -179,4 +304,4 @@ if (require.main === module) {
   process.exit(problems.length ? 1 : 0);
 }
 
-module.exports = { realms, handovers, check, page };
+module.exports = { realms, realmContext, handovers, check, page };

@@ -62,13 +62,50 @@ function realmSitesAt(y) {
   return out;
 }
 
+// The name a realm carries just before a handover, and the name it carries after it. Both go
+// through realmNameAt, the one place the naming rule lives: Perlak's own file dates a `pred` to
+// Samudera Pasai in 1297 and a `succ` to Aceh in 1524, so an arrow named from the realm's starting
+// name drew "1524: Perlak passes to Aceh" - a handover the game does not have (Irvan, 24 December
+// 2026).
+function nameBefore(K, y) {
+  return realmNameAt(K, y - 0.001);
+}
+function nameAfter(name, y) {
+  const K = KINGDOMS.find((k) => k.name === name);
+  return K ? realmNameAt(K, y) : name;
+}
+
 // The merges that have happened by this year, newest first, for the caption.
 function realmMergesBy(y) {
-  const out = [];
-  for (const K of KINGDOMS)
-    for (const s of K.succ || [])
-      if (y >= s.y)
-        out.push({ realm: K.name, y: s.y, into: s.name, text: s.text });
+  const out = [],
+    seen = new Set();
+  for (const K of KINGDOMS) {
+    // A `pred` is a handover the realm's own file records the other way round: Perlak's file dates
+    // its joining of Samudera Pasai to 1297 as a pred, so the list reads those as well as the
+    // succs, or the 1297 handover is missing from the page while the map draws it.
+    for (const p of K.pred || []) {
+      const key = p.name + "|" + p.y + "|" + p.as;
+      if (y < p.y || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ realm: p.name, y: Math.floor(p.y), into: p.as, text: p.text });
+    }
+    for (const s of K.succ || []) {
+      if (y < s.y) continue;
+      const from = nameBefore(K, s.y);
+      const into = nameAfter(s.name, s.y);
+      // One line per handover: the Java chain is written on Medang's file and again on each realm
+      // file it runs through, and both describe the same handover.
+      const key = from + "|" + s.y + "|" + into;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        realm: from,
+        y: Math.floor(s.y),
+        into: into,
+        text: s.text,
+      });
+    }
+  }
   out.sort((a, b) => b.y - a.y);
   return out;
 }
