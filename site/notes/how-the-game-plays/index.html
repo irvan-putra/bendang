@@ -1391,98 +1391,96 @@
       </h2>
       <p>
         Under the Fate design a pick off the documented path is an alternate
-        timeline, so a card that states a documented outcome would be
-        telling that player a story they did not play. Irvan, 24 December
-        2026: "when player choosing non documented option, the cards still
-        make sense." Bali's Gelgel was the visible instance and the fault
-        was general; it is tracked in #5.
+        timeline, so a card that states a documented outcome would be telling
+        that player a story they did not play. Irvan, 24 December 2026: "when
+        player choosing non documented option, the cards still make sense."
+        Bali's Gelgel was the visible instance and the fault was general; it is
+        tracked in #5.
       </p>
       <p>
-        What a run did is read from the code, because the check has to read
-        the same record the game keeps.
+        What a run did is read from the code, because the check has to read the
+        same record the game keeps.
         <code>G.picks[cardId] = optionIndex</code> is written once in
         <code>choose()</code> (site/events-choose.js), so every answered card
-        with an id records what was picked; <code>G.pending.hist</code> is
-        the documented option's index, known when a card is served and
-        dropped when it is answered; <code>G.deviated</code> is set the
-        moment a pick leaves the documented option. The Fate line's
-        <code>G.drift</code> (0 to 100) moves 5 for a deviate pick, takes off
-        0.5 for a followed one, adds 4 for a settlement lost, 4 for a town
-        founded outside its period and 5 for a holding with no documented
-        tie; <code>G.alt</code> is a realm refusing its documented end and
-        <code>G.fic</code> the fictional era. <code>fateFull()</code>
+        with an id records what was picked; <code>G.pending.hist</code> is the
+        documented option's index, known when a card is served and dropped when
+        it is answered; <code>G.deviated</code> is set the moment a pick leaves
+        the documented option. The Fate line's <code>G.drift</code> (0 to 100)
+        moves 5 for a deviate pick, takes off 0.5 for a followed one, adds 4 for
+        a settlement lost, 4 for a town founded outside its period and 5 for a
+        holding with no documented tie; <code>G.alt</code> is a realm refusing
+        its documented end and <code>G.fic</code> the fictional era.
+        <code>fateFull()</code>
         (site/sim-time.js) is "still on the record": not fictional, and
         max(drift, alt ? 60 : 0) below 25.
       </p>
       <p>
-        A card that presumes an earlier pick says so, and a card whose text
-        is true whatever the player chose says nothing. Three declarations:
-        <code>needs: [{ cid: "ba1343", pick: "documented" }]</code> fires
-        only if the documented option was taken at that card;
+        A card that presumes an earlier pick says so, and a card whose text is
+        true whatever the player chose says nothing. Three declarations:
+        <code>needs: [{ cid: "ba1343", pick: "documented" }]</code> fires only
+        if the documented option was taken at that card;
         <code>needs: "record"</code> fires only if the player has taken no
-        option off the record, read from <code>G.deviated</code>, which no
-        game event can move; <code>reads: ["nya1962"]</code> adapts the
-        card's own words to that pick and fires either way.
-        <code>historyHolds(needs)</code> reads those records, so a
-        declaration and the game cannot disagree about what happened, and
-        every card the game serves passes one gate in
-        <code>rollEvent()</code> (site/events-serve.js) rather than each
-        builder carrying its own, so a new card cannot forget it. Where
-        there is nothing true to say the card goes quiet: nothing is
-        invented for a timeline that never happened, and the
-        sensitive-history rule applies to a divergent run as it does to a
-        documented one.
+        option off the record, read from <code>G.deviated</code>, which no game
+        event can move; <code>reads: ["nya1962"]</code> adapts the card's own
+        words to that pick and fires either way.
+        <code>historyHolds(needs)</code> reads those records, so a declaration
+        and the game cannot disagree about what happened, and every card the
+        game serves passes one gate in
+        <code>rollEvent()</code> (site/events-serve.js) rather than each builder
+        carrying its own, so a new card cannot forget it. Where there is nothing
+        true to say the card goes quiet: nothing is invented for a timeline that
+        never happened, and the sensitive-history rule applies to a divergent
+        run as it does to a documented one.
       </p>
       <p>
-        One row depends on a decision and five cards adapt to one, and the
-        list is kept in <code>tools/history_deps.json</code> so the check can
-        hold the code to it. Bali's Gelgel, 1383, depends on ba1343 answered
-        the documented way: a player who refused the invasion never had the
-        court the record's sentence is about, so the row does not fire. Five
-        cards adapt to an earlier pick and fire either way, with the
-        player's own outcome in their words: hel2005, ppu2001, jg1948,
-        unty1963 and afc1969, reading tsu2004, nya1962, jg1946, nya1962 and
-        nya1962.
+        One row depends on a decision and five cards adapt to one, and the list
+        is kept in <code>tools/history_deps.json</code> so the check can hold
+        the code to it. Bali's Gelgel, 1383, depends on ba1343 answered the
+        documented way: a player who refused the invasion never had the court
+        the record's sentence is about, so the row does not fire. Five cards
+        adapt to an earlier pick and fire either way, with the player's own
+        outcome in their words: hel2005, ppu2001, jg1948, unty1963 and afc1969,
+        reading tsu2004, nya1962, jg1946, nya1962 and nya1962.
       </p>
       <p>
         Ten documented rival cards, seven war-entry cards, nine end cards and
         three vassalage cards carry no declaration, because they are the
-        decisions themselves: their text is the record's event and the answer
-        is the player's. A declaration there would be noise, and the check is
+        decisions themselves: their text is the record's event and the answer is
+        the player's. A declaration there would be noise, and the check is
         worthless if everything declares something. The twelve record rows
-        (Medang's six, Perlak's 1297, Ternate and Tidore's 1824 and 1901,
-        Raja Ampat's 1824 and 1901, Bali's 1946) declare
+        (Medang's six, Perlak's 1297, Ternate and Tidore's 1824 and 1901, Raja
+        Ampat's 1824 and 1901, Bali's 1946) declare
         <code>needs: "record"</code> rather than the drift meter, and the
         difference is the whole point: they were first written against
-        <code>needs: "history"</code>, which game events also move, so a
-        player who followed every documented option could still pass 25 and
-        lose the rows describing the line they were on. On the scripted walk
-        that silenced Medang's chain and changed its end state. What a row
-        depends on has to be a decision, not a counter game events move.
+        <code>needs: "history"</code>, which game events also move, so a player
+        who followed every documented option could still pass 25 and lose the
+        rows describing the line they were on. On the scripted walk that
+        silenced Medang's chain and changed its end state. What a row depends on
+        has to be a decision, not a counter game events move.
       </p>
       <p>
-        No divergent run is left without an ending: every realm closes
-        through a card that fires in both timelines, the end card for
-        Perlak, Kutai, Srivijaya, Pajajaran, Medang and Bali, and the
-        vassalage card for Gowa, Ternate and Tidore and Raja Ampat, which
-        replaces the end card there. What changes on a divergent run is what
-        those cards say, not whether the realm can close.
+        No divergent run is left without an ending: every realm closes through a
+        card that fires in both timelines, the end card for Perlak, Kutai,
+        Srivijaya, Pajajaran, Medang and Bali, and the vassalage card for Gowa,
+        Ternate and Tidore and Raja Ampat, which replaces the end card there.
+        What changes on a divergent run is what those cards say, not whether the
+        realm can close.
       </p>
       <p>
-        The check is <code>tools/history_dep_check.js</code>
-        (<code>npm run history_deps</code>,
-        <code>mise run check:history_deps</code>, a step of
-        <code>mise run check</code>). It reads 146 cards in 79 files on the
-        tree as it stands. Before the declarations it failed five times,
-        every one a card that read <code>G.picks</code> without saying why;
-        after them it passes, and it fails again the moment a card presumes
-        something silently: a card that reads <code>G.picks</code> and
-        declares neither needs nor reads, a needs that names no card, or a
-        card on the written list whose declaration has gone. Fixtures build
-        those faults and assert each is caught, named by card id, and the
-        rules-core tests drive the real ones: the 1383 handover fires on the
-        documented path, does not fire when the invasion was refused, and a
-        record row goes quiet once a pick leaves the record.
+        The check is <code>tools/history_dep_check.js</code> (<code
+          >npm run history_deps</code
+        >, <code>mise run check:history_deps</code>, a step of
+        <code>mise run check</code>). It reads 146 cards in 79 files on the tree
+        as it stands. Before the declarations it failed five times, every one a
+        card that read <code>G.picks</code> without saying why; after them it
+        passes, and it fails again the moment a card presumes something
+        silently: a card that reads <code>G.picks</code> and declares neither
+        needs nor reads, a needs that names no card, or a card on the written
+        list whose declaration has gone. Fixtures build those faults and assert
+        each is caught, named by card id, and the rules-core tests drive the
+        real ones: the 1383 handover fires on the documented path, does not fire
+        when the invasion was refused, and a record row goes quiet once a pick
+        leaves the record.
       </p>
 
       <h2 id="m-code-tools">
@@ -1644,9 +1642,9 @@
         Cards 1 to 8 were exhaustive, with merging. Cards 9 to 20 were a beam
         search keeping the 300 best states by tech at each card, then by
         treasury: that half is a search, not a proof. The counts, exact and not
-        rounded, are 5 branches and 4 distinct states at card 1, 8 and 8 at
-        card 2, 48 and 34 at card 3, 92 and 78 at card 4, 156 and 156 at card 5,
-        728 and 492 at card 6, 1,816 and 1,252 at card 7, and 3,232 and 2,624 at
+        rounded, are 5 branches and 4 distinct states at card 1, 8 and 8 at card
+        2, 48 and 34 at card 3, 92 and 78 at card 4, 156 and 156 at card 5, 728
+        and 492 at card 6, 1,816 and 1,252 at card 7, and 3,232 and 2,624 at
         card 8. So after card 8, 3,232 branches were 2,624 distinct states, and
         863 of the 4,649 nodes drawn up to card 8 are reached by two or more
         paths. Rounded to whole numbers the merge would go further (4, 8, 34,
@@ -1703,10 +1701,10 @@
       </p>
       <p>
         When the guard was first run it found 46 offenders, and that measurement
-        is what led to money income rising in the war and modern eras: x1.5 on 18
-        December 2026, then x2.5 on 24 December 2026, when the documented options
-        stopped being exempt from their own gates. The arithmetic behind the
-        second figure is in
+        is what led to money income rising in the war and modern eras: x1.5 on
+        18 December 2026, then x2.5 on 24 December 2026, when the documented
+        options stopped being exempt from their own gates. The arithmetic behind
+        the second figure is in
         <a href="../economy-resources/index.html#golden-border-money"
           >economy and resources</a
         >. On the tree as it stands the guard walks 18 games, 2576 cards and
@@ -1729,10 +1727,10 @@
       <p>
         Every simulator in the repository, what question each one answers, how
         to run it, and what it cannot do. Nothing here is a new tool: it is a
-        map of the ones that exist. Every tool runs the real game code, not a second copy of
-        the rules, so a number it prints is a number the game would produce.
-        What differs is how much of the game each one drives: some play only the
-        rules core, some click the real page in a browser.
+        map of the ones that exist. Every tool runs the real game code, not a
+        second copy of the rules, so a number it prints is a number the game
+        would produce. What differs is how much of the game each one drives:
+        some play only the rules core, some click the real page in a browser.
       </p>
       <h3 id="simulations-core">The rules core, headless</h3>
       <ul>
@@ -1842,8 +1840,8 @@
         </button>
       </h2>
       <p>
-         What he asked for on 6 December, what already existed, and what
-        the simulations are for. The map of every simulator is above, under "The
+        What he asked for on 6 December, what already existed, and what the
+        simulations are for. The map of every simulator is above, under "The
         simulations, and what each one can answer".
       </p>
       <h3 id="sims">
