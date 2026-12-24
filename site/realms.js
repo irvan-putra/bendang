@@ -89,8 +89,16 @@
     mg.innerHTML = ms.length
       ? ms
           .map(function (m) {
+            // A realm that keeps its own name through the change is not passing to anyone: Gowa
+            // under the Company in 1669, Ternate and Tidore in 1683 and Raja Ampat in 1911 are
+            // status changes, and the data's own sentence for the year says what changed. Nothing
+            // here is written by the list (Irvan, 24 December 2026).
             return (
-              "<li>" + m.y + ": " + m.realm + " passes to " + m.into + "</li>"
+              "<li>" +
+              (m.realm === m.into
+                ? m.text
+                : m.y + ": " + m.realm + " passes to " + m.into) +
+              "</li>"
             );
           })
           .join("")
