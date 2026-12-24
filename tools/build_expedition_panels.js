@@ -22,7 +22,7 @@ const PAGE = path.join(
   "..",
   "site",
   "notes",
-  "expeditions-voyages",
+  "how-the-game-plays",
   "index.html",
 );
 const MARK = {

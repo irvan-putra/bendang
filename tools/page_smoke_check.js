@@ -39,7 +39,6 @@ const PAGES = [
     phone: true,
     phoneTables: true,
   },
-  { page: "notes/expeditions-voyages/index.html", mode: "text", phone: true },
 ];
 
 // A page name that is not there is refused by name: the run says which name it could not find and
