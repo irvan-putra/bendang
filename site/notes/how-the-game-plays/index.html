@@ -1499,6 +1499,121 @@
       <p style="max-width: 70ch; margin: 20px 0">
         Built with AI assistance. Not everything by Irvan.
       </p>
+      <h2 id="simulations">
+        The simulations, and what each one can answer<button
+          class="permalink"
+          type="button"
+          data-section="simulations"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Every simulator in the repository, what question each one answers, how
+        to run it, and what it cannot do. Nothing here is a new tool: it is a
+        map of the ones that exist, moved here from the simulations note on 24
+        December 2026. Every tool runs the real game code, not a second copy of
+        the rules, so a number it prints is a number the game would produce.
+        What differs is how much of the game each one drives: some play only the
+        rules core, some click the real page in a browser.
+      </p>
+      <h3 id="simulations-core">The rules core, headless</h3>
+      <ul>
+        <li>
+          <code>tools/core_sim.js</code> answers how one seeded game plays out,
+          with a per-step trace of every card and choice:
+          <code>node tools/core_sim.js one Srivijaya 7 first 1650</code>. It
+          cannot answer anything on the page, because there is no map, no button
+          and no drawing, and it does not press claims or move units, so
+          conquest is invisible to it.
+        </li>
+        <li>
+          <code>tools/sweep.js</code> answers which endings happen, how often,
+          and whether any run gets stuck or breaks an invariant, across realms,
+          policies and seeds:
+          <code
+            >node tools/sweep.js --shard 0 --of 3 --games 3 --out
+            /tmp/sw0.json</code
+          >. It has the same two blind spots as the core, and it is slow: about
+          45 seconds per 81 runs.
+        </li>
+        <li>
+          <code>tools/balance_sim.py</code> answers balance numbers (money,
+          food, production, tech and support over time) with knobs patched in
+          from outside so the game file is never edited:
+          <code>python3 tools/balance_sim.py --help</code>. It needs headless
+          Chrome, so it is slower than the core and its numbers can drift if the
+          page changes.
+        </li>
+        <li>
+          <code>tools/card_audit.js</code> answers which systems each card
+          option touches, from one mid-range state, which is the "deeper cards"
+          question: does an option cost something the player will feel later?
+          <code>node tools/card_audit.js /tmp/audit.json</code>. It reads one
+          state, not many, so it says what an option can touch, not how it plays
+          out.
+        </li>
+      </ul>
+      <h3 id="simulations-page">The real page, in a browser</h3>
+      <ul>
+        <li>
+          <code>tools/page_harness.js</code> answers whether the page itself
+          works: the game bar, map drag, pinch and wheel, save and load, sound,
+          diagnostics and the embed views, and it is the coverage measurement
+          for page code: <code>npm run coverage</code>. It is a test harness,
+          not a balance tool, so it does not say whether a run was fair, only
+          that the page did what it was told.
+        </li>
+        <li>
+          <code>tools/playthrough_check.js</code> answers whether a whole game
+          plays through the interface, in the right era order, ending in the
+          recorded state and the same at two different wall clocks:
+          <code>node tools/playthrough_check.js</code>. It walks a few fixed
+          paths, not every realm and policy, so it proves a path exists, not
+          that the path is good.
+        </li>
+        <li>
+          <code>tools/golden_gate_check.js</code> answers whether the documented
+          (golden-border) option of every card is ever disabled when its card
+          fires: <code>node tools/golden_gate_check.js</code>. It reports the
+          collision; it does not decide whether the gate, the cost or the
+          documented option should change.
+        </li>
+        <li>
+          <code>tools/parity_check.py</code> answers whether the browser game
+          and the headless core give the same result for the same seed, choice
+          by choice: <code>python3 tools/parity_check.py</code>. It only proves
+          the two agree; if both are wrong, it passes.
+        </li>
+        <li>
+          <code>tools/build_walkthrough.js</code> turns the golden-path record
+          into the <a href="../../walkthrough/">walkthrough page</a>. Nothing on
+          that page is typed by hand, and the workflow fails if the page and the
+          record disagree. It cannot say whether the documented path is the
+          right one, only that the page matches what was played.
+        </li>
+      </ul>
+      <h3 id="simulations-cannot">What none of them can answer</h3>
+      <ul>
+        <li>
+          Anything a person does that no bot does. The sweep presses no claims
+          and moves no units, so the conquest ending is invisible to it; that is
+          how the one-archipelago gap stayed hidden until the
+          <a href="../design-audit/">design audit</a> measured it by hand.
+        </li>
+        <li>
+          Whether a run is fun, readable or fair. These tools count what
+          happened, not what it felt like.
+        </li>
+        <li>
+          Whether an ending is reachable by a player who plays well, as opposed
+          to a policy that picks the first or last open option. Answering that
+          needs a bot written for the question, which is what the audit did for
+          claims.
+        </li>
+      </ul>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script src="../../permalink.js"></script>
