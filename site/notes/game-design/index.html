@@ -1309,6 +1309,343 @@
         What I do not know: whether you want it written down at all, since
         writing it down changes nothing about the work.
       </p>
+
+      <h2 id="first-view-open">
+        The first view: the questions and what he chose<button
+          class="permalink"
+          type="button"
+          data-section="first-view-open"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>Moved here 24 December 2026</strong> from the first view review.
+        What the game already knows about a realm, the six questions the first
+        view had to answer, and his answer to each.
+      </p>
+      <h3 id="known">
+        What the game already knows about a realm<button
+          class="permalink"
+          type="button"
+          data-section="known"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Measured from the realm data files. Nine realms can be started: Bali,
+        Gowa, Kutai, Medang, Pajajaran, Perlak, Raja Ampat, Srivijaya, Ternate
+        and Tidore. Each has a start year, a capital, a short note, a list of 1
+        to 9 named places with map positions (Srivijaya has 9, most have 4 to
+        6), dated history notes (0 to 14), and an end year with a text.
+      </p>
+      <p>
+        Not in the data: a greatest extent, a peak year, or an area for any
+        realm. The one line that names a peak ("greatest extent", 1613 to 1645)
+        is for the Mataram Sultanate, which cannot be started. So anything that
+        shows a realm "at its peak" needs new, sourced data.
+      </p>
+      <p class="muted">
+        Not viewed: how the current realm screen looks after this change.
+        Nothing here has been prototyped.
+      </p>
+      <h3 id="peak">
+        1. How is the greatest extent shown?<button
+          class="permalink"
+          type="button"
+          data-section="peak"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="peak" value="V2" checked disabled />A peak
+          year, with an area drawn on the map
+          <span class="tag chosen">CHOSEN</span></label
+        >
+        <p>
+          Needs a peak year and a map area for each of 9 realms, from sources.
+          Dead ends would be labelled. This is the largest piece of work and the
+          one most open to dispute.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="peak" value="V3" disabled />A peak year,
+          shown by named places only (no drawn area)</label
+        >
+        <p>
+          New data needed is smaller: a peak year per realm and which of its
+          places belong then. No drawn borders, so no claim about land held.
+        </p>
+      </section>
+      <h3 id="layers">
+        3. What would the map with many things show?<button
+          class="permalink"
+          type="button"
+          data-section="layers"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Layers the game already has, and what each can honestly say for a peak
+        year:
+      </p>
+      <ul>
+        <li>
+          <b>Named places and the capital</b> (data exists, 1 to 9 per realm,
+          with map positions). Not dated: a place may not yet have existed at
+          the peak year. Unverified per realm until checked.
+        </li>
+        <li>
+          <b>Landmarks</b> (21 real ones in the game, each with a place). Dates
+          exist only for some; those built after the peak year would be left
+          out. Needs a check per realm.
+        </li>
+        <li>
+          <b>Terrain, rivers, coast</b> (data exists). Rivers and coast are
+          modern lines; they moved. Label as modern.
+        </li>
+        <li>
+          <b>Population pattern</b> (HYDE 3.3, Utrecht University, CC BY 4.0,
+          steps at 700, 800, 900, 1300, 1600, 1800, 1900, 1950, 2020). A
+          modelled relative pattern, not a count. Only the nearest step could be
+          shown, so it would be approximate.
+        </li>
+        <li>
+          <b>Trade ports and sea routes, neighbouring powers, a drawn area</b>:
+          not in the data as dated facts. New and sourced, or left out.
+          Unverified until sourced.
+        </li>
+      </ul>
+      <p class="muted">
+        Not checked: which of the 21 landmarks and which places fall before each
+        realm's peak year. I will not guess that.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="layers" value="M1" disabled />Small: named
+          places, capital, terrain and rivers (labelled modern)</label
+        >
+        <p>All in the data now. Only the peak year needs a source.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="layers" value="M2" disabled />Medium: the
+          small view plus landmarks standing by the peak year and the population
+          pattern</label
+        >
+        <p>
+          Adds data checks per realm. The population pattern is modelled, so it
+          carries a label.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="layers"
+            value="M3"
+            checked
+            disabled
+          />Large: the medium view plus a drawn area, ports and routes,
+          neighbours <span class="tag chosen">CHOSEN</span></label
+        >
+        <p>
+          Needs new sourced data for 9 realms. Anything not sourced stays off
+          the map. Most work, most open to dispute.
+        </p>
+      </section>
+      <h3 id="card">
+        2. What does the card say?<button
+          class="permalink"
+          type="button"
+          data-section="card"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="card" value="C1" disabled />The existing
+          realm note, start year and capital, plus the places</label
+        >
+        <p>All in the data. Short, but not a description of a peak.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="card" value="C2" checked disabled />New
+          text written for each realm, with sources in the notes
+          <span class="tag chosen">CHOSEN</span></label
+        >
+        <p>
+          Fits either extent answer. Each line sourced; sensitive rules apply
+          (no death figures, no real politicians or companies).
+        </p>
+      </section>
+      <h3 id="look">
+        4. What does "dream view" mean?<button
+          class="permalink"
+          type="button"
+          data-section="look"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="look" value="D1" disabled />A plain map
+          view, framed on the realm</label
+        >
+        <p>Uses the existing map. Cheap to build.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="look" value="D2" checked disabled />A soft,
+          slowly moving view of the realm (a gentle camera drift, a muted look)
+          <span class="tag chosen">CHOSEN</span></label
+        >
+        <p>
+          Display only. Phone-first at 411px. Needs a visual prototype for you
+          to judge.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="look" value="D3" disabled />Something else:
+          write it in the notes box</label
+        >
+        <p></p>
+      </section>
+      <h3 id="button">
+        5. When is it shown?<button
+          class="permalink"
+          type="button"
+          data-section="button"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="button" value="B1" checked disabled />Every
+          time a realm is picked <span class="tag chosen">CHOSEN</span></label
+        >
+        <p>Simple. A second tap each start.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="button" value="B2" disabled />Only the
+          first time that realm is picked on this device</label
+        >
+        <p>
+          Needs a small remembered flag. Skips the screen for players who know
+          it.
+        </p>
+      </section>
+
+      <h2 id="first-view-build">
+        The first view: the build plan and sourcing<button
+          class="permalink"
+          type="button"
+          data-section="first-view-build"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>Moved here 24 December 2026</strong> from the first view review.
+        The proposed build order and where each realm's record comes from, realm
+        by realm.
+      </p>
+      <h3 id="plan">
+        Build plan and sourcing (proposed, not built)<button
+          class="permalink"
+          type="button"
+          data-section="plan"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <ol>
+        <li>
+          <b>Research, one realm at a time (9 realms).</b> For each: a peak
+          year, a drawn area, card text, ports and routes, neighbouring powers.
+          Every item gets a public source on a notes page, and is marked
+          verified (read in the source) or unverified (my reading, or sources
+          disagree). Dead ends are written down too. Where historians disagree
+          on the peak, the page shows the range and I propose one year for him
+          to pick.
+        </li>
+        <li>
+          <b>Data and tests first.</b> A data file per realm for the view. A
+          validation test per realm: peak year inside the realm's start and end
+          years, the area made of real map tiles, every place on the map, card
+          text present, every item has a source link, nothing unverified shown.
+        </li>
+        <li>
+          <b>Dream look prototype.</b> A test page with one realm and a soft
+          slowly moving look, at 411px, for him to judge before it goes in the
+          game. It will also have a still version for reduced-motion settings.
+        </li>
+        <li>
+          <b>The view.</b> After a realm is picked, the view shows the map, the
+          card, and a "Start from the beginning" button that starts the normal
+          game from the realm's start year. Shown every time. Display only; no
+          rules or numbers change.
+        </li>
+        <li>
+          <b>The reachability tests he asked for.</b> A browser test that uses
+          only taps, no test hooks: open the game, pick each of the 9 realms,
+          check the view appears with its card and button, tap the button, check
+          the normal game starts at the realm's start year. A second check that
+          the old way of starting a game (autosave, Load, saved slots) is not
+          forced through the view. The 72-game scripted playthrough and 324-run
+          sweep should be identical, because the view is display only; I report
+          that before pushing.
+        </li>
+      </ol>
+      <p>
+        <b>Rules I will keep:</b> the in-game card carries no verified or
+        unverified labels (those live on Details and in the notes), so anything
+        unverified stays off the map and out of the card, as the map-layers
+        answer says. No real politicians or companies. No death figures weighing
+        on Indonesia. 1965 and 1998 neutral. No minority persecution.
+        Real-history era ends 31 Dec 2023.
+      </p>
+      <p>
+        <b>What I need from him:</b> (a) ship the view only when all 9 realms
+        have a verified peak, or realm by realm with a plain view for realms not
+        done yet? (b) After the prototype, his word on the look. (c) Where
+        historians disagree on a peak year, he picks from the range I show.
+        Nothing else is needed from him to start the research.
+      </p>
+      <p class="muted">
+        Unknown until research: how many of the 9 realms have a peak that
+        sources actually support. Some, like Kutai, may have very little. I will
+        say so per realm rather than fill the gap.
+      </p>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script src="../../permalink.js"></script>
