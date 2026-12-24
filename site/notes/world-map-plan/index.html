@@ -1287,6 +1287,52 @@
         itself.
       </p>
 
+      <h3 id="border-atlas">The border atlas behind Realms over time</h3>
+      <p>
+        The layer's source, release, hash, licence and the changes made to it
+        are in
+        <a
+          href="https://github.com/irvan-putra/bendang/blob/main/docs/borders-notice.md"
+          >the border notice</a
+        >, which is where the attribution lives. What the survey of
+        historitory.com on 21 December 2026 added is how that site stores a
+        world that changes by year, and the cautions that came with it.
+      </p>
+      <p>
+        Its atlas is one index and 186 geometry files, 62.6 MB gzipped and 22.0
+        million vertices, and a file is not a snapshot of a year: every polity,
+        border line and label carries its own start and end year, so one file
+        covers a slab of years with every change inside it dated. The index
+        lists 217 windows, ranges in which the world's borders do not change at
+        all, so dragging a year is a lookup and the map redraws only at a window
+        edge. The median window is 5 years, the shortest a single year, and the
+        1900s windows are often two or three years long. Names move with the
+        years too: 488 dated override rows, so Namibia is South West Africa in
+        the 1945 snapshot and Czechia only from 1994. Two stretches say out loud
+        that they are approximations, with an as-of year and a circa mark: 2025
+        and 2026 draw as 2024, and the deep past draws as a single circa year.
+      </p>
+      <p>
+        What bendang took from it is built: the Realms over time view with real
+        coastlines and the neighbours of the year (#43), the map saying which
+        year its borders are really from (#44), names that change with the year
+        (#45), a line saying what began and ended this year (#46), generated
+        pages per year (#47), and a daily start seeded by the date from a
+        committed schedule (#48). What it deliberately did not take: the coarse
+        sampling, which is reasonable for a world atlas and wrong for a game
+        whose cards carry exact documented years; world-scale polities as the
+        unit of play, since bendang's units are regencies and hexes with BPS and
+        HYDE numbers behind them; and the peoples layer read as identity,
+        because those polygons are land-use categories and claiming more than
+        that would break the sensitive-history rule.
+      </p>
+      <p>
+        Not verified in that survey, and not claimed here: how the site scores a
+        round, whether its source repository exists (the notice names a
+        <code>pipeline/</code> directory but no public repo was found), who runs
+        it, how the peoples polygons are derived from ArchaeoGLOBE, and the rule
+        that decides which years get a page of their own.
+      </p>
       <h3 id="unverified">
         6. Unverified<button
           type="button"

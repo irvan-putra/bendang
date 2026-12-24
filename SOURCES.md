@@ -12,7 +12,7 @@ was fetched once on 21 December 2026.
 
 ## Sources
 
-- 21 December 2026: <https://historitory.com> - Historitory · a daily history map game: guess where and when. Used in `site/notes/historitory/index.html`.
+- 21 December 2026: <https://historitory.com> - Historitory · a daily history map game: guess where and when. Its border atlas is described in `site/notes/world-map-plan/index.html#border-atlas`, and the licence and credit obligations are in `docs/borders-notice.md`.
 - 11 December 2026: <https://github.com/users/irvan-putra/projects/1/views/2> - Bendang roadmap project board view. Not used in this repo.
 - 6 December 2026: <https://www.redblobgames.com/grids/hexagons> - Hexagonal Grids. Used in `site/notes/map-views-interface/index.html`.
 - 2 December 2026: `www.worldhistory.org/article/1800/indian-ocean-trade-before-the-european-conquest` - Indian ocean trade before the european conquest. Could not be checked on 21 Dec 2026. Not used in this repo.
