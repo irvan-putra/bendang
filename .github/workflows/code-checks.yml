@@ -8,12 +8,14 @@ name: Code checks
 # Nothing here fetches another person's site. The web check is the Link sweep workflow, run by
 # hand, never on a push and never on a schedule (Irvan, 10 and 11 December 2026).
 #
-# Shape (13 December 2026): the checks, the coverage slices and the page work run as separate
-# jobs so the wall clock is the slowest slice, not the sum. What is measured has not changed:
-# tools/coverage_part.sh runs the same processes tools/coverage.sh runs, one slice per job, each
-# writing V8 coverage into its own directory and uploading it; tools/coverage_merge.sh then makes
-# the single c8 report over all of them. A harness slice whose inputs did not change is skipped
-# by the filter below and reports as skipped, never as passed.
+# Shape (13 December 2026, core slice sharded 24 December 2026): the checks, the coverage slices
+# and the page work run as separate jobs so the wall clock is the slowest slice, not the sum.
+# What is measured has not changed: tools/coverage_part.sh runs the same processes
+# tools/coverage.sh runs, one slice per job, each writing V8 coverage into its own directory and
+# uploading it; tools/coverage_merge.sh then makes the single c8 report over all of them. The core
+# slice is five shards, because it alone was longer than everything else together. A harness slice
+# whose inputs did not change is skipped by the filter below and reports as skipped, never as
+# passed.
 #
 # Tools (13 December 2026): mise installs every check tool from mise.toml at the versions
 # mise.lock records, and the checks job runs `mise run check`, the same command a laptop runs.
@@ -151,6 +153,14 @@ jobs:
   # checker tools, the auto-play, the playthrough, the rules graph harness, core_sim and the sweep.
   coverage-core:
     runs-on: ubuntu-latest
+    # Five shards of the core slice, one job each (24 December 2026). The slice was one job whose
+    # single step took 1148 s of a 1160 s job, and that job was the whole workflow's wall clock;
+    # the shards run the same commands, split by how long each block actually takes, so the run
+    # waits for the slowest shard instead of the sum. tools/coverage.sh is still one command.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [a, b, c, d, e]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
@@ -175,12 +185,12 @@ jobs:
       - name: Install dev tools
         if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci --legacy-peer-deps
-      - name: "Coverage slice: core"
-        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh core
+      - name: "Coverage slice: core ${{ matrix.shard }}"
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh core-${{ matrix.shard }}
       - name: Upload coverage slice
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-core
+          name: coverage-core-${{ matrix.shard }}
           path: coverage/tmp
           if-no-files-found: error
           retention-days: 3
