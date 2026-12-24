@@ -33,23 +33,6 @@ const ROOT = path.join(__dirname, "..");
  * release exists.
  */
 const ACCEPTED = {
-  "GHSA-g3hv-75wg-m249": {
-    date: "2026-12-22",
-    why:
-      "minimatch is reached only through @stryker-mutator/core, the mutation-testing dev tool that " +
-      "runs by hand on this repository's own code. Its ReDoS needs attacker-controlled glob " +
-      "patterns, and the patterns it sees come from this repository's config, not from anything " +
-      "outside. The only npm answer is a semver-major downgrade of @stryker-mutator/core, which " +
-      "costs tooling to close a path that is not reachable here; this entry goes when a fixed " +
-      "release exists.",
-  },
-  "GHSA-c859-jr93-m5j4": {
-    date: "2026-12-22",
-    why:
-      "The second minimatch advisory on the same package and the same path: @stryker-mutator/core " +
-      "as a dev-only tool over this repository's own glob patterns. Same reasoning, same date, and " +
-      "it goes when a fixed release exists.",
-  },
 };
 const REQUIREMENTS = path.join(ROOT, "requirements-dev.txt");
 // What the venv holds that is not a dependency: the installer, and the build backend it needs.
