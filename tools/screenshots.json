@@ -27,10 +27,6 @@
       "expect": "Colonial history and endings"
     },
     {
-      "name": "notes/districts-wonders/index.html",
-      "expect": "Districts and wonders: prices and effects"
-    },
-    {
       "name": "notes/economy-resources/index.html",
       "expect": "Money, costs and yields"
     },
