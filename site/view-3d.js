@@ -1256,6 +1256,21 @@
         pins.map(([i, cx0, cy0]) => [i, [cx0 - 8, cy0 - 22, cx0 + 8, cy0 + 2]]),
       ),
       cityBoxes = [...pinBox.values()];
+    // A holding placed by latitude and longitude has no pin of its own in this pass: its marker
+    // is drawn later, with the other holdings. So its box goes in here, before any name is
+    // placed, or a name put on the board now can land on a star that arrives afterwards, which is
+    // exactly what happened between Pasai's name and Samudra's marker (Irvan, 24 December 2026:
+    // "Samudra and Pasai icons and labels are overlapping").
+    if (typeof KINGDOMS !== "undefined" && G && G.on && KINGDOMS[G.k]) {
+      const K0 = KINGDOMS[G.k];
+      for (const c of G.cities || []) {
+        if (c.hex != null) continue;
+        const st0 = K0.sites && K0.sites[c.name];
+        if (!Array.isArray(st0)) continue;
+        const q = at3(projLL(st0[0], st0[1]));
+        if (q) cityBoxes.push([q[0] - 6, q[1] - 13, q[0] + 6, q[1] + 1]);
+      }
+    }
     for (const [i, cx0, cy0] of pins) {
       const kc =
         typeof KINGDOMS !== "undefined" && G && G.on && KINGDOMS[G.k]
