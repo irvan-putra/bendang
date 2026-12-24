@@ -3022,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.488";
+const VERSION = "v1.3.489";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3806,12 +3806,17 @@ function gameBar() {
   }
   const K = KINGDOMS[G.k];
   const y = yields();
+  // The realm's own name, then the name a predecessor entry gives it from the year of the join
+  // (Perlak carries on as Samudera Pasai from 1297), then a successor's once the realm hands over.
+  const joined = (K.pred || []).filter((p) => G.t >= p.y && p.as).pop();
   const rname =
     G.era === "modern" || G.t >= sovereigntyT(K)
       ? "Indonesia"
       : K.succ && G.succN != null && G.succN >= 0 && K.succ[G.succN]
         ? K.succ[G.succN].name
-        : G.realmEnded
+        : joined
+          ? joined.as
+          : G.realmEnded
           ? "Pre-Indonesia"
           : K.late &&
               !K.late.every((L) => G.cities.some((c) => c.name === L.name))

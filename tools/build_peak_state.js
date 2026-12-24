@@ -119,15 +119,15 @@ const PEAKS = [
       "description of the court. Kenneth R. Hall, Asian Review of World Histories 5:1 (2017); " +
       'Toyo Bunko, "The Rise of Muslim Coastal States in North Sumatra".',
     card:
-      "Perlak, around the year 1345. The map shows what the realm became: Samudera Pasai, the " +
-      "Muslim port on the north coast of Sumatra that takes the coast over from Perlak in 1267, " +
-      "facing the " +
-      "Malacca Strait, with gold, forest produce and pepper coming down to it from the " +
-      "interior. Its court is the eastern edge of the Muslim world: a traveller from Morocco " +
-      "who stayed a fortnight found a pious ruler, scholars and ships, and wrote that nothing " +
-      "east of it was ruled by a Muslim king. Envoys from the coast have gone to the " +
-      "Chinese court since 1282. In 1524 Aceh will take the port, and the line will carry on " +
-      "under Aceh. You are the unknown factor.",
+      "Perlak, around the year 1345. The realm began as Perlak in 840 and carries on as " +
+      "Samudera Pasai from 1297, when the last Perlak sultan's daughter married into the line " +
+      "that held Pasai. The map shows the coast it holds in the fourteenth century, its " +
+      "capital at Perlak and its chief port at Pasai, facing the Malacca Strait, with gold, " +
+      "forest produce and pepper coming down from the interior. Its court is the eastern edge " +
+      "of the Muslim world: a traveller from Morocco who stayed a fortnight found a pious " +
+      "ruler, scholars and ships, and wrote that nothing east of it was ruled by a Muslim " +
+      "king. Envoys from the coast have gone to the Chinese court since 1282. In 1524 Aceh " +
+      "will take the port, and the line will carry on under Aceh. You are the unknown factor.",
   },
   {
     id: "pajajaran",

@@ -210,6 +210,13 @@ function endTurn() {
   for (const n of KINGDOMS[G.k].notes || [])
     if (!noteSkip(n[1])) addNote(n, t0, true);
   {
+    // The realm's earlier court joining a later one (the record's pred entries): the join's own
+    // sentence is said once, in the turn that crosses its year, the way a successor's is. The name
+    // the header carries from that year is read from the same entry (site/page.js).
+    for (const p of KINGDOMS[G.k].pred || [])
+      if (G.t >= p.y) addNote([p.y, p.text], t0);
+  }
+  {
     const SC = KINGDOMS[G.k].succ || [];
     const ni = (G.succN == null ? -1 : G.succN) + 1;
     const nxt = SC[ni];

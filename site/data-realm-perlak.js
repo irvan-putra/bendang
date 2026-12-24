@@ -88,10 +88,15 @@ KINGDOMS.push({
   // Pasai from 1267, when the contemporary record takes over. The join is the marriage alliance the
   // Hikayat Raja-Raja Pasai carries, as the Sangkhakala paper reports it, and 1297 is the year this
   // data gives it: the last Perlak sultan's daughter married into the line that held Pasai.
+  // A predecessor joining a later court is a name the realm takes mid-run, not a successor that
+  // ends it: `name` is the court the realm began as, `as` the name it carries from the join on, and
+  // the header reads `as` from that year (site/page.js). The cards do not change with it, because
+  // the record names no separate line of cards for Pasai.
   pred: [
     {
       y: 1297,
       name: "Perlak",
+      as: "Samudera Pasai",
       text:
         "Perlak, the coast's earlier court, joins Samudera Pasai in 1297 " +
         "through the marriage of its last sultan's daughter into the Pasai " +
