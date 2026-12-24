@@ -119,6 +119,9 @@ KINGDOMS.push({
   status: [
     {
       id: "perlak1297",
+      // A record statement about the documented line: it belongs to a run still on the
+      // record, and goes quiet on one that has diverged from it.
+      needs: "history",
       y: dateT(1297, 1, 1),
       text:
         "1297: Perlak's last sultan's daughter marries into the line that " +

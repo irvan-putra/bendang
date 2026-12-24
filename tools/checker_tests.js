@@ -4433,6 +4433,21 @@ async function historyGateTests() {
   );
 
   await t(
+    "a record row about the documented line goes quiet once the run diverged",
+    () => {
+      const at = (drift) => {
+        const { run } = core.runner(7);
+        core.startAt(run, "Medang");
+        return run(`(() => { G.t = 1223; G.drift = ${drift}; G.statusDone = []; G.turn = 60; G.lastEv = 0;
+          const c = rollEvent();
+          return c && c.choice ? c.choice.cid : null; })()`);
+      };
+      assert.strictEqual(at(0), "status:md1222");
+      assert.strictEqual(at(40), null);
+    },
+  );
+
+  await t(
     "a card that needs the record at all goes quiet once the run diverged",
     () => {
       const { run } = core.runner(7);
