@@ -1,0 +1,17 @@
+{
+  "note": "Duplication for the game's scripts: a clone of 70 tokens or more is reported, and the run fails on any of them. Today is zero clones. Every clone the first runs found is one definition now: the three inside game-turn.js, events-conquest.js and world-tiles.js were rewritten; site/world-move.js called its own copy of the heap site/sim-move.js searches with, so both call site/sim-heap.js; tools/build_world_yields.js carried its own copy of the game's TYIELD table, so it reads site/sim-state.js; the two world checks walked the same connected components, so both call tools/world_common.js; the two play loops found the realm and started it, and loaded a seed, the same way, so both call startAt and runner in tools/core_sim.js; and the two test runners' failure arms and the two checkers' report arms live in tools/test_common.js. Data files are out: they are tables, and two identical rows in a table are not duplicated code.",
+  "minTokens": 70,
+  "threshold": 0,
+  "reporters": ["console"],
+  "format": ["javascript"],
+  "absolute": false,
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/.tools/**",
+    "**/coverage/**",
+    "**/data-*.js",
+    "**/antarctic-test/**",
+    "**/*.test.js"
+  ]
+}

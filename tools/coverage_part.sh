@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# One slice of the coverage run, for CI. Each slice runs exactly the commands tools/coverage.sh
+# runs for that part, writes V8 coverage into NODE_V8_COVERAGE, and uploads that directory as
+# an artifact; tools/coverage_merge.sh then makes the single c8 report over all of them.
+# Nothing here changes what is measured: the slices together are the same set of processes.
+#
+# The core slice is five shards (24 December 2026). It was one job whose single step took 1148 s
+# of a 1160 s job, and that job was the whole workflow's wall clock; the five shards run the same
+# commands, split by how long each block actually takes (read off the run logs), so the workflow
+# waits for the slowest shard instead of the sum. `core` still runs all five in order, which is
+# what a laptop or a one-job run wants.
+# Run: NODE_V8_COVERAGE=coverage/tmp bash tools/coverage_part.sh core|core-a|core-b|core-c|core-d|core-e|harness-main|harness-page|harness-states|harness-peakview
+set -e
+cd "$(dirname "$0")/.."
+part="${1:?usage: coverage_part.sh core|core-a|core-b|core-c|core-d|core-e|harness-main|harness-page|harness-states|harness-peakview}"
+export COVER=1 NODE_V8_COVERAGE="${NODE_V8_COVERAGE:-coverage/tmp}"
+mkdir -p "$NODE_V8_COVERAGE"
+case "$part" in
+  core)
+    # The whole core slice in one process tree: the five shards below, in order, through this
+    # same script so there is one copy of every command.
+    for shard in a b c d e; do bash "$0" "core-$shard"; done
+    ;;
+  core-a)
+    # The unit and data tests: about 200 s of the old core slice, and the reason it is a shard
+    # of its own rather than part of another.
+    node tools/unit_tests.js
+    node tools/property_tests.js --self-test
+# The self test's other answer: a property that cannot catch the planted fault has to say so and
+# fail, or the self test has no teeth and nobody would know.
+if node tools/property_tests.js --self-test-blind; then
+  echo "property_tests: a blind property passed the self test" >&2
+  exit 1
+fi
+    node tools/data_tests.js
+    ;;
+  core-b)
+    # The standalone test and prototype pages, so their drawing code is measured as well: seven
+    # runs of the same checker, about 285 s, each one its own process.
+    node tools/page_smoke_check.js
+    # Again with a deliberate failure, so the checker's own failure reporting is measured.
+    node tools/page_smoke_check.js --self-test
+    # And against pages broken on purpose, so the checker's two answers for a bad page run.
+    node tools/page_smoke_check.js --fixtures
+    # And asked what it would check, which is how a person finds a page by name.
+    node tools/page_smoke_check.js --list > /dev/null
+    # And once with a fixture the checker should not pass, so the harness's own complaint runs.
+    node tools/page_smoke_check.js --fixtures-self-check
+    # And once more with each check given an input that makes it stay quiet, so the sentence
+    # every alarm prints is measured rather than assumed.
+    node tools/page_smoke_check.js --self-test-quiet
+    # A mistyped page name is answered by the checker's own self test, which runs the command and
+    # asserts both the sentence and the exit code, so nothing here throws an exit code away.
+    # And asked for one page by name, which is how a person works on a single page.
+    node tools/page_smoke_check.js realms.html > /dev/null
+    ;;
+  core-c)
+    # Whole games through the same interface, in their own process so the heap stays small: about
+    # 200 s for the nine realms, then the harness's own checks with inputs that break them.
+    node tools/playthrough_check.js
+    node tools/page_harness_selftest.js
+    ;;
+  core-d)
+    # The rules graph harness and the checkers that run as their own programs, plus the two
+    # simulations' command-line arms: about 240 s of many short processes.
+    # The rules graph harness, at its smallest setting, so its code is measured too.
+    node tools/rules_graph.js 8 1 4 12000
+    # Again with the time limit at its smallest, so the harness's own time stop runs.
+    node tools/rules_graph.js 3 1 1 1
+    # And with one card-serving try per step, which is the only way a walk reaches the harness's
+    # give-up: every step that finds no card gives up at once, so the scripted playthrough records the end of each
+    # option and stops.
+    node tools/rules_graph.js 8 1 4 12000 1
+    # Once for each setting the tool falls back to when it is handed a zero: the depth it walks
+    # to, the levels it walks exactly, the width it keeps, and the time it gives itself. A zero
+    # is the one value a run can pass that takes the fallback and still finish.
+    node tools/rules_graph.js 0 6 2 1
+    node tools/rules_graph.js 5 0 2 1
+    node tools/rules_graph.js 5 3 0 1
+    node tools/rules_graph.js 5 3 2 0
+    # And one long walk, which is the only run that reaches the end of the deck and the modern
+    # years, so the card the game stops serving and the year it stops at are both met.
+    node tools/rules_graph.js 400 6 10 40000
+    for tool in check_script_order check_types lint_globals card_audit budget_check \
+      world_move_check world_tiles_check world_rules_check build_drift_check \
+      plan_guard_check world_names_check \
+      check_page_refs; do
+      node "tools/$tool.js"
+    done
+    # The lint rule beside those tools: its own tests are what exercise it.
+    # The checkers get the same treatment: a fixture that breaks what they check, so the
+    # failure path is measured and not only the happy one.
+    node tools/spell_check.js
+    node tools/licence_check.js --js-only
+    node tools/dead_code_check.js
+    node tools/pii_check.js
+    node tools/audit_check.js --npm-only
+    node tools/a11y_check.js --page index.html
+sh tools/run.sh node tools/visual_check.js
+    node tools/check_page_refs_tests.js
+    # The build tools' destination, both arms: the file the site loads and the one a check gives.
+    node tools/build_tools_tests.js
+    node tools/deploy_tip_check_tests.js
+    node tools/crawl_live_tests.js
+    node tools/eslint_rules/no_inventing_fallback.test.js
+    node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
+    # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
+    env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
+    ;;
+  core-e)
+    # The planted faults and the checkers' own tests, then the seeded sweep: about 250 s, and the
+    # sweep is most of it.
+    # The planted faults, and the list itself asked what it would plant.
+    node tools/mutation_check.js
+    node tools/mutation_check.js --list > /dev/null
+    node tools/checker_tests.js
+    # One group on its own, which is the way the mutation check runs the tests it plants faults in.
+    node tools/checker_tests.js --only mutation > /dev/null
+    node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
+    ;;
+  harness-main) node tools/page_harness.js --only=main ;;
+  harness-page) node tools/page_harness.js --only=page ;;
+  harness-states) node tools/page_harness.js --only=states ;;
+  harness-peakview) node tools/page_harness.js --only=peakview ;;
+  *) echo "coverage_part.sh: unknown part: $part" >&2; exit 2 ;;
+esac

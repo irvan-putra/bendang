@@ -1,0 +1,6 @@
+# Secret scan: gitleaks with its default rules and no allowlist of rules or paths.
+# A single historical false positive is named in .gitleaksignore by its fingerprint, so the
+# scan stays strict everywhere else. If a test needs something that looks like a secret,
+# build the string at run time instead of committing it.
+[extend]
+useDefault = true

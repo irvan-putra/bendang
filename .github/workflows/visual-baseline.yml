@@ -1,0 +1,43 @@
+name: Visual baseline
+
+# The boxes the visual check compares against, regenerated on a runner. The check reads each
+# page's landmark boxes in headless Chrome and compares them with the boxes committed in
+# tools/geometry; the boxes are positions and widths rather than pixels, so a page whose words
+# changed still matches. This workflow is how they are taken on the same image the check runs on:
+# run it by hand, download the artifact, and commit the pages it says moved.
+#
+# It never runs on a push or a schedule: it writes baselines, and a baseline committed by accident
+# is a check that passes because it was told to.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned check tools
+        uses: jdx/mise-action@v3
+        with:
+          version: "2026.12.6"
+          # --locked, as every other mise step here passes it: the pictures have to come from the
+          # tool versions mise.lock records, not from whatever mise.toml resolves to today.
+          install_args: "--locked"
+          cache: true
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps
+          pip install -r requirements-dev.txt
+      - name: Read the boxes
+        run: node tools/visual_check.js --update
+      - name: Upload them
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry
+          path: tools/geometry
+          if-no-files-found: error
+          retention-days: 7

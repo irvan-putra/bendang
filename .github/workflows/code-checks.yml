@@ -1,0 +1,299 @@
+name: Code checks
+
+# Script order, lint, type check and a coverage report on the rules core. Its own workflow:
+# it does not gate the Pages deploy,
+# which stays gated on the unit tests in pages.yml only. Dev tools install here, never in site/.
+#
+# Links: this workflow checks local paths and fragments only, offline (npm run links:local).
+# Nothing here fetches another person's site. The web check is the Link sweep workflow, run by
+# hand, never on a push and never on a schedule (Irvan, 10 and 11 December 2026).
+#
+# Shape (13 December 2026, core slice sharded 24 December 2026): the checks, the coverage slices
+# and the page work run as separate jobs so the wall clock is the slowest slice, not the sum.
+# What is measured has not changed: tools/coverage_part.sh runs the same processes
+# tools/coverage.sh runs, one slice per job, each writing V8 coverage into its own directory and
+# uploading it; tools/coverage_merge.sh then makes the single c8 report over all of them. The core
+# slice is five shards, because it alone was longer than everything else together. A harness slice
+# whose inputs did not change is skipped by the filter below and reports as skipped, never as
+# passed.
+#
+# Tools (13 December 2026): mise installs every check tool from mise.toml at the versions
+# mise.lock records, and the checks job runs `mise run check`, the same command a laptop runs.
+# Every mise-action step below passes --locked by hand: the action runs a plain `mise install`,
+# which installs a tool the lockfile does not cover instead of failing on it (checked in the run
+# of 13 December 2026, whose install command carries no flag). With --locked, a bump in mise.toml
+# that did not come with `mise lock` fails the job instead of installing some other version. That
+# is the fix for the seven red runs of 13 December 2026: each one was a tool whose CI version
+# differed from the laptop's.
+on:
+  push:
+    # A ci/ branch runs the same checks as main, so a change that cannot be run locally (the
+    # python tests, for one) gets a real run before it goes anywhere near main. main stays the
+    # only branch that must be green.
+    branches: [main, "ci/**"]
+    paths:
+      - "site/**"
+      - "tools/**"
+      - "package.json"
+      - "package-lock.json"
+      - "requirements-dev.txt"
+      # The tool versions and the lock that pins them: a bump here changes every check, so it
+      # has to run them.
+      - "mise.toml"
+      - "mise.lock"
+      - "ruff.toml"
+      - "lychee.toml"
+      - "*.md"
+      - ".github/**"
+      # The guard, the recorded lists and the recorder: a push that changes who may
+      # author a commit changes what the checks do, and the same reasoning that put
+      # the check configs below here applies to them.
+      - "ci/**"
+      - "MAINTAINERS"
+      - "CONTRIBUTORS"
+      - "eslint.config.js"
+      - "types/**"
+      # The Python side is checked here too, so a change to the tests, the type-check config or
+      # the coverage config has to run it. Without these three, a push that touched only a Python
+      # test ran no checks at all and reported nothing.
+      - "tests_py/**"
+      - "pyrightconfig.json"
+      - ".coveragerc"
+      # The check configs themselves. A push that only changed one of these changed what the
+      # checks do, and without them it ran nothing: the prettier ignore for the generated border
+      # layer (21 December 2026) landed with no checks at all, which is how a config change could
+      # break a gate and never be run against it.
+      - ".prettierignore"
+      - ".jscpd.json"
+      - ".htmlvalidate.json"
+      - ".stylelintrc.json"
+      - ".markdownlint-cli2.jsonc"
+      - ".yamllint.yml"
+      - "typos.toml"
+      - "lychee.toml"
+      - ".c8rc.json"
+      - "stryker.config.json"
+      - ".github/workflows/code-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      harness: ${{ steps.filter.outputs.harness }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      # What the page harness and the page smoke run measure: the site's pages and the tools
+      # that drive them. On a dispatch there is no push to diff, so the filter does not run and
+      # every job below runs, because the output is then empty rather than "false".
+      - name: Which page inputs changed
+        id: filter
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            harness:
+              - 'site/**'
+              - 'tools/page_harness.js'
+              - 'tools/page_harness_selftest.js'
+              - 'tools/page_smoke_check.js'
+              - 'tools/coverage.sh'
+              - 'tools/coverage_part.sh'
+              - 'tools/coverage_merge.sh'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'mise.toml'
+              - 'mise.lock'
+              - '.github/workflows/code-checks.yml'
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+        with:
+          # The secret scan reads every commit on every branch, so a shallow clone is not enough.
+          fetch-depth: 0
+      - name: Install the pinned check tools
+        uses: jdx/mise-action@v3
+        with:
+          # The mise that runs here is the one this was written against, so the two sides agree
+          # on how the lockfile is read, not only on what is in it.
+          version: "2026.12.6"
+          # No tool argument, so this installs the whole list, and --locked makes it the list
+          # mise.lock records rather than whatever mise.toml resolves to today.
+          install_args: "--locked"
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      # The venv holds pytest, coverage and the libraries the tests import, built from
+      # requirements-dev.txt. Its python is the one mise installed, so the key includes mise.lock:
+      # a python bump there has to rebuild it rather than reuse a venv on another interpreter.
+      - name: Restore the Python test venv
+        uses: actions/cache@v4
+        with:
+          path: .tools/venv
+          key: python-venv-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}-${{ hashFiles('mise.lock') }}
+      # One step, because it is one command on a laptop: `mise run check`. It prints the version of
+      # every tool first and then each step's name, so a failure names its step in the log.
+      - name: Every check, in order
+        run: mise run check
+
+  # The part of the coverage run that is not the page harness: the unit and data tests, the
+  # checker tools, the auto-play, the playthrough, the rules graph harness, core_sim and the sweep.
+  coverage-core:
+    runs-on: ubuntu-latest
+    # Five shards of the core slice, one job each (24 December 2026). The slice was one job whose
+    # single step took 1148 s of a 1160 s job, and that job was the whole workflow's wall clock;
+    # the shards run the same commands, split by how long each block actually takes, so the run
+    # waits for the slowest shard instead of the sum. tools/coverage.sh is still one command.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [a, b, c, d, e]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
+        with:
+          # Python too: the steps this slice runs include the Python checkers, which need the
+          # interpreter mise pins. The venv itself is the one the checks job builds, restored
+          # below.
+          install_args: "--locked node typos python"
+      - name: Restore the Python test venv
+        uses: actions/cache@v4
+        with:
+          path: .tools/venv
+          key: python-venv-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}-${{ hashFiles('mise.lock') }}
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: "Coverage slice: core ${{ matrix.shard }}"
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh core-${{ matrix.shard }}
+      - name: Upload coverage slice
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-core-${{ matrix.shard }}
+          path: coverage/tmp
+          if-no-files-found: error
+          retention-days: 3
+
+  # The page harness, one job per group, so three groups cost the slowest one rather than the sum.
+  harness:
+    # Every commit runs every slice (Irvan, 17 Dec 2026: "don't skip"): a report is every slice
+    # or it is not a report, and a path filter that decides some slices are not needed is what
+    # left a tools-only commit reading as a pass over a smaller tree.
+    needs: changes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [main, page, states, peakview]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
+        with:
+          version: "2026.12.6"
+          install_args: "--locked node typos"
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: "Coverage slice: harness ${{ matrix.group }}"
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh harness-${{ matrix.group }}
+      - name: Upload coverage slice
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-harness-${{ matrix.group }}
+          path: coverage/tmp
+          if-no-files-found: error
+          retention-days: 3
+
+  # The single c8 report over every slice that ran. A skipped slice is simply absent from the
+  # merge, and says so in its own job, so a skip can never be read as a pass.
+  coverage-report:
+    needs: [coverage-core, harness]
+    # A report is every slice or it is not a report: a slice that did not run fails this job
+    # rather than leaving a number that reads as a pass over a smaller tree (Irvan, 17 Dec 2026:
+    # "do fail"). The check comes first, so a skipped slice is named in the log and the steps
+    # after it, which make the report, are skipped rather than run on what is left.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse a report with a slice missing
+        if: needs.coverage-core.result != 'success' || needs.harness.result != 'success'
+        run: |
+          echo "::error::A coverage slice did not run: core=${{ needs.coverage-core.result }}, harness=${{ needs.harness.result }}. A report with a slice missing is not a report, so this job fails."
+          exit 1
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
+        with:
+          version: "2026.12.6"
+          install_args: "--locked node typos"
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: Download coverage slices
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: coverage/tmp
+          merge-multiple: true
+      - name: Merge the coverage slices into one report
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_merge.sh
+
+  pages:
+    needs: changes
+    if: needs.changes.outputs.harness != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Install node
+        uses: jdx/mise-action@v3
+        with:
+          version: "2026.12.6"
+          install_args: "--locked node typos"
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps
+      - name: Test and prototype pages
+        run: npm run pages

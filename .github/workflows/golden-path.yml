@@ -1,0 +1,68 @@
+name: Golden-path walk
+
+# Plays every realm and fails while any documented (golden-border) choice is disabled or unusable.
+# This is its own check, with the walkthrough page regeneration beside it. The Pages deploy
+# also runs the walk (pages.yml, "Run the rules tests and the golden-path walk"), so a failing
+# walk stops a deploy as well as showing up here.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "tools/**"
+      - ".github/workflows/golden-path.yml"
+  workflow_dispatch:
+    inputs:
+      record:
+        description: "Record the playthrough's end states and upload them (the record is then committed from the artifact)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Install the page harness dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Walk the golden path
+        run: node tools/golden_gate_check.js
+      # The walkthrough page is generated from the playthrough's own record, so it cannot drift
+      # away from what the test plays: this runs the walk, rebuilds the page from the record it
+      # wrote, and fails when the committed copy differs.
+      - name: Regenerate the walkthrough page
+        run: |
+          PLAYTHROUGH_RECORD="${{ inputs.record && '1' || '' }}" node --expose-gc tools/playthrough_check.js
+          node tools/build_walkthrough.js
+          # A recording run is expected to differ: writing the new record is the point of it.
+          if [ "${{ inputs.record }}" != "true" ] && ! git diff --quiet; then
+            git --no-pager diff --stat
+            echo 'The walkthrough page or its record is stale: run node tools/playthrough_check.js and node tools/build_walkthrough.js, then commit both.' >&2
+            exit 1
+          fi
+      # The regenerated files are what a stale record has to be replaced with, and the only place
+      # that can run the playthrough is here. The artifact is uploaded whether the step passed or
+      # failed, so a stale record can be fixed by committing what this run produced rather than by
+      # writing the record by hand on a box that cannot run it (24 December 2026).
+      - name: Upload the recorded end states
+        if: always() && inputs.record
+        uses: actions/upload-artifact@v4
+        with:
+          name: playthrough-end-states
+          path: tools/playthrough_end_states.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload the regenerated walkthrough
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-regenerated
+          path: |
+            tools/walkthrough.json
+            site/walkthrough/
+          if-no-files-found: error
+          retention-days: 7

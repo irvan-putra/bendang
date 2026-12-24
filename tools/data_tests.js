@@ -1,0 +1,256 @@
+#!/usr/bin/env node
+// Data validation tests: load each data file the way the page does and check its shape, counts and
+// ranges against what the build tools and the Details page state. Run: node tools/data_tests.js
+// Exit code 1 if any test fails.
+const vm = require("vm"),
+  fs = require("fs"),
+  path = require("path"),
+  assert = require("assert");
+const ctx = vm.createContext({});
+const load = (f) => {
+  const p = path.join(__dirname, "..", "site", f);
+  new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(ctx);
+};
+const run = (s) => vm.runInContext(s, ctx);
+[
+  "data-map.js",
+  "data-hexes.js",
+  "data-hexreg.js",
+  "data-regency.js",
+  "page-data.js",
+  "horizon-world-elev.js",
+].forEach(load);
+const { makeHarness } = require("./test_harness.js");
+const { t, counts, code } = makeHarness(console.log);
+
+t("regency: 514 regencies and cities in 38 provinces, none missing", () => {
+  assert.strictEqual(run("REGENCY.length"), 514);
+  assert.strictEqual(run("REGENCY_MISSING.length"), 0);
+  assert.strictEqual(run("new Set(REGENCY.map(r => r[1])).size"), 38);
+});
+t(
+  "regency: every row is name, province, area, outline path, population, PDRB",
+  () => {
+    const bad = run(
+      `REGENCY.filter(r => r.length !== 6 || typeof r[0] !== "string" || typeof r[1] !== "string" ||
+      !(r[2] > 0) || !/^M[0-9. -]+L/.test(r[3]) || !(r[4] > 0) || !(r[5] > 0)).map(r => r[0])`,
+    );
+    assert.strictEqual(bad.length, 0, bad.join(","));
+  },
+);
+t("regency: name and province pairs are unique", () => {
+  assert.strictEqual(
+    run("new Set(REGENCY.map(r => r[0] + '|' + r[1])).size"),
+    514,
+  );
+});
+t("regency: outline coordinates stay inside the game map", () => {
+  const bad = run(
+    `REGENCY.filter(r => r[3].match(/[-0-9.]+ [-0-9.]+/g).some(p => {
+      const [x, y] = p.split(" ").map(Number);
+      return x < -50 || y < -50 || x > 3000 || y > 1500; })).map(r => r[0])`,
+  );
+  assert.strictEqual(bad.length, 0, bad.join(","));
+});
+t("hexes: 4,505 game hexes, each a pair of finite numbers", () => {
+  assert.strictEqual(run("HEXES.length"), 4505);
+  assert(
+    run(
+      "HEXES.every(h => h.length >= 2 && Number.isFinite(h[0]) && Number.isFinite(h[1]))",
+    ),
+  );
+});
+t(
+  "hex regency data: 4 digits per hex (province, density, money rank, area)",
+  () => {
+    assert.strictEqual(run("HEXREG.length"), 4505 * 4);
+    assert(run("/^[0-9]+$/.test(HEXREG)"));
+  },
+);
+t(
+  "hexReg: reads 4 digits per hex, and gives the default row for a missing or out-of-range hex",
+  () => {
+    const dflt = "[1,0,3,0]";
+    assert.strictEqual(run("JSON.stringify(hexReg(null))"), dflt);
+    assert.strictEqual(run("JSON.stringify(hexReg(-1))"), dflt);
+    assert.strictEqual(run("JSON.stringify(hexReg(4505))"), dflt);
+    assert.strictEqual(
+      run("JSON.stringify(hexReg(0))"),
+      run("JSON.stringify([+HEXREG[0], +HEXREG[1], +HEXREG[2], +HEXREG[3]])"),
+    );
+  },
+);
+t(
+  "hexRid: every hex with a regency maps to a real regency index; others give -1",
+  () => {
+    assert.strictEqual(run("hexRid(null)"), -1);
+    assert.strictEqual(run("hexRid(-1)"), -1);
+    assert.strictEqual(run("hexRid(4505)"), -1);
+    const ids = run("Array.from({length: 4505}, (_, h) => hexRid(h))");
+    assert(ids.every((r) => r === -1 || (r >= 0 && r < 514)));
+    assert(
+      ids.filter((r) => r >= 0).length > 4000,
+      "most hexes sit in a regency",
+    );
+  },
+);
+t("horizon world: 128 land polygons of x,y pairs", () => {
+  assert.strictEqual(run("WORLD.length"), 128);
+  assert(
+    run(
+      "WORLD.every(p => p.length >= 6 && p.length % 2 === 0 && p.every(Number.isFinite))",
+    ),
+  );
+});
+t(
+  "horizon world tiles: one elevation (2 digits) and one land-cover letter per tile",
+  () => {
+    assert.strictEqual(run("WE_N1 + WE_N2"), 26290);
+    assert.strictEqual(run("WE.length"), 2 * 26290);
+    assert(run("/^[0-9a-z]+$/.test(WE)"));
+  },
+);
+t("map: ll2xy and worldProj agree at the equator and are monotonic", () => {
+  const a = run("ll2xy(100, 0)"),
+    b = run("ll2xy(110, 0)");
+  assert(b[0] > a[0]);
+  const p = run("worldProj(ll2xy(110, 0)[0], ll2xy(110, 0)[1])");
+  assert(Math.abs(p[0] - b[0]) < 1e-6 && Math.abs(p[1] - b[1]) < 1e-6);
+  assert(run("robTab(ROB_X, 0)") === 1 && run("robTab(ROB_Y, 90)") === 1);
+});
+
+load("data-war-entry.js");
+t(
+  "war entry: nine rows, one per realm, in date order, kinds from the set",
+  () => {
+    const rows = run("WAR_ENTRY");
+    assert.strictEqual(rows.length, 9);
+    assert.strictEqual(new Set(rows.map((r) => r.realmId)).size, 9);
+    const kinds = new Set(["armed", "capital", "split", "federal", "transfer"]);
+    for (const r of rows) {
+      assert(kinds.has(r.kind), r.realmId + " kind " + r.kind);
+      assert(r.y > 1945 && r.y < 1963.5, r.realmId + " year " + r.y);
+      assert(
+        typeof r.src === "string" && r.src.length > 10,
+        r.realmId + " src",
+      );
+    }
+    for (let i = 1; i < rows.length; i++)
+      assert(rows[i].y >= rows[i - 1].y, "rows out of date order at " + i);
+    const kutai = rows.find((r) => r.realmId === "kutai");
+    assert.strictEqual(kutai.kind, "federal");
+    assert.strictEqual(
+      kutai.y,
+      run("dateT(1950, 4, 10)"),
+      "Kutai is 10 April 1950",
+    );
+  },
+);
+
+for (const [kind, ids] of Object.entries({
+  armed: ["bali", "gowa", "pajajaran", "perlak", "srivijaya"],
+  capital: ["medang"],
+  split: ["ternate-tidore"],
+  federal: ["kutai"],
+  transfer: ["raja-ampat"],
+}))
+  t("war entry: " + kind + " belongs to its reviewed realms", () => {
+    const rows = run("WAR_ENTRY");
+    assert.deepStrictEqual(
+      Array.from(
+        rows.filter((r) => r.kind === kind),
+        (r) => r.realmId,
+      ).sort(),
+      ids,
+    );
+  });
+
+t(
+  "world yields: every tile's surface matches the shares it was built from",
+  () => {
+    load("data-world-yields.js");
+    const csv = fs
+      .readFileSync(
+        path.join(__dirname, "..", "docs", "world_tile_shares.csv"),
+        "utf8",
+      )
+      .trim()
+      .split("\n")
+      .slice(1);
+    const surf = run("WSURF");
+    const y = run("WYIELD");
+    assert.strictEqual(
+      surf.length,
+      csv.length,
+      "one surface character per tile",
+    );
+    assert.strictEqual(
+      y.length,
+      csv.length * 3,
+      "three yield characters per tile",
+    );
+    const want = { l: 0, w: 0, i: 0 };
+    csv.forEach((line, k) => {
+      const r = line.split(","),
+        n = (i) => Number(r[i]),
+        land = n(4) + n(5) + n(6) + n(7) + n(8) + n(9) + n(12) + n(13) + n(14);
+      const ch = land > 0 ? "l" : n(10) > n(11) ? "i" : "w";
+      want[ch]++;
+      assert.strictEqual(
+        surf.charAt(k),
+        ch,
+        "tile " + r[0] + " is " + ch + " by its shares",
+      );
+      assert.strictEqual(
+        y.slice(k * 3, k * 3 + 3) === "---",
+        ch !== "l",
+        "tile " + r[0] + " has a yield exactly when it has land",
+      );
+    });
+    assert.ok(
+      want.l > 20000,
+      "most of the world's tiles are land (" + want.l + ")",
+    );
+    assert.ok(want.i > 1000, "the polar cap is ice (" + want.i + ")");
+    assert.ok(want.w > 0, "and some tiles are water (" + want.w + ")");
+  },
+);
+
+// What a page pays to open. The two holder tables are read on the founding path rather than with the
+// page, so they are not part of that first view, but they are part of what a phone on a slow line has
+// to fetch before it can raise the far card, and a table that doubles in silence is how 3 MB becomes
+// 6. The band is printed every run and a page over it says so and carries on: the weekly Lighthouse
+// run already watches weight (bendang #59, Irvan 22 December 2026), so this is a warning and not a
+// gate.
+t("the page's own weight, and the weight of the tables read on demand", () => {
+  const zlib = require("zlib");
+  const weight = require("./page_weight.js");
+  const gz = (f) =>
+    zlib.gzipSync(fs.readFileSync(path.join(__dirname, "..", "site", f)), {
+      level: 9,
+    }).length;
+  const html = fs.readFileSync(
+    path.join(__dirname, "..", "site", "index.html"),
+    "utf8",
+  );
+  const own = [
+    ...html.matchAll(/<script src="([a-z0-9-]+\.js)"><\/script>/g),
+  ].map((m) => m[1]);
+  let eager = 0;
+  for (const f of own) eager += gz(f);
+  const lazy = {
+    "data-far-holders.js": gz("data-far-holders.js"),
+    "data-borders-world.js": gz("data-borders-world.js"),
+  };
+  for (const l of weight.lines({ eager, lazy })) console.log("     " + l);
+  for (const w of weight.over({ eager, lazy }))
+    console.log("warn " + weight.line(w));
+  assert.ok(
+    !own.includes("data-far-holders.js") &&
+      !own.includes("data-borders-world.js"),
+    "the holder tables are not page scripts",
+  );
+});
+
+console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
+process.exit(code());

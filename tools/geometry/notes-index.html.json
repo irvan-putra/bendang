@@ -1,0 +1,67 @@
+{
+  "page": "notes/index.html",
+  "expect": "Notes",
+  "viewport": {
+    "width": 411,
+    "height": 891,
+    "scale": 1
+  },
+  "overlaps": [],
+  "covers": [],
+  "boxes": [
+    {
+      "k": "header#1",
+      "tag": "header",
+      "x": 0,
+      "y": 0,
+      "w": 411,
+      "h": 28.1,
+      "in": null
+    },
+    {
+      "k": "main#1",
+      "tag": "main",
+      "x": 0,
+      "y": 28.1,
+      "w": 411,
+      "h": 1001.1,
+      "in": null
+    },
+    {
+      "k": "nav#1",
+      "tag": "nav",
+      "x": 18,
+      "y": 66.1,
+      "w": 375,
+      "h": 23.1,
+      "in": "main#1"
+    },
+    {
+      "k": "h1#1",
+      "tag": "h1",
+      "x": 18,
+      "y": 119.2,
+      "w": 375,
+      "h": 32.2,
+      "in": "main#1"
+    },
+    {
+      "k": "ul#1",
+      "tag": "ul",
+      "x": 18,
+      "y": 181.4,
+      "w": 375,
+      "h": 560.6,
+      "in": "main#1"
+    },
+    {
+      "k": "footer#1",
+      "tag": "footer",
+      "x": 18,
+      "y": 792,
+      "w": 375,
+      "h": 67.2,
+      "in": "main#1"
+    }
+  ]
+}

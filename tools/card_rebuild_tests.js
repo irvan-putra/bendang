@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+// The tests for site/card-rebuild.js: a card saved mid-question comes back as the same card, built
+// again from its id (bendang #5; Irvan's rule that everything in a save is derivable from ids).
+//
+// Each family is tested on its own, with the builder it names stubbed so the test is about the id
+// and the rebuild, not about the card's contents. The whole-game test that a save taken mid-card
+// loads and continues lives in the page harness, where a real game can be driven.
+//
+// Run on its own: node tools/card_rebuild_tests.js
+const fs = require("fs"),
+  path = require("path"),
+  vm = require("vm"),
+  assert = require("assert");
+const FILE = path.join(__dirname, "..", "site", "card-rebuild.js");
+
+/** The registry, in a context with the families it reads as stubs that record their arguments. */
+const api = (over) => {
+  const seen = [];
+  const c = vm.createContext({
+    seen,
+    G: Object.assign(
+      {
+        cities: [{ name: "Gowa" }, { name: "Tallo" }],
+        loss: { back: { name: "Maros", hex: 12, pop: 2, cause: "hunger" } },
+      },
+      (over || {}).G || {},
+    ),
+    lossState: () => c.G.loss || {},
+    lossCardFor: (cause, city) => {
+      seen.push(["loss", cause, city && city.name]);
+      return { cid: "loss:" + cause + ":" + (city && city.name), opts: [] };
+    },
+    lossBackCard: (b) => {
+      seen.push(["loss-back", b && b.name]);
+      return { cid: "loss-back", opts: [] };
+    },
+    MODERN_CARDS: [
+      { id: "padri", y: 1803, opts: [] },
+      { id: "cultivation", y: 1830, opts: [] },
+    ],
+    REALM_CARDS: [
+      { id: "nw1628-aceh", text: "word reaches the court", opts: [] },
+      { id: "te1606-gowa", text: "the Company asks", opts: [] },
+    ],
+    realmChoiceFrom: (row) => {
+      seen.push(["realm-note", row.id]);
+      return { choice: { cid: row.id, opts: [] } };
+    },
+    realmEndCard: () => {
+      seen.push(["realm-end"]);
+      return c.realmEndGone ? null : { choice: { cid: "realm-end", opts: [] } };
+    },
+    waitingCard: () => {
+      seen.push(["waiting"]);
+      return { cid: "waiting", opts: [] };
+    },
+    KINGDOMS: [
+      {
+        id: "gowa",
+        vassal: { text: "the Bungaya settlement", src: "x", accept: "Sign" },
+      },
+      { id: "srivijaya" },
+    ],
+    vassalCard: (K) => {
+      seen.push(["vassal", K.id]);
+      return K.vassal ? { choice: { cid: "vassal:" + K.id, opts: [] } } : null;
+    },
+    modernCardFrom: (row) => {
+      seen.push(["modern", row.id]);
+      return { cid: row.id, opts: [] };
+    },
+  });
+  vm.runInContext(
+    fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild};",
+    c,
+    { filename: FILE },
+  );
+  return { cardRebuild: c.api.cardRebuild, seen, ctx: c };
+};
+
+const tests = (t) => {
+  t("a card is rebuilt from the id a save carries", () => {
+    const { cardRebuild, seen } = api();
+    const card = cardRebuild("loss:hunger:Gowa");
+    assert.strictEqual(card.cid, "loss:hunger:Gowa");
+    assert.deepStrictEqual(seen, [["loss", "hunger", "Gowa"]]);
+  });
+
+  t("a loss card is rebuilt against the town the id names", () => {
+    const { cardRebuild, seen } = api();
+    cardRebuild("loss:unrest:Tallo");
+    assert.deepStrictEqual(
+      seen,
+      [["loss", "unrest", "Tallo"]],
+      "the wrong town",
+    );
+  });
+
+  t("a town asking to come back is rebuilt from the loss state", () => {
+    const { cardRebuild, seen } = api();
+    const card = cardRebuild("loss-back");
+    assert.strictEqual(card.cid, "loss-back");
+    assert.deepStrictEqual(seen, [["loss-back", "Maros"]]);
+  });
+
+  t("a modern card is rebuilt from its own row", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("padri").cid, "padri");
+    assert.deepStrictEqual(seen, [["modern", "padri"]]);
+  });
+
+  t("a dated realm card is rebuilt from the row its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("nw1628-aceh").choice.cid, "nw1628-aceh");
+    assert.deepStrictEqual(seen, [["realm-note", "nw1628-aceh"]]);
+  });
+
+  t("a realm card id no row answers comes back empty", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("nw9999-nowhere"), null);
+    assert.deepStrictEqual(seen, []);
+  });
+
+  t("the realm's end card is rebuilt as itself while it is still due", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("realm-end").cid, "realm-end");
+    assert.deepStrictEqual(seen, [["realm-end"]]);
+  });
+
+  t("a realm that has already ended answers no end card at all", () => {
+    const a = api();
+    a.ctx.realmEndGone = true;
+    assert.strictEqual(a.cardRebuild("realm-end"), null);
+  });
+
+  t("a vassalage card is rebuilt from the realm its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("vassal:gowa").cid, "vassal:gowa");
+    assert.deepStrictEqual(seen, [["vassal", "gowa"]]);
+  });
+
+  t("a realm whose record has no vassalage answers no vassalage card", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("vassal:srivijaya"), null);
+    assert.deepStrictEqual(
+      seen,
+      [],
+      "a realm with no vassalage calls no builder",
+    );
+  });
+
+  t("the waiting card is rebuilt as itself, with no state to read", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("waiting").cid, "waiting");
+    assert.deepStrictEqual(seen, [["waiting"]]);
+  });
+
+  t(
+    "an id nothing answers comes back empty, so a broken file can be refused",
+    () => {
+      const { cardRebuild, seen } = api();
+      assert.strictEqual(cardRebuild("no-such-card"), null);
+      assert.strictEqual(cardRebuild("loss:hunger:Nowhere"), null);
+      assert.strictEqual(cardRebuild(""), null);
+      assert.strictEqual(cardRebuild(null), null);
+      assert.deepStrictEqual(seen, [], "a miss still called a builder");
+    },
+  );
+};
+
+module.exports = { tests };
+if (require.main === module) {
+  let failed = 0;
+  const t = (name, fn) => {
+    try {
+      fn();
+      console.log("ok   " + name);
+    } catch (e) {
+      failed++;
+      console.log("FAIL " + name + "\n     " + e.message);
+    }
+  };
+  tests(t);
+  process.exit(failed ? 1 : 0);
+}

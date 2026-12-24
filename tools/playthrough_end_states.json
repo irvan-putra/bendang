@@ -1,0 +1,110 @@
+{
+  "Perlak": {
+    "eras": "early>colonial>war>modern",
+    "era": "modern",
+    "t": 2024.7,
+    "cities": 1,
+    "gold": 473,
+    "food": 117,
+    "prod": 232,
+    "tech": 89,
+    "str": 29,
+    "happy": 100
+  },
+  "Kutai": {
+    "eras": "early>colonial>modern",
+    "era": "modern",
+    "t": 2024.4,
+    "cities": 1,
+    "gold": 126,
+    "food": 62,
+    "prod": 254,
+    "tech": 62,
+    "str": 14,
+    "happy": 100
+  },
+  "Srivijaya": {
+    "eras": "early>colonial>war>modern",
+    "era": "modern",
+    "t": 2024.7,
+    "cities": 1,
+    "gold": 228,
+    "food": 17,
+    "prod": 257,
+    "tech": 79,
+    "str": 22,
+    "happy": 100
+  },
+  "Pajajaran": {
+    "eras": "early>colonial>war>modern",
+    "era": "modern",
+    "t": 2024.7,
+    "cities": 1,
+    "gold": 47,
+    "food": 121,
+    "prod": 209,
+    "tech": 71,
+    "str": 15,
+    "happy": 99
+  },
+  "Medang": {
+    "eras": "early>colonial>modern",
+    "era": "modern",
+    "t": 2023.7,
+    "cities": 1,
+    "gold": 30,
+    "food": 73,
+    "prod": 527,
+    "tech": 72,
+    "str": 13,
+    "happy": 88
+  },
+  "Bali": {
+    "eras": "early>colonial>war>modern",
+    "era": "modern",
+    "t": 2024.9,
+    "cities": 1,
+    "gold": 30,
+    "food": 191,
+    "prod": 46,
+    "tech": 66,
+    "str": 17,
+    "happy": 13
+  },
+  "Gowa": {
+    "eras": "early>colonial>war>modern",
+    "era": "modern",
+    "t": 2024.7,
+    "cities": 1,
+    "gold": 935,
+    "food": 62,
+    "prod": 59,
+    "tech": 76,
+    "str": 22,
+    "happy": 99
+  },
+  "Ternate & Tidore": {
+    "eras": "early>colonial>modern",
+    "era": "modern",
+    "t": 2024.9,
+    "cities": 1,
+    "gold": 10,
+    "food": 179,
+    "prod": 1462,
+    "tech": 68,
+    "str": 9,
+    "happy": 11
+  },
+  "Raja Ampat": {
+    "eras": "early>colonial>modern",
+    "era": "modern",
+    "t": 2023.8,
+    "cities": 1,
+    "gold": 46,
+    "food": 27,
+    "prod": 163,
+    "tech": 58,
+    "str": 13,
+    "happy": 71
+  }
+}

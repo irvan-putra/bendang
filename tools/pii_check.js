@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+// Personal data in the files the repository carries: an email address, an Indonesian mobile
+// number, or a number shaped like a payment card.
+//
+// The repository is public, so a real address or number in it is published the moment it lands.
+// What this reads is text, and it looks for three shapes a person's details actually take:
+//
+// - an email address, except the ones named in tools/pii_allow.json;
+// - a mobile number written the way a person writes one, +62 8xx with the separators left in;
+// - sixteen digits that pass the Luhn check, which is what makes a number a card number rather
+//   than a run of digits in encoded data.
+//
+// What it deliberately does not do: guess at names, streets or a NIK. A NIK is sixteen digits and
+// so is a row of a data table, and a check that cries wolf on the data files is a check nobody
+// reads. Every allowance is one value with the reason beside it, never a folder.
+//
+// Run: node tools/pii_check.js
+// Exit code 1 on a finding, or when the check read no file at all.
+const common = require("./check_common.js"),
+  fs = require("fs"),
+  path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const ALLOW = path.join(__dirname, "pii_allow.json");
+const SKIP = new Set([
+  "node_modules",
+  ".git",
+  ".tools",
+  "coverage",
+  ".lighthouseci",
+]);
+// What is not text: images, fonts, archives and the encoded data blobs. The blobs are long runs of
+// digits and letters, and a window in one is not a person's number.
+const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|pdf|mp4|wasm)$/i;
+const DATA = new Set(["site/data-hyde.js", "site/data-world-yields.js"]);
+
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const PHONE = /\+62[\s-]?8(?:[\s-]?[0-9]){7,11}/g;
+// Sixteen digits standing on their own, starting with an issuer prefix a real card uses, and
+// passing Luhn. A run inside a longer number is not a card: a timestamp is fourteen digits, and a
+// window in a row of data is not a number anybody can pay with.
+const CARD =
+  /(?<![0-9A-Za-z])(?:[2-6][0-9]{3})(?:[ -]?[0-9]{4}){3}(?![0-9A-Za-z])/g;
+
+/** The Luhn check, which is what separates a card number from a row of digits. */
+function luhn(digits) {
+  let sum = 0,
+    dbl = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let d = digits.charCodeAt(i) - 48;
+    if (dbl) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    dbl = !dbl;
+  }
+  return digits.length === 16 && sum % 10 === 0;
+}
+
+/** Every text file the check reads, as paths relative to the root, in a stable order. */
+function filesUnder(root) {
+  return common.walk(root, {
+    skip: SKIP,
+    accept: (name, rel) => !BINARY.test(name) && !DATA.has(rel),
+  });
+}
+
+/** The findings in one file's text: one per shape, with the line it sits on. */
+function findingsIn(rel, text, allow) {
+  const out = [];
+  const add = (kind, value, index) => {
+    if (allow[value]) return;
+    const line = text.slice(0, index).split("\n").length;
+    out.push({ file: rel, line, kind, value });
+  };
+  for (const m of text.matchAll(EMAIL)) add("email address", m[0], m.index);
+  for (const m of text.matchAll(PHONE))
+    add("mobile number", m[0].trim(), m.index);
+  for (const m of text.matchAll(CARD)) {
+    const digits = m[0].replace(/[ -]/g, "");
+    if (luhn(digits)) add("card-shaped number", digits, m.index);
+  }
+  return out;
+}
+
+/**
+ * Run the check. Takes its root and its allowance so a test can hand it a fixture tree.
+ * @param {{root?: string, allowFile?: string}} o
+ */
+function main(o) {
+  const allow = JSON.parse(
+    fs.readFileSync(o.allowFile || ALLOW, "utf8"),
+  ).allowed;
+  const files = filesUnder(o.root);
+  if (!files.length)
+    return {
+      files: 0,
+      findings: [],
+      error: "the personal-data check found no file",
+    };
+  const findings = [];
+  for (const rel of files)
+    findings.push(
+      ...findingsIn(
+        rel,
+        fs.readFileSync(path.join(o.root, rel), "utf8"),
+        allow,
+      ),
+    );
+  return { files: files.length, findings, error: null };
+}
+
+/** The report and the command line entry, in the shape every check of this kind prints. */
+const { report, cli } = common.reportAndCli({
+  name: "personal-data check",
+  root: ROOT,
+  main,
+  line: (f) => `${f.file}:${f.line}: ${f.kind} ${f.value}`,
+  summary: (x) =>
+    x.findings.length +
+    " personal-data " +
+    (x.findings.length === 1 ? "finding" : "findings") +
+    " in " +
+    x.files +
+    " files",
+});
+
+if (require.main === module) cli({});
+
+module.exports = { main, cli, report, filesUnder, findingsIn, luhn };

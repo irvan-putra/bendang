@@ -1,0 +1,22 @@
+name: patuh consistency gate
+
+# The family's commit-identity check and push guard, on every push: the commit
+# being pushed must carry the address MAINTAINERS names (or one this repository's
+# CONTRIBUTORS records, or a bot's), and the repository must carry patuh's own
+# guard files. Added 2026-12-22, when a push landed 25 commits here under an
+# identity invented from the repository's name and the site's domain, with no
+# gate to catch it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-gate:
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@66998ebb5f5493de34e572a7e1f8a2f23409dbd2
+    with:
+      app: bendang
+      published: false

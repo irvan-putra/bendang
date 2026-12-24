@@ -1,0 +1,8 @@
+[run]
+branch = True
+source = tools
+omit = */tests_py/*
+
+[report]
+show_missing = True
+fail_under = 100

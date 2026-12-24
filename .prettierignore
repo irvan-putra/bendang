@@ -1,0 +1,29 @@
+node_modules/
+coverage/
+package-lock.json
+.tools/
+.mise/
+
+# Generated data: a 24,000-row table written by tools/build_world_names.js, one object on one line so
+# the file stays a data file rather than 24,000 lines of source. Its shape is checked by
+# tools/world_names_check.js, which is the check that matters for it.
+site/data-world-names.js
+
+# The invented-name table is generated data, same as the name table above: one object on one line so
+# it stays a data file. tools/world_names_check.js checks its shape.
+site/data-world-names-invented.js
+
+# The border layer is generated data, same as the name tables: one object on one line, written by
+# tools/build_borders.py. tools/borders_check.js checks its shape, and the build rebuilds it
+# byte-identically, which prettier would break.
+site/data-borders.js
+
+# The world border layer is generated data too: one object on one line, written by
+# tools/build_borders.py with the world extent. tools/borders_check.js checks both files' shape.
+site/data-borders-world.js
+site/data-far-holders.js
+site/data-far-polities.js
+
+# The ArchaeoGLOBE layer is generated data, same as the tables above: tools/build_archaeoglobe.js
+# writes it and tools/archaeoglobe_check.js rebuilds it, so its shape is the tool's, not prettier's.
+site/data-archaeoglobe.js

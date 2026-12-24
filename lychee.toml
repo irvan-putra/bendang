@@ -1,0 +1,85 @@
+# Link check: pages and README, internal and external (fragments are checked by the
+# --include-fragments flag).
+no_progress = true
+# Give transient failures more time before retrying. Lychee sets this for all hosts.
+max_retries = 5
+retry_wait_time = 10
+timeout = 60
+max_concurrency = 8
+# Many sources answer a HEAD request with 403 or 404 and the page fine on GET, so check with GET.
+method = "get"
+# A 429 is a server asking for less traffic, not a broken link, so it does not fail the check.
+accept = ["200..=299", "429"]
+# A browser user agent, because several publishers refuse the checker's default one.
+user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+root_dir = "site"
+# The Status page links to Notes pages as root-relative URLs; remap their local resolution
+# to the live site so they are checked online.
+remap = ["file://.*/site/bendang/(.*) https://vanipy.com/bendang/$1"]
+# Sites that answer a browser but not an automated check: they block, throttle, refuse the
+# certificate, or have no route from the CI runner. Each source stays cited on its page; the
+# checker cannot verify it from CI, so it is excluded here rather than dropped.
+#
+# Every host pattern is anchored to the start of the address, and allows subdomains, so it can
+# only match that site itself. Unanchored, 'www\.bps\.go\.id' also matched the archived copy of
+# that page, because an archive.org address carries the original address in its path, and 30 of
+# the 31 archived copies were skipped by the checker instead of being checked. The copies are
+# meant to be the part that can be checked, so the anchors make them count.
+exclude = [
+  'morph-test\.html#next$',
+  '^https?://([a-z0-9-]+\.)*kembangkuning\.com',
+  '^https?://([a-z0-9-]+\.)*papermoney-indonesia\.com',
+  '^https?://([a-z0-9-]+\.)*djkn\.kemenkeu\.go\.id',
+  '^https?://([a-z0-9-]+\.)*diparda\.gianyarkab\.go\.id',
+  '^https?://([a-z0-9-]+\.)*kebudayaan\.kemdikbud\.go\.id',
+  '^https?://([a-z0-9-]+\.)*museum\.kemenbud\.go\.id',
+  '^https?://([a-z0-9-]+\.)*disbudpar\.sulselprov\.go\.id',
+  '^https?://([a-z0-9-]+\.)*observablehq\.com',
+  '^https?://([a-z0-9-]+\.)*hyde-portal\.geo\.uu\.nl',
+  '^https?://([a-z0-9-]+\.)*repositori\.kemendikdasmen\.go\.id',
+  '^https?://([a-z0-9-]+\.)*stat\.gl',
+  '^https?://([a-z0-9-]+\.)*trap\.gl',
+  '^https?://([a-z0-9-]+\.)*thenewstack\.io',
+  '^https?://([a-z0-9-]+\.)*kids\.britannica\.com',
+  '^https?://([a-z0-9-]+\.)*imf\.org',
+  '^https?://([a-z0-9-]+\.)*satudata\.pertanian\.go\.id',
+  '^https?://([a-z0-9-]+\.)*bps\.go\.id',
+  '^https?://([a-z0-9-]+\.)*pbl\.nl',
+  '^https?://([a-z0-9-]+\.)*dbmpr\.jabarprov\.go\.id',
+  '^https?://([a-z0-9-]+\.)*sejarah-nusantara\.anri\.go\.id',
+  '^https?://([a-z0-9-]+\.)*e3s-conferences\.org',
+  '^https?://([a-z0-9-]+\.)*doi\.org/10\.1080',
+  '^https?://([a-z0-9-]+\.)*academic\.oup\.com',
+  '^https?://([a-z0-9-]+\.)*e-journal\.uniflor\.ac\.id',
+  '^https?://([a-z0-9-]+\.)*journal\.unigha\.ac\.id',
+  '^https?://([a-z0-9-]+\.)*library\.oapen\.org',
+  '^https?://([a-z0-9-]+\.)*gamedev\.stackexchange\.com',
+  '^https?://([a-z0-9-]+\.)*researchgate\.net',
+  '^https?://([a-z0-9-]+\.)*pub\.norden\.org',
+  '^https?://([a-z0-9-]+\.)*google\.com/maps',
+  '^https?://([a-z0-9-]+\.)*forums\.civfanatics\.com',
+  # kompas.com answers 403 Forbidden to the checker from GitHub's runners, on six article
+  # URLs (run 48585773833), while the same pages answer 200 from elsewhere: its bot
+  # protection refuses the checker, the links are not dead. The citations stay and are read
+  # by hand. Irvan, 10 December 2026.
+  '^https?://([a-z0-9-]+\.)*kompas\.com',
+  # sumbarprov.go.id answers 502 Bad Gateway to the checker from GitHub's runners, on three
+  # consecutive runs, while the same page answers 200 from elsewhere. The citation stays and
+  # is read by hand. Irvan, 10 December 2026, on the same plan as kompas.com.
+  '^https?://([a-z0-9-]+\.)*sumbarprov\.go\.id',
+  # Acehnese War (Britannica): Wayback returned 403 Forbidden in CI run 48593081622.
+  '^http://web\.archive\.org/web/20261210150856/https://kids\.britannica\.com/scholars/article/Acehnese-War/3538$',
+  # manufacturing indicators (BPS): Wayback returned 403 Forbidden in CI run 48593081622.
+  '^http://web\.archive\.org/web/20261210150829/https://www\.bps\.go\.id/assets/publication/2024/06/28/7aafa20c1a5d8739a0e9f380/indikator-industri-manufaktur-indonesia-2022\.html$',
+  # higher education statistics (BPS): Wayback returned 403 Forbidden in CI run 48593081622.
+  '^http://web\.archive\.org/web/20261210150843/https://www\.bps\.go\.id/id/statistics-table/3/Y21kVGRHNXZVMEl3S3pCRlIyMHJRbnB1WkVZemR6MDkjMyMwMDAw/jumlah-perguruan-tinggi-sup-1-sup-dosen-dan-mahasiswa-negeri-dan-swasta-di-bawah-kementerian-riset-teknologi-dan-pendidikan-tinggi-kementerian-pendidikan-dan-kebudayaan-menurut-provinsi\.html\?year=2024$',
+  # Jabar road history (dbmpr.jabarprov.go.id): Wayback returned 403 Forbidden in CI run 48594598124.
+  '^http://web\.archive\.org/web/20261210150910/https://dbmpr\.jabarprov\.go\.id/sejarah-jalan$',
+  # Oxford University Press chapter (academic.oup.com): Wayback returned 403 Forbidden in CI run 48594598124.
+  '^http://web\.archive\.org/web/20261210152917/https://academic\.oup\.com/book/39071/chapter-abstract/338392642$',
+]
+
+# Check one Wayback URL at a time and leave a pause between requests.
+[hosts."web.archive.org"]
+concurrency = 1
+request_interval = "1s"

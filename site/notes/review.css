@@ -1,0 +1,50 @@
+/* The decision block at the top of a review page, and the CHOSEN tag in its form.
+
+   These rules belong to the notes pages, not to the game: no page the game loads has a decision
+   block or a chosen option. So they live here rather than in site/bendang.css, which is one of the
+   game's own files and whose every change has to move the game's version line (see
+   tools/version_guard_check.js). A notes page links this sheet after bendang.css and keeps its own
+   <style> block for what only it uses, so the cascade is the one the review pages had before.
+
+   A settled page's form is disabled, so the block and the disabled form say the same thing. */
+.decision {
+  margin: 18px 0 26px;
+  padding: 18px 22px;
+  border: 1px solid #9ecbb4;
+  border-left: 4px solid #1c5b45;
+  border-radius: 10px;
+  background: #eef5ef;
+}
+.decision.open {
+  border-color: #dcbc8f;
+  border-left-color: #8a5a1c;
+  background: #fbf3e8;
+}
+.decision h2 {
+  margin-top: 0;
+}
+.decision table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  background: #fffdf8;
+}
+.decision th,
+.decision td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #d9dfda;
+  text-align: left;
+  vertical-align: top;
+}
+.tag.chosen {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #1c5b45;
+  color: #fffdf8;
+  font:
+    700 11px system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
