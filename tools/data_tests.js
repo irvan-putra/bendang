@@ -171,14 +171,7 @@ t(
     load("data-world-yields.js");
     const csv = fs
       .readFileSync(
-        path.join(
-          __dirname,
-          "..",
-          "site",
-          "notes",
-          "world-tile-shares",
-          "world_tile_shares.csv",
-        ),
+        path.join(__dirname, "..", "docs", "world_tile_shares.csv"),
         "utf8",
       )
       .trim()

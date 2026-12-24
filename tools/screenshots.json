@@ -103,10 +103,6 @@
       "expect": "World hex map"
     },
     {
-      "name": "notes/world-tile-shares/index.html",
-      "expect": "World tile shares, complete"
-    },
-    {
       "name": "realms.html",
       "expect": "Realms over time"
     },

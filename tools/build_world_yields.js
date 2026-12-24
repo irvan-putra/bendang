@@ -9,7 +9,7 @@
 // count as land; a tile with no land is closed. Moss counts as Grassland. No new number is
 // invented.
 //   node tools/build_world_yields.js <world_tile_shares.csv> > site/data-world-yields.js
-// Inputs: the shares CSV (the world-tile-shares note, world_tile_shares.csv) and
+// Inputs: the shares CSV (docs/world_tile_shares.csv) and
 // site/horizon-world-elev.js (ETOPO 2022 mean elevation, one value per tile, 20 m units).
 const fs = require("fs"),
   path = require("path"),
