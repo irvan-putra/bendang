@@ -154,7 +154,21 @@ function baseline(file) {
 function serve(root) {
   const site = path.join(root || ROOT, "site");
   const server = http.createServer((req, res) => {
-    let file = path.join(site, decodeURIComponent(req.url.split("?")[0]));
+    // The address is the browser's, so the path it names is resolved and then held inside site/:
+    // a ".." in a request is a 404, not a file above the page folder.
+    const asked = path.resolve(
+      site,
+      "." + decodeURIComponent(req.url.split("?")[0]),
+    );
+    if (
+      asked !== path.resolve(site) &&
+      !asked.startsWith(path.resolve(site) + path.sep)
+    ) {
+      res.writeHead(404);
+      res.end("not here");
+      return;
+    }
+    let file = asked;
     if (fs.existsSync(file) && fs.statSync(file).isDirectory())
       file = path.join(file, "index.html");
     if (!fs.existsSync(file)) {

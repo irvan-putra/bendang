@@ -104,11 +104,17 @@ function gitMaybe(root, args) {
  */
 function codeOnly(text, file) {
   let s = text;
-  if (file.endsWith(".html")) {
-    s = s.replace(/<!--[\s\S]*?-->/g, "");
-  } else {
-    s = s.replace(/\/\*[\s\S]*?\*\//g, "");
-    s = s.replace(/^\s*\/\/.*$/gm, "");
+  // Stripped until nothing changes: one pass of a pattern that spans the text it just removed can
+  // leave a comment half-taken, and a comment that reads as code is a change the guard would miss.
+  for (;;) {
+    const before = s;
+    if (file.endsWith(".html")) {
+      s = s.replace(/<!--[\s\S]*?-->/g, "");
+    } else {
+      s = s.replace(/\/\*[\s\S]*?\*\//g, "");
+      s = s.replace(/^\s*\/\/.*$/gm, "");
+    }
+    if (s === before) break;
   }
   return s
     .split("\n")

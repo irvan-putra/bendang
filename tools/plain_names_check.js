@@ -44,9 +44,26 @@ const OLD_NAME_FILES = [
 const STAGE = /\bStage [A-E]\b/g;
 const PART = /\bPart [1-5]\b/g;
 
+/**
+ * A string with every replacement applied until it stops changing. One pass of a pattern that can
+ * match across the text it just left behind is how a stripper lets a nested tag through: the second
+ * pass sees what the first one rebuilt.
+ */
+function stable(text) {
+  let out = text;
+  for (;;) {
+    const next = out
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ");
+    if (next === out) return out;
+    out = next;
+  }
+}
+
 /** The text a reader sees, with the places a code is allowed to stay taken out. */
 function readable(html) {
-  return html
+  return stable(html)
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")

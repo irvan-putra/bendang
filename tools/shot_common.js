@@ -28,7 +28,16 @@ function serve() {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split("?")[0]);
     if (p === "/" || p.endsWith("/")) p = p + "index.html";
-    const f = path.join(SITE, p);
+    // Held inside the site folder by construction: a request that climbs out is a 404.
+    const f = path.resolve(SITE, "." + p);
+    if (
+      f !== path.resolve(SITE) &&
+      !f.startsWith(path.resolve(SITE) + path.sep)
+    ) {
+      res.writeHead(404);
+      res.end("no");
+      return;
+    }
     fs.readFile(f, (e, d) => {
       if (e) {
         res.writeHead(404);
@@ -82,7 +91,8 @@ async function open({ view, page, settleMs = 0 }) {
   sock.addEventListener("message", (e) => {
     const m = JSON.parse(e.data);
     if (m.id && pending.has(m.id)) {
-      pending.get(m.id)(m);
+      const answer = pending.get(m.id);
+      if (typeof answer === "function") answer(m);
       pending.delete(m.id);
     }
     const w = m.method && listeners.get(m.method);

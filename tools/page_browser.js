@@ -64,7 +64,8 @@ async function inPages(o) {
   sock.addEventListener("message", (e) => {
     const msg = JSON.parse(e.data);
     if (msg.id && pending.has(msg.id)) {
-      pending.get(msg.id)(msg);
+      const answer = pending.get(msg.id);
+      if (typeof answer === "function") answer(msg);
       pending.delete(msg.id);
     }
     const wait = msg.method && listeners.get(msg.method);
