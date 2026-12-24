@@ -3492,6 +3492,79 @@ async function auditTests() {
       said.join("\n"),
     );
   });
+
+  await t(
+    "audit_check names an accepted finding and the day it was accepted",
+    async () => {
+      // Nothing is accepted today, so the line that names an accepted finding is only reached by
+      // adding an entry for the length of this case. It is the one place the day an exception was
+      // granted is printed, and it must not go unexercised just because the list is empty.
+      const root = tmp();
+      write(
+        path.join(
+          root,
+          ".tools",
+          "venv",
+          "lib",
+          "python3.12",
+          "site-packages",
+          "x.py",
+        ),
+        "",
+      );
+      const run = (c) =>
+        c === "npm"
+          ? {
+              status: 1,
+              stdout: JSON.stringify({
+                metadata: { dependencies: { total: 7 } },
+                vulnerabilities: {
+                  qs: {
+                    severity: "moderate",
+                    via: [
+                      {
+                        url: "https://github.com/advisories/GHSA-aaaa-bbbb-cccc",
+                      },
+                    ],
+                  },
+                },
+              }),
+              stderr: "",
+            }
+          : {
+              status: 0,
+              stdout: JSON.stringify({
+                dependencies: [{ name: "pytest", version: "9.2.0", vulns: [] }],
+              }),
+              stderr: "",
+            };
+      const said = [];
+      const log = console.log;
+      const before = process.exitCode;
+      let code;
+      audit.ACCEPTED["GHSA-aaaa-bbbb-cccc"] = {
+        date: "2026-12-24",
+        why: "a fixture, not a live advisory: the checker's own test",
+      };
+      try {
+        console.log = (...a) => said.push(a.join(" "));
+        code = audit.report(audit.main({ root, run }));
+      } finally {
+        console.log = log;
+        process.exitCode = before;
+        delete audit.ACCEPTED["GHSA-aaaa-bbbb-cccc"];
+      }
+      assert.strictEqual(code, 0);
+      assert.ok(
+        said
+          .join("\n")
+          .includes(
+            "0 dependency findings over 8 packages, 1 accepted: GHSA-aaaa-bbbb-cccc (2026-12-24)",
+          ),
+        said.join("\n"),
+      );
+    },
+  );
 }
 
 // ---------------------------------------------------------------- mutation_check.js
@@ -3802,6 +3875,10 @@ async function visualTests() {
     assert.match((await get("/sub/")).body, /sub/);
     assert.strictEqual((await get("/a.css")).code, 200);
     assert.strictEqual((await get("/nothing.html")).code, 404);
+    // A request that climbs out of the page folder is a 404, not a file above it.
+    assert.strictEqual((await get("/../package.json")).code, 404);
+    // A folder asked for without its slash serves that folder's own page.
+    assert.match((await get("/sub")).body, /sub/);
     // With no root it serves this repository's site.
     const own = await visual.serve();
     assert.match(own.url, /^http:\/\/127\.0\.0\.1:\d+$/);
