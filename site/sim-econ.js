@@ -213,6 +213,7 @@ const CCARDS = [
 function colonialCard(kind) {
   if (kind === "deliver")
     return {
+      cid: "colonial-deliver",
       text: null,
       opts: [
         [
@@ -238,6 +239,7 @@ function colonialCard(kind) {
     };
   if (kind === "food")
     return {
+      cid: "colonial-food",
       text: "The villages ask whether the fields should feed the villages or the ships.",
       opts: [
         [

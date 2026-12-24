@@ -35,6 +35,37 @@ function enterModernIfDue() {
     inherit("modern");
 }
 
+// The shock card a dated row builds, from the row's own options. The serving path and a save's
+// rebuild both come through here, so the card a file comes back with is the card the game served
+// (bendang #5, the sixteen card ids).
+function shockChoiceFrom(s) {
+  return {
+    cid: "shock:" + s[0],
+    text: s[1],
+    kind: "people",
+    hist: -1,
+    opts: s[3].map((o) => [o[0], () => o[2](G), o[1] || undefined]),
+  };
+}
+
+// The colonial card a dated row builds, in the wording the realm's own record gives it: Ternate's
+// card speaks of cloves where the others speak of produce.
+function colonialChoiceFrom(c) {
+  const cl = KINGDOMS[G.k].name === "Ternate & Tidore",
+    card = colonialCard(c[2]);
+  card.text =
+    cl && c[2] === "deliver"
+      ? c[3]
+          .replace("the realm's produce", "the clove harvest")
+          .replace(
+            "how much goes to the company's ships",
+            "how many cloves go to the company's ships",
+          )
+      : c[3];
+  card.cid = c[1];
+  return card;
+}
+
 function endTurn() {
   markTick();
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
@@ -105,13 +136,7 @@ function endTurn() {
       (G.seen = G.seen || []).push(s[1]);
       s[2](G);
       if (!s[3]) G.exNote = (G.exNote ? G.exNote + " " : "") + s[1];
-      if (s[3])
-        G.shockCard = {
-          text: s[1],
-          kind: "people",
-          hist: -1,
-          opts: s[3].map((o) => [o[0], () => o[2](G), o[1] || undefined]),
-        };
+      if (s[3]) G.shockCard = shockChoiceFrom(s);
     }
   if (G.era === "colonial" && !G.policyCard) {
     const rgn = KINGDOMS[G.k].region;
@@ -126,19 +151,8 @@ function endTurn() {
     G.ccDone = (G.ccDone || []).concat(dueC.map((x) => x[1]));
     const c = dueC.filter((x) => !x[4] || x[4].includes(rgn)).pop();
     if (c) {
-      const cl = KINGDOMS[G.k].name === "Ternate & Tidore",
-        card = colonialCard(c[2]);
-      card.text =
-        cl && c[2] === "deliver"
-          ? c[3]
-              .replace("the realm's produce", "the clove harvest")
-              .replace(
-                "how much goes to the company's ships",
-                "how many cloves go to the company's ships",
-              )
-          : c[3];
       if (c[2] === "deliver") G.ccFood = true;
-      G.policyCard = card;
+      G.policyCard = colonialChoiceFrom(c);
     } else if (waitingDue()) {
       G.outT = G.t;
       G.policyCard = waitingCard();

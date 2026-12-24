@@ -94,6 +94,28 @@ const api = (over) => {
       seen.push(["ant-offer", cid]);
       return { cid: cid, opts: [] };
     },
+    RESIST: [{ id: "pattimura", name: "Pattimura" }],
+    resistChoiceFrom: (c) => {
+      seen.push(["resist", c.id]);
+      return { choice: { cid: c.id, opts: [] } };
+    },
+    SHOCKS: [
+      [1257, "the Samalas eruption", () => {}, [["Share the grain"]]],
+      [1902, "a shock with no card", () => {}],
+    ],
+    shockChoiceFrom: (s) => {
+      seen.push(["shock", s[0]]);
+      return { cid: "shock:" + s[0], opts: [] };
+    },
+    CCARDS: [[1602, "c1602", "deliver", "the company is chartered"]],
+    colonialChoiceFrom: (c) => {
+      seen.push(["colonial", c[1]]);
+      return { cid: c[1], opts: [] };
+    },
+    colonialCard: (kind) => {
+      seen.push(["colonial-card", kind]);
+      return { cid: "colonial-" + kind, opts: [] };
+    },
   });
   vm.runInContext(
     fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild};",
@@ -221,6 +243,37 @@ const tests = (t) => {
     assert.strictEqual(cardRebuild("ant_rep3"), null);
     assert.deepStrictEqual(seen, [], "a save with no station called a builder");
   });
+
+  t("a resist card is rebuilt from the row its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("pattimura").cid, "pattimura");
+    assert.deepStrictEqual(seen, [["resist", "pattimura"]]);
+  });
+
+  t("a dated shock is rebuilt from the year its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("shock:1257").cid, "shock:1257");
+    assert.deepStrictEqual(seen, [["shock", 1257]]);
+  });
+
+  t("a shock that never became a card answers nothing", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("shock:1902"), null);
+    assert.deepStrictEqual(seen, []);
+  });
+
+  t(
+    "a colonial card is rebuilt from its row, and the villages card as itself",
+    () => {
+      const { cardRebuild, seen } = api();
+      assert.strictEqual(cardRebuild("c1602").cid, "c1602");
+      assert.strictEqual(cardRebuild("colonial-food").cid, "colonial-food");
+      assert.deepStrictEqual(seen, [
+        ["colonial", "c1602"],
+        ["colonial-card", "food"],
+      ]);
+    },
+  );
 
   t(
     "an id nothing answers comes back empty, so a broken file can be refused",

@@ -291,20 +291,10 @@ const REGIONAL_CARDS = [
       "fictional story, not real history.",
   },
 ];
-function resistCard() {
-  if (G.era !== "colonial" || G.war) return null;
-  const c = RESIST.find(
-    (r) => G.t >= r.y0 && G.t <= r.y1 + 30 && !G.seenCards.includes(r.id),
-  );
-  if (!c) return null;
-  G.seenCards.push(c.id);
-  const rel = reachOf(c);
-  if (rel === "skip") return null;
-  if (rel === "news")
-    return {
-      note:
-        "News arrives from afar - " + c.name + ": " + c.text + " " + c.outcome,
-    };
+// The resist card a row in RESIST builds, from the state the game is in. The serving path and a
+// save's rebuild both come through here, so the card a file comes back with is the card the game
+// served (bendang #5, the sixteen card ids).
+function resistChoiceFrom(c) {
   const fx = (k, extra) => {
     const f = RESIST_FX[k],
       H = G.hid;
@@ -319,6 +309,7 @@ function resistCard() {
   };
   return {
     choice: {
+      cid: c.id,
       text: c.name + ". " + c.text,
       subject: c.where,
       hist: c.hist != null ? c.hist : -1,
@@ -340,6 +331,24 @@ function resistCard() {
       ],
     },
   };
+}
+
+function resistCard() {
+  if (G.era !== "colonial" || G.war) return null;
+  const c = RESIST.find(
+    (r) => G.t >= r.y0 && G.t <= r.y1 + 30 && !G.seenCards.includes(r.id),
+  );
+  if (!c) return null;
+  G.seenCards.push(c.id);
+  const rel = reachOf(c);
+  if (rel === "skip") return null;
+  if (rel === "news")
+    return {
+      note:
+        "News arrives from afar - " + c.name + ": " + c.text + " " + c.outcome,
+    };
+
+  return resistChoiceFrom(c);
 }
 // Modern gates (design settings, Details). strict: the button is disabled below the minimum.
 // soft: the button works, and says it costs c more money below the minimum (money comes out of

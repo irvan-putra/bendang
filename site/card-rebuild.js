@@ -160,6 +160,43 @@ function cardRebuildWonder(cid) {
   return wonderOffer(pl).choice;
 }
 
+/**
+ * A resist card: its id is the row's own id in RESIST, and the card is built from that row by the
+ * same function the serving path uses. The row is already in G.seenCards by the time a save carries
+ * the card, so the rebuild does not ask the queue whether the card is still due.
+ */
+function cardRebuildResist(cid) {
+  const rows = typeof RESIST !== "undefined" ? RESIST : [];
+  const row = rows.find((x) => x.id === cid);
+  return row ? resistChoiceFrom(row).choice : null;
+}
+
+/**
+ * A dated shock: "shock:<year>", rebuilt from the row the year names. Only a row with options ever
+ * becomes a card, so a row without them answers nothing.
+ */
+function cardRebuildShock(cid) {
+  const m = /^shock:(\d+(?:\.\d+)?)$/.exec(cid);
+  if (!m) return null;
+  const s = (typeof SHOCKS !== "undefined" ? SHOCKS : []).find(
+    (x) => String(x[0]) === m[1] && x[3],
+  );
+  return s ? shockChoiceFrom(s) : null;
+}
+
+/**
+ * A colonial card: "c1602" and its siblings are the row's own key in CCARDS, and the villages card
+ * asks for no deliveries at all, so its id is the card itself.
+ */
+function cardRebuildColonial(cid) {
+  const row = (typeof CCARDS !== "undefined" ? CCARDS : []).find(
+    (x) => x[1] === cid,
+  );
+  if (row) return colonialChoiceFrom(row);
+  const m = /^colonial-(deliver|food)$/.exec(cid);
+  return m ? colonialCard(m[1]) : null;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -180,4 +217,7 @@ CARD_REBUILDERS.push(
   cardRebuildAntarctic,
   cardRebuildDistrict,
   cardRebuildWonder,
+  cardRebuildResist,
+  cardRebuildShock,
+  cardRebuildColonial,
 );
