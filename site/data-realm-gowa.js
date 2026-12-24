@@ -21,6 +21,20 @@ KINGDOMS.push({
       "under the Bungaya settlement, and the Company holds " +
       "Makassar's trade.",
   },
+  // The line did not stop at the Bungaya settlement: Hasanuddin abdicated in favour of his son,
+  // and the sultanate carried on as a Company vassal. Without this entry the header read
+  // "Pre-Indonesia" from 1669 to 1950, which the record does not say.
+  succ: [
+    {
+      y: 1669,
+      name: "Gowa",
+      text:
+        "29 June 1669: Sultan Hasanuddin abdicates under the Bungaya " +
+        "settlement and his son Amir Hamzah takes the throne; the " +
+        "sultanate's line of rulers carries on under the Company's " +
+        "suzerainty.",
+    },
+  ],
   notes: [
     [
       dateT(1750, 1, 1),
