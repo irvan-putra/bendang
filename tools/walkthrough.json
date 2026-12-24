@@ -1423,7 +1423,7 @@
     {
       "realm": "Srivijaya",
       "clock": 0,
-      "clicks": 224,
+      "clicks": 236,
       "eras": "early>colonial>war>modern",
       "warEntry": 1947,
       "warCards": 5,
@@ -1443,31 +1443,31 @@
           "pick": "Let the record stand"
         },
         {
-          "year": 811.82,
+          "year": 804,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 858.76,
+          "year": 850.94,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 905.71,
+          "year": 897.88,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 952.65,
+          "year": 944.82,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 999.59,
+          "year": 991.76,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -1536,7 +1536,13 @@
           "year": 1802.54,
           "era": "colonial",
           "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
-          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
+          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years) (costs 5 million guilders more: Treasury below 15 million guilders)"
+        },
+        {
+          "year": 1805.18,
+          "era": "colonial",
+          "card": "The company's ships press on the coast near Melayu. Without an answer the post will be taken from the realm's hands.",
+          "pick": "Give the company its post to keep the rest (-1 town, +4 million guilders, pressure -20)"
         },
         {
           "year": 1810.46,
@@ -1719,6 +1725,12 @@
           "pick": "Build the Industrial estate at Palembang (-3 million work-years and Rp 20 trillion)"
         },
         {
+          "year": 1965.75,
+          "era": "modern",
+          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
+          "pick": "Build the Campus at Palembang (-3 million work-years)"
+        },
+        {
           "year": 1966.35,
           "era": "modern",
           "card": "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again.",
@@ -1761,6 +1773,12 @@
           "pick": "Encourage the satellite crews (-Rp 6 trillion)"
         },
         {
+          "year": 1978.11,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
           "year": 1979.11,
           "era": "modern",
           "card": "The old records name the realm's ties across the archipelago, and the school texts retell them. The case for the claims finds a hearing.",
@@ -1779,6 +1797,12 @@
           "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
         {
+          "year": 1988.11,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
           "year": 1991.11,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
@@ -1792,6 +1816,12 @@
         },
         {
           "year": 1998.11,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 1998.24,
           "era": "modern",
           "card": "15 January 1998: during the Asian financial crisis, the government signs a new letter of intent with the International Monetary Fund, setting the terms of a support program. The Ledger the unknown factor has carried stands at 6 marks.",
           "pick": "Rebuild at home (+2 happy, +2 tech, -Rp 4 trillion)"
@@ -1827,6 +1857,12 @@
           "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
         {
+          "year": 2008.75,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
           "year": 2010.75,
           "era": "modern",
           "card": "6 Oct 2009: Indonesia puts the Muarajambi temple compounds on UNESCO's tentative list, a site some scholars suggest as an early centre of Srivijaya.",
@@ -1843,6 +1879,12 @@
           "era": "modern",
           "card": "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is accepted as an associate member, speaking for its ~13 million Melanesian people.",
           "pick": "Take the Melanesian seat (-Rp 4 trillion)"
+        },
+        {
+          "year": 2018.75,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 2019.75,
@@ -1873,10 +1915,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 228,
-        "food": 17,
-        "prod": 257,
-        "tech": 79,
+        "gold": 238,
+        "food": 60,
+        "prod": 600,
+        "tech": 85,
         "str": 22,
         "happy": 100
       }
@@ -4540,7 +4582,7 @@
         {
           "year": 1512,
           "era": "early",
-          "card": "Plumes of the birds of paradise from the Papuan coast reach the traders of Melaka; the Portuguese writer Tom\u00e9 Pires notes the trade in his Suma Oriental (written 1512 to 1515). The chiefs can send a cargo through Tidore's network.",
+          "card": "Plumes of the birds of paradise from the Papuan coast reach the traders of Melaka; the Portuguese writer Tomé Pires notes the trade in his Suma Oriental (written 1512 to 1515). The chiefs can send a cargo through Tidore's network.",
           "pick": "Send the plumes (-1 happy)"
         },
         {
