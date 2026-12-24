@@ -736,11 +736,16 @@ function realmEndCard() {
             G.endDone = true;
             G.realmEnded = true;
             const ni = G.succN == null ? 0 : G.succN + 1;
-            if (K.succ && K.succ[ni]) {
+            const nxt = K.succ && K.succ[ni];
+            // A successor the record dates after the realm's end is a later handover: the year
+            // loop gives it at its own date, and the end card must not say it early (Bali hands
+            // over to Gelgel in 1343 and to the state founded at Denpasar in 1946, and its end is
+            // the puputan of 1908).
+            if (nxt && !(K.end && nxt.y > K.end.y)) {
               G.succN = ni;
-              return K.succ[ni].text;
+              return nxt.text;
             }
-            G.succN = -2;
+            if (!(G.succN != null && G.succN >= 0)) G.succN = -2;
             return "The realm's chapter closes; the people's line carries on.";
           },
         ],

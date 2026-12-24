@@ -77,11 +77,16 @@ KINGDOMS.push({
         "(chronicle tradition). The line of rulers carries on as " +
         "Gelgel.",
     },
-    [
-      dateT(1946, 12, 24),
-      "24 December 1946: the Denpasar conference closes and founds the " +
+    // A handover, not a note: the state founded at Denpasar carries the island on after the
+    // Margarana fighting of 20 November 1946 (site/data-war-entry.js), and it is named the way
+    // every other successor is, in its own language.
+    {
+      y: dateT(1946, 12, 24),
+      name: "Negara Indonesia Timur",
+      text:
+        "24 December 1946: the Denpasar conference closes and founds the " +
         "State of East Indonesia, with a Balinese prince as its first head.",
-    ],
+    },
   ],
   // A named economy term (site/sim-econ.js, yields), and a play setting: two food a turn from the
   // island's wet-rice fields and the subak works that water them, so Bali earns 6 food a turn at
