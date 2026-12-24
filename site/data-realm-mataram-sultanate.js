@@ -4,7 +4,7 @@ KINGDOMS.push({
   name: "Mataram Sultanate",
   nostart: true,
   region: "java",
-  year: 1586,
+  year: 1584,
   hex: 1422,
   cap: "Kota Gede",
   color: "#7b1fa2",
