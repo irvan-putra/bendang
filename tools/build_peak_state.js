@@ -71,7 +71,9 @@ const PEAKS = [
       "European and Chinese ships come for, and the realm's influence runs inland into the " +
       "peninsula and along the neighbouring coasts. In 1667 a treaty with the Dutch East India " +
       "Company will bar every European but the Dutch from the harbour, hand its dependencies " +
-      "over and make the realm a vassal. You are the unknown factor.",
+      "over and make the realm a vassal. In 1669 the sultan abdicates under that " +
+      "settlement and his son takes the throne, so the line carries on as a vassal of " +
+      "the Company. You are the unknown factor.",
   },
   {
     id: "medang",
@@ -85,12 +87,13 @@ const PEAKS = [
       "inside the year the view is drawn at. Tjahjono and Rangkuti, Berkala Arkeologi (2024); " +
       "Yamasaki, Southeast Asian Studies 44 (2015).",
     card:
-      "Medang, around the year 907. A rice kingdom in the plain around what is now Yogyakarta, " +
-      "with its temples behind it: Borobudur finished in 825, Prambanan raised beside it. In " +
-      "this reign the charters run from Central Java into East Java, and the court records " +
-      "land given tax-free to temples, which is how rice became stone. In 929 the centre will " +
-      "move east, in 1017 a vassal will break the realm apart, and in 1042 it will divide " +
-      "between heirs. You are the unknown factor.",
+      "Medang, around the year 1000. A rice kingdom that began in the plain around what is " +
+      "now Yogyakarta, with its temples behind it: Borobudur finished in 825, Prambanan " +
+      "raised beside it. The charters ran from Central Java into East Java, and the court " +
+      "recorded land given tax-free to temples, which is how rice became stone. The court " +
+      "has moved east since: Tamwlang in 929, Watugaluh in 937, Wwatan in 990, and now " +
+      "Hujung Galuh at the mouth of the Brantas. In 1017 a vassal will break the realm " +
+      "apart, and in 1042 it will divide between heirs. You are the unknown factor.",
   },
   {
     id: "raja-ampat",
@@ -162,7 +165,9 @@ const PEAKS = [
       "before. In this reign the court's reach runs past the island: Blambangan in East Java, " +
       "Lombok and Sumbawa answer to it, and the courtly arts of Java meet Balinese forms and " +
       "become something new. In 1651 a succession dispute will break the united kingdom, and " +
-      "in 1906 and 1908 Dutch columns will end the courts. You are the unknown factor.",
+      "in 1906 and 1908 Dutch columns will end the courts. In 1946 the island joins the " +
+      "State of East Indonesia, whose first head is a Balinese prince. You are the " +
+      "unknown factor.",
   },
   {
     id: "kutai",
