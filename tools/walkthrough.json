@@ -2345,7 +2345,7 @@
     {
       "realm": "Medang",
       "clock": 0,
-      "clicks": 251,
+      "clicks": 261,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -2413,22 +2413,40 @@
           "pick": "Let the chapter close, as the record has it"
         },
         {
+          "year": 1229.14,
+          "era": "early",
+          "card": "1222: Ken Arok of Singhasari takes Kediri; the line of rulers carries on as Singhasari. Source: Ken Arok's victory at Ganter in 1222 and the founding of Singhasari (Pararaton; https://en.wikipedia.org/wiki/Ken_Arok).",
+          "pick": "Let the record stand"
+        },
+        {
           "year": 1258.39,
           "era": "early",
           "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
           "pick": "Share the stored grain (-300 tonnes of food) (costs 100 treasury units more: food below 300 tonnes of food)"
         },
         {
-          "year": 1528.89,
+          "year": 1294.94,
           "era": "early",
-          "card": "In 1521 Demak's fleet under Pati Unus sailed against the Portuguese at Malacca. The court must decide how to follow it.",
-          "pick": "Fit out a second fleet for the strait (-300 treasury units, +2 strength)"
+          "card": "1293: Raden Wijaya, a prince of the Singhasari dynasty, founds Majapahit after the Mongol landing; the line of rulers carries on as Majapahit. Source: Raden Wijaya founding Majapahit after the Mongol landing in 1293 (Nagarakretagama; Pararaton).",
+          "pick": "Let the record stand"
         },
         {
-          "year": 1602,
-          "era": "colonial",
-          "card": "A chartered company asks for a trading post on the coast.",
-          "pick": "Allow it"
+          "year": 1528.89,
+          "era": "early",
+          "card": "The coastal ports carry the Javanese line of rulers on as Demak, the rising power of the north coast. Source: Demak's rise on the north coast and its taking of the old Majapahit lands in the 1520s (https://en.wikipedia.org/wiki/Demak_Sultanate).",
+          "pick": "Let the record stand"
+        },
+        {
+          "year": 1572.76,
+          "era": "early",
+          "card": "The line of rulers carries on at Pajang, where Jaka Tingkir rules as Sultan Hadiwijaya. Source: Jaka Tingkir ruling at Pajang as Sultan Hadiwijaya, 1568 to 1583 (https://en.wikipedia.org/wiki/Kingdom_of_Pajang).",
+          "pick": "Let the record stand"
+        },
+        {
+          "year": 1594.69,
+          "era": "early",
+          "card": "The line of rulers carries on as the Mataram Sultanate, which rises from Pajang's former vassal. Source: Mataram rising out of Pajang's former vassalage as Pajang's span closes in 1586.",
+          "pick": "Let the record stand"
         },
         {
           "year": 1604.64,
@@ -2443,25 +2461,31 @@
           "pick": "Encourage the village fields"
         },
         {
-          "year": 1617.84,
+          "year": 1609.92,
           "era": "colonial",
-          "card": "A one-sided treaty is pressed on the court.",
-          "pick": "Sign it"
+          "card": "A chartered company asks for a trading post on the coast.",
+          "pick": "Allow it"
         },
         {
-          "year": 1628.4,
-          "era": "colonial",
-          "card": "1628: Sultan Agung sends the army against Batavia, the Company's town; the campaign runs into 1629. The court must decide how to send it.",
-          "pick": "Send the army by land and sea (-3 million guilders, +2 strength)"
-        },
-        {
-          "year": 1636.32,
+          "year": 1625.76,
           "era": "colonial",
           "card": "The chartered company offers the court an alliance: supplies and a seat at its table, in return for trade on its terms. Several courts signed contracts like it.",
           "pick": "Sign the alliance (+12 million guilders, pressure +4)"
         },
         {
-          "year": 1786.8,
+          "year": 1633.68,
+          "era": "colonial",
+          "card": "1628: Sultan Agung sends the army against Batavia, the Company's town; the campaign runs into 1629. The court must decide how to send it.",
+          "pick": "Send the army by land and sea (-3 million guilders, +2 strength)"
+        },
+        {
+          "year": 1755.12,
+          "era": "colonial",
+          "card": "The line of rulers carries on as Surakarta and Yogyakarta. Source: the Treaty of Giyanti, 13 February 1755, dividing Mataram between Pakubuwono III and Hamengkubuwono I.",
+          "pick": "Let the record stand"
+        },
+        {
+          "year": 1797.36,
           "era": "colonial",
           "card": "The company's ships press on the coast near Kahuripan. Without an answer the post will be taken from the realm's hands.",
           "pick": "Give the company its post to keep the rest (-1 town, +4 million guilders, pressure -20)"
@@ -2495,6 +2519,12 @@
           "era": "colonial",
           "card": "The villages ask whether the fields should feed the villages or the ships.",
           "pick": "Encourage the village fields"
+        },
+        {
+          "year": 1836.96,
+          "era": "colonial",
+          "card": "A one-sided treaty is pressed on the court.",
+          "pick": "Sign it"
         },
         {
           "year": 1884.48,
@@ -2893,8 +2923,8 @@
         "cities": 1,
         "gold": 7,
         "food": 75,
-        "prod": 714,
-        "tech": 71,
+        "prod": 719,
+        "tech": 72,
         "str": 13,
         "happy": 69
       }
@@ -4972,8 +5002,8 @@
       "cities": 1,
       "gold": 7,
       "food": 75,
-      "prod": 714,
-      "tech": 71,
+      "prod": 719,
+      "tech": 72,
       "str": 13,
       "happy": 69,
       "eras": "early>colonial>modern"

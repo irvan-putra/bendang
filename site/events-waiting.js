@@ -692,10 +692,15 @@ function statusCard(K) {
     (r) => G.t + 1e-9 >= r.y && !G.statusDone.includes(r.id),
   );
   if (!row) return null;
+  // A row that carries `succ` reads its words from that successor entry, so the sentence a
+  // player reads and the sentence the header's year loop fires can never drift apart.
+  const src = row.succ != null ? (K.succ || [])[row.succ] : null;
+  const text = src ? src.text : row.text;
+  const cite = src ? src.src : row.src;
   return {
     choice: {
       cid: "status:" + row.id,
-      text: row.text + " Source: " + row.src + ".",
+      text: text + " Source: " + cite + ".",
       kind: "diplomacy",
       hist: 0,
       // A record statement is not a choice: the drift-recovery option has no business on it.
@@ -705,7 +710,7 @@ function statusCard(K) {
           row.label || "Let the record stand",
           () => {
             G.statusDone = G.statusDone.concat(row.id);
-            return row.text;
+            return text;
           },
           undefined,
           { noFate: true },

@@ -4107,14 +4107,17 @@ async function playthroughRun() {
       happy: 68,
       eras: "early>colonial>war>modern",
     },
+    // Re-recorded 24 December 2026, when the six links after Kediri became cards of their own:
+    // six more card presses move the stores the run reaches by the same year. Cities, treasury,
+    // strength and happiness are unchanged.
     Medang: {
       era: "modern",
       t: 2024.7,
       cities: 1,
       gold: 7,
       food: 75,
-      prod: 714,
-      tech: 71,
+      prod: 719,
+      tech: 72,
       str: 13,
       happy: 69,
       eras: "early>colonial>modern",
