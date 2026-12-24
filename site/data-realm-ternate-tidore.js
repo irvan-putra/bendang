@@ -59,18 +59,6 @@ KINGDOMS.push({
       src: "Tidore's own tradition (site/notes/realm-history-ternate-tidore/)",
     },
   ],
-  // The Papuan vassal as a dated card. The note gives only "the end of the fifteenth century", so
-  // the card lands at 1490: the last decade of that century, with the note's phrase in the text,
-  // and no year invented for the expedition.
-  status: [
-    {
-      id: "ternate1490",
-      needs: "record",
-      y: dateT(1490, 1, 1),
-      join: 0,
-      label: "Let the record stand",
-    },
-  ],
   succ: [
     {
       y: 1683,
@@ -170,6 +158,16 @@ KINGDOMS.push({
   // Status changes the record states inside the run, asked as cards rather than read as a bar
   // line. The record supports no refusal at any of these, so each card carries one option.
   status: [
+    {
+      // The Papuan vassal as a dated card. The note gives only "the end of the fifteenth
+      // century", so the card lands at 1490: the last decade of that century, with the note's
+      // phrase in the text, and no year invented for the expedition.
+      id: "ternate1490",
+      needs: "record",
+      y: dateT(1490, 1, 1),
+      join: 0,
+      label: "Let the record stand",
+    },
     {
       id: "te1824",
       // A record statement about the documented line: true for a player who has not
