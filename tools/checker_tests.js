@@ -3527,6 +3527,9 @@ async function auditTests() {
                       },
                     ],
                   },
+                  // A package excused only through another has no advisory id of its own, which is
+                  // the other side of the summary's id-or-value choice.
+                  "a package": { severity: "moderate", via: ["qs"] },
                 },
               }),
               stderr: "",
@@ -3559,7 +3562,7 @@ async function auditTests() {
         said
           .join("\n")
           .includes(
-            "0 dependency findings over 8 packages, 1 accepted: GHSA-aaaa-bbbb-cccc (2026-12-24)",
+            "0 dependency findings over 8 packages, 2 accepted: GHSA-aaaa-bbbb-cccc (2026-12-24), a package",
           ),
         said.join("\n"),
       );
@@ -3875,8 +3878,18 @@ async function visualTests() {
     assert.match((await get("/sub/")).body, /sub/);
     assert.strictEqual((await get("/a.css")).code, 200);
     assert.strictEqual((await get("/nothing.html")).code, 404);
-    // A request that climbs out of the page folder is a 404, not a file above it.
-    assert.strictEqual((await get("/../package.json")).code, 404);
+    // A request that climbs out of the page folder is a 404, not a file above it. The path is sent
+    // raw: http.get with an address string resolves the dots away before the request leaves.
+    const getRaw = (p) =>
+      new Promise((resolve) => {
+        const u = new URL(site.url);
+        http.get({ host: u.hostname, port: u.port, path: p }, (res) => {
+          let body = "";
+          res.on("data", (d) => (body += d));
+          res.on("end", () => resolve({ code: res.statusCode, body }));
+        });
+      });
+    assert.strictEqual((await getRaw("/../package.json")).code, 404);
     // A folder asked for without its slash serves that folder's own page.
     assert.match((await get("/sub")).body, /sub/);
     // With no root it serves this repository's site.
