@@ -477,6 +477,257 @@
           <a href="../war-shape-review/">The war shape review</a>.
         </li>
       </ul>
+
+      <h2 id="war-shape">
+        The shape of the struggle: one war or nine clocks<button
+          class="permalink"
+          type="button"
+          data-section="war-shape"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>Moved here 24 December 2026</strong> from the war shape review.
+        Why it was a decision at all: a single 1942 war for all nine realms
+        flattened the joining dates the record gives each of them. The options
+        he chose between, and the reasoning, are below; the dates each realm
+        joins are in the table above, and the five entry shapes that came out of
+        this choice are in
+        <a href="../cards-realms-events/">cards, realms and events</a>.
+      </p>
+      <h3 id="tension">
+        1. The tension<button
+          class="permalink"
+          type="button"
+          data-section="tension"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        The ruling on the card treats the war as one outside event that reaches
+        every realm at once, so no realm's own backlog of cards can hold it
+        back. The record says the event was not the same everywhere: some realms
+        fought from 1945, some from 1946 or 1947, one went the federal route,
+        and one was not in the Republic at all until 1963.
+      </p>
+      <p>
+        There is a second thing to settle in the same breath. Sovereignty is
+        dated nationally, on 27 December 1949, and the game currently gives that
+        date to every realm: the realm is renamed Indonesia and the modern era
+        begins. That is why the 1950 joining notes for Bali, Kutai, Gowa, and
+        Ternate and Tidore never appear in a game that went through the war,
+        even though the record says they joined then. Raja Ampat has the
+        sharpest version of it: it is called Indonesia from 27 December 1949
+        while its own 1949 and 1962 cards still describe Dutch administration
+        and a handover on 1 May 1963.
+      </p>
+      <p class="muted">
+        The game state described on this page was read from the code at
+        v1.3.278. It was not measured by playing each option.
+      </p>
+      <h3 id="options">
+        2. The options<button
+          class="permalink"
+          type="button"
+          data-section="options"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="shape"
+            value="A. One war at 1942 for all nine (today's build)"
+            disabled
+          />A. One war at 1942 for all nine, as the build does today</label
+        >
+        <p class="sees">
+          <strong>Bali.</strong> The struggle card at 1942, three fronts to 27
+          December 1949, then the modern era. The 1950 entry into the Republic
+          never shows, because the realm is already called Indonesia.
+        </p>
+        <p class="sees">
+          <strong>Kutai.</strong> The same card and the same dates, though the
+          record has no armed struggle in East Kalimantan and the realm joins
+          through the federal route.
+        </p>
+        <p class="sees">
+          <strong>Ternate and Tidore.</strong> The same card at 1942, three
+          years before the split in its own record, and the 1950 joining note
+          never shows.
+        </p>
+        <p class="sees">
+          <strong>Raja Ampat.</strong> The struggle card at 1942, then renamed
+          Indonesia on 27 December 1949, while its own 1949 and 1962 cards still
+          describe Dutch administration and the handover on 1 May 1963.
+        </p>
+        <ul>
+          <li><strong>What changes in the build:</strong> nothing.</li>
+          <li><strong>Work:</strong> none.</li>
+          <li>
+            <strong>What it gives up:</strong> the record. Kutai carries a war
+            card the record does not support, and Raja Ampat contradicts itself
+            inside one game.
+          </li>
+        </ul>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="shape"
+            value="B. The struggle enters each realm on its own documented clock"
+            checked
+            disabled
+          />B. The struggle enters each realm on its own documented clock
+          <span class="tag chosen">CHOSEN</span></label
+        >
+        <p class="sees">
+          <strong>Bali.</strong> The card in November 1946, at Margarana, with
+          three fronts to 27 December 1949.
+        </p>
+        <p class="sees">
+          <strong>Kutai.</strong> Not a war card at all: a federal handover
+          chapter in 1949 to 1950, which is what the record shows.
+        </p>
+        <p class="sees">
+          <strong>Ternate and Tidore.</strong> The card in 1945, opening on the
+          split between the republican politicians and the federalist court.
+        </p>
+        <p class="sees">
+          <strong>Raja Ampat.</strong> The chapter in 1962, opening on the New
+          York Agreement, with the handover on 1 May 1963.
+        </p>
+        <ul>
+          <li>
+            <strong>What changes in the build:</strong> a nine-row table of
+            entry years and entry kinds; the war card reads it instead of one
+            1942 constant; sovereignty and the name rule become per realm;
+            mobilisation counts from the realm's own year rather than 1942; a
+            card for Kutai's political route; card text per realm; an outlet for
+            the pressure meter during the waiting years, because today it only
+            resets when the war starts, so a realm that waits four or twenty
+            years sits at 100 with nothing to spend it on.
+          </li>
+          <li>
+            <strong>Work:</strong> the largest of the three. New data, five code
+            paths touched, new card text for each realm, and war, meter and save
+            tests for every path.
+          </li>
+          <li>
+            <strong>What it gives up:</strong> the single national clock, and
+            with it the simple rule that one card covers all nine. Each realm's
+            struggle then needs its own text written and checked, and the
+            pressure outlet is a design change in its own right, not a wiring
+            change.
+          </li>
+        </ul>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="shape"
+            value="C. Eight realms at 1942, Raja Ampat on its own later path"
+            disabled
+          />C. Eight realms at 1942, Raja Ampat on its own later path</label
+        >
+        <p class="sees">
+          <strong>Bali.</strong> Exactly what a player sees today.
+        </p>
+        <p class="sees">
+          <strong>Kutai.</strong> Exactly what a player sees today, including
+          the war card the record does not support.
+        </p>
+        <p class="sees">
+          <strong>Ternate and Tidore.</strong> Exactly what a player sees today,
+          and the 1950 joining note still never shows.
+        </p>
+        <p class="sees">
+          <strong>Raja Ampat.</strong> No 1942 card. It stays its own realm
+          under Dutch administration after 27 December 1949, its 1949 and 1962
+          cards carry the chapter, and it becomes Indonesia on 1 May 1963.
+        </p>
+        <ul>
+          <li>
+            <strong>What changes in the build:</strong> the war card skips Papua
+            before 1962; the sovereignty block and the name rule take a Papua
+            exception; the pressure meter needs an outlet for 1942 to 1962;
+            tests for the Papua path and for the other eight staying as they
+            are.
+          </li>
+          <li>
+            <strong>Work:</strong> the smallest change that fixes the sharpest
+            contradiction. One realm's exception in three places, one pressure
+            outlet, and tests.
+          </li>
+          <li>
+            <strong>What it gives up:</strong> the rest of the record. Bali,
+            Kutai, Gowa, and Ternate and Tidore still go to war in 1942 and are
+            renamed Indonesia in 1949, so the 1950 joining notes still never
+            show, and Kutai still carries a war card the record does not
+            support.
+          </li>
+        </ul>
+      </section>
+      <h3 id="kutai-date">
+        3. The one date that has to be settled either way<button
+          class="permalink"
+          type="button"
+          data-section="kutai-date"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        The game joins Kutai on 17 August 1950, the date the joining rule on the
+        economy and resources page uses. The East Kalimantan record puts the
+        handover to the Republic on 10 April 1950, when the autonomous region
+        went over and the federal state dissolved. Option B makes this date
+        decide when Kutai's chapter runs; options A and C leave it where it is,
+        so the date is a display question there rather than a gate.
+      </p>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="kutaidate"
+            value="Keep 17 August 1950 (what the game shows today)"
+            disabled
+          />Keep 17 August 1950, what the game shows today</label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="kutaidate"
+            value="Move to 10 April 1950 (the record's date)"
+            checked
+            disabled
+          />Move to 10 April 1950, the date the record gives
+          <span class="tag chosen">CHOSEN</span></label
+        >
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input
+            type="radio"
+            name="kutaidate"
+            value="Leave the date open until the war shape is picked"
+            disabled
+          />Leave the date open until the war shape is picked</label
+        >
+      </section>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script src="../../permalink.js"></script>
