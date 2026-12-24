@@ -21,7 +21,6 @@ const PAGES = [
   "far-settlement-rules",
   "far-settlement-names",
   "randomness-review",
-  "button-colors",
   "districts-wonders",
   "wonder-landmarks",
   "fate-time-and-eras",

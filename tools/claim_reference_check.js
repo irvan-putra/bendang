@@ -1,16 +1,13 @@
 #!/usr/bin/env node
-// The two assertions that close bendang #58, in one place.
+// The card half of bendang #58, kept after the claim numbers page came down on 25 December 2026
+// (Irvan: "remove ... after making sure the content inside already exist at another Bendang
+// notes"). The numbers themselves now live in the claims list of cards-realms-events and in the
+// game's own settings.
 //
-// The nine claim numbers live in the notes now, so a player can look the full table up, and the
-// game keeps only what a press states at the moment of pressing. Both halves are checked here:
-//
-//   the page   site/notes/claim-numbers/index.html is there, the notes index links it, and the
-//              shots list carries it with the boxes the visual check compares against. A page
-//              nobody can reach is a page that fails, however good its table is.
 //   the card   a claim's press card, opened in the page harness's own jsdom, still states the
 //              support a clean press needs, the hold a claim's site carries, and the strength a
-//              press spends. The card is not the place for the table, and it must not quietly
-//              stop saying what a press needs either.
+//              press spends. The card is not the place for the full table, and it must not
+//              quietly stop saying what a press needs either.
 //
 // The row states the hold in the card's own words, which moved on 22 December 2026 from "hold 17"
 // to "needs strength 17, spends 6" (Irvan: the card says the strength it needs and the strength it
@@ -21,54 +18,9 @@
 // Exit code 1 when either half is missing.
 const fs = require("fs"),
   path = require("path");
-const common = require("./check_common.js"),
-  refs = require("./check_page_refs.js"),
-  visual = require("./visual_check.js");
+const common = require("./check_common.js");
 
 const ROOT = path.join(__dirname, "..");
-const PAGE = "notes/claim-numbers/index.html";
-/**
- * The page half: it exists, the notes index links it, and the shots list carries it with a
- * picture. Answers with one finding per thing that is missing.
- * @param {string} root
- */
-function pageFindings(root) {
-  const findings = [];
-  const page = path.join(root, "site", PAGE);
-  if (!fs.existsSync(page))
-    findings.push({
-      what: "page",
-      detail: "site/" + PAGE + " is not there",
-    });
-  const index = path.join(root, "site", "notes", "index.html");
-  const linked =
-    fs.existsSync(index) &&
-    refs.refsOf(fs.readFileSync(index, "utf8")).some((raw) => {
-      const r = refs.resolve(refs.BASE, "notes/index.html", raw);
-      return r.kind === "site" && r.file === PAGE;
-    });
-  if (!linked)
-    findings.push({
-      what: "index",
-      detail: "the notes index does not link to " + PAGE,
-    });
-  const list = path.join(root, "tools", "screenshots.json");
-  const plan = fs.existsSync(list)
-    ? JSON.parse(fs.readFileSync(list, "utf8"))
-    : { pages: [] };
-  if (!plan.pages.some((p) => p.name === PAGE))
-    findings.push({
-      what: "shots",
-      detail: "the shots list does not carry " + PAGE,
-    });
-  else if (!fs.existsSync(visual.boxFile(root, PAGE)))
-    findings.push({
-      what: "boxes",
-      detail: "no boxes are committed for " + PAGE,
-    });
-  return findings;
-}
-
 // The claims block in the game bar, as the page itself builds it: the div whose first child is
 // the heading that names the support. Written once and used by both the reading and the pressing,
 // so the two cannot look at different blocks.
@@ -222,13 +174,7 @@ function cardFindings(boot) {
  * @param {{root?: string, boot?: Function, card?: Function}} o
  */
 function main(o) {
-  const root = o.root || ROOT;
-  let findings;
-  try {
-    findings = pageFindings(root);
-  } catch (e) {
-    return { findings: [], error: e.message };
-  }
+  let findings = [];
   let card = o.card;
   if (!card) {
     let boot = o.boot;
@@ -270,8 +216,6 @@ module.exports = {
   main,
   report,
   cli,
-  pageFindings,
   cardFrom,
   cardFindings,
-  PAGE,
 };

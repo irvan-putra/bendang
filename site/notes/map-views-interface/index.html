@@ -486,6 +486,45 @@
         review page.
       </p>
 
+      <h3 id="button-colours">
+        Button colours by what the choice does
+        <button
+          class="permalink"
+          type="button"
+          data-section="button-colours"
+          aria-label="Copy link to button colours"
+          title="Copy link to button colours"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Every choice on a card takes its colour from what taking it does,
+        not from the card's subject. <b>Gain</b> (green, plus): you receive
+        and pay nothing. <b>Invest</b> (teal, up arrow): you spend now for a
+        gain that lasts. <b>Swap</b> (amber, two arrows): one thing for
+        another, once. <b>Cost</b> (red, minus): you only give something up.
+        <b>Wait</b> (blue, pause): nothing changes now and the offer comes
+        back. Each button carries its colour, an icon and its one-word name,
+        so colour is never the only signal, and a strip under the card
+        spells the five out (<code>.fxleg</code> in
+        <code>site/page.js</code>), with the gold star that marks the
+        documented option.
+      </p>
+      <p>
+        The kind is read from the button's own words in
+        <code>site/events-choose.js</code>, and a label the reading cannot
+        place counts as Swap. Display only: no number changes.
+      </p>
+      <p>
+        Decided 8 Dec 2026 (WhatsApp, 07:01 WIB): five colours, an icon and a
+        one-word label on every button, and the legend strip under every
+        card. What he weighed and did not take: three colours with Invest
+        and Swap merged into a Trade, the colours by card type with only the
+        icons added, the icon alone with its word on tap, the legend on
+        Details only, and the legend on a game's first three cards only.
+      </p>
+
       <h2 id="m-data-sources">
         Data sources and licences for the terrain<button
           class="permalink"

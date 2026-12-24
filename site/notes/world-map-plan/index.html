@@ -1222,6 +1222,74 @@
           </li>
         </ul>
       </section>
+      <h3 id="grey-flood">
+        8. The grey flood, and the inside-out test
+        <button
+          class="permalink"
+          type="button"
+          data-section="grey-flood"
+          aria-label="Copy link to the grey flood"
+          title="Copy link to the grey flood"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        When the 3D view fills the disc, each polygon is filled on the side
+        its coast encloses. A polygon that wraps the projection's antipode is
+        enclosed on the other side, so its fill covers the disc and the
+        ocean goes grey. Two tests decided which side counts, and for a
+        while a staged fork in <code>site/view-3d-next.js</code> carried the
+        second one.
+      </p>
+      <p>
+        The shipped test asks whether the polygon contains the anchor and
+        whether the drawn coast winds around the view centre; when both say
+        the coast hugs the rim, the ring between the coast and the world
+        edge is filled instead. The fork's test cast a ray at the
+        projection's antipode, at its own longitude and latitude, and took
+        the answer directly. The fork was kept on the claim that its test
+        was equal on every state the page can produce and stricter on top of
+        it.
+      </p>
+      <p>
+        A side-by-side sweep said otherwise: the two detectors disagreed in
+        243 of 720 states (10 morph stages from 0.2 to 0.99, by 90 anchors),
+        and at stage 0.2 with the anchor at -180, -60 the fork drew three
+        fills and no polygons at all. The fork went in a54577c1, with the
+        seam in <code>site/page.js</code> that loaded it when
+        <code>window.__view3dNext</code> was set, and the type check's line
+        that read the fork as part of the game page. The inside-out test
+        lives only in <code>site/view-3d.js</code> now.
+      </p>
+      <p>
+        The grey ocean was not the polygon test at all. In the world block
+        the clip circle called <code>ctx.beginPath()</code>, which threw away
+        the land path begun above it and left the clip circle as the current
+        path; the block's shared <code>ctx.fill()</code> then filled that
+        circle. One defect explained the grey on the resting globe (0% sea,
+        66% land at eight anchors from Indonesia to the mid-Pacific), the
+        grey at stage 0.2 and the wall at 0.5 (98.4% of the frame). Fixed in
+        4728567 on 18 Dec 2026: the clip takes a <code>Path2D</code> of its
+        own, so the land path survives. Measured on the page's own canvas,
+        710 by 379, from the real 20 s animation: the resting globe goes from
+        0% sea and 66% land at every anchor to 49 to 55% sea, 11 to 17% land
+        and 34% space, and sea share by morph stage runs 83.7 at 0.02, 81.1
+        at 0.2, 76.2 at 0.3, 68.6 at 0.5, 79.2 at 0.6, 83.4 at 0.75 and 75.3
+        at 0.9. The harness pins it: a globe draw takes exactly one clip
+        with a path of its own.
+      </p>
+      <p>
+        Two reproducers went with the question:
+        <code>tools/flood_repro.js</code>, withdrawn in d9a5c0a because its
+        rim measure compared points with the furthest point in the frame
+        rather than with <code>rOut</code>, the ring the inside-out test
+        fills against, which is 14 px at stage 0.2 and 1483 at 0.9; and
+        <code>tools/view_detector_sweep.js</code>, deleted in afac348e
+        because it set a flag the shipped view never reads and so compared
+        the view with itself.
+      </p>
+
       <h3 id="unverified">
         6. Unverified<button
           type="button"
@@ -2581,7 +2649,7 @@
         </p>
       </div>
       <h3 id="globe-tiles-decisions-unverified">
-        8. Unverified<button
+        9. Unverified<button
           type="button"
           class="permalink"
           data-section="globe-tiles-decisions-unverified"

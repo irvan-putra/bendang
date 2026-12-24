@@ -19,20 +19,8 @@
       "expect": "Balance review"
     },
     {
-      "name": "notes/bendang-flood-test/index.html",
-      "expect": "The grey flood: which inside-out test for bendang's 3D view"
-    },
-    {
-      "name": "notes/button-colors/index.html",
-      "expect": "Button colours by what the choice does"
-    },
-    {
       "name": "notes/cards-realms-events/index.html",
       "expect": "Card and realm rules"
-    },
-    {
-      "name": "notes/claim-numbers/index.html",
-      "expect": "The claim numbers: what a press needs"
     },
     {
       "name": "notes/conquest-endings/index.html",

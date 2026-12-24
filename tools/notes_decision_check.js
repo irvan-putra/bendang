@@ -29,7 +29,6 @@ const RAW_ID = /wamid\.|ingressevent-/;
 
 /** The review pages that carry choices, from #69. */
 const PAGES = [
-  "button-colors",
   "districts-wonders",
   "far-settlement-names",
   "far-settlement-rules",

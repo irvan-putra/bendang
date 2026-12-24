@@ -4715,37 +4715,15 @@ async function a11yTests() {
       write(path.join(dir, name), body);
     return dir;
   }
-  const claimPage = "notes/claim-numbers/index.html";
+  /** A throwaway repository for a check that reads a tree: files written under one folder. */
+  function claimRepo(files) {
+    const dir = tmp("bendang-claim-");
+    for (const [name, body] of Object.entries(files))
+      write(path.join(dir, name), body);
+    return dir;
+  }
   const claimHtml = (body) =>
     "<!doctype html>\n<html><body>\n" + body + "</body></html>\n";
-  /** The tree a passing check needs: the page, an index that links it, the shots list, a picture. */
-  function claimGood(over) {
-    const o = Object.assign(
-      { page: true, link: "./claim-numbers/", entry: true, picture: true },
-      over || {},
-    );
-    const files = {
-      "site/notes/index.html": claimHtml(
-        o.link === null
-          ? '<a href="./decisions/">The decisions</a>'
-          : '<a href="' + o.link + '">The claim numbers</a>',
-      ),
-      "tools/screenshots.json": JSON.stringify({
-        pages: o.entry
-          ? [{ name: claimPage, expect: "The claim numbers" }]
-          : [],
-      }),
-    };
-    if (o.page)
-      files["site/" + claimPage] = claimHtml("<h1>The claim numbers</h1>");
-    if (o.picture)
-      files["tools/geometry/notes-claim-numbers-index.html.json"] =
-        JSON.stringify({
-          page: claimPage,
-          boxes: [],
-        });
-    return claimRepo(files);
-  }
   const claimWhat = (findings) => findings.map((f) => f.what);
   /** A card that states everything, and one of each thing a card can stop saying. */
   const claimCard = (over) =>
@@ -4780,68 +4758,6 @@ async function a11yTests() {
 
   async function claimReferenceTests() {
     const claim = require("./claim_reference_check.js");
-
-    await t(
-      "claim_reference passes when the page is there, linked and shot",
-      () => {
-        assert.deepStrictEqual(claim.pageFindings(claimGood()), []);
-      },
-    );
-
-    await t("claim_reference names a page that is not there", () => {
-      assert.deepStrictEqual(
-        claimWhat(claim.pageFindings(claimGood({ page: false }))),
-        ["page"],
-      );
-    });
-
-    await t(
-      "claim_reference names an index that does not link the page",
-      () => {
-        const findings = claim.pageFindings(claimGood({ link: null }));
-        assert.deepStrictEqual(claimWhat(findings), ["index"]);
-        assert.match(findings[0].detail, /does not link/);
-      },
-    );
-
-    await t(
-      "claim_reference does not take a link to another notes page",
-      () => {
-        const findings = claim.pageFindings(
-          claimGood({ link: "./claim-numbers-old/" }),
-        );
-        assert.deepStrictEqual(claimWhat(findings), ["index"]);
-      },
-    );
-
-    await t(
-      "claim_reference names a shots list that does not carry the page",
-      () => {
-        assert.deepStrictEqual(
-          claimWhat(claim.pageFindings(claimGood({ entry: false }))),
-          ["shots"],
-        );
-      },
-    );
-
-    await t("claim_reference names a page with no boxes committed", () => {
-      const findings = claim.pageFindings(claimGood({ picture: false }));
-      assert.deepStrictEqual(claimWhat(findings), ["boxes"]);
-      assert.match(findings[0].detail, /no boxes/);
-    });
-
-    await t(
-      "claim_reference says so when there is no shots list at all",
-      () => {
-        const dir = claimRepo({
-          "site/notes/index.html": claimHtml(
-            '<a href="./claim-numbers/">x</a>',
-          ),
-          ["site/" + claimPage]: claimHtml("<h1>x</h1>"),
-        });
-        assert.deepStrictEqual(claimWhat(claim.pageFindings(dir)), ["shots"]);
-      },
-    );
 
     await t(
       "claim_reference passes when the card and the press state all three",
@@ -4932,37 +4848,23 @@ async function a11yTests() {
       assert.match(findings[0].detail, /said nothing/);
     });
 
-    await t("claim_reference puts both halves together and counts them", () => {
+    await t("claim_reference puts the card half together and counts it", () => {
       const r = claim.main({
-        root: claimGood({ picture: false }),
         card: () => claim.cardFrom(claimReader({ press: () => null })),
       });
       assert.strictEqual(r.error, null);
-      assert.deepStrictEqual(claimWhat(r.findings), ["boxes", "spend"]);
+      assert.deepStrictEqual(claimWhat(r.findings), ["spend"]);
       assert.strictEqual(claim.report(r), 1);
     });
 
-    await t("claim_reference answers clean when both halves hold", () => {
-      const r = claim.main({ root: claimGood(), card: () => [] });
+    await t("claim_reference answers clean when the card half holds", () => {
+      const r = claim.main({ card: () => [] });
       assert.deepStrictEqual(r, { findings: [], error: null });
       assert.strictEqual(claim.report(r), 0);
     });
 
-    await t("claim_reference reports a page half it could not read", () => {
-      const dir = claimRepo({
-        "site/notes/index.html": claimHtml('<a href="./x/">x</a>'),
-        "tools/screenshots.json": "not json",
-      });
-      // No card is handed in: the page half throws before the card is asked for, which is the
-      // path this test is for.
-      const r = claim.main({ root: dir });
-      assert.match(r.error, /JSON/);
-      assert.strictEqual(claim.report(r), 1);
-    });
-
     await t("claim_reference reports a card half that threw", () => {
       const r = claim.main({
-        root: claimGood(),
         card: () => {
           throw new Error("the page would not load");
         },
