@@ -32,8 +32,7 @@ const ROOT = path.join(__dirname, "..");
  * severity. An entry is not a mute button: it says what the code does, and it goes when a fixed
  * release exists.
  */
-const ACCEPTED = {
-};
+const ACCEPTED = {};
 const REQUIREMENTS = path.join(ROOT, "requirements-dev.txt");
 // What the venv holds that is not a dependency: the installer, and the build backend it needs.
 const NOT_A_DEPENDENCY = new Set(["pip", "setuptools", "wheel"]);

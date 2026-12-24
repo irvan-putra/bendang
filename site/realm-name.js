@@ -15,7 +15,10 @@
 function realmNameAt(K, t, s) {
   const st = s || {};
   if (!K) return "";
-  if (st.era === "modern" || (typeof sovereigntyT === "function" && t >= sovereigntyT(K)))
+  if (
+    st.era === "modern" ||
+    (typeof sovereigntyT === "function" && t >= sovereigntyT(K))
+  )
     return "Indonesia";
   if (K.succ) {
     // The game hands a name over when its card is answered, so a run passes the index it holds.
