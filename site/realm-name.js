@@ -19,7 +19,8 @@ function realmNameAt(K, t, s) {
   // data only does not load it, so it is looked up rather than assumed. Read off globalThis so the
   // type check sees one name it can resolve instead of a global that is not always there.
   const sov =
-    typeof globalThis !== "undefined" && typeof globalThis.sovereigntyT === "function"
+    typeof globalThis !== "undefined" &&
+    typeof globalThis.sovereigntyT === "function"
       ? globalThis.sovereigntyT
       : null;
   if (st.era === "modern" || (sov && t >= sov(K))) return "Indonesia";
