@@ -4715,15 +4715,6 @@ async function a11yTests() {
       write(path.join(dir, name), body);
     return dir;
   }
-  /** A throwaway repository for a check that reads a tree: files written under one folder. */
-  function claimRepo(files) {
-    const dir = tmp("bendang-claim-");
-    for (const [name, body] of Object.entries(files))
-      write(path.join(dir, name), body);
-    return dir;
-  }
-  const claimHtml = (body) =>
-    "<!doctype html>\n<html><body>\n" + body + "</body></html>\n";
   const claimWhat = (findings) => findings.map((f) => f.what);
   /** A card that states everything, and one of each thing a card can stop saying. */
   const claimCard = (over) =>

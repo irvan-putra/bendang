@@ -16,8 +16,7 @@
 //
 // Run: node tools/claim_reference_check.js
 // Exit code 1 when either half is missing.
-const fs = require("fs"),
-  path = require("path");
+const path = require("path");
 const common = require("./check_common.js");
 
 const ROOT = path.join(__dirname, "..");
