@@ -38,6 +38,10 @@ const api = (over) => {
       { id: "padri", y: 1803, opts: [] },
       { id: "cultivation", y: 1830, opts: [] },
     ],
+    realmEndCard: () => {
+      seen.push(["realm-end"]);
+      return c.realmEndGone ? null : { choice: { cid: "realm-end", opts: [] } };
+    },
     waitingCard: () => {
       seen.push(["waiting"]);
       return { cid: "waiting", opts: [] };
@@ -84,6 +88,18 @@ const tests = (t) => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("padri").cid, "padri");
     assert.deepStrictEqual(seen, [["modern", "padri"]]);
+  });
+
+  t("the realm's end card is rebuilt as itself while it is still due", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("realm-end").cid, "realm-end");
+    assert.deepStrictEqual(seen, [["realm-end"]]);
+  });
+
+  t("a realm that has already ended answers no end card at all", () => {
+    const a = api();
+    a.ctx.realmEndGone = true;
+    assert.strictEqual(a.cardRebuild("realm-end"), null);
   });
 
   t("the waiting card is rebuilt as itself, with no state to read", () => {

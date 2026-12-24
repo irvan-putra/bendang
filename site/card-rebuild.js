@@ -44,6 +44,17 @@ function cardRebuildModern(cid) {
   return c ? modernCardFrom(c) : null;
 }
 
+/**
+ * The realm's documented end: one card, asked once and never again, so its id is the card itself.
+ * The builder answers null once the realm has ended, which is a save whose card was already
+ * answered rather than a broken id.
+ */
+function cardRebuildRealmEnd(cid) {
+  if (cid !== "realm-end") return null;
+  const c = realmEndCard();
+  return c ? c.choice : null;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -55,4 +66,5 @@ CARD_REBUILDERS.push(
   cardRebuildLossBack,
   cardRebuildModern,
   cardRebuildWaiting,
+  cardRebuildRealmEnd,
 );

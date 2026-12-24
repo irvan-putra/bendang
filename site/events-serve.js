@@ -724,6 +724,7 @@ function realmEndCard() {
   if (!K.end || G.era === "modern" || G.t < K.end.y) return null;
   return {
     choice: {
+      cid: "realm-end",
       text:
         K.end.text + " The record ends the realm here. What does the court do?",
       kind: "people",
