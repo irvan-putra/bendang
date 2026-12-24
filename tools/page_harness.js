@@ -1305,7 +1305,7 @@ async function forcedStates() {
       " var doc = bs.find((x) => /documented one/.test(x[1])) || [null, ''];" +
       " var oth = bs.find((x) => /another/.test(x[1])) || [null, ''];" +
       " G.pending = pp0; G.gold = gg0; gameBar();" +
-      " [doc[0], /Treasury below 2/.test(doc[1]), oth[0]].join(',')",
+      " [doc[0], /Not available: Treasury below/.test(doc[1]), oth[0]].join(',')",
     "true,true,true",
   );
   // A page that has just loaded must fit its labels without noting an error. The map's first
