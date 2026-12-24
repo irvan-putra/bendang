@@ -197,6 +197,19 @@ function cardRebuildColonial(cid) {
   return m ? colonialCard(m[1]) : null;
 }
 
+/**
+ * The struggle's cards: "war:<front>" is the round card for one of the three fronts, and
+ * "war-regroup" is the card a lost round brings. The front the id names is in the table the
+ * serving path reads, so the rebuild asks the same builder.
+ */
+function cardRebuildWar(cid) {
+  if (cid === "war-regroup") return warRegroupChoiceFrom();
+  const m = /^war:(military|diplomatic|home)$/.exec(cid);
+  if (!m) return null;
+  const st = warSteps().find((x) => x.front === m[1]);
+  return st ? warChoiceFrom(st).choice : null;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -220,4 +233,5 @@ CARD_REBUILDERS.push(
   cardRebuildResist,
   cardRebuildShock,
   cardRebuildColonial,
+  cardRebuildWar,
 );

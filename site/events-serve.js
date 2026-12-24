@@ -956,6 +956,154 @@ function regionalChoiceFrom(rg) {
   };
 }
 
+// The struggle's round card, for the front the id names. The serving path and a save's rebuild
+// both come through here, so the card a file comes back with is the card the game served
+// (bendang #5, the sixteen card ids).
+function warChoiceFrom(st) {
+  const finish = () => {
+    if (G.war.step < 3) return "";
+    // The front meters are a record of the whole struggle, not of one round: they keep their
+    // value across rounds (each clamped to -5..5). They tilt the round by at most one point,
+    // so a realm that has won its fronts can carry a level round and a realm at the floor can
+    // still win one.
+    const F = G.war.f,
+      fsum = (F.military || 0) + (F.diplomatic || 0) + (F.home || 0),
+      tilt = Math.max(-1, Math.min(1, fsum / FRONT_TILT)),
+      roundWon = settleEntryRound(G.war.score + tilt >= 1);
+    if (roundWon) {
+      G.war.won = (G.war.won || 0) + 1;
+    } else {
+      G.war.lost = (G.war.lost || 0) + 1;
+      if (G.t >= (G.war.regT || -1e9) + TOOL_REST) G.war.regroup = true;
+    }
+    if (roundWon && G.war.sov) {
+      resolveWar(true);
+      return (
+        " The round is won: independence at last. The nation stands " +
+        "recognized as Indonesia, and the modern era begins. " +
+        (G.inhNow || "")
+      );
+    }
+    G.war.step = 0;
+    G.war.score = 0;
+    return " The round closes; the struggle goes on.";
+  };
+  return {
+    choice: {
+      cid: "war:" + st.front,
+      text: "Independence struggle, " + st.front + " front: " + st.text,
+      kind:
+        st.front === "military"
+          ? "military"
+          : st.front === "diplomatic"
+            ? "diplomacy"
+            : "people",
+      hist: 0,
+      opts: [
+        [
+          st.yes,
+          () => {
+            const win = 50 + st.odds * 0.4 >= 60;
+            G.war.score += win ? 1 : -1;
+            frontMove(st.front, win ? 1 : -1);
+            G.war.step++;
+            if (st.food) G.food = Math.max(0, G.food - st.food);
+            return (
+              (win
+                ? "It goes well."
+                : st.food
+                  ? "The stockpiles are shared, but the people's " +
+                    "happiness is not enough: it goes badly."
+                  : "It goes badly.") + finish()
+            );
+          },
+          st.food ? { food: st.food } : undefined,
+        ],
+        [
+          st.no,
+          () => {
+            G.war.score -= 0.5;
+            frontMove(st.front, -0.5);
+            G.war.step++;
+            return "The front holds back." + finish();
+          },
+        ],
+      ],
+    },
+  };
+}
+
+// The three struggle fronts, each with its own odds and wording, read from the state the game
+// is in: the serving path and a save's rebuild ask the same table.
+function warSteps() {
+  return [
+    {
+      front: "military",
+      text: "Campaign season: commit the army to a decisive battle?",
+      // Mobilisation: the struggle builds its own army, +2 a year after the realm's own
+      // entry year, so the early rounds stay hard and the late rounds open up. Design
+      // setting (Irvan, 10 Dec 2026).
+      odds: G.str + MOB_PER_YEAR * Math.max(0, G.t - warMobBase()),
+      yes: "Back a decisive campaign",
+      no: "Counsel patience",
+    },
+    {
+      front: "diplomatic",
+      text: "Envoys seek foreign recognition and supplies.",
+      odds: G.tech + 20,
+      yes: "Back the envoys",
+      no: "Counsel self-reliance",
+    },
+    {
+      front: "home",
+      text:
+        "The people strain: keep them fed and believing? The stockpiles are " +
+        "shared, but the people's happiness has to be enough too (25 or more).",
+      odds: Math.max(0, G.happy - G.pressure),
+      food: HOME_FOOD,
+      yes: "Encourage sharing the stockpiles (-" + HOME_FOOD + " food)",
+      no: "Encourage keeping stocks for the army",
+    },
+  ];
+}
+
+// The card a lost round brings: one card, so its id is the card itself.
+function warRegroupChoiceFrom() {
+  return {
+    cid: "war-regroup",
+    text: "The last round was lost. Regroup, or press on?",
+    kind: "people",
+    hist: -1,
+    opts: [
+      [
+        "Regroup: rest and rebuild the thinnest front (+" + TOOL_GAIN + ")",
+        () => {
+          const w = weakFront();
+          G[w] = Math.min(100, G[w] + TOOL_GAIN);
+          G.war.regroup = false;
+          G.war.regT = G.t;
+          return (
+            "The realm regroups: the " +
+            FRONT_NAME[w] +
+            " front gains " +
+            TOOL_GAIN +
+            "."
+          );
+        },
+      ],
+      [
+        "Press on: no rest (+0.5 to the next round)",
+        () => {
+          G.war.regroup = false;
+          G.war.regT = G.t;
+          G.war.score += 0.5;
+          return "The realm presses on: +0.5 to the next round.";
+        },
+      ],
+    ],
+  };
+}
+
 function rollEventUngated() {
   // The struggle is asked first in a real-history game: it is an outside event on the realm's own
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
@@ -1133,142 +1281,11 @@ function rollEventUngated() {
         },
       };
     if (G.war.regroup && G.war.step === 0)
-      return {
-        choice: {
-          text: "The last round was lost. Regroup, or press on?",
-          kind: "people",
-          hist: -1,
-          opts: [
-            [
-              "Regroup: rest and rebuild the thinnest front (+" +
-                TOOL_GAIN +
-                ")",
-              () => {
-                const w = weakFront();
-                G[w] = Math.min(100, G[w] + TOOL_GAIN);
-                G.war.regroup = false;
-                G.war.regT = G.t;
-                return (
-                  "The realm regroups: the " +
-                  FRONT_NAME[w] +
-                  " front gains " +
-                  TOOL_GAIN +
-                  "."
-                );
-              },
-            ],
-            [
-              "Press on: no rest (+0.5 to the next round)",
-              () => {
-                G.war.regroup = false;
-                G.war.regT = G.t;
-                G.war.score += 0.5;
-                return "The realm presses on: +0.5 to the next round.";
-              },
-            ],
-          ],
-        },
-      };
-    const steps = [
-      {
-        front: "military",
-        text: "Campaign season: commit the army to a decisive battle?",
-        // Mobilisation: the struggle builds its own army, +2 a year after the realm's own
-        // entry year, so the early rounds stay hard and the late rounds open up. Design
-        // setting (Irvan, 10 Dec 2026).
-        odds: G.str + MOB_PER_YEAR * Math.max(0, G.t - warMobBase()),
-        yes: "Back a decisive campaign",
-        no: "Counsel patience",
-      },
-      {
-        front: "diplomatic",
-        text: "Envoys seek foreign recognition and supplies.",
-        odds: G.tech + 20,
-        yes: "Back the envoys",
-        no: "Counsel self-reliance",
-      },
-      {
-        front: "home",
-        text:
-          "The people strain: keep them fed and believing? The stockpiles are " +
-          "shared, but the people's happiness has to be enough too (25 or more).",
-        odds: Math.max(0, G.happy - G.pressure),
-        food: HOME_FOOD,
-        yes: "Encourage sharing the stockpiles (-" + HOME_FOOD + " food)",
-        no: "Encourage keeping stocks for the army",
-      },
-    ];
+      return { choice: warRegroupChoiceFrom() };
+    const steps = warSteps();
     const st = steps[G.war.step % steps.length];
-    const finish = () => {
-      if (G.war.step < 3) return "";
-      // The front meters are a record of the whole struggle, not of one round: they keep their
-      // value across rounds (each clamped to -5..5). They tilt the round by at most one point,
-      // so a realm that has won its fronts can carry a level round and a realm at the floor can
-      // still win one.
-      const F = G.war.f,
-        fsum = (F.military || 0) + (F.diplomatic || 0) + (F.home || 0),
-        tilt = Math.max(-1, Math.min(1, fsum / FRONT_TILT)),
-        roundWon = settleEntryRound(G.war.score + tilt >= 1);
-      if (roundWon) {
-        G.war.won = (G.war.won || 0) + 1;
-      } else {
-        G.war.lost = (G.war.lost || 0) + 1;
-        if (G.t >= (G.war.regT || -1e9) + TOOL_REST) G.war.regroup = true;
-      }
-      if (roundWon && G.war.sov) {
-        resolveWar(true);
-        return (
-          " The round is won: independence at last. The nation stands " +
-          "recognized as Indonesia, and the modern era begins. " +
-          (G.inhNow || "")
-        );
-      }
-      G.war.step = 0;
-      G.war.score = 0;
-      return " The round closes; the struggle goes on.";
-    };
-    return {
-      choice: {
-        text: "Independence struggle, " + st.front + " front: " + st.text,
-        kind:
-          st.front === "military"
-            ? "military"
-            : st.front === "diplomatic"
-              ? "diplomacy"
-              : "people",
-        hist: 0,
-        opts: [
-          [
-            st.yes,
-            () => {
-              const win = 50 + st.odds * 0.4 >= 60;
-              G.war.score += win ? 1 : -1;
-              frontMove(st.front, win ? 1 : -1);
-              G.war.step++;
-              if (st.food) G.food = Math.max(0, G.food - st.food);
-              return (
-                (win
-                  ? "It goes well."
-                  : st.food
-                    ? "The stockpiles are shared, but the people's " +
-                      "happiness is not enough: it goes badly."
-                    : "It goes badly.") + finish()
-              );
-            },
-            st.food ? { food: st.food } : undefined,
-          ],
-          [
-            st.no,
-            () => {
-              G.war.score -= 0.5;
-              frontMove(st.front, -0.5);
-              G.war.step++;
-              return "The front holds back." + finish();
-            },
-          ],
-        ],
-      },
-    };
+
+    return warChoiceFrom(st);
   }
   {
     const rc = realmCard(K);

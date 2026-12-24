@@ -112,6 +112,19 @@ const api = (over) => {
       seen.push(["colonial", c[1]]);
       return { cid: c[1], opts: [] };
     },
+    warSteps: () => [
+      { front: "military" },
+      { front: "diplomatic" },
+      { front: "home" },
+    ],
+    warChoiceFrom: (st) => {
+      seen.push(["war", st.front]);
+      return { choice: { cid: "war:" + st.front, opts: [] } };
+    },
+    warRegroupChoiceFrom: () => {
+      seen.push(["war-regroup"]);
+      return { cid: "war-regroup", opts: [] };
+    },
     colonialCard: (kind) => {
       seen.push(["colonial-card", kind]);
       return { cid: "colonial-" + kind, opts: [] };
@@ -274,6 +287,18 @@ const tests = (t) => {
       ]);
     },
   );
+
+  t("a struggle round is rebuilt for the front its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("war:home").cid, "war:home");
+    assert.deepStrictEqual(seen, [["war", "home"]]);
+  });
+
+  t("a lost round's regroup card is rebuilt as itself", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("war-regroup").cid, "war-regroup");
+    assert.deepStrictEqual(seen, [["war-regroup"]]);
+  });
 
   t(
     "an id nothing answers comes back empty, so a broken file can be refused",
