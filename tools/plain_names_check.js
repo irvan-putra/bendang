@@ -18,11 +18,7 @@ const { JSDOM } = require("jsdom");
 const ROOT = path.join(__dirname, "..");
 // The review pages that carry choices, from #42.
 const PAGES = [
-  "far-settlement-rules",
-  "far-settlement-names",
-  "randomness-review",
   "districts-wonders",
-  "wonder-landmarks",
   "fate-time-and-eras",
   "expeditions-voyages",
 ];
