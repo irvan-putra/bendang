@@ -677,6 +677,43 @@ function vassalCard(K) {
     },
   );
 }
+/**
+ * A dated status change the realm's record states without an end: a court joining another line, a
+ * treaty that binds a sultanate's outer holdings, a cession. The player is asked it like any other
+ * card instead of reading it as a line in the bar (Irvan, 24 Dec 2026: the game's pattern is that
+ * status changes are cards, and the note-only ones are the exception). The record supports no
+ * refusal at any of these, so the card carries one option and charges nothing; the bar line stays
+ * as well, so a player who never opens the card still sees the change.
+ */
+function statusCard(K) {
+  const rows = K.status || [];
+  if (G.statusDone == null) G.statusDone = [];
+  const row = rows.find(
+    (r) => G.t + 1e-9 >= r.y && !G.statusDone.includes(r.id),
+  );
+  if (!row) return null;
+  return {
+    choice: {
+      cid: "status:" + row.id,
+      text: row.text + " Source: " + row.src + ".",
+      kind: "diplomacy",
+      hist: 0,
+      // A record statement is not a choice: the drift-recovery option has no business on it.
+      noReturn: true,
+      opts: [
+        [
+          row.label || "Let the record stand",
+          () => {
+            G.statusDone = G.statusDone.concat(row.id);
+            return row.text;
+          },
+          undefined,
+          { noFate: true },
+        ],
+      ],
+    },
+  };
+}
 function federalCard(e) {
   if (G.era !== "colonial" || G.t < CHAPTER_WAIT_START || G.fed?.done)
     return null;

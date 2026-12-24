@@ -1028,6 +1028,15 @@ function rollEvent() {
     return rc;
   }
   const K = KINGDOMS[G.k];
+  {
+    // A status change the record states inside the realm's run is asked before anything that
+    // closes the realm, so a player never meets an end before the change that led to it.
+    const sc = statusCard(K);
+    if (sc) {
+      G.lastEv = G.turn;
+      return sc;
+    }
+  }
   const ec = realmEndCard();
   if (ec) {
     G.lastEv = G.turn;

@@ -62,6 +62,32 @@ KINGDOMS.push({
         "still ruling in 1953. The region joins the Republic in 1963.",
     },
   ],
+  // Status changes the record states inside the run, asked as cards rather than read as a bar
+  // line. The record supports no refusal at any of these, so each card carries one option.
+  status: [
+    {
+      id: "ra1824",
+      y: dateT(1824, 1, 1),
+      text:
+        "1824: the Netherlands bind Tidore by treaty, and Tidore's old " +
+        "suzerainty over the four kings' islands lapses by stages.",
+      src:
+        "the Dutch treaty with Tidore of 1824, as the realm's record has it",
+      label:
+        "Let the record stand",
+    },
+    {
+      id: "ra1901",
+      y: dateT(1901, 1, 1),
+      text:
+        "1901: the sultan cedes South New Guinea to the Netherlands, and the " +
+        "islands' old tie to Tidore goes with it.",
+      src:
+        "the cession of South New Guinea in 1901",
+      label:
+        "Let the record stand",
+    },
+  ],
   cities: ["Waigeo", "Misool", "Salawati", "Batanta", "Kofiau"],
   sites: {
     Waigeo: 3500,

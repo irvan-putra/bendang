@@ -94,6 +94,22 @@ KINGDOMS.push({
   // island's farming is wet rice under irrigation, and the game's own terrain model already puts
   // it first at 4.17 food a turn before this adjustment. 6 is Irvan's call of 23 Dec 2026.
   fieldFood: 2,
+  // Status changes the record states inside the run, asked as cards rather than read as a bar
+  // line. The record supports no refusal at any of these, so each card carries one option.
+  status: [
+    {
+      id: "bali1946",
+      y: dateT(1946, 12, 24),
+      text:
+        "24 December 1946: the Denpasar conference closes and founds the " +
+        "State of East Indonesia, with a Balinese prince as its first head.",
+      src:
+        "the Denpasar Conference of 7-24 December 1946, whose first president " +
+        "was Tjokorda Gde Raka Soekawati",
+      label:
+        "Let the record stand",
+    },
+  ],
   cities: [
     "Bedulu",
     "Sembiran",

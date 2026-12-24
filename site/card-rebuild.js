@@ -70,6 +70,17 @@ function cardRebuildVassal(cid) {
   return c ? c.choice : null;
 }
 
+/** A dated status change: "status:<row id>", rebuilt from the realm's own rows. */
+function cardRebuildStatus(cid) {
+  const m = /^status:(.+)$/.exec(cid);
+  if (!m) return null;
+  for (const K of typeof KINGDOMS !== "undefined" ? KINGDOMS : []) {
+    const c = K.status ? statusCard(K) : null;
+    if (c && c.choice.cid === cid) return c.choice;
+  }
+  return null;
+}
+
 /**
  * A dated realm card: its id is the row's own id in REALM_CARDS, and the card is built from that
  * row by the same pure function the serving path uses.
@@ -94,5 +105,6 @@ CARD_REBUILDERS.push(
   cardRebuildWaiting,
   cardRebuildRealmEnd,
   cardRebuildVassal,
+  cardRebuildStatus,
   cardRebuildRealmNote,
 );

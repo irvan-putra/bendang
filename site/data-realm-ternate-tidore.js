@@ -135,6 +135,32 @@ KINGDOMS.push({
   // Waigeo is one of Raja Ampat's four kingdoms, not a Ternate holding: what the
   // sultanates had in the Papuan islands was tribute and overlordship (see the 1495
   // note below), so the island is not carried here as a settlement of this realm.
+  // Status changes the record states inside the run, asked as cards rather than read as a bar
+  // line. The record supports no refusal at any of these, so each card carries one option.
+  status: [
+    {
+      id: "te1824",
+      y: dateT(1824, 5, 27),
+      text:
+        "27 May 1824: the Netherlands and Tidore sign a treaty binding the " +
+        "sultanate's outer tributaries to colonial consent.",
+      src:
+        "the treaty of 27 May 1824 between the Netherlands and Tidore",
+      label:
+        "Let the record stand",
+    },
+    {
+      id: "te1901",
+      y: dateT(1901, 1, 1),
+      text:
+        "1901: the sultan cedes South New Guinea to the Netherlands; " +
+        "Tidore's old eastern sphere slips away.",
+      src:
+        "the cession of South New Guinea in 1901",
+      label:
+        "Let the record stand",
+    },
+  ],
   cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Ambon"],
   sites: {
     Ternate: 3380,

@@ -111,6 +111,24 @@ KINGDOMS.push({
   // Muslim traders. Our own terrain model gives 3.07 gold a turn before this adjustment; 6 is
   // Irvan's call of 23 Dec 2026, made for play.
   portGold: 3,
+  // Status changes the record states inside the run, asked as cards rather than read as a bar
+  // line. The record supports no refusal at any of these, so each card carries one option.
+  status: [
+    {
+      id: "perlak1297",
+      y: dateT(1297, 1, 1),
+      text:
+        "1297: Perlak's last sultan's daughter marries into the line that " +
+        "holds Pasai, and the realm carries on under Pasai's court. This is " +
+        "not a decline: the realm keeps its court and its port, and the line " +
+        "it answers to changes.",
+      src:
+        "the Perlak-Pasai succession on the realm's history page (Kenneth R. " +
+        "Hall, Asian Review of World Histories 5:1, 2017; Toyo Bunko)",
+      label:
+        "Let the record stand",
+    },
+  ],
   cities: ["Pasai", "Perlak", "Pedir", "Lamuri", "Samudra"],
   sites: {
     Pasai: 84,
