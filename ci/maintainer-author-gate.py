@@ -2,7 +2,8 @@
 """CONTRIBUTORS records nobody who is the maintainer.
 
 Run as part of `mise run check`. On 25 December 2026 the contributors bot wrote
-"N: irvan-putra / E: irvan.puta@gmail.com" into CONTRIBUTORS, from a push whose
+"N: irvan-putra / E: the MAINTAINERS address with one letter dropped" into
+CONTRIBUTORS, from a push whose
 commits carried a mistyped maintainer address. The file's own comment says an
 empty list means every commit here is the maintainer's, so the entry
 contradicted the file, and the push guard, which reads that file's E: lines,

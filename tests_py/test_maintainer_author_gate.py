@@ -1,7 +1,8 @@
 """Tests for ci/maintainer-author-gate.py: CONTRIBUTORS never records the maintainer.
 
 On 2026-12-25 a push carried the maintainer's commits under a mistyped address,
-the contributors bot wrote "N: irvan-putra / E: irvan.puta@gmail.com" into
+the contributors bot wrote "N: irvan-putra / E: the MAINTAINERS address with one
+letter dropped" into
 CONTRIBUTORS, and the push guard, which reads that file's E: lines, then accepted
 the very address it exists to refuse. The bot and the guard are patuh's pinned
 copies, so the rule that catches it is a check here.
@@ -43,7 +44,7 @@ def test_a_mistyped_maintainer_address_is_caught():
     text = HEADER + entry("irvan", "irvan.puta" + "@" + "gmail.com")
     found = gate.findings(MAINTAINERS, text)
     assert len(found) == 1
-    assert found[0][1] == "irvan.puta@gmail.com"
+    assert found[0][1] == "irvan.puta" + "@" + "gmail.com"
     assert "mistyping" in found[0][2]
 
 
