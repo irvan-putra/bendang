@@ -2932,7 +2932,7 @@
     {
       "realm": "Bali",
       "clock": 0,
-      "clicks": 220,
+      "clicks": 222,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.88,
       "warCards": 14,
@@ -2998,6 +2998,12 @@
           "era": "early",
           "card": "1343: Majapahit's ships and armies come for Bali. The court at Bedulu must answer before they land.",
           "pick": "Receive Majapahit's envoys and take its terms (+500 treasury units, -2 happy)"
+        },
+        {
+          "year": 1388.08,
+          "era": "early",
+          "card": "1383: the court moves from Samprangan to Gelgel, and the line of rulers takes the kingdom's name from its new seat (Babad Dalem). Source: Babad Dalem, as the Kerajaan Gelgel account follows it: Majapahit takes Bali in 1343, Kresna Kepakisan rules from Samprangan from 1352, and the court moves to Gelgel in 1383 under Ida Dewa Ketut Angulesir (kompas.com, 16 November 2021). The Bali Kingdom article's infobox dates the Gelgel kingdom from 1478 instead.",
+          "pick": "Let the record stand"
         },
         {
           "year": 1602,

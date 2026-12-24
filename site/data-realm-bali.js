@@ -67,19 +67,23 @@ KINGDOMS.push({
   ],
   succ: [
     {
-      y: 1343,
+      // 1343 is the conquest's year, not this kingdom's: Majapahit took Bali then and seated
+      // Kresna Kepakisan at Samprangan from 1352, and the court only moved to Gelgel in 1383,
+      // where the line takes the name the game gives it (Babad Dalem, as the Kerajaan Gelgel
+      // account follows it). The Bali Kingdom article's infobox dates the Gelgel kingdom from
+      // 1478 instead, so the year is disputed; the conquest card at 1343 is site/events-rivals.js.
+      y: 1383,
       name: "Gelgel",
       mid: true,
       text:
-        "1343: Majapahit's forces take Bali; the fallen Bedahulu " +
-        "dynasty gives way to a new dynasty under Majapahit's " +
-        "suzerainty - seated at Samprangan first, later at Gelgel " +
-        "(chronicle tradition). The line of rulers carries on as " +
-        "Gelgel.",
+        "1383: the court moves from Samprangan to Gelgel, and the line of " +
+        "rulers takes the kingdom's name from its new seat (Babad Dalem).",
       src:
-        "the Javanese conquest of 1343 and the court it installed at " +
-        "Samprangan and then Gelgel (History of Bali, en.wikipedia.org, with " +
-        "its own references)",
+        "Babad Dalem, as the Kerajaan Gelgel account follows it: Majapahit " +
+        "takes Bali in 1343, Kresna Kepakisan rules from Samprangan from " +
+        "1352, and the court moves to Gelgel in 1383 under Ida Dewa Ketut " +
+        "Angulesir (kompas.com, 16 November 2021). The Bali Kingdom " +
+        "article's infobox dates the Gelgel kingdom from 1478 instead",
     },
     // A handover, not a note: the state founded at Denpasar carries the island on after the
     // Margarana fighting of 20 November 1946 (site/data-war-entry.js), and it is named the way
@@ -104,6 +108,12 @@ KINGDOMS.push({
   // Status changes the record states inside the run, asked as cards rather than read as a bar
   // line. The record supports no refusal at any of these, so each card carries one option.
   status: [
+    {
+      id: "bali1383",
+      y: dateT(1383, 1, 1),
+      succ: 0,
+      label: "Let the record stand",
+    },
     {
       id: "bali1946",
       y: dateT(1946, 12, 24),
