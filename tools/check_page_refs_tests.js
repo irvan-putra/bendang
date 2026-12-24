@@ -126,14 +126,36 @@ t("check_page_refs sets the exit code from what it found", () => {
       "a.html": page(""),
     }),
     base: BASE,
+    requireLabel: false,
   });
   assert.strictEqual(process.exitCode, 0);
   refs.cli({
     site: site({ "index.html": page('<a href="gone.html">gone</a>') }),
     base: BASE,
+    requireLabel: false,
   });
   assert.strictEqual(process.exitCode, 1);
   process.exitCode = before;
+});
+
+t("a page without the version label fails when the label is required", () => {
+  const dir = site({ "index.html": page("") });
+  assert.strictEqual(
+    refs.main({ site: dir, base: BASE, requireLabel: true }),
+    1,
+  );
+  assert.strictEqual(
+    refs.main({ site: dir, base: BASE, requireLabel: false }),
+    0,
+  );
+  const labelled = site({
+    "index.html": page('<script src="version-label.js" defer></script>'),
+    "version-label.js": "// label\n",
+  });
+  assert.strictEqual(
+    refs.main({ site: labelled, base: BASE, requireLabel: true }),
+    0,
+  );
 });
 
 t("check_page_refs treats a protocol-relative address as external", () => {

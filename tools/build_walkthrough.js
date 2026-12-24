@@ -301,7 +301,9 @@ function shell(title, here, body) {
     navBar(here) +
     body +
     footer +
-    "    </main>\n  </body>\n</html>\n"
+    "    </main>\n" +
+    '    <script src="../version-label.js" defer></script>\n' +
+    "  </body>\n</html>\n"
   );
 }
 

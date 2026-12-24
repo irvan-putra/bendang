@@ -579,3 +579,30 @@ button#copy:focus-visible {
     font-size: 21px;
   }
 }
+
+/* The version label (Irvan, 24 December 2026): the version stays visible while scrolling on every
+   page under /bendang/. It is a sticky row at the end of the page, so it sits in the flow and never
+   covers a card, a button or any text: it takes the bottom of the viewport and gives it back when
+   the page ends. site/version-label.js writes the text from the game's own VERSION line. */
+.version-label {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: 16px;
+  padding: 5px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  font:
+    11px/1.35 ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-align: right;
+  color: #77857d;
+  background: linear-gradient(
+    to top,
+    rgba(255, 253, 248, 0.97),
+    rgba(255, 253, 248, 0.86)
+  );
+  pointer-events: none;
+  user-select: none;
+}

@@ -76,6 +76,10 @@ function main(o) {
   const bad = [];
   for (const page of pages) {
     const html = fs.readFileSync(path.join(o.site, page), "utf8");
+    // Every page carries the version label, so the version is on screen wherever a player is
+    // (Irvan, 24 December 2026). A new page that forgets it fails here rather than going quiet.
+    if (o.requireLabel && !html.includes("version-label.js"))
+      bad.push({ page, file: "version-label.js", raw: "the version label" });
     for (const raw of refsOf(html)) {
       const r = resolve(o.base, page, raw);
       if (r.kind !== "site") continue;
@@ -87,7 +91,13 @@ function main(o) {
   }
   for (const b of bad)
     console.log(
-      "FAIL " + path.join("site", b.page) + ": " + b.file + " does not exist",
+      b.raw === "the version label"
+        ? "FAIL " + path.join("site", b.page) + ": no version label"
+        : "FAIL " +
+            path.join("site", b.page) +
+            ": " +
+            b.file +
+            " does not exist",
     );
   if (!bad.length)
     console.log(
@@ -98,7 +108,7 @@ function main(o) {
 
 /** The exit code for what it found, so a test can ask for both answers. */
 function cli(o) {
-  const bad = main(o);
+  const bad = main({ requireLabel: true, ...o });
   process.exitCode = bad ? 1 : 0;
   return bad;
 }
