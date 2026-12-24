@@ -69,7 +69,9 @@ const PEAKS = [
       "Sulawesi, at its widest: the harbour at Makassar takes the spice, cloth and " +
       "sandalwood trade that European and Chinese ships come for. In 1667 a treaty " +
       "with the Dutch East India Company will bar every European but the Dutch from " +
-      "the harbour and make the realm a vassal. You are the unknown factor.",
+      "the harbour and make the realm a vassal. The line carries on under that " +
+      "treaty: the sultans keep their court, and what the treaty ends is the " +
+      "realm's independence, not the realm. You are the unknown factor.",
   },
   {
     id: "medang",
@@ -154,10 +156,11 @@ const PEAKS = [
     card:
       "Bali, around the year 1550. An island of wet rice, irrigation societies and " +
       "temple networks, ruled from Gelgel by the line a Javanese conquest installed " +
-      "two centuries before. In this reign the court's reach runs past the island: " +
-      "Blambangan in East Java, Lombok and Sumbawa answer to it, and the courtly arts " +
-      "of Java meet Balinese forms. In 1651 a succession dispute will break the " +
-      "united kingdom. You are the unknown factor.",
+      "two centuries before. Its reach runs past the island: Blambangan in East Java, " +
+      "Lombok and Sumbawa answer to it, and Java's courtly arts meet Balinese forms. " +
+      "In 1651 a succession dispute will break the united kingdom; the Dutch columns " +
+      "of 1906 and 1908 end its independence, and from 1946 the island sits inside " +
+      "the state of East Indonesia. You are the unknown factor.",
   },
   {
     id: "kutai",
