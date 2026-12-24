@@ -148,6 +148,10 @@ run = "node tools/succession_check.js"
 description = "No caption sits on another or on an arrow, and no two boxes overlap, in the succession map"
 run = "node tools/succession_layout_check.js"
 
+[tasks."check:expedition_gate"]
+description = "Every expedition row that cannot be taken is disabled and says what it is short of"
+run = "node tools/expedition_gate_check.js"
+
 [tasks."check:mark_labels"]
 description = "A documented-place label stays on the map and never names a place a settlement already names"
 run = "node tools/mark_label_check.js"

@@ -75,16 +75,8 @@
       "expect": "Eras and fate"
     },
     {
-      "name": "notes/first-view-review/index.html",
-      "expect": "Realm first view before the game starts"
-    },
-    {
       "name": "notes/game-design/index.html",
       "expect": "How to design a game that flows: mechanics and loops"
-    },
-    {
-      "name": "notes/golden-border-money/index.html",
-      "expect": "Golden-border money shortage: fixes"
     },
     {
       "name": "notes/how-the-game-plays/index.html",
@@ -143,16 +135,8 @@
       "expect": "Rules graph prototype"
     },
     {
-      "name": "notes/settling-outside/index.html",
-      "expect": "Settling outside Indonesia: open design questions"
-    },
-    {
       "name": "notes/simulations/index.html",
       "expect": "The simulations, and what each one can answer"
-    },
-    {
-      "name": "notes/six-open-items/index.html",
-      "expect": "Six items from our conversations, answered"
     },
     {
       "name": "notes/source-copies/gamedev-stackexchange-6878/index.html",
@@ -165,10 +149,6 @@
     {
       "name": "notes/usaciv/index.html",
       "expect": "usaciv: Karpathy's 7-hour Claude Code map of the US"
-    },
-    {
-      "name": "notes/war-shape-review/index.html",
-      "expect": "War shape review: when the struggle reaches each realm"
     },
     {
       "name": "notes/wonder-landmarks/index.html",

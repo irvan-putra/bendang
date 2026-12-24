@@ -166,12 +166,12 @@ function statLim(k, n) {
         ? fmtProd(n)
         : n;
 }
+// Why an option is disabled: its own gate, and nothing else. No option is carried past its gate
+// (Irvan, 24 December 2026: "no exception please", and then "not only Raja Ampat"), so a row that
+// cannot be taken is greyed and says what it is short of, the documented row included. The
+// documented row is marked, not exempt: where the golden path needs it open, its own numbers make
+// it open (tools/golden_gate_check.js walks the nine realms and fails when they do not).
 function gateReason(o) {
-  if (promiseShort(o) !== null) return null;
-  return gateWhy(o);
-}
-// Why an option is disabled on its own gate, with no promise applied.
-function gateWhy(o) {
   const g = o && o[2];
   if (!g) return null;
   if (g.fn) return g.fn();
@@ -206,27 +206,11 @@ function softShort(o) {
   }
   return sh.length ? { c: g.soft, why: sh.join(" or ") } : null;
 }
+// A soft option is the only one that runs short: it is never disabled, it says on the button what
+// it costs to go ahead anyway, and it takes that extra money when pressed.
 function softSuffix(o) {
   const sf = softShort(o);
-  if (sf) return " (costs " + sf.c + " money more: " + sf.why + ")";
-  const ps = promiseShort(o);
-  // The documented option is never disabled, so a short stock is a state the player has to be
-  // told plainly: what is short, and what pressing it does (nothing but wait). Irvan, 22 Dec 2026:
-  // "i agree the short of it is unclear, make it clear".
-  return ps === null
-    ? ""
-    : " (not enough to set out: " + ps + ", so pressing this only waits)";
-}
-// The golden-border promise (Irvan, 18 Dec 2026): the documented option of the card on screen is
-// never disabled. When its stock is short the option still runs, takes what the stock has, and
-// says what it was short of. Every other option keeps its gate.
-function promiseShort(o) {
-  const pend = G.pending,
-    g = o && o[2];
-  if (!g || g.soft !== undefined) return null;
-  if (!pend || pend.hist == null || pend.opts[pend.hist] !== o) return null;
-  const why = gateWhy(o);
-  return why ? why.replace(/^Not available: /, "") : null;
+  return sf ? " (costs " + sf.c + " money more: " + sf.why + ")" : "";
 }
 // What the realm brings into a new age: the numbers are shown; food and tech convert into a
 // small start bonus (design setting, Details).

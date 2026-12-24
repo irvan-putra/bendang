@@ -250,8 +250,11 @@ function choose(i) {
       "A decision off the documented course",
     );
   G.note = o[1]();
-  const ps = promiseShort(o);
-  if (ps !== null) G.note += " The realm is short: " + ps + ".";
+  // Only a soft option runs short: it says what it is short of, and the extra cost is added below
+  // (Irvan, 22 Dec 2026: "i agree the short of it is unclear, make it clear"). Every other row
+  // that is short of something is greyed with its shortfall on the button, so it cannot be
+  // pressed at all.
+  if (sf) G.note += " The realm is short: " + sf.why + ".";
   if (pend.cid) fogCardDone(pend.cid);
   if (G.mon && pend.cid !== "intro1950") meterCardBonus();
   if (G.fic && /^term/.test(pend.cid || "")) {

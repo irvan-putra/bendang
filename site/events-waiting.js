@@ -773,23 +773,23 @@ const TRANSFER_SEASON = [
     id: "transfer-petition",
     text: "Outside powers meet about the territory. The realm has no seat at their table.",
     moves: [
-      // The row charges eight money, and without a gate a realm with none paid nothing and got
-      // nothing: the stock clamps at zero and no other number moves (tools/dead_press_check.js,
-      // 24 December 2026). With the gate the documented option still runs, because the documented
-      // option is never disabled (18 December 2026), and the button says what it is short of:
-      // "(not enough to set out: Treasury below 8, so pressing this only waits)".
+      // The petition charges eight money, and a realm with none paid nothing and got nothing: the
+      // stock clamps at zero and no other number moves (tools/dead_press_check.js, 24 December
+      // 2026). It carries a gate, so the row greys with "Not available: Treasury below 8" instead.
+      // The documented row is the free one: a realm transferred between outside powers is often
+      // broke, and a documented option has to be one the realm can take (Irvan, 24 December 2026).
+      entryMotion(
+        "Keep the villages calm (+2 happiness)",
+        "The villages wait without sending a petition.",
+        { happy: 2 },
+        { wait: 2 },
+      ),
       entryMotion(
         "Send a petition under the council's seal (-8 money)",
         "The council's petition puts its voice before the meeting.",
         { gold: -8 },
         { voice: 1 },
         { gold: 8 },
-      ),
-      entryMotion(
-        "Keep the villages calm (+2 happiness)",
-        "The villages wait without sending a petition.",
-        { happy: 2 },
-        { wait: 2 },
       ),
     ],
   },

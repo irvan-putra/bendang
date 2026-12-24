@@ -1267,7 +1267,16 @@ const FIC_CRISES = [
   },
   {
     text: "A generation of students fills every school hall, and the labs ask for more.",
+    // The documented row is the one the realm can always take. "Build the new labs" adds Orbit,
+    // and Depots at 6 or more cap Orbit at 6 (design setting, 4 Dec 2026), so with full depots that
+    // row is a no-op and greyed; the documented path reaches Depots 10, so it is greyed for good.
+    // The row keeps its gate and its reason, and the free row carries the border (Irvan,
+    // 24 December 2026: a documented option must be one the realm can take).
     opts: [
+      {
+        label: "Share the halls in shifts (+1 tech, -1 happy)",
+        run: () => introPick({}, 0, 1, -1, 0, "The halls run in shifts"),
+      },
       {
         label: "Build the new labs (-2 money, +1 Orbit)",
         gate: {
@@ -1277,10 +1286,6 @@ const FIC_CRISES = [
               : gateReason([0, 0, { gold: 2 }]),
         },
         run: () => introPick({ mO: 1 }, -2, 0, 0, 0, "The new labs open"),
-      },
-      {
-        label: "Share the halls in shifts (+1 tech, -1 happy)",
-        run: () => introPick({}, 0, 1, -1, 0, "The halls run in shifts"),
       },
     ],
   },

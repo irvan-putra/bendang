@@ -667,8 +667,11 @@ t(
   },
 );
 t(
-  "the golden-border promise: the documented option is never disabled and says what it is short of",
+  "no option is carried past its gate: the documented one is disabled like any other",
   () => {
+    // Irvan, 24 December 2026: "no exception please", then "not only Raja Ampat". The documented
+    // option of the card on screen keeps its golden border and loses its exemption: a row that
+    // cannot be taken is greyed and says what it is short of.
     run(
       "startGame(0); G.pending = { cid: 'probe', hist: 0, opts: [" +
         " ['the documented one', () => { G.gold = Math.max(0, G.gold - 2); return 'taken'; }, { gold: 2 }]," +
@@ -679,41 +682,35 @@ t(
     const got = run(
       "({ doc: gateReason(G.pending.opts[0]), other: gateReason(G.pending.opts[1])," +
         " soft: gateReason(G.pending.opts[2])," +
-        " why: promiseShort(G.pending.opts[0]), suffix: softSuffix(G.pending.opts[0])," +
-        " softWhy: promiseShort(G.pending.opts[2])," +
-        " took: choose(0), note: G.note, gold: G.gold, pending: G.pending })",
+        " docSuffix: softSuffix(G.pending.opts[0])," +
+        " softSuffix: softSuffix(G.pending.opts[2])," +
+        " took: choose(0), note: G.note, gold: G.gold, still: !!G.pending })",
     );
-    assert.strictEqual(got.doc, null);
+    assert.strictEqual(got.doc, "Not available: Treasury below 2");
     assert.strictEqual(got.other, "Not available: Treasury below 2");
     assert.strictEqual(got.soft, null);
-    assert.strictEqual(got.why, "Treasury below 2");
+    assert.strictEqual(got.docSuffix, "");
     assert.strictEqual(
-      got.suffix,
-      " (not enough to set out: Treasury below 2, so pressing this only waits)",
+      got.softSuffix,
+      " (costs 1 money more: Treasury below 9)",
     );
-    assert.strictEqual(got.softWhy, null);
-    assert.strictEqual(got.took, true);
-    assert.ok(
-      got.note.indexOf("The realm is short: Treasury below 2.") >= 0,
-      got.note,
-    );
+    assert.strictEqual(got.took, false, "a greyed row cannot be taken");
+    assert.strictEqual(got.still, true, "the card is still on screen");
+    assert.strictEqual(got.note, "");
     assert.strictEqual(got.gold, 0);
-    assert.strictEqual(got.pending, null);
-    // A card with no documented option on screen, and one whose gate is met, both leave the
-    // promise with nothing to say.
-    assert.strictEqual(
-      run(
-        "(() => { G.pending = null; return promiseShort(['x', () => 'x', { gold: 2 }]); })()",
-      ),
-      null,
+    // The soft row is the one that still runs short: it says what it is short of and pays the
+    // extra money, as it always did.
+    const soft = run(
+      "(() => { const took = choose(2);" +
+        " return { took: took, note: G.note, gold: G.gold, still: !!G.pending }; })()",
     );
-    assert.strictEqual(
-      run(
-        "(() => { G.pending = { cid: 'probe', hist: 0, opts: [['a', () => 'a', { gold: 1 }]] };" +
-          " G.gold = 50; return promiseShort(G.pending.opts[0]); })()",
-      ),
-      null,
+    assert.strictEqual(soft.took, true);
+    assert.ok(
+      soft.note.indexOf("The realm is short: Treasury below 9.") >= 0,
+      soft.note,
     );
+    assert.strictEqual(soft.gold, -1);
+    assert.strictEqual(soft.still, false);
   },
 );
 
@@ -3684,18 +3681,26 @@ t("a wonder with more than one documented site is a choice of town", () => {
   const text = run("wonderOffer(wonderPlan(() => true)).choice.text");
   assert(/in one of your towns in the Magelang/.test(text), text);
 });
-t("a regency at its limit counts the expedition already on its way", () => {
-  // Raja Ampat's first regency holds two settlements, and the realm starts with one of them.
+t("a documented site gets its tile even when its regency is full", () => {
+  // Raja Ampat's four sites share one regency, whose area allows two settlements, and the realm
+  // starts in one of them. The regency cap used to grey the documented settlement for good; the
+  // record's own site gets its tile now (Irvan, 24 December 2026).
   run("startGame(KINGDOMS.findIndex((k) => k.name === 'Raja Ampat'))");
-  assert.strictEqual(
-    run("landFull('Batanta')"),
-    null,
-    "a free regency was full",
+  run("G.prod = 12; G.exp = null");
+  const rows = JSON.parse(
+    run(
+      "JSON.stringify((()=>{const ec=expeditionCard();" +
+        " return ec ? ec.choice.opts.map(o=>[String(o[0]).slice(0,40), gateReason(o)]) : [];})())",
+    ),
   );
-  run("G.units = [{ hex: G.cities[0].hex, target: 'Batanta' }]");
-  const said = run("landFull('Batanta')");
-  assert(/this regency's land is full/.test(said), said);
-  assert(/\(2 of 2 settlements\)/.test(said), said);
+  const founding = rows.filter((r) => /settlers toward/.test(r[0]));
+  assert.ok(founding.length > 0, "no settlement row was offered");
+  assert.strictEqual(founding[0][1], null, founding[0][0] + " was greyed");
+  assert.strictEqual(
+    run("typeof landFull"),
+    "undefined",
+    "the regency cap still gates a documented settlement",
+  );
 });
 t(
   "a coastal town is warned about before it is taken, never the first town",
@@ -4376,11 +4381,6 @@ t(
       run("moneyRatio({ hex: null })"),
       1,
       "a town with no square got a region's money",
-    );
-    assert.strictEqual(
-      run("landFull('No Such Place')"),
-      null,
-      "a target with no site was treated as full",
     );
     assert.strictEqual(
       run(

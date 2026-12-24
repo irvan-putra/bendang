@@ -20,15 +20,11 @@ const ROOT = path.join(__dirname, "..");
 const PAGES = [
   "far-settlement-rules",
   "far-settlement-names",
-  "settling-outside",
   "randomness-review",
-  "first-view-review",
   "button-colors",
   "districts-wonders",
   "wonder-landmarks",
   "fate-time-and-eras",
-  "six-open-items",
-  "golden-border-money",
   "expeditions-voyages",
 ];
 const CODE = /\b[A-Z]\d\b/g;

@@ -42,9 +42,7 @@
         "https://vanipy.com/bendang/notes/far-settlement-names/": "2026-12-12",
         "https://vanipy.com/bendang/notes/far-settlement-rules/": "2026-12-12",
         "https://vanipy.com/bendang/notes/fate-time-and-eras/": "2026-12-12",
-        "https://vanipy.com/bendang/notes/first-view-review/": "2026-12-12",
         "https://vanipy.com/bendang/notes/game-design/": "2026-12-12",
-        "https://vanipy.com/bendang/notes/golden-border-money/": "2026-12-12",
         "https://vanipy.com/bendang/notes/how-the-game-plays/": "2026-12-12",
         "https://vanipy.com/bendang/notes/if-commercial/": "2026-12-12",
         "https://vanipy.com/bendang/notes/map-views-interface/": "2026-12-12",
@@ -52,7 +50,6 @@
         "https://vanipy.com/bendang/notes/regency-province-data/": "2026-12-12",
         "https://vanipy.com/bendang/notes/rivals/": "2026-12-12",
         "https://vanipy.com/bendang/notes/rules-graph/": "2026-12-12",
-        "https://vanipy.com/bendang/notes/settling-outside/": "2026-12-12",
         "https://vanipy.com/bendang/notes/test-pages/": "2026-12-12",
         "https://vanipy.com/bendang/notes/usaciv/": "2026-12-12",
         "https://vanipy.com/bendang/notes/wonder-landmarks/": "2026-12-12",
@@ -202,10 +199,6 @@
       "sha": "77c3ab5da8df47514cba4f72ee99dabc31e3627459f357fd30b69f1384982a2e",
       "links": {}
     },
-    "site/notes/first-view-review/index.html": {
-      "sha": "0a16a7fcc04838d028b6c5f785bd4b51b91551074425479f718f9e53f0239a32",
-      "links": {}
-    },
     "site/notes/game-design/index.html": {
       "sha": "1e11c97473e31342909734f07b08b862a6a6d39d2254571eed24295e90c00b77",
       "links": {
@@ -220,10 +213,6 @@
         "https://www.gamedeveloper.com/design/the-history-of-civilization": "2026-12-12",
         "https://www.historicalgames.net/gameplay-loops-and-other-politics-musings-on-civilization-ideology-and-game-development/": "2026-12-12"
       }
-    },
-    "site/notes/golden-border-money/index.html": {
-      "sha": "d1f20e0dd8a3067bb32e0513029486b01f5daf2e99b849ac77ae7c76303f6725",
-      "links": {}
     },
     "site/notes/how-the-game-plays/index.html": {
       "sha": "8f3012cc1fed074204f05ee74eb60a6c684fc4b99f9afccc499c706e09262391",
@@ -359,19 +348,11 @@
       "sha": "ba2bf843a92fb9959c10950913ff03724937abff263112990e832ce703d773a9",
       "links": {}
     },
-    "site/notes/settling-outside/index.html": {
-      "sha": "20b3c030ec8143638df8472428432b3ec07d85c26a68ea3081a06fc880f92907",
-      "links": {}
-    },
     "site/notes/simulations/index.html": {
       "sha": "fa44d2757ab48b1cd57c3086d7b07df335e0c808eb89ca966893b3a66ab9a23b",
       "links": {
         "https://vanipy.com/bendang/walkthrough/": "2026-12-12"
       }
-    },
-    "site/notes/six-open-items/index.html": {
-      "sha": "df5d2ed8a4723e7398f7ef5fa4b1a698b58e4dc5ca89598e6f808e7e84f7ec63",
-      "links": {}
     },
     "site/notes/source-copies/gamedev-stackexchange-6878/index.html": {
       "sha": "59fafa34c4fba12083a9655330ff810f0b5e505e4eb327a857d2593800bd68c7",
@@ -400,10 +381,6 @@
         "https://vanipy.com/kaji/mobile-agent-testers/": "2026-12-12",
         "https://x.com/karpathy/status/2125779541952246039": "2026-12-12"
       }
-    },
-    "site/notes/war-shape-review/index.html": {
-      "sha": "f5e63a760d6d534eb8a4c7f7b79dceac3b54d8f552af59dd8fb889e5b3c9cc8c",
-      "links": {}
     },
     "site/notes/wonder-landmarks/index.html": {
       "sha": "dd0de2d91c194f3eb682f1a13ce22eb065648a8b5c75a653507a0f6159b4ef8a",

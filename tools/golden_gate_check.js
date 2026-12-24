@@ -1,16 +1,17 @@
 #!/usr/bin/env node
-// The golden-border promise, enforced. A card's documented option (G.pending.hist) is the one the
-// golden border marks, and the game promises it is always possible: it is never greyed, and when
-// its stock is short it still runs, takes what the stock has and says what it was short of.
+// The golden path stays walkable. A card's documented option (G.pending.hist) is the one the
+// golden border marks, and the scripted playthrough takes it on every card. Since 24 December 2026
+// no option is carried past its own gate ("no exception please", then "not only Raja Ampat"), so
+// the documented row is disabled like any other when its stock is short. This check is what keeps
+// that from making the walk unwalkable: the documented option has to be one the game can actually
+// offer, and where it is not, the fix is the balance or the card's own numbers, never an exception
+// in the gate.
 //
 // This plays seeded games on the rules core, always taking the documented option, and fails when
-// any card breaks that promise:
+// any card breaks that:
 //   real     : the documented option is greyed by gateReason() with the real stats in that game
-//   zero     : greyed when money, food, production, tech and strength are all 0
 //   full     : greyed when every meter is high (caps such as "Depots 6 or more")
 //   broken   : open, but choose() refuses it, or taking it throws or leaves a meter not finite
-//   silent   : it ran short but the line does not say what it was short of
-//   short    : it ran short and left the stock it asked for below zero
 //
 // There is no allowlist and no writer: any offender fails the run, and the check has no flag that
 // can record one. To see it fail, make a documented option greyed (give a card's documented
@@ -90,19 +91,17 @@ function walk(games, until, opts) {
             if (real) note(key, "real", label);
             else {
               pick = h;
-              const z = probe(0);
-              if (z) note(key, "zero", label);
+              // The zero arm stood here: it greyed the documented option with every meter at 0,
+              // which proved the 18 Dec promise that no state could grey it. Irvan repealed that
+              // promise on 24 Dec 2026 ("no exception please", then "not only Raja Ampat"), and
+              // with it the arm: at 0 money a documented option that costs money is greyed by
+              // design, so keeping the arm would force every documented option to be free, which
+              // he never asked for. The full arm stays, because it is what catches a cap set below
+              // what the documented path reaches.
               const f = probe(500);
               if (f) note(key, "full", label);
             }
           }
-          // What the promise says when it carries an option the stock cannot cover: the option
-          // runs, the line names what was short, and the stock it asked for is not left below 0.
-          const docLabel = h != null && h >= 0 && p.opts[h] ? p.opts[h][0] : "";
-          const short =
-            h != null && h >= 0 && p.opts[h]
-              ? run("promiseShort(G.pending.opts[" + h + "])")
-              : null;
           const t0 = G.t;
           try {
             if (!run("choose(" + pick + ")"))
@@ -119,25 +118,6 @@ function walk(games, until, opts) {
                     "broken",
                     k + " not finite",
                   );
-              if (short !== null) {
-                const said = run("G.note");
-                if (
-                  typeof said !== "string" ||
-                  said.indexOf("The realm is short: ") < 0
-                )
-                  note(
-                    (p.cid || "card") + "|" + pick,
-                    "silent",
-                    docLabel + " (short of " + short + ")",
-                  );
-                for (const k of METERS)
-                  if (run("G." + k) < 0)
-                    note(
-                      (p.cid || "card") + "|" + pick,
-                      "short",
-                      docLabel + " left " + k + " below 0",
-                    );
-              }
             }
           } catch (e) {
             note(

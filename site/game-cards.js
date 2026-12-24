@@ -1033,13 +1033,17 @@ const REALM_CARDS = [
       "develops the kingdom's rice production for export.",
     opts: [
       {
-        label: "Send the rice to market (-6 food)",
+        // Four food, not six: Gowa's store sits at 5 when this card fires in the documented walk,
+        // so six greyed the documented row (Irvan, 24 December 2026: every option a player cannot
+        // take is disabled, the documented one included, so the documented one has to be one the
+        // realm can take).
+        label: "Send the rice to market (-4 food)",
         run: () => {
-          G.food = Math.max(0, G.food - 6);
+          G.food = Math.max(0, G.food - 4);
           G.gold += 10;
-          return "The rice goes to market: -6 food, +10 money.";
+          return "The rice goes to market: -4 food, +10 money.";
         },
-        gate: { food: 6 },
+        gate: { food: 4 },
       },
       {
         label: "Keep the harvest in the barns",

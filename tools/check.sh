@@ -61,6 +61,7 @@ step "Succession map" check:successions
 step "Succession map layout" check:succession_layout
 step "Credits links point outward" check:credits_links
 step "Documented-place labels" check:mark_labels
+step "Expedition rows that cannot be taken" check:expedition_gate
 step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format

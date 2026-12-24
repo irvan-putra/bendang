@@ -88,7 +88,6 @@ function replay(realm, steps) {
   const dead = [];
   let misses = 0;
   const blocked = [];
-  const announcedNoop = [];
   for (const step of steps) {
     // The walk's first step is the realm link itself, recorded with no card and the realm's own
     // name as its pick: the replay has already started the realm by then.
@@ -136,14 +135,8 @@ function replay(realm, steps) {
     // be pressed at all. The recorded walk still pressed it, because the record was taken before
     // the row was gated, so the replay presses it to stay aligned and reports it as blocked.
     const why = run("gateReason(G.pending.opts[" + i + "])");
-    // The documented option of a card is never disabled (Irvan, 18 December 2026): when its stock
-    // is short it runs, takes what there is, and says so on the button. A press the button
-    // announces as "only waits" is not the fault this tool looks for.
-    const announced = run(
-      "typeof promiseShort === 'function' ? promiseShort(G.pending.opts[" +
-        i +
-        "]) : null",
-    );
+    // No option is carried past its gate (Irvan, 24 December 2026), so there is no press the
+    // button announces as a wait: a row it cannot take is greyed and lands in `blocked`.
     run("choose(" + i + ")");
     if (why)
       blocked.push({
@@ -154,15 +147,15 @@ function replay(realm, steps) {
         why,
       });
     else if (digest(run) === before)
-      (announced ? announcedNoop : dead).push({
+      dead.push({
         realm,
         year: +year.toFixed(1),
         cid,
         label: flat(label),
-        why: announced || "",
+        why: "",
       });
   }
-  return { dead, misses, blocked, announcedNoop };
+  return { dead, misses, blocked };
 }
 
 if (require.main === module) {
@@ -176,7 +169,7 @@ if (require.main === module) {
   let total = 0;
   for (const realm of realms) {
     const steps = walk.runs.find((r) => r.realm === realm).steps;
-    const { dead, misses, blocked, announcedNoop } = replay(realm, steps);
+    const { dead, misses, blocked } = replay(realm, steps);
     total += dead.length;
     console.log(
       realm +
@@ -190,17 +183,6 @@ if (require.main === module) {
     );
     for (const d of dead)
       console.log("  " + d.year + " " + d.cid + " | " + d.label);
-    for (const a of announcedNoop)
-      console.log(
-        "  announced, not dead: " +
-          a.year +
-          " " +
-          a.cid +
-          " | " +
-          a.label +
-          " | " +
-          a.why,
-      );
     for (const b of blocked)
       console.log(
         "  blocked, not dead: " +

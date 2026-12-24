@@ -542,10 +542,6 @@ function goldenFake(sc) {
       const i = Number(src.match(/opts\[(\d+)\]/)[1]);
       return (sc.gate || {})[i];
     }
-    if (src.startsWith("promiseShort(G.pending.opts[")) {
-      const i = Number(src.match(/opts\[(\d+)\]/)[1]);
-      return (sc.promise || {})[i] === undefined ? null : sc.promise[i];
-    }
     if (src === "G.note") return sc.note === undefined ? "taken" : sc.note;
     if (src.includes("const s = {}")) return sc.probe || null;
     if (src.startsWith("choose(")) {

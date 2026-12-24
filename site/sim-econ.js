@@ -16,30 +16,10 @@ function denseFood(c) {
 // Rule 3 (design setting): a settlement's money follows its regency's money, 0.7 to 1.3 of the
 // base by rank (M digit 0-6), mean about 1.0. Before 1950 the scale is an estimate.
 // Rule 4 (design setting): a regency holds 1 settlement plus 1 per 5,000 km2 of its area (A digit,
-// 0-9; since v1.3.62 the area is the Kemendagri 2025 figure, see tools/build_hexreg.js). A new
-// expedition into a regency at its limit is not available, with that plain reason.
-function landFull(target) {
-  const h = KINGDOMS[G.k].sites[target];
-  if (typeof h !== "number") return null;
-  const rid = WR.rid(h);
-  if (rid < 0) return null;
-  const cap = 1 + WR.reg(h)[3];
-  const n =
-    G.cities.filter((c) => c.hex != null && WR.rid(c.hex) === rid).length +
-    G.units.filter(
-      (u) =>
-        u.hex != null &&
-        typeof KINGDOMS[G.k].sites[u.target] === "number" &&
-        WR.rid(KINGDOMS[G.k].sites[u.target]) === rid,
-    ).length;
-  return n >= cap
-    ? "Not available: this regency's land is full (" +
-        n +
-        " of " +
-        cap +
-        " settlements)"
-    : null;
-}
+// 0-9; since v1.3.62 the area is the Kemendagri 2025 figure, see tools/build_hexreg.js). It used to
+// grey the documented settlement when a realm's sites shared one regency, which is every realm
+// whose sites cluster (Ternate and Tidore; all four of Raja Ampat's). The record's own site gets
+// its tile now, so the rule no longer gates a founding (Irvan, 24 December 2026).
 // Rules 7 to 9 (design settings of 6 Dec 2026, labeled on Details): the BPS province figures set a
 // settlement's yield by its province (square-root score 0 to 1, see data-yieldprov.js). Food: crop
 // tonnage of seven crops, every era, x(1 + 0.2 * (score - average)), so about 0.9 to 1.1, mean 1.0.
@@ -383,9 +363,14 @@ const BUDGET_HIST = {
   "mataram-sultanate": { pros: 30, mil: 35, sci: 20, keep: 15 },
   colonial: { pros: 40, mil: 10, sci: 20, keep: 30 },
 };
-// Money income in the war and modern eras is 1.5x the older rate (golden-border review,
-// Irvan 18 Dec 2026): the late-game treasury could not cover the documented options' costs.
-const MONEY_LATE_MULT = 1.5;
+// Money income in the war and modern eras is 2.5x the older rate. It was 1.5x from the
+// golden-border review (Irvan 18 Dec 2026) for one reason: the late-game treasury could not cover
+// the documented options' costs. It was raised on 24 Dec 2026 when the documented options stopped
+// being exempt from their own gates. Measured, not guessed: Medang in 1965 earned 20.34 x keep 30%
+// x 1.5 = 9.15 a turn against an upkeep of 12.70, so its treasury sat at 0 for the whole era and
+// eleven documented options were greyed for 1 to 3 money. At 2.5x that realm earns about 15.25
+// against the same upkeep. The cards are right; the income was wrong.
+const MONEY_LATE_MULT = 2.5;
 function moneyEraMult() {
   return G.era === "war" || G.era === "modern" ? MONEY_LATE_MULT : 1;
 }

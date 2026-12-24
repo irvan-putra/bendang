@@ -569,6 +569,11 @@ function fmtPop(pop) {
 // Fair start (design setting, Details): every realm starts with the same treasury per starting
 // settlement.
 const START_STOCK_PER_TOWN = 20;
+// A realm starts with 12 production in store, enough for the founding expedition row (12
+// production) to be takeable on the realm's first card. Without it that row was greyed at the
+// start of every realm, because production accrues a turn at a time from nothing (Irvan,
+// 24 Dec 2026: every option a player cannot take is disabled, the documented one included).
+const START_PROD = 12;
 // Early-era upkeep per head (design setting, Details).
 
 // Saved games store table text as ids, not strings (8 Dec 2026): history lines, voyage and

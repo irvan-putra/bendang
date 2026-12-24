@@ -1468,9 +1468,13 @@
             a hobby for me").</strong
           >
           The scripted playthrough (<code>tools/golden_gate_check.js</code>)
-          plays all nine realms and fails while any golden-border choice is
-          disabled or unusable. It runs as its own GitHub check, "Golden-path
-          walk", and a red result never stops the site from publishing. The
+          plays all nine realms and fails while the documented option of a card
+          cannot be taken: greyed with the realm's real stats, greyed by a cap
+          with every meter high, or refused or broken when pressed. It runs as
+          its own GitHub check, "Golden-path walk", and a red result never stops
+          the site from publishing. The zero arm it used to carry, which greyed
+          the documented option with every meter at zero, went on 24 December
+          2026 with the promise it served. The
           other unit tests run before every deploy and do block it: they pass
           today, and a failure there means a rule broke. Either can be changed
           on request.
@@ -1576,8 +1580,8 @@
         </li>
         <li>
           <code>tools/golden_gate_check.js</code> answers whether the documented
-          (golden-border) option of every card is ever disabled when its card
-          fires: <code>node tools/golden_gate_check.js</code>. It reports the
+          option of every card can be taken when its card fires:
+          <code>node tools/golden_gate_check.js</code>. It reports the
           collision; it does not decide whether the gate, the cost or the
           documented option should change.
         </li>

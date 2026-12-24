@@ -1,7 +1,11 @@
 // bendang rules core: events, serving: fate stirs, the event roll, skip-ahead. Pure move, no
 // behavior change.
-// The home front's shared stockpiles cost food (Irvan, 3 Dec; a design setting on Details).
-const HOME_FOOD = 8;
+// The home front's shared stockpiles cost food (Irvan, 3 Dec; a design setting on Details). It was
+// 8, and the documented row is the row that shares them: a realm at war held 5 to 7 food when the
+// home front came round in the documented walk, so the row was greyed and the walk could not take
+// it. Five is what the path holds (Irvan, 24 December 2026: the documented option has to be one
+// the realm can take).
+const HOME_FOOD = 5;
 // The struggle's two levers from Irvan's ruling of 10 Dec 2026. Mobilisation: the military front
 // gains 2 a year after the war starts, so the early rounds stay hard and the late rounds open up.
 // Front tilt: the three front meters record the whole struggle (each clamped to -5..5), and they
@@ -362,7 +366,10 @@ function expeditionCard() {
           ", a documented historical site."
         );
       },
-      { fn: () => landFull(settleT) || gateReason([0, 0, { prod: 12 }]) },
+      // No regency cap on this row: the record's own site gets its tile (Irvan, 24 December
+      // 2026). Ternate and Tidore share one regency, and all four of Raja Ampat's sites do, so the
+      // cap greyed the documented settlement there for good. The production stake stays.
+      { fn: () => gateReason([0, 0, { prod: 12 }]) },
     ]);
   } else if (offT) {
     distOf.set(opts.length, tilesTo(sitePt(offT)));
@@ -533,6 +540,16 @@ function expeditionCard() {
           lineText(v)
         );
       },
+      // The row greys out and says what is missing, rather than staying pressable and refusing at
+      // press time (Irvan, 24 December 2026: "why we are still not disabling the options for
+      // expeditions not possible yet"). The same shortfall the press path decides, so the two
+      // cannot disagree.
+      {
+        fn: () =>
+          voyageStakeOk(v)
+            ? null
+            : "Not available: needs " + aboard + " aboard",
+      },
     ]);
   }
   const nonDoc = voy.filter((v) => !v.doc).length;
@@ -560,8 +577,14 @@ function expeditionCard() {
       },
     ]);
     const hypoNote = "";
-    const hist =
+    let hist =
       settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1;
+    // The record's destination is marked only while the realm can take it. Under the rule of
+    // 24 December 2026 no row is carried past its gate, so a destination the stores cannot cover
+    // is greyed with its own reason; the card then marks no documented course rather than putting
+    // the golden border on a row the realm cannot press. The row stays on the card, saying what it
+    // is short of.
+    if (hist >= 0 && opts[hist] && gateReason(opts[hist])) hist = -1;
     // The order the rows are drawn in (Irvan, 22 Dec 2026: "Put the crews should be the top").
     // The row that sends nobody anywhere comes first, on its own; everything with a destination
     // follows it, nearest first, on one scale of map tiles: the founding row and the voyages and

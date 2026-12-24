@@ -68,7 +68,9 @@ function startGame(i) {
   // starts with none. Kutai is the one realm with a record of food at scale; the field is the same
   // shape as the starting treasury below (Irvan, 24 Dec 2026).
   G.food = KI.startFood != null ? KI.startFood : 0;
-  G.prod = 0;
+  // Production in store at the start, the same shape as the treasury and the food above: the
+  // founding expedition row costs 12 production and the realm's first card offers it.
+  G.prod = START_PROD;
   // A realm may set its own starting treasury (KI.startGold) where the stock rule leaves it too
   // thin to reach the height its first view shows. Kutai is the one realm that does; every other
   // realm keeps START_STOCK_PER_TOWN per town (Irvan, 23 Dec 2026).

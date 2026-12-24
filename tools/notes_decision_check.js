@@ -33,12 +33,7 @@ const PAGES = [
   "districts-wonders",
   "far-settlement-names",
   "far-settlement-rules",
-  "first-view-review",
-  "golden-border-money",
   "randomness-review",
-  "settling-outside",
-  "six-open-items",
-  "war-shape-review",
   "wonder-landmarks",
   "world-map-plan",
 ];
