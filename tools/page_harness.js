@@ -1291,9 +1291,9 @@ async function forcedStates() {
       " [n0 > 0, gameLayer.childElementCount > 0].join(',')",
     "true,true",
   );
-  // The golden-border promise on screen: a card whose documented option is short of its stock
-  // still shows an open button and says what the realm is short of, while the other option keeps
-  // its own gate.
+  // A card whose documented option is short of its stock: since 24 December 2026 the documented
+  // row is greyed and says what the realm is short of, exactly like every other row, and the other
+  // option keeps its own gate.
   expect(
     g,
     "var pp0 = G.pending, gg0 = G.gold;" +
@@ -1305,8 +1305,8 @@ async function forcedStates() {
       " var doc = bs.find((x) => /documented one/.test(x[1])) || [null, ''];" +
       " var oth = bs.find((x) => /another/.test(x[1])) || [null, ''];" +
       " G.pending = pp0; G.gold = gg0; gameBar();" +
-      " [doc[0], /not enough to set out/.test(doc[1]), oth[0]].join(',')",
-    "false,true,true",
+      " [doc[0], /Treasury below 2/.test(doc[1]), oth[0]].join(',')",
+    "true,true,true",
   );
   // A page that has just loaded must fit its labels without noting an error. The map's first
   // fit runs while page.js is still loading, so every name worldLabelsFit reads has to be
