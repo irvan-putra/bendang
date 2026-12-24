@@ -3026,7 +3026,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.525";
+const VERSION = "v1.3.526";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3754,14 +3754,19 @@ function gameBar() {
   fillLegend();
   const bar = document.getElementById("gamebar");
   if (!G.on) {
-    bar.innerHTML =
-      (oldSaveDropped
-        ? "<span class='gstat'>This version starts a new game. " +
-          "Your old game can't continue here.</span> "
-        : "") + "<span class='gstat'>Choose a realm by its name below</span>";
+    // The picker opens straight into the list: the line that told a player to choose a realm by
+    // its name said what the list already says (Irvan, 24 December 2026). The one message kept is
+    // the one a player cannot get from the list, that a dropped save will not continue here.
+    bar.innerHTML = oldSaveDropped
+      ? "<span class='gstat'>This version starts a new game. " +
+        "Your old game can't continue here.</span>"
+      : "";
     const tl = document.createElement("div");
+    // The list follows the line directly: the bar's own flex gap is the whole space between them,
+    // so the list carries no top margin and its first row carries no top margin either (Irvan,
+    // 24 December 2026: the gap under "Choose a realm by its name below" was too wide).
     tl.style.cssText =
-      "width:100%;flex:0 0 100%;margin-top:8px;font-size:13px;line-height:1.35";
+      "width:100%;flex:0 0 100%;margin-top:0;font-size:13px;line-height:1.35";
     [
       "Perlak",
       "Kutai",
@@ -3774,12 +3779,12 @@ function gameBar() {
       "Raja Ampat",
     ]
       .map((n) => KINGDOMS.findIndex((k) => k.name === n))
-      .forEach((i) => {
+      .forEach((i, n) => {
         const k = KINGDOMS[i];
         if (!k || k.nostart || !TRAITS[k.id]) return;
         const row = document.createElement("div"),
           a2 = document.createElement("a");
-        row.style.margin = "7px 0";
+        row.style.margin = n === 0 ? "0 0 7px" : "7px 0";
         a2.href = "#";
         a2.textContent = k.name;
         a2.style.fontWeight = "600";
