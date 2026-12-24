@@ -50,14 +50,6 @@ const ACCEPTED = {
       "as a dev-only tool over this repository's own glob patterns. Same reasoning, same date, and " +
       "it goes when a fixed release exists.",
   },
-  "CVE-2026-137940": {
-    date: "2026-12-22",
-    why:
-      "Pillow 13.0.0 is a dev-only dependency of one hand-run build tool (tools/fetch_elevation.py). " +
-      "The advisory is in ImageMath, which is never called anywhere in this repository, and the tool " +
-      "converts to RGB before it touches a pixel. No fixed release " +
-      "exists yet; this entry goes when one does.",
-  },
 };
 const REQUIREMENTS = path.join(ROOT, "requirements-dev.txt");
 // What the venv holds that is not a dependency: the installer, and the build backend it needs.

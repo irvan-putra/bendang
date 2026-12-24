@@ -98,13 +98,11 @@ fails the job instead of installing some other version.
 
 ### Accepted advisories
 
-Two advisories are accepted rather than fixed, each with a date and a reason, and each goes when a
-fixed release exists. The machine-readable list, with the reasoning in full, is `ACCEPTED` in
+One advisory is accepted rather than fixed, with a date and a reason, and it goes when a fixed
+release exists. The machine-readable list, with the reasoning in full, is `ACCEPTED` in
 `tools/audit_check.js`; the audit names every acceptance with its date in its own output, so a run
 in CI shows what was excused.
 
-- **CVE-2026-137940, Pillow 13.0.0** (22 December 2026). Dev-only dependency of two hand-run build
-  tools, and the vulnerable ImageMath call is never used anywhere in this repository.
 - **GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, minimatch** (22 December 2026). Reached only
   through Stryker, the dev-only mutation tool, which reads this repository's own glob patterns.
 

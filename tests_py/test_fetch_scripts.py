@@ -2,16 +2,16 @@
 
 The network is faked."""
 
-import io
 import json
 import os
 import shutil
+import struct
+import zlib
 
 import numpy as np
 import pytest
 import rasterio
 from conftest import run_script
-from PIL import Image
 from rasterio.transform import from_origin
 
 
@@ -31,9 +31,28 @@ def tmp_files():
 
 
 def png(r, g, b):
-    buf = io.BytesIO()
-    Image.new("RGB", (256, 256), (r, g, b)).save(buf, "PNG")
-    return buf.getvalue()
+    """A 256x256 solid RGB PNG, written with the standard library alone.
+
+    The tool decodes these with rasterio; a test that needed a decoder to build its own fixture
+    would be testing the decoder it is trying not to depend on.
+    """
+    row = b"\x00" + bytes((r, g, b)) * 256
+
+    def chunk(tag, data):
+        body = tag + data
+        return (
+            struct.pack(">I", len(data))
+            + body
+            + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+        )
+
+    header = struct.pack(">IIBBBBB", 256, 256, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(row * 256, 9))
+        + chunk(b"IEND", b"")
+    )
 
 
 class FakeResponse:

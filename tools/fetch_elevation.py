@@ -2,10 +2,11 @@ import json
 import math
 import os
 import urllib.request
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from PIL import Image
+import rasterio
 
 Z = 8
 centers = json.load(open("/tmp/hex_centers.json"))
@@ -50,7 +51,12 @@ for x, y in tiles:
     p = f"/tmp/terr/{x}_{y}.png"
     if not os.path.exists(p):
         continue
-    a = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32)
+    # rasterio reads the same PNG tiles the game's own build reads with: a terrarium tile is RGB,
+    # and a bare PNG carries no georeferencing, which is why the warning is not news here.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with rasterio.open(p) as ds:
+            a = np.transpose(ds.read(), (1, 2, 0)).astype(np.float32)
     e = a[:, :, 0] * 256 + a[:, :, 1] + a[:, :, 2] / 256 - 32768
     elev[(x, y)] = e
 n = 2**Z * 256
