@@ -640,7 +640,7 @@ t(
 );
 
 t(
-  "money income: the war and modern eras earn half again as much, older eras are unchanged",
+  "money income: the war and modern eras earn two and a half times, older eras are unchanged",
   () => {
     const mult = (era) => {
       run("G.era = " + JSON.stringify(era));
@@ -648,14 +648,14 @@ t(
     };
     assert.strictEqual(mult("early"), 1);
     assert.strictEqual(mult("colonial"), 1);
-    assert.strictEqual(mult("war"), 1.5);
-    assert.strictEqual(mult("modern"), 1.5);
+    assert.strictEqual(mult("war"), 2.5);
+    assert.strictEqual(mult("modern"), 2.5);
     // A turn's money is the income term times that multiplier, less upkeep and tribute.
     const got = run(
       "(() => { G.era = 'modern'; G.t = 1950; G.gold = 0; G.food = 100;" +
         " G.tech = 50; G.happy = 50; G.prod = 50; G.str = 50;" +
         " const m = yields()[2], B = budgetNow(), sk = sinksNow();" +
-        " const want = ((m * B.keep * 1.5) / 100 - sk.up - sk.tribute);" +
+        " const want = ((m * B.keep * 2.5) / 100 - sk.up - sk.tribute);" +
         " endTurn();" +
         " return [want, G.gold]; })()",
     );
@@ -2827,7 +2827,15 @@ t(
       "transfer-announcement",
     ]) {
       assert.equal(run("G.pending=outsideNow().choice; G.pending.cid"), cid);
-      assert(run("choose(0)"));
+      // The petition card documents its free row since 24 December 2026, so the row this test
+      // presses is the one that sends the petition, found by its label rather than by position.
+      const row = run(
+        "G.pending.cid === 'transfer-petition'" +
+          " ? G.pending.opts.findIndex((o) => /^Send a petition/.test(String(o[0])))" +
+          " : 0",
+      );
+      assert.ok(row >= 0, "no petition row on " + cid);
+      assert(run("choose(" + row + ")"));
     }
     assert.equal(run("G.trans.voice"), 5);
     assert.equal(run("G.gold"), 92);

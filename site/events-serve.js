@@ -577,8 +577,7 @@ function expeditionCard() {
       },
     ]);
     const hypoNote = "";
-    let hist =
-      settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1;
+    let hist = settleT || offT ? 0 : nonDoc ? voy.findIndex((v) => v.doc) : -1;
     // The record's destination is marked only while the realm can take it. Under the rule of
     // 24 December 2026 no row is carried past its gate, so a destination the stores cannot cover
     // is greyed with its own reason; the card then marks no documented course rather than putting
