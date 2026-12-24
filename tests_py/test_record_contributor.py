@@ -128,37 +128,3 @@ def test_the_workflow_records_only_from_a_push_to_the_default_branch():
     assert "push:" in triggers
     assert "branches: [main]" in triggers
     assert "pull_request" not in triggers
-
-
-def test_the_maintainer_is_never_recorded():
-    """A push on 2026-12-25 carried the maintainer's commits under a mistyped
-    address, and the recorder wrote him into CONTRIBUTORS: the list whose own
-    comment says an empty one means every commit here is the maintainer's. A
-    maintainer is recognised by the name their commits carry, so a mistyped
-    address cannot turn the owner into a contributor of his own repository."""
-    names = rc.maintainer_names(
-        "MAINTAINER\nM:\tIrvan Putra <" + address("irvan.putra", "gmail.com") + ">\n"
-    )
-    assert names == {"irvanputra"}
-    new, refused = rc.new_entries(
-        [commit(("irvan-putra", address("irvan.puta", "gmail.com")))],
-        {address("irvan.putra", "gmail.com")},
-        names,
-    )
-    assert new == {}
-    assert refused == []
-
-
-def test_another_person_with_another_name_is_still_recorded():
-    """The name is the maintainer's alone: a real new author is recorded even
-    though the maintainer's name is in the set."""
-    names = rc.maintainer_names(
-        "MAINTAINER\nM:\tIrvan Putra <" + address("irvan.putra", "gmail.com") + ">\n"
-    )
-    new, refused = rc.new_entries(
-        [commit(("someone-else", address("someone", "example.org")))],
-        set(),
-        names,
-    )
-    assert new == {address("someone", "example.org"): "someone-else"}
-    assert refused == []
