@@ -15,11 +15,14 @@
 function realmNameAt(K, t, s) {
   const st = s || {};
   if (!K) return "";
-  if (
-    st.era === "modern" ||
-    (typeof sovereigntyT === "function" && t >= sovereigntyT(K))
-  )
-    return "Indonesia";
+  // The game's own sovereignty clock lives on the page that has a run; a page reading the realm
+  // data only does not load it, so it is looked up rather than assumed. Read off globalThis so the
+  // type check sees one name it can resolve instead of a global that is not always there.
+  const sov =
+    typeof globalThis !== "undefined" && typeof globalThis.sovereigntyT === "function"
+      ? globalThis.sovereigntyT
+      : null;
+  if (st.era === "modern" || (sov && t >= sov(K))) return "Indonesia";
   if (K.succ) {
     // The game hands a name over when its card is answered, so a run passes the index it holds.
     if (st.succ != null && st.succ >= 0 && K.succ[st.succ])
