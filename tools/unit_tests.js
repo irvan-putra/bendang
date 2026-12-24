@@ -2588,17 +2588,19 @@ for (const f of realmFiles)
     },
   ).runInContext(rctx);
 const rrun = (src) => vm.runInContext(src, rctx);
-const stateOf = (y, name) =>
-  rrun("realmStatesAt(" + y + ")").find((s) => s.realm === name);
+// By the realm's id, not its displayed name: the name is a function of the year, so the row that
+// began as Srivijaya is called Majapahit by 1400 and a lookup by name found nothing.
+const stateOf = (y, id) =>
+  rrun("realmStatesAt(" + y + ")").find((s) => s.id === id);
 
 t("realm view: Srivijaya still stands at 1300", () => {
-  const s = stateOf(1300, "Srivijaya");
+  const s = stateOf(1300, "srivijaya");
   assert.ok(s && s.own === true, "Srivijaya should stand at 1300");
   assert.strictEqual(s.into, null);
 });
 
 t("realm view: Srivijaya's sites pass to Majapahit at 1400", () => {
-  const s = stateOf(1400, "Srivijaya");
+  const s = stateOf(1400, "srivijaya");
   assert.ok(s && s.own === false, "Srivijaya should have ended by 1400");
   assert.strictEqual(s.into, "Majapahit");
 });
@@ -2606,7 +2608,7 @@ t("realm view: Srivijaya's sites pass to Majapahit at 1400", () => {
 t(
   "realm view: an ended realm with no recorded successor still shows grey",
   () => {
-    const s = stateOf(1950, "Aceh");
+    const s = stateOf(1950, "aceh");
     assert.ok(s && s.own === false, "Aceh should have ended by 1950");
     assert.strictEqual(s.into, null);
     const some = rrun("realmStatesAt(2024)").filter((x) => x.into);

@@ -23,6 +23,10 @@ function realmStatesAt(y) {
   return KINGDOMS.map((K) => {
     const st = realmStateAt(K, y);
     return {
+      // The realm's own identity, because its name is a function of the year: at 1400 the row that
+      // began as Srivijaya is named Majapahit, and a caller that looked it up by name found nothing
+      // (tools/unit_tests.js, 24 December 2026).
+      id: K.id,
       realm: realmNameAt(K, y),
       color: K.color,
       cap: K.cap,
