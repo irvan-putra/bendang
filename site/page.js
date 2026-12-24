@@ -2340,10 +2340,14 @@ function drawStart() {
     dot.setAttribute("stroke", "#202b29");
     dot.setAttribute("stroke-width", hw);
     startLayer.appendChild(dot);
+    // The label a player picks by, named the way the run will name it at its first turn rather
+    // than off the realm file: realmNameAt is the one place that rule lives (site/realm-name.js).
+    // No realm's start year falls after a handover today, so this changes nothing on screen; it
+    // removes the last static read of a realm's name from a surface that has a year to give it.
     const lbl = hexText(
       x + (k.lab ? k.lab[0] * r : 0),
       y + (k.lab ? k.lab[1] * r : -r * 1.9),
-      k.name,
+      realmNameAt(k, k.year, {}),
       fs,
       k.color,
     );
@@ -3022,7 +3026,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.515";
+const VERSION = "v1.3.516";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
