@@ -600,7 +600,8 @@ button#copy:focus-visible {
     -apple-system,
     sans-serif;
   letter-spacing: 0.01em;
-  color: #6f7d76;
+  /* Dark enough to pass the 4.5:1 contrast the a11y check measures: #6f7d76 read at about 4.2. */
+  color: #5f6d66;
   background: rgba(255, 253, 248, 0.97);
   border-bottom: 1px solid rgba(187, 200, 192, 0.5);
 }

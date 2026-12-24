@@ -255,8 +255,10 @@ function record(root) {
 /**
  * The version label every page under site/ carries, written from the same VERSION line the game
  * header reads so there is one place to bump (Irvan, 24 December 2026: the version must stay
- * visible while scrolling on every bendang page). The label is a small sticky row at the end of
- * the page: it never covers a card or a button, because it sits in the flow rather than over it.
+ * visible while scrolling on every bendang page). The label is a small sticky row at the top of
+ * the page: it never covers a card or a button, because it takes a row of its own in the flow
+ * rather than lying over the text. It is a <header>, so it is a landmark: a bare div outside every
+ * landmark is an accessibility violation on all 68 pages (the a11y check found it, 24 December 2026).
  */
 function writeVersionLabel(version) {
   const file = path.join(ROOT, "site", "version-label.js");
@@ -265,12 +267,16 @@ function writeVersionLabel(version) {
     `// Written by tools/version_guard_check.js --record from the VERSION line in site/page.js.
 // Do not edit by hand: bump the version in site/page.js, then run --record.
 (function () {
+  // realms.html loads this file, and tools/border_record_check.js runs the map's scripts in a
+  // context with no page in it: a label that reached for the document at load would stop the
+  // check from reading the map at all (it did, 24 December 2026).
+  if (typeof document === "undefined") return;
   var VERSION = "${version}";
   function draw() {
     if (!document.body || document.querySelector(".version-bar")) return;
     // The game page carries its own sticky header, which already shows the version.
     if (document.getElementById("maptop")) return;
-    var bar = document.createElement("div");
+    var bar = document.createElement("header");
     bar.className = "version-bar";
     var name = document.createElement("span");
     name.className = "version-bar-name";

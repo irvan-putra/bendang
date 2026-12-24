@@ -10,19 +10,18 @@
 //
 //     node tools/picker_shot.js --record     shoot the picker and record both hashes
 //     node tools/picker_shot.js              check the words and the image against the record
+//
+// The Chrome side of the shot is tools/shot_common.js, which this file shares with
+// tools/version_label_shot.js.
 const fs = require("fs"),
-  http = require("http"),
   path = require("path"),
-  os = require("os"),
   crypto = require("crypto"),
   vm = require("vm"),
-  { spawn } = require("child_process");
+  { SITE, open } = require("./shot_common");
 
 const ROOT = path.resolve(__dirname, "..");
-const SITE = path.join(ROOT, "site");
 const IMAGE = path.join(ROOT, "docs", "realm-picker.png");
 const RECORD = path.join(__dirname, "picker_shot.json");
-const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 const VIEW = { width: 411, height: 891, scale: 1 };
 // The picker's order, the same list site/page.js builds the rows from. A realm the game does not
 // start is not in the picker, so it is not in the hash either.
@@ -65,105 +64,15 @@ function pickerText() {
   return rows.join("\n");
 }
 
-function serve() {
-  const types = {
-    ".html": "text/html",
-    ".js": "text/javascript",
-    ".css": "text/css",
-    ".json": "application/json",
-    ".png": "image/png",
-  };
-  const server = http.createServer((req, res) => {
-    const p = decodeURIComponent(req.url.split("?")[0]);
-    const f = path.join(SITE, p === "/" ? "index.html" : p);
-    fs.readFile(f, (e, d) => {
-      if (e) {
-        res.writeHead(404);
-        res.end("no");
-        return;
-      }
-      res.writeHead(200, {
-        "content-type": types[path.extname(f)] || "application/octet-stream",
-      });
-      res.end(d);
-    });
-  });
-  return new Promise((r) => server.listen(0, () => r(server)));
-}
-
 async function shoot() {
-  const server = await serve();
-  const port = server.address().port;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "picker-"));
-  const child = spawn(
-    CHROME,
-    [
-      "--headless=new",
-      "--disable-gpu",
-      "--no-sandbox",
-      "--remote-debugging-port=0",
-      "--user-data-dir=" + dir,
-      "about:blank",
-    ],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-  let buf = "";
-  const wsUrl = await new Promise((resolve, reject) => {
-    child.on("error", reject);
-    child.stderr.on("data", (d) => {
-      buf += d.toString();
-      const m = buf.match(/ws:\/\/[^\s]+/);
-      if (m) resolve(m[0]);
-    });
+  const {
+    send,
+    session: s,
+    close,
+  } = await open({
+    view: VIEW,
+    page: "index.html",
   });
-  const sock = new WebSocket(wsUrl);
-  const pending = new Map(),
-    listeners = new Map();
-  let id = 0;
-  sock.addEventListener("message", (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && pending.has(m.id)) {
-      pending.get(m.id)(m);
-      pending.delete(m.id);
-    }
-    const w = m.method && listeners.get(m.method);
-    if (w) {
-      listeners.delete(m.method);
-      w(m);
-    }
-  });
-  const send = (method, params, sessionId) =>
-    new Promise((res) => {
-      const i = ++id;
-      pending.set(i, res);
-      sock.send(JSON.stringify({ id: i, method, params, sessionId }));
-    });
-  await new Promise((r) => sock.addEventListener("open", r));
-  const t = await send("Target.createTarget", { url: "about:blank" });
-  const s = (
-    await send("Target.attachToTarget", {
-      targetId: t.result.targetId,
-      flatten: true,
-    })
-  ).result.sessionId;
-  await send("Page.enable", {}, s);
-  await send(
-    "Emulation.setDeviceMetricsOverride",
-    {
-      width: VIEW.width,
-      height: VIEW.height,
-      deviceScaleFactor: VIEW.scale,
-      mobile: true,
-    },
-    s,
-  );
-  const loaded = new Promise((r) => listeners.set("Page.loadEventFired", r));
-  await send(
-    "Page.navigate",
-    { url: "http://127.0.0.1:" + port + "/index.html" },
-    s,
-  );
-  await loaded;
   // The picker is the start bar's realm list: the box that holds the rows, found from the first
   // realm's own link rather than by a selector nobody would keep true.
   const box = await send(
@@ -220,10 +129,7 @@ async function shoot() {
     },
     s,
   );
-  await send("Target.closeTarget", { targetId: t.result.targetId });
-  sock.close();
-  child.kill();
-  server.close();
+  await close();
   return { png: Buffer.from(shot.result.data, "base64"), clip };
 }
 
