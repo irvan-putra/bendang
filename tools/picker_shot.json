@@ -1,5 +1,5 @@
 {
-  "note": "The hash of the picker's own words and of docs/realm-picker.png, written by tools/picker_shot.js --record. The words are the nine realms' first lines and hint lines in the picker's order; the image is a screenshot of that list at Irvan's phone size. A text change without a new image fails the check.",
+  "note": "The hash of the picker's own words and of docs/realm-picker.png, written by tools/picker_shot.js --record. The words are the nine realms' first lines and hint lines in the picker's order; the image is a screenshot of that list at Irvan's phone size. A text change without a new image fails the check, and so does a version bump without one: the record carries the version the image's corner shows.",
   "viewport": {
     "width": 411,
     "height": 891,
@@ -10,6 +10,7 @@
     "height": 779,
     "rows": 9
   },
+  "version": "v1.3.516",
   "text_sha256": "a550468522deb89ef77d3da741ac9d04ef6be9713495bb833a5ec739067f2fbc",
   "image_sha256": "5ecbd40929d5a4b893b7e8e0def27db462d87650e825f22d52b9620fdff551bb"
 }

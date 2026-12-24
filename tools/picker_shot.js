@@ -6,7 +6,11 @@
 // the game serves. The text is free to change, and it changed nine times in one evening, so the
 // image is tied to the text by a hash rather than by anybody remembering to look: this file
 // records the hash of the picker's own words and the hash of the image, and fails when the words
-// moved and the image did not (Irvan, 23 December 2026).
+// moved and the image did not (Irvan, 23 December 2026). The image also carries the version
+// in its corner, and neither hash can see it: the words are the realms' lines and the corner is
+// the page's own label, so the image aged quietly from v1.3.499 to v1.3.516 with every check
+// green (24 December 2026). The record carries the version the shot was taken at, read from the
+// page as it rendered, and the check fails when the page's version is not the one in the image.
 //
 //     node tools/picker_shot.js --record     shoot the picker and record both hashes
 //     node tools/picker_shot.js              check the words and the image against the record
@@ -38,6 +42,13 @@ const REALMS = [
 ];
 
 const sha = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+
+/** The page's own version, read from the one line that owns it. */
+function pageVersionNow() {
+  const src = fs.readFileSync(path.join(SITE, "page.js"), "utf8");
+  const m = src.match(/const VERSION = "(v[0-9]+\.[0-9]+\.[0-9]+)";/);
+  return m ? m[1] : "";
+}
 
 /** The picker's words, exactly as the page composes a row: the name, its first line, its hint. */
 function pickerText() {
@@ -129,8 +140,29 @@ async function shoot() {
     },
     s,
   );
+  // The version the shot carries, read from the page being captured rather than from the source,
+  // so the record names what is in the image and not what the file said.
+  const ver = await send(
+    "Runtime.evaluate",
+    {
+      expression: `(() => {
+        const el = [...document.querySelectorAll("body *")].find(
+          (n) =>
+            n.children.length === 0 &&
+            /^v\\d+\\.\\d+\\.\\d+$/.test((n.textContent || "").trim()),
+        );
+        return el ? el.textContent.trim() : "";
+      })()`,
+      returnByValue: true,
+    },
+    s,
+  );
   await close();
-  return { png: Buffer.from(shot.result.data, "base64"), clip };
+  return {
+    png: Buffer.from(shot.result.data, "base64"),
+    clip,
+    version: ver.result.result.value || "",
+  };
 }
 
 async function main() {
@@ -151,6 +183,20 @@ async function main() {
       problems.push(
         "docs/realm-picker.png is not the image the record was made from",
       );
+    // The corner of the image is the page's version, and a hash of the words cannot see it.
+    const pageVersion = pageVersionNow();
+    if (!rec.version)
+      problems.push(
+        "the record has no version, so it cannot say what the image's corner shows",
+      );
+    else if (pageVersion && rec.version !== pageVersion)
+      problems.push(
+        "docs/realm-picker.png shows " +
+          rec.version +
+          " and the page is " +
+          pageVersion +
+          ": the image is behind the game",
+      );
     if (problems.length)
       throw new Error(
         problems.join("; ") +
@@ -163,7 +209,16 @@ async function main() {
     );
     return;
   }
-  const { png, clip } = await shoot();
+  const { png, clip, version } = await shoot();
+  const pageVersion = pageVersionNow();
+  if (!version)
+    throw new Error(
+      "the page did not render a version in its corner: the shot cannot record one",
+    );
+  if (pageVersion && version !== pageVersion)
+    throw new Error(
+      "the page rendered " + version + " while page.js says " + pageVersion,
+    );
   fs.writeFileSync(IMAGE, png);
   fs.writeFileSync(
     RECORD,
@@ -173,13 +228,15 @@ async function main() {
           "The hash of the picker's own words and of docs/realm-picker.png, written by " +
           "tools/picker_shot.js --record. The words are the nine realms' first lines and hint " +
           "lines in the picker's order; the image is a screenshot of that list at Irvan's phone " +
-          "size. A text change without a new image fails the check.",
+          "size. A text change without a new image fails the check, and so does a version " +
+          "bump without one: the record carries the version the image's corner shows.",
         viewport: VIEW,
         clip: {
           width: Math.round(clip.width),
           height: Math.round(clip.height),
           rows: clip.rows,
         },
+        version,
         text_sha256: text,
         image_sha256: sha(png),
       },
