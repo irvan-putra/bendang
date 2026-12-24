@@ -3022,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.513";
+const VERSION = "v1.3.514";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3798,22 +3798,15 @@ function gameBar() {
   }
   const K = KINGDOMS[G.k];
   const y = yields();
-  // The realm's own name, then the name a predecessor entry gives it from the year of the join
-  // (Perlak carries on as Samudera Pasai from 1297), then a successor's once the realm hands over.
-  const joined = (K.pred || []).filter((p) => G.t >= p.y && p.as).pop();
-  const rname =
-    G.era === "modern" || G.t >= sovereigntyT(K)
-      ? "Indonesia"
-      : K.succ && G.succN != null && G.succN >= 0 && K.succ[G.succN]
-        ? K.succ[G.succN].name
-        : joined
-          ? joined.as
-          : G.realmEnded
-            ? "Pre-Indonesia"
-            : K.late &&
-                !K.late.every((L) => G.cities.some((c) => c.name === L.name))
-              ? K.cap
-              : K.name;
+  // The name the realm carries in this year, from the one function every surface reads
+  // (site/realm-name.js): a predecessor's name from the year of the join, a successor's from the
+  // handover, Indonesia once it is sovereign.
+  const rname = realmNameAt(K, G.t, {
+    era: G.era,
+    succ: G.succN,
+    ended: G.realmEnded,
+    cities: G.cities,
+  });
   const col = G.era === "colonial",
     war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;

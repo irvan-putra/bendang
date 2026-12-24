@@ -23,7 +23,7 @@ function realmStatesAt(y) {
   return KINGDOMS.map((K) => {
     const st = realmStateAt(K, y);
     return {
-      realm: K.name,
+      realm: realmNameAt(K, y),
       color: K.color,
       cap: K.cap,
       hex: K.hex,
@@ -45,7 +45,7 @@ function realmSitesAt(y) {
       if (s == null) continue;
       const ll = Array.isArray(s) ? s : realmHexLL(s);
       out.push({
-        realm: K.name,
+        realm: realmNameAt(K, y),
         name: nm,
         lon: ll[0],
         lat: ll[1],

@@ -29,8 +29,8 @@
       })[0];
       if (!k || realmCoveredAt(k, y)) return;
       var first = realmFirstCovered(k, y);
-      if (first) drawnLater.push(k.name + " in " + first);
-      else neverDrawn.push(k.name);
+      if (first) drawnLater.push(realmNameAt(k, y) + " in " + first);
+      else neverDrawn.push(realmNameAt(k, y));
     });
     // The source's own polities inside this picture's corner of the world at this year, from the
     // one function the map draws with. The caption names them first, because a reader who sees two

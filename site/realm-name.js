@@ -1,0 +1,40 @@
+// bendang rules core: what a realm is called in a given year.
+//
+// One function, because three surfaces drifted from the game in one afternoon (24 December 2026):
+// the succession map drew Perlak as one arrow to 1524 and dropped the 1297 handover, realms-over-
+// time named the realm "Perlak" at 1300, and the index linked sections rather than pages. The
+// game header had the rule right and everyone else read the static name off the realm file.
+//
+// The rule, in order: a realm under another power is named by the power once it holds it; a
+// successor entry names it from the year of the handover; a predecessor entry names it from the
+// year of the join (Perlak carries on as Samudera Pasai from 1297); and otherwise the realm's own
+// name stands, or its capital once the late capitals are lost.
+//
+// `s` carries the game's own facts where a page has them, and may be empty: a page that reads the
+// realm data only gets the documented names and dates, which is all it should show.
+function realmNameAt(K, t, s) {
+  const st = s || {};
+  if (!K) return "";
+  if (st.era === "modern" || (typeof sovereigntyT === "function" && t >= sovereigntyT(K)))
+    return "Indonesia";
+  if (K.succ) {
+    // The game hands a name over when its card is answered, so a run passes the index it holds.
+    if (st.succ != null && st.succ >= 0 && K.succ[st.succ])
+      return K.succ[st.succ].name;
+    // A page has no run to read: it takes the successor the record dates on or before its year.
+    if (st.succ == null) {
+      const byDate = K.succ.filter((x) => t >= x.y).pop();
+      if (byDate) return byDate.name;
+    }
+  }
+  const joined = (K.pred || []).filter((p) => t >= p.y && p.as).pop();
+  if (joined) return joined.as;
+  if (st.ended) return "Pre-Indonesia";
+  if (
+    K.late &&
+    st.cities &&
+    !K.late.every((L) => st.cities.some((c) => c.name === L.name))
+  )
+    return K.cap;
+  return K.name;
+}
