@@ -74,6 +74,7 @@ function replay(realm, steps) {
   run("G.sv = SAVE_FORMAT");
   const dead = [];
   let misses = 0;
+  const blocked = [];
   for (const step of steps) {
     // The walk's first step is the realm link itself, recorded with no card and the realm's own
     // name as its pick: the replay has already started the realm by then.
@@ -117,11 +118,23 @@ function replay(realm, steps) {
     const label = run("String(G.pending.opts[" + i + "][0])");
     const cid = run("G.pending.cid || ''");
     const year = run("G.t");
+    // A row the game will not let a player press is not a press that changes nothing: it cannot
+    // be pressed at all. The recorded walk still pressed it, because the record was taken before
+    // the row was gated, so the replay presses it to stay aligned and reports it as blocked.
+    const why = run("gateReason(G.pending.opts[" + i + "])");
     run("choose(" + i + ")");
-    if (digest(run) === before)
+    if (why)
+      blocked.push({
+        realm,
+        year: +year.toFixed(1),
+        cid,
+        label: flat(label),
+        why,
+      });
+    else if (digest(run) === before)
       dead.push({ realm, year: +year.toFixed(1), cid, label: flat(label) });
   }
-  return { dead, misses };
+  return { dead, misses, blocked };
 }
 
 if (require.main === module) {
@@ -135,7 +148,7 @@ if (require.main === module) {
   let total = 0;
   for (const realm of realms) {
     const steps = walk.runs.find((r) => r.realm === realm).steps;
-    const { dead, misses } = replay(realm, steps);
+    const { dead, misses, blocked } = replay(realm, steps);
     total += dead.length;
     console.log(
       realm +
@@ -149,6 +162,17 @@ if (require.main === module) {
     );
     for (const d of dead)
       console.log("  " + d.year + " " + d.cid + " | " + d.label);
+    for (const b of blocked)
+      console.log(
+        "  blocked, not dead: " +
+          b.year +
+          " " +
+          b.cid +
+          " | " +
+          b.label +
+          " | " +
+          b.why,
+      );
   }
   console.log(total + " press(es) that change nothing");
   process.exit(total ? 1 : 0);
