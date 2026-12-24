@@ -81,7 +81,6 @@ function main() {
   const found = problems(html);
   if (process.argv.includes("--self-test")) {
     // The failure path, both shapes: a relative page link and an in-page anchor.
-    const planted = html.replace('<h2 id="credits"', '<h2 id="credits"');
     const section = creditsSection(html);
     const withLink = html.replace(
       section,
@@ -109,7 +108,6 @@ function main() {
     console.log(
       "credits links self-test: a page link and an anchor are both caught",
     );
-    void planted;
   }
   for (const p of found) console.error("FAIL " + p);
   console.log(
