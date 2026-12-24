@@ -3026,7 +3026,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.526";
+const VERSION = "v1.3.527";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3753,6 +3753,13 @@ function gameBar() {
   focusEffects();
   fillLegend();
   const bar = document.getElementById("gamebar");
+  // The first view owns the bar while it is on screen: a redraw from a resize or a frame must not
+  // put the game's own bar back, or the only way out of the view disappears (Irvan, 24 December
+  // 2026: leaving the tab and coming back landed in a game with no way back to the view).
+  if (G.pv) {
+    firstViewBar();
+    return;
+  }
   if (!G.on) {
     // The picker opens straight into the list: the line that told a player to choose a realm by
     // its name said what the list already says (Irvan, 24 December 2026). The one message kept is
@@ -4368,6 +4375,9 @@ function downloadSave() {
   G.note = "Save data downloaded; this browser still keeps its own copy.";
   gameBar();
 }
+// The realm whose first view is on screen, so a reload comes back to it rather than to a started
+// game. Cleared by Start from the beginning, which is the only way out of the view.
+const FIRST_VIEW_KEY = "bendang-first-view";
 const SLOTS = [1, 2, 3];
 const slotKey = (n) => "bendang-slot-" + n;
 function slotInfo(n) {
@@ -4532,8 +4542,15 @@ document.querySelectorAll(".moredetails").forEach((d) => {
 if (!EMBED) dropOldSaves();
 if (!EMBED)
   try {
+    const fv = localStorage.getItem(FIRST_VIEW_KEY);
+    const fvi = fv == null ? -1 : Number(fv);
+    if (fv != null && Number.isInteger(fvi) && KINGDOMS[fvi]) {
+      // A player who left while the first view was open comes back to it, with nothing started:
+      // the view is not a game, so it is not resumed as one.
+      openFirstView(fvi);
+    }
     const sv = loadText(localStorage.getItem("bendang-save") || "null");
-    if (sv && sv.on && KINGDOMS[sv.k]) {
+    if (fv == null && sv && sv.on && KINGDOMS[sv.k]) {
       restoreGameState(sv);
       view = "terrain";
       applyView();
@@ -4566,6 +4583,16 @@ function openFirstView(i) {
   if (!rec) {
     startGame(i);
     return;
+  }
+  // The marker goes in before the game starts, so nothing on this path writes an autosave: a
+  // started game saved here is what a returning player was resumed into instead of the view
+  // (Irvan, 24 December 2026). It also survives a reload, so leaving the tab and coming back
+  // lands on the same view with nothing started.
+  G.pv = { k: i, card: rec.card, year: rec.year, source: rec.source };
+  try {
+    localStorage.setItem(FIRST_VIEW_KEY, String(i));
+  } catch (err) {
+    G.note = "The first view could not be remembered: " + err.message;
   }
   startGame(i);
   try {
@@ -4650,6 +4677,11 @@ function firstViewBar() {
   go.addEventListener("click", () => {
     const k = G.pv.k;
     G.pv = false;
+    try {
+      localStorage.removeItem(FIRST_VIEW_KEY);
+    } catch (err) {
+      G.note = "The first view could not be forgotten: " + err.message;
+    }
     startGame(k);
     view = "terrain";
     applyView();
