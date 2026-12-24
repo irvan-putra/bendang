@@ -580,27 +580,36 @@ button#copy:focus-visible {
   }
 }
 
-/* The version label (Irvan, 24 December 2026): the version stays visible while scrolling on
-   every page under /bendang/. It is a small pill in the bottom corner rather than a band across
-   the page, so the area it can ever cover is a few characters at the very edge; it takes no
-   pointer events, so nothing under it stops working, and it is written by site/version-label.js
-   from the game's own VERSION line. */
-.version-label {
-  position: fixed;
-  right: 6px;
-  bottom: calc(4px + env(safe-area-inset-bottom, 0px));
-  z-index: 5;
-  padding: 1px 6px;
-  border-radius: 7px;
+/* The version bar (Irvan, 24 December 2026): the version stays visible while scrolling on every
+   page under /bendang/. It is a sticky row at the top that takes its own space, the way the game's
+   own header does, so it never sits on top of a line of text: the page name on the left, the
+   version on the right, and nothing else. site/version-label.js writes it, from the game's own
+   VERSION line, and skips the game page, which already has its header. */
+.version-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 5px 12px 6px;
   font:
-    10px/1.5 ui-sans-serif,
+    11.5px/1.4 ui-sans-serif,
     system-ui,
     -apple-system,
     sans-serif;
-  letter-spacing: 0.02em;
-  color: #77857d;
-  background: rgba(255, 253, 248, 0.92);
-  box-shadow: 0 0 0 1px rgba(187, 200, 192, 0.45);
-  pointer-events: none;
-  user-select: none;
+  letter-spacing: 0.01em;
+  color: #6f7d76;
+  background: rgba(255, 253, 248, 0.97);
+  border-bottom: 1px solid rgba(187, 200, 192, 0.5);
+}
+.version-bar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.version-bar-ver {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }

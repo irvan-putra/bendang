@@ -128,12 +128,12 @@ async function shoot(pagePath) {
         const at = ${JSON.stringify(process.argv[4] || "bottom")};
         const max = document.documentElement.scrollHeight - innerHeight;
         window.scrollTo(0, at === "bottom" ? max : Math.round(max * Number(at)));
-        const el = document.querySelector(".version-label");
+        const el = document.querySelector(".version-bar") || document.querySelector("#maptop");
         const r = el ? el.getBoundingClientRect() : null;
         return {
           y: Math.round(scrollY),
           height: document.documentElement.scrollHeight,
-          label: el ? { text: el.textContent, top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom) } : null,
+          bar: el ? { text: el.textContent.replace(/\s+/g, " ").trim(), top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom) } : null,
         };
       })()`,
       returnByValue: true,
@@ -164,8 +164,8 @@ async function main() {
       info.y +
       " of " +
       info.height +
-      ", label " +
-      JSON.stringify(info.label),
+      ", bar " +
+      JSON.stringify(info.bar),
   );
 }
 
