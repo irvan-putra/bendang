@@ -59,14 +59,6 @@
       "expect": "Money, costs and yields"
     },
     {
-      "name": "notes/entry-shapes-deep/index.html",
-      "expect": "Five entry shapes at card level"
-    },
-    {
-      "name": "notes/entry-shapes/index.html",
-      "expect": "Five ways a realm joined: the shapes as games"
-    },
-    {
       "name": "notes/expeditions-voyages/index.html",
       "expect": "Travel, trade and routes"
     },
@@ -111,16 +103,8 @@
       "expect": "Map views and interface"
     },
     {
-      "name": "notes/one-archipelago/index.html",
-      "expect": "One archipelago: archived reachability review"
-    },
-    {
       "name": "notes/randomness-review/index.html",
       "expect": "Randomness review"
-    },
-    {
-      "name": "notes/rebalance-proposal/index.html",
-      "expect": "Rebalance proposal"
     },
     {
       "name": "notes/regency-province-data/index.html",
@@ -157,10 +141,6 @@
     {
       "name": "notes/source-copies/index.html",
       "expect": "Source copies and licences"
-    },
-    {
-      "name": "notes/test-honesty/index.html",
-      "expect": "Tests and checks in bendang that pass without earning it"
     },
     {
       "name": "notes/usaciv/index.html",

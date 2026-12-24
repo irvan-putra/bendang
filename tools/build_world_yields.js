@@ -2,7 +2,7 @@
 // Builds site/data-world-yields.js: settlement yield (food / production / money, "base plus 1"
 // as the
 // game counts it) for each of the 26,290 world tiles (tile index 4,505 and up). The rule is Irvan's
-// pick of 7 Dec 2026 (the rebalance-proposal note, section 2): elevation first (mean 1,500 m or
+// pick of 7 Dec 2026 (the economy and resources note, section 2): elevation first (mean 1,500 m or
 // more is Mountain, 600 m or more is Hills, as in Indonesia), otherwise the mix of the land-cover
 // classes inside the tile, weighted by their ESA / SCAR / Natural Earth shares. Ice and water
 // do not

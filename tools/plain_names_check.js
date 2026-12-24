@@ -20,7 +20,6 @@ const ROOT = path.join(__dirname, "..");
 const PAGES = [
   "far-settlement-rules",
   "far-settlement-names",
-  "rebalance-proposal",
   "settling-outside",
   "randomness-review",
   "first-view-review",

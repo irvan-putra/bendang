@@ -49,7 +49,6 @@
         "https://vanipy.com/bendang/notes/if-commercial/": "2026-12-12",
         "https://vanipy.com/bendang/notes/map-views-interface/": "2026-12-12",
         "https://vanipy.com/bendang/notes/randomness-review/": "2026-12-12",
-        "https://vanipy.com/bendang/notes/rebalance-proposal/": "2026-12-12",
         "https://vanipy.com/bendang/notes/regency-province-data/": "2026-12-12",
         "https://vanipy.com/bendang/notes/rivals/": "2026-12-12",
         "https://vanipy.com/bendang/notes/rules-graph/": "2026-12-12",
@@ -163,28 +162,6 @@
         "https://whc.unesco.org/en/list/592/": "2026-12-12",
         "https://whc.unesco.org/en/list/642/": "2026-12-12",
         "https://www.kompas.id/artikel/en-belum-ke-aceh-kalau-belum-ke-jantung-hati-ureueng-aceh-masjid-raya-baiturrahman": "2026-12-12"
-      }
-    },
-    "site/notes/entry-shapes-deep/index.html": {
-      "sha": "4971cf5951a65457680b4644fe57531ecd0027d0d0669c2bc823ac6a71000751",
-      "links": {
-        "https://en.wikipedia.org/wiki/Dutch_New_Guinea": "2026-12-12",
-        "https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya": "2026-12-12",
-        "https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949": "2026-12-12"
-      }
-    },
-    "site/notes/entry-shapes/index.html": {
-      "sha": "386073c86e0dbebdc490b5c57f1475c81af86fce4367b71f782d4b04428c5f98",
-      "links": {
-        "http://web.archive.org/web/20260116040410/https://repositori.kemendikdasmen.go.id/27536/": "2026-12-12",
-        "https://en.wikipedia.org/wiki/Battle_of_Margarana": "2026-12-12",
-        "https://en.wikipedia.org/wiki/Dutch_New_Guinea": "2026-12-12",
-        "https://en.wikipedia.org/wiki/South_Sulawesi_campaign_of_1946%E2%80%931947": "2026-12-12",
-        "https://etd.repository.ugm.ac.id/penelitian/detail/70804": "2026-12-12",
-        "https://kaltimkece.id/historia/peristiwa/kaltim-jadi-daerah-pertama-di-luar-jawa-sumatra-yang-bergabung-nkri-dan-ancaman-yang-menyertainya": "2026-12-12",
-        "https://mow.anri.go.id/warisan-dokumenter/nasional/detail/arsip-yogyakarta-sebagai-ibu-kota-republik-indonesia-1946-1949": "2026-12-12",
-        "https://tirto.id/sejarah-pertempuran-5-hari-palembang-awal-kronologi-akhir-perang-giLm": "2026-12-12",
-        "https://www.cambridge.org/core/journals/journal-of-southeast-asian-studies/article/abs/why-did-kartosuwiryo-start-shooting-an-account-of-dutchrepublicanislamic-forces-interaction-in-west-java-194549/BFFFDA99B2D2E1C3C361A173AF06A9D4": "2026-12-12"
       }
     },
     "site/notes/expeditions-voyages/index.html": {
@@ -336,16 +313,8 @@
         "https://www.youtube.com/watch?v=Ewr0tHOBXWk": "2026-12-12"
       }
     },
-    "site/notes/one-archipelago/index.html": {
-      "sha": "b5acdbb126e2fb6bcd973c987d40855aa2b494a3e1c40cc662479cd6c4f9b5bc",
-      "links": {}
-    },
     "site/notes/randomness-review/index.html": {
       "sha": "306c9c0697fbd0ece4d56b145a98792b9b1c7beff2337d30ec95a1c6b02f5466",
-      "links": {}
-    },
-    "site/notes/rebalance-proposal/index.html": {
-      "sha": "beed3f24abe976a6c8a6bb37e19bf47e2c984cd94fb3323a91743125de7f5f33",
       "links": {}
     },
     "site/notes/regency-province-data/index.html": {
