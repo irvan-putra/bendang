@@ -345,7 +345,11 @@ function resistCard() {
 // soft: the button works, and says it costs c more money below the minimum (money comes out of
 // the Treasury and can run into debt, which lowers happy next turn).
 const DIPLO_GATES = {
-  lapan1963: { strict: { gold: 1 } },
+  // A soft gate, not a strict one: the documented row is "Encourage the new institute", and a realm
+  // at 0 money had it greyed (Ternate, 1964.6, in the playthrough). The card keeps its own number
+  // and says what it costs when the treasury is short, the way its siblings below do (Irvan,
+  // 24 December 2026).
+  lapan1963: { soft: { k: "gold", n: 2, c: 2 } },
   kartika1964: { strict: { gold: 1 } },
   palapa1976: { strict: { gold: 2 } },
   cn235_1983: { strict: { gold: 1 } },
@@ -934,13 +938,16 @@ const REALM_CARDS = [
       "rank.",
     opts: [
       {
-        label: "Send the tribute (-5 food)",
+        // Two food, not five: the tribute is the documented act, and Raja Ampat holds 2 food at
+        // 1501 when this card fires in the playthrough. The gate comes down to what the realm
+        // holds rather than the realm up (Irvan, 24 December 2026).
+        label: "Send the tribute (-2 food)",
         run: () => {
-          G.food = Math.max(0, G.food - 5);
+          G.food = Math.max(0, G.food - 2);
           G.gold += 8;
-          return "The tribute goes to Tidore: -5 food, +8 money.";
+          return "The tribute goes to Tidore: -2 food, +8 money.";
         },
-        gate: { food: 5 },
+        gate: { food: 2 },
       },
       {
         label: "Hold it back for the feasts",

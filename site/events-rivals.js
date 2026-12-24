@@ -368,13 +368,13 @@ newsCard(
     "into 1629. The court must decide " +
     "what it means for the ships.",
   {
-    label:
-      "Send an envoy to Batavia to learn the terms of trade (-2 money, +1 tech)",
-    gate: { gold: 2 },
+    // The envoy is the documented act, so nothing may block it: the row carries no cost and no
+    // gate. It sails on the realm's account, which is why the record's envoy costs nothing here
+    // (Irvan, 24 December 2026: a documented row has to be takeable on its own card).
+    label: "Send an envoy to Batavia to learn the terms of trade (+1 tech)",
     run: () => {
-      G.gold = Math.max(0, G.gold - 2);
       G.tech += 1;
-      return "An envoy goes to Batavia (-2 money, +1 tech).";
+      return "An envoy goes to Batavia on the realm's account (+1 tech).";
     },
   },
   {
@@ -393,13 +393,13 @@ newsCard(
     "siege to Portuguese Malacca from June to December and been turned back. The court must " +
     "decide how to read the straits.",
   {
-    label:
-      "Send an envoy to Aceh's court to hear its plans (-2 money, +1 tech)",
-    gate: { gold: 2 },
+    // The same treatment as the Batavia envoy, because it is the same card shape: the documented
+    // row carries no cost and no gate, and the envoy sails on the realm's account (Irvan,
+    // 24 December 2026: a documented row has to be takeable on its own card).
+    label: "Send an envoy to Aceh's court to hear its plans (+1 tech)",
     run: () => {
-      G.gold = Math.max(0, G.gold - 2);
       G.tech += 1;
-      return "An envoy goes to Aceh's court (-2 money, +1 tech).";
+      return "An envoy goes to Aceh's court on the realm's account (+1 tech).";
     },
   },
   {
