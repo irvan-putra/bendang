@@ -34,6 +34,18 @@ KINGDOMS.push({
         "(2024), the union of Sunda and Galuh (site/notes/realm-history-pajajaran/)",
     },
   ],
+  // The union as a dated card. The note dates it to the reign that runs 1482-1521 and gives no
+  // single year, so the card lands at 1482, the first year of that reign, and its text carries the
+  // note's own phrase rather than a year it does not give.
+  status: [
+    {
+      id: "pajajaran1482",
+      needs: "record",
+      y: dateT(1482, 1, 1),
+      join: 0,
+      label: "Let the record stand",
+    },
+  ],
   succ: [
     {
       y: 1579,

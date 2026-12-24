@@ -31,6 +31,18 @@ KINGDOMS.push({
       src: "the Kota Kapur inscription of 686 (site/notes/realm-history-srivijaya/)",
     },
   ],
+  // The join as a dated card, the way the Perlak 1297 handover is one. The note gives a decade and
+  // not a year, so the card lands on 686: that is the year of the Kota Kapur inscription the note
+  // itself cites for the same event, and it keeps the card inside the decade the note names.
+  status: [
+    {
+      id: "srivijaya680s",
+      needs: "record",
+      y: dateT(686, 1, 1),
+      join: 0,
+      label: "Let the record stand",
+    },
+  ],
   succ: [
     {
       y: 1377,

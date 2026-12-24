@@ -692,9 +692,14 @@ function statusCard(K) {
     (r) => G.t + 1e-9 >= r.y && !G.statusDone.includes(r.id),
   );
   if (!row) return null;
-  // A row that carries `succ` reads its words from that successor entry, so the sentence a
-  // player reads and the sentence the header's year loop fires can never drift apart.
-  const src = row.succ != null ? (K.succ || [])[row.succ] : null;
+  // A row that carries `succ` or `join` reads its words from that entry, so the sentence a player
+  // reads and the sentence the map and the list print can never drift apart.
+  const src =
+    row.succ != null
+      ? (K.succ || [])[row.succ]
+      : row.join != null
+        ? (K.joins || [])[row.join]
+        : null;
   const text = src ? src.text : row.text;
   const cite = src ? src.src : row.src;
   return {

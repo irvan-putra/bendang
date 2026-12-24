@@ -59,6 +59,18 @@ KINGDOMS.push({
       src: "Tidore's own tradition (site/notes/realm-history-ternate-tidore/)",
     },
   ],
+  // The Papuan vassal as a dated card. The note gives only "the end of the fifteenth century", so
+  // the card lands at 1490: the last decade of that century, with the note's phrase in the text,
+  // and no year invented for the expedition.
+  status: [
+    {
+      id: "ternate1490",
+      needs: "record",
+      y: dateT(1490, 1, 1),
+      join: 0,
+      label: "Let the record stand",
+    },
+  ],
   succ: [
     {
       y: 1683,
