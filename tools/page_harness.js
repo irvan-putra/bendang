@@ -4109,6 +4109,9 @@ async function playthroughRun() {
       happy: 100,
       eras: "early>colonial>war>modern",
     },
+    // Re-recorded 24 December 2026: Pajajaran now meets the 1482 union of Sunda and Galuh as a
+    // dated card of its own (site/data-realm-pajajaran.js, from the realm's note), and answering
+    // it moves the happiness the run reaches by one point. Every other figure is unchanged.
     Pajajaran: {
       era: "modern",
       t: 2024.7,
@@ -4118,7 +4121,7 @@ async function playthroughRun() {
       prod: 996,
       tech: 71,
       str: 15,
-      happy: 68,
+      happy: 69,
       eras: "early>colonial>war>modern",
     },
     // Re-recorded 24 December 2026, when the six links after Kediri became cards of their own:
