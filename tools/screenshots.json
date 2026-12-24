@@ -135,10 +135,6 @@
       "expect": "Rules graph prototype"
     },
     {
-      "name": "notes/simulations/index.html",
-      "expect": "The simulations, and what each one can answer"
-    },
-    {
       "name": "notes/source-copies/gamedev-stackexchange-6878/index.html",
       "expect": "RTS on a 3D map e.g. a globe (copy)"
     },

@@ -348,12 +348,6 @@
       "sha": "ba2bf843a92fb9959c10950913ff03724937abff263112990e832ce703d773a9",
       "links": {}
     },
-    "site/notes/simulations/index.html": {
-      "sha": "fa44d2757ab48b1cd57c3086d7b07df335e0c808eb89ca966893b3a66ab9a23b",
-      "links": {
-        "https://vanipy.com/bendang/walkthrough/": "2026-12-12"
-      }
-    },
     "site/notes/source-copies/gamedev-stackexchange-6878/index.html": {
       "sha": "59fafa34c4fba12083a9655330ff810f0b5e505e4eb327a857d2593800bd68c7",
       "links": {
