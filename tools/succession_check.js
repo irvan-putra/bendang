@@ -104,10 +104,11 @@ function handovers(KINGDOMS) {
 
 /** The few entities a box label can carry, read back as the reader sees them. */
 function decode(text) {
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+  // One pass over the entities, so a label that carries "&amp;lt;" reads back as the text it was
+  // written from rather than as "<": unescaping one kind and then scanning the result again is the
+  // double unescape CodeQL warns about, and it is also wrong (bendang alert 28).
+  const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+  return text.replace(/&(amp|lt|gt|quot|apos);/g, (m, name) => named[name]);
 }
 
 /** What the page shows: the diagram's box labels, and the review list's own arrows. */
