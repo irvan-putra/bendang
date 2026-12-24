@@ -152,9 +152,7 @@ async function shoot(pagePath) {
 async function main() {
   const [pagePath, out] = process.argv.slice(2);
   if (!pagePath || !out)
-    throw new Error(
-      "usage: node tools/version_label_shot.js <page> <out.png>",
-    );
+    throw new Error("usage: node tools/version_label_shot.js <page> <out.png>");
   const { png, info } = await shoot(pagePath);
   fs.writeFileSync(out, png);
   console.log(
