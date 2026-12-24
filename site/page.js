@@ -2579,15 +2579,38 @@ function drawGame(seed) {
     d.setAttribute("stroke-width", 1.2 * uc * fit);
     gameLayer.appendChild(d);
     placed.push([x - cr, y - cr, x + cr, y + cr]);
+    // A mark is a documented place with no realm of its own, and its label carries the year the
+    // record first names it. Two rules it now shares with a settlement's own name (Irvan, 24
+    // December 2026: "Ternate 1522" and "Solor 1566" on the Ternate first view, one off the left
+    // edge and one naming a place already labelled): the label may not cross the edge of the map,
+    // and a place whose settlement name is already on the map gets no second label. The dot stays
+    // either way: it marks the place, the label is what would repeat or run off.
+    const place = m[0].replace(/\s+\d{3,4}$/, "");
+    if (G.cities.some((c) => c.name === place)) continue;
     const wEst = m[0].length * fs * 0.62;
+    const vb = svg.viewBox.baseVal,
+      hEst = fs * 1.2,
+      inside = (tx, ty) =>
+        tx - wEst / 2 >= vb.x &&
+        tx + wEst / 2 <= vb.x + vb.width &&
+        ty - hEst / 2 >= vb.y &&
+        ty + hEst / 2 <= vb.y + vb.height;
     let lx = x,
       ly = 0;
-    if (labelFits(x, y + cr * 2.4, m[0], fs)) ly = y + cr * 2.4;
-    else if (labelFits(x, y - cr * 2.4, m[0], fs)) ly = y - cr * 2.4;
-    else if (labelFits(x + cr * 1.5 + wEst / 2, y, m[0], fs)) {
+    if (labelFits(x, y + cr * 2.4, m[0], fs) && inside(x, y + cr * 2.4))
+      ly = y + cr * 2.4;
+    else if (labelFits(x, y - cr * 2.4, m[0], fs) && inside(x, y - cr * 2.4))
+      ly = y - cr * 2.4;
+    else if (
+      labelFits(x + cr * 1.5 + wEst / 2, y, m[0], fs) &&
+      inside(x + cr * 1.5 + wEst / 2, y)
+    ) {
       lx = x + cr * 1.5 + wEst / 2;
       ly = y;
-    } else if (labelFits(x - cr * 1.5 - wEst / 2, y, m[0], fs)) {
+    } else if (
+      labelFits(x - cr * 1.5 - wEst / 2, y, m[0], fs) &&
+      inside(x - cr * 1.5 - wEst / 2, y)
+    ) {
       lx = x - cr * 1.5 - wEst / 2;
       ly = y;
     }
@@ -3026,7 +3049,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.528";
+const VERSION = "v1.3.529";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
