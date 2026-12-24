@@ -609,17 +609,16 @@ async function goldenTests() {
     },
   );
 
-  await t(
-    "golden gate notes the two probe arms: zero meters and full meters",
-    async () => {
-      const r = golden.check(
-        1,
-        1700,
-        goldenFake({ cards: [CARD], probe: "gated" }),
-      );
-      assert.deepStrictEqual(r.found["c1|0"].how, { zero: 1, full: 1 });
-    },
-  );
+  await t("golden gate notes the full-meters probe arm", async () => {
+    // One probe arm since 24 December 2026: the zero arm went with the promise it served, and the
+    // full arm stays because it is what catches a cap set below what the documented path reaches.
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({ cards: [CARD], probe: "gated" }),
+    );
+    assert.deepStrictEqual(r.found["c1|0"].how, { full: 1 });
+  });
 
   await t("golden gate notes a card with no open option at all", async () => {
     const r = golden.check(
@@ -822,140 +821,6 @@ async function goldenTests() {
     assert.ok(!/KNOWN/.test(src), "the check still carries a list");
     assert.ok(!/writeFileSync/.test(src), "the check can still write a list");
   });
-
-  await t(
-    "golden gate fails a short option whose line does not say what was short",
-    async () => {
-      const r = golden.check(
-        1,
-        1700,
-        goldenFake({
-          cards: [CARD],
-          promise: { 0: "Treasury below 2" },
-        }),
-      );
-      assert.deepStrictEqual(r.keys, ["c1|0"]);
-      assert.deepStrictEqual(r.found["c1|0"].how, { silent: 1 });
-      assert.strictEqual(
-        r.found["c1|0"].detail,
-        "Documented (short of Treasury below 2)",
-      );
-    },
-  );
-
-  await t(
-    "golden gate passes a short option that says what was short",
-    async () => {
-      const r = golden.check(
-        1,
-        1700,
-        goldenFake({
-          cards: [CARD],
-          promise: { 0: "Treasury below 2" },
-          note: "Documented taken. The realm is short: Treasury below 2.",
-        }),
-      );
-      assert.deepStrictEqual(r.keys, []);
-    },
-  );
-
-  await t(
-    "golden gate skips the promise checks on a card with no documented option",
-    async () => {
-      const r = golden.check(
-        1,
-        1700,
-        goldenFake({
-          cards: [
-            {
-              cid: "plain",
-              hist: null,
-              opts: [
-                ["One", {}],
-                ["Two", {}],
-              ],
-            },
-          ],
-        }),
-      );
-      assert.deepStrictEqual(r.keys, []);
-      assert.strictEqual(r.stats.documented, 0);
-      assert.strictEqual(r.stats.cards, 1);
-    },
-  );
-
-  await t(
-    "golden gate names an unnamed card when its short line is silent",
-    async () => {
-      const r = golden.check(
-        1,
-        1700,
-        goldenFake({
-          cards: [
-            {
-              hist: 0,
-              opts: [
-                ["Documented", {}],
-                ["Other", {}],
-              ],
-            },
-          ],
-          promise: { 0: "Treasury below 2" },
-          note: "taken",
-        }),
-      );
-      assert.deepStrictEqual(r.keys, ["card|0"]);
-      assert.deepStrictEqual(r.found["card|0"].how, { silent: 1 });
-    },
-  );
-
-  await t(
-    "golden gate names an unnamed card when a short stock goes below 0",
-    async () => {
-      const r = golden.check(
-        1,
-        1700,
-        goldenFake({
-          cards: [
-            {
-              hist: 0,
-              opts: [
-                ["Documented", {}],
-                ["Other", {}],
-              ],
-            },
-          ],
-          promise: { 0: "Treasury below 2" },
-          note: "Documented taken. The realm is short: Treasury below 2.",
-          after: { gold: -2 },
-        }),
-      );
-      assert.deepStrictEqual(r.keys, ["card|0"]);
-      assert.deepStrictEqual(r.found["card|0"].how, { short: 1 });
-    },
-  );
-
-  await t(
-    "golden gate fails a short option that leaves a stock below 0",
-    async () => {
-      const r = golden.check(
-        1,
-        1700,
-        goldenFake({
-          cards: [CARD],
-          promise: { 0: "Treasury below 2" },
-          note: "Documented taken. The realm is short: Treasury below 2.",
-          after: { gold: -2 },
-        }),
-      );
-      assert.deepStrictEqual(r.keys, ["c1|0"]);
-      assert.deepStrictEqual(r.found["c1|0"].how, { short: 1 });
-      assert.strictEqual(
-        r.found["c1|0"].detail,
-        "Documented left gold below 0",
-      );
-    },
-  );
 }
 
 function auditFake(sc) {
