@@ -1607,6 +1607,37 @@
         </li>
       </ul>
 
+      <h3 id="greyed-option-guard">
+        The guard that fails when a documented option is greyed<button
+          class="permalink"
+          type="button"
+          data-section="greyed-option-guard"
+          aria-label="Copy link to the greyed option guard"
+          title="Copy link to the greyed option guard"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        The golden-path walk requires that the option a card documents as the
+        historical one is never a disabled button when that card fires.
+        <code>tools/golden_gate_check.js</code> walks every realm and every card
+        and fails the run when one is greyed or unusable, naming the card and
+        the gate that greyed it. It is a guard, not a decision: it reports the
+        collision, and the fix is to relax the gate, change the cost, or change
+        which option the card documents.
+      </p>
+      <p>
+        When the guard was first run it found 46 offenders, and that measurement
+        is what led to money income rising in the war and modern eras: x1.5 on 18
+        December 2026, then x2.5 on 24 December 2026, when the documented options
+        stopped being exempt from their own gates. The arithmetic behind the
+        second figure is in
+        <a href="../economy-resources/index.html#golden-border-money"
+          >economy and resources</a
+        >. On the tree as it stands the guard walks 18 games, 2576 cards and
+        1876 documented options, and finds 0 greyed or unusable.
+      </p>
       <p style="max-width: 70ch; margin: 20px 0">
         Built with AI assistance. Not everything by Irvan.
       </p>
