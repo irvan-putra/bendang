@@ -143,7 +143,9 @@ function realmCard(K) {
  * The card a dated realm row builds, from the row alone. Pure on purpose: the rebuild a save
  * needs calls it again with the row its id names, so the part that decides the card is due (the
  * era, the window, the done list) stays in realmCard and nothing here touches the game state.
- * @param {object} c a row of REALM_CARDS
+ * It takes one row of REALM_CARDS, the row whose id the card carries; the row is left untyped
+ * here because the type check reads an annotated object as having no fields, which is not what a
+ * row of the table is.
  * @returns {{choice: object}} the card, in the shape every served card has
  */
 function realmChoiceFrom(c) {
