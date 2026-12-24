@@ -811,6 +811,151 @@ function noFxOf(dip) {
     }
   );
 }
+// The diplomatic card a row in DIPLO_CARDS builds, from the state the game is in. The serving
+// path and a save's rebuild both come through here, so the card a file comes back with is the
+// card the game served (bendang #5, the sixteen card ids).
+function diploChoiceFrom(dip) {
+  const applyFx = (fx) => {
+    for (const k in fx) {
+      if (k === "mH" || k === "mO" || k === "mD") {
+        meterAdd(k, fx[k]);
+        continue;
+      }
+      G[k] = Math.max(
+        0,
+        k === "happy" || k === "tech" || k === "str"
+          ? Math.min(100, (G[k] || 0) + fx[k])
+          : (G[k] || 0) + fx[k],
+      );
+    }
+  };
+  const dg = DIPLO_GATES[dip.id] || {},
+    sf = dg.soft,
+    short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
+  return diploCost(dip, {
+    choice: {
+      cid: dip.id,
+      text: typeof dip.text === "function" ? dip.text() : dip.text,
+      kind: "diplomacy",
+      hist: 0,
+      opts: [
+        [
+          dip.yes +
+            (short
+              ? " (costs " +
+                sf.c +
+                " money more: " +
+                STAT_NAME[sf.k] +
+                " below " +
+                statLim(sf.k, sf.n) +
+                ")"
+              : ""),
+          () => {
+            G.happy = Math.max(0, Math.min(100, G.happy + (dip.happy || 0)));
+            G.tech = Math.max(0, Math.min(100, G.tech + (dip.tech || 0)));
+            G.gold = Math.max(0, G.gold + (dip.gold || 0));
+            if (dip.seed) seedApply(dip.seed);
+            if (dip.seedAny) seedApply(dip.seedAny);
+            if (dip.yesFx) applyFx(dip.yesFx);
+            if (short) {
+              G.gold -= sf.c;
+              return (
+                dip.result + " The extra cost is paid (-" + sf.c + " money)."
+              );
+            }
+            return dip.result;
+          },
+          dg.strict,
+        ],
+        dip.no
+          ? [
+              dip.no,
+              () => {
+                const fx = noFxOf(dip);
+                applyFx(fx);
+                if (dip.seedAny) seedApply(dip.seedAny);
+                return dip.noResult;
+              },
+            ]
+          : [
+              "Send no envoys",
+              () => {
+                G.gold += 2;
+                G.happy = Math.max(0, G.happy - 1);
+                return (
+                  "The envoys' purse stays in the treasury (+2 money); some " +
+                  "feel the chance was lost (-1 happy)."
+                );
+              },
+            ],
+      ],
+    },
+  });
+}
+
+// The regional card a row in REGIONAL_CARDS builds. The serving path and a save's rebuild both
+// come through here, so the card a file comes back with is the card the game served (bendang
+// #5, the sixteen card ids).
+function regionalChoiceFrom(rg) {
+  return {
+    choice: {
+      cid: rg.id,
+      text: typeof rg.text === "function" ? rg.text() : rg.text,
+      kind: "diplomacy",
+      hist: 0,
+      opts: [
+        INLINE_COST[rg.id]
+          ? costOpt(
+              rg.yes,
+              () => {
+                G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0)));
+                return typeof rg.result === "function"
+                  ? rg.result()
+                  : rg.result;
+              },
+              INLINE_COST[rg.id],
+            )
+          : [
+              rg.yes,
+              () => {
+                G.happy = Math.min(100, Math.max(0, G.happy + (rg.happy || 0)));
+                return typeof rg.result === "function"
+                  ? rg.result()
+                  : rg.result;
+              },
+            ],
+        rg.no
+          ? [
+              rg.no,
+              () => {
+                const fx = rg.noFx || { gold: 2, happy: -1 };
+                for (const k in fx) {
+                  G[k] = Math.max(
+                    0,
+                    k === "happy" || k === "tech" || k === "str"
+                      ? Math.min(100, (G[k] || 0) + fx[k])
+                      : (G[k] || 0) + fx[k],
+                  );
+                }
+                return rg.noResult;
+              },
+            ]
+          : [
+              "Send no envoys",
+              () => {
+                G.gold += 2;
+                G.happy = Math.max(0, G.happy - 1);
+                return (
+                  "The envoys' purse stays in the treasury (+2 money); some " +
+                  "feel the chance was lost (-1 happy)."
+                );
+              },
+            ],
+      ],
+    },
+  };
+}
+
 function rollEventUngated() {
   // The struggle is asked first in a real-history game: it is an outside event on the realm's own
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
@@ -890,153 +1035,15 @@ function rollEventUngated() {
               (nt || (typeof rg.text === "function" ? rg.text() : rg.text)),
           };
         }
-        return {
-          choice: {
-            cid: rg.id,
-            text: typeof rg.text === "function" ? rg.text() : rg.text,
-            kind: "diplomacy",
-            hist: 0,
-            opts: [
-              INLINE_COST[rg.id]
-                ? costOpt(
-                    rg.yes,
-                    () => {
-                      G.happy = Math.min(
-                        100,
-                        Math.max(0, G.happy + (rg.happy || 0)),
-                      );
-                      return typeof rg.result === "function"
-                        ? rg.result()
-                        : rg.result;
-                    },
-                    INLINE_COST[rg.id],
-                  )
-                : [
-                    rg.yes,
-                    () => {
-                      G.happy = Math.min(
-                        100,
-                        Math.max(0, G.happy + (rg.happy || 0)),
-                      );
-                      return typeof rg.result === "function"
-                        ? rg.result()
-                        : rg.result;
-                    },
-                  ],
-              rg.no
-                ? [
-                    rg.no,
-                    () => {
-                      const fx = rg.noFx || { gold: 2, happy: -1 };
-                      for (const k in fx) {
-                        G[k] = Math.max(
-                          0,
-                          k === "happy" || k === "tech" || k === "str"
-                            ? Math.min(100, (G[k] || 0) + fx[k])
-                            : (G[k] || 0) + fx[k],
-                        );
-                      }
-                      return rg.noResult;
-                    },
-                  ]
-                : [
-                    "Send no envoys",
-                    () => {
-                      G.gold += 2;
-                      G.happy = Math.max(0, G.happy - 1);
-                      return (
-                        "The envoys' purse stays in the treasury (+2 money); some " +
-                        "feel the chance was lost (-1 happy)."
-                      );
-                    },
-                  ],
-            ],
-          },
-        };
+        return regionalChoiceFrom(rg);
       }
     }
   }
   if (dip) {
     G.dipDone = G.dipDone.concat(dip.id);
     G.lastEv = G.turn;
-    const applyFx = (fx) => {
-      for (const k in fx) {
-        if (k === "mH" || k === "mO" || k === "mD") {
-          meterAdd(k, fx[k]);
-          continue;
-        }
-        G[k] = Math.max(
-          0,
-          k === "happy" || k === "tech" || k === "str"
-            ? Math.min(100, (G[k] || 0) + fx[k])
-            : (G[k] || 0) + fx[k],
-        );
-      }
-    };
-    const dg = DIPLO_GATES[dip.id] || {},
-      sf = dg.soft,
-      short = !!(sf && Math.round(G[sf.k] || 0) < sf.n);
-    return diploCost(dip, {
-      choice: {
-        cid: dip.id,
-        text: typeof dip.text === "function" ? dip.text() : dip.text,
-        kind: "diplomacy",
-        hist: 0,
-        opts: [
-          [
-            dip.yes +
-              (short
-                ? " (costs " +
-                  sf.c +
-                  " money more: " +
-                  STAT_NAME[sf.k] +
-                  " below " +
-                  statLim(sf.k, sf.n) +
-                  ")"
-                : ""),
-            () => {
-              G.happy = Math.max(0, Math.min(100, G.happy + (dip.happy || 0)));
-              G.tech = Math.max(0, Math.min(100, G.tech + (dip.tech || 0)));
-              G.gold = Math.max(0, G.gold + (dip.gold || 0));
-              if (dip.seed) seedApply(dip.seed);
-              if (dip.seedAny) seedApply(dip.seedAny);
-              if (dip.yesFx) applyFx(dip.yesFx);
-              if (short) {
-                G.gold -= sf.c;
-                return (
-                  dip.result + " The extra cost is paid (-" + sf.c + " money)."
-                );
-              }
-              return dip.result;
-            },
-            dg.strict,
-          ],
-          dip.no
-            ? [
-                dip.no,
-                () => {
-                  const fx = noFxOf(dip);
-                  applyFx(fx);
-                  if (dip.seedAny) seedApply(dip.seedAny);
-                  return dip.noResult;
-                },
-              ]
-            : [
-                "Send no envoys",
-                () => {
-                  G.gold += 2;
-                  G.happy = Math.max(0, G.happy - 1);
-                  return (
-                    "The envoys' purse stays in the treasury (+2 money); some " +
-                    "feel the chance was lost (-1 happy)."
-                  );
-                },
-              ],
-        ],
-      },
-    });
+    return diploChoiceFrom(dip);
   }
-  if (!calm) return null;
   {
     const dc = districtCard();
     if (dc) {
@@ -1422,6 +1429,7 @@ function rollEventUngated() {
   ];
   pool.push({
     choice: {
+      cid: "early:a-spice-merchant-offers-his",
       text: "A spice merchant offers his cargo: 10 money for 20 food.",
       opts: [
         [
@@ -1451,6 +1459,7 @@ function rollEventUngated() {
   if (!G.boons.includes("Terraced fields"))
     pool.push({
       choice: {
+        cid: "early:farmers-ask-to-terrace-the",
         text: "Farmers ask to terrace the high fields - work now, food forever.",
         opts: [
           [
@@ -1482,6 +1491,7 @@ function rollEventUngated() {
   if (!G.boons.includes("Harbor dues"))
     pool.push({
       choice: {
+        cid: "early:harbor-masters-propose-formal-dues",
         text: "Harbor masters propose formal dues on every cargo.",
         opts: [
           [
@@ -1508,6 +1518,7 @@ function rollEventUngated() {
     });
   pool.push({
     choice: {
+      cid: "early:veterans-offer-to-train-village",
       text: "Veterans offer to train village guards.",
       opts: [
         [
@@ -1535,6 +1546,7 @@ function rollEventUngated() {
   });
   pool.push({
     choice: {
+      cid: "early:a-wandering-scholar-offers-to",
       text: "A wandering scholar offers to teach at the court.",
       opts: [
         [
@@ -1607,6 +1619,7 @@ function rollEventUngated() {
   if (G.era === "colonial" && !G.side) {
     pool.push({
       choice: {
+        cid: "early:a-chartered-company-asks-for",
         text: "A chartered company asks for a trading post on the coast.",
         hist: 0,
         opts: [
@@ -1634,6 +1647,7 @@ function rollEventUngated() {
     });
     pool.push({
       choice: {
+        cid: "early:a-one-sided-treaty-is",
         text: "A one-sided treaty is pressed on the court.",
         hist: 0,
         opts: [

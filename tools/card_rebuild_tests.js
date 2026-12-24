@@ -69,6 +69,19 @@ const api = (over) => {
       seen.push(["modern", row.id]);
       return { cid: row.id, opts: [] };
     },
+    DIPLO_CARDS: {
+      war: [{ id: "linggadjati", opts: [] }],
+      modern: [{ id: "asean1967", opts: [] }],
+    },
+    diploChoiceFrom: (row) => {
+      seen.push(["diplo", row.id]);
+      return { choice: { cid: row.id, opts: [] } };
+    },
+    REGIONAL_CARDS: [{ id: "afc1969", opts: [] }],
+    regionalChoiceFrom: (row) => {
+      seen.push(["regional", row.id]);
+      return { choice: { cid: row.id, opts: [] } };
+    },
   });
   vm.runInContext(
     fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild};",
@@ -111,7 +124,7 @@ const tests = (t) => {
 
   t("a dated realm card is rebuilt from the row its id names", () => {
     const { cardRebuild, seen } = api();
-    assert.strictEqual(cardRebuild("nw1628-aceh").choice.cid, "nw1628-aceh");
+    assert.strictEqual(cardRebuild("nw1628-aceh").cid, "nw1628-aceh");
     assert.deepStrictEqual(seen, [["realm-note", "nw1628-aceh"]]);
   });
 
@@ -153,6 +166,18 @@ const tests = (t) => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("waiting").cid, "waiting");
     assert.deepStrictEqual(seen, [["waiting"]]);
+  });
+
+  t("a diplomatic card is rebuilt from the row its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("asean1967").cid, "asean1967");
+    assert.deepStrictEqual(seen, [["diplo", "asean1967"]]);
+  });
+
+  t("a regional card is rebuilt from the row its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("afc1969").cid, "afc1969");
+    assert.deepStrictEqual(seen, [["regional", "afc1969"]]);
   });
 
   t(

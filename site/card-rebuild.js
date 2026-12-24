@@ -83,13 +83,41 @@ function cardRebuildStatus(cid) {
 
 /**
  * A dated realm card: its id is the row's own id in REALM_CARDS, and the card is built from that
- * row by the same pure function the serving path uses.
+ * row by the same pure function the serving path uses. That function answers the shape the serving
+ * path returns (a wrapper around the choice), so the rebuild takes the choice out of it: what this
+ * file answers is always the card itself, which is what G.pending holds.
  */
 function cardRebuildRealmNote(cid) {
   const c = (typeof REALM_CARDS !== "undefined" ? REALM_CARDS : []).find(
     (x) => x.id === cid,
   );
-  return c ? realmChoiceFrom(c) : null;
+  return c ? realmChoiceFrom(c).choice : null;
+}
+
+/**
+ * A diplomatic card: its id is the row's own id in DIPLO_CARDS, and the card is built from that
+ * row by the same function the serving path uses. The row is already in G.dipDone by the time a
+ * save carries the card, so the rebuild does not ask the queue whether the card is still due: the
+ * save's own card is the proof it was served.
+ */
+function cardRebuildDiplo(cid) {
+  const tables = typeof DIPLO_CARDS !== "undefined" ? DIPLO_CARDS : {};
+  for (const era of Object.keys(tables)) {
+    const row = (tables[era] || []).find((x) => x.id === cid);
+    if (row) return diploChoiceFrom(row).choice;
+  }
+  return null;
+}
+
+/**
+ * A regional card: its id is the row's own id in REGIONAL_CARDS, and the card is built from that
+ * row by the same function the serving path uses. A row that serves as news rather than a card is
+ * never a pending card, so a save cannot be carrying one.
+ */
+function cardRebuildRegional(cid) {
+  const rows = typeof REGIONAL_CARDS !== "undefined" ? REGIONAL_CARDS : [];
+  const row = rows.find((x) => x.id === cid);
+  return row ? regionalChoiceFrom(row).choice : null;
 }
 
 /** The waiting card: one fixed card, so its id is the card itself. */
@@ -107,4 +135,6 @@ CARD_REBUILDERS.push(
   cardRebuildVassal,
   cardRebuildStatus,
   cardRebuildRealmNote,
+  cardRebuildDiplo,
+  cardRebuildRegional,
 );
