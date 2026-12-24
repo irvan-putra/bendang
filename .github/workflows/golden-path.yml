@@ -38,3 +38,17 @@ jobs:
             echo 'The walkthrough page or its record is stale: run node tools/playthrough_check.js and node tools/build_walkthrough.js, then commit both.' >&2
             exit 1
           fi
+      # The regenerated files are what a stale record has to be replaced with, and the only place
+      # that can run the playthrough is here. The artifact is uploaded whether the step passed or
+      # failed, so a stale record can be fixed by committing what this run produced rather than by
+      # writing the record by hand on a box that cannot run it (24 December 2026).
+      - name: Upload the regenerated walkthrough
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-regenerated
+          path: |
+            tools/walkthrough.json
+            site/walkthrough/
+          if-no-files-found: error
+          retention-days: 7
