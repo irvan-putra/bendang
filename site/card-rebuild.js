@@ -120,6 +120,46 @@ function cardRebuildRegional(cid) {
   return row ? regionalChoiceFrom(row).choice : null;
 }
 
+/**
+ * The southern station's cards: "ant_rep<k>" and "ant_lost<k>" are the report and the winter check
+ * the station's own count names, and "ant_offer<year>" is the offer to settle it. The station's
+ * record in the save carries the state the cards read, so the rebuild asks the same builders the
+ * serving path uses.
+ */
+function cardRebuildAntarctic(cid) {
+  const m = /^ant_(rep|lost)(\d+)$/.exec(cid);
+  const offer = /^ant_offer\d{4}$/.test(cid);
+  if (!m && !offer) return null;
+  const A = G.ant;
+  if (!A) return null;
+  if (offer) return antOfferCard(A, cid);
+  if (A.st !== "station") return null;
+  return m[1] === "rep" ? antReportCard(A, +m[2]) : antLostCard(A, +m[2]);
+}
+
+/**
+ * A district offer: "dist-<kind>-<town>", rebuilt from the realm's own towns. The town the id names
+ * is the town the card is about, so the rebuild asks the same builder the serving path uses.
+ */
+function cardRebuildDistrict(cid) {
+  const m = /^dist-(ind|cam)-(.+)$/.exec(cid);
+  if (!m) return null;
+  const c = (G.cities || []).find((x) => x.name === m[2]);
+  return c ? districtOffer(m[1], c).choice : null;
+}
+
+/**
+ * A wonder offer: "wonder-<landmark>" or "wonder-<town>-<n>". The offer is the first wonder the
+ * realm can reach, which the save's own towns and raised wonders decide, so the rebuild asks the
+ * plan and keeps the card only when the plan still names the id the save carries.
+ */
+function cardRebuildWonder(cid) {
+  if (!/^wonder-/.test(cid)) return null;
+  const pl = wonderPlan(() => true);
+  if (!pl || pl.id !== cid) return null;
+  return wonderOffer(pl).choice;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -137,4 +177,7 @@ CARD_REBUILDERS.push(
   cardRebuildRealmNote,
   cardRebuildDiplo,
   cardRebuildRegional,
+  cardRebuildAntarctic,
+  cardRebuildDistrict,
+  cardRebuildWonder,
 );

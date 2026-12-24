@@ -82,6 +82,18 @@ const api = (over) => {
       seen.push(["regional", row.id]);
       return { choice: { cid: row.id, opts: [] } };
     },
+    antReportCard: (A, k) => {
+      seen.push(["ant-rep", k]);
+      return { cid: "ant_rep" + k, opts: [] };
+    },
+    antLostCard: (A, k) => {
+      seen.push(["ant-lost", k]);
+      return { cid: "ant_lost" + k, opts: [] };
+    },
+    antOfferCard: (A, cid) => {
+      seen.push(["ant-offer", cid]);
+      return { cid: cid, opts: [] };
+    },
   });
   vm.runInContext(
     fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild};",
@@ -178,6 +190,36 @@ const tests = (t) => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("afc1969").cid, "afc1969");
     assert.deepStrictEqual(seen, [["regional", "afc1969"]]);
+  });
+
+  t(
+    "a report from the southern station is rebuilt for the report its id names",
+    () => {
+      const { cardRebuild, seen, ctx } = api();
+      ctx.G.ant = { st: "station", k: 4 };
+      assert.strictEqual(cardRebuild("ant_rep3").cid, "ant_rep3");
+      assert.deepStrictEqual(seen, [["ant-rep", 3]]);
+    },
+  );
+
+  t("a winter check is rebuilt for the check its id names", () => {
+    const { cardRebuild, seen, ctx } = api();
+    ctx.G.ant = { st: "station", k: 4 };
+    assert.strictEqual(cardRebuild("ant_lost2").cid, "ant_lost2");
+    assert.deepStrictEqual(seen, [["ant-lost", 2]]);
+  });
+
+  t("the station's offer is rebuilt from the year its id names", () => {
+    const { cardRebuild, seen, ctx } = api();
+    ctx.G.ant = { st: "lost", k: 0 };
+    assert.strictEqual(cardRebuild("ant_offer2007").cid, "ant_offer2007");
+    assert.deepStrictEqual(seen, [["ant-offer", "ant_offer2007"]]);
+  });
+
+  t("a station card with no station in the save comes back empty", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("ant_rep3"), null);
+    assert.deepStrictEqual(seen, [], "a save with no station called a builder");
   });
 
   t(
