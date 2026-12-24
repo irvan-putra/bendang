@@ -542,7 +542,6 @@ function goldenFake(sc) {
       const i = Number(src.match(/opts\[(\d+)\]/)[1]);
       return (sc.gate || {})[i];
     }
-    if (src === "G.note") return sc.note === undefined ? "taken" : sc.note;
     if (src.includes("const s = {}")) return sc.probe || null;
     if (src.startsWith("choose(")) {
       if (sc.choose === "throw") throw new Error("it broke");
@@ -554,7 +553,6 @@ function goldenFake(sc) {
     if (/^G\.\w+$/.test(src)) {
       const k = src.slice(2);
       if (sc.notFinite === k) return NaN;
-      if (sc.after && sc.after[k] !== undefined) return sc.after[k];
       return metres[k];
     }
     if (src.includes("expeditionState()")) {
