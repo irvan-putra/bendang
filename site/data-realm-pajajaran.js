@@ -4,7 +4,7 @@ KINGDOMS.push({
   name: "Pajajaran",
   region: "java",
   // The people whose homeland it is, which the picker's first line names: the Sundanese, whose
-  // western Java the realm holds (site/notes/realm-history-pajajaran/).
+  // western Java the realm holds (site/notes/realm-history/#pajajaran).
   people: "Sundanese",
   year: 1482,
   hex: 1153,
@@ -19,7 +19,7 @@ KINGDOMS.push({
       "Sunda kingdom ends; its ports and people pass under Banten.",
   },
   // A union of crowns rather than a handover, from the note: "the two crowns of Sunda and Galuh
-  // were held by one ruler" (site/notes/realm-history-pajajaran/). The note dates it to the reign
+  // were held by one ruler" (site/notes/realm-history/#pajajaran). The note dates it to the reign
   // that runs 1482-1521 and gives no single year, so `when` is what a page prints.
   joins: [
     {
@@ -31,7 +31,7 @@ KINGDOMS.push({
         "that runs from 1482 to 1521, and the capital at Pakuan was rebuilt.",
       src:
         'Nina Herlina, "Rekonstruksi Sejarah Kerajaan Sunda", Kabuyutan 3:3 ' +
-        "(2024), the union of Sunda and Galuh (site/notes/realm-history-pajajaran/)",
+        "(2024), the union of Sunda and Galuh (site/notes/realm-history/#pajajaran)",
     },
   ],
   // The union as a dated card. The note dates it to the reign that runs 1482-1521 and gives no

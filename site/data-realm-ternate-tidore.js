@@ -9,7 +9,7 @@ KINGDOMS.push({
     "Republic. The modern era begins.",
   region: "maluku",
   // Clove country, which the picker's first line names: the two sultanates' islands were the
-  // world's clove source (site/notes/realm-history-ternate-tidore/).
+  // world's clove source (site/notes/realm-history/#ternate-tidore).
   spice: "clove",
   year: 1257,
   hex: 3380,
@@ -45,7 +45,7 @@ KINGDOMS.push({
   // the same way. Without this entry the header read "Pre-Indonesia" from 1683 to the Republic.
   // A vassal this realm installed abroad, from the note: "Tidore's own tradition records an
   // expedition west to Papua at the end of the fifteenth century and a vassal installed there,
-  // whose line ran for three generations" (site/notes/realm-history-ternate-tidore/). The note
+  // whose line ran for three generations" (site/notes/realm-history/#ternate-tidore). The note
   // gives no year, so `when` is what a page prints and `y` only sorts.
   joins: [
     {
@@ -56,7 +56,7 @@ KINGDOMS.push({
         "Tidore's own tradition records an expedition west to Papua at the end " +
         "of the fifteenth century and a vassal installed there, whose line ran " +
         "for three generations.",
-      src: "Tidore's own tradition (site/notes/realm-history-ternate-tidore/)",
+      src: "Tidore's own tradition (site/notes/realm-history/#ternate-tidore)",
     },
   ],
   succ: [

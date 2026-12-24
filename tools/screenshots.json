@@ -51,26 +51,6 @@
       "expect": "Map views and interface"
     },
     {
-      "name": "notes/realm-history-demak/index.html",
-      "expect": "Realm history: Demak"
-    },
-    {
-      "name": "notes/realm-history-majapahit/index.html",
-      "expect": "Realm history: Majapahit"
-    },
-    {
-      "name": "notes/realm-history-mataram-sultanate/index.html",
-      "expect": "Realm history: Mataram Sultanate"
-    },
-    {
-      "name": "notes/realm-history-pajang/index.html",
-      "expect": "Realm history: Pajang"
-    },
-    {
-      "name": "notes/realm-history-singhasari/index.html",
-      "expect": "Realm history: Singhasari"
-    },
-    {
       "name": "notes/regency-province-data/index.html",
       "expect": "Regency and province data"
     },
@@ -145,6 +125,10 @@
     {
       "name": "walkthrough/ternate-tidore.html",
       "expect": "The documented walkthrough, Ternate & Tidore"
+    },
+    {
+      "name": "notes/realm-history/index.html",
+      "expect": "Realm histories"
     }
   ]
 }

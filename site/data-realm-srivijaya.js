@@ -17,7 +17,7 @@ KINGDOMS.push({
       "strait trade passes to new harbors.",
   },
   // A realm that joined this one, from the note: "the Malay kingdom of Jambi joined in the 680s"
-  // (site/notes/realm-history-srivijaya/, the Kota Kapur inscription of 686). The note gives a
+  // (site/notes/realm-history/#srivijaya, the Kota Kapur inscription of 686). The note gives a
   // decade rather than a year, so `when` is what a page prints and `y` only sorts.
   joins: [
     {
@@ -28,7 +28,7 @@ KINGDOMS.push({
         "The Malay kingdom of Jambi joined in the 680s, and the Kota Kapur " +
         "inscription of 686 records the conquest of south Sumatra and Bangka " +
         "as far as Lampung.",
-      src: "the Kota Kapur inscription of 686 (site/notes/realm-history-srivijaya/)",
+      src: "the Kota Kapur inscription of 686 (site/notes/realm-history/#srivijaya)",
     },
   ],
   // The join as a dated card, the way the Perlak 1297 handover is one. The note gives a decade and

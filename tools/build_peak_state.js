@@ -7,7 +7,7 @@
 // replays the same walk and fails when the peak year can no longer be reached, so a rules change
 // cannot leave a first view showing a state the game could not have produced.
 //
-// The peak years come from the realm history pages (site/notes/realm-history-*), where each one
+// The peak years come from the realm history pages (site/notes/realm-history/), where each one
 // carries its source. Where the record cannot support a year, the entry carries a range and says
 // why, and no state is recorded until a year is picked.
 //
@@ -29,7 +29,7 @@ const PEAKS = [
     realm: "Srivijaya",
     year: 1000,
     source:
-      "Realm history: Srivijaya (site/notes/realm-history-srivijaya/): year 3 of the realm, " +
+      "Realm history: Srivijaya (site/notes/realm-history/#srivijaya): year 3 of the realm, " +
       "decided by Irvan on 8 December 2026; the wealth and trade height just before the 1025 " +
       "Chola raid.",
     card:
@@ -44,7 +44,7 @@ const PEAKS = [
     realm: "Ternate & Tidore",
     year: 1582,
     source:
-      "Realm history: Ternate and Tidore (site/notes/realm-history-ternate-tidore/), which cites " +
+      "Realm history: Ternate and Tidore (site/notes/realm-history/#ternate-tidore), which cites " +
       '"Sultanate of Ternate" on en.wikipedia.org: the sultanate at its greatest extent in the ' +
       "reign of Sultan Baabullah (1570-1583), c. 1582, with influence over most of eastern " +
       "Sulawesi, the Ambon and Seram area, Timor and parts of the Papuan islands.",
@@ -61,7 +61,7 @@ const PEAKS = [
     realm: "Gowa",
     year: 1658,
     source:
-      "Realm history: Gowa (site/notes/realm-history-gowa/): the realm's greatest extent is " +
+      "Realm history: Gowa (site/notes/realm-history/#gowa): the realm's greatest extent is " +
       "placed around 1658, before the 1667 treaty, and the page names that year as the one to " +
       "draw the first view from.",
     card:
@@ -76,7 +76,7 @@ const PEAKS = [
     realm: "Medang",
     year: 1000,
     source:
-      "Realm history: Medang (site/notes/realm-history-medang/): the inscriptions of the reign " +
+      "Realm history: Medang (site/notes/realm-history/#medang): the inscriptions of the reign " +
       "of 899-910 read as a territorial expansion into Central and East Java, and the move east " +
       "in 929 that follows it. Irvan moved this view from 907 to 1000 on 23 Dec 2026 so that the " +
       "realm's later capitals (Tamwlang 929, Watugaluh 937, Wwatan 990, Hujung Galuh 1000) fall " +
@@ -95,7 +95,7 @@ const PEAKS = [
     realm: "Raja Ampat",
     year: 1582,
     source:
-      "Realm history: Raja Ampat (site/notes/realm-history-raja-ampat/): no source states a height. " +
+      "Realm history: Raja Ampat (site/notes/realm-history/#raja-ampat): no source states a height. " +
       "1582 is the year of the Portuguese account that describes the rajas, and the snapshot is " +
       "that moment, not a peak. Clark et al., Journal of Pacific History (2024).",
     card:
@@ -111,7 +111,7 @@ const PEAKS = [
     realm: "Perlak",
     year: 1345,
     source:
-      "Realm history: Perlak (site/notes/realm-history-perlak/): the realm begins as Perlak in 840 and " +
+      "Realm history: Perlak (site/notes/realm-history/#perlak): the realm begins as Perlak in 840 and " +
       "is Samudera Pasai from 1267; the view shows Samudera Pasai in the fourteenth century, when it " +
       "was the chief port on the north Sumatran coast; 1345 is the year of Ibn Battuta's " +
       "description of the court. Kenneth R. Hall, Asian Review of World Histories 5:1 (2017); " +
@@ -130,7 +130,7 @@ const PEAKS = [
     realm: "Pajajaran",
     year: 1513,
     source:
-      "Realm history: Pajajaran (site/notes/realm-history-pajajaran/): the golden age placed in " +
+      "Realm history: Pajajaran (site/notes/realm-history/#pajajaran): the golden age placed in " +
       "the reign of 1482-1521; 1513 is the year of the Portuguese account of the capital and " +
       "its six north-coast harbours. Nina Herlina, Kabuyutan 3:3 (2024).",
     card:
@@ -146,7 +146,7 @@ const PEAKS = [
     realm: "Bali",
     year: 1550,
     source:
-      "Realm history: Bali (site/notes/realm-history-bali/): the golden age placed in the " +
+      "Realm history: Bali (site/notes/realm-history/#bali): the golden age placed in the " +
       "middle of the sixteenth century, under the fourth ruler of the Gelgel line; 1550 is the " +
       "end of that reign as the Balinese chronicle gives it. Helen Creese, Bijdragen tot de " +
       'Taal-, Land- en Volkenkunde 147 (1991); "Gambuh: A Dance-Drama of the Balinese ' +
@@ -164,7 +164,7 @@ const PEAKS = [
     realm: "Kutai",
     year: 1806,
     source:
-      "Realm history: Kutai (site/notes/realm-history-kutai/): the yupa kingdom ends in 1635, when " +
+      "Realm history: Kutai (site/notes/realm-history/#kutai): the yupa kingdom ends in 1635, when " +
       "the sultanate of Kutai Kartanegara comes up the Mahakam from downstream and takes the old " +
       "capital at Muara Kaman. The view is drawn at 1806, the year of the last of the sultanate's " +
       "sites, and it shows the sultanate at its height: Kutai Lama and Pemarangan (1300), " +

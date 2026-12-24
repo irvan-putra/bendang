@@ -88,7 +88,7 @@ function handovers(KINGDOMS) {
       });
     // A join is the other direction: a polity that came into this realm, from the note's own
     // sentence. The notes date these to a decade or a reign, so `when` is what the page prints and
-    // the year is only a sort key (site/notes/realm-history-*).
+    // the year is only a sort key (site/notes/realm-history/).
     for (const j of K.joins || [])
       out.push({
         id: K.id,
