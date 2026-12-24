@@ -27,10 +27,6 @@
       "expect": "Colonial history and endings"
     },
     {
-      "name": "notes/design-audit/index.html",
-      "expect": "Design audit: endings and gates"
-    },
-    {
       "name": "notes/districts-wonders/index.html",
       "expect": "Districts and wonders: prices and effects"
     },
