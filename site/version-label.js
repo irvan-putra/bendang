@@ -1,7 +1,7 @@
 // Written by tools/version_guard_check.js --record from the VERSION line in site/page.js.
 // Do not edit by hand: bump the version in site/page.js, then run --record.
 (function () {
-  var VERSION = "v1.3.501";
+  var VERSION = "v1.3.502";
   function draw() {
     if (!document.body || document.querySelector(".version-label")) return;
     var d = document.createElement("div");

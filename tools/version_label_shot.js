@@ -8,6 +8,7 @@
 //
 // Run: node tools/version_label_shot.js index.html /tmp/game.png
 //      node tools/version_label_shot.js details/ /tmp/details.png
+//      node tools/version_label_shot.js index.html /tmp/mid.png 0.5   (half way down)
 const fs = require("fs"),
   http = require("http"),
   path = require("path"),
@@ -124,7 +125,9 @@ async function shoot(pagePath) {
     "Runtime.evaluate",
     {
       expression: `(() => {
-        window.scrollTo(0, document.documentElement.scrollHeight);
+        const at = ${JSON.stringify(process.argv[4] || "bottom")};
+        const max = document.documentElement.scrollHeight - innerHeight;
+        window.scrollTo(0, at === "bottom" ? max : Math.round(max * Number(at)));
         const el = document.querySelector(".version-label");
         const r = el ? el.getBoundingClientRect() : null;
         return {
