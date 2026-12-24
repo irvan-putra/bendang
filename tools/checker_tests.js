@@ -4374,7 +4374,7 @@ async function historyDepTests() {
 
   await t("history_dep_check names a needs that points at no card", () => {
     const r = run(
-      'REALM_CARDS.push({ id: "later", needs: [{ cid: "missing", pick: 0 }], text: "x" });',
+      'REALM_CARDS.push({ id: "later", needs: [{ cid: "missing", pick: "documented" }], text: "x" });',
     );
     assert.strictEqual(r.bad, 1);
     assert.ok(
@@ -4387,7 +4387,7 @@ async function historyDepTests() {
     "history_dep_check names an inventory card whose needs went missing",
     () => {
       const r = run('REALM_CARDS.push({ id: "presuming", text: "x" });', [
-        { id: "presuming", needs: [{ cid: "presuming", pick: 0 }] },
+        { id: "presuming", needs: [{ cid: "presuming", pick: "documented" }] },
       ]);
       assert.ok(
         r.lines.some(
@@ -4402,48 +4402,31 @@ async function historyDepTests() {
 async function historyGateTests() {
   const core = require("./core_sim.js");
 
-  /** Bali at 1384, with the 1343 invasion answered as asked; what the serve path gives back. */
-  function baliAt1383(pick) {
+  /** Bali at 1384, after the 1343 invasion was answered as asked; what the serve path gives back. */
+  function baliAt1383(deviation) {
     const { run } = core.runner(7);
     core.startAt(run, "Bali");
-    run("G.picks = G.picks || {}; G.picks.ba1343 = " + pick + ";");
-    return run(`(() => {
-      G.t = 1384; G.statusDone = []; G.turn = 50; G.lastEv = 0;
-      const c = rollEvent();
-      return c && c.choice ? c.choice.text : null;
-    })()`);
+    run("G.t = 1343.5; G.statusDone = []; G.turn = 40; G.lastEv = 0;");
+    run(`(() => { const c = rollEvent(); G.pending = withReturn(c.choice);
+      const h = G.pending.hist != null ? G.pending.hist : 0;
+      choose(${deviation ? "(h === 0 ? 1 : 0)" : "h"}); })()`);
+    run("G.t = 1384; G.statusDone = []; G.turn = 60; G.lastEv = 0;");
+    return run(
+      "(() => { const c = rollEvent(); return c && c.choice ? c.choice.cid : null; })()",
+    );
   }
 
   await t(
     "a declared handover fires when the player took the documented option",
     () => {
-      const text = baliAt1383(0);
-      assert.ok(
-        text && /Gelgel/.test(text),
-        "the 1383 handover card did not fire on the documented path: " + text,
-      );
+      assert.strictEqual(baliAt1383(false), "status:bali1383");
     },
   );
 
   await t(
     "the same handover does not fire when the player refused the invasion",
     () => {
-      assert.strictEqual(baliAt1383(1), null);
-    },
-  );
-
-  await t(
-    "a record row about the documented line goes quiet once the run diverged",
-    () => {
-      const at = (drift) => {
-        const { run } = core.runner(7);
-        core.startAt(run, "Medang");
-        return run(`(() => { G.t = 1223; G.drift = ${drift}; G.statusDone = []; G.turn = 60; G.lastEv = 0;
-          const c = rollEvent();
-          return c && c.choice ? c.choice.cid : null; })()`);
-      };
-      assert.strictEqual(at(0), "status:md1222");
-      assert.strictEqual(at(40), null);
+      assert.strictEqual(baliAt1383(true), null);
     },
   );
 

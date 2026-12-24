@@ -5,81 +5,9 @@
     "needs": [
       {
         "cid": "ba1343",
-        "pick": 0
+        "pick": "documented"
       }
     ],
     "why": "The Gelgel court exists because Majapahit's invasion was answered the documented way at the 1343 card."
-  },
-  {
-    "id": "bali1946",
-    "where": "site/data-realm-bali.js",
-    "needs": "history",
-    "why": "A record statement about the Republic's own history: it belongs to a run still on the record."
-  },
-  {
-    "id": "md1222",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Medang: it belongs to a run still on the record."
-  },
-  {
-    "id": "md1293",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Medang: it belongs to a run still on the record."
-  },
-  {
-    "id": "md1527",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Medang: it belongs to a run still on the record."
-  },
-  {
-    "id": "md1568",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Medang: it belongs to a run still on the record."
-  },
-  {
-    "id": "md1586",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Medang: it belongs to a run still on the record."
-  },
-  {
-    "id": "md1755",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Medang: it belongs to a run still on the record."
-  },
-  {
-    "id": "perlak1297",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Perlak: it belongs to a run still on the record."
-  },
-  {
-    "id": "ra1824",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Raja Ampat: it belongs to a run still on the record."
-  },
-  {
-    "id": "ra1901",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Raja Ampat: it belongs to a run still on the record."
-  },
-  {
-    "id": "te1824",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Ternate & Tidore: it belongs to a run still on the record."
-  },
-  {
-    "id": "te1901",
-    "where": "the realm's status rows",
-    "needs": "history",
-    "why": "A record statement about the documented line in Ternate & Tidore: it belongs to a run still on the record."
   }
 ]

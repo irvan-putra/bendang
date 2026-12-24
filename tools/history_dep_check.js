@@ -6,7 +6,8 @@
 // documented outcome is telling that player a story they did not play. A card declares what it
 // depends on, in one of two ways:
 //
-//   needs: [{ cid: "ba1343", pick: 0 }]   it only fires if option 0 was taken at card ba1343
+//   needs: [{ cid: "ba1343", pick: "documented" }]   it fires only if that card was answered the
+//                                                 documented way; a label names another option
 //   needs: "history"                      it only fires while the run is still on the record
 //   reads: ["nya1962"]                    it adapts its own words to a pick and fires either way
 //
@@ -52,8 +53,8 @@ function declared(body) {
   const picks = /G\.picks/.test(body);
   const needsText = (body.match(/\bneeds:\s*"history"/) || [])[0];
   const needsList = [
-    ...body.matchAll(/\bcid:\s*"([a-z][a-z0-9]*)",\s*pick:\s*(\d+)/g),
-  ].map((m) => ({ cid: m[1], pick: Number(m[2]) }));
+    ...body.matchAll(/\bcid:\s*"([a-z][a-z0-9]*)",\s*pick:\s*"([^"]*)"/g),
+  ].map((m) => ({ cid: m[1], pick: m[2] }));
   const reads = [...body.matchAll(/\breads:\s*\[([^\]]*)\]/g)].flatMap((m) =>
     [...m[1].matchAll(/"([a-z][a-z0-9]*)"/g)].map((x) => x[1]),
   );

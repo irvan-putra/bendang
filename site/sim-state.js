@@ -394,8 +394,11 @@ const FOUND_MARGIN = 150;
 function historyHolds(needs) {
   if (needs == null) return true;
   if (needs === "history") return fateFull();
-  const P = G.picks || {};
-  return needs.every((n) => P[n.cid] === n.pick);
+  const F = G.followed || {},
+    L = G.pickLabel || {};
+  return needs.every((n) =>
+    n.pick === "documented" ? F[n.cid] === true : L[n.cid] === n.pick,
+  );
 }
 function fateNudge(d, why) {
   G.drift = Math.max(0, Math.min(100, G.drift + d));

@@ -162,7 +162,7 @@
         </button>
       </h2>
       <p>
-        Thirteen record rows and five adapting cards carry a declaration. The
+        One record row depends on a decision, and five cards adapt to one. The
         list is kept in <code>tools/history_deps.json</code> and the check holds
         the code to it.
       </p>
@@ -181,57 +181,12 @@
               <td data-label="Realm">Bali</td>
               <td data-label="Card or row">Gelgel, 1383</td>
               <td data-label="Depends on">
-                <code>ba1343</code>, the invasion card, option 0 (receive
-                Majapahit's envoys)
+                <code>ba1343</code>, the invasion card, answered the documented
+                way
               </td>
               <td data-label="On a divergent run">
                 Does not fire. A player who refused the invasion never had the
                 court the record's sentence is about.
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Realm">Bali</td>
-              <td data-label="Card or row">Negara Indonesia Timur, 1946</td>
-              <td data-label="Depends on"><code>history</code></td>
-              <td data-label="On a divergent run">
-                Goes quiet once the run has diverged.
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Realm">Medang</td>
-              <td data-label="Card or row">Six rows, 1222 to 1755</td>
-              <td data-label="Depends on"><code>history</code> (each)</td>
-              <td data-label="On a divergent run">
-                Go quiet once the run has diverged. The realm still closes: its
-                end card fires in both timelines.
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Realm">Perlak</td>
-              <td data-label="Card or row">
-                1297, the marriage into Pasai's line
-              </td>
-              <td data-label="Depends on"><code>history</code></td>
-              <td data-label="On a divergent run">
-                Goes quiet once the run has diverged.
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Realm">Ternate &amp; Tidore</td>
-              <td data-label="Card or row">1824 and 1901, the treaties</td>
-              <td data-label="Depends on"><code>history</code> (each)</td>
-              <td data-label="On a divergent run">
-                Go quiet once the run has diverged. Its vassalage card still
-                closes the realm.
-              </td>
-            </tr>
-            <tr>
-              <td data-label="Realm">Raja Ampat</td>
-              <td data-label="Card or row">1824 and 1901, the treaties</td>
-              <td data-label="Depends on"><code>history</code> (each)</td>
-              <td data-label="On a divergent run">
-                Go quiet once the run has diverged. Its vassalage card still
-                closes the realm.
               </td>
             </tr>
             <tr>
@@ -269,6 +224,19 @@
         themselves: their text is the record's event, and the answer is the
         player's. A declaration on those would be noise, and the check is
         worthless if everything declares something.
+      </p>
+      <p>
+        The other twelve record rows (Medang's six, Perlak's 1297, Ternate &amp;
+        Tidore's 1824 and 1901, Raja Ampat's 1824 and 1901, Bali's 1946) declare
+        nothing either, and that is a correction worth writing down. They were
+        first written as <code>needs: "history"</code>, on the reading that a
+        record statement belongs to a run still on the record. Measured, that
+        was wrong: drift also moves from what happens in the game, four points
+        for a settlement lost and four for a town founded off its period, so a
+        player who followed every documented option can still pass 25 and lose
+        the rows that describe the line they are on. On the scripted walk it
+        silenced Medang's chain and changed its end state. What a row depends on
+        has to be a decision, not a counter that game events also move.
       </p>
       <h2 id="no-run-without-an-ending">
         No divergent run is left without an ending<button

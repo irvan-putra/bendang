@@ -5,7 +5,7 @@
   // context with no page in it: a label that reached for the document at load would stop the
   // check from reading the map at all (it did, 24 December 2026).
   if (typeof document === "undefined") return;
-  var VERSION = "v1.3.510";
+  var VERSION = "v1.3.511";
   function draw() {
     if (!document.body || document.querySelector(".version-bar")) return;
     // The game page carries its own sticky header, which already shows the version.

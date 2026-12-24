@@ -116,16 +116,13 @@ KINGDOMS.push({
       // at the card of 1343 (site/events-rivals.js ba1343, whose first option is that course). A
       // player who refused it never had this court, so the record's sentence is not theirs to read
       // (Irvan, 24 December 2026: the cards still have to make sense off the documented path).
-      needs: [{ cid: "ba1343", pick: 0 }],
+      needs: [{ cid: "ba1343", pick: "documented" }],
       label: "Let the record stand",
     },
     {
       id: "bali1946",
       y: dateT(1946, 12, 24),
       succ: 1,
-      // A record statement about the Republic's own history: it belongs to a run that is still on
-      // the record at all, and goes quiet on one that has diverged from it.
-      needs: "history",
       label: "Let the record stand",
     },
   ],

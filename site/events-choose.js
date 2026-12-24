@@ -222,7 +222,16 @@ function choose(i) {
   if (!o || gateReason(o)) return false;
   const sf = softShort(o);
   trackTools(pend, i, o);
-  if (pend && pend.cid) (G.picks = G.picks || {})[pend.cid] = i;
+  if (pend && pend.cid) {
+    // What was picked, and whether it was the documented option. The index alone cannot answer
+    // that later: a card's options are drawn in a shuffled order, so option 0 of one serving is not
+    // option 0 of the next. The label is kept for a dependency that names a specific option, and
+    // `followed` for the common one that only needs the documented course.
+    (G.picks = G.picks || {})[pend.cid] = i;
+    (G.pickLabel = G.pickLabel || {})[pend.cid] = o[0];
+    (G.followed = G.followed || {})[pend.cid] =
+      pend.hist != null && pend.hist === i;
+  }
   if (
     pend &&
     !pend.exp &&

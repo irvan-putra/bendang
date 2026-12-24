@@ -130,54 +130,36 @@ KINGDOMS.push({
   status: [
     {
       id: "md1222",
-      // A record statement about the documented line: it belongs to a run still on the
-      // record, and goes quiet on one that has diverged from it.
-      needs: "history",
       y: dateT(1222, 1, 1),
       succ: 1,
       label: "Let the record stand",
     },
     {
       id: "md1293",
-      // A record statement about the documented line: it belongs to a run still on the
-      // record, and goes quiet on one that has diverged from it.
-      needs: "history",
       y: dateT(1293, 1, 1),
       succ: 2,
       label: "Let the record stand",
     },
     {
       id: "md1527",
-      // A record statement about the documented line: it belongs to a run still on the
-      // record, and goes quiet on one that has diverged from it.
-      needs: "history",
       y: dateT(1527, 1, 1),
       succ: 3,
       label: "Let the record stand",
     },
     {
       id: "md1568",
-      // A record statement about the documented line: it belongs to a run still on the
-      // record, and goes quiet on one that has diverged from it.
-      needs: "history",
       y: dateT(1568, 1, 1),
       succ: 4,
       label: "Let the record stand",
     },
     {
       id: "md1586",
-      // A record statement about the documented line: it belongs to a run still on the
-      // record, and goes quiet on one that has diverged from it.
-      needs: "history",
       y: dateT(1586, 1, 1),
       succ: 5,
       label: "Let the record stand",
     },
     {
       id: "md1755",
-      // A record statement about the documented line: it belongs to a run still on the
-      // record, and goes quiet on one that has diverged from it.
-      needs: "history",
       y: dateT(1755, 1, 1),
       succ: 6,
       label: "Let the record stand",
