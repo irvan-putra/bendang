@@ -69,7 +69,7 @@ async function inPages(o) {
       pending.delete(msg.id);
     }
     const wait = msg.method && listeners.get(msg.method);
-    if (wait) {
+    if (typeof wait === "function") {
       listeners.delete(msg.method);
       wait();
     }

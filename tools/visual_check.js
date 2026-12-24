@@ -160,10 +160,8 @@ function serve(root) {
       site,
       "." + decodeURIComponent(req.url.split("?")[0]),
     );
-    if (
-      asked !== path.resolve(site) &&
-      !asked.startsWith(path.resolve(site) + path.sep)
-    ) {
+    const rel = path.relative(path.resolve(site), asked);
+    if (rel.startsWith("..") || path.isAbsolute(rel)) {
       res.writeHead(404);
       res.end("not here");
       return;

@@ -14,6 +14,7 @@
 // Run: node tools/plain_names_check.js
 const fs = require("fs");
 const path = require("path");
+const { JSDOM } = require("jsdom");
 const ROOT = path.join(__dirname, "..");
 // The review pages that carry choices, from #42.
 const PAGES = [
@@ -45,32 +46,21 @@ const STAGE = /\bStage [A-E]\b/g;
 const PART = /\bPart [1-5]\b/g;
 
 /**
- * A string with every replacement applied until it stops changing. One pass of a pattern that can
- * match across the text it just left behind is how a stripper lets a nested tag through: the second
- * pass sees what the first one rebuilt.
+ * The readable text of a page, taken by a parser rather than by patterns.
+ *
+ * Stripping tags with regular expressions is what the analyser flags as a bad filter, and it is
+ * right to: a pattern that spans the text it just removed can leave a half-taken tag behind. jsdom
+ * is already a dependency of the harness, so the page is parsed and the text read off it, which is
+ * also what a reader does.
  */
-function stable(text) {
-  let out = text;
-  for (;;) {
-    const next = out
-      .replace(/<!--[\s\S]*?-->/g, " ")
-      .replace(/<script[\s\S]*?<\/script>/gi, " ")
-      .replace(/<style[\s\S]*?<\/style>/gi, " ");
-    if (next === out) return out;
-    out = next;
-  }
-}
-
-/** The text a reader sees, with the places a code is allowed to stay taken out. */
 function readable(html) {
-  return stable(html)
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  for (const el of doc.querySelectorAll("script, style")) el.remove();
+  const text = (doc.body && doc.body.textContent) || "";
+  return text
     .replace(/"[^"]*"/g, " ")
     .replace(/\u201c[^\u201d]*\u201d/g, " ")
-    .replace(/&[a-z]+;/gi, " ")
     .replace(/\s+/g, " ");
 }
 

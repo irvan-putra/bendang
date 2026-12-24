@@ -30,10 +30,8 @@ function serve() {
     if (p === "/" || p.endsWith("/")) p = p + "index.html";
     // Held inside the site folder by construction: a request that climbs out is a 404.
     const f = path.resolve(SITE, "." + p);
-    if (
-      f !== path.resolve(SITE) &&
-      !f.startsWith(path.resolve(SITE) + path.sep)
-    ) {
+    const rel = path.relative(path.resolve(SITE), f);
+    if (rel.startsWith("..") || path.isAbsolute(rel)) {
       res.writeHead(404);
       res.end("no");
       return;
@@ -96,7 +94,7 @@ async function open({ view, page, settleMs = 0 }) {
       pending.delete(m.id);
     }
     const w = m.method && listeners.get(m.method);
-    if (w) {
+    if (typeof w === "function") {
       listeners.delete(m.method);
       w(m);
     }
