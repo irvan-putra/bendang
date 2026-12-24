@@ -2,7 +2,7 @@
 
 What this repository has learned about its own checks, and what a reader should
 know before adding one. The commands themselves and what each one fails on are
-in the table under "What runs" in `README.md`; this file does not repeat them.
+in [checks.md](checks.md); this file does not repeat them.
 
 The yardstick is Lauren Tan's "All Code Is Slop (Except Mine)" list, seven
 groups from static analysis and testing to the feedback loop and agent judgment.
