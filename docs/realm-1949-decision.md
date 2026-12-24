@@ -1,9 +1,8 @@
 # The realms of 1949: the decision
 
-Irvan answered the review page
-[`site/notes/realm-1949-proposal/`](../site/notes/realm-1949-proposal/index.html)
-on the app chat on **23 December 2026 at 15:22 WIB**, in the page's own review
-format. His words, as he pasted them:
+Irvan answered the review page, which was removed from the site at his word on
+24 December 2026, on the app chat on **23 December 2026 at 15:22 WIB**, in the
+page's own review format. His words, as he pasted them:
 
 > The realms of 1949: what the Ternate article would add
 > What the realms get: B. All seven notes, as the article gives them.
@@ -41,6 +40,6 @@ gives.
 The source is Rustam Hasyim, "Sultan of Ternate Iskandar Djabir Syah: From
 Malino Conference to Become the Minister of Home Affairs of Eastern Indonesia
 State (Negara Indonesia Timur/NIT) 1946-1950", Jurnal Ilmu Budaya 4(1), June
-2016, read in full on 23 December 2026. The reading note is
-[`site/notes/realm-history-ternate-1949/`](../site/notes/realm-history-ternate-1949/index.html),
-which lists where the article disagrees with itself.
+2016, read in full on 23 December 2026. The reading note that stood at
+`site/notes/realm-history-ternate-1949/` was removed with the proposal page on
+24 December 2026, at his word; it listed where the article disagrees with itself.
