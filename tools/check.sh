@@ -59,6 +59,7 @@ step "Anchors" check:anchors
 step "Card dependencies" check:history_deps
 step "Succession map" check:successions
 step "Succession map layout" check:succession_layout
+step "Credits links point outward" check:credits_links
 step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format

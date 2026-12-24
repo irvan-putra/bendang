@@ -7,7 +7,8 @@
 // ground is grown over land the source draws no polity on, so a layer that covers more of the map
 // quietly shrinks every realm's ground, and nothing notices. This check recomputes the figures
 // from the page's own code and fails when one moves and the record does not move with it, and it
-// fails when Details stops stating the release, the file hash and the span the data file carries.
+// fails when Details stops naming the release or linking the notice, and when the notice stops
+// stating the file hash and the span the data file carries.
 //
 // Run: node tools/border_record_check.js            check the record against the page
 //      node tools/border_record_check.js --record    write the record from the page
@@ -235,32 +236,36 @@ function attributionFindings(root, now) {
     return [
       { what: "details", detail: "site/details/index.html is not there" },
     ];
+  // Details keeps the credit short and the notice holds the figures (Irvan, 24 December 2026: the
+  // border credit was too long, so the steps, the hash and the rebuild command moved to the notice
+  // and Details points at it). So the page is held to the release and to the link, and the notice
+  // is held to the figures: the hash, the release and the span the data file carries.
   const credit =
     text.split('<li id="border-credit">')[1]?.split("</table>")[0] || "";
-  if (!credit.includes(now.source.sha256))
+  const notice = path.join(root, NOTICE);
+  const words = fs.existsSync(notice) ? fs.readFileSync(notice, "utf8") : "";
+  const span = now.source.from + " to " + now.source.to;
+  if (!words.includes(now.source.sha256))
     findings.push({
       what: "hash",
-      detail: "Details does not state the source file's SHA-256",
+      detail: "the notice does not state the source file's SHA-256",
     });
   if (!credit.includes(now.source.release))
     findings.push({
       what: "release",
       detail: "Details does not state the release " + now.source.release,
     });
-  const span = now.source.from + " to " + now.source.to;
-  if (!credit.includes(span))
+  if (!words.includes(span))
     findings.push({
       what: "span",
-      detail: "Details does not state the span " + span,
+      detail: "the notice does not state the span " + span,
     });
-  const notice = path.join(root, NOTICE);
-  const words = fs.existsSync(notice) ? fs.readFileSync(notice, "utf8") : "";
   if (!words)
     findings.push({ what: "notice", detail: NOTICE + " is not there" });
-  else if (!words.includes(span))
+  else if (!credit.includes("docs/borders-notice.md"))
     findings.push({
       what: "notice",
-      detail: "the notice does not state the span " + span,
+      detail: "Details does not link " + NOTICE,
     });
   return findings;
 }

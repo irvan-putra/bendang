@@ -56,7 +56,8 @@
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
     "prepare": "sh tools/install-hooks.sh",
     "properties": "node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test",
-    "mutation:game": "stryker run"
+    "mutation:game": "stryker run",
+    "credits_links": "node tools/credits_link_check.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

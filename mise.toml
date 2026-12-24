@@ -148,6 +148,10 @@ run = "node tools/succession_check.js"
 description = "No caption sits on another or on an arrow, and no two boxes overlap, in the succession map"
 run = "node tools/succession_layout_check.js"
 
+[tasks."check:credits_links"]
+description = "Every link in the Credits section of Details points at an external site or a docs markdown file, never at another page of the site or an anchor"
+run = "node tools/credits_link_check.js"
+
 [tasks."check:history_deps"]
 description = "every card that presumes an earlier documented pick declares the card and the option"
 run = "sh tools/run.sh npm run --silent history_deps"
