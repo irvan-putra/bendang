@@ -6120,6 +6120,199 @@
           <a href="../rebalance-proposal/">The rebalance proposal</a>.
         </li>
       </ul>
+
+      <h2 id="golden-border-money">
+        Why war-era and modern money is x1.5, with a soft gate<button
+          class="permalink"
+          type="button"
+          data-section="golden-border-money"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>Moved here 24 December 2026</strong> from the golden-border
+        money review. The measurement behind the numbers in force: the guard
+        found 46 cards whose documented option could come out disabled, and the
+        two changes he weighed are below. What he chose is in this note's
+        Decisions section, and the guard itself is described in
+        <a href="../deterministic-checks/#greyed-option-guard"
+          >deterministic checks</a
+        >.
+      </p>
+      <h3 id="measured">
+        What I measured<button
+          class="permalink"
+          type="button"
+          data-section="measured"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        The golden gate check (tools/golden_gate_check.js) found 46 offenders.
+        12 are real: 11 modern "Encourage ..." cards that cost 2 or 3 money, the
+        crisis cards of 2040, 2050, 2070 and 2080, and the 1500 tribute card
+        ("Send the tribute", 5 food). The other 34 are disabled only when every
+        meter is 0, so extra income cannot fix them.
+      </p>
+      <div class="ptable nums">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th>Variant (72 games to 2023)</th>
+              <th>Median money at 1950</th>
+              <th>Median money at 2023</th>
+              <th>Games under 5 money at 2023</th>
+              <th>Median tech</th>
+              <th>Real cases left</th>
+              <th>Gate offenders</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Variant (72 games to 2023)">Today</td>
+              <td data-label="Median money at 1950">88.5</td>
+              <td data-label="Median money at 2023">12.5</td>
+              <td data-label="Games under 5 money at 2023">34</td>
+              <td data-label="Median tech">71.9</td>
+              <td data-label="Real cases left">12</td>
+              <td data-label="Gate offenders">46</td>
+            </tr>
+            <tr>
+              <td data-label="Variant (72 games to 2023)">
+                M15: money income x1.5 in the war and modern eras
+              </td>
+              <td data-label="Median money at 1950">110.5</td>
+              <td data-label="Median money at 2023">107</td>
+              <td data-label="Games under 5 money at 2023">22</td>
+              <td data-label="Median tech">76.2</td>
+              <td data-label="Real cases left">12</td>
+              <td data-label="Gate offenders">not run</td>
+            </tr>
+            <tr>
+              <td data-label="Variant (72 games to 2023)">
+                Money income x2 in the war and modern eras
+              </td>
+              <td data-label="Median money at 1950">157</td>
+              <td data-label="Median money at 2023">347.5</td>
+              <td data-label="Games under 5 money at 2023">12</td>
+              <td data-label="Median tech">77.9</td>
+              <td data-label="Real cases left">10</td>
+              <td data-label="Gate offenders">not run</td>
+            </tr>
+            <tr>
+              <td data-label="Variant (72 games to 2023)">
+                The documented option is never disabled
+              </td>
+              <td data-label="Median money at 1950">86.5</td>
+              <td data-label="Median money at 2023">12.5</td>
+              <td data-label="Games under 5 money at 2023">33</td>
+              <td data-label="Median tech">74.1</td>
+              <td data-label="Real cases left">0 (check passes)</td>
+              <td data-label="Gate offenders">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Finding: more income barely removes the 12 real cases (12 down to 10 at
+        x2) and does not touch the 34 zero cases. The soft gate removes all 46,
+        but does not give the realm any more money. Also, x2 makes the treasury
+        large (median 347 at 2023), which changes the whole late game.
+      </p>
+      <p class="muted">
+        Not measured: a mix of income and the soft gate, and the "floor" option
+        below. The x1.25 test left 13 real cases, so I dropped it.
+      </p>
+      <h3 id="income">
+        1. Money income in the war and modern eras<button
+          class="permalink"
+          type="button"
+          data-section="income"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="income" value="A1" disabled />Leave as it
+          is</label
+        >
+        <p>Median 12 money at 2023, 34 of 72 games under 5.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="income" value="A2" checked disabled />x1.5
+          <span class="tag chosen">CHOSEN</span></label
+        >
+        <p>Median 107 at 2023, 22 games under 5. Tech 76.2.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="income" value="A3" disabled />x2</label
+        >
+        <p>
+          Median 347 at 2023, 12 games under 5. Tech 77.9. Biggest change to the
+          late game.
+        </p>
+      </section>
+      <h3 id="gate">
+        2. The golden-border promise<button
+          class="permalink"
+          type="button"
+          data-section="gate"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B1" disabled />Leave as it
+          is</label
+        >
+        <p>46 offenders stay.</p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B2" checked disabled />Soft
+          gate: the documented option is never disabled
+          <span class="tag chosen">CHOSEN</span></label
+        >
+        <p>
+          Like the existing soft gate. If the stock is short, the choice still
+          works and the stock goes to 0, with a named cost in the text. Passes
+          the check, 46 to 0.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B3" disabled />Lower the 11
+          modern "Encourage ..." costs from 2 or 3 money to 1</label
+        >
+        <p>
+          Removes most of the 12 real cases without a rule change. Not measured;
+          it changes card numbers.
+        </p>
+      </section>
+      <section class="card">
+        <label class="choice"
+          ><input type="radio" name="gate" value="B4" disabled />Floor: the card
+          is offered only when the realm can pay, otherwise it is skipped</label
+        >
+        <p>
+          Never shows a disabled button. Fewer cards come in poor games. Not
+          measured.
+        </p>
+      </section>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script src="../../permalink.js"></script>

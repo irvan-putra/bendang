@@ -1930,6 +1930,36 @@
         What I do not know: which document you count as "our recommendations".
         Tell me the page and I will add the line there.
       </p>
+
+      <h2 id="greyed-option-guard">
+        The guard that fails when a documented option is greyed<button
+          class="permalink"
+          type="button"
+          data-section="greyed-option-guard"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>Why CI fails when an option greys out.</strong> The golden-path
+        walk requires that the option a card documents as the historical one,
+        the golden-border option, is never a disabled button when that card
+        fires. <code>tools/golden_gate_check.js</code> walks every realm and
+        every card and fails the run when one is greyed or unusable, naming the
+        card and the gate that greyed it. It is a guard, not a decision: it
+        reports the collision, and the fix is to relax the gate, change the
+        cost, or change which option the card documents.
+      </p>
+      <p>
+        When the guard was first run it found 46 offenders, which is what the
+        golden-border money review measured and what led to money income being
+        x1.5 in the war and modern eras with a soft gate; that measurement is in
+        <a href="../economy-resources/#golden-border-money"
+          >economy and resources</a
+        >, and the choice is in this note's Decisions section.
+      </p>
     </main>
     <script src="../../permalink.js"></script>
     <script src="../../version-label.js" defer></script>
