@@ -722,6 +722,10 @@ function realmEndCard() {
   const K = KINGDOMS[G.k];
   if (G.endDone || G.alt || G.realmEnded) return null;
   if (!K.end || G.era === "modern" || G.t < K.end.y) return null;
+  // A realm whose record puts it under another power is asked that, not its end: the end card's
+  // premise ("the record ends the realm here") is false there, and two cards in one year would
+  // ask the player the same event twice (Irvan, 24 Dec 2026).
+  if (K.vassal) return vassalCard(K);
   return {
     choice: {
       cid: "realm-end",

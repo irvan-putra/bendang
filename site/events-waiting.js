@@ -639,6 +639,44 @@ function handoverCard(state, id, text, accepted, join) {
     },
   };
 }
+/**
+ * The record puts the realm under another power instead of ending it: the Bungaya settlement makes
+ * Gowa a vassal, the 1683 treaty makes Ternate one, and the Raja Ampat Islands pass to a Dutch
+ * residency with their four kings still on their seats (Irvan, 24 Dec 2026: the player must be
+ * shown the realm declining, the way becoming a suzerainty is shown, even though the realm keeps
+ * its name; the card replaces the realm-end card there, because "the record ends the realm here"
+ * is false for a realm that carried on). No mechanic models vassalage or tribute, so the card
+ * charges nothing and the only price on it is the one the handover card already carries for
+ * refusing.
+ */
+function vassalCard(K) {
+  const v = K.vassal;
+  if (G.vassal == null) G.vassal = { done: false };
+  const state = G.vassal;
+  if (state.done) return null;
+  return handoverCard(
+    state,
+    "vassal:" + K.id,
+    v.text +
+      " The record does not end the realm here: it puts the realm under " +
+      "another power, and the line of rulers carries on. Source: " +
+      v.src +
+      ".",
+    v.accept,
+    () => {
+      G.endDone = true;
+      G.realmEnded = true;
+      const ni = G.succN == null ? 0 : G.succN + 1;
+      const nxt = K.succ && K.succ[ni];
+      if (nxt) {
+        G.succN = ni;
+        return nxt.text;
+      }
+      if (!(G.succN != null && G.succN >= 0)) G.succN = -2;
+      return "The realm's chapter closes; the people's line carries on.";
+    },
+  );
+}
 function federalCard(e) {
   if (G.era !== "colonial" || G.t < CHAPTER_WAIT_START || G.fed?.done)
     return null;

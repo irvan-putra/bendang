@@ -26,6 +26,20 @@ KINGDOMS.push({
       "Ternate signs a treaty and becomes its vassal. The " +
       "independent clove trade of the twin sultanates ends.",
   },
+  // Same shape as Gowa's: the treaty took the sovereignty, not the courts, so the player is asked
+  // the change rather than told the realm ended (Irvan, 24 Dec 2026).
+  vassal: {
+    y: dateT(1683, 7, 17),
+    text:
+      "1663: the Company draws Tidore into its sphere. 17 July 1683: a new " +
+      "treaty abrogates Ternate's standing as a sovereign state and makes " +
+      "the sultan the Company's vassal; he keeps the throne, and the " +
+      "independent clove trade of the twin sultanates ends.",
+    src:
+      "Sibori Amsterdam (the treaty of 17 July 1683), and De Clercq, " +
+      "Bijdragen tot de kennis der Residentie Ternate",
+    accept: "Sign the record as it stands",
+  },
   // The treaty took the sovereignty, not the courts: Ternate's sultan kept his throne under it
   // (Sibori Amsterdam reigned on to 1690, then his brother Toloko), and Tidore's line carried on
   // the same way. Without this entry the header read "Pre-Indonesia" from 1683 to the Republic.

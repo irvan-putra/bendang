@@ -54,6 +54,14 @@ const api = (over) => {
       seen.push(["waiting"]);
       return { cid: "waiting", opts: [] };
     },
+    KINGDOMS: [
+      { id: "gowa", vassal: { text: "the Bungaya settlement", src: "x", accept: "Sign" } },
+      { id: "srivijaya" },
+    ],
+    vassalCard: (K) => {
+      seen.push(["vassal", K.id]);
+      return K.vassal ? { choice: { cid: "vassal:" + K.id, opts: [] } } : null;
+    },
     modernCardFrom: (row) => {
       seen.push(["modern", row.id]);
       return { cid: row.id, opts: [] };
@@ -120,6 +128,18 @@ const tests = (t) => {
     const a = api();
     a.ctx.realmEndGone = true;
     assert.strictEqual(a.cardRebuild("realm-end"), null);
+  });
+
+  t("a vassalage card is rebuilt from the realm its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("vassal:gowa").cid, "vassal:gowa");
+    assert.deepStrictEqual(seen, [["vassal", "gowa"]]);
+  });
+
+  t("a realm whose record has no vassalage answers no vassalage card", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("vassal:srivijaya"), null);
+    assert.deepStrictEqual(seen, [], "a realm with no vassalage calls no builder");
   });
 
   t("the waiting card is rebuilt as itself, with no state to read", () => {

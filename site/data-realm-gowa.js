@@ -21,6 +21,19 @@ KINGDOMS.push({
       "under the Bungaya settlement, and the Company holds " +
       "Makassar's trade.",
   },
+  // The record puts the realm under another power instead of ending it: the player is asked the
+  // change, in the record's words and with its source, and the line carries on (Irvan, 24 Dec 2026).
+  vassal: {
+    y: dateT(1669, 6, 29),
+    text:
+      "29 June 1669: the Bungaya settlement makes Gowa a vassal of the " +
+      "Company. Sultan Hasanuddin abdicates and his son Amir Hamzah takes " +
+      "the throne, and the Company holds Makassar's trade.",
+    src:
+      "the reign lists for the rulers of Gowa and Talloq (Brill), and the " +
+      "UIN Alauddin study of the Bongaya treaty",
+    accept: "Sign the record as it stands",
+  },
   // The line did not stop at the Bungaya settlement: Hasanuddin abdicated in favour of his son,
   // and the sultanate carried on as a Company vassal. Without this entry the header read
   // "Pre-Indonesia" from 1669 to 1950, which the record does not say.

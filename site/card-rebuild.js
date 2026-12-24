@@ -56,6 +56,21 @@ function cardRebuildRealmEnd(cid) {
 }
 
 /**
+ * The vassalage card: "vassal:<realm id>", rebuilt from the realm's own record of the change. The
+ * builder answers null once the card has been answered, which is a save whose card is already
+ * done rather than a broken id.
+ */
+function cardRebuildVassal(cid) {
+  const m = /^vassal:(.+)$/.exec(cid);
+  if (!m) return null;
+  const K = (typeof KINGDOMS !== "undefined" ? KINGDOMS : []).find(
+    (x) => x.id === m[1],
+  );
+  const c = K && K.vassal ? vassalCard(K) : null;
+  return c ? c.choice : null;
+}
+
+/**
  * A dated realm card: its id is the row's own id in REALM_CARDS, and the card is built from that
  * row by the same pure function the serving path uses.
  */
@@ -78,5 +93,6 @@ CARD_REBUILDERS.push(
   cardRebuildModern,
   cardRebuildWaiting,
   cardRebuildRealmEnd,
+  cardRebuildVassal,
   cardRebuildRealmNote,
 );
