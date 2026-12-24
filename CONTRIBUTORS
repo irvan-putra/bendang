@@ -9,3 +9,7 @@
 # guard, and patuh's identity check allows it too. How a new contributor is
 # recorded, and why it happens before the merge, is "Adding a contributor" in
 # CONTRIBUTING.md. An empty list means every commit here is the maintainer's.
+
+N: irvan-putra
+E: irvan.puta@gmail.com
+D: author of a push to main on 2026-12-25
