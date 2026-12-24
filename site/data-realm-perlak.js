@@ -119,6 +119,9 @@ KINGDOMS.push({
   status: [
     {
       id: "perlak1297",
+      // A record statement about the documented line: true for a player who has not
+      // taken a single option off the record, and not for one who has.
+      needs: "record",
       y: dateT(1297, 1, 1),
       text:
         "1297: Perlak's last sultan's daughter marries into the line that " +

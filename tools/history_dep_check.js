@@ -51,7 +51,7 @@ function cardsIn(src) {
 /** What one card's body declares, and whether it reads the picks. */
 function declared(body) {
   const picks = /G\.picks/.test(body);
-  const needsText = (body.match(/\bneeds:\s*"history"/) || [])[0];
+  const needsText = (body.match(/\bneeds:\s*"(record|history)"/) || [])[1];
   const needsList = [
     ...body.matchAll(/\bcid:\s*"([a-z][a-z0-9]*)",\s*pick:\s*"([^"]*)"/g),
   ].map((m) => ({ cid: m[1], pick: m[2] }));
@@ -60,7 +60,7 @@ function declared(body) {
   );
   return {
     picks,
-    needs: needsText ? "history" : needsList.length ? needsList : null,
+    needs: needsText || (needsList.length ? needsList : null),
     reads,
   };
 }
@@ -83,7 +83,7 @@ function main(o) {
     }
   }
   for (const c of cards) {
-    if (c.needs && c.needs !== "history")
+    if (Array.isArray(c.needs))
       for (const n of c.needs)
         if (!known.has(n.cid))
           bad.push(

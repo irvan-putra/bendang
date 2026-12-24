@@ -76,6 +76,9 @@ REALM_CARDS.push(
   {
     id: "ba1343",
     realmId: "bali",
+    // The first option is the documented course, and Bali's 1383 handover declares its
+    // dependency on it, so the card carries the documented index.
+    hist: 0,
     y: 1343,
     w: 20,
     kind: "diplomacy",

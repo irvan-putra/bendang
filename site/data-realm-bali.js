@@ -121,6 +121,9 @@ KINGDOMS.push({
     },
     {
       id: "bali1946",
+      // A record statement about the documented line: true for a player who has not
+      // taken a single option off the record, and not for one who has.
+      needs: "record",
       y: dateT(1946, 12, 24),
       succ: 1,
       label: "Let the record stand",

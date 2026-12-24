@@ -4431,14 +4431,41 @@ async function historyGateTests() {
   );
 
   await t(
-    "a card that needs the record at all goes quiet once the run diverged",
+    "a record row fires for a player who has taken no option off the record",
+    () => {
+      const { run } = core.runner(7);
+      core.startAt(run, "Medang");
+      const served =
+        run(`(() => { G.t = 1223; G.deviated = false; G.statusDone = []; G.turn = 60; G.lastEv = 0;
+        const c = rollEvent();
+        return c && c.choice ? c.choice.cid : null; })()`);
+      assert.strictEqual(served, "status:md1222");
+    },
+  );
+
+  await t(
+    "the same row goes quiet once the player has taken one option off the record",
+    () => {
+      const { run } = core.runner(7);
+      core.startAt(run, "Medang");
+      const served =
+        run(`(() => { G.t = 1223; G.deviated = true; G.statusDone = []; G.turn = 60; G.lastEv = 0;
+        const c = rollEvent();
+        return c && c.choice ? c.choice.cid : null; })()`);
+      assert.strictEqual(served, null);
+    },
+  );
+
+  await t(
+    "one option off the record is what sets the fact the rows read",
     () => {
       const { run } = core.runner(7);
       core.startAt(run, "Bali");
-      run("G.drift = 0;");
-      assert.strictEqual(run("historyHolds('history')"), true);
-      run("G.drift = 40;");
-      assert.strictEqual(run("historyHolds('history')"), false);
+      run("G.t = 1343.5; G.turn = 40; G.lastEv = 0; G.statusDone = [];");
+      run(`(() => { const c = rollEvent(); G.pending = withReturn(c.choice);
+      const h = G.pending.hist != null ? G.pending.hist : 0; choose(h === 0 ? 1 : 0); })()`);
+      assert.strictEqual(run("!!G.deviated"), true);
+      assert.strictEqual(run("historyHolds('record')"), false);
     },
   );
 }

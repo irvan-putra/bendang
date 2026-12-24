@@ -393,6 +393,11 @@ const FOUND_MARGIN = 150;
  */
 function historyHolds(needs) {
   if (needs == null) return true;
+  // "record": the player has not taken a single option that was not the documented one. A
+  // decision, recorded at the moment of choosing, which no game event can move.
+  if (needs === "record") return !G.deviated;
+  // "history": the drift meter the Fate line shows. Kept for a card about the timeline as a
+  // whole, not for the rows that describe the documented line: game events move that meter.
   if (needs === "history") return fateFull();
   const F = G.followed || {},
     L = G.pickLabel || {};

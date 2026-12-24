@@ -3686,7 +3686,14 @@ const ENTRY_CARDS = {
     "transfer-agreement",
   ],
 };
-function fullGame(g, realm, cap, errs) {
+// refuse: the card at which the walk answers off the documented option, so the other direction of
+// a declared dependency can be walked on purpose. "first" refuses the first card that names a
+// documented option; a card id refuses that card; empty walks the documented line throughout.
+function fullGame(g, realm, cap, errs, refuse) {
+  g.run(
+    "var HARNESS_REFUSE = " +
+      JSON.stringify(refuse == null ? process.env.REFUSE_CARD || "" : refuse),
+  );
   // The run's own list, or the harness's when a caller keeps no list of its own. A check here has
   // to fail the run that asked for the game, not a list nobody reads.
   const errors = errs || strayErrors();
@@ -3803,6 +3810,11 @@ function fullGame(g, realm, cap, errs) {
       // not something to walk around by choosing another option.
       const i = g.run(
         "(() => { const p = G.pending;" +
+          " if (HARNESS_REFUSE && !G.refusedOnce && p.hist != null && p.hist >= 0 &&" +
+          " (HARNESS_REFUSE === 'first' || p.cid === HARNESS_REFUSE))" +
+          " for (let j = 0; j < p.opts.length; j++)" +
+          " if (j !== p.hist && !gateReason(p.opts[j])) {" +
+          " G.refusedOnce = true; return j; }" +
           " if (p.hist != null && p.hist >= 0)" +
           " return gateReason(p.opts[p.hist]) ? -2 : p.hist;" +
           " for (let j = 0; j < p.opts.length; j++)" +
@@ -3862,6 +3874,8 @@ function fullGame(g, realm, cap, errs) {
     clicks: clicks,
     eras: eras.join(">"),
     ended: g.run("!!(G.ended || G.realmEnded)"),
+    deviated: g.run("!!G.deviated"),
+    statusRows: g.run("JSON.stringify(G.statusDone || [])"),
     warEntry: warEntry,
     warCards: warCards,
     entryCards: entryCards,
@@ -4310,6 +4324,60 @@ async function playthroughRun() {
     errors,
   );
   drop(noCardButtons);
+  // Both directions of the record fact, in the build the coverage run uses. The documented walk
+  // keeps every record row that describes its line; the same walk with one card answered off the
+  // record takes them quiet, and still runs to its end. Medang's 1222 row is inside a short walk,
+  // and the two arms differ in that one choice alone.
+  const recordArm = (refuse) => {
+    const g = boot("");
+    const r = fullGame(g, "Medang", 100, errors, refuse);
+    const rows = JSON.parse(
+      g.run(
+        "JSON.stringify((KINGDOMS[G.k].status || [])" +
+          ".filter((x) => x.needs === 'record').map((x) => x.id))",
+      ),
+    );
+    drop(g);
+    const served = JSON.parse(r.statusRows || "[]");
+    return { r: r, rows: rows, served: served };
+  };
+  const onRecord = recordArm("");
+  const offRecord = recordArm("first");
+  if (onRecord.r.error)
+    errors.push(
+      "record rows: the documented walk could not finish: " + onRecord.r.error,
+    );
+  else if (onRecord.r.deviated)
+    errors.push(
+      "record rows: the documented walk recorded a deviation off the record",
+    );
+  const kept = onRecord.rows.filter((id) => onRecord.served.includes(id));
+  if (!kept.length)
+    errors.push(
+      "record rows: the documented walk served none of Medang's record rows in " +
+        onRecord.r.clicks +
+        " clicks to " +
+        onRecord.r.t +
+        ", so nothing proves a row keeps its line",
+    );
+  if (offRecord.r.error)
+    errors.push(
+      "record rows: the walk that refused a documented option could not finish: " +
+        offRecord.r.error,
+    );
+  else {
+    if (!offRecord.r.deviated)
+      errors.push(
+        "record rows: a walk that answered one card off the record recorded no deviation",
+      );
+    const left = offRecord.rows.filter((id) => offRecord.served.includes(id));
+    if (left.length)
+      errors.push(
+        "record rows: a walk one option off the record still served " +
+          left.join(", ") +
+          ", which no longer describes its timeline",
+      );
+  }
   checkDeterminism(runs, errors);
 
   // The same card draws the same order in two separate pages, and a saved card keeps the order

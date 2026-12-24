@@ -71,6 +71,9 @@ KINGDOMS.push({
   status: [
     {
       id: "ra1824",
+      // A record statement about the documented line: true for a player who has not
+      // taken a single option off the record, and not for one who has.
+      needs: "record",
       y: dateT(1824, 1, 1),
       text:
         "1824: the Netherlands bind Tidore by treaty, and Tidore's old " +
@@ -80,6 +83,9 @@ KINGDOMS.push({
     },
     {
       id: "ra1901",
+      // A record statement about the documented line: true for a player who has not
+      // taken a single option off the record, and not for one who has.
+      needs: "record",
       y: dateT(1901, 1, 1),
       text:
         "1901: the sultan cedes South New Guinea to the Netherlands, and the " +
