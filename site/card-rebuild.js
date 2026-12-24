@@ -55,6 +55,17 @@ function cardRebuildRealmEnd(cid) {
   return c ? c.choice : null;
 }
 
+/**
+ * A dated realm card: its id is the row's own id in REALM_CARDS, and the card is built from that
+ * row by the same pure function the serving path uses.
+ */
+function cardRebuildRealmNote(cid) {
+  const c = (typeof REALM_CARDS !== "undefined" ? REALM_CARDS : []).find(
+    (x) => x.id === cid,
+  );
+  return c ? realmChoiceFrom(c) : null;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -67,4 +78,5 @@ CARD_REBUILDERS.push(
   cardRebuildModern,
   cardRebuildWaiting,
   cardRebuildRealmEnd,
+  cardRebuildRealmNote,
 );

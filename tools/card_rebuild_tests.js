@@ -38,6 +38,14 @@ const api = (over) => {
       { id: "padri", y: 1803, opts: [] },
       { id: "cultivation", y: 1830, opts: [] },
     ],
+    REALM_CARDS: [
+      { id: "nw1628-aceh", text: "word reaches the court", opts: [] },
+      { id: "te1606-gowa", text: "the Company asks", opts: [] },
+    ],
+    realmChoiceFrom: (row) => {
+      seen.push(["realm-note", row.id]);
+      return { choice: { cid: row.id, opts: [] } };
+    },
     realmEndCard: () => {
       seen.push(["realm-end"]);
       return c.realmEndGone ? null : { choice: { cid: "realm-end", opts: [] } };
@@ -88,6 +96,18 @@ const tests = (t) => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("padri").cid, "padri");
     assert.deepStrictEqual(seen, [["modern", "padri"]]);
+  });
+
+  t("a dated realm card is rebuilt from the row its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("nw1628-aceh").choice.cid, "nw1628-aceh");
+    assert.deepStrictEqual(seen, [["realm-note", "nw1628-aceh"]]);
+  });
+
+  t("a realm card id no row answers comes back empty", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("nw9999-nowhere"), null);
+    assert.deepStrictEqual(seen, []);
   });
 
   t("the realm's end card is rebuilt as itself while it is still due", () => {
