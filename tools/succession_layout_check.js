@@ -9,7 +9,6 @@
 //
 // Run: node tools/succession_layout_check.js
 //      node tools/succession_layout_check.js --self-test   (a caption moved onto an arrow must fail)
-const path = require("path");
 const { open } = require("./shot_common.js");
 
 const PAGE = "notes/cards-realms-events/index.html";
