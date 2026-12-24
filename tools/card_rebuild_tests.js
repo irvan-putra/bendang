@@ -38,6 +38,10 @@ const api = (over) => {
       { id: "padri", y: 1803, opts: [] },
       { id: "cultivation", y: 1830, opts: [] },
     ],
+    waitingCard: () => {
+      seen.push(["waiting"]);
+      return { cid: "waiting", opts: [] };
+    },
     modernCardFrom: (row) => {
       seen.push(["modern", row.id]);
       return { cid: row.id, opts: [] };
@@ -80,6 +84,12 @@ const tests = (t) => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("padri").cid, "padri");
     assert.deepStrictEqual(seen, [["modern", "padri"]]);
+  });
+
+  t("the waiting card is rebuilt as itself, with no state to read", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("waiting").cid, "waiting");
+    assert.deepStrictEqual(seen, [["waiting"]]);
   });
 
   t(

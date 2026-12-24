@@ -18,6 +18,7 @@ function waitingDue() {
 }
 function waitingCard() {
   return {
+    cid: "waiting",
     text:
       "Pressure has built in the districts for years: the tax on the river " +
       "trade, the deliveries the residency demands, the school it promised. " +

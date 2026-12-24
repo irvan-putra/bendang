@@ -44,4 +44,15 @@ function cardRebuildModern(cid) {
   return c ? modernCardFrom(c) : null;
 }
 
-CARD_REBUILDERS.push(cardRebuildLoss, cardRebuildLossBack, cardRebuildModern);
+/** The waiting card: one fixed card, so its id is the card itself. */
+function cardRebuildWaiting(cid) {
+  if (cid !== "waiting") return null;
+  return waitingCard();
+}
+
+CARD_REBUILDERS.push(
+  cardRebuildLoss,
+  cardRebuildLossBack,
+  cardRebuildModern,
+  cardRebuildWaiting,
+);
