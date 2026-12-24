@@ -35,10 +35,6 @@
       "expect": "Design audit: endings and gates"
     },
     {
-      "name": "notes/deterministic-checks/index.html",
-      "expect": "Bendang's deterministic checks against Lauren Tan's list"
-    },
-    {
       "name": "notes/districts-wonders/index.html",
       "expect": "Districts and wonders: prices and effects"
     },

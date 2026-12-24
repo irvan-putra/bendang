@@ -20,3 +20,11 @@ gate, and `.github/workflows/contributors.yml` records the author from that push
 in its own follow-up commit, so the next push is green. That is the backstop, not
 the normal path: it works, and it costs a red run and a two-commit trail where one
 entry before the merge would have done.
+
+## Before you add a check
+
+`docs/engineering-practice.md` holds what this repository has learned about its
+own checks: the four lessons, the rule that a check must fail while the problem
+exists, the twelve gates that could not fail and what each taught, and the style
+rules deliberately left out. Read it before adding a check, and add the check
+rather than a note about it.
