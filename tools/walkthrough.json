@@ -1423,7 +1423,7 @@
     {
       "realm": "Srivijaya",
       "clock": 0,
-      "clicks": 222,
+      "clicks": 224,
       "eras": "early>colonial>war>modern",
       "warEntry": 1947,
       "warCards": 5,
@@ -1437,37 +1437,43 @@
           "pick": "Srivijaya"
         },
         {
-          "year": 780.53,
+          "year": 710.12,
+          "era": "early",
+          "card": "The Malay kingdom of Jambi joined in the 680s, and the Kota Kapur inscription of 686 records the conquest of south Sumatra and Bangka as far as Lampung. Source: the Kota Kapur inscription of 686 (site/notes/realm-history-srivijaya/).",
+          "pick": "Let the record stand"
+        },
+        {
+          "year": 811.82,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 827.47,
+          "year": 858.76,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 874.41,
+          "year": 905.71,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 921.35,
+          "year": 952.65,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 968.29,
+          "year": 999.59,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
         },
         {
-          "year": 1038.71,
+          "year": 1030.88,
           "era": "early",
           "card": "1025: the Chola king Rajendra I's fleet raids the ports from Palembang to Kedah and carries off King Sangrama Vijayatunggavarman. The court must decide what comes first.",
           "pick": "Rebuild the ports at once (-400 treasury units, +1 strength)"
@@ -1878,7 +1884,7 @@
     {
       "realm": "Pajajaran",
       "clock": 0,
-      "clicks": 212,
+      "clicks": 214,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 7,
@@ -1894,41 +1900,47 @@
         {
           "year": 1487.04,
           "era": "early",
+          "card": "The two crowns of Sunda and Galuh were held by one ruler in the reign that runs from 1482 to 1521, and the capital at Pakuan was rebuilt. Source: Nina Herlina, \"Rekonstruksi Sejarah Kerajaan Sunda\", Kabuyutan 3:3 (2024), the union of Sunda and Galuh (site/notes/realm-history-pajajaran/).",
+          "pick": "Let the record stand"
+        },
+        {
+          "year": 1490.07,
+          "era": "early",
           "card": "The king orders a dam and a lake dug beside Pakuan. The Batutulis stone, set up in 1533, lists them among his works.",
           "pick": "Dig the lake (-240 work-years)"
         },
         {
-          "year": 1498.13,
+          "year": 1501.16,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1506.2,
+          "year": 1509.23,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1514.27,
+          "year": 1517.29,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1522.34,
+          "year": 1525.36,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1527.38,
+          "year": 1528.39,
           "era": "early",
           "card": "1527: the campaigns from Banten begin that will run until 1579 against the Sunda kingdom. The court at Pakuan must decide how to meet them.",
           "pick": "Fortify the passes toward Pakuan (-300 treasury units, +2 strength)"
         },
         {
-          "year": 1530.4,
+          "year": 1533.43,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Send the scholar on"
@@ -2339,7 +2351,7 @@
         "prod": 996,
         "tech": 71,
         "str": 15,
-        "happy": 68
+        "happy": 69
       }
     },
     {
@@ -4999,7 +5011,7 @@
       "prod": 996,
       "tech": 71,
       "str": 15,
-      "happy": 68,
+      "happy": 69,
       "eras": "early>colonial>war>modern"
     },
     "Medang": {
