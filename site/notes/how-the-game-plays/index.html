@@ -1377,6 +1377,50 @@
         open.
       </p>
 
+      <h2 id="no-randomness">
+        No randomness: a card every 12 turns<button
+          class="permalink"
+          type="button"
+          data-section="no-randomness"
+          aria-label="Copy link to no randomness"
+          title="Copy link to no randomness"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Irvan asked on 7 December 2026, "Can we remove randomness?", and chose
+        the same evening: a card every 12 turns, in the fixed order the earlier
+        eras use, each card once. It is built (v1.3.138) and the game has no
+        random draw anywhere. Measured over 72 seeded games across nine realms,
+        four play styles and two seeds to 2023: two runs of the same game are
+        identical in all 72, with no errors.
+      </p>
+      <p>
+        The early and colonial eras already used a fixed order, one card per
+        slot. Only the war and modern eras rolled, and before the change six of
+        the eight <code>Math.random</code> calls could never change an outcome:
+        four sat behind a branch the function returned before, one set the
+        budget shift's timer at game start, and one picked among a list of one.
+        They went first (v1.3.136, no behaviour change), checked by running the
+        old code against the new with the removed draws replaced by equal dummy
+        draws: all 72 runs identical in every snapshot, card count, gate count
+        and final state.
+      </p>
+      <p>
+        The two live uses were the roll itself, and it was measured before it
+        went: in 72 seeded games to 2023, 70 of them reaching the modern era,
+        about 47 turns per game reached the roll, 3,263 in all, and a card fired
+        on 136 of them, 4.2% against the coded 5%, a mean of 1.9 cards a game
+        and a median first card in 1998. What he weighed for the interval, on
+        those same turns: a card every 24 turns gives about 1.4 cards a game, at
+        12 turns about 3.4 with the first around 1966, and at 6 turns about 7.4
+        of the 9 cards in the list. For which card comes, the alternatives were
+        keeping the random pick and picking by need (the weakest of food, money,
+        happiness and strength), and the fixed order is what he took: raiders,
+        dues, spice, veterans, terraces, scholar, floods, merchant, monsoon, so
+        at one card every 12 turns a game sees the first three or four.
+      </p>
       <h2 id="card-dependencies">
         What a card depends on
         <button

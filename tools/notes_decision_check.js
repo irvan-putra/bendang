@@ -32,7 +32,6 @@ const PAGES = [
   "districts-wonders",
   "far-settlement-names",
   "far-settlement-rules",
-  "randomness-review",
   "wonder-landmarks",
   "world-map-plan",
 ];

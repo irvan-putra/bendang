@@ -71,10 +71,6 @@
       "expect": "Map views and interface"
     },
     {
-      "name": "notes/randomness-review/index.html",
-      "expect": "Randomness review"
-    },
-    {
       "name": "notes/realm-history-demak/index.html",
       "expect": "Realm history: Demak"
     },
