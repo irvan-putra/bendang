@@ -26,6 +26,19 @@ KINGDOMS.push({
       "Ternate signs a treaty and becomes its vassal. The " +
       "independent clove trade of the twin sultanates ends.",
   },
+  // The treaty took the sovereignty, not the courts: Ternate's sultan kept his throne under it
+  // (Sibori Amsterdam reigned on to 1690, then his brother Toloko), and Tidore's line carried on
+  // the same way. Without this entry the header read "Pre-Indonesia" from 1683 to the Republic.
+  succ: [
+    {
+      y: 1683,
+      name: "Ternate & Tidore",
+      text:
+        "17 July 1683: the treaty makes Ternate the Company's vassal " +
+        "and its sultan keeps the throne; both sultanates' lines of " +
+        "rulers carry on in their own courts under Company suzerainty.",
+    },
+  ],
   notes: [
     [
       1325,
