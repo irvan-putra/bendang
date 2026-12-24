@@ -109,6 +109,32 @@ def addresses_in(text, field):
     return found
 
 
+def maintainer_names(text):
+    """The names MAINTAINERS gives its maintainers, in a shape a name matches.
+
+    A push on 2026-12-25 carried the maintainer's own commits under a mistyped
+    address, and the recorder, reading addresses alone, wrote the maintainer
+    into CONTRIBUTORS: the list whose own comment says an empty one means every
+    commit here is the maintainer's. An address is easy to mistype and a name is
+    not, so a maintainer is recognised by the name their commits carry.
+    """
+    found = set()
+    for line in (text or "").splitlines():
+        m = re.match(r"^M:[ \t]*([^<]*?)<", line)
+        if m:
+            found.add(named(m.group(1)))
+    return found
+
+
+def named(name):
+    """A name with everything but its letters and digits taken out, lowercased.
+
+    "Irvan Putra" and "irvan-putra" are the same person, and one of them is the
+    spelling a commit carries.
+    """
+    return "".join(ch for ch in (name or "").lower() if ch.isalnum())
+
+
 def bot(name, email):
     """Whether an identity is a platform bot's rather than a person's."""
     return (
@@ -148,7 +174,7 @@ def invented(email):
     return None
 
 
-def new_entries(commits, allowed):
+def new_entries(commits, allowed, maintainers=frozenset()):
     """The addresses a push's commits carry as their authors that nobody records.
 
     Authors only. A committer is whoever ran the command, and a recorded
@@ -158,6 +184,11 @@ def new_entries(commits, allowed):
     Refused addresses come back beside the entries rather than being dropped
     quietly: the caller fails on them, because a push that carries one is a push
     whose author the checks will refuse and somebody has to look at.
+
+    A maintainer is skipped by name before their address is looked at: a push
+    that carries the maintainer's commits under a mistyped address is still the
+    maintainer's push, and recording him as a contributor of his own repository
+    contradicts CONTRIBUTORS's own comment.
     """
     new, refused = {}, []
     for commit in commits:
@@ -167,6 +198,8 @@ def new_entries(commits, allowed):
         who = payload.get("author") or {}
         email = (who.get("email") or "").strip().lower()
         name = (who.get("name") or "").strip()
+        if named(name) in maintainers:
+            continue
         if not email or email in allowed or bot(name, email):
             continue
         why = invented(email)
@@ -244,7 +277,7 @@ def main():
         )
 
     allowed = addresses_in(maintainers, "M") | addresses_in(contributors, "E")
-    new, refused = new_entries(commits, allowed)
+    new, refused = new_entries(commits, allowed, maintainer_names(maintainers))
     for email, why in refused:
         print(f"record-contributor: not recording {email}: {why}", file=sys.stderr)
     if refused:
