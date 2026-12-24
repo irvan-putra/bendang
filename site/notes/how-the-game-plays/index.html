@@ -1614,6 +1614,75 @@
           claims.
         </li>
       </ul>
+
+      <h2 id="computer-simulations">
+        "Computer simulations"<button
+          class="permalink"
+          type="button"
+          data-section="computer-simulations"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>Moved here 24 December 2026</strong> from the six open items
+        review. What he asked for on 6 December, what already existed, and what
+        the simulations are for. The map of every simulator is above, under "The
+        simulations, and what each one can answer".
+      </p>
+      <h3 id="sims">
+        2. "Computer simulations"<button
+          class="permalink"
+          type="button"
+          data-section="sims"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p class="say">
+        6 Dec 01:52: "we need these computer simulations for bendang".
+      </p>
+      <p>
+        <strong>What exists today.</strong> More than the message suggests. The
+        headless rules core plays the real game without a browser
+        (<code>tools/core_sim.js</code>), a seeded sweep plays nine realms
+        across nine policies to 2200 (<code>tools/sweep.js</code>), a balance
+        simulator runs the same seeds (<code>tools/balance_sim.py</code>), the
+        bench pages live in <code>site/bench</code>, and a parity check compares
+        Python against JavaScript (<code>tools/parity_check.py</code>). Every
+        measured number on the balance and rebalance pages came from those. Two
+        more were written today for the design audit: a gate probe and a
+        claim-pressing bot.
+      </p>
+      <p>
+        <strong>Where the answer belongs.</strong> If you want a new harness, it
+        fits the written rules model or the broader checks better than a new
+        line.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="sims" value="A" disabled /> A. Nothing more.
+        The sims exist; name them where they are.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="sims" value="B" checked disabled /> B. One
+        notes page listing every simulator, what each answers, how to run it,
+        and what it cannot do. Cost: small, no code.
+        <span class="tag chosen">CHOSEN</span></label
+      >
+      <label class="choice"
+        ><input type="radio" name="sims" value="C" disabled /> C. A bot-policy
+        harness for balance questions, so a question like "can a careful player
+        reach the space ending" gets an answer in minutes. Cost: medium, new
+        tool code.</label
+      >
+      <p class="muted">
+        What I do not know: your message names no simulation, so I am guessing
+        which ones you meant. If it was about something specific you saw, say
+        which.
+      </p>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script src="../../permalink.js"></script>

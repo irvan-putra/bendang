@@ -1365,6 +1365,78 @@
       <p style="max-width: 70ch; margin: 20px 0">
         Built with AI assistance. Not everything by Irvan.
       </p>
+
+      <h2 id="realm-merge-tool">
+        The realm-merge review tool<button
+          class="permalink"
+          type="button"
+          data-section="realm-merge-tool"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <strong>Moved here 24 December 2026</strong> from the six open items
+        review. What he asked for on 2 December, the options and what was
+        chosen: the realm-merge tool as a map view on Details.
+      </p>
+      <h3 id="merge">
+        1. The realm-merge review tool<button
+          class="permalink"
+          type="button"
+          data-section="merge"
+          aria-label="Copy link to this section"
+        >
+          #
+        </button>
+      </h3>
+      <p class="say">
+        2 Dec 06:50: "btw, i think we miss our realms addition and merging". 2
+        Dec 12:40: "we might need to build a tool to review the realms merging,
+        something like Tuju map style, put it into Bendang Details page". 2 Dec
+        17:22: "well, we do have that merging review". 4 Dec 05:51: "i thought
+        with merging realms, ae already have the cards".
+      </p>
+      <p>
+        <strong>What exists today.</strong> The merges themselves exist as
+        events, and a merge handover is covered by the unit tests. What does not
+        exist is the review tool he asked for: no map view, no page, no line on
+        the roadmap. The Details page has map views for terrain, regency area,
+        regency population and gold, but none for realms over time.
+      </p>
+      <p>
+        <strong>Where the answer belongs.</strong> If you pick the map view it
+        is a new roadmap line, not part of the per-realm event checks, because a
+        review view shows the player something and a check tests the code. If
+        you pick the table only, it is a notes page and needs no roadmap line at
+        all.
+      </p>
+      <label class="choice"
+        ><input type="radio" name="merge" value="A" disabled /> A. Nothing. The
+        merges already play as cards and the tool was thinking out loud.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="merge" value="B" disabled /> B. A table in
+        the notes only: every realm, its merge date, what it merges into, and
+        the card that fires it. Cost: small, one page, no game change.</label
+      >
+      <label class="choice"
+        ><input type="radio" name="merge" value="C" checked disabled /> C. A map
+        view on Details, Tuju-style: pick a year and see which realms exist,
+        with the merge lines drawn. Cost: medium, a new view in the page code,
+        plus the table above. <span class="tag chosen">CHOSEN</span></label
+      >
+      <label class="choice"
+        ><input type="radio" name="merge" value="D" disabled /> D. B and
+        C.</label
+      >
+      <p class="muted">
+        What I do not know: I have not listed every realm's merge card against
+        the sources, so the table in B would be built from the code first and
+        checked second.
+      </p>
     </main>
     <script src="../phone-fit.js" defer></script>
     <script src="../../permalink.js"></script>
