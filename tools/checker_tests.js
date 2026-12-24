@@ -4206,6 +4206,112 @@ async function visualTests() {
 
 // ---------------------------------------------------------------- page_weight.js
 
+async function anchorTests() {
+  const anchor = require("./anchor_check.js");
+
+  /** What a check said, with the line it prints taken rather than shown. */
+  function said(fn) {
+    const lines = [];
+    const log = console.log;
+    console.log = (line) => lines.push(String(line));
+    let result;
+    try {
+      result = fn();
+    } finally {
+      console.log = log;
+    }
+    return { result, lines };
+  }
+
+  await t(
+    "anchor_check passes a link that lands on an id the page carries",
+    () => {
+      const site = tmp();
+      write(
+        path.join(site, "a/index.html"),
+        '<h2 id="here">a</h2><a href="../b/index.html#kept">b</a>',
+      );
+      write(path.join(site, "b/index.html"), '<h2 id="kept">b</h2>');
+      const r = said(() => anchor.main({ site }));
+      assert.strictEqual(r.result, 0, r.lines.join("\n"));
+      assert.ok(
+        r.lines.some(
+          (l) => l.startsWith("ok") && l.includes("1 page-and-fragment link"),
+        ),
+        r.lines.join("\n"),
+      );
+    },
+  );
+
+  await t(
+    "anchor_check names the page and the anchor when the id is missing",
+    () => {
+      const site = tmp();
+      write(
+        path.join(site, "a/index.html"),
+        '<a href="../b/index.html#gone">b</a>',
+      );
+      write(path.join(site, "b/index.html"), '<h2 id="kept">b</h2>');
+      const r = said(() => anchor.main({ site }));
+      assert.strictEqual(r.result, 1);
+      assert.ok(
+        r.lines.some(
+          (l) =>
+            l.includes(path.join("site", "a/index.html")) &&
+            l.includes("../b/index.html#gone") &&
+            l.includes('no id "gone"'),
+        ),
+        r.lines.join("\n"),
+      );
+    },
+  );
+
+  await t(
+    "anchor_check refuses a relative link that names a folder, the shape lychee cannot read",
+    () => {
+      const site = tmp();
+      write(path.join(site, "a/index.html"), '<a href="../b/#kept">b</a>');
+      write(path.join(site, "b/index.html"), '<h2 id="kept">b</h2>');
+      const r = said(() => anchor.main({ site }));
+      assert.strictEqual(r.result, 1);
+      assert.ok(
+        r.lines.some(
+          (l) =>
+            l.includes("../b/#kept") &&
+            l.includes("names a folder") &&
+            l.includes("b/index.html#kept"),
+        ),
+        r.lines.join("\n"),
+      );
+    },
+  );
+
+  await t(
+    "anchor_check reads a full address's fragment from the page the folder serves",
+    () => {
+      const site = tmp();
+      write(
+        path.join(site, "a/index.html"),
+        '<a href="https://vanipy.com/bendang/b/#kept">b</a>',
+      );
+      write(path.join(site, "b/index.html"), '<h2 id="kept">b</h2>');
+      const r = said(() => anchor.main({ site }));
+      assert.strictEqual(r.result, 0, r.lines.join("\n"));
+    },
+  );
+
+  await t("anchor_check fails a run that checked no link at all", () => {
+    const site = tmp();
+    write(path.join(site, "a/index.html"), "<p>no links here</p>");
+    const r = said(() => anchor.main({ site }));
+    assert.strictEqual(r.result, 1);
+    assert.ok(
+      r.lines.some((l) => l.includes("no page-and-fragment link was checked")),
+      r.lines.join("\n"),
+    );
+  });
+}
+
 async function pageWeightTests() {
   const weight = require("./page_weight.js");
 
@@ -4873,6 +4979,7 @@ async function a11yTests() {
       ["claim_reference", claimReferenceTests],
       ["border_record", borderRecordTests],
       ["page_weight", pageWeightTests],
+      ["anchors", anchorTests],
       ["mutation", mutationTests],
     ];
   }

@@ -55,6 +55,7 @@ step "Workflow and YAML check" check:yaml
 step "Mise lock" check:locked
 step "Version guard" check:version
 step "Page references" check:page_refs
+step "Anchors" check:anchors
 step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format

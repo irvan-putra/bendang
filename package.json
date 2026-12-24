@@ -12,6 +12,7 @@
     "drift": "node tools/build_drift_check.js",
     "pages": "node tools/page_smoke_check.js",
     "page_refs": "node tools/check_page_refs.js",
+    "anchors": "node tools/anchor_check.js",
     "format": "prettier --check .",
     "bootstrap": "node tools/bootstrap.js",
     "check": "mise run check",
