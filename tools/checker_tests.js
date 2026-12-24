@@ -3196,22 +3196,36 @@ async function auditTests() {
         bare.findings.map((f) => [f.kind, f.value]),
         [["unknown npm advisory", "z"]],
       );
-      // Excusal runs down a chain however deep, and a package already excused is passed over when
-      // it comes round again.
-      const chain = audit.npmSide(
-        report({
-          minimatch: {
-            severity: "moderate",
-            via: [ghsa("GHSA-g3hv-75wg-m249")],
-          },
-          "the tool": { severity: "moderate", via: ["minimatch"] },
-          "a third": { severity: "moderate", via: ["the tool"] },
-        }),
-      );
-      assert.deepStrictEqual(chain.findings, []);
-      assert.strictEqual(chain.accepted.length, 3);
-      assert.strictEqual(audit.isAccepted("GHSA-g3hv-75wg-m249"), true);
+      // Nothing is accepted today: the minimatch advisory this fixture names was fixed and its
+      // entry went with the fix, so the same report is three findings and no excuses.
+      const fixed = {
+        minimatch: {
+          severity: "moderate",
+          via: [ghsa("GHSA-g3hv-75wg-m249")],
+        },
+        "the tool": { severity: "moderate", via: ["minimatch"] },
+        "a third": { severity: "moderate", via: ["the tool"] },
+      };
+      const unexcused = audit.npmSide(report(fixed));
+      assert.strictEqual(unexcused.findings.length, 3);
+      assert.strictEqual(unexcused.accepted.length, 0);
+      assert.strictEqual(audit.isAccepted("GHSA-g3hv-75wg-m249"), false);
       assert.strictEqual(audit.isAccepted("GHSA-not-a-thing"), false);
+      // Excusal runs down a chain however deep, and a package already excused is passed over when
+      // it comes round again. An entry is added for this case alone, because the list is empty.
+      audit.ACCEPTED["GHSA-g3hv-75wg-m249"] = {
+        date: "2026-12-24",
+        why: "a fixture, not a live advisory: the checker's own test",
+      };
+      try {
+        const chain = audit.npmSide(report(fixed));
+        assert.deepStrictEqual(chain.findings, []);
+        assert.strictEqual(chain.accepted.length, 3);
+        assert.strictEqual(audit.isAccepted("GHSA-g3hv-75wg-m249"), true);
+      } finally {
+        delete audit.ACCEPTED["GHSA-g3hv-75wg-m249"];
+      }
+      assert.strictEqual(audit.isAccepted("GHSA-g3hv-75wg-m249"), false);
       assert.deepStrictEqual(audit.viaIds({ via: ["minimatch"] }), []);
       assert.deepStrictEqual(audit.viaIds({}), []);
       // An entry with no url at all has no id to name, so it is not counted as one.
@@ -3244,7 +3258,7 @@ async function auditTests() {
       const rows = JSON.stringify({
         dependencies: [
           { name: "pip", version: "22.0.2", vulns: [{ id: "PIP-1" }] },
-          { name: "pillow", version: "13.0.0", vulns: [] },
+          { name: "numpy", version: "2.2.6", vulns: [] },
           { name: "rasterio", version: "1.4.4", vulns: [{ id: "RAS-1" }] },
           { name: "unknown", version: "1", vulns: [{ id: "X-1" }] },
         ],

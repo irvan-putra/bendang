@@ -249,6 +249,9 @@ module.exports = {
   cli,
   report,
   declared,
+  // Exported for the checker's own tests: nothing is accepted today, and the excusal path has to
+  // stay proven, so a test adds an entry for the length of one case and takes it out again.
+  ACCEPTED,
   viaIds,
   isAccepted,
   sitePackages,
