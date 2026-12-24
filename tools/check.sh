@@ -35,6 +35,10 @@ step() {
   mise run --quiet "$@"
 }
 
+# What this suite covers, said in its own output: one guard, not both. The interface playthrough
+# (tools/playthrough_check.js) drives the real page through jsdom, which this box does not have, so
+# it runs in CI on the Golden-path walk workflow only. A green run here is the rules-core guard.
+echo "guards: this suite runs the rules-core golden walk (tools/golden_gate_check.js); the interface playthrough (tools/playthrough_check.js) runs in CI only"
 step "Script order" check:order
 step "Lint" check:lint
 step "HTML check" check:html

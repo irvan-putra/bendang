@@ -10,6 +10,16 @@ const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
 const { JSDOM } = require("jsdom");
+// The recorded end states, written by a recording run (PLAYTHROUGH_RECORD=1, dispatched as the
+// Golden-path walk's "record" input) and compared against on every run after it. Empty when there
+// is no record, and then the literals in playthroughRun are the record (24 December 2026).
+let END_RECORD = null;
+function recordedEndStates() {
+  if (END_RECORD) return END_RECORD;
+  const p = path.join(__dirname, "playthrough_end_states.json");
+  END_RECORD = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
+  return END_RECORD;
+}
 const prettier = require("prettier");
 const SITE = path.join(__dirname, "..", "site");
 // A page names its scripts with a plain tag, and this one shape is what both the listing and the
@@ -4262,7 +4272,16 @@ async function playthroughRun() {
       r.eras,
       JSON.stringify(r.snap),
     );
-    checkPlayedRun(realm, r, expect[realm], errors);
+    // A recording run cannot disagree with itself: its own end state is what it writes, and the
+    // file it writes is what the next run compares against.
+    checkPlayedRun(
+      realm,
+      r,
+      process.env.PLAYTHROUGH_RECORD
+        ? Object.assign({ eras: r.eras }, r.snap)
+        : recordedEndStates()[realm] || expect[realm],
+      errors,
+    );
   };
   // The child: one realm, one walk, its record printed for the parent to compare.
   if (process.env.PLAYTHROUGH_REALM) {
@@ -4464,6 +4483,16 @@ async function playthroughRun() {
   }
   // A check that pushed to the harness's own list instead of the run's is an error nobody would
   // print here, so it fails this run rather than vanishing.
+  if (process.env.PLAYTHROUGH_RECORD) {
+    const out = {};
+    for (const r of runs)
+      out[r.realm] = Object.assign({ eras: r.eras }, r.snap);
+    fs.writeFileSync(
+      path.join(__dirname, "playthrough_end_states.json"),
+      JSON.stringify(out, null, 2) + "\n",
+    );
+    console.log("end-state record: tools/playthrough_end_states.json");
+  }
   const stray = strayErrorsReport(strayErrors());
   if (stray) errors.push(stray);
   return playthroughCode(errors);
