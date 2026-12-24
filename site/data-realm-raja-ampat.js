@@ -33,6 +33,35 @@ KINGDOMS.push({
       "the Residency of the Moluccas at Ambon. The line passes " +
       "under colonial rule.",
   },
+  // The record puts the islands under a colonial administration without ending the courts, so the
+  // player is asked the change rather than told the realm ended (Irvan, 24 Dec 2026).
+  vassal: {
+    y: dateT(1911, 1, 1),
+    text:
+      "1911: the Raja Ampat Islands pass to the Residency of the Moluccas at " +
+      "Ambon, and the line passes under colonial rule. The four kings keep " +
+      "their seats: the raja of north Misool crowned in 1916 was still " +
+      "ruling in 1953.",
+    src:
+      "Ons Land, Hoogwaardigheidsbekleders te Misool (the raja crowned in " +
+      "1916, still ruling in 1953); the 1911 transfer is the record's own " +
+      "account of the Residency of the Moluccas",
+    accept: "Sign the record as it stands",
+  },
+  // The islands changed hands, not their courts: the four kings kept their seats under Dutch
+  // administration (a raja crowned in north Misool in 1916 was still ruling in 1953) until the
+  // region joined the Republic. Without this entry the header read "Pre-Indonesia" from 1911.
+  succ: [
+    {
+      y: 1911,
+      name: "Raja Ampat",
+      text:
+        "1911: the islands pass to the Residency of the Moluccas at " +
+        "Ambon, and the four kings keep their seats under Dutch " +
+        "administration; the raja of north Misool crowned in 1916 was " +
+        "still ruling in 1953. The region joins the Republic in 1963.",
+    },
+  ],
   cities: ["Waigeo", "Misool", "Salawati", "Batanta", "Kofiau"],
   sites: {
     Waigeo: 3500,
