@@ -3049,7 +3049,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.529";
+const VERSION = "v1.3.530";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3776,13 +3776,6 @@ function gameBar() {
   focusEffects();
   fillLegend();
   const bar = document.getElementById("gamebar");
-  // The first view owns the bar while it is on screen: a redraw from a resize or a frame must not
-  // put the game's own bar back, or the only way out of the view disappears (Irvan, 24 December
-  // 2026: leaving the tab and coming back landed in a game with no way back to the view).
-  if (G.pv) {
-    firstViewBar();
-    return;
-  }
   if (!G.on) {
     // The picker opens straight into the list: the line that told a player to choose a realm by
     // its name said what the list already says (Irvan, 24 December 2026). The one message kept is
@@ -4361,6 +4354,12 @@ function gameBar() {
   }
   saveGame();
   feel.watch(G);
+  // The view's card takes the bar, but only after the game's own bar and the panel are drawn: the
+  // panel is read from the peak state, and skipping the draw left it showing the fresh start's
+  // numbers, which coverage-core c caught on 24 December 2026 ("the first view says 1 settlements,
+  // the state it is showing has 5"). A redraw while the view is up ends the same way now, so the
+  // card cannot be replaced by the game's own bar either.
+  if (G.pv) firstViewBar();
 }
 document.getElementById("zend").addEventListener("click", endGame);
 {
