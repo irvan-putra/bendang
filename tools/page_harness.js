@@ -614,6 +614,14 @@ async function forcedStates() {
   trace = true;
   const g = boot("");
   draws(g, "startGame(0); drawGame()");
+  // The realm's dated status changes are cards, and a card whose year has passed and that has not
+  // been answered answers the roll before anything else. These states jump the clock by centuries
+  // and never answer a card, so the record's status rows are put on record once here, the way a
+  // played game has them by the years these states reach. No state below tests a status card, so
+  // none of them loses what it measures; the one that needs its own list put back does so itself.
+  g.run(
+    "G.statusDone = (KINGDOMS[G.k].status || []).map(function (r) { return r.id; })",
+  );
   // A realm leaning to space, which no short play reaches: orbit up, depots down, greed up, and a
   // people who are happy and fed. The cue draws on the map and the line under the summary says the
   // words for it; both are read from the page, then the meters are put back.
