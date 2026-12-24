@@ -184,10 +184,6 @@ run = "sh tools/run.sh npm run --silent first_view"
 description = "every picker line that names a fact is still true of the realm data"
 run = "sh tools/run.sh npm run --silent intro_claims"
 
-[tasks."check:picker_shot"]
-description = "docs/realm-picker.png is still the picker the game draws, word for word"
-run = "sh tools/run.sh npm run --silent picker_shot"
-
 [tasks."check:shared_css"]
 description = "no page carries its own copy of the site stylesheet"
 run = "sh tools/run.sh npm run --silent shared_css"

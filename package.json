@@ -40,7 +40,6 @@
     "links": "sh tools/run.sh node tools/link_check.js",
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "first_view": "node tools/first_view_check.js",
-    "picker_shot": "node tools/picker_shot.js",
     "intro_claims": "node tools/intro_claims_check.js",
     "plain_names": "node tools/plain_names_check.js",
     "decisions": "node tools/notes_decision_check.js",

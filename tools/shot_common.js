@@ -3,9 +3,8 @@
 // is served, open Chrome on one tab at a phone's size, load a page in it, and hand back a session
 // that can run a script in the page and capture a screenshot.
 //
-// tools/picker_shot.js and tools/version_label_shot.js each carried a copy of this. The copy lives
-// here now, so a fix to the way the shots are taken is a fix to both (Irvan, 24 December 2026: one
-// definition, not two).
+// tools/version_label_shot.js carries the one shot that is left; this machinery lives here so a fix
+// to the way shots are taken is a fix to it (Irvan, 24 December 2026: one definition, not two).
 const fs = require("fs"),
   http = require("http"),
   path = require("path"),

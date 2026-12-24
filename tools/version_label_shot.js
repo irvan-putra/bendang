@@ -2,8 +2,8 @@
 // A phone-size screenshot of one page, scrolled to the bottom, for checking the version label
 // (Irvan, 24 December 2026: the version must stay visible while scrolling on every bendang page).
 //
-// It opens site/ in headless Chrome through tools/shot_common.js (the same machinery
-// tools/picker_shot.js uses), emulates Irvan's phone (411 by 891 at 2.625), scrolls to the end of
+// It opens site/ in headless Chrome through tools/shot_common.js, emulates Irvan's phone
+// (411 by 891 at 2.625), scrolls to the end of
 // the page and captures the viewport as it then looks.
 //
 // Run: node tools/version_label_shot.js index.html /tmp/game.png
