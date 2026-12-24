@@ -186,7 +186,7 @@ specifiers = ["1.1.414"]
 version = "2.10.1"
 backend = "pipx:pip-audit"
 specifiers = ["2.10.1"]
-uv = { path = ".mise/locks/pipx-pip-audit/2.10.1", digest = "sha256:01c370fa04a0109c7c127e7e062f0d4e879ea46b87473e51e22a165d821c3607" }
+uv = { path = ".mise/locks/pipx-pip-audit/2.10.1", digest = "sha256:53f5d4fd98a6578d95db30bab3e7d91beee1d8c5b46c2d148b25fc197c0a0d69" }
 
 [[tools.python]]
 version = "3.12.16"
