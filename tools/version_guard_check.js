@@ -239,6 +239,20 @@ function record(root) {
   const version = versionIn(SCRIPT);
   if (!version) throw new Error("site/page.js has no VERSION line");
   const commit = git(root, ["rev-parse", "HEAD"]);
+  // The label first, and never a record on top of a game change this commit does not carry: the
+  // record names the commit it was written at, so a label written after it reads as a game change
+  // with no version move, and the next run fails in CI instead of here. It happened on 24 December
+  // 2026, when v1.3.512's label landed in its own record commit and the run went red.
+  writeVersionLabel(version);
+  const late = gameChanges(root, { commit: commit, version: version });
+  if (late.length) {
+    console.error(
+      "version guard: " +
+        late.join(", ") +
+        " moved with this record; commit it with the bump, then run --record again",
+    );
+    return 1;
+  }
   fs.writeFileSync(
     RECORD,
     JSON.stringify(
@@ -247,7 +261,6 @@ function record(root) {
       2,
     ) + "\n",
   );
-  writeVersionLabel(version);
   console.log(`version guard: recorded ${version} at ${commit.slice(0, 7)}`);
   return 0;
 }
