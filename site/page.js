@@ -3022,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.499";
+const VERSION = "v1.3.500";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3793,14 +3793,6 @@ function gameBar() {
         row.appendChild(tr);
         tl.appendChild(row);
       });
-    const fs = document.createElement("div");
-    fs.style.cssText =
-      "width:100%;flex:0 0 100%;margin-top:6px;font-size:12.5px;color:#555";
-    fs.textContent =
-      "Every realm starts with a small treasury: 20 for each " +
-      "starting settlemen" +
-      "t.";
-    tl.appendChild(fs);
     bar.appendChild(tl);
     return;
   }

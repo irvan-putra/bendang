@@ -7,9 +7,9 @@
   },
   "clip": {
     "width": 411,
-    "height": 813,
-    "rows": 10
+    "height": 779,
+    "rows": 9
   },
   "text_sha256": "a550468522deb89ef77d3da741ac9d04ef6be9713495bb833a5ec739067f2fbc",
-  "image_sha256": "7499c90513f8d7950220a159372ff7a2e2709330111888a575e2695f3a31212d"
+  "image_sha256": "5bfab8160846d9415e72dae6c5aba7f9603d0c58d6ae4dd45a951120b091667c"
 }
