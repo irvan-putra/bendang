@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>What a bendang card depends on</title>
+    <link rel="stylesheet" href="../../bendang.css" />
+    <style>
+      nav {
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+      h1 {
+        font:
+          600 clamp(28px, 4.5vw, 48px)/1.15 Georgia,
+          serif;
+        max-width: 900px;
+        margin: 0 0 30px;
+      }
+      h2 {
+        font:
+          500 30px/1.25 Georgia,
+          serif;
+        margin: 65px 0 25px;
+      }
+      table {
+        table-layout: fixed;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        background: #fffdf8;
+      }
+      th,
+      td {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        text-align: left;
+        vertical-align: top;
+        padding: 16px;
+        border-bottom: 1px solid #d9dfda;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 26px 18px 70px;
+        }
+        body {
+          font-size: 16px;
+        }
+        h2 {
+          font-size: 28px;
+          margin-top: 48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><a href="../../">Bendang</a> / <a href="../">Notes</a></nav>
+      <h1>
+        What a card depends on: the documented course, and the run that left it
+      </h1>
+      <p>
+        Bendang note, 24 December 2026. Irvan, that day: "when player choosing
+        non documented option, the cards still make sense." Under the Fate
+        design a divergent pick is an alternate timeline, so a card that states
+        a documented outcome is telling that player a story they did not play.
+        Bali's Gelgel was the visible instance; the fault was general. Tracked
+        in
+        <a href="https://github.com/irvan-putra/bendang/issues/5">#5</a>.
+      </p>
+      <h2 id="how-a-divergent-pick-is-kept">
+        How a divergent pick is kept<button
+          class="permalink"
+          type="button"
+          data-section="how-a-divergent-pick-is-kept"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Read from the code, not restated from a design document, because the
+        check has to read the same record the game keeps:
+      </p>
+      <ul>
+        <li>
+          <code>G.picks[cardId] = optionIndex</code>, written once in
+          <code>choose()</code> (<code>site/events-choose.js</code>). Every
+          answered card with an id records what was picked.
+        </li>
+        <li>
+          <code>G.pending.hist</code> is the documented option's index, known
+          when a card is served and dropped when it is answered.
+        </li>
+        <li>
+          <code>G.drift</code> (0-100): a deviate pick adds 5, a followed pick
+          takes off 0.5, a settlement lost adds 4, a town founded outside its
+          period adds 4, a holding with no documented tie adds 5.
+          <code>G.alt</code> is a realm refusing its documented end;
+          <code>G.fic</code> is the fictional unwritten era.
+        </li>
+        <li>
+          <code>fateFull()</code> (<code>site/sim-time.js</code>) is "still on
+          the record": not fictional, and
+          <code>max(drift, alt ? 60 : 0) &lt; 25</code>. The bar's Fate line
+          prints holds, drifting or diverged from the same numbers.
+        </li>
+      </ul>
+      <h2 id="what-a-card-declares">
+        What a card declares<button
+          class="permalink"
+          type="button"
+          data-section="what-a-card-declares"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        A card that presumes an earlier documented pick says so, and a card
+        whose text is true whatever the player chose says nothing:
+      </p>
+      <ul>
+        <li>
+          <code>needs: [{ cid: "ba1343", pick: 0 }]</code> — it fires only if
+          option 0 was taken at card <code>ba1343</code>.
+        </li>
+        <li>
+          <code>needs: "history"</code> — it fires only while the run is still
+          on the record.
+        </li>
+        <li>
+          <code>reads: ["nya1962"]</code> — it adapts its own words to that pick
+          and fires either way.
+        </li>
+      </ul>
+      <p>
+        <code>historyHolds(needs)</code> reads <code>G.picks</code>, so a
+        declaration and the game cannot disagree about what happened. Every card
+        the game serves passes one gate in <code>rollEvent()</code>
+        (<code>site/events-serve.js</code>): a card whose premise no longer
+        holds does not fire. The gate sits there rather than in each card
+        builder, so a new card cannot forget it. Where there is nothing true to
+        say the card goes quiet; nothing is invented for a timeline that never
+        happened, and the sensitive-history rule applies to a divergent run
+        exactly as it does to a documented one.
+      </p>
+      <h2 id="what-depends-on-what">
+        What depends on what<button
+          class="permalink"
+          type="button"
+          data-section="what-depends-on-what"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Thirteen record rows and five adapting cards carry a declaration. The
+        list is kept in <code>tools/history_deps.json</code> and the check holds
+        the code to it.
+      </p>
+      <div class="ptable" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Realm</th>
+              <th>Card or row</th>
+              <th>Depends on</th>
+              <th>On a divergent run</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Card or row">Gelgel, 1383</td>
+              <td data-label="Depends on">
+                <code>ba1343</code>, the invasion card, option 0 (receive
+                Majapahit's envoys)
+              </td>
+              <td data-label="On a divergent run">
+                Does not fire. A player who refused the invasion never had the
+                court the record's sentence is about.
+              </td>
+            </tr>
+            <tr>
+              <td data-label="Realm">Bali</td>
+              <td data-label="Card or row">Negara Indonesia Timur, 1946</td>
+              <td data-label="Depends on"><code>history</code></td>
+              <td data-label="On a divergent run">
+                Goes quiet once the run has diverged.
+              </td>
+            </tr>
+            <tr>
+              <td data-label="Realm">Medang</td>
+              <td data-label="Card or row">Six rows, 1222 to 1755</td>
+              <td data-label="Depends on"><code>history</code> (each)</td>
+              <td data-label="On a divergent run">
+                Go quiet once the run has diverged. The realm still closes: its
+                end card fires in both timelines.
+              </td>
+            </tr>
+            <tr>
+              <td data-label="Realm">Perlak</td>
+              <td data-label="Card or row">
+                1297, the marriage into Pasai's line
+              </td>
+              <td data-label="Depends on"><code>history</code></td>
+              <td data-label="On a divergent run">
+                Goes quiet once the run has diverged.
+              </td>
+            </tr>
+            <tr>
+              <td data-label="Realm">Ternate &amp; Tidore</td>
+              <td data-label="Card or row">1824 and 1901, the treaties</td>
+              <td data-label="Depends on"><code>history</code> (each)</td>
+              <td data-label="On a divergent run">
+                Go quiet once the run has diverged. Its vassalage card still
+                closes the realm.
+              </td>
+            </tr>
+            <tr>
+              <td data-label="Realm">Raja Ampat</td>
+              <td data-label="Card or row">1824 and 1901, the treaties</td>
+              <td data-label="Depends on"><code>history</code> (each)</td>
+              <td data-label="On a divergent run">
+                Go quiet once the run has diverged. Its vassalage card still
+                closes the realm.
+              </td>
+            </tr>
+            <tr>
+              <td data-label="Realm">All nine</td>
+              <td data-label="Card or row">
+                Five cards that adapt to an earlier pick: <code>hel2005</code>,
+                <code>ppu2001</code>, <code>jg1948</code>,
+                <code>unty1963</code>, <code>afc1969</code>
+              </td>
+              <td data-label="Depends on">
+                <code>reads</code>: <code>tsu2004</code>, <code>nya1962</code>,
+                <code>jg1946</code>, <code>nya1962</code>, <code>nya1962</code>
+              </td>
+              <td data-label="On a divergent run">
+                Fire either way, with the player's outcome in their own words.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="what-declares-nothing">
+        What declares nothing, and why<button
+          class="permalink"
+          type="button"
+          data-section="what-declares-nothing"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Ten documented rival cards, seven war-entry cards, nine end cards and
+        three vassalage cards carry no declaration. They are the decisions
+        themselves: their text is the record's event, and the answer is the
+        player's. A declaration on those would be noise, and the check is
+        worthless if everything declares something.
+      </p>
+      <h2 id="no-run-without-an-ending">
+        No divergent run is left without an ending<button
+          class="permalink"
+          type="button"
+          data-section="no-run-without-an-ending"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        Every realm closes through a card that fires in both timelines: the end
+        card for Perlak, Kutai, Srivijaya, Pajajaran, Medang and Bali, and the
+        vassalage card for Gowa, Ternate &amp; Tidore and Raja Ampat, which
+        replaces the end card there. What changes on a divergent run is what
+        those cards say, not whether the realm can close.
+      </p>
+      <h2 id="the-check">
+        The check<button
+          class="permalink"
+          type="button"
+          data-section="the-check"
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        <code>tools/history_dep_check.js</code> (<code
+          >npm run history_deps</code
+        >, <code>mise run check:history_deps</code>, a step of
+        <code>mise run check</code>). On today's data it reads 143 cards in 78
+        files. Before the declarations it failed five times, every one a card
+        that read <code>G.picks</code> without saying why. After them it passes,
+        and it fails again the moment a card presumes something silently: a card
+        that reads <code>G.picks</code> and declares neither
+        <code>needs</code> nor <code>reads</code>, a <code>needs</code> that
+        names no card, or a card on the written list whose declaration has gone.
+      </p>
+      <p>
+        Five fixtures build those faults and assert each is caught, named by
+        card id. Four more drive the real rules core: the 1383 handover fires on
+        the documented path, does not fire when the invasion was refused, a
+        record row goes quiet at drift 40, and a card needing the record at all
+        goes quiet the same way.
+      </p>
+      <footer>
+        <p>
+          Sources for the handovers themselves are on each realm's history page
+          and on the entry that carries them; this note is about when a card
+          fires, not about the history. Public destinations are source
+          references, not endorsements.
+        </p>
+      </footer>
+    </main>
+    <script src="../../permalink.js"></script>
+    <script src="../phone-fit.js"></script>
+    <script src="../../version-label.js" defer></script>
+  </body>
+</html>
