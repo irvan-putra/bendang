@@ -27,10 +27,6 @@
       "expect": "Colonial history and endings"
     },
     {
-      "name": "notes/decisions/index.html",
-      "expect": "The decisions behind bendang"
-    },
-    {
       "name": "notes/design-audit/index.html",
       "expect": "Design audit: endings and gates"
     },
