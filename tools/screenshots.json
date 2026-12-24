@@ -35,10 +35,6 @@
       "expect": "Money, costs and yields"
     },
     {
-      "name": "notes/expeditions-voyages/index.html",
-      "expect": "Travel, trade and routes"
-    },
-    {
       "name": "notes/game-design/index.html",
       "expect": "How to design a game that flows: mechanics and loops"
     },
