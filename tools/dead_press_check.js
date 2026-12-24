@@ -30,35 +30,41 @@ function flat(text) {
 }
 
 /**
- * The game with the bookkeeping taken out. What is left out is only what answering a card always
- * rewrites whatever the answer was: the card being drawn, the record of which row was pressed, the
- * turn counter, the lists of what has been seen, and the stamp of the last event. Everything else
- * counts, so a press that moves support, a budget share, a building, a pressure counter or a
- * diplomatic standing is not mistaken for a press that did nothing.
+ * What a press is for, as an explicit list, and the whole of what this tool compares.
+ *
+ * A press is not dead because a hidden counter stayed put; it is dead when none of these moved:
+ * the clock, the four stocks, tech, strength, happiness and support, the towns and their people,
+ * the budget split, what has been built, the court's own numbers (money, fear, greed, its hidden
+ * grievance and attention), the pressure counter a card reads to decide what comes next, and the
+ * flags that say the realm's story moved (the alternate line, the fictional era, the realm's end,
+ * the successor it hands over to, the record rows it has served).
+ *
+ * Everything else in G is bookkeeping that answering a card always rewrites: the card being
+ * drawn, the record of which row was pressed, the turn counter, the lists of what has been seen
+ * and the stamp of the last event. Comparing those is what made an earlier version of this tool
+ * report zero every time.
  */
-const VOLATILE = [
-  "look",
-  "pv",
-  "note",
-  "turn",
-  "lastEv",
-  "evSeen",
-  "seenCards",
-  "dlog",
-  "penTotal",
-  "picks",
-  "followed",
-  "pickLabel",
-  "pending",
-  "deviated",
+const COMPARED = [
+  "the clock: t",
+  "the stocks: gold, food, prod",
+  "the growth numbers: tech, str, happy, support",
+  "the towns: name and pop",
+  "the budget split",
+  "what has been built",
+  "the court: mon, fear, greed, hid",
+  "the pressure counter",
+  "the story flags: alt, fic, realmEnded, ended, succN, statusDone",
 ];
 function digest(run) {
   return run(
-    "JSON.stringify((() => { const skip = " +
-      JSON.stringify(VOLATILE) +
-      "; const c = {};" +
-      " for (const k of Object.keys(G).sort()) if (skip.indexOf(k) < 0) c[k] = G[k];" +
-      " return c; })())",
+    "JSON.stringify([" +
+      " Math.round(G.t * 1000), G.gold, G.food, G.prod, G.tech, G.str, G.happy, G.support," +
+      " JSON.stringify((G.cities || []).map((c) => [c.name, c.pop]))," +
+      " JSON.stringify(G.budget || null), JSON.stringify(G.builds || null)," +
+      " G.mon, G.fear, G.greed, JSON.stringify(G.hid || null), G.pressure," +
+      " !!G.alt, !!G.fic, !!G.realmEnded, G.ended || '', G.succN," +
+      " JSON.stringify(G.statusDone || [])" +
+      "])",
   );
 }
 
@@ -124,6 +130,8 @@ if (require.main === module) {
   const realms = [...new Set(walk.runs.map((r) => r.realm))].filter(
     (r) => !only || r === only,
   );
+  console.log("comparing " + COMPARED.length + " things, and nothing else:");
+  for (const c of COMPARED) console.log("  - " + c);
   let total = 0;
   for (const realm of realms) {
     const steps = walk.runs.find((r) => r.realm === realm).steps;
