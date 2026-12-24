@@ -189,7 +189,7 @@
           "year": 1947.05,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1947.3,
@@ -472,9 +472,9 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 208,
-        "food": 115,
-        "prod": 220,
+        "gold": 473,
+        "food": 117,
+        "prod": 232,
         "tech": 89,
         "str": 29,
         "happy": 100
@@ -668,7 +668,7 @@
           "year": 1947.05,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1947.3,
@@ -951,9 +951,9 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 208,
-        "food": 115,
-        "prod": 220,
+        "gold": 473,
+        "food": 117,
+        "prod": 232,
         "tech": 89,
         "str": 29,
         "happy": 100
@@ -1045,7 +1045,7 @@
           "year": 1628.4,
           "era": "colonial",
           "card": "1628: word reaches the court that the Mataram Sultanate's army has besieged the Company's town of Batavia; the siege lasts into 1629. The court must decide what it means for the ships.",
-          "pick": "Send an envoy to Batavia to learn the terms of trade (-2 million guilders, +1 tech)"
+          "pick": "Send an envoy to Batavia to learn the terms of trade (+1 tech)"
         },
         {
           "year": 1636.32,
@@ -1412,9 +1412,9 @@
         "era": "modern",
         "t": 2024.4,
         "cities": 1,
-        "gold": 20,
+        "gold": 126,
         "food": 62,
-        "prod": 242,
+        "prod": 254,
         "tech": 62,
         "str": 14,
         "happy": 100
@@ -1626,7 +1626,7 @@
           "year": 1949.75,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1950.99,
@@ -1715,8 +1715,8 @@
         {
           "year": 1965.74,
           "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Build the Campus at Palembang (-3 million work-years)"
+          "card": "The Industrial estate at Palembang could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Palembang.",
+          "pick": "Build the Industrial estate at Palembang (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1966.35,
@@ -1873,10 +1873,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 63,
-        "food": 15,
-        "prod": 127,
-        "tech": 85,
+        "gold": 228,
+        "food": 17,
+        "prod": 257,
+        "tech": 79,
         "str": 22,
         "happy": 100
       }
@@ -1884,7 +1884,7 @@
     {
       "realm": "Pajajaran",
       "clock": 0,
-      "clicks": 214,
+      "clicks": 218,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 7,
@@ -2075,7 +2075,7 @@
           "year": 1947.05,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1947.3,
@@ -2129,7 +2129,7 @@
           "year": 1955.99,
           "era": "modern",
           "card": "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
-          "pick": "Encourage the conference (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 8 trillion)"
+          "pick": "Encourage the conference (-Rp 8 trillion)"
         },
         {
           "year": 1957.99,
@@ -2165,13 +2165,13 @@
           "year": 1963.99,
           "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
-          "pick": "Encourage the new institute (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the new institute (-Rp 4 trillion)"
         },
         {
           "year": 1964.99,
           "era": "modern",
           "card": "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
-          "pick": "Encourage the rocket workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the rocket workshops (-Rp 4 trillion)"
         },
         {
           "year": 1965.37,
@@ -2201,7 +2201,7 @@
           "year": 1967.11,
           "era": "modern",
           "card": "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
-          "pick": "Encourage the return (costs Rp 6 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the return (-Rp 4 trillion)"
         },
         {
           "year": 1968.11,
@@ -2228,6 +2228,12 @@
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
         },
         {
+          "year": 1974.11,
+          "era": "modern",
+          "card": "The Industrial estate at Pakuan could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Pakuan.",
+          "pick": "Build the Industrial estate at Pakuan (-3 million work-years and Rp 20 trillion)"
+        },
+        {
           "year": 1977.11,
           "era": "modern",
           "card": "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
@@ -2243,25 +2249,31 @@
           "year": 1984.11,
           "era": "modern",
           "card": "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
-          "pick": "Encourage the joint workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the joint workshops (-Rp 4 trillion)"
         },
         {
           "year": 1987.11,
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
-          "pick": "Sign and honor the treaty (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
         {
           "year": 1991.11,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
+        },
+        {
+          "year": 1994.11,
+          "era": "modern",
+          "card": "The Batutulis inscription could rise at Pakuan: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
+          "pick": "Raise the Batutulis inscription at Pakuan (-6 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1996.11,
           "era": "modern",
           "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
-          "pick": "Encourage the aircraft workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 8 trillion, so pressing this only waits)"
+          "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
         },
         {
           "year": 1998.11,
@@ -2291,7 +2303,7 @@
           "year": 2002.75,
           "era": "modern",
           "card": "August 2002: an embassy opens in Suva, Fiji, the realm's first in the South Pacific, to grow trade and technical ties across the Pacific.",
-          "pick": "Open the embassy in Suva (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Open the embassy in Suva (-Rp 4 trillion)"
         },
         {
           "year": 2004.75,
@@ -2303,25 +2315,25 @@
           "year": 2007.75,
           "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
-          "pick": "Encourage the satellite workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
         {
           "year": 2014.75,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
         },
         {
           "year": 2015.75,
           "era": "modern",
           "card": "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is accepted as an associate member, speaking for its ~13 million Melanesian people.",
-          "pick": "Take the Melanesian seat (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Take the Melanesian seat (-Rp 4 trillion)"
         },
         {
           "year": 2019.75,
           "era": "modern",
           "card": "July 2019: at the Pacific Exposition in Auckland, the realm signs its first cooperation agreements with Niue and the Cook Islands.",
-          "pick": "Fly the delegation to Auckland (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Fly the delegation to Auckland (-Rp 4 trillion)"
         },
         {
           "year": 2019.75,
@@ -2333,7 +2345,7 @@
           "year": 2021.75,
           "era": "modern",
           "card": "2020: Telkom reports satellite revenue of Rp 600 billion in the first nine months of the year.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 2022.75,
@@ -2346,18 +2358,18 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 7,
-        "food": 118,
-        "prod": 996,
+        "gold": 47,
+        "food": 121,
+        "prod": 209,
         "tech": 71,
         "str": 15,
-        "happy": 69
+        "happy": 99
       }
     },
     {
       "realm": "Medang",
       "clock": 0,
-      "clicks": 261,
+      "clicks": 263,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -2716,7 +2728,7 @@
           "year": 1955.99,
           "era": "modern",
           "card": "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
-          "pick": "Encourage the conference (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 8 trillion)"
+          "pick": "Encourage the conference (-Rp 8 trillion)"
         },
         {
           "year": 1957.99,
@@ -2752,13 +2764,13 @@
           "year": 1963.99,
           "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
-          "pick": "Encourage the new institute (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the new institute (-Rp 4 trillion)"
         },
         {
           "year": 1964.99,
           "era": "modern",
           "card": "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
-          "pick": "Encourage the rocket workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the rocket workshops (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
         },
         {
           "year": 1965.37,
@@ -2788,7 +2800,7 @@
           "year": 1967.11,
           "era": "modern",
           "card": "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
-          "pick": "Encourage the return (costs Rp 6 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the return (-Rp 4 trillion)"
         },
         {
           "year": 1968.11,
@@ -2815,6 +2827,12 @@
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
         },
         {
+          "year": 1974.11,
+          "era": "modern",
+          "card": "The Industrial estate at Medang could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Medang.",
+          "pick": "Build the Industrial estate at Medang (-3 million work-years and Rp 20 trillion)"
+        },
+        {
           "year": 1977.11,
           "era": "modern",
           "card": "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
@@ -2830,31 +2848,31 @@
           "year": 1984.11,
           "era": "modern",
           "card": "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
-          "pick": "Encourage the joint workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the joint workshops (-Rp 4 trillion)"
         },
         {
           "year": 1987.11,
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
-          "pick": "Sign and honor the treaty (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
         {
           "year": 1991.11,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 1992.11,
           "era": "modern",
           "card": "1991: UNESCO inscribes Borobudur, the great temple of the realm's own age, on the World Heritage List.",
-          "pick": "Fund the temple's care (-Rp 2 trillion) (costs Rp 2 trillion more: Treasury below Rp 2 trillion)"
+          "pick": "Fund the temple's care (-Rp 2 trillion)"
         },
         {
           "year": 1996.11,
           "era": "modern",
           "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
-          "pick": "Encourage the aircraft workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 8 trillion, so pressing this only waits)"
+          "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
         },
         {
           "year": 1998.11,
@@ -2878,7 +2896,7 @@
           "year": 2002.75,
           "era": "modern",
           "card": "August 2002: an embassy opens in Suva, Fiji, the realm's first in the South Pacific, to grow trade and technical ties across the Pacific.",
-          "pick": "Open the embassy in Suva (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Open the embassy in Suva (-Rp 4 trillion)"
         },
         {
           "year": 2004.75,
@@ -2890,25 +2908,25 @@
           "year": 2007.75,
           "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
-          "pick": "Encourage the satellite workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
         {
           "year": 2014.75,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
         },
         {
           "year": 2015.75,
           "era": "modern",
           "card": "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is accepted as an associate member, speaking for its ~13 million Melanesian people.",
-          "pick": "Take the Melanesian seat (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Take the Melanesian seat (-Rp 4 trillion)"
         },
         {
           "year": 2019.75,
           "era": "modern",
           "card": "July 2019: at the Pacific Exposition in Auckland, the realm signs its first cooperation agreements with Niue and the Cook Islands.",
-          "pick": "Fly the delegation to Auckland (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Fly the delegation to Auckland (-Rp 4 trillion)"
         },
         {
           "year": 2019.75,
@@ -2920,7 +2938,7 @@
           "year": 2021.75,
           "era": "modern",
           "card": "2020: Telkom reports satellite revenue of Rp 600 billion in the first nine months of the year.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 2022.75,
@@ -2931,20 +2949,20 @@
       ],
       "snap": {
         "era": "modern",
-        "t": 2024.7,
+        "t": 2023.7,
         "cities": 1,
-        "gold": 7,
-        "food": 75,
-        "prod": 719,
+        "gold": 30,
+        "food": 73,
+        "prod": 527,
         "tech": 72,
         "str": 13,
-        "happy": 69
+        "happy": 88
       }
     },
     {
       "realm": "Bali",
       "clock": 0,
-      "clicks": 222,
+      "clicks": 226,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.88,
       "warCards": 14,
@@ -3033,13 +3051,13 @@
           "year": 1628.4,
           "era": "colonial",
           "card": "1628: word reaches the court that the Mataram Sultanate's army has besieged the Company's town of Batavia; the siege lasts into 1629. The court must decide what it means for the ships.",
-          "pick": "Send an envoy to Batavia to learn the terms of trade (-2 million guilders, +1 tech) (not enough to set out: Treasury below 2 million guilders, so pressing this only waits)"
+          "pick": "Send an envoy to Batavia to learn the terms of trade (+1 tech)"
         },
         {
           "year": 1636.32,
           "era": "colonial",
           "card": "1629: word reaches the court that Aceh's great fleet has laid siege to Portuguese Malacca from June to December and been turned back. The court must decide how to read the straits.",
-          "pick": "Send an envoy to Aceh's court to hear its plans (-2 million guilders, +1 tech) (not enough to set out: Treasury below 2 million guilders, so pressing this only waits)"
+          "pick": "Send an envoy to Aceh's court to hear its plans (+1 tech)"
         },
         {
           "year": 1644.24,
@@ -3117,7 +3135,7 @@
           "year": 1949.88,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1950.87,
@@ -3141,7 +3159,7 @@
           "year": 1953.12,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1953.87,
@@ -3159,7 +3177,7 @@
           "year": 1955.37,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1956.12,
@@ -3177,7 +3195,7 @@
           "year": 1957.62,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1958.62,
@@ -3225,13 +3243,13 @@
           "year": 1964.62,
           "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
-          "pick": "Encourage the new institute (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the new institute (-Rp 4 trillion)"
         },
         {
           "year": 1965.62,
           "era": "modern",
           "card": "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
-          "pick": "Encourage the rocket workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the rocket workshops (-Rp 4 trillion)"
         },
         {
           "year": 1965.68,
@@ -3273,7 +3291,7 @@
           "year": 1968.22,
           "era": "modern",
           "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
-          "pick": "Encourage the association (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -30,000 work-years)"
+          "pick": "Encourage the association (-30,000 work-years)"
         },
         {
           "year": 1970.22,
@@ -3288,10 +3306,16 @@
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
         },
         {
+          "year": 1974.22,
+          "era": "modern",
+          "card": "The Industrial estate at Bedulu could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Bedulu.",
+          "pick": "Build the Industrial estate at Bedulu (-3 million work-years and Rp 20 trillion)"
+        },
+        {
           "year": 1977.22,
           "era": "modern",
           "card": "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
-          "pick": "Encourage the satellite crews (-Rp 6 trillion) (not enough to set out: Treasury below Rp 4 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite crews (-Rp 6 trillion)"
         },
         {
           "year": 1979.22,
@@ -3303,25 +3327,25 @@
           "year": 1984.22,
           "era": "modern",
           "card": "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
-          "pick": "Encourage the joint workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the joint workshops (-Rp 4 trillion)"
         },
         {
           "year": 1987.22,
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
-          "pick": "Sign and honor the treaty (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
         {
           "year": 1991.22,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 1996.22,
           "era": "modern",
           "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
-          "pick": "Encourage the aircraft workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 8 trillion, so pressing this only waits)"
+          "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
         },
         {
           "year": 1998.22,
@@ -3345,19 +3369,19 @@
           "year": 2002.85,
           "era": "modern",
           "card": "August 2002: an embassy opens in Suva, Fiji, the realm's first in the South Pacific, to grow trade and technical ties across the Pacific.",
-          "pick": "Open the embassy in Suva (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Open the embassy in Suva (-Rp 4 trillion)"
         },
         {
           "year": 2004.85,
           "era": "modern",
           "card": "5 July and 20 September 2004: Indonesians elect their president directly for the first time. No pair wins a majority in the first round; in the runoff Susilo Bambang Yudhoyono defeats President Megawati Sukarnoputri.",
-          "pick": "Encourage the new voters' rolls (-Rp 6 trillion) (not enough to set out: happy below 30, so pressing this only waits)"
+          "pick": "Encourage the new voters' rolls (costs Rp 6 trillion more: happy below 30, -Rp 6 trillion)"
         },
         {
           "year": 2007.85,
           "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
-          "pick": "Encourage the satellite workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
         {
           "year": 2012.85,
@@ -3369,19 +3393,25 @@
           "year": 2014.85,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
         },
         {
           "year": 2015.85,
           "era": "modern",
           "card": "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is accepted as an associate member, speaking for its ~13 million Melanesian people.",
-          "pick": "Take the Melanesian seat (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Take the Melanesian seat (-Rp 4 trillion)"
+        },
+        {
+          "year": 2018.85,
+          "era": "modern",
+          "card": "Goa Gajah could rise at Bedulu: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
+          "pick": "Raise Goa Gajah at Bedulu (-6 million work-years and Rp 20 trillion)"
         },
         {
           "year": 2019.85,
           "era": "modern",
           "card": "July 2019: at the Pacific Exposition in Auckland, the realm signs its first cooperation agreements with Niue and the Cook Islands.",
-          "pick": "Fly the delegation to Auckland (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Fly the delegation to Auckland (-Rp 4 trillion)"
         },
         {
           "year": 2019.85,
@@ -3393,7 +3423,7 @@
           "year": 2020.85,
           "era": "modern",
           "card": "2020: Telkom reports satellite revenue of Rp 600 billion in the first nine months of the year.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 2022.85,
@@ -3406,12 +3436,12 @@
         "era": "modern",
         "t": 2024.9,
         "cities": 1,
-        "gold": 7,
-        "food": 303,
-        "prod": 833,
+        "gold": 30,
+        "food": 191,
+        "prod": 46,
         "tech": 66,
         "str": 17,
-        "happy": 2
+        "happy": 13
       }
     },
     {
@@ -3470,7 +3500,7 @@
           "year": 1594.39,
           "era": "early",
           "card": "Karaeng Matoaya, first minister of Gowa from 1593 to 1637, develops the kingdom's rice production for export.",
-          "pick": "Send the rice to market (-360 tonnes of food)"
+          "pick": "Send the rice to market (-240 tonnes of food)"
         },
         {
           "year": 1604.54,
@@ -3500,13 +3530,13 @@
           "year": 1630.94,
           "era": "colonial",
           "card": "1628: word reaches the court that the Mataram Sultanate's army has besieged the Company's town of Batavia; the siege lasts into 1629. The court must decide what it means for the ships.",
-          "pick": "Send an envoy to Batavia to learn the terms of trade (-2 million guilders, +1 tech)"
+          "pick": "Send an envoy to Batavia to learn the terms of trade (+1 tech)"
         },
         {
           "year": 1638.86,
           "era": "colonial",
           "card": "1629: word reaches the court that Aceh's great fleet has laid siege to Portuguese Malacca from June to December and been turned back. The court must decide how to read the straits.",
-          "pick": "Send an envoy to Aceh's court to hear its plans (-2 million guilders, +1 tech)"
+          "pick": "Send an envoy to Aceh's court to hear its plans (+1 tech)"
         },
         {
           "year": 1646.78,
@@ -3602,7 +3632,7 @@
           "year": 1949.19,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-4,800 tonnes of food)"
+          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1949.94,
@@ -3805,14 +3835,14 @@
         {
           "year": 2007.74,
           "era": "modern",
-          "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
-          "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
-        },
-        {
-          "year": 2010.74,
-          "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 2008.74,
+          "era": "modern",
+          "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
+          "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
         {
           "year": 2011.74,
@@ -3861,9 +3891,9 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 755,
-        "food": 60,
-        "prod": 47,
+        "gold": 935,
+        "food": 62,
+        "prod": 59,
         "tech": 76,
         "str": 22,
         "happy": 99
@@ -3872,7 +3902,7 @@
     {
       "realm": "Ternate & Tidore",
       "clock": 0,
-      "clicks": 252,
+      "clicks": 254,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -3922,6 +3952,12 @@
           "pick": "Patronize (-1,000 treasury units)"
         },
         {
+          "year": 1491.83,
+          "era": "early",
+          "card": "Tidore's own tradition records an expedition west to Papua at the end of the fifteenth century and a vassal installed there, whose line ran for three generations. Source: Tidore's own tradition (site/notes/realm-history-ternate-tidore/).",
+          "pick": "Let the record stand"
+        },
+        {
           "year": 1575.91,
           "era": "early",
           "card": "1575: Sultan Babullah's men take the Portuguese fortress on Ternate. The court must decide the terms for the Portuguese who remain.",
@@ -3961,13 +3997,13 @@
           "year": 1628.66,
           "era": "colonial",
           "card": "1628: word reaches the court that the Mataram Sultanate's army has besieged the Company's town of Batavia; the siege lasts into 1629. The court must decide what it means for the ships.",
-          "pick": "Send an envoy to Batavia to learn the terms of trade (-2 million guilders, +1 tech)"
+          "pick": "Send an envoy to Batavia to learn the terms of trade (+1 tech)"
         },
         {
           "year": 1636.58,
           "era": "colonial",
           "card": "1629: word reaches the court that Aceh's great fleet has laid siege to Portuguese Malacca from June to December and been turned back. The court must decide how to read the straits.",
-          "pick": "Send an envoy to Aceh's court to hear its plans (-2 million guilders, +1 tech)"
+          "pick": "Send an envoy to Aceh's court to hear its plans (+1 tech)"
         },
         {
           "year": 1800.26,
@@ -4249,7 +4285,7 @@
           "year": 1955.62,
           "era": "modern",
           "card": "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
-          "pick": "Encourage the conference (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 8 trillion)"
+          "pick": "Encourage the conference (-Rp 8 trillion)"
         },
         {
           "year": 1958.62,
@@ -4285,13 +4321,13 @@
           "year": 1964.62,
           "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
-          "pick": "Encourage the new institute (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the new institute (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
         },
         {
           "year": 1965.62,
           "era": "modern",
           "card": "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
-          "pick": "Encourage the rocket workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the rocket workshops (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
         },
         {
           "year": 1965.68,
@@ -4351,7 +4387,7 @@
           "year": 1977.22,
           "era": "modern",
           "card": "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
-          "pick": "Encourage the satellite crews (-Rp 6 trillion) (not enough to set out: Treasury below Rp 4 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite crews (-Rp 6 trillion)"
         },
         {
           "year": 1979.22,
@@ -4363,25 +4399,25 @@
           "year": 1984.22,
           "era": "modern",
           "card": "11 November 1983: the CN-235 transport, built jointly by IPTN in Indonesia and CASA in Spain, makes its first flight.",
-          "pick": "Encourage the joint workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the joint workshops (-Rp 4 trillion)"
         },
         {
           "year": 1987.22,
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
-          "pick": "Sign and honor the treaty (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
         {
           "year": 1991.22,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 1996.22,
           "era": "modern",
           "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
-          "pick": "Encourage the aircraft workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 8 trillion, so pressing this only waits)"
+          "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
         },
         {
           "year": 1998.22,
@@ -4411,25 +4447,25 @@
           "year": 2002.85,
           "era": "modern",
           "card": "August 2002: an embassy opens in Suva, Fiji, the realm's first in the South Pacific, to grow trade and technical ties across the Pacific.",
-          "pick": "Open the embassy in Suva (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Open the embassy in Suva (-Rp 4 trillion)"
         },
         {
           "year": 2004.85,
           "era": "modern",
           "card": "5 July and 20 September 2004: Indonesians elect their president directly for the first time. No pair wins a majority in the first round; in the runoff Susilo Bambang Yudhoyono defeats President Megawati Sukarnoputri.",
-          "pick": "Encourage the new voters' rolls (-Rp 6 trillion) (not enough to set out: happy below 30, so pressing this only waits)"
+          "pick": "Encourage the new voters' rolls (costs Rp 6 trillion more: happy below 30, -Rp 6 trillion)"
         },
         {
           "year": 2007.85,
           "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
-          "pick": "Encourage the satellite workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite workshops (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
         },
         {
           "year": 2014.85,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
         },
         {
           "year": 2015.85,
@@ -4466,12 +4502,12 @@
         "era": "modern",
         "t": 2024.9,
         "cities": 1,
-        "gold": 7,
+        "gold": 10,
         "food": 179,
-        "prod": 1450,
+        "prod": 1462,
         "tech": 68,
         "str": 9,
-        "happy": 2
+        "happy": 11
       }
     },
     {
@@ -4499,7 +4535,7 @@
           "year": 1504.29,
           "era": "early",
           "card": "The rajas send tribute to the sultan of Tidore. Some chiefs see it as a way to open exchange rather than as a mark of rank.",
-          "pick": "Send the tribute (-300 tonnes of food) (not enough to set out: food below 300 tonnes of food, so pressing this only waits)"
+          "pick": "Send the tribute (-120 tonnes of food)"
         },
         {
           "year": 1512,
@@ -4559,13 +4595,13 @@
           "year": 1628.4,
           "era": "colonial",
           "card": "1628: word reaches the court that the Mataram Sultanate's army has besieged the Company's town of Batavia; the siege lasts into 1629. The court must decide what it means for the ships.",
-          "pick": "Send an envoy to Batavia to learn the terms of trade (-2 million guilders, +1 tech)"
+          "pick": "Send an envoy to Batavia to learn the terms of trade (+1 tech)"
         },
         {
           "year": 1636.32,
           "era": "colonial",
           "card": "1629: word reaches the court that Aceh's great fleet has laid siege to Portuguese Malacca from June to December and been turned back. The court must decide how to read the straits.",
-          "pick": "Send an envoy to Aceh's court to hear its plans (-2 million guilders, +1 tech)"
+          "pick": "Send an envoy to Aceh's court to hear its plans (+1 tech)"
         },
         {
           "year": 1707.6,
@@ -4631,7 +4667,7 @@
           "year": 1942.56,
           "era": "colonial",
           "card": "Outside powers meet about the territory. The realm has no seat at their table.",
-          "pick": "Send a petition under the council's seal (-8 million guilders) (not enough to set out: Treasury below 8 million guilders, so pressing this only waits)"
+          "pick": "Keep the villages calm (+2 happiness)"
         },
         {
           "year": 1942.81,
@@ -4661,7 +4697,7 @@
           "year": 1949.56,
           "era": "colonial",
           "card": "Outside powers meet about the territory. The realm has no seat at their table.",
-          "pick": "Send a petition under the council's seal (-8 million guilders) (not enough to set out: Treasury below 8 million guilders, so pressing this only waits)"
+          "pick": "Keep the villages calm (+2 happiness)"
         },
         {
           "year": 1949.81,
@@ -4685,7 +4721,7 @@
           "year": 1955.34,
           "era": "colonial",
           "card": "Outside powers meet about the territory. The realm has no seat at their table.",
-          "pick": "Send a petition under the council's seal (-8 million guilders) (not enough to set out: Treasury below 8 million guilders, so pressing this only waits)"
+          "pick": "Keep the villages calm (+2 happiness)"
         },
         {
           "year": 1955.59,
@@ -4709,7 +4745,7 @@
           "year": 1961.12,
           "era": "colonial",
           "card": "Outside powers meet about the territory. The realm has no seat at their table.",
-          "pick": "Send a petition under the council's seal (-8 million guilders) (not enough to set out: Treasury below 8 million guilders, so pressing this only waits)"
+          "pick": "Keep the villages calm (+2 happiness)"
         },
         {
           "year": 1961.37,
@@ -4757,13 +4793,13 @@
           "year": 1965.54,
           "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
-          "pick": "Encourage the new institute (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the new institute (-Rp 4 trillion)"
         },
         {
           "year": 1965.64,
           "era": "modern",
           "card": "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
-          "pick": "Encourage the rocket workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the rocket workshops (costs Rp 4 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
         },
         {
           "year": 1965.69,
@@ -4793,7 +4829,7 @@
           "year": 1966.84,
           "era": "modern",
           "card": "19 September 1966: Indonesia announces that it will resume full cooperation with the United Nations.",
-          "pick": "Encourage the return (costs Rp 6 trillion more: Treasury below Rp 4 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the return (-Rp 4 trillion)"
         },
         {
           "year": 1967.84,
@@ -4838,10 +4874,10 @@
           "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
         },
         {
-          "year": 1983.84,
+          "year": 1982.84,
           "era": "modern",
-          "card": "The Campus at Waigeo could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Waigeo.",
-          "pick": "Build the Campus at Waigeo (-3 million work-years)"
+          "card": "The Industrial estate at Waigeo could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Waigeo.",
+          "pick": "Build the Industrial estate at Waigeo (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1984.84,
@@ -4853,19 +4889,19 @@
           "year": 1986.84,
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
-          "pick": "Sign and honor the treaty (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
         {
           "year": 1991.84,
           "era": "modern",
           "card": "1990: the Palapa B2P satellite, launched in 1987 at a cost of Rp 48 billion, has already earned the Rp 16 billion revenue it was expected to; on 5 December Thailand's Samart Telecoms signs a five-year lease on part of its capacity.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 1995.84,
           "era": "modern",
           "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
-          "pick": "Encourage the aircraft workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 8 trillion, so pressing this only waits)"
+          "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
         },
         {
           "year": 1998.11,
@@ -4889,13 +4925,13 @@
           "year": 2002.77,
           "era": "modern",
           "card": "August 2002: an embassy opens in Suva, Fiji, the realm's first in the South Pacific, to grow trade and technical ties across the Pacific.",
-          "pick": "Open the embassy in Suva (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Open the embassy in Suva (-Rp 4 trillion)"
         },
         {
           "year": 2002.77,
           "era": "modern",
           "card": "Papua: 2001, Act 21 of 2001, an Act of Parliament, grants the province special autonomy - a larger share of revenues from its own resources, and wider powers of self-government.",
-          "pick": "Make the autonomy real (-Rp 8 trillion) (costs Rp 4 trillion more: Treasury below Rp 8 trillion)"
+          "pick": "Make the autonomy real (-Rp 8 trillion)"
         },
         {
           "year": 2004.77,
@@ -4907,25 +4943,25 @@
           "year": 2007.77,
           "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
-          "pick": "Encourage the satellite workshops (-Rp 4 trillion) (not enough to set out: Treasury below Rp 2 trillion, so pressing this only waits)"
+          "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
         {
           "year": 2014.77,
           "era": "modern",
           "card": "9 July 2014: Indonesians vote for a president; the sitting president is barred by the constitution from a third term.",
-          "pick": "Encourage the voters' turnout (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -Rp 4 trillion)"
+          "pick": "Encourage the voters' turnout (-Rp 4 trillion)"
         },
         {
           "year": 2015.77,
           "era": "modern",
           "card": "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is accepted as an associate member, speaking for its ~13 million Melanesian people.",
-          "pick": "Take the Melanesian seat (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Take the Melanesian seat (-Rp 4 trillion)"
         },
         {
           "year": 2019.77,
           "era": "modern",
           "card": "July 2019: at the Pacific Exposition in Auckland, the realm signs its first cooperation agreements with Niue and the Cook Islands.",
-          "pick": "Fly the delegation to Auckland (-Rp 4 trillion) (costs Rp 2 trillion more: Treasury below Rp 4 trillion)"
+          "pick": "Fly the delegation to Auckland (-Rp 4 trillion)"
         },
         {
           "year": 2019.77,
@@ -4937,7 +4973,7 @@
           "year": 2020.77,
           "era": "modern",
           "card": "2020: Telkom reports satellite revenue of Rp 600 billion in the first nine months of the year.",
-          "pick": "Encourage the satellite lease crews (costs Rp 6 trillion more: Treasury below Rp 6 trillion, -20,000 work-years)"
+          "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
           "year": 2022.77,
@@ -4956,12 +4992,12 @@
         "era": "modern",
         "t": 2023.8,
         "cities": 1,
-        "gold": 2,
+        "gold": 46,
         "food": 27,
-        "prod": 69,
-        "tech": 62,
+        "prod": 163,
+        "tech": 58,
         "str": 13,
-        "happy": 61
+        "happy": 71
       }
     }
   ],
