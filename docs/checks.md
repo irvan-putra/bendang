@@ -61,13 +61,13 @@ fails the job instead of installing some other version.
 | Documented walk     | `node tools/golden_gate_check.js`               | every realm walks its documented choices                                                                                                                                                                                                                                                                                                                            | a documented choice disabled or unusable                                                                                                                                                                                                                                                                                                                                                          |
 | Lighthouse          | `lighthouse.yml`                                | the live pages, weekly and on demand, into `docs/lighthouse-history.json`                                                                                                                                                                                                                                                                                           | nothing: it reports and never fails                                                                                                                                                                                                                                                                                                                                                               |
 
-### Accepted advisories
+## Accepted advisories
 
 No advisory is accepted today: every one that was accepted has been fixed or removed, and a new
 one has to be argued for in `ACCEPTED` in `tools/audit_check.js`, whose entries the audit names
 with their dates so a run in CI shows what is excused.
 
-### What is not in that list
+## What is not in that list
 
 The unit, data, rule and property tests are not, and that is on purpose (Irvan, 14 December 2026).
 The property tests are the newest of them: five statements that have to hold for every input, with
@@ -78,7 +78,7 @@ the lint rule's own tests are:
 which is one of the jobs the deploy waits on. So a failing one still stops a deploy, without
 making the local gate re-run what that job already proves.
 
-### The two halves of the link gate
+## The two halves of the link gate
 
 `check:links` is lychee, and lychee cannot run on the check machine: its binary wants a glibc newer
 than that machine has. So the link gate has two halves and both stay. `check:anchors`
@@ -88,7 +88,7 @@ which is the shape lychee called broken on 24 December 2026 while the id was the
 Lychee is the CI half and checks what the anchor tool does not: external addresses, the files
 outside `site/`, and the README's own links. Removing either one leaves the other's half unchecked.
 
-### How it fails
+## How it fails
 
 - **A check that checks nothing is an error.** Every check that takes its file list from
   `git ls-files` runs `tools/have_files.sh` first, which fails when the list is empty, and the
