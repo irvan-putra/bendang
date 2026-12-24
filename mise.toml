@@ -152,6 +152,10 @@ run = "node tools/succession_layout_check.js"
 description = "Every expedition row that cannot be taken is disabled and says what it is short of"
 run = "node tools/expedition_gate_check.js"
 
+[tasks."check:star_rings"]
+description = "A holding's star sits inside its ring on every first view"
+run = "node tools/first_view_star_check.js"
+
 [tasks."check:mark_labels"]
 description = "A documented-place label stays on the map and never names a place a settlement already names"
 run = "node tools/mark_label_check.js"

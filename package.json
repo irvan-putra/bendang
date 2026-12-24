@@ -59,6 +59,7 @@
     "mutation:game": "stryker run",
     "credits_links": "node tools/credits_link_check.js",
     "mark_labels": "node tools/mark_label_check.js",
+    "star_rings": "node tools/first_view_star_check.js",
     "expedition_gate": "node tools/expedition_gate_check.js"
   },
   "devDependencies": {

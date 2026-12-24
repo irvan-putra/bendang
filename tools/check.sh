@@ -64,6 +64,7 @@ step "Card dependencies" check:history_deps
 step "Succession map" check:successions
 step "Succession map layout" check:succession_layout
 step "Credits links point outward" check:credits_links
+step "A holding's star inside its ring" check:star_rings
 step "Documented-place labels" check:mark_labels
 step "Expedition rows that cannot be taken" check:expedition_gate
 step "Local link check" check:links

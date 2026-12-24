@@ -1406,9 +1406,7 @@
             ctx.lineWidth = 1.6;
             ctx.strokeStyle = "#202b29";
             ctx.stroke();
-            ctx.fillStyle = "#fff";
-            ctx.font = "700 9px system-ui,sans-serif";
-            ctx.fillText("\u2605", q[0] - 4, q[1] - 4);
+            drawStarInRing(ctx, q[0], q[1] - 7, 6);
             label(h.c.name, q, "#202b29", h.box);
           }
         }
@@ -1819,3 +1817,44 @@
   };
   sync();
 })();
+
+// A holding's star on the canvas map, sized and placed from its own measured box so it sits inside
+// its ring. A fixed 9px glyph in a radius-6 ring is bigger than the ring on most fonts, which is
+// why the star sat outside the circle on some realms and devices (Irvan, 25 Dec 2026). The SVG map
+// measures the same way in site/page.js fitStarToRing; this is the canvas path of that rule, and
+// tools/first_view_star_check.js holds both to it.
+function starBoxInRing(ctx, r, size) {
+  const want = r * 1.4;
+  const set = (sz) => {
+    ctx.font = "700 " + sz + "px system-ui,sans-serif";
+    const m = ctx.measureText("\u2605");
+    const w =
+      m.actualBoundingBoxLeft !== undefined
+        ? m.actualBoundingBoxLeft + m.actualBoundingBoxRight
+        : m.width;
+    const h =
+      m.actualBoundingBoxAscent !== undefined
+        ? m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+        : sz;
+    return {
+      w: w,
+      h: h,
+      left: m.actualBoundingBoxLeft || 0,
+      down: m.actualBoundingBoxDescent || 0,
+    };
+  };
+  let box = set(size);
+  const big = Math.max(box.w, box.h);
+  if (big > want) {
+    size = (size * want) / big;
+    box = set(size);
+  }
+  return { size: size, w: box.w, h: box.h, left: box.left, down: box.down };
+}
+function drawStarInRing(ctx, cx, cy, r) {
+  const b = starBoxInRing(ctx, r, 9);
+  ctx.fillStyle = "#fff";
+  ctx.font = "700 " + b.size + "px system-ui,sans-serif";
+  // Placed from the measured box, centred on the ring, not from a -4/-4 offset.
+  ctx.fillText("\u2605", cx - b.w / 2 + b.left, cy + (b.h - 2 * b.down) / 2);
+}
