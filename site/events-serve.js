@@ -789,7 +789,7 @@ function noFxOf(dip) {
     }
   );
 }
-function rollEvent() {
+function rollEventUngated() {
   // The struggle is asked first in a real-history game: it is an outside event on the realm's own
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
   // 2026). A fictional game has no struggle.
@@ -1706,6 +1706,18 @@ function rollEvent() {
   }
   return typeof pick === "function" ? { note: pick() } : pick;
 }
+/**
+ * The cards, with the one rule every served card passes through: a card whose declared premise
+ * no longer holds does not fire. It sits here rather than in each card builder so a new card
+ * cannot forget it, and so the check and the game read the same declaration.
+ */
+function rollEvent() {
+  const card = rollEventUngated();
+  const c = card && card.choice;
+  if (c && c.needs != null && !historyHolds(c.needs)) return null;
+  return card;
+}
+
 function skipAhead() {
   // A first view is a picture of a peak, not a game: nothing advances while it is on screen.
   if (G.pv) return;

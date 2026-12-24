@@ -257,6 +257,8 @@ const MODERN_CARDS = [
   },
   {
     id: "hel2005",
+    // Adapts its words to the pick; it fires either way, so it needs nothing.
+    reads: ["tsu2004"],
     era: "modern",
     realms: ["Perlak"],
     y: 2005.6,
@@ -677,6 +679,8 @@ const MODERN_CARDS = [
   },
   {
     id: "ppu2001",
+    // Adapts its words to the pick; it fires either way, so it needs nothing.
+    reads: ["nya1962"],
     era: "modern",
     realms: ["Raja Ampat"],
     y: 2001.85,
@@ -1099,6 +1103,8 @@ const MODERN_CARDS = [
   },
   {
     id: "jg1948",
+    // Adapts its words to the pick; it fires either way, so it needs nothing.
+    reads: ["jg1946"],
     era: "war",
     realms: ["Medang"],
     y: 1948.9,

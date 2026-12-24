@@ -140,6 +140,10 @@ run = "sh tools/run.sh npm run --silent links:local"
 description = "Every reference in every page resolves: its scripts, stylesheets, images and links"
 run = "sh tools/run.sh npm run --silent page_refs"
 
+[tasks."check:history_deps"]
+description = "every card that presumes an earlier documented pick declares the card and the option"
+run = "sh tools/run.sh npm run --silent history_deps"
+
 [tasks."check:anchors"]
 description = "every page#anchor in site/ lands on an id the target page carries (the local half of check:links)"
 run = "sh tools/run.sh npm run --silent anchors"

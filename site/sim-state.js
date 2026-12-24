@@ -379,6 +379,24 @@ const SITE_DOC = {
 // Design setting: founding this many years before a site's first written mention still counts
 // as in-period.
 const FOUND_MARGIN = 150;
+/**
+ * Whether a card's premise still holds (Irvan, 24 December 2026: "when player choosing non
+ * documented option, the cards still make sense"). A card that states a documented outcome
+ * declares what it depends on:
+ *
+ *   needs: [{ cid: "ba1343", pick: 0 }]   the player took option 0 at card ba1343
+ *   needs: "history"                      the run is still on the record at all
+ *
+ * It reads G.picks, the record the game already keeps of what was picked at each card, so a
+ * declared dependency and the game cannot disagree about what happened. A card that only adapts
+ * its words to a pick declares `reads` instead and always fires.
+ */
+function historyHolds(needs) {
+  if (needs == null) return true;
+  if (needs === "history") return fateFull();
+  const P = G.picks || {};
+  return needs.every((n) => P[n.cid] === n.pick);
+}
 function fateNudge(d, why) {
   G.drift = Math.max(0, Math.min(100, G.drift + d));
   if (why && d > 0) G.dlog.push(why);

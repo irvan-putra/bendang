@@ -56,6 +56,7 @@ step "Mise lock" check:locked
 step "Version guard" check:version
 step "Page references" check:page_refs
 step "Anchors" check:anchors
+step "Card dependencies" check:history_deps
 step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format

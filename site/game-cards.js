@@ -221,6 +221,8 @@ const REGIONAL_CARDS = [
   // on the accepted pattern
   {
     id: "unty1963",
+    // Adapts its words to the pick; it fires either way, so it needs nothing.
+    reads: ["nya1962"],
     y: 1963.33,
     w: 20,
     only: "papua",
@@ -236,6 +238,8 @@ const REGIONAL_CARDS = [
   },
   {
     id: "afc1969",
+    // Adapts its words to the pick; it fires either way, so it needs nothing.
+    reads: ["nya1962"],
     y: 1969.55,
     only: "papua",
     text: () =>

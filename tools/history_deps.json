@@ -1,0 +1,19 @@
+[
+  {
+    "id": "bali1383",
+    "where": "site/data-realm-bali.js",
+    "needs": [
+      {
+        "cid": "ba1343",
+        "pick": 0
+      }
+    ],
+    "why": "The Gelgel court exists because Majapahit's invasion was answered the documented way at the 1343 card."
+  },
+  {
+    "id": "bali1946",
+    "where": "site/data-realm-bali.js",
+    "needs": "history",
+    "why": "A record statement about the Republic's own history: it belongs to a run still on the record."
+  }
+]

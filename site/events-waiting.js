@@ -700,6 +700,8 @@ function statusCard(K) {
   return {
     choice: {
       cid: "status:" + row.id,
+      // The row's own declaration travels with the card, so the serve-time gate can read it.
+      needs: row.needs,
       text: text + " Source: " + cite + ".",
       kind: "diplomacy",
       hist: 0,

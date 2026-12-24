@@ -4312,6 +4312,139 @@ async function anchorTests() {
   });
 }
 
+async function historyDepTests() {
+  const dep = require("./history_dep_check.js");
+
+  /** A tree with one card file and an optional inventory, run the way the check runs. */
+  function run(cards, inventory) {
+    const root = tmp();
+    fs.mkdirSync(path.join(root, "site"), { recursive: true });
+    fs.writeFileSync(path.join(root, "site", "cards.js"), cards, "utf8");
+    if (inventory) {
+      fs.mkdirSync(path.join(root, "tools"), { recursive: true });
+      fs.writeFileSync(
+        path.join(root, "tools", "history_deps.json"),
+        JSON.stringify(inventory),
+        "utf8",
+      );
+    }
+    const lines = [];
+    const log = console.log;
+    console.log = (l) => lines.push(String(l));
+    let bad;
+    try {
+      bad = dep.main({ root });
+    } finally {
+      console.log = log;
+    }
+    return { bad, lines };
+  }
+
+  await t(
+    "history_dep_check passes a card that declares nothing and reads nothing",
+    () => {
+      const r = run('REALM_CARDS.push({ id: "plain", text: "A card." });');
+      assert.strictEqual(r.bad, 0, r.lines.join("\n"));
+    },
+  );
+
+  await t(
+    "history_dep_check names a card that reads G.picks with no declaration",
+    () => {
+      const r = run(
+        'REALM_CARDS.push({ id: "silent", text: (G.picks || {}).earlier === 1 ? "a" : "b" });',
+      );
+      assert.strictEqual(r.bad, 1);
+      assert.ok(
+        r.lines.some(
+          (l) => l.includes("silent") && l.includes("reads G.picks"),
+        ),
+        r.lines.join("\n"),
+      );
+    },
+  );
+
+  await t("history_dep_check passes a card that declares what it reads", () => {
+    const r = run(
+      'REALM_CARDS.push({ id: "earlier", text: "x" });' +
+        'REALM_CARDS.push({ id: "adapts", reads: ["earlier"], text: (G.picks || {}).earlier === 1 ? "a" : "b" });',
+    );
+    assert.strictEqual(r.bad, 0, r.lines.join("\n"));
+  });
+
+  await t("history_dep_check names a needs that points at no card", () => {
+    const r = run(
+      'REALM_CARDS.push({ id: "later", needs: [{ cid: "missing", pick: 0 }], text: "x" });',
+    );
+    assert.strictEqual(r.bad, 1);
+    assert.ok(
+      r.lines.some((l) => l.includes("later") && l.includes('"missing"')),
+      r.lines.join("\n"),
+    );
+  });
+
+  await t(
+    "history_dep_check names an inventory card whose needs went missing",
+    () => {
+      const r = run('REALM_CARDS.push({ id: "presuming", text: "x" });', [
+        { id: "presuming", needs: [{ cid: "presuming", pick: 0 }] },
+      ]);
+      assert.ok(
+        r.lines.some(
+          (l) => l.includes("presuming") && l.includes("declares no needs"),
+        ),
+        r.lines.join("\n"),
+      );
+    },
+  );
+}
+
+async function historyGateTests() {
+  const core = require("./core_sim.js");
+
+  /** Bali at 1384, with the 1343 invasion answered as asked; what the serve path gives back. */
+  function baliAt1383(pick) {
+    const { run } = core.runner(7);
+    core.startAt(run, "Bali");
+    run("G.picks = G.picks || {}; G.picks.ba1343 = " + pick + ";");
+    return run(`(() => {
+      G.t = 1384; G.statusDone = []; G.turn = 50; G.lastEv = 0;
+      const c = rollEvent();
+      return c && c.choice ? c.choice.text : null;
+    })()`);
+  }
+
+  await t(
+    "a declared handover fires when the player took the documented option",
+    () => {
+      const text = baliAt1383(0);
+      assert.ok(
+        text && /Gelgel/.test(text),
+        "the 1383 handover card did not fire on the documented path: " + text,
+      );
+    },
+  );
+
+  await t(
+    "the same handover does not fire when the player refused the invasion",
+    () => {
+      assert.strictEqual(baliAt1383(1), null);
+    },
+  );
+
+  await t(
+    "a card that needs the record at all goes quiet once the run diverged",
+    () => {
+      const { run } = core.runner(7);
+      core.startAt(run, "Bali");
+      run("G.drift = 0;");
+      assert.strictEqual(run("historyHolds('history')"), true);
+      run("G.drift = 40;");
+      assert.strictEqual(run("historyHolds('history')"), false);
+    },
+  );
+}
+
 async function pageWeightTests() {
   const weight = require("./page_weight.js");
 
@@ -4980,6 +5113,8 @@ async function a11yTests() {
       ["border_record", borderRecordTests],
       ["page_weight", pageWeightTests],
       ["anchors", anchorTests],
+      ["history_deps", historyDepTests],
+      ["history_gate", historyGateTests],
       ["mutation", mutationTests],
     ];
   }
