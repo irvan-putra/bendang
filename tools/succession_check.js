@@ -22,13 +22,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
-const PAGE = path.join(
-  ROOT,
-  "site",
-  "notes",
-  "cards-realms-events",
-  "index.html",
-);
+const PAGE = path.join(ROOT, "site", "successions.html");
 
 /** Every realm the data carries, loaded the way the game loads them. */
 function realmContext() {

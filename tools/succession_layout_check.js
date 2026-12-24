@@ -11,7 +11,7 @@
 //      node tools/succession_layout_check.js --self-test   (a caption moved onto an arrow must fail)
 const { open } = require("./shot_common.js");
 
-const PAGE = "notes/cards-realms-events/index.html";
+const PAGE = "successions.html";
 const VIEW = { width: 411, height: 891, scale: 1 };
 
 /** The measurement, run inside the page. */

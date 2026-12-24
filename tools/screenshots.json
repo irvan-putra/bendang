@@ -11,6 +11,10 @@
       "expect": "Details"
     },
     {
+      "name": "successions.html",
+      "expect": "Realm successions"
+    },
+    {
       "name": "index.html",
       "expect": "bendang: Indonesia as a strategy game"
     },
