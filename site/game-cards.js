@@ -350,12 +350,12 @@ const DIPLO_GATES = {
   // and says what it costs when the treasury is short, the way its siblings below do (Irvan,
   // 24 December 2026).
   lapan1963: { soft: { k: "gold", n: 2, c: 2 } },
-  kartika1964: { strict: { gold: 1 } },
-  palapa1976: { strict: { gold: 2 } },
-  cn235_1983: { strict: { gold: 1 } },
-  n250_1995: { strict: { gold: 4 } },
-  tubsat2007: { strict: { gold: 1 } },
-  vote2004: { strict: { happy: 30 } },
+  kartika1964: { soft: { k: "gold", n: 2, c: 2 } },
+  palapa1976: { soft: { k: "gold", n: 3, c: 3 } },
+  cn235_1983: { soft: { k: "gold", n: 2, c: 2 } },
+  n250_1995: { soft: { k: "gold", n: 4, c: 4 } },
+  tubsat2007: { soft: { k: "gold", n: 2, c: 2 } },
+  vote2004: { soft: { k: "happy", n: 30, c: 3 } },
   un1950: { soft: { k: "gold", n: 2, c: 2 } },
   bandung1955: { soft: { k: "gold", n: 2, c: 2 } },
   nam1961: { soft: { k: "happy", n: 30, c: 2 } },
@@ -943,11 +943,15 @@ const REALM_CARDS = [
         // holds rather than the realm up (Irvan, 24 December 2026).
         label: "Send the tribute (-2 food)",
         run: () => {
+          const paid = Math.min(2, G.food);
           G.food = Math.max(0, G.food - 2);
           G.gold += 8;
-          return "The tribute goes to Tidore: -2 food, +8 money.";
+          return (
+            "The tribute goes to Tidore: -" +
+            paid +
+            " food (what the store holds), +8 money."
+          );
         },
-        gate: { food: 2 },
       },
       {
         label: "Hold it back for the feasts",
