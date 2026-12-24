@@ -133,7 +133,7 @@ async function shoot(pagePath) {
         return {
           y: Math.round(scrollY),
           height: document.documentElement.scrollHeight,
-          bar: el ? { text: el.textContent.replace(/\s+/g, " ").trim(), top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom) } : null,
+          bar: el ? { text: el.textContent.replace(/[ \n\t]+/g, " ").trim(), top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom) } : null,
         };
       })()`,
       returnByValue: true,
