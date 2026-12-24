@@ -87,7 +87,7 @@ function entryMoveCard(state, card, after) {
               : "")
           );
         },
-        undefined,
+        move.gate,
         { noFate: true },
       ]),
     },
@@ -505,8 +505,8 @@ function entrySeasonActive() {
     (G.trans != null && !G.trans.done && G.trans.step > 0)
   );
 }
-function entryMotion(label, result, game, chapter) {
-  return { label, result, game, chapter };
+function entryMotion(label, result, game, chapter, gate) {
+  return { label, result, game, chapter, gate };
 }
 const FEDERAL_SESSION = [
   {
@@ -768,11 +768,17 @@ const TRANSFER_SEASON = [
     id: "transfer-petition",
     text: "Outside powers meet about the territory. The realm has no seat at their table.",
     moves: [
+      // The row charges eight money, and without a gate a realm with none paid nothing and got
+      // nothing: the stock clamps at zero and no other number moves (tools/dead_press_check.js,
+      // 24 December 2026). With the gate the documented option still runs, because the documented
+      // option is never disabled (18 December 2026), and the button says what it is short of:
+      // "(not enough to set out: Treasury below 8, so pressing this only waits)".
       entryMotion(
         "Send a petition under the council's seal (-8 money)",
         "The council's petition puts its voice before the meeting.",
         { gold: -8 },
         { voice: 1 },
+        { gold: 8 },
       ),
       entryMotion(
         "Keep the villages calm (+2 happiness)",

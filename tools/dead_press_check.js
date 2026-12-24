@@ -53,6 +53,7 @@ const COMPARED = [
   "what has been built",
   "the court: mon, fear, greed, hid",
   "the pressure counter",
+  "the budget panel being open: bOpen",
   "the story flags: alt, fic, realmEnded, ended, succN, statusDone",
 ];
 function digest(run) {
@@ -62,6 +63,7 @@ function digest(run) {
       " JSON.stringify((G.cities || []).map((c) => [c.name, c.pop]))," +
       " JSON.stringify(G.budget || null), JSON.stringify(G.builds || null)," +
       " G.mon, G.fear, G.greed, JSON.stringify(G.hid || null), G.pressure," +
+      " !!G.bOpen," +
       " !!G.alt, !!G.fic, !!G.realmEnded, G.ended || '', G.succN," +
       " JSON.stringify(G.statusDone || [])" +
       "])",
@@ -75,6 +77,7 @@ function replay(realm, steps) {
   const dead = [];
   let misses = 0;
   const blocked = [];
+  const announcedNoop = [];
   for (const step of steps) {
     // The walk's first step is the realm link itself, recorded with no card and the realm's own
     // name as its pick: the replay has already started the realm by then.
@@ -122,6 +125,14 @@ function replay(realm, steps) {
     // be pressed at all. The recorded walk still pressed it, because the record was taken before
     // the row was gated, so the replay presses it to stay aligned and reports it as blocked.
     const why = run("gateReason(G.pending.opts[" + i + "])");
+    // The documented option of a card is never disabled (Irvan, 18 December 2026): when its stock
+    // is short it runs, takes what there is, and says so on the button. A press the button
+    // announces as "only waits" is not the fault this tool looks for.
+    const announced = run(
+      "typeof promiseShort === 'function' ? promiseShort(G.pending.opts[" +
+        i +
+        "]) : null",
+    );
     run("choose(" + i + ")");
     if (why)
       blocked.push({
@@ -132,9 +143,15 @@ function replay(realm, steps) {
         why,
       });
     else if (digest(run) === before)
-      dead.push({ realm, year: +year.toFixed(1), cid, label: flat(label) });
+      (announced ? announcedNoop : dead).push({
+        realm,
+        year: +year.toFixed(1),
+        cid,
+        label: flat(label),
+        why: announced || "",
+      });
   }
-  return { dead, misses, blocked };
+  return { dead, misses, blocked, announcedNoop };
 }
 
 if (require.main === module) {
@@ -148,7 +165,7 @@ if (require.main === module) {
   let total = 0;
   for (const realm of realms) {
     const steps = walk.runs.find((r) => r.realm === realm).steps;
-    const { dead, misses, blocked } = replay(realm, steps);
+    const { dead, misses, blocked, announcedNoop } = replay(realm, steps);
     total += dead.length;
     console.log(
       realm +
@@ -162,6 +179,17 @@ if (require.main === module) {
     );
     for (const d of dead)
       console.log("  " + d.year + " " + d.cid + " | " + d.label);
+    for (const a of announcedNoop)
+      console.log(
+        "  announced, not dead: " +
+          a.year +
+          " " +
+          a.cid +
+          " | " +
+          a.label +
+          " | " +
+          a.why,
+      );
     for (const b of blocked)
       console.log(
         "  blocked, not dead: " +
