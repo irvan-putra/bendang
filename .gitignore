@@ -1,8 +1,0 @@
-node_modules
-coverage/
-__pycache__/
-.coverage
-.pytest_cache/
-.tools/
-.stryker-tmp/
-reports/

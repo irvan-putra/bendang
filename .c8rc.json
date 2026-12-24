@@ -1,6 +1,0 @@
-{
-  "all": true,
-  "include": ["site/**/*.js", "tools/**/*.js"],
-  "exclude": ["**/*.test.js"],
-  "reporter": ["text-summary", "json-summary"]
-}
