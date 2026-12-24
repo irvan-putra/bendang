@@ -794,6 +794,12 @@ const EVSEEN_ALL =
   " G.evSeen = ['raiders', 'dues', 'spice', 'veterans', 'terraces'," +
   " 'scholar', 'floods', 'merchant', 'monsoon', 'company', 'alliance'," +
   " 'treaty'];";
+// The realm's dated status changes are cards of their own, and a card whose year has passed and
+// that has not been answered answers the roll before anything else. These states jump the clock
+// past those years, so they put the record's status rows on record first, the way a played game
+// has them by the time it reaches that year.
+const STATUS_DONE =
+  " G.statusDone = (KINGDOMS[G.k].status || []).map(r => r.id);";
 const DIP_ALL =
   " G.dipDone = MODERN_CARDS.map(c => c.id)" +
   " .concat(REGIONAL_CARDS.map(c => c.id))" +
@@ -808,6 +814,7 @@ t(
         " G.endDone = true; G.realmEnded = true; G.str = 50; G.happy = 50;" +
         EVSEEN_ALL +
         " G.seenCards = RESIST.map(r => r.id);" +
+        STATUS_DONE +
         DIP_ALL +
         " var e = rollEvent(), ch = e && e.choice;" +
         " var labels = ch ? ch.opts.map(o => o[0]) : [];" +
@@ -1004,6 +1011,7 @@ t(
         " v.push({ name: 'Doc late', doc: true, days: 2, pay: 1," +
         " routes: [] });" +
         VOY_BASE +
+        STATUS_DONE +
         " G.t = 1892;" +
         // Every other documented voyage is on record, so the one served is the one with no
         // route: the expedition starts with none rather than a made-up one.
@@ -1023,6 +1031,7 @@ t(
       "(() => { var K = KINGDOMS[G.k]; var save = VOYAGES[K.id];" +
         " VOYAGES[K.id] = [];" +
         VOY_BASE +
+        STATUS_DONE +
         " G.t = 1700;" +
         " var e = rollEvent(), had = typeof VOYAGES[K.id];" +
         " VOYAGES[K.id] = save;" +

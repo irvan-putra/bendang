@@ -358,8 +358,26 @@ async function manual(page, file, ink, errors, opts) {
     else if (!/1 playable realm stands:/.test(at(solo).cap))
       errors.push("realms: one realm standing was not said in the singular");
     if (!merged) errors.push("realms: no year has a merge to list");
-    else if (!/ passes to /.test(at(merged).mg))
-      errors.push("realms: a merge was not listed");
+    else {
+      // The list says each merge in the page's own words for its kind: a plain handover
+      // "passes to", a join "joins", and a status change, where the realm keeps its name, prints
+      // the data's own sentence. So the check holds the list to one line per merge and to naming
+      // the realm that changes, rather than to one phrasing: a merge said a way this check has not
+      // seen before still has to appear (Irvan, 24 December 2026).
+      const rows = win.realmMergesBy(merged),
+        html = at(merged).mg,
+        esc = (t) =>
+          String(t)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;"),
+        lines = (html.match(/<li>/g) || []).length,
+        unnamed = rows.filter(
+          (m) => !html.includes(esc(m.realm)) && !html.includes(String(m.y)),
+        );
+      if (lines !== rows.length || unnamed.length)
+        errors.push("realms: a merge was not listed");
+    }
     if (win.realmMergesBy(400).length === 0 && at(400).mg.trim())
       errors.push("realms: a year with no merge listed one anyway");
     at(1300);

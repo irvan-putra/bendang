@@ -2538,6 +2538,11 @@ async function forcedStates() {
       // expedition out, nothing pending, and the realm's own record already closed, or a
       // realm-end card answers the roll instead of the struggle's round.
       " G.exp = null; G.pending = null; G.endDone = true; G.realmEnded = true;" +
+      // The realm's dated status changes are on record too: a card for a change the record states
+      // waits until it is answered, and this state jumps the clock to 1949, so one left waiting
+      // would answer the roll instead of the struggle's round.
+      " var sd0 = G.statusDone;" +
+      " G.statusDone = (KINGDOMS[G.k].status || []).map(function (r) { return r.id; });" +
       " var mc = MODERN_CARDS.splice(0);" +
       // Every war-era card in the diplomatic queue is on record, so the queue has nothing to
       // answer with and the struggle's own round is what the turn rolls.
@@ -2554,6 +2559,7 @@ async function forcedStates() {
       " MODERN_CARDS.push.apply(MODERN_CARDS, mc);" +
       " G.era = era0; G.war = w0; G.inh = i0; G.t = t0; G.turn = tn0; G.lastEv = le0;" +
       " G.lastEvT = let0; G.dipDone = dd0; G.inhNow = in0; G.inhSnap = sn0;" +
+      " G.statusDone = sd0;" +
       " G.happy = hp0; G.pressure = pr0; G.unrest = un0; G.warTurns = wt0;" +
       " G.boons.length = 0; G.boons.push.apply(G.boons, boons);" +
       " return out.join(',');" +
