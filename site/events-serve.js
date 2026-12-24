@@ -1691,6 +1691,13 @@ function skipAhead() {
   // A first view is a picture of a peak, not a game: nothing advances while it is on screen.
   if (G.pv) return;
   if (G.ended) return;
+  // A card the player has not answered holds the clock where it is. The button is not drawn while
+  // a card is open, so a real player cannot press it; this refuses the press that reaches it
+  // anyway, which is the difference between a card a player has to answer and a card the clock
+  // walks past (Irvan, 23 Dec 2026: the clock audit found Gowa at 1500 reaching 1514.5 with the
+  // card still open). The budget bar is not a card: it is set on the bar and approved by this
+  // same press, so bOpen is not refused here.
+  if (G.pending) return;
   if (G.bOpen) G.budgetSet = true;
   G.bOpen = false;
   const grew = new Map();

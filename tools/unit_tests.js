@@ -1710,6 +1710,37 @@ t("a sailed voyage is not offered again, and a finished realm says so", () => {
     "a speculative voyage was still on the books after being sailed",
   );
 });
+// The clock waits for the card. A press that reaches Advance while a card is open is refused, so
+// a decision nobody made cannot be walked past; the budget bar is not a card and is still approved
+// by the same press, which the second half of this test holds.
+t(
+  "the clock does not move while a card is open, and moves again once it is answered",
+  () => {
+    run("startGame(KINGDOMS.findIndex((k) => k.name === 'Perlak'))");
+    const r = JSON.parse(
+      run(
+        "(function () {" +
+          " G.pending = { cid: 't-guard', text: 'a card', opts: [['Press', function () { return 'pressed'; }]] };" +
+          " var t0 = G.t; skipAhead();" +
+          " var held = G.t === t0, still = !!G.pending, same = G.pending && G.pending.cid === 't-guard';" +
+          " G.pending = null; skipAhead();" +
+          " return JSON.stringify({t0: t0, held: held, still: still, same: same, after: G.t > t0}); })()",
+      ),
+    );
+    assert.strictEqual(r.held, true, "the clock moved while a card was open");
+    assert.strictEqual(
+      r.still,
+      true,
+      "the card was closed by a press that was not its own",
+    );
+    assert.strictEqual(r.same, true, "the card was replaced rather than held");
+    assert.strictEqual(
+      r.after,
+      true,
+      "the clock did not move once the card was answered",
+    );
+  },
+);
 t(
   "a save that arrives without a start time starts its waiting clock at -99",
   () => {

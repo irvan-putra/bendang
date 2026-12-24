@@ -3022,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.483";
+const VERSION = "v1.3.484";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -4277,7 +4277,9 @@ function gameBar() {
         .join(" &nbsp;");
     bar.appendChild(gl);
   }
-  if (G.cities.length && !G.ended) {
+  // The button is not drawn while a card is open: a card is answered on the card, and Advance
+  // would walk the clock past a decision nobody made.
+  if (G.cities.length && !G.ended && !G.pending) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "primary";
