@@ -25,6 +25,9 @@ KINGDOMS.push({
         "1293: Raden Wijaya turns the Mongol landing against " +
         "Jayakatwang and founds Majapahit; the line of rulers " +
         "carries on as Majapahit.",
+      src:
+        "Raden Wijaya founding Majapahit after the Mongol landing in 1293 " +
+        "(Nagarakretagama; Pararaton)",
     },
   ],
   notes: [

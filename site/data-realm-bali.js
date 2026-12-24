@@ -76,6 +76,10 @@ KINGDOMS.push({
         "suzerainty - seated at Samprangan first, later at Gelgel " +
         "(chronicle tradition). The line of rulers carries on as " +
         "Gelgel.",
+      src:
+        "the Javanese conquest of 1343 and the court it installed at " +
+        "Samprangan and then Gelgel (History of Bali, en.wikipedia.org, with " +
+        "its own references)",
     },
     // A handover, not a note: the state founded at Denpasar carries the island on after the
     // Margarana fighting of 20 November 1946 (site/data-war-entry.js), and it is named the way
@@ -86,6 +90,9 @@ KINGDOMS.push({
       text:
         "24 December 1946: the Denpasar conference closes and founds the " +
         "State of East Indonesia, with a Balinese prince as its first head.",
+      src:
+        "the Denpasar Conference of 7-24 December 1946, whose first president " +
+        "was Tjokorda Gde Raka Soekawati",
     },
   ],
   // A named economy term (site/sim-econ.js, yields), and a play setting: two food a turn from the
@@ -100,12 +107,7 @@ KINGDOMS.push({
     {
       id: "bali1946",
       y: dateT(1946, 12, 24),
-      text:
-        "24 December 1946: the Denpasar conference closes and founds the " +
-        "State of East Indonesia, with a Balinese prince as its first head.",
-      src:
-        "the Denpasar Conference of 7-24 December 1946, whose first president " +
-        "was Tjokorda Gde Raka Soekawati",
+      succ: 1,
       label: "Let the record stand",
     },
   ],

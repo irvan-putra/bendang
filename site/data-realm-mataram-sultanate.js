@@ -24,6 +24,9 @@ KINGDOMS.push({
       y: 1755,
       name: "Surakarta and Yogyakarta",
       text: "The line of rulers carries on as Surakarta and Yogyakarta.",
+      src:
+        "the Treaty of Giyanti, 13 February 1755, dividing Mataram between " +
+        "Pakubuwono III and Hamengkubuwono I",
     },
   ],
   notes: [

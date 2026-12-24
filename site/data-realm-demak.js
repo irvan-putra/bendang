@@ -24,6 +24,9 @@ KINGDOMS.push({
       text:
         "The line of rulers carries on at Pajang, where Jaka Tingkir " +
         "rules as Sultan Hadiwijaya.",
+      src:
+        "Jaka Tingkir ruling at Pajang as Sultan Hadiwijaya from 1568 " +
+        "(https://en.wikipedia.org/wiki/Kingdom_of_Pajang)",
     },
   ],
   notes: [

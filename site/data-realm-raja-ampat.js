@@ -60,6 +60,10 @@ KINGDOMS.push({
         "Ambon, and the four kings keep their seats under Dutch " +
         "administration; the raja of north Misool crowned in 1916 was " +
         "still ruling in 1953. The region joins the Republic in 1963.",
+      src:
+        "the islands passing to the Residency of the Moluccas in 1911, after " +
+        "the 1824 treaty and the 1901 cession (the realm's history page " +
+        "records the sequence)",
     },
   ],
   // Status changes the record states inside the run, asked as cards rather than read as a bar

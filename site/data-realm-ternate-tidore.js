@@ -51,6 +51,10 @@ KINGDOMS.push({
         "17 July 1683: the treaty makes Ternate the Company's vassal " +
         "and its sultan keeps the throne; both sultanates' lines of " +
         "rulers carry on in their own courts under Company suzerainty.",
+      src:
+        "the treaty of 17 July 1683 that made Ternate the Company's vassal " +
+        '("Sultanate of Ternate", en.wikipedia.org: the war and the treaty, ' +
+        "with its own references)",
     },
   ],
   notes: [

@@ -25,6 +25,9 @@ KINGDOMS.push({
       text:
         "The line of rulers carries on under Aceh, the rising power " +
         "of the northern strait.",
+      src:
+        "the Portuguese garrison evacuating in 1524 and Aceh taking Pasai " +
+        '("Samudera Pasai Sultanate", en.wikipedia.org: the 1521-1524 end)',
     },
   ],
   notes: [

@@ -44,6 +44,9 @@ KINGDOMS.push({
       text:
         "The conquerors' line of rulers carries on as Kutai " +
         "Kartanegara, the new Kutai nearer the river's mouth.",
+      src:
+        "the Kutai chronicle written in 1849, which records a later sultanate " +
+        "taking the old capital in 1635 (the realm's history page cites it)",
     },
   ],
   notes: [

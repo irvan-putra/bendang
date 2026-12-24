@@ -24,6 +24,10 @@ KINGDOMS.push({
       text:
         "Palembang passes under Majapahit; the line of rulers " +
         "carries on under Majapahit's name.",
+      src:
+        "Majapahit's punitive attack on the Palembang rebellion in 1377 " +
+        "(Majapahit, en.wikipedia.org: the 1377 expedition, with the Chinese " +
+        "and Javanese dates a few years apart)",
     },
   ],
   notes: [

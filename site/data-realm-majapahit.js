@@ -25,6 +25,9 @@ KINGDOMS.push({
       text:
         "The coastal ports carry the Javanese line of rulers on as " +
         "Demak, the rising power of the north coast.",
+      src:
+        "Demak's rise on the north coast and its taking of the old Majapahit " +
+        "lands in the 1520s (https://en.wikipedia.org/wiki/Demak_Sultanate)",
     },
   ],
   notes: [

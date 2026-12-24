@@ -25,6 +25,10 @@ KINGDOMS.push({
       text:
         "The line of rulers carries on under Banten, the sultanate " +
         "that took Pakuan and the western ports.",
+      src:
+        "Pakuan falling to Banten in 1579, where the realm's span closes " +
+        '("Sunda Kingdom", en.wikipedia.org; Nina Herlina, "Rekonstruksi ' +
+        'Sejarah Kerajaan Sunda", Kabuyutan 3:3, 2024)',
     },
   ],
   notes: [

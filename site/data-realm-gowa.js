@@ -46,6 +46,9 @@ KINGDOMS.push({
         "settlement and his son Amir Hamzah takes the throne; the " +
         "sultanate's line of rulers carries on under the Company's " +
         "suzerainty.",
+      src:
+        "the Bungaya settlement of 29 June 1669 and Hasanuddin's abdication " +
+        "under it (https://en.wikipedia.org/wiki/Treaty_of_Bungaya)",
     },
   ],
   notes: [
