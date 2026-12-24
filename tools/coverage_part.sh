@@ -64,23 +64,23 @@ fi
     # The rules graph harness and the checkers that run as their own programs, plus the two
     # simulations' command-line arms: about 240 s of many short processes.
     # The rules graph harness, at its smallest setting, so its code is measured too.
-    node site/notes/rules-graph/graph.js 8 1 4 12000
+    node tools/rules_graph.js 8 1 4 12000
     # Again with the time limit at its smallest, so the harness's own time stop runs.
-    node site/notes/rules-graph/graph.js 3 1 1 1
+    node tools/rules_graph.js 3 1 1 1
     # And with one card-serving try per step, which is the only way a walk reaches the harness's
     # give-up: every step that finds no card gives up at once, so the scripted playthrough records the end of each
     # option and stops.
-    node site/notes/rules-graph/graph.js 8 1 4 12000 1
+    node tools/rules_graph.js 8 1 4 12000 1
     # Once for each setting the tool falls back to when it is handed a zero: the depth it walks
     # to, the levels it walks exactly, the width it keeps, and the time it gives itself. A zero
     # is the one value a run can pass that takes the fallback and still finish.
-    node site/notes/rules-graph/graph.js 0 6 2 1
-    node site/notes/rules-graph/graph.js 5 0 2 1
-    node site/notes/rules-graph/graph.js 5 3 0 1
-    node site/notes/rules-graph/graph.js 5 3 2 0
+    node tools/rules_graph.js 0 6 2 1
+    node tools/rules_graph.js 5 0 2 1
+    node tools/rules_graph.js 5 3 0 1
+    node tools/rules_graph.js 5 3 2 0
     # And one long walk, which is the only run that reaches the end of the deck and the modern
     # years, so the card the game stops serving and the year it stops at are both met.
-    node site/notes/rules-graph/graph.js 400 6 10 40000
+    node tools/rules_graph.js 400 6 10 40000
     for tool in check_script_order check_types lint_globals card_audit budget_check \
       world_move_check world_tiles_check world_rules_check build_drift_check \
       plan_guard_check world_names_check \

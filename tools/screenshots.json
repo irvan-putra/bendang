@@ -119,10 +119,6 @@
       "expect": "Rivals and fog of war"
     },
     {
-      "name": "notes/rules-graph/index.html",
-      "expect": "Rules graph prototype"
-    },
-    {
       "name": "notes/source-copies/gamedev-stackexchange-6878/index.html",
       "expect": "RTS on a 3D map e.g. a globe (copy)"
     },

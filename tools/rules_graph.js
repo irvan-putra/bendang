@@ -1,4 +1,4 @@
-const { load } = require("../../../tools/core_sim.js");
+const { load } = require("./core_sim.js");
 const vm = require("vm");
 const MAXD = +process.argv[2] || 20,
   EXD = +process.argv[3] || 9,

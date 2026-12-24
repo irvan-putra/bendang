@@ -48,13 +48,13 @@ node --expose-gc tools/playthrough_check.js
 # paths never run is a harness nobody can trust to fail.
 node tools/page_harness_selftest.js
 # The rules graph harness, at its smallest setting, so its code is measured too.
-node site/notes/rules-graph/graph.js 8 1 4 12000
+node tools/rules_graph.js 8 1 4 12000
 # Again with the time limit at its smallest, so the harness's own time stop runs.
-node site/notes/rules-graph/graph.js 3 1 1 1
+node tools/rules_graph.js 3 1 1 1
 # And with one card-serving try per step, which is the only way a walk reaches the harness's
 # give-up: every step that finds no card gives up at once, so the scripted playthrough records the end of each
 # option and stops.
-node site/notes/rules-graph/graph.js 8 1 4 12000 1
+node tools/rules_graph.js 8 1 4 12000 1
 for tool in check_script_order check_types lint_globals card_audit budget_check \
   world_move_check world_tiles_check world_rules_check build_drift_check \
   check_page_refs; do

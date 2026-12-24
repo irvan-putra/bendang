@@ -28,13 +28,6 @@ const PAGES = [
   { page: "realms.html", realms: true },
   // Notes pages draw nothing: they are text. What is checked is that their scripts run without
   // an error, and the phone flag answers a narrow screen so the phone layout code runs too.
-  {
-    page: "notes/rules-graph/index.html",
-    mode: "text",
-    phone: true,
-    links: true,
-    permalink: true,
-  },
   // The Details page is text, and it carries the copy-link buttons that the shared handler in
   // site/permalink.js is for. It is driven here with the notes page above.
   { page: "details/index.html", mode: "text", permalink: true },
