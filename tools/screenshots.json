@@ -107,10 +107,6 @@
       "expect": "usaciv: Karpathy's 7-hour Claude Code map of the US"
     },
     {
-      "name": "notes/wonder-landmarks/index.html",
-      "expect": "Wonder landmarks and no limit"
-    },
-    {
       "name": "notes/world-map-plan/index.html",
       "expect": "World hex map"
     },

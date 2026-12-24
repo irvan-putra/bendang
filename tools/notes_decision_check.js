@@ -28,7 +28,7 @@ const ROOT = path.join(__dirname, "..");
 const RAW_ID = /wamid\.|ingressevent-/;
 
 /** The review pages that carry choices, from #69. */
-const PAGES = ["districts-wonders", "wonder-landmarks", "world-map-plan"];
+const PAGES = ["districts-wonders", "world-map-plan"];
 
 /** Every radio question on a page: its name, its values, and how each one is set. */
 function questions(html) {
