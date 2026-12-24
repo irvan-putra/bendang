@@ -71,10 +71,8 @@ KINGDOMS.push({
       text:
         "1824: the Netherlands bind Tidore by treaty, and Tidore's old " +
         "suzerainty over the four kings' islands lapses by stages.",
-      src:
-        "the Dutch treaty with Tidore of 1824, as the realm's record has it",
-      label:
-        "Let the record stand",
+      src: "the Dutch treaty with Tidore of 1824, as the realm's record has it",
+      label: "Let the record stand",
     },
     {
       id: "ra1901",
@@ -82,10 +80,8 @@ KINGDOMS.push({
       text:
         "1901: the sultan cedes South New Guinea to the Netherlands, and the " +
         "islands' old tie to Tidore goes with it.",
-      src:
-        "the cession of South New Guinea in 1901",
-      label:
-        "Let the record stand",
+      src: "the cession of South New Guinea in 1901",
+      label: "Let the record stand",
     },
   ],
   cities: ["Waigeo", "Misool", "Salawati", "Batanta", "Kofiau"],

@@ -125,8 +125,7 @@ KINGDOMS.push({
       src:
         "the Perlak-Pasai succession on the realm's history page (Kenneth R. " +
         "Hall, Asian Review of World Histories 5:1, 2017; Toyo Bunko)",
-      label:
-        "Let the record stand",
+      label: "Let the record stand",
     },
   ],
   cities: ["Pasai", "Perlak", "Pedir", "Lamuri", "Samudra"],

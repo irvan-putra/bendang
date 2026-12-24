@@ -3022,7 +3022,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.497";
+const VERSION = "v1.3.498";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3817,11 +3817,11 @@ function gameBar() {
         : joined
           ? joined.as
           : G.realmEnded
-          ? "Pre-Indonesia"
-          : K.late &&
-              !K.late.every((L) => G.cities.some((c) => c.name === L.name))
-            ? K.cap
-            : K.name;
+            ? "Pre-Indonesia"
+            : K.late &&
+                !K.late.every((L) => G.cities.some((c) => c.name === L.name))
+              ? K.cap
+              : K.name;
   const col = G.era === "colonial",
     war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;

@@ -55,7 +55,10 @@ const api = (over) => {
       return { cid: "waiting", opts: [] };
     },
     KINGDOMS: [
-      { id: "gowa", vassal: { text: "the Bungaya settlement", src: "x", accept: "Sign" } },
+      {
+        id: "gowa",
+        vassal: { text: "the Bungaya settlement", src: "x", accept: "Sign" },
+      },
       { id: "srivijaya" },
     ],
     vassalCard: (K) => {
@@ -139,7 +142,11 @@ const tests = (t) => {
   t("a realm whose record has no vassalage answers no vassalage card", () => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("vassal:srivijaya"), null);
-    assert.deepStrictEqual(seen, [], "a realm with no vassalage calls no builder");
+    assert.deepStrictEqual(
+      seen,
+      [],
+      "a realm with no vassalage calls no builder",
+    );
   });
 
   t("the waiting card is rebuilt as itself, with no state to read", () => {

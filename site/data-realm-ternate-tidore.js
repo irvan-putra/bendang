@@ -144,10 +144,8 @@ KINGDOMS.push({
       text:
         "27 May 1824: the Netherlands and Tidore sign a treaty binding the " +
         "sultanate's outer tributaries to colonial consent.",
-      src:
-        "the treaty of 27 May 1824 between the Netherlands and Tidore",
-      label:
-        "Let the record stand",
+      src: "the treaty of 27 May 1824 between the Netherlands and Tidore",
+      label: "Let the record stand",
     },
     {
       id: "te1901",
@@ -155,10 +153,8 @@ KINGDOMS.push({
       text:
         "1901: the sultan cedes South New Guinea to the Netherlands; " +
         "Tidore's old eastern sphere slips away.",
-      src:
-        "the cession of South New Guinea in 1901",
-      label:
-        "Let the record stand",
+      src: "the cession of South New Guinea in 1901",
+      label: "Let the record stand",
     },
   ],
   cities: ["Ternate", "Tidore", "Jailolo", "Bacan", "Ambon"],

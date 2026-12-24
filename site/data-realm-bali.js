@@ -106,8 +106,7 @@ KINGDOMS.push({
       src:
         "the Denpasar Conference of 7-24 December 1946, whose first president " +
         "was Tjokorda Gde Raka Soekawati",
-      label:
-        "Let the record stand",
+      label: "Let the record stand",
     },
   ],
   cities: [
