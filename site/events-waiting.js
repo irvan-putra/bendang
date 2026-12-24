@@ -659,9 +659,7 @@ function vassalCard(K) {
     "vassal:" + K.id,
     v.text +
       " The record does not end the realm here: it puts the realm under " +
-      "another power, and the line of rulers carries on. Source: " +
-      v.src +
-      ".",
+      "another power, and the line of rulers carries on.",
     v.accept,
     () => {
       G.endDone = true;
@@ -701,13 +699,12 @@ function statusCard(K) {
         ? (K.joins || [])[row.join]
         : null;
   const text = src ? src.text : row.text;
-  const cite = src ? src.src : row.src;
   return {
     choice: {
       cid: "status:" + row.id,
       // The row's own declaration travels with the card, so the serve-time gate can read it.
       needs: row.needs,
-      text: text + " Source: " + cite + ".",
+      text: text,
       kind: "diplomacy",
       hist: 0,
       // A record statement is not a choice: the drift-recovery option has no business on it.
