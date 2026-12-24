@@ -1424,6 +1424,14 @@
             const q = at(xy);
             if (!q) continue;
             ring(q, rr * 0.7, "#202b29");
+            // The label carries the year the record first names the place, and it takes the rules
+            // a settlement's own name takes (Irvan, 24 December 2026: "Ternate 1522" named a place
+            // already labelled and "Solor 1566" ran off the edge of the first view). The ring
+            // stays: it marks the place, the label is what repeats or runs off.
+            const place = m[0].replace(/\s+\d{3,4}$/, "");
+            if (G.cities.some((c) => c.name === place)) continue;
+            const wMark = m[0].length * 6.2;
+            if (q[0] - wMark / 2 < 2 || q[0] + wMark / 2 > W - 2) continue;
             const markBox = [q[0] - 6, q[1] - 14, q[0] + 6, q[1] + 2];
             boxes.push(markBox);
             label(m[0], q, "#202b29", markBox);
