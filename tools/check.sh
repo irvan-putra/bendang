@@ -58,6 +58,7 @@ step "Page references" check:page_refs
 step "Anchors" check:anchors
 step "Card dependencies" check:history_deps
 step "Succession map" check:successions
+step "Succession map layout" check:succession_layout
 step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format
