@@ -4119,14 +4119,18 @@ async function playthroughRun() {
       happy: 69,
       eras: "early>colonial>modern",
     },
+    // Re-recorded 24 December 2026, when the 1946 handover to Negara Indonesia Timur became a
+    // card of its own: one more card press runs the clock one turn further, so the run ends at
+    // 2024.9 with the stores it reaches by then. Cities, treasury, strength and happiness are
+    // unchanged.
     Bali: {
       era: "modern",
-      t: 2024.7,
+      t: 2024.9,
       cities: 1,
       gold: 7,
-      food: 298,
-      prod: 825,
-      tech: 68,
+      food: 303,
+      prod: 833,
+      tech: 66,
       str: 17,
       happy: 2,
       eras: "early>colonial>war>modern",
