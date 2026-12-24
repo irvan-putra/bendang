@@ -29,6 +29,14 @@ const FIRST_VIEW = vm.runInNewContext(SRC + "\nFIRST_VIEW", {});
 // realm's data moves, so a peak that drops under it is a decision, not an automatic fail.
 const FLOOR = { settlements: 5, treasury: 50 };
 
+// The card is read at a glance on a phone, and a card that grew back into a page of history was
+// the fault Irvan named on 24 December 2026: Gowa's and Ternate and Tidore's ran half again as
+// long as Srivijaya's, with two or three forward dates stacked where one belongs. Srivijaya's card
+// is the shape: the realm and its year, what it is, what it holds, one concrete fact, one thing
+// coming, and "You are the unknown factor." The band is a word count around that card, wide
+// enough for a shorter realm and narrow enough that a stack of dates cannot come back.
+const CARD_WORDS = { min: 60, max: 90 };
+
 const problems = [];
 for (const p of PEAKS) {
   const rec = FIRST_VIEW[p.id];
@@ -43,6 +51,25 @@ for (const p of PEAKS) {
         rec.year +
         ", before the peak " +
         rec.peak,
+    );
+  const words = String(rec.card || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  if (words < CARD_WORDS.min || words > CARD_WORDS.max)
+    problems.push(
+      p.id +
+        ": the card is " +
+        words +
+        " words, outside the " +
+        CARD_WORDS.min +
+        " to " +
+        CARD_WORDS.max +
+        " band the first view's card is held to",
+    );
+  if (!/You are the unknown factor\.$/.test(String(rec.card || "").trim()))
+    problems.push(
+      p.id + ": the card does not end with the line the shape ends with",
     );
   const st = JSON.parse(rec.state);
   const settlements = st.cities.length;

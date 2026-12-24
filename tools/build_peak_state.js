@@ -49,13 +49,12 @@ const PEAKS = [
       "reign of Sultan Baabullah (1570-1583), c. 1582, with influence over most of eastern " +
       "Sulawesi, the Ambon and Seram area, Timor and parts of the Papuan islands.",
     card:
-      "Ternate & Tidore, around the year 1582. Two volcanic islands off Halmahera, and between " +
-      "them the world's one great supply of cloves. The courts of Ternate and Tidore are rivals " +
-      "that have learned to use each other: Portuguese, Spanish and Dutch ships come for the " +
-      "crop, and each court plays them against the other. Ternate's reach runs to Ambon and " +
-      "Seram, most of eastern Sulawesi, Timor and the Papuan islands. In 1575 the Portuguese " +
-      "were driven out after a five-year siege; in 1683 a treaty will demote the sultanate to a " +
-      "vassal of a trading company. You are the unknown factor.",
+      "Ternate & Tidore, around the year 1582. Two volcanic islands off Halmahera, " +
+      "and between them the world's one great supply of cloves. The courts are rivals " +
+      "that have learned to use each other, and Portuguese, Spanish and Dutch ships " +
+      "come for the crop. Ternate's reach runs to Ambon and Seram, most of eastern " +
+      "Sulawesi, Timor and the Papuan islands. In 1683 a treaty will demote the " +
+      "sultanate to a vassal of a trading company. You are the unknown factor.",
   },
   {
     id: "gowa",
@@ -66,14 +65,11 @@ const PEAKS = [
       "placed around 1658, before the 1667 treaty, and the page names that year as the one to " +
       "draw the first view from.",
     card:
-      "Gowa, around the year 1658. A trading realm on the south-west coast of Sulawesi, at its " +
-      "widest: the harbour at Makassar takes the spice, cloth and sandalwood trade that " +
-      "European and Chinese ships come for, and the realm's influence runs inland into the " +
-      "peninsula and along the neighbouring coasts. In 1667 a treaty with the Dutch East India " +
-      "Company will bar every European but the Dutch from the harbour, hand its dependencies " +
-      "over and make the realm a vassal. In 1669 the sultan abdicates under that " +
-      "settlement and his son takes the throne, so the line carries on as a vassal of " +
-      "the Company. You are the unknown factor.",
+      "Gowa, around the year 1658. A trading realm on the south-west coast of " +
+      "Sulawesi, at its widest: the harbour at Makassar takes the spice, cloth and " +
+      "sandalwood trade that European and Chinese ships come for. In 1667 a treaty " +
+      "with the Dutch East India Company will bar every European but the Dutch from " +
+      "the harbour and make the realm a vassal. You are the unknown factor.",
   },
   {
     id: "medang",
@@ -87,13 +83,12 @@ const PEAKS = [
       "inside the year the view is drawn at. Tjahjono and Rangkuti, Berkala Arkeologi (2024); " +
       "Yamasaki, Southeast Asian Studies 44 (2015).",
     card:
-      "Medang, around the year 1000. A rice kingdom that began in the plain around what is " +
-      "now Yogyakarta, with its temples behind it: Borobudur finished in 825, Prambanan " +
-      "raised beside it. The charters ran from Central Java into East Java, and the court " +
-      "recorded land given tax-free to temples, which is how rice became stone. The court " +
-      "has moved east since: Tamwlang in 929, Watugaluh in 937, Wwatan in 990, and now " +
-      "Hujung Galuh at the mouth of the Brantas. In 1017 a vassal will break the realm " +
-      "apart, and in 1042 it will divide between heirs. You are the unknown factor.",
+      "Medang, around the year 1000. A rice kingdom that began in the plain around " +
+      "what is now Yogyakarta, with its temples behind it: Borobudur finished in 825, " +
+      "Prambanan raised beside it. The charters record land given tax-free to " +
+      "temples, which is how rice became stone, and the court has moved east to " +
+      "Hujung Galuh at the mouth of the Brantas. In 1017 a vassal will break the " +
+      "realm apart. You are the unknown factor.",
   },
   {
     id: "raja-ampat",
@@ -104,12 +99,12 @@ const PEAKS = [
       "1582 is the year of the Portuguese account that describes the rajas, and the snapshot is " +
       "that moment, not a peak. Clark et al., Journal of Pacific History (2024).",
     card:
-      "Raja Ampat, around the year 1582. Four island kingdoms off the western tip of New Guinea, " +
-      "each with its own raja, in the orbit of a sultanate far to the west: spices travel one way, " +
-      "sea cucumbers, turtle shell and birds of paradise the other. A Portuguese account of this " +
-      "year counts a few thousand men on Misool and Waigeo and names a lesser raja near Kofiau. " +
-      "In 1667 a trading company will claim the monopoly of that trade, and in 1911 the islands " +
-      "will pass to a colonial residency. You are the unknown factor.",
+      "Raja Ampat, around the year 1582. Four island kingdoms off the western tip of " +
+      "New Guinea, each with its own raja, in the orbit of a sultanate far to the " +
+      "west: spices travel one way, sea cucumbers, turtle shell and birds of paradise " +
+      "the other. A Portuguese account of this year counts a few thousand men on " +
+      "Misool and Waigeo. In 1911 the islands will pass to a colonial residency. You " +
+      "are the unknown factor.",
   },
   {
     id: "perlak",
@@ -122,15 +117,13 @@ const PEAKS = [
       "description of the court. Kenneth R. Hall, Asian Review of World Histories 5:1 (2017); " +
       'Toyo Bunko, "The Rise of Muslim Coastal States in North Sumatra".',
     card:
-      "Perlak, around the year 1345. The realm began as Perlak in 840 and carries on as " +
-      "Samudera Pasai from 1297, when the last Perlak sultan's daughter married into the line " +
-      "that held Pasai. The map shows the coast it holds in the fourteenth century, its " +
-      "capital at Perlak and its chief port at Pasai, facing the Malacca Strait, with gold, " +
-      "forest produce and pepper coming down from the interior. Its court is the eastern edge " +
-      "of the Muslim world: a traveller from Morocco who stayed a fortnight found a pious " +
-      "ruler, scholars and ships, and wrote that nothing east of it was ruled by a Muslim " +
-      "king. Envoys from the coast have gone to the Chinese court since 1282. In 1524 Aceh " +
-      "will take the port, and the line will carry on under Aceh. You are the unknown factor.",
+      "Perlak, around the year 1345. The realm began as Perlak in 840 and carries on " +
+      "as Samudera Pasai from 1297, when the last Perlak sultan's daughter married " +
+      "into the line that held Pasai. The map shows the coast it holds, its capital " +
+      "at Perlak and its chief port at Pasai, with gold, forest produce and pepper " +
+      "coming down from the interior. A traveller from Morocco found a pious ruler, " +
+      "scholars and ships. In 1524 Aceh will take the port. You are the unknown " +
+      "factor.",
   },
   {
     id: "pajajaran",
@@ -141,13 +134,12 @@ const PEAKS = [
       "the reign of 1482-1521; 1513 is the year of the Portuguese account of the capital and " +
       "its six north-coast harbours. Nina Herlina, Kabuyutan 3:3 (2024).",
     card:
-      "Pajajaran, around the year 1513. A Sundanese Hindu kingdom in western Java, holding " +
-      "both coasts of the Sunda Strait, with its capital inland at Pakuan between two rivers. " +
-      "Six harbours run along the north coast, from Banten and Kalapa east to Cimanuk, and a " +
-      "Portuguese account of this year calls the capital a great city and the ports busy with " +
-      "traders from many nations. In 1522 the court will sign a treaty with the Portuguese, in " +
-      "1527 Demak will take the harbour at Kalapa, and in 1579 Banten will take the capital. " +
-      "You are the unknown factor.",
+      "Pajajaran, around the year 1513. A Sundanese Hindu kingdom in western Java, " +
+      "holding both coasts of the Sunda Strait, with its capital inland at Pakuan " +
+      "between two rivers. Six harbours run along the north coast, from Banten and " +
+      "Kalapa east to Cimanuk, and a Portuguese account of this year calls the " +
+      "capital a great city. In 1527 Demak will take the harbour at Kalapa. You are " +
+      "the unknown factor.",
   },
   {
     id: "bali",
@@ -160,14 +152,12 @@ const PEAKS = [
       'Taal-, Land- en Volkenkunde 147 (1991); "Gambuh: A Dance-Drama of the Balinese ' +
       'Courts", Explorations (University of Hawaii).',
     card:
-      "Bali, around the year 1550. An island of wet rice, irrigation societies and temple " +
-      "networks, ruled from Gelgel by the line a Javanese conquest installed two centuries " +
-      "before. In this reign the court's reach runs past the island: Blambangan in East Java, " +
-      "Lombok and Sumbawa answer to it, and the courtly arts of Java meet Balinese forms and " +
-      "become something new. In 1651 a succession dispute will break the united kingdom, and " +
-      "in 1906 and 1908 Dutch columns will end the courts. In 1946 the island joins the " +
-      "State of East Indonesia, whose first head is a Balinese prince. You are the " +
-      "unknown factor.",
+      "Bali, around the year 1550. An island of wet rice, irrigation societies and " +
+      "temple networks, ruled from Gelgel by the line a Javanese conquest installed " +
+      "two centuries before. In this reign the court's reach runs past the island: " +
+      "Blambangan in East Java, Lombok and Sumbawa answer to it, and the courtly arts " +
+      "of Java meet Balinese forms. In 1651 a succession dispute will break the " +
+      "united kingdom. You are the unknown factor.",
   },
   {
     id: "kutai",
@@ -181,12 +171,12 @@ const PEAKS = [
       "Samarenda (1668), Tepian Pandan (1782) and Muara Badak (1806). Irvan set the year on " +
       '23 Dec 2026. S. Supomo, "The Earliest Indic State: Kutai", in The Austronesians (ANU E Press).',
     card:
-      "Kutai, around the year 1806. What the map shows is the Kutai Sultanate, Kutai Kartanegara, " +
-      "not the kingdom of the seven stone posts: that older line ended in 1635, when the " +
-      "sultanate came up the Mahakam from downstream and took the old capital at Muara Kaman. " +
-      "The sultanate holds the same river now, its seat at Tepian Pandan since 1782, with Kutai " +
-      "Lama, Pemarangan, Samarenda and Muara Badak along the water. The yupa are three and a half " +
-      "centuries of quiet behind it. You are the unknown factor.",
+      "Kutai, around the year 1806. What the map shows is the Kutai Sultanate, Kutai " +
+      "Kartanegara, not the kingdom of the seven stone posts: that older line ended " +
+      "in 1635, when the sultanate came up the Mahakam from downstream and took the " +
+      "old capital. The sultanate holds the same river now, its seat at Tepian Pandan " +
+      "since 1782, with Kutai Lama, Pemarangan, Samarenda and Muara Badak along the " +
+      "water. You are the unknown factor.",
   },
 ];
 
