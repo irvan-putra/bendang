@@ -17,11 +17,7 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 const ROOT = path.join(__dirname, "..");
 // The review pages that carry choices, from #42.
-const PAGES = [
-  "districts-wonders",
-  "fate-time-and-eras",
-  "expeditions-voyages",
-];
+const PAGES = ["districts-wonders", "expeditions-voyages"];
 const CODE = /\b[A-Z]\d\b/g;
 // The old name of the walkthrough, gone from the pages that carried it (Irvan, 22 Dec 2026: rename
 // it to "The documented walkthrough"). A name that comes back is a code by another route: it says

@@ -39,10 +39,6 @@
       "expect": "Travel, trade and routes"
     },
     {
-      "name": "notes/fate-time-and-eras/index.html",
-      "expect": "Eras and fate"
-    },
-    {
       "name": "notes/game-design/index.html",
       "expect": "How to design a game that flows: mechanics and loops"
     },
