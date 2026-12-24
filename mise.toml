@@ -140,6 +140,10 @@ run = "sh tools/run.sh npm run --silent links:local"
 description = "Every reference in every page resolves: its scripts, stylesheets, images and links"
 run = "sh tools/run.sh npm run --silent page_refs"
 
+[tasks."check:successions"]
+description = "The succession map and the realm data agree, in both directions"
+run = "node tools/succession_check.js"
+
 [tasks."check:history_deps"]
 description = "every card that presumes an earlier documented pick declares the card and the option"
 run = "sh tools/run.sh npm run --silent history_deps"

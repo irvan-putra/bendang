@@ -57,6 +57,7 @@ step "Version guard" check:version
 step "Page references" check:page_refs
 step "Anchors" check:anchors
 step "Card dependencies" check:history_deps
+step "Succession map" check:successions
 step "Local link check" check:links
 step "Secret scan" check:secrets
 step "Format check" check:format

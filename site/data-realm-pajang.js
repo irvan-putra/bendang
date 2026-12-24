@@ -25,7 +25,9 @@ KINGDOMS.push({
         "which rises from Pajang's former vassal.",
       src:
         "Mataram rising out of Pajang's former vassalage as Pajang's span " +
-        "closes in 1586",
+        "closes in 1586, as the sultanate's own histories date its founding " +
+        "(https://en.wikipedia.org/wiki/Mataram_Sultanate; kompas.com, " +
+        "20 February 2023)",
     },
   ],
   notes: [],

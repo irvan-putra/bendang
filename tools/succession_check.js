@@ -15,12 +15,6 @@
 //     invents one);
 //   - a review-list arrow whose successor or year is not in the data (the list invents one).
 //
-// Not in `mise run check` yet, on purpose: on the day it landed it found six disagreements the
-// map still carries (Bali's Gelgel year and its 1946 state, and Medang's and Pajang's chains
-// into Mataram, Surakarta and Yogyakarta), and a check that is wired in while its subject is
-// known-broken only teaches everyone to ignore it. It goes into the gate in the same commit that
-// draws those six.
-//
 // Run: node tools/succession_check.js             check the page against the data
 //      node tools/succession_check.js --self-test prove the failure path on a doctored page
 const fs = require("fs");
@@ -51,17 +45,27 @@ function realms() {
   return ctx.KINGDOMS;
 }
 
+/**
+ * The calendar year an entry's date falls in. The data dates a handover to the day where the
+ * record gives one - the State of East Indonesia is founded on 24 December 1946, which the game's
+ * date helper turns into 1946.98 - so rounding would call that handover 1947 and read the map's
+ * correct 1946 as a disagreement.
+ */
+function yearOf(t) {
+  return Math.floor(t + 1e-9);
+}
+
 /** The handovers the data states: every pred and every succ, with the year it is dated. */
 function handovers(KINGDOMS) {
   const out = [];
   for (const K of KINGDOMS) {
     for (const p of K.pred || [])
-      out.push({ realm: K.name, into: p.as, y: Math.round(p.y), kind: "pred" });
+      out.push({ realm: K.name, into: p.as, y: yearOf(p.y), kind: "pred" });
     for (const s of K.succ || [])
       out.push({
         realm: K.name,
         into: s.name,
-        y: Math.round(s.y),
+        y: yearOf(s.y),
         kind: "succ",
       });
   }
