@@ -39,14 +39,6 @@
       "expect": "Travel, trade and routes"
     },
     {
-      "name": "notes/far-settlement-names/index.html",
-      "expect": "Naming far settlements"
-    },
-    {
-      "name": "notes/far-settlement-rules/index.html",
-      "expect": "Far settlements: no-land tiles, ships, conflict and merging"
-    },
-    {
       "name": "notes/fate-time-and-eras/index.html",
       "expect": "Eras and fate"
     },

@@ -1377,6 +1377,522 @@
         open.
       </p>
 
+      <h2 id="far-settlements">
+        Far settlements: any tile, ships, holders and merging<button
+          class="permalink"
+          type="button"
+          data-section="far-settlements"
+          aria-label="Copy link to far settlements"
+          title="Copy link to far settlements"
+        >
+          #
+        </button>
+      </h2>
+      <p>
+        A far settlement is one founded outside the Indonesian hex grid, on the
+        world's own tiles. Every tile is open, in every era, and the
+        real-history era is framed as alternate timelines: Irvan, 8 December
+        2026, "stay open but just let it be Alternate timelines", and then
+        "actually i am okay with players can settle anywhere, so don't close
+        them", with "seems like humans can settle anywhere, including living on
+        ship for water and icebreaker ships, let's enable that for our players".
+        So ice and water are settled too: a ship on water, an icebreaker or a
+        camp on ice. A ship is the player's choice at founding, anchored where
+        it is or voyaging on the journey rule.
+      </p>
+      <p>
+        Of the 21,212 world tiles at 50 km, 1,817 carry no land: 1,775 ice
+        (1,576 in Antarctica, 199 on the Greenland sheet) and 42 water (32 lakes
+        and inland seas, 10 coastal Antarctic water). A settlement on one of
+        them earns the floor of the land tiles in each resource, derived from
+        the same table every other tile's yield comes from rather than written
+        beside it:
+        <code>WR.yieldFloor()</code> in the world yields data, with the clamp in
+        <code>yields()</code> in <code>site/sim-econ.js</code> holding every
+        tile at a minimum of 1 in each category, since Irvan's rule of 21
+        December 2026, "all the tiles is at minimum 1 per category". Today that
+        floor is 1 food, 1 production and 1 money a turn. If the data ever holds
+        a zero in a resource the floor is zero there, because the floor follows
+        the data. <code>tools/yield_floor_check.js</code> asks the game's own
+        <code>yields()</code> for one town on each tile, so removing the clamp
+        fails it.
+      </p>
+      <p>
+        A far tile may already be held. The holder is whatever the peoples and
+        polities layers record there in the year being played, named as the
+        source names it, and the game inherits the last recorded year for later
+        years. Counted over the 26,290 tiles the layer covers: 13,333 held at
+        600, 16,495 at 900, 14,555 at 1200, 11,439 at 1500, 9,018 at 1600, 6,928
+        at 1700, 4,513 at 1800 and 13 at 1900; the polities layer then carries
+        the world to 2026, with 24,306 tiles held by a named country or empire.
+        So a far shore from 1900 on is almost always someone's, and the conflict
+        card fires nearly every time. Where two holders meet, one card offers
+        trading, cooperation and conquest, with no labels and nothing hidden;
+        conquest reuses the claims rule, so the hold is 10 plus 1 per 120 km
+        capped at 40 (<code>farHold()</code> in
+        <code>site/far-holders.js</code>) and a press spends a third of it,
+        never less than 3. Cooperation merges: the older name is kept and both
+        settlements keep their yield, side by side as two linked settlements,
+        which is his yes of 8 December 2026, "yes for many yields means more
+        incomes".
+      </p>
+      <p>
+        The two drawings below are measured through the game's own
+        <code>yields()</code>, so they cannot drift from the rule.
+      </p>
+      <!-- panel:yields:start -->
+      <figure style="margin: 16px 0">
+        <svg
+          viewBox="0 0 340 210"
+          width="100%"
+          role="img"
+          aria-labelledby="p-yields-t"
+          data-floor="1 1 1"
+          data-range-f="1 3"
+          data-range-p="1 3"
+          data-range-m="1 2.6"
+          data-noland="1 1 1"
+        >
+          <title id="p-yields-t">
+            The land tiles' yields, the floor at the bottom of each, and a
+            settlement with no land on that floor
+          </title>
+          <line
+            x1="46"
+            y1="150"
+            x2="334"
+            y2="150"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text x="40" y="154" font-size="9" fill="#55635e" text-anchor="end">
+            0
+          </text>
+          <line
+            x1="46"
+            y1="108.125"
+            x2="334"
+            y2="108.125"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="40"
+            y="112.125"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            1
+          </text>
+          <line
+            x1="46"
+            y1="66.25"
+            x2="334"
+            y2="66.25"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text x="40" y="70.25" font-size="9" fill="#55635e" text-anchor="end">
+            2
+          </text>
+          <line
+            x1="46"
+            y1="24.375"
+            x2="334"
+            y2="24.375"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="40"
+            y="28.375"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            3
+          </text>
+          <rect
+            x="73"
+            y="24.375"
+            width="34"
+            height="83.75"
+            fill="#176b60"
+            fill-opacity="0.16"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <line
+            x1="68"
+            y1="108.125"
+            x2="112"
+            y2="108.125"
+            stroke="#b4553f"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle cx="90" cy="108.125" r="4" fill="#b4553f" />
+          <text
+            x="90"
+            y="18.375"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            3
+          </text>
+          <text
+            x="90"
+            y="170"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            food
+          </text>
+          <rect
+            x="163"
+            y="24.375"
+            width="34"
+            height="83.75"
+            fill="#176b60"
+            fill-opacity="0.16"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <line
+            x1="158"
+            y1="108.125"
+            x2="202"
+            y2="108.125"
+            stroke="#b4553f"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle cx="180" cy="108.125" r="4" fill="#b4553f" />
+          <text
+            x="180"
+            y="18.375"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            3
+          </text>
+          <text
+            x="180"
+            y="170"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            production
+          </text>
+          <rect
+            x="253"
+            y="41.125"
+            width="34"
+            height="67"
+            fill="#176b60"
+            fill-opacity="0.16"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <line
+            x1="248"
+            y1="108.125"
+            x2="292"
+            y2="108.125"
+            stroke="#b4553f"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <circle cx="270" cy="108.125" r="4" fill="#b4553f" />
+          <text
+            x="270"
+            y="35.125"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2.6
+          </text>
+          <text
+            x="270"
+            y="170"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            money
+          </text>
+          <text
+            x="170"
+            y="192"
+            font-size="10"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            The dashed line is the floor, 1 / 1 / 1.
+          </text>
+        </svg>
+        <figcaption style="font-size: 11px; color: #55635e; margin-top: 6px">
+          The floor is the bottom of every land tile's range, and a settlement
+          with no land (the dot) earns exactly it. Measured from the same table
+          the game reads: 24,473 land tiles, 1,817 with no land.
+        </figcaption>
+      </figure>
+      <!-- panel:yields:end -->
+      <!-- panel:merge:start -->
+      <figure style="margin: 16px 0">
+        <svg
+          viewBox="0 0 340 170"
+          width="100%"
+          role="img"
+          aria-labelledby="p-merge-t"
+          data-merge-one="2.5 2 1.1"
+          data-merge-two="5 4 2.2"
+        >
+          <title id="p-merge-t">
+            One settlement on a tile and two on the same tile, both keeping
+            their yield
+          </title>
+          <line
+            x1="30"
+            y1="120"
+            x2="334"
+            y2="120"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text x="24" y="124" font-size="9" fill="#55635e" text-anchor="end">
+            0
+          </text>
+          <line
+            x1="30"
+            y1="81.48148148148148"
+            x2="334"
+            y2="81.48148148148148"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="24"
+            y="85.48148148148148"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            2
+          </text>
+          <line
+            x1="30"
+            y1="42.96296296296296"
+            x2="334"
+            y2="42.96296296296296"
+            stroke="#d7dcd9"
+            stroke-width="1"
+          />
+          <text
+            x="24"
+            y="46.96296296296296"
+            font-size="9"
+            fill="#55635e"
+            text-anchor="end"
+          >
+            4
+          </text>
+          <rect
+            x="38"
+            y="71.85185185185185"
+            width="24"
+            height="48.14814814814815"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="50"
+            y="66.85185185185185"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2.5
+          </text>
+          <rect
+            x="78"
+            y="81.48148148148148"
+            width="24"
+            height="38.51851851851852"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="90"
+            y="76.48148148148148"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2
+          </text>
+          <rect
+            x="118"
+            y="98.81481481481481"
+            width="24"
+            height="21.18518518518519"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="130"
+            y="93.81481481481481"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            1.1
+          </text>
+          <text
+            x="90"
+            y="146"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            one settlement
+          </text>
+          <rect
+            x="198"
+            y="23.70370370370371"
+            width="24"
+            height="96.29629629629629"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="210"
+            y="18.70370370370371"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            5
+          </text>
+          <rect
+            x="238"
+            y="42.96296296296296"
+            width="24"
+            height="77.03703703703704"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="250"
+            y="37.96296296296296"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            4
+          </text>
+          <rect
+            x="278"
+            y="77.62962962962962"
+            width="24"
+            height="42.37037037037038"
+            fill="#176b60"
+            fill-opacity="0.18"
+            stroke="#176b60"
+            stroke-width="1"
+          />
+          <text
+            x="290"
+            y="72.62962962962962"
+            font-size="10"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            2.2
+          </text>
+          <text
+            x="250"
+            y="146"
+            font-size="11"
+            fill="#26332e"
+            text-anchor="middle"
+          >
+            two on one tile
+          </text>
+          <text
+            x="170"
+            y="163"
+            font-size="10"
+            fill="#55635e"
+            text-anchor="middle"
+          >
+            Food, production and money.
+          </text>
+        </svg>
+        <figcaption style="font-size: 11px; color: #55635e; margin-top: 6px">
+          Both settlements keep their yield, so the tile earns twice. Measured
+          on one tile through the game's own yields().
+        </figcaption>
+      </figure>
+      <!-- panel:merge:end -->
+      <p>
+        A far settlement takes its name from the place tables, in this order:
+        GeoNames first for settlements, which matched 19,070 of the 26,290
+        tiles; then Wikidata for the rest, 209 more; then OpenStreetMap for
+        stations and camps, 22 more. That order replaced the 8 December one
+        (Wikidata, then OSM, then Wikipedia) on his question "why not everything
+        from GeoNames?", because Wikidata cannot serve dense regions while
+        GeoNames covers the world in one file. A tile with only a GeoNames
+        feature, such as a peak, lake, station or glacier, 4,709 of them, gets
+        an invented name rather than the feature's, by his "yes i want"; 2,280
+        tiles have nothing documented at all. A real documented place keeps its
+        real name exactly as the source gives it, and a tile is called the same
+        thing in every game.
+      </p>
+      <p>
+        An invented name borrows from the nearest real place, his rule of 21
+        December 2026: the nearest tile carrying a documented name within 200 km
+        decides the borrow, the borrowed words are translated word by word where
+        the glossary knows them (Gunung Api becomes Fire Mountain), otherwise
+        the name is the borrowed place plus what the tile is ("Pierce Peak
+        Ice"), and with nothing documented inside 200 km the tile is described
+        by what is on it ("Ice of Pierce Peak"). Two tiles that would share a
+        name are told apart by the bearing they lie from the place they
+        borrowed, then by a word of their own kind of ground: Reach, Shelf and
+        Field for ice, Sound, Bay and Strait for water, Upper, Lower and Inner
+        for land. Counted on the run of 21 December 2026: 2,289 invented names
+        rewritten, 1,659 borrowing from a documented place inside 200 km, 630
+        describing their own tile, 14 true calques, and 1,900 told apart from a
+        name already in the table.
+      </p>
+      <p>
+        The generators are <code>tools/build_world_names_invented.js</code> and
+        <code>tools/build_world_names_calque.js</code>. Every name is checked
+        against a stoplist of countries, capitals and common words, against
+        every name already in the table, against the place names the Wikidata
+        pass returned, for a one-letter near match, and for a real person's
+        given name at the front of the word. Companies are not checked, because
+        there is no company list in this project, and that is stated rather than
+        approximated. Every invented name carries the "invented" label, and the
+        game shows it where a player meets the name, so an invented place never
+        reads as a documented one.
+      </p>
       <h2 id="no-randomness">
         No randomness: a card every 12 turns<button
           class="permalink"
