@@ -37,7 +37,15 @@ function flat(text) {
  * the budget split, what has been built, the court's own numbers (money, fear, greed, its hidden
  * grievance and attention), the pressure counter a card reads to decide what comes next, and the
  * flags that say the realm's story moved (the alternate line, the fictional era, the realm's end,
- * the successor it hands over to, the record rows it has served).
+ * the successor it hands over to, the record rows it has served, and the family-planning switch
+ * that changes how the towns grow), and the counters a chapter keeps for itself.
+ *
+ * The chapter counters are here for the same reason the pressure counter is: the waiting-years,
+ * capital, federal, transfer and split-court cards read their own numbers (voice, trust, terms,
+ * the struggle's step and score) to decide what the chapter serves next, so a press that moves one
+ * has moved the game even when no stock did. Without them a whole class of real presses reads as
+ * dead: Medang's "Carry the city", the war's "Back a decisive campaign", the split court's "Answer
+ * with one voice".
  *
  * Everything else in G is bookkeeping that answering a card always rewrites: the card being
  * drawn, the record of which row was pressed, the turn counter, the lists of what has been seen
@@ -54,7 +62,8 @@ const COMPARED = [
   "the court: mon, fear, greed, hid",
   "the pressure counter",
   "the budget panel being open: bOpen",
-  "the story flags: alt, fic, realmEnded, ended, succN, statusDone",
+  "the story flags: alt, fic, realmEnded, ended, succN, statusDone, famPlan",
+  "the chapter counters: trans, fed, cap, split, vassal, and the struggle's war record",
 ];
 function digest(run) {
   return run(
@@ -65,7 +74,9 @@ function digest(run) {
       " G.mon, G.fear, G.greed, JSON.stringify(G.hid || null), G.pressure," +
       " !!G.bOpen," +
       " !!G.alt, !!G.fic, !!G.realmEnded, G.ended || '', G.succN," +
-      " JSON.stringify(G.statusDone || [])" +
+      " JSON.stringify(G.statusDone || []), !!G.famPlan," +
+      " JSON.stringify([G.trans || null, G.fed || null, G.cap || null, G.split || null," +
+      "  G.vassal || null, G.war || null])" +
       "])",
   );
 }
