@@ -27,6 +27,7 @@
     "duplication": "jscpd site tools",
     "audit": "sh tools/run.sh node tools/audit_check.js",
     "pii": "sh tools/run.sh node tools/pii_check.js",
+    "maintainer": "sh tools/run.sh python3 ci/maintainer-author-gate.py",
     "a11y": "sh tools/run.sh node tools/a11y_check.js",
     "visual": "sh tools/run.sh node tools/visual_check.js",
     "mutation": "sh tools/run.sh node tools/mutation_check.js",

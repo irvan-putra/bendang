@@ -37,22 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The maintainer is not a contributor of his own repository: CONTRIBUTORS
-      # says an empty list means every commit here is the maintainer's. On
-      # 2026-12-25 a push carrying his commits under a mistyped address got him
-      # recorded, and the push guard then read that line and accepted the very
-      # address it exists to refuse. The gate in front of the recorder answers
-      # this first, so the recorder never sees the maintainer at all.
-      - name: Is this push the maintainer's alone?
-        id: maintainer
-        run: |
-          if python3 ci/maintainer-author-gate.py; then
-            echo "only=yes" >> "$GITHUB_OUTPUT"
-          else
-            echo "only=no" >> "$GITHUB_OUTPUT"
-          fi
       - name: Record the authors this repository does not know
-        if: steps.maintainer.outputs.only == 'no'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 ci/record-contributor.py

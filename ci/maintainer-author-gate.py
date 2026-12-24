@@ -1,38 +1,30 @@
 #!/usr/bin/env python3
-"""Whether a push's commits are the maintainer's own, so the recorder stays out.
+"""CONTRIBUTORS records nobody who is the maintainer.
 
-Run by .github/workflows/contributors.yml before ci/record-contributor.py. On
-25 December 2026 the recorder wrote the maintainer into CONTRIBUTORS as
-"N: irvan-putra / E: irvan.puta@gmail.com", from a push whose commits carried a
-mistyped maintainer address: the file's own comment says an empty list means
-every commit here is the maintainer's, so the entry contradicted the file, and
-the push guard then read that E: line and accepted the very address it exists
-to refuse.
+Run as part of `mise run check`. On 25 December 2026 the contributors bot wrote
+"N: irvan-putra / E: irvan.puta@gmail.com" into CONTRIBUTORS, from a push whose
+commits carried a mistyped maintainer address. The file's own comment says an
+empty list means every commit here is the maintainer's, so the entry
+contradicted the file, and the push guard, which reads that file's E: lines,
+then accepted the very address it exists to refuse.
 
-The recorder is patuh's canonical copy and the consistency gate refuses a copy
-that differs from it, so the rule that keeps the maintainer out of that file
-lives here, in front of the recorder, rather than inside it. This script exits 0
-when every author a push carries is the maintainer or a bot, and the workflow
-skips the recorder on that answer; it exits 1 otherwise and the recorder runs.
+The bot and the guard are patuh's pinned copies: the consistency gate refuses a
+copy of either that differs from patuh's, so the rule that catches this belongs
+in a check of this repository's own. It reads both files and fails when
+CONTRIBUTORS names a maintainer, by the name their commits carry or by an
+address one or two edits from the one MAINTAINERS names on the same domain.
 
-A maintainer is recognised two ways, and the second is why this exists: by the
-name their commits carry, and by an address that is a near miss of the one
-MAINTAINERS names. A mistyped address is still the maintainer, and the guard
-that reads addresses must not be the thing that records it.
-
-    GITHUB_EVENT_PATH=... python3 ci/maintainer-author-gate.py
+Exit code 1 when CONTRIBUTORS records the maintainer, naming the lines.
 """
 
-import json
-import os
 import re
-import sys
 
 MAINTAINERS = "MAINTAINERS"
-# How far an address may be from a maintainer's and still be read as a mistyping
-# of it rather than as another person. One character is the typo this was
-# written for (puta for putra); two leaves room for a doubled or dropped letter
-# in a short local part without reaching the next plausible person's address.
+CONTRIBUTORS = "CONTRIBUTORS"
+# How far a recorded address may be from a maintainer's and still be read as a
+# mistyping of it rather than as another person. One character is the typo this
+# was written for (puta for putra); two leaves room for a doubled or dropped
+# letter in a short local part without reaching the next plausible person.
 NEAR_MISS = 2
 
 
@@ -85,7 +77,7 @@ def edits(a, b):
 
 
 def near_miss(email, addresses):
-    """Whether an address is a maintainer's with a letter or two out of place."""
+    """The maintainer address this one is a mistyping of, or an empty string."""
     local, _, domain = (email or "").strip().lower().partition("@")
     for known in addresses:
         known_local, _, known_domain = known.partition("@")
@@ -94,52 +86,56 @@ def near_miss(email, addresses):
     return ""
 
 
-def bot(name, email):
-    """Whether an identity is a platform bot's rather than a person's."""
-    return "[bot]" in (email or "") or "[bot]" in (name or "")
+def recorded(text):
+    """The entries CONTRIBUTORS records, as (line number, name, address)."""
+    found = []
+    name = ""
+    for number, line in enumerate((text or "").splitlines(), 1):
+        m = re.match(r"^N:[ \t]*(.*)$", line)
+        if m:
+            name = m.group(1).strip()
+            continue
+        m = re.match(r"^E:[ \t]*([^ \t]+)", line)
+        if m:
+            found.append((number, name, m.group(1).strip().lower()))
+    return found
 
 
-def maintainer_only(commits, maintainers_text):
-    """Whether every author a push carries is the maintainer's or a bot's.
-
-    Returns the answer and the addresses it could not account for, so the
-    workflow can say which author made it run the recorder.
-    """
+def findings(maintainers_text, contributors_text):
+    """The lines that record the maintainer, each with why."""
     addresses = maintainer_addresses(maintainers_text)
     names = maintainer_names(maintainers_text)
-    others = []
-    for commit in commits:
-        payload = commit.get("commit") or commit
-        who = payload.get("author") or {}
-        email = (who.get("email") or "").strip().lower()
-        name = (who.get("name") or "").strip()
-        if not email:
+    out = []
+    for number, name, email in recorded(contributors_text):
+        if named(name) in names:
+            out.append(
+                (number, email, f"the name {name} is a maintainer's in {MAINTAINERS}")
+            )
             continue
-        if bot(name, email):
-            continue
-        if named(name) in names or email in addresses or near_miss(email, addresses):
-            continue
-        others.append(email)
-    return (not others), others
+        known = near_miss(email, addresses)
+        if known:
+            out.append((number, email, f"a mistyping of the maintainer's {known}"))
+    return out
 
 
 def main():
-    event_path = os.environ.get("GITHUB_EVENT_PATH", "")
-    if not event_path or not os.path.isfile(event_path):
-        sys.exit("maintainer-author-gate: no GITHUB_EVENT_PATH")
-    with open(event_path, encoding="utf-8") as f:
-        event = json.load(f)
-    commits = event.get("commits") or []
-    text = open(MAINTAINERS, encoding="utf-8").read()
-    mine, others = maintainer_only(commits, text)
-    if mine:
-        print("maintainer-author-gate: every author in this push is the maintainer's")
-        return 0
+    maintainers = open(MAINTAINERS, encoding="utf-8").read()
+    contributors = open(CONTRIBUTORS, encoding="utf-8").read()
+    found = findings(maintainers, contributors)
+    for number, email, why in found:
+        print(f"FAIL {CONTRIBUTORS}:{number} records {email}: {why}")
+    if found:
+        print(
+            f"maintainer-author-gate: {len(found)} line(s) record the maintainer;"
+            f" {CONTRIBUTORS} lists contributors, and an empty list means every"
+            " commit here is the maintainer's"
+        )
+        return 1
     print(
-        "maintainer-author-gate: not the maintainer's alone: "
-        + ", ".join(sorted(others))
+        "maintainer-author-gate: "
+        f"{len(recorded(contributors))} contributor(s), none of them the maintainer"
     )
-    return 1
+    return 0
 
 
 if __name__ == "__main__":
