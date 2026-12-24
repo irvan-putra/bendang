@@ -2146,6 +2146,22 @@ function hexText(x, y, ch, size, fill) {
   t.textContent = ch;
   return t;
 }
+// A settlement's star sits inside its ring, and the star's own box decides whether it does: a
+// star glyph is wider than the circle at the same number on most fonts, and the font is the
+// phone's, not ours, which is why it fitted on some devices and not others (Irvan, 20 Dec 2026,
+// still open on 24 Dec). Measure the glyph and scale it to the ring's inner square instead of
+// trusting a constant, so it holds at every zoom and every font.
+function fitStarToRing(t, r) {
+  if (!r || typeof t.getBBox !== "function") return;
+  const b = t.getBBox();
+  const box = Math.max(b.width, b.height);
+  if (!box) return;
+  // The inner square of a circle of radius r, with a little air on each side.
+  const want = r * 1.4;
+  if (box <= want) return;
+  const size = parseFloat(t.getAttribute("font-size")) || box;
+  t.setAttribute("font-size", (size * want) / box);
+}
 function hexNeighbors(i) {
   const x = HEXES[i][0],
     y = HEXES[i][1];
@@ -2547,7 +2563,9 @@ function drawGame(seed) {
     dot.setAttribute("stroke", "#202b29");
     dot.setAttribute("stroke-width", 1.6 * uc * fit);
     gameLayer.appendChild(dot);
-    gameLayer.appendChild(hexText(x, y, "\u2605", ss, "#ffffff"));
+    const star = hexText(x, y, "\u2605", ss, "#ffffff");
+    gameLayer.appendChild(star);
+    fitStarToRing(star, cr);
     placed.push([x - cr * 1.6, y - cr * 1.6, x + cr * 1.6, y + cr * 1.6]);
     if (c.hex == null) {
       const spot = townLabel(x, y, c.name, fs, cr + fs * 0.45);
@@ -3049,7 +3067,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.535";
+const VERSION = "v1.3.536";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
