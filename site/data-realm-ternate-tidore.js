@@ -43,6 +43,22 @@ KINGDOMS.push({
   // The treaty took the sovereignty, not the courts: Ternate's sultan kept his throne under it
   // (Sibori Amsterdam reigned on to 1690, then his brother Toloko), and Tidore's line carried on
   // the same way. Without this entry the header read "Pre-Indonesia" from 1683 to the Republic.
+  // A vassal this realm installed abroad, from the note: "Tidore's own tradition records an
+  // expedition west to Papua at the end of the fifteenth century and a vassal installed there,
+  // whose line ran for three generations" (site/notes/realm-history-ternate-tidore/). The note
+  // gives no year, so `when` is what a page prints and `y` only sorts.
+  joins: [
+    {
+      y: 1490,
+      when: "the end of the fifteenth century",
+      name: "Papuan vassal",
+      text:
+        "Tidore's own tradition records an expedition west to Papua at the end " +
+        "of the fifteenth century and a vassal installed there, whose line ran " +
+        "for three generations.",
+      src: "Tidore's own tradition (site/notes/realm-history-ternate-tidore/)",
+    },
+  ],
   succ: [
     {
       y: 1683,

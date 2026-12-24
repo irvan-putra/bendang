@@ -92,8 +92,28 @@ function handovers(KINGDOMS) {
         y: yearOf(s.y),
         kind: "succ",
       });
+    // A join is the other direction: a polity that came into this realm, from the note's own
+    // sentence. The notes date these to a decade or a reign, so `when` is what the page prints and
+    // the year is only a sort key (site/notes/realm-history-*).
+    for (const j of K.joins || [])
+      out.push({
+        id: K.id,
+        realm: j.name,
+        into: K.name,
+        y: yearOf(j.y),
+        when: j.when,
+        kind: "join",
+      });
   }
   return out;
+}
+
+/** The few entities a box label can carry, read back as the reader sees them. */
+function decode(text) {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
 }
 
 /** What the page shows: the diagram's box labels, and the review list's own arrows. */
@@ -109,11 +129,11 @@ function page(html) {
   const labels = [];
   const scan = /<g>\s*<rect[\s\S]*?<\/g>|<text[^>]*>([^<]+)<\/text>/g;
   for (const m of svg.matchAll(scan)) {
-    if (m[1] !== undefined) labels.push(m[1].trim());
+    if (m[1] !== undefined) labels.push(decode(m[1].trim()));
     else
       labels.push(
         [...m[0].matchAll(/<text[^>]*>([^<]+)<\/text>/g)]
-          .map((t) => t[1].trim())
+          .map((t) => decode(t[1].trim()))
           .join(" "),
       );
   }
@@ -133,6 +153,8 @@ function page(html) {
  */
 function sideNames(ctx, h) {
   const K = ctx.KINGDOMS.find((k) => k.id === h.id);
+  if (h.kind === "join")
+    return { from: h.realm, into: K ? ctx.realmNameAt(K, h.y) : h.into };
   const from = K ? ctx.realmNameAt(K, h.y - 0.001) : h.realm;
   const into = ctx.KINGDOMS.find((k) => k.name === h.into);
   return { from: from, into: into ? ctx.realmNameAt(into, h.y) : h.into };
@@ -151,7 +173,11 @@ function listProblems(data, list) {
   for (const h of handovers(data.KINGDOMS)) {
     const want = sideNames(data, h);
     const shown = lines.some(
-      (l) => l.y === h.y && l.realm === want.from && l.into === want.into,
+      (l) =>
+        l.y === h.y &&
+        l.realm === want.from &&
+        l.into === want.into &&
+        Boolean(l.join) === (h.kind === "join"),
     );
     if (!shown)
       problems.push(
@@ -181,14 +207,21 @@ function check(html, KINGDOMS, ctx) {
       problems.push(
         `${h.realm}'s ${h.kind} entry into ${h.into} (${h.y}) is not on the page`,
       );
-    else if (!new RegExp("\\b" + h.y + "\\b").test(text))
+    else if (!text.includes(h.when || String(h.y)))
       problems.push(
-        `${h.realm}'s ${h.kind} entry into ${h.into} is on the page but its year ${h.y} is not`,
+        `${h.realm}'s ${h.kind} entry into ${h.into} is on the page but its date (${h.when || h.y}) is not`,
       );
   }
 
   // Direction two: nothing on the page may name a handover the data does not have.
-  const known = new Set([...names, ...hs.map((h) => h.into)]);
+  // A join is drawn by the name of the polity that came in, and dated by the note's own phrase, so
+  // both count as known: Melayu (Jambi), Galuh, the Papuan vassal, "the 680s".
+  const known = new Set([
+    ...names,
+    ...hs.map((h) => h.into),
+    ...hs.filter((h) => h.kind === "join").map((h) => h.realm),
+    ...hs.map((h) => h.when).filter(Boolean),
+  ]);
   for (const label of shown.labels) {
     if (/^[~\d]/.test(label)) continue; // a dated annotation, checked by direction one
     if (known.has(label)) continue;

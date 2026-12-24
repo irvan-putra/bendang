@@ -16,6 +16,21 @@ KINGDOMS.push({
       "ports rose; in 1377 Majapahit sacks Palembang, and the " +
       "strait trade passes to new harbors.",
   },
+  // A realm that joined this one, from the note: "the Malay kingdom of Jambi joined in the 680s"
+  // (site/notes/realm-history-srivijaya/, the Kota Kapur inscription of 686). The note gives a
+  // decade rather than a year, so `when` is what a page prints and `y` only sorts.
+  joins: [
+    {
+      y: 686,
+      when: "680s",
+      name: "Melayu (Jambi)",
+      text:
+        "The Malay kingdom of Jambi joined in the 680s, and the Kota Kapur " +
+        "inscription of 686 records the conquest of south Sumatra and Bangka " +
+        "as far as Lampung.",
+      src: "the Kota Kapur inscription of 686 (site/notes/realm-history-srivijaya/)",
+    },
+  ],
   succ: [
     {
       y: 1377,

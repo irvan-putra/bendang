@@ -18,6 +18,22 @@ KINGDOMS.push({
       "1579: after years of Banten campaigns, Pakuan falls. The " +
       "Sunda kingdom ends; its ports and people pass under Banten.",
   },
+  // A union of crowns rather than a handover, from the note: "the two crowns of Sunda and Galuh
+  // were held by one ruler" (site/notes/realm-history-pajajaran/). The note dates it to the reign
+  // that runs 1482-1521 and gives no single year, so `when` is what a page prints.
+  joins: [
+    {
+      y: 1482,
+      when: "1482-1521",
+      name: "Galuh",
+      text:
+        "The two crowns of Sunda and Galuh were held by one ruler in the reign " +
+        "that runs from 1482 to 1521, and the capital at Pakuan was rebuilt.",
+      src:
+        'Nina Herlina, "Rekonstruksi Sejarah Kerajaan Sunda", Kabuyutan 3:3 ' +
+        "(2024), the union of Sunda and Galuh (site/notes/realm-history-pajajaran/)",
+    },
+  ],
   succ: [
     {
       y: 1579,

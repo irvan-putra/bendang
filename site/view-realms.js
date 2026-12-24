@@ -89,6 +89,22 @@ function realmMergesBy(y) {
       seen.add(key);
       out.push({ realm: p.name, y: Math.floor(p.y), into: p.as, text: p.text });
     }
+    // A join is a polity that came into this realm rather than one it passed to: Jambi into
+    // Srivijaya in the 680s, Galuh's crown into Sunda's, the Papuan vassal Tidore installed. The
+    // note gives a decade or a reign for each, so `when` is what the page prints.
+    for (const j of K.joins || []) {
+      const key = j.name + "|" + j.y + "|" + K.name;
+      if (y < j.y || seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        realm: j.name,
+        y: j.y,
+        when: j.when,
+        into: K.name,
+        join: true,
+        text: j.text,
+      });
+    }
     for (const s of K.succ || []) {
       if (y < s.y) continue;
       const from = nameBefore(K, s.y);

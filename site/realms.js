@@ -95,9 +95,11 @@
             // here is written by the list (Irvan, 24 December 2026).
             return (
               "<li>" +
-              (m.realm === m.into
-                ? m.text
-                : m.y + ": " + m.realm + " passes to " + m.into) +
+              (m.join
+                ? (m.when || m.y) + ": " + m.realm + " joins " + m.into
+                : m.realm === m.into
+                  ? m.text
+                  : m.y + ": " + m.realm + " passes to " + m.into) +
               "</li>"
             );
           })
