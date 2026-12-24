@@ -1607,6 +1607,80 @@
         </li>
       </ul>
 
+      <h3 id="rules-graph">
+        The rules graph: a graph of the choices, a first prototype<button
+          class="permalink"
+          type="button"
+          data-section="rules-graph"
+          aria-label="Copy link to the rules graph"
+          title="Copy link to the rules graph"
+        >
+          #
+        </button>
+      </h3>
+      <p>
+        Irvan asked for a network graph of the game's reachable states and a
+        solver for questions such as "what is the best a realm can reach". The
+        game has no randomness left (v1.3.138), so the same choices always give
+        the same game. This was a first small prototype on one realm, Srivijaya
+        with the first 20 event cards, measured by running the real game code
+        rather than a copy of its rules, 7 Dec 2026.
+      </p>
+      <p>
+        The harness drives the real game: it answers a card with
+        <code>choose()</code> and lets time run with <code>skipAhead()</code>,
+        exactly as the test walk does, and in the early eras it opens expedition
+        cards as the scripted playthrough does. Between choices it saves and
+        restores the whole game state, so a branch does not replay from the
+        start; a restored state and a replayed one were checked once to give an
+        identical game after two more cards. Two states are the same node when
+        every field that can change play is equal. Left out: the log, the fog
+        map, the transient note, the seen-card list for display and the
+        detective-tool counters. That is what made merging work at all, because
+        the first attempt compared the whole state including its history and
+        merged nothing.
+      </p>
+      <p>
+        Cards 1 to 8 were exhaustive, with merging. Cards 9 to 20 were a beam
+        search keeping the 300 best states by tech at each card, then by
+        treasury: that half is a search, not a proof. The counts, exact and not
+        rounded, are 5 branches and 4 distinct states at card 1, 8 and 8 at
+        card 2, 48 and 34 at card 3, 92 and 78 at card 4, 156 and 156 at card 5,
+        728 and 492 at card 6, 1,816 and 1,252 at card 7, and 3,232 and 2,624 at
+        card 8. So after card 8, 3,232 branches were 2,624 distinct states, and
+        863 of the 4,649 nodes drawn up to card 8 are reached by two or more
+        paths. Rounded to whole numbers the merge would go further (4, 8, 34,
+        66, 120, 368, 848 and 1,584), but that column is approximate and carries
+        no claim.
+      </p>
+      <p>
+        The solver-style answer, proven by the exhaustive part: after 8 cards
+        the best tech is 21.77 and the worst 7.89, and the best treasury 285 and
+        the worst 49, the true extremes over every choice for this realm and
+        seed. Found and not proven: after 20 cards a path with tech 32.28
+        exists, so the true best is at least that, and the beam kept only 300
+        states per card, so a better path may exist. One check of the beam: a
+        beam of 300 started from card 1 found the same best tech and the same
+        treasury at card 8 as the exhaustive search, one match on one case and
+        not a guarantee.
+      </p>
+      <p>
+        What it does not show: one realm, one seed, 20 cards, early era only.
+        The game has about 90 cards and a budget split in the modern era. The
+        full space was estimated at about 10^32 card sequences before the
+        budget. The exhaustive part took about 35 seconds to card 8 and grew 2.5
+        to 3 times per card (87 seconds at card 9), so exhaustive to card 12
+        would take an hour or more, extrapolated and not run. Time moves with
+        the cards, so "best by a year" depends on the path and the question here
+        is "after N cards". A constraint solver was not tried: it would need the
+        rules written as numbers, which is the rules model planned for 2027 on
+        the board. This prototype searches the real code instead, so it cannot
+        drift from the game.
+      </p>
+      <p>
+        The harness is <code>tools/rules_graph.js</code>. The graph picture and
+        the per-card results went with the prototype page, and git keeps them.
+      </p>
       <h3 id="greyed-option-guard">
         The guard that fails when a documented option is greyed<button
           class="permalink"
