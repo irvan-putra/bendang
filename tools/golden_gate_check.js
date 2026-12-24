@@ -127,6 +127,20 @@ function walk(games, until, opts) {
             );
             break;
           }
+          // The documented join puts the ground it names on the map, once it has been taken. A
+          // documented option that opens and can be pressed is not enough: the place the card
+          // names has to be there afterwards, or the card is prose (Irvan, 25 December 2026).
+          if (
+            p.cid === "status:srivijaya680s" &&
+            h != null &&
+            pick === h &&
+            !run('G.cities.some(c => c.name === "Melayu")')
+          )
+            note(
+              "status:srivijaya680s|place-missing",
+              "broken",
+              "Melayu is not on the map after the documented join",
+            );
           // Answering a card never moves the clock by itself: the next thing a player presses is
           // Advance, and Advance is skipAhead(), the button's own handler in site/page.js. The
           // walk presses it, so every clock move here comes from a press a player makes. A modern

@@ -714,6 +714,17 @@ function statusCard(K) {
           row.label || "Let the record stand",
           () => {
             G.statusDone = G.statusDone.concat(row.id);
+            // Taking the record's own option is what puts the ground it names on the map: the
+            // documented join founds the place, and declining leaves the alternate timeline with
+            // no settlement there (Irvan, 25 December 2026, "so it is a documented option").
+            const site = src && src.site;
+            if (site && K.sites && K.sites[site] != null) {
+              const hx = K.sites[site];
+              if (!G.cities.some((c) => c.name === site)) {
+                G.cities.push({ hex: hx, name: site, pop: startPop(hx) });
+                fogTown(hx);
+              }
+            }
             return text;
           },
           undefined,

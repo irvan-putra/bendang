@@ -2401,6 +2401,13 @@ function labelFits(lx, ly, nm, fs) {
 // on the first side that is free. Right, left, below, above, each tried again a little further
 // out, and the name hides only when all four are blocked (Irvan, 23 Dec 2026: Pasai's name sat
 // under its star, and Medang's were clipped by the edge of the map).
+// A place the record gives two names to is drawn with both: the Melayu kingdom sat in what is
+// now West Sumatra and Jambi, and the exact centre is disputed, so the label carries both names
+// rather than picking one (Irvan, 25 December 2026). The internal name stays the site's own.
+const PLACE_LABEL = { Melayu: "Melayu/Jambi" };
+function placeLabel(nm) {
+  return PLACE_LABEL[nm] || nm;
+}
 function townLabel(x, y, nm, fs, gap) {
   const vb = svg.viewBox.baseVal,
     h = fs * 1.2,
@@ -2570,7 +2577,13 @@ function drawGame(seed) {
     if (c.hex == null) {
       const spot = townLabel(x, y, c.name, fs, cr + fs * 0.45);
       if (spot) {
-        const lb = hexText(spot[0], spot[1], c.name, spot[2], "#202b29");
+        const lb = hexText(
+          spot[0],
+          spot[1],
+          placeLabel(c.name),
+          spot[2],
+          "#202b29",
+        );
         lb.style.paintOrder = "stroke";
         lb.style.stroke = "#f4f1eb";
         lb.style.strokeWidth = 2.6 * uw + "px";
@@ -2666,7 +2679,13 @@ function drawGame(seed) {
       gameLayer.appendChild(ring);
       const spot = townLabel(x, y, nm, fs, r + fs * 0.45);
       if (spot) {
-        const lbl = hexText(spot[0], spot[1], nm, spot[2], "#202b29");
+        const lbl = hexText(
+          spot[0],
+          spot[1],
+          placeLabel(nm),
+          spot[2],
+          "#202b29",
+        );
         lbl.style.paintOrder = "stroke";
         lbl.style.stroke = "#f4f1eb";
         lbl.style.strokeWidth = 2.6 * uw + "px";
@@ -3067,7 +3086,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.539";
+const VERSION = "v1.3.540";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

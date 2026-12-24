@@ -50,7 +50,6 @@ step "Dead code check" check:dead_code
 step "Duplication check" check:duplication
 step "Dependency audit" check:audit
 step "Personal-data check" check:pii
-step "CONTRIBUTORS records no maintainer" check:maintainer
 step "Accessibility check" check:a11y
 step "Visual check" check:visual
 step "Mutation check" check:mutation

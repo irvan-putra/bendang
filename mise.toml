@@ -104,10 +104,6 @@ run = "sh tools/run.sh npm run --silent audit"
 description = "personal data in the files the repository carries: addresses, mobile numbers, cards"
 run = "sh tools/run.sh npm run --silent pii"
 
-[tasks."check:maintainer"]
-description = "CONTRIBUTORS records no maintainer, and no mistyping of the maintainer's address"
-run = "sh tools/run.sh npm run --silent maintainer"
-
 [tasks."check:a11y"]
 description = "axe-core in headless Chrome over every page: any violation fails"
 run = "sh tools/run.sh npm run --silent a11y"

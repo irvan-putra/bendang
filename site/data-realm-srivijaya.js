@@ -23,7 +23,10 @@ KINGDOMS.push({
     {
       y: 686,
       when: "680s",
-      name: "Melayu (Jambi)",
+      name: "Melayu/Jambi",
+      // The ground the joined polity held: the card that says it joined puts it on the map
+      // (Irvan, 25 December 2026).
+      site: "Melayu",
       text:
         "The Malay kingdom of Jambi joined in the 680s, and the Kota Kapur " +
         "inscription of 686 records the conquest of south Sumatra and Bangka " +
