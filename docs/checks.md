@@ -4,6 +4,11 @@ What `mise run check` runs, in order, and what each one fails on. The practice
 around them (why a check that checks nothing is an error, what the deploy waits
 for) is in [engineering-practice.md](engineering-practice.md).
 
+Why each tool in the list below is the one we run rather than an
+alternative, and what each one costs in time or money, is on
+[Our five check tools](https://vanipy.com/kaji/check-tools/). This file is
+the what; that page is the why.
+
 `mise run check` runs every check below, in this order, and stops at the first failure with the
 step name CI prints. It is the real entry point: `npm run check` is an alias to it, and
 `mise run check:python` runs one step on its own.

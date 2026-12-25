@@ -8,8 +8,8 @@
 // cannot see it would pass a page a screen reader cannot read.
 //
 // The browser is driven over the DevTools protocol with no client library: node's own WebSocket
-// and the browser's own port. axe-core is the one dependency, pinned, MIT, and it is injected into
-// the page rather than installed into it.
+// and the browser's own port. axe-core is the one dependency, pinned, MPL-2.0, and it is
+// injected into the page rather than installed into it.
 //
 // Run: node tools/a11y_check.js            every page
 //      node tools/a11y_check.js --page index.html
