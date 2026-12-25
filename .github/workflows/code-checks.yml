@@ -34,6 +34,10 @@ on:
     paths:
       - "site/**"
       - "tools/**"
+      # A commit that touches only the docs still has to run the checks, because the deploy waits
+      # on this workflow's result: without it the push produces no deploy at all, and a docs commit
+      # after a code change leaves the site one build behind (25 December 2026).
+      - "docs/**"
       - "package.json"
       - "package-lock.json"
       - "requirements-dev.txt"

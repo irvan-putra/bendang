@@ -253,14 +253,17 @@ t("the page's own weight, and the weight of the tables read on demand", () => {
   );
 });
 
-t("osm rivers: 722 hexes over 47 islands, each a row of island, rank and distance", () => {
-  assert.strictEqual(run("Object.keys(OSM_RIVER_HEX).length"), 722);
-  assert.strictEqual(run("OSM_ISLANDS.length"), 47);
-  const bad = run(`Object.entries(OSM_RIVER_HEX).filter(([h, r]) =>
+t(
+  "osm rivers: 722 hexes over 47 islands, each a row of island, rank and distance",
+  () => {
+    assert.strictEqual(run("Object.keys(OSM_RIVER_HEX).length"), 722);
+    assert.strictEqual(run("OSM_ISLANDS.length"), 47);
+    const bad = run(`Object.entries(OSM_RIVER_HEX).filter(([h, r]) =>
     !(Number(h) >= 0 && Number(h) < HEXES.length) || !OSM_ISLANDS[r[0]] ||
     !OSM_RIVERS[r[0]] || !OSM_RIVERS[r[0]][r[1]] || !(r[2] >= 0 && r[2] <= 12)).length`);
-  assert.strictEqual(bad, 0);
-});
+    assert.strictEqual(bad, 0);
+  },
+);
 t("osm rivers: every listed rank is inside its island's river count", () => {
   const bad = run(
     `Object.keys(OSM_RIVERS).filter(k => {
@@ -269,15 +272,21 @@ t("osm rivers: every listed rank is inside its island's river count", () => {
   );
   assert.strictEqual(bad.length, 0, bad.join(","));
 });
-t("osm rivers: the file carries the ODbL credit and no OpenStreetMap geometry", () => {
-  const text = fs.readFileSync(
-    path.join(__dirname, "..", "site", "data-rivers-osm.js"),
-    "utf8",
-  );
-  assert(/ODbL/.test(text), "the licence is named");
-  assert(text.includes("\u00a9 OpenStreetMap contributors"), "the credit line");
-  assert(!/[0-9]\.[0-9]{3,},-?[0-9]/.test(text), "no coordinate pairs");
-});
+t(
+  "osm rivers: the file carries the ODbL credit and no OpenStreetMap geometry",
+  () => {
+    const text = fs.readFileSync(
+      path.join(__dirname, "..", "site", "data-rivers-osm.js"),
+      "utf8",
+    );
+    assert(/ODbL/.test(text), "the licence is named");
+    assert(
+      text.includes("\u00a9 OpenStreetMap contributors"),
+      "the credit line",
+    );
+    assert(!/[0-9]\.[0-9]{3,},-?[0-9]/.test(text), "no coordinate pairs");
+  },
+);
 
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
 process.exit(code());
