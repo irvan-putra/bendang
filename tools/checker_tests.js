@@ -4815,21 +4815,24 @@ async function bombadilTests() {
     },
   );
 
-  await t("fetchText reads a response that carries no content type", async () => {
-    // A server that answers without one is a real shape, so the empty fallback
-    // is measured rather than assumed away.
-    const bare = http.createServer((req, res) => res.end("x"));
-    await new Promise((done) => bare.listen(0, "127.0.0.1", done));
-    try {
-      const { port } = /** @type {{port: number}} */ (bare.address());
-      const got = await fetchText("http://127.0.0.1:" + port + "/");
-      assert.strictEqual(got.type, "");
-      assert.strictEqual(got.status, 200);
-      assert.strictEqual(got.body, "x");
-    } finally {
-      await new Promise((done) => bare.close(done));
-    }
-  });
+  await t(
+    "fetchText reads a response that carries no content type",
+    async () => {
+      // A server that answers without one is a real shape, so the empty fallback
+      // is measured rather than assumed away.
+      const bare = http.createServer((req, res) => res.end("x"));
+      await new Promise((done) => bare.listen(0, "127.0.0.1", done));
+      try {
+        const { port } = /** @type {{port: number}} */ (bare.address());
+        const got = await fetchText("http://127.0.0.1:" + port + "/");
+        assert.strictEqual(got.type, "");
+        assert.strictEqual(got.status, 200);
+        assert.strictEqual(got.body, "x");
+      } finally {
+        await new Promise((done) => bare.close(done));
+      }
+    },
+  );
 
   await t("bombadil_check refuses a port another server is on", async () => {
     const dir = tmp();
