@@ -77,6 +77,10 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 function runScripts(ctx, files, errors, where) {
   for (const f of files) {
     const p = path.isAbsolute(f) ? f : path.join(SITE, f);
+    // The version label is generated into the published tree by the Pages run and is not committed
+    // (Irvan, 25 December 2026). It draws a header and touches nothing the harness drives, so a
+    // working tree without it is a page the harness reads rather than an error to report.
+    if (path.basename(p) === "version-label.js" && !fs.existsSync(p)) continue;
     try {
       new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
         ctx,
