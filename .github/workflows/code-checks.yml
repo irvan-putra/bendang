@@ -152,6 +152,17 @@ jobs:
       # every tool first and then each step's name, so a failure names its step in the log.
       - name: Every check, in order
         run: mise run check
+      - name: Write the Python coverage report
+        # The other half of the gate's input. The pytest task above already measured it; this
+        # writes the same numbers as JSON, so the merge job can read them without a second
+        # interpreter or a second run.
+        run: .tools/venv/bin/python -m coverage json -o coverage/python.json
+      - name: Upload the Python coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-python
+          path: coverage/python.json
+          retention-days: 1
 
   # The part of the coverage run that is not the page harness: the unit and data tests, the
   # checker tools, the auto-play, the playthrough, the rules graph harness, core_sim and the sweep.
@@ -275,6 +286,13 @@ jobs:
           pattern: coverage-*
           path: coverage/tmp
           merge-multiple: true
+      - name: Download the Python coverage report
+        # The gate reads both runners, so the JavaScript slices alone are not enough: without this
+        # the Python figure cannot be read and the gate fails closed.
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-python
+          path: coverage
       - name: Merge the coverage slices into one report
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_merge.sh
 

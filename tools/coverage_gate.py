@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""The coverage gate: everything this repository ships, measured by both runners, at 100%.
+
+Two runners measure two languages here, and neither can see the other's files:
+
+  - c8 over the V8 data the node processes wrote, for the JavaScript in the source roots;
+  - coverage.py over the .coverage file pytest wrote, for the Python in the same roots.
+
+Both are read here and reported together, because a gate that covers only one of them says
+"everything is covered" about half the code. The source roots are discovered from disk: every
+top-level directory that holds measured source and is not a test or generated tree. Nothing
+names a file, so a file added tomorrow is gated the day it lands.
+
+Two figures are printed and both are gated:
+  - total, over every measured file including the tests themselves;
+  - product-only, with the test files taken out, which is the number a reader means by "the
+    code is covered".
+
+One thing is not merged, because it cannot be honestly: coverage.py measures statements,
+branches and lines but not functions, so a single four-measure figure across both runners would
+be inventing a number for one of them. The function figure is reported and gated for JavaScript
+only, and said so in the output.
+
+    python3 tools/coverage_gate.py            read the data both runners already wrote
+    python3 tools/coverage_gate.py --list     print the files each runner measures, then stop
+
+This reads coverage data; it does not produce it. tools/coverage.sh and tools/coverage_merge.sh
+end with it, and so does the pytest task, so green means the same thing in every place.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Trees that are not source: dependencies, the coverage output itself, generated data and the
+# Python tests. Everything else that holds measured source is a source root.
+NOT_SOURCE = {
+    ".git",
+    ".tools",
+    "coverage",
+    "data",
+    "docs",
+    "node_modules",
+    "tests_py",
+    "types",
+}
+SOURCE_EXT = {".js", ".mjs", ".cjs", ".py"}
+TEST_NAME_HINTS = ("test_", "_test.", ".test.", "tests")
+
+
+def source_roots():
+    """Every top-level directory that holds measured source, discovered rather than listed."""
+    roots = []
+    for name in sorted(os.listdir(ROOT)):
+        full = os.path.join(ROOT, name)
+        if not os.path.isdir(full) or name in NOT_SOURCE or name.startswith("."):
+            continue
+        for dirpath, dirnames, filenames in os.walk(full):
+            dirnames[:] = [d for d in dirnames if d not in NOT_SOURCE]
+            if any(os.path.splitext(f)[1] in SOURCE_EXT for f in filenames):
+                roots.append(name)
+                break
+    return roots
+
+
+def is_test(rel):
+    """A file that is part of the test suite rather than the product."""
+    parts = rel.split(os.sep)
+    if any(p in ("tests_py", "tests", "__tests__") for p in parts[:-1]):
+        return True
+    name = parts[-1]
+    return any(hint in name for hint in TEST_NAME_HINTS)
+
+
+def js_report(roots):
+    """c8's own JSON over the V8 data already on disk, by file."""
+    out = tempfile.mkdtemp(prefix="bendang-c8-")
+    args = [os.path.join(ROOT, "node_modules", ".bin", "c8"), "report",
+            "--reporter=json", "--report-dir=" + out]
+    for root in roots:
+        args += ["--include", os.path.join(root, "**", "*")]
+    env = dict(os.environ)
+    env.setdefault("NODE_V8_COVERAGE", os.path.join(ROOT, "coverage", "tmp"))
+    done = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, env=env)
+    path = os.path.join(out, "coverage-final.json")
+    if not os.path.isfile(path):
+        raise SystemExit(
+            "coverage gate: c8 wrote no report, so the JavaScript figure cannot be read:\n"
+            + (done.stderr or done.stdout).strip()
+        )
+    with open(path, encoding="utf-8") as f:
+        raw = json.load(f)
+    files = {}
+    for path_, cov in raw.items():
+        rel = os.path.relpath(path_, ROOT)
+        statements = len(cov.get("s", {}))
+        covered_s = sum(1 for n in cov.get("s", {}).values() if n)
+        functions = len(cov.get("f", {}))
+        covered_f = sum(1 for n in cov.get("f", {}).values() if n)
+        branches = sum(len(v) for v in cov.get("b", {}).values())
+        covered_b = sum(1 for v in cov.get("b", {}).values() for n in v if n)
+        lines = {}
+        for sid, loc in cov.get("statementMap", {}).items():
+            line = loc.get("start", {}).get("line")
+            if line is None:
+                continue
+            hit = cov.get("s", {}).get(sid, 0)
+            lines[line] = max(lines.get(line, 0), hit)
+        files[rel] = {
+            "statements": (covered_s, statements),
+            "functions": (covered_f, functions),
+            "branches": (covered_b, branches),
+            "lines": (sum(1 for n in lines.values() if n), len(lines)),
+        }
+    return files
+
+
+def py_report():
+    """coverage.py's JSON, from the file a job uploaded or from the .coverage pytest wrote."""
+    path = os.path.join(ROOT, "coverage", "python.json")
+    done = None
+    if not os.path.isfile(path):
+        out = tempfile.mkdtemp(prefix="bendang-py-")
+        path = os.path.join(out, "coverage.json")
+        done = subprocess.run(
+            [sys.executable, "-m", "coverage", "json", "-o", path],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+    if not os.path.isfile(path):
+        detail = (done.stderr or done.stdout).strip() if done else "no coverage/python.json"
+        raise SystemExit(
+            "coverage gate: no coverage.py report, so the Python figure cannot be read; run the "
+            "pytest task first, which writes coverage/python.json:\n" + detail
+        )
+    with open(path, encoding="utf-8") as f:
+        raw = json.load(f)
+    files = {}
+    for path_, entry in raw.get("files", {}).items():
+        rel = os.path.relpath(path_, ROOT)
+        summary = entry.get("summary", {})
+        files[rel] = {
+            "statements": (
+                summary.get("covered_lines", 0),
+                summary.get("num_statements", 0),
+            ),
+            "branches": (
+                summary.get("covered_branches", 0),
+                summary.get("num_branches", 0),
+            ),
+            "lines": (summary.get("covered_lines", 0), summary.get("num_statements", 0)),
+        }
+    return files
+
+
+MEASURES = ("statements", "functions", "branches", "lines")
+
+
+def totals(files, measure):
+    covered = sum(v[measure][0] for v in files.values() if measure in v)
+    total = sum(v[measure][1] for v in files.values() if measure in v)
+    return covered, total
+
+
+def figure(files, measure):
+    covered, total = totals(files, measure)
+    if not total:
+        return None
+    return 100.0 * covered / total
+
+
+def report(runner, files, problems):
+    """Print one runner's two figures and record what is below 100."""
+    product = {k: v for k, v in files.items() if not is_test(k)}
+    print("\n== %s: %d files measured" % (runner, len(files)))
+    for label, group in (("total", files), ("product-only", product)):
+        parts = []
+        for measure in MEASURES:
+            value = figure(group, measure)
+            if value is None:
+                parts.append("%s n/a" % measure)
+                continue
+            parts.append("%s %.2f%%" % (measure, value))
+            if value < 100:
+                under = sorted(
+                    (k, v[measure]) for k, v in group.items()
+                    if measure in v and v[measure][0] < v[measure][1]
+                )
+                for name, (covered, total) in under:
+                    problems.append(
+                        "%s %s: %s is %d of %d (%s)"
+                        % (runner, label, name, covered, total, measure)
+                    )
+        print("  %-13s %s" % (label, ", ".join(parts)))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--list", action="store_true", help="print the files each runner measures")
+    args = parser.parse_args()
+
+    roots = source_roots()
+    print("coverage gate: source roots %s" % ", ".join(roots))
+    problems = []
+    missing = []
+    try:
+        js = js_report(roots)
+    except SystemExit as e:
+        js = {}
+        missing.append(str(e))
+    try:
+        py = py_report()
+    except SystemExit as e:
+        py = {}
+        missing.append(str(e))
+    if args.list:
+        for rel in sorted(js):
+            print("  js %s" % rel)
+        for rel in sorted(py):
+            print("  py %s" % rel)
+        return 0
+
+    if js:
+        report("javascript", js, problems)
+    if py:
+        report("python", py, problems)
+    for line in missing:
+        print("\n" + line)
+    print(
+        "\ncoverage gate: functions are measured for javascript only; coverage.py measures "
+        "statements, branches and lines, and inventing a function figure for it would be a "
+        "number nobody measured."
+    )
+    if problems or missing:
+        for line in problems[:60]:
+            print("FAIL coverage " + line)
+        if len(problems) > 60:
+            print("FAIL coverage ... and %d more" % (len(problems) - 60))
+        if problems:
+            print("coverage gate: %d figure(s) below 100" % len(problems))
+        if missing:
+            print("coverage gate: %d runner(s) could not be read, so nothing here is green"
+                  % len(missing))
+        return 1
+    print("coverage gate: every measured file is at 100 on every measure both runners take")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

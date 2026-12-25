@@ -89,4 +89,9 @@ node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.j
 env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
 node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
 c8 report --reporter=text
+# The gate reads both runners, so the Python half is measured here too: the pytest task measures
+# it and this writes the same numbers as JSON, which is what tools/coverage_gate.py reads beside
+# the JavaScript. Without it the gate fails closed rather than reporting half the code.
+mise run check:pytest
+.tools/venv/bin/python -m coverage json -o coverage/python.json
 bash tools/coverage_gate.sh
