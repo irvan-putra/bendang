@@ -52,6 +52,10 @@ function gameFiles(root) {
   const html = fs.readFileSync(page, "utf8");
   const files = new Set(["site/index.html"]);
   for (const m of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
+    // The version label is generated from the VERSION line by the Pages run and by
+    // tools/write_version_label.js, and it is not committed (Irvan, 25 December 2026). It cannot
+    // be a game file: a check that writes it would then report the version as unmoved.
+    if (m[1] === "version-label.js") continue;
     files.add(path.posix.join("site", m[1].replace(/^\.\//, "")));
   }
   for (const m of html.matchAll(/<link[^>]*\shref="([^"]+)"/g)) {
