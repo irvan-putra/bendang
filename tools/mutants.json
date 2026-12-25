@@ -2,6 +2,13 @@
   "note": "The faults the mutation check plants, one at a time. Each names the file, the exact text to replace, what to replace it with, the group of checker tests that should catch it (tools/checker_tests.js --only NAME), and why the fault is worth planting: a fault nobody would notice is a line whose tests are decoration.",
   "mutants": [
     {
+      "file": "tools/bombadil_check.js",
+      "find": "if (!seen.states || !seen.actions.length)",
+      "replace": "if (false)",
+      "group": "bombadil",
+      "why": "a run that explored nothing would be reported as a green run, which is the check passing without having driven anything"
+    },
+    {
       "file": "tools/check_common.js",
       "find": "return r.findings.length ? 1 : 0;",
       "replace": "return 0;",

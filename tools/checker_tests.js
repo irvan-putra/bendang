@@ -94,6 +94,7 @@ async function bootstrapTests() {
       say: (s) => said.push(s),
     };
     write(path.join(root, "requirements-dev.txt"), "pytest==9.2.0\n");
+    write(path.join(o.tools, "bin", "bombadil"), "");
     await bootstrap.main(o);
     assert.strictEqual(log.length, 2);
     assert.ok(log[0].startsWith("python3 -m venv "));
@@ -102,10 +103,12 @@ async function bootstrapTests() {
     assert.deepStrictEqual(said, [
       "installing the Python tools into .tools/venv",
       "the Python check tools are ready in .tools/venv",
+      "have bombadil",
     ]);
     await bootstrap.main(o);
     assert.strictEqual(log.length, 2, "a built venv is not built twice");
-    assert.strictEqual(said[2], "have the Python tools");
+    assert.strictEqual(said[2], "have bombadil");
+    assert.strictEqual(said[3], "have the Python tools");
   });
 
   await t("bootstrap keeps a venv that is already there", async () => {
@@ -113,8 +116,10 @@ async function bootstrapTests() {
       log = [],
       venv = path.join(root, ".tools", "venv");
     fs.mkdirSync(venv, { recursive: true });
+    write(path.join(root, ".tools", "bin", "bombadil"), "");
     await bootstrap.main({
       root,
+      tools: path.join(root, ".tools"),
       venv,
       run: bootstrapRun(log),
     });
@@ -141,6 +146,7 @@ async function bootstrapTests() {
     async () => {
       const root = tmp();
       const said = [];
+      write(path.join(root, ".tools", "bin", "bombadil"), "");
       await bootstrap.main({
         root,
         venv: path.join(root, ".tools", "venv"),
@@ -149,8 +155,8 @@ async function bootstrapTests() {
         say: (s) => said.push(s),
       });
       assert.ok(
-        said.length === 2,
-        "quiet still says its two lines to the caller's say",
+        said.length === 3,
+        "quiet still says its three lines to the caller's say",
       );
 
       const oldError = console.error;
@@ -162,6 +168,7 @@ async function bootstrapTests() {
         root: fresh,
         venv: path.join(fresh, ".tools", "venv"),
         run: bootstrapRun([], "pip"),
+        get: () => Promise.reject(new Error("a test does not fetch")),
       });
       console.error = oldError;
       assert.strictEqual(process.exitCode, 1);
@@ -4684,6 +4691,701 @@ async function a11yTests() {
   });
 }
 
+// ---------------------------------------------------------------- bombadil_check.js
+
+async function bombadilTests() {
+  const http = require("http");
+  const bombadil = require("./bombadil_check.js");
+
+  /**
+   * One state of a trace, in the shape `bombadil trace --json` prints it.
+   * @param {number} index
+   * @param {Object|string|null} action
+   * @param {string|null} url
+   * @param {{name: string}[]} [violations]
+   */
+  const traceState = (index, action, url, violations) => ({
+    index,
+    metadata: { action, state: { url }, violations: violations || [] },
+    payload_bytes: 10,
+  });
+
+  /** @param {Object[]} states */
+  const traceJson = (states) =>
+    states.map((s) => JSON.stringify(s)).join("\n") + "\n";
+
+  /**
+   * An executable stand-in for the bombadil binary, so a test can choose what it answers.
+   * @param {string} dir
+   * @param {string} name
+   * @param {string} body
+   */
+  function fakeBinary(dir, name, body) {
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, body);
+    fs.chmodSync(file, 0o755);
+    return file;
+  }
+
+  /**
+   * One request to a server a test started, answered with its status, type and body.
+   * @param {string} url
+   */
+  function fetchText(url) {
+    return new Promise((resolve, reject) => {
+      http
+        .get(url, (res) => {
+          /** @type {Buffer[]} */
+          const chunks = [];
+          res.on("data", (c) => chunks.push(c));
+          res.on("end", () =>
+            resolve({
+              status: res.statusCode || 0,
+              type: String(res.headers["content-type"] || ""),
+              body: Buffer.concat(chunks).toString("utf8"),
+            }),
+          );
+        })
+        .on("error", reject);
+    });
+  }
+
+  /**
+   * A root with a site/ directory, and everything main reaches outside node handed to it, so the
+   * check's own logic runs without a browser and without the site.
+   * @param {string} dir
+   * @param {Object} [o]
+   */
+  function bombadilOpts(dir, o) {
+    fs.mkdirSync(path.join(dir, "site"), { recursive: true });
+    return Object.assign(
+      {
+        root: dir,
+        seconds: 60,
+        serve: async () => ({
+          url: "http://127.0.0.1:4321/",
+          close: async () => undefined,
+        }),
+        run: async () => ({ code: 0, output: "", timedOut: false }),
+        readTrace: () => "",
+      },
+      o,
+    );
+  }
+
+  await t(
+    "bombadil_check names a file inside the site and refuses one outside it",
+    async () => {
+      assert.strictEqual(bombadil.fileFor("/s", "/"), "/s/index.html");
+      assert.strictEqual(bombadil.fileFor("/s", "/page.js"), "/s/page.js");
+      assert.strictEqual(bombadil.fileFor("/s", "/sub/"), "/s/sub/index.html");
+      assert.strictEqual(bombadil.fileFor("/s", "/../etc/passwd"), null);
+      assert.strictEqual(bombadil.fileFor("/s", "/%2e%2e/etc/passwd"), null);
+      assert.strictEqual(bombadil.fileFor("/s", "/%zz"), null);
+      assert.strictEqual(bombadil.fileFor("/s", "/."), null);
+    },
+  );
+
+  await t(
+    "bombadil_check serves the site's files, a 404 and a path it will not serve",
+    async () => {
+      const dir = tmp();
+      write(path.join(dir, "index.html"), "<!doctype html>\n");
+      write(path.join(dir, "page.js"), "//\n");
+      write(path.join(dir, "thing.weird"), "bytes\n");
+      const served = await bombadil.serve(dir);
+      try {
+        const page = await fetchText(served.url);
+        assert.strictEqual(page.status, 200);
+        assert.match(page.type, /text\/html/);
+        assert.strictEqual(page.body, "<!doctype html>\n");
+        const script = await fetchText(served.url + "page.js");
+        assert.match(script.type, /text\/javascript/);
+        const odd = await fetchText(served.url + "thing.weird");
+        assert.strictEqual(odd.type, "application/octet-stream");
+        const missing = await fetchText(served.url + "missing.html");
+        assert.strictEqual(missing.status, 404);
+        assert.match(missing.body, /not found: \/missing\.html/);
+        const refused = await fetchText(served.url + "%zz");
+        assert.strictEqual(refused.status, 400);
+        const asked = await fetchText(served.url + "?realm=bali");
+        assert.strictEqual(asked.status, 200);
+      } finally {
+        await served.close();
+      }
+    },
+  );
+
+  await t("bombadil_check refuses a port another server is on", async () => {
+    const dir = tmp();
+    const first = await bombadil.serve(dir);
+    try {
+      const port = Number(new URL(first.url).port);
+      await assert.rejects(bombadil.serve(dir, { port }), /EADDRINUSE/);
+    } finally {
+      await first.close();
+    }
+  });
+
+  await t(
+    "bombadil_check hands bombadil the browser the box names",
+    async () => {
+      assert.strictEqual(
+        bombadil.chromeEnv({ CHROME_PATH: "/usr/bin/google-chrome" }).CHROME,
+        "/usr/bin/google-chrome",
+      );
+      assert.strictEqual(
+        bombadil.chromeEnv({ CHROME: "/x", CHROME_PATH: "/y" }).CHROME,
+        "/x",
+      );
+      assert.deepStrictEqual(bombadil.chromeEnv({}), {});
+    },
+  );
+
+  await t(
+    "bombadil_check passes the run's flags and reads the exit code",
+    async () => {
+      const dir = tmp();
+      const bin = fakeBinary(
+        dir,
+        "bombadil",
+        '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 2\n',
+      );
+      const r = await bombadil.run({
+        bin,
+        url: "http://127.0.0.1:4321/",
+        seconds: 5,
+        trace: path.join(dir, "trace.bin"),
+        cwd: dir,
+        env: { PATH: String(process.env.PATH) },
+      });
+      assert.strictEqual(r.code, 2);
+      assert.strictEqual(r.timedOut, false);
+      assert.match(r.output, /^browser\ntest\n--headless\n--no-sandbox\n/);
+      assert.match(r.output, /--exit-on-violation/);
+      assert.match(r.output, /--time-limit\n5s/);
+      assert.match(r.output, /--output-path-overwrite/);
+      assert.match(r.output, /http:\/\/127\.0\.0\.1:4321\//);
+    },
+  );
+
+  await t(
+    "bombadil_check answers when the binary is not there at all",
+    async () => {
+      const dir = tmp();
+      const r = await bombadil.run({
+        bin: path.join(dir, "not-here"),
+        url: "http://127.0.0.1:4321/",
+        seconds: 1,
+        trace: path.join(dir, "trace.bin"),
+        cwd: dir,
+      });
+      assert.strictEqual(r.code, null);
+      assert.strictEqual(r.timedOut, false);
+      assert.match(r.output, /ENOENT/);
+    },
+  );
+
+  await t(
+    "bombadil_check stops waiting for a browser that never answers",
+    async () => {
+      const dir = tmp();
+      const bin = fakeBinary(dir, "slow", "#!/bin/sh\nsleep 5\n");
+      const r = await bombadil.run({
+        bin,
+        url: "http://127.0.0.1:4321/",
+        seconds: 0,
+        trace: path.join(dir, "trace.bin"),
+        cwd: dir,
+        grace: 0.001,
+      });
+      assert.strictEqual(r.timedOut, true);
+    },
+  );
+
+  await t(
+    "bombadil_check counts the states, actions and pages of a run",
+    async () => {
+      const json =
+        "\n" +
+        traceJson([
+          traceState(0, null, "http://127.0.0.1:4321/"),
+          traceState(1, { Click: {} }, "http://127.0.0.1:4321/"),
+          traceState(2, { Scroll: {} }, "http://127.0.0.1:4321/details/"),
+          traceState(3, { Click: {} }, null),
+          traceState(4, "Reload", "http://127.0.0.1:4321/"),
+        ]);
+      assert.deepStrictEqual(bombadil.explored(json), {
+        states: 5,
+        actions: [
+          ["Click", 2],
+          ["Reload", 1],
+          ["Scroll", 1],
+        ],
+        locations: ["http://127.0.0.1:4321/", "http://127.0.0.1:4321/details/"],
+      });
+    },
+  );
+
+  await t("bombadil_check reads the properties a trace records", async () => {
+    const json = traceJson([
+      traceState(0, null, "http://127.0.0.1:4321/"),
+      traceState(1, null, "http://127.0.0.1:4321/details/", [
+        { name: "noUncaughtExceptions" },
+      ]),
+      traceState(2, null, null, [{ name: "noConsoleErrors" }]),
+      { index: 3, metadata: {} },
+    ]);
+    assert.deepStrictEqual(bombadil.violations(json), [
+      {
+        property: "noUncaughtExceptions",
+        url: "http://127.0.0.1:4321/details/",
+      },
+      { property: "noConsoleErrors", url: "" },
+    ]);
+  });
+
+  await t(
+    "bombadil_check reads the number after a flag and falls back",
+    async () => {
+      assert.strictEqual(
+        bombadil.flag(["--seconds", "20"], "--seconds", 60),
+        20,
+      );
+      assert.strictEqual(bombadil.flag([], "--seconds", 60), 60);
+      assert.strictEqual(
+        bombadil.flag(["--seconds", "soon"], "--seconds", 60),
+        60,
+      );
+      assert.strictEqual(
+        bombadil.flag(["--seconds", "0"], "--seconds", 60),
+        60,
+      );
+    },
+  );
+
+  await t("bombadil_check says what a run explored", async () => {
+    assert.strictEqual(
+      bombadil.summary(
+        {
+          states: 5,
+          actions: [
+            ["Click", 3],
+            ["Wait", 1],
+          ],
+          locations: ["u"],
+        },
+        60,
+      ),
+      "5 states, 1 location, 3 Click, 1 Wait, in 60s",
+    );
+    assert.strictEqual(
+      bombadil.summary({ states: 2, actions: [], locations: ["a", "b"] }, 5),
+      "2 states, 2 locations, , in 5s",
+    );
+  });
+
+  await t(
+    "bombadil_check says a repository with no site has nothing to drive",
+    async () => {
+      const dir = tmp();
+      const opts = bombadilOpts(dir);
+      fs.rmSync(path.join(dir, "site"), { recursive: true });
+      const r = await bombadil.main(opts);
+      assert.strictEqual(r.status, "skip");
+      assert.match(String(r.reason), /no site\/ directory/);
+    },
+  );
+
+  await t(
+    "bombadil_check passes a clean run and says what it explored",
+    async () => {
+      const dir = tmp();
+      const json = traceJson([
+        traceState(0, null, "http://127.0.0.1:4321/"),
+        traceState(1, { Click: {} }, "http://127.0.0.1:4321/"),
+        traceState(2, { Scroll: {} }, "http://127.0.0.1:4321/details/"),
+      ]);
+      const r = await bombadil.main(
+        bombadilOpts(dir, { seconds: 5, readTrace: () => json }),
+      );
+      assert.strictEqual(r.status, "pass");
+      assert.strictEqual(r.states, 3);
+      assert.strictEqual(r.seconds, 5);
+      assert.deepStrictEqual(r.actions, [
+        ["Click", 1],
+        ["Scroll", 1],
+      ]);
+      assert.ok(fs.existsSync(path.join(dir, ".tools", "bombadil")));
+    },
+  );
+
+  await t("bombadil_check fails a violation and keeps the trace", async () => {
+    const dir = tmp();
+    const json = traceJson([
+      traceState(0, null, "http://127.0.0.1:4321/details/", [
+        { name: "noUncaughtExceptions" },
+      ]),
+    ]);
+    const r = await bombadil.main(
+      bombadilOpts(dir, {
+        run: async () => ({
+          code: 2,
+          output: "noUncaughtExceptions was violated",
+          timedOut: false,
+        }),
+        readTrace: () => json,
+      }),
+    );
+    assert.strictEqual(r.status, "violation");
+    assert.deepStrictEqual(r.violations, [
+      {
+        property: "noUncaughtExceptions",
+        url: "http://127.0.0.1:4321/details/",
+      },
+    ]);
+    assert.match(String(r.output), /was violated/);
+    assert.strictEqual(
+      r.trace,
+      path.join(dir, ".tools", "bombadil", "trace.bin"),
+    );
+  });
+
+  await t(
+    "bombadil_check fails a violation the exit code did not show, and one with no trace",
+    async () => {
+      const dir = tmp();
+      const json = traceJson([
+        traceState(0, null, "http://127.0.0.1:4321/", [
+          { name: "noConsoleErrors" },
+        ]),
+      ]);
+      const found = await bombadil.main(
+        bombadilOpts(dir, { readTrace: () => json }),
+      );
+      assert.strictEqual(found.status, "violation");
+      assert.deepStrictEqual(found.violations, [
+        { property: "noConsoleErrors", url: "http://127.0.0.1:4321/" },
+      ]);
+      assert.strictEqual(found.states, 1);
+      const empty = await bombadil.main(
+        bombadilOpts(dir, {
+          run: async () => ({ code: 2, output: "violated", timedOut: false }),
+        }),
+      );
+      assert.strictEqual(empty.status, "violation");
+      assert.deepStrictEqual(empty.violations, [
+        {
+          property: "a property bombadil checks",
+          url: "http://127.0.0.1:4321/",
+        },
+      ]);
+      assert.strictEqual(empty.states, 0);
+    },
+  );
+
+  await t(
+    "bombadil_check reports an exit code it did not expect, and a run that timed out",
+    async () => {
+      const dir = tmp();
+      const broke = await bombadil.main(
+        bombadilOpts(dir, {
+          run: async () => ({
+            code: 1,
+            output: "chrome is not here",
+            timedOut: false,
+          }),
+        }),
+      );
+      assert.strictEqual(broke.status, "error");
+      assert.match(String(broke.reason), /bombadil exited 1/);
+      assert.match(String(broke.output), /chrome is not here/);
+      const stuck = await bombadil.main(
+        bombadilOpts(dir, {
+          run: async () => ({ code: null, output: "", timedOut: true }),
+        }),
+      );
+      assert.strictEqual(stuck.status, "error");
+      assert.match(String(stuck.reason), /did not finish within 180s/);
+    },
+  );
+
+  await t("bombadil_check fails a run that explored nothing", async () => {
+    const dir = tmp();
+    const nothing = await bombadil.main(bombadilOpts(dir));
+    assert.strictEqual(nothing.status, "error");
+    assert.match(
+      String(nothing.reason),
+      /reached 0 states with 0 kinds of action/,
+    );
+    const still = await bombadil.main(
+      bombadilOpts(dir, {
+        readTrace: () =>
+          traceJson([traceState(0, null, "http://127.0.0.1:4321/")]),
+      }),
+    );
+    assert.strictEqual(still.status, "error");
+    assert.match(
+      String(still.reason),
+      /reached 1 states with 0 kinds of action/,
+    );
+  });
+
+  await t(
+    "bombadil_check reads the trace bombadil wrote, and nothing when it cannot",
+    async () => {
+      const dir = tmp();
+      const reads = fakeBinary(
+        dir,
+        "reads",
+        '#!/bin/sh\nprintf "%s\\n" \'{"index":0}\'\n',
+      );
+      assert.strictEqual(bombadil.readTrace(dir, reads), '{"index":0}\n');
+      const silent = fakeBinary(dir, "silent", "#!/bin/sh\nexit 0\n");
+      assert.strictEqual(bombadil.readTrace(dir, silent), "");
+      const refuses = fakeBinary(dir, "refuses", "#!/bin/sh\nexit 3\n");
+      assert.strictEqual(bombadil.readTrace(dir, refuses), "");
+    },
+  );
+
+  await t("bombadil_check prints what it found and sets the code", async () => {
+    const old = console.log;
+    /** @type {string[]} */
+    const lines = [];
+    console.log = (line) => lines.push(line);
+    try {
+      assert.strictEqual(
+        bombadil.report({ status: "skip", reason: "no site/ directory" }),
+        0,
+      );
+      assert.match(lines.join("\n"), /skipped: no site\/ directory/);
+      lines.length = 0;
+      assert.strictEqual(bombadil.report({ status: "pass" }), 0);
+      assert.match(lines.join("\n"), /0 states, 0 locations, , in 0s/);
+      lines.length = 0;
+      assert.strictEqual(
+        bombadil.report({
+          status: "pass",
+          states: 3,
+          actions: [["Click", 2]],
+          locations: ["u"],
+          seconds: 60,
+        }),
+        0,
+      );
+      assert.match(lines.join("\n"), /3 states, 1 location, 2 Click, in 60s/);
+      lines.length = 0;
+      assert.strictEqual(
+        bombadil.report({ status: "error", reason: "bombadil exited 1" }),
+        1,
+      );
+      assert.strictEqual(lines.join("\n"), "bombadil check: bombadil exited 1");
+      lines.length = 0;
+      assert.strictEqual(
+        bombadil.report({
+          status: "error",
+          reason: "bombadil exited 1",
+          output: "boom\n",
+        }),
+        1,
+      );
+      assert.match(lines.join("\n"), /bombadil exited 1\nboom/);
+      lines.length = 0;
+      assert.strictEqual(
+        bombadil.report({
+          status: "violation",
+          violations: [
+            { property: "noUncaughtExceptions", url: "http://127.0.0.1:4321/" },
+            { property: "noConsoleErrors", url: "" },
+          ],
+          url: "http://127.0.0.1:4321/",
+          states: 2,
+          output: "noUncaughtExceptions was violated\n",
+        }),
+        1,
+      );
+      const printed = lines.join("\n");
+      assert.match(
+        printed,
+        /http:\/\/127\.0\.0\.1:4321\/: noUncaughtExceptions/,
+      );
+      assert.match(printed, /http:\/\/127\.0\.0\.1:4321\/: noConsoleErrors/);
+      assert.match(
+        printed,
+        /replay it: \.tools\/bin\/bombadil browser test 'http:\/\/127\.0\.0\.1:4321\/' --headless --no-sandbox --reproduce \.tools\/bombadil\/trace\.bin/,
+      );
+      assert.match(printed, /--serve --port 4321/);
+      assert.match(
+        printed,
+        /--- bombadil said ---\nnoUncaughtExceptions was violated/,
+      );
+      assert.match(printed, /2 violations in 2 states/);
+      lines.length = 0;
+      assert.strictEqual(
+        bombadil.report({
+          status: "violation",
+          violations: [
+            { property: "noConsoleErrors", url: "http://127.0.0.1:1/" },
+          ],
+          url: "http://127.0.0.1:1/",
+          states: 1,
+        }),
+        1,
+      );
+      assert.match(lines.join("\n"), /1 violation in 1 state/);
+      lines.length = 0;
+      assert.strictEqual(bombadil.report({ status: "violation" }), 1);
+      assert.match(
+        lines.join("\n"),
+        /replay it: .* browser test 'http:\/\/127\.0\.0\.1\/' --headless/,
+      );
+      assert.match(lines.join("\n"), /0 violations in 0 states/);
+    } finally {
+      console.log = old;
+    }
+  });
+
+  await t(
+    "bombadil_check.serveOnly prints where the site is served, for a replay",
+    async () => {
+      const old = console.log;
+      /** @type {string[]} */
+      const lines = [];
+      console.log = (line) => lines.push(line);
+      /** @type {string[]} */
+      const asked = [];
+      try {
+        const code = await bombadil.serveOnly(
+          ["--serve", "--port", "4321"],
+          "/repo",
+          async (base, o) => {
+            asked.push(base + " " + (o && o.port));
+            return {
+              url: "http://127.0.0.1:4321/",
+              close: async () => undefined,
+            };
+          },
+        );
+        assert.strictEqual(code, 0);
+        assert.deepStrictEqual(asked, ["/repo/site 4321"]);
+        assert.match(
+          lines.join("\n"),
+          /serving site at http:\/\/127\.0\.0\.1:4321\//,
+        );
+      } finally {
+        console.log = old;
+      }
+    },
+  );
+
+  await t(
+    "bombadil_check.entry serves when asked, and reports a run otherwise",
+    async () => {
+      const old = console.log;
+      const quiet = () => undefined;
+      console.log = quiet;
+      try {
+        const served = await bombadil.entry(["--serve"], {
+          root: "/repo",
+          seconds: 60,
+          serve: async () => ({
+            url: "http://127.0.0.1:4321/",
+            close: async () => undefined,
+          }),
+          run: async () => ({ code: 0, output: "", timedOut: false }),
+          readTrace: () => "",
+        });
+        assert.strictEqual(served, 0);
+        const dir = tmp();
+        const opts = bombadilOpts(dir);
+        fs.rmSync(path.join(dir, "site"), { recursive: true });
+        assert.strictEqual(await bombadil.entry([], opts), 0);
+      } finally {
+        console.log = old;
+      }
+    },
+  );
+
+  await t(
+    "bootstrap reads a body, follows a redirect and rejects a bad status",
+    async () => {
+      const http = require("http");
+      const server = http.createServer((req, res) => {
+        if (req.url === "/redirect") {
+          res.writeHead(302, { location: "/body" });
+          return res.end();
+        }
+        if (req.url === "/body") return res.end("hello");
+        res.writeHead(404);
+        res.end("no");
+      });
+      await new Promise((r) =>
+        server.listen(0, "127.0.0.1", () => r(undefined)),
+      );
+      const port = server.address().port;
+      try {
+        assert.strictEqual(
+          (
+            await bootstrap.get("http://127.0.0.1:" + port + "/body")
+          ).toString(),
+          "hello",
+        );
+        assert.strictEqual(
+          (
+            await bootstrap.get("http://127.0.0.1:" + port + "/redirect")
+          ).toString(),
+          "hello",
+        );
+        await assert.rejects(
+          bootstrap.get("http://127.0.0.1:" + port + "/missing"),
+          /404/,
+        );
+      } finally {
+        server.closeAllConnections();
+        server.close();
+      }
+      // The https side of the same function, answered by nothing: it has to fail, not hang.
+      await assert.rejects(bootstrap.get("https://127.0.0.1:1/none"), /./);
+    },
+  );
+
+  await t("bootstrap fetches bombadil once, pinned and checked", async () => {
+    const root = tmp();
+    const said = [];
+    const o = {
+      tools: path.join(root, ".tools"),
+      say: (s) => said.push(s),
+      get: () => Promise.resolve(Buffer.from("payload")),
+    };
+    const real = bootstrap.BOMBADIL.sha256;
+    // The pinned digest is the real release's, so the test answers with what that digest is of.
+    bootstrap.BOMBADIL.sha256 = bootstrap.sha256(Buffer.from("payload"));
+    try {
+      await bootstrap.ensureBombadil(o);
+      const file = path.join(o.tools, "bin", "bombadil");
+      assert.strictEqual(fs.readFileSync(file, "utf8"), "payload");
+      assert.strictEqual(fs.statSync(file).mode & 0o777, 0o755);
+      await bootstrap.ensureBombadil(o);
+      assert.deepStrictEqual(said, ["fetched bombadil 0.9.0", "have bombadil"]);
+      o.get = () => Promise.resolve(Buffer.from("tampered"));
+      fs.rmSync(file);
+      await assert.rejects(bootstrap.ensureBombadil(o), /checksum/);
+      const was = Object.getOwnPropertyDescriptor(process, "platform");
+      Object.defineProperty(process, "platform", {
+        value: "darwin",
+        configurable: true,
+      });
+      try {
+        await assert.rejects(bootstrap.ensureBombadil(o), /linux-x64/);
+      } finally {
+        Object.defineProperty(process, "platform", was);
+      }
+    } finally {
+      bootstrap.BOMBADIL.sha256 = real;
+    }
+  });
+}
+
 (async () => {
   // The runner's own failure path, run for real: a test that throws has to be counted and named,
   // or a check in this file that stopped working would look exactly like one that passed.
@@ -4997,6 +5699,7 @@ async function a11yTests() {
       ["history_deps", historyDepTests],
       ["history_gate", historyGateTests],
       ["mutation", mutationTests],
+      ["bombadil", bombadilTests],
     ];
   }
 

@@ -51,6 +51,7 @@ step "Duplication check" check:duplication
 step "Dependency audit" check:audit
 step "Personal-data check" check:pii
 step "Accessibility check" check:a11y
+step "Property-based run over the site" check:bombadil
 step "Visual check" check:visual
 step "Mutation check" check:mutation
 step "Python check" check:python

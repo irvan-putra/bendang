@@ -108,6 +108,10 @@ run = "sh tools/run.sh npm run --silent pii"
 description = "axe-core in headless Chrome over every page: any violation fails"
 run = "sh tools/run.sh npm run --silent a11y"
 
+[tasks."check:bombadil"]
+description = "bombadil drives the site in headless Chrome: a page that throws, logs an error or answers 4xx fails"
+run = "sh tools/run.sh node tools/bombadil_check.js"
+
 [tasks."check:mutation"]
 description = "plant each fault in tools/mutants.json in turn and require the checker's own tests to catch it"
 run = "sh tools/run.sh npm run --silent mutation"

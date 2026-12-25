@@ -28,6 +28,7 @@
     "audit": "sh tools/run.sh node tools/audit_check.js",
     "pii": "sh tools/run.sh node tools/pii_check.js",
     "a11y": "sh tools/run.sh node tools/a11y_check.js",
+    "bombadil": "sh tools/run.sh node tools/bombadil_check.js",
     "visual": "sh tools/run.sh node tools/visual_check.js",
     "mutation": "sh tools/run.sh node tools/mutation_check.js",
     "dead_code": "sh tools/run.sh node tools/dead_code_check.js",
