@@ -1268,225 +1268,10 @@ function allianceChoiceFrom() {
   };
 }
 
-function rollEventUngated() {
-  // The struggle is asked first in a real-history game: it is an outside event on the realm's own
-  // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
-  // 2026). A fictional game has no struggle.
-  if (!G.fic) {
-    const wc0 = warStartCard() || outsideNow();
-    if (wc0) return wc0;
-  }
-  if (G.turn >= 6 && G.turn - G.lastEv >= 1) {
-    const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
-    if (mc) return mc;
-  }
-  // In the struggle and modern eras the diplomatic queue is crowded (13 cards in the 1960s
-  // alone), so its cards may follow one another the next turn; every other event keeps the 3-turn
-  // gap.
-  if (G.fic) {
-    if (G.turn - G.lastEv >= 3) {
-      const dc = districtCard();
-      if (dc) {
-        G.lastEv = G.turn;
-        return dc;
-      }
-    }
-    return null;
-  } // the fictional era has its own cards, no generic pool
-  const diploEra = G.era === "war" || G.era === "modern";
-  if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
-  const calm = G.turn - G.lastEv >= 3;
-  const jt0 = KINGDOMS[G.k].joinT || 1928.82;
-  const dip = (DIPLO_CARDS[G.era] || [])
-    .slice()
-    .sort((p, q) => p.y - q.y)
-    .find(
-      (d) =>
-        G.t >= d.y && G.t < d.y + 6 && !G.dipDone.includes(d.id) && G.t >= jt0,
-    );
-  for (const d of DIPLO_CARDS[G.era] || [])
-    if (
-      G.t >= d.y &&
-      (G.t >= d.y + 6 || G.t < jt0) &&
-      !G.dipDone.includes(d.id)
-    )
-      G.dipDone = G.dipDone.concat(d.id);
-  // A diplomatic card in the last year of its window is the more urgent last chance (one year
-  // left, against two for a regional card), so it goes first.
-  const dipLast = dip && G.t >= dip.y + 5;
-  const rgU =
-    !dipLast &&
-    REGIONAL_CARDS.find(
-      (c) =>
-        G.t >= c.y + (c.w || 8) - 2 &&
-        G.t < c.y + (c.w || 8) &&
-        !G.dipDone.includes(c.id) &&
-        (!c.lateJoiners || jt0 > 1945.6),
-    );
-  if (!dip || rgU) {
-    const rg =
-      rgU ||
-      REGIONAL_CARDS.find(
-        (c) =>
-          G.t >= c.y &&
-          G.t < c.y + (c.w || 8) &&
-          !G.dipDone.includes(c.id) &&
-          (!c.lateJoiners || jt0 > 1945.6),
-      );
-    if (rg) {
-      G.dipDone = G.dipDone.concat(rg.id);
-      const rel = rg.lateJoiners ? "own" : reachOf(rg);
-      if (rel !== "skip") {
-        G.lastEv = G.turn;
-        const nt = typeof rg.note === "function" ? rg.note() : rg.note;
-        if (nt || rel === "news") {
-          fogCardDone(rg.id);
-          return {
-            note:
-              (rel === "news" ? "News arrives from afar - " : "") +
-              (nt || (typeof rg.text === "function" ? rg.text() : rg.text)),
-          };
-        }
-        return regionalChoiceFrom(rg);
-      }
-    }
-  }
-  if (dip) {
-    G.dipDone = G.dipDone.concat(dip.id);
-    G.lastEv = G.turn;
-    return diploChoiceFrom(dip);
-  }
-  {
-    const dc = districtCard();
-    if (dc) {
-      G.lastEv = G.turn;
-      return dc;
-    }
-  }
-  const rc = resistCard();
-  if (rc) {
-    G.lastEv = G.turn;
-    return rc;
-  }
-  const K = KINGDOMS[G.k];
-  {
-    // A status change the record states inside the realm's run is asked before anything that
-    // closes the realm, so a player never meets an end before the change that led to it.
-    const sc = statusCard(K);
-    if (sc) {
-      G.lastEv = G.turn;
-      return sc;
-    }
-  }
-  const ec = realmEndCard();
-  if (ec) {
-    G.lastEv = G.turn;
-    return ec;
-  }
-  if (G.era === "colonial" && G.side && G.alt && !G.convDone && G.t >= 1800) {
-    G.lastEv = G.turn;
-    return dissolvedChoiceFrom();
-  }
-  if (G.era === "war" && G.war) {
-    if (G.t - (G.lastEvT || 0) < (G.zoom ? 0.06 : 0.75)) return null;
-    G.lastEvT = G.t;
-    G.lastEv = G.turn;
-    if (G.war.sov && G.t >= SOVEREIGNTY + TOOL_REST)
-      return { choice: warTalksChoiceFrom() };
-    if (G.war.regroup && G.war.step === 0)
-      return { choice: warRegroupChoiceFrom() };
-    const steps = warSteps();
-    const st = steps[G.war.step % steps.length];
-
-    return warChoiceFrom(st);
-  }
-  {
-    const rc = realmCard(K);
-    if (rc) return rc;
-  }
-  if (
-    K.id === "pajajaran" &&
-    G.era === "early" &&
-    G.t >= 1485 &&
-    !G.dipDone.includes("paj1485")
-  ) {
-    G.dipDone = G.dipDone.concat("paj1485");
-    G.lastEv = G.turn;
-    return pajLakeChoiceFrom();
-  }
-  if (
-    G.era !== "war" &&
-    G.era !== "modern" &&
-    G.exp == null &&
-    !G.units.length
-  ) {
-    // A voyage with a stake sails only when the realm can put it aboard: the stores and gear go
-    // before the ships do, so a realm short of them keeps the voyage on the record and sends it
-    // when it can (Irvan, 23 Dec 2026).
-    // A fresh documented voyage comes first; a voyage that repeats (the Marege' industry) waits
-    // until the realm has sailed everything else on its record, so a repeat never crowds out a
-    // voyage the realm has not sent yet.
-    const pool = (VOYAGES[K.id] || []).filter(
-      (v) =>
-        v.doc &&
-        (v.from == null || G.t >= v.from) &&
-        voyageStakeOk(v) &&
-        (!v.repeat || G.t - lastRepeat(v.name) >= (v.cooldown || 0)),
-    );
-    const dv =
-      pool.find((v) => !(G.docDone || []).includes(v.name)) ||
-      pool.find((v) => v.repeat);
-    if (dv) {
-      // A voyage that repeats stays on the record, so the realm can send it again once the fleet
-      // is home and its cooldown is out; every other documented voyage is sailed once. Whether
-      // this is a repeat is read before the date is stamped, so a first run is a first run.
-      const repeated = !!(dv.repeat && G.repAt && G.repAt[dv.name] != null);
-      if (!dv.repeat) G.docDone = (G.docDone || []).concat(dv.name);
-      else {
-        G.repAt = G.repAt || {};
-        G.repAt[dv.name] = G.t;
-      }
-      const pay = repeated && dv.repeatPay != null ? dv.repeatPay : dv.pay,
-        wnd = voyageWind(dv);
-      sailVoyage(dv, wnd, pay, false);
-      G.lastEv = G.turn;
-      const sail = G.t < 1891;
-      return {
-        note:
-          "History records " +
-          dv.name +
-          ". " +
-          (sail ? "The ship sails; " + wnd.note : "It leaves on schedule") +
-          ". " +
-          stakeText(dv) +
-          "Expected back " +
-          whenText((dv.days * wnd.f) / 365.25) +
-          ", +" +
-          pay +
-          " money." +
-          lineText(dv),
-      };
-    }
-  }
-  // Early and colonial flavor events come on fixed slots, one per windu (8 years, the Javanese
-  // cycle) with a floor of one per 6 turns; see the event-rotation note.
-  // War and modern eras use the same fixed order, one card every 12 turns, each card once
-  // (Irvan's randomness review, 7 Dec 2026: R3 and P2). No random draw is left in this file.
-  const slotted = true;
-  let slot0 = null;
-  if (slotted) {
-    if (G.slotTurn == null) G.slotTurn = 6;
-    if (G.turn < G.slotTurn) return null;
-    slot0 = G.slotTurn;
-    G.slotTurn =
-      G.turn +
-      (G.era === "early" || G.era === "colonial"
-        ? Math.max(6, Math.round(8 / baseStep()))
-        : 12);
-  }
-  const lastEv0 = G.lastEv;
-  G.lastEv = G.turn;
-  /** @type {any[]} */
+// The early-era pool: the small events the court meets before the colonial era, and the handful
+// of cards that join them. Building the pool has no side effects (only an answer does), so a
+// save's rebuild can ask for the card its id names (bendang #5, the sixteen card ids).
+function earlyPool() {
   const pool = [
     () => {
       G.gold += 12;
@@ -1728,6 +1513,229 @@ function rollEventUngated() {
       },
     });
   }
+  return pool;
+}
+
+function rollEventUngated() {
+  // The struggle is asked first in a real-history game: it is an outside event on the realm's own
+  // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
+  // 2026). A fictional game has no struggle.
+  if (!G.fic) {
+    const wc0 = warStartCard() || outsideNow();
+    if (wc0) return wc0;
+  }
+  if (G.turn >= 6 && G.turn - G.lastEv >= 1) {
+    const mc = modernCard(KINGDOMS[G.k].joinT || 1928.82);
+    if (mc) return mc;
+  }
+  // In the struggle and modern eras the diplomatic queue is crowded (13 cards in the 1960s
+  // alone), so its cards may follow one another the next turn; every other event keeps the 3-turn
+  // gap.
+  if (G.fic) {
+    if (G.turn - G.lastEv >= 3) {
+      const dc = districtCard();
+      if (dc) {
+        G.lastEv = G.turn;
+        return dc;
+      }
+    }
+    return null;
+  } // the fictional era has its own cards, no generic pool
+  const diploEra = G.era === "war" || G.era === "modern";
+  if (G.turn < 6 || G.turn - G.lastEv < (diploEra ? 1 : 3)) return null;
+  const calm = G.turn - G.lastEv >= 3;
+  const jt0 = KINGDOMS[G.k].joinT || 1928.82;
+  const dip = (DIPLO_CARDS[G.era] || [])
+    .slice()
+    .sort((p, q) => p.y - q.y)
+    .find(
+      (d) =>
+        G.t >= d.y && G.t < d.y + 6 && !G.dipDone.includes(d.id) && G.t >= jt0,
+    );
+  for (const d of DIPLO_CARDS[G.era] || [])
+    if (
+      G.t >= d.y &&
+      (G.t >= d.y + 6 || G.t < jt0) &&
+      !G.dipDone.includes(d.id)
+    )
+      G.dipDone = G.dipDone.concat(d.id);
+  // A diplomatic card in the last year of its window is the more urgent last chance (one year
+  // left, against two for a regional card), so it goes first.
+  const dipLast = dip && G.t >= dip.y + 5;
+  const rgU =
+    !dipLast &&
+    REGIONAL_CARDS.find(
+      (c) =>
+        G.t >= c.y + (c.w || 8) - 2 &&
+        G.t < c.y + (c.w || 8) &&
+        !G.dipDone.includes(c.id) &&
+        (!c.lateJoiners || jt0 > 1945.6),
+    );
+  if (!dip || rgU) {
+    const rg =
+      rgU ||
+      REGIONAL_CARDS.find(
+        (c) =>
+          G.t >= c.y &&
+          G.t < c.y + (c.w || 8) &&
+          !G.dipDone.includes(c.id) &&
+          (!c.lateJoiners || jt0 > 1945.6),
+      );
+    if (rg) {
+      G.dipDone = G.dipDone.concat(rg.id);
+      const rel = rg.lateJoiners ? "own" : reachOf(rg);
+      if (rel !== "skip") {
+        G.lastEv = G.turn;
+        const nt = typeof rg.note === "function" ? rg.note() : rg.note;
+        if (nt || rel === "news") {
+          fogCardDone(rg.id);
+          return {
+            note:
+              (rel === "news" ? "News arrives from afar - " : "") +
+              (nt || (typeof rg.text === "function" ? rg.text() : rg.text)),
+          };
+        }
+        return regionalChoiceFrom(rg);
+      }
+    }
+  }
+  if (dip) {
+    G.dipDone = G.dipDone.concat(dip.id);
+    G.lastEv = G.turn;
+    return diploChoiceFrom(dip);
+  }
+  {
+    const dc = districtCard();
+    if (dc) {
+      G.lastEv = G.turn;
+      return dc;
+    }
+  }
+  const rc = resistCard();
+  if (rc) {
+    G.lastEv = G.turn;
+    return rc;
+  }
+  const K = KINGDOMS[G.k];
+  {
+    // A status change the record states inside the realm's run is asked before anything that
+    // closes the realm, so a player never meets an end before the change that led to it.
+    const sc = statusCard(K);
+    if (sc) {
+      G.lastEv = G.turn;
+      return sc;
+    }
+  }
+  const ec = realmEndCard();
+  if (ec) {
+    G.lastEv = G.turn;
+    return ec;
+  }
+  if (G.era === "colonial" && G.side && G.alt && !G.convDone && G.t >= 1800) {
+    G.lastEv = G.turn;
+    return dissolvedChoiceFrom();
+  }
+  if (G.era === "war" && G.war) {
+    if (G.t - (G.lastEvT || 0) < (G.zoom ? 0.06 : 0.75)) return null;
+    G.lastEvT = G.t;
+    G.lastEv = G.turn;
+    if (G.war.sov && G.t >= SOVEREIGNTY + TOOL_REST)
+      return { choice: warTalksChoiceFrom() };
+    if (G.war.regroup && G.war.step === 0)
+      return { choice: warRegroupChoiceFrom() };
+    const steps = warSteps();
+    const st = steps[G.war.step % steps.length];
+
+    return warChoiceFrom(st);
+  }
+  {
+    const rc = realmCard(K);
+    if (rc) return rc;
+  }
+  if (
+    K.id === "pajajaran" &&
+    G.era === "early" &&
+    G.t >= 1485 &&
+    !G.dipDone.includes("paj1485")
+  ) {
+    G.dipDone = G.dipDone.concat("paj1485");
+    G.lastEv = G.turn;
+    return pajLakeChoiceFrom();
+  }
+  if (
+    G.era !== "war" &&
+    G.era !== "modern" &&
+    G.exp == null &&
+    !G.units.length
+  ) {
+    // A voyage with a stake sails only when the realm can put it aboard: the stores and gear go
+    // before the ships do, so a realm short of them keeps the voyage on the record and sends it
+    // when it can (Irvan, 23 Dec 2026).
+    // A fresh documented voyage comes first; a voyage that repeats (the Marege' industry) waits
+    // until the realm has sailed everything else on its record, so a repeat never crowds out a
+    // voyage the realm has not sent yet.
+    const pool = (VOYAGES[K.id] || []).filter(
+      (v) =>
+        v.doc &&
+        (v.from == null || G.t >= v.from) &&
+        voyageStakeOk(v) &&
+        (!v.repeat || G.t - lastRepeat(v.name) >= (v.cooldown || 0)),
+    );
+    const dv =
+      pool.find((v) => !(G.docDone || []).includes(v.name)) ||
+      pool.find((v) => v.repeat);
+    if (dv) {
+      // A voyage that repeats stays on the record, so the realm can send it again once the fleet
+      // is home and its cooldown is out; every other documented voyage is sailed once. Whether
+      // this is a repeat is read before the date is stamped, so a first run is a first run.
+      const repeated = !!(dv.repeat && G.repAt && G.repAt[dv.name] != null);
+      if (!dv.repeat) G.docDone = (G.docDone || []).concat(dv.name);
+      else {
+        G.repAt = G.repAt || {};
+        G.repAt[dv.name] = G.t;
+      }
+      const pay = repeated && dv.repeatPay != null ? dv.repeatPay : dv.pay,
+        wnd = voyageWind(dv);
+      sailVoyage(dv, wnd, pay, false);
+      G.lastEv = G.turn;
+      const sail = G.t < 1891;
+      return {
+        note:
+          "History records " +
+          dv.name +
+          ". " +
+          (sail ? "The ship sails; " + wnd.note : "It leaves on schedule") +
+          ". " +
+          stakeText(dv) +
+          "Expected back " +
+          whenText((dv.days * wnd.f) / 365.25) +
+          ", +" +
+          pay +
+          " money." +
+          lineText(dv),
+      };
+    }
+  }
+  // Early and colonial flavor events come on fixed slots, one per windu (8 years, the Javanese
+  // cycle) with a floor of one per 6 turns; see the event-rotation note.
+  // War and modern eras use the same fixed order, one card every 12 turns, each card once
+  // (Irvan's randomness review, 7 Dec 2026: R3 and P2). No random draw is left in this file.
+  const slotted = true;
+  let slot0 = null;
+  if (slotted) {
+    if (G.slotTurn == null) G.slotTurn = 6;
+    if (G.turn < G.slotTurn) return null;
+    slot0 = G.slotTurn;
+    G.slotTurn =
+      G.turn +
+      (G.era === "early" || G.era === "colonial"
+        ? Math.max(6, Math.round(8 / baseStep()))
+        : 12);
+  }
+  const lastEv0 = G.lastEv;
+  G.lastEv = G.turn;
+  /** @type {any[]} */
+  const pool = earlyPool();
   let pick;
   if (slotted) {
     // Rotation order, most noticeable first, each with the year it can first appear (the

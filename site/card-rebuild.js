@@ -242,6 +242,32 @@ function cardRebuildOutside(cid) {
   return null;
 }
 
+/**
+ * An early-era pool card: its id is "early:<opening words>", and the pool builder is asked for the
+ * entry the id names. Building the pool has no side effects, so the rebuild is the serving path's
+ * own pool (bendang #5, the sixteen card ids).
+ */
+function cardRebuildEarly(cid) {
+  if (!/^early:/.test(cid)) return null;
+  const card = earlyPool().find((x) => x && x.choice && x.choice.cid === cid);
+  return card ? card.choice : null;
+}
+
+/**
+ * The chapter cards the realm's own entry state builds: the capital, the Tindore-Ternate split, the
+ * federal union, the Papua transfer and Kutai's 1950 handover. Each is served by outsideNow() from
+ * the state the save carries, so the rebuild asks the same route and keeps the card only when the
+ * card it serves is the id the save names. This is the one mechanism behind both the rebuild and
+ * restoreEntryCard(), which applies it at load (bendang #5; Irvan, 25 December 2026: one switch,
+ * not two).
+ */
+function cardRebuildEntry(cid) {
+  if (!/^(capital-|split-|federal-|transfer-|ku1950$)/.test(cid)) return null;
+  const card = outsideNow();
+  if (!card || !card.choice || card.choice.cid !== cid) return null;
+  return card.choice;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -269,4 +295,6 @@ CARD_REBUILDERS.push(
   cardRebuildBudget,
   cardRebuildFamPlan,
   cardRebuildOutside,
+  cardRebuildEarly,
+  cardRebuildEntry,
 );

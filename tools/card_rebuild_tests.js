@@ -141,6 +141,11 @@ const api = (over) => {
       seen.push(["alliance"]);
       return { choice: { cid: "outside:alliance", opts: [] } };
     },
+    earlyPool: () => [
+      () => "a plain event",
+      { choice: { cid: "early:harbor-masters", opts: [] } },
+    ],
+    outsideNow: () => ({ choice: { cid: "capital-seat", opts: [] } }),
     BMOMENTS: [[1950, "b1950", "the federal states dissolve"]],
     budgetCardFrom: (b) => {
       seen.push(["budget", b[1]]);
@@ -377,6 +382,28 @@ const tests = (t) => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("outside:alliance").cid, "outside:alliance");
     assert.deepStrictEqual(seen, [["alliance"]]);
+  });
+
+  t(
+    "an early-pool card is rebuilt from the pool the serving path builds",
+    () => {
+      const { cardRebuild } = api();
+      assert.strictEqual(
+        cardRebuild("early:harbor-masters").cid,
+        "early:harbor-masters",
+      );
+      assert.strictEqual(cardRebuild("early:no-such-card"), null);
+    },
+  );
+
+  t("an entry card is rebuilt from the route that serves it", () => {
+    const { cardRebuild } = api();
+    assert.strictEqual(cardRebuild("capital-seat").cid, "capital-seat");
+    assert.strictEqual(
+      cardRebuild("split-entry"),
+      null,
+      "a card the route does not serve is not rebuilt",
+    );
   });
 
   t(

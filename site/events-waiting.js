@@ -898,18 +898,15 @@ function transferCard(e) {
   );
 }
 
-// JSON cannot keep choice callbacks. A saved entry card can be read again from its
-// chapter and date, without advancing time or reshuffling the saved choice order.
+// JSON cannot keep choice callbacks. A saved entry card is rebuilt through the one rebuild every
+// other card goes through: site/card-rebuild.js reads the card its id names out of the state the
+// save carries, so there is one mechanism rather than a second one living here (Irvan, 25 December
+// 2026).
 function restoreEntryCard() {
   const saved = G.pending;
-  if (
-    !saved?.cid ||
-    !/^(capital-|split-|federal-|transfer-|ku1950$)/.test(saved.cid)
-  )
-    return;
-  const card = outsideNow();
-  if (card?.choice.cid !== saved.cid) return;
-  const choice = card.choice;
-  if (saved.look) choice.look = saved.look;
-  G.pending = choice;
+  if (!saved?.cid) return;
+  const card = cardRebuildEntry(saved.cid);
+  if (!card) return;
+  if (saved.look) card.look = saved.look;
+  G.pending = card;
 }
