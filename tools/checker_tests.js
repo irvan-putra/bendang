@@ -168,7 +168,6 @@ async function bootstrapTests() {
         root: fresh,
         venv: path.join(fresh, ".tools", "venv"),
         run: bootstrapRun([], "pip"),
-        get: () => Promise.reject(new Error("a test does not fetch")),
       });
       console.error = oldError;
       assert.strictEqual(process.exitCode, 1);
@@ -4740,7 +4739,7 @@ async function bombadilTests() {
           res.on("data", (c) => chunks.push(c));
           res.on("end", () =>
             resolve({
-              status: res.statusCode || 0,
+              status: res.statusCode,
               type: String(res.headers["content-type"] || ""),
               body: Buffer.concat(chunks).toString("utf8"),
             }),
@@ -4815,6 +4814,22 @@ async function bombadilTests() {
       }
     },
   );
+
+  await t("fetchText reads a response that carries no content type", async () => {
+    // A server that answers without one is a real shape, so the empty fallback
+    // is measured rather than assumed away.
+    const bare = http.createServer((req, res) => res.end("x"));
+    await new Promise((done) => bare.listen(0, "127.0.0.1", done));
+    try {
+      const { port } = /** @type {{port: number}} */ (bare.address());
+      const got = await fetchText("http://127.0.0.1:" + port + "/");
+      assert.strictEqual(got.type, "");
+      assert.strictEqual(got.status, 200);
+      assert.strictEqual(got.body, "x");
+    } finally {
+      await new Promise((done) => bare.close(done));
+    }
+  });
 
   await t("bombadil_check refuses a port another server is on", async () => {
     const dir = tmp();
@@ -5260,10 +5275,7 @@ async function bombadilTests() {
           "/repo",
           async (base, o) => {
             asked.push(base + " " + (o && o.port));
-            return {
-              url: "http://127.0.0.1:4321/",
-              close: async () => undefined,
-            };
+            return { url: "http://127.0.0.1:4321/" };
           },
         );
         assert.strictEqual(code, 0);
@@ -5287,13 +5299,7 @@ async function bombadilTests() {
       try {
         const served = await bombadil.entry(["--serve"], {
           root: "/repo",
-          seconds: 60,
-          serve: async () => ({
-            url: "http://127.0.0.1:4321/",
-            close: async () => undefined,
-          }),
-          run: async () => ({ code: 0, output: "", timedOut: false }),
-          readTrace: () => "",
+          serve: async () => ({ url: "http://127.0.0.1:4321/" }),
         });
         assert.strictEqual(served, 0);
         const dir = tmp();
