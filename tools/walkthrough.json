@@ -4,10 +4,10 @@
     {
       "realm": "Perlak",
       "clock": 0,
-      "clicks": 221,
+      "clicks": 215,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
-      "warCards": 11,
+      "warCards": 7,
       "entryCards": [],
       "ending": "",
       "steps": [
@@ -174,25 +174,7 @@
           "pick": "Back the proclamation of the struggle"
         },
         {
-          "year": 1945.71,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
           "year": 1945.82,
-          "era": "war",
-          "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
-          "pick": "Back the envoys"
-        },
-        {
-          "year": 1945.92,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food) (costs 20 million Japanese money more: food below 3,000 tonnes of food)"
-        },
-        {
-          "year": 1946.07,
           "era": "war",
           "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
           "pick": "Back a decisive campaign"
@@ -216,28 +198,22 @@
           "pick": "Encourage the talks (-10 million ORI)"
         },
         {
-          "year": 1947.8,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
           "year": 1948.05,
           "era": "war",
           "card": "17 January 1948: the Renville agreement is signed aboard the USS Renville; the ceasefire line leaves the Republic a narrow hold, and the struggle goes on.",
           "pick": "Encourage the ceasefire talks (-10 million ORI)"
         },
         {
-          "year": 1948.55,
+          "year": 1948.8,
+          "era": "war",
+          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
+          "pick": "Back a decisive campaign"
+        },
+        {
+          "year": 1949.55,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
-        },
-        {
-          "year": 1949.3,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1950.99,
@@ -300,12 +276,6 @@
           "pick": "Encourage the non-aligned path (-Rp 6 trillion)"
         },
         {
-          "year": 1962.99,
-          "era": "modern",
-          "card": "The Industrial estate at Perlak could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Perlak.",
-          "pick": "Build the Industrial estate at Perlak (-3 million work-years and Rp 20 trillion)"
-        },
-        {
           "year": 1963.99,
           "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
@@ -328,6 +298,12 @@
           "era": "modern",
           "card": "23 February 1965: a United States memo prepared for the 303 Committee, declassified and published by the State Department, describes a political action program to reduce the influence of the Communist Party of Indonesia and to support non-Communist groups in the country.",
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
+        },
+        {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Industrial estate at Perlak could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Perlak.",
+          "pick": "Build the Industrial estate at Perlak (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1966.35,
@@ -496,9 +472,9 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 469,
-        "food": 112,
-        "prod": 238,
+        "gold": 473,
+        "food": 117,
+        "prod": 232,
         "tech": 89,
         "str": 29,
         "happy": 100
@@ -507,10 +483,10 @@
     {
       "realm": "Perlak",
       "clock": 600000,
-      "clicks": 221,
+      "clicks": 215,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
-      "warCards": 11,
+      "warCards": 7,
       "entryCards": [],
       "ending": "",
       "steps": [
@@ -677,25 +653,7 @@
           "pick": "Back the proclamation of the struggle"
         },
         {
-          "year": 1945.71,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
           "year": 1945.82,
-          "era": "war",
-          "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
-          "pick": "Back the envoys"
-        },
-        {
-          "year": 1945.92,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food) (costs 20 million Japanese money more: food below 3,000 tonnes of food)"
-        },
-        {
-          "year": 1946.07,
           "era": "war",
           "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
           "pick": "Back a decisive campaign"
@@ -719,28 +677,22 @@
           "pick": "Encourage the talks (-10 million ORI)"
         },
         {
-          "year": 1947.8,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
           "year": 1948.05,
           "era": "war",
           "card": "17 January 1948: the Renville agreement is signed aboard the USS Renville; the ceasefire line leaves the Republic a narrow hold, and the struggle goes on.",
           "pick": "Encourage the ceasefire talks (-10 million ORI)"
         },
         {
-          "year": 1948.55,
+          "year": 1948.8,
+          "era": "war",
+          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
+          "pick": "Back a decisive campaign"
+        },
+        {
+          "year": 1949.55,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
-        },
-        {
-          "year": 1949.3,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
           "year": 1950.99,
@@ -803,12 +755,6 @@
           "pick": "Encourage the non-aligned path (-Rp 6 trillion)"
         },
         {
-          "year": 1962.99,
-          "era": "modern",
-          "card": "The Industrial estate at Perlak could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Perlak.",
-          "pick": "Build the Industrial estate at Perlak (-3 million work-years and Rp 20 trillion)"
-        },
-        {
           "year": 1963.99,
           "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
@@ -831,6 +777,12 @@
           "era": "modern",
           "card": "23 February 1965: a United States memo prepared for the 303 Committee, declassified and published by the State Department, describes a political action program to reduce the influence of the Communist Party of Indonesia and to support non-Communist groups in the country.",
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
+        },
+        {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Industrial estate at Perlak could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Perlak.",
+          "pick": "Build the Industrial estate at Perlak (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1966.35,
@@ -999,9 +951,9 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 469,
-        "food": 112,
-        "prod": 238,
+        "gold": 473,
+        "food": 117,
+        "prod": 232,
         "tech": 89,
         "str": 29,
         "happy": 100
@@ -1010,7 +962,7 @@
     {
       "realm": "Kutai",
       "clock": 0,
-      "clicks": 199,
+      "clicks": 198,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -1234,12 +1186,6 @@
           "pick": "Encourage the envoys (-Rp 6 trillion)"
         },
         {
-          "year": 1955.27,
-          "era": "modern",
-          "card": "The Industrial estate at Muara Kaman could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Muara Kaman.",
-          "pick": "Build the Industrial estate at Muara Kaman (-3 million work-years and Rp 20 trillion)"
-        },
-        {
           "year": 1956.27,
           "era": "modern",
           "card": "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
@@ -1304,6 +1250,12 @@
           "era": "modern",
           "card": "January 1963: Indonesia declares Konfrontasi, confrontation, against the new federation of Malaysia, and Borneo becomes the front line. Raids and clashes run along the border until the Bangkok talks end the confrontation in August 1966.",
           "pick": "Encourage support for the borderlands"
+        },
+        {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Industrial estate at Muara Kaman could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Muara Kaman.",
+          "pick": "Build the Industrial estate at Muara Kaman (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1966.2,
@@ -1462,7 +1414,7 @@
         "cities": 1,
         "gold": 126,
         "food": 62,
-        "prod": 275,
+        "prod": 254,
         "tech": 62,
         "str": 14,
         "happy": 100
@@ -1471,7 +1423,7 @@
     {
       "realm": "Srivijaya",
       "clock": 0,
-      "clicks": 238,
+      "clicks": 236,
       "eras": "early>colonial>war>modern",
       "warEntry": 1947,
       "warCards": 5,
@@ -1659,7 +1611,7 @@
           "pick": "Encourage the talks (-10 million ORI)"
         },
         {
-          "year": 1947.5,
+          "year": 1948,
           "era": "war",
           "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
           "pick": "Back a decisive campaign"
@@ -1671,22 +1623,16 @@
           "pick": "Encourage the ceasefire talks (-10 million ORI)"
         },
         {
-          "year": 1948.5,
+          "year": 1949,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
         },
         {
-          "year": 1949.25,
+          "year": 1949.75,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
           "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
-        },
-        {
-          "year": 1949.99,
-          "era": "modern",
-          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
-          "pick": "Build the Campus at Palembang (-3 million work-years)"
         },
         {
           "year": 1950.99,
@@ -1711,12 +1657,6 @@
           "era": "modern",
           "card": "28 September 1950: Indonesia takes its seat at the United Nations, the sixtieth member, less than a year into recognized independence.",
           "pick": "Encourage the envoys (-Rp 6 trillion)"
-        },
-        {
-          "year": 1954.99,
-          "era": "modern",
-          "card": "The Industrial estate at Palembang could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Palembang.",
-          "pick": "Build the Industrial estate at Palembang (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1955.99,
@@ -1777,6 +1717,18 @@
           "era": "modern",
           "card": "23 February 1965: a United States memo prepared for the 303 Committee, declassified and published by the State Department, describes a political action program to reduce the influence of the Communist Party of Indonesia and to support non-Communist groups in the country.",
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
+        },
+        {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Industrial estate at Palembang could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Palembang.",
+          "pick": "Build the Industrial estate at Palembang (-3 million work-years and Rp 20 trillion)"
+        },
+        {
+          "year": 1965.75,
+          "era": "modern",
+          "card": "The Campus at Palembang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Palembang.",
+          "pick": "Build the Campus at Palembang (-3 million work-years)"
         },
         {
           "year": 1966.35,
@@ -1929,10 +1881,10 @@
           "pick": "Take the Melanesian seat (-Rp 4 trillion)"
         },
         {
-          "year": 2017.75,
+          "year": 2018.75,
           "era": "modern",
-          "card": "A wonder could rise at Palembang: the Grand Hall of Palembang, for 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
-          "pick": "Raise the Grand Hall of Palembang at Palembang (-6 million work-years and Rp 20 trillion)"
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 2019.75,
@@ -1963,10 +1915,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 228,
+        "gold": 238,
         "food": 60,
-        "prod": 21,
-        "tech": 86,
+        "prod": 600,
+        "tech": 85,
         "str": 22,
         "happy": 100
       }
@@ -1974,10 +1926,10 @@
     {
       "realm": "Pajajaran",
       "clock": 0,
-      "clicks": 224,
+      "clicks": 218,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
-      "warCards": 11,
+      "warCards": 7,
       "entryCards": [],
       "ending": "",
       "steps": [
@@ -2150,25 +2102,7 @@
           "pick": "Back the proclamation of the struggle"
         },
         {
-          "year": 1945.71,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
           "year": 1945.82,
-          "era": "war",
-          "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
-          "pick": "Back the envoys"
-        },
-        {
-          "year": 1945.92,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food) (costs 20 million Japanese money more: food below 3,000 tonnes of food)"
-        },
-        {
-          "year": 1946.07,
           "era": "war",
           "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
           "pick": "Back a decisive campaign"
@@ -2192,34 +2126,22 @@
           "pick": "Encourage the talks (-10 million ORI)"
         },
         {
-          "year": 1947.8,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
           "year": 1948.05,
           "era": "war",
           "card": "17 January 1948: the Renville agreement is signed aboard the USS Renville; the ceasefire line leaves the Republic a narrow hold, and the struggle goes on.",
           "pick": "Encourage the ceasefire talks (-10 million ORI)"
         },
         {
-          "year": 1948.55,
+          "year": 1948.8,
+          "era": "war",
+          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
+          "pick": "Back a decisive campaign"
+        },
+        {
+          "year": 1949.55,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
-        },
-        {
-          "year": 1949.3,
-          "era": "war",
-          "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
-          "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
-        },
-        {
-          "year": 1949.99,
-          "era": "modern",
-          "card": "The Campus at Pakuan could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Pakuan.",
-          "pick": "Build the Campus at Pakuan (-3 million work-years)"
         },
         {
           "year": 1950.99,
@@ -2306,6 +2228,12 @@
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
         },
         {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Campus at Pakuan could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Pakuan.",
+          "pick": "Build the Campus at Pakuan (-3 million work-years)"
+        },
+        {
           "year": 1966.35,
           "era": "modern",
           "card": "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again.",
@@ -2342,7 +2270,7 @@
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
         },
         {
-          "year": 1972.11,
+          "year": 1974.11,
           "era": "modern",
           "card": "The Industrial estate at Pakuan could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Pakuan.",
           "pick": "Build the Industrial estate at Pakuan (-3 million work-years and Rp 20 trillion)"
@@ -2378,7 +2306,7 @@
           "pick": "Encourage the satellite lease crews (-20,000 work-years)"
         },
         {
-          "year": 1992.11,
+          "year": 1994.11,
           "era": "modern",
           "card": "The Batutulis inscription could rise at Pakuan: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
           "pick": "Raise the Batutulis inscription at Pakuan (-6 million work-years and Rp 20 trillion)"
@@ -2472,9 +2400,9 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 48,
-        "food": 113,
-        "prod": 213,
+        "gold": 47,
+        "food": 121,
+        "prod": 209,
         "tech": 71,
         "str": 15,
         "happy": 99
@@ -2483,7 +2411,7 @@
     {
       "realm": "Medang",
       "clock": 0,
-      "clicks": 264,
+      "clicks": 263,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -2839,12 +2767,6 @@
           "pick": "Encourage the envoys (-Rp 6 trillion)"
         },
         {
-          "year": 1954.99,
-          "era": "modern",
-          "card": "The Campus at Medang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Medang.",
-          "pick": "Build the Campus at Medang (-3 million work-years)"
-        },
-        {
           "year": 1955.99,
           "era": "modern",
           "card": "18 April 1955: the Asian-African Conference opens in Bandung; twenty-nine newly independent nations meet to speak for themselves.",
@@ -2905,6 +2827,12 @@
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
         },
         {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Campus at Medang could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Medang.",
+          "pick": "Build the Campus at Medang (-3 million work-years)"
+        },
+        {
           "year": 1966.35,
           "era": "modern",
           "card": "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again.",
@@ -2941,7 +2869,7 @@
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
         },
         {
-          "year": 1972.11,
+          "year": 1974.11,
           "era": "modern",
           "card": "The Industrial estate at Medang could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Medang.",
           "pick": "Build the Industrial estate at Medang (-3 million work-years and Rp 20 trillion)"
@@ -3067,7 +2995,7 @@
         "cities": 1,
         "gold": 30,
         "food": 73,
-        "prod": 531,
+        "prod": 527,
         "tech": 72,
         "str": 13,
         "happy": 88
@@ -3076,10 +3004,10 @@
     {
       "realm": "Bali",
       "clock": 0,
-      "clicks": 220,
+      "clicks": 217,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.88,
-      "warCards": 5,
+      "warCards": 4,
       "entryCards": [],
       "ending": "",
       "steps": [
@@ -3228,40 +3156,28 @@
           "pick": "Back the proclamation of the struggle"
         },
         {
-          "year": 1947.13,
+          "year": 1947.63,
           "era": "war",
           "card": "24 December 1946: the Denpasar conference closes and founds the State of East Indonesia, with a Balinese prince as its first head.",
           "pick": "Let the record stand"
         },
         {
-          "year": 1947.38,
+          "year": 1948.38,
           "era": "war",
           "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
           "pick": "Back a decisive campaign"
         },
         {
-          "year": 1948.13,
+          "year": 1949.13,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
         },
         {
-          "year": 1948.88,
+          "year": 1949.88,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
           "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
-        },
-        {
-          "year": 1949.63,
-          "era": "war",
-          "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
-          "pick": "Back a decisive campaign"
-        },
-        {
-          "year": 1950.13,
-          "era": "modern",
-          "card": "The Campus at Bedulu could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Bedulu.",
-          "pick": "Build the Campus at Bedulu (-3 million work-years)"
         },
         {
           "year": 1951.13,
@@ -3342,6 +3258,12 @@
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
         },
         {
+          "year": 1965.73,
+          "era": "modern",
+          "card": "The Campus at Bedulu could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Bedulu.",
+          "pick": "Build the Campus at Bedulu (-3 million work-years)"
+        },
+        {
           "year": 1966.22,
           "era": "modern",
           "card": "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again.",
@@ -3378,7 +3300,7 @@
           "pick": "Encourage the program"
         },
         {
-          "year": 1971.81,
+          "year": 1972.81,
           "era": "modern",
           "card": "The Industrial estate at Bedulu could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Bedulu.",
           "pick": "Build the Industrial estate at Bedulu (-3 million work-years and Rp 20 trillion)"
@@ -3516,8 +3438,8 @@
         "cities": 1,
         "gold": 55,
         "food": 283,
-        "prod": 574,
-        "tech": 71,
+        "prod": 572,
+        "tech": 70,
         "str": 18,
         "happy": 8
       }
@@ -3525,7 +3447,7 @@
     {
       "realm": "Gowa",
       "clock": 0,
-      "clicks": 227,
+      "clicks": 229,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 4,
@@ -3695,34 +3617,28 @@
           "pick": "Back the proclamation of the struggle"
         },
         {
-          "year": 1947.19,
+          "year": 1947.69,
           "era": "war",
           "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
           "pick": "Back a decisive campaign"
         },
         {
-          "year": 1947.94,
+          "year": 1948.44,
           "era": "war",
           "card": "Independence struggle, diplomatic front: Envoys seek foreign recognition and supplies.",
           "pick": "Back the envoys"
         },
         {
-          "year": 1948.69,
+          "year": 1949.19,
           "era": "war",
           "card": "Independence struggle, home front: The people strain: keep them fed and believing? The stockpiles are shared, but the people's happiness has to be enough too (25 or more).",
           "pick": "Encourage sharing the stockpiles (-3,000 tonnes of food)"
         },
         {
-          "year": 1949.44,
+          "year": 1949.94,
           "era": "war",
           "card": "Independence struggle, military front: Campaign season: commit the army to a decisive battle?",
           "pick": "Back a decisive campaign"
-        },
-        {
-          "year": 1950.19,
-          "era": "modern",
-          "card": "The Industrial estate at Gowa could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Gowa.",
-          "pick": "Build the Industrial estate at Gowa (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1951.19,
@@ -3801,6 +3717,12 @@
           "era": "modern",
           "card": "23 February 1965: a United States memo prepared for the 303 Committee, declassified and published by the State Department, describes a political action program to reduce the influence of the Communist Party of Indonesia and to support non-Communist groups in the country.",
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
+        },
+        {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Industrial estate at Gowa could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Gowa.",
+          "pick": "Build the Industrial estate at Gowa (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1966.35,
@@ -3887,12 +3809,6 @@
           "pick": "Set the priorities"
         },
         {
-          "year": 1998.56,
-          "era": "modern",
-          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
-          "pick": "Build the Campus at Gowa (-3 million work-years)"
-        },
-        {
           "year": 2000.74,
           "era": "modern",
           "card": "Today the ruins of Fort Somba Opu, built by Gowa's ninth king in the 16th century, stand in Makassar.",
@@ -3919,8 +3835,20 @@
         {
           "year": 2007.74,
           "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 2008.74,
+          "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
           "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
+        },
+        {
+          "year": 2011.74,
+          "era": "modern",
+          "card": "The Campus at Gowa could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Gowa.",
+          "pick": "Build the Campus at Gowa (-3 million work-years)"
         },
         {
           "year": 2014.74,
@@ -3965,8 +3893,8 @@
         "cities": 1,
         "gold": 935,
         "food": 62,
-        "prod": 91,
-        "tech": 77,
+        "prod": 59,
+        "tech": 76,
         "str": 22,
         "happy": 99
       }
@@ -3974,7 +3902,7 @@
     {
       "realm": "Ternate & Tidore",
       "clock": 0,
-      "clicks": 255,
+      "clicks": 254,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -4360,12 +4288,6 @@
           "pick": "Encourage the conference (-Rp 8 trillion)"
         },
         {
-          "year": 1957.62,
-          "era": "modern",
-          "card": "The Campus at Ternate could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Ternate.",
-          "pick": "Build the Campus at Ternate (-3 million work-years)"
-        },
-        {
           "year": 1958.62,
           "era": "modern",
           "card": "The old records name the realm's ties across the archipelago, and the school texts retell them. The case for the claims finds a hearing.",
@@ -4418,6 +4340,12 @@
           "era": "modern",
           "card": "23 February 1965: a United States memo prepared for the 303 Committee, declassified and published by the State Department, describes a political action program to reduce the influence of the Communist Party of Indonesia and to support non-Communist groups in the country.",
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
+        },
+        {
+          "year": 1965.74,
+          "era": "modern",
+          "card": "The Campus at Ternate could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Ternate.",
+          "pick": "Build the Campus at Ternate (-3 million work-years)"
         },
         {
           "year": 1966.4,
@@ -4577,7 +4505,7 @@
         "gold": 10,
         "food": 179,
         "prod": 1462,
-        "tech": 69,
+        "tech": 68,
         "str": 9,
         "happy": 11
       }
@@ -4940,16 +4868,16 @@
           "pick": "Encourage the satellite crews (-Rp 6 trillion)"
         },
         {
-          "year": 1977.84,
-          "era": "modern",
-          "card": "The Industrial estate at Waigeo could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Waigeo.",
-          "pick": "Build the Industrial estate at Waigeo (-3 million work-years and Rp 20 trillion)"
-        },
-        {
           "year": 1979.84,
           "era": "modern",
           "card": "The old records name the realm's ties across the archipelago, and the school texts retell them. The case for the claims finds a hearing.",
           "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
+        },
+        {
+          "year": 1982.84,
+          "era": "modern",
+          "card": "The Industrial estate at Waigeo could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Waigeo.",
+          "pick": "Build the Industrial estate at Waigeo (-3 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1984.84,
@@ -5066,7 +4994,7 @@
         "cities": 1,
         "gold": 46,
         "food": 27,
-        "prod": 173,
+        "prod": 163,
         "tech": 58,
         "str": 13,
         "happy": 71
