@@ -16,6 +16,7 @@ const run = (s) => vm.runInContext(s, ctx);
   "data-map.js",
   "data-hexes.js",
   "data-hexreg.js",
+  "data-rivers-osm.js",
   "data-regency.js",
   "page-data.js",
   "horizon-world-elev.js",
@@ -250,6 +251,32 @@ t("the page's own weight, and the weight of the tables read on demand", () => {
       !own.includes("data-borders-world.js"),
     "the holder tables are not page scripts",
   );
+});
+
+t("osm rivers: 722 hexes over 47 islands, each a row of island, rank and distance", () => {
+  assert.strictEqual(run("Object.keys(OSM_RIVER_HEX).length"), 722);
+  assert.strictEqual(run("OSM_ISLANDS.length"), 47);
+  const bad = run(`Object.entries(OSM_RIVER_HEX).filter(([h, r]) =>
+    !(Number(h) >= 0 && Number(h) < HEXES.length) || !OSM_ISLANDS[r[0]] ||
+    !OSM_RIVERS[r[0]] || !OSM_RIVERS[r[0]][r[1]] || !(r[2] >= 0 && r[2] <= 12)).length`);
+  assert.strictEqual(bad, 0);
+});
+t("osm rivers: every listed rank is inside its island's river count", () => {
+  const bad = run(
+    `Object.keys(OSM_RIVERS).filter(k => {
+      const listed = Object.keys(OSM_RIVERS[k]).map(Number);
+      return listed.some(r => r < 1 || r > OSM_ISLANDS[k][3]); })`,
+  );
+  assert.strictEqual(bad.length, 0, bad.join(","));
+});
+t("osm rivers: the file carries the ODbL credit and no OpenStreetMap geometry", () => {
+  const text = fs.readFileSync(
+    path.join(__dirname, "..", "site", "data-rivers-osm.js"),
+    "utf8",
+  );
+  assert(/ODbL/.test(text), "the licence is named");
+  assert(text.includes("\u00a9 OpenStreetMap contributors"), "the credit line");
+  assert(!/[0-9]\.[0-9]{3,},-?[0-9]/.test(text), "no coordinate pairs");
 });
 
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);

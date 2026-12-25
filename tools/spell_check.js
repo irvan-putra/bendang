@@ -42,6 +42,9 @@ const DATASETS = new Set([
   "site/data-world-names-invented.js",
   // the derived peoples table: people names the source writes, checked for shape by tools/far_holders_check.js
   "site/data-far-holders.js",
+  // river names from OpenStreetMap: place names, not prose, in the spelling the source carries;
+  // their shape and their licence line are checked by tools/data_tests.js.
+  "site/data-rivers-osm.js",
 ]);
 const PROSE = /\.(md|html)$/;
 const SCRIPT = /\.js$/;
