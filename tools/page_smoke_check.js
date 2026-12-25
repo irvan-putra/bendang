@@ -275,6 +275,9 @@ async function manual(page, file, ink, errors, opts) {
     const p = s.file
       ? path.join(SITE, s.file)
       : path.join(SITE, page + "#inline");
+    // The version label is generated into the published tree by the Pages run and is not committed
+    // (Irvan, 25 December 2026), so a working tree without it is a page that still runs.
+    if (s.file === "version-label.js" && !fs.existsSync(p)) continue;
     if (s.file && !fs.existsSync(p)) {
       errors.push("missing script " + s.file);
       continue;

@@ -25,6 +25,11 @@ function main(o) {
     if (f !== "index.html" && !(f in pos)) notloaded.add(f);
   }
   for (const f of order) {
+    // The version label is generated into the published tree by the Pages run and is not committed
+    // (Irvan, 25 December 2026). It defines nothing the page's order depends on, so a working tree
+    // without it is read rather than reported.
+    if (f === "version-label.js" && !fs.existsSync(path.join(o.site, f)))
+      continue;
     const ast = espree.parse(fs.readFileSync(path.join(o.site, f), "utf8"), {
       ecmaVersion: 2022,
       sourceType: "script",
