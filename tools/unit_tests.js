@@ -1176,7 +1176,12 @@ t(
         if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) {
           hit++;
           c.opts[0][1]();
-          assert.strictEqual(run("G.ended"), "talks", r);
+          // The settlement does not end the realm: it closes the struggle and the realm carries on
+          // into the modern era, where its own end card closes it (Irvan, 25 December 2026). The
+          // assertion here used to expect an ending called "talks", which the game never sets.
+          assert.strictEqual(run("G.era"), "modern", r);
+          assert.strictEqual(run("G.war"), null, r);
+          assert.strictEqual(run("G.ended"), null, r);
         }
       } finally {
         run("modernCard = __mc");
