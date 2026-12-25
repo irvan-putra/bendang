@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   source-gate:
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@af3a24f753866cd6ce2f9ba5eb14a19e1957941e
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@8a608cb603bbc7a98323a781230209d14c9ccb56
     with:
       app: bendang
       published: false
