@@ -5,7 +5,10 @@
 // osmosis_replication_timestamp 2026-12-23T21:21:27Z, sequence 1907. That is 17 days newer than the
 // 6 Dec 2026 extracts the issue measured (Sulawesi 250 named rivers, Maluku 65, Nusa Tenggara 370);
 // this snapshot carries 276, 67 and 378. Built by tools/build_rivers_osm.py from waterway=river
-// ways, named or not.
+// ways, named or not. That builder is not on main: check:pytest holds every Python tool to 100%
+// coverage and the tool has no tests yet, so it lives on branch rivers-osm-tool at 1ec998f8, with
+// main's history holding it at 95545ca, and bendang #85 is the work of landing it with its tests.
+// The data here is the tool's output; nothing in the tree rebuilds it until #85 lands.
 // Rank scope is the island, not the island group: a river is ranked against the rivers of the same
 // island, so a small island's river can be rank 1. The island comes from OpenStreetMap's place=island
 // polygons, by the polygon a point falls in, or the nearest polygon within 15 km for a hex whose
