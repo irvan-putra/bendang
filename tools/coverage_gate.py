@@ -16,10 +16,10 @@ Two figures are printed and both are gated:
   - product-only, with the test files taken out, which is the number a reader means by "the
     code is covered".
 
-One thing is not merged, because it cannot be honestly: coverage.py measures statements,
-branches and lines but not functions, so a single four-measure figure across both runners would
-be inventing a number for one of them. The function figure is reported and gated for JavaScript
-only, and said so in the output.
+Every measure each runner can report is gated: four on the JavaScript half (statements,
+branches, functions, lines), three on the Python half (statements, branches, lines).
+coverage.py has no function count, so that figure is JavaScript only rather than invented for
+the other side; the output says so (settled by Irvan, 2026-12-26).
 
     python3 tools/coverage_gate.py            read the data both runners already wrote
     python3 tools/coverage_gate.py --list     print the files each runner measures, then stop
@@ -229,9 +229,9 @@ def main():
     for line in missing:
         print("\n" + line)
     print(
-        "\ncoverage gate: functions are measured for javascript only; coverage.py measures "
-        "statements, branches and lines, and inventing a function figure for it would be a "
-        "number nobody measured."
+        "\ncoverage gate: every measure each runner can report is gated - four on the JavaScript "
+        "half, three on the Python half. coverage.py has no function count, so that figure is "
+        "JavaScript only rather than invented for the other side (settled 2026-12-26)."
     )
     if problems or missing:
         for line in problems[:60]:
