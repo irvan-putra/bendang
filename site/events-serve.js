@@ -1104,6 +1104,97 @@ function warRegroupChoiceFrom() {
   };
 }
 
+// The chartered company's dissolution card, carrying its id so a save can name it (bendang #5,
+// the sixteen card ids). The serving path and a save's rebuild both come through here.
+function dissolvedChoiceFrom() {
+  return {
+    choice: {
+      cid: "outside:dissolved",
+      text:
+        "The chartered company is dissolved at the end of 1799 and its holdings pass to the " +
+        "Dutch state (documented). The documented timeline calls the realm back.",
+      kind: "diplomacy",
+      hist: -1,
+      opts: [
+        [
+          "Return to the documented timeline (-15 money, -15 production)",
+          () => {
+            G.gold -= 15;
+            G.prod = Math.max(0, G.prod - 15);
+            G.drift = 40;
+            G.alt = false;
+            G.side = false;
+            G.convDone = true;
+            return (
+              "The alliance ends and the realm returns to the documented timeline: -15 money, " +
+              "-15 production. What was written comes back into reach."
+            );
+          },
+          { gold: 15, prod: 15, soft: 5 },
+        ],
+        [
+          "Keep the realm's own course",
+          () => {
+            G.str = Math.min(100, G.str + 4);
+            G.happy = Math.max(0, G.happy - 2);
+            G.side = false;
+            G.convDone = true;
+            return (
+              "The realm keeps its own course: +4 strength, -2 happy. A fictional " +
+              "story, not real " +
+              "history."
+            );
+          },
+        ],
+      ],
+    },
+  };
+}
+
+// Pajajaran's dam and lake card, carrying its id so a save can name it.
+function pajLakeChoiceFrom() {
+  return {
+    choice: {
+      cid: "outside:paj-lake",
+      text:
+        "The king orders a dam and a lake dug beside Pakuan. The " +
+        "Batutulis stone, set up in 1533, lists them among his works.",
+      kind: "economy",
+      hist: 0,
+      opts: [
+        [
+          "Dig the lake (-" + PAJ_LAKE.prod + " production)",
+          () => {
+            G.prod -= PAJ_LAKE.prod;
+            G.food += PAJ_LAKE.food;
+            G.builds.granary += PAJ_LAKE.granary;
+            return (
+              "The dam holds and the lake fills: +" +
+              PAJ_LAKE.food +
+              " food now, and the stores swell for good (+" +
+              2 * PAJ_LAKE.granary +
+              " food every turn)."
+            );
+          },
+          { prod: PAJ_LAKE.prod },
+        ],
+        [
+          "Raise the wall and moat first (-" + PAJ_WALL.prod + " production)",
+          () => {
+            G.prod = Math.max(0, G.prod - PAJ_WALL.prod);
+            G.str = Math.min(100, G.str + PAJ_WALL.str);
+            return (
+              "The wall and moat go up around Pakuan (+" +
+              PAJ_WALL.str +
+              " strength). The harvest stays as thin as before."
+            );
+          },
+        ],
+      ],
+    },
+  };
+}
+
 function rollEventUngated() {
   // The struggle is asked first in a real-history game: it is an outside event on the realm's own
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
@@ -1221,47 +1312,7 @@ function rollEventUngated() {
   }
   if (G.era === "colonial" && G.side && G.alt && !G.convDone && G.t >= 1800) {
     G.lastEv = G.turn;
-    return {
-      choice: {
-        text:
-          "The chartered company is dissolved at the end of 1799 and its holdings pass to the " +
-          "Dutch state (documented). The documented timeline calls the realm back.",
-        kind: "diplomacy",
-        hist: -1,
-        opts: [
-          [
-            "Return to the documented timeline (-15 money, -15 production)",
-            () => {
-              G.gold -= 15;
-              G.prod = Math.max(0, G.prod - 15);
-              G.drift = 40;
-              G.alt = false;
-              G.side = false;
-              G.convDone = true;
-              return (
-                "The alliance ends and the realm returns to the documented timeline: -15 money, " +
-                "-15 production. What was written comes back into reach."
-              );
-            },
-            { gold: 15, prod: 15, soft: 5 },
-          ],
-          [
-            "Keep the realm's own course",
-            () => {
-              G.str = Math.min(100, G.str + 4);
-              G.happy = Math.max(0, G.happy - 2);
-              G.side = false;
-              G.convDone = true;
-              return (
-                "The realm keeps its own course: +4 strength, -2 happy. A fictional " +
-                "story, not real " +
-                "history."
-              );
-            },
-          ],
-        ],
-      },
-    };
+    return dissolvedChoiceFrom();
   }
   if (G.era === "war" && G.war) {
     if (G.t - (G.lastEvT || 0) < (G.zoom ? 0.06 : 0.75)) return null;
@@ -1299,45 +1350,7 @@ function rollEventUngated() {
   ) {
     G.dipDone = G.dipDone.concat("paj1485");
     G.lastEv = G.turn;
-    return {
-      choice: {
-        text:
-          "The king orders a dam and a lake dug beside Pakuan. The " +
-          "Batutulis stone, set up in 1533, lists them among his works.",
-        kind: "economy",
-        hist: 0,
-        opts: [
-          [
-            "Dig the lake (-" + PAJ_LAKE.prod + " production)",
-            () => {
-              G.prod -= PAJ_LAKE.prod;
-              G.food += PAJ_LAKE.food;
-              G.builds.granary += PAJ_LAKE.granary;
-              return (
-                "The dam holds and the lake fills: +" +
-                PAJ_LAKE.food +
-                " food now, and the stores swell for good (+" +
-                2 * PAJ_LAKE.granary +
-                " food every turn)."
-              );
-            },
-            { prod: PAJ_LAKE.prod },
-          ],
-          [
-            "Raise the wall and moat first (-" + PAJ_WALL.prod + " production)",
-            () => {
-              G.prod = Math.max(0, G.prod - PAJ_WALL.prod);
-              G.str = Math.min(100, G.str + PAJ_WALL.str);
-              return (
-                "The wall and moat go up around Pakuan (+" +
-                PAJ_WALL.str +
-                " strength). The harvest stays as thin as before."
-              );
-            },
-          ],
-        ],
-      },
-    };
+    return pajLakeChoiceFrom();
   }
   if (
     G.era !== "war" &&

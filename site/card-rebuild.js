@@ -210,6 +210,34 @@ function cardRebuildWar(cid) {
   return st ? warChoiceFrom(st).choice : null;
 }
 
+/**
+ * A budget moment: its id is the row's own id in BMOMENTS, and the card is built from that row by
+ * the same function the serving path uses. The row is in G.bmDone by the time a save carries the
+ * card, so the rebuild does not ask the queue whether the moment is still due.
+ */
+function cardRebuildBudget(cid) {
+  const row = (typeof BMOMENTS !== "undefined" ? BMOMENTS : []).find(
+    (x) => x[1] === cid,
+  );
+  return row ? budgetCardFrom(row) : null;
+}
+
+/** The family-planning card: one card, asked once, so its id is the card itself. */
+function cardRebuildFamPlan(cid) {
+  return cid === "fam-plan-1970" ? famPlanCard() : null;
+}
+
+/**
+ * Two cards the serving path builds on a condition rather than from a table: the chartered company's
+ * dissolution and Pajajaran's dam and lake. Their ids are the cards themselves, and the rebuild asks
+ * the same builder the serving path uses.
+ */
+function cardRebuildOutside(cid) {
+  if (cid === "outside:dissolved") return dissolvedChoiceFrom().choice;
+  if (cid === "outside:paj-lake") return pajLakeChoiceFrom().choice;
+  return null;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -234,4 +262,7 @@ CARD_REBUILDERS.push(
   cardRebuildShock,
   cardRebuildColonial,
   cardRebuildWar,
+  cardRebuildBudget,
+  cardRebuildFamPlan,
+  cardRebuildOutside,
 );

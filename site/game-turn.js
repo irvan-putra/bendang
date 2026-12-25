@@ -66,6 +66,65 @@ function colonialChoiceFrom(c) {
   return card;
 }
 
+// The card a budget moment brings: the state sets its priorities again. The serving path and a
+// save's rebuild both come through here, and the id is the row's own (bendang #5, the sixteen card
+// ids).
+function budgetCardFrom(b) {
+  return {
+    cid: b[1],
+    text: b[2],
+    opts: [
+      [
+        "Set the priorities",
+        () => {
+          G.bOpen = true;
+          return (
+            "The ministers lay out the choices: set the split below, " +
+            "then advance."
+          );
+        },
+      ],
+    ],
+  };
+}
+
+// The family-planning card: one card, asked once, so its id is the card itself.
+function famPlanCard() {
+  return {
+    cid: "fam-plan-1970",
+    text:
+      "29 Jun 1970: by presidential decree the government forms " +
+      "the National Family Planning Coordinating Board. Through " +
+      "the 1970s its program spreads across the islands, urging " +
+      "smaller families.",
+    opts: [
+      [
+        "Encourage the program",
+        () => {
+          G.famPlan = true;
+          G.happy = Math.min(100, G.happy + 2);
+          return (
+            "The program takes root: families grow smaller and mothers " +
+            "stay healthier. Towns grow more slowly."
+          );
+        },
+      ],
+      [
+        "Leave families to decide",
+        () => {
+          G.happy = Math.max(0, G.happy - 3);
+          G.food += 3;
+          return (
+            "The program goes on without the court's push: the towns " +
+            "keep growing and the stores swell (+3 food), but they crowd " +
+            "(-3 happy)."
+          );
+        },
+      ],
+    ],
+  };
+}
+
 function endTurn() {
   markTick();
   if (G.era === "modern" && G.indT == null) G.indT = G.turn;
@@ -168,57 +227,12 @@ function endTurn() {
     if (due.length) {
       const b = due[due.length - 1];
       G.bmDone = (G.bmDone || []).concat(due.map((x) => x[1]));
-      G.policyCard = {
-        text: b[2],
-        opts: [
-          [
-            "Set the priorities",
-            () => {
-              G.bOpen = true;
-              return (
-                "The ministers lay out the choices: set the split below, " +
-                "then advance."
-              );
-            },
-          ],
-        ],
-      };
+      G.policyCard = budgetCardFrom(b);
     }
   }
   if (G.era === "modern" && t0 < 1970 && G.t >= 1970 && !G.famPlanOffered) {
     G.famPlanOffered = true;
-    G.policyCard = {
-      text:
-        "29 Jun 1970: by presidential decree the government forms " +
-        "the National Family Planning Coordinating Board. Through " +
-        "the 1970s its program spreads across the islands, urging " +
-        "smaller families.",
-      opts: [
-        [
-          "Encourage the program",
-          () => {
-            G.famPlan = true;
-            G.happy = Math.min(100, G.happy + 2);
-            return (
-              "The program takes root: families grow smaller and mothers " +
-              "stay healthier. Towns grow more slowly."
-            );
-          },
-        ],
-        [
-          "Leave families to decide",
-          () => {
-            G.happy = Math.max(0, G.happy - 3);
-            G.food += 3;
-            return (
-              "The program goes on without the court's push: the towns " +
-              "keep growing and the stores swell (+3 food), but they crowd " +
-              "(-3 happy)."
-            );
-          },
-        ],
-      ],
-    };
+    G.policyCard = famPlanCard();
   }
   for (const w of FOCUS) for (const n of w.notes) addNote(n, t0);
   for (const n of KINGDOMS[G.k].notes || [])

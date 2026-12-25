@@ -125,6 +125,23 @@ const api = (over) => {
       seen.push(["war-regroup"]);
       return { cid: "war-regroup", opts: [] };
     },
+    BMOMENTS: [[1950, "b1950", "the federal states dissolve"]],
+    budgetCardFrom: (b) => {
+      seen.push(["budget", b[1]]);
+      return { cid: b[1], opts: [] };
+    },
+    famPlanCard: () => {
+      seen.push(["fam-plan"]);
+      return { cid: "fam-plan-1970", opts: [] };
+    },
+    dissolvedChoiceFrom: () => {
+      seen.push(["dissolved"]);
+      return { choice: { cid: "outside:dissolved", opts: [] } };
+    },
+    pajLakeChoiceFrom: () => {
+      seen.push(["paj-lake"]);
+      return { choice: { cid: "outside:paj-lake", opts: [] } };
+    },
     colonialCard: (kind) => {
       seen.push(["colonial-card", kind]);
       return { cid: "colonial-" + kind, opts: [] };
@@ -299,6 +316,34 @@ const tests = (t) => {
     assert.strictEqual(cardRebuild("war-regroup").cid, "war-regroup");
     assert.deepStrictEqual(seen, [["war-regroup"]]);
   });
+
+  t("a budget moment is rebuilt from the row its id names", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("b1950").cid, "b1950");
+    assert.deepStrictEqual(seen, [["budget", "b1950"]]);
+  });
+
+  t("the family-planning card is rebuilt as itself", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("fam-plan-1970").cid, "fam-plan-1970");
+    assert.deepStrictEqual(seen, [["fam-plan"]]);
+  });
+
+  t(
+    "the company's dissolution and Pajajaran's lake are rebuilt as themselves",
+    () => {
+      const { cardRebuild, seen } = api();
+      assert.strictEqual(
+        cardRebuild("outside:dissolved").cid,
+        "outside:dissolved",
+      );
+      assert.strictEqual(
+        cardRebuild("outside:paj-lake").cid,
+        "outside:paj-lake",
+      );
+      assert.deepStrictEqual(seen, [["dissolved"], ["paj-lake"]]);
+    },
+  );
 
   t(
     "an id nothing answers comes back empty, so a broken file can be refused",
