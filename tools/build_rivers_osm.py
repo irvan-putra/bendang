@@ -249,7 +249,7 @@ def join_rivers(ways):
 
 def parse_path(d):
     out = []
-    cur = None
+    cur = []
     for cmd, arg in re.findall(r"([MLZ])([^MLZ]*)", d):
         nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", arg)]
         pts = list(zip(nums[0::2], nums[1::2], strict=True))
@@ -260,6 +260,10 @@ def parse_path(d):
             out.append(cur)
             cur.extend(pts[1:])
         elif cmd == "L":
+            # An L before any M has no subpath to extend: the points it names belong to nothing,
+            # so they are dropped rather than raising on a path the source wrote oddly.
+            if not cur:
+                continue
             cur.extend(pts)
     return out
 
@@ -524,7 +528,13 @@ def main(argv):
     hexes = data["hexes"]
     terrain = data["terrain"]
     provinces = Provinces(data["regency"])
-    hex_group = [PROVINCE_GROUP.get(provinces.province(x, y)) for x, y in hexes]
+    # A hex with no coordinate is not on the map, and a point outside every regency outline has no
+    # province: both mean no group, said explicitly so the list stays aligned with hexes instead of
+    # shifting every later hex by one, and so nothing hands a missing name to a lookup.
+    hex_group = []
+    for x, y in hexes:
+        name = provinces.province(x, y) if x is not None and y is not None else None
+        hex_group.append(PROVINCE_GROUP.get(name) if name else None)
 
     rivers = []
     islands = []
