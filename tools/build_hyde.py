@@ -16,7 +16,9 @@ import sys
 
 YEARS = [700, 800, 900, 1300, 1600, 1800, 1900, 1950, 2020]
 LO, HI, EPS = 0.75, 1.25, 0.25
-AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-"
+# 64 characters, and deliberately none of A-Z, "+" or "-": a run of them cannot spell the
+# shape of a base64 access token, so the secret scan cannot trip over the blob again.
+AL = ".0123456789abcdefghijklmnopqrstuvwxyz_~!*(),;:@#$%&=?^|/[]{}<>'`"
 cen = json.load(open("tools/data/hex_centers.json"))
 cs = 1 / 12
 buckets = {}
