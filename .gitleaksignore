@@ -15,6 +15,8 @@ e4f51f5b214e57f77fa71895935ef98ea8990b6d:site/data-hyde.js:square-access-token:3
 # the matched run is a slice of that blob that only looks like Square's access token prefix: there
 # is no Square account, key or API anywhere in this repo. The generator's alphabet was changed in
 # 406d1de to one with no A-Z, no "+" and no "-", so a window of that shape cannot form in a new
-# revision, and the decoded data is unchanged. This entry covers history only: it names one commit
+# revision, and the decoded data is unchanged. The commit carrying the window was re-authored
+# with the rest of its history on 25 December 2026, so the fingerprint below names it as it stands
+# now; a rewrite changes the sha, and a fingerprint that names an old one stops covering anything. This entry covers history only: it names one commit
 # and one line, and the scan stays strict everywhere else.
-bd292b8b74fa56064e76477e31739465ef738147:site/data-hyde.js:square-access-token:321
+f95a50b2a56cb820bd6d38a507319a2f31b77429:site/data-hyde.js:square-access-token:321
