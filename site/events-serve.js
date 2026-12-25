@@ -6,6 +6,8 @@
 // it. Five is what the path holds (Irvan, 24 December 2026: the documented option has to be one
 // the realm can take).
 const HOME_FOOD = 5;
+// What the treasury pays to cover the stores when the documented sharing course runs short.
+const HOME_SHORT = 2;
 // The struggle's two levers from Irvan's ruling of 10 Dec 2026. Mobilisation: the military front
 // gains 2 a year after the war starts, so the early rounds stay hard and the late rounds open up.
 // Front tilt: the three front meters record the whole struggle (each clamped to -5..5), and they
@@ -1028,21 +1030,33 @@ function warChoiceFrom(st) {
         [
           st.yes,
           () => {
+            // The documented course always works: when the stores cannot cover it, the treasury
+            // covers the shortfall for HOME_SHORT money, the soft gate the diplomatic cards use
+            // (Irvan, 25 December 2026: a documented option greyed for want of five food is a
+            // balance fix, not a UI exception).
+            const short = !!st.food && Math.round(G.food || 0) < st.food;
             const win = 50 + st.odds * 0.4 >= 60;
             G.war.score += win ? 1 : -1;
             frontMove(st.front, win ? 1 : -1);
             G.war.step++;
             if (st.food) G.food = Math.max(0, G.food - st.food);
+            if (short) G.gold = Math.max(0, G.gold - HOME_SHORT);
             return (
               (win
                 ? "It goes well."
                 : st.food
                   ? "The stockpiles are shared, but the people's " +
                     "happiness is not enough: it goes badly."
-                  : "It goes badly.") + finish()
+                  : "It goes badly.") +
+              (short
+                ? " The stores were short: the treasury covered them (-" +
+                  HOME_SHORT +
+                  " money)."
+                : "") +
+              finish()
             );
           },
-          st.food ? { food: st.food } : undefined,
+          st.food ? { food: st.food, soft: HOME_SHORT } : undefined,
         ],
         [
           st.no,
