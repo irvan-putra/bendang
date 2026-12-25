@@ -20,3 +20,12 @@ jobs:
     with:
       app: bendang
       published: false
+
+  identity:
+    # Every commit a push carries is authored and committed by somebody this
+    # repository records, and the guard copies it carries are the ones its own
+    # ci/guards.pin records. Added 2026-12-26: this repository ran the source gate
+    # and nothing else, so its pushes were never checked for a recorded identity.
+    uses: irvan-putra/cetakan/.github/workflows/identity-guard.yml@6d67a9dd53c0d52719b4f0f6ca208b0773a964cb
+    with:
+      before: ${{ github.event.before }}
