@@ -1065,14 +1065,23 @@ function regPaint() {
         .join("");
   }
 }
+// One load in flight at a time: a second call before the first script has run appends it again,
+// and the second copy throws "Identifier 'REGENCY_MISSING' has already been declared", which the
+// property-based run over the site found on 26 December 2026 by clicking into the regency view
+// twice in a row. The flag goes back to false in onload, so a script that never loaded is tried
+// again on the next switch rather than leaving the view empty for good.
+let regLoading = false;
 function regLoad() {
   if (typeof REGENCY !== "undefined") {
     regDraw();
     return;
   }
+  if (regLoading) return;
+  regLoading = true;
   const sc = document.createElement("script");
   sc.src = "data-regency.js";
   sc.onload = () => {
+    regLoading = false;
     regDraw();
     applyView();
   };
@@ -3086,7 +3095,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.550";
+const VERSION = "v1.3.551";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
