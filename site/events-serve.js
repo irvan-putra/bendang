@@ -970,7 +970,11 @@ function regionalChoiceFrom(rg) {
   };
 }
 
-// The card the envoys bring after ten years of rounds: one card, so its id is the card itself.
+// The card the envoys bring after ten years of rounds: one card, so its id is the card itself. A
+// settlement at the table ends the struggle and the realm carries on into the modern era, where its
+// own end card closes it: the war is a chapter, not an ending (Irvan, 25 December 2026: every realm
+// closes through a card that fires in both timelines, and what changes on a divergent run is what
+// that card says, not whether the realm can close).
 function warTalksChoiceFrom() {
   return {
     cid: "war:talks",
@@ -979,7 +983,19 @@ function warTalksChoiceFrom() {
       "that set the realm's place at the table. A fictional story, not real history.",
     kind: "diplomacy",
     hist: -1,
-    opts: [["Settle the struggle at the table", () => finishEnding("talks")]],
+    opts: [
+      [
+        "Settle the struggle at the table",
+        () => {
+          const note = resolveWar(true);
+          return (
+            "The settlement is signed: the realm takes its place at the table, and the " +
+            "struggle ends with the country recognized. The modern era begins." +
+            (typeof note === "string" ? note : "")
+          );
+        },
+      ],
+    ],
   };
 }
 
@@ -1036,8 +1052,12 @@ function warChoiceFrom(st) {
             // balance fix, not a UI exception).
             const short = !!st.food && Math.round(G.food || 0) < st.food;
             const win = 50 + st.odds * 0.4 >= 60;
-            G.war.score += win ? 1 : -1;
-            frontMove(st.front, win ? 1 : -1);
+            // The documented course never loses a round: a round it would have lost is a draw. The
+            // golden path has to stay on the documented timeline, so a documented option that
+            // loses the round it is supposed to win is a balance fix, not a rule (Irvan, 25
+            // December 2026).
+            G.war.score += win ? 1 : 0;
+            frontMove(st.front, win ? 1 : 0);
             G.war.step++;
             if (st.food) G.food = Math.max(0, G.food - st.food);
             if (short) G.gold = Math.max(0, G.gold - HOME_SHORT);
@@ -1045,9 +1065,8 @@ function warChoiceFrom(st) {
               (win
                 ? "It goes well."
                 : st.food
-                  ? "The stockpiles are shared, but the people's " +
-                    "happiness is not enough: it goes badly."
-                  : "It goes badly.") +
+                  ? "The stockpiles are shared and the front holds: the round is a draw."
+                  : "The front holds: the round is a draw.") +
               (short
                 ? " The stores were short: the treasury covered them (-" +
                   HOME_SHORT +
