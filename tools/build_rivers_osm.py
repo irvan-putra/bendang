@@ -35,7 +35,8 @@ Notes for whoever commits the output:
 - site/index.html needs a script tag for data-rivers-osm.js after data-rivers.js. Without it
   tools/check_script_order.js reports the file as a script that defines globals and is loaded by
   nothing.
-- pyosmium is not in requirements-dev.txt. This script needs it, and nothing else does.
+- the osmium distribution (pyosmium) is in requirements-dev.txt at 4.4.0. This script needs it,
+  and nothing else does.
 - Hexes on islets with no place=island polygon within 15 km of their centre get no row, so the
   table is 722 rows, not the 791 board hexes in the three groups. That is 22 hexes short of the
   island-group build: islets without a polygon, not rivers lost.
@@ -51,6 +52,7 @@ import sys
 from pathlib import Path
 
 import osmium
+from osmium import io as osmium_io
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -546,7 +548,7 @@ def main(argv):
         ways = [[w[0], h.relname.get(w[0], "") or w[1], w[2]] for w in h.ways]
         print(f"{reg}: {len(ways)} river ways, {len(h.islands)} island polygons")
         if stamp is None:
-            header = osmium.io.Reader(paths[reg]).header()
+            header = osmium_io.Reader(paths[reg]).header()
             stamp = header.get("osmosis_replication_timestamp")
             sequence = header.get("osmosis_replication_sequence_number")
         rivers.extend(join_rivers(ways))

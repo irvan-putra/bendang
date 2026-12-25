@@ -10,3 +10,5 @@ coverage==7.16.2
 numpy==2.2.6
 rasterio==1.4.4
 websocket-client==1.9.2
+# The river builder reads .osm.pbf extracts with pyosmium, the distribution named osmium.
+osmium==4.4.0
