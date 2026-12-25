@@ -472,7 +472,7 @@ def write(rows, by_island, islands, stamp, sequence):
         '  credit: "\u00a9 OpenStreetMap contributors",',
         '  source: "Geofabrik asia/indonesia sulawesi, maluku, nusa-tenggara extracts",',
         f'  timestamp: "{stamp}",',
-        f'  sequence: {sequence},',
+        f"  sequence: {sequence},",
         '  tool: "tools/build_rivers_osm.py",',
         "};",
         'const OSM_RIVER_GROUPS = ["sulawesi", "maluku", "nusa-tenggara"];',
@@ -482,7 +482,7 @@ def write(rows, by_island, islands, stamp, sequence):
     for k in order:
         group = next(r[1] for r in rows if r[2] == k)
         name = json.dumps(islands[k]["name"], ensure_ascii=False)
-        L.append(f"  [{name}, \"{group}\", {count[k]}, {len(by_island[k])}],")
+        L.append(f'  [{name}, "{group}", {count[k]}, {len(by_island[k])}],')
     L.append("];")
     L.append(
         "// Per island, by rank: [name, mapped length in km]. Only rivers that reach a hex are"
