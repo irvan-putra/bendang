@@ -4,7 +4,18 @@ import shutil
 import pytest
 from conftest import run_script
 
-pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+@pytest.fixture(autouse=True)
+def needs_node():
+    """Every test here measures what node produces, so a machine without node has tested nothing.
+
+    This fails rather than skipping: a skip reports a suite that did not run as a suite that
+    passed. mise installs node from mise.toml, and CI proves it is on PATH before this suite runs.
+    """
+    if shutil.which("node") is None:
+        raise AssertionError(
+            "node is not on PATH: these tests measure the JavaScript, so without it nothing here "
+            "has been tested"
+        )
 
 REGENCY_JS = """const REGENCY = [
   ["Kab A", "Aceh", 60, "M0", 400, 20],

@@ -5294,6 +5294,37 @@ async function bombadilTests() {
   );
 
   await t(
+    "bombadil_check's command line serves the site, and stops when told",
+    async () => {
+      const { spawn } = require("child_process");
+      const root = path.join(__dirname, "..");
+      const child = spawn(
+        process.execPath,
+        [path.join(root, "tools", "bombadil_check.js"), "--serve", "--port", "0"],
+        { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
+      );
+      const seen = await new Promise((resolve, reject) => {
+        let out = "";
+        const timer = setTimeout(() => {
+          child.kill();
+          reject(new Error("the command line printed nothing: " + out));
+        }, 20000);
+        child.stdout.on("data", (d) => {
+          out += String(d);
+          if (out.includes("serving site at")) {
+            clearTimeout(timer);
+            resolve(out);
+          }
+        });
+        child.on("error", reject);
+      });
+      child.kill("SIGINT");
+      await new Promise((done) => child.on("close", done));
+      assert.match(String(seen), /serving site at http:\/\/127\.0\.0\.1:\d+\//);
+    },
+  );
+
+  await t(
     "bombadil_check.entry serves when asked, and reports a run otherwise",
     async () => {
       const old = console.log;

@@ -150,6 +150,11 @@ jobs:
           key: python-venv-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}-${{ hashFiles('mise.lock') }}
       # One step, because it is one command on a laptop: `mise run check`. It prints the version of
       # every tool first and then each step's name, so a failure names its step in the log.
+      - name: Prove node is here before the suite that measures it
+        # tests_py/test_province_scripts.py measures what node produces, and it fails rather than
+        # skipping when node is missing. This says so in one line, at the top, rather than letting
+        # the suite report a machine fault as a test failure with no context.
+        run: node --version
       - name: Every check, in order
         run: mise run check
       - name: Write the Python coverage report
