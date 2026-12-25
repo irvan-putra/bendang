@@ -267,8 +267,10 @@ function cardRebuildOutside(cid) {
  */
 function cardRebuildEarly(cid) {
   if (!/^early:/.test(cid)) return null;
-  const card = earlyPool().find((x) => x && x.choice && x.choice.cid === cid);
-  return card ? card.choice : null;
+  const card = earlyPool().find(
+    (x) => x && typeof x === "object" && x.choice && x.choice.cid === cid,
+  );
+  return card && typeof card === "object" ? card.choice : null;
 }
 
 /**

@@ -35,7 +35,14 @@ function check(opts) {
     const html = fs.readFileSync(path.join(site, p), "utf8");
     const files = [
       ...html.matchAll(/<script src="([A-Za-z0-9_.-]+\.js)"[^>]*>/g),
-    ].map((m) => m[1]);
+    ]
+      .map((m) => m[1])
+      // The version label is generated into the tree the Pages run publishes, so it is not in
+      // this one; a page that names it is still checked, without it. The script order, page
+      // harness, page smoke and version guard checks all skip it the same way.
+      .filter(
+        (f) => f !== "version-label.js" || fs.existsSync(path.join(site, f)),
+      );
     if (!files.length) continue;
     programs.push({ name: p, files });
     files.forEach((f) => seen.add(f));

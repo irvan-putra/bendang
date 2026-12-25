@@ -1305,6 +1305,10 @@ function allianceChoiceFrom() {
 // of cards that join them. Building the pool has no side effects (only an answer does), so a
 // save's rebuild can ask for the card its id names (bendang #5, the sixteen card ids).
 function earlyPool() {
+  // An entry is an answer the court can meet, or a card waiting to be served. The type says so
+  // because the two shapes share this array: the inferred type from the first entry refuses every
+  // card pushed to it.
+  /** @type {Array<(() => string) | {choice: {cid: string, [k: string]: unknown}}>} */
   const pool = [
     () => {
       G.gold += 12;
