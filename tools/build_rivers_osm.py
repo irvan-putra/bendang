@@ -252,7 +252,7 @@ def parse_path(d):
     cur = None
     for cmd, arg in re.findall(r"([MLZ])([^MLZ]*)", d):
         nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", arg)]
-        pts = list(zip(nums[0::2], nums[1::2]))
+        pts = list(zip(nums[0::2], nums[1::2], strict=True))
         if not pts:
             continue
         if cmd == "M":
@@ -519,7 +519,7 @@ def write(rows, by_island, islands, stamp, sequence):
 def main(argv):
     if len(argv) != 4:
         sys.exit(__doc__)
-    paths = dict(zip(GROUPS, argv[1:]))
+    paths = dict(zip(GROUPS, argv[1:], strict=True))
     data = site_data()
     hexes = data["hexes"]
     terrain = data["terrain"]
