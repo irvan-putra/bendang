@@ -222,8 +222,7 @@ function antarcticStep() {
     const due = A.t0 + A.k * ANT.rep;
     if (G.t < due || A.k < 1) return null;
     const k = A.k++,
-      check = k % 2 === 0,
-      gain = antGain;
+      check = k % 2 === 0;
     if (
       check &&
       !(A.sup || (G.prod >= ANT.keepProd && G.gold >= ANT.keepGold))
@@ -231,7 +230,6 @@ function antarcticStep() {
       return { choice: antLostCard(A, k) };
     }
     if (check) A.sup = false;
-    const warn = k % 2 === 1; // the report 5 years before a winter check carries the warning
     return { choice: antReportCard(A, k) };
   }
   // none or lost: the offer

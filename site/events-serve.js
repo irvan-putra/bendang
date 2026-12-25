@@ -1637,6 +1637,10 @@ function rollEventUngated() {
     G.lastEv = G.turn;
     return diploChoiceFrom(dip);
   }
+  // Every other event keeps the three-turn gap: the diplomatic queue is the only one that may
+  // follow itself the next turn, and this line was dropped once when the diplomatic card moved
+  // into its own builder (25 December 2026), which let every card fire early.
+  if (!calm) return null;
   {
     const dc = districtCard();
     if (dc) {

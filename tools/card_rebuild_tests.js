@@ -100,8 +100,8 @@ const api = (over) => {
       return { choice: { cid: c.id, opts: [] } };
     },
     SHOCKS: [
-      [1257, "the Samalas eruption", () => {}, [["Share the grain"]]],
-      [1902, "a shock with no card", () => {}],
+      [1257, "the Samalas eruption", () => undefined, [["Share the grain"]]],
+      [1902, "a shock with no card", () => undefined],
     ],
     shockChoiceFrom: (s) => {
       seen.push(["shock", s[0]]);
