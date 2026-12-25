@@ -98,8 +98,10 @@ const PEAKS = [
     year: 1582,
     source:
       "Realm history: Raja Ampat (site/notes/realm-history/#raja-ampat): no source states a height. " +
-      "1582 is the year of the Portuguese account that describes the rajas, and the snapshot is " +
-      "that moment, not a peak. Clark et al., Journal of Pacific History (2024).",
+      "1582 is the year of the Portuguese account that describes the rajas, and this view replays " +
+      "that documented moment rather than a height. Approved by Irvan on 25 December 2026, who " +
+      "took it once he saw that 1582 sits 100 turns into play, further from the start than " +
+      "Srivijaya, Medang, Pajajaran and Perlak. Clark et al., Journal of Pacific History (2024).",
     card:
       "Raja Ampat, around the year 1582. Four island kingdoms off the western tip of " +
       "New Guinea, each with its own raja, in the orbit of a sultanate far to the " +
