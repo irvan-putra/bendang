@@ -53,7 +53,7 @@
     "archaeoglobe_yields": "node tools/archaeoglobe_yields_check.js",
     "borders": "node tools/borders_check.js",
     "secrets": "sh tools/run.sh gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .",
-    "prepare": "sh tools/install-hooks.sh",
+    "prepare": "sh ci/install-hooks.sh",
     "properties": "node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test",
     "mutation:game": "stryker run",
     "credits_links": "node tools/credits_link_check.js",
