@@ -9,3 +9,12 @@
 # 13 December 2026; the data was regenerated since and the current file has no such window.
 7e87286b105a8a83c72b63c5513864d5e4077ce6:site/data-hyde.js:square-access-token:320
 e4f51f5b214e57f77fa71895935ef98ea8990b6d:site/data-hyde.js:square-access-token:319
+
+# The Hyde dataset again, in the revision the version record rewrote (25 December 2026).
+# site/data-hyde.js is generated HYDE data, one character per hex from a 64-character alphabet, and
+# the matched run is a slice of that blob that only looks like Square's access token prefix: there
+# is no Square account, key or API anywhere in this repo. The generator's alphabet was changed in
+# 406d1de to one with no A-Z, no "+" and no "-", so a window of that shape cannot form in a new
+# revision, and the decoded data is unchanged. This entry covers history only: it names one commit
+# and one line, and the scan stays strict everywhere else.
+bd292b8b74fa56064e76477e31739465ef738147:site/data-hyde.js:square-access-token:321

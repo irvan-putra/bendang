@@ -21,6 +21,24 @@ function cardRebuild(cid) {
   return null;
 }
 
+/**
+ * A card the state has been holding, with the handlers it needs. A card that waits in the state
+ * for a later turn is written into a save with the rest of the state, and JSON cannot hold the
+ * function an option answers with, so a card that comes back from a save has nothing to run. Its
+ * id is enough to build it again, and a card's options keep the order they were served in, so an
+ * index still names the option the player saw.
+ */
+function cardLive(c) {
+  if (!c || !Array.isArray(c.opts)) return c;
+  if (c.opts.every((o) => o && typeof o[1] === "function")) return c;
+  const again = cardRebuild(c.cid);
+  return again &&
+    Array.isArray(again.opts) &&
+    again.opts.length === c.opts.length
+    ? again
+    : c;
+}
+
 /** A town that is going its own way: "loss:<cause>:<town>", rebuilt from the realm's own towns. */
 function cardRebuildLoss(cid) {
   const m = /^loss:([^:]+):(.+)$/.exec(cid);

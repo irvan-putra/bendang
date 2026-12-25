@@ -1881,19 +1881,19 @@ function skipAhead() {
     if (G.policyCard) {
       const pc = G.policyCard;
       G.policyCard = null;
-      G.pending = pc;
+      G.pending = cardLive(pc);
       break;
     }
     if (G.shockCard) {
       const sc = G.shockCard;
       G.shockCard = null;
-      G.pending = sc;
+      G.pending = cardLive(sc);
       break;
     }
     if (G.lossCard) {
       const lc = G.lossCard;
       G.lossCard = null;
-      G.pending = lc;
+      G.pending = cardLive(lc);
       break;
     }
     if (c)

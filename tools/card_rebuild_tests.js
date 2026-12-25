@@ -169,14 +169,78 @@ const api = (over) => {
     },
   });
   vm.runInContext(
-    fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild};",
+    fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild,cardLive};",
     c,
     { filename: FILE },
   );
-  return { cardRebuild: c.api.cardRebuild, seen, ctx: c };
+  return {
+    cardRebuild: c.api.cardRebuild,
+    cardLive: c.api.cardLive,
+    seen,
+    ctx: c,
+  };
 };
 
 const tests = (t) => {
+  t(
+    "a card out of a save is built again, so its options can be answered",
+    () => {
+      const { cardLive, ctx } = api();
+      // A save is JSON, and JSON cannot hold the function an option answers with, so the card the
+      // state carried back has the labels and nothing to run.
+      ctx.lossCardFor = () => ({
+        cid: "loss:hunger:Gowa",
+        text: "Gowa is going its own way",
+        opts: [
+          ["Keep it", () => "kept"],
+          ["Let it go", () => "let go"],
+        ],
+      });
+      const dead = {
+        cid: "loss:hunger:Gowa",
+        text: "Gowa is going its own way",
+        opts: [
+          ["Keep it", null],
+          ["Let it go", null],
+        ],
+      };
+      const live = cardLive(dead);
+      assert.strictEqual(
+        typeof live.opts[0][1],
+        "function",
+        "the handler is still missing",
+      );
+      assert.strictEqual(live.opts[0][1](), "kept");
+      assert.strictEqual(live.opts[0][0], "Keep it", "the label moved");
+    },
+  );
+
+  t("a card whose options carry their handlers is served as it is", () => {
+    const { cardLive } = api();
+    const card = { cid: "loss:hunger:Gowa", opts: [["Keep it", () => "kept"]] };
+    assert.strictEqual(cardLive(card), card);
+  });
+
+  t("a card nothing can rebuild is served as it is", () => {
+    const { cardLive } = api();
+    const card = { cid: "no-such-card", opts: [["Keep it", null]] };
+    assert.strictEqual(
+      cardLive(card),
+      card,
+      "a card with no builder was replaced",
+    );
+  });
+
+  t(
+    "nothing at all, and a card with no options, come back as they went in",
+    () => {
+      const { cardLive } = api();
+      assert.strictEqual(cardLive(null), null);
+      const noOpts = { cid: "waiting" };
+      assert.strictEqual(cardLive(noOpts), noOpts);
+    },
+  );
+
   t("a card is rebuilt from the id a save carries", () => {
     const { cardRebuild, seen } = api();
     const card = cardRebuild("loss:hunger:Gowa");
