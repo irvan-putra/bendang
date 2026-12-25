@@ -21,10 +21,22 @@ const runWith = (src, name, value) => {
 };
 const idxOf = (n) =>
   runWith("KINGDOMS.findIndex(k => k.name === __realm)", "__realm", n);
+// Every test shares this one context, so a test that replaces a global would hand its stub to the
+// next test, and a test whose assertion throws would never put the original back. What the game
+// starts with is recorded once here and put back before every test, so a test's reach ends with it
+// (25 December 2026: the struggle talks test left modernCard as () => null and the Helsinki test
+// after it read a card that was not there).
+const PRISTINE = Object.entries(c).filter(
+  ([, v]) => typeof v === "function" || (v !== null && typeof v === "object"),
+);
+function restoreGlobals() {
+  for (const [k, v] of PRISTINE) if (c[k] !== v) c[k] = v;
+}
 const PLAY = run("KINGDOMS.filter(k => !k.nostart).map(k => k.name)");
 let pass = 0,
   fail = 0;
 function t(name, fn) {
+  restoreGlobals();
   try {
     fn();
     pass++;
@@ -1157,13 +1169,18 @@ t(
       run(
         "G.realmEnded = true; var __mc = modernCard; modernCard = () => null",
       );
-      const c = run("(rollEvent() || {}).choice");
-      if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) {
-        hit++;
-        c.opts[0][1]();
-        assert.strictEqual(run("G.ended"), "talks", r);
+      // The restore runs even when the assertion below fails: a stub that outlives its test is
+      // how one failure became two.
+      try {
+        const c = run("(rollEvent() || {}).choice");
+        if (c && c.opts.length === 1 && /table/.test(c.opts[0][0])) {
+          hit++;
+          c.opts[0][1]();
+          assert.strictEqual(run("G.ended"), "talks", r);
+        }
+      } finally {
+        run("modernCard = __mc");
       }
-      run("modernCard = __mc");
     }
     assert(hit >= 1, "no realm offered the talks card");
   },
