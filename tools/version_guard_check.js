@@ -245,11 +245,12 @@ function record(root) {
   const version = versionIn(SCRIPT);
   if (!version) throw new Error("site/page.js has no VERSION line");
   const commit = git(root, ["rev-parse", "HEAD"]);
-  // The label first, and never a record on top of a game change this commit does not carry: the
-  // record names the commit it was written at, so a label written after it reads as a game change
-  // with no version move, and the next run fails in CI instead of here. It happened on 24 December
-  // 2026, when v1.3.512's label landed in its own record commit and the run went red.
-  writeVersionLabel(version);
+  // Never a record on top of a game change this commit does not carry: the record names the
+  // commit it was written at, so a game change after it reads as a version that did not move, and
+  // the next run fails in CI instead of here. It happened on 24 December 2026, when v1.3.512's
+  // label landed in its own record commit and the run went red. The label itself is no longer
+  // written here: the Pages workflow generates it from the tree it publishes (Irvan, 25 December
+  // 2026).
   const late = gameChanges(root, { commit: commit, version: version });
   if (late.length) {
     console.error(
@@ -269,50 +270,6 @@ function record(root) {
   );
   console.log(`version guard: recorded ${version} at ${commit.slice(0, 7)}`);
   return 0;
-}
-
-/**
- * The version label every page under site/ carries, written from the same VERSION line the game
- * header reads so there is one place to bump (Irvan, 24 December 2026: the version must stay
- * visible while scrolling on every bendang page). The label is a small sticky row at the top of
- * the page: it never covers a card or a button, because it takes a row of its own in the flow
- * rather than lying over the text. It is a <header>, so it is a landmark: a bare div outside every
- * landmark is an accessibility violation on all 68 pages (the a11y check found it, 24 December 2026).
- */
-function writeVersionLabel(version) {
-  const file = path.join(ROOT, "site", "version-label.js");
-  fs.writeFileSync(
-    file,
-    `// Written by tools/version_guard_check.js --record from the VERSION line in site/page.js.
-// Do not edit by hand: bump the version in site/page.js, then run --record.
-(function () {
-  // realms.html loads this file, and tools/border_record_check.js runs the map's scripts in a
-  // context with no page in it: a label that reached for the document at load would stop the
-  // check from reading the map at all (it did, 24 December 2026).
-  if (typeof document === "undefined") return;
-  var VERSION = "${version}";
-  function draw() {
-    if (!document.body || document.querySelector(".version-bar")) return;
-    // The game page carries its own sticky header, which already shows the version.
-    if (document.getElementById("maptop")) return;
-    var bar = document.createElement("header");
-    bar.className = "version-bar";
-    var name = document.createElement("span");
-    name.className = "version-bar-name";
-    name.textContent = (document.title || "bendang").split(":")[0].trim();
-    var ver = document.createElement("span");
-    ver.className = "version-bar-ver";
-    ver.textContent = VERSION;
-    bar.appendChild(name);
-    bar.appendChild(ver);
-    document.body.insertBefore(bar, document.body.firstChild);
-  }
-  if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", draw);
-  else draw();
-})();
-`,
-  );
 }
 
 function selfTest() {

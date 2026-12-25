@@ -6,3 +6,4 @@ __pycache__/
 .tools/
 .stryker-tmp/
 reports/
+site/version-label.js

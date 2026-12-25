@@ -79,6 +79,20 @@ jobs:
       - name: Run the rules tests and the golden-path walk
         if: steps.tip.outputs.deploy == 'true'
         run: node tools/unit_tests.js
+      # The version label is generated here, into the tree this run uploads, rather than committed
+      # (Irvan, 25 December 2026: "i prefer the pipeline run it if that means fewer check. Something
+      # can go wrong between you generate it and commit and push it"). So what publishes carries a
+      # label built from the exact tree being published, and site/version-label.js is never a file
+      # anyone edits or commits; it is gitignored and tools/write_version_label.js writes it.
+      #
+      # The other half of the version question is tools/version_record.json, which
+      # tools/version_guard_check.js writes with --record and checks in CI: it names the version and
+      # the commit it was recorded at, so a game file that changed without the VERSION line moving
+      # fails the guard. The label says which version is live; the record says whether the version
+      # moved when the game did.
+      - name: Write the version label into the tree being published
+        if: steps.tip.outputs.deploy == 'true'
+        run: node tools/write_version_label.js site
       - name: Configure GitHub Pages
         if: steps.tip.outputs.deploy == 'true'
         uses: actions/configure-pages@v6

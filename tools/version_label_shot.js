@@ -10,7 +10,12 @@
 //      node tools/version_label_shot.js details/ /tmp/details.png
 //      node tools/version_label_shot.js index.html /tmp/mid.png 0.5   (half way down)
 const fs = require("fs"),
-  { open } = require("./shot_common");
+  { open } = require("./shot_common"),
+  { writeLabel } = require("./write_version_label");
+
+// The label is generated, not committed, so a local shot writes it first (bendang; Irvan,
+// 25 December 2026: the pipeline generates it into the tree it publishes).
+writeLabel("site");
 
 const VIEW = { width: 411, height: 891, scale: 2.625 };
 

@@ -72,6 +72,11 @@ function resolve(base, page, raw) {
 function main(o) {
   const pages = pagesUnder(o.site);
   const known = new Set(pages);
+  // The version label is generated, not committed: the Pages workflow writes it into the tree it
+  // publishes, and tools/write_version_label.js writes it locally (Irvan, 25 December 2026). The
+  // reference still has to be in the page, which the check below asserts; only the file's presence
+  // in a working tree is not something to fail on.
+  known.add("version-label.js");
   let refs = 0;
   const bad = [];
   for (const page of pages) {
