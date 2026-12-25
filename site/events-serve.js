@@ -643,79 +643,91 @@ function expeditionCard() {
   return null;
 }
 
+// The struggle's beginning: the state the proclamation sets, in one place so the serving path and a
+// save's rebuild set exactly the same thing (bendang #5, the sixteen card ids).
+function warStart(note) {
+  meterAdd("fear", 1);
+  G.era = "war";
+  G.war = { score: 0, step: 0 };
+  G.warTurns = 0;
+  G.pressure = 0;
+  return note;
+}
+
+function warProclaim() {
+  return warStart(
+    "The proclamation rings out. The independence struggle " +
+      "begins. Three struggle fronts decide it: military (the " +
+      "army), diplomatic (envoys and recognition) and home (food " +
+      "and morale).",
+  );
+}
+
+// The proclamation card, carrying its id so a save can name it.
+function warProclaimChoiceFrom() {
+  return {
+    cid: "war:proclamation",
+    text:
+      "Colonial pressure is at breaking point. Across the islands " +
+      "the will to resist is alive. Unify and proclaim the " +
+      "struggle?",
+    hist: 0,
+    // An outside event: no way back to the record on it (10 Dec 2026).
+    noReturn: true,
+    opts: [
+      ["Back the proclamation of the struggle", warProclaim],
+      [
+        "Let it wait",
+        () => {
+          G.warDefer = 1;
+          G.pressure = Math.max(0, G.pressure - 10);
+          G.unrest = Math.min(100, G.unrest + 8);
+          return (
+            "The court waits. The pressure outside eases for now, but " +
+            "the people grow restless. The islands will not wait long."
+          );
+        },
+      ],
+    ],
+  };
+}
+
+// The card for a struggle that began without the court's word, carrying its own id.
+function warNoWaitChoiceFrom() {
+  return {
+    cid: "war:nowait",
+    text:
+      "The islands will not wait for the court. The struggle begins " +
+      "whether the realm is ready or not.",
+    hist: 0,
+    noReturn: true,
+    opts: [
+      ["Proclaim it and lead", warProclaim],
+      [
+        "Let it begin without the court's word",
+        () => {
+          G.str = Math.min(100, G.str + 4);
+          G.happy = Math.max(0, G.happy - 3);
+          return warStart(
+            "The struggle begins without the court's word: +4 " +
+              "strength, -3 happy. Three fronts decide it: military, " +
+              "diplomatic and home.",
+          );
+        },
+      ],
+    ],
+  };
+}
+
 function warStartCard() {
   // The struggle arrives on the realm's own documented date: an outside event, asked before the
   // realm's own cards, and a deferral only postpones the court's answer (Irvan, 10 Dec 2026).
   const e = warEntryFor(KINGDOMS[G.k].id);
   if (G.era !== "colonial" || G.war || !e || e.kind !== "armed" || G.t < e.y)
     return null;
-  const start = (note) => {
-    meterAdd("fear", 1);
-    G.era = "war";
-    G.war = { score: 0, step: 0 };
-    G.warTurns = 0;
-    G.pressure = 0;
-    return note;
-  };
-  const proclaim = () =>
-    start(
-      "The proclamation rings out. The independence struggle " +
-        "begins. Three struggle fronts decide it: military (the " +
-        "army), diplomatic (envoys and recognition) and home (food " +
-        "and morale).",
-    );
   G.lastEv = G.turn;
-  if (!G.warDefer) {
-    return {
-      choice: {
-        text:
-          "Colonial pressure is at breaking point. Across the islands " +
-          "the will to resist is alive. Unify and proclaim the " +
-          "struggle?",
-        hist: 0,
-        // An outside event: no way back to the record on it (10 Dec 2026).
-        noReturn: true,
-        opts: [
-          ["Back the proclamation of the struggle", proclaim],
-          [
-            "Let it wait",
-            () => {
-              G.warDefer = 1;
-              G.pressure = Math.max(0, G.pressure - 10);
-              G.unrest = Math.min(100, G.unrest + 8);
-              return (
-                "The court waits. The pressure outside eases for now, but " +
-                "the people grow restless. The islands will not wait long."
-              );
-            },
-          ],
-        ],
-      },
-    };
-  }
   return {
-    choice: {
-      text:
-        "The islands will not wait for the court. The struggle begins " +
-        "whether the realm is ready or not.",
-      hist: 0,
-      noReturn: true,
-      opts: [
-        ["Proclaim it and lead", proclaim],
-        [
-          "Let it begin without the court's word",
-          () => {
-            G.str = Math.min(100, G.str + 4);
-            G.happy = Math.max(0, G.happy - 3);
-            return start(
-              "The struggle begins without the court's word: +4 " +
-                "strength, -3 happy. Three fronts decide it: military, " +
-                "diplomatic and home.",
-            );
-          },
-        ],
-      ],
-    },
+    choice: G.warDefer ? warNoWaitChoiceFrom() : warProclaimChoiceFrom(),
   };
 }
 // Kutai's handover chapter: an outside event on the documented date, asked before the backlog.
@@ -953,6 +965,19 @@ function regionalChoiceFrom(rg) {
             ],
       ],
     },
+  };
+}
+
+// The card the envoys bring after ten years of rounds: one card, so its id is the card itself.
+function warTalksChoiceFrom() {
+  return {
+    cid: "war:talks",
+    text:
+      "Ten years after 1949 the rounds have not carried the realm. The envoys offer talks " +
+      "that set the realm's place at the table. A fictional story, not real history.",
+    kind: "diplomacy",
+    hist: -1,
+    opts: [["Settle the struggle at the table", () => finishEnding("talks")]],
   };
 }
 
@@ -1195,6 +1220,54 @@ function pajLakeChoiceFrom() {
   };
 }
 
+// The chartered company's alliance offer, carrying its id so a save can name it. The card is
+// gated on the state its own answer changes, so the rebuild builds the card without asking the
+// gate again (bendang #5, the sixteen card ids).
+function allianceChoiceFrom() {
+  return {
+    choice: {
+      cid: "outside:alliance",
+      text:
+        "The chartered company offers the court an alliance: supplies and a seat at its " +
+        "table, in return for trade on its terms. Several courts signed contracts like it.",
+      kind: "diplomacy",
+      hist: -1,
+      opts: [
+        [
+          "Sign the alliance (+12 money, pressure +4)",
+          () => {
+            G.gold += 12;
+            G.pressure = Math.min(100, G.pressure + 4);
+            G.side = true;
+            G.sideDone = true;
+            G.alt = true;
+            G.drift = Math.max(G.drift, 60);
+            return (
+              "The alliance is signed: +12 money now. Until the company is " +
+              "dissolved, it presses " +
+              "the court with no more posts or one-sided treaties. The realm " +
+              "now follows its own " +
+              "course. A fictional story, not real history."
+            );
+          },
+        ],
+        [
+          "Keep the court's own contracts (+3 happy, -2 money)",
+          () => {
+            G.happy = Math.min(100, G.happy + 3);
+            G.gold = Math.max(0, G.gold - 2);
+            G.sideDone = true;
+            return (
+              "The court keeps its own contracts: +3 happy, and the supplies cost the treasury " +
+              "(-2 money)."
+            );
+          },
+        ],
+      ],
+    },
+  };
+}
+
 function rollEventUngated() {
   // The struggle is asked first in a real-history game: it is an outside event on the realm's own
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
@@ -1319,18 +1392,7 @@ function rollEventUngated() {
     G.lastEvT = G.t;
     G.lastEv = G.turn;
     if (G.war.sov && G.t >= SOVEREIGNTY + TOOL_REST)
-      return {
-        choice: {
-          text:
-            "Ten years after 1949 the rounds have not carried the realm. The envoys offer talks " +
-            "that set the realm's place at the table. A fictional story, not real history.",
-          kind: "diplomacy",
-          hist: -1,
-          opts: [
-            ["Settle the struggle at the table", () => finishEnding("talks")],
-          ],
-        },
-      };
+      return { choice: warTalksChoiceFrom() };
     if (G.war.regroup && G.war.step === 0)
       return { choice: warRegroupChoiceFrom() };
     const steps = warSteps();
@@ -1604,47 +1666,7 @@ function rollEventUngated() {
     },
   });
   if (G.era === "colonial" && !G.sideDone && !G.alt) {
-    pool.push({
-      choice: {
-        text:
-          "The chartered company offers the court an alliance: supplies and a seat at its " +
-          "table, in return for trade on its terms. Several courts signed contracts like it.",
-        kind: "diplomacy",
-        hist: -1,
-        opts: [
-          [
-            "Sign the alliance (+12 money, pressure +4)",
-            () => {
-              G.gold += 12;
-              G.pressure = Math.min(100, G.pressure + 4);
-              G.side = true;
-              G.sideDone = true;
-              G.alt = true;
-              G.drift = Math.max(G.drift, 60);
-              return (
-                "The alliance is signed: +12 money now. Until the company is " +
-                "dissolved, it presses " +
-                "the court with no more posts or one-sided treaties. The realm " +
-                "now follows its own " +
-                "course. A fictional story, not real history."
-              );
-            },
-          ],
-          [
-            "Keep the court's own contracts (+3 happy, -2 money)",
-            () => {
-              G.happy = Math.min(100, G.happy + 3);
-              G.gold = Math.max(0, G.gold - 2);
-              G.sideDone = true;
-              return (
-                "The court keeps its own contracts: +3 happy, and the supplies cost the treasury " +
-                "(-2 money)."
-              );
-            },
-          ],
-        ],
-      },
-    });
+    pool.push(allianceChoiceFrom());
   }
   if (G.era === "colonial" && !G.side) {
     pool.push({

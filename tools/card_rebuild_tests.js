@@ -125,6 +125,22 @@ const api = (over) => {
       seen.push(["war-regroup"]);
       return { cid: "war-regroup", opts: [] };
     },
+    warTalksChoiceFrom: () => {
+      seen.push(["war-talks"]);
+      return { cid: "war:talks", opts: [] };
+    },
+    warProclaimChoiceFrom: () => {
+      seen.push(["war-proclaim"]);
+      return { cid: "war:proclamation", opts: [] };
+    },
+    warNoWaitChoiceFrom: () => {
+      seen.push(["war-nowait"]);
+      return { cid: "war:nowait", opts: [] };
+    },
+    allianceChoiceFrom: () => {
+      seen.push(["alliance"]);
+      return { choice: { cid: "outside:alliance", opts: [] } };
+    },
     BMOMENTS: [[1950, "b1950", "the federal states dissolve"]],
     budgetCardFrom: (b) => {
       seen.push(["budget", b[1]]);
@@ -344,6 +360,24 @@ const tests = (t) => {
       assert.deepStrictEqual(seen, [["dissolved"], ["paj-lake"]]);
     },
   );
+
+  t("the struggle's opening cards are rebuilt as themselves", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("war:talks").cid, "war:talks");
+    assert.strictEqual(cardRebuild("war:proclamation").cid, "war:proclamation");
+    assert.strictEqual(cardRebuild("war:nowait").cid, "war:nowait");
+    assert.deepStrictEqual(seen, [
+      ["war-talks"],
+      ["war-proclaim"],
+      ["war-nowait"],
+    ]);
+  });
+
+  t("the company's alliance offer is rebuilt as itself", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("outside:alliance").cid, "outside:alliance");
+    assert.deepStrictEqual(seen, [["alliance"]]);
+  });
 
   t(
     "an id nothing answers comes back empty, so a broken file can be refused",

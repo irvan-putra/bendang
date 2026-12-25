@@ -204,6 +204,9 @@ function cardRebuildColonial(cid) {
  */
 function cardRebuildWar(cid) {
   if (cid === "war-regroup") return warRegroupChoiceFrom();
+  if (cid === "war:talks") return warTalksChoiceFrom();
+  if (cid === "war:proclamation") return warProclaimChoiceFrom();
+  if (cid === "war:nowait") return warNoWaitChoiceFrom();
   const m = /^war:(military|diplomatic|home)$/.exec(cid);
   if (!m) return null;
   const st = warSteps().find((x) => x.front === m[1]);
@@ -235,6 +238,7 @@ function cardRebuildFamPlan(cid) {
 function cardRebuildOutside(cid) {
   if (cid === "outside:dissolved") return dissolvedChoiceFrom().choice;
   if (cid === "outside:paj-lake") return pajLakeChoiceFrom().choice;
+  if (cid === "outside:alliance") return allianceChoiceFrom().choice;
   return null;
 }
 
