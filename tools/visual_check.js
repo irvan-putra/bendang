@@ -489,7 +489,13 @@ async function cli(o) {
 }
 
 if (require.main === module)
-  cli({ update: process.argv.includes("--update") }).then(() => process.exit());
+  // The version label is generated into the published tree by the Pages run and is not committed
+  // (Irvan, 25 December 2026), so the check writes it first: the boxes it compares have to be the
+  // page the site actually serves, header and all.
+  require("./write_version_label.js").writeLabel("site") &&
+    cli({ update: process.argv.includes("--update") }).then(() =>
+      process.exit(),
+    );
 
 module.exports = {
   main,
