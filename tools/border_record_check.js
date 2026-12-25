@@ -39,9 +39,13 @@ function mapContext(root) {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   for (const s of pageScripts(root))
-    new vm.Script(fs.readFileSync(path.join(root, "site", s), "utf8"), {
-      filename: s,
-    }).runInContext(ctx);
+    // The version label is generated into the published tree by the Pages run, not committed
+    // (Irvan, 25 December 2026), and it draws a header rather than touching the map, so the map's
+    // own code is read without it.
+    if (s !== "version-label.js")
+      new vm.Script(fs.readFileSync(path.join(root, "site", s), "utf8"), {
+        filename: s,
+      }).runInContext(ctx);
   return ctx;
 }
 
