@@ -42,8 +42,11 @@ const DATASETS = new Set([
   "site/data-world-names-invented.js",
   // the derived peoples table: people names the source writes, checked for shape by tools/far_holders_check.js
   "site/data-far-holders.js",
-  // river names from OpenStreetMap: place names, not prose, in the spelling the source carries;
-  // their shape and their licence line are checked by tools/data_tests.js.
+  // The rule, so this list stays consistent rather than special: a data file of external proper
+  // nouns is not spell-checked, because the names are the source's spelling and a dictionary would
+  // only flag correct names; the data tests hold its shape, its licence line and its counts
+  // instead. site/data-world-names.js is here for the same reason.
+  // River names from OpenStreetMap, held by tools/data_tests.js on shape, licence and counts.
   "site/data-rivers-osm.js",
 ]);
 const PROSE = /\.(md|html)$/;
