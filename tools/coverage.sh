@@ -60,6 +60,25 @@ for tool in check_script_order check_types lint_globals card_audit budget_check 
   check_page_refs; do
   node "tools/$tool.js"
 done
+
+# The checkers mise runs one at a time in its own check tasks, each asked both ways: once over
+# this tree, and once through the self test that breaks what it checks, so the failure path is
+# measured and not only the happy one. They were added to mise's tasks one at a time and this
+# run never learned them, so the gate read them at 0 while `mise run check` ran them on every
+# push (26 December 2026). tools/first_view_marker_check.js is the one left out: it draws the
+# page and could not be made to pass here.
+for tool in credits_link_check expedition_gate_check first_view_star_check mark_label_check \
+  notes_decision_check succession_check succession_layout_check version_guard_check; do
+  node "tools/$tool.js"
+  node "tools/$tool.js" --self-test
+done
+# The checkers with no self test of their own: each reads the tree it ships with, and its
+# refusals are reached by the fixture the checker carries.
+for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedition_panel_check \
+  far_panel_check first_view_check intro_claims_check plain_names_check shared_css_check \
+  table_labels yield_floor_check; do
+  node "tools/$tool.js"
+done
 # The lint rule beside those tools is code too: its own tests are what exercise it, and until
 # they ran here the rule showed 0% while claiming 100.
 # The checkers are the same shape: each is run against a fixture that breaks what it checks, so

@@ -87,6 +87,19 @@ fi
       check_page_refs; do
       node "tools/$tool.js"
     done
+
+    # The checkers mise runs in its own check tasks, which this slice never learned: asked both
+    # ways where the checker carries a self test, once where it does not (26 December 2026).
+    for tool in credits_link_check expedition_gate_check first_view_star_check mark_label_check \
+      notes_decision_check succession_check succession_layout_check version_guard_check; do
+      node "tools/$tool.js"
+      node "tools/$tool.js" --self-test
+    done
+    for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedition_panel_check \
+      far_panel_check first_view_check intro_claims_check plain_names_check shared_css_check \
+      table_labels yield_floor_check; do
+      node "tools/$tool.js"
+    done
     # The lint rule beside those tools: its own tests are what exercise it.
     # The checkers get the same treatment: a fixture that breaks what they check, so the
     # failure path is measured and not only the happy one.
