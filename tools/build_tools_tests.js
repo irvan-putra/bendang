@@ -1491,6 +1491,81 @@ ok(
   guardFailed === 1 && /2 case\(s\) failed/.test(guardSaid[1]),
 );
 
+// The anchor check: a link that names a page and a fragment, against a site a test builds, so
+// every answer it can give is driven: a fragment that lands, one that does not, a folder written
+// beside its page, a full address on this site, and the shapes it leaves to other checks.
+const anchors = require("./anchor_check.js");
+const anchorDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-anchors-"));
+const page = (name, body) => {
+  const p = path.join(anchorDir, name);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, "<html><body>" + body + "</body></html>\n");
+};
+page("index.html", '<h1 id="top">t</h1><a href="other.html#here">ok</a>');
+page("other.html", '<h2 id="here">h</h2>');
+const anchorRun = (site = anchorDir, base = "https://example.test/bendang/") =>
+  anchors.main({ site, base });
+ok("a fragment that lands is not a failure", anchorRun() === 0);
+page("broken.html", '<a href="other.html#gone">bad</a>');
+ok("a fragment the page does not carry is a failure", anchorRun() > 0);
+fs.rmSync(path.join(anchorDir, "broken.html"));
+page("folder.html", '<a href="notes/#here">folder</a>');
+ok(
+  "a folder written beside its page is a failure, because a folder is not a document",
+  anchorRun() > 0,
+);
+fs.rmSync(path.join(anchorDir, "folder.html"));
+page(
+  "full.html",
+  '<a href="https://example.test/bendang/notes/#here">full</a>',
+);
+page("notes/index.html", '<h2 id="here">h</h2>');
+ok(
+  "a full address on this site is read from the page it lands on",
+  anchorRun() === 0,
+);
+page("outside.html", '<a href="https://other.test/x#here">elsewhere</a>');
+ok("an address on another site is left to the link check", anchorRun() === 0);
+page(
+  "shapes.html",
+  '<p id="top">t</p><a href="mailto:a@b.test">m</a><a href="tel:1">t</a><a href="other.html">no fragment</a>' +
+    '<a href="/abs#x">abs</a><a href="../../up.html#x">up</a><a href="other.css#x">css</a>' +
+    '<a href="other.html#">empty</a><a href="#top">own page</a>',
+);
+ok("the shapes this check does not own are skipped", anchorRun() === 0);
+const anchorEmpty = fs.mkdtempSync(
+  path.join(os.tmpdir(), "bendang-anchors-empty-"),
+);
+fs.writeFileSync(
+  path.join(anchorEmpty, "index.html"),
+  "<html><body>nothing</body></html>\n",
+);
+ok(
+  "a site with no page-and-fragment link at all is a failure, not a pass",
+  anchorRun(anchorEmpty) === 1,
+);
+ok(
+  "an id is read from a page",
+  anchors.idsOf('<p id="a"></p><p id="b"></p>').size === 2,
+);
+page("missing.html", '<a href="gone.html#x">a page that is not there</a>');
+ok("a link to a page that is not in the site is a failure", anchorRun() > 0);
+fs.rmSync(path.join(anchorDir, "missing.html"));
+ok(
+  "the exit code for a clean tree is zero",
+  anchors.cli({ site: anchorDir, base: "https://example.test/bendang/" }) === 0,
+);
+ok(
+  "and the base this site publishes under is used when it is not given",
+  anchors.main({ site: anchorDir }) === 0,
+);
+page("bad.html", '<a href="other.html#gone">bad</a>');
+ok(
+  "the exit code for a tree with a failure is one",
+  anchors.cli({ site: anchorDir, base: "https://example.test/bendang/" }) === 1,
+);
+fs.rmSync(path.join(anchorDir, "bad.html"));
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
