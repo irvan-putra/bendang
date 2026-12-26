@@ -28,3 +28,48 @@ own checks: the four lessons, the rule that a check must fail while the problem
 exists, the twelve gates that could not fail and what each taught, and the style
 rules deliberately left out. Read it before adding a check, and add the check
 rather than a note about it.
+
+<!-- patuh:conventions begin -->
+
+## Conventions every commit and issue here follows
+
+Generated from [conventions.json](https://github.com/irvan-putra/patuh/blob/main/conventions.json) by `tools/conventions_doc.py`. Do not edit this section by hand: patuh fails a repository whose copy has drifted.
+
+### The commit subject
+
+`<type>: <what changed> (#12)` - the kind of work, then the change in a few words, then the issue number it belongs to.
+
+- Types: `bug`, `feature`, `test`, `docs`, `chore`, `refactor`.
+- A commit that cannot carry the number in its subject links the issue in its body.
+- The issue exists before the work starts, and the work stays on the issue it names.
+
+### The issue body
+
+Four lines at the top, then the detail:
+
+```
+Type: bug
+From: where this came from, with the date
+Why later: what has to happen first, or Standalone: yes
+Follows: #12
+```
+
+- `Type:` one of `bug`, `feature`, `test`, `docs`, `chore`, `refactor`.
+- `From:` who asked and when, in his words where they exist.
+- `Why later:` what has to happen first, or `Follows: #N` when it continues another issue; `Standalone: yes` when it waits on nothing.
+
+### How a claim is supported
+
+Every issue carries at least one of these, on its own line:
+
+- `MEASURED: <claim> - <source>` - it was measured, and the source is named and required.
+- `ARGUED: <claim>` - it rests on an argument, and the argument is in the body.
+- `ASSUMED: <claim>` - it rests on an assumption.
+
+An assumption is never the only support: an issue carried by `ASSUMED` alone is not support.
+
+### The identity a commit carries
+
+Every commit here is authored and committed by `irvan-putra <irvan.putra@gmail.com>`. Nothing else: an address nobody here owns is refused by the push guard and by patuh's identity check, and a commit that carries one is rewritten.
+
+<!-- patuh:conventions end -->
