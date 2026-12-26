@@ -4,6 +4,7 @@ import shutil
 import pytest
 from conftest import run_script
 
+
 @pytest.fixture(autouse=True)
 def needs_node():
     """Every test here measures what node produces, so a machine without node has tested nothing.
@@ -16,6 +17,7 @@ def needs_node():
             "node is not on PATH: these tests measure the JavaScript, so without it nothing here "
             "has been tested"
         )
+
 
 REGENCY_JS = """const REGENCY = [
   ["Kab A", "Aceh", 60, "M0", 400, 20],
