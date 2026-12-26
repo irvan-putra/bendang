@@ -1566,6 +1566,110 @@ ok(
 );
 fs.rmSync(path.join(anchorDir, "bad.html"));
 
+// The claim reference's card half, asked of a reader rather than a page, so every finding it can
+// report is driven: a card that does not open, one that states another support, no open claim, a
+// card with no row for the claim and one with a row that states another hold, a press that says
+// nothing and one that states another spend.
+const claims = require("./claim_reference_check.js");
+const claimReader = (over) =>
+  Object.assign(
+    {
+      read: () => ({
+        head: "40 of 40",
+        threshold: 40,
+        rows: [{ text: "hold 30" }],
+      }),
+      claim: () => ({ hold: 30, name: "A claim", spend: 5 }),
+      press: () => ({ note: "(-5 strength)" }),
+    },
+    over,
+  );
+const what = (findings) =>
+  findings
+    .map((f) => f.what)
+    .sort()
+    .join(",");
+ok(
+  "a card that states everything has no finding",
+  claims.cardFrom(claimReader()).length === 0,
+);
+ok(
+  "a card that does not open is a finding",
+  what(claims.cardFrom(claimReader({ read: () => null }))) === "card",
+);
+ok(
+  "a card that states another support is a finding",
+  what(
+    claims.cardFrom(
+      claimReader({
+        read: () => ({ head: "40 of 99", threshold: 40, rows: [] }),
+      }),
+    ),
+  ).includes("support"),
+);
+ok(
+  "an era with no open claim is a finding",
+  what(claims.cardFrom(claimReader({ claim: () => null }))) === "claim",
+);
+ok(
+  "a card with no row for the claim is a finding, and says so",
+  claims
+    .cardFrom(
+      claimReader({
+        read: () => ({ head: "40 of 40", threshold: 40, rows: [] }),
+      }),
+    )
+    .some((f) => /no row for it/.test(f.detail)),
+);
+ok(
+  "a row that states another hold is a finding, and quotes the row",
+  claims
+    .cardFrom(
+      claimReader({
+        read: () => ({
+          head: "40 of 40",
+          threshold: 40,
+          rows: [{ text: "hold 99" }],
+        }),
+      }),
+    )
+    .some((f) => f.what === "hold" && /"hold 99"/.test(f.detail)),
+);
+ok(
+  "a press that says nothing is a finding, and says so",
+  claims
+    .cardFrom(claimReader({ press: () => ({}) }))
+    .some((f) => f.what === "spend" && /said nothing/.test(f.detail)),
+);
+ok(
+  "a press that states another spend is a finding, and quotes it",
+  claims
+    .cardFrom(claimReader({ press: () => ({ note: "(-2 strength)" }) }))
+    .some((f) => f.what === "spend" && /\(-2 strength\)/.test(f.detail)),
+);
+ok(
+  "a press card that cannot be opened is reported, not thrown",
+  /could not be opened: boom/.test(
+    claims.main({
+      card: () => {
+        throw new Error("boom");
+      },
+    }).error,
+  ),
+);
+ok("the command line over this repository is clean", claims.cli() === 0);
+ok(
+  "and a run with a finding sets the exit code it reports",
+  claims.cli({ card: () => [{ what: "card", detail: "x" }] }) === 1 &&
+    process.exitCode === 1,
+);
+process.exitCode = 0;
+ok(
+  "a clean card half exits zero and one with a finding exits one",
+  claims.report({ findings: [] }) === 0 &&
+    claims.report({ findings: [{ what: "card", detail: "x" }] }) === 1,
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
