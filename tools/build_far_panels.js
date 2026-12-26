@@ -15,6 +15,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const prettier = require("prettier");
 const { load } = require("./core_sim.js");
 
 const PAGE = path.join(
@@ -173,9 +174,18 @@ function svgMerge(n) {
   return s;
 }
 
-/** The page with both panels replaced by what the game measures now. */
-function build(html) {
-  const n = numbers();
+/**
+ * What went wrong, as one line: an error's own message, or the value itself when whatever was
+ * thrown carries none.
+ */
+const reason = (e) => String(e && e.message ? e.message : e);
+
+/**
+ * The page with both panels replaced by what the game measures now. The numbers are an argument, so
+ * a test can hand in its own and read what the drawing comes out as.
+ */
+function build(html, n) {
+  const measured = n || numbers();
   const put = (src, [open, close], svg) => {
     const a = src.indexOf(open),
       b = src.indexOf(close);
@@ -183,18 +193,40 @@ function build(html) {
       throw new Error("the page has no " + open + " ... " + close + " block");
     return src.slice(0, a + open.length) + "\n" + svg + "\n" + src.slice(b);
   };
-  return put(put(html, MARK.yields, svgYields(n)), MARK.merge, svgMerge(n));
+  return put(
+    put(html, MARK.yields, svgYields(measured)),
+    MARK.merge,
+    svgMerge(measured),
+  );
 }
 
-if (require.main === module) {
-  const before = fs.readFileSync(PAGE, "utf8");
-  const after = build(before);
-  if (after === before) {
-    console.log("far panels: already what the game measures");
-  } else {
-    fs.writeFileSync(PAGE, after);
-    const n = numbers();
-    console.log(
+/**
+ * The run: both drawings rebuilt from the game's own yields(), written over the page when they
+ * differ from what is there. The page, the destination and the numbers are arguments, so a test can
+ * hand in a page of its own and read what comes out.
+ * @param {{page?: string, out?: string, n?: object, log?: Function, err?: Function}} [o]
+ */
+async function main(o) {
+  const opt = Object.assign(
+    { page: PAGE, log: console.log, err: console.error },
+    o,
+  );
+  try {
+    const before = fs.readFileSync(opt.page, "utf8");
+    const n = opt.n || numbers();
+    // Formatted through prettier here rather than by hand, so the file the generator writes is the
+    // file `npm run format` expects: without this the drawing is written unformatted, the page it
+    // ships on is committed formatted, and the two never match, so the tool rewrites the page on
+    // every run and its "already what the game measures" answer can never be given.
+    const after = await prettier.format(build(before, n), {
+      filepath: opt.page,
+    });
+    if (after === before) {
+      opt.log("far panels: already what the game measures");
+      return 0;
+    }
+    fs.writeFileSync(opt.out || opt.page, after);
+    opt.log(
       "far panels: written, floor " +
         n.floor.map(num).join(" / ") +
         ", land ranges " +
@@ -202,15 +234,28 @@ if (require.main === module) {
         ", no land " +
         n.noLand.map(num).join(" / "),
     );
+    return 0;
+  } catch (e) {
+    opt.err("far panels: " + reason(e));
+    return 1;
   }
 }
 
 module.exports = {
   numbers,
+  num,
+  tick,
+  reason,
   floorLineY,
   svgYields,
   svgMerge,
   build,
+  main,
   MARK,
   PAGE,
 };
+
+if (require.main === module)
+  main().then((code) => {
+    process.exitCode = code;
+  });

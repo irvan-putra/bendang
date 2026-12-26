@@ -150,7 +150,17 @@ fi
     # of their own and numbers they wrote; the builder itself runs once, which is how the page it ships
     # gets rebuilt from the game's own tables.
     node tools/build_expedition_panels_tests.js
+    # The travel panels builder takes its page and its numbers as arguments, so its tests hand in a page
+    # of their own and numbers they wrote; the builder itself runs once, which is how the page it ships
+    # gets rebuilt from the game's own tables.
+    node tools/build_expedition_panels_tests.js
     node tools/build_expedition_panels.js
+    git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_expedition_panels.js changed the page it draws" >&2; exit 1; }
+    # The far panels builder, the same way: its tests hand in a page and numbers, and it runs once over
+    # the tree, which must leave the page exactly as it is.
+    node tools/build_far_panels_tests.js
+    node tools/build_far_panels.js
+    git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_far_panels.js changed the page it draws" >&2; exit 1; }
     git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_expedition_panels.js changed the page it draws" >&2; exit 1; }
 
     # The checkers the checks run that this slice never learned, and the test files nothing ran
