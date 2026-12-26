@@ -157,8 +157,13 @@ function dataPairs() {
     .map((m) => [m.realm, m.into]);
 }
 
-async function measure() {
-  const s = await open({ view: VIEW, page: PAGE, settleMs: 200 });
+/**
+ * The measurement, over a page the caller opens. The opener is a parameter so a test can hand in a
+ * diagram of its own instead of starting a browser.
+ * @param {{open: Function}} o
+ */
+async function measure(o) {
+  const s = await o.open({ view: VIEW, page: PAGE, settleMs: 200 });
   const r = await s.send(
     "Runtime.evaluate",
     { expression: MEASURE, returnByValue: true },
@@ -168,88 +173,110 @@ async function measure() {
   return JSON.parse(r.result.result.value);
 }
 
-if (require.main === module) {
-  measure()
-    .then((m) => {
-      if (m.error) {
-        console.error("succession layout: " + m.error);
-        process.exit(1);
-      }
-      const pairs = dataPairs();
-      const found = problems(m, pairs);
-      if (process.argv.includes("--self-test")) {
-        // The failure path: move a caption onto an arrow and require the check to say so.
-        const moved = JSON.parse(JSON.stringify(m));
-        const cap = moved.texts.find((t) => t.label.includes("1568"));
-        const arrow = moved.paths.find((p) => p.pts.length > 1);
-        if (!cap || !arrow) {
-          console.error("succession layout self-test: nothing to move");
-          process.exit(1);
-        }
-        const pt = arrow.pts[Math.floor(arrow.pts.length / 2)];
-        cap.x = pt.x - cap.w / 2;
-        cap.y = pt.y - cap.h / 2;
-        const broken = problems(moved);
-        if (!broken.some((p) => p.includes("passes through"))) {
-          console.error(
-            "succession layout self-test: a caption on an arrow was not reported",
-          );
-          process.exit(1);
-        }
-        console.log(
-          "succession layout self-test: a caption moved onto an arrow is caught",
-        );
-        // The failure Irvan found: an arrow that ends on a box the data does not name. The
-        // Srivijaya arrow is moved onto Perlak's box, which is where it used to run.
-        const wrong = JSON.parse(JSON.stringify(m));
-        const wrongBox = (wrong.boxes || []).find((b) => b.label === "Demak");
-        const sr = drawnPairs(wrong).findIndex(
-          (a) => a.from === "Srivijaya" && a.to === "Majapahit",
-        );
-        if (!wrongBox || sr < 0) {
-          console.error(
-            "succession layout self-test: no Srivijaya arrow to move, or no box to move it to",
-          );
-          process.exit(1);
-        }
-        wrong.arrows[sr].to = {
-          x: wrongBox.x + wrongBox.w / 2,
-          y: wrongBox.y + wrongBox.h / 2,
-        };
-        const caught = problems(wrong, dataPairs());
-        if (
-          !caught.some((p) => p.includes("is not a handover the data names"))
-        ) {
-          console.error(
-            "succession layout self-test: an arrow onto the wrong box was not reported",
-          );
-          process.exit(1);
-        }
-        console.log(
-          "succession layout self-test: an arrow ending on a box the data does not name is caught",
-        );
-      }
-      for (const p of found) console.error("FAIL " + p);
-      console.log(
-        "succession layout: " +
-          m.texts.length +
-          " captions, " +
-          m.rects.length +
-          " boxes, " +
-          m.paths.length +
-          " arrows, " +
-          pairs.length +
-          " handovers in the data, " +
-          (found.length
-            ? found.length + " problem(s)"
-            : "every arrow ends where the data says"),
+/**
+ * The run: measure, hold the layout and the arrows to the record, and say what it found. The
+ * opener and the sinks are parameters so a test can drive every answer without a browser, and so
+ * can the self test, which plants the two faults Irvan found.
+ * @param {{open?: Function, log?: Function, err?: Function, selfTest?: boolean}} [o]
+ */
+async function main(o) {
+  const opt = Object.assign(
+    { log: console.log, err: console.error, selfTest: false },
+    o,
+  );
+  let m;
+  try {
+    m = await measure({ open: opt.open || open });
+  } catch (e) {
+    opt.err("succession layout: could not measure: " + e.message);
+    return 1;
+  }
+  if (m.error) {
+    opt.err("succession layout: " + m.error);
+    return 1;
+  }
+  const pairs = opt.pairs || dataPairs();
+  const found = problems(m, pairs);
+  if (opt.selfTest) {
+    // The failure path: move a caption onto an arrow and require the check to say so.
+    const moved = JSON.parse(JSON.stringify(m));
+    const cap = moved.texts.find((t) => t.label.includes("1568"));
+    const arrow = moved.paths.find((p) => p.pts.length > 1);
+    if (!cap || !arrow) {
+      opt.err("succession layout self-test: nothing to move");
+      return 1;
+    }
+    const pt = arrow.pts[Math.floor(arrow.pts.length / 2)];
+    cap.x = pt.x - cap.w / 2;
+    cap.y = pt.y - cap.h / 2;
+    const broken = problems(moved);
+    if (!broken.some((p) => p.includes("passes through"))) {
+      opt.err(
+        "succession layout self-test: a caption on an arrow was not reported",
       );
-      process.exit(found.length ? 1 : 0);
-    })
-    .catch((e) => {
-      console.error("succession layout: could not measure: " + e.message);
-      process.exit(1);
-    });
+      return 1;
+    }
+    opt.log(
+      "succession layout self-test: a caption moved onto an arrow is caught",
+    );
+    // The failure Irvan found: an arrow that ends on a box the data does not name. The
+    // Srivijaya arrow is moved onto Perlak's box, which is where it used to run.
+    const wrong = JSON.parse(JSON.stringify(m));
+    const wrongBox = (wrong.boxes || []).find((b) => b.label === "Demak");
+    const sr = drawnPairs(wrong).findIndex(
+      (a) => a.from === "Srivijaya" && a.to === "Majapahit",
+    );
+    if (!wrongBox || sr < 0) {
+      opt.err(
+        "succession layout self-test: no Srivijaya arrow to move, or no box to move it to",
+      );
+      return 1;
+    }
+    wrong.arrows[sr].to = {
+      x: wrongBox.x + wrongBox.w / 2,
+      y: wrongBox.y + wrongBox.h / 2,
+    };
+    const caught = problems(wrong, pairs);
+    if (!caught.some((p) => p.includes("is not a handover the data names"))) {
+      opt.err(
+        "succession layout self-test: an arrow onto the wrong box was not reported",
+      );
+      return 1;
+    }
+    opt.log(
+      "succession layout self-test: an arrow ending on a box the data does not name is caught",
+    );
+    return 0;
+  }
+  for (const p of found) opt.err("FAIL " + p);
+  opt.log(
+    "succession layout: " +
+      m.texts.length +
+      " captions, " +
+      m.rects.length +
+      " boxes, " +
+      m.paths.length +
+      " arrows, " +
+      pairs.length +
+      " handovers in the data, " +
+      (found.length
+        ? found.length + " problem(s)"
+        : "every arrow ends where the data says"),
+  );
+  return found.length ? 1 : 0;
 }
 
-module.exports = { problems, overlaps };
+module.exports = {
+  problems,
+  overlaps,
+  boxAt,
+  drawnPairs,
+  dataPairs,
+  measure,
+  main,
+  MEASURE,
+};
+if (require.main === module)
+  main({ selfTest: process.argv.includes("--self-test") }).then((code) =>
+    process.exit(code),
+  );
