@@ -192,51 +192,72 @@ function put(html, mark, block) {
   );
 }
 
-function main() {
-  const n = numbers();
-  let html = fs.readFileSync(PAGE, "utf8");
-  html = put(
-    html,
-    MARK.routes,
-    figure(
-      svgRoutes(n),
-      "Days for the voyages of Srivijaya, drawn from the game's own voyage table and its wind rule. " +
-        "Today's rules, not the proposed ones: the Expedition Design review is still open.",
-    ),
+/** The caption under the routes drawing, which says whose voyages they are and whose rules. */
+const ROUTES_CAPTION =
+  "Days for the voyages of Srivijaya, drawn from the game's own voyage table and its wind rule. " +
+  "Today's rules, not the proposed ones: the Expedition Design review is still open.";
+
+/** The caption under the lateness band, from the fate check's own constants. */
+const latenessCaption = (n) =>
+  "The lateness band for every realm, from the fate check's own constants: the documented end, the " +
+  `${n.margin}-year grace, and the +${n.fateCost} fate zone after it.`;
+
+/**
+ * What went wrong, as one line: an error's own message, or the value itself when whatever was
+ * thrown carries none.
+ */
+const reason = (e) => String(e && e.message ? e.message : e);
+
+/**
+ * The run: both drawings put between their markers, formatted the way `npm run format` expects, and
+ * written back over the page. The page and the numbers are arguments, so a test can hand in a page
+ * of its own, or numbers it wrote, and read what comes out.
+ * @param {{page?: string, out?: string, n?: object, log?: Function, err?: Function}} [o]
+ */
+async function main(o) {
+  const opt = Object.assign(
+    { page: PAGE, log: console.log, err: console.error },
+    o,
   );
-  html = put(
-    html,
-    MARK.lateness,
-    figure(
-      svgLateness(n),
-      "The lateness band for every realm, from the fate check's own constants: the documented end, the " +
-        `${n.margin}-year grace, and the +${n.fateCost} fate zone after it.`,
-    ),
-  );
-  // Formatted through prettier here rather than by hand, so the file the generator writes is the
-  // file `npm run format` expects: the page is checked by the same format pass as the rest of the
-  // site, and a hand-formatted copy would fail it on the next regeneration.
-  prettier
-    .format(html, { filepath: PAGE })
-    .then((formatted) => {
-      fs.writeFileSync(PAGE, formatted);
-      console.log(
-        "travel panels: " +
-          n.rows.length +
-          " voyages, " +
-          n.late.length +
-          " realms, margin " +
-          n.margin,
-      );
-    })
-    .catch((e) => {
-      console.error(
-        "travel panels: the page could not be formatted: " + e.message,
-      );
-      process.exitCode = 1;
-    });
+  try {
+    const n = opt.n || numbers();
+    let html = fs.readFileSync(opt.page, "utf8");
+    html = put(html, MARK.routes, figure(svgRoutes(n), ROUTES_CAPTION));
+    html = put(html, MARK.lateness, figure(svgLateness(n), latenessCaption(n)));
+    // Formatted through prettier here rather than by hand, so the file the generator writes is the
+    // file `npm run format` expects: the page is checked by the same format pass as the rest of the
+    // site, and a hand-formatted copy would fail it on the next regeneration.
+    const formatted = await prettier.format(html, { filepath: opt.page });
+    fs.writeFileSync(opt.out || opt.page, formatted);
+    opt.log(
+      "travel panels: " +
+        n.rows.length +
+        " voyages, " +
+        n.late.length +
+        " realms, margin " +
+        n.margin,
+    );
+    return 0;
+  } catch (e) {
+    opt.err("travel panels: " + reason(e));
+    return 1;
+  }
 }
 
-module.exports = { numbers, svgRoutes, svgLateness, MARK, PAGE };
+module.exports = {
+  numbers,
+  reason,
+  svgRoutes,
+  svgLateness,
+  title,
+  put,
+  figure,
+  main,
+  MARK,
+  PAGE,
+};
 
-if (require.main === module) main();
+if (require.main === module)
+  main().then((code) => {
+    process.exitCode = code;
+  });

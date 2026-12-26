@@ -143,7 +143,15 @@ fi
     node tools/notes_decision_check_tests.js
     # The phone fit script takes the page as a document, so its tests run it in a document of their own
     # and give it one table of each shape it has an answer for.
+    # The phone fit script takes the page as a document, so its tests run it in a document of their own
+    # and give it one table of each shape it has an answer for.
     node tools/phone_fit_tests.js
+    # The travel panels builder takes its page and its numbers as arguments, so its tests hand in a page
+    # of their own and numbers they wrote; the builder itself runs once, which is how the page it ships
+    # gets rebuilt from the game's own tables.
+    node tools/build_expedition_panels_tests.js
+    node tools/build_expedition_panels.js
+    git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_expedition_panels.js changed the page it draws" >&2; exit 1; }
 
     # The checkers the checks run that this slice never learned, and the test files nothing ran
     # (26 December 2026).
