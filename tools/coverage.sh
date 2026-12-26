@@ -90,6 +90,8 @@ node tools/intro_claims_check_tests.js
 node tools/plain_names_check_tests.js
 # The first view check's walk is a parameter, so its tests hand it a peak that moved.
 node tools/first_view_check_tests.js
+# The expedition panel check takes its page and the game's numbers as arguments.
+node tools/expedition_panel_check_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
