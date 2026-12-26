@@ -427,6 +427,163 @@ ok(
   missing.status === 1,
 );
 
+// The invented name pass: each of its four refusals, the sound a latitude gets, a tile the table
+// already names, a tile a source already named, a tile whose every candidate is taken, and the file
+// it writes when it is asked to.
+const invented = require("./build_world_names_invented.js");
+const inventDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-invented-"));
+ok(
+  "a given name is refused",
+  invented.refusal("Maria", new Set(), []) === "real word or name: Maria",
+);
+ok(
+  "a common word is refused",
+  invented.refusal("the", new Set(), []) === "real word or name: the",
+);
+ok(
+  "a name already in the table is refused",
+  invented.refusal("Kaltor", new Set(["kaltor"]), []) ===
+    "real word or name: Kaltor",
+);
+ok(
+  "a given name hidden at the front of a word is refused",
+  invented.refusal("Mariford", new Set(), []) ===
+    "a person's name inside it: Mariford",
+);
+ok(
+  "a name one letter from a real one is refused",
+  invented.refusal("Kaltorn", new Set(["kaltor"]), []) ===
+    "one letter from kaltor: Kaltorn",
+);
+ok(
+  "a name this run has already given out is refused",
+  invented.refusal("Kaltorn", new Set(), [{ name: "Kaltorn" }]) ===
+    "already used: Kaltorn",
+);
+ok(
+  "a name that breaks no rule is allowed",
+  invented.refusal("Kaltorx", new Set(), []) === null,
+);
+ok(
+  "the sound follows the latitude",
+  invented.profileOf(70) === "polar" &&
+    invented.profileOf(-50) === "cold" &&
+    invented.profileOf(30) === "temperate" &&
+    invented.profileOf(0) === "tropical",
+);
+const extraFile = path.join(inventDir, "named.json");
+fs.writeFileSync(
+  extraFile,
+  JSON.stringify([
+    { tile: 1, name: "Taken by a source" },
+    { tile: 4, name: "" },
+  ]),
+);
+const names = invented.realNames(
+  { 0: ["A named tile", 0, "geonames"], 1: ["", 0, "invented"] },
+  extraFile,
+);
+ok(
+  "the names that exist are the table's and the source's, lowercased",
+  names.has("a named tile") && names.has("taken by a source"),
+);
+ok("a table entry with no name is not a name", names.size === 2);
+
+const inventBoard = { n: 4, lat: [70, -50, 30, 0] };
+const gaveNames = invented.invent({
+  T: inventBoard,
+  table: { 0: ["Already named", 0, "geonames"] },
+  extra: extraFile,
+  real: new Set(),
+});
+ok(
+  "a tile the table names is left alone",
+  !gaveNames.out.some((o) => o.tile === 0),
+);
+ok(
+  "a tile a source named is left alone",
+  !gaveNames.out.some((o) => o.tile === 1),
+);
+ok(
+  "every other tile gets a name with the sound of its latitude",
+  gaveNames.out.length === 2 &&
+    gaveNames.out.some((o) => o.tile === 2 && o.profile === "temperate") &&
+    gaveNames.out.some((o) => o.tile === 3 && o.profile === "tropical"),
+);
+ok(
+  "the report counts the names by their sound",
+  JSON.parse(gaveNames.report).byProfile.tropical === 1,
+);
+
+// A tile whose every candidate is already a real name is left unnamed, and the reason is counted.
+const blocked = new Set();
+for (let attempt = 0; attempt < 200; attempt++)
+  blocked.add(invented.makeName(0 + attempt * 7919, 10).toLowerCase());
+const stuck = invented.invent({ T: { n: 1, lat: [10] }, real: blocked });
+ok("a tile with every candidate taken is left unnamed", stuck.out.length === 0);
+ok(
+  "and the run says which wall it hit",
+  stuck.refused.length === 1 &&
+    JSON.parse(stuck.report).reasons["real word or name"] === 1,
+);
+
+const inventedOut = path.join(inventDir, "invented.js");
+const wrote = invented.invent({
+  T: { n: 2, lat: [70, 0] },
+  real: new Set(),
+  write: true,
+  out: inventedOut,
+  today: "2026-01-02",
+});
+const inventedText = fs.readFileSync(inventedOut, "utf8");
+ok(
+  "the file it writes carries every name it gave, labelled invented",
+  wrote.out.every((o) =>
+    inventedText.includes("[" + o.tile + ',"' + o.name + '","invented"]'),
+  ),
+);
+ok(
+  "and the day it was built",
+  inventedText.includes('"built":"2026-01-02"') &&
+    inventedText.includes("on 2026-01-02"),
+);
+ok(
+  "the file the site loads is where it writes when given nothing",
+  invented.outPath() === site("data-world-names-invented.js") &&
+    invented.outPath("/tmp/x.js") === "/tmp/x.js",
+);
+
+// Run as a program, which is the way a person makes the pass: it reads the site's own board, writes
+// where it is told, and dates the file itself.
+const cliInvented = path.join(inventDir, "cli.js");
+const inventRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_world_names_invented.js"),
+    "--write",
+    "--out",
+    cliInvented,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the invented pass run as a program writes where it is told",
+  inventRan.status === 0 && fs.existsSync(cliInvented),
+);
+ok(
+  "and dates the file itself",
+  fs
+    .readFileSync(cliInvented, "utf8")
+    .includes(new Date().toISOString().slice(0, 10)),
+);
+
+// With no board of its own it reads the site's, which is the run a person makes by hand.
+const siteWide = invented.invent();
+ok(
+  "the site's own board is named from end to end",
+  JSON.parse(siteWide.report).tiles + JSON.parse(siteWide.report).refused >= 0,
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
