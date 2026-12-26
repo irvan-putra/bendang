@@ -592,7 +592,7 @@ const calqueTool = require("./build_world_names_calque.js");
 ok(
   "a name whose words are known is translated",
   JSON.stringify(calqueTool.calque("Gunung Api")) ===
-    JSON.stringify({ name: "Mountain Fire", hit: 2 }),
+    JSON.stringify({ name: "Fire Mountain", hit: 2 }),
 );
 ok(
   "a name with no known word is left to the caller",
@@ -634,10 +634,10 @@ const calqueBoard = {
 };
 const calqued = calqueTool.calqueNames(calqueBoard);
 const nameOf = (tile) => (calqued.out.find((o) => o.tile === tile) || {}).name;
-ok("a borrowed name is translated", nameOf(3) === "Mountain Fire");
+ok("a borrowed name is translated", nameOf(3) === "Fire Mountain");
 ok(
   "a second tile with the same name is told apart by its bearing",
-  nameOf(4) === "Mountain Fire East",
+  nameOf(4) === "Fire Mountain East",
 );
 ok(
   "a name with no known word keeps its words and adds what the tile is",
@@ -669,13 +669,13 @@ const crowded = {
 const many = calqueTool.calqueNames(crowded);
 ok(
   "two tiles with one name are told apart by bearing, then by a counted word",
-  many.out[1].name === "Mountain Fire East" &&
-    many.out[2].name === "Mountain Fire East Reach",
+  many.out[1].name === "Fire Mountain East" &&
+    many.out[2].name === "Fire Mountain East Reach",
 );
 ok(
   "the counted words run out rather than loop for ever",
   many.out.length === 11 &&
-    many.out[10].name === "Mountain Fire East Bank" &&
+    many.out[10].name === "Fire Mountain East Bank" &&
     many.summary.countedDisambiguated === 45,
 );
 

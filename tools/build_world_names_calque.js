@@ -7,7 +7,9 @@
 //   1. The nearest tile carrying a documented name (GeoNames, Wikidata or OpenStreetMap) inside the
 //      radius decides the borrow.
 //   2. If that name's words are in the glossary below, the borrow is a calque: the name translated
-//      word by word, so "Gunung Api" becomes Mountain Fire.
+//      word by word, so "Gunung Api" becomes Fire Mountain. A name whose every word is known is
+//      reversed, because its language puts the head noun first and English puts it last; a name
+//      with any word the glossary does not know keeps its order, translated where it stands.
 //   3. If none of its words are known, the borrow keeps the documented name and adds what the tile
 //      is: "Simpson Desert Ice", "Simpson Desert Water".
 //   4. With no documented name inside the radius, the tile is described by what is on it and by the
@@ -120,6 +122,23 @@ const kmBetween = (a, b) => {
   return Math.hypot(dl, db) * 111.32;
 };
 
+/**
+ * A name translated word by word, or null when none of its words are known.
+ *
+ * Order: the languages the glossary covers put the head noun first ("Gunung Api", Mountain Fire),
+ * and English puts it last, so a name every word of which is known is reversed: Gunung Api is Fire
+ * Mountain, and Gunung Api Kecil is Little Fire Mountain (Irvan, 26 December 2026: "Fire
+ * Mountain").
+ *
+ * A name with any word the glossary does not know keeps today's order, with the known words
+ * translated where they stand: "Rio Mutum" is River Mutum, "Serra do Cachimbo" is Range do
+ * Cachimbo. An unknown word is usually a proper name that belongs after the head, and reversing it
+ * would put it in front: "Serra do Cachimbo" reversed reads Cachimbo do Range, which is not
+ * English or Portuguese. Every name in the table today that calques at all is this shape, so the
+ * reversal changes no name the game shows; it decides the shape the rule was written for.
+ * @param {string} name the documented name to translate
+ * @returns {{name: string, hit: number}|null} the calque and how many words it translated
+ */
 const calque = (name) => {
   const words = name.split(/[\s'-]+/).filter(Boolean);
   let hit = 0;
@@ -131,7 +150,9 @@ const calque = (name) => {
     }
     return w;
   });
-  return hit ? { name: out.join(" "), hit } : null;
+  if (!hit) return null;
+  const whole = hit === words.length && words.length > 1;
+  return { name: (whole ? out.slice().reverse() : out).join(" "), hit };
 };
 
 const bearing = (from, to) => {
