@@ -12,6 +12,7 @@
 //
 // Run: node tools/border_record_check.js            check the record against the page
 //      node tools/border_record_check.js --record    write the record from the page
+//      node tools/border_record_check.js --record --out FILE   write it somewhere else
 // Exit code 1 when a figure or the attribution disagrees with the record.
 const fs = require("fs"),
   vm = require("vm"),
@@ -323,14 +324,23 @@ function report(r) {
 }
 
 /**
+ * Where a command line puts the record: the file after --out, or the record this repository keeps.
+ * @param {string[]} argv
+ */
+function recordAt(argv) {
+  const at = argv.indexOf("--out");
+  return at > -1 ? argv[at + 1] : RECORD;
+}
+
+/**
  * Write the record from the page. The file is a parameter so a test can write one of its own
  * rather than the record this repository keeps.
  * @param {string} root
- * @param {string} [file]
+ * @param {string} file
  */
 function writeRecord(root, file) {
   const rec = recordFrom(root);
-  fs.writeFileSync(file || RECORD, JSON.stringify(rec, null, 2) + "\n");
+  fs.writeFileSync(file, JSON.stringify(rec, null, 2) + "\n");
   console.log(
     "border record: written from the map, " +
       Object.keys(rec.years).length +
@@ -347,7 +357,10 @@ function cli(o) {
 }
 
 if (require.main === module) {
-  if (process.argv.includes("--record")) process.exitCode = writeRecord(ROOT);
+  // The record's destination is an argument like the build tools' own, so a test can write one of
+  // its own instead of the record this repository keeps.
+  if (process.argv.includes("--record"))
+    process.exitCode = writeRecord(ROOT, recordAt(process.argv));
   else cli({});
 }
 
@@ -355,6 +368,8 @@ module.exports = {
   main,
   report,
   cli,
+  readRecord,
+  recordAt,
   writeRecord,
   recordFrom,
   figures,

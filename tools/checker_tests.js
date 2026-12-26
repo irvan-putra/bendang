@@ -5706,6 +5706,174 @@ async function bombadilTests() {
         assert.match(border.main({ root: dir }).error, /could not be read/);
       },
     );
+    // The credit Details keeps and the figures the notice holds, in the shape the real pair has, so
+    // the tests below can move one of them instead of moving the tree.
+    const credit = `<table><li id="border-credit">Natural Earth ${now.source.release}, see docs/borders-notice.md</table>`;
+    const notice = `${now.source.sha256}\n${now.source.from} to ${now.source.to}\n`;
+    await t(
+      "border record reads a record that is not there, or is not JSON",
+      () => {
+        assert.strictEqual(
+          border.readRecord().source.release,
+          now.source.release,
+        );
+        const dir = tmp("bendang-border-");
+        assert.strictEqual(
+          border.readRecord(path.join(dir, "absent.json")),
+          null,
+        );
+        const bad = path.join(dir, "bad.json");
+        write(bad, "{not json");
+        assert.strictEqual(border.readRecord(bad), null);
+        const good = path.join(dir, "good.json");
+        write(good, JSON.stringify(now));
+        // The figures come out of the map's own context, so they are compared as the text a record
+        // carries rather than by the realm that made them.
+        assert.strictEqual(
+          JSON.stringify(border.readRecord(good)),
+          JSON.stringify(now),
+        );
+      },
+    );
+    await t("border record compares a record that says nothing at all", () => {
+      assert.deepStrictEqual(
+        border.figureFindings({}, now).map((f) => f.what),
+        [
+          ...Array(4).fill("source"),
+          ...Array(Object.keys(now.rules).length).fill("rule"),
+          ...Array(Object.keys(now.years).length).fill("figure"),
+          "game",
+        ],
+      );
+    });
+    await t(
+      "border record holds a credit that names nothing to the notice",
+      () => {
+        const bare = claimRepo({
+          "site/details/index.html": "<p>no credit here</p>",
+          "docs/borders-notice.md": notice,
+        });
+        assert.deepStrictEqual(
+          border.attributionFindings(bare, now).map((f) => f.what),
+          ["release", "notice"],
+        );
+        const noNotice = claimRepo({ "site/details/index.html": credit });
+        assert.deepStrictEqual(
+          border.attributionFindings(noNotice, now).map((f) => f.what),
+          ["hash", "span", "notice"],
+        );
+        const both = claimRepo({
+          "site/details/index.html": credit,
+          "docs/borders-notice.md": notice,
+        });
+        assert.deepStrictEqual(border.attributionFindings(both, now), []);
+      },
+    );
+    await t("border record takes the record from the tree it is given", () => {
+      const dir = claimRepo({
+        "site/details/index.html": credit,
+        "docs/borders-notice.md": notice,
+        "tools/border_record.json": JSON.stringify(now),
+      });
+      assert.deepStrictEqual(border.main({ root: dir, now }), {
+        findings: [],
+        error: null,
+      });
+      write(path.join(dir, "tools/border_record.json"), "{not json");
+      assert.deepStrictEqual(
+        border.main({ root: dir, now }).findings.map((f) => f.what),
+        ["record"],
+      );
+    });
+    await t("border record reports a figure it cannot compare", () => {
+      const r = border.main({
+        root: tmp("bendang-border-"),
+        now: {},
+        record: {},
+      });
+      assert.match(r.error, /Cannot read/);
+      assert.deepStrictEqual(r.findings, []);
+    });
+    await t("border record answers over this tree when given no root", () => {
+      const rec = border.readRecord();
+      assert.deepStrictEqual(border.main({ now: rec, record: rec }), {
+        findings: [],
+        error: null,
+      });
+    });
+    await t("border record's report names each finding and exits one", () => {
+      const said = [];
+      const log = console.log,
+        err = console.error;
+      console.log = (m) => said.push(m);
+      console.error = (m) => said.push(m);
+      try {
+        assert.strictEqual(
+          border.report({
+            findings: [{ what: "hash", detail: "the notice says nothing" }],
+            error: null,
+          }),
+          1,
+        );
+        assert.deepStrictEqual(said, [
+          "  hash: the notice says nothing",
+          "1 figure(s) and attribution(s) disagree with the record",
+        ]);
+        said.length = 0;
+        assert.strictEqual(border.report({ findings: [], error: null }), 0);
+        assert.deepStrictEqual(said, [
+          "the record matches the map, the source and the rules",
+        ]);
+        said.length = 0;
+        assert.strictEqual(
+          border.report({ findings: [], error: "the map would not load" }),
+          1,
+        );
+        assert.deepStrictEqual(said, [
+          "border record check: the map would not load",
+        ]);
+      } finally {
+        console.log = log;
+        console.error = err;
+      }
+    });
+    await t("border record's command line sets its exit code", () => {
+      const log = console.log,
+        err = console.error;
+      console.log = (l) => void l;
+      console.error = (l) => void l;
+      try {
+        const rec = border.readRecord();
+        assert.strictEqual(border.cli({ now: rec, record: rec }), 0);
+        assert.strictEqual(border.cli({ root: tmp("bendang-border-") }), 1);
+        assert.strictEqual(process.exitCode, 1);
+      } finally {
+        console.log = log;
+        console.error = err;
+        process.exitCode = 0;
+      }
+    });
+    await t("border record writes the record the tree keeps", () => {
+      const out = path.join(tmp("bendang-border-"), "written.json");
+      assert.strictEqual(border.recordAt(["--record"]), border.RECORD);
+      assert.strictEqual(border.recordAt(["--record", "--out", out]), out);
+      const ran = spawnSync(
+        process.execPath,
+        [
+          path.join(__dirname, "border_record_check.js"),
+          "--record",
+          "--out",
+          out,
+        ],
+        { encoding: "utf8" },
+      );
+      assert.strictEqual(ran.status, 0, ran.stderr);
+      assert.deepStrictEqual(
+        JSON.parse(fs.readFileSync(out, "utf8")),
+        border.readRecord(),
+      );
+      assert.match(ran.stdout, /written from the map, \d+ changes/);
+    });
   }
 
   /**
