@@ -584,6 +584,167 @@ ok(
   JSON.parse(siteWide.report).tiles + JSON.parse(siteWide.report).refused >= 0,
 );
 
+// The calque pass: a borrowed name translated word by word, a borrowed name kept on land and
+// given what the tile is on ice and water, a tile with nothing near it described, two tiles told
+// apart by the bearing and then by a counted word, and a tile with nothing anywhere named by the
+// sea. The board is given here rather than read, so each rule is driven on its own.
+const calqueTool = require("./build_world_names_calque.js");
+ok(
+  "a name whose words are known is translated",
+  JSON.stringify(calqueTool.calque("Gunung Api")) ===
+    JSON.stringify({ name: "Mountain Fire", hit: 2 }),
+);
+ok(
+  "a name with no known word is left to the caller",
+  calqueTool.calque("Simpson Desert") === null,
+);
+const dir = (dlat, dlon) =>
+  calqueTool.bearing({ lat: 0, lon: 0 }, { lat: dlat, lon: dlon });
+ok(
+  "the bearing names the side the tile is on",
+  dir(1, 0) === "North" &&
+    dir(-1, 0) === "South" &&
+    dir(0, 1) === "East" &&
+    dir(0, -1) === "West",
+);
+ok("a tie goes to north and south", dir(1, 1) === "North");
+ok(
+  "a tile is no distance from itself",
+  calqueTool.kmBetween({ lat: 0, lon: 0 }, { lat: 0, lon: 0 }) === 0,
+);
+ok(
+  "the calque pass writes the file the site loads when given nothing",
+  calqueTool.outPath() === site("data-world-names-invented.js") &&
+    calqueTool.outPath("/tmp/x.js") === "/tmp/x.js",
+);
+
+const calqueBoard = {
+  T: {
+    n: 7,
+    lat: [0, 0, 0, 0, 0, 0, 0],
+    lon: [0, 10, 20, 0.01, 0.02, 10.01, 40],
+  },
+  wsuf: "xxlliwi",
+  n0: 0,
+  table: {
+    0: ["Gunung Api", 0, "geonames"],
+    1: ["Simpson Desert", 0, "wikidata"],
+    2: ["Somewhere", 0, "openstreetmap"],
+  },
+};
+const calqued = calqueTool.calqueNames(calqueBoard);
+const nameOf = (tile) => (calqued.out.find((o) => o.tile === tile) || {}).name;
+ok("a borrowed name is translated", nameOf(3) === "Mountain Fire");
+ok(
+  "a second tile with the same name is told apart by its bearing",
+  nameOf(4) === "Mountain Fire East",
+);
+ok(
+  "a name with no known word keeps its words and adds what the tile is",
+  nameOf(5) === "Simpson Desert Water",
+);
+ok(
+  "a tile with nothing near it is described by what is on it",
+  nameOf(6) === "Ice of Somewhere",
+);
+ok(
+  "the run counts what it borrowed, translated and described",
+  calqued.summary.fromPlace === 3 &&
+    calqued.summary.calqued === 2 &&
+    calqued.summary.described === 1 &&
+    calqued.summary.radiusKm === 200,
+);
+
+// Every name taken, so the counted words run out and the last tile keeps the name it had.
+const crowded = {
+  T: {
+    n: 12,
+    lat: Array(12).fill(0),
+    lon: [0].concat(Array.from({ length: 11 }, (_, k) => (k + 1) / 100)),
+  },
+  wsuf: "w".repeat(12),
+  n0: 0,
+  table: { 0: ["Gunung Api", 0, "geonames"] },
+};
+const many = calqueTool.calqueNames(crowded);
+ok(
+  "two tiles with one name are told apart by bearing, then by a counted word",
+  many.out[1].name === "Mountain Fire East" &&
+    many.out[2].name === "Mountain Fire East Reach",
+);
+ok(
+  "the counted words run out rather than loop for ever",
+  many.out.length === 11 &&
+    many.out[10].name === "Mountain Fire East Bank" &&
+    many.summary.countedDisambiguated === 45,
+);
+
+const openSea = calqueTool.calqueNames({
+  T: { n: 2, lat: [0, 0], lon: [0, 0] },
+  wsuf: "ww",
+  n0: 0,
+  table: {},
+});
+ok(
+  "a tile with nothing anywhere is named by the sea",
+  openSea.out[0].name === "Water of the Open Sea",
+);
+ok(
+  "and the second one, with no place to bear from, is told apart by being far",
+  openSea.out[1].name === "Water of the Open Sea Far",
+);
+
+// With no board of its own it reads the site's, which is the run a person makes by hand.
+const siteWideCalque = calqueTool.calqueNames();
+ok(
+  "the calque pass names the site's own board when it is given none",
+  siteWideCalque.summary.invented > 0 &&
+    siteWideCalque.out.length === siteWideCalque.summary.invented,
+);
+// A board with no table at all: every tile is one nothing documented.
+const bare = calqueTool.calqueNames({
+  T: { n: 1, lat: [0], lon: [0] },
+  wsuf: "w",
+  n0: 0,
+});
+ok(
+  "a board with no table leaves every tile to be named",
+  bare.out.length === 1 && bare.out[0].name === "Water of the Open Sea",
+);
+
+// The file it writes, and the tool run as a program.
+const calqueOut = path.join(inventDir, "calque.js");
+fs.writeFileSync(calqueOut, calqueTool.fileBody(calqued.out));
+ok(
+  "the file carries every name, labelled invented",
+  calqued.out.every((o) =>
+    fs
+      .readFileSync(calqueOut, "utf8")
+      .includes("[" + o.tile + ',"' + o.name + '","invented"]'),
+  ),
+);
+const calqueRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_world_names_calque.js"),
+    "--write",
+    "--out",
+    calqueOut,
+    "--radius",
+    "150",
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the calque pass run as a program writes where it is told",
+  calqueRan.status === 0 &&
+    fs.readFileSync(calqueOut, "utf8").includes("WORLD_NAMES_INVENTED"),
+);
+ok(
+  "and takes the radius it is given",
+  calqueRan.stdout.includes('"radiusKm": 150'),
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
