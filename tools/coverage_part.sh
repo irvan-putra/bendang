@@ -127,6 +127,9 @@ fi
     # The succession check takes the page and the realm data as arguments, so a test can hand in a
     # page that loses a handover, names one the data does not have, or dates an arrow in words.
     node tools/succession_check_tests.js
+    # The credits link check takes the page as an argument, so a test hands in one link of each
+    # shape it allows and each shape it refuses, rather than relying on the page that ships.
+    node tools/credits_link_check_tests.js
 
     # The checkers the checks run that this slice never learned, and the test files nothing ran
     # (26 December 2026).

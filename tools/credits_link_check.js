@@ -71,46 +71,58 @@ function problems(html) {
     .map(([h, p]) => `the credit link "${h}" ${p}`);
 }
 
-function main() {
+/**
+ * The run: the page's Credits section read link by link, or the self test that proves a page link
+ * and an anchor are both caught. The page is an argument, so a test can hand in one of its own.
+ * @param {{html?: string, log?: Function, err?: Function, selfTest?: boolean}} [o]
+ */
+function main(o) {
+  const opt = Object.assign(
+    { log: console.log, err: console.error, selfTest: false },
+    o,
+  );
   const page = path.join(ROOT, DETAILS);
-  const html = fs.existsSync(page) ? fs.readFileSync(page, "utf8") : "";
+  const html =
+    opt.html !== undefined ? opt.html : fs.readFileSync(page, "utf8");
   if (!html) {
-    console.error("credits links: " + DETAILS + " is not there");
-    process.exit(1);
+    opt.err("credits links: " + DETAILS + " is not there");
+    return 1;
   }
   const found = problems(html);
-  if (process.argv.includes("--self-test")) {
-    // The failure path, both shapes: a relative page link and an in-page anchor.
+  if (opt.selfTest) {
+    // The failure path, both shapes: a relative page link and an in-page anchor, each planted on
+    // its own copy of the section. Both have to be reported, or this check has no teeth.
     const section = creditsSection(html);
-    const withLink = html.replace(
-      section,
-      section.replace(
-        "</li>",
-        '<a href="../notes/regency-province-data/index.html#big-2026">x</a></li>',
-      ),
-    );
-    const withAnchor = html.replace(
-      section,
-      section.replace("</li>", '<a href="#border-credit">x</a></li>'),
-    );
-    const a = problems(withLink);
-    const b = problems(withAnchor);
-    if (!a.some((p) => p.includes("another page of the site"))) {
-      console.error(
-        "credits links self-test: a relative page link was not reported",
+    const plant = (href) =>
+      problems(
+        html.replace(
+          section,
+          section.replace("</li>", '<a href="' + href + '">x</a></li>'),
+        ),
       );
-      process.exit(1);
+    const want = [
+      [
+        "../notes/regency-province-data/index.html#big-2026",
+        "another page of the site",
+      ],
+      ["#border-credit", "anchor inside Details"],
+    ];
+    const missed = want
+      .filter(([href, phrase]) => !plant(href).some((p) => p.includes(phrase)))
+      .map(([href]) => href);
+    if (missed.length) {
+      opt.err(
+        "credits links self-test: nothing was reported for " +
+          missed.join(" or "),
+      );
+      return 1;
     }
-    if (!b.some((p) => p.includes("anchor inside Details"))) {
-      console.error("credits links self-test: an anchor was not reported");
-      process.exit(1);
-    }
-    console.log(
+    opt.log(
       "credits links self-test: a page link and an anchor are both caught",
     );
   }
-  for (const p of found) console.error("FAIL " + p);
-  console.log(
+  for (const p of found) opt.err("FAIL " + p);
+  opt.log(
     "credits links: " +
       hrefs(creditsSection(html)).length +
       " links in the Credits section, " +
@@ -118,9 +130,9 @@ function main() {
         ? found.length + " problem(s)"
         : "all of them point outward"),
   );
-  process.exit(found.length ? 1 : 0);
+  return found.length ? 1 : 0;
 }
 
-if (require.main === module) main();
-
-module.exports = { problems, hrefProblem, creditsSection, hrefs };
+module.exports = { problems, hrefProblem, creditsSection, hrefs, main };
+if (require.main === module)
+  process.exit(main({ selfTest: process.argv.includes("--self-test") }));
