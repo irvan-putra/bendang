@@ -105,6 +105,9 @@ fi
     # The intro claims check carries no self test of its own: its tests hand it a realm table with
     # a line broken, which the real data never does.
     node tools/intro_claims_check_tests.js
+    # The plain names check has no review page left that carries a code, so its own tests hand it
+    # pages of their own, one for each thing it looks for.
+    node tools/plain_names_check_tests.js
 
     # The checkers the checks run that this slice never learned, and the test files nothing ran
     # (26 December 2026).

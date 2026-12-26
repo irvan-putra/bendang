@@ -58,10 +58,17 @@ function labelled(html, at) {
   return open > close ? html.slice(open, at + 400) : "";
 }
 
-function check() {
+/**
+ * The check itself. The tree and the pages are parameters so a test can hand in a page of its own,
+ * which is the only way the arms below run: the review pages that carried codes have none left.
+ * @param {{root?: string, pages?: string[]}} [o]
+ */
+function check(o) {
+  const root = (o && o.root) || ROOT;
+  const pages = (o && o.pages) || PAGES;
   const found = [];
-  for (const page of PAGES) {
-    const file = path.join(ROOT, "site/notes", page, "index.html");
+  for (const page of pages) {
+    const file = path.join(root, "site/notes", page, "index.html");
     if (!fs.existsSync(file)) {
       found.push({ page, what: "the page is missing" });
       continue;
@@ -94,7 +101,7 @@ function check() {
     }
   }
   for (const file of OLD_NAME_FILES) {
-    const at = path.join(ROOT, file);
+    const at = path.join(root, file);
     if (!fs.existsSync(at)) {
       found.push({ page: file, what: "the file is missing" });
       continue;
@@ -110,11 +117,16 @@ function check() {
   return found;
 }
 
-const found = check();
-for (const f of found) console.log(`${f.page}: ${f.what}`);
-console.log(
-  found.length
-    ? `${found.length} codes or labels in readable text: fix them`
-    : `${PAGES.length} review pages: no code or stage label in readable text, ok`,
-);
-process.exit(found.length ? 1 : 0);
+/** What the run prints, and the exit code it ends with. */
+function report(found, pages) {
+  for (const f of found) console.log(`${f.page}: ${f.what}`);
+  console.log(
+    found.length
+      ? `${found.length} codes or labels in readable text: fix them`
+      : `${pages.length} review pages: no code or stage label in readable text, ok`,
+  );
+  return found.length ? 1 : 0;
+}
+
+module.exports = { PAGES, OLD_NAME_FILES, readable, labelled, check, report };
+if (require.main === module) process.exit(report(check(), PAGES));
