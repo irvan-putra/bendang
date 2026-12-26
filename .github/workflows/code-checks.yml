@@ -324,6 +324,26 @@ jobs:
           path: coverage
       - name: Merge the coverage slices into one report
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_merge.sh
+      # The merged JavaScript figures had no recorder at all: the checks job records the Python half,
+      # and this job merged the slices and judged them without ever writing a point. The run id gets
+      # a suffix so the two points from one run cannot hide each other, the way cetakan's do.
+      - name: Record the merged JavaScript coverage in the repository
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          test -f coverage/json/coverage-final.json || { echo "no merged javascript report was produced, so nothing was recorded"; exit 0; }
+          python3 ci/coverage_point.py --istanbul coverage/json/coverage-final.json --run-id "${GITHUB_RUN_ID}-js"
+          git config user.name irvan-putra
+          git config user.email irvan.putra@gmail.com
+          git add coverage-history.json
+          if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
+          git commit -q -m "chore: record this run's coverage (js)"
+          if git push -q; then echo pushed; exit 0; fi
+          git fetch -q origin main
+          git checkout -q origin/main -- coverage-history.json
+          python3 ci/coverage_point.py --istanbul coverage/json/coverage-final.json --run-id "${GITHUB_RUN_ID}-js"
+          git add coverage-history.json
+          git commit -q -m "chore: record this run's coverage (js)" || true
+          git push
 
   pages:
     needs: changes
