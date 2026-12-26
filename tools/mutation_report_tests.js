@@ -7,6 +7,10 @@
 //
 // Run: node tools/mutation_report_tests.js
 const assert = require("assert"),
+  fs = require("fs"),
+  os = require("os"),
+  path = require("path"),
+  { spawnSync } = require("child_process"),
   {
     buildBody,
     summary,
@@ -177,6 +181,83 @@ t("an empty report scores nothing rather than dividing by zero", () => {
   );
   assert.strictEqual(c.total, 0, "an empty run counted mutants");
 });
+
+t("a body built with no meta dates itself and names no run", () => {
+  const body = buildBody(
+    report([mutant(1, "BooleanLiteral", "true", "Survived")]),
+  );
+  assert.ok(
+    /^## Mutation run, \d{4}-\d{2}-\d{2}$/m.test(body.body),
+    "a body with no meta does not carry today's date",
+  );
+  assert.ok(!/Workflow run/.test(body.body), "a body with no run names one");
+});
+
+t("a body for a file the notes do not describe, and one with a run url", () => {
+  const other = { files: { "site/other.js": { mutants: [] } } };
+  const body = buildBody(other, {
+    date: "2026-12-27",
+    runUrl: "https://example.test/run/1",
+  });
+  assert.ok(
+    body.body.includes("- Module: `site/other.js`\n"),
+    "a file with no note does not fall back to its path alone",
+  );
+  assert.ok(
+    body.body.includes("- Workflow run: https://example.test/run/1"),
+    "the run url is not in the body",
+  );
+});
+
+t(
+  "the tool writes the body where it is told, and refuses a report that is not there",
+  () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mutation-report-"));
+    const from = path.join(dir, "mutation.json");
+    const out = path.join(dir, "issue.md");
+    fs.writeFileSync(
+      from,
+      JSON.stringify(report([mutant(1, "BooleanLiteral", "true", "Survived")])),
+    );
+    const ran = spawnSync(
+      process.execPath,
+      [
+        path.join(__dirname, "mutation_report.js"),
+        "--report",
+        from,
+        "--out",
+        out,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.strictEqual(ran.status, 0, "the run failed: " + ran.stderr);
+    assert.ok(
+      fs.readFileSync(out, "utf8").includes("## Mutation run,"),
+      "the body was not written where it was told",
+    );
+    assert.ok(
+      /% \(\d+\/\d+ caught\)/.test(ran.stdout),
+      "the run printed no summary",
+    );
+    const missing = spawnSync(
+      process.execPath,
+      [
+        path.join(__dirname, "mutation_report.js"),
+        "--report",
+        path.join(dir, "gone.json"),
+        "--out",
+        out,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.strictEqual(
+      missing.status,
+      1,
+      "a report that is not there did not fail",
+    );
+    fs.rmSync(dir, { recursive: true, force: true });
+  },
+);
 
 console.log(pass + " passed, " + fail + " failed");
 process.exit(Math.min(fail, 1));
