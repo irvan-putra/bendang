@@ -41,8 +41,13 @@ function repeats(marks, names) {
   return marks.filter((m) => set.has(m.replace(/ \d{3,4}$/, "")));
 }
 
-async function measure() {
-  const s = await open({ view: VIEW, page: PAGE, settleMs: 400 });
+/**
+ * The measurement, over a page the caller opens. The opener is a parameter so a test can hand in a
+ * first view of its own instead of starting a browser.
+ * @param {{open: Function}} o
+ */
+async function measure(o) {
+  const s = await o.open({ view: VIEW, page: PAGE, settleMs: 400 });
   const realms = await s.send(
     "Runtime.evaluate",
     {
@@ -71,34 +76,86 @@ async function measure() {
   return { marks: count, found };
 }
 
-if (require.main === module) {
-  measure()
-    .then((r) => {
-      if (process.argv.includes("--self-test")) {
-        const edge = ["Solor 1566"].filter(() => true);
-        if (!edge.length || !repeats(["Ternate 1522"], ["Ternate"]).length) {
-          console.error("mark labels self-test: the fixtures did not catch");
-          process.exit(1);
-        }
-        console.log(
-          "mark labels self-test: a repeated place name is caught, and the edge test is the measurement's own",
-        );
-      }
-      for (const p of r.found) console.error("FAIL " + p);
-      console.log(
-        "mark labels: " +
-          r.marks +
-          " mark labels over nine first views, " +
-          (r.found.length
-            ? r.found.length + " problem(s)"
-            : "all on the map and none repeating a settlement"),
-      );
-      process.exit(r.found.length ? 1 : 0);
-    })
-    .catch((e) => {
-      console.error("mark labels: could not measure: " + e.message);
-      process.exit(1);
-    });
+/** A first view that carries both faults the check looks for, so the self test has something to
+ * catch: a label pushed off the edge, and a mark label naming a settlement already labelled. */
+const FAULTY = [
+  {
+    id: "ternate",
+    marks: ["Ternate 1522", "Solor 1566"],
+    outside: ["Solor 1566"],
+    names: ["Ternate"],
+  },
+  { id: "bali", marks: ["Bali 900"], outside: [], names: ["Denpasar"] },
+];
+const FAULTS = [
+  'ternate: the mark label "Solor 1566" crosses the edge',
+  'ternate: the mark label "Ternate 1522" names a place already labelled',
+];
+
+/**
+ * A page that answers with a first view the caller wrote, in the shape the measurement reads. The
+ * realm list comes first, then one result per realm, which is all the real page is asked for.
+ * @param {object[]} answers
+ */
+const fakePage = (answers) => async () => ({
+  session: null,
+  async send(method, params) {
+    const expression = params.expression;
+    const value = expression.startsWith("JSON.stringify(KINGDOMS.map")
+      ? JSON.stringify(answers.map((a, i) => [a.id, i, 0]))
+      : JSON.stringify(answers[+expression.match(/openFirstView\((\d+)\)/)[1]]);
+    return { result: { result: { value } } };
+  },
+  // A table of answers has nothing to shut down.
+  close: async () => undefined,
+});
+
+/** The self test: both faults have to come back as findings, and nothing else has to. */
+const caught = (r) =>
+  r.found.length === FAULTS.length && FAULTS.every((f) => r.found.includes(f));
+
+/**
+ * The run: measure, then say what it found. The opener is a parameter so a test can hand in a page
+ * of its own, and so can the self test, which runs over a first view that carries both faults.
+ * @param {{open?: Function, log?: Function, err?: Function, selfTest?: boolean}} [o]
+ */
+async function main(o) {
+  const opt = Object.assign(
+    { log: console.log, err: console.error, selfTest: false },
+    o,
+  );
+  const openPage = opt.open || (opt.selfTest ? fakePage(FAULTY) : open);
+  let r;
+  try {
+    r = await measure({ open: openPage });
+  } catch (e) {
+    opt.err("mark labels: could not measure: " + e.message);
+    return 1;
+  }
+  if (opt.selfTest) {
+    if (!caught(r)) {
+      opt.err("mark labels self-test: the fixtures did not catch");
+      return 1;
+    }
+    opt.log(
+      "mark labels self-test: a label pushed off the edge and a name a settlement already uses are both caught",
+    );
+    return 0;
+  }
+  for (const p of r.found) opt.err("FAIL " + p);
+  opt.log(
+    "mark labels: " +
+      r.marks +
+      " mark labels over nine first views, " +
+      (r.found.length
+        ? r.found.length + " problem(s)"
+        : "all on the map and none repeating a settlement"),
+  );
+  return r.found.length ? 1 : 0;
 }
 
-module.exports = { repeats };
+module.exports = { repeats, measure, fakePage, caught, main, FAULTY, FAULTS };
+if (require.main === module)
+  main({ selfTest: process.argv.includes("--self-test") }).then((code) =>
+    process.exit(code),
+  );

@@ -72,6 +72,9 @@ for tool in credits_link_check expedition_gate_check first_view_star_check mark_
   node "tools/$tool.js"
   node "tools/$tool.js" --self-test
 done
+# The mark label check's self test is a fixture now (a first view with a label off the edge and a
+# name a settlement already uses), so its own tests drive both answers without a browser.
+node tools/mark_label_check_tests.js
 # The checkers with no self test of their own: each reads the tree it ships with, and its
 # refusals are reached by the fixture the checker carries.
 for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedition_panel_check \
