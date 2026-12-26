@@ -112,6 +112,8 @@ fi
     node tools/first_view_check_tests.js
     # The expedition panel check takes its page and the game's numbers as arguments.
     node tools/expedition_panel_check_tests.js
+    # The far panel check takes its page and the game's numbers as arguments.
+    node tools/far_panel_check_tests.js
 
     # The checkers the checks run that this slice never learned, and the test files nothing ran
     # (26 December 2026).
