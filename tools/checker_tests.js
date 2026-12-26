@@ -561,6 +561,8 @@ function goldenFake(sc) {
       if (sc.notFinite === k) return NaN;
       return metres[k];
     }
+    // The place a documented join names, as the map holds it afterwards.
+    if (src.includes("G.cities.some")) return !!sc.melayu;
     if (src.includes("expeditionState()")) {
       if (sc.expedition && !state.opened) {
         state.opened = true;
@@ -668,6 +670,59 @@ async function goldenTests() {
     );
     assert.strictEqual(r.found["c1|0"].detail, "gold not finite");
   });
+
+  // The documented join has to put the place it names on the map: a card that only says it did is
+  // prose. This is the one card the check knows by id, so the fake answers for its place.
+  const JOIN = {
+    cid: "status:srivijaya680s",
+    hist: 0,
+    opts: [
+      ["Join Melayu", {}],
+      ["Wait", {}],
+    ],
+  };
+  await t("golden gate notes a documented join whose place is missing", () => {
+    const r = golden.check(
+      1,
+      1700,
+      goldenFake({ cards: [JOIN], melayu: false }),
+    );
+    assert.deepStrictEqual(r.keys, ["status:srivijaya680s|place-missing"]);
+    assert.strictEqual(
+      r.found["status:srivijaya680s|place-missing"].detail,
+      "Melayu is not on the map after the documented join",
+    );
+  });
+  await t(
+    "golden gate passes a documented join that put the place there",
+    () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({ cards: [JOIN], melayu: true }),
+      );
+      assert.deepStrictEqual(r.keys, []);
+      assert.strictEqual(r.stats.documented, 1);
+    },
+  );
+  await t(
+    "golden gate asks about the place only when the documented row was taken",
+    () => {
+      const r = golden.check(
+        1,
+        1700,
+        goldenFake({
+          cards: [JOIN],
+          gate: { 0: "needs 5 tech" },
+          melayu: false,
+        }),
+      );
+      assert.deepStrictEqual(r.keys, ["status:srivijaya680s|0"]);
+      assert.deepStrictEqual(r.found["status:srivijaya680s|0"].how, {
+        real: 1,
+      });
+    },
+  );
 
   await t(
     "golden gate follows an expedition card when the scripted playthrough opens one",
