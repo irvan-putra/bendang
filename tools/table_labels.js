@@ -13,20 +13,21 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 
 /** Every tracked page under site/, the game page aside: the app is not a page of the site. */
-function pages() {
+function pages(root) {
+  const dir = root || ROOT;
   const out = [];
-  const walk = (dir) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
+  const walk = (at) => {
+    for (const e of fs.readdirSync(at, { withFileTypes: true })) {
+      const p = path.join(at, e.name);
       if (e.isDirectory()) walk(p);
       else if (
         e.name === "index.html" &&
-        !/^site[\\/]index\.html$/.test(path.relative(ROOT, p))
+        !/^site[\\/]index\.html$/.test(path.relative(dir, p))
       )
         out.push(p);
     }
   };
-  walk(path.join(ROOT, "site"));
+  walk(path.join(dir, "site"));
   return out.sort();
 }
 
@@ -99,11 +100,19 @@ function labelHtml(html) {
   return out;
 }
 
-function run(write) {
+/**
+ * The run itself. The tree, the pages and whether to write are parameters, so a test can hand in a
+ * page of its own instead of writing into the site.
+ * @param {{root?: string, files?: string[], write?: boolean}} [o]
+ */
+function run(o) {
+  const opt = o || {};
+  const root = opt.root || ROOT;
+  const write = !!opt.write;
   const report = { pages: 0, tables: 0, added: 0, missing: [], skipped: [] };
-  for (const file of pages()) {
+  for (const file of opt.files || pages(root)) {
     const html = fs.readFileSync(file, "utf8");
-    const rel = path.relative(ROOT, file);
+    const rel = path.relative(root, file);
     let out = html;
     let changed = false;
     const blocks = [...html.matchAll(/<table[\s\S]*?<\/table>/gi)];
@@ -121,7 +130,7 @@ function run(write) {
         changed = true;
         report.added += r.added;
       }
-      for (const m of r.missing || [])
+      for (const m of r.missing)
         report.missing.push(`${rel}: a cell under "${m}" has no label`);
     }
     if (write && changed) fs.writeFileSync(file, out);
@@ -129,17 +138,27 @@ function run(write) {
   return report;
 }
 
-module.exports = { labelHtml, pages };
+module.exports = { labelHtml, pages, headers, body, label, run };
 
-if (require.main === module) {
-  const write = process.argv.includes("--write");
-  const r = run(write);
-  for (const m of r.missing) console.log(m);
-  for (const s of r.skipped) console.log(s);
-  console.log(
+/**
+ * The command line entry: check, or write the labels in, and return the exit code.
+ * @param {{root?: string, files?: string[], write?: boolean, log?: Function}} [o]
+ */
+function cli(o) {
+  const opt = o || {};
+  const write = !!opt.write;
+  const log = opt.log || console.log;
+  const r = run({ root: opt.root, files: opt.files, write });
+  for (const m of r.missing) log(m);
+  for (const s of r.skipped) log(s);
+  log(
     write
       ? `${r.added} labels written across ${r.pages} pages, ${r.skipped.length} tables left alone`
       : `${r.pages} pages, ${r.tables} tables, ${r.missing.length} cells with no label`,
   );
-  process.exit(write || !r.missing.length ? 0 : 1);
+  return write || !r.missing.length ? 0 : 1;
 }
+
+module.exports.cli = cli;
+if (require.main === module)
+  process.exit(cli({ write: process.argv.includes("--write") }));
