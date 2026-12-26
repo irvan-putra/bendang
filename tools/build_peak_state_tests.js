@@ -1,0 +1,399 @@
+#!/usr/bin/env node
+// The peak state builder's own tests: the walk driven by a game that answers for itself, the file
+// it writes, and the rebuild of the data file that ships compared with itself. Run:
+// node tools/build_peak_state_tests.js
+// Exit code 1 if any test fails.
+const assert = require("assert");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { failureArms } = require("./test_common.js");
+const peaks = require("./build_peak_state.js");
+
+const counts = { pass: 0, fail: 0 };
+// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
+// inside the runner, so the runner's own failure line can be driven by a test that throws.
+const why = async (fn) => {
+  try {
+    await fn();
+    return "";
+  } catch (e) {
+    return (e instanceof Error && e.message) || "it threw";
+  }
+};
+const t = async (name, fn) => {
+  const reason = await why(fn);
+  if (reason) {
+    counts.fail++;
+    console.log("FAIL " + name + ": " + reason);
+  } else {
+    counts.pass++;
+    console.log("ok   " + name);
+  }
+};
+
+// What a run printed, one recorder for the whole file.
+const said = [];
+const log = (...a) => said.push(a.join(" "));
+const err = (...a) => said.push(a.join(" "));
+
+/** A card: the options the player may pick, and which of them the record marks. */
+const card = (open, hist, opts, cid) => ({
+  open,
+  hist,
+  opts: opts || open.map((i) => ["option " + i]),
+  cid: cid === undefined ? "card-" + hist : cid,
+});
+
+/**
+ * A game that answers the walk's own questions, so the walk can be driven without playing one. The
+ * state is the game's, the answers are the expressions the walk asks the rules core for.
+ */
+const game = (o) => {
+  const s = Object.assign(
+    {
+      t: 900,
+      era: "early",
+      cities: 3,
+      gold: 42,
+      towns: ["Palembang", "Jambi"],
+      state: "SAVE-TEXT",
+      cards: [],
+      shock: null,
+      expedition: false,
+      picked: [],
+      asked: [],
+      unexpected: [],
+    },
+    o,
+  );
+  const run = (src) => {
+    s.asked.push(src);
+    if (src.startsWith("FOCUS.push")) return 1;
+    if (src === "G.t") return s.t;
+    if (src === "!!G.pending") return Boolean(s.pending);
+    if (src.includes("G.pending.opts.map")) return s.pending.open.slice();
+    if (src.includes("G.pending.hist")) return s.pending.hist;
+    if (src.startsWith("choose(")) {
+      const i = Number(src.slice("choose(".length, -1));
+      s.picked.push(i);
+      s.pending = null;
+      return i;
+    }
+    if (src.includes("G.era === 'early'")) return s.era === "early";
+    if (src.startsWith("(()=>{ if (expeditionState()")) {
+      // One expedition card, the way a realm meets one: opened once, then never again.
+      if (!s.expedition) return false;
+      s.expedition = false;
+      s.pending = card([0], -1, [["Sail on"]], "expedition");
+      return true;
+    }
+    if (src === "endTurn()") {
+      s.t += 1;
+      if (s.cards.length) s.pending = s.cards.shift();
+      return true;
+    }
+    if (src === "!!G.shockCard") return Boolean(s.shock);
+    if (src.startsWith("G.pending = G.shockCard")) {
+      s.pending = s.shock;
+      s.shock = null;
+      return true;
+    }
+    if (src === "+G.t.toFixed(1)") return Math.round(s.t * 10) / 10;
+    if (src.startsWith("G.pending.cid")) return s.pending.cid || "expedition";
+    if (src.startsWith("G.pending.opts[")) {
+      const at = Number(src.match(/opts\[(\d+)\]/)[1]);
+      const o = s.pending.opts && s.pending.opts[at];
+      return o ? o[0] : "";
+    }
+    if (src === "G.cities.length") return s.cities;
+    if (src.startsWith("G.cities.map")) return s.towns;
+    if (src === "Math.round(G.gold)") return Math.round(s.gold);
+    if (src.startsWith("saveText(")) return s.state;
+    // Anything else is a question this game does not answer: kept rather than thrown, so a test
+    // can say the walk asked nothing the game of a realm would not be asked.
+    s.unexpected.push(src);
+    return undefined;
+  };
+  return { run, s };
+};
+
+/** A tree on disk holding one file, for the run itself. */
+const treeOf = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "peak-state-"));
+  return { dir, file: path.join(dir, "data-first-view.js") };
+};
+
+(async () => {
+  await t(
+    "a question this game does not answer is kept rather than answered",
+    () => {
+      // The double answers the walk's own questions; anything else is recorded, so a test that says
+      // the walk asked nothing else is a real check rather than a hope.
+      const g = game();
+      assert.strictEqual(g.run("G.somethingNew()"), undefined);
+      assert.deepStrictEqual(g.s.unexpected, ["G.somethingNew()"]);
+    },
+  );
+
+  await t(
+    "a walk that plays the documented option lands on its peak and keeps the state",
+    () => {
+      const g = game({ cards: [card([0, 1], 1)] });
+      const got = peaks.walk(g.run, 902, "Srivijaya");
+      assert.strictEqual(got.year, 902);
+      assert.strictEqual(got.cities, 3);
+      assert.deepStrictEqual(got.towns, ["Palembang", "Jambi"]);
+      assert.strictEqual(got.gold, 42);
+      assert.strictEqual(got.documented, 1);
+      assert.deepStrictEqual(got.misses, []);
+      assert.strictEqual(got.state, "SAVE-TEXT");
+      assert.deepStrictEqual(g.s.picked, [1]);
+    },
+  );
+
+  await t(
+    "a documented option the card does not offer is a miss, not a fallback",
+    () => {
+      const g = game({
+        cards: [
+          card([1], 0, [["Recorded"], ["Offered"]]),
+          card([0], 3, [["Only"]], ""),
+        ],
+      });
+      const got = peaks.walk(g.run, 903, "Srivajaya");
+      assert.strictEqual(got.documented, 0);
+      assert.deepStrictEqual(got.misses, [
+        {
+          t: 901,
+          card: "card-0",
+          documented: 0,
+          open: [1],
+          label: "Recorded",
+        },
+        {
+          t: 902,
+          card: "expedition",
+          documented: 3,
+          open: [0],
+          label: "",
+        },
+      ]);
+      assert.deepStrictEqual(g.s.picked, [1, 0]);
+      assert.deepStrictEqual(g.s.unexpected, []);
+    },
+  );
+
+  await t("a card with nothing the player may pick stops the walk", () => {
+    const g = game({ cards: [card([], -1)] });
+    assert.throws(
+      () => peaks.walk(g.run, 902, "Gowa"),
+      /stuck before the peak year: Gowa/,
+    );
+  });
+
+  await t(
+    "an expedition card opened in the early era is served and answered",
+    () => {
+      const g = game({ cards: [], expedition: true });
+      const got = peaks.walk(g.run, 902, "Srivijaya");
+      assert.strictEqual(got.year, 902);
+      assert.deepStrictEqual(g.s.picked, [0]);
+    },
+  );
+
+  await t("a realm the walk never reaches the year for is refused", () => {
+    // A game whose clock never moves: the walk gives up after its own guard and says where it
+    // stopped rather than recording a state that is not on the peak year.
+    const g = game({ t: 900, era: "medieval" });
+    assert.throws(
+      () => peaks.walk(g.run, 20000, "Srivijaya"),
+      /Srivijaya never reached 20000: stopped at 12900/,
+    );
+  });
+
+  await t(
+    "a card still open on the peak turn is answered without moving the clock",
+    () => {
+      const g = game({ t: 900, shock: card([0], -1, [["Take it"]]) });
+      const got = peaks.walk(g.run, 900, "Srivijaya");
+      assert.strictEqual(got.year, 900);
+      assert.deepStrictEqual(g.s.picked, [0]);
+    },
+  );
+
+  await t(
+    "a card still open on the peak turn whose recorded option is offered takes it",
+    () => {
+      const g = game({
+        t: 900,
+        shock: card([0, 1], 0, [["Recorded"], ["Other"]]),
+      });
+      const got = peaks.walk(g.run, 900, "Srivijaya");
+      assert.strictEqual(got.year, 900);
+      assert.deepStrictEqual(g.s.picked, [0]);
+      assert.deepStrictEqual(g.s.unexpected, []);
+    },
+  );
+
+  await t(
+    "a card with nothing to pick is left open rather than looping",
+    () => {
+      const g = game({ t: 900, shock: card([], -1) });
+      const got = peaks.walk(g.run, 900, "Srivijaya");
+      assert.strictEqual(got.year, 900);
+      assert.deepStrictEqual(g.s.picked, []);
+    },
+  );
+
+  await t(
+    "the file carries every entry's peak, year, source, card and state",
+    () => {
+      const text = peaks.render([
+        {
+          id: "srivijaya",
+          year: 1000,
+          source: "a source",
+          card: "a card",
+          got: {
+            year: 1000.1,
+            cities: 7,
+            towns: ["a"],
+            gold: 1,
+            state: "SAVE",
+          },
+        },
+      ]);
+      assert.match(text, /^\/\/ bendang rules core: the peak state/);
+      assert.match(text, /const FIRST_VIEW = \{/);
+      assert.match(text, /"srivijaya": \{/);
+      assert.match(text, /peak: 1000,/);
+      assert.match(text, /year: 1000\.1,/);
+      assert.match(text, /source: "a source",/);
+      assert.match(text, /card: "a card",/);
+      assert.match(text, /state: "SAVE",/);
+    },
+  );
+
+  await t(
+    "the run writes one entry per realm and says what it played",
+    async () => {
+      said.length = 0;
+      const { dir, file } = treeOf();
+      try {
+        const code = await peaks.main({
+          peaks: [
+            { id: "a", realm: "A", year: 1000, source: "s", card: "c" },
+            { id: "b", realm: "B", year: 1100, source: "s", card: "c" },
+          ],
+          out: file,
+          walk: () => ({
+            year: 1000.1,
+            cities: 7,
+            towns: ["a"],
+            gold: 12,
+            documented: 0,
+            misses: [],
+            state: "SAVE",
+          }),
+          log,
+          err,
+        });
+        assert.strictEqual(code, 0);
+        assert.deepStrictEqual(said, [
+          "a peak 1000.1 towns 7 gold 12 bytes 4",
+          "b peak 1000.1 towns 7 gold 12 bytes 4",
+        ]);
+        const text = fs.readFileSync(file, "utf8");
+        assert.match(text, /\ba: \{/);
+        assert.match(text, /\bb: \{/);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  await t(
+    "the run names what went wrong when a realm cannot be played",
+    async () => {
+      said.length = 0;
+      const { dir, file } = treeOf();
+      try {
+        const code = await peaks.main({
+          peaks: [
+            { id: "a", realm: "Nowhere", year: 1000, source: "s", card: "c" },
+          ],
+          out: file,
+          walk: () => {
+            throw new Error("no realm Nowhere");
+          },
+          log,
+          err,
+        });
+        assert.strictEqual(code, 1);
+        assert.deepStrictEqual(said, ["peak state: no realm Nowhere"]);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  await t(
+    "the run names a failure that carries no message of its own",
+    async () => {
+      said.length = 0;
+      const { dir, file } = treeOf();
+      try {
+        const code = await peaks.main({
+          peaks: [{ id: "a", realm: "A", year: 1000, source: "s", card: "c" }],
+          out: file,
+          walk: () => {
+            // eslint-disable-next-line no-throw-literal
+            throw "the clock stopped";
+          },
+          log,
+          err,
+        });
+        assert.strictEqual(code, 1);
+        assert.deepStrictEqual(said, ["peak state: the clock stopped"]);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  await t("a realm the rules core does not know is refused by name", () => {
+    assert.throws(() => peaks.peakState("nowhere", 1000), /no realm nowhere/);
+  });
+
+  await t(
+    "rebuilding the data file that ships writes the data file that ships",
+    async () => {
+      // The real realms, played through the rules core: what comes out has to be the file the site
+      // loads, or the first views are replaying a state normal play no longer produces.
+      said.length = 0;
+      const committed = fs.readFileSync(peaks.OUT, "utf8");
+      const { dir, file } = treeOf();
+      try {
+        const code = await peaks.main({ out: file, log, err });
+        assert.strictEqual(code, 0);
+        assert.strictEqual(said.length, peaks.PEAKS.length);
+        assert.strictEqual(
+          fs.readFileSync(file, "utf8"),
+          committed,
+          "the rebuild differs from the data file that ships",
+        );
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  // The runner's own failure line, driven against a test that throws on purpose, and against one
+  // that throws something that is not an error at all. The arm lives in tools/test_common.js,
+  // shared with the other runners in tools; it puts the counts back afterwards.
+  await failureArms(t, counts);
+
+  console.log(counts.pass + " passed, " + counts.fail + " failed");
+  process.exit(Math.min(counts.fail, 1));
+})();

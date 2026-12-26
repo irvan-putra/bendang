@@ -140,7 +140,16 @@ git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_exped
 # The far panels builder, the same way: its tests hand in a page and numbers, and it runs once over
 # the tree, which must leave the page exactly as it is.
 node tools/build_far_panels_tests.js
+# The far panels builder, the same way: its tests hand in a page and numbers, and it runs once over
+# the tree, which must leave the page exactly as it is.
+node tools/build_far_panels_tests.js
 node tools/build_far_panels.js
+git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_far_panels.js changed the page it draws" >&2; exit 1; }
+# The peak state builder: its tests drive the walk with a game that answers for itself, and the
+# builder itself plays the nine realms through the rules core, which must leave the data file as it is.
+node tools/build_peak_state_tests.js
+node tools/build_peak_state.js > /dev/null
+git diff --quiet site/data-first-view.js || { echo "build_peak_state.js changed the states it records" >&2; exit 1; }
 git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_far_panels.js changed the page it draws" >&2; exit 1; }
 git diff --quiet site/notes/how-the-game-plays/index.html || { echo "build_expedition_panels.js changed the page it draws" >&2; exit 1; }
 
