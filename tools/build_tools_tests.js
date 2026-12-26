@@ -1469,6 +1469,28 @@ const borderCliBad = spawnSync(
 );
 ok("and over a bad one exits 1", borderCliBad.status === 1);
 
+// The version guard's own report, both ways: a clean run says it passed, and a run with a case
+// that failed says how many and exits 1.
+const guard = require("./version_guard_check.js");
+const guardSaid = [];
+const guardLog = console.log,
+  guardErr = console.error;
+console.log = (...a) => guardSaid.push(a.join(" "));
+console.error = (...a) => guardSaid.push(a.join(" "));
+const guardClean = guard.reportSelfTest(0);
+const guardFailed = guard.reportSelfTest(2);
+console.log = guardLog;
+console.error = guardErr;
+ok(
+  "a clean self test says it passed and exits 0",
+  guardClean === 0 &&
+    guardSaid[0] === "version guard self-test: all cases passed",
+);
+ok(
+  "a self test with failures says how many and exits 1",
+  guardFailed === 1 && /2 case\(s\) failed/.test(guardSaid[1]),
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
