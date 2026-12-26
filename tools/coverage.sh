@@ -118,6 +118,10 @@ node tools/check_page_refs_tests.js
 node tools/build_tools_tests.js
 node tools/deploy_tip_check_tests.js
 node tools/crawl_live_tests.js
+# The far-founding playthrough: its tests run both arms against a stand-in simulator, and the
+# script itself at zero games, which is the real simulator and no waiting.
+node tools/far_playthrough_tests.js
+node tools/far_playthrough.js --games 0 > /dev/null
 node tools/eslint_rules/no_inventing_fallback.test.js
 node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
 # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.

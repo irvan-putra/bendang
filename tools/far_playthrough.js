@@ -11,18 +11,30 @@ const { spawnSync } = require("child_process"),
   fs = require("fs"),
   os = require("os"),
   path = require("path");
-const arg = (name, dflt) => {
-  const i = process.argv.indexOf("--" + name);
-  return i < 0 ? dflt : process.argv[i + 1];
+
+// The simulator can be pointed somewhere else, which is how the tests run this script against a
+// two-line stand-in instead of a whole playthrough, the way link_check is pointed at a throwaway
+// repo.
+const SIM = process.env.FAR_SIM || path.join(__dirname, "core_sim.js");
+
+/** The value after a flag on a command line, or its default. */
+const arg = (argv, name, dflt) => {
+  const i = argv.indexOf("--" + name);
+  return i < 0 ? dflt : argv[i + 1];
 };
-const games = +arg("games", 4);
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "far-play-"));
-function arm(policy) {
-  const out = path.join(dir, policy + ".json");
+
+/**
+ * One arm of the playthrough: run the simulator for a policy, and read back the games it wrote.
+ * A failed arm ends the run rather than reporting a median over nothing.
+ * @param {string} policy
+ * @param {number} games
+ * @param {string} out
+ */
+function arm(policy, games, out) {
   const r = spawnSync(
     process.execPath,
     [
-      path.join(__dirname, "core_sim.js"),
+      SIM,
       "run",
       "--games",
       String(games),
@@ -44,60 +56,89 @@ function arm(policy) {
   }
   return JSON.parse(fs.readFileSync(out, "utf8"));
 }
+
+/** The middle of a list: the middle value, or the mean of the two middle ones. */
 const median = (v) => {
   const s = v.slice().sort((a, b) => a - b),
     m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
+
+/** One cell of the table: the median of a meter at a mark, over the games that reached it. */
 const row = (games, mark, key) => {
   const v = games.filter((g) => g.snaps[mark]).map((g) => g.snaps[mark][key]);
   return v.length ? median(v) : "no games";
 };
-const on = arm("far"),
-  off = arm("faroff"),
-  founded = on.reduce((n, g) => n + (g.farFounded || 0), 0);
-const marks = ["2023", "2100"],
-  keys = ["prod", "gold", "tech", "happy", "cities"],
-  names = {
-    prod: "production",
-    gold: "money",
-    tech: "tech",
-    happy: "happiness",
-    cities: "towns",
-  };
-const lines = [
-  "## Far-founding playthrough (#7)",
-  "",
-  games * 18 +
-    "-game scripted playthrough: the same policy twice, once founding a far shore at most once a",
-  "decade and once never doing so. Medians over " +
-    games * 9 +
-    " games an arm (9 realms x " +
-    games +
-    " seeds). " +
-    founded +
-    " far foundings in the far arm, 0 in the other.",
-  "",
-];
-for (const mark of marks) {
-  lines.push("| at " + mark + " | far arm | faroff arm |", "|---|---|---|");
-  for (const k of keys)
-    lines.push(
-      "| " +
-        names[k] +
-        " | " +
-        row(on, mark, k) +
-        " | " +
-        row(off, mark, k) +
-        " |",
-    );
-  lines.push("");
+
+/**
+ * The report, from the two arms' games.
+ * @param {object[]} on the arm that founds far shores
+ * @param {object[]} off the arm that never does
+ * @param {number} games
+ */
+function report(on, off, games) {
+  const founded = on.reduce((n, g) => n + (g.farFounded || 0), 0);
+  const marks = ["2023", "2100"],
+    keys = ["prod", "gold", "tech", "happy", "cities"],
+    names = {
+      prod: "production",
+      gold: "money",
+      tech: "tech",
+      happy: "happiness",
+      cities: "towns",
+    };
+  const lines = [
+    "## Far-founding playthrough (#7)",
+    "",
+    games * 18 +
+      "-game scripted playthrough: the same policy twice, once founding a far shore at most once a",
+    "decade and once never doing so. Medians over " +
+      games * 9 +
+      " games an arm (9 realms x " +
+      games +
+      " seeds). " +
+      founded +
+      " far foundings in the far arm, 0 in the other.",
+    "",
+  ];
+  for (const mark of marks) {
+    lines.push("| at " + mark + " | far arm | faroff arm |", "|---|---|---|");
+    for (const k of keys)
+      lines.push(
+        "| " +
+          names[k] +
+          " | " +
+          row(on, mark, k) +
+          " | " +
+          row(off, mark, k) +
+          " |",
+      );
+    lines.push("");
+  }
+  lines.push(
+    "The change starts in 2024 with the story step, so the 2023 row is identical by construction and",
+    "the 2100 row is what the far founding does.",
+  );
+  return lines.join("\n");
 }
-lines.push(
-  "The change starts in 2024 with the story step, so the 2023 row is identical by construction and",
-  "the 2100 row is what the far founding does.",
-);
-const report = lines.join("\n");
-console.log(report);
-fs.writeFileSync(path.join(dir, "report.md"), report + "\n");
-process.stderr.write("wrote " + path.join(dir, "report.md") + "\n");
+
+/**
+ * Run both arms and write the report.
+ * @param {{games?: number, dir?: string}} [o]
+ */
+function main(o) {
+  const games = (o && o.games) ?? 4;
+  const dir =
+    (o && o.dir) || fs.mkdtempSync(path.join(os.tmpdir(), "far-play-"));
+  const on = arm("far", games, path.join(dir, "far.json"));
+  const off = arm("faroff", games, path.join(dir, "faroff.json"));
+  const text = report(on, off, games);
+  console.log(text);
+  const file = path.join(dir, "report.md");
+  fs.writeFileSync(file, text + "\n");
+  process.stderr.write("wrote " + file + "\n");
+  return { file, text };
+}
+
+module.exports = { arg, arm, median, row, report, main };
+if (require.main === module) main({ games: +arg(process.argv, "games", 4) });
