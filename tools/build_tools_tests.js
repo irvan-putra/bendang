@@ -1821,6 +1821,56 @@ ok(
     sharedCss.report([], (l) => void l) === 0,
 );
 
+// The yield floor check: its four answers over a measured result a test makes up, including the
+// result with a case below 1, which is the one the real data never gives it.
+const yieldFloor = require("./yield_floor_check.js");
+const floorRes = (over) =>
+  Object.assign(
+    {
+      land: 100,
+      closed: 10,
+      floor: [2, 2, 2],
+      noLand: [2, 2, 2],
+      minWorld: { f: 2, p: 2, m: 2 },
+      minIndo: { f: 2, p: 2, m: 2 },
+      hexes: 50,
+      years: 3,
+      bad: [],
+      badCount: 0,
+    },
+    over,
+  );
+ok(
+  "a result with nothing below 1 passes every check",
+  yieldFloor.checks(floorRes()).every((c) => c.ok),
+);
+const floorBad = yieldFloor.checks(
+  floorRes({ bad: [{ hex: "11", tile: 4, year: 1600, f: 0 }], badCount: 1 }),
+);
+ok(
+  "a case below 1 fails the checks that look at tiles and hexes, and the last one",
+  floorBad.filter((c) => !c.ok).length === 3,
+);
+ok(
+  "and the last check says how many and names the first",
+  floorBad.some((c) => /1 cases below 1, first \{"hex"/.test(c.detail)),
+);
+const floorNull = yieldFloor.checks(
+  floorRes({ bad: [{ tile: null, hex: null }], badCount: 1 }),
+);
+ok(
+  "a case that is neither a tile nor a hex does not fail those two checks",
+  floorNull.filter((c) => !c.ok).length === 1,
+);
+ok(
+  "the report of a failing result exits one, a clean one zero",
+  yieldFloor.report(floorBad, (l) => void l) === 1 &&
+    yieldFloor.report(
+      floorRes() && yieldFloor.checks(floorRes()),
+      (l) => void l,
+    ) === 0,
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.

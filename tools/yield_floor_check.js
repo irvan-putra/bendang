@@ -62,56 +62,77 @@ const res = run(`(() => {
   return { land, closed, floor, noLand, minWorld, minIndo, hexes, years: years.length, bad: bad.slice(0, 10), badCount: bad.length };
 })()`);
 
-const out = [];
-const add = (name, ok, detail) => out.push({ name, ok, detail });
-add(
-  "every world tile with land yields at least 1 in all three",
-  res.bad.every((b) => b.tile === undefined || b.tile === null) ||
+/**
+ * The checks, over one measured result.
+ * @param {object} res the figures the measurement produced
+ * @returns {{name: string, ok: boolean, detail: string}[]} one result per check
+ */
+function checks(res) {
+  const out = [];
+  const add = (name, ok, detail) => out.push({ name, ok, detail });
+  add(
+    "every world tile with land yields at least 1 in all three",
+    res.bad.every((b) => b.tile === undefined || b.tile === null) ||
+      res.badCount === 0,
+    res.land +
+      " land tiles, lowest food " +
+      res.minWorld.f.toFixed(2) +
+      ", production " +
+      res.minWorld.p.toFixed(2) +
+      ", money " +
+      res.minWorld.m.toFixed(2),
+  );
+  add(
+    "a settlement with no land earns at least 1 in all three",
+    res.noLand.every((v) => v >= 1) && res.floor.every((v) => v >= 1),
+    "floor " +
+      res.floor.map((v) => v.toFixed(2)).join(" / ") +
+      " gives a town " +
+      res.noLand.map((v) => v.toFixed(2)).join(" / ") +
+      " over " +
+      res.closed +
+      " closed tiles",
+  );
+  add(
+    "every Indonesian hex yields at least 1 in all three, in every era and year",
+    res.bad.every((b) => b.hex === undefined || b.hex === null) ||
+      res.badCount === 0,
+    res.hexes +
+      " hex-years over " +
+      res.years +
+      " years, lowest food " +
+      res.minIndo.f.toFixed(2) +
+      ", production " +
+      res.minIndo.p.toFixed(2) +
+      ", money " +
+      res.minIndo.m.toFixed(2),
+  );
+  add(
+    "nothing anywhere is below 1",
     res.badCount === 0,
-  res.land +
-    " land tiles, lowest food " +
-    res.minWorld.f.toFixed(2) +
-    ", production " +
-    res.minWorld.p.toFixed(2) +
-    ", money " +
-    res.minWorld.m.toFixed(2),
-);
-add(
-  "a settlement with no land earns at least 1 in all three",
-  res.noLand.every((v) => v >= 1) && res.floor.every((v) => v >= 1),
-  "floor " +
-    res.floor.map((v) => v.toFixed(2)).join(" / ") +
-    " gives a town " +
-    res.noLand.map((v) => v.toFixed(2)).join(" / ") +
-    " over " +
-    res.closed +
-    " closed tiles",
-);
-add(
-  "every Indonesian hex yields at least 1 in all three, in every era and year",
-  res.bad.every((b) => b.hex === undefined || b.hex === null) ||
-    res.badCount === 0,
-  res.hexes +
-    " hex-years over " +
-    res.years +
-    " years, lowest food " +
-    res.minIndo.f.toFixed(2) +
-    ", production " +
-    res.minIndo.p.toFixed(2) +
-    ", money " +
-    res.minIndo.m.toFixed(2),
-);
-add(
-  "nothing anywhere is below 1",
-  res.badCount === 0,
-  res.badCount === 0
-    ? "no tile is below 1"
-    : res.badCount + " cases below 1, first " + JSON.stringify(res.bad[0]),
-);
+    res.badCount === 0
+      ? "no tile is below 1"
+      : res.badCount + " cases below 1, first " + JSON.stringify(res.bad[0]),
+  );
 
-let bad = 0;
-for (const c2 of out) {
-  console.log((c2.ok ? "ok   " : "FAIL ") + c2.name + " :: " + c2.detail);
-  if (!c2.ok) bad++;
+  return out;
 }
-process.exit(bad ? 1 : 0);
+
+/**
+ * Print the checks and say whether the run failed.
+ * @param {{name: string, ok: boolean, detail: string}[]} out one result per check
+ * @param {Function} log where to print
+ * @returns {number} the exit code
+ */
+function report(out, log = console.log) {
+  let bad = 0;
+  for (const c2 of out) {
+    log((c2.ok ? "ok   " : "FAIL ") + c2.name + " :: " + c2.detail);
+    if (!c2.ok) bad++;
+  }
+  return bad ? 1 : 0;
+}
+
+module.exports = { checks, report, res };
+
+if (require.main === module) process.exit(report(checks(res)));
