@@ -155,8 +155,15 @@ function check(root) {
   return found;
 }
 
-/** A page that answers its one question, and the same page with the block taken out. */
-function selfTest() {
+/**
+ * The self test: a page that answers its one question, the same page with the block taken out, and
+ * the shapes around it. `cases` is the list to run, so a test can hand in one whose answer is wrong
+ * and see the self test say so; the list below is the one this repository runs.
+ * @param {[string, string, number][]} [cases]
+ * @param {Function} [log]
+ */
+function selfTest(cases, log) {
+  const say = log || console.log;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "notes-decision-"));
   const page = (body) => {
     const at = path.join(dir, "site/notes", "sample");
@@ -169,7 +176,7 @@ ${blockHtml}
 <label class="choice"><input type="radio" name="q" value="A" ${disabled ? "checked disabled" : ""} />A. The first way <span class="tag chosen">CHOSEN</span></label>
 <label class="choice"><input type="radio" name="q" value="B" ${disabled ? "disabled" : ""} />B. The second way</label>`;
   const good = `<section class="decision"><tr data-q="q" data-chosen="A"><td>x</td></tr></section>`;
-  const cases = [
+  const list = cases || [
     ["a settled page with a decision passes", form(good, true), 0],
     ["a page with no block fails", form("", true), 1],
     [
@@ -208,33 +215,53 @@ ${blockHtml}
     ],
   ];
   let fail = 0;
-  for (const [name, body, want] of cases) {
+  for (const [name, body, want] of list) {
     const root = page(body);
     const got = checkPage(
       fs.readFileSync(path.join(root, "site/notes/sample/index.html"), "utf8"),
     ).length;
     const ok = (got > 0 ? 1 : 0) === want;
     if (!ok) fail++;
-    console.log(`${ok ? "ok  " : "FAIL"} ${name}`);
+    say(`${ok ? "ok  " : "FAIL"} ${name}`);
   }
   fs.rmSync(dir, { recursive: true, force: true });
   return fail;
 }
 
-if (require.main === module) {
-  if (process.argv.includes("--self-test")) {
-    const fail = selfTest();
-    console.log(fail ? `${fail} self-tests failed` : "self-tests pass");
-    process.exit(fail ? 1 : 0);
+/**
+ * The run: every review page checked against its own form, or the self test that proves a page with
+ * no block fails. The root is an argument, so a test can hand in a tree of its own.
+ * @param {{root?: string, log?: Function, err?: Function, selfTest?: boolean, cases?: any[]}} [o]
+ */
+function main(o) {
+  const opt = Object.assign(
+    { root: ROOT, log: console.log, err: console.error, selfTest: false },
+    o,
+  );
+  if (opt.selfTest) {
+    const fail = selfTest(opt.cases, opt.log);
+    opt.log(fail ? `${fail} self-tests failed` : "self-tests pass");
+    return fail ? 1 : 0;
   }
-  const found = check(ROOT);
-  for (const f of found) console.log(`${f.page}: ${f.what}`);
-  console.log(
+  const found = check(opt.root);
+  for (const f of found) opt.log(`${f.page}: ${f.what}`);
+  opt.log(
     found.length
       ? `${found.length} problems in the review pages' decisions: fix them`
       : `${PAGES.length} review pages: every question carries its decision, and a settled page is closed, ok`,
   );
-  process.exit(found.length ? 1 : 0);
+  return found.length ? 1 : 0;
 }
 
-module.exports = { check, checkPage, PAGES };
+module.exports = {
+  check,
+  checkPage,
+  questions,
+  block,
+  labelled,
+  selfTest,
+  main,
+  PAGES,
+};
+if (require.main === module)
+  process.exit(main({ selfTest: process.argv.includes("--self-test") }));

@@ -109,7 +109,12 @@ node tools/first_view_star_check_tests.js
 node tools/succession_check_tests.js
 # The credits link check takes the page as an argument, so a test hands in one link of each shape
 # it allows and each shape it refuses, rather than relying on the page that ships to carry them.
+# The credits link check takes the page as an argument, so a test hands in one link of each shape
+# it allows and each shape it refuses, rather than relying on the page that ships to carry them.
 node tools/credits_link_check_tests.js
+# The notes decision check takes the tree and the self test's own cases as arguments, so a test can
+# hand in a page with one row of the block wrong, or a case whose answer is wrong.
+node tools/notes_decision_check_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
