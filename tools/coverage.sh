@@ -88,6 +88,8 @@ node tools/intro_claims_check_tests.js
 # The plain names check has no review page left that carries a code, so its own tests hand it pages
 # of their own, one for each thing it looks for.
 node tools/plain_names_check_tests.js
+# The first view check's walk is a parameter, so its tests hand it a peak that moved.
+node tools/first_view_check_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
