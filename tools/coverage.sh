@@ -40,6 +40,11 @@ node tools/page_smoke_check.js --fixtures-self-check
 node tools/page_smoke_check.js --self-test-quiet
 # A mistyped page name is answered by the checker's own self test, which runs the command and
 # asserts both the sentence and the exit code, so nothing here throws an exit code away.
+# The version label shot: its own tests drive the page script and the run through a tab that
+# answers without Chrome, and the shot itself is taken for real in the same headless Chrome the
+# pages above use, so the tool's own path is measured rather than only its parts.
+node tools/version_label_shot_tests.js
+node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
 # Whole games through the same interface, in their own process so the heap stays small. Nine
 # realms are ten pages of their own, so the harness closes each one and collects it right away
 # (--expose-gc); without it the pages pile up and a small machine runs out of heap.

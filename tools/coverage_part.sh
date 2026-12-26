@@ -53,6 +53,10 @@ fi
     # asserts both the sentence and the exit code, so nothing here throws an exit code away.
     # And asked for one page by name, which is how a person works on a single page.
     node tools/page_smoke_check.js realms.html > /dev/null
+    # The version label shot: its own tests drive the page script and the run through a tab that
+    # answers without Chrome, and the shot is taken for real in the same Chrome the pages above use.
+    node tools/version_label_shot_tests.js
+    node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
     ;;
   core-c)
     # Whole games through the same interface, in their own process so the heap stays small: about
