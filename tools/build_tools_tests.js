@@ -1189,6 +1189,286 @@ ok(
   labels.writeLabel().file === site("version-label.js"),
 );
 
+// The border layers: the committed layers pass, and each refusal is driven from a fixture site
+// directory rather than by breaking the committed ones.
+const borders = require("./borders_check.js");
+const HASH = "a".repeat(64);
+const borderFiles = (over = {}) => {
+  const B = Object.assign(
+    {
+      built: "2026-12-01",
+      source: "Cliopatria",
+      release: "v0.2.2",
+      doi: "10.1/x",
+      sha256: HASH,
+      box: [90, -14, 145, 24],
+      from: 400,
+      to: 2020,
+      windows: [[400, 2020]],
+      polities: [
+        [
+          "A realm",
+          400,
+          900,
+          [
+            [
+              [94, 20],
+              [95, 20],
+              [95, 21],
+            ],
+          ],
+        ],
+      ],
+    },
+    over.B,
+  );
+  const W =
+    over.W === null
+      ? null
+      : Object.assign(
+          {
+            release: "v0.2.2",
+            sha256: HASH,
+            from: 400,
+            to: 2020,
+            box: [-180, -90, 180, 90],
+            polities: [
+              [
+                "A world realm",
+                400,
+                900,
+                [
+                  [
+                    [-10, 0],
+                    [-11, 0],
+                    [-11, 1],
+                  ],
+                ],
+              ],
+            ],
+          },
+          over.W,
+        );
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-borders-"));
+  fs.writeFileSync(
+    path.join(dir, "data-borders.js"),
+    "globalThis.BORDERS = " + JSON.stringify(B) + ";\n",
+  );
+  fs.writeFileSync(
+    path.join(dir, "data-borders-world.js"),
+    "globalThis.BORDERS_WORLD = " + JSON.stringify(W) + ";\n",
+  );
+  fs.writeFileSync(
+    path.join(dir, "view-realms.js"),
+    "const REALM_VIEW_FROM = 400;\nconst REALM_VIEW_TO = 2020;\n",
+  );
+  return dir;
+};
+const borderFails = (over, name) =>
+  borders
+    .check(borderFiles(over))
+    .filter((c) => !c.ok && c.name.includes(name));
+ok(
+  "the committed border layers pass every check",
+  borders.check(path.join(__dirname, "..", "site")).every((c) => c.ok),
+);
+ok(
+  "a fixture with both layers in order passes every check",
+  borders.check(borderFiles()).every((c) => c.ok),
+);
+const worldName = "the world file comes from the same pinned source";
+ok(
+  "a world file from another release fails",
+  borderFails({ W: { release: "v0.2.3" } }, worldName).length === 1,
+);
+ok(
+  "a world file from another hash fails",
+  borderFails({ W: { sha256: "b".repeat(64) } }, worldName).length === 1,
+);
+ok(
+  "a world file whose years differ fails",
+  borderFails({ W: { from: 401 } }, worldName).length === 1 &&
+    borderFails({ W: { to: 2019 } }, worldName).length === 1,
+);
+ok(
+  "a world file that is not there fails, and says so",
+  borderFails({ W: null }, worldName)[0].detail === "not loaded",
+);
+ok(
+  "a world box that does not cover the world fails",
+  borderFails({ W: { box: [-10, -10, 10, 10] } }, "the world file's box")
+    .length === 1,
+);
+ok(
+  "a world row that sits outside its box fails",
+  borderFails(
+    {
+      W: {
+        polities: [
+          [
+            "Out",
+            400,
+            900,
+            [
+              [
+                [200, 0],
+                [201, 0],
+                [201, 1],
+              ],
+            ],
+          ],
+        ],
+      },
+    },
+    "the world file's box",
+  ).length === 1,
+);
+ok(
+  "a file with no windows, no box and no rows is read as empty, not as broken",
+  borders.check(
+    borderFiles({
+      B: { windows: undefined, box: undefined, polities: undefined },
+    }),
+  ).length === 6,
+);
+ok(
+  "a row with no rings is not a ring a canvas can draw",
+  borderFails(
+    { B: { polities: [["No rings at all", 400, 900, undefined]] } },
+    "every row carries a span",
+  ).length === 1,
+);
+ok(
+  "a year the windows do not cover fails",
+  borderFails({ B: { windows: [[400, 1500]] } }, "every year the view can show")
+    .length === 1,
+);
+ok(
+  "a span that ends after the view fails, and one that runs backwards too",
+  borderFails(
+    {
+      B: {
+        polities: [
+          [
+            "Late",
+            400,
+            2021,
+            [
+              [
+                [94, 20],
+                [95, 20],
+                [95, 21],
+              ],
+            ],
+          ],
+        ],
+      },
+    },
+    "every row carries a span",
+  ).length === 1 &&
+    borderFails(
+      {
+        B: {
+          polities: [
+            [
+              "Backwards",
+              500,
+              450,
+              [
+                [
+                  [94, 20],
+                  [95, 20],
+                  [95, 21],
+                ],
+              ],
+            ],
+          ],
+        },
+      },
+      "every row carries a span",
+    ).length === 1,
+);
+ok(
+  "a row whose rings a canvas cannot draw fails",
+  borderFails(
+    { B: { polities: [["No rings", 400, 900, "not a list"]] } },
+    "every row carries a span",
+  ).length === 1 &&
+    borderFails(
+      {
+        B: {
+          polities: [
+            [
+              "Short ring",
+              400,
+              900,
+              [
+                [
+                  [94, 20],
+                  [95, 20],
+                ],
+              ],
+            ],
+          ],
+        },
+      },
+      "every row carries a span",
+    ).length === 1,
+);
+ok(
+  "a point outside the box it was clipped to fails",
+  borderFails(
+    {
+      B: {
+        polities: [
+          [
+            "Outside",
+            400,
+            900,
+            [
+              [
+                [10, 20],
+                [11, 20],
+                [11, 21],
+              ],
+            ],
+          ],
+        ],
+      },
+    },
+    "every polity sits inside the box",
+  ).length === 1,
+);
+ok(
+  "a file with no release, no hash or no doi fails",
+  borderFails({ B: { sha256: "" } }, "the file says which source").length ===
+    1 &&
+    borderFails({ B: { doi: undefined } }, "the file says which source")
+      .length === 1,
+);
+const borderBad = borderFiles({ B: { windows: [] } });
+const said = [];
+ok(
+  "a failing check is named and counted",
+  borders.report(borders.check(borderBad), (l) => said.push(l)) === 1 &&
+    said.some((l) => l.startsWith("FAIL ")),
+);
+const borderCli = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "borders_check.js"), borderFiles()],
+  { encoding: "utf8" },
+);
+ok(
+  "the checker run as a program over a good directory exits clean",
+  borderCli.status === 0 && borderCli.stdout.includes("ok   "),
+);
+const borderCliBad = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "borders_check.js"), borderBad],
+  { encoding: "utf8" },
+);
+ok("and over a bad one exits 1", borderCliBad.status === 1);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
