@@ -27,6 +27,7 @@ the other side; the output says so (settled by Irvan, 2026-12-26).
 This reads coverage data; it does not produce it. tools/coverage.sh and tools/coverage_merge.sh
 end with it, and so does the pytest task, so green means the same thing in every place.
 """
+
 import argparse
 import json
 import os
@@ -58,7 +59,7 @@ def source_roots():
         full = os.path.join(ROOT, name)
         if not os.path.isdir(full) or name in NOT_SOURCE or name.startswith("."):
             continue
-        for dirpath, dirnames, filenames in os.walk(full):
+        for _dirpath, dirnames, filenames in os.walk(full):
             dirnames[:] = [d for d in dirnames if d not in NOT_SOURCE]
             if any(os.path.splitext(f)[1] in SOURCE_EXT for f in filenames):
                 roots.append(name)
@@ -78,8 +79,12 @@ def is_test(rel):
 def js_report(roots):
     """c8's own JSON over the V8 data already on disk, by file."""
     out = tempfile.mkdtemp(prefix="bendang-c8-")
-    args = [os.path.join(ROOT, "node_modules", ".bin", "c8"), "report",
-            "--reporter=json", "--report-dir=" + out]
+    args = [
+        os.path.join(ROOT, "node_modules", ".bin", "c8"),
+        "report",
+        "--reporter=json",
+        "--report-dir=" + out,
+    ]
     for root in roots:
         args += ["--include", os.path.join(root, "**", "*")]
     env = dict(os.environ)
@@ -127,10 +132,14 @@ def py_report():
         path = os.path.join(out, "coverage.json")
         done = subprocess.run(
             [sys.executable, "-m", "coverage", "json", "-o", path],
-            cwd=ROOT, capture_output=True, text=True,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
         )
     if not os.path.isfile(path):
-        detail = (done.stderr or done.stdout).strip() if done else "no coverage/python.json"
+        detail = (
+            (done.stderr or done.stdout).strip() if done else "no coverage/python.json"
+        )
         raise SystemExit(
             "coverage gate: no coverage.py report, so the Python figure cannot be read; run the "
             "pytest task first, which writes coverage/python.json:\n" + detail
@@ -150,7 +159,10 @@ def py_report():
                 summary.get("covered_branches", 0),
                 summary.get("num_branches", 0),
             ),
-            "lines": (summary.get("covered_lines", 0), summary.get("num_statements", 0)),
+            "lines": (
+                summary.get("covered_lines", 0),
+                summary.get("num_statements", 0),
+            ),
         }
     return files
 
@@ -174,35 +186,38 @@ def figure(files, measure):
 def report(runner, files, problems):
     """Print one runner's two figures and record what is below 100."""
     product = {k: v for k, v in files.items() if not is_test(k)}
-    print("\n== %s: %d files measured" % (runner, len(files)))
+    print(f"\n== {runner}: {len(files)} files measured")
     for label, group in (("total", files), ("product-only", product)):
         parts = []
         for measure in MEASURES:
             value = figure(group, measure)
             if value is None:
-                parts.append("%s n/a" % measure)
+                parts.append(f"{measure} n/a")
                 continue
-            parts.append("%s %.2f%%" % (measure, value))
+            parts.append(f"{measure} {value:.2f}%")
             if value < 100:
                 under = sorted(
-                    (k, v[measure]) for k, v in group.items()
+                    (k, v[measure])
+                    for k, v in group.items()
                     if measure in v and v[measure][0] < v[measure][1]
                 )
                 for name, (covered, total) in under:
                     problems.append(
-                        "%s %s: %s is %d of %d (%s)"
-                        % (runner, label, name, covered, total, measure)
+                        f"{runner} {label}: {name} is {covered} of {total} ({measure})"
                     )
-        print("  %-13s %s" % (label, ", ".join(parts)))
+        joined = ", ".join(parts)
+        print(f"  {label:<13} {joined}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--list", action="store_true", help="print the files each runner measures")
+    parser.add_argument(
+        "--list", action="store_true", help="print the files each runner measures"
+    )
     args = parser.parse_args()
 
     roots = source_roots()
-    print("coverage gate: source roots %s" % ", ".join(roots))
+    print("coverage gate: source roots {}".format(", ".join(roots)))
     problems = []
     missing = []
     try:
@@ -217,9 +232,9 @@ def main():
         missing.append(str(e))
     if args.list:
         for rel in sorted(js):
-            print("  js %s" % rel)
+            print(f"  js {rel}")
         for rel in sorted(py):
-            print("  py %s" % rel)
+            print(f"  py {rel}")
         return 0
 
     if js:
@@ -237,14 +252,17 @@ def main():
         for line in problems[:60]:
             print("FAIL coverage " + line)
         if len(problems) > 60:
-            print("FAIL coverage ... and %d more" % (len(problems) - 60))
+            print(f"FAIL coverage ... and {len(problems) - 60} more")
         if problems:
-            print("coverage gate: %d figure(s) below 100" % len(problems))
+            print(f"coverage gate: {len(problems)} figure(s) below 100")
         if missing:
-            print("coverage gate: %d runner(s) could not be read, so nothing here is green"
-                  % len(missing))
+            print(
+                f"coverage gate: {len(missing)} runner(s) could not be read, so nothing here is green"
+            )
         return 1
-    print("coverage gate: every measured file is at 100 on every measure both runners take")
+    print(
+        "coverage gate: every measured file is at 100 on every measure both runners take"
+    )
     return 0
 
 
