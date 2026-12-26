@@ -18,7 +18,9 @@ const VIEW = { width: 411, height: 891, scale: 1 };
 /** The measurement, run inside the page for one realm's first view. */
 const MEASURE = (i) => `(() => {
   openFirstView(${i});
-  const svg = document.querySelector("svg");
+  // The map's own svg, not the first one on the page: a first view puts the stat strip's icons
+  // into the document ahead of it, and they are 13 pixels wide with a 16-unit box of their own.
+  const svg = document.querySelector("#map svg");
   const vb = svg.viewBox.baseVal;
   const marks = [], outside = [], names = [];
   for (const t of svg.querySelectorAll("text")) {
