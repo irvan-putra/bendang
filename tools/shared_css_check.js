@@ -58,12 +58,20 @@ function rules(css) {
   return out;
 }
 
-function check() {
+/**
+ * The copies in the pages.
+ * @param {{sheet?: string, pages?: string[]}} [o] the sheet's text and the pages to read, both
+ *   defaulting to this repository's, so a test can hand it a fixture instead
+ * @returns {{page: string, what: string}[]} one finding per copied rule
+ */
+function check(o = {}) {
   const sheet = new Set(
-    rules(fs.readFileSync(SHEET, "utf8")).map((r) => r.key + "{" + r.decls),
+    rules(o.sheet === undefined ? fs.readFileSync(SHEET, "utf8") : o.sheet).map(
+      (r) => r.key + "{" + r.decls,
+    ),
   );
   const found = [];
-  for (const file of pages()) {
+  for (const file of o.pages || pages()) {
     const html = fs.readFileSync(file, "utf8");
     if (!/<link[^>]+bendang\.css/.test(html)) continue;
     for (const block of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
@@ -89,17 +97,22 @@ function check() {
   return found;
 }
 
-if (require.main === module) {
-  const found = check();
+/**
+ * Print what was found and say whether the run failed.
+ * @param {{page: string, what: string}[]} found the copies
+ * @param {Function} log where to print
+ * @returns {number} the exit code
+ */
+function report(found, log = console.log) {
   for (const f of found)
-    console.log(
-      `${f.page}: "${f.what}" is the sheet's own rule, kept as a copy here`,
-    );
-  console.log(
+    log(`${f.page}: "${f.what}" is the sheet's own rule, kept as a copy here`);
+  log(
     found.length
       ? `${found.length} copied rules in the pages: delete them, the sheet has them`
       : `pages carry no copy of the site stylesheet, ok`,
   );
-  process.exit(found.length ? 1 : 0);
+  return found.length ? 1 : 0;
 }
-module.exports = { check, rules };
+
+if (require.main === module) process.exit(report(check()));
+module.exports = { check, rules, report };

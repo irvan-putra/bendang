@@ -1759,6 +1759,68 @@ ok(
 );
 process.exitCode = 0;
 
+// The shared stylesheet check: a page that copies a rule from the sheet, one that keeps its own
+// rule, one whose copy is doing cascade work, and one that links no sheet at all.
+const sharedCss = require("./shared_css_check.js");
+const cssDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-css-"));
+const cssPage = (name, body) => {
+  const p = path.join(cssDir, name);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, body);
+  return p;
+};
+const sheetText = ".a { color: red; }\n.b { color: blue; }\n";
+const linked = '<link rel="stylesheet" href="bendang.css" />';
+const copy = cssPage(
+  "copy.html",
+  "<html><head>" +
+    linked +
+    "</head><body><style>.a { color: red; }</style></body></html>",
+);
+const own = cssPage(
+  "own.html",
+  "<html><head>" +
+    linked +
+    "</head><body><style>.z { color: green; }</style></body></html>",
+);
+const cascade = cssPage(
+  "cascade.html",
+  "<html><head>" +
+    linked +
+    "</head><body><style>.a { color: red; } .a { color: black; }</style></body></html>",
+);
+const unlinked = cssPage(
+  "unlinked.html",
+  "<html><head></head><body><style>.a { color: red; }</style></body></html>",
+);
+ok(
+  "a rule copied from the sheet is a finding",
+  sharedCss
+    .check({ sheet: sheetText, pages: [copy] })
+    .some((f) => f.what === ".a"),
+);
+ok(
+  "a page's own rule is not",
+  sharedCss.check({ sheet: sheetText, pages: [own] }).length === 0,
+);
+ok(
+  "a copy a later rule overrides is doing cascade work, not duplicating",
+  sharedCss.check({ sheet: sheetText, pages: [cascade] }).length === 0,
+);
+ok(
+  "a page that links no sheet is left alone",
+  sharedCss.check({ sheet: sheetText, pages: [unlinked] }).length === 0,
+);
+ok(
+  "the check over this repository finds no copy",
+  sharedCss.check().length === 0,
+);
+ok(
+  "and the report of a finding exits one, a clean one zero",
+  sharedCss.report([{ page: "a.html", what: ".a" }], (l) => void l) === 1 &&
+    sharedCss.report([], (l) => void l) === 0,
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
