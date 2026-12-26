@@ -118,6 +118,8 @@ fi
     node tools/table_labels_tests.js
     # The dead press check takes its rules core as an argument, so a scripted one drives it.
     node tools/dead_press_check_tests.js
+    # The expedition gate check's self test plants a row, so both its answers are driven.
+    node tools/expedition_gate_check_tests.js
 
     # The checkers the checks run that this slice never learned, and the test files nothing ran
     # (26 December 2026).

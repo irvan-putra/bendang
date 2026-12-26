@@ -70,8 +70,13 @@ function problems(low, high) {
   return out;
 }
 
-async function measure() {
-  const s = await open({ view: VIEW, page: PAGE, settleMs: 400 });
+/**
+ * The measurement, over a page the caller opens: the card built with stores too low, and again
+ * with stores enough.
+ * @param {{open: Function}} o
+ */
+async function measure(o) {
+  const s = await o.open({ view: VIEW, page: PAGE, settleMs: 400 });
   const run = async (food, prod) => {
     const r = await s.send(
       "Runtime.evaluate",
@@ -88,57 +93,68 @@ async function measure() {
   return { low, high, found: problems(low, high) };
 }
 
-if (require.main === module) {
-  measure()
-    .then((r) => {
-      if (r.error) {
-        console.error("expedition gate: " + r.error);
-        process.exit(1);
-      }
-      if (process.argv.includes("--self-test")) {
-        const planted = JSON.parse(JSON.stringify(r.low));
-        const row = planted.rows.find(
-          (x) => /^Encourage /.test(x.label) && /aboard/.test(x.label),
-        );
-        if (!row) {
-          console.error("expedition gate self-test: no voyage row to plant on");
-          process.exit(1);
-        }
-        row.gated = false;
-        if (
-          !problems(planted, r.high).some((p) => p.includes("can be pressed"))
-        ) {
-          console.error(
-            "expedition gate self-test: a pressable short row was not reported",
-          );
-          process.exit(1);
-        }
-        console.log(
-          "expedition gate self-test: a voyage row that can be pressed while short is caught",
-        );
-      }
-      for (const p of r.found) console.error("FAIL " + p);
-      const lowVoy = r.low.rows.filter(
-        (x) => /^Encourage /.test(x.label) && /aboard/.test(x.label),
-      ).length;
-      console.log(
-        "expedition gate: " +
-          lowVoy +
-          " voyage rows with stores too low, " +
-          r.high.rows.filter(
-            (x) => /^Encourage /.test(x.label) && /aboard/.test(x.label),
-          ).length +
-          " with stores enough, " +
-          (r.found.length
-            ? r.found.length + " problem(s)"
-            : "every short row is disabled and says what it needs"),
+/** The row a self test plants on: a voyage the stores cannot cover. */
+const voyageRow = (r) => /^Encourage /.test(r.label) && /aboard/.test(r.label);
+
+/**
+ * The run: measure, then hold the rows to the rule. The opener and the sinks are parameters so a
+ * test can drive every answer without a browser, and so can the self test, which plants a row that
+ * stays pressable while its stores are short and fails unless the check reports it.
+ * @param {{open?: Function, log?: Function, err?: Function, selfTest?: boolean}} [o]
+ */
+async function main(o) {
+  const opt = Object.assign(
+    { log: console.log, err: console.error, selfTest: false },
+    o,
+  );
+  let r;
+  try {
+    r = await measure({ open: opt.open || open });
+  } catch (e) {
+    opt.err("expedition gate: could not measure: " + e.message);
+    return 1;
+  }
+  if (r.error) {
+    opt.err("expedition gate: " + r.error);
+    return 1;
+  }
+  if (opt.selfTest) {
+    const planted = JSON.parse(JSON.stringify(r.low));
+    const row = planted.rows.find(voyageRow);
+    if (!row) {
+      opt.err("expedition gate self-test: no voyage row to plant on");
+      return 1;
+    }
+    row.gated = false;
+    if (!problems(planted, r.high).some((p) => p.includes("can be pressed"))) {
+      opt.err(
+        "expedition gate self-test: a pressable short row was not reported",
       );
-      process.exit(r.found.length ? 1 : 0);
-    })
-    .catch((e) => {
-      console.error("expedition gate: could not measure: " + e.message);
-      process.exit(1);
-    });
+      return 1;
+    }
+    opt.log(
+      "expedition gate self-test: a voyage row that can be pressed while short is caught",
+    );
+    return 0;
+  }
+  for (const p of r.found) opt.err("FAIL " + p);
+  const lowVoy = r.low.rows.filter(voyageRow).length;
+  const highVoy = r.high.rows.filter(voyageRow).length;
+  opt.log(
+    "expedition gate: " +
+      lowVoy +
+      " voyage rows with stores too low, " +
+      highVoy +
+      " with stores enough, " +
+      (r.found.length
+        ? r.found.length + " problem(s)"
+        : "every short row is disabled and says what it needs"),
+  );
+  return r.found.length ? 1 : 0;
 }
 
-module.exports = { problems };
+module.exports = { problems, measure, main, MEASURE };
+if (require.main === module)
+  main({ selfTest: process.argv.includes("--self-test") }).then((code) =>
+    process.exit(code),
+  );
