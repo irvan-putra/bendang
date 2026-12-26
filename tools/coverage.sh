@@ -45,6 +45,9 @@ node tools/page_smoke_check.js --self-test-quiet
 # pages above use, so the tool's own path is measured rather than only its parts.
 node tools/version_label_shot_tests.js
 node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
+# The page browser the a11y and visual checks run through: its tests answer the protocol by
+# themselves, and one page is opened in the real Chrome, which is the one path a double cannot take.
+node tools/page_browser_tests.js
 # Whole games through the same interface, in their own process so the heap stays small. Nine
 # realms are ten pages of their own, so the harness closes each one and collects it right away
 # (--expose-gc); without it the pages pile up and a small machine runs out of heap.

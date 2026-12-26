@@ -57,6 +57,9 @@ fi
     # answers without Chrome, and the shot is taken for real in the same Chrome the pages above use.
     node tools/version_label_shot_tests.js
     node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
+    # The page browser the a11y and visual checks run through: its tests answer the protocol by
+    # themselves, and one page is opened in the real Chrome, which is the one path a double cannot take.
+    node tools/page_browser_tests.js
     ;;
   core-c)
     # Whole games through the same interface, in their own process so the heap stays small: about

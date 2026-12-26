@@ -29,16 +29,14 @@ function cleanup(dir, rm) {
 }
 
 /**
- * Open every page in its own tab, size the tab when a size is given, run the script and answer
- * with what it returned: one entry per page, `value` or `error`. One browser for the whole run,
- * because a browser per page costs more than the pages do.
- * @param {{pages: string[], url: Function, script: string, chrome?: string,
- *   width?: number, height?: number, scale?: number, rm?: Function}} o
+ * The browser itself, on a throwaway profile: its process, and the DevTools address it prints when
+ * it is ready.
+ * @param {string} chrome the browser to run
+ * @param {string} dir the profile directory it writes into
  */
-async function inPages(o) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-browser-"));
+async function launch(chrome, dir) {
   const child = spawn(
-    o.chrome || CHROME,
+    chrome,
     [
       "--headless=new",
       "--disable-gpu",
@@ -57,6 +55,18 @@ async function inPages(o) {
       devtoolsUrl(buffer, resolve);
     });
   });
+  return {
+    url,
+    kill: () => child.kill(),
+  };
+}
+
+/**
+ * One connection to the browser's protocol: `send` asks and answers by id, `once` waits for one
+ * event, and `close` lets go.
+ * @param {string} url the browser's DevTools address
+ */
+async function connect(url) {
   const sock = new WebSocket(url);
   const pending = new Map();
   const listeners = new Map();
@@ -81,6 +91,25 @@ async function inPages(o) {
       sock.send(JSON.stringify({ id: i, method, params, sessionId }));
     });
   await new Promise((resolve) => sock.addEventListener("open", resolve));
+  return {
+    send,
+    once: (method) => new Promise((resolve) => listeners.set(method, resolve)),
+    close: () => sock.close(),
+  };
+}
+
+/**
+ * Open every page in its own tab, size the tab when a size is given, run the script and answer
+ * with what it returned: one entry per page, `value` or `error`. One browser for the whole run,
+ * because a browser per page costs more than the pages do.
+ * @param {{pages: string[], url: Function, script: string, chrome?: string,
+ *   width?: number, height?: number, scale?: number, rm?: Function,
+ *   launch?: Function, connect?: Function}} o
+ */
+async function inPages(o) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-browser-"));
+  const browser = await (o.launch || launch)(o.chrome || CHROME, dir);
+  const { send, once, close } = await (o.connect || connect)(browser.url);
   const out = [];
   try {
     for (const page of o.pages) {
@@ -106,9 +135,7 @@ async function inPages(o) {
           },
           sessionId,
         );
-      const loaded = new Promise((resolve) =>
-        listeners.set("Page.loadEventFired", resolve),
-      );
+      const loaded = once("Page.loadEventFired");
       await send("Page.navigate", { url: o.url(page) }, sessionId);
       await loaded;
       const r = await send(
@@ -120,8 +147,8 @@ async function inPages(o) {
       await send("Target.closeTarget", { targetId: target.result.targetId });
     }
   } finally {
-    sock.close();
-    child.kill();
+    close();
+    browser.kill();
     cleanup(dir, o.rm);
   }
   return out;
@@ -139,4 +166,12 @@ function answer(r) {
   };
 }
 
-module.exports = { inPages, answer, devtoolsUrl, cleanup, CHROME };
+module.exports = {
+  inPages,
+  launch,
+  connect,
+  answer,
+  devtoolsUrl,
+  cleanup,
+  CHROME,
+};
