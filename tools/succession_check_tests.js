@@ -1,0 +1,403 @@
+#!/usr/bin/env node
+// The succession check's own tests: a handover the page leaves out, one it dates wrongly, a box
+// naming something the data does not have, a review arrow the data does not state, an arrow named
+// on the wrong side, and the list drawn short, all handed in as a page and a data table. Run:
+// node tools/succession_check_tests.js
+// Exit code 1 if any test fails.
+const assert = require("assert");
+const { failureArms } = require("./test_common.js");
+const succ = require("./succession_check.js");
+
+const counts = { pass: 0, fail: 0 };
+// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
+// inside the runner, so the runner's own failure line can be driven by a test that throws.
+const why = async (fn) => {
+  try {
+    await fn();
+    return "";
+  } catch (e) {
+    return (e instanceof Error && e.message) || "it threw";
+  }
+};
+const t = async (name, fn) => {
+  const reason = await why(fn);
+  if (reason) {
+    counts.fail++;
+    console.log("FAIL " + name + ": " + reason);
+  } else {
+    counts.pass++;
+    console.log("ok   " + name);
+  }
+};
+
+// What a run printed, one recorder for the whole file: the checker's report and its refusals both
+// land here, and each test clears it before it starts.
+const said = [];
+const log = (m) => said.push(m);
+const err = (m) => said.push(m);
+/** Run the checker over a page and a data table, and hand back what it said. */
+const run = (o) => {
+  said.length = 0;
+  return succ.main(Object.assign({ log, err }, o));
+};
+
+/** A realm as the data carries it. */
+const K = (over) =>
+  Object.assign(
+    { id: "perlak", name: "Perlak", pred: [], succ: [], joins: [] },
+    over,
+  );
+/** The naming rule a test data table uses: a realm keeps its own name all the way through. */
+const byName = (k) => k.name;
+/** A data context: the realms, the naming rule and the list the page draws. */
+const ctxOf = (kingdoms, lines) => ({
+  KINGDOMS: kingdoms,
+  realmNameAt: byName,
+  realmMergesBy: () => lines || [],
+});
+/** A page: the diagram with Perlak in it, its labels, and the review list's arrows. */
+const htmlOf = (labels, arrows) =>
+  "<svg><text>Perlak</text>" +
+  labels.map((l) => "<text>" + l + "</text>").join("") +
+  "</svg><script>" +
+  arrows.map((a, i) => '["id' + i + '", "' + a + '", 0]').join(",") +
+  "</script>";
+
+const ACEH = K({ pred: [{ as: "Aceh", y: 1524.5 }] });
+const ACEH_REALM = { id: "aceh", name: "Aceh", pred: [], succ: [], joins: [] };
+const LINE = { y: 1524, realm: "Perlak", into: "Aceh", join: false };
+const LINE_1297 = {
+  y: 1297,
+  realm: "Perlak",
+  into: "Samudera Pasai",
+  join: false,
+};
+const ARROW = "Perlak \\u2192 Aceh (1524)";
+// The date a handover is held to is printed on the arrow, so a page with an arrow to test carries
+// the label too: 1524 sits on the map as the dated annotation the check reads past.
+const clean = () => ({
+  html: htmlOf(["Aceh", "1524"], [ARROW]),
+  ctx: ctxOf([ACEH], [LINE]),
+});
+
+(async () => {
+  await t("a page that agrees with the data has nothing to say", () => {
+    const f = clean();
+    assert.deepStrictEqual(succ.check(f.html, f.ctx.KINGDOMS, f.ctx), []);
+  });
+
+  await t("a handover the page leaves out is named", () => {
+    const f = clean();
+    f.html = htmlOf([], []);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /Perlak's pred entry into Aceh \(1524\) is not on the page/,
+    );
+  });
+
+  await t("a handover on the page without its date is named", () => {
+    const f = clean();
+    f.html = htmlOf(["Aceh"], []);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /is on the page but its date \(1524\) is not/,
+    );
+  });
+
+  await t(
+    "a realm that keeps its own name through the change is not held to it",
+    () => {
+      const same = K({ pred: [{ as: "Perlak", y: 1300.5 }] });
+      const f = {
+        html: htmlOf([], []),
+        ctx: ctxOf(
+          [same],
+          [{ y: 1300, realm: "Perlak", into: "Perlak", join: false }],
+        ),
+      };
+      assert.deepStrictEqual(succ.check(f.html, f.ctx.KINGDOMS, f.ctx), []);
+    },
+  );
+
+  await t("a box naming something the data does not have is named", () => {
+    const f = clean();
+    f.html = htmlOf(["Aceh", "Atlantis"], [ARROW]);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /the map names Atlantis, which is no realm and no handover in the data/,
+    );
+  });
+
+  await t("a dated annotation on the map is not a name to hold", () => {
+    const f = clean();
+    f.html = htmlOf(["Aceh", "1297"], [ARROW]);
+    assert.deepStrictEqual(succ.check(f.html, f.ctx.KINGDOMS, f.ctx), []);
+  });
+
+  await t("a review arrow with no from, to and year is named", () => {
+    const f = clean();
+    f.html = htmlOf(["Aceh", "1524"], ["just some words"]);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /carries an arrow with no from, to and year: just some words/,
+    );
+  });
+
+  await t("a review arrow the data does not state is named", () => {
+    const f = clean();
+    f.html = htmlOf(["Aceh", "1524"], ["Perlak \\u2192 Aceh (1700)"]);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /draws Perlak → Aceh \(1700\), which the data does not state/,
+    );
+  });
+
+  await t("a review arrow dated in words carries no year to match", () => {
+    const f = clean();
+    f.html = htmlOf(["Aceh", "1524"], ["Perlak \\u2192 Aceh (when it fell)"]);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /draws Perlak → Aceh \(when it fell\), which the data does not state/,
+    );
+  });
+
+  await t("a review arrow named from the wrong side is named", () => {
+    const f = clean();
+    f.html = htmlOf(["Aceh", "1524"], ["Samudera Pasai \\u2192 Aceh (1524)"]);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /but the data names that realm Perlak in 1524/,
+    );
+  });
+
+  await t("a review arrow whose successor is named wrongly is named", () => {
+    // The realm the arrow points at is in the data under its full name; the arrow uses the short
+    // one, which the game's own naming rule does not use at that year.
+    const f = clean();
+    f.ctx = {
+      KINGDOMS: [ACEH, ACEH_REALM],
+      realmNameAt: (k) => (k.id === "aceh" ? "Aceh Sultanate" : k.name),
+      realmMergesBy: () => [
+        { y: 1524, realm: "Perlak", into: "Aceh Sultanate", join: false },
+      ],
+    };
+    f.html = htmlOf(["Aceh", "1524"], ["Perlak \\u2192 Aceh (1524)"]);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /but the data names the successor Aceh Sultanate in 1524/,
+    );
+  });
+
+  await t("a handover the realms-over-time list leaves out is named", () => {
+    const f = clean();
+    f.ctx = ctxOf([ACEH]);
+    assert.match(
+      succ.check(f.html, f.ctx.KINGDOMS, f.ctx)[0],
+      /the realms-over-time list does not show Perlak → Aceh \(1524\)/,
+    );
+  });
+
+  await t("a join is drawn from the polity that came in", () => {
+    const withJoin = K({
+      joins: [{ name: "Melayu", y: 680.5, when: "the 680s" }],
+    });
+    const f = {
+      html: htmlOf(["the 680s"], []),
+      ctx: ctxOf(
+        [withJoin],
+        [{ y: 680, realm: "Melayu", into: "Perlak", join: true }],
+      ),
+    };
+    assert.deepStrictEqual(succ.check(f.html, f.ctx.KINGDOMS, f.ctx), []);
+  });
+
+  await t("a realm with no handovers at all states none", () => {
+    assert.deepStrictEqual(succ.handovers([{ id: "x", name: "X" }]), []);
+  });
+
+  await t("the data the page is checked against is the game's own", () => {
+    const all = succ.realms();
+    assert.ok(all.length > 0);
+    assert.strictEqual(all.length, succ.realmContext().KINGDOMS.length);
+    assert.ok(all.every((k) => typeof k.id === "string" && k.id));
+  });
+
+  await t(
+    "a handover the naming table cannot place is named as its data names it",
+    () => {
+      // The page's data and the table the names are read from are two arguments, and a test can hand
+      // in a table that has the realm's handover but not the realm: both sides then fall back to the
+      // names the handover itself carries.
+      const f = {
+        html: htmlOf(
+          ["Aceh", "1524", "the 680s"],
+          ["Perlak \\u2192 Aceh (1524)", "Melayu \\u2192 Perlak (680)"],
+        ),
+        ctx: ctxOf([], []),
+      };
+      const both = K({
+        pred: [{ as: "Aceh", y: 1524.5 }],
+        joins: [{ name: "Melayu", y: 680.5, when: "the 680s" }],
+      });
+      assert.deepStrictEqual(succ.check(f.html, [both], f.ctx), []);
+    },
+  );
+
+  await t("a box label is read back from the entities the page writes", () => {
+    assert.strictEqual(succ.decode("Ternate &amp; Tidore"), "Ternate & Tidore");
+    assert.strictEqual(succ.decode("&amp;lt;"), "&lt;");
+  });
+
+  await t("a year is the calendar year the record means", () => {
+    assert.strictEqual(succ.yearOf(1946.98), 1946);
+    assert.strictEqual(succ.yearOf(1524), 1524);
+  });
+
+  await t("the run says how much it compared and exits zero", () => {
+    const f = clean();
+    const code = run({ html: f.html, ctx: f.ctx });
+    assert.strictEqual(code, 0);
+    assert.match(said[0], /^succession map: 1 handover\(s\) in the data/);
+    assert.match(said[0], /all agree$/);
+  });
+
+  await t("the run names each disagreement and exits one", () => {
+    const f = clean();
+    f.html = htmlOf(["Atlantis"], []);
+    const code = run({ html: f.html, ctx: f.ctx });
+    assert.strictEqual(code, 1);
+    assert.match(said[0], /^FAIL /);
+    assert.match(said[said.length - 1], /disagree$/);
+  });
+
+  /** A page and data the self test can run against, with the strings it plants on. */
+  const PAS = K({
+    pred: [
+      { as: "Samudera Pasai", y: 1297.5 },
+      { as: "Aceh", y: 1524.5 },
+    ],
+  });
+  const planted = () => ({
+    html: htmlOf(
+      ["Aceh", "Samudera Pasai", "1297", "1524"],
+      ["Samudera Pasai \\u2192 Aceh (1524)"],
+    ),
+    // The naming rule the real data has: Perlak is named Samudera Pasai from the 1297 handover on,
+    // which is what makes the old "Perlak -> Aceh" arrow a wrong pair rather than a right one.
+    ctx: {
+      KINGDOMS: [PAS, ACEH_REALM],
+      realmNameAt: (k, y) =>
+        k.id === "perlak" && y >= 1297 ? "Samudera Pasai" : k.name,
+      realmMergesBy: () => [
+        LINE_1297,
+        { y: 1524, realm: "Samudera Pasai", into: "Aceh", join: false },
+      ],
+    },
+    // The list drawn from data with the 1297 handover taken out of it: its own realms, so clearing
+    // one here cannot reach the page's data and leave the next test with nothing to find.
+    short: {
+      KINGDOMS: [
+        K({
+          pred: [
+            { as: "Samudera Pasai", y: 1297.5 },
+            { as: "Aceh", y: 1524.5 },
+          ],
+        }),
+        ACEH_REALM,
+      ],
+      realmNameAt: byName,
+      realmMergesBy: () => [
+        { y: 1524, realm: "Samudera Pasai", into: "Aceh", join: false },
+      ],
+    },
+  });
+
+  await t("the self test catches all three faults it plants", () => {
+    const code = run(Object.assign(planted(), { selfTest: true }));
+    assert.strictEqual(code, 0);
+    assert.match(
+      said[0],
+      /^succession self-test: the Perlak fault is caught, the wrong pair on an arrow is caught, the missing 1297 join is caught, \d+ problem\(s\) across the three$/,
+    );
+  });
+
+  await t(
+    "the self test says so when the page has no Pasai handover to remove",
+    () => {
+      const f = clean();
+      assert.strictEqual(run(Object.assign(f, { selfTest: true })), 1);
+      assert.deepStrictEqual(said, [
+        "succession self-test: the page names no Samudera Pasai to remove",
+      ]);
+    },
+  );
+
+  await t(
+    "the self test fails when removing the Pasai handover is not reported",
+    () => {
+      // A page whose Pasai name is only on the arrow, over data with no such handover: taking the
+      // name out leaves the arrow broken, which is a different problem from a lost handover.
+      const f = {
+        html: htmlOf(["Aceh", "1524"], ["Samudera Pasai \\u2192 Aceh (1524)"]),
+        ctx: ctxOf([ACEH, ACEH_REALM], [LINE]),
+      };
+      assert.strictEqual(run(Object.assign(f, { selfTest: true })), 1);
+      assert.deepStrictEqual(said, [
+        "succession self-test: removing the Pasai handover was not reported",
+      ]);
+    },
+  );
+
+  await t(
+    "the self test says so when there is no Pasai arrow to misname",
+    () => {
+      const f = planted();
+      f.html = htmlOf(["Aceh", "Samudera Pasai", "1297", "1524"], []);
+      assert.strictEqual(run(Object.assign(f, { selfTest: true })), 1);
+      assert.deepStrictEqual(said, [
+        "succession self-test: the page carries no Samudera Pasai arrow to misname",
+      ]);
+    },
+  );
+
+  await t("the self test fails when the misnamed arrow is not reported", () => {
+    // A data table that keeps the realm's own name at 1524 makes the old wrong label right again.
+    const f = planted();
+    f.ctx = ctxOf([PAS, ACEH_REALM], [LINE_1297, LINE]);
+    assert.strictEqual(run(Object.assign(f, { selfTest: true })), 1);
+    assert.deepStrictEqual(said, [
+      "succession self-test: the old wrong label on the 1524 arrow was not reported",
+    ]);
+  });
+
+  await t("the self test fails when the list is not short", () => {
+    // A list that still carries the 1297 line over data that has the handover: nothing is missing,
+    // so the third fault the self test plants was not caught.
+    const f = planted();
+    f.short = {
+      KINGDOMS: [PAS, ACEH_REALM],
+      realmNameAt: byName,
+      realmMergesBy: () => [
+        LINE_1297,
+        { y: 1524, realm: "Samudera Pasai", into: "Aceh", join: false },
+      ],
+    };
+    assert.strictEqual(run(Object.assign(f, { selfTest: true })), 1);
+    assert.deepStrictEqual(said, [
+      "succession self-test: a list without the 1297 join was not reported",
+    ]);
+  });
+
+  await t("the self test passes on this repository's own page", () => {
+    assert.strictEqual(run({ selfTest: true }), 0);
+    assert.match(said[0], /^succession self-test: the Perlak fault is caught/);
+  });
+
+  // The runner's own failure line, driven against a test that throws on purpose, and against one
+  // that throws something that is not an error at all. The arm lives in tools/test_common.js,
+  // shared with the other runners in tools; it puts the counts back afterwards.
+  await failureArms(t, counts);
+
+  console.log(counts.pass + " passed, " + counts.fail + " failed");
+  process.exit(Math.min(counts.fail, 1));
+})();

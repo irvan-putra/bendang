@@ -104,6 +104,9 @@ node tools/expedition_gate_check_tests.js
 node tools/succession_layout_check_tests.js
 # The first view star check takes a page that answers, so a test drives it without a browser.
 node tools/first_view_star_check_tests.js
+# The succession check takes the page and the realm data as arguments, so a test can hand in a page
+# that loses a handover, names one the data does not have, or dates an arrow in words.
+node tools/succession_check_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`

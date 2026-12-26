@@ -259,26 +259,35 @@ function check(html, KINGDOMS, ctx) {
   return problems;
 }
 
-if (require.main === module) {
-  const html = fs.readFileSync(PAGE, "utf8");
-  const ctx = realmContext();
+/**
+ * The run: the page against the data, both ways, or the self test that proves the failure path.
+ * The page and the data are arguments, so a test can hand in a page of its own.
+ * @param {{html?: string, ctx?: object, log?: Function, err?: Function, selfTest?: boolean}} [o]
+ */
+function main(o) {
+  const opt = Object.assign(
+    { log: console.log, err: console.error, selfTest: false },
+    o,
+  );
+  const html = opt.html || fs.readFileSync(PAGE, "utf8");
+  const ctx = opt.ctx || realmContext();
   const KINGDOMS = ctx.KINGDOMS;
-  if (process.argv.includes("--self-test")) {
+  if (opt.selfTest) {
     // The Perlak fault itself: a page with the Pasai handover taken out of it - the box and the
     // review-list arrow - must fail, or this check has no teeth.
     const without = html.split("Samudera Pasai").join("");
     if (without === html) {
-      console.error(
+      opt.err(
         "succession self-test: the page names no Samudera Pasai to remove",
       );
-      process.exit(1);
+      return 1;
     }
     const broken = check(without, KINGDOMS, ctx);
     if (!broken.some((p) => p.includes("Samudera Pasai"))) {
-      console.error(
+      opt.err(
         "succession self-test: removing the Pasai handover was not reported",
       );
-      process.exit(1);
+      return 1;
     }
     // The pair on the arrow: the old wrong label, named from the realm's starting name, has to
     // fail now that both sides are named through realmNameAt.
@@ -287,49 +296,64 @@ if (require.main === module) {
       "Perlak \\u2192 Aceh (1524)",
     );
     if (wrong === html) {
-      console.error(
+      opt.err(
         "succession self-test: the page carries no Samudera Pasai arrow to misname",
       );
-      process.exit(1);
+      return 1;
     }
     const misnamed = check(wrong, KINGDOMS, ctx);
     if (!misnamed.some((p) => p.includes("Perlak") && p.includes("1524"))) {
-      console.error(
+      opt.err(
         "succession self-test: the old wrong label on the 1524 arrow was not reported",
       );
-      process.exit(1);
+      return 1;
     }
     // And the list: drawn from data with the 1297 join taken out, it has to be reported missing.
-    const short = realmContext();
+    const short = opt.short || realmContext();
     for (const k of short.KINGDOMS) if (k.id === "perlak") k.pred = [];
     const missing = listProblems(ctx, short);
     if (!missing.some((p) => p.includes("1297"))) {
-      console.error(
+      opt.err(
         "succession self-test: a list without the 1297 join was not reported",
       );
-      process.exit(1);
+      return 1;
     }
-    console.log(
+    opt.log(
       "succession self-test: the Perlak fault is caught, the wrong pair on an arrow is caught, " +
         "the missing 1297 join is caught, " +
         (broken.length + misnamed.length + missing.length) +
         " problem(s) across the three",
     );
+    return 0;
   }
   const problems = check(html, KINGDOMS, ctx);
-  for (const p of problems) console.error("FAIL " + p);
+  for (const p of problems) opt.err("FAIL " + p);
   const hs = handovers(KINGDOMS);
-  console.log(
+  const shown = page(html);
+  opt.log(
     "succession map: " +
       hs.length +
       " handover(s) in the data, " +
-      page(html).labels.length +
+      shown.labels.length +
       " labels and " +
-      page(html).arrows.length +
+      shown.arrows.length +
       " arrows on the page, " +
       (problems.length ? problems.length + " disagree" : "all agree"),
   );
-  process.exit(problems.length ? 1 : 0);
+  return problems.length ? 1 : 0;
 }
 
-module.exports = { realms, realmContext, handovers, check, page };
+module.exports = {
+  realms,
+  realmContext,
+  handovers,
+  yearOf,
+  decode,
+  page,
+  sideNames,
+  listProblems,
+  check,
+  main,
+};
+if (require.main === module)
+  process.exit(main({ selfTest: process.argv.includes("--self-test") }));
