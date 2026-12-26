@@ -142,6 +142,15 @@ async function main(o) {
     );
     return 0;
   }
+  // A run that found no mark label at all measured nothing, which is not the same as a map with
+  // nothing wrong on it: say so as a measurement problem and fail.
+  if (!r.marks) {
+    opt.err(
+      "mark labels: nothing measured: no mark label was found on any of the nine first views. " +
+        "That is the page or the harness, not the map.",
+    );
+    return 1;
+  }
   for (const p of r.found) opt.err("FAIL " + p);
   opt.log(
     "mark labels: " +

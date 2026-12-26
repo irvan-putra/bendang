@@ -128,6 +128,23 @@ const quiet = async (fn) => {
     ]);
   });
 
+  await t(
+    "a page with no mark label at all measured nothing and fails",
+    async () => {
+      const empty = [
+        { id: "ternate", marks: [], outside: [], names: ["Ternate"] },
+        { id: "bali", marks: [], outside: [], names: ["Denpasar"] },
+      ];
+      const { code, said } = await quiet(() =>
+        mark.main({ open: mark.fakePage(empty) }),
+      );
+      assert.strictEqual(code, 1);
+      assert.deepStrictEqual(said, [
+        "mark labels: nothing measured: no mark label was found on any of the nine first views. That is the page or the harness, not the map.",
+      ]);
+    },
+  );
+
   await t("a page that will not open says so instead of throwing", async () => {
     const { code, said } = await quiet(() =>
       mark.main({
