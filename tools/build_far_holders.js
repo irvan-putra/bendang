@@ -331,5 +331,4 @@ module.exports = {
   box,
   inBox,
   inPolygon,
-  LAYER_OUT,
 };
