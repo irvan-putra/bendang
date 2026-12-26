@@ -119,7 +119,12 @@ node tools/succession_check_tests.js
 node tools/credits_link_check_tests.js
 # The notes decision check takes the tree and the self test's own cases as arguments, so a test can
 # hand in a page with one row of the block wrong, or a case whose answer is wrong.
+# The notes decision check takes the tree and the self test's own cases as arguments, so a test can
+# hand in a page with one row of the block wrong, or a case whose answer is wrong.
 node tools/notes_decision_check_tests.js
+# The phone fit script takes the page as a document, so its tests run it in a document of their own
+# and give it one table of each shape it has an answer for.
+node tools/phone_fit_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
