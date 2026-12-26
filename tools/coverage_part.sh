@@ -100,6 +100,17 @@ fi
       table_labels yield_floor_check; do
       node "tools/$tool.js"
     done
+
+    # The checkers the checks run that this slice never learned, and the test files nothing ran
+    # (26 December 2026).
+    for tool in anchor_check borders_check border_record_check claim_reference_check \
+      history_dep_check; do
+      node "tools/$tool.js"
+    done
+    node tools/write_version_label.js > /dev/null
+    node tools/card_rebuild_tests.js
+    node tools/save_text_tests.js
+    node tools/golden_gate_check.js
     # The lint rule beside those tools: its own tests are what exercise it.
     # The checkers get the same treatment: a fixture that breaks what they check, so the
     # failure path is measured and not only the happy one.

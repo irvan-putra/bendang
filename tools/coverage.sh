@@ -79,6 +79,22 @@ for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedi
   table_labels yield_floor_check; do
   node "tools/$tool.js"
 done
+
+# The checkers the checks run that this list never learned: each has its own mise task or its own
+# file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
+# ran them on every push (26 December 2026).
+for tool in anchor_check borders_check border_record_check claim_reference_check \
+  history_dep_check; do
+  node "tools/$tool.js"
+done
+# The label the Pages workflow writes into the tree it publishes: run here against the tree in the
+# checkout, which writes a file the repository does not carry.
+node tools/write_version_label.js > /dev/null
+# The test files nothing ran: the card rebuild's own tests, the save text's, and the golden gate's
+# own arms.
+node tools/card_rebuild_tests.js
+node tools/save_text_tests.js
+node tools/golden_gate_check.js
 # The lint rule beside those tools is code too: its own tests are what exercise it, and until
 # they ran here the rule showed 0% while claiming 100.
 # The checkers are the same shape: each is run against a fixture that breaks what it checks, so
