@@ -182,19 +182,7 @@ jobs:
         if: always() && github.event_name != 'pull_request'
         run: |
           test -f coverage/python.json || { echo "no coverage json found, so nothing was recorded"; exit 0; }
-          python3 ci/coverage_point.py --coverage-json coverage/python.json
-          git config user.name irvan-putra
-          git config user.email irvan.putra@gmail.com
-          git add coverage-history.json
-          if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
-          git commit -q -m "chore: record this run's coverage"
-          if git push -q; then echo pushed; exit 0; fi
-          git fetch -q origin main
-          git checkout -q origin/main -- coverage-history.json
-          python3 ci/coverage_point.py --coverage-json coverage/python.json
-          git add coverage-history.json
-          git commit -q -m "chore: record this run's coverage" || true
-          git push
+          sh ci/record-coverage.sh python3 ci/coverage_point.py --coverage-json coverage/python.json
   coverage-core:
     runs-on: ubuntu-latest
     # Five shards of the core slice, one job each (24 December 2026). The slice was one job whose
