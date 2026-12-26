@@ -6,30 +6,10 @@
 // Exit code 1 if any test fails.
 const assert = require("assert"),
   path = require("path");
-const { failureArms } = require("./test_common.js");
+const { failureArms, runner } = require("./test_common.js");
 const first = require("./first_view_check.js");
 
-const counts = { pass: 0, fail: 0 };
-// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
-// inside the runner, so the runner's own failure line can be driven by a test that throws.
-const why = async (fn) => {
-  try {
-    await fn();
-    return "";
-  } catch (e) {
-    return (e && e.message) || "it threw";
-  }
-};
-const t = async (name, fn) => {
-  const reason = await why(fn);
-  if (reason) {
-    counts.fail++;
-    console.log("FAIL " + name + ": " + reason);
-  } else {
-    counts.pass++;
-    console.log("ok   " + name);
-  }
-};
+const { counts, t, finish } = runner();
 
 // One realm's real record, which the cases below break one thing at a time.
 const views = first.recorded(path.join(__dirname, ".."));
@@ -190,6 +170,5 @@ const what = (o) => first.check(Object.assign({ replay: reaches }, o));
   // shared with the other runners in tools; it puts the counts back afterwards.
   await failureArms(t, counts);
 
-  console.log(counts.pass + " passed, " + counts.fail + " failed");
-  process.exit(Math.min(counts.fail, 1));
+  finish();
 })();

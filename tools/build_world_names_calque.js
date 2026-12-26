@@ -21,20 +21,8 @@
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
-const { ROOT, arg, siteContext } = require("./name_build_common.js");
+const { ROOT, arg, outPath, siteContext } = require("./name_build_common.js");
 const { loadFiles } = require("./core_sim.js");
-
-const DEFAULT_OUT = path.join(ROOT, "site", "data-world-names-invented.js");
-
-/**
- * Where the names go: the file the site loads when the caller names none. Its own default is
- * tested from tools/build_tools_tests.js, the way the other builders' destinations are.
- * @param {string} [given] the destination the caller named
- * @returns {string} the destination to write
- */
-function outPath(given) {
-  return given || DEFAULT_OUT;
-}
 
 // A small glossary of the words that make up place names in the languages the table carries. Only
 // words that are certainly what they look like: a wrong translation is worse than a kept name.

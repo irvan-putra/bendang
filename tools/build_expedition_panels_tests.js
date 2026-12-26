@@ -5,32 +5,11 @@
 // Exit code 1 if any test fails.
 const assert = require("assert");
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
-const { failureArms } = require("./test_common.js");
+const { failureArms, runner, tempFile } = require("./test_common.js");
 const panels = require("./build_expedition_panels.js");
 
-const counts = { pass: 0, fail: 0 };
-// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
-// inside the runner, so the runner's own failure line can be driven by a test that throws.
-const why = async (fn) => {
-  try {
-    await fn();
-    return "";
-  } catch (e) {
-    return (e instanceof Error && e.message) || "it threw";
-  }
-};
-const t = async (name, fn) => {
-  const reason = await why(fn);
-  if (reason) {
-    counts.fail++;
-    console.log("FAIL " + name + ": " + reason);
-  } else {
-    counts.pass++;
-    console.log("ok   " + name);
-  }
-};
+const { counts, t, finish } = runner();
 
 // What a run printed, one recorder for the whole file.
 const said = [];
@@ -76,13 +55,6 @@ const pageOf = () =>
   "\n<p>after</p>\n";
 
 /** A tree on disk holding one page, for the run itself. */
-const treeOf = (body) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "travel-panels-"));
-  const file = path.join(dir, "index.html");
-  fs.writeFileSync(file, body);
-  return { dir, file };
-};
-
 (async () => {
   await t(
     "the routes drawing carries the days and the kind of every voyage",
@@ -177,51 +149,55 @@ const treeOf = (body) => {
 
   await t("the run draws both panels and says what it drew", async () => {
     said.length = 0;
-    const { dir, file } = treeOf(pageOf());
-    try {
-      const code = await panels.main({
-        page: file,
-        n: numbers(),
-        log,
-        err,
-      });
-      assert.strictEqual(code, 0);
-      assert.deepStrictEqual(said, [
-        "travel panels: 3 voyages, 2 realms, margin 150",
-      ]);
-      const out = fs.readFileSync(file, "utf8");
-      assert.ok(!out.includes("old routes"), "the old drawing was left in");
-      assert.ok(!out.includes("old lateness"), "the old drawing was left in");
-      assert.match(out, /data-days="12 40 20"/);
-      assert.match(out, /data-end="1400, 1800"/);
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
+    await tempFile(
+      "travel-panels-",
+      "index.html",
+      pageOf(),
+      async (dir, file) => {
+        const code = await panels.main({
+          page: file,
+          n: numbers(),
+          log,
+          err,
+        });
+        assert.strictEqual(code, 0);
+        assert.deepStrictEqual(said, [
+          "travel panels: 3 voyages, 2 realms, margin 150",
+        ]);
+        const out = fs.readFileSync(file, "utf8");
+        assert.ok(!out.includes("old routes"), "the old drawing was left in");
+        assert.ok(!out.includes("old lateness"), "the old drawing was left in");
+        assert.match(out, /data-days="12 40 20"/);
+        assert.match(out, /data-end="1400, 1800"/);
+      },
+    );
   });
 
   await t(
     "the run writes where it is told rather than over the page",
     async () => {
       said.length = 0;
-      const { dir, file } = treeOf(pageOf());
-      const out = path.join(dir, "drawn.html");
-      try {
-        const code = await panels.main({
-          page: file,
-          out,
-          n: numbers(),
-          log,
-          err,
-        });
-        assert.strictEqual(code, 0);
-        assert.ok(fs.readFileSync(out, "utf8").includes("data-days"));
-        assert.ok(
-          !fs.readFileSync(file, "utf8").includes("data-days"),
-          "the page was written over as well",
-        );
-      } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-      }
+      await tempFile(
+        "travel-panels-",
+        "index.html",
+        pageOf(),
+        async (dir, file) => {
+          const out = path.join(dir, "drawn.html");
+          const code = await panels.main({
+            page: file,
+            out,
+            n: numbers(),
+            log,
+            err,
+          });
+          assert.strictEqual(code, 0);
+          assert.ok(fs.readFileSync(out, "utf8").includes("data-days"));
+          assert.ok(
+            !fs.readFileSync(file, "utf8").includes("data-days"),
+            "the page was written over as well",
+          );
+        },
+      );
     },
   );
 
@@ -229,21 +205,23 @@ const treeOf = (body) => {
     "the run refuses a page with no markers, and says which one",
     async () => {
       said.length = 0;
-      const { dir, file } = treeOf("<h1>no markers</h1>");
-      try {
-        const code = await panels.main({
-          page: file,
-          n: numbers(),
-          log,
-          err,
-        });
-        assert.strictEqual(code, 1);
-        assert.deepStrictEqual(said, [
-          "travel panels: the page has no markers: <!-- panel:routes:start -->",
-        ]);
-      } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-      }
+      await tempFile(
+        "travel-panels-",
+        "index.html",
+        "<h1>no markers</h1>",
+        async (dir, file) => {
+          const code = await panels.main({
+            page: file,
+            n: numbers(),
+            log,
+            err,
+          });
+          assert.strictEqual(code, 1);
+          assert.deepStrictEqual(said, [
+            "travel panels: the page has no markers: <!-- panel:routes:start -->",
+          ]);
+        },
+      );
     },
   );
 
@@ -254,18 +232,20 @@ const treeOf = (body) => {
       // page: what comes out has to be the committed page itself, or the drawing on it is stale.
       said.length = 0;
       const committed = fs.readFileSync(panels.PAGE, "utf8");
-      const { dir, file } = treeOf(committed);
-      try {
-        const code = await panels.main({ page: file, log, err });
-        assert.strictEqual(code, 0);
-        assert.strictEqual(
-          fs.readFileSync(file, "utf8"),
-          committed,
-          "the rebuild differs from the page that ships",
-        );
-      } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-      }
+      await tempFile(
+        "travel-panels-",
+        "index.html",
+        committed,
+        async (dir, file) => {
+          const code = await panels.main({ page: file, log, err });
+          assert.strictEqual(code, 0);
+          assert.strictEqual(
+            fs.readFileSync(file, "utf8"),
+            committed,
+            "the rebuild differs from the page that ships",
+          );
+        },
+      );
     },
   );
 
@@ -274,6 +254,5 @@ const treeOf = (body) => {
   // shared with the other runners in tools; it puts the counts back afterwards.
   await failureArms(t, counts);
 
-  console.log(counts.pass + " passed, " + counts.fail + " failed");
-  process.exit(Math.min(counts.fail, 1));
+  finish();
 })();

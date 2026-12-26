@@ -9,22 +9,9 @@
 // returned for these tiles, on an exact match and on a one-letter near match, and a name that is a
 // real word in the stoplist is refused.
 const fs = require("fs"),
-  vm = require("vm"),
-  path = require("path");
-const { ROOT, arg, siteContext } = require("./name_build_common.js");
+  vm = require("vm");
+const { arg, outPath, siteContext } = require("./name_build_common.js");
 const { loadFiles } = require("./core_sim.js");
-
-const DEFAULT_OUT = path.join(ROOT, "site", "data-world-names-invented.js");
-
-/**
- * Where the names go: the file the site loads when the caller names none. Its own default is
- * tested from tools/build_tools_tests.js, the way the other builders' destinations are.
- * @param {string} [given] the destination the caller named
- * @returns {string} the destination to write
- */
-function outPath(given) {
-  return given || DEFAULT_OUT;
-}
 
 /**
  * The board and the site's table, for a run with none of its own: where a tile is, and what the

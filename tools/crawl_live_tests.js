@@ -9,30 +9,10 @@ const assert = require("assert"),
   os = require("os"),
   path = require("path");
 const { crawl, statusOf, bodyOf } = require("./crawl_live.js");
-const { failureArms } = require("./test_common.js");
+const { failureArms, runner } = require("./test_common.js");
 
 const made = [];
-const counts = { pass: 0, fail: 0 };
-// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
-// inside the runner, so the runner's own failure line can be driven by a test that throws.
-const why = async (fn) => {
-  try {
-    await fn();
-    return "";
-  } catch (e) {
-    return (e && e.message) || "it threw";
-  }
-};
-const t = async (name, fn) => {
-  const reason = await why(fn);
-  if (reason) {
-    counts.fail++;
-    console.log("FAIL " + name + ": " + reason);
-  } else {
-    counts.pass++;
-    console.log("ok   " + name);
-  }
-};
+const { counts, t, finish } = runner();
 
 /** A throwaway site tree, the same shape check_page_refs_tests.js builds. */
 function tree(files) {
@@ -347,6 +327,5 @@ const BASE = "https://example.test/bendang/";
   await failureArms(t, counts);
 
   for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
-  console.log(counts.pass + " passed, " + counts.fail + " failed");
-  process.exit(Math.min(counts.fail, 1));
+  finish();
 })();

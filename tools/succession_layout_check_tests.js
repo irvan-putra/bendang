@@ -5,30 +5,10 @@
 // node tools/succession_layout_check_tests.js
 // Exit code 1 if any test fails.
 const assert = require("assert");
-const { failureArms } = require("./test_common.js");
+const { failureArms, runner } = require("./test_common.js");
 const layout = require("./succession_layout_check.js");
 
-const counts = { pass: 0, fail: 0 };
-// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
-// inside the runner, so the runner's own failure line can be driven by a test that throws.
-const why = async (fn) => {
-  try {
-    await fn();
-    return "";
-  } catch (e) {
-    return (e && e.message) || "it threw";
-  }
-};
-const t = async (name, fn) => {
-  const reason = await why(fn);
-  if (reason) {
-    counts.fail++;
-    console.log("FAIL " + name + ": " + reason);
-  } else {
-    counts.pass++;
-    console.log("ok   " + name);
-  }
-};
+const { counts, t, finish } = runner();
 
 const box = (label, x, y, w = 10, h = 10) => ({ label, x, y, w, h });
 /** An arrow from one point to another, with the points sampled the way the page samples them. */
@@ -219,12 +199,30 @@ const PAIRS = [["Alpha", "Beta"]];
     close: async () => undefined,
   });
 
-  await t("the self test catches both faults it plants", async () => {
+  /**
+   * The self test run over one diagram, and the code and lines it came back with. `extra` is what a
+   * run passes besides the diagram, such as the pairs the record names.
+   */
+  const selfTest = async (m, extra = {}) => {
     const said = [];
     const say = (x) => said.push(x);
+    const code = await layout.main({
+      selfTest: true,
+      open: pageOf(m),
+      ...extra,
+      log: say,
+      err: say,
+    });
+    return { code, said };
+  };
+
+  /**
+   * A diagram with a caption to move and three named boxes the record's arrow runs between: the
+   * diagram the caught plant and the missed one are both planted on.
+   */
+  const named = () => {
     const m = clean();
     m.texts.push({ label: "The 1568 handover", x: 0, y: -20, w: 20, h: 8 });
-    // The arrow the second plant moves is the one the record names, so the boxes are named for it.
     m.boxes = [
       box("Srivijaya", 0, 0),
       box("Majapahit", 100, 0),
@@ -233,12 +231,12 @@ const PAIRS = [["Alpha", "Beta"]];
     m.arrows[0].from = at(m.boxes[0]);
     m.arrows[0].to = at(m.boxes[1]);
     m.paths[0] = m.arrows[0];
-    const code = await layout.main({
-      selfTest: true,
-      open: pageOf(m),
-      log: say,
-      err: say,
-    });
+    return m;
+  };
+
+  await t("the self test catches both faults it plants", async () => {
+    const m = named();
+    const { code, said } = await selfTest(m);
     assert.strictEqual(code, 0);
     assert.deepStrictEqual(said, [
       "succession layout self-test: a caption moved onto an arrow is caught",
@@ -247,14 +245,7 @@ const PAIRS = [["Alpha", "Beta"]];
   });
 
   await t("the self test says so when there is nothing to move", async () => {
-    const said = [];
-    const say = (x) => said.push(x);
-    const code = await layout.main({
-      selfTest: true,
-      open: pageOf(clean()),
-      log: say,
-      err: say,
-    });
+    const { code, said } = await selfTest(clean());
     assert.strictEqual(code, 1);
     assert.deepStrictEqual(said, [
       "succession layout self-test: nothing to move",
@@ -266,14 +257,7 @@ const PAIRS = [["Alpha", "Beta"]];
     // two boxes the second plant looks for.
     const m = clean();
     m.texts.push({ label: "The 1568 handover", x: 0, y: -20, w: 20, h: 8 });
-    const said = [];
-    const say = (x) => said.push(x);
-    const code = await layout.main({
-      selfTest: true,
-      open: pageOf(m),
-      log: say,
-      err: say,
-    });
+    const { code, said } = await selfTest(m);
     assert.strictEqual(code, 1);
     assert.deepStrictEqual(said, [
       "succession layout self-test: a caption moved onto an arrow is caught",
@@ -316,14 +300,7 @@ const PAIRS = [["Alpha", "Beta"]];
       const m = clean();
       m.texts.push({ label: "The 1568 handover", x: 0, y: -20, w: 20, h: 8 });
       delete m.boxes;
-      const said = [];
-      const say = (x) => said.push(x);
-      const code = await layout.main({
-        selfTest: true,
-        open: pageOf(m),
-        log: say,
-        err: say,
-      });
+      const { code, said } = await selfTest(m);
       assert.strictEqual(code, 1);
       assert.deepStrictEqual(said, [
         "succession layout self-test: a caption moved onto an arrow is caught",
@@ -338,14 +315,7 @@ const PAIRS = [["Alpha", "Beta"]];
       // A caption with no measured size cannot be caught on an arrow, so the plant is missed.
       const m = clean();
       m.texts.push({ label: "The 1568 handover" });
-      const said = [];
-      const say = (x) => said.push(x);
-      const code = await layout.main({
-        selfTest: true,
-        open: pageOf(m),
-        log: say,
-        err: say,
-      });
+      const { code, said } = await selfTest(m);
       assert.strictEqual(code, 1);
       assert.deepStrictEqual(said, [
         "succession layout self-test: a caption on an arrow was not reported",
@@ -358,27 +328,12 @@ const PAIRS = [["Alpha", "Beta"]];
     async () => {
       // The record here names the move the plant makes, so nothing is caught and the self test says
       // so rather than passing on a check that has stopped looking.
-      const m = clean();
-      m.texts.push({ label: "The 1568 handover", x: 0, y: -20, w: 20, h: 8 });
-      m.boxes = [
-        box("Srivijaya", 0, 0),
-        box("Majapahit", 100, 0),
-        box("Demak", 200, 0),
-      ];
-      m.arrows[0].from = at(m.boxes[0]);
-      m.arrows[0].to = at(m.boxes[1]);
-      m.paths[0] = m.arrows[0];
-      const said = [];
-      const say = (x) => said.push(x);
-      const code = await layout.main({
-        selfTest: true,
-        open: pageOf(m),
+      const m = named();
+      const { code, said } = await selfTest(m, {
         pairs: [
           ["Srivijaya", "Majapahit"],
           ["Srivijaya", "Demak"],
         ],
-        log: say,
-        err: say,
       });
       assert.strictEqual(code, 1);
       assert.deepStrictEqual(said, [
@@ -393,6 +348,5 @@ const PAIRS = [["Alpha", "Beta"]];
   // shared with the other runners in tools; it puts the counts back afterwards.
   await failureArms(t, counts);
 
-  console.log(counts.pass + " passed, " + counts.fail + " failed");
-  process.exit(Math.min(counts.fail, 1));
+  finish();
 })();

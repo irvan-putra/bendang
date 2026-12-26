@@ -2,6 +2,79 @@
 // two answers a checker's own report has to give. One definition each, so a test of a runner and
 // a test of a report cannot say two different things about the same arm.
 const assert = require("assert");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+
+/**
+ * Run something that prints, and collect what it said instead of showing it. The two streams a
+ * checker writes to are captured, and put back however the run ends.
+ * @param {() => Promise<number>} fn the run, answering its exit code
+ * @returns {Promise<{code: number, said: string[]}>} the code it came back with, and its lines
+ */
+async function quiet(fn) {
+  const said = [];
+  const log = console.log,
+    err = console.error;
+  console.log = (m) => said.push(m);
+  console.error = (m) => said.push(m);
+  try {
+    return { code: await fn(), said };
+  } finally {
+    console.log = log;
+    console.error = err;
+  }
+}
+
+/**
+ * A temporary folder holding one file, handed to a test and removed after it, whether the test held
+ * or threw. `prefix` names the folder so a run that leaves one behind says which tool made it.
+ * @param {string} prefix the folder's own prefix
+ * @param {string} name the file's name inside the folder
+ * @param {string} body what to write into that file
+ * @param {(dir: string, file: string) => Promise<any>} fn the test's own work
+ */
+async function tempFile(prefix, name, body, fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const file = path.join(dir, name);
+  fs.writeFileSync(file, body);
+  try {
+    return await fn(dir, file);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * A test file's runner: the counts it keeps, and a test that prints its own line, naming the reason
+ * it did not hold. A value rather than a branch inside the runner, so a test that throws on purpose
+ * can drive the runner's own failure line (see `failureArms`). `finish` prints the file's total and
+ * exits on it, which is the last line of every test file of this shape.
+ * @returns {{counts: {pass: number, fail: number}, t: (name: string, fn: Function) => Promise<void>, finish: () => void}}
+ */
+function runner() {
+  const counts = { pass: 0, fail: 0 };
+  const t = async (name, fn) => {
+    let reason = "";
+    try {
+      await fn();
+    } catch (e) {
+      reason = (e instanceof Error && e.message) || "it threw";
+    }
+    if (reason) {
+      counts.fail++;
+      console.log("FAIL " + name + ": " + reason);
+    } else {
+      counts.pass++;
+      console.log("ok   " + name);
+    }
+  };
+  const finish = () => {
+    console.log(counts.pass + " passed, " + counts.fail + " failed");
+    process.exit(Math.min(counts.fail, 1));
+  };
+  return { counts, t, finish };
+}
 
 /**
  * Drive a runner's own failure line with two tests that throw, one an Error and one a bare value,
@@ -72,4 +145,4 @@ function reportArms(report, clean, ok) {
   ok("a clean run says how many passed", passing[0] === clean);
 }
 
-module.exports = { failureArms, reportArms };
+module.exports = { failureArms, quiet, reportArms, runner, tempFile };

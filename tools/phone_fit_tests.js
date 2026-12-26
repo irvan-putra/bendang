@@ -8,29 +8,9 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const { JSDOM } = require("jsdom");
-const { failureArms } = require("./test_common.js");
+const { failureArms, runner } = require("./test_common.js");
 
-const counts = { pass: 0, fail: 0 };
-// One test's outcome: nothing when it held, or the reason it did not. A value rather than a branch
-// inside the runner, so the runner's own failure line can be driven by a test that throws.
-const why = async (fn) => {
-  try {
-    await fn();
-    return "";
-  } catch (e) {
-    return (e instanceof Error && e.message) || "it threw";
-  }
-};
-const t = async (name, fn) => {
-  const reason = await why(fn);
-  if (reason) {
-    counts.fail++;
-    console.log("FAIL " + name + ": " + reason);
-  } else {
-    counts.pass++;
-    console.log("ok   " + name);
-  }
-};
+const { counts, t, finish } = runner();
 
 const FILE = path.join(__dirname, "..", "site", "notes", "phone-fit.js");
 const SOURCE = fs.readFileSync(FILE, "utf8");
@@ -189,6 +169,5 @@ const table = (rows, head) =>
   // shared with the other runners in tools; it puts the counts back afterwards.
   await failureArms(t, counts);
 
-  console.log(counts.pass + " passed, " + counts.fail + " failed");
-  process.exit(Math.min(counts.fail, 1));
+  finish();
 })();
