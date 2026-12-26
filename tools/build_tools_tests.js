@@ -302,6 +302,68 @@ ok(
   fs.readFileSync(noSource.out, "utf8").includes("from GeoNames,"),
 );
 
+// Real names win: a documented name displaces an invented one, and nothing else displaces anything.
+const winsDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-merge-wins-"));
+fs.writeFileSync(
+  path.join(winsDir, "wd.json"),
+  JSON.stringify([
+    { tile: 1, name: "Never taken", km: 1 },
+    { tile: 2, name: "Found", km: 2 },
+    { tile: 9, name: "Nine", km: 3 },
+  ]),
+);
+fs.writeFileSync(
+  path.join(winsDir, "inv.js"),
+  'globalThis.WORLD_NAMES_INVENTED = { tiles: [[1, "New invented", "invented"], [3, "Another invented", "invented"], [10, "Fresh", "invented"]] };\n',
+);
+const wins = mergeTool.merge({
+  table: {
+    source: "GeoNames",
+    km: 35,
+    tiles: {
+      1: ["Documented", 0, "geonames"],
+      2: ["Invented", 0, "invented"],
+      3: ["Invented too", 0, "invented"],
+    },
+  },
+  wikidata: path.join(winsDir, "wd.json"),
+  invented: path.join(winsDir, "inv.js"),
+  out: path.join(winsDir, "wins.js"),
+  today: "2026-01-02",
+});
+ok(
+  "a documented name displaces an invented one",
+  wins.tiles[2][0] === "Found" && wins.tiles[2][2] === "wikidata",
+);
+ok(
+  "a documented name never overwrites another documented name",
+  wins.tiles[1][0] === "Documented" && wins.tiles[1][2] === "geonames",
+);
+ok(
+  "an invented name never overwrites a documented one",
+  wins.tiles[1][0] !== "New invented",
+);
+ok(
+  "an invented name never overwrites another invented one",
+  wins.tiles[3][0] === "Invented too",
+);
+ok(
+  "a tile with nothing takes either kind",
+  wins.tiles[9][2] === "wikidata" && wins.tiles[10][2] === "invented",
+);
+ok(
+  "a displaced name is counted out of the invented total",
+  wins.before.invented === 1 &&
+    wins.added.wikidata === 2 &&
+    wins.added.invented === 1,
+);
+ok(
+  "and the header's source line adds up",
+  fs
+    .readFileSync(wins.out, "utf8")
+    .includes("geonames 1, invented 2, wikidata 2"),
+);
+
 // Run as a program, which is how the passes are merged by hand: it prints what it merged.
 const ran = spawnSync(
   process.execPath,

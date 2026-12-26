@@ -48,7 +48,13 @@ function merge(opts = {}) {
 
   const added = {};
   const add = (i, name, km, source) => {
-    if (tiles[i]) return false;
+    const cur = tiles[i];
+    // A documented name wins over an invented one, and nothing else displaces anything: a
+    // documented name never overwrites another documented name, and an invented name never
+    // overwrites anything (Irvan, 26 December 2026: "real names win").
+    const wins = !cur || (source !== "invented" && cur[2] === "invented");
+    if (!wins) return false;
+    if (cur) before.invented = before.invented - 1;
     tiles[i] = [name, km, source];
     added[source] = (added[source] || 0) + 1;
     return true;
