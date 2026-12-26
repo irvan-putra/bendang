@@ -197,6 +197,12 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
+        with:
+          # The version guard diffs the commit tools/version_record.json names, and that commit is
+          # older than the head by however many commits have landed since the last bump, so a
+          # one-commit clone cannot read the version it carries. The same reason the checks job
+          # below fetches everything.
+          fetch-depth: 0
       - name: Install node
         uses: jdx/mise-action@v3
         with:
