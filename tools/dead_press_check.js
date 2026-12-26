@@ -81,9 +81,17 @@ function digest(run) {
   );
 }
 
-function replay(realm, steps) {
-  const { run } = core.runner(7);
-  core.startAt(run, realm);
+/**
+ * The replay of one realm's walk. The rules core is a parameter, so a test can hand in a core whose
+ * runner answers from a script instead of playing the game.
+ * @param {string} realm
+ * @param {object[]} steps
+ * @param {object} [sim]
+ */
+function replay(realm, steps, sim) {
+  const game = sim;
+  const { run } = game.runner(7);
+  game.startAt(run, realm);
   run("G.sv = SAVE_FORMAT");
   const dead = [];
   let misses = 0;
@@ -158,20 +166,27 @@ function replay(realm, steps) {
   return { dead, misses, blocked };
 }
 
-if (require.main === module) {
-  const walk = JSON.parse(fs.readFileSync(WALK, "utf8"));
-  const only = process.argv[2];
+/**
+ * The command line entry: every realm the walkthrough records, or the one named, and the exit code.
+ * @param {{walk?: object, only?: string, sim?: object, log?: Function}} [o]
+ */
+function main(o) {
+  const opt = o || {};
+  const walk = opt.walk || JSON.parse(fs.readFileSync(WALK, "utf8"));
+  const sim = opt.sim || core;
+  const log = opt.log || console.log;
+  const only = opt.only;
   const realms = [...new Set(walk.runs.map((r) => r.realm))].filter(
     (r) => !only || r === only,
   );
-  console.log("comparing " + COMPARED.length + " things, and nothing else:");
-  for (const c of COMPARED) console.log("  - " + c);
+  log("comparing " + COMPARED.length + " things, and nothing else:");
+  for (const c of COMPARED) log("  - " + c);
   let total = 0;
   for (const realm of realms) {
     const steps = walk.runs.find((r) => r.realm === realm).steps;
-    const { dead, misses, blocked } = replay(realm, steps);
+    const { dead, misses, blocked } = replay(realm, steps, sim);
     total += dead.length;
-    console.log(
+    log(
       realm +
         ": " +
         steps.length +
@@ -181,10 +196,9 @@ if (require.main === module) {
         dead.length +
         " that change nothing",
     );
-    for (const d of dead)
-      console.log("  " + d.year + " " + d.cid + " | " + d.label);
+    for (const d of dead) log("  " + d.year + " " + d.cid + " | " + d.label);
     for (const b of blocked)
-      console.log(
+      log(
         "  blocked, not dead: " +
           b.year +
           " " +
@@ -195,8 +209,9 @@ if (require.main === module) {
           b.why,
       );
   }
-  console.log(total + " press(es) that change nothing");
-  process.exit(total ? 1 : 0);
+  log(total + " press(es) that change nothing");
+  return total ? 1 : 0;
 }
 
-module.exports = { replay, flat };
+module.exports = { replay, flat, digest, main, COMPARED };
+if (require.main === module) process.exit(main({ only: process.argv[2] }));

@@ -96,6 +96,8 @@ node tools/expedition_panel_check_tests.js
 node tools/far_panel_check_tests.js
 # The table label check takes its tree and its pages as arguments.
 node tools/table_labels_tests.js
+# The dead press check takes its rules core as an argument, so a scripted one drives it.
+node tools/dead_press_check_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
