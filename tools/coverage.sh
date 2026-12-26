@@ -102,6 +102,8 @@ node tools/dead_press_check_tests.js
 node tools/expedition_gate_check_tests.js
 # The succession layout check takes its page and its record as arguments.
 node tools/succession_layout_check_tests.js
+# The first view star check takes a page that answers, so a test drives it without a browser.
+node tools/first_view_star_check_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
