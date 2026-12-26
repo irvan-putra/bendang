@@ -17,9 +17,14 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 
-/** The VERSION line the game header reads, so there is one place to bump. */
-function versionFromPage() {
-  const page = fs.readFileSync(path.join(ROOT, "site", "page.js"), "utf8");
+/**
+ * The VERSION line the game header reads, so there is one place to bump.
+ * @param {string} [root] the tree to read it from: the repository's own by default, and a test's
+ *   when it wants to see the other answer
+ * @returns {string} the version, such as v1.3.551
+ */
+function versionFromPage(root = ROOT) {
+  const page = fs.readFileSync(path.join(root, "site", "page.js"), "utf8");
   const m = /^const VERSION = "(v[0-9][0-9.]*)";$/m.exec(page);
   if (!m) throw new Error("site/page.js has no VERSION line to read");
   return m[1];

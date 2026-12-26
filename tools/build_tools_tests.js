@@ -1147,6 +1147,48 @@ const emptyRan = spawnSync(
 );
 ok("a directory with no chunks in it is refused", emptyRan.status !== 0);
 
+// The version label the Pages workflow writes into the tree it publishes: the version it reads,
+// what it writes, and the two answers a tree can give.
+const labels = require("./write_version_label.js");
+const labelDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-label-"));
+ok(
+  "the label reads the version line the game header reads",
+  /^v[0-9][0-9.]*$/.test(labels.versionFromPage()),
+);
+fs.mkdirSync(path.join(labelDir, "site"));
+fs.writeFileSync(
+  path.join(labelDir, "site", "page.js"),
+  'const VERSION = "v9.9.9";\n',
+);
+ok(
+  "a tree with its own version line is read from its own file",
+  labels.versionFromPage(labelDir) === "v9.9.9",
+);
+fs.writeFileSync(path.join(labelDir, "site", "page.js"), "const OTHER = 1;\n");
+let labelThrew = null;
+try {
+  labels.versionFromPage(labelDir);
+} catch (e) {
+  labelThrew = e.message;
+}
+ok(
+  "a tree with no version line says so rather than writing nothing",
+  /no VERSION line/.test(String(labelThrew)),
+);
+const labelOut = path.join(labelDir, "published");
+const written = labels.writeLabel(labelOut);
+ok(
+  "the label is written into the directory it is given",
+  written.file === path.join(labelOut, "version-label.js") &&
+    fs
+      .readFileSync(written.file, "utf8")
+      .includes('var VERSION = "' + written.version + '"'),
+);
+ok(
+  "and into the site directory when it is given nothing",
+  labels.writeLabel().file === site("version-label.js"),
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
