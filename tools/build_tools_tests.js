@@ -4,7 +4,10 @@
 // two run cells are checked the same way, with runs a real sweep does not produce. The tools print
 // while they load, so their output is collected rather than shown.
 // Run: node tools/build_tools_tests.js
-const path = require("path");
+const fs = require("fs"),
+  os = require("os"),
+  path = require("path"),
+  { spawnSync } = require("child_process");
 const { reportArms } = require("./test_common.js");
 
 const failed = [];
@@ -177,6 +180,149 @@ ok(
   walk.followFor({ realm: "Perlak" }) ===
     '      <h3 id="follow-perlak">Perlak, 0 steps</h3>\n',
 );
+
+// The world name merge: a pass adds a name to a tile that has none and refuses a tile that already
+// has one, a rewritten invented pass replaces the invented names already in the table, a table with
+// no source recorded is credited to GeoNames, and the table is written where it is told rather than
+// only where the site loads it.
+const mergeTool = require("./build_world_names_merge.js");
+const mergeDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-merge-"));
+const fixtureTable = () => ({
+  source: "GeoNames",
+  km: 35,
+  tiles: {
+    1: ["A place", 2, "geonames"],
+    2: ["An invented place", 0, "invented"],
+    3: ["An older invented place", 0, "invented"],
+    4: ["A place with no source recorded", 1],
+  },
+});
+fs.writeFileSync(
+  path.join(mergeDir, "found.json"),
+  JSON.stringify([
+    { tile: 1, name: "Never taken", km: 3 },
+    { tile: 9, name: "Found", km: 4 },
+  ]),
+);
+fs.writeFileSync(
+  path.join(mergeDir, "invented.js"),
+  'globalThis.WORLD_NAMES_INVENTED = { tiles: [[2, "Replaced", "invented"], [9, "Also taken", "invented"], [10, "Made up", "invented"]] };\n',
+);
+
+ok(
+  "the world name merge writes the file the site loads when given nothing",
+  mergeTool.outPath() === site("data-world-names.js"),
+);
+ok(
+  "and writes where it is told",
+  mergeTool.outPath("/tmp/x.js") === "/tmp/x.js",
+);
+
+const realOut = path.join(mergeDir, "real.js");
+const real = mergeTool.merge({ out: realOut });
+ok(
+  "the merge reads the table the site loads when it is given none",
+  Object.keys(real.tiles).length > 20000,
+);
+ok(
+  "it writes the table where it is told",
+  fs.existsSync(realOut) &&
+    /^globalThis\.WORLD_NAMES = /m.test(fs.readFileSync(realOut, "utf8")),
+);
+ok(
+  "it records the day it ran",
+  fs
+    .readFileSync(realOut, "utf8")
+    .includes("on " + new Date().toISOString().slice(0, 10)),
+);
+
+const both = mergeTool.merge({
+  table: fixtureTable(),
+  wikidata: path.join(mergeDir, "found.json"),
+  invented: path.join(mergeDir, "invented.js"),
+  out: path.join(mergeDir, "both.js"),
+  today: "2026-01-02",
+});
+ok(
+  "a documented name is added to a tile that has none",
+  both.tiles[9][0] === "Found" && both.tiles[9][2] === "wikidata",
+);
+ok(
+  "a tile that already has a name keeps it",
+  both.tiles[1][0] === "A place" && both.added.wikidata === 1,
+);
+ok(
+  "an invented name is added to the tile its pass names",
+  both.tiles[10][0] === "Made up" && both.added.invented === 1,
+);
+ok(
+  "a tile named by the documented pass is not renamed by the invented one",
+  both.tiles[9][0] === "Found",
+);
+ok(
+  "a tile with no source recorded is counted as unknown",
+  both.before.unknown === 1,
+);
+ok(
+  "the header records the day the merge ran",
+  fs.readFileSync(both.out, "utf8").includes("on 2026-01-02"),
+);
+ok(
+  "the header names every source and how many tiles carry it",
+  fs.readFileSync(both.out, "utf8").includes("wikidata 1"),
+);
+
+const replaced = mergeTool.merge({
+  table: fixtureTable(),
+  replaceInvented: true,
+  invented: path.join(mergeDir, "invented.js"),
+  out: path.join(mergeDir, "replaced.js"),
+  today: "2026-01-02",
+});
+ok(
+  "a rewritten invented pass replaces the invented name already there",
+  replaced.tiles[2][0] === "Replaced",
+);
+ok(
+  "and the invented name it does not name is dropped",
+  replaced.tiles[3] === undefined,
+);
+ok(
+  "the invented count falls by what it replaced",
+  replaced.before.invented === 0,
+);
+
+const noSource = mergeTool.merge({
+  table: { tiles: { 1: ["A place", 2, "geonames"] } },
+  out: path.join(mergeDir, "nosource.js"),
+  today: "2026-01-02",
+});
+ok(
+  "a table with no source recorded is credited to GeoNames",
+  fs.readFileSync(noSource.out, "utf8").includes("from GeoNames,"),
+);
+
+// Run as a program, which is how the passes are merged by hand: it prints what it merged.
+const ran = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_world_names_merge.js"),
+    "--out",
+    path.join(mergeDir, "cli.js"),
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the tool run as a program prints what it merged",
+  ran.status === 0 && JSON.parse(ran.stdout).tiles > 20000,
+);
+// A destination named with no file after it is refused rather than written to a file called "true".
+const noValue = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_world_names_merge.js"), "--out"],
+  { encoding: "utf8" },
+);
+ok("a destination with no value is refused", noValue.status !== 0);
 
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
