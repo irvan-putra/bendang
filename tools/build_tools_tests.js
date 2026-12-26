@@ -324,6 +324,109 @@ const noValue = spawnSync(
 );
 ok("a destination with no value is refused", noValue.status !== 0);
 
+// The world name builder: the place nearest each tile within its radius, the tie broken by the
+// smaller id, a place out of range left out, and the dump's unusable rows skipped rather than
+// counted. The tiles are read from the builder's own table, so the distances are the tool's rather
+// than a guess about where a tile sits.
+const wnames = require("./build_world_names.js");
+const nameDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-wnames-"));
+const board = wnames.tiles();
+const nearest = (lat, lon) =>
+  board.reduce((a, t) =>
+    Math.hypot(t.lat - lat, t.lon - lon) < Math.hypot(a.lat - lat, a.lon - lon)
+      ? t
+      : a,
+  );
+const home = nearest(52.52, 13.41);
+const far = nearest(40, -100);
+const row = (id, name, lat, lon, cls = "P") =>
+  [id, name, name, "", lat, lon, cls, "PPL", "DE"].join("\t");
+const north = (km) => (home.lat + km / 111.19).toFixed(5);
+const dump = [
+  row(900, "Twenty km north", north(20), home.lon),
+  row(800, "Five km north", north(5), home.lon),
+  row(700, "The same five km, smaller id", north(5), home.lon),
+  row(950, "The same five km, larger id", north(5), home.lon),
+  row(901, "Out of range", north(40), home.lon),
+  row(902, "A peak", far.lat, far.lon, "T"),
+  "",
+  ["1", "", "", "", home.lat, home.lon, "P", "PPL", "DE"].join("\t"),
+  ["2", "Not a number", "", "", "no-lat", home.lon, "P", "PPL", "DE"].join(
+    "\t",
+  ),
+  row(903, "A country", home.lat, home.lon, "A"),
+].join("\n");
+const dumpPath = path.join(nameDir, "cities.txt");
+fs.writeFileSync(dumpPath, dump + "\n");
+const namesOut = path.join(nameDir, "names.js");
+const built = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_world_names.js"),
+    "--geonames",
+    dumpPath,
+    "--out",
+    namesOut,
+  ],
+  { encoding: "utf8" },
+);
+ok("the name builder runs on a dump", built.status === 0);
+ok(
+  "it reports the tiles and the places it read",
+  /world tiles: \d+, with a GeoNames place within 35 km: 2 /.test(
+    built.stdout,
+  ) && /places read: 6, source: cities\.txt/.test(built.stdout),
+);
+const namesText = fs.readFileSync(namesOut, "utf8");
+const named = (i) => {
+  const m = namesText.match(new RegExp('"' + i + '":\\[([^\\]]*)\\]'));
+  return m ? m[1] : "";
+};
+ok(
+  "the nearest place wins, and a tie goes to the smaller id",
+  named(home.i).includes("The same five km, smaller id"),
+);
+ok("a place out of range is left out", !namesText.includes("Out of range"));
+ok(
+  "a feature is a name too, where no populated place sits",
+  named(far.i).includes("A peak"),
+);
+ok(
+  "a row with no name, no latitude or another class is skipped",
+  !namesText.includes("Not a number") && !namesText.includes("A country"),
+);
+ok(
+  "the file records the source and the radius",
+  namesText.includes('"source":"cities.txt"') && namesText.includes('"km":35'),
+);
+ok("the same point is no distance at all", wnames.km(home, home) === 0);
+ok(
+  "two antipodes are half the world apart",
+  Math.round(wnames.km({ lat: 0, lon: 0 }, { lat: 0, lon: 180 })) === 20015,
+);
+const noDump = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_world_names.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "asked for no dump it says how to ask",
+  noDump.status === 2 && noDump.stderr.includes("--geonames"),
+);
+const missing = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_world_names.js"),
+    "--geonames",
+    path.join(nameDir, "gone.txt"),
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "a dump that is not there is reported, and the run fails",
+  missing.status === 1,
+);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.

@@ -14,6 +14,7 @@ const fs = require("fs"),
   path = require("path");
 const { loadFiles } = require("./core_sim.js");
 
+const ROOT = path.join(__dirname, "..");
 const MAX_KM = 35; // the radius the proposal page used
 const R = Math.PI / 180;
 
@@ -81,19 +82,14 @@ function km(a, b) {
   return 6371 * Math.acos(Math.max(-1, Math.min(1, d)));
 }
 
-async function main() {
-  const args = process.argv.slice(2),
-    get = (f, d) => {
-      const k = args.indexOf(f);
-      return k >= 0 ? args[k + 1] : d;
-    };
-  const gn = get("--geonames");
-  if (!gn) {
-    console.error(
-      "usage: node tools/build_world_names.js --geonames <cities.txt> [--out <file>]",
-    );
-    process.exit(2);
-  }
+/**
+ * Build the name table from a GeoNames dump and write it where it is told.
+ * @param {{geonames: string, out?: string}} opts the dump to read and the destination, if any
+ * @returns {Promise<{tiles: number, places: number, near: number, body: string|null}>} what was
+ *   measured, and the file's text when it was written
+ */
+async function build(opts) {
+  const gn = opts.geonames;
   const T = tiles();
   // Tiles bucketed by one degree cell; each place looks at the nine cells around it.
   const B = new Map();
@@ -102,8 +98,7 @@ async function main() {
     if (!B.has(k)) B.set(k, []);
     B.get(k).push(t);
   }
-  const best = new Map(),
-    bestFeature = new Map();
+  const best = new Map();
   let places = 0;
   places = await readPlaces(gn, (p) => {
     const la = Math.floor(p.lat),
@@ -117,20 +112,17 @@ async function main() {
           if (d > MAX_KM) continue;
           const cur = best.get(t.i);
           if (!cur || d < cur.km || (d === cur.km && p.id < cur.id)) {
-            best.set(t.i, {
-              name: p.name,
-              km: +d.toFixed(1),
-              id: p.id,
-              src: "geonames",
-            });
+            // The raw distance, not the rounded one the table carries: a tie is two places at
+            // the same distance, and comparing a raw distance with a rounded one never sees one,
+            // so the smaller id could not break it. Rounded once, on the way out.
+            best.set(t.i, { name: p.name, km: d, id: p.id, src: "geonames" });
           }
         }
       }
   });
   const found = best;
-  for (const [k, v] of bestFeature) if (!found.has(k)) found.set(k, v);
-  let near = found.size;
-  const out = get("--out");
+  const near = found.size;
+  const out = opts.out;
   const byClass = {};
   for (const [, v] of found) byClass[v.src] = (byClass[v.src] || 0) + 1;
   console.log(
@@ -145,8 +137,9 @@ async function main() {
       "%)",
   );
   console.log("places read: " + places + ", source: " + path.basename(gn));
+  let body = null;
   if (out) {
-    const body =
+    body =
       "// bendang world tile names: the documented place nearest each tile outside Indonesia, and the\n" +
       "// source it came from. Built by tools/build_world_names.js on " +
       new Date().toISOString().slice(0, 10) +
@@ -170,20 +163,38 @@ async function main() {
           source: path.basename(gn),
           km: MAX_KM,
           tiles: Object.fromEntries(
-            [...found].map(([k, v]) => [k, [v.name, v.km, v.src]]),
+            [...found].map(([k, v]) => [k, [v.name, +v.km.toFixed(1), v.src]]),
           ),
         },
         null,
         0,
       ) +
       ";\n";
-    fs.writeFileSync(path.join(__dirname, "..", out), body);
+    fs.writeFileSync(path.resolve(ROOT, out), body);
     console.log(
       "wrote " + out + " (" + (body.length / 1024).toFixed(0) + " KB)",
     );
   }
+  return { tiles: T.length, places, near, body };
 }
-main().catch((e) => {
-  console.error(e.message);
-  process.exit(1);
-});
+
+const USAGE =
+  "usage: node tools/build_world_names.js --geonames <cities.txt> [--out <file>]";
+
+if (require.main === module) {
+  const args = process.argv.slice(2),
+    get = (f, d) => {
+      const k = args.indexOf(f);
+      return k >= 0 ? args[k + 1] : d;
+    };
+  if (!get("--geonames")) {
+    console.error(USAGE);
+    process.exit(2);
+  }
+  build({ geonames: get("--geonames"), out: get("--out") }).catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { build, readPlaces, km, tiles, MAX_KM, USAGE };
