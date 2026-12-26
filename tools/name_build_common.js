@@ -34,4 +34,4 @@ const DEFAULT_OUT = path.join(ROOT, "site", "data-world-names-invented.js");
 function outPath(given) {
   return given || DEFAULT_OUT;
 }
-module.exports = { DEFAULT_OUT, ROOT, arg, outPath, siteContext };
+module.exports = { ROOT, arg, outPath, siteContext };
