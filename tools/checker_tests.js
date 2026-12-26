@@ -5300,7 +5300,12 @@ async function bombadilTests() {
       const root = path.join(__dirname, "..");
       const child = spawn(
         process.execPath,
-        [path.join(root, "tools", "bombadil_check.js"), "--serve", "--port", "0"],
+        [
+          path.join(root, "tools", "bombadil_check.js"),
+          "--serve",
+          "--port",
+          "0",
+        ],
         { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
       );
       const seen = await new Promise((resolve, reject) => {
