@@ -115,7 +115,15 @@ function play(realm, seed, policy, opts) {
   out.cities = G.cities.length;
   return out;
 }
-function cli(argv, opts) {
+/**
+ * The sweep as a program: the arguments, then the realms, policies and seeds they name. The loader
+ * and the play are arguments too, so a test can hand in a realm list and a run of its own and read
+ * the jobs the arguments make.
+ * @param {string[]} argv the command line, without the interpreter and the script
+ * @param {{load?: Function, play?: Function, log?: Function}} [o]
+ */
+function cli(argv, o) {
+  const deps = Object.assign({ load, play, log: console.log }, o);
   const get = (k, d) => {
     const i = argv.indexOf("--" + k);
     return i < 0 ? d : argv[i + 1];
@@ -130,7 +138,7 @@ function cli(argv, opts) {
     "policy",
     "first,last,random,mix70f,mix70l,cheap,rich,doc,strict",
   ).split(",");
-  const ctx = load(1);
+  const ctx = deps.load(1);
   const realms = vm.runInContext(
     "KINGDOMS.filter(k => !k.nostart).map(k => k.name)",
     ctx,
@@ -142,9 +150,9 @@ function cli(argv, opts) {
   const mine = jobs.filter((_, i) => i % of === shard),
     res = [],
     t0 = Date.now();
-  for (const j of mine) res.push(play(j[0], j[1], j[2], { until }));
+  for (const j of mine) res.push(deps.play(j[0], j[1], j[2], { until }));
   fs.writeFileSync(outp, JSON.stringify(res));
-  console.log(
+  deps.log(
     shard +
       ": " +
       res.length +

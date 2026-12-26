@@ -203,6 +203,10 @@ node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.j
 # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
 env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
 node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
+# The sweep's own tests: every policy's pick, every invariant it watches, and the play loop driven
+# by a game that answers for itself. The sweep itself runs above, which is how its command line is
+# measured.
+node tools/sweep_tests.js
 c8 report --reporter=text
 # The gate reads both runners, so the Python half is measured here too: the pytest task measures
 # it and this writes the same numbers as JSON, which is what tools/coverage_gate.py reads beside

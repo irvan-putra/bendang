@@ -219,6 +219,10 @@ sh tools/run.sh node tools/visual_check.js
     # One group on its own, which is the way the mutation check runs the tests it plants faults in.
     node tools/checker_tests.js --only mutation > /dev/null
     node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
+    # The sweep's own tests: every policy's pick, every invariant it watches, and the play loop driven
+    # by a game that answers for itself. The sweep itself runs above, which is how its command line is
+    # measured.
+    node tools/sweep_tests.js
     ;;
   harness-main) node tools/page_harness.js --only=main ;;
   harness-page) node tools/page_harness.js --only=page ;;
