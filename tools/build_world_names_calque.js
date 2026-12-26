@@ -230,11 +230,14 @@ function calqueNames(opts = {}) {
       named.push({ i, lat: T.lat[i], lon: T.lon[i], name: row[0] });
     else invented.push(i);
   }
+  // The names this pass must not repeat: the documented ones. Its own invented names are the ones
+  // it is replacing, so they are not in here: counting them would push every name one tell word
+  // further on every run, and a pass that cannot be run twice is not a pass anybody can trust.
   const real =
     opts.real ||
     new Set(
       Object.keys(table)
-        .filter((k) => table[k] && table[k][0])
+        .filter((k) => table[k] && table[k][0] && DOC.has(table[k][2]))
         .map((k) => table[k][0].toLowerCase()),
     );
   const used = new Set();

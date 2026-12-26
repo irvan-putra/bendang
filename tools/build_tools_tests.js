@@ -695,6 +695,21 @@ ok(
 );
 
 // With no board of its own it reads the site's, which is the run a person makes by hand.
+// The names it must not repeat are the documented ones: its own invented names are the ones it is
+// replacing, so counting them would push every name one tell word further on every run.
+const twice = calqueTool.calqueNames(calqueBoard);
+const again = calqueTool.calqueNames({
+  ...calqueBoard,
+  table: Object.assign({}, calqueBoard.table, {
+    3: [twice.out[0].name, 0, "invented"],
+  }),
+});
+ok(
+  "a run over its own names gives the same names back",
+  JSON.stringify(again.out.map((o) => o.name)) ===
+    JSON.stringify(twice.out.map((o) => o.name)),
+);
+
 const siteWideCalque = calqueTool.calqueNames();
 ok(
   "the calque pass names the site's own board when it is given none",
