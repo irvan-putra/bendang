@@ -1670,6 +1670,95 @@ ok(
     claims.report({ findings: [{ what: "card", detail: "x" }] }) === 1,
 );
 
+// The history dependency check, over a tree a test builds: the three things it holds cards to, and
+// the written list of what depends on what.
+const historyDeps = require("./history_dep_check.js");
+const historyTree = (cards, list) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-history-"));
+  fs.mkdirSync(path.join(dir, "site"));
+  fs.mkdirSync(path.join(dir, "tools"));
+  fs.writeFileSync(path.join(dir, "site", "a.js"), cards + "\n");
+  if (list !== undefined)
+    fs.writeFileSync(
+      path.join(dir, "tools", "history_deps.json"),
+      JSON.stringify(list) + "\n",
+    );
+  return dir;
+};
+const goodCards = [
+  "const CARDS = [",
+  '  { id: "aa1111", text: "the documented pick" },',
+  '  { id: "bb2222", text: "presumes it", needs: [{ cid: "aa1111", pick: "documented" }] },',
+  '  { id: "cc3333", text: "adapts to it", reads: ["aa1111"] },',
+  '  { id: "dd4444", text: "on the record only", needs: "history" },',
+  "];",
+].join("\n");
+ok(
+  "a tree whose cards all say what they depend on is clean",
+  historyDeps.main({ root: historyTree(goodCards) }) === 0,
+);
+ok(
+  "a needs that names no card is a failure",
+  historyDeps.main({
+    root: historyTree(
+      'const C = [{ id: "aa1111", text: "x", needs: [{ cid: "zz9999", pick: "documented" }] }];',
+    ),
+  }) === 1,
+);
+ok(
+  "a reads that names no card is a failure",
+  historyDeps.main({
+    root: historyTree(
+      'const C = [{ id: "aa1111", text: "x", reads: ["zz9999"] }];',
+    ),
+  }) === 1,
+);
+ok(
+  "a card that reads the picks and says neither why is a failure",
+  historyDeps.main({
+    root: historyTree(
+      'const C = [{ id: "aa1111", text: "x", opts: [() => G.picks] }];',
+    ),
+  }) === 1,
+);
+ok(
+  "the written list naming a card that is not there is a failure",
+  historyDeps.main({
+    root: historyTree(goodCards, [{ id: "zz9999", needs: null }]),
+  }) === 1,
+);
+ok(
+  "the written list naming a card that declares no needs is a failure",
+  historyDeps.main({
+    root: historyTree(goodCards, [{ id: "cc3333", needs: [] }]),
+  }) === 1,
+);
+ok(
+  "the written list disagreeing with the card is a failure",
+  historyDeps.main({
+    root: historyTree(goodCards, [
+      { id: "bb2222", needs: [{ cid: "aa1111", pick: "another" }] },
+    ]),
+  }) === 1,
+);
+ok(
+  "an entry the list gives no needs for is not a failure",
+  historyDeps.main({
+    root: historyTree(goodCards, [{ id: "aa1111", needs: null }]),
+  }) === 0,
+);
+ok(
+  "the check over this repository is clean, and its command line says so both ways",
+  historyDeps.main({}) === 0 &&
+    historyDeps.cli({}) === 0 &&
+    historyDeps.cli({
+      root: historyTree(
+        'const C = [{ id: "aa1111", text: "x", reads: ["zz9999"] }];',
+      ),
+    }) === 1,
+);
+process.exitCode = 0;
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
