@@ -79,6 +79,9 @@ for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedi
   table_labels yield_floor_check; do
   node "tools/$tool.js"
 done
+# The intro claims check carries no self test of its own: its tests hand it a realm table with a
+# line broken, which the real data never does.
+node tools/intro_claims_check_tests.js
 
 # The checkers the checks run that this list never learned: each has its own mise task or its own
 # file, and none of them was in the coverage run, so the gate read them at 0 while `mise run check`
