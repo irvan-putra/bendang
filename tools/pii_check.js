@@ -5,7 +5,8 @@
 // The repository is public, so a real address or number in it is published the moment it lands.
 // What this reads is text, and it looks for three shapes a person's details actually take:
 //
-// - an email address, except the ones named in tools/pii_allow.json;
+// - an email address, except the ones named in tools/pii_allow.json and the ones at a domain RFC
+//   2606 reserves for documentation, which are nobody's address by definition;
 // - a mobile number written the way a person writes one, +62 8xx with the separators left in;
 // - sixteen digits that pass the Luhn check, which is what makes a number a card number rather
 //   than a run of digits in encoded data.
@@ -35,12 +36,26 @@ const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|pdf|mp4|wasm)$/i;
 const DATA = new Set(["site/data-hyde.js", "site/data-world-yields.js"]);
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+// RFC 2606 keeps these for documentation and testing: example.com, .net and .org, and the .test,
+// .invalid and .localhost top-level names. Nobody's address is at one of them, so an address there
+// is a placeholder, which is what a fixture or an example needs, not a person's details. A
+// subdomain of one is the same thing; a domain that only starts with "example" is not.
+const RESERVED_EMAIL =
+  /@(?:[A-Za-z0-9-]+\.)*(?:example\.(?:com|net|org)|test|invalid|localhost)$/i;
 const PHONE = /\+62[\s-]?8(?:[\s-]?[0-9]){7,11}/g;
 // Sixteen digits standing on their own, starting with an issuer prefix a real card uses, and
 // passing Luhn. A run inside a longer number is not a card: a timestamp is fourteen digits, and a
 // window in a row of data is not a number anybody can pay with.
 const CARD =
   /(?<![0-9A-Za-z])(?:[2-6][0-9]{3})(?:[ -]?[0-9]{4}){3}(?![0-9A-Za-z])/g;
+
+/**
+ * Whether an address is somebody's: one at a reserved domain is documentation, not a person.
+ * @param {string} addr the address as it was written
+ */
+function personalEmail(addr) {
+  return !RESERVED_EMAIL.test(addr);
+}
 
 /** The Luhn check, which is what separates a card number from a row of digits. */
 function luhn(digits) {
@@ -74,7 +89,8 @@ function findingsIn(rel, text, allow) {
     const line = text.slice(0, index).split("\n").length;
     out.push({ file: rel, line, kind, value });
   };
-  for (const m of text.matchAll(EMAIL)) add("email address", m[0], m.index);
+  for (const m of text.matchAll(EMAIL))
+    if (personalEmail(m[0])) add("email address", m[0], m.index);
   for (const m of text.matchAll(PHONE))
     add("mobile number", m[0].trim(), m.index);
   for (const m of text.matchAll(CARD)) {
@@ -128,4 +144,12 @@ const { report, cli } = common.reportAndCli({
 
 if (require.main === module) cli({});
 
-module.exports = { main, cli, report, filesUnder, findingsIn, luhn };
+module.exports = {
+  main,
+  cli,
+  report,
+  filesUnder,
+  findingsIn,
+  personalEmail,
+  luhn,
+};

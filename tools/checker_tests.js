@@ -2969,12 +2969,13 @@ async function piiTests() {
     "pii_check finds an address, a number and a card, and nothing else",
     async () => {
       const text = [
-        "write to someone@example.com",
+        "write to a.person@perusahaan.co.id",
         "call +62 812-3456-7890",
         "card 4111 1111 1111 1111",
         "timestamp 20261027154842",
         "row 1234567890123456789012",
         "ours irvan.putra@gmail.com",
+        "documented at someone@example.com, a@b.test, x@example.org",
       ].join("\n");
       const found = pii.findingsIn("a.md", text, {
         "irvan.putra@gmail.com": "his own",
@@ -2982,10 +2983,42 @@ async function piiTests() {
       assert.deepStrictEqual(
         found.map((f) => [f.line, f.kind, f.value]),
         [
-          [1, "email address", "someone@example.com"],
+          [1, "email address", "a.person@perusahaan.co.id"],
           [2, "mobile number", "+62 812-3456-7890"],
           [3, "card-shaped number", "4111111111111111"],
         ],
+      );
+    },
+  );
+
+  await t(
+    "pii_check treats a reserved domain as documentation, not a person",
+    async () => {
+      // RFC 2606 keeps these for documentation: nobody's address is at one, so a fixture or an
+      // example can use one without publishing anybody's details.
+      for (const addr of [
+        "a@example.com",
+        "a@example.net",
+        "a@example.org",
+        "a@b.test",
+        "a@b.invalid",
+        "a@localhost.test",
+        "a@sub.example.com",
+      ])
+        assert.strictEqual(pii.personalEmail(addr), false, addr);
+      // A domain that only starts with "example" is somebody's domain, not a reserved one.
+      for (const addr of [
+        "a@example.co.id",
+        "a@example.org.evil.com",
+        "a.person@perusahaan.co.id",
+        "a@b.example.com.mirror.net",
+      ])
+        assert.strictEqual(pii.personalEmail(addr), true, addr);
+      assert.deepStrictEqual(
+        pii
+          .findingsIn("a.md", "a@example.com and a.person@perusahaan.co.id", {})
+          .map((f) => f.value),
+        ["a.person@perusahaan.co.id"],
       );
     },
   );
@@ -3006,7 +3039,7 @@ async function piiTests() {
     "pii_check reports a finding and fails, and passes a clean tree",
     async () => {
       const root = tmp();
-      write(path.join(root, "a.md"), "mail me at someone@example.com\n");
+      write(path.join(root, "a.md"), "mail me at a.person@perusahaan.co.id\n");
       const allow = path.join(root, "allow.json");
       write(allow, JSON.stringify({ allowed: {} }));
       const r = pii.main({ root, allowFile: allow });
@@ -3029,7 +3062,7 @@ async function piiTests() {
 
   await t("pii_check's command line answers with an exit code", async () => {
     const root = tmp();
-    write(path.join(root, "a.md"), "someone@example.com\n");
+    write(path.join(root, "a.md"), "a.person@perusahaan.co.id\n");
     const allow = path.join(root, "allow.json");
     write(allow, JSON.stringify({ allowed: {} }));
     const before = process.exitCode;
