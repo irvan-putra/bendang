@@ -212,6 +212,11 @@ const tests = (t) => {
       );
       assert.strictEqual(live.opts[0][1](), "kept");
       assert.strictEqual(live.opts[0][0], "Keep it", "the label moved");
+      assert.strictEqual(
+        live.opts[1][1](),
+        "let go",
+        "the second label's handler does not answer",
+      );
     },
   );
 
@@ -219,6 +224,11 @@ const tests = (t) => {
     const { cardLive } = api();
     const card = { cid: "loss:hunger:Gowa", opts: [["Keep it", () => "kept"]] };
     assert.strictEqual(cardLive(card), card);
+    assert.strictEqual(
+      card.opts[0][1](),
+      "kept",
+      "the handler does not answer",
+    );
   });
 
   t("a card nothing can rebuild is served as it is", () => {
@@ -481,20 +491,81 @@ const tests = (t) => {
       assert.deepStrictEqual(seen, [], "a miss still called a builder");
     },
   );
+
+  t("every fixture in the context answers what it is asked for", () => {
+    const { ctx } = api({ G: { loss: undefined } });
+    assert.deepStrictEqual(
+      ctx.lossState(),
+      {},
+      "a state with no loss does not come back empty",
+    );
+    assert.strictEqual(
+      ctx.vassalCard({ id: "srivijaya" }),
+      null,
+      "a realm with no vassal offer was given a card",
+    );
+    assert.strictEqual(
+      ctx.earlyPool()[0](),
+      "a plain event",
+      "the plain event in the early pool does not read",
+    );
+    assert.strictEqual(
+      ctx.SHOCKS[0][2](),
+      undefined,
+      "a shock's own builder is not the fixture's",
+    );
+    assert.strictEqual(
+      ctx.SHOCKS[1][2](),
+      undefined,
+      "the shock with no card built one",
+    );
+  });
+
+  t("the runner names a test that throws, and counts it", () => {
+    const said = [];
+    const failed = run(
+      (inner) =>
+        inner("a test that throws on purpose", () => {
+          throw new Error("deliberate");
+        }),
+      (l) => said.push(l),
+    );
+    assert.strictEqual(failed, 1, "a test that throws was not counted");
+    assert.strictEqual(
+      said[0],
+      "FAIL a test that throws on purpose\n     deliberate",
+      "a test that throws was not named",
+    );
+    assert.strictEqual(exitCode(0), 0, "a clean run does not exit 0");
+    assert.strictEqual(exitCode(2), 1, "a failed run does not exit 1");
+  });
 };
 
-module.exports = { tests };
-if (require.main === module) {
+/**
+ * Run the tests, naming each one and counting the ones that threw.
+ * @param {(t: Function) => void} suite the tests to run
+ * @param {Function} log where to print
+ * @returns {number} how many tests failed
+ */
+function run(suite, log = console.log) {
   let failed = 0;
   const t = (name, fn) => {
     try {
       fn();
-      console.log("ok   " + name);
+      log("ok   " + name);
     } catch (e) {
       failed++;
-      console.log("FAIL " + name + "\n     " + e.message);
+      log("FAIL " + name + "\n     " + e.message);
     }
   };
-  tests(t);
-  process.exit(failed ? 1 : 0);
+  suite(t);
+  return failed;
+}
+
+/** The exit code a run with this many failures ends with. */
+const exitCode = (failed) => (failed ? 1 : 0);
+
+module.exports = { tests, run, exitCode };
+if (require.main === module) {
+  process.exit(exitCode(run(tests)));
 }
