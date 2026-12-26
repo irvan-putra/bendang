@@ -8,6 +8,13 @@
 // labelFits, which only checks collisions, while settlement names go through townLabel, which also
 // refuses a label that would cross the map's edge. They share both rules now, and this holds them.
 //
+// A realm's first view can be centuries before the first mark is due, so it draws no mark label at
+// all and there is nothing on it for these rules to hold. The check therefore measures two more
+// views as well, a realm's own map drawn at a year the marks are due on it, and it keeps the rule
+// that a run finding no mark label anywhere is a measurement problem rather than a clean map
+// (Irvan, 27 December 2026: whether a first view should show the marks the record names is his
+// call, and it does not hold the gate either way).
+//
 // Run: node tools/mark_label_check.js
 //      node tools/mark_label_check.js --self-test   (a label pushed off the edge must fail)
 const { open } = require("./shot_common.js");
@@ -15,9 +22,25 @@ const { open } = require("./shot_common.js");
 const PAGE = "index.html";
 const VIEW = { width: 411, height: 891, scale: 1 };
 
-/** The measurement, run inside the page for one realm's first view. */
-const MEASURE = (i) => `(() => {
-  openFirstView(${i});
+/**
+ * The views where the marks are due and a label is drawn, which is where this check has subjects:
+ * a realm's first view can be centuries before the first mark, so it draws none, and the check
+ * would be measuring nothing there (Irvan, 27 December 2026: a first view is his call, the gate is
+ * not). Each is a realm and a year, read from the marks the record dates.
+ */
+const MARK_VIEWS = [
+  { id: "srivijaya", year: 1520 },
+  { id: "pajajaran", year: 1620 },
+];
+
+/**
+ * The measurement, run inside the page for one view: a realm's first view, or its map at a year
+ * when the marks are due.
+ * @param {number} i the realm's index in KINGDOMS
+ * @param {number} [year] the year to draw the realm's map at, instead of its first view
+ */
+const MEASURE = (i, year) => `(() => {
+  openFirstView(${i});${year ? "\n  G.t = " + year + ";\n  drawGame();" : ""}
   // The map's own svg, not the first one on the page: a first view puts the stat strip's icons
   // into the document ahead of it, and they are 13 pixels wide with a 16-unit box of their own.
   const svg = document.querySelector("#map svg");
@@ -61,21 +84,32 @@ async function measure(o) {
   );
   const found = [];
   let count = 0;
-  for (const [id, i] of JSON.parse(realms.result.result.value)) {
+  const list = JSON.parse(realms.result.result.value);
+  const seen = [];
+  const look = async (i, where, year) => {
     const r = await s.send(
       "Runtime.evaluate",
-      { expression: MEASURE(i), returnByValue: true },
+      { expression: MEASURE(i, year), returnByValue: true },
       s.session,
     );
     const m = JSON.parse(r.result.result.value);
     count += m.marks.length;
+    seen.push(where);
     for (const t of m.outside)
-      found.push(`${id}: the mark label "${t}" crosses the edge`);
+      found.push(`${where}: the mark label "${t}" crosses the edge`);
     for (const t of repeats(m.marks, m.names))
-      found.push(`${id}: the mark label "${t}" names a place already labelled`);
+      found.push(
+        `${where}: the mark label "${t}" names a place already labelled`,
+      );
+  };
+  for (const [id, i] of list) await look(i, id);
+  for (const v of MARK_VIEWS) {
+    const row = list.find(([id]) => id === v.id);
+    if (!row) throw new Error("no realm " + v.id + " to draw the marks on");
+    await look(row[1], v.id + " at " + v.year, v.year);
   }
   await s.close();
-  return { marks: count, found };
+  return { marks: count, found, views: seen.length };
 }
 
 /** A first view that carries both faults the check looks for, so the self test has something to
@@ -88,6 +122,9 @@ const FAULTY = [
     names: ["Ternate"],
   },
   { id: "bali", marks: ["Bali 900"], outside: [], names: ["Denpasar"] },
+  // The two realms the marks are drawn on, clean, so the faults planted above stay the only ones.
+  { id: "srivijaya", marks: [], outside: [], names: [] },
+  { id: "pajajaran", marks: [], outside: [], names: [] },
 ];
 const FAULTS = [
   'ternate: the mark label "Solor 1566" crosses the edge',
@@ -148,7 +185,9 @@ async function main(o) {
   // nothing wrong on it: say so as a measurement problem and fail.
   if (!r.marks) {
     opt.err(
-      "mark labels: nothing measured: no mark label was found on any of the nine first views. " +
+      "mark labels: nothing measured: no mark label was found on any of the " +
+        r.views +
+        " views drawn, first views and the views where the marks are due. " +
         "That is the page or the harness, not the map.",
     );
     return 1;
@@ -157,7 +196,9 @@ async function main(o) {
   opt.log(
     "mark labels: " +
       r.marks +
-      " mark labels over nine first views, " +
+      " mark labels over " +
+      r.views +
+      " views, " +
       (r.found.length
         ? r.found.length + " problem(s)"
         : "all on the map and none repeating a settlement"),
@@ -165,7 +206,16 @@ async function main(o) {
   return r.found.length ? 1 : 0;
 }
 
-module.exports = { repeats, measure, fakePage, caught, main, FAULTY, FAULTS };
+module.exports = {
+  repeats,
+  measure,
+  fakePage,
+  caught,
+  main,
+  MARK_VIEWS,
+  FAULTY,
+  FAULTS,
+};
 if (require.main === module)
   main({ selfTest: process.argv.includes("--self-test") }).then((code) =>
     process.exit(code),

@@ -35,6 +35,10 @@ const t = async (name, fn) => {
 const CLEAN = [
   { id: "ternate", marks: ["Solor 1566"], outside: [], names: ["Ternate"] },
   { id: "bali", marks: ["Bali 900"], outside: [], names: ["Denpasar"] },
+  // The two realms the marks are drawn on: nothing wrong on either, and no mark label of their
+  // own in these answers, so the faults the fixtures plant stay the only findings.
+  { id: "srivijaya", marks: [], outside: [], names: [] },
+  { id: "pajajaran", marks: [], outside: [], names: [] },
 ];
 
 /** Run something that prints, and collect what it said instead of showing it. */
@@ -114,7 +118,7 @@ const quiet = async (fn) => {
     ]);
     assert.strictEqual(
       said[2],
-      "mark labels: 3 mark labels over nine first views, 2 problem(s)",
+      "mark labels: 3 mark labels over 6 views, 2 problem(s)",
     );
   });
 
@@ -124,7 +128,7 @@ const quiet = async (fn) => {
     );
     assert.strictEqual(code, 0);
     assert.deepStrictEqual(said, [
-      "mark labels: 2 mark labels over nine first views, all on the map and none repeating a settlement",
+      "mark labels: 2 mark labels over 6 views, all on the map and none repeating a settlement",
     ]);
   });
 
@@ -134,13 +138,36 @@ const quiet = async (fn) => {
       const empty = [
         { id: "ternate", marks: [], outside: [], names: ["Ternate"] },
         { id: "bali", marks: [], outside: [], names: ["Denpasar"] },
+        { id: "srivijaya", marks: [], outside: [], names: [] },
+        { id: "pajajaran", marks: [], outside: [], names: [] },
       ];
       const { code, said } = await quiet(() =>
         mark.main({ open: mark.fakePage(empty) }),
       );
       assert.strictEqual(code, 1);
       assert.deepStrictEqual(said, [
-        "mark labels: nothing measured: no mark label was found on any of the nine first views. That is the page or the harness, not the map.",
+        "mark labels: nothing measured: no mark label was found on any of the 6 views drawn, " +
+          "first views and the views where the marks are due. That is the page or the harness, " +
+          "not the map.",
+      ]);
+    },
+  );
+
+  await t(
+    "a page that does not list the realm the marks are drawn on says so",
+    async () => {
+      // The marks are drawn on named realms: a page that does not list one of them cannot be
+      // measured, and the check says which realm it could not find rather than passing quietly.
+      const { code, said } = await quiet(() =>
+        mark.main({
+          open: mark.fakePage([
+            { id: "ternate", marks: ["Solor 1566"], outside: [], names: [] },
+          ]),
+        }),
+      );
+      assert.strictEqual(code, 1);
+      assert.deepStrictEqual(said, [
+        "mark labels: could not measure: no realm srivijaya to draw the marks on",
       ]);
     },
   );
