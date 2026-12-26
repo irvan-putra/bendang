@@ -760,6 +760,331 @@ ok(
   calqueRan.stdout.includes('"radiusKm": 150'),
 );
 
+// The far-holder tables: a chunk read, the tile a feature covers, the years a holder is recorded
+// there, two dated pieces of one holder merged into one run, the lower-case economy entries the
+// peoples layer writes and the polities layer does not, the year floor, the licence each layer
+// carries, and the ring decoding under a shared arc and a reversed one.
+const farHolders = require("./build_far_holders.js");
+const farDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-far-"));
+const farBoard = farHolders.board();
+const farTile = farBoard.T.n0 + 5;
+const farLat = farBoard.T.lat[farTile],
+  farLon = farBoard.T.lon[farTile];
+const S = 0.01;
+// A square ring of half a degree either way around the tile, as TopoJSON deltas.
+const squareArc = (half) => {
+  const x = Math.round((farLon - half) / S),
+    y = Math.round((farLat - half) / S),
+    n = Math.round((2 * half) / S);
+  return [
+    [x, y],
+    [n, 0],
+    [0, n],
+    [-n, 0],
+    [0, -n],
+  ];
+};
+const farTiles = (body) =>
+  JSON.parse(body.replace(/^var \w+ = /, "").replace(/;\n$/, ""));
+const poly = (props, arcs = [[0]]) => ({
+  type: "Polygon",
+  properties: props,
+  arcs,
+});
+const chunk = (geoms) => ({
+  type: "Topology",
+  transform: { scale: [S, S], translate: [0, 0] },
+  arcs: [squareArc(1)],
+  objects: { under: { geometries: geoms }, polities: { geometries: geoms } },
+});
+const writeChunk = (name, geoms) => {
+  fs.writeFileSync(path.join(farDir, name), JSON.stringify(chunk(geoms)));
+};
+writeChunk("dated_c_1_1.json", [
+  poly({ NAME: "Testland", y0: 1000, y1: 1200 }),
+]);
+const peoples = farHolders.buildHolders({ dir: farDir, layer: "peoples" });
+ok(
+  "a named holder covers the tiles inside its ring",
+  peoples.stats.tiles > 0 && peoples.stats.names === 1,
+);
+ok(
+  "the file declares the layer and its licence",
+  peoples.body.startsWith("var FAR_HOLDERS_PEOPLES = ") &&
+    peoples.head.includes("Licence: GPL-3.0"),
+);
+ok(
+  "the years the layer records are the years in the row",
+  farTiles(peoples.body).tiles[farTile][0][1] === 1000,
+);
+ok(
+  "the head records the chunk count and the hash of the chunks",
+  peoples.head.includes("of the 1 chunk files") &&
+    /hash to [0-9a-f]{64}/.test(peoples.head),
+);
+
+// The polities layer carries the same feature under its own key and its own licence, and it does
+// not refuse a lower-case name the way the peoples layer does.
+fs.rmSync(path.join(farDir, "dated_c_1_1.json"));
+writeChunk("dated_c_2_2.json", [
+  poly({ NAME: "testland", y0: 1000, y1: 1200 }),
+]);
+const lower = farHolders.buildHolders({ dir: farDir, layer: "peoples" });
+const polities = farHolders.buildHolders({ dir: farDir, layer: "polities" });
+ok(
+  "the peoples layer refuses a lower-case economy entry",
+  lower.stats.tiles === 0,
+);
+ok(
+  "the polities layer keeps it, under its own licence",
+  polities.stats.tiles > 0 && polities.head.includes("Licence: CC BY 4.0"),
+);
+
+// The year floor, and the rows the layer cannot use.
+fs.rmSync(path.join(farDir, "dated_c_2_2.json"));
+writeChunk("dated_c_3_3.json", [
+  poly({ NAME: "Older", y0: 800, y1: 900 }),
+  poly({ NAME: "", y0: 1000, y1: 1200 }),
+  poly({ NAME: "No years" }),
+  { type: "Point", properties: { NAME: "A point", y0: 1000, y1: 1200 } },
+]);
+ok(
+  "a holder that ended before the floor is left out",
+  farHolders.buildHolders({ dir: farDir, layer: "peoples", fromYear: 950 })
+    .stats.tiles === 0,
+);
+ok(
+  "and the rows with no name, no years or no ring are not holders",
+  farHolders.buildHolders({ dir: farDir, layer: "peoples" }).stats.names === 1,
+);
+
+// One holder in two dated pieces on the same tile is one run of years, and two pieces with a gap
+// between them are two.
+fs.rmSync(path.join(farDir, "dated_c_3_3.json"));
+writeChunk("dated_c_4_4.json", [
+  poly({ NAME: "Pieces", y0: 1000, y1: 1100 }),
+  poly({ NAME: "Pieces", y0: 1101, y1: 1200 }),
+]);
+const joined = farHolders.buildHolders({ dir: farDir, layer: "peoples" });
+ok(
+  "two pieces that touch are one run",
+  farTiles(joined.body).tiles[farTile].length === 1,
+);
+fs.rmSync(path.join(farDir, "dated_c_4_4.json"));
+writeChunk("dated_c_5_5.json", [
+  poly({ NAME: "Pieces", y0: 1000, y1: 1100 }),
+  poly({ NAME: "Pieces", y0: 1150, y1: 1200 }),
+]);
+ok(
+  "two pieces with a gap between them are two runs",
+  farTiles(farHolders.buildHolders({ dir: farDir, layer: "peoples" }).body)
+    .tiles[farTile][0].length === 5,
+);
+
+// The rows the layer carries that hold nothing: a chunk without this layer's object, a chunk whose
+// layer has no geometries, a geometry with no properties, a polygon with no arcs, a multi-polygon,
+// and a feature over water where no tile centre falls.
+const writeRaw = (name, raw) =>
+  fs.writeFileSync(path.join(farDir, name), JSON.stringify(raw));
+fs.rmSync(path.join(farDir, "dated_c_5_5.json"));
+writeRaw("dated_c_6_6.json", {
+  type: "Topology",
+  transform: { scale: [S, S], translate: [0, 0] },
+  arcs: [squareArc(1)],
+  objects: { polities: { geometries: [] } },
+});
+ok(
+  "a chunk that does not carry this layer holds nothing",
+  farHolders.buildHolders({ dir: farDir, layer: "peoples" }).stats.tiles === 0,
+);
+fs.rmSync(path.join(farDir, "dated_c_6_6.json"));
+writeRaw("dated_c_7_7.json", {
+  type: "Topology",
+  transform: { scale: [S, S], translate: [0, 0] },
+  arcs: [squareArc(1)],
+  objects: { under: {} },
+});
+ok(
+  "a chunk whose layer has no geometries holds nothing",
+  farHolders.buildHolders({ dir: farDir, layer: "peoples" }).stats.tiles === 0,
+);
+fs.rmSync(path.join(farDir, "dated_c_7_7.json"));
+writeRaw("dated_c_8_8.json", {
+  type: "Topology",
+  transform: { scale: [S, S], translate: [0, 0] },
+  arcs: [squareArc(1)],
+  objects: {
+    under: {
+      geometries: [
+        { type: "Polygon", arcs: [[0]] },
+        {
+          type: "Polygon",
+          properties: { NAME: "No arcs", y0: 1000, y1: 1200 },
+          arcs: [],
+        },
+        {
+          type: "MultiPolygon",
+          properties: { NAME: "Two rings", y0: 1000, y1: 1200 },
+          arcs: [[[0]], [[0]]],
+        },
+      ],
+    },
+  },
+});
+const shapes = farHolders.buildHolders({ dir: farDir, layer: "peoples" });
+ok(
+  "a geometry with no properties is not a holder",
+  shapes.stats.names === 1 && shapes.stats.records === 1,
+);
+ok("a multi-polygon is read as its rings", shapes.stats.tiles > 0);
+fs.rmSync(path.join(farDir, "dated_c_8_8.json"));
+const farOutThere = squareArc(0.05).map((d, k) => (k === 0 ? [-15000, 0] : d));
+writeRaw("dated_c_9_9.json", {
+  type: "Topology",
+  transform: { scale: [S, S], translate: [0, 0] },
+  arcs: [farOutThere],
+  objects: {
+    under: { geometries: [poly({ NAME: "Open water", y0: 1000, y1: 1200 })] },
+  },
+});
+ok(
+  "a feature where no tile centre falls holds nothing",
+  farHolders.buildHolders({ dir: farDir, layer: "peoples" }).stats.tiles === 0,
+);
+fs.rmSync(path.join(farDir, "dated_c_9_9.json"));
+writeChunk("dated_c_10_10.json", [
+  poly({ NAME: "Testland", y0: 1000, y1: 1200 }),
+]);
+
+// The ring decoding: a shared arc is decoded once and the shared point is not repeated, a
+// reversed arc runs the other way, and a hole is not inside the polygon.
+const arcCache = new Map();
+const arcs = [
+  [
+    [0, 0],
+    [10, 0],
+  ],
+  [
+    [10, 0],
+    [0, 10],
+  ],
+];
+const tr = { sx: 1, sy: 1, tx: 0, ty: 0 };
+const joined2 = farHolders.ringPoints(arcCache, arcs, [0, 1], tr);
+ok(
+  "two arcs that meet are one run of points, with the shared point once",
+  JSON.stringify(joined2) ===
+    JSON.stringify([
+      [0, 0],
+      [10, 0],
+      [10, 10],
+    ]),
+);
+ok(
+  "an arc asked for backwards runs backwards",
+  JSON.stringify(farHolders.ringPoints(arcCache, arcs, [~0], tr)) ===
+    JSON.stringify([
+      [10, 0],
+      [0, 0],
+    ]),
+);
+ok(
+  "a ring's box is the corners of its points",
+  JSON.stringify(
+    farHolders.box([
+      [1, 2],
+      [3, 4],
+    ]),
+  ) === JSON.stringify([1, 3, 2, 4]),
+);
+const outer = [
+  [0, 0],
+  [10, 0],
+  [10, 10],
+  [0, 10],
+];
+const hole = [
+  [3, 3],
+  [7, 3],
+  [7, 7],
+  [3, 7],
+];
+ok(
+  "a point inside the ring is inside the polygon",
+  farHolders.inPolygon(1, 1, [outer], [farHolders.box(outer)]) === true,
+);
+ok(
+  "a point inside the hole is not",
+  farHolders.inPolygon(
+    5,
+    5,
+    [outer, hole],
+    [farHolders.box(outer), farHolders.box(hole)],
+  ) === false,
+);
+ok(
+  "a point outside the box is not, and a polygon with no rings holds nothing",
+  farHolders.inPolygon(50, 50, [outer], [farHolders.box(outer)]) === false &&
+    farHolders.inPolygon(1, 1, [], []) === false,
+);
+ok(
+  "each layer writes the file the site loads for it when given nothing",
+  farHolders.outPath("peoples") === site("data-far-holders.js") &&
+    farHolders.outPath("polities") === site("data-far-polities.js") &&
+    farHolders.outPath("peoples", "/tmp/x.js") === "/tmp/x.js",
+);
+
+// The tool run as a program, and its two refusals.
+const farOut = path.join(farDir, "holders.js");
+const farRan = spawnSync(
+  process.execPath,
+  [
+    path.join(__dirname, "build_far_holders.js"),
+    "--layer",
+    "peoples",
+    "--write",
+    "--out",
+    farOut,
+    farDir,
+  ],
+  { encoding: "utf8" },
+);
+ok(
+  "the tool run as a program writes where it is told",
+  farRan.status === 0 &&
+    fs.readFileSync(farOut, "utf8").includes("FAR_HOLDERS_PEOPLES"),
+);
+const farPrinted = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_far_holders.js"), "--layer", "peoples", farDir],
+  { encoding: "utf8" },
+);
+ok(
+  "asked to write nothing it prints the table instead",
+  farPrinted.status === 0 &&
+    farPrinted.stdout.includes("FAR_HOLDERS_PEOPLES") &&
+    !farPrinted.stderr.includes(" -> "),
+);
+const noDir = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_far_holders.js")],
+  { encoding: "utf8" },
+);
+ok("with no chunk directory it says how to ask", noDir.status !== 0);
+const badLayer = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_far_holders.js"), "--layer", "peaks", farDir],
+  { encoding: "utf8" },
+);
+ok("a layer it does not know is refused", badLayer.status !== 0);
+const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-far-empty-"));
+const emptyRan = spawnSync(
+  process.execPath,
+  [path.join(__dirname, "build_far_holders.js"), emptyDir],
+  { encoding: "utf8" },
+);
+ok("a directory with no chunks in it is refused", emptyRan.status !== 0);
+
 // How the run ends: a failed check is named and the run exits 1, a clean run says how many passed.
 // It takes its sink and its exit, so both arms are driven from here instead of waiting for a
 // check to fail.
