@@ -3895,13 +3895,9 @@ function gameBar() {
   const y = yields();
   // The name the realm carries in this year, from the one function every surface reads
   // (site/realm-name.js): a predecessor's name from the year of the join, a successor's from the
-  // handover, Indonesia once it is sovereign.
-  const rname = realmNameAt(K, G.t, {
-    era: G.era,
-    succ: G.succN,
-    ended: G.realmEnded,
-    cities: G.cities,
-  });
+  // handover, Indonesia once it is sovereign. The save's file name and the diagnostics file read
+  // the same helper, so no surface names a realm the header does not.
+  const rname = realmNameNow(G);
   const col = G.era === "colonial",
     war = G.era === "war";
   const unrest = G.unrest > 0 && (col || war) ? Math.round(G.unrest) : 0;
@@ -4451,7 +4447,7 @@ function downloadSave() {
   a.href = URL.createObjectURL(blob);
   a.download =
     "bendang-save-" +
-    KINGDOMS[G.k].name.toLowerCase().replace(/\s+/g, "-") +
+    realmNameNow(G).toLowerCase().replace(/\s+/g, "-") +
     "-turn-" +
     G.turn +
     ".json";
@@ -4593,7 +4589,7 @@ loadInput.addEventListener("change", () => {
         applyVB();
         G.note =
           "Save file loaded: " +
-          KINGDOMS[G.k].name +
+          realmNameNow(G) +
           ", " +
           yearBand(gameYear(G.turn)) +
           ".";
@@ -4834,7 +4830,7 @@ function diagnostics() {
     clock: G.on
       ? { t: G.t, display: yearBand(G.t), turn: G.turn, era: G.era }
       : null,
-    realm: G.on && G.k != null ? KINGDOMS[G.k].name : null,
+    realm: realmNameNow(G) || null,
     drift: G.drift,
     alt: G.alt,
     savePresent: save,

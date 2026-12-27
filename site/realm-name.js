@@ -45,3 +45,23 @@ function realmNameAt(K, t, s) {
     return K.cap;
   return K.name;
 }
+
+/**
+ * The name the running game gives its realm at its own clock: the same call the header makes, with
+ * the state the game keeps, for the surfaces that are not the header.
+ *
+ * A save's file name, the line that says which save was loaded and the diagnostics file each
+ * named a realm straight off its realm file until 27 December 2026, so a game played past a
+ * handover downloaded as "bendang-save-perlak-turn-118.json" while the header said Samudera Pasai
+ * and the diagnostics file said Perlak. One helper, so a surface added later has one thing to call.
+ */
+function realmNameNow(G) {
+  const K = G && G.on && G.k != null ? KINGDOMS[G.k] : null;
+  if (!K) return "";
+  return realmNameAt(K, G.t, {
+    era: G.era,
+    succ: G.succN,
+    ended: G.realmEnded,
+    cities: G.cities,
+  });
+}
