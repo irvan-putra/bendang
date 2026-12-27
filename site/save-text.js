@@ -16,8 +16,12 @@ function loadText(text) {
 // either spreads NaN through the economy or quietly switches a rule off, so the file is refused
 // before any of it reaches G. Returns the first problem as a short phrase, or null when the
 // file is safe to load. A missing field is not a problem: normalizeG fills those.
-function saveShapeProblem(s) {
-  if (!s || !s.on || !KINGDOMS[s.k]) return "it is not a game";
+function saveShapeProblem(s, store) {
+  // What the check reads of the game: the realm list, the hex table, and the card rebuild a save's
+  // open card is looked up in. They are handed in rather than reached for, so a test can give the
+  // check a game of its own and the page gives it the running one (bendang #5, the core moves).
+  const game = store || { KINGDOMS, HEXES, cardRebuild };
+  if (!s || !s.on || !game.KINGDOMS[s.k]) return "it is not a game";
   if (!Array.isArray(s.cities) || !s.cities.length) return "it has no towns";
   for (const c of s.cities) {
     if (!c || typeof c !== "object" || Array.isArray(c))
@@ -25,7 +29,7 @@ function saveShapeProblem(s) {
     if (typeof c.name !== "string") return "one of its towns has no name";
     if (
       c.hex != null &&
-      (!Number.isInteger(c.hex) || c.hex < 0 || c.hex >= HEXES.length)
+      (!Number.isInteger(c.hex) || c.hex < 0 || c.hex >= game.HEXES.length)
     )
       return "one of its towns stands on no hex";
     if (c.tile != null && (!Number.isInteger(c.tile) || c.tile < 0))
@@ -70,7 +74,7 @@ function saveShapeProblem(s) {
     // 2026: a waiting card stores its id, and the load rebuilds it).
     if (typeof s.pending.cid !== "string" || !s.pending.cid)
       return "its open card carries no id to rebuild it from";
-    if (!cardRebuild(s.pending.cid))
+    if (!game.cardRebuild(s.pending.cid))
       return (
         "it is waiting on a card this game cannot rebuild: " + s.pending.cid
       );
