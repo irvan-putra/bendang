@@ -1750,6 +1750,8 @@ const boot = () => {
     for (const [name, owner] of [
       ["WR", "world-switch.js"],
       ["FIRST_VIEW", "data-first-view.js"],
+      ["WYIELD", "data-world-yields.js"],
+      ["WSURF", "data-world-yields.js"],
     ]) {
       assert.ok(order.indexOf(owner) > -1, owner + " is a page script");
       assert.ok(
@@ -1761,6 +1763,18 @@ const boot = () => {
       g.run("typeof WR.agSlice"),
       "function",
       "and the world rules carry the land-use slice the archaeo note reads",
+    );
+    assert.strictEqual(
+      g.run('typeof WR.yieldOf + " " + typeof WR.agMult'),
+      "function function",
+      "and the yields and the land-use multiplier the economy reads",
+    );
+    assert.strictEqual(
+      g.run(
+        '(function () { for (var i = HEXES.length; i < WR.count; i++) if (WR.yieldOf(i)) return "some"; return "none"; })()',
+      ),
+      "some",
+      "and a world tile out there answers with its yield",
     );
   });
 
