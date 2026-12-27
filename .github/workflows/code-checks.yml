@@ -319,6 +319,18 @@ jobs:
           path: coverage
       - name: Merge the coverage slices into one report
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_merge.sh
+      # The merged report is what the gate reads. Until it is published, the only thing anyone
+      # outside the runner can see is the line-level open-branch list the merge prints, so naming
+      # an arm means re-reading the source. Uploading it changes no gate: it publishes a file the
+      # merge already writes. if: always(), so a failing gate still hands over the data that
+      # explains it.
+      - name: Upload the merged coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-merged-json
+          path: coverage/json/coverage-final.json
+          if-no-files-found: warn
       # The merged JavaScript figures had no recorder at all: the checks job records the Python half,
       # and this job merged the slices and judged them without ever writing a point. The run id gets
       # a suffix so the two points from one run cannot hide each other, the way cetakan's do.
