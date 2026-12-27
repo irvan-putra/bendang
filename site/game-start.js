@@ -165,7 +165,9 @@ function startGame(i) {
 // from format 2 are not read and are dropped.
 // 4 (8 Dec 2026): table text in a save is stored as ids and rebuilt from the tables on load
 // (site/sim-time.js); format 3 saves are not read and are dropped.
-const SAVE_FORMAT = 4;
+// 5: a save can carry a card and the card is rebuilt from its id on load (bendang #5). Saves
+// written before this carry a card with no id, so they are dropped rather than refused.
+const SAVE_FORMAT = 5;
 let oldSaveDropped = false;
 function dropOldSaves() {
   try {

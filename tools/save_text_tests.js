@@ -30,11 +30,14 @@ const textApi = () => {
 };
 
 /** The shape check, with the realm list and the hex table it reads as stubs. */
-const shapeApi = () => {
+const shapeApi = (rebuild) => {
   const c = vm.createContext({
     process,
     KINGDOMS: [{ name: "Gowa" }],
     HEXES: new Array(5000).fill([0, 0]),
+    // The card rebuild the guard asks (site/card-rebuild.js), as a stand-in: a test hands in the
+    // ids its own game can rebuild.
+    cardRebuild: rebuild || ((cid) => (cid === "shock" ? { cid } : null)),
   });
   vm.runInContext(
     fs.readFileSync(FILE, "utf8") + ";this.api={saveShapeProblem};",
@@ -195,7 +198,16 @@ function tests(t) {
       ],
       [
         { pending: { opts: [["Share the stored grain", null, { food: 5 }]] } },
-        "it is waiting on a card a file cannot carry",
+        "its open card carries no id to rebuild it from",
+      ],
+      [
+        {
+          pending: {
+            cid: "no-such-card",
+            opts: [["Share the stored grain", null, { food: 5 }]],
+          },
+        },
+        "it is waiting on a card this game cannot rebuild: no-such-card",
       ],
     ];
     for (const [over, want] of cases) {
@@ -212,28 +224,40 @@ function tests(t) {
   // 23 December 2026 a first-view state carried a shock card, and the scripted playthrough died
   // in choose() with "o[1] is not a function". This test is the one that fails while that crash
   // is still reachable: the guard refuses the file, so nothing that cannot be finished loads.
-  t("a save waiting on a card is refused, so no click can crash", () => {
-    const { saveShapeProblem } = shapeApi();
-    const shock = {
-      text: "1257: the Samalas eruption on Lombok buries fields under ash.",
-      kind: "people",
-      hist: -1,
-      opts: [
-        ["Share the stored grain (-5 food)", null, { food: 5, soft: 1 }],
-        ["Send foragers to the hills (-4 production)", null, { prod: 4 }],
-      ],
-    };
-    assert.strictEqual(
-      saveShapeProblem(soundSave({ pending: shock })),
-      "it is waiting on a card a file cannot carry",
-      "a save waiting on a shock card was accepted",
-    );
-    assert.strictEqual(
-      saveShapeProblem(soundSave({ pending: null })),
-      null,
-      "a save between cards was refused",
-    );
-  });
+  t(
+    "a save waiting on a card it cannot rebuild is refused, naming the id",
+    () => {
+      const { saveShapeProblem } = shapeApi();
+      const shock = {
+        text: "1257: the Samalas eruption on Lombok buries fields under ash.",
+        kind: "people",
+        hist: -1,
+        opts: [
+          ["Share the stored grain (-5 food)", null, { food: 5, soft: 1 }],
+          ["Send foragers to the hills (-4 production)", null, { prod: 4 }],
+        ],
+      };
+      // A card with an id the game can rebuild is a state it can continue: the load rebuilds the
+      // card and its buttons answer again (bendang #5, the save format switch).
+      assert.strictEqual(
+        saveShapeProblem(
+          soundSave({ pending: Object.assign({ cid: "shock" }, shock) }),
+        ),
+        null,
+        "a save waiting on a card it can rebuild was refused",
+      );
+      assert.strictEqual(
+        saveShapeProblem(soundSave({ pending: shock })),
+        "its open card carries no id to rebuild it from",
+        "a card with no id was accepted",
+      );
+      assert.strictEqual(
+        saveShapeProblem(soundSave({ pending: null })),
+        null,
+        "a save between cards was refused",
+      );
+    },
+  );
 
   // The survivors of the first weekly mutation run (19 Dec 2026) said what these are for: the
   // check is only half tested if a field that is absent and a field that is empty are not told
