@@ -1,19 +1,35 @@
 {
-  "started": "2026-12-26",
-  "points": [
-    {
-      "run_id": "51969390816",
-      "run_at": "2026-12-26T15:42:27Z",
-      "statements": 100.0,
-      "statements_covered": 1069,
-      "statements_total": 1069,
-      "branches": 100.0,
-      "branches_covered": 390,
-      "branches_total": 390,
-      "functions": null,
-      "lines": 100.0,
-      "lines_covered": 1069,
-      "lines_total": 1069
-    }
-  ]
+ "started": "2026-12-26",
+ "points": [
+  {
+   "run_id": "51969390816",
+   "run_at": "2026-12-26T15:42:27Z",
+   "statements": 100.0,
+   "statements_covered": 1069,
+   "statements_total": 1069,
+   "branches": 100.0,
+   "branches_covered": 390,
+   "branches_total": 390,
+   "functions": null,
+   "lines": 100.0,
+   "lines_covered": 1069,
+   "lines_total": 1069
+  },
+  {
+   "run_id": "52057907566-js",
+   "run_at": "2026-12-27T04:50:24Z",
+   "statements": 99.87,
+   "statements_covered": 108901,
+   "statements_total": 109047,
+   "branches": 98.86,
+   "branches_covered": 14609,
+   "branches_total": 14777,
+   "functions": 100.0,
+   "functions_covered": 2469,
+   "functions_total": 2469,
+   "lines": 99.87,
+   "lines_covered": 108901,
+   "lines_total": 109047
+  }
+ ]
 }
