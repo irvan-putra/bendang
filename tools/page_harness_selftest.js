@@ -1449,6 +1449,35 @@ if (!PROVE) {
     );
   }
 
+  // The walkthrough's two world lines, both ways: what it says when the plan was made and the step
+  // priced, and what it says when neither was - the second is the one a real run never reaches,
+  // because the world beyond the realm plans and prices in every run this harness plays.
+  {
+    const planNone = H.worldPlanLine({ ok: false });
+    const planMade = H.worldPlanLine({ ok: true, len: 3, total: 2.5 });
+    const moveNone = H.worldMoveLine({ step: null, route: null });
+    const moved = H.worldMoveLine({
+      step: 12.34,
+      route: { len: 4, cost: 1.5 },
+    });
+    ok(
+      "a plan that was not made says none: " + planNone,
+      planNone === "world plan: none",
+    );
+    ok(
+      "and one that was made says its points and turns: " + planMade,
+      planMade === "world plan: 3 points, 2.50 turns",
+    );
+    ok(
+      "a step that was not priced says none: " + moveNone,
+      moveNone === "world movement: step none game km, route none",
+    );
+    ok(
+      "and one that was says its kilometres and route: " + moved,
+      moved === "world movement: step 12.34 game km, route 4 tiles at 1.50",
+    );
+  }
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
