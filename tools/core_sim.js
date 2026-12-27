@@ -9,6 +9,7 @@
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
+const { stepTurn } = require("./turn_step.js");
 const HTML = fs.readFileSync(
   path.join(__dirname, "..", "site", "index.html"),
   "utf8",
@@ -233,24 +234,29 @@ function play(realm, seed, policy, until, trace, opts) {
       // G is the live game object, so its own fields answer this without another script: the
       // checker tests pin the exact sequence the sim asks for, and a new question there is a
       // change to what is measured, not just to how it is measured.
-      if (!G.pending && !G.bOpen && G.t === t) {
-        out.noMove = (out.noMove || 0) + 1;
-        run("skipAhead()");
-      }
+      stepTurn({
+        run,
+        answered: t,
+        barBlocksAdvance: true,
+        onNoMove: () => {
+          out.noMove = (out.noMove || 0) + 1;
+        },
+      });
       continue;
     }
     // The page shows the expedition button in the early and colonial eras and again in the
     // fictional era, which is the only one where the world map is drawn (#7); the sim follows it.
-    if (G.era === "early" || G.era === "colonial" || G.fic) {
-      const opened = run("openExpedition()");
-      if (opened) continue;
-    }
-    if (policy === "doc")
-      run(
-        "if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())",
-      );
-    run("skipAhead()");
-    if (trace) out.steps.push("a" + G.t.toFixed(3));
+    // Only an Advance is a step: an expedition that opened a card starts the loop again, as it did
+    // when this was a `continue`, and the trace says nothing about it.
+    if (
+      stepTurn({
+        run,
+        expeditionEra: () => G.era === "early" || G.era === "colonial" || G.fic,
+        doc: policy === "doc",
+      }) === "advance" &&
+      trace
+    )
+      out.steps.push("a" + G.t.toFixed(3));
   }
   out.final = snapOf(run("G"));
   out.hash = run(

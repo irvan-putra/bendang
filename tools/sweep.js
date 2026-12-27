@@ -6,6 +6,7 @@
 const fs = require("fs"),
   vm = require("vm");
 const { load, startAt, runner } = require("./core_sim.js");
+const { stepTurn } = require("./turn_step.js");
 function costOf(lab) {
   const m = /\(-(\d+) money/.exec(lab);
   return m ? +m[1] : 0;
@@ -84,21 +85,21 @@ function play(realm, seed, policy, opts) {
         // a row that refuses for want of stores) is served again and again and this loop runs to
         // its guard instead of finishing the game. The count is kept per run, so a row that
         // changes nothing is visible in the sweep rather than silently stepped over.
-        if (!G.pending && !G.bOpen && G.t === tBefore) {
-          out.noMove = (out.noMove || 0) + 1;
-          run("skipAhead()");
-        }
+        stepTurn({
+          run,
+          answered: tBefore,
+          barBlocksAdvance: true,
+          onNoMove: () => {
+            out.noMove = (out.noMove || 0) + 1;
+          },
+        });
         continue;
       }
-      if (G.era === "early" || G.era === "colonial") {
-        const opened = run("openExpedition()");
-        if (opened) continue;
-      }
-      if (policy === "doc")
-        run(
-          "if (G.bOpen && budgetDoc()) G.budget = Object.assign({}, budgetDoc())",
-        );
-      run("skipAhead()");
+      stepTurn({
+        run,
+        expeditionEra: () => G.era === "early" || G.era === "colonial",
+        doc: policy === "doc",
+      });
     }
     if (guard >= 30000) out.guardOut = true;
   } catch (e) {

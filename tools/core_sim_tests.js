@@ -46,6 +46,11 @@ const standIn = (over = {}) => {
   };
   const run = (s) => {
     if (s === "G") return G;
+    // The turn step asks the game's own fields through the same `run` the game's scripts go through
+    // (bendang #5, the core moves), so the stand-in answers them the way the context would.
+    if (s === "G.pending") return G.pending;
+    if (s === "G.bOpen") return G.bOpen;
+    if (s === "G.t") return G.t;
     if (s.startsWith("KINGDOMS.findIndex")) return 0;
     if (s.startsWith("gateReason")) return "";
     if (s.includes("expeditionState()")) return false;
