@@ -1474,6 +1474,133 @@ const boot = () => {
     );
   });
 
+  await t(
+    "the record's status changes read their words from the entry they name",
+    () => {
+      const out = g.run(`(() => {
+    var was = {
+      t: G.t,
+      k: G.k,
+      vassal: G.vassal,
+      statusDone: G.statusDone,
+      succN: G.succN,
+      endDone: G.endDone,
+      realmEnded: G.realmEnded,
+      happy: G.happy,
+    };
+    var res = { shapes: {}, words: {}, labels: {}, vassal: {} };
+    var shapes = { succ: null, join: null, plain: null, labeled: null, bare: null };
+    KINGDOMS.forEach(function (k, ki) {
+      (k.status || []).forEach(function (r, ri) {
+        if (r.succ != null && !shapes.succ) shapes.succ = [ki, ri];
+        else if (r.join != null && !shapes.join) shapes.join = [ki, ri];
+        else if (r.succ == null && r.join == null) {
+          if (r.label && !shapes.labeled) shapes.labeled = [ki, ri];
+          else if (!r.label && !shapes.bare) shapes.bare = [ki, ri];
+          else if (!shapes.plain) shapes.plain = [ki, ri];
+        }
+      });
+    });
+    var read = function (name) {
+      var pick = shapes[name];
+      if (!pick) return null;
+      var k = KINGDOMS[pick[0]],
+        r = k.status[pick[1]];
+      G.k = pick[0];
+      G.t = r.y;
+      G.statusDone = (k.status || [])
+        .filter(function (o) {
+          return o.id !== r.id && o.y <= r.y;
+        })
+        .map(function (o) {
+          return o.id;
+        });
+      var card = statusCard(k);
+      if (!card) return null;
+      var src =
+        r.succ != null
+          ? (k.succ || [])[r.succ]
+          : r.join != null
+            ? (k.joins || [])[r.join]
+            : null;
+      return {
+        text: card.choice.text,
+        want: src ? src.text : r.text,
+        label: card.choice.opts[0][0],
+        rowLabel: r.label || null,
+      };
+    };
+    ["succ", "join", "plain", "labeled", "bare"].forEach(function (n) {
+      var got = read(n);
+      if (!got) return;
+      res.shapes[n] = true;
+      res.words[n] = got.text === got.want;
+      res.labels[n] = got.label;
+      res.rowLabel = res.rowLabel || {};
+      res.rowLabel[n] = got.rowLabel;
+    });
+    var kv = KINGDOMS.filter(function (k) { return k.vassal; })[0];
+    if (kv) {
+      G.k = KINGDOMS.indexOf(kv);
+      G.vassal = null;
+      G.endDone = false;
+      G.realmEnded = false;
+      G.succN = -5;
+      var first = vassalCard(kv);
+      res.vassal.offered = first != null;
+      var said = first.choice.opts[0][1]();
+      res.vassal.said = typeof said === "string" && said.length > 0;
+      G.vassal.done = true;
+      res.vassal.again = vassalCard(kv) === null;
+      res.vassal.closes = G.succN === -2;
+    }
+    G.t = was.t;
+    G.k = was.k;
+    G.vassal = was.vassal;
+    G.statusDone = was.statusDone;
+    G.succN = was.succN;
+    G.endDone = was.endDone;
+    G.realmEnded = was.realmEnded;
+    G.happy = was.happy;
+    return res;
+  })()`);
+      for (const n of ["succ", "join", "plain"]) {
+        assert.ok(
+          out.shapes[n],
+          "the record has a status row of the " + n + " shape",
+        );
+        assert.strictEqual(
+          out.words[n],
+          true,
+          "the " + n + " row's card says what its entry says",
+        );
+      }
+      assert.strictEqual(
+        out.labels.labeled,
+        out.rowLabel.labeled,
+        "a row with its own label keeps it",
+      );
+      if (out.shapes.bare)
+        assert.strictEqual(
+          out.labels.bare,
+          "Let the record stand",
+          "and a row without one takes the record's own words",
+        );
+      assert.strictEqual(out.vassal.offered, true, "a vassal realm is asked");
+      assert.strictEqual(out.vassal.said, true, "and answering says something");
+      assert.strictEqual(
+        out.vassal.again,
+        true,
+        "and a realm whose vassal card is answered is not asked again",
+      );
+      assert.strictEqual(
+        out.vassal.closes,
+        true,
+        "a line with no next entry closes the chapter rather than standing still",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
