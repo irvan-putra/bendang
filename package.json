@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "eslint site tools",
     "order": "node tools/check_script_order.js",
-    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test && node tools/notes_decision_check.js --self-test",
+    "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test && node tools/notes_decision_check.js --self-test && node tools/status_notes_check.js --self-test",
     "test:vitest": "vitest run",
     "test:count": "node tools/test_count_check.mjs",
     "coverage": "bash tools/coverage.sh",
@@ -43,6 +43,7 @@
     "links": "sh tools/run.sh node tools/link_check.js",
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "first_view": "node tools/first_view_check.js",
+    "status_notes": "node tools/status_notes_check.js",
     "intro_claims": "node tools/intro_claims_check.js",
     "plain_names": "node tools/plain_names_check.js",
     "decisions": "node tools/notes_decision_check.js",

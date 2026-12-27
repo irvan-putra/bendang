@@ -248,6 +248,10 @@ run = "sh tools/run.sh npm run --silent format"
 description = "one TypeScript program per page"
 run = "sh tools/run.sh npm run --silent types"
 
+[tasks."check:status_notes"]
+description = "the status notes a returning player is shown are dated and inside the week"
+run = "sh tools/run.sh npm run --silent status_notes"
+
 [tasks."check:drift"]
 description = "the committed data matches what the builders produce"
 run = "sh tools/run.sh npm run --silent drift"

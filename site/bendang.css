@@ -614,3 +614,69 @@ button#copy:focus-visible {
   flex: none;
   font-variant-numeric: tabular-nums;
 }
+
+/* The status notes (bendang #60): the last week of player-facing changes, once, dismissible. */
+.notes-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(50vh, 380px);
+  padding: 10px 14px 8px;
+  background: rgba(255, 253, 248, 0.98);
+  border: 1px solid rgba(21, 108, 96, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 8px 26px rgba(30, 50, 45, 0.18);
+  font:
+    13px/1.45 ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: #26352f;
+}
+.notes-top {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.notes-panel h2 {
+  margin: 0 0 6px;
+  font:
+    600 14px/1.2 Georgia,
+    serif;
+  color: #14514a;
+}
+.notes-panel ul {
+  min-width: 0;
+  margin: 0;
+  padding-left: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.notes-panel ul:focus-visible {
+  outline: 2px solid #156c60;
+  outline-offset: 2px;
+}
+.notes-panel li {
+  margin: 0 0 6px;
+  padding-right: 4px;
+}
+.notes-panel time {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: #5f6d66;
+}
+.notes-close {
+  padding: 4px 10px;
+  font: inherit;
+  color: #14514a;
+  background: rgba(21, 108, 96, 0.08);
+  border: 1px solid rgba(21, 108, 96, 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+}

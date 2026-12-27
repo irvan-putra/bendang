@@ -98,7 +98,7 @@ done
 # tools that draw one rather than in this list: its own tests answer the page themselves, and the
 # two runs below measure the browser it really opens.
 for tool in credits_link_check expedition_gate_check first_view_label_check first_view_star_check mark_label_check \
-  notes_decision_check succession_check succession_layout_check version_guard_check; do
+  notes_decision_check status_notes_check succession_check succession_layout_check version_guard_check; do
   node "tools/$tool.js"
   node "tools/$tool.js" --self-test
 done
