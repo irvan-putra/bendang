@@ -102,6 +102,13 @@ outside `site/`, and the README's own links. Removing either one leaves the othe
   passing it.
 - **An unmet expectation is a failure.** The page harness fails the run when an expectation it
   records is not met; it used to print them and exit zero.
+- **A site file is measured only with `COVER=1`.** The game's scripts are loaded into one
+  context by `tools/core_sim.js`; with `COVER=1` each site file is loaded as its own script
+  under its own path, which is what lets c8 put a line on `site/page.js` instead of on one
+  concatenated script. Without it, a hand-run `NODE_V8_COVERAGE=/tmp/x node tools/unit_tests.js`
+  reports every file in `site/` at 0 - a zero that reads like a file nothing touches, when the
+  run simply could not see it. Both coverage scripts export it; a person measuring one file by
+  hand must set it too (27 December 2026).
 - **Coverage is gated where it can hold, reported where it cannot.** `tools/coverage_gate.sh`
   names the files that must stay at 100% of lines, branches, functions and statements, and
   that list grows file by file. Everything else in `tools` is reported, and the site is

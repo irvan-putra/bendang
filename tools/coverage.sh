@@ -2,6 +2,12 @@
 # bendang JS coverage: one c8 report over the unit and data tests, the checker tools, a
 # headless auto-play and one seeded sweep. NODE_V8_COVERAGE makes every node process on the
 # run write into coverage/tmp, and the single c8 report at the end merges them all.
+#
+# COVER=1 is not a flag for c8: tools/core_sim.js reads it, and with it loads each site file as
+# its own script under its own path instead of one concatenated script. Without it a hand-run
+# `NODE_V8_COVERAGE=/tmp/x node tools/unit_tests.js` reports every file in site/ at 0, which
+# reads like a file nothing touches rather than a file the run could not see. Set it whenever a
+# site file is measured by hand.
 # Run: npm run coverage
 set -e
 cd "$(dirname "$0")/.."
