@@ -2500,6 +2500,16 @@ t("war entry: the table covers exactly the playable realms", () => {
   );
 });
 
+t("a global a test replaced is put back before the next test", () => {
+  // The harness exists because a test that leaves a stub behind hands it to the next test. This is
+  // that mechanism, asked directly: a global replaced and then put back.
+  const keep = c.shipCard;
+  c.shipCard = () => null;
+  assert.strictEqual(c.shipCard(), null, "the stub is what the test put there");
+  restoreGlobals();
+  assert.strictEqual(c.shipCard, keep, "the game's own function is back");
+});
+
 t("a shore with no land is offered on the ice and on the water alike", () => {
   run("startGame(" + idxOf("Srivijaya") + ")");
   const o = run(`(() => {
@@ -2646,17 +2656,22 @@ t(
     G.era = "war";
     G.war = { step: 0, score: 0, f: {}, fronts: {} };
     G.food = 5;
-    const money = G.money;
+    const gold = G.gold;
     const card = warChoiceFrom(st);
     const said = card.choice.opts[0][1]();
-    return { said: said, money: G.money, was: money };
+    return { said: said, gold: G.gold, was: gold, food: G.food, short: HOME_SHORT };
   })()`);
-    assert.ok(
-      o.said.indexOf("400") >= 0 ||
-        o.said.indexOf("short") >= 0 ||
-        o.money < o.was,
-      "a short treasury is named or paid for",
+    assert.match(
+      o.said,
+      /The stores were short: the treasury covered them/,
+      o.said,
     );
+    assert.strictEqual(
+      o.gold,
+      o.was - o.short,
+      "the treasury paid the shortfall",
+    );
+    assert.strictEqual(o.food, 0, "and the stores went to the front");
   },
 );
 
@@ -5552,6 +5567,8 @@ t(
     };
     // No callback: the read is still asked for, and nothing is queued.
     farHoldersLoad();
+    // Nothing is waiting: the read's own answer still has to run, and run nothing.
+    scripts[0].onload();
     const askedOnce = farHoldersAsked, afterFirst = scripts.length;
     // With a callback: it is queued, and the second read does not ask again.
     farHoldersLoad(() => {});
@@ -5568,7 +5585,14 @@ t(
     farHoldersAsked = false;
     farHoldersLoad(() => { ran += 10; });
     scripts[1].onerror();
-    const failed = farHoldersError, queueAfter = farHoldersLoading;
+    const failed = farHoldersError,
+      queueAfter = farHoldersLoading,
+      afterFail = scripts.length;
+    // And a failure with nobody waiting: the message is set, and no queue is left behind.
+    farHoldersAsked = false;
+    farHoldersLoad();
+    scripts[2].onerror();
+    const failedAlone = farHoldersError, aloneScripts = scripts.length;
     farHoldersError = null;
     globalThis.document = doc;
     globalThis.bordersEnsure = be;
@@ -5577,11 +5601,12 @@ t(
     farHoldersAsked = false;
     return { ensured: ensured, askedOnce: askedOnce, afterFirst: afterFirst,
       queued: queued, queuedTwice: queuedTwice, askedTwice: askedTwice, ran: ran,
-      failed: failed, queueAfter: queueAfter, scripts: scripts.length };
+      failed: failed, queueAfter: queueAfter, scripts: scripts.length,
+      failedAlone: failedAlone, afterFail: afterFail, aloneScripts: aloneScripts };
   })()`);
     assert.strictEqual(
       o.ensured,
-      4,
+      5,
       "the borders layer is asked for on every read",
     );
     assert.strictEqual(o.askedOnce, true, "the first read asks for the table");
@@ -5601,9 +5626,14 @@ t(
     );
     assert.strictEqual(o.queueAfter, null, "and leaves nothing waiting");
     assert.strictEqual(
-      o.scripts,
+      o.afterFail,
       2,
       "a second read after a failed one asks again",
+    );
+    assert.strictEqual(
+      o.aloneScripts,
+      3,
+      "and a read with nobody waiting still asks for the table",
     );
   },
 );
