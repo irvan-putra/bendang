@@ -80,6 +80,15 @@ on:
       - ".github/workflows/code-checks.yml"
   workflow_dispatch:
 
+# A checks workflow exists to judge the newest head. Without a group, every push queued a whole
+# run - thirteen jobs - behind the one before it, and on the night of 27 December 2026 fifteen
+# runs sat queued at once while the run that mattered waited behind heads four commits old. A push
+# now cancels the run it replaces. Keyed on the workflow and the ref together, so a push on a ci/
+# branch does not cancel main's run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
