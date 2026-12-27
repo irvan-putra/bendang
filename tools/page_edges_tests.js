@@ -2034,6 +2034,41 @@ const boot = () => {
     },
   );
 
+  await t("a turn with no reach set does not widen the ring", () => {
+    const out = g.run(`(() => {
+    var was = { turn: G.turn, fogReach: G.fogReach, fog: G.fog, lanes: G.fogLanes, cities: G.cities.slice() };
+    G.turn = 0;
+    G.fogReach = undefined;
+    var before = G.fog;
+    fogRecede();
+    var quiet = G.fog === before && G.fogReach === undefined;
+    G.turn = 40;
+    fogRecede();
+    var grew = G.fogReach === 40 && G.fog !== before;
+    G.fogLanes = undefined;
+    fogLanes();
+    var counted = G.fogLanes === G.cities.length;
+    G.turn = was.turn;
+    G.fogReach = was.fogReach;
+    G.fog = was.fog;
+    G.fogLanes = was.lanes;
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, was.cities);
+    return { quiet: quiet, grew: grew, counted: counted };
+  })()`);
+    assert.strictEqual(
+      out.quiet,
+      true,
+      "a turn at or below the reach already reached changes nothing",
+    );
+    assert.strictEqual(out.grew, true, "and a later turn widens the ring");
+    assert.strictEqual(
+      out.counted,
+      true,
+      "the lane count is the realm's own towns",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
