@@ -3575,6 +3575,25 @@ async function checkSoundToggle(main, errors) {
 
 // One playthrough run: a page of its own, the whole game through the bar, and the checks that go
 // with it. A run that could not finish is reported and the caller carries on with the next realm.
+// The end-state record a recording run writes: every realm's era sequence and the end state it
+// measured, under the name the next run compares against. It takes the directory it writes into so
+// the self test can hand it a real walk and a directory of its own, rather than writing into the
+// tree the suite is running from.
+function writeEndRecord(runs, dir) {
+  const out = {};
+  for (const r of runs) out[r.realm] = Object.assign({ eras: r.eras }, r.snap);
+  const name = path.join(dir, "playthrough_end_states.json");
+  fs.writeFileSync(name, JSON.stringify(out, null, 2) + "\n");
+  console.log("end-state record: " + name);
+}
+
+// A check that pushed to the harness's own list instead of the run's is an error nobody would
+// print here, so it fails this run rather than vanishing.
+const strayNote = (errors) => {
+  const stray = strayErrorsReport(strayErrors());
+  if (stray) errors.push(stray);
+};
+
 // What a walk in its own process printed: the record it measured, or null with the reason in
 // `errors` when the child printed no RESULT line at all (it died, or it never got to a walk).
 const walkResultOf = (realm, res, errors) => {
@@ -4595,18 +4614,8 @@ async function playthroughRun() {
   }
   // A check that pushed to the harness's own list instead of the run's is an error nobody would
   // print here, so it fails this run rather than vanishing.
-  if (process.env.PLAYTHROUGH_RECORD) {
-    const out = {};
-    for (const r of runs)
-      out[r.realm] = Object.assign({ eras: r.eras }, r.snap);
-    fs.writeFileSync(
-      path.join(__dirname, "playthrough_end_states.json"),
-      JSON.stringify(out, null, 2) + "\n",
-    );
-    console.log("end-state record: tools/playthrough_end_states.json");
-  }
-  const stray = strayErrorsReport(strayErrors());
-  if (stray) errors.push(stray);
+  if (process.env.PLAYTHROUGH_RECORD) writeEndRecord(runs, __dirname);
+  strayNote(errors);
   return playthroughCode(errors);
 }
 
@@ -5020,6 +5029,8 @@ module.exports = {
   loadShowsFirstView,
   loadFirstViewNote,
   mapPolitiesNote,
+  writeEndRecord,
+  strayNote,
   worldMoveLine,
   strayErrorsReport,
   reportRun,
