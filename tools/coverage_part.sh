@@ -114,6 +114,9 @@ fi
       table_labels yield_floor_check; do
       node "tools/$tool.js"
     done
+    # The ArchaeoGLOBE check reads the layer it ships and would never see a broken one, so its own
+    # tests hand it a layer doctored one rule at a time.
+    node tools/archaeoglobe_check_tests.js
     # The intro claims check carries no self test of its own: its tests hand it a realm table with
     # a line broken, which the real data never does.
     node tools/intro_claims_check_tests.js
