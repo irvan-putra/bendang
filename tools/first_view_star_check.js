@@ -7,10 +7,7 @@
 //
 // Run: node tools/first_view_star_check.js
 //      STAR_CHECK_VERBOSE=1 node tools/first_view_star_check.js   (every measurement printed)
-const { open } = require("./shot_common.js");
-
-const PAGE = "index.html";
-const VIEW = { width: 411, height: 891, scale: 1 };
+const { firstViewSession } = require("./shot_common.js");
 
 const MEASURE = (i) => `(() => {
   openFirstView(${i});
@@ -34,19 +31,7 @@ async function main(o) {
     { log: console.log, selfTest: false, verbose: false },
     o,
   );
-  const s = await (opt.open || open)({
-    view: VIEW,
-    page: PAGE,
-    settleMs: 400,
-  });
-  const ev = async (expression) => {
-    const r = await s.send(
-      "Runtime.evaluate",
-      { expression, returnByValue: true },
-      s.session,
-    );
-    return r.result.result.value;
-  };
+  const { s, ev } = await firstViewSession({ open: opt.open });
   const realms = JSON.parse(
     await ev(
       "JSON.stringify(KINGDOMS.filter((k) => !k.nostart).map((k) => k.name))",

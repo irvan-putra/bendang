@@ -138,4 +138,28 @@ async function open({ view, page, settleMs = 0 }) {
   return { send, session, targetId, port, close };
 }
 
-module.exports = { SITE, CHROME, serve, open };
+/**
+ * A first view open in the page, with one expression evaluator. Both first-view checks need
+ * exactly this, and they carried their own copy of it: fourteen lines and 126 tokens that the
+ * duplication check counted twice (28 December 2026). The viewport and the page are the same in
+ * both, so they live here rather than being passed in and kept in step by hand.
+ * @param {{open?: Function}} [o] the opener, so a test can hand in a page that answers
+ */
+async function firstViewSession(o = {}) {
+  const s = await (o.open || open)({
+    view: { width: 411, height: 891, scale: 1 },
+    page: "index.html",
+    settleMs: 400,
+  });
+  const ev = async (expression) => {
+    const r = await s.send(
+      "Runtime.evaluate",
+      { expression, returnByValue: true },
+      s.session,
+    );
+    return r.result.result.value;
+  };
+  return { s, ev };
+}
+
+module.exports = { SITE, CHROME, serve, open, firstViewSession };

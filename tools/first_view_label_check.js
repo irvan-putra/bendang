@@ -10,10 +10,8 @@
 // This opens every first view, records every name the canvas draws with the box it was drawn in,
 // and fails when a settlement's name sits outside the canvas or closer to its edge than the
 // margin below. Run: node tools/first_view_label_check.js
-const { open } = require("./shot_common.js");
+const { firstViewSession } = require("./shot_common.js");
 
-const PAGE = "index.html";
-const VIEW = { width: 411, height: 891, scale: 1 };
 // The clearance a name needs from the frame. Two pixels is what the clamp leaves, and two pixels
 // is what the next wider realm loses; six is a letter's worth at the smallest font the labels use.
 const MARGIN = 6;
@@ -75,19 +73,7 @@ const OPEN = (i) =>
  */
 async function main(o) {
   const opt = Object.assign({ log: console.log, margin: MARGIN }, o);
-  const s = await (opt.open || open)({
-    view: VIEW,
-    page: PAGE,
-    settleMs: 400,
-  });
-  const ev = async (expression) => {
-    const r = await s.send(
-      "Runtime.evaluate",
-      { expression, returnByValue: true },
-      s.session,
-    );
-    return r.result.result.value;
-  };
+  const { s, ev } = await firstViewSession({ open: opt.open });
   // The index is the game's own: `openFirstView()` takes a position in KINGDOMS, and the realms a
   // player can start are a subset of it, so the check carries the index with the name.
   const realms =
