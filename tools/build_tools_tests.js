@@ -445,6 +445,10 @@ const named = (i) => {
   return m ? m[1] : "";
 };
 ok(
+  "a tile the built table does not name answers nothing, rather than throwing",
+  named(999999) === "",
+);
+ok(
   "the nearest place wins, and a tie goes to the smaller id",
   named(home.i).includes("The same five km, smaller id"),
 );
@@ -696,6 +700,10 @@ const calqueBoard = {
 };
 const calqued = calqueTool.calqueNames(calqueBoard);
 const nameOf = (tile) => (calqued.out.find((o) => o.tile === tile) || {}).name;
+ok(
+  "a tile the calque did not name answers nothing, rather than throwing",
+  nameOf(999999) === undefined,
+);
 ok("a borrowed name is translated", nameOf(3) === "Fire Mountain");
 ok(
   "a second tile with the same name is told apart by its bearing",
