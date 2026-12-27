@@ -3607,6 +3607,24 @@ function playthroughCode(errors) {
   return 1;
 }
 
+// The walkthrough's two lines about the world beyond the realm, as words rather than a console
+// call: a plan that was not made and a step that was not priced say so in the line, and the self
+// test can read both answers.
+function worldPlanLine(wp) {
+  return (
+    "world plan: " +
+    (wp.ok ? wp.len + " points, " + wp.total.toFixed(2) + " turns" : "none")
+  );
+}
+function worldMoveLine(wm) {
+  return (
+    "world movement: step " +
+    (wm.step === null ? "none" : wm.step.toFixed(2)) +
+    " game km, route " +
+    (wm.route ? wm.route.len + " tiles at " + wm.route.cost.toFixed(2) : "none")
+  );
+}
+
 // A run that could not go on has to say why: the error a check expects, or the run reports that
 // it was not said. Its own failure arm is driven by the self test.
 function checkErrorReturn(what, run, want, errors) {
@@ -4821,20 +4839,8 @@ const runHarness = async () => {
       "a unit sent to a world tile gets a plan with a path and a cost",
       (v) => v === true,
     );
-    console.log(
-      "world plan: " +
-        (wp.ok
-          ? wp.len + " points, " + wp.total.toFixed(2) + " turns"
-          : "none"),
-    );
-    console.log(
-      "world movement: step " +
-        (wm.step === null ? "none" : wm.step.toFixed(2)) +
-        " game km, route " +
-        (wm.route
-          ? wm.route.len + " tiles at " + wm.route.cost.toFixed(2)
-          : "none"),
-    );
+    console.log(worldPlanLine(wp));
+    console.log(worldMoveLine(wm));
     console.log(
       "peak view: " +
         view.towns +
@@ -4940,6 +4946,8 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 module.exports = {
   exitWith,
   playthroughCode,
+  worldPlanLine,
+  worldMoveLine,
   strayErrorsReport,
   reportRun,
   autosaveText,
