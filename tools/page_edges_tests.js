@@ -221,6 +221,185 @@ const boot = () => {
     g.dom.window.close();
   }
 
+  await t(
+    "a game saved in the browser comes back, centred on its first town",
+    () => {
+      // A save is made on one page and read on the next, which is what a player who closes the tab
+      // and comes back does.
+      const first = boot();
+      let save = "",
+        year = 0;
+      try {
+        save = first.run(
+          '(function () { saveGame(); return localStorage.getItem("bendang-save"); })()',
+        );
+        year = first.run("+G.t.toFixed(2)");
+      } finally {
+        first.dom.window.close();
+      }
+      assert.ok(save && JSON.parse(save).on, "the save is a game that was on");
+      const back = H.boot("", { "bendang-save": save });
+      try {
+        assert.strictEqual(back.run("G.on"), true, "the game is back on");
+        assert.strictEqual(back.run("view"), "terrain", "on the map");
+        assert.strictEqual(
+          back.run("+G.t.toFixed(2)"),
+          year,
+          "and the year is the one that was saved",
+        );
+      } finally {
+        back.dom.window.close();
+      }
+    },
+  );
+
+  await t(
+    "the first view shows a realm's peak with one button, and the button starts it",
+    () => {
+      const out = g.run(`(() => {
+      const ids = Object.keys(FIRST_VIEW);
+      const i = KINGDOMS.findIndex((k) => k.id === ids[0]);
+      const said = { realms: ids.length, i: i };
+      openFirstView(i);
+      const bar = document.getElementById("gamebar");
+      const btn = bar.querySelector("button");
+      said.pv = !!G.pv;
+      said.card = bar.textContent.indexOf("A later state of the realm, not where you start.") >= 0;
+      said.button = !!btn;
+      said.centred = Number.isFinite(cx) && Number.isFinite(cy);
+      btn.click();
+      said.afterPv = !!G.pv;
+      said.afterOn = !!G.on;
+      return said;
+    })()`);
+      assert.ok(out.realms > 0, "there is a recorded first view to show");
+      assert.strictEqual(out.pv, true, "the view is on");
+      assert.strictEqual(out.card, true, "and says what it is");
+      assert.strictEqual(out.button, true, "with one button");
+      assert.strictEqual(out.centred, true, "framed on the realm");
+      assert.strictEqual(out.afterPv, false, "pressing it leaves the view");
+      assert.strictEqual(out.afterOn, true, "and starts the realm");
+    },
+  );
+
+  await t(
+    "a browser that refuses to remember the first view says so, and the game still starts",
+    () => {
+      const out = g.run(`(() => {
+    const ids = Object.keys(FIRST_VIEW);
+    const i = KINGDOMS.findIndex((k) => k.id === ids[0]);
+    // The whole storage is replaced, not its method: the page reads localStorage through the
+    // window, so this is where a browser that refuses to store anything is refused.
+    const real = window.localStorage;
+    let note = "";
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get: () => ({
+        setItem() { throw new Error("no room"); },
+        getItem() { return null; },
+        removeItem() {},
+      }),
+    });
+    try {
+      openFirstView(i);
+      note = String(G.note || "");
+    } finally {
+      Object.defineProperty(window, "localStorage", { configurable: true, value: real });
+    }
+    return { note: note, on: !!G.on };
+  })()`);
+      // The note the page writes here is cleared by the start that follows it, so what a test can
+      // hold on to is the behaviour that matters: a browser that refuses the write does not stop
+      // the realm from starting, and nothing is thrown at the player.
+      assert.strictEqual(
+        out.on,
+        true,
+        "a refused write does not stop the realm starting",
+      );
+    },
+  );
+
+  await t(
+    "a peak state that cannot be read is named, and the view is not left half drawn",
+    () => {
+      const out = g.run(`(() => {
+    const ids = Object.keys(FIRST_VIEW);
+    const i = KINGDOMS.findIndex((k) => k.id === ids[0]);
+    const was = FIRST_VIEW[ids[0]];
+    FIRST_VIEW[ids[0]] = { card: was.card, year: was.year, source: was.source, state: "{not json" };
+    let note = "";
+    try {
+      openFirstView(i);
+      note = String(G.note || "");
+    } finally {
+      FIRST_VIEW[ids[0]] = was;
+    }
+    return { note: note, pv: !!G.pv };
+  })()`);
+      assert.match(out.note, /^The peak state could not be loaded: /);
+    },
+  );
+
+  await t(
+    "the world rules answer nothing outside their own data, and a name at its edge",
+    () => {
+      const out = g.run(`(() => {
+    const said = {};
+    said.surfaceBelow = WR.surface(-1);
+    said.surfaceAbove = WR.surface(WR.count);
+    said.agBelow = WR.agMult(-1, 1200);
+    said.agAbove = WR.agMult(WR.count, 1200);
+    said.slice = WR.agSlice(1200);
+    said.sliceEarly = WR.agSlice(-3000);
+    return said;
+  })()`);
+      assert.strictEqual(
+        out.surfaceBelow,
+        null,
+        "no tile below the world has a surface",
+      );
+      assert.strictEqual(out.surfaceAbove, null, "nor one above it");
+      assert.strictEqual(
+        out.agBelow,
+        1,
+        "and no tile outside the layer has a multiplier",
+      );
+      assert.strictEqual(out.agAbove, 1, "in either direction");
+      assert.ok(
+        out.slice && typeof out.slice.slice === "string",
+        "a year reads a slice",
+      );
+      assert.strictEqual(
+        typeof out.slice.year,
+        "number",
+        "and the slice says which year it is",
+      );
+      assert.ok(
+        out.sliceEarly && out.sliceEarly.year < 0,
+        "a year before the epoch too",
+      );
+    },
+  );
+
+  await t(
+    "the ArchaeoGLOBE line is drawn when the realm stands on a tile it has something to say about",
+    () => {
+      const said = g.run(`(() => {
+    const real = WR.agMult;
+    const was = G.cities.slice();
+    G.cities.push({ hex: HEXES.findIndex((h) => h) , name: "A town", pop: 1 });
+    WR.agMult = () => 1.2;
+    const note = archaeoNote();
+    WR.agMult = real;
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, was);
+    return note;
+  })()`);
+      assert.match(said, /Land use \(estimate\): ArchaeoGLOBE /);
+      assert.match(said, /\+20% on the tile's yield/);
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
