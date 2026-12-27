@@ -7,7 +7,7 @@
 // Exit code 1 if any test fails.
 const assert = require("assert");
 const { stepTurn } = require("./turn_step.js");
-const { t, counts, code } = require("./test_harness.js").makeHarness(
+const { t, code } = require("./test_harness.js").makeHarness(
   console.log,
 );
 
