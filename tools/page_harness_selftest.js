@@ -23,7 +23,17 @@ function ok(name, cond) {
   if (!cond) failed.push(name);
 }
 
-if (PROVE) ok("this failure is deliberate", false);
+// The proof mode does one thing and stops: a failing check, named, with the exit code a failure
+// gives. Running the whole suite again to prove that would make the proof depend on every check
+// still passing, which is the one thing it must not depend on.
+if (PROVE) {
+  ok("this failure is deliberate", false);
+  console.log(
+    "page harness self test: " + failed.length + " of " + checks + " failed",
+  );
+  for (const f of failed) console.log("  " + f);
+  process.exit(1);
+}
 function messages(list) {
   return list.join(" | ");
 }
@@ -945,6 +955,10 @@ if (!PROVE) {
       " " +
       String(child.stdout).trim(),
     child.status === 1 && /1 of \d+ failed/.test(String(child.stdout)),
+  );
+  console.log(
+    "the failure path is proved in a child run with --prove-failure: " +
+      String(child.stdout).trim().split("\n")[0],
   );
 }
 
