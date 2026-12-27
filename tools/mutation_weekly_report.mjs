@@ -41,7 +41,11 @@ const score = total ? (100 * (killed + timeout)) / total : 100;
 const byFile = files
   .map(([file, f]) => {
     const ms = f.mutants || [];
-    return { file, total: ms.length, survived: ms.filter((m) => m.status === "Survived").length };
+    return {
+      file,
+      total: ms.length,
+      survived: ms.filter((m) => m.status === "Survived").length,
+    };
   })
   .filter((f) => f.survived > 0)
   .sort((a, b) => b.survived - a.survived);
@@ -51,18 +55,33 @@ const lines = [
   "",
   "- Started: " + startedBy + (runUrl ? " (" + runUrl + ")" : ""),
   "- Files mutated: " + files.length + ", mutants: " + total,
-  "- Score: **" + score.toFixed(2) + "%** (" + (killed + timeout) + " caught of " + total + ")",
-  "- Survived: " + survived + ", no coverage: " + noCoverage + ", errors: " + errors,
+  "- Score: **" +
+    score.toFixed(2) +
+    "%** (" +
+    (killed + timeout) +
+    " caught of " +
+    total +
+    ")",
+  "- Survived: " +
+    survived +
+    ", no coverage: " +
+    noCoverage +
+    ", errors: " +
+    errors,
   "",
 ];
 if (!survived) {
-  lines.push("Nothing survived this week: every mutant was caught by the tests.", "");
+  lines.push(
+    "Nothing survived this week: every mutant was caught by the tests.",
+    "",
+  );
 } else {
   lines.push("### Survivors by file", "");
   for (const f of byFile.slice(0, 20)) {
     lines.push("- `" + f.file + "`: " + f.survived + " of " + f.total);
   }
-  if (byFile.length > 20) lines.push("- and " + (byFile.length - 20) + " more files");
+  if (byFile.length > 20)
+    lines.push("- and " + (byFile.length - 20) + " more files");
   lines.push("");
   lines.push(
     "A survivor is a test that does not pin the rule, or a mutant that is genuinely equivalent " +
@@ -78,11 +97,25 @@ if (dryRun) {
 }
 const file = join(mkdtempSync(join(tmpdir(), "mutation-weekly-")), "body.md");
 writeFileSync(file, body);
-const posted = spawnSync("gh", ["issue", "comment", issue, "--body-file", file], { encoding: "utf8" });
+const posted = spawnSync(
+  "gh",
+  ["issue", "comment", issue, "--body-file", file],
+  { encoding: "utf8" },
+);
 if (posted.status !== 0) {
   process.stderr.write(posted.stdout || "");
   process.stderr.write(posted.stderr || "");
-  console.error("the run happened but its figure could not be written to issue " + issue);
+  console.error(
+    "the run happened but its figure could not be written to issue " + issue,
+  );
   process.exit(1);
 }
-console.log("the figure is on issue " + issue + ": " + score.toFixed(2) + "% of " + total + " mutants");
+console.log(
+  "the figure is on issue " +
+    issue +
+    ": " +
+    score.toFixed(2) +
+    "% of " +
+    total +
+    " mutants",
+);
