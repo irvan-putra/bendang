@@ -4188,8 +4188,9 @@ async function visualTests() {
       const read = fakeRead(() => ({ value: pageAt(), error: null }));
       assert.deepStrictEqual(await visual.main({ root, read, update: true }), {
         pages: 1,
-        findings: [],
+        findings: [{ page: "index.html", reason: "no boxes committed for it" }],
         error: null,
+        update: true,
       });
       const file = visual.boxFile(root, "index.html");
       const written = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -4205,7 +4206,12 @@ async function visualTests() {
         in: null,
       });
       const r = await visual.main({ root, read });
-      assert.deepStrictEqual(r, { pages: 1, findings: [], error: null });
+      assert.deepStrictEqual(r, {
+        pages: 1,
+        findings: [],
+        error: null,
+        update: false,
+      });
       assert.strictEqual(visual.report(r), 0);
     },
   );
@@ -4293,6 +4299,33 @@ async function visualTests() {
     site.close();
     assert.strictEqual(type, "application/octet-stream");
   });
+
+  await t(
+    "visual_check's record run names what it is about to rewrite, and still passes",
+    async () => {
+      const root = visualRoot();
+      await visual.main({
+        root,
+        read: fakeRead(() => ({ value: pageAt(), error: null })),
+        update: true,
+      });
+      const moved = await visual.main({
+        root,
+        read: fakeRead(() => ({
+          value: pageAt({ boxes: [boxAt({ w: 200 })], texts: [] }),
+          error: null,
+        })),
+        update: true,
+      });
+      assert.ok(moved.findings.length > 0, "a box that moved is named");
+      assert.match(moved.findings[0].reason, /200 pixels wide/);
+      assert.strictEqual(visual.report(moved), 0);
+      const written = JSON.parse(
+        fs.readFileSync(visual.boxFile(root, "index.html"), "utf8"),
+      );
+      assert.strictEqual(written.boxes[0].w, 200);
+    },
+  );
 
   await t("visual_check names a box with no words in it", () => {
     const got = pageAt({ boxes: [boxAt({ t: "", w: 200 })], texts: [] });
