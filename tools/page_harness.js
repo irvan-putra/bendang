@@ -3607,6 +3607,12 @@ function playthroughCode(errors) {
   return 1;
 }
 
+// The record rows a played run says it served. A run that wrote none says nothing rather than
+// failing to parse, which is what an empty answer from a page means.
+function statusRowsOf(r) {
+  return JSON.parse(r.statusRows || "[]");
+}
+
 // What the two record-row walks have to have done: the documented walk keeps every row that
 // describes its line, and the same walk with one card answered off the record takes them quiet and
 // still runs to its end. The complaints are a function of the two runs so the self test can feed it
@@ -4438,7 +4444,7 @@ async function playthroughRun() {
       ),
     );
     drop(g);
-    const served = JSON.parse(r.statusRows || "[]");
+    const served = statusRowsOf(r);
     return { r: r, rows: rows, served: served };
   };
   recordRowComplaints(recordArm(""), recordArm("first"), errors);
@@ -4954,6 +4960,7 @@ module.exports = {
   playthroughCode,
   worldPlanLine,
   recordRowComplaints,
+  statusRowsOf,
   worldMoveLine,
   strayErrorsReport,
   reportRun,
