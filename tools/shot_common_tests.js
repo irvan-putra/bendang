@@ -120,6 +120,64 @@ const withBrowser = (bin, fn) => {
     },
   );
 
+  // A real tab: what was captured has to be the page that was asked for, at the size the session
+  // was told to use. The shard runs with a browser, so this runs rather than skipping: a machine
+  // without one should fail loudly here, not pass quietly.
+  {
+    /** What a session says the page in its tab is called. */
+    const titleOf = async (s) => {
+      const r = await s.send(
+        "Runtime.evaluate",
+        { expression: "document.title", returnByValue: true },
+        s.session,
+      );
+      return r.result.result.value;
+    };
+    /** The width and height of a PNG, read from the header rather than from the picture. */
+    const pngSize = (b64) => {
+      const b = Buffer.from(b64, "base64");
+      return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+    };
+    const view = { width: 390, height: 844, scale: 2 };
+
+    await t(
+      "a capture is the page that was asked for, at the size the session set",
+      async () => {
+        const s = await shot.open({ view, page: "index.html", settleMs: 50 });
+        try {
+          assert.strictEqual(
+            await titleOf(s),
+            "bendang: Indonesia as a strategy game",
+            "the tab holds the page that was asked for",
+          );
+          const shot1 = await s.send("Page.captureScreenshot", {}, s.session);
+          assert.deepStrictEqual(
+            pngSize(shot1.result.data),
+            {
+              width: view.width * view.scale,
+              height: view.height * view.scale,
+            },
+            "and the picture is the viewport the session set, at its scale",
+          );
+          // The assertion can fail: asked for one page and answered with another's title, it says
+          // so. This is the arm that keeps a capture of the wrong page from passing.
+          await assert.rejects(
+            async () =>
+              assert.strictEqual(
+                await titleOf(s),
+                "Rules, code and tests",
+                "the notes page, which this tab is not",
+              ),
+            (e) => /the notes page, which this tab is not/.test(e.message),
+            "a capture of the game cannot pass as a capture of the notes",
+          );
+        } finally {
+          await s.close();
+        }
+      },
+    );
+  }
+
   await failureArms(t, counts);
 
   finish();
