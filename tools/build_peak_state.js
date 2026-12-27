@@ -249,6 +249,11 @@ function walk(run, until, realm) {
     // where every event card is served. A walk that called endTurn() alone recorded a realm that
     // answered no event card at all, which is not a game a player can play (issue #95).
     run("endTurn()");
+    // A loss card is a card the player would answer the moment it appears, not one to leave open
+    // until the peak turn: the walk that waited let Kutai's press streak run unanswered and took
+    // Kutai Lama at 1806, which models a bad player rather than the game (bendang, 27 December
+    // 2026). Answered here, in the run, the same way the settle loop answers one on the peak turn.
+    if (run("!!G.lossCard")) run("G.pending = G.lossCard; G.lossCard = null;");
     if (!run("!!G.pending")) {
       run(
         "G.__ev = rollEvent(); if (G.__ev && G.__ev.choice) G.pending = withReturn(G.__ev.choice);",
