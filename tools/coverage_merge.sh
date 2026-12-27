@@ -12,7 +12,10 @@ export NODE_V8_COVERAGE="${NODE_V8_COVERAGE:-coverage/tmp}"
 # branches hides most of them behind an ellipsis. This prints the same lists in full, one file per
 # line, which is what a person needs to pick the next arm to cover. It runs from -e rather than a
 # file of its own so it adds nothing to the coverage it is reporting on.
-./node_modules/.bin/c8 report --reporter=json --report-dir=coverage/json > /dev/null
+# The summary as well as the map: the map is what the open-branch lists below are read from, and
+# the summary is the one file that carries a total for every counter, lines included. The record
+# step reads the summary, so a run's history point has all four figures.
+./node_modules/.bin/c8 report --reporter=json --reporter=json-summary --report-dir=coverage/json > /dev/null
 node -e '
 const fs = require("fs");
 const d = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));

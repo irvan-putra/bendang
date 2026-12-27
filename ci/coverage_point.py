@@ -81,7 +81,26 @@ def parse_lcov(text):
 
 
 def parse_istanbul(doc):
-    total = (doc or {}).get("total") or {}
+    """The totals, from either shape istanbul writes.
+
+    `coverage-summary.json` carries a `total` block with every counter. `coverage-final.json` -
+    what the merge step writes, and what this was handed - carries one entry per file holding the
+    raw hit counts and no total at all, so it read as an empty report and recorded nothing: the
+    JavaScript history was frozen for 26 runs before anyone noticed (27 December 2026). Both shapes
+    are read now, and the merge writes the summary as well so the counters it cannot see - lines -
+    are there.
+    """
+    doc = doc or {}
+    total = doc.get("total") or {}
+    if total:
+        return _from_total(total)
+    files = {k: v for k, v in doc.items() if isinstance(v, dict) and "s" in v}
+    if files:
+        return _from_files(files)
+    return {}
+
+
+def _from_total(total):
     out = {}
     for name in ("statements", "branches", "functions", "lines"):
         block = total.get(name) or {}
@@ -89,6 +108,30 @@ def parse_istanbul(doc):
             block.get("total"), int
         ):
             out[name], out[name + "_total"] = block["covered"], block["total"]
+    return _with_percentages(out)
+
+
+def _from_files(files):
+    """The same counters, summed from the per-file hit maps of coverage-final.json.
+
+    A statement or a function is covered when its count is above zero; a branch path is covered
+    when its own count is. There is no line counter in that file, and a line is not a statement,
+    so lines is left out rather than reported as statements.
+    """
+    covered = {"statements": 0, "branches": 0, "functions": 0}
+    totals = {"statements": 0, "branches": 0, "functions": 0}
+    for f in files.values():
+        for key, name in (("s", "statements"), ("f", "functions")):
+            hits = f.get(key) or {}
+            totals[name] += len(hits)
+            covered[name] += sum(1 for v in hits.values() if v)
+        for counts in (f.get("b") or {}).values():
+            totals["branches"] += len(counts)
+            covered["branches"] += sum(1 for v in counts if v)
+    out = {}
+    for name in ("statements", "branches", "functions"):
+        out[name] = covered[name]
+        out[name + "_total"] = totals[name]
     return _with_percentages(out)
 
 
