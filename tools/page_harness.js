@@ -4962,6 +4962,7 @@ module.exports = {
   play,
   gestures,
   chrome,
+  boot,
   knobs,
   fileLoads,
   fullGame,

@@ -70,6 +70,7 @@ node tools/page_browser_tests.js
 node --expose-gc tools/playthrough_check.js
 # The page harness's own checks, driven with inputs that break them: a harness whose failure
 # paths never run is a harness nobody can trust to fail.
+node tools/page_edges_tests.js
 node tools/page_harness_selftest.js
 # The rules graph harness, at its smallest setting, so its code is measured too.
 node tools/rules_graph.js 8 1 4 12000

@@ -71,6 +71,7 @@ fi
     # Whole games through the same interface, in their own process so the heap stays small: about
     # 200 s for the nine realms, then the harness's own checks with inputs that break them.
     node tools/playthrough_check.js
+    node tools/page_edges_tests.js
     node tools/page_harness_selftest.js
     ;;
   core-d)
