@@ -12,7 +12,13 @@
 # What this does NOT run: the JavaScript coverage slices. Those are their own jobs in CI because
 # they cost minutes, and the gate over them runs in coverage-report. `mise run coverage` is the
 # same thing here.
-set -e
+#
+# Every step runs even when one fails, and the failures are listed together at the end: a run that
+# stopped at the first red measured nothing after it. On 7c68cf5 the format check failed two thirds
+# down and about twenty later steps never ran, including the version guard, the first-view peak
+# states and the link checks, so that run said nothing about them (Irvan, 2026-12-27). The cost is
+# that a red run now takes about as long as a green one instead of stopping early.
+set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
@@ -25,14 +31,23 @@ if [ ! -x node_modules/.bin/eslint ]; then
   exit 1
 fi
 
-node tools/bootstrap.js --quiet
-sh tools/versions.sh
+node tools/bootstrap.js --quiet || {
+  echo "check: tools/bootstrap.js failed, so no step could be trusted to run" >&2
+  exit 1
+}
+sh tools/versions.sh || exit 1
 
+failed=""
 step() {
   name=$1
   shift
   echo "== $name"
-  mise run --quiet "$@"
+  if mise run --quiet "$@"; then
+    return 0
+  fi
+  failed="$failed
+  $name"
+  echo "!! $name failed; the checks after it still run, and the summary at the end names it" >&2
 }
 
 # What this suite covers, said in its own output: one guard, not both. The interface playthrough
@@ -89,4 +104,9 @@ step "The yields read the layer" check:archaeoglobe_yields
 step "Border layer covers every year" check:borders
 step "The border layer's figures and its attribution" check:border_record
 
+if [ -n "$failed" ]; then
+  echo "checks failed:$failed" >&2
+  echo "each one's own output is above, under its == line" >&2
+  exit 1
+fi
 echo "all checks passed (the JavaScript coverage gate runs separately: mise run coverage)"
