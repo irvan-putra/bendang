@@ -1897,6 +1897,64 @@ function report(failed, checks, log = console.log, exit = process.exit) {
   );
 }
 
+// The ArchaeoGLOBE builder: its two flags, its two refusals, and a real build from the release the
+// repository carries. The uncovered-region choice is the one constant the build turns on, so both
+// of its words are built and compared, and both wrong inputs are refused before anything is written.
+const agDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-ag-"));
+const agRun = (args) =>
+  spawnSync(
+    process.execPath,
+    [path.join(__dirname, "build_archaeoglobe.js")].concat(args),
+    { encoding: "utf8" },
+  );
+const agNone = agRun(["--out", path.join(agDir, "none.js")]);
+ok(
+  "archaeoglobe builds the layer and says what it built",
+  agNone.status === 0 && /archaeoglobe: \d+ hexes/.test(agNone.stdout),
+);
+ok(
+  "and the layer it writes is a script the page can load",
+  fs.existsSync(path.join(agDir, "none.js")) &&
+    fs.readFileSync(path.join(agDir, "none.js"), "utf8").length > 1000,
+);
+const agInd = agRun([
+  "--out",
+  path.join(agDir, "indonesia.js"),
+  "--uncovered",
+  "indonesia",
+]);
+ok(
+  "the uncovered-region choice builds a different layer",
+  agInd.status === 0 &&
+    fs.readFileSync(path.join(agDir, "indonesia.js"), "utf8") !==
+      fs.readFileSync(path.join(agDir, "none.js"), "utf8"),
+);
+const agWord = agRun([
+  "--uncovered",
+  "somewhere",
+  "--out",
+  path.join(agDir, "x.js"),
+]);
+ok(
+  "an uncovered-region choice that is neither word is refused",
+  agWord.status !== 0 && /takes none or indonesia/.test(agWord.stderr),
+);
+const agSource = agRun([
+  "--source",
+  path.join(agDir, "none.js"),
+  "--out",
+  path.join(agDir, "y.js"),
+]);
+ok(
+  "a source that is not the pinned release is refused by its hash",
+  agSource.status !== 0 && /not the pinned release/.test(agSource.stderr),
+);
+ok(
+  "and neither refused run wrote a file",
+  !fs.existsSync(path.join(agDir, "x.js")) &&
+    !fs.existsSync(path.join(agDir, "y.js")),
+);
+
 reportArms(report, "build tools: 3 of 3 checks passed", ok);
 
 // The runner's own failure line: a check that fails has to be named, and the name has to reach the
