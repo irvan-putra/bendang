@@ -359,7 +359,9 @@ const pair = [
       const { opts } = standIn({ era: "colonial" });
       let asked = 0;
       opts.run = ((inner) => (s) => {
-        if (!s.includes("expeditionState()")) return inner(s);
+        // The runner asks through the one function now (bendang #5, the core moves), so that is
+        // what the hook watches for.
+        if (!s.includes("openExpedition()")) return inner(s);
         asked += 1;
         return asked === 1;
       })(opts.run);

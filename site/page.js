@@ -3113,7 +3113,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.557";
+const VERSION = "v1.3.558";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -4397,11 +4397,7 @@ function gameBar() {
         eb.title =
           "Settle the next documented site, a holding abroad, or a trade voyage";
         eb.addEventListener("click", () => {
-          const ec = expeditionCard();
-          if (ec) {
-            G.pending = withReturn(ec.choice);
-            gameBar();
-          }
+          if (openExpedition()) gameBar();
         });
         if ((nextTarget() || nextOffmap()) && fateFull()) {
           eb.style.border = "3px solid #d4a017";

@@ -648,6 +648,23 @@ function expeditionCard() {
   return null;
 }
 
+/**
+ * Open the expedition card, when there is one to open (bendang #5, the core moves).
+ *
+ * The page's button and every runner that plays the game used to open this card themselves: the
+ * button built it inline, and each runner carried the same sequence as a string it evaluated in the
+ * game's context. One function, called by the button and by every runner, so a change to what
+ * opening an expedition does cannot reach one caller and miss the others.
+ * @returns {boolean} Whether a card was opened.
+ */
+function openExpedition() {
+  if (expeditionState()) return false;
+  const ec = expeditionCard();
+  if (!ec) return false;
+  G.pending = withReturn(ec.choice);
+  return true;
+}
+
 // The struggle's beginning: the state the proclamation sets, in one place so the serving path and a
 // save's rebuild set exactly the same thing (bendang #5, the sixteen card ids).
 function warStart(note) {

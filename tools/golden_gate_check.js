@@ -150,11 +150,7 @@ function walk(games, until, opts) {
           continue;
         }
         if (G.era === "early" || G.era === "colonial") {
-          const opened = run(
-            "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); " +
-              "if (!ec) return false; G.pending = withReturn(ec.choice); return " +
-              "true; })()",
-          );
+          const opened = run("openExpedition()");
           if (opened) continue;
         }
         // The game's own Advance button, which is the only thing that moves the clock here: the
