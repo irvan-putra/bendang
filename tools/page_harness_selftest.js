@@ -1784,6 +1784,26 @@ if (!PROVE) {
     );
   }
 
+  // A whole game asked for with no list of its own, on a page whose first view prints a settlement
+  // count it did not get from the state: the push inside that game runs for real, the disagreement
+  // is manufactured through the page's own test hook, and the playthrough has to report it rather
+  // than lose it. Nothing about a normal run sets that hook.
+  {
+    const g = H.boot("");
+    g.run("globalThis.__bendangTestSettlementLie = 1");
+    H.fullGame(g, "Srivijaya", 5);
+    g.run("delete globalThis.__bendangTestSettlementLie");
+    H.drop(g);
+    const errs = [];
+    H.strayNote(errs);
+    H.errors.length = 0;
+    ok(
+      "a check that reported to the harness's own list is named: " +
+        messages(errs),
+      /were reported to the page harness's own list/.test(messages(errs)),
+    );
+  }
+
   // A walk in its own process that printed no result is named with the last thing it said, and
   // a walk that did print one comes back as the record it measured.
   {
