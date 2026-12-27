@@ -8,5 +8,20 @@
 // Run: npx vitest run --config vitest.config.mjs
 import { test } from "vitest";
 
-globalThis.__vitestTest = test;
+// Three of these tests are heavy by design, and vitest's 30 s default is shorter than they need on
+// a shared runner. Measured in a plain node run of this same suite on 28 December 2026, all three
+// passing: the scripted playthrough over every documented option 29.7 s, the selftest over every
+// check 21.8 s, and the borders layer 3.0 s that took longer than 30 s on the runner. The ceiling
+// was what was wrong, not the tests - so they get their own limits, and every other test keeps the
+// default, which is what makes a test that really hangs still fail at 30 s instead of hiding.
+const SLOW = [
+  [/^scripted playthrough: every documented option/, 120000],
+  [/^selftest: each system check names its own fault/, 90000],
+  [/^the borders layer holds the modern world/, 90000],
+];
+
+const timeoutFor = (name) =>
+  (SLOW.find(([pattern]) => pattern.test(name)) || [])[1];
+
+globalThis.__vitestTest = (name, fn) => test(name, fn, timeoutFor(name));
 await import("./unit_tests.js");

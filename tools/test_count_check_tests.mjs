@@ -6,7 +6,12 @@
 // Exit code 1 if any test fails.
 import assert from "node:assert";
 import { runner } from "./test_common.js";
-import { check, namedFailure, recordedAt } from "./test_count_check.mjs";
+import {
+  check,
+  failuresIn,
+  namedFailure,
+  recordedAt,
+} from "./test_count_check.mjs";
 
 const { t, finish } = runner();
 const root = new URL("..", import.meta.url).pathname;
@@ -90,6 +95,26 @@ await t(
     );
   },
 );
+
+await t("a report with no failures answers none, whatever its status", () => {
+  assert.deepStrictEqual(failuresIn(null, "/tree"), []);
+  assert.deepStrictEqual(failuresIn({}, "/tree"), []);
+  assert.deepStrictEqual(failuresIn({ testResults: [{}] }, "/tree"), []);
+  assert.deepStrictEqual(
+    failuresIn(
+      {
+        testResults: [
+          {
+            name: "/tree/tools/x.mjs",
+            assertionResults: [{ title: "passes", status: "passed" }],
+          },
+        ],
+      },
+      "/tree",
+    ),
+    [],
+  );
+});
 
 await t(
   "a failed test with no message, no name and no file still names itself",

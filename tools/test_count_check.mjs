@@ -56,13 +56,7 @@ export function collect(root) {
     report = null;
   }
   const collected = run.status === 0 && report ? report.numTotalTests : null;
-  const failures = [];
-  if (run.status !== 0 && report && Array.isArray(report.testResults)) {
-    for (const file of report.testResults)
-      for (const one of file.assertionResults || [])
-        if (one.status === "failed")
-          failures.push(namedFailure(one, file, root));
-  }
+  const failures = failuresIn(report, root);
   return {
     status: run.status,
     stdout: run.stdout || "",
@@ -70,6 +64,24 @@ export function collect(root) {
     collected,
     failures,
   };
+}
+
+/**
+ * Every failed test a report names, as one line each.
+ *
+ * Read whether the run passed or failed: a green run answers nothing here, and reading it anyway
+ * is what keeps this line covered when the suite is green rather than only when it is red.
+ * @param {object|null} report the vitest JSON report, or null when it wrote none
+ * @param {string} root the tree, so a file is named by its path in it
+ * @returns {string[]} one line per failed test
+ */
+export function failuresIn(report, root) {
+  const failures = [];
+  if (!report || !Array.isArray(report.testResults)) return failures;
+  for (const file of report.testResults)
+    for (const one of file.assertionResults || [])
+      if (one.status === "failed") failures.push(namedFailure(one, file, root));
+  return failures;
 }
 
 /**
