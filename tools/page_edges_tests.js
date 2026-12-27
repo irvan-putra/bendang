@@ -1629,6 +1629,51 @@ const boot = () => {
     );
   });
 
+  await t(
+    "no tile sits closer than the reach, and every tile inside it has a yield",
+    () => {
+      const out = g.run(`(() => {
+    var from = G.cities.filter(function (c) { return c.hex != null; })[0];
+    var o = nodeXY(from.hex);
+    var near = 0,
+      dry = 0,
+      inside = 0,
+      nearest = Infinity,
+      min = FAR_REACH[0],
+      max = FAR_REACH[1];
+    for (var i = HEXES.length; i < WR.count; i++) {
+      var p = nodeXY(i),
+        d = Math.hypot(p[0] - o[0], p[1] - o[1]);
+      if (d < nearest) nearest = d;
+      if (d < min) near++;
+      else if (d <= max) {
+        inside++;
+        if (!WR.yieldOf(i)) dry++;
+      }
+    }
+    return {
+      near: near,
+      dry: dry,
+      inside: inside,
+      nearest: Math.round(nearest),
+      min: min,
+    };
+  })()`);
+      assert.strictEqual(
+        out.near,
+        0,
+        "no world tile is closer to the harbour than the minimum reach of " +
+          out.min,
+      );
+      assert.ok(out.inside > 0, "the reach holds tiles at all");
+      assert.strictEqual(
+        out.dry,
+        0,
+        "and every tile inside it carries a yield, so the yield skip never fires",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
