@@ -197,6 +197,7 @@ fi
       history_dep_check; do
       node "tools/$tool.js"
     done
+    node tools/view_realms_tests.js
     node tools/write_version_label.js > /dev/null
     node tools/card_rebuild_tests.js
     node tools/save_text_tests.js
