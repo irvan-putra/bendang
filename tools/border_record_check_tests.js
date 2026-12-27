@@ -25,7 +25,12 @@ const now = {
     to: 2000,
   },
   rules: { ringKm: 12, share: 0.5 },
-  years: { 1500: { held: 4, total: 9 } },
+  years: {
+    1500: {
+      withLayer: { kutai: [1, 2, 3], srivijaya: [4, 5] },
+      withoutLayer: { kutai: [1, 2, 3], srivijaya: [4, 5] },
+    },
+  },
   game: { yield: 3, holders: 2 },
 };
 
@@ -135,11 +140,135 @@ const whats = (fs_) => fs_.map((f) => f.what).sort();
         assert.match(f[0].detail, /held ground at change point 1500/);
       });
       const more = JSON.parse(JSON.stringify(record));
-      more.years["1600"] = { held: 1, total: 2 };
+      more.years["1600"] = {
+        withLayer: { kutai: [9] },
+        withoutLayer: { kutai: [9] },
+      };
       await tree({}, async (root) => {
         const f = await findings(root, more);
         assert.deepStrictEqual(whats(f), ["figure"]);
       });
+    },
+  );
+
+  await t(
+    "a figure that moved names the realm that moved and the reading it moved in",
+    async () => {
+      const moved = JSON.parse(JSON.stringify(now));
+      moved.years["1500"].withLayer.kutai[0] = -1;
+      await tree({}, async (root) => {
+        const f = await findings(root, record, moved);
+        assert.strictEqual(f.length, 1);
+        assert.strictEqual(
+          f[0].detail,
+          "held ground at change point 1500 no longer matches the record: " +
+            "kutai (with the layer)",
+        );
+      });
+    },
+  );
+
+  await t(
+    "the reading that moved is named, and both are named when both moved",
+    async () => {
+      const one = JSON.parse(JSON.stringify(now));
+      one.years["1500"].withoutLayer.srivijaya = [4, 6];
+      await tree({}, async (root) => {
+        const f = await findings(root, record, one);
+        assert.strictEqual(
+          f[0].detail,
+          "held ground at change point 1500 no longer matches the record: " +
+            "srivijaya (without the layer)",
+        );
+      });
+      const both = JSON.parse(JSON.stringify(now));
+      both.years["1500"].withLayer.kutai[0] = -1;
+      both.years["1500"].withoutLayer.srivijaya = [4, 6];
+      await tree({}, async (root) => {
+        const f = await findings(root, record, both);
+        assert.strictEqual(
+          f[0].detail,
+          "held ground at change point 1500 no longer matches the record: " +
+            "kutai (with the layer); srivijaya (without the layer)",
+        );
+      });
+      const ordered = JSON.parse(JSON.stringify(now));
+      ordered.years["1500"].withoutLayer = {
+        srivijaya: [4, 6],
+        kutai: [1, 2, -1],
+      };
+      await tree({}, async (root) => {
+        const f = await findings(root, record, ordered);
+        assert.strictEqual(
+          f[0].detail,
+          "held ground at change point 1500 no longer matches the record: " +
+            "kutai, srivijaya (without the layer)",
+        );
+      });
+    },
+  );
+
+  await t(
+    "a realm the record carries and the map does not is named by the reading it left",
+    async () => {
+      const moved = JSON.parse(JSON.stringify(now));
+      delete moved.years["1500"].withoutLayer.kutai;
+      await tree({}, async (root) => {
+        const f = await findings(root, record, moved);
+        assert.strictEqual(
+          f[0].detail,
+          "held ground at change point 1500 no longer matches the record: " +
+            "kutai (without the layer)",
+        );
+      });
+    },
+  );
+
+  await t(
+    "a year that moved for a reason that is not a realm says only the year",
+    async () => {
+      const moved = JSON.parse(JSON.stringify(now));
+      moved.years["1500"].note = "re-recorded";
+      await tree({}, async (root) => {
+        const f = await findings(root, record, moved);
+        assert.strictEqual(f.length, 1);
+        assert.strictEqual(
+          f[0].detail,
+          "held ground at change point 1500 no longer matches the record",
+        );
+      });
+    },
+  );
+
+  await t(
+    "with no record handed in, it reads the one the tree keeps",
+    async () => {
+      await tree({}, async (root) => {
+        fs.mkdirSync(path.join(root, "tools"), { recursive: true });
+        fs.writeFileSync(
+          path.join(root, "tools", "border_record.json"),
+          JSON.stringify(record),
+        );
+        const r = border.main({ root, now });
+        assert.strictEqual(r.error, null);
+        assert.deepStrictEqual(r.findings, []);
+      });
+    },
+  );
+
+  await t(
+    "run with no arguments it checks this repository and says its answer",
+    () => {
+      const run = require("child_process").spawnSync(
+        process.execPath,
+        [path.join(__dirname, "border_record_check.js")],
+        { encoding: "utf8" },
+      );
+      assert.strictEqual(run.status, 0, run.stderr);
+      assert.strictEqual(
+        run.stdout.trim(),
+        "the record matches the map, the source and the rules",
+      );
     },
   );
 
