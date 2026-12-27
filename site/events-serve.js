@@ -1267,7 +1267,8 @@ function pajBubatChoiceFrom() {
             G.happy = Math.max(0, G.happy - 2);
             return (
               "The court packs the camp and turns for home. Majapahit's army falls " +
-              "on the party as it leaves. The king and his household die at Bubat."
+              "on the party as it leaves. The king and his household die at Bubat, " +
+              "the princess among them."
             );
           },
         ],
