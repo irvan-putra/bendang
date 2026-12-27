@@ -3113,7 +3113,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.565";
+const VERSION = "v1.3.566";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3646,6 +3646,13 @@ function realText(t) {
     .replace(/(\d+(?:\.\d+)?) food/g, (m, n) => fmtFood(+n))
     .replace(/(\d+(?:\.\d+)?) production/g, (m, n) => fmtProd(+n));
 }
+// The settlement count the summary prints. A test hook, and only that: the page harness's self
+// test sets `globalThis.__bendangTestSettlementLie` to put the page in the one state the harness's
+// check for a summary that disagrees with its state exists to report. No page sets it in a normal
+// run, and the name says what it is.
+const shownSettlements = () =>
+  G.cities.length + (globalThis.__bendangTestSettlementLie || 0);
+
 function settlementPanel(y, hideRows) {
   const rows = hideRows
     ? ""
@@ -3692,7 +3699,7 @@ function settlementPanel(y, hideRows) {
     '"><strong>' +
     (hideRows ? "Influenced realm" : "Realm") +
     "</strong> \u00b7 " +
-    G.cities.length +
+    shownSettlements() +
     (G.cities.length === 1 ? " settlement" : " settlements") +
     " \u00b7 pop " +
     fmtPop(tot) +
