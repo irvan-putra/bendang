@@ -1318,6 +1318,52 @@ const boot = () => {
       );
   });
 
+  await t(
+    "a save's card that no table carries any more rebuilds to nothing",
+    () => {
+      const said = g.run(`(() => {
+    var tries = {
+      loss: function () { return cardRebuildLoss("loss:press:Nope"); },
+      lossBack: function () { return cardRebuildLossBack("lossback:nope"); },
+      modern: function () { return cardRebuildModern("modern:nope"); },
+      realmEnd: function () { return cardRebuildRealmEnd("realmend:nope"); },
+      vassal: function () { return cardRebuildVassal("vassal:no-such-realm"); },
+      realmNote: function () { return cardRebuildRealmNote("no-such-row"); },
+      diplo: function () { return cardRebuildDiplo("diplo:early:no-such-row"); },
+      regional: function () { return cardRebuildRegional("regional:no-such-row"); },
+      antarctic: function () { return cardRebuildAntarctic("ant_rep99"); },
+      district: function () { return cardRebuildDistrict("dist-ind-Nope"); },
+      resist: function () { return cardRebuildResist("no-such-row"); },
+      shock: function () { return cardRebuildShock("shock:9999"); },
+      colonial: function () { return cardRebuildColonial("colonial-nope"); },
+      war: function () { return cardRebuildWar("war:nope"); },
+      budget: function () { return cardRebuildBudget("no-such-row"); },
+    };
+    var out = { none: {} };
+    for (var k in tries) out.none[k] = tries[k]() === null;
+    out.some = {
+      resist: cardRebuildResist(RESIST[0].id) !== null,
+      regional: cardRebuildRegional(REGIONAL_CARDS[0].id) !== null,
+      realmNote: cardRebuildRealmNote(REALM_CARDS[0].id) !== null,
+    };
+    return out;
+  })()`);
+      for (const name of Object.keys(said.none))
+        assert.strictEqual(
+          said.none[name],
+          true,
+          name +
+            " rebuilds to nothing when the save names a card no table carries",
+        );
+      for (const name of Object.keys(said.some))
+        assert.strictEqual(
+          said.some[name],
+          true,
+          name + " rebuilds the card when the save names one the table has",
+        );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
