@@ -14,7 +14,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -61,7 +61,7 @@ export function collect(root) {
     for (const file of report.testResults)
       for (const one of file.assertionResults || [])
         if (one.status === "failed")
-          failures.push(one.fullName || one.title || file.name);
+          failures.push(namedFailure(one, file, root));
   }
   return {
     status: run.status,
@@ -70,6 +70,23 @@ export function collect(root) {
     collected,
     failures,
   };
+}
+
+/**
+ * One failed test, named so the next reader can find it: its name, its file, and the first line of
+ * what it said. A name alone - "the core keeps a save" - sends that reader looking through the
+ * suite; the file says where it is, and the first line of the assertion says what was expected.
+ * The stack below that line is left out: whoever reads a log stops at the error line.
+ * @param {{fullName?: string, title?: string, failureMessages?: string[]}} one the failed test
+ * @param {{name?: string}} file the report's entry for the file it ran in
+ * @param {string} root the tree, so the file is named by its path in it
+ * @returns {string} the line to print
+ */
+export function namedFailure(one, file, root) {
+  const name = one.fullName || one.title || "(unnamed)";
+  const where = file && file.name ? " (" + relative(root, file.name) + ")" : "";
+  const why = ((one.failureMessages || [])[0] || "").split("\n")[0].trim();
+  return name + where + (why ? " - " + why : "");
 }
 
 /**
