@@ -1601,6 +1601,34 @@ const boot = () => {
     },
   );
 
+  await t("a status row that names no label takes the record's words", () => {
+    const out = g.run(`(() => {
+    var was = { t: G.t, statusDone: G.statusDone };
+    G.statusDone = [];
+    G.t = 1300;
+    var K = {
+      id: "test",
+      status: [{ id: "quiet", y: 1300, text: "The record stands." }],
+    };
+    var card = statusCard(K);
+    var label = card.choice.opts[0][0],
+      said = card.choice.opts[0][1]();
+    G.t = was.t;
+    G.statusDone = was.statusDone;
+    return { label: label, said: said, done: true };
+  })()`);
+    assert.strictEqual(
+      out.label,
+      "Let the record stand",
+      "an option with no label of its own still reads as words",
+    );
+    assert.strictEqual(
+      out.said,
+      "The record stands.",
+      "and taking it says what the row says",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
