@@ -2585,6 +2585,40 @@ t(
   },
 );
 
+t(
+  "a save, a loaded save and the diagnostics name the realm the header names",
+  () => {
+    // A game played past Perlak's 1297 handover used to download as
+    // "bendang-save-perlak-turn-...", say "Save file loaded: Perlak" and write "realm": "Perlak"
+    // into its diagnostics file while the header said Samudera Pasai. The three read the header's own
+    // helper now, so what a file says about its realm is what the game says at its clock.
+    run("startGame(" + idxOf("Perlak") + ")");
+    const o = run(`(() => {
+    const out = {};
+    out.atStart = realmNameNow(G);
+    const t0 = G.t;
+    G.t = 1300;
+    out.afterJoin = realmNameNow(G);
+    G.t = t0;
+    out.noGame = realmNameNow(null);
+    out.notStarted = realmNameNow({ on: false });
+    return out;
+  })()`);
+    assert.strictEqual(o.atStart, "Perlak", "at its own start, its own name");
+    assert.strictEqual(
+      o.afterJoin,
+      "Samudera Pasai",
+      "past the 1297 handover, the name the header shows",
+    );
+    assert.strictEqual(o.noGame, "", "no game, no name to print");
+    assert.strictEqual(
+      o.notStarted,
+      "",
+      "a game that has not started has none",
+    );
+  },
+);
+
 t("a global a test replaced is put back before the next test", () => {
   // The harness exists because a test that leaves a stub behind hands it to the next test. This is
   // that mechanism, asked directly: a global replaced and then put back.
