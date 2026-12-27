@@ -118,6 +118,10 @@ fi
     node tools/status_notes_check_tests.js
     # The mark label check's self test is a fixture now, so its own tests drive both answers.
     node tools/mark_label_check_tests.js
+    # The first view label check's own tests: the walk over the realms, the wait for a realm to
+    # land, and the three answers it gives. The page is answered by a tab the tests write, so the
+    # walk runs without Chrome.
+    node tools/first_view_label_check_tests.js
     for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedition_panel_check \
       far_panel_check first_view_check intro_claims_check plain_names_check shared_css_check \
       table_labels yield_floor_check; do

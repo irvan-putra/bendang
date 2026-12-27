@@ -113,6 +113,10 @@ node tools/voyage_scale_tests.js
 # The mark label check's self test is a fixture now (a first view with a label off the edge and a
 # name a settlement already uses), so its own tests drive both answers without a browser.
 node tools/mark_label_check_tests.js
+# The first view label check's own tests: the walk over the realms, the wait for a realm to land,
+# and the three answers it gives - a name outside the frame, one under the margin, and a clean set.
+# The page is answered by a tab the tests write, so the walk runs without Chrome.
+node tools/first_view_label_check_tests.js
 # The checkers with no self test of their own: each reads the tree it ships with, and its
 # refusals are reached by the fixture the checker carries.
 for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedition_panel_check \
