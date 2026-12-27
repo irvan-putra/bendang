@@ -54,6 +54,14 @@ function canvas() {
     lineTo: (x, y) => calls.push(["lineTo", x, y]),
     fill: (r) => calls.push(["fill", r]),
     stroke: () => calls.push(["stroke"]),
+    setTransform: () => calls.push(["setTransform"]),
+    clearRect: () => calls.push(["clearRect"]),
+    fillRect: () => calls.push(["fillRect"]),
+    setLineDash: () => calls.push(["setLineDash"]),
+    fillText: (t) => calls.push(["fillText", t]),
+    strokeText: (t) => calls.push(["strokeText", t]),
+    arc: () => calls.push(["arc"]),
+    measureText: (t) => ({ width: String(t).length * 6 }),
   };
   return ctx;
 }
@@ -113,7 +121,12 @@ const json = (x) => JSON.stringify(x);
         sites: { Nowhere: [110.5, -7.5] },
       });
       const rows = v.realmSitesAt(1100).filter((r) => r.name === "Nowhere");
+      const box = v.realmSiteBounds();
       realms.pop();
+      assert.ok(
+        box.x0 <= 110.5 && 110.5 <= box.x1 && box.y0 <= -7.5 && -7.5 <= box.y1,
+        "the frame the sites fill holds that site too",
+      );
       assert.strictEqual(rows.length, 1, "the site is listed once");
       assert.strictEqual(rows[0].lon, 110.5, "at the longitude it gives");
       assert.strictEqual(rows[0].lat, -7.5, "and the latitude");
@@ -224,6 +237,166 @@ const json = (x) => JSON.stringify(x);
       );
     },
   );
+
+  await t(
+    "the first year the source covers a capital is the year it says",
+    () => {
+      const v = view({
+        polities: [
+          [
+            "Wide",
+            900,
+            2000,
+            [
+              [
+                [90, -15],
+                [150, -15],
+                [150, 12],
+                [90, 12],
+              ],
+            ],
+          ],
+        ],
+      });
+      const K = get(v, "KINGDOMS").find((k) => k.hex != null);
+      assert.ok(K, "a realm with a capital is in the data");
+      assert.strictEqual(
+        v.realmFirstCovered(K, 1000),
+        1000,
+        "a capital the source covers is covered at once",
+      );
+      assert.strictEqual(
+        v.realmFirstCovered(K, 500),
+        900,
+        "and a year before the source's first row is answered with that row",
+      );
+      const late = view({
+        polities: [
+          [
+            "Late",
+            2100,
+            2300,
+            [
+              [
+                [90, -15],
+                [150, -15],
+                [150, 12],
+                [90, 12],
+              ],
+            ],
+          ],
+        ],
+      });
+      const open = { id: "open", year: 500, hex: K.hex };
+      assert.strictEqual(
+        late.realmFirstCovered(open, 2000),
+        null,
+        "a realm with no end is looked for only as far as the view's own last year",
+      );
+      const ended = { id: "ended", year: 600, end: { y: 800 }, hex: K.hex };
+      assert.strictEqual(
+        v.realmFirstCovered(ended, 500),
+        null,
+        "a realm that ends before the source's first row is never covered",
+      );
+      const noHex = { id: "nohex", year: 1000, cities: [], sites: {} };
+      assert.strictEqual(
+        v.realmCoveredAt(noHex, 1200),
+        false,
+        "a realm with no capital has nothing covered",
+      );
+      assert.strictEqual(
+        v.realmFirstCovered(noHex, 1000),
+        null,
+        "and no first year either",
+      );
+    },
+  );
+
+  await t("a realm with no capital sits on no hex and seeds nothing", () => {
+    const v = view();
+    assert.strictEqual(
+      v.realmHexIndex({ id: "nohex", hex: null }),
+      -1,
+      "a realm with no capital sits on no hex",
+    );
+    assert.strictEqual(
+      json(v.simSeeds({ id: "bare" })),
+      "[]",
+      "a realm with no sites seeds nothing",
+    );
+    assert.strictEqual(
+      json(v.simSeeds({ id: "odd", sites: { Somewhere: "not a site" } })),
+      "[]",
+      "and a site that is neither a hex nor a point is passed over",
+    );
+    assert.strictEqual(
+      json(v.simulatedHexes({ id: "bare" }, new Set())),
+      "[]",
+      "so it holds no ground",
+    );
+  });
+
+  await t("a page that cannot measure its canvas still draws it", () => {
+    const v = view({
+      polities: [
+        [
+          "Short",
+          1000,
+          1500,
+          [
+            [
+              [100, -6],
+              [101, -6],
+            ],
+          ],
+        ],
+      ],
+    });
+    const box = (width) => ({
+      clientWidth: width,
+      style: {},
+      width: 0,
+      height: 0,
+      getContext: () => canvas(),
+    });
+    v.window = { devicePixelRatio: 2 };
+    const measured = box(500);
+    v.drawRealms(measured, 1200);
+    assert.strictEqual(
+      measured.width,
+      1000,
+      "a box it can measure is drawn at its own width, doubled for the device",
+    );
+    assert.ok(measured.height > 0, "the canvas is given a height");
+    assert.ok(
+      /px$/.test(measured.style.height),
+      "and the height it is shown at is set on the element",
+    );
+    const unmeasured = box(0);
+    v.drawRealms(unmeasured, 1200);
+    assert.strictEqual(
+      unmeasured.width,
+      2000,
+      "a box that cannot be measured falls back to a thousand, doubled",
+    );
+    v.window = {};
+    const plain = box(500);
+    v.drawRealms(plain, 1200);
+    assert.strictEqual(
+      plain.width,
+      500,
+      "a device with no ratio is drawn at 1",
+    );
+    v.window = { devicePixelRatio: 4 };
+    const dense = box(500);
+    v.drawRealms(dense, 1200);
+    assert.strictEqual(
+      dense.width,
+      1500,
+      "and a very dense one is held at three",
+    );
+  });
 
   await failureArms(t, counts);
 
