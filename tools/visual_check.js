@@ -407,10 +407,19 @@ async function main(o) {
       }
       const file = boxFile(root, page.name);
       if (o.update) {
+        // Record, but say what recording changes: the same comparison the check makes, printed
+        // before the write, so the run's own output is the list of files it rewrites. A recorder
+        // that answers "0 things moved" whatever it finds is not reporting anything, and the next
+        // person reads that number as proof nothing moved.
+        const want = baseline(file);
+        if (!want)
+          findings.push({
+            page: page.name,
+            reason: "no boxes committed for it",
+          });
+        else findings.push(...compare(page, want, r.value, list.viewport));
         const pairs = overlapsOf(r.value);
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(
-          file,
+        const text =
           JSON.stringify(
             {
               page: page.name,
@@ -430,8 +439,11 @@ async function main(o) {
             },
             null,
             2,
-          ) + "\n",
-        );
+          ) + "\n";
+        if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === text)
+          continue;
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, text);
         continue;
       }
       const want = baseline(file);
@@ -448,8 +460,18 @@ async function main(o) {
     site.close();
   }
   if (errors.length)
-    return { pages: list.pages.length, findings, error: errors.join("; ") };
-  return { pages: list.pages.length, findings, error: null };
+    return {
+      pages: list.pages.length,
+      findings,
+      error: errors.join("; "),
+      update: !!o.update,
+    };
+  return {
+    pages: list.pages.length,
+    findings,
+    error: null,
+    update: !!o.update,
+  };
 }
 
 /**
@@ -467,7 +489,7 @@ function wrongPage(page, seen) {
 
 /** Print what the check found, in the shape the other checks print, and set the exit code. */
 function report(r) {
-  return common.finish({
+  const code = common.finish({
     name: "visual check",
     result: r,
     line: (f) => f.page + ": " + f.reason,
@@ -479,6 +501,8 @@ function report(r) {
       x.pages +
       " pages",
   });
+  // --update records on purpose: what it printed is what it is about to rewrite, not a failure.
+  return r.update ? 0 : code;
 }
 
 /** The command line entry: the same check, over this repository. */
