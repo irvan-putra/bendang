@@ -162,12 +162,12 @@ function realmsPage(opts) {
     },
     // The page's own answer to a resize: the listener fires, and the redraw it schedules runs.
     resize: () => {
-      for (const f of handlers["window:resize"] || []) f();
+      for (const f of handlers["window:resize"]) f();
       if (ctx.__timer) ctx.__timer();
     },
     show: (y) => {
       els.yr.value = String(y);
-      for (const f of handlers["yr:input"] || []) f();
+      for (const f of handlers["yr:input"]) f();
       return {
         cap: els.cap.innerHTML.replace(/<[^>]*>/g, ""),
         mg: els.mg.innerHTML.replace(/<[^>]*>/g, ""),
