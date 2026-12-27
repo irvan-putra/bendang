@@ -2657,6 +2657,34 @@ const boot = () => {
     },
   );
 
+  await t("a border polygon with no ring to draw adds nothing", () => {
+    const out = g.run(`(() => {
+    var was = bordersAt,
+      layer = document.querySelector("[data-layer=\\"borders\\"]"),
+      said = {};
+    function draw(poly) {
+      bordersAt = function () {
+        return poly;
+      };
+      borderState.key = null;
+      layer.innerHTML = "";
+      bordersPaint();
+      return layer.children.length;
+    }
+    said.degenerate = draw([[1, 1, 1, [[[1, 1]]]]]);
+    said.normal = draw([[1, 1, 1, [[[0, 0], [1, 0], [1, 1], [0, 1]]]]]);
+    bordersAt = was;
+    borderState.key = null;
+    return said;
+  })()`);
+    assert.strictEqual(
+      out.degenerate,
+      0,
+      "a polygon whose only ring is too short to draw adds no path",
+    );
+    assert.strictEqual(out.normal, 1, "and one with a ring to draw adds it");
+  });
+
   await failureArms(t, counts);
 
   finish();
