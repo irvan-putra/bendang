@@ -1030,6 +1030,96 @@ const boot = () => {
     },
   );
 
+  await t("a save's status card is rebuilt from the realm's own row", () => {
+    const said = g.run(`(() => {
+    var K = KINGDOMS[0];
+    var row = K.status[0];
+    var was = { t: G.t, done: G.statusDone };
+    G.t = row.y + 1;
+    G.statusDone = [];
+    var asked = statusCard(K).choice;
+    var built = cardRebuildStatus(asked.cid);
+    var out = {
+      rowId: row.id,
+      asked: asked.cid,
+      built: built && built.cid,
+      text: built && String(built.text),
+      other: cardRebuildStatus("status:no-such-row"),
+    };
+    G.t = was.t;
+    G.statusDone = was.done;
+    return out;
+  })()`);
+    assert.strictEqual(
+      said.asked,
+      "status:" + said.rowId,
+      "the card is the row's",
+    );
+    assert.strictEqual(
+      said.built,
+      said.asked,
+      "the rebuild answers the same card the serving path built",
+    );
+    assert.ok(said.text && said.text.length > 10, "with the row's own words");
+    assert.strictEqual(
+      said.other,
+      null,
+      "a row no realm carries rebuilds to nothing",
+    );
+  });
+
+  await t(
+    "a save's wonder card is rebuilt only while the plan still names it",
+    () => {
+      const said = g.run(`(() => {
+    var pl = wonderPlan(function () { return true; });
+    var served = wonderOffer(pl).choice;
+    var built = pl ? cardRebuildWonder(pl.id) : null;
+    return {
+      id: pl && pl.id,
+      cid: built && built.cid,
+      sameText: !!built && built.text === served.text,
+      sameOpts:
+        !!built &&
+        JSON.stringify(built.opts.map(function (o) { return o[0]; })) ===
+          JSON.stringify(served.opts.map(function (o) { return o[0]; })),
+      hasCost: !!built && built.text.indexOf(payText(WON_COST)) >= 0,
+      hasGain: !!built && built.text.indexOf(WON_GAIN) >= 0,
+      namesTown: !!built && built.text.indexOf(pl.at) >= 0,
+      namesWonder: !!built && built.text.indexOf(pl.nm) >= 0,
+      missing: cardRebuildWonder("wonder-nowhere-9"),
+      notWonder: cardRebuildWonder("status:x"),
+    };
+  })()`);
+      assert.ok(said.id, "the plan names a wonder");
+      assert.strictEqual(said.cid, said.id, "and the card carries that id");
+      assert.strictEqual(
+        said.sameText,
+        true,
+        "the rebuilt card is the card the serving path builds from the plan, terms and all",
+      );
+      assert.strictEqual(
+        said.sameOpts,
+        true,
+        "down to the words on its options",
+      );
+      assert.strictEqual(said.hasCost, true, "the price is in it");
+      assert.strictEqual(said.hasGain, true, "and what the wonder gives");
+      assert.strictEqual(said.namesTown, true, "it names the plan's town");
+      assert.strictEqual(said.namesWonder, true, "and the plan's wonder");
+      assert.strictEqual(
+        said.missing,
+        null,
+        "a wonder the plan no longer names is gone",
+      );
+      assert.strictEqual(
+        said.notWonder,
+        null,
+        "and an id that is not a wonder is not one",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
