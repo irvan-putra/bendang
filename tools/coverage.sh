@@ -245,6 +245,10 @@ node tools/mutation_check.js
 node tools/mutation_check.js --list > /dev/null
 node tools/checker_tests.js
 node tools/mutation_report_tests.js
+# The weekly mutation run's comment, driven against a report of the test's own: the body, the
+# clock line the workflow's times build, and both answers of the posting step with a `gh` the test
+# writes instead of GitHub. Nothing here reaches the network.
+node tools/mutation_weekly_report_tests.js
 # One group on its own, which is the way the mutation check runs the tests it plants faults in.
 node tools/checker_tests.js --only mutation > /dev/null
 node tools/check_page_refs_tests.js
