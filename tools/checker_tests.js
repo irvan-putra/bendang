@@ -24,6 +24,24 @@ const sweep = require("./sweep.js");
 const checkTypes = require("./check_types.js");
 const { makeHarness } = require("./test_harness.js");
 
+/** Wait for a child to print `needle`, or kill it and fail with what it did print after `ms`. */
+const waitForLine = (child, needle, ms) =>
+  new Promise((resolve, reject) => {
+    let out = "";
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error("the command line printed nothing: " + out));
+    }, ms);
+    child.stdout.on("data", (d) => {
+      out += String(d);
+      if (out.includes(needle)) {
+        clearTimeout(timer);
+        resolve(out);
+      }
+    });
+    child.on("error", reject);
+  });
+
 let pass = 0,
   fail = 0;
 
@@ -5382,6 +5400,23 @@ async function bombadilTests() {
   );
 
   await t(
+    "a command line that prints nothing is killed and named, rather than waited on",
+    async () => {
+      const { spawn } = require("child_process");
+      const silent = spawn(process.execPath, ["-e", ""], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      // The close is listened for before the wait: a child that prints nothing may already be gone
+      // by the time the wait gives up, and a listener attached after that would wait for ever.
+      const closed = new Promise((done) => silent.on("close", done));
+      await assert.rejects(waitForLine(silent, "serving site at", 100), (e) =>
+        /the command line printed nothing/.test(e.message),
+      );
+      await closed;
+    },
+  );
+
+  await t(
     "bombadil_check's command line serves the site, and stops when told",
     async () => {
       const { spawn } = require("child_process");
@@ -5396,21 +5431,7 @@ async function bombadilTests() {
         ],
         { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
       );
-      const seen = await new Promise((resolve, reject) => {
-        let out = "";
-        const timer = setTimeout(() => {
-          child.kill();
-          reject(new Error("the command line printed nothing: " + out));
-        }, 20000);
-        child.stdout.on("data", (d) => {
-          out += String(d);
-          if (out.includes("serving site at")) {
-            clearTimeout(timer);
-            resolve(out);
-          }
-        });
-        child.on("error", reject);
-      });
+      const seen = await waitForLine(child, "serving site at", 20000);
       child.kill("SIGINT");
       await new Promise((done) => child.on("close", done));
       assert.match(String(seen), /serving site at http:\/\/127\.0\.0\.1:\d+\//);
