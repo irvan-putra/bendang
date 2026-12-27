@@ -466,6 +466,136 @@ const clean = () => ({
     },
   );
 
+  // The handover table: the note states a handover, and the realm data has to play it.
+  const NOTE_ONE = (id, sentence) =>
+    '<section id="' +
+    id +
+    '">' +
+    "<h2>Realm history: " +
+    id +
+    "<button>#</button></h2>" +
+    "<p>" +
+    sentence +
+    "</p></section>";
+
+  /**
+   * The note the table expects: a section per row, each carrying its row's sentence, with Perlak's
+   * replaced by the sentence a case hands in. The other rows are there because the check reports a
+   * section with no row and a row with no section, so a note with one section would be reported
+   * eleven times over.
+   */
+  const FULL_NOTE = (perlak) =>
+    succ.HANDOVERS_IN_NOTE.map((r) =>
+      NOTE_ONE(r.id, r.id === "perlak" ? perlak : r.sentence),
+    ).join("");
+
+  /** Every realm the table names, so the only disagreement a case reads is the one it made. */
+  const allRealms = () =>
+    succ.HANDOVERS_IN_NOTE.map((r) => ({
+      id: r.id,
+      name: r.id,
+      year: 1,
+      succ: [{ y: 0, name: r.id }],
+      pred: [],
+      joins: [],
+    }));
+
+  await t("a handover the note states and the data plays says nothing", () => {
+    const realms = allRealms();
+    const perlak = realms.find((k) => k.id === "perlak");
+    perlak.name = "Perlak";
+    perlak.succ = [{ y: 1524, name: "Aceh" }];
+    const note = FULL_NOTE(
+      "In 1524, Aceh takes Pasai and the line of rulers carries on under Aceh.",
+    );
+    const said = succ
+      .handoverProblems(note, ctxOf(realms, []))
+      .filter((x) => x.includes("Perlak"));
+    assert.deepStrictEqual(said, []);
+  });
+
+  await t(
+    "a handover the note states and the data does not play is named",
+    () => {
+      const realms = allRealms();
+      const perlak = realms.find((k) => k.id === "perlak");
+      perlak.name = "Perlak";
+      perlak.succ = [];
+      const note = FULL_NOTE(
+        "In 1524, Aceh takes Pasai and the line of rulers carries on under Aceh.",
+      );
+      const said = succ
+        .handoverProblems(note, ctxOf(realms, []))
+        .filter((x) => x.includes("Perlak"));
+      assert.deepStrictEqual(said, [
+        'the record says Perlak\'s line carried on as Aceh in 1524 ("Aceh takes Pasai and the line of rulers carries on under Aceh"), but the realm data plays no handover to Aceh in 1524',
+      ]);
+    },
+  );
+
+  await t("a handover the data dates to another year is named", () => {
+    const realms = allRealms();
+    const perlak = realms.find((k) => k.id === "perlak");
+    perlak.name = "Perlak";
+    perlak.succ = [{ y: 1297, name: "Aceh" }];
+    const note = FULL_NOTE(
+      "Aceh takes Pasai and the line of rulers carries on under Aceh.",
+    );
+    const said = succ
+      .handoverProblems(note, ctxOf(realms, []))
+      .filter((x) => x.includes("Perlak"));
+    assert.strictEqual(said.length, 1, said.join("; "));
+    assert.ok(said[0].includes("in 1524"), said[0]);
+  });
+
+  await t("a section with neither a row nor a reason is named", () => {
+    const note = NOTE_ONE("atlantis", "the line carries on as somewhere");
+    const said = succ.handoverProblems(note, ctxOf([ACEH], []));
+    assert.ok(
+      said.some(
+        (p) => p.includes("atlantis") && p.includes("neither a handover row"),
+      ),
+      said.join("; "),
+    );
+  });
+
+  await t("a row whose sentence the note no longer carries is named", () => {
+    const perlak = K({
+      id: "perlak",
+      name: "Perlak",
+      year: 840,
+      succ: [{ y: 1524, name: "Aceh" }],
+    });
+    const note = NOTE_ONE("perlak", "Aceh takes Pasai in 1524.");
+    const said = succ.handoverProblems(note, ctxOf([perlak], []));
+    assert.ok(
+      said.some((p) => p.includes("no longer says") && p.includes("perlak")),
+      said.join("; "),
+    );
+  });
+
+  await t("a row for a realm the data does not carry is named", () => {
+    const note = NOTE_ONE(
+      "perlak",
+      "Aceh takes Pasai and the line of rulers carries on under Aceh.",
+    );
+    const said = succ.handoverProblems(note, ctxOf([ACEH_REALM], []));
+    assert.ok(
+      said.some((p) => p.includes("the handover table names perlak")),
+      said.join("; "),
+    );
+  });
+
+  await t("a row with no section in the note is named", () => {
+    const said = succ.handoverProblems("", ctxOf([ACEH], []));
+    assert.ok(
+      said.some((p) =>
+        p.includes("the handover table carries a row for perlak"),
+      ),
+      said.join("; "),
+    );
+  });
+
   await t("the self test passes on this repository's own page", () => {
     assert.strictEqual(run({ selfTest: true }), 0);
     assert.match(said[0], /^succession self-test: the Perlak fault is caught/);
