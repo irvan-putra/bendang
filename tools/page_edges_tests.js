@@ -400,6 +400,44 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a minimum is said in the era's own unit, and a gate says what it is short of",
+    () => {
+      const out = g.run(`(() => {
+    return {
+      gold: statLim("gold", 5),
+      food: statLim("food", 5),
+      prod: statLim("prod", 5),
+      other: statLim("tech", 5),
+      anyFail: gateReason({ 2: { any: { gold: 1e9, food: 1e9 } } }),
+      anyPass: gateReason({ 2: { any: { gold: 0 } } }),
+      minFail: gateReason({ 2: { gold: 1e9 } }),
+      none: gateReason({}),
+    };
+  })()`);
+      assert.strictEqual(
+        out.gold,
+        "500 treasury units",
+        "money reads in treasury units",
+      );
+      assert.strictEqual(out.food, "300 tonnes of food", "food in tonnes");
+      assert.strictEqual(
+        out.prod,
+        "150 work-years",
+        "production in work-years",
+      );
+      assert.strictEqual(out.other, 5, "any other stat is a plain number");
+      assert.match(
+        out.anyFail,
+        /^Not available: needs 100 billion treasury units or 60 billion tonnes of food$/,
+        "a gate with two ways in names both",
+      );
+      assert.strictEqual(out.anyPass, null, "and one of them met is enough");
+      assert.match(out.minFail, /^Not available: Treasury below /);
+      assert.strictEqual(out.none, null, "an option with no gate is open");
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
