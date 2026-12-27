@@ -382,6 +382,77 @@ async function driftTests() {
   );
 
   await t(
+    "build_drift_check passes a page that matches byte for byte",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "page.html"), "one\ntwo\n");
+      const bad = drift.check({
+        root,
+        cases: [{ committed: "site/page.html", tool: "x.js", bytes: true }],
+        run: (tool, out) => write(out, "one\ntwo\n"),
+      });
+      assert.strictEqual(bad, 0);
+    },
+  );
+
+  await t(
+    "build_drift_check walks a page directory: what it stopped writing, what it writes, and what differs",
+    async () => {
+      const root = tmp();
+      write(path.join(root, "site", "walkthrough", "index.html"), "one\n");
+      write(path.join(root, "site", "walkthrough", "kept.html"), "same\n");
+      write(path.join(root, "site", "walkthrough", "gone.html"), "old\n");
+      write(path.join(root, "site", "walkthrough", "drifted.html"), "one\n");
+      const said = [];
+      const log = console.log;
+      console.log = (...args) => said.push(args.join(" "));
+      let bad;
+      try {
+        bad = drift.check({
+          root,
+          cases: [
+            {
+              committed: "site/walkthrough/index.html",
+              tool: "x.js",
+              bytes: true,
+              dir: true,
+            },
+          ],
+          run: (tool, out) => {
+            const dir = path.dirname(out);
+            write(out, "one\n");
+            write(path.join(dir, "kept.html"), "same\n");
+            write(path.join(dir, "drifted.html"), "two\n");
+            write(path.join(dir, "extra.html"), "new\n");
+          },
+        });
+      } finally {
+        console.log = log;
+      }
+      const told = said.join(" | ");
+      assert.strictEqual(bad, 3, "three pages are wrong: " + told);
+      assert.ok(
+        told.includes("gone.html is committed but x.js no longer writes it"),
+        "a page the generator stopped writing is named: " + told,
+      );
+      assert.ok(
+        told.includes("extra.html is written by x.js but not committed"),
+        "a page it writes and nobody committed is named: " + told,
+      );
+      assert.ok(
+        told.includes("drifted.html differs from what x.js makes"),
+        "a page that differs is named: " + told,
+      );
+      assert.ok(
+        told.includes(
+          "ok   " + path.join(root, "site", "walkthrough", "kept.html"),
+        ),
+        "and a page that matches is said to match: " + told,
+      );
+    },
+  );
+
+  await t(
     "build_drift_check sets the exit code from what it found",
     async () => {
       const before = process.exitCode;
