@@ -1229,6 +1229,53 @@ function dissolvedChoiceFrom() {
   };
 }
 
+// Pajajaran's Bubat card, carrying its id so a save can name it. The documented course is the
+// court's own: it cancelled the wedding and turned for home, and Majapahit's army fell on the party
+// as it left (site/notes/realm-history/#pajajaran-bubat). Handing the princess over is the
+// counterfactual a player may take, and it costs Fate the way every divergence does
+// (site/events-choose.js reads `hist` and nudges Fate for the other option).
+function pajBubatChoiceFrom() {
+  return {
+    choice: {
+      cid: "outside:paj-bubat",
+      text:
+        "1357. Hayam Wuruk, the king of Majapahit, has asked for Dyah Pitaloka, the " +
+        "daughter of the king of Sunda, and the Sundanese court has come to Trowulan " +
+        "for the wedding, camping on the Bubat square to wait for the ceremony. " +
+        "Majapahit's prime minister tells the party that the princess is to be handed " +
+        "over as a token of submission, not married as a queen.",
+      kind: "war",
+      hist: 1,
+      opts: [
+        [
+          "Hand her over as a token of submission",
+          () => {
+            G.happy = Math.max(0, G.happy - 3);
+            G.str = Math.max(0, G.str - 4);
+            G.gold = Math.max(0, G.gold - 20);
+            return (
+              "Sunda stands as a subject of Majapahit. The wedding goes ahead on " +
+              "Majapahit's terms, the court pays 20 gold as the token of submission, " +
+              "and it goes home alive, its standing lowered."
+            );
+          },
+        ],
+        [
+          "Cancel the wedding and go home",
+          () => {
+            G.str = Math.max(0, G.str - 6);
+            G.happy = Math.max(0, G.happy - 2);
+            return (
+              "The court packs the camp and turns for home. Majapahit's army falls " +
+              "on the party as it leaves. The king and his household die at Bubat."
+            );
+          },
+        ],
+      ],
+    },
+  };
+}
+
 // Pajajaran's dam and lake card, carrying its id so a save can name it.
 function pajLakeChoiceFrom() {
   return {
@@ -1712,6 +1759,16 @@ function rollEventUngated() {
   {
     const rc = realmCard(K);
     if (rc) return rc;
+  }
+  if (
+    K.id === "pajajaran" &&
+    G.era === "early" &&
+    G.t >= 1357 &&
+    !G.dipDone.includes("paj1357")
+  ) {
+    G.dipDone = G.dipDone.concat("paj1357");
+    G.lastEv = G.turn;
+    return pajBubatChoiceFrom();
   }
   if (
     K.id === "pajajaran" &&
