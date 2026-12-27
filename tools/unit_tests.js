@@ -5639,6 +5639,94 @@ t(
 );
 
 t(
+  "the name table is fetched once, and a caller that cannot wait is queued behind it",
+  () => {
+    const o = run(`(() => {
+    const W = globalThis.WORLD_NAMES, doc = globalThis.document;
+    delete globalThis.WORLD_NAMES;
+    const out = {};
+    // No page at all: nothing is fetched and nothing is queued, rather than a throw.
+    globalThis.document = undefined;
+    worldNamesLoad(() => { out.ranWithoutDocument = true; });
+    out.loading = worldNamesLoading;
+    // With a page: a read with nobody waiting is still asked for, and its answer runs nothing.
+    const scripts = [];
+    globalThis.document = {
+      createElement: () => ({}),
+      body: { appendChild: (s) => scripts.push(s) },
+    };
+    let ran = 0;
+    worldNamesLoad();
+    out.askedAlone = scripts.length;
+    out.queuedAlone = (worldNamesLoading || []).length;
+    scripts[0].onload();
+    out.afterAlone = worldNamesLoading;
+    // Two callers now wait for the same read.
+    worldNamesLoad(() => { ran += 1; });
+    worldNamesLoad(() => { ran += 10; });
+    out.asked = scripts.length;
+    out.src = scripts[1].src;
+    out.queued = (worldNamesLoading || []).length;
+    scripts[1].onload();
+    out.ran = ran;
+    out.after = worldNamesLoading;
+    // With the table already loaded: the caller runs at once and nothing more is fetched.
+    globalThis.WORLD_NAMES = { tiles: {} };
+    worldNamesLoad(() => { ran += 100; });
+    out.ready = worldNamesReady();
+    out.ranReady = ran;
+    out.askedAfter = scripts.length;
+    // How a name is marked where a player meets it: an invented place says so, a documented one
+    // does not.
+    out.inventedMark = nameMark("invented");
+    out.plainMark = nameMark("geonames");
+    globalThis.WORLD_NAMES = W;
+    globalThis.document = doc;
+    return out;
+  })()`);
+    assert.strictEqual(
+      o.ranWithoutDocument,
+      undefined,
+      "with no page the caller is not run and nothing is fetched",
+    );
+    assert.strictEqual(o.loading, null, "and nothing is left waiting");
+    assert.strictEqual(
+      o.askedAlone,
+      1,
+      "a read with nobody waiting still asks",
+    );
+    assert.strictEqual(o.queuedAlone, 0, "and queues nothing");
+    assert.strictEqual(
+      o.afterAlone,
+      null,
+      "and its answer leaves nothing behind",
+    );
+    assert.strictEqual(
+      o.asked,
+      2,
+      "a second read asks again once the first answered",
+    );
+    assert.strictEqual(
+      o.src,
+      "data-world-names.js",
+      "and the script is the table",
+    );
+    assert.strictEqual(o.queued, 2, "both callers wait for the same read");
+    assert.strictEqual(o.ran, 11, "and both run when it answers");
+    assert.strictEqual(o.after, null, "leaving nothing waiting");
+    assert.strictEqual(o.ready, true, "a table in hand answers yes at once");
+    assert.strictEqual(o.ranReady, 111, "so the caller runs without a fetch");
+    assert.strictEqual(o.askedAfter, 2, "and no second script is added");
+    assert.strictEqual(
+      o.inventedMark,
+      " (an invented name)",
+      "an invented place says so where a player meets it",
+    );
+    assert.strictEqual(o.plainMark, "", "and a documented one is shown plain");
+  },
+);
+
+t(
   "a holder is asked for the game's own year when none is given, and the layer's rings are its own",
   () => {
     run("startGame(" + idxOf("Srivijaya") + ")");
