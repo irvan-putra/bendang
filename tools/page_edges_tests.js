@@ -2785,6 +2785,73 @@ const boot = () => {
     assert.strictEqual(out.normal, 1, "and one with a ring to draw adds it");
   });
 
+  await t("the status notes panel is built once and closes for good", () => {
+    const p = H.boot("");
+    assert.strictEqual(
+      p.doc.querySelector(".notes-panel"),
+      null,
+      "nothing to show on a page whose day is before the notes",
+    );
+    // The page's own day, moved to the day after the shipped notes are dated. The harness's clock
+    // starts in 1970, so every note in the file is still in the future until the day is moved; the
+    // window, the panel and the seen mark are then the page's own code, not a fixture's.
+    p.win.Date.now = () => Date.parse("2026-12-28T05:00:00Z");
+    p.run("showStatusNotes()");
+    const box = p.doc.querySelector(".notes-panel");
+    assert.ok(box, "the panel is built");
+    assert.strictEqual(box.getAttribute("role"), "region");
+    assert.strictEqual(box.getAttribute("aria-label"), "What is new");
+    assert.strictEqual(box.querySelector("h2").textContent, "What is new");
+    assert.strictEqual(
+      box.querySelector("ul").tabIndex,
+      0,
+      "the list is reachable from the keyboard",
+    );
+    const first = box.querySelector("li");
+    assert.strictEqual(first.querySelector("time").dateTime, "2026-12-27");
+    assert.strictEqual(
+      first.querySelector("time").textContent,
+      "27 December 2026",
+      "the date is the day a player reads, not the one the file stores",
+    );
+    // A storage that will not write is not a reason to keep the panel open, and a note nothing
+    // recorded is shown again on the next load. jsdom's Storage takes a property set as an item,
+    // so the whole store is swapped rather than its setItem.
+    const store = p.win.localStorage;
+    const refuse = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("this store will not write");
+      },
+    };
+    Object.defineProperty(p.win, "localStorage", {
+      value: refuse,
+      configurable: true,
+    });
+    box.querySelector(".notes-close").click();
+    assert.strictEqual(p.doc.querySelector(".notes-panel"), null);
+    assert.strictEqual(store.getItem("bendang-notes-seen"), null);
+    p.run("showStatusNotes()");
+    assert.ok(p.doc.querySelector(".notes-panel"), "the note comes back");
+    Object.defineProperty(p.win, "localStorage", {
+      value: store,
+      configurable: true,
+    });
+    p.doc.querySelector(".notes-panel .notes-close").click();
+    assert.strictEqual(p.doc.querySelector(".notes-panel"), null);
+    assert.strictEqual(
+      p.win.localStorage.getItem("bendang-notes-seen"),
+      "2026-12-27",
+      "the newest date shown is the mark",
+    );
+    p.run("showStatusNotes()");
+    assert.strictEqual(
+      p.doc.querySelector(".notes-panel"),
+      null,
+      "a note already seen is not shown again",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
