@@ -43,6 +43,16 @@
         ? a.join("")
         : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
     }
+    // The realms the source does not draw, in the caption's own words: one clause for the realms
+    // it never draws, one for the realms it draws only later. Each clause is built by an if rather
+    // than by a ternary with an empty side, so both answers are statements a coverage run counts.
+    function sayMissing(never, later) {
+      var out = "";
+      if (never.length)
+        out += "The source never draws a boundary for " + sayList(never) + ". ";
+      if (later.length) out += "It first draws " + sayList(later) + ". ";
+      return out;
+    }
     // Three lines, not one block (#43): the year and who stands, then the shape rule, then the
     // coast, so a reader on a phone can see where one statement ends and the next begins.
     var line =
@@ -69,14 +79,7 @@
       "</span>" +
       (neverDrawn.length || drawnLater.length
         ? "<span class='ln nb'>" +
-          (neverDrawn.length
-            ? "The source never draws a boundary for " +
-              sayList(neverDrawn) +
-              ". "
-            : "") +
-          (drawnLater.length
-            ? "It first draws " + sayList(drawnLater) + ". "
-            : "") +
+          sayMissing(neverDrawn, drawnLater) +
           "</span>" +
           "<span class='ln nb'>A realm above with no source boundary is drawn simulated: its " +
           "shape is grown from its documented sites outward over land, stopped at the coast and " +
@@ -96,7 +99,7 @@
             return (
               "<li>" +
               (m.join
-                ? (m.when || m.y) + ": " + m.realm + " joins " + m.into
+                ? m.when + ": " + m.realm + " joins " + m.into
                 : m.realm === m.into
                   ? m.text
                   : m.y + ": " + m.realm + " passes to " + m.into) +
