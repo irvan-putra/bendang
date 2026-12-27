@@ -25,13 +25,17 @@ KINGDOMS.push({
   // 100, raised from 80 on 24 Dec 2026 when the food stock went in: the 100 food takes the 1806
   // peak from above the first-view floor to 45 treasury (the floor is 53), so the treasury rose
   // with it. Irvan's call, and it leaves the peak at 60 with room.
-  startGold: 135,
+  startGold: 200,
   // Kutai is also the one realm that starts with food in store. The yupa record has Mulawarman
   // giving 20,000 cattle to the Brahmins at Waprakeswara (Museum Negeri Mulawarman, the collection
   // record for yupa 2), and cattle is food, so the record is the reason a stock belongs here. It
   // gives no figure the game can use: 100 is a play setting, Irvan's call on 24 Dec 2026. Every
   // other realm starts with none, because no quantity of stored food is recorded for it.
   startFood: 100,
+  // A realm may set its own starting happiness; every realm that does not starts at the shared 60.
+  // Kutai starts at 100 on Irvan's call of 27 December 2026, alongside the 200 gold, because the
+  // yupa record is a realm at its height at the start rather than a thin one finding its feet.
+  startHappy: 100,
   end: {
     y: 1635,
     text:
