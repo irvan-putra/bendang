@@ -1,6 +1,7 @@
-name: Mutation, weekly over the code tree
+name: Mutation, weekly over a curated list
 
-# The weekly mutation run, widened from one module to the code tree, report-only.
+# The weekly mutation run, report-only, over the files the window can finish rather than over the
+# whole code tree.
 #
 # Why this shape (measured 27 December 2026, the figures on issue #89):
 # - The whole tree is 723,415 mutants and 695,846 of them sit in the generated data tables
@@ -11,8 +12,19 @@ name: Mutation, weekly over the code tree
 #   pattern rather than by a hand-kept list, and the reason is written in both files so nobody has
 #   to guess why two patterns are there. If the generated tables ever gain logic, they stop being
 #   generated and come back into this list.
-# - The code tree is 27,569 mutants. At the 0.17 s per mutant measured on site/save-text.js that is
-#   roughly 20 to 30 minutes on four workers, which is why concurrency is 4.
+# - The code tree is 27,569 mutants. At the 0.17 s per mutant measured on site/save-text.js that was
+#   roughly 20 to 30 minutes on four workers, which is why concurrency is 4. That figure was measured
+#   when per-test selection worked and it no longer describes this config; see the next paragraph.
+#
+# What this run covers now (28 December 2026, issue #92):
+# - The list is five files, not the code tree. Per-test selection is off because the suite loads site
+#   code through fs.readFileSync and vm, so there is no import graph for vitest --related to walk and
+#   the runner exits with "No tests were executed" (run 52127377901). With analysis off every mutant
+#   runs the whole suite (262 tests, 78.4s measured on the development box, not on CI), so the 180
+#   minute window holds roughly 550 mutants and the list is sized near 350 to leave margin. Five
+#   files that finish beat six that might not: a timed-out job returns nothing.
+# - The figure this run reports is a scoped surface, not a score over the tree. Issue #92 carries
+#   the two routes back to the full 41 files, an import path and incremental mode, with their costs.
 #
 # Report-only on purpose: nothing here can fail a pull request, and a survivor is a finding for the
 # issue, never a red build. The push gate is a separate job that mutates only the lines a diff
@@ -59,10 +71,10 @@ jobs:
           key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install dev tools
         run: npm ci --legacy-peer-deps
-      - name: Run the mutants over the code tree
-        # Stryker's vitest runner with perTest coverage, which is what makes a whole-tree run
-        # possible without a hand-kept file list: it knows which test covers which line.
-        run: npx stryker run stryker.weekly.json
+      - name: Run the mutants over the curated list
+        # The list and the reason for each file are in stryker.weekly.mjs. Coverage analysis is off
+        # there, because the black-box loader gives the runner no import graph to select tests from.
+        run: npx stryker run stryker.weekly.mjs
       - name: Write the figure where the issue can read it
         env:
           GH_TOKEN: ${{ github.token }}
