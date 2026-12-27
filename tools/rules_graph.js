@@ -16,12 +16,7 @@ function toCard(rt, tries = 400) {
         "(()=>{const r=[];G.pending.opts.forEach((x,i)=>{if(!gateReason(x))r.push(i)});return r})()",
       );
     if (G.era === "early" || G.era === "colonial") {
-      if (
-        rt.run(
-          "(()=>{if(expeditionState())return false;const ec=expeditionCard();if(!ec)return false;G.pending=withReturn(ec.choice);return true})()",
-        )
-      )
-        continue;
+      if (rt.run("openExpedition()")) continue;
     }
     rt.run("skipAhead()");
   }

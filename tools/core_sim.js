@@ -242,11 +242,7 @@ function play(realm, seed, policy, until, trace, opts) {
     // The page shows the expedition button in the early and colonial eras and again in the
     // fictional era, which is the only one where the world map is drawn (#7); the sim follows it.
     if (G.era === "early" || G.era === "colonial" || G.fic) {
-      const opened = run(
-        "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); " +
-          "if (!ec) return false; G.pending = withReturn(ec.choice); return " +
-          "true; })()",
-      );
+      const opened = run("openExpedition()");
       if (opened) continue;
     }
     if (policy === "doc")

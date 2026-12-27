@@ -2629,6 +2629,39 @@ t(
   },
 );
 
+t("an expedition opens through one call, and only when there is one", () => {
+  // One function for the button and every runner (bendang #5, the core moves): the three answers
+  // are the three states a turn can be in, and a card that is opened is the card the game holds.
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const out = {};
+    const realCard = expeditionCard, realState = expeditionState;
+    expeditionState = () => true;
+    out.blocked = openExpedition();
+    expeditionState = realState;
+    expeditionCard = () => null;
+    out.none = openExpedition();
+    expeditionCard = () => ({ choice: { text: "Outfit an expedition", opts: [] } });
+    out.opened = openExpedition();
+    out.pending = G.pending && G.pending.text;
+    expeditionCard = realCard;
+    G.pending = null;
+    return out;
+  })()`);
+  assert.strictEqual(
+    o.blocked,
+    false,
+    "an expedition already under way is not opened again",
+  );
+  assert.strictEqual(o.none, false, "with no card to open, nothing opens");
+  assert.strictEqual(o.opened, true, "a card that exists is opened");
+  assert.strictEqual(
+    o.pending,
+    "Outfit an expedition",
+    "and it is the card the game holds",
+  );
+});
+
 t("a global a test replaced is put back before the next test", () => {
   // The harness exists because a test that leaves a stub behind hands it to the next test. This is
   // that mechanism, asked directly: a global replaced and then put back.

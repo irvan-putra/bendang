@@ -242,10 +242,7 @@ function walk(run, until, realm) {
       continue;
     }
     if (run("G.era === 'early' || G.era === 'colonial'")) {
-      const opened = run(
-        "(()=>{ if (expeditionState()) return false; const ec = expeditionCard(); " +
-          "if (!ec) return false; G.pending = withReturn(ec.choice); return true; })()",
-      );
+      const opened = run("openExpedition()");
       if (opened) continue;
     }
     // One turn at a time, not a run to the next card: the peak has to land on the documented
