@@ -2605,6 +2605,58 @@ const boot = () => {
     assert.strictEqual(out.left.seatLeft, true, "and the seat is marked gone");
   });
 
+  await t(
+    "the court that signs alone is the stronger one, and the split restores",
+    () => {
+      const out = g.run(`(() => {
+    var was = { drift: G.drift, alt: G.alt, pending: G.pending };
+    function sign(t, d) {
+      var state = { t: t, d: d, score: 0, done: false };
+      var card = splitSign(state);
+      return String(card.choice.opts[0][1]());
+    }
+    var same = sign(1, 1),
+      ternate = sign(3, 1),
+      tidore = sign(1, 3);
+    G.pending = { cid: "capital-nope", look: "x" };
+    restoreEntryCard();
+    var refused = G.pending && G.pending.cid === "capital-nope";
+    G.pending = { cid: "capital-seat", look: "first" };
+    G.era = "colonial";
+    G.cap = null;
+    G.k = KINGDOMS.findIndex(function (k) {
+      return k.id === "medang";
+    });
+    G.t = warEntryFor("medang").y + 1;
+    restoreEntryCard();
+    var restored = G.pending && G.pending.cid === "capital-seat" && G.pending.look === "first";
+    G.drift = was.drift;
+    G.alt = was.alt;
+    G.pending = was.pending;
+    return {
+      same: same,
+      ternate: ternate,
+      tidore: tidore,
+      refused: refused,
+      restored: restored,
+    };
+  })()`);
+      assert.match(out.same, /^One court signs/, "an even split is one court");
+      assert.match(out.ternate, /^Ternate signs/, "the stronger court signs");
+      assert.match(out.tidore, /^Tidore signs/, "and the other way round");
+      assert.strictEqual(
+        out.refused,
+        true,
+        "a pending card the rebuild cannot make is left alone",
+      );
+      assert.strictEqual(
+        out.restored,
+        true,
+        "and one it can is restored with the look the save gave it",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
