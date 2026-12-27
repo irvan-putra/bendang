@@ -790,6 +790,108 @@ const boot = () => {
     },
   );
 
+  await t(
+    "the yield summary answers for the era, and says nothing without towns",
+    () => {
+      const said = g.run(`(() => {
+    var wasEra = G.era;
+    var real = G.cities.slice();
+    var withTowns = ypSummary();
+    G.cities = [];
+    var noTowns = ypSummary();
+    G.cities = real;
+    G.era = "modern";
+    var modern = ypSummary();
+    var drip = sciDrip();
+    G.era = "colonial";
+    var colonial = ypSummary();
+    G.era = wasEra;
+    return {
+      withTowns: withTowns,
+      noTowns: noTowns,
+      modern: modern,
+      colonial: colonial,
+      drip: drip,
+    };
+  })()`);
+      assert.strictEqual(
+        said.noTowns,
+        null,
+        "no town with a yield means no summary",
+      );
+      assert.ok(said.withTowns, "a realm with towns has one");
+      assert.strictEqual(
+        said.colonial.prod,
+        1,
+        "a colonial realm produces one",
+      );
+      assert.strictEqual(said.colonial.tech, 0, "and drips no science");
+      assert.strictEqual(
+        said.modern.tech,
+        said.drip,
+        "a modern realm drips it",
+      );
+      assert.ok(said.modern.tech > 0, "which is more than nothing");
+      assert.strictEqual(
+        said.modern.n,
+        said.colonial.n,
+        "the town count does not move",
+      );
+      assert.strictEqual(said.modern.food, said.colonial.food, "nor the food");
+    },
+  );
+
+  await t(
+    "the colonial card's answers: the deliveries go out, or part of the harvest stays",
+    () => {
+      const said = g.run(`(() => {
+    var was = { food: G.food, gold: G.gold, unrest: G.unrest };
+    var card = colonialCard("deliver");
+    G.food = 10;
+    G.gold = 10;
+    G.unrest = 0;
+    var pushed = card.opts[0][1]();
+    var sent = { gold: G.gold, unrest: G.unrest, text: pushed };
+    G.gold = 10;
+    G.unrest = 0;
+    var held = card.opts[1][1]();
+    var out = {
+      cid: card.cid,
+      food: G.food,
+      gold: G.gold,
+      unrest: G.unrest,
+      sent: sent,
+      text: held,
+    };
+    G.food = was.food;
+    G.gold = was.gold;
+    G.unrest = was.unrest;
+    return out;
+  })()`);
+      assert.strictEqual(
+        said.cid,
+        "colonial-deliver",
+        "the card is the delivery card",
+      );
+      assert.strictEqual(
+        said.sent.gold,
+        18,
+        "the deliveries bring eight money",
+      );
+      assert.strictEqual(said.sent.unrest, 2, "and cost two of quiet");
+      assert.ok(
+        /\+8 money/.test(said.sent.text) && /\+2/.test(said.sent.text),
+        "the answer gives both numbers: " + said.sent.text,
+      );
+      assert.strictEqual(said.food, 14, "four food stays home");
+      assert.strictEqual(said.gold, 7, "and three money does not arrive");
+      assert.ok(
+        /\+4 food/.test(said.text) && /-3 money/.test(said.text),
+        "the answer gives both numbers: " + said.text,
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
