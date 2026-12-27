@@ -25,36 +25,68 @@ const CODE = `
   console.log(JSON.stringify(out));
 `;
 const LIMIT_MS = 8000;
-const r = spawnSync(process.execPath, ["-e", CODE], {
-  cwd: ROOT,
-  timeout: LIMIT_MS,
-  encoding: "utf8",
-});
-const res = [],
-  add = (name, ok, detail) => res.push({ name, ok, detail });
-add(
-  "the planner returns for a target it cannot address",
-  !r.error && r.status === 0,
-  r.error && r.error.code === "ETIMEDOUT"
-    ? "it did not return within " +
-        LIMIT_MS / 1000 +
-        " seconds: the search never settles"
-    : "exit " + r.status + (r.stderr ? ": " + r.stderr.split("\n")[0] : ""),
-);
-let out = null;
-try {
-  out = JSON.parse((r.stdout || "").trim());
-} catch (e) {
-  out = null;
+
+/**
+ * Run the planner in a child and judge its answer. `spawn` is the child runner, so a test can hand
+ * in the four answers a child can give - it returned, it hung, it failed, it printed nothing usable
+ * - without waiting eight seconds for a real hang.
+ * @param {Function} [spawn] the child runner, spawnSync by default
+ * @returns {{name: string, ok: boolean, detail: string}[]} what the run found
+ */
+function check(spawn = spawnSync) {
+  const r = spawn(process.execPath, ["-e", CODE], {
+    cwd: ROOT,
+    timeout: LIMIT_MS,
+    encoding: "utf8",
+  });
+  const res = [],
+    add = (name, ok, detail) => res.push({ name, ok, detail });
+  add(
+    "the planner returns for a target it cannot address",
+    !r.error && r.status === 0,
+    r.error && r.error.code === "ETIMEDOUT"
+      ? "it did not return within " +
+          LIMIT_MS / 1000 +
+          " seconds: the search never settles"
+      : "exit " + r.status + (r.stderr ? ": " + r.stderr.split("\n")[0] : ""),
+  );
+  let out = null;
+  try {
+    out = JSON.parse((r.stdout || "").trim());
+  } catch (e) {
+    out = null;
+  }
+  add(
+    "the unit is left unplanned rather than given a wrong plan",
+    !!out && out.planned === false,
+    out ? "planned: " + out.planned : "no answer from the planner",
+  );
+  return res;
 }
-add(
-  "the unit is left unplanned rather than given a wrong plan",
-  !!out && out.planned === false,
-  out ? "planned: " + out.planned : "no answer from the planner",
-);
-let bad = 0;
-for (const c of res) {
-  console.log((c.ok ? "ok   " : "FAIL ") + c.name + " :: " + c.detail);
-  if (!c.ok) bad++;
+
+/**
+ * Print what the run found and answer with the exit code.
+ * @param {{name: string, ok: boolean, detail: string}[]} res
+ * @returns {number} 1 when anything failed
+ */
+function report(res) {
+  let bad = 0;
+  for (const c of res) {
+    console.log((c.ok ? "ok   " : "FAIL ") + c.name + " :: " + c.detail);
+    if (!c.ok) bad++;
+  }
+  return bad ? 1 : 0;
 }
-process.exit(bad ? 1 : 0);
+
+/**
+ * The run: check the planner in a child and report it.
+ * @param {{spawn?: Function}} [o]
+ * @returns {number} the exit code
+ */
+function main(o = {}) {
+  return report(check(o.spawn));
+}
+
+if (require.main === module) process.exit(main({}));
+
+module.exports = { check, main, report };
