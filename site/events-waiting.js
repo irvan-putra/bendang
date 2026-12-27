@@ -694,9 +694,9 @@ function statusCard(K) {
   // reads and the sentence the map and the list print can never drift apart.
   const src =
     row.succ != null
-      ? (K.succ || [])[row.succ]
+      ? K.succ[row.succ]
       : row.join != null
-        ? (K.joins || [])[row.join]
+        ? K.joins[row.join]
         : null;
   const text = src ? src.text : row.text;
   return {

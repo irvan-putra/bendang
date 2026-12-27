@@ -1764,6 +1764,32 @@ const boot = () => {
     );
   });
 
+  await t("every status row that names an entry has the list it names", () => {
+    const out = g.run(`(() => {
+    var bad = [], succ = 0, join = 0;
+    KINGDOMS.forEach(function (k) {
+      (k.status || []).forEach(function (r) {
+        if (r.succ != null) {
+          succ++;
+          if (!Array.isArray(k.succ)) bad.push(k.id + " succ " + r.id);
+        }
+        if (r.join != null) {
+          join++;
+          if (!Array.isArray(k.joins)) bad.push(k.id + " join " + r.id);
+        }
+      });
+    });
+    return { bad: bad, succ: succ, join: join };
+  })()`);
+    assert.ok(out.succ > 0, "the record has status rows that name a successor");
+    assert.ok(out.join > 0, "and rows that name a join");
+    assert.strictEqual(
+      out.bad.length,
+      0,
+      "and each of their realms carries the list: " + out.bad.join(", "),
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
