@@ -1613,6 +1613,21 @@ if (!PROVE) {
     const takesEvents = said();
     layer.setAttribute("pointer-events", "none");
     const right = said();
+    // The run's own two sentences for that layer: one that is right says how many shapes it drew,
+    // and one that is not is the run's error, in the run's words. The layer is put back exactly as
+    // the checks below expect to find it.
+    const drew = [];
+    H.mapPolitiesNote(g, drew);
+    const okSaid = drew.slice();
+    layer.remove();
+    H.mapPolitiesNote(g, drew);
+    svg.appendChild(layer);
+    ok(
+      "a layer that is right draws no complaint and one that is gone is named: " +
+        messages(drew),
+      !okSaid.length &&
+        /map: the polities of the year: no border layer/.test(drew[0]),
+    );
     svg.insertBefore(layer, svg.firstChild);
     const underGrid = said();
     svg.appendChild(layer);
@@ -1688,6 +1703,22 @@ if (!PROVE) {
     );
     ok("a missing layer is named: " + noLayer, /no border layer/.test(noLayer));
     ok("a missing map is named: " + noMap, /no map svg/.test(noMap));
+    // A load goes into the running game, never to the first view: the page that shows one is what
+    // the harness's own run never is, and it is the page this check has to be handed. It runs last
+    // because starting a game redraws the map the checks above were reading.
+    const beforeLoad = [];
+    H.loadFirstViewNote(g, beforeLoad);
+    g.run("openFirstView(0)");
+    const atLoad = [];
+    H.loadFirstViewNote(g, atLoad);
+    g.doc.getElementById("firstview-start").click();
+    const afterStart = [];
+    H.loadFirstViewNote(g, afterStart);
+    ok(
+      "a first view is a load's complaint and a started game is not: " +
+        messages(atLoad),
+      !beforeLoad.length && atLoad.length === 1 && !afterStart.length,
+    );
   }
 
   // The record a tree has never written: no file means no end states, and then the literals in
