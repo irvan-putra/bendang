@@ -1166,6 +1166,111 @@ const boot = () => {
     },
   );
 
+  await t(
+    "the first view comes back after a reload, and its button starts the game",
+    () => {
+      // One page for all of it: booted with the view remembered, in a browser that cannot measure
+      // its map box and has no 3D view to hand the frame to. That is the whole path a returning
+      // player takes, and each step is read off the page rather than assumed.
+      const p = H.boot(
+        "",
+        { "bendang-first-view": "0" },
+        null,
+        undefined,
+        (win) => {
+          delete win.bendangView;
+          const gb = win.Element.prototype.getBoundingClientRect;
+          win.Element.prototype.getBoundingClientRect = function () {
+            if (this.id === "map")
+              return {
+                width: 0,
+                height: 0,
+                left: 0,
+                top: 0,
+                right: 0,
+                bottom: 0,
+              };
+            return gb.call(this);
+          };
+        },
+      );
+      const said = p.run(`(() => {
+    var out = {
+      pv: !!G.pv,
+      card: G.pv ? G.pv.card : null,
+      towns: G.cities.length,
+      button: !!document.getElementById("firstview-start"),
+      stored: localStorage.getItem("bendang-first-view"),
+      vw: vw,
+      cx: cx,
+      cy: cy,
+    };
+    G.pv = false;
+    firstViewBar();
+    out.barWithNoView = document.getElementById("gamebar").innerHTML;
+    openFirstView(3);
+    out.noRecord = { pv: !!G.pv, started: G.cities.length > 0 };
+    localStorage.removeItem("bendang-first-view");
+    openFirstView(0);
+    out.wrote = localStorage.getItem("bendang-first-view");
+    var was = window.localStorage;
+    var calls = [];
+    Object.defineProperty(window, "localStorage", {
+      value: {
+        getItem: function () { return "0"; },
+        setItem: function () {},
+        removeItem: function () { calls.push("removeItem"); throw new Error("storage gone"); },
+      },
+      configurable: true,
+    });
+    document.getElementById("firstview-start").click();
+    out.forgot = calls;
+    out.after = { pv: !!G.pv, started: G.cities.length > 0 };
+    Object.defineProperty(window, "localStorage", { value: was, configurable: true });
+    return out;
+  })()`);
+      p.dom.window.close();
+      assert.strictEqual(said.pv, true, "the first view is open on a reload");
+      assert.ok(said.card, "with the peak's own card");
+      assert.ok(said.towns > 0, "on the peak's own towns");
+      assert.strictEqual(said.button, true, "and its one button");
+      assert.strictEqual(
+        said.stored,
+        "0",
+        "remembered, so a reload lands here again",
+      );
+      assert.strictEqual(
+        said.wrote,
+        "0",
+        "opening the view writes the key for the next reload",
+      );
+      assert.ok(said.vw > 0, "the frame has a width with no box to measure");
+      assert.ok(said.cx && said.cy, "and a centre");
+      assert.strictEqual(
+        (said.barWithNoView.match(/firstview-start/g) || []).length,
+        1,
+        "a bar drawn with no view open is left as it was, not drawn a second time",
+      );
+      assert.strictEqual(
+        said.noRecord.pv,
+        false,
+        "a realm with no peak opens none",
+      );
+      assert.strictEqual(
+        said.noRecord.started,
+        true,
+        "and starts the game instead",
+      );
+      assert.strictEqual(
+        JSON.stringify(said.forgot),
+        '["removeItem"]',
+        "the button asks the browser to forget the view, and survives it refusing",
+      );
+      assert.strictEqual(said.after.pv, false, "the view is closed either way");
+      assert.strictEqual(said.after.started, true, "and the game is started");
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
