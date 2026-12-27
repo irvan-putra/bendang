@@ -2227,6 +2227,66 @@ const boot = () => {
     }
   });
 
+  await t(
+    "a town's district, a town coming back and the station rebuild too",
+    () => {
+      const out = g.run(`(() => {
+    var was = { ant: G.ant, loss: G.loss, cities: G.cities.slice() };
+    var city = G.cities[0].name,
+      L = lossState();
+    L.back = { cause: "hunger", name: city };
+    G.ant = { st: "station", n: 3 };
+    var ids = [
+      "dist-ind-" + city,
+      "dist-cam-" + city,
+      "loss-back",
+      "ant_rep1",
+      "ant_lost1",
+      "ant_offer1500",
+    ];
+    var got = ids.map(function (id) {
+      var c = null;
+      try {
+        c = cardRebuild(id);
+      } catch (e) {
+        return { id: id, threw: String(e && e.message) };
+      }
+      return {
+        id: id,
+        cid: c && c.cid,
+        runnable:
+          c && Array.isArray(c.opts)
+            ? c.opts.every(function (o) {
+                return o && typeof o[1] === "function";
+              })
+            : false,
+      };
+    });
+    G.ant = was.ant;
+    G.loss = was.loss;
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, was.cities);
+    return got;
+  })()`);
+      for (const card of out) {
+        assert.ok(
+          !card.threw,
+          card.id + " rebuilds rather than throwing: " + card.threw,
+        );
+        assert.strictEqual(
+          card.cid,
+          card.id,
+          card.id + " comes back as itself",
+        );
+        assert.strictEqual(
+          card.runnable,
+          true,
+          card.id + " has an option that can be run after the save",
+        );
+      }
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
