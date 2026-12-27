@@ -5819,6 +5819,9 @@ async function bombadilTests() {
         const changed = clone();
         changed.years[400].withLayer.kutai[0] = -1;
         assert.match(border.figureFindings(changed, now)[0].detail, /400/);
+        // And it names the realm that moved, not only the year: the reader should not have to run
+        // the experiment the check has already run.
+        assert.match(border.figureFindings(changed, now)[0].detail, /kutai/);
         delete changed.years[400];
         assert.match(border.figureFindings(changed, now)[0].detail, /400/);
       },
