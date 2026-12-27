@@ -209,7 +209,7 @@ function fogRecede() {
 // leaves the lane to it Seen, which is why the strait between the Musi and Kedah is not unknown at
 // the peak. Redrawn only when the realm gains or loses a town.
 function fogLanes() {
-  const n = (G.cities || []).length;
+  const n = G.cities.length;
   if (G.fogLanes === n) return;
   G.fogLanes = n;
   const pts = [];
