@@ -1977,6 +1977,11 @@ function sweepFake(sc) {
       return true;
     }
     if (src.includes("expeditionState()")) return false;
+    // The shared step reads the pending card and the expedition's own opener as bare scripts, so a
+    // fake that only knew `G` and `expeditionState()` threw before the loop could reach its guard:
+    // the guard test then read `undefined` and the suite said the sweep never says when it ran out.
+    if (src === "G.pending") return state.pending;
+    if (src === "openExpedition()") return false;
     if (src.startsWith("if (G.bOpen && budgetDoc())")) return undefined;
     if (src === "skipAhead()") {
       if (sc.tick !== false) state.t += 100;
