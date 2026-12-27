@@ -1804,6 +1804,42 @@ const boot = () => {
     );
   });
 
+  await t("the 3-D view reads tables the game page already has", () => {
+    const fs = require("fs");
+    const path = require("path");
+    const site = path.join(__dirname, "..", "site");
+    const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
+    const order = [...html.matchAll(/<script src="([a-z0-9-]+\.js)"/g)].map(
+      (m) => m[1],
+    );
+    const at = order.indexOf("page.js");
+    const fetchers = fs
+      .readdirSync(site)
+      .filter((f) => f.endsWith(".js") || f.endsWith(".html"))
+      .filter((f) =>
+        fs.readFileSync(path.join(site, f), "utf8").includes('"view-3d.js"'),
+      );
+    assert.strictEqual(
+      JSON.stringify(fetchers),
+      JSON.stringify(["page.js"]),
+      "the game page is the only place that fetches the 3-D view",
+    );
+    for (const [name, owner] of [
+      ["WORLD", "page-data.js"],
+      ["HEXOUTLINES", "page-data.js"],
+      ["RIVERS", "data-rivers.js"],
+      ["ANIMS", "sim-move.js"],
+      ["KINGDOMS", "data-realms.js"],
+      ["MARKS", "sim-time.js"],
+    ]) {
+      assert.ok(order.indexOf(owner) > -1, owner + " is a page script");
+      assert.ok(
+        order.indexOf(owner) < at,
+        name + " is loaded before the page that fetches the view, by " + owner,
+      );
+    }
+  });
+
   await failureArms(t, counts);
 
   finish();

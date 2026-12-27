@@ -637,215 +637,211 @@
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
-    if (typeof WORLD !== "undefined") {
-      ctx.fillStyle = LAND;
-      ctx.strokeStyle = COAST;
-      ctx.lineWidth = 0.6;
-      ctx.beginPath();
-      // A polygon whose region wraps the projection's antipode turns inside-out on the disc:
-      // its coast hugs the rim and its true area is the ring OUTSIDE the coast, so a plain fill
-      // floods the ocean (Irvan, 6 Dec 2026: "this is still grey ocean"). Detect it by the
-      // signed area of the mapped path flipping against the data's signed area (point-in-polygon
-      // tests miss coasts winding around an antipode that sits in an enclosed sea), then fill
-      // that ring even-odd against the world-edge circle instead.
-      // world-edge radius on the disc: the antipode ring at the current unroll
-      const dE = Math.PI * 0.98,
-        rOut = r * (Math.sin(dE) * (1 - eA) + (dE / (Math.PI / 2)) * eA) * Z;
-      // Nothing in this block belongs outside the disc the view is drawing: its rim while the
-      // projection is a globe, the world edge once it has unrolled. Without the clip a polygon
-      // that runs past the edge paints the window.
-      ctx.save();
-      // The clip is its own path: beginning one here would throw away the land path started
-      // above, and leave the clip circle as the current path for the shared fill at the end of
-      // this block, which then paints the whole disc land grey (the grey ocean, 18 Dec 2026).
-      const clipPath = new Path2D();
-      clipPath.arc(cx0, cy0, Math.max(r, rOut), 0, 7);
-      ctx.clip(clipPath);
-      for (const wp of /** @type {any[]} */ (
-        e > 0 ? WORLD.concat(WORLD2) : WORLD
-      )) {
-        const n = wp.length / 2,
-          GS = [],
-          LLS = [];
-        for (let k = 0; k < n; k++) {
-          const ll = toLL(wp[2 * k], wp[2 * k + 1]);
-          LLS.push(ll);
-          GS.push(sph(ll[0], ll[1]));
-        }
-        if (e > 0) {
-          // While the projection is still a globe, a point on the far side is genuinely behind
-          // the sphere and must not be drawn: it paints the far hemisphere over the near one.
-          // Once the projection is the disc it is not behind anything, it maps outside the near
-          // side, and drawing it is right. eA is the unroll's own weight: 0 is the orthographic
-          // globe, 1 is the equidistant disc, and the projection blends the two with it. The cut
-          // holds while the globe is the larger half of that blend.
-          if (eA < 0.5 && GS.every((g) => g[2] <= 0)) continue;
-          // morphing: the disc stage and the dive. Sparse polygon edges are densified on
-          // the sphere first: a long edge that crosses the antipode would otherwise cut a
-          // straight chord across the disc and fill the ocean with land (Irvan, 6 Dec
-          // 2026: "this is still grey ocean").
-          // Densify each polygon's edges ONCE (the subdivision never changes; per frame it made
-          // the morph too heavy on phones, Irvan 6 Dec 2026). Per frame the points are projected.
-          if (!wp._dens) {
-            const dd = [];
-            for (let k = 0; k < n; k++) {
-              const ll = LLS[k];
-              if (k) {
-                const pl = LLS[k - 1];
-                const dl = lonStep(ll[0] - pl[0]);
-                const db = ll[1] - pl[1],
-                  ce =
-                    Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
-                    Math.cos(pl[1] * D2R) *
-                      Math.cos(ll[1] * D2R) *
-                      Math.cos(dl * D2R),
-                  steps = Math.max(
-                    1,
-                    Math.ceil(
-                      Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R),
-                    ),
-                  );
-                for (let m = 1; m < steps; m++)
-                  dd.push([pl[0] + (dl * m) / steps, pl[1] + (db * m) / steps]);
-              }
-              dd.push(ll);
-            }
-            wp._dens = dd;
-          }
-          const dPath = new Path2D();
-          let mapA = 0,
-            paX = null,
-            paY = 0,
-            first = true;
-          const accA = (X, Y) => {
-            if (paX !== null) mapA += (paX - X) * (paY + Y);
-            paX = X;
-            paY = Y;
-          };
-          for (const ll of wp._dens) {
-            const gm = sph(ll[0], ll[1]),
-              dp = ae(ll[0], ll[1], gm[3], gm[4]);
-            const bp = dp;
-            accA(bp[0], bp[1]);
-            if (first) {
-              dPath.moveTo(bp[0], bp[1]);
-              first = false;
-            } else dPath.lineTo(bp[0], bp[1]);
-          }
-          dPath.closePath();
-          let datA = 0;
-          for (let k = 0; k < n; k++) {
-            const k2 = (k + 1) % n;
-            datA += (wp[2 * k] - wp[2 * k2]) * (wp[2 * k + 1] + wp[2 * k2 + 1]);
-          }
-          const anti =
-            datA > 0 !== mapA > 0 && Math.abs(mapA) > rOut * rOut * 0.25;
-          // The ring fill is even-odd against the world-edge circle, so it only says what it means
-          // when the ring is a real part of the polygon. While the projection is still a globe
-          // the ring is the antipode's, a few pixels across against polygons drawn at map scale,
-          // and a ring fill there paints a small disc on the anchor instead of a ring.
-          let far = 0;
-          for (const ll of wp._dens) {
-            const gm = sph(ll[0], ll[1]),
-              dp = ae(ll[0], ll[1], gm[3], gm[4]);
-            const rr = Math.hypot(dp[0] - cx0, dp[1] - cy0);
-            if (rr > far) far = rr;
-          }
-          const ringOk = rOut > 0.25 * Math.max(1, far);
-          if (eF > 0) ctx.globalAlpha = 1 - eF;
-          if (!anti || !ringOk) {
-            ctx.fill(dPath);
-            ctx.stroke(dPath);
-          } else {
-            const ring = new Path2D();
-            ring.arc(cx0, cy0, rOut, 0, 7);
-            ring.addPath(dPath);
-            ctx.fill(ring, "evenodd");
-            ctx.stroke(dPath);
-          }
-          if (eF > 0) {
-            // the flat map's own polygon fades in over the dived disc (same scale, same place)
-            const fPath = new Path2D();
-            for (let k = 0; k < n; k++) {
-              const f = toFlat(LLS[k][0], LLS[k][1]);
-              if (k) fPath.lineTo(f[0], f[1]);
-              else fPath.moveTo(f[0], f[1]);
-            }
-            fPath.closePath();
-            ctx.globalAlpha = eF;
-            ctx.fill(fPath);
-            ctx.stroke(fPath);
-            ctx.globalAlpha = 1;
-          }
-          continue;
-        }
-        // resting globe: keep only the near side. The edge crossing the horizon is cut at the
-        // rim and the
-        // rim is followed from where the land leaves the near side to where it comes back.
-        let s0 = GS.findIndex(
-          (g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0,
-        );
-        if (s0 < 0) {
-          if (GS[0][2] > 0) s0 = 0;
-          else continue;
-        }
-        let exitP = null,
-          started = false;
-        const out = (x, y) => {
-          if (!started) {
-            ctx.moveTo(x, y);
-            started = true;
-          } else ctx.lineTo(x, y);
-        };
-        // No guard on exitP: the loop below starts on the first near point after a crossing and
-        // so always sets the exit point before it can ask for the rim. Checked 17 Dec 2026 by
-        // sweeping the camera and by reading the loop: the first crossing it meets is always the
-        // one that leaves the near side.
-        const rimTo = (p) => {
-          const a0 = Math.atan2(exitP[1] - cy0, exitP[0] - cx0),
-            a1 = Math.atan2(p[1] - cy0, p[0] - cx0);
-          let da = a1 - a0;
-          while (da > Math.PI) da -= 2 * Math.PI;
-          while (da < -Math.PI) da += 2 * Math.PI;
-          const nn = Math.ceil(Math.abs(da) / 0.15);
-          for (let m = 1; m < nn; m++)
-            out(
-              cx0 + r * Math.cos(a0 + (da * m) / nn),
-              cy0 + r * Math.sin(a0 + (da * m) / nn),
-            );
-          exitP = null;
-        };
-        // The crossing is where a polygon edge passes the horizon, and the horizon is the rim, so
-        // the point is a rim's radius from the centre: the distance is never nought and there is
-        // no guard against dividing by it.
-        const cross = (a, b) => {
-          const t = a[2] / (a[2] - b[2]),
-            x = a[3] + (b[3] - a[3]) * t,
-            y = a[4] + (b[4] - a[4]) * t,
-            d = Math.hypot(x - cx0, y - cy0);
-          return [cx0 + ((x - cx0) / d) * r, cy0 + ((y - cy0) / d) * r];
-        };
-        for (let m = 0; m < n; m++) {
-          const a = GS[(s0 + m) % n],
-            b = GS[(s0 + m + 1) % n];
-          if (a[2] > 0) out(a[3], a[4]);
-          if (a[2] > 0 !== b[2] > 0) {
-            const X = cross(a, b);
-            if (a[2] > 0) {
-              out(X[0], X[1]);
-              exitP = X;
-            } else {
-              rimTo(X);
-              out(X[0], X[1]);
-            }
-          }
-        }
-        ctx.closePath();
+    ctx.fillStyle = LAND;
+    ctx.strokeStyle = COAST;
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    // A polygon whose region wraps the projection's antipode turns inside-out on the disc:
+    // its coast hugs the rim and its true area is the ring OUTSIDE the coast, so a plain fill
+    // floods the ocean (Irvan, 6 Dec 2026: "this is still grey ocean"). Detect it by the
+    // signed area of the mapped path flipping against the data's signed area (point-in-polygon
+    // tests miss coasts winding around an antipode that sits in an enclosed sea), then fill
+    // that ring even-odd against the world-edge circle instead.
+    // world-edge radius on the disc: the antipode ring at the current unroll
+    const dE = Math.PI * 0.98,
+      rOut = r * (Math.sin(dE) * (1 - eA) + (dE / (Math.PI / 2)) * eA) * Z;
+    // Nothing in this block belongs outside the disc the view is drawing: its rim while the
+    // projection is a globe, the world edge once it has unrolled. Without the clip a polygon
+    // that runs past the edge paints the window.
+    ctx.save();
+    // The clip is its own path: beginning one here would throw away the land path started
+    // above, and leave the clip circle as the current path for the shared fill at the end of
+    // this block, which then paints the whole disc land grey (the grey ocean, 18 Dec 2026).
+    const clipPath = new Path2D();
+    clipPath.arc(cx0, cy0, Math.max(r, rOut), 0, 7);
+    ctx.clip(clipPath);
+    for (const wp of /** @type {any[]} */ (
+      e > 0 ? WORLD.concat(WORLD2) : WORLD
+    )) {
+      const n = wp.length / 2,
+        GS = [],
+        LLS = [];
+      for (let k = 0; k < n; k++) {
+        const ll = toLL(wp[2 * k], wp[2 * k + 1]);
+        LLS.push(ll);
+        GS.push(sph(ll[0], ll[1]));
       }
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      if (e > 0) {
+        // While the projection is still a globe, a point on the far side is genuinely behind
+        // the sphere and must not be drawn: it paints the far hemisphere over the near one.
+        // Once the projection is the disc it is not behind anything, it maps outside the near
+        // side, and drawing it is right. eA is the unroll's own weight: 0 is the orthographic
+        // globe, 1 is the equidistant disc, and the projection blends the two with it. The cut
+        // holds while the globe is the larger half of that blend.
+        if (eA < 0.5 && GS.every((g) => g[2] <= 0)) continue;
+        // morphing: the disc stage and the dive. Sparse polygon edges are densified on
+        // the sphere first: a long edge that crosses the antipode would otherwise cut a
+        // straight chord across the disc and fill the ocean with land (Irvan, 6 Dec
+        // 2026: "this is still grey ocean").
+        // Densify each polygon's edges ONCE (the subdivision never changes; per frame it made
+        // the morph too heavy on phones, Irvan 6 Dec 2026). Per frame the points are projected.
+        if (!wp._dens) {
+          const dd = [];
+          for (let k = 0; k < n; k++) {
+            const ll = LLS[k];
+            if (k) {
+              const pl = LLS[k - 1];
+              const dl = lonStep(ll[0] - pl[0]);
+              const db = ll[1] - pl[1],
+                ce =
+                  Math.sin(pl[1] * D2R) * Math.sin(ll[1] * D2R) +
+                  Math.cos(pl[1] * D2R) *
+                    Math.cos(ll[1] * D2R) *
+                    Math.cos(dl * D2R),
+                steps = Math.max(
+                  1,
+                  Math.ceil(
+                    Math.acos(Math.max(-1, Math.min(1, ce))) / (2.5 * D2R),
+                  ),
+                );
+              for (let m = 1; m < steps; m++)
+                dd.push([pl[0] + (dl * m) / steps, pl[1] + (db * m) / steps]);
+            }
+            dd.push(ll);
+          }
+          wp._dens = dd;
+        }
+        const dPath = new Path2D();
+        let mapA = 0,
+          paX = null,
+          paY = 0,
+          first = true;
+        const accA = (X, Y) => {
+          if (paX !== null) mapA += (paX - X) * (paY + Y);
+          paX = X;
+          paY = Y;
+        };
+        for (const ll of wp._dens) {
+          const gm = sph(ll[0], ll[1]),
+            dp = ae(ll[0], ll[1], gm[3], gm[4]);
+          const bp = dp;
+          accA(bp[0], bp[1]);
+          if (first) {
+            dPath.moveTo(bp[0], bp[1]);
+            first = false;
+          } else dPath.lineTo(bp[0], bp[1]);
+        }
+        dPath.closePath();
+        let datA = 0;
+        for (let k = 0; k < n; k++) {
+          const k2 = (k + 1) % n;
+          datA += (wp[2 * k] - wp[2 * k2]) * (wp[2 * k + 1] + wp[2 * k2 + 1]);
+        }
+        const anti =
+          datA > 0 !== mapA > 0 && Math.abs(mapA) > rOut * rOut * 0.25;
+        // The ring fill is even-odd against the world-edge circle, so it only says what it means
+        // when the ring is a real part of the polygon. While the projection is still a globe
+        // the ring is the antipode's, a few pixels across against polygons drawn at map scale,
+        // and a ring fill there paints a small disc on the anchor instead of a ring.
+        let far = 0;
+        for (const ll of wp._dens) {
+          const gm = sph(ll[0], ll[1]),
+            dp = ae(ll[0], ll[1], gm[3], gm[4]);
+          const rr = Math.hypot(dp[0] - cx0, dp[1] - cy0);
+          if (rr > far) far = rr;
+        }
+        const ringOk = rOut > 0.25 * Math.max(1, far);
+        if (eF > 0) ctx.globalAlpha = 1 - eF;
+        if (!anti || !ringOk) {
+          ctx.fill(dPath);
+          ctx.stroke(dPath);
+        } else {
+          const ring = new Path2D();
+          ring.arc(cx0, cy0, rOut, 0, 7);
+          ring.addPath(dPath);
+          ctx.fill(ring, "evenodd");
+          ctx.stroke(dPath);
+        }
+        if (eF > 0) {
+          // the flat map's own polygon fades in over the dived disc (same scale, same place)
+          const fPath = new Path2D();
+          for (let k = 0; k < n; k++) {
+            const f = toFlat(LLS[k][0], LLS[k][1]);
+            if (k) fPath.lineTo(f[0], f[1]);
+            else fPath.moveTo(f[0], f[1]);
+          }
+          fPath.closePath();
+          ctx.globalAlpha = eF;
+          ctx.fill(fPath);
+          ctx.stroke(fPath);
+          ctx.globalAlpha = 1;
+        }
+        continue;
+      }
+      // resting globe: keep only the near side. The edge crossing the horizon is cut at the
+      // rim and the
+      // rim is followed from where the land leaves the near side to where it comes back.
+      let s0 = GS.findIndex((g, k) => g[2] > 0 && GS[(k + n - 1) % n][2] <= 0);
+      if (s0 < 0) {
+        if (GS[0][2] > 0) s0 = 0;
+        else continue;
+      }
+      let exitP = null,
+        started = false;
+      const out = (x, y) => {
+        if (!started) {
+          ctx.moveTo(x, y);
+          started = true;
+        } else ctx.lineTo(x, y);
+      };
+      // No guard on exitP: the loop below starts on the first near point after a crossing and
+      // so always sets the exit point before it can ask for the rim. Checked 17 Dec 2026 by
+      // sweeping the camera and by reading the loop: the first crossing it meets is always the
+      // one that leaves the near side.
+      const rimTo = (p) => {
+        const a0 = Math.atan2(exitP[1] - cy0, exitP[0] - cx0),
+          a1 = Math.atan2(p[1] - cy0, p[0] - cx0);
+        let da = a1 - a0;
+        while (da > Math.PI) da -= 2 * Math.PI;
+        while (da < -Math.PI) da += 2 * Math.PI;
+        const nn = Math.ceil(Math.abs(da) / 0.15);
+        for (let m = 1; m < nn; m++)
+          out(
+            cx0 + r * Math.cos(a0 + (da * m) / nn),
+            cy0 + r * Math.sin(a0 + (da * m) / nn),
+          );
+        exitP = null;
+      };
+      // The crossing is where a polygon edge passes the horizon, and the horizon is the rim, so
+      // the point is a rim's radius from the centre: the distance is never nought and there is
+      // no guard against dividing by it.
+      const cross = (a, b) => {
+        const t = a[2] / (a[2] - b[2]),
+          x = a[3] + (b[3] - a[3]) * t,
+          y = a[4] + (b[4] - a[4]) * t,
+          d = Math.hypot(x - cx0, y - cy0);
+        return [cx0 + ((x - cx0) / d) * r, cy0 + ((y - cy0) / d) * r];
+      };
+      for (let m = 0; m < n; m++) {
+        const a = GS[(s0 + m) % n],
+          b = GS[(s0 + m + 1) % n];
+        if (a[2] > 0) out(a[3], a[4]);
+        if (a[2] > 0 !== b[2] > 0) {
+          const X = cross(a, b);
+          if (a[2] > 0) {
+            out(X[0], X[1]);
+            exitP = X;
+          } else {
+            rimTo(X);
+            out(X[0], X[1]);
+          }
+        }
+      }
+      ctx.closePath();
     }
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
     const fogOn = typeof fogActive === "function" && fogActive() && G.fog;
     const sz = Math.max(1.4, ((R * 2) / WLON[0]) * D2R * r * 1.05) * Z;
     for (let i = 0; i < N; i++) {
@@ -960,7 +956,7 @@
         dy = y - S.cy;
       return [dx * cy - dy * sy, dx * sy + dy * cy];
     };
-    if (typeof G !== "undefined" && G && G.on && typeof WORLD !== "undefined") {
+    if (typeof G !== "undefined" && G && G.on) {
       // foreign land too
       ctx.fillStyle = LAND;
       ctx.strokeStyle = COAST;
@@ -1082,14 +1078,14 @@
         }
       }
     }
-    if (typeof HEXOUTLINES !== "undefined" && (S.zoom * 1250) / S.span > 0.9) {
+    if ((S.zoom * 1250) / S.span > 0.9) {
       ctx.lineWidth = 0.8;
       ctx.strokeStyle = "rgba(32,43,41,.55)";
       ctx.beginPath();
       for (const rings of HEXOUTLINES) for (const r of rings) poly(r);
       ctx.stroke();
     }
-    if (typeof RIVERS !== "undefined" && typeof ll2xy === "function") {
+    if (typeof ll2xy === "function") {
       if (!riverPts)
         riverPts = RIVERS.map(([, str]) =>
           str.split(";").map((q) => {
@@ -1106,12 +1102,7 @@
       ctx.stroke();
     }
     // roads (amber) and rail (dashed crimson) open at the current year, same data as the 2D map
-    if (
-      typeof G !== "undefined" &&
-      G &&
-      G.on &&
-      typeof ROADPATHS !== "undefined"
-    ) {
+    if (typeof G !== "undefined" && G && G.on) {
       const lay = (paths, col, wd, dash) => {
         ctx.beginPath();
         for (const p of paths)
@@ -1243,7 +1234,7 @@
           if (q && f >= 0.05) veh("ship", q);
         }
       }
-      if (G && G.arr && !(typeof ANIMS !== "undefined" && ANIMS.length)) {
+      if (G && G.arr && !ANIMS.length) {
         const ap = G.arr.xy || (G.arr.hex != null ? HEXES[G.arr.hex] : null);
         const q = ap ? at3(ap) : null;
         if (q) veh(G.arr.veh, q);
@@ -1261,7 +1252,7 @@
     // placed, or a name put on the board now can land on a star that arrives afterwards, which is
     // exactly what happened between Pasai's name and Samudra's marker (Irvan, 24 December 2026:
     // "Samudra and Pasai icons and labels are overlapping").
-    if (typeof KINGDOMS !== "undefined" && G && G.on && KINGDOMS[G.k]) {
+    if (G && G.on && KINGDOMS[G.k]) {
       const K0 = KINGDOMS[G.k];
       for (const c of G.cities || []) {
         if (c.hex != null) continue;
@@ -1272,10 +1263,7 @@
       }
     }
     for (const [i, cx0, cy0] of pins) {
-      const kc =
-        typeof KINGDOMS !== "undefined" && G && G.on && KINGDOMS[G.k]
-          ? KINGDOMS[G.k].color
-          : "#6a2a8a";
+      const kc = G && G.on && KINGDOMS[G.k] ? KINGDOMS[G.k].color : "#6a2a8a";
       const cr = Math.max(4, Math.min(8, 1.3 * sc)),
         cy1 = cy0 - cr - 1;
       ctx.beginPath();
@@ -1325,10 +1313,7 @@
     try {
       if (typeof G !== "undefined" && G && G.on) {
         const boxes = [];
-        const kc =
-          typeof KINGDOMS !== "undefined" && KINGDOMS[G.k]
-            ? KINGDOMS[G.k]
-            : null;
+        const kc = KINGDOMS[G.k] ? KINGDOMS[G.k] : null;
         for (const b of cityBoxes) boxes.push(b);
         const fgOn = typeof fogActive === "function" && fogActive() && G.fog;
         const fgc = (h) => (fgOn && h >= 0 ? G.fog.charAt(h) : "2");
@@ -1410,30 +1395,29 @@
             label(h.c.name, q, "#202b29", h.box);
           }
         }
-        if (typeof MARKS !== "undefined")
-          for (let mi = 0; mi < MARKS.length; mi++) {
-            const m = MARKS[mi];
-            if (G.t < m[2]) continue;
-            const xy = ll(m[1][0], m[1][1]);
-            if (fgOn) {
-              const mh = fgHex(xy);
-              if (mh >= 0 && G.fog.charAt(mh) !== "2") continue;
-            }
-            const q = at(xy);
-            if (!q) continue;
-            ring(q, rr * 0.7, "#202b29");
-            // The label carries the year the record first names the place, and it takes the rules
-            // a settlement's own name takes (Irvan, 24 December 2026: "Ternate 1522" named a place
-            // already labelled and "Solor 1566" ran off the edge of the first view). The ring
-            // stays: it marks the place, the label is what repeats or runs off.
-            const place = m[0].replace(/\s+\d{3,4}$/, "");
-            if (G.cities.some((c) => c.name === place)) continue;
-            const wMark = m[0].length * 6.2;
-            if (q[0] - wMark / 2 < 2 || q[0] + wMark / 2 > W - 2) continue;
-            const markBox = [q[0] - 6, q[1] - 14, q[0] + 6, q[1] + 2];
-            boxes.push(markBox);
-            label(m[0], q, "#202b29", markBox);
+        for (let mi = 0; mi < MARKS.length; mi++) {
+          const m = MARKS[mi];
+          if (G.t < m[2]) continue;
+          const xy = ll(m[1][0], m[1][1]);
+          if (fgOn) {
+            const mh = fgHex(xy);
+            if (mh >= 0 && G.fog.charAt(mh) !== "2") continue;
           }
+          const q = at(xy);
+          if (!q) continue;
+          ring(q, rr * 0.7, "#202b29");
+          // The label carries the year the record first names the place, and it takes the rules
+          // a settlement's own name takes (Irvan, 24 December 2026: "Ternate 1522" named a place
+          // already labelled and "Solor 1566" ran off the edge of the first view). The ring
+          // stays: it marks the place, the label is what repeats or runs off.
+          const place = m[0].replace(/\s+\d{3,4}$/, "");
+          if (G.cities.some((c) => c.name === place)) continue;
+          const wMark = m[0].length * 6.2;
+          if (q[0] - wMark / 2 < 2 || q[0] + wMark / 2 > W - 2) continue;
+          const markBox = [q[0] - 6, q[1] - 14, q[0] + 6, q[1] + 2];
+          boxes.push(markBox);
+          label(m[0], q, "#202b29", markBox);
+        }
         if (kc)
           for (const nm of kc.cities) {
             const site = kc.sites[nm];
