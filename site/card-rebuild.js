@@ -32,11 +32,18 @@ function cardLive(c) {
   if (!c || !Array.isArray(c.opts)) return c;
   if (c.opts.every((o) => o && typeof o[1] === "function")) return c;
   const again = cardRebuild(c.cid);
-  return again &&
-    Array.isArray(again.opts) &&
-    again.opts.length === c.opts.length
-    ? again
-    : c;
+  if (
+    !again ||
+    !Array.isArray(again.opts) ||
+    again.opts.length !== c.opts.length
+  )
+    return c;
+  // The card the player saw keeps what it was showing - its text, the order its options were
+  // drawn in, the look the page worked out - and the rebuild supplies only the answers, which are
+  // the one thing a file cannot carry. A rebuilt card that replaced the saved one would answer
+  // correctly and draw itself differently from the card the player left open (found by the entry
+  // shape test, 27 December 2026: a saved Medang choice lost its look).
+  return Object.assign({}, c, { opts: again.opts });
 }
 
 /** A town that is going its own way: "loss:<cause>:<town>", rebuilt from the realm's own towns. */
