@@ -1302,13 +1302,13 @@ const boot = () => {
     );
     assert.match(
       out.many,
-      /\. On the world map: Far One, Far Two \(2 towns/,
-      "two far towns are plural, and follow the holdings with a space",
+      /\. On the world map: Far One, Far Two \(2 towns, each earning its own tile\)\.<\/div>$/,
+      "two far towns are plural, follow the holdings with a space, and end the line",
     );
     assert.match(
       out.single,
-      /On the world map: Far One \(1 town/,
-      "one far town is singular: " + out.single,
+      /On the world map: Far One \(1 town, each earning its own tile\)\.<\/div>$/,
+      "one far town is singular and ends the line: " + out.single,
     );
     if (out.named)
       assert.match(
