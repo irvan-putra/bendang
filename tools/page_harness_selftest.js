@@ -1344,6 +1344,85 @@ if (!PROVE) {
   );
   H.errors.length = 0;
 
+  // The report's own disagreements: a played run whose record, era sequence, snapshot or end state
+  // says something the check does not expect. Each is fed to the check by hand, because a real
+  // playthrough cannot produce them - a run that goes wrong is the one thing a real run does not do.
+  {
+    const good = () => ({
+      eras: "early>colonial>war>modern",
+      snap: {
+        era: "modern",
+        t: 2024,
+        cities: 1,
+        gold: 1,
+        food: 1,
+        prod: 1,
+        tech: 50,
+        str: 50,
+        happy: 50,
+      },
+      entryCards: [],
+      statusRows: "[]",
+      clicks: 100,
+    });
+    // The record's keys in the order the check reads them: it compares the end state as JSON, so
+    // the same numbers in a different order would read as a different run.
+    const want = (r) => ({
+      era: r.snap.era,
+      t: r.snap.t,
+      cities: r.snap.cities,
+      gold: r.snap.gold,
+      food: r.snap.food,
+      prod: r.snap.prod,
+      tech: r.snap.tech,
+      str: r.snap.str,
+      happy: r.snap.happy,
+      eras: r.eras,
+    });
+    const said = (mutate) => {
+      const errs = [];
+      const r = good();
+      mutate(r);
+      H.checkPlayedRun("srivijaya", r, want(good()), errs);
+      return errs.join(" | ");
+    };
+    const clean = said((r) => r);
+    ok(
+      "a run that agrees with its record is not complained about: " + clean,
+      clean === "",
+    );
+    const wrongEras = said((r) => (r.eras = "early>modern"));
+    ok(
+      "a run that skipped an era is named: " + wrongEras,
+      /eras ran early>modern/.test(wrongEras),
+    );
+    const stopped = said((r) => (r.snap.t = 1900));
+    ok(
+      "a run that stopped early is named: " + stopped,
+      /stopped at 1900/.test(stopped),
+    );
+    const noGold = said((r) => (r.snap.gold = "plenty"));
+    ok(
+      "a snapshot that is not a number is named: " + noGold,
+      /gold is plenty/.test(noGold),
+    );
+    const wild = said((r) => (r.snap.tech = 400));
+    ok(
+      "a value out of range is named: " + wild,
+      /tech out of range 400/.test(wild),
+    );
+    const empty = said((r) => (r.snap.cities = 0));
+    ok(
+      "a run with no cities left is named: " + empty,
+      /no cities left/.test(empty),
+    );
+    const moved = said((r) => (r.snap.gold = 99));
+    ok(
+      "an end state that moved is named: " + moved,
+      /end state|gold/.test(moved) && moved !== "",
+    );
+  }
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
