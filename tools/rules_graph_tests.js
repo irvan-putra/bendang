@@ -212,6 +212,42 @@ const standIn = (G) => {
     },
   );
 
+  await t(
+    "the graph a real walk writes is the one this seed makes",
+    async () => {
+      // A figure a person can check by hand: at this seed the root's own card offers its first
+      // option at index 0 and its second at index 5, and the walk finds three nodes and two edges.
+      await tempFile("rules-graph-", "out.json", "", async (dir) => {
+        // Twice: once with nothing set and once with a destination already set, so both ways of
+        // putting the environment back are the ones that run.
+        for (const prior of [undefined, path.join(dir, "earlier")]) {
+          if (prior === undefined) delete process.env.BENDANG_GRAPH_OUT;
+          else process.env.BENDANG_GRAPH_OUT = prior;
+          const had = process.env.BENDANG_GRAPH_OUT;
+          process.env.BENDANG_GRAPH_OUT = path.join(dir, "graph");
+          try {
+            await quiet(() => graph.main(["3", "1", "2", "8000"]));
+          } finally {
+            if (had === undefined) delete process.env.BENDANG_GRAPH_OUT;
+            else process.env.BENDANG_GRAPH_OUT = had;
+          }
+        }
+        const written = JSON.parse(
+          fs.readFileSync(path.join(dir, "graph", "graph.json"), "utf8"),
+        );
+        assert.strictEqual(written.nodes.length, 3, "three nodes");
+        assert.deepStrictEqual(
+          written.edges,
+          [
+            [0, 1, 0],
+            [0, 2, 5],
+          ],
+          "the root's first option is option 0 and its second is option 5",
+        );
+      });
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();

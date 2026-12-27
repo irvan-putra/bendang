@@ -82,13 +82,14 @@ function expand(rt, nd, tries) {
   }
   return out;
 }
-function main(argv) {
+function main(argv, handed) {
   const MAXD = +argv[0] || 20,
     EXD = +argv[1] || 9,
     BEAM = +argv[2] || 200,
     TL = +argv[3] || 85000,
     TRIES = +argv[4] || 400;
-  const rt = runtime(load(11));
+  // A test hands in a game that answers for itself; a run loads the real one.
+  const rt = handed || runtime(load(11));
   const run = rt.run;
   const t0 = Date.now();
   const REALM = run("KINGDOMS.findIndex(k=>k.name==='Srivijaya')");
