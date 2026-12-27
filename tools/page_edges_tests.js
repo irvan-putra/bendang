@@ -1271,6 +1271,53 @@ const boot = () => {
     },
   );
 
+  await t("the holdings abroad line names its far towns, one and many", () => {
+    const out = g.run(`(() => {
+    var was = G.cities.slice();
+    var one = { hex: null, tile: HEXES.length + 5, name: "Far One", pop: 1 };
+    var two = { hex: null, tile: HEXES.length + 6, name: "Far Two", pop: 1 };
+    var minor = { hex: null, tile: null, name: "Somewhere Else", pop: 1 };
+    var named = null;
+    for (var i = HEXES.length; i < WR.count && named === null; i++)
+      if (worldTileName(i)) named = i;
+    var said = {};
+    G.cities.push(minor);
+    G.cities.push(one);
+    G.cities.push(two);
+    said.many = abroadLine();
+    G.cities = [one];
+    said.single = abroadLine();
+    if (named !== null) {
+      G.cities = [{ hex: null, tile: named, name: "Named", pop: 1 }];
+      said.named = abroadLine();
+    }
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, was);
+    return said;
+  })()`);
+    assert.match(
+      out.many,
+      /1 minor holding \(off the map/,
+      "a minor holding is counted: " + out.many,
+    );
+    assert.match(
+      out.many,
+      /\. On the world map: Far One, Far Two \(2 towns/,
+      "two far towns are plural, and follow the holdings with a space",
+    );
+    assert.match(
+      out.single,
+      /On the world map: Far One \(1 town/,
+      "one far town is singular: " + out.single,
+    );
+    if (out.named)
+      assert.match(
+        out.named,
+        /On the world map: Named/,
+        "a far town on a tile the table names is still named: " + out.named,
+      );
+  });
+
   await failureArms(t, counts);
 
   finish();
