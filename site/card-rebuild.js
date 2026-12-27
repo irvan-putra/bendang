@@ -43,7 +43,7 @@ function cardLive(c) {
 function cardRebuildLoss(cid) {
   const m = /^loss:([^:]+):(.+)$/.exec(cid);
   if (!m) return null;
-  const c = (G.cities || []).find((x) => x.name === m[2]);
+  const c = G.cities.find((x) => x.name === m[2]);
   return c ? lossCardFor(m[1], c) : null;
 }
 
@@ -56,9 +56,7 @@ function cardRebuildLossBack(cid) {
 
 /** A modern card: its id is the row's own id in MODERN_CARDS. */
 function cardRebuildModern(cid) {
-  const c = (typeof MODERN_CARDS !== "undefined" ? MODERN_CARDS : []).find(
-    (x) => x.id === cid,
-  );
+  const c = MODERN_CARDS.find((x) => x.id === cid);
   return c ? modernCardFrom(c) : null;
 }
 
@@ -81,9 +79,7 @@ function cardRebuildRealmEnd(cid) {
 function cardRebuildVassal(cid) {
   const m = /^vassal:(.+)$/.exec(cid);
   if (!m) return null;
-  const K = (typeof KINGDOMS !== "undefined" ? KINGDOMS : []).find(
-    (x) => x.id === m[1],
-  );
+  const K = KINGDOMS.find((x) => x.id === m[1]);
   const c = K && K.vassal ? vassalCard(K) : null;
   return c ? c.choice : null;
 }
@@ -92,7 +88,7 @@ function cardRebuildVassal(cid) {
 function cardRebuildStatus(cid) {
   const m = /^status:(.+)$/.exec(cid);
   if (!m) return null;
-  for (const K of typeof KINGDOMS !== "undefined" ? KINGDOMS : []) {
+  for (const K of KINGDOMS) {
     const c = K.status ? statusCard(K) : null;
     if (c && c.choice.cid === cid) return c.choice;
   }
@@ -106,9 +102,7 @@ function cardRebuildStatus(cid) {
  * file answers is always the card itself, which is what G.pending holds.
  */
 function cardRebuildRealmNote(cid) {
-  const c = (typeof REALM_CARDS !== "undefined" ? REALM_CARDS : []).find(
-    (x) => x.id === cid,
-  );
+  const c = REALM_CARDS.find((x) => x.id === cid);
   return c ? realmChoiceFrom(c).choice : null;
 }
 
@@ -119,7 +113,7 @@ function cardRebuildRealmNote(cid) {
  * save's own card is the proof it was served.
  */
 function cardRebuildDiplo(cid) {
-  const tables = typeof DIPLO_CARDS !== "undefined" ? DIPLO_CARDS : {};
+  const tables = DIPLO_CARDS;
   for (const era of Object.keys(tables)) {
     const row = (tables[era] || []).find((x) => x.id === cid);
     if (row) return diploChoiceFrom(row).choice;
@@ -133,7 +127,7 @@ function cardRebuildDiplo(cid) {
  * never a pending card, so a save cannot be carrying one.
  */
 function cardRebuildRegional(cid) {
-  const rows = typeof REGIONAL_CARDS !== "undefined" ? REGIONAL_CARDS : [];
+  const rows = REGIONAL_CARDS;
   const row = rows.find((x) => x.id === cid);
   return row ? regionalChoiceFrom(row).choice : null;
 }
@@ -162,7 +156,7 @@ function cardRebuildAntarctic(cid) {
 function cardRebuildDistrict(cid) {
   const m = /^dist-(ind|cam)-(.+)$/.exec(cid);
   if (!m) return null;
-  const c = (G.cities || []).find((x) => x.name === m[2]);
+  const c = G.cities.find((x) => x.name === m[2]);
   return c ? districtOffer(m[1], c).choice : null;
 }
 
@@ -184,7 +178,7 @@ function cardRebuildWonder(cid) {
  * the card, so the rebuild does not ask the queue whether the card is still due.
  */
 function cardRebuildResist(cid) {
-  const rows = typeof RESIST !== "undefined" ? RESIST : [];
+  const rows = RESIST;
   const row = rows.find((x) => x.id === cid);
   return row ? resistChoiceFrom(row).choice : null;
 }
@@ -196,9 +190,7 @@ function cardRebuildResist(cid) {
 function cardRebuildShock(cid) {
   const m = /^shock:(\d+(?:\.\d+)?)$/.exec(cid);
   if (!m) return null;
-  const s = (typeof SHOCKS !== "undefined" ? SHOCKS : []).find(
-    (x) => String(x[0]) === m[1] && x[3],
-  );
+  const s = SHOCKS.find((x) => String(x[0]) === m[1] && x[3]);
   return s ? shockChoiceFrom(s) : null;
 }
 
@@ -207,9 +199,7 @@ function cardRebuildShock(cid) {
  * asks for no deliveries at all, so its id is the card itself.
  */
 function cardRebuildColonial(cid) {
-  const row = (typeof CCARDS !== "undefined" ? CCARDS : []).find(
-    (x) => x[1] === cid,
-  );
+  const row = CCARDS.find((x) => x[1] === cid);
   if (row) return colonialChoiceFrom(row);
   const m = /^colonial-(deliver|food)$/.exec(cid);
   return m ? colonialCard(m[1]) : null;
@@ -237,9 +227,7 @@ function cardRebuildWar(cid) {
  * card, so the rebuild does not ask the queue whether the moment is still due.
  */
 function cardRebuildBudget(cid) {
-  const row = (typeof BMOMENTS !== "undefined" ? BMOMENTS : []).find(
-    (x) => x[1] === cid,
-  );
+  const row = BMOMENTS.find((x) => x[1] === cid);
   return row ? budgetCardFrom(row) : null;
 }
 
