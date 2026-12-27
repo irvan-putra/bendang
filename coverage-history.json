@@ -110,6 +110,22 @@
    "lines": 99.95,
    "lines_covered": 110555,
    "lines_total": 110612
+  },
+  {
+   "run_id": "52074000707-js",
+   "run_at": "2026-12-27T07:28:00Z",
+   "statements": 99.94,
+   "statements_covered": 110705,
+   "statements_total": 110766,
+   "branches": 99.32,
+   "branches_covered": 14860,
+   "branches_total": 14962,
+   "functions": 99.96,
+   "functions_covered": 2505,
+   "functions_total": 2506,
+   "lines": 99.94,
+   "lines_covered": 110705,
+   "lines_total": 110766
   }
  ]
 }
