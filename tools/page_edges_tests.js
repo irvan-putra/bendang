@@ -2852,6 +2852,66 @@ const boot = () => {
     );
   });
 
+  await t(
+    "a name takes a free side, and a map with no room still draws it",
+    () => {
+      const p = H.boot("");
+      p.run("startGame(0); drawGame()");
+      const out = p.run(`(() => {
+    const cv = document.querySelector("#map canvas");
+    // jsdom reports clientWidth and clientHeight as 0 for every element but the map, and the page's
+    // canvas is the map's own box. Without the box every side falls outside the frame and the
+    // last-resort placement does all the work, which is why no test ever reached the free-side path.
+    const size = (w, h) => {
+      Object.defineProperty(cv, "clientWidth", { value: w, configurable: true });
+      Object.defineProperty(cv, "clientHeight", { value: h, configurable: true });
+    };
+    const ctx = cv.getContext("2d");
+    const seen = [];
+    ctx.fillText = (t, x, y) => seen.push([t, x, y]);
+    bendangView.set("3d");
+    window.__clock.advance(3000);
+    size(411, 300);
+    bendangView.draw();
+    const roomy = seen.slice();
+    seen.length = 0;
+    size(90, 60);
+    bendangView.draw();
+    return { roomy: roomy, crowded: seen.slice() };
+  })()`);
+      // The lists come back out of the page's own context, so they are copied into this one before
+      // they are compared: a deep comparison across two contexts fails on the array's prototype.
+      const roomy = Array.from(out.roomy),
+        crowded = Array.from(out.crowded);
+      // Every name the harness draws is measured 10 wide, and the placement keeps a name's box six
+      // pixels inside the frame, so a name's centre is at least 11 from an edge and at most W - 11.
+      const outside = (list, W) =>
+        list
+          .filter(([, x]) => x < 11 || x > W - 11)
+          .map(([t, x]) => t + "@" + x);
+      assert.strictEqual(
+        roomy.length,
+        16,
+        "every name on a map with room is drawn",
+      );
+      assert.deepStrictEqual(
+        outside(roomy, 411),
+        [],
+        "and each one inside the frame",
+      );
+      assert.deepStrictEqual(
+        crowded.map(([t]) => t),
+        ["Palembang"],
+        "a map with no room still draws the one name it can see",
+      );
+      assert.deepStrictEqual(
+        outside(crowded, 90),
+        [],
+        "and it is inside the frame rather than clamped against its edge",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
