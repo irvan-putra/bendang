@@ -199,6 +199,8 @@ fi
       history_dep_check; do
       node "tools/$tool.js"
     done
+    # Its card reader is an argument, so its own tests answer for a card rather than a page.
+    node tools/claim_reference_check_tests.js
     # Its record and its figures are arguments, so its own tests drive every disagreement.
     node tools/border_record_check_tests.js
     # Its refusals need a tree that breaks the rule, so its own tests hand it one tree each.
