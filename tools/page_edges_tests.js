@@ -1305,6 +1305,38 @@ const boot = () => {
     );
   });
 
+  // The name mark on a far town's tile: the line says when a name is one the game made up, and
+  // says nothing where the tile has no documented place at all (bendang #9). The world names table
+  // is read through globalThis and is 279 KB, so the test hands the page a table of its own rather
+  // than waiting for that one: one invented name, one documented name, one tile with no row.
+  await t(
+    "a far town's tile name is marked only when the game made it up",
+    () => {
+      const said = g.run(`(() => {
+    var was = globalThis.WORLD_NAMES;
+    globalThis.WORLD_NAMES = { tiles: {} };
+    globalThis.WORLD_NAMES.tiles[WR.n0] = ["Ice camp", 12, "invented"];
+    globalThis.WORLD_NAMES.tiles[WR.n0 + 2] = ["Real harbour", 40, "geonames"];
+    var wasCities = G.cities.slice();
+    G.cities = [
+      { hex: null, tile: WR.n0, name: "Ice camp", pop: 1 },
+      { hex: null, tile: WR.n0 + 1, name: "Unnamed rock", pop: 1 },
+      { hex: null, tile: WR.n0 + 2, name: "Real harbour", pop: 1 },
+    ];
+    var line = abroadLine();
+    G.cities = wasCities;
+    globalThis.WORLD_NAMES = was;
+    return line;
+  })()`);
+      assert.match(
+        said,
+        /On the world map: Ice camp \(an invented name\), Unnamed rock, Real harbour \(3 towns/,
+        "an invented name is marked, a documented one is not, and a tile with no row carries no mark: " +
+          said,
+      );
+    },
+  );
+
   await t(
     "a save's card that no table carries any more rebuilds to nothing",
     () => {
