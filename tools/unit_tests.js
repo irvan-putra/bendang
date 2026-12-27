@@ -2521,6 +2521,20 @@ t(
     out.ended = realmNameAt(K, 1000, { ended: true });
     out.lostLate = realmNameAt(K, 1000, { cities: [{ name: "Somewhere else" }] });
     out.keptLate = realmNameAt(K, 1000, { cities: [{ name: "Late town" }] });
+    // The sovereignty clock, read the way the page reads it: a realm with its own joining date is
+    // named by the state from that year, not before it.
+    const dated = { name: "A realm", cap: "Its capital", joinT: 1950.5 };
+    out.beforeJoin = realmNameAt(dated, 1950.4, {});
+    out.afterJoin = realmNameAt(dated, 1950.6, {});
+    // And the clock itself, stubbed: a realm the clock hands over in 2000 is not Indonesia in 1999.
+    const real = globalThis.sovereigntyT;
+    globalThis.sovereigntyT = () => 2000;
+    try {
+      out.beforeClock = realmNameAt({ name: "Late", cap: "x" }, 1999, {});
+      out.afterClock = realmNameAt({ name: "Late", cap: "x" }, 2001, {});
+    } finally {
+      globalThis.sovereigntyT = real;
+    }
     return out;
   })()`);
     assert.strictEqual(o.noRealm, "", "no realm, no name");
@@ -2552,6 +2566,22 @@ t(
       "Perlak",
       "with them kept, its own name stands",
     );
+    assert.strictEqual(
+      o.beforeJoin,
+      "A realm",
+      "the year before it joins, its own name",
+    );
+    assert.strictEqual(
+      o.afterJoin,
+      "Indonesia",
+      "and from that year, the state",
+    );
+    assert.strictEqual(
+      o.beforeClock,
+      "Late",
+      "a stubbed clock hands over in its own year",
+    );
+    assert.strictEqual(o.afterClock, "Indonesia", "and not a year before it");
   },
 );
 
