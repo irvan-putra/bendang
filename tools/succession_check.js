@@ -203,6 +203,20 @@ function listProblems(data, list) {
  * @param {{KINGDOMS: any[], realmNameAt: Function}} ctx The realm data and the naming rule.
  * @returns {string[]} One sentence per disagreement, empty when the page agrees.
  */
+/**
+ * Whether a note section says what its realm was called before it took its own name. The whole
+ * section, not its opening lines: the name is written into the prose wherever the history puts it
+ * ("the Sundanese Hindu kingdom that ran from 932"), and the check asks only that a reader of that
+ * section meets the earlier name at least once.
+ */
+function saysEarlyName(html, id, early) {
+  const start = html.indexOf('<section id="' + id + '">');
+  if (start < 0) return false;
+  const next = html.indexOf("<section id=", start + 1);
+  const body = html.slice(start, next === -1 ? html.length : next);
+  return new RegExp("\\b" + early + "\\b").test(body);
+}
+
 function historyProblems(html, ctx) {
   const problems = [];
   const norm = (t) =>
@@ -236,10 +250,21 @@ function historyProblems(html, ctx) {
       continue;
     }
     const want = ctx.realmNameAt(K, K.year);
-    if (norm(name[1]) !== norm(want))
+    // A realm that took its own name partway through is headed by that name, because the section
+    // documents the realm and not one year of it, and the section has to say what the realm was
+    // called before: Pajajaran is headed Pajajaran and its first paragraph says it was Sunda until
+    // 1482 (Irvan, 27 December 2026).
+    const early = K.early && K.early.name;
+    const ownHead = early && norm(name[1]) === norm(K.name);
+    if (norm(name[1]) !== norm(want) && !ownHead)
       problems.push(
         `the realm-history note calls ${K.name} "${name[1].trim()}" at ${K.year}, ` +
           `but the game names it "${want}" there`,
+      );
+    else if (ownHead && !saysEarlyName(html, id, early))
+      problems.push(
+        `the realm-history note's ${id} section is headed ${K.name}, but the game ` +
+          `calls the realm ${early} before ${K.early.y} and the section never says so`,
       );
   }
   // The six realms nobody starts are named by the same rule even where the note has no section:
@@ -550,13 +575,21 @@ function main(o) {
       );
       return 1;
     }
-    // And the list: drawn from data with the 1297 join taken out, it has to be reported missing.
+    // And the list: drawn from data with the join taken out, it has to be reported missing. The
+    // year is read off the data rather than written here: the join moved to 1267 on 27 December
+    // 2026, and a self-test that pins the year fails for a decision rather than for a fault.
     const short = opt.short || realmContext();
+    const perlak = short.KINGDOMS.find((k) => k.id === "perlak");
+    const joinYear = String(
+      Math.floor((perlak.pred && perlak.pred[0] && perlak.pred[0].y) || NaN),
+    );
     for (const k of short.KINGDOMS) if (k.id === "perlak") k.pred = [];
     const missing = listProblems(ctx, short);
-    if (!missing.some((p) => p.includes("1297"))) {
+    if (joinYear === "NaN" || !missing.some((p) => p.includes(joinYear))) {
       opt.err(
-        "succession self-test: a list without the 1297 join was not reported",
+        "succession self-test: a list without the " +
+          (joinYear || "Perlak") +
+          " join was not reported",
       );
       return 1;
     }

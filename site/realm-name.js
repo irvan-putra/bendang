@@ -7,8 +7,9 @@
 //
 // The rule, in order: a realm under another power is named by the power once it holds it; a
 // successor entry names it from the year of the handover; a predecessor entry names it from the
-// year of the join (Perlak carries on as Samudera Pasai from 1297); and otherwise the realm's own
-// name stands, or its capital once the late capitals are lost.
+// year of the join (Perlak carries on as Samudera Pasai from 1267); a realm that took its own name
+// partway through is called what it was before that (Pajajaran is Sunda before 1482); and otherwise
+// the realm's own name stands, or its capital once the late capitals are lost.
 //
 // `s` carries the game's own facts where a page has them, and may be empty: a page that reads the
 // realm data only gets the documented names and dates, which is all it should show.
@@ -36,6 +37,11 @@ function realmNameAt(K, t, s) {
   }
   const joined = (K.pred || []).filter((p) => t >= p.y && p.as).pop();
   if (joined) return joined.as;
+  // A realm that took its own name partway through: Pajajaran is the name of the reign that
+  // united the crowns in 1482, so before that the header, the pages and a save's file name call
+  // the realm Sunda (Irvan, 27 December 2026). `K.name` stays the realm's own name for the picker,
+  // the notes and every id that names it.
+  if (K.early && K.early.y != null && t < K.early.y) return K.early.name;
   if (st.ended) return "Pre-Indonesia";
   if (
     K.late &&

@@ -6,7 +6,15 @@ KINGDOMS.push({
   // The people whose homeland it is, which the picker's first line names: the Sundanese, whose
   // western Java the realm holds (site/notes/realm-history/#pajajaran).
   people: "Sundanese",
-  year: 1482,
+  // What the realm is called before it takes its own name. "Pajajaran" names the reign that united
+  // the crowns in 1482; the note calls the realm Sunda up to that point ("Sunda kingdom at Pakuan";
+  // "ran from 932 to about 1579"), so before 1482 the header and the pages say Sunda. The realm's
+  // id and `name` do not move: they are what a save and a card dependency point at.
+  early: { y: 1482, name: "Sunda" },
+  // 932: the year the realm's own history note gives the Sundanese kingdom ("ran from 932 to about
+  // 1579"). Irvan's decision, 27 December 2026, after the start-year check found the data starting
+  // it at 1482: the union of the crowns in 1482 is an event inside the run now, not the start.
+  year: 932,
   hex: 1153,
   cap: "Pakuan",
   color: "#5d4037",
@@ -28,7 +36,8 @@ KINGDOMS.push({
       name: "Galuh",
       text:
         "The two crowns of Sunda and Galuh were held by one ruler in the reign " +
-        "that runs from 1482 to 1521, and the capital at Pakuan was rebuilt.",
+        "that runs from 1482 to 1521, and from that reign the realm takes the name " +
+        "Pajajaran; the capital at Pakuan was rebuilt.",
       src:
         'Nina Herlina, "Rekonstruksi Sejarah Kerajaan Sunda", Kabuyutan 3:3 ' +
         "(2024), the union of Sunda and Galuh (site/notes/realm-history/#pajajaran)",

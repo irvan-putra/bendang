@@ -94,19 +94,11 @@ function nameOf(realm) {
         realmData.KINGDOMS.map((k) => k.name).join(", ") +
         ")",
     );
-  const want = realmData.realmNameAt(K, K.year, {});
-  if (want !== realm)
-    throw new Error(
-      "the walkthrough page would name " +
-        realm +
-        " at " +
-        K.year +
-        ", but the game names that realm " +
-        want +
-        " at " +
-        K.year +
-        " (site/realm-name.js)",
-    );
+  // The record is keyed by the realm's own name, and the page shows what the game calls that realm
+  // at the year the walk starts. Those stopped being the same string on 27 December 2026, when
+  // Pajajaran's start moved to 932 and the realm took the name Pajajaran only from 1482: the page
+  // says Sunda at 932, the record and the page's slug stay keyed to the realm (site/realm-name.js).
+  return realmData.realmNameAt(K, K.year, {});
   return want;
 }
 

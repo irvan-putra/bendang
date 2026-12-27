@@ -97,13 +97,16 @@ KINGDOMS.push({
   // the record names no separate line of cards for Pasai.
   pred: [
     {
-      y: 1297,
+      // 1267, not 1297: the note's own sentence dates the handover there ("becomes Samudera Pasai
+      // from 1267, when the contemporary record takes over"), and Irvan decided on 27 December 2026
+      // that the game follows the note. The 1297 marriage of the last sultan's daughter into the
+      // Pasai line stays on the note's own dated line, as a later event.
+      y: 1267,
       name: "Perlak",
       as: "Samudera Pasai",
       text:
-        "Perlak, the coast's earlier court, joins Samudera Pasai in 1297 " +
-        "through the marriage of its last sultan's daughter into the Pasai " +
-        "line, and the realm carries on as Pasai.",
+        "Perlak, the coast's earlier court, carries on as Samudera Pasai " +
+        "from 1267, when the contemporary record takes over.",
     },
   ],
   // The one named economy term in the game (site/sim-econ.js, yields), and a play setting: three
@@ -118,16 +121,17 @@ KINGDOMS.push({
   // line. The record supports no refusal at any of these, so each card carries one option.
   status: [
     {
+      // The id keeps the year it was built with: an id is what a save and a card dependency name,
+      // so it is not rewritten when the year it was named for moves (Irvan, 24 December 2026).
       id: "perlak1297",
       // A record statement about the documented line: true for a player who has not
       // taken a single option off the record, and not for one who has.
       needs: "record",
-      y: dateT(1297, 1, 1),
+      y: dateT(1267, 1, 1),
       text:
-        "1297: Perlak's last sultan's daughter marries into the line that " +
-        "holds Pasai, and the realm carries on under Pasai's court. This is " +
-        "not a decline: the realm keeps its court and its port, and the line " +
-        "it answers to changes.",
+        "1267: the contemporary record takes over on this coast, and the realm " +
+        "carries on as Samudera Pasai. This is not a decline: the realm keeps " +
+        "its court and its port, and the line it answers to changes.",
       src:
         "the Perlak-Pasai succession on the realm's history page (Kenneth R. " +
         "Hall, Asian Review of World Histories 5:1, 2017; Toyo Bunko)",
