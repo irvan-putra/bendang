@@ -2069,6 +2069,69 @@ const boot = () => {
     );
   });
 
+  await t(
+    "a card the state is holding comes back with its options runnable",
+    () => {
+      const out = g.run(`(() => {
+    var city = G.cities[0].name,
+      kv = KINGDOMS.filter(function (k) { return k.vassal; })[0],
+      was = G.k,
+      ids = [
+        "loss:hunger:" + city,
+        "loss:unrest:" + city,
+        "shock:" + SHOCKS[0][0],
+        "war-regroup",
+        "war:talks",
+        "fam-plan-1970",
+        "outside:dissolved",
+        "colonial-deliver",
+      ];
+    if (kv) {
+      G.k = KINGDOMS.indexOf(kv);
+      ids.push("vassal:" + kv.id);
+    }
+    var got = ids.map(function (id) {
+      var c = null;
+      try {
+        c = cardRebuild(id);
+      } catch (e) {
+        return { id: id, threw: String(e && e.message) };
+      }
+      return {
+        id: id,
+        cid: c && c.cid,
+        opts: c && Array.isArray(c.opts) ? c.opts.length : -1,
+        runnable:
+          c && Array.isArray(c.opts)
+            ? c.opts.every(function (o) {
+                return o && typeof o[1] === "function";
+              })
+            : false,
+      };
+    });
+    G.k = was;
+    return got;
+  })()`);
+      for (const card of out) {
+        assert.ok(
+          !card.threw,
+          card.id + " rebuilds rather than throwing: " + card.threw,
+        );
+        assert.strictEqual(
+          card.cid,
+          card.id,
+          card.id + " comes back as the card the save was holding",
+        );
+        assert.ok(card.opts > 0, card.id + " has options to answer with");
+        assert.strictEqual(
+          card.runnable,
+          true,
+          card.id + " has an option that can be run after the save",
+        );
+      }
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
