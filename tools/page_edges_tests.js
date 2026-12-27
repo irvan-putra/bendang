@@ -2938,6 +2938,61 @@ const boot = () => {
     },
   );
 
+  await t(
+    "the notes window reads its own day, its own week and its own list",
+    () => {
+      // The four functions the status notes panel is built from, asked directly: the day the player
+      // is in, a day it cannot read, a week wider than the default, a today it cannot read, a notes
+      // file that is not a list, and the mark read off a list that is not one.
+      const out = g.run(`(() => {
+    var said = {};
+    said.fromDate = statusNoteToday(new Date(2026, 11, 28, 10, 0, 0));
+    said.fromNumber = statusNoteToday(new Date(2026, 11, 28, 10, 0, 0).getTime());
+    said.fromNothing = statusNoteToday();
+    said.badDay = statusNoteDay("not a day");
+    said.old = statusNotesWindow([{ date: "2026-12-07", text: "a change" }], "2026-12-27").length;
+    said.oldInAMonth = statusNotesWindow([{ date: "2026-12-07", text: "a change" }], "2026-12-27", 30).length;
+    said.noToday = statusNotesWindow([{ date: "2026-12-26", text: "a change" }], "not a day").length;
+    said.notAList = statusNotesWindow("nope", "2026-12-27").length;
+    said.readable = statusNoteDate("2026-12-26");
+    said.unreadable = statusNoteDate("not a day");
+    said.noList = statusNotesKey(null);
+    return said;
+  })()`);
+      assert.strictEqual(out.fromDate, "2026-12-28");
+      assert.strictEqual(out.fromNumber, "2026-12-28");
+      assert.strictEqual(
+        out.fromNothing,
+        "1970-01-01",
+        "no argument is the clock, which this page starts at zero",
+      );
+      assert.ok(Number.isNaN(out.badDay), "a date it cannot read is not a day");
+      assert.strictEqual(out.old, 0, "twenty days ago is outside the week");
+      assert.strictEqual(
+        out.oldInAMonth,
+        1,
+        "and inside a month asked for by hand",
+      );
+      assert.strictEqual(
+        out.noToday,
+        0,
+        "a today it cannot read shows nothing",
+      );
+      assert.strictEqual(
+        out.notAList,
+        0,
+        "a notes file that is not a list shows nothing",
+      );
+      assert.strictEqual(out.readable, "26 December 2026");
+      assert.strictEqual(
+        out.unreadable,
+        "not a day",
+        "a date the panel cannot read comes back as it went in",
+      );
+      assert.strictEqual(out.noList, "", "a mark read off no list is no mark");
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
