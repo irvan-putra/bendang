@@ -251,6 +251,7 @@ function cardRebuildFamPlan(cid) {
 function cardRebuildOutside(cid) {
   if (cid === "outside:dissolved") return dissolvedChoiceFrom().choice;
   if (cid === "outside:paj-lake") return pajLakeChoiceFrom().choice;
+  if (cid === "outside:paj-bubat") return pajBubatChoiceFrom().choice;
   if (cid === "outside:alliance") return allianceChoiceFrom().choice;
   return null;
 }
