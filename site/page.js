@@ -3113,7 +3113,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.574";
+const VERSION = "v1.3.575";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -4923,8 +4923,67 @@ function downloadJSON(obj, name) {
       }, 30);
     });
 }
+// The status notes (bendang #60): the player-facing changes from the last week, shown once to a
+// player who has not seen them, and dismissible. Nothing records which version a player is on: the
+// notes carry their own dates, and the mark kept here is the newest date shown, so a note that falls
+// out of the window is not shown again either. The week is provisional (Irvan, 27 December 2026:
+// extend it when there are real players to design for).
+const NOTES_SEEN_KEY = "bendang-notes-seen";
+function showStatusNotes() {
+  let seen = "";
+  try {
+    seen = localStorage.getItem(NOTES_SEEN_KEY) || "";
+  } catch (err) {
+    // A storage that will not answer is not a player who has read the notes.
+    seen = "";
+  }
+  const today = statusNoteToday();
+  const notes = statusNotesWindow(STATUS_NOTES, today);
+  const newest = statusNotesKey(notes);
+  if (!notes.length || newest === seen) return;
+  const box = document.createElement("div");
+  box.className = "notes-panel";
+  box.setAttribute("role", "region");
+  box.setAttribute("aria-label", "What is new");
+  const top = document.createElement("div");
+  top.className = "notes-top";
+  const head = document.createElement("h2");
+  head.textContent = "What is new";
+  const list = document.createElement("ul");
+  // The list scrolls under the fixed header, so it has to be reachable and scrollable from the
+  // keyboard: a region that only a mouse can scroll is the a11y check's serious finding.
+  list.tabIndex = 0;
+  for (const n of notes) {
+    const li = document.createElement("li");
+    const when = document.createElement("time");
+    when.dateTime = n.date;
+    when.textContent = statusNoteDate(n.date);
+    li.appendChild(when);
+    li.appendChild(document.createTextNode(" " + n.text));
+    list.appendChild(li);
+  }
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "notes-close";
+  close.textContent = "Close";
+  close.addEventListener("click", () => {
+    try {
+      localStorage.setItem(NOTES_SEEN_KEY, newest);
+    } catch (err) {
+      // The panel still closes: a storage that will not write is not a reason to keep it open.
+    }
+    box.remove();
+  });
+  top.appendChild(head);
+  top.appendChild(close);
+  box.appendChild(top);
+  box.appendChild(list);
+  document.body.appendChild(box);
+}
+
 if (location.search.indexOf("selftest") >= 0)
   downloadJSON(selfTest(), "bendang-selftest.json");
 applyView();
 drawGame();
 gameBar();
+showStatusNotes();
