@@ -73,6 +73,7 @@ node --expose-gc tools/playthrough_check.js
 node tools/page_edges_tests.js
 node tools/page_harness_selftest.js
 # The rules graph harness, at its smallest setting, so its code is measured too.
+node tools/rules_graph_tests.js
 node tools/rules_graph.js 8 1 4 12000
 # Again with the time limit at its smallest, so the harness's own time stop runs.
 node tools/rules_graph.js 3 1 1 1

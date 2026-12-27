@@ -78,6 +78,7 @@ fi
     # The rules graph harness and the checkers that run as their own programs, plus the two
     # simulations' command-line arms: about 240 s of many short processes.
     # The rules graph harness, at its smallest setting, so its code is measured too.
+    node tools/rules_graph_tests.js
     node tools/rules_graph.js 8 1 4 12000
     # Again with the time limit at its smallest, so the harness's own time stop runs.
     node tools/rules_graph.js 3 1 1 1
