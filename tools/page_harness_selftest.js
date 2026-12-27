@@ -1540,6 +1540,21 @@ if (!PROVE) {
     );
   }
 
+  // A run that wrote no status rows says it served none, rather than failing to parse: the page's
+  // own empty answer is a real state, and the walk that writes none is the one a save never carries.
+  {
+    const none = H.statusRowsOf({});
+    const some = H.statusRowsOf({ statusRows: '["1222"]' });
+    ok(
+      "a run with no status rows served none: " + JSON.stringify(none),
+      Array.isArray(none) && none.length === 0,
+    );
+    ok(
+      "and one that wrote them keeps them: " + JSON.stringify(some),
+      JSON.stringify(some) === '["1222"]',
+    );
+  }
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
