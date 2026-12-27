@@ -892,6 +892,144 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a split season that ends apart moves the court that pulled ahead",
+    () => {
+      const said = g.run(`(() => {
+    var was = { gold: G.gold, tech: G.tech, pressure: G.pressure };
+    var state = { t: 1, d: 0, score: 0, step: 0, rounds: 0 };
+    var said = [];
+    for (var i = 0; i < 3; i++) said.push(splitSeason(state).choice.opts[0][1]());
+    var out = {
+      last: said[2],
+      t: state.t,
+      d: state.d,
+      rounds: state.rounds,
+      score: state.score,
+    };
+    G.gold = was.gold;
+    G.tech = was.tech;
+    G.pressure = was.pressure;
+    return out;
+  })()`);
+      assert.ok(
+        /The courts pull apart this season \(\+25 pressure\)/.test(said.last),
+        "the season ends apart: " + said.last,
+      );
+      assert.strictEqual(
+        said.t,
+        1.5,
+        "the court that pulled ahead gives one back",
+      );
+      assert.strictEqual(said.d, 1.5, "and the two are level again");
+      assert.strictEqual(said.rounds, 1, "one round is played");
+      assert.strictEqual(said.score, 0, "and the round's score is cleared");
+    },
+  );
+
+  await t("a realm put under another power keeps its line", () => {
+    const said = g.run(`(() => {
+    var K = KINGDOMS[5];
+    var was = { vassal: G.vassal, succN: G.succN, ended: G.realmEnded, done: G.endDone };
+    G.vassal = null;
+    G.succN = 0;
+    G.realmEnded = false;
+    G.endDone = false;
+    var card = vassalCard(K);
+    var note = card.choice.opts[0][1]();
+    var out = {
+      cid: card.choice.cid,
+      note: note,
+      succN: G.succN,
+      ended: G.realmEnded,
+      done: G.endDone,
+      chapters: K.succ.length,
+    };
+    G.vassal = was.vassal;
+    G.succN = was.succN;
+    G.realmEnded = was.ended;
+    G.endDone = was.done;
+    return out;
+  })()`);
+    assert.strictEqual(said.cid, "vassal:gowa", "the card is the realm's own");
+    assert.strictEqual(
+      said.chapters,
+      1,
+      "the realm has one chapter to succeed it",
+    );
+    assert.ok(
+      /^The realm's chapter closes; the people's line carries on\.$/.test(
+        said.note,
+      ),
+      "past the last chapter the line carries on: " + said.note,
+    );
+    assert.strictEqual(said.succN, 0, "the chapter index is left where it was");
+    assert.strictEqual(said.ended, true, "the realm's record is ended");
+    assert.strictEqual(said.done, true, "and the card is not asked again");
+  });
+
+  await t(
+    "the federal handover joins with its own council only when the terms are there",
+    () => {
+      const arm = (terms) => {
+        const p = H.boot("");
+        p.run("startGame(0); drawGame()");
+        const out = p.run(`(() => {
+    var was = {
+      era: G.era, t: G.t, fed: G.fed, tech: G.tech, happy: G.happy,
+      boons: G.boons.slice(),
+    };
+    G.era = "colonial";
+    G.t = 1960;
+    G.fed = null;
+    G.tech = 50;
+    G.happy = 50;
+    var card = federalCard({ y: 1950 });
+    G.fed.terms = ${terms};
+    var note = card.choice.opts[0][1]();
+    var out = {
+      note: note,
+      tech: G.tech,
+      happy: G.happy,
+      council: G.boons.indexOf("Own Council") >= 0,
+      done: G.fed.done,
+    };
+    G.era = was.era;
+    G.t = was.t;
+    G.fed = was.fed;
+    G.tech = was.tech;
+    G.happy = was.happy;
+    G.boons = was.boons;
+    return out;
+  })()`);
+        p.dom.window.close();
+        return out;
+      };
+      const agreed = arm(6);
+      assert.ok(
+        /The realm joins with its own council \(\+8 happiness\)/.test(
+          agreed.note,
+        ),
+        "six terms are enough for its own council: " + agreed.note,
+      );
+      assert.strictEqual(agreed.council, true, "and the council is a boon");
+      assert.strictEqual(agreed.happy, 58, "with eight happiness");
+      assert.strictEqual(agreed.done, true, "the card is answered once");
+      const short = arm(0);
+      assert.ok(
+        /The talks ran long and the day came anyway/.test(short.note),
+        "with no terms the day comes anyway: " + short.note,
+      );
+      assert.ok(
+        /\+4 technology, -8 happiness/.test(short.note),
+        "and the note gives the price",
+      );
+      assert.strictEqual(short.tech, 54, "four technology arrives");
+      assert.strictEqual(short.happy, 42, "and eight happiness goes");
+      assert.strictEqual(short.council, false, "with no council won");
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
