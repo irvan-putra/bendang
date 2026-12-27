@@ -10,6 +10,9 @@ const succ = require("./succession_check.js");
 
 const { counts, t, finish } = runner();
 
+/** The last line a run printed, which is where its refusal lands. */
+const saisa = (lines) => lines.length - 1;
+
 // What a run printed, one recorder for the whole file: the checker's report and its refusals both
 // land here, and each test clears it before it starts.
 const said = [];
@@ -600,6 +603,120 @@ const clean = () => ({
     assert.strictEqual(run({ selfTest: true }), 0);
     assert.match(said[0], /^succession self-test: the Perlak fault is caught/);
   });
+
+  await t(
+    "the self test says so when the note names no Perlak to rename",
+    () => {
+      const code = run({ selfTest: true, history: "Realm history: Aceh\n" });
+      assert.strictEqual(code, 1);
+      assert.strictEqual(
+        said[saisa(said)],
+        "succession self-test: the realm-history note names no Perlak to rename",
+      );
+    },
+  );
+
+  await t(
+    "the self test says so when a renamed heading is not reported",
+    () => {
+      // The note carries the heading the self test renames, but nothing that makes the note's
+      // own check name Perlak once it is renamed, so the self test's own guard has to fire.
+      const code = run({
+        selfTest: true,
+        history: "<h2>Realm history: Perlak</h2>",
+      });
+      assert.strictEqual(code, 1);
+      assert.strictEqual(
+        said[saisa(said)],
+        "succession self-test: a realm-history heading renamed past its handover was not reported",
+      );
+    },
+  );
+
+  await t(
+    "a note that disagrees both ways is counted in both halves of the report",
+    () => {
+      // The page agrees with the data; the note does not. So the report's two halves both have
+      // something to count, and the sentence a row quotes is the one the note no longer says.
+      const code = run({
+        html: "<svg><text>Perlak</text></svg>",
+        ctx: ctxOf([K({ succ: [{ name: "Aceh", y: 1524 }] })], []),
+        history:
+          '<section id="perlak"><h2>Realm history: Wrong</h2><button>b</button>nothing here</section>',
+      });
+      assert.strictEqual(code, 1);
+      assert.match(
+        said.find((l) => l.startsWith("realm history: ")),
+        /^realm history: 1 heading\(s\) disagree, \d+ handover\(s\) disagree$/,
+      );
+    },
+  );
+
+  await t(
+    "a note that stops saying the sentence its row quotes is named",
+    () => {
+      const note =
+        '<section id="perlak"><h2>Realm history: Perlak</h2><button>b</button>nothing here</section>';
+      const problems = succ.handoverProblems(
+        note,
+        ctxOf([K({ succ: [{ name: "Aceh", y: 1524 }] })], []),
+      );
+      assert.ok(
+        problems.some(
+          (p) =>
+            p.includes("no longer says") &&
+            p.includes(
+              "Aceh takes Pasai and the line of rulers carries on under Aceh",
+            ),
+        ),
+        problems.join("; "),
+      );
+    },
+  );
+
+  await t(
+    "a note that says its row's sentence, against data that plays it, is clean",
+    () => {
+      const note =
+        '<section id="perlak"><h2>Realm history: Perlak</h2><button>b</button>' +
+        "Aceh takes Pasai and the line of rulers carries on under Aceh</section>";
+      // The rows for the note's other realms have no section here, which is a finding of its own;
+      // what this asks is that Perlak's row says nothing about the sentence or the handover.
+      assert.deepStrictEqual(
+        succ
+          .handoverProblems(
+            note,
+            ctxOf([K({ succ: [{ name: "Aceh", y: 1524 }] })], []),
+          )
+          .filter((x) => x.includes("perlak")),
+        [],
+      );
+    },
+  );
+
+  await t(
+    "a handover to the right successor in another year, or to another successor, is not played",
+    () => {
+      const note =
+        '<section id="perlak"><h2>Realm history: Perlak</h2><button>b</button>' +
+        "Aceh takes Pasai and the line of rulers carries on under Aceh</section>";
+      for (const succs of [
+        [{ name: "Aceh", y: 1600 }],
+        [{ name: "Pasai", y: 1524 }],
+        // A realm the data carries with no successor entry at all.
+        undefined,
+      ]) {
+        const problems = succ.handoverProblems(
+          note,
+          ctxOf([K({ succ: succs })], []),
+        );
+        assert.ok(
+          problems.some((p) => p.includes("plays no handover to Aceh in 1524")),
+          problems.join("; "),
+        );
+      }
+    },
+  );
 
   // The runner's own failure line, driven against a test that throws on purpose, and against one
   // that throws something that is not an error at all. The arm lives in tools/test_common.js,
