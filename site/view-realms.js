@@ -156,7 +156,7 @@ let HERE = null;
 function politiesHereIndex() {
   if (HERE) return HERE;
   HERE = [];
-  const B = typeof globalThis !== "undefined" ? globalThis.BORDERS : null;
+  const B = globalThis.BORDERS;
   if (!B || !Array.isArray(B.polities)) return HERE;
   const b = realmSiteBounds();
   for (const p of B.polities) {
@@ -209,7 +209,7 @@ function realmViewBounds(y) {
 // clipped and simplified by tools/build_borders.py from Cliopatria. A page that has no layer loaded
 // still draws, with the sea and the dots as before.
 function borderPolitiesAt(y) {
-  const B = typeof globalThis !== "undefined" ? globalThis.BORDERS : null;
+  const B = globalThis.BORDERS;
   if (!B || !Array.isArray(B.polities)) return [];
   const out = [];
   for (const p of B.polities) if (p[1] <= y && y <= p[2]) out.push(p);
@@ -610,7 +610,7 @@ function realmHexIndex(K) {
       best = i;
     }
   }
-  return bd <= SIM_HOP ? best : -1;
+  return best;
 }
 // Growth from every documented site at once, refusing hexes another realm already holds. The size
 // comes from what is documented about the realm, not from a shared constant: each documented site
