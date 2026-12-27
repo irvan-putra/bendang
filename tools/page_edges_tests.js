@@ -661,6 +661,59 @@ const boot = () => {
     },
   );
 
+  await t("the family-planning card keeps both of its answers", () => {
+    const said = g.run(`(() => {
+    var was = { happy: G.happy, food: G.food, plan: G.famPlan };
+    var c = famPlanCard();
+    G.happy = 50;
+    G.food = 0;
+    G.famPlan = false;
+    var push = c.opts[0][1]();
+    var pushed = { happy: G.happy, plan: G.famPlan };
+    G.happy = 50;
+    G.food = 0;
+    G.famPlan = false;
+    var leave = c.opts[1][1]();
+    var left = { happy: G.happy, food: G.food, plan: G.famPlan };
+    G.happy = was.happy;
+    G.food = was.food;
+    G.famPlan = was.plan;
+    return {
+      cid: c.cid,
+      push: push,
+      pushed: pushed,
+      leave: leave,
+      left: left,
+    };
+  })()`);
+    assert.strictEqual(
+      said.cid,
+      "fam-plan-1970",
+      "the card is the one it says",
+    );
+    assert.strictEqual(said.pushed.plan, true, "the program is pushed");
+    assert.strictEqual(
+      said.pushed.happy,
+      52,
+      "and the realm is happier for it",
+    );
+    assert.ok(
+      /families grow smaller/.test(said.push),
+      "the answer says what the program does",
+    );
+    assert.strictEqual(
+      said.left.plan,
+      false,
+      "left alone, the program is not pushed",
+    );
+    assert.strictEqual(said.left.happy, 47, "the realm crowds a little");
+    assert.strictEqual(said.left.food, 3, "and the stores swell by three");
+    assert.ok(
+      /\+3 food/.test(said.leave) && /-3 happy/.test(said.leave),
+      "the answer gives both numbers: " + said.leave,
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
