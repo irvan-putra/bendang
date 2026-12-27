@@ -87,7 +87,10 @@ function startGame(i) {
   G.pending = null;
   G.note = "";
   G.era = "early";
-  G.happy = 60;
+  // A realm may set its own starting happiness (KI.startHappy); every realm that does not starts at
+  // the shared 60. Kutai is the first to set it, on Irvan's call of 27 December 2026, so the field
+  // is optional and the other eight are untouched by construction.
+  G.happy = KI.startHappy != null ? KI.startHappy : 60;
   G.str = 0;
   G.tech = 0;
   G.inh = {};
