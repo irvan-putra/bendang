@@ -1703,6 +1703,52 @@ if (!PROVE) {
     );
     ok("a missing layer is named: " + noLayer, /no border layer/.test(noLayer));
     ok("a missing map is named: " + noMap, /no map svg/.test(noMap));
+
+    // A card whose documented option is the one that cannot be taken: the walk stops and says which
+    // option it was, rather than choosing another and calling the run a success. The gate is the
+    // page's own, closed on that one option, so the card is drawn by the page and the choice is the
+    // page's too.
+    {
+      const g = H.boot("");
+      g.run(
+        "gateReason = (o) => (G.pending && o === G.pending.opts[G.pending.hist] ? 'closed' : false)",
+      );
+      const errs = [];
+      const r = H.fullGame(g, "Srivijaya", 60, errs);
+      H.drop(g);
+      ok(
+        "a closed documented option is named, not walked around: " +
+          (r.error || ""),
+        /card with no open option: the documented option is closed \(/.test(
+          String(r.error),
+        ),
+      );
+    }
+
+    // The end-state record a recording run writes, written by the same function the recording run
+    // calls: a real walk, a directory of its own, and the file read back to show what went into it.
+    {
+      const g = H.boot("");
+      const r = Object.assign(
+        { realm: "Kutai", clock: 0 },
+        H.fullGame(g, "Kutai", 40, []),
+      );
+      H.drop(g);
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "endrecord-"));
+      H.writeEndRecord([r], dir);
+      const wrote = JSON.parse(
+        fs.readFileSync(path.join(dir, "playthrough_end_states.json"), "utf8"),
+      );
+      ok(
+        "a recording run writes the end state it measured: " +
+          JSON.stringify(wrote),
+        !!wrote.Kutai &&
+          wrote.Kutai.eras === r.eras &&
+          JSON.stringify(wrote.Kutai) ===
+            JSON.stringify(Object.assign({ eras: r.eras }, r.snap)),
+      );
+    }
+
     // A load goes into the running game, never to the first view: the page that shows one is what
     // the harness's own run never is, and it is the page this check has to be handed. It runs last
     // because starting a game redraws the map the checks above were reading.
