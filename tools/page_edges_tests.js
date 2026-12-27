@@ -2492,6 +2492,51 @@ const boot = () => {
     },
   );
 
+  await t("a card that comes back from a save gets its options back", () => {
+    const out = g.run(`(() => {
+    var real = cardRebuild(BMOMENTS[0][1]);
+    var dead = {
+      cid: BMOMENTS[0][1],
+      opts: real.opts.map(function (o) {
+        return [o[0], null];
+      }),
+    };
+    var live = cardLive(dead);
+    var named = { cid: "no-such-card", opts: [["One", null]] };
+    var same = cardLive(named);
+    var runnable = { cid: "x", opts: [["One", function () { return 1; }]] };
+    return {
+      nothing: cardLive(null) === null,
+      noOpts: cardLive({ cid: "x" }) === cardLive({ cid: "x" }),
+      relinked:
+        live !== dead &&
+        Array.isArray(live.opts) &&
+        live.opts.length === real.opts.length &&
+        live.opts.every(function (o) {
+          return typeof o[1] === "function";
+        }),
+      kept: same === named,
+      already: cardLive(runnable) === runnable,
+    };
+  })()`);
+    assert.strictEqual(out.nothing, true, "nothing is not a card");
+    assert.strictEqual(
+      out.relinked,
+      true,
+      "a card whose options came back as data is rebuilt with options that run",
+    );
+    assert.strictEqual(
+      out.kept,
+      true,
+      "and a card no builder can rebuild is left exactly as it came",
+    );
+    assert.strictEqual(
+      out.already,
+      true,
+      "and one whose options already run is left alone",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
