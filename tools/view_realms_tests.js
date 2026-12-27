@@ -315,6 +315,12 @@ const json = (x) => JSON.stringify(x);
 
   await t("a realm with no capital sits on no hex and seeds nothing", () => {
     const v = view();
+    const withHex = get(v, "KINGDOMS").find((k) => k.hex != null);
+    assert.strictEqual(
+      v.realmHexIndex(withHex),
+      withHex.hex,
+      "a realm with a capital sits on that capital's own hex",
+    );
     assert.strictEqual(
       v.realmHexIndex({ id: "nohex", hex: null }),
       -1,
