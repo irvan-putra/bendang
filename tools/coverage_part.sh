@@ -199,6 +199,8 @@ fi
       history_dep_check; do
       node "tools/$tool.js"
     done
+    # Its refusals need a tree that breaks the rule, so its own tests hand it one tree each.
+    node tools/history_dep_check_tests.js
     node tools/view_realms_tests.js
     node tools/write_version_label.js > /dev/null
     node tools/card_rebuild_tests.js

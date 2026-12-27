@@ -197,6 +197,9 @@ for tool in anchor_check borders_check border_record_check claim_reference_check
   history_dep_check; do
   node "tools/$tool.js"
 done
+# The history dependency check reads cards out of site/*.js, so its refusals need a tree that
+# breaks the rule; its own tests hand it one tree per refusal, and the tree this repository ships.
+node tools/history_dep_check_tests.js
 # The realms-over-time view, read the way its page loads it: no browser, no game state.
 node tools/view_realms_tests.js
 # The label the Pages workflow writes into the tree it publishes: run here against the tree in the
