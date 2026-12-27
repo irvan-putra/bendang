@@ -14,7 +14,7 @@
 //
 // Run: node tools/first_view_marker_check.js
 //      node tools/first_view_marker_check.js --self-test   (a star pushed out must fail)
-const { open } = require("./shot_common.js");
+const shot = require("./shot_common.js");
 
 const PAGE = "index.html";
 const VIEW = { width: 411, height: 891, scale: 1 };
@@ -68,7 +68,13 @@ function markerProblems(marks) {
   return out;
 }
 
-async function measure() {
+/**
+ * Measure every realm's first view. `open` is the tab the measurement runs in, so a test can answer
+ * the page's questions itself instead of starting Chrome.
+ * @param {{open?: Function}} [o]
+ */
+async function measure(o = {}) {
+  const open = o.open || shot.open;
   const s = await open({ view: VIEW, page: PAGE, settleMs: 400 });
   const realms = await s.send(
     "Runtime.evaluate",
@@ -100,49 +106,72 @@ async function measure() {
   return { realms: list.length, marks: total, found };
 }
 
-if (require.main === module) {
-  measure()
-    .then((r) => {
-      if (process.argv.includes("--self-test")) {
-        const broken = markerProblems([
-          { cx: 0, cy: 0, r: 6, sx: 0, sy: 0, hw: 5, hh: 5 },
-        ]);
-        if (!broken.some((p) => p.includes("reaches past"))) {
-          console.error(
-            "first view markers self-test: a star outside its circle was not reported",
-          );
-          process.exit(1);
-        }
-        const moved = markerProblems([
-          { cx: 0, cy: 0, r: 20, sx: 3, sy: 0, hw: 2, hh: 2 },
-        ]);
-        if (!moved.some((p) => p.includes("centre"))) {
-          console.error(
-            "first view markers self-test: a star off its circle's centre was not reported",
-          );
-          process.exit(1);
-        }
-        console.log(
-          "first view markers self-test: a star outside, and a star off centre, are both caught",
-        );
-      }
-      for (const p of r.found) console.error("FAIL " + p);
-      console.log(
-        "first view markers: " +
-          r.marks +
-          " settlement stars over " +
-          r.realms +
-          " realms, " +
-          (r.found.length
-            ? r.found.length + " problem(s)"
-            : "every star inside its circle"),
-      );
-      process.exit(r.found.length ? 1 : 0);
-    })
-    .catch((e) => {
-      console.error("first view markers: could not measure: " + e.message);
-      process.exit(1);
-    });
+/**
+ * The two plants the self test makes: a star whose ink box leaves its circle, and a star whose
+ * centre is off the circle's. `problems` is the check they are handed to, so a test can hand in a
+ * check that has stopped catching them and watch the self test say so.
+ * @param {Function} [problems]
+ * @returns {number} the exit code: 0 when both were caught
+ */
+function selfTest(problems = markerProblems) {
+  const broken = problems([{ cx: 0, cy: 0, r: 6, sx: 0, sy: 0, hw: 5, hh: 5 }]);
+  if (!broken.some((p) => p.includes("reaches past"))) {
+    console.error(
+      "first view markers self-test: a star outside its circle was not reported",
+    );
+    return 1;
+  }
+  const moved = problems([{ cx: 0, cy: 0, r: 20, sx: 3, sy: 0, hw: 2, hh: 2 }]);
+  if (!moved.some((p) => p.includes("centre"))) {
+    console.error(
+      "first view markers self-test: a star off its circle's centre was not reported",
+    );
+    return 1;
+  }
+  console.log(
+    "first view markers self-test: a star outside, and a star off centre, are both caught",
+  );
+  return 0;
 }
 
-module.exports = { markerProblems };
+/** What one measurement says, and the exit code that goes with it. */
+function report(r) {
+  for (const p of r.found) console.error("FAIL " + p);
+  console.log(
+    "first view markers: " +
+      r.marks +
+      " settlement stars over " +
+      r.realms +
+      " realms, " +
+      (r.found.length
+        ? r.found.length + " problem(s)"
+        : "every star inside its circle"),
+  );
+  return r.found.length ? 1 : 0;
+}
+
+/**
+ * The run: measure the page, make the self test's plants when asked, and say what was found.
+ * @param {{selfTest?: boolean, open?: Function, problems?: Function}} [o]
+ * @returns {Promise<number>} the exit code
+ */
+async function main(o = {}) {
+  try {
+    const r = await measure(o);
+    if (o.selfTest) {
+      const planted = selfTest(o.problems);
+      if (planted) return planted;
+    }
+    return report(r);
+  } catch (e) {
+    console.error("first view markers: could not measure: " + e.message);
+    return 1;
+  }
+}
+
+if (require.main === module)
+  main({ selfTest: process.argv.includes("--self-test") }).then((c) =>
+    process.exit(c),
+  );
+
+module.exports = { markerProblems, measure, report, selfTest, main };

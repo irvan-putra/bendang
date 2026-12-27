@@ -45,6 +45,12 @@ node tools/page_smoke_check.js --self-test-quiet
 # pages above use, so the tool's own path is measured rather than only its parts.
 node tools/version_label_shot_tests.js
 node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
+# The first view marker check: its own tests answer the page's questions with a tab that is not
+# Chrome, and the two runs below open the real one, once over the nine realms and once through the
+# self test that pushes a star out of its circle on purpose.
+node tools/first_view_marker_check_tests.js
+node tools/first_view_marker_check.js
+node tools/first_view_marker_check.js --self-test
 # The page browser the a11y and visual checks run through: its tests answer the protocol by
 # themselves, and one page is opened in the real Chrome, which is the one path a double cannot take.
 node tools/page_browser_tests.js
@@ -73,13 +79,18 @@ done
 # this tree, and once through the self test that breaks what it checks, so the failure path is
 # measured and not only the happy one. They were added to mise's tasks one at a time and this
 # run never learned them, so the gate read them at 0 while `mise run check` ran them on every
-# push (26 December 2026). tools/first_view_marker_check.js is the one left out: it draws the
-# page and could not be made to pass here.
+# push (26 December 2026). tools/first_view_marker_check.js draws the page, so it runs with the
+# tools that draw one rather than in this list: its own tests answer the page themselves, and the
+# two runs below measure the browser it really opens.
 for tool in credits_link_check expedition_gate_check first_view_star_check mark_label_check \
   notes_decision_check succession_check succession_layout_check version_guard_check; do
   node "tools/$tool.js"
   node "tools/$tool.js" --self-test
 done
+# Every voyage's money and stores: the tool prints the table, and its own tests drive the scale,
+# the rows off the site's tables and both answers the run gives.
+node tools/voyage_scale.js > /dev/null
+node tools/voyage_scale_tests.js
 # The mark label check's self test is a fixture now (a first view with a label off the edge and a
 # name a settlement already uses), so its own tests drive both answers without a browser.
 node tools/mark_label_check_tests.js

@@ -19,18 +19,8 @@ const assert = require("assert"),
     groupOf,
   } = require("./mutation_report.js");
 
-let pass = 0,
-  fail = 0;
-function t(name, fn) {
-  try {
-    fn();
-    pass++;
-    console.log("ok   " + name);
-  } catch (e) {
-    fail++;
-    console.log("FAIL " + name + ": " + (e && e.message));
-  }
-}
+const { makeHarness } = require("./test_harness.js");
+const { t, counts, code } = makeHarness(console.log);
 
 /** A mutant as Stryker writes one. */
 const mutant = (line, mutatorName, replacement, status) => ({
@@ -259,5 +249,5 @@ t(
   },
 );
 
-console.log(pass + " passed, " + fail + " failed");
-process.exit(Math.min(fail, 1));
+console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
+process.exit(code());

@@ -3,7 +3,7 @@
 // days and distance, stake and food line scaled to days"). One place holds the divisors, so a
 // figure is changed here and nowhere else.
 //   node tools/voyage_scale.js            print the table
-//   node tools/voyage_scale.js --apply    write the figures into site/sim-routes.js
+//   node tools/voyage_scale.js --json     the same rows as JSON, for a reader that is not a person
 const { load } = require("./core_sim.js");
 
 // The scale. A voyage pays for the time it takes and the water it covers; the stores it carries
@@ -30,10 +30,16 @@ function scale(days, km) {
   };
 }
 
-const c = load(7);
 const vm = require("vm");
-const rows = vm.runInContext(
-  `(() => {
+
+/**
+ * Every voyage in the site's own tables, with the days and the distance it is paid for. The context
+ * is the site's data as core_sim loads it; a test hands in a smaller one of its own.
+ * @param {object} c the site's context
+ */
+function voyages(c) {
+  return vm.runInContext(
+    `(() => {
     const byId = {};
     for (const K of KINGDOMS) byId[K.id] = K;
     const out = [];
@@ -55,34 +61,53 @@ const rows = vm.runInContext(
     }
     return out;
   })()`,
-  c,
-);
-
-for (const r of rows) Object.assign(r, scale(r.days, r.km));
-
-const json = process.argv.includes("--json");
-if (json) {
-  console.log(JSON.stringify(rows, null, 1));
-  process.exit(0);
-}
-console.log(
-  ["realm", "days", "km", "pay", "food", "prod", "line", "name"]
-    .map((h, i) => h.padEnd([13, 5, 6, 4, 5, 5, 5, 0][i]))
-    .join(" "),
-);
-for (const r of rows)
-  console.log(
-    [
-      r.realm.padEnd(13),
-      String(r.days).padStart(5),
-      String(r.km).padStart(6),
-      String(r.pay).padStart(4),
-      String(r.food).padStart(5),
-      String(r.prod).padStart(5),
-      String(r.line).padStart(5),
-      (r.doc ? "doc " : r.hypo ? "hypo " : "     ") + r.name,
-    ].join(" "),
+    c,
   );
-console.log(
-  rows.length + " voyages; top pay " + Math.max(...rows.map((r) => r.pay)),
-);
+}
+
+/** The table as lines: the header, one line a voyage, and the line the run ends on. */
+function table(rows) {
+  const out = [
+    ["realm", "days", "km", "pay", "food", "prod", "line", "name"]
+      .map((h, i) => h.padEnd([13, 5, 6, 4, 5, 5, 5, 0][i]))
+      .join(" "),
+  ];
+  for (const r of rows)
+    out.push(
+      [
+        r.realm.padEnd(13),
+        String(r.days).padStart(5),
+        String(r.km).padStart(6),
+        String(r.pay).padStart(4),
+        String(r.food).padStart(5),
+        String(r.prod).padStart(5),
+        String(r.line).padStart(5),
+        (r.doc ? "doc " : r.hypo ? "hypo " : "     ") + r.name,
+      ].join(" "),
+    );
+  out.push(
+    rows.length + " voyages; top pay " + Math.max(...rows.map((r) => r.pay)),
+  );
+  return out;
+}
+
+/**
+ * Print the table, or the same rows as JSON. `c` is the context to read the voyages from, so a test
+ * can hand in its own; the run reads the site's.
+ * @param {{c?: object, json?: boolean}} o
+ * @returns {number} the exit code
+ */
+function main(o) {
+  const rows = voyages(o.c || load(7));
+  for (const r of rows) Object.assign(r, scale(r.days, r.km));
+  if (o.json) {
+    console.log(JSON.stringify(rows, null, 1));
+    return 0;
+  }
+  for (const l of table(rows)) console.log(l);
+  return 0;
+}
+
+if (require.main === module) main({ json: process.argv.includes("--json") });
+
+module.exports = { S, scale, voyages, table, main };

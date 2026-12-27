@@ -20,6 +20,8 @@ const run = (s) => vm.runInContext(s, ctx);
   "data-regency.js",
   "page-data.js",
   "horizon-world-elev.js",
+  "data-world-names.js",
+  "data-world-names-invented.js",
 ].forEach(load);
 const { makeHarness } = require("./test_harness.js");
 const { t, counts, code } = makeHarness(console.log);
@@ -243,9 +245,27 @@ t("the page's own weight, and the weight of the tables read on demand", () => {
     "data-far-holders.js": gz("data-far-holders.js"),
     "data-borders-world.js": gz("data-borders-world.js"),
   };
-  for (const l of weight.lines({ eager, lazy })) console.log("     " + l);
-  for (const w of weight.over({ eager, lazy }))
-    console.log("warn " + weight.line(w));
+  /** The weights, and the ones over their band, printed the way the tool prints them. */
+  const printWeights = (w) => {
+    for (const l of weight.lines(w)) console.log("     " + l);
+    for (const o of weight.over(w)) console.log("warn " + weight.line(o));
+  };
+  printWeights({ eager, lazy });
+  // Today's tree is inside both bands, so nothing is warned about above. The line that names an
+  // over-weight script is measured by asking with a weight no page could carry.
+  const warned = [];
+  const say = console.log;
+  console.log = (m) => warned.push(m);
+  try {
+    printWeights({ eager: 1e9, lazy: { "data-big.js": 1e9 } });
+  } finally {
+    console.log = say;
+  }
+  assert.deepStrictEqual(
+    warned.filter((l) => l.startsWith("warn ")).length,
+    2,
+    "an over-weight script was not named",
+  );
   assert.ok(
     !own.includes("data-far-holders.js") &&
       !own.includes("data-borders-world.js"),
@@ -287,6 +307,58 @@ t(
     assert(!/[0-9]\.[0-9]{3,},-?[0-9]/.test(text), "no coordinate pairs");
   },
 );
+
+t(
+  "world names: 26,290 tiles carry a place, each a name, a distance and a source",
+  () => {
+    // The big table is not one of the page's scripts: site/world-names.js fetches it the first time
+    // a rule needs a name out there, so a run that never plays that far never reads it. This is the
+    // one run that does, and it holds the shape the fetcher and worldTileName() expect.
+    assert.strictEqual(run("Object.keys(WORLD_NAMES.tiles).length"), 26290);
+    const bad = run(
+      `Object.entries(WORLD_NAMES.tiles).filter(([k, r]) => !/^[0-9]+$/.test(k) ||
+        !Array.isArray(r) || r.length !== 3 || typeof r[0] !== "string" || !r[0].trim() ||
+        typeof r[1] !== "number" || !(r[1] >= 0) || !(r[1] <= 40) ||
+        !["geonames", "wikidata", "invented"].includes(r[2])).length`,
+    );
+    assert.strictEqual(
+      bad,
+      0,
+      bad + " rows are not a name, a distance and a source",
+    );
+  },
+);
+t(
+  "world names: the sources are counted the way the table's header says",
+  () => {
+    assert.deepStrictEqual(
+      JSON.parse(
+        run(`(() => {
+        const s = {};
+        for (const r of Object.values(WORLD_NAMES.tiles)) s[r[2]] = (s[r[2]] || 0) + 1;
+        return JSON.stringify(s);
+      })()`),
+      ),
+      { geonames: 23990, invented: 2289, wikidata: 11 },
+    );
+  },
+);
+t("invented names: 2,289 rows, every one of them labelled invented", () => {
+  assert.strictEqual(run("WORLD_NAMES_INVENTED.tiles.length"), 2289);
+  assert.strictEqual(
+    run(`WORLD_NAMES_INVENTED.tiles.filter((r) => !Array.isArray(r) || r.length !== 3 ||
+      typeof r[0] !== "number" || typeof r[1] !== "string" || !r[1].trim() ||
+      r[2] !== "invented").length`),
+    0,
+  );
+  assert.strictEqual(
+    run(
+      "new Set(WORLD_NAMES_INVENTED.tiles.map((r) => r[0])).size === WORLD_NAMES_INVENTED.tiles.length",
+    ),
+    true,
+    "a tile is named twice",
+  );
+});
 
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
 process.exit(code());

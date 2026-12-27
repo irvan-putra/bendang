@@ -57,6 +57,11 @@ fi
     # answers without Chrome, and the shot is taken for real in the same Chrome the pages above use.
     node tools/version_label_shot_tests.js
     node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
+    # The first view marker check: its tests answer the page with a tab that is not Chrome, and the
+    # two runs open the real one, once over the nine realms and once through its self test.
+    node tools/first_view_marker_check_tests.js
+    node tools/first_view_marker_check.js
+    node tools/first_view_marker_check.js --self-test
     # The page browser the a11y and visual checks run through: its tests answer the protocol by
     # themselves, and one page is opened in the real Chrome, which is the one path a double cannot take.
     node tools/page_browser_tests.js
@@ -188,6 +193,10 @@ fi
     # The lint rule beside those tools: its own tests are what exercise it.
     # The checkers get the same treatment: a fixture that breaks what they check, so the
     # failure path is measured and not only the happy one.
+    # Every voyage's money and stores: the tool prints the table, and its own tests drive the scale,
+    # the rows off the site's tables and both answers the run gives.
+    node tools/voyage_scale.js > /dev/null
+    node tools/voyage_scale_tests.js
     node tools/spell_check.js
     node tools/licence_check.js --js-only
     node tools/dead_code_check.js
@@ -216,6 +225,10 @@ sh tools/run.sh node tools/visual_check.js
     node tools/mutation_check.js
     node tools/mutation_check.js --list > /dev/null
     node tools/checker_tests.js
+    # The weekly mutation run's report, turned into the tracking issue. Its own tests are the only
+    # thing that runs it, and this slice never learned them, so the gate read the report and its
+    # tests at 0 while coverage.sh ran them on every laptop run (27 December 2026).
+    node tools/mutation_report_tests.js
     # One group on its own, which is the way the mutation check runs the tests it plants faults in.
     node tools/checker_tests.js --only mutation > /dev/null
     node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json
