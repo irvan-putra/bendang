@@ -714,6 +714,82 @@ const boot = () => {
     );
   });
 
+  await t(
+    "the 1949 handover is written three ways: carried, not yet joined, and lost",
+    () => {
+      const arm = (k, war) => {
+        const p = H.boot("");
+        p.run(`startGame(${k}); drawGame()`);
+        const out = p.run(`(() => {
+    G.era = "war";
+    G.war = ${JSON.stringify(war)};
+    G.warTurns = 0;
+    G.exNote = "";
+    G.drift = 0;
+    G.t = SOVEREIGNTY - 0.001;
+    endTurn();
+    return {
+      era: G.era,
+      note: G.exNote,
+      drift: G.drift,
+      war: G.war,
+      jt: sovereigntyT(KINGDOMS[G.k]),
+    };
+  })()`);
+        p.dom.window.close();
+        return out;
+      };
+      const late = g.run(`(() => {
+    for (var i = 1; i < KINGDOMS.length; i++)
+      if (KINGDOMS[i].joinT && KINGDOMS[i].joinT > SOVEREIGNTY + 1) return i;
+    return -1;
+  })()`);
+      const carried = arm(0, { won: 1, lost: 0 });
+      assert.ok(
+        /independent Indonesia is recognized/.test(carried.note),
+        "a struggle that carried the nation says so: " + carried.note,
+      );
+      assert.ok(
+        / The modern era begins\./.test(carried.note),
+        "and the era begins for a realm that joined by then",
+      );
+      assert.strictEqual(carried.era, "modern", "the era is modern");
+      assert.strictEqual(carried.war, null, "and the war is over");
+      assert.ok(
+        late >= 1,
+        "a realm that joined after the handover is in the table",
+      );
+      const joined = arm(late, { won: 2, lost: 0 });
+      assert.ok(
+        /independent Indonesia is recognized/.test(joined.note),
+        "that realm is recognized too",
+      );
+      assert.ok(
+        joined.jt > 1949.99,
+        "and its own handover year is later: " + joined.jt,
+      );
+      assert.ok(
+        !/The modern era begins/.test(joined.note),
+        "so the era does not begin for it yet: " + joined.note,
+      );
+      const lost = arm(0, { won: 0, lost: 2 });
+      assert.ok(
+        /in documented history the Netherlands transfers sovereignty today/.test(
+          lost.note,
+        ),
+        "a struggle that did not carry the realm says what history did: " +
+          lost.note,
+      );
+      assert.ok(
+        /another timeline/.test(lost.note),
+        "and that the realm's own story goes on elsewhere",
+      );
+      assert.strictEqual(lost.drift, 60, "drift rises by sixty");
+      assert.strictEqual(lost.era, "war", "the era stays at war");
+      assert.strictEqual(lost.war.sov, true, "and the handover is marked once");
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
