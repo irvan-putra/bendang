@@ -23,10 +23,11 @@ const PAGE = "index.html";
 const VIEW = { width: 411, height: 891, scale: 1 };
 
 /**
- * The views where the marks are due and a label is drawn, which is where this check has subjects:
- * a realm's first view can be centuries before the first mark, so it draws none, and the check
- * would be measuring nothing there (Irvan, 27 December 2026: a first view is his call, the gate is
- * not). Each is a realm and a year, read from the marks the record dates.
+ * The views where the marks are due and a label is drawn, which is where this check has subjects.
+ * A first view never draws one: it shows no mark at all, ring or label (Irvan, 27 December 2026:
+ * "why do we want non settlement city label in first view map, it is too confusing"), so these
+ * are maps a player has explored rather than the picture that opens a realm. Each is a realm and a
+ * year, read from the marks the record dates.
  */
 const MARK_VIEWS = [
   { id: "srivijaya", year: 1520 },
@@ -40,7 +41,7 @@ const MARK_VIEWS = [
  * @param {number} [year] the year to draw the realm's map at, instead of its first view
  */
 const MEASURE = (i, year) => `(() => {
-  openFirstView(${i});${year ? "\n  G.t = " + year + ";\n  drawGame();" : ""}
+  openFirstView(${i});${year ? "\n  // A map the player has explored, not the first view: the first-view marker is what keeps the\n  // marks off that picture, so it is cleared before the map is drawn at the year.\n  G.pv = false;\n  G.t = " + year + ";\n  drawGame();" : ""}
   // The map's own svg, not the first one on the page: a first view puts the stat strip's icons
   // into the document ahead of it, and they are 13 pixels wide with a 16-unit box of their own.
   const svg = document.querySelector("#map svg");
