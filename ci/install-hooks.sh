@@ -15,7 +15,7 @@
 # working clone, so a hook there protects nothing, and fetching one makes every
 # job depend on raw.githubusercontent.com. On 2026-12-27 four 503s from that CDN
 # failed npm ci and took the golden-path walk down before it ran. The pin is
-# still parsed, so a malformed pin is still red everywhere.
+# still parsed first, so a malformed pin is still red everywhere.
 #
 # If cetakan is ever rewritten, the pinned sha stops existing and this fails
 # loudly until the pin is moved. That is the accepted cost of having one copy.
