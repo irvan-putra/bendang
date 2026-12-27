@@ -7,6 +7,14 @@
 export default {
   testRunner: "vitest",
 
+  // The runner selects tests with vitest related by default. This suite has no import graph to
+  // walk (it loads site code with fs.readFileSync and vm), so related mode finds no test file
+  // and the runner refuses to run a mutant at all: "Vitest failed to find test files related to
+  // mutated files" and then "No tests were found" (runs 52148271812 and 52148319737). The
+  // option is the runner's own, verified against the pinned @stryker-mutator/vitest-runner
+  // 10.2.0: vitest.related, a boolean, default true, additionalProperties false.
+  vitest: { related: false },
+
   // Off on purpose, and this is the whole reason the list below is small. Per-test selection needs
   // an import graph: Stryker asks the runner which tests cover a line. The suite loads site code
   // with fs.readFileSync and vm (tools/unit_tests.js), so nothing imports anything, the runner
