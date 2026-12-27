@@ -35,16 +35,29 @@ const run = spawnSync(
 if (run.status !== 0) {
   process.stderr.write(run.stdout || "");
   process.stderr.write(run.stderr || "");
-  console.error("the suite did not pass, so its count is not the thing to look at");
+  console.error(
+    "the suite did not pass, so its count is not the thing to look at",
+  );
   process.exit(1);
 }
 const report = JSON.parse(readFileSync(out, "utf8"));
 const collected = report.numTotalTests;
 if (collected < recorded.count) {
   console.error(
-    "the suite collects " + collected + " tests, and the repository records " + recorded.count +
-      ": " + (recorded.count - collected) + " test(s) are gone. A fall is a failure to explain, not a number to edit.",
+    "the suite collects " +
+      collected +
+      " tests, and the repository records " +
+      recorded.count +
+      ": " +
+      (recorded.count - collected) +
+      " test(s) are gone. A fall is a failure to explain, not a number to edit.",
   );
   process.exit(1);
 }
-console.log("the suite collects " + collected + " tests, at least the " + recorded.count + " recorded");
+console.log(
+  "the suite collects " +
+    collected +
+    " tests, at least the " +
+    recorded.count +
+    " recorded",
+);
