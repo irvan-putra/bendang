@@ -68,6 +68,15 @@ const game = (o) => {
       s.pending = card([0], -1, [["Sail on"]], "expedition");
       return true;
     }
+    if (
+      src ===
+      "G.__ev = rollEvent(); if (G.__ev && G.__ev.choice) G.pending = withReturn(G.__ev.choice);"
+    )
+      return null;
+    if (
+      src === "if (G.__ev && G.__ev.note) G.note = G.__ev.note; G.__ev = null;"
+    )
+      return null;
     if (src === "endTurn()") {
       s.t += 1;
       if (s.cards.length) s.pending = s.cards.shift();

@@ -130,6 +130,23 @@ const PEAKS = [
       "factor.",
   },
   {
+    id: "pajajaran",
+    realm: "Pajajaran",
+    year: 1513,
+    source:
+      "Realm history: Pajajaran (site/notes/realm-history/#pajajaran): the golden age placed in " +
+      "the reign of 1482-1521; 1513 is the year of the Portuguese account of the capital and " +
+      "its six north-coast harbours. Nina Herlina, Kabuyutan 3:3 (2024).",
+    card:
+      "Pajajaran, around the year 1513. A Sundanese Hindu kingdom in western Java, " +
+      "called Sunda until 1482, when the two crowns of Sunda and Galuh passed to one " +
+      "ruler and the realm took the name Pajajaran. It holds both coasts of the Sunda " +
+      "Strait, its capital inland at Pakuan. Six harbours run along the north coast, " +
+      "from Banten and Kalapa east to Cimanuk, and a Portuguese account of this year " +
+      "calls the capital a great city. In 1527 Demak will take the harbour at Kalapa. " +
+      "You are the unknown factor.",
+  },
+  {
     id: "bali",
     realm: "Bali",
     year: 1550,
@@ -147,25 +164,6 @@ const PEAKS = [
       "In 1651 a succession dispute will break the united kingdom; the Dutch columns " +
       "of 1906 and 1908 end its independence, and from 1946 the island sits inside " +
       "the state of East Indonesia. You are the unknown factor.",
-  },
-  {
-    id: "kutai",
-    realm: "Kutai",
-    year: 1806,
-    source:
-      "Realm history: Kutai (site/notes/realm-history/#kutai): the yupa kingdom ends in 1635, when " +
-      "the sultanate of Kutai Kartanegara comes up the Mahakam from downstream and takes the old " +
-      "capital at Muara Kaman. The view is drawn at 1806, the year of the last of the sultanate's " +
-      "sites, and it shows the sultanate at its height: Kutai Lama and Pemarangan (1300), " +
-      "Samarenda (1668), Tepian Pandan (1782) and Muara Badak (1806). Irvan set the year on " +
-      '23 Dec 2026. S. Supomo, "The Earliest Indic State: Kutai", in The Austronesians (ANU E Press).',
-    card:
-      "Kutai, around the year 1806. What the map shows is the Kutai Sultanate, Kutai " +
-      "Kartanegara, not the kingdom of the seven stone posts: that older line ended " +
-      "in 1635, when the sultanate came up the Mahakam from downstream and took the " +
-      "old capital. The sultanate holds the same river now, its seat at Tepian Pandan " +
-      "since 1782, with Kutai Lama, Pemarangan, Samarenda and Muara Badak along the " +
-      "water. You are the unknown factor.",
   },
 ];
 
@@ -232,7 +230,17 @@ function walk(run, until, realm) {
     // One turn at a time, not a run to the next card: the peak has to land on the documented
     // year, and skipAhead() stops at whatever card the clock reached, which can be years past it
     // (Irvan, 23 Dec 2026: the first view stops on the year the card and the realm history name).
+    // But a turn is not just the clock: skipAhead() follows endTurn() with rollEvent(), and that is
+    // where every event card is served. A walk that called endTurn() alone recorded a realm that
+    // answered no event card at all, which is not a game a player can play (issue #95).
     run("endTurn()");
+    if (!run("!!G.pending")) {
+      run(
+        "G.__ev = rollEvent(); if (G.__ev && G.__ev.choice) G.pending = withReturn(G.__ev.choice);",
+      );
+      if (run("!!G.pending")) continue;
+      run("if (G.__ev && G.__ev.note) G.note = G.__ev.note; G.__ev = null;");
+    }
   }
   // A peak state has to be a state real play can be in, and one a saved state can carry. A card
   // still open at the snapshot is neither: a shock card's options are built with a handler and
@@ -275,15 +283,14 @@ function walk(run, until, realm) {
 // held realm is played again while this entry is still here.
 const HELD = [
   {
-    id: "pajajaran",
-    realm: "Pajajaran",
-    issue: 91,
+    id: "kutai",
+    realm: "Kutai",
+    issue: 97,
     reason:
-      "played from 932 the documented path runs a permanent food deficit: food reaches zero " +
-      "about 1100, happiness decays to the floor of 3 by 1400 and stays there, and the hunger " +
-      "card is open on Cimanuk at the documented peak year. The map is only fully clear from " +
-      "about 1340, where happiness is already 16.7, so no year both reads as a peak and shows " +
-      "the realm whole. The balance question is issue #91, which ends this hold.",
+      "once the walk answers event cards (#95), Kutai's peak at 1806 carries an open press loss " +
+      "card on Kutai Lama and a treasury of 17, under the floor of 50. Whether 1806 is the right " +
+      "year for the realm, or the realm cannot survive it, is issue #97; the view is held until " +
+      "that is settled rather than drawn from a state that is not a peak.",
   },
 ];
 
