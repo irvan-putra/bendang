@@ -12,6 +12,11 @@ KINGDOMS.push({
   cap: "Muara Kaman",
   color: "#1d4e89",
   note: "oldest known kingdom, Kalimantan",
+  // 135, raised from 100 on 27 December 2026 for the same reason the food stock went in: the walk
+  // to the realm's drawn year leaves the treasury at 17, under the floor a first view is held to,
+  // and the note reads the start as a rich one - the yupa king is styled lord of kings over
+  // tributary kings, so the treasury sits with that and not with a thin one-town realm. Each gold
+  // point of the start is a gold point at 1806, so 135 leaves 52 there against the floor of 50.
   // Kutai's documented strong moment is the start itself, the fourth-century yupa kingdom, whose
   // king is styled lord of kings over tributary kings. The starting treasury sits there, and the
   // 1806 view inherits it, which is how the sultanate's height clears the mid-game floor. The
@@ -20,7 +25,7 @@ KINGDOMS.push({
   // 100, raised from 80 on 24 Dec 2026 when the food stock went in: the 100 food takes the 1806
   // peak from above the first-view floor to 45 treasury (the floor is 53), so the treasury rose
   // with it. Irvan's call, and it leaves the peak at 60 with room.
-  startGold: 100,
+  startGold: 135,
   // Kutai is also the one realm that starts with food in store. The yupa record has Mulawarman
   // giving 20,000 cattle to the Brahmins at Waprakeswara (Museum Negeri Mulawarman, the collection
   // record for yupa 2), and cattle is food, so the record is the reason a stock belongs here. It

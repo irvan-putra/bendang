@@ -147,6 +147,21 @@ const PEAKS = [
       "You are the unknown factor.",
   },
   {
+    id: "kutai",
+    realm: "Kutai",
+    year: 1806,
+    source:
+      "Realm history: Kutai (site/notes/realm-history/#kutai): the yupa kingdom has no documented " +
+      "extent, so the view shows the sultanate of Kutai Kartanegara at 1806, the year of the last " +
+      "of its documented sites (Muara Badak). Irvan set the year on 23 December 2026.",
+    card:
+      "Kutai, around the year 1806. The sultanate of Kutai Kartanegara on the Mahakam river in " +
+      "east Kalimantan, its seat at Tepian Pandan since 1782 and its old capital at Kutai Lama " +
+      "downstream. The realm the game plays began at 400 with the yupa stones, the earliest " +
+      "kingdom on the Indonesian record, and was taken in 1635 by this same line from downstream. " +
+      "Coal, timber and the river trade are what the coast is worth. You are the unknown factor.",
+  },
+  {
     id: "bali",
     realm: "Bali",
     year: 1550,
@@ -251,6 +266,10 @@ function walk(run, until, realm) {
   for (let settle = 0; settle < 10; settle++) {
     if (run("!!G.shockCard"))
       run("G.pending = G.shockCard; G.shockCard = null;");
+    // The same for a loss card open on the turn: it sits in its own slot, and a player standing on
+    // this year answers it rather than leaving a town's fate hanging in a saved state (Kutai's
+    // press on Kutai Lama at 1806, 27 December 2026).
+    if (run("!!G.lossCard")) run("G.pending = G.lossCard; G.lossCard = null;");
     if (!run("!!G.pending")) break;
     const open = run(
       "G.pending.opts.map((o, i) => i).filter(i => !gateReason(G.pending.opts[i]))",
@@ -281,18 +300,7 @@ function walk(run, until, realm) {
 // first view that opens with a town about to be lost and happiness at 3 is not a peak). The check
 // fails if a realm is neither played nor held, so a view cannot vanish quietly, and it fails if a
 // held realm is played again while this entry is still here.
-const HELD = [
-  {
-    id: "kutai",
-    realm: "Kutai",
-    issue: 97,
-    reason:
-      "once the walk answers event cards (#95), Kutai's peak at 1806 carries an open press loss " +
-      "card on Kutai Lama and a treasury of 17, under the floor of 50. Whether 1806 is the right " +
-      "year for the realm, or the realm cannot survive it, is issue #97; the view is held until " +
-      "that is settled rather than drawn from a state that is not a peak.",
-  },
-];
+const HELD = [];
 
 /** The peak state of one realm, played from its start year in the game's own rules core. */
 function peakState(realm, until) {

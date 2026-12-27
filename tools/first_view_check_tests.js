@@ -186,12 +186,38 @@ const what = (o) => first.check(Object.assign({ replay: reaches }, o));
         opts: [],
       };
       st.loss = Object.assign({}, st.loss, {
-        warn: { cause: "hunger", name: "Cimanuk", armed: false },
+        warn: { cause: "hunger", name: "Cimanuk", armed: true },
       });
     });
     const said = what({ peaks: [PEAK], views: { [id]: rec }, replay });
     assert.match(said[0], /open loss card \(hunger on Cimanuk\)/);
   });
+
+  await t(
+    "an unarmed warning at the peak is allowed, and an armed one is not",
+    () => {
+      const rec = clone();
+      const replay = withState(rec, (st) => {
+        st.loss = Object.assign({}, st.loss, {
+          warn: { cause: "press", name: "Kutai Lama", armed: false },
+        });
+      });
+      assert.deepStrictEqual(
+        what({ peaks: [PEAK], views: { [id]: rec }, replay }),
+        [],
+      );
+      const armed = clone();
+      const replay2 = withState(armed, (st) => {
+        st.loss = Object.assign({}, st.loss, {
+          warn: { cause: "press", name: "Kutai Lama", armed: true },
+        });
+      });
+      assert.match(
+        what({ peaks: [PEAK], views: { [id]: armed }, replay: replay2 })[0],
+        /open loss card \(press on Kutai Lama\)/,
+      );
+    },
+  );
 
   await t("a peak under the happiness floor is named", () => {
     const rec = clone();
