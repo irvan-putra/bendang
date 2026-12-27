@@ -262,6 +262,10 @@ node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.j
     # thing that runs it, and this slice never learned them, so the gate read the report and its
     # tests at 0 while coverage.sh ran them on every laptop run (27 December 2026).
     node tools/mutation_report_tests.js
+    # The weekly mutation run's comment, driven against a report of the test's own: the body, the
+    # clock line the workflow's times build, and both answers of the posting step with a `gh` the
+    # test writes instead of GitHub. Nothing here reaches the network.
+    node tools/mutation_weekly_report_tests.js
     # One group on its own, which is the way the mutation check runs the tests it plants faults in.
     node tools/checker_tests.js --only mutation > /dev/null
     node tools/sweep.js --games 1 --out /tmp/bendang-cover-sweep.json

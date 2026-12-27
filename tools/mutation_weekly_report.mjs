@@ -66,7 +66,6 @@ function seconds(value) {
 }
 
 function spelled(secs) {
-  if (secs == null) return "";
   const m = Math.floor(secs / 60);
   const s = Math.round(secs % 60);
   return m ? m + "m" + String(s).padStart(2, "0") + "s" : s + "s";
@@ -126,7 +125,8 @@ function clockLines() {
   if (stryker.firstSecs != null)
     detail.push(
       "of which the first pass over " +
-        (stryker.tests == null ? "the suite" : stryker.tests + " tests") +
+        stryker.tests +
+        " tests" +
         " was " +
         spelled(stryker.firstSecs),
     );
