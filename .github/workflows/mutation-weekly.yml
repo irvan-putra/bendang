@@ -90,12 +90,30 @@ jobs:
           MUTATE_FILES: ${{ inputs.files }}
         run: |
           set -eu
+          npx stryker --version
+          node --version
           if [ -n "${MUTATE_FILES}" ]; then
             echo "this dispatch mutates ${MUTATE_FILES} instead of the curated list"
-            npx stryker run stryker.weekly.mjs --mutate "${MUTATE_FILES}"
+            set +e
+            npx stryker run stryker.weekly.mjs --mutate "${MUTATE_FILES}" 2>&1 | tee /tmp/stryker.log
+            status=${PIPESTATUS[0]}
+            set -e
           else
-            npx stryker run stryker.weekly.mjs
+            set +e
+            npx stryker run stryker.weekly.mjs 2>&1 | tee /tmp/stryker.log
+            status=${PIPESTATUS[0]}
+            set -e
           fi
+          # The log is the only place a failed run's reason appears, and the Actions log needs a
+          # credential to read. Copy the tail into the step summary so anyone who can see the run
+          # can see why it stopped, and keep Stryker's own exit status.
+          {
+            echo "### Stryker output, last 60 lines"
+            echo '```'
+            tail -60 /tmp/stryker.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
       - name: Write the figure where the issue can read it
         env:
           GH_TOKEN: ${{ github.token }}
