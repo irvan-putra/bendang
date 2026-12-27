@@ -10,101 +10,139 @@
 const { load } = require("./core_sim.js");
 const vm = require("vm");
 
-const c = load(7);
-const run = (s) => vm.runInContext(s, c);
-const problems = [];
-const fail = (what) => problems.push(what);
-
-const slices = JSON.parse(run("JSON.stringify(AG_SLICES.map((s) => s[1]))"));
-// A year between slices reads the nearer one, so 1200 and 1900 are checked too.
-const testYears = [...slices, 1200, 1900];
-
-const res = JSON.parse(
-  run(`JSON.stringify((function () {
-    const out = [];
-    const step = 7; // every seventh hex: the whole board is sampled without 4,505 boots
-    for (const year of ${JSON.stringify(testYears)}) {
-      G.t = year;
-      for (let h = 0; h < HEXES.length; h += step) {
-        G.cities = [{ hex: h, name: "x", pop: 1 }];
-        G.builds = { granary: 0, market: 0, fort: 0 };
-        G.boons = [];
-        G.ant = null;
-        const on = yields().slice();
-        const keep = WR.agMult;
-        WR.agMult = () => 1;
-        const off = yields().slice();
-        WR.agMult = keep;
-        out.push([year, h, WR.agMult(h, year), on, off]);
+/**
+ * One row per sampled hex per year: the year, the hex, the layer's multiplier there, and the
+ * game's own yields with the modifier on and with it off.
+ * @param {object} c the site's context
+ * @param {number[]} years the years to sample
+ * @returns {Array} the rows
+ */
+function sample(c, years) {
+  const run = (s) => vm.runInContext(s, c);
+  return JSON.parse(
+    run(`JSON.stringify((function () {
+      const out = [];
+      const step = 7; // every seventh hex: the whole board is sampled without 4,505 boots
+      for (const year of ${JSON.stringify(years)}) {
+        G.t = year;
+        for (let h = 0; h < HEXES.length; h += step) {
+          G.cities = [{ hex: h, name: "x", pop: 1 }];
+          G.builds = { granary: 0, market: 0, fort: 0 };
+          G.boons = [];
+          G.ant = null;
+          const on = yields().slice();
+          const keep = WR.agMult;
+          WR.agMult = () => 1;
+          const off = yields().slice();
+          WR.agMult = keep;
+          out.push([year, h, WR.agMult(h, year), on, off]);
+        }
       }
-    }
-    return out;
-  })())`),
-);
+      return out;
+    })())`),
+  );
+}
 
-let covered = 0,
-  uncovered = 0,
-  atFloor = 0;
-for (const [year, hex, m, on, off] of res) {
-  if (m === 1) {
-    uncovered++;
-    if (on[0] !== off[0] || on[1] !== off[1] || on[2] !== off[2])
-      fail("hex " + hex + " at " + year + " has no region but its yield moved");
-    continue;
-  }
-  covered++;
-  for (let k = 0; k < 3; k++) {
-    // The game clamps every category to at least 1. A category above the floor has to be exactly
-    // the layer's figure; one already at the floor was clamped up from something at or below 1, so
-    // the raw number is not knowable from here. What is knowable: the multiplier can only lift it,
-    // and never past itself, so it stays between the floor and the multiplier.
-    if (off[k] <= 1) {
-      atFloor++;
-      const top = m > 1 ? m + 1e-9 : 1;
-      if (on[k] < 1 || on[k] > top)
+/**
+ * What the sampled rows say: every row has to earn exactly the layer's multiplier, and a row with
+ * no region has to earn exactly what it earned before the model existed.
+ * @param {Array} res the rows sample() returned
+ * @returns {{problems: string[], covered: number, uncovered: number, atFloor: number}}
+ */
+function check(res) {
+  const problems = [];
+  const fail = (what) => problems.push(what);
+  let covered = 0,
+    uncovered = 0,
+    atFloor = 0;
+  for (const [year, hex, m, on, off] of res) {
+    if (m === 1) {
+      uncovered++;
+      if (on[0] !== off[0] || on[1] !== off[1] || on[2] !== off[2])
+        fail(
+          "hex " + hex + " at " + year + " has no region but its yield moved",
+        );
+      continue;
+    }
+    covered++;
+    for (let k = 0; k < 3; k++) {
+      // The game clamps every category to at least 1. A category above the floor has to be exactly
+      // the layer's figure; one already at the floor was clamped up from something at or below 1, so
+      // the raw number is not knowable from here. What is knowable: the multiplier can only lift it,
+      // and never past itself, so it stays between the floor and the multiplier.
+      if (off[k] <= 1) {
+        atFloor++;
+        const top = m > 1 ? m + 1e-9 : 1;
+        if (on[k] < 1 || on[k] > top)
+          fail(
+            "hex " +
+              hex +
+              " at " +
+              year +
+              " is at the floor and reads " +
+              on[k] +
+              ", outside 1 to " +
+              m,
+          );
+        continue;
+      }
+      // The clamp runs after the multiplier, so a multiplier below 1 can push a category back to the
+      // floor and the clamp lifts it there: the exact figure is the product, floored at 1.
+      const want = Math.max(1, off[k] * m);
+      if (Math.abs(on[k] - want) > 1e-9)
         fail(
           "hex " +
             hex +
             " at " +
             year +
-            " is at the floor and reads " +
+            " reads " +
             on[k] +
-            ", outside 1 to " +
-            m,
+            ", the layer's " +
+            m +
+            " gives " +
+            want,
         );
-      continue;
     }
-    // The clamp runs after the multiplier, so a multiplier below 1 can push a category back to the
-    // floor and the clamp lifts it there: the exact figure is the product, floored at 1.
-    const want = Math.max(1, off[k] * m);
-    if (Math.abs(on[k] - want) > 1e-9)
-      fail(
-        "hex " +
-          hex +
-          " at " +
-          year +
-          " reads " +
-          on[k] +
-          ", the layer's " +
-          m +
-          " gives " +
-          want,
-      );
   }
+
+  return {
+    problems: problems,
+    covered: covered,
+    uncovered: uncovered,
+    atFloor: atFloor,
+  };
 }
 
-for (const p of problems.slice(0, 8)) console.log(p);
-console.log(
-  problems.length
-    ? problems.length + " problem(s) with the ArchaeoGLOBE modifier"
-    : "archaeoglobe yields: " +
-        covered +
-        " sampled hexes read the layer's multiplier, " +
-        uncovered +
-        " read nothing, " +
-        atFloor +
-        " categories sat at the floor, over " +
-        testYears.length +
-        " years",
-);
-process.exit(problems.length ? 1 : 0);
+/**
+ * The run: sample the board, say what the rows show, and answer with the exit code.
+ * @param {{c?: object, years?: number[], rows?: Array}} [o] the context, the years, or the rows a
+ *   test hands in instead of sampling the board
+ * @returns {number} 1 when a row disagrees with the layer
+ */
+function main(o = {}) {
+  const c = o.c || load(7);
+  const run = (s) => vm.runInContext(s, c);
+  const slices = JSON.parse(run("JSON.stringify(AG_SLICES.map((s) => s[1]))"));
+  // A year between slices reads the nearer one, so 1200 and 1900 are checked too.
+  const years = o.years || [...slices, 1200, 1900];
+  const r = check(o.rows || sample(c, years));
+  for (const p of r.problems.slice(0, 8)) console.log(p);
+  console.log(
+    r.problems.length
+      ? r.problems.length + " problem(s) with the ArchaeoGLOBE modifier"
+      : "archaeoglobe yields: " +
+          r.covered +
+          " sampled hexes read the layer's multiplier, " +
+          r.uncovered +
+          " read nothing, " +
+          r.atFloor +
+          " categories sat at the floor, over " +
+          years.length +
+          " years",
+  );
+  return r.problems.length ? 1 : 0;
+}
+
+if (require.main === module) process.exit(main({}));
+
+module.exports = { check, main, sample };
