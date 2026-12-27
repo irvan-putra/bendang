@@ -25,7 +25,12 @@ const standIn = (G) => {
           picks.push(+s.slice(7, -1));
           return undefined;
         }
-        if (s.includes("expeditionState()")) return false;
+        // The walk asks for the expedition through the one function (bendang #5, the core moves),
+        // and reads the game's own fields through the same `run`.
+        if (s === "openExpedition()") return false;
+        if (s === "G.pending") return G.pending;
+        if (s === "G.bOpen") return G.bOpen;
+        if (s === "G.t") return G.t;
         // The card's own options, and the state the walk records with them.
         if (s.includes("gateReason(x)")) return [0, 1];
         if (s.includes("era:G.era")) return { t: G.t, era: G.era };
@@ -60,11 +65,14 @@ const standIn = (G) => {
         ctx: {},
         run: (s) => {
           if (s === "G") return { t: 1500, era: "colonial", pending: null };
-          if (s.includes("expeditionState()")) {
+          if (s === "openExpedition()") {
             asked.push(s);
             // The card is there the first time and gone the second, so the walk advances the year.
             return asked.length === 1;
           }
+          if (s === "G.pending") return null;
+          if (s === "G.bOpen") return false;
+          if (s === "G.t") return 1500;
           if (s === "skipAhead()") advanced.push(s);
           return undefined;
         },

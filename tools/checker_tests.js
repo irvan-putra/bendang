@@ -652,7 +652,7 @@ function goldenFake(sc) {
     }
     // The place a documented join names, as the map holds it afterwards.
     if (src.includes("G.cities.some")) return !!sc.melayu;
-    if (src.includes("expeditionState()")) {
+    if (src === "openExpedition()") {
       if (sc.expedition && !state.opened) {
         state.opened = true;
         return true;
@@ -1725,13 +1725,18 @@ function simFake(sc) {
     if (src.startsWith("startGame(")) return undefined;
     if (src === "G.sv = SAVE_FORMAT") return undefined;
     if (src === "G") return state;
+    // The turn step asks the game's own fields through `run` (bendang #5, the core moves), so the
+    // stand-in answers them the way the context would.
+    if (src === "G.pending") return state.pending;
+    if (src === "G.bOpen") return state.bOpen;
+    if (src === "G.t") return state.t;
     if (src.startsWith("gateReason(")) return sc.gate ? "needs 5 tech" : null;
     if (src.startsWith("choose(")) {
       state.pending = cards.shift() || null;
       state.t += 1;
       return true;
     }
-    if (src.includes("expeditionState()")) return false;
+    if (src === "openExpedition()") return false;
     if (src.startsWith("if (G.bOpen && budgetDoc())")) return undefined;
     if (src === "skipAhead()") {
       state.t += 100;
