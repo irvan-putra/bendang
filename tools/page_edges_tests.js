@@ -42,6 +42,26 @@ const boot = () => {
       },
     );
 
+    await t("a border source with no polities has no last year", () => {
+      const said = g.run(`(() => {
+      globalThis.BENDANG_EMPTY = { polities: [] };
+      globalThis.BENDANG_ODD = { polities: "not a list" };
+      var out = {
+        empty: bordersLastYear("BENDANG_EMPTY"),
+        odd: bordersLastYear("BENDANG_ODD"),
+      };
+      delete globalThis.BENDANG_EMPTY;
+      delete globalThis.BENDANG_ODD;
+      return out;
+    })()`);
+      assert.strictEqual(said.empty, null, "no rows, no last year");
+      assert.strictEqual(
+        said.odd,
+        null,
+        "and a source that is not a list of rows has none",
+      );
+    });
+
     await t("a ring with fewer than three points is not drawn", () => {
       assert.strictEqual(
         g.run("borderPaths([{ 3: [[[0, 0], [1, 1]]] }], 1)"),
@@ -399,6 +419,32 @@ const boot = () => {
       assert.match(said, /\+20% on the tile's yield/);
     },
   );
+
+  await t("the land-use line is left out when there is nothing to say", () => {
+    const out = g.run(`(() => {
+    var wasMult = WR.agMult,
+      wasSlice = WR.agSlice;
+    var saved = G.cities.slice();
+    var said = {};
+    G.cities.push({ hex: HEXES.findIndex(function (h) { return h; }), name: "A town", pop: 1 });
+    WR.agMult = function () { return 1; };
+    said.baseline = archaeoNote();
+    WR.agMult = function () { return 1.2; };
+    WR.agSlice = function () { return { year: -500 }; };
+    said.bce = archaeoNote();
+    WR.agMult = wasMult;
+    WR.agSlice = wasSlice;
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, saved);
+    return said;
+  })()`);
+    assert.strictEqual(
+      out.baseline,
+      "",
+      "a town on a tile the estimate leaves at the baseline says nothing",
+    );
+    assert.match(out.bce, /500 BCE/, "a slice before the era is dated in BCE");
+  });
 
   await t(
     "a minimum is said in the era's own unit, and a gate says what it is short of",
