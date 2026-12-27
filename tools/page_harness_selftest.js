@@ -11,6 +11,7 @@ const fs = require("fs"),
   vm = require("vm"),
   { spawnSync } = require("child_process");
 const H = require("./page_harness.js");
+const H_PATH = path.join(__dirname, "page_harness.js");
 
 let checks = 0;
 const failed = [];
@@ -1420,6 +1421,31 @@ if (!PROVE) {
     ok(
       "an end state that moved is named: " + moved,
       /end state|gold/.test(moved) && moved !== "",
+    );
+  }
+
+  // The playthrough's own command line, run with a cap so small that every realm stops short: the
+  // report has to name what each run got wrong and exit non-zero. This is the only way to reach
+  // those arms, because a playthrough that finishes agrees with itself.
+  {
+    const child = spawnSync(process.execPath, [H_PATH], {
+      encoding: "utf8",
+      env: Object.assign({}, process.env, { PLAYTHROUGH: "1", CAP: "1" }),
+    });
+    const said = String(child.stdout) + String(child.stderr);
+    ok(
+      "a run that stops short is reported and exits non-zero: " + child.status,
+      child.status !== 0 && /playthrough errors/.test(said),
+    );
+    ok(
+      "the report names the run that stopped short: " +
+        (said.match(/stopped at [0-9.]+/) || ["nothing"])[0],
+      /stopped at [0-9.]+/.test(said),
+    );
+    ok(
+      "and the end state it disagrees with: " +
+        (said.match(/end state \{/) || ["nothing"])[0],
+      /end state \{/.test(said),
     );
   }
 
