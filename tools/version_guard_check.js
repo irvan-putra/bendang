@@ -97,12 +97,27 @@ function git(root, args) {
   return r.stdout.trim();
 }
 
+/**
+ * What git says about a path, or null when git ran and had no answer for it (a file the commit
+ * does not carry). A git that could not run at all is not an answer: it throws, because a call
+ * that failed for want of a process reads exactly like a file that changed, and this guard
+ * refused a record on a clean tree that way on 27 December 2026, twice, both times accepted on
+ * the next run with nothing touched in between.
+ */
 function gitMaybe(root, args) {
   const r = spawnSync("git", args, {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });
+  if (r.error) {
+    throw new Error(`git ${args.join(" ")} could not run: ${r.error.message}`);
+  }
+  if (r.status === null) {
+    throw new Error(
+      `git ${args.join(" ")} was killed by signal ${r.signal} and said nothing`,
+    );
+  }
   return r.status === 0 ? r.stdout : null;
 }
 
@@ -160,10 +175,10 @@ function readRecord(root) {
 }
 
 /** What changed under the game files since the recorded commit. */
-function gameChanges(root, record) {
+function gameChanges(root, record, read = gitMaybe) {
   const out = new Set();
   for (const f of gameFiles(root)) {
-    const before = gitMaybe(root, ["show", `${record.commit}:${f}`]);
+    const before = read(root, ["show", `${record.commit}:${f}`]);
     const p = path.join(root, f);
     const after = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
     if (before === null || after === null) {
@@ -175,7 +190,7 @@ function gameChanges(root, record) {
   return [...out].sort();
 }
 
-function check(root, head) {
+function check(root, head, read = gitMaybe) {
   const record = readRecord(root);
   if (!record) {
     console.error(
@@ -203,9 +218,18 @@ function check(root, head) {
     );
     return 1;
   }
-  // gameChanges reads the recorded commit through gitMaybe and the files through existsSync, so it
-  // has no answer that throws: a try/catch here would guard nothing.
-  const changes = gameChanges(root, record);
+  // The recorded commit is read through git, which throws when it cannot run at all: that is a
+  // fault of this machine, and it is named as one rather than read as a game file that changed.
+  let changes, recorded;
+  try {
+    changes = gameChanges(root, record, read);
+    recorded = read(root, ["show", `${record.commit}:site/page.js`]);
+  } catch (e) {
+    console.error(
+      "version guard: the game files could not be read: " + e.message,
+    );
+    return 1;
+  }
   if (!changes.length) {
     console.log(
       `version guard: no game file changed since ${record.version} at ${record.commit.slice(0, 7)}`,
@@ -216,7 +240,6 @@ function check(root, head) {
   // compared, and a shallow clone or a history rewrite can leave it out. Saying
   // so is the only honest answer: the guard cannot tell whether the version
   // moved, and a guard that cannot tell is a guard that passes.
-  const recorded = gitMaybe(root, ["show", `${record.commit}:site/page.js`]);
   if (recorded === null) {
     console.error(
       "version guard: the recorded commit " +
@@ -242,7 +265,7 @@ function check(root, head) {
   return 1;
 }
 
-function record(root) {
+function record(root, read = gitMaybe) {
   const version = versionIn(scriptPath(root));
   if (!version) throw new Error("site/page.js has no VERSION line");
   const commit = git(root, ["rev-parse", "HEAD"]);
@@ -252,7 +275,17 @@ function record(root) {
   // label landed in its own record commit and the run went red. The label itself is no longer
   // written here: the Pages workflow generates it from the tree it publishes (Irvan, 25 December
   // 2026).
-  const late = gameChanges(root, { commit: commit, version: version });
+  let late;
+  try {
+    late = gameChanges(root, { commit: commit, version: version }, read);
+  } catch (e) {
+    // A git that could not run is a fault of this machine, not a change in the tree: it must not
+    // read as "commit this and record again", which is what a person did for nothing twice today.
+    console.error(
+      "version guard: the committed game files could not be read: " + e.message,
+    );
+    return 1;
+  }
   if (late.length) {
     console.error(
       "version guard: " +
@@ -503,6 +536,43 @@ function selfTest() {
     "a record over an uncommitted game change was not refused",
   );
   run(["checkout", "--", "site/page.js"]);
+
+  // Twice in a row on a clean tree: the second record is written, not refused. The refusal this
+  // holds out came from a git call that failed for want of a process and read as a file that
+  // changed (27 December 2026, on the real page, twice).
+  expect("a record on a clean tree", ["--record"], 0);
+  expect("a second record on the same clean tree", ["--record"], 0);
+
+  // A git that could not run is a fault of the machine, not a change in the tree, and it is named
+  // as one: the answer "commit this and record again" is what a person acted on for nothing. The
+  // record and the check both say it, and neither crashes with a stack to decode.
+  const fault = (run) => {
+    const said = [];
+    const logErr = console.error;
+    console.error = (...a) => said.push(a.join(" "));
+    let status;
+    try {
+      status = run();
+    } finally {
+      console.error = logErr;
+    }
+    return { status, said: said.join("\n") };
+  };
+  const gitThatFails = () => {
+    throw new Error("spawn git EAGAIN");
+  };
+  const inRecord = fault(() => record(dir, gitThatFails));
+  caseOk(
+    "a git that could not run is reported as a fault",
+    inRecord.status === 1 &&
+      /could not be read: spawn git EAGAIN/.test(inRecord.said),
+  );
+  const inCheck = fault(() => check(dir, "HEAD", gitThatFails));
+  caseOk(
+    "a git that could not run during a check is reported as a fault",
+    inCheck.status === 1 &&
+      /game files could not be read: spawn git EAGAIN/.test(inCheck.said),
+  );
 
   // A details page that states no version at all is a failure, and says which side is missing.
   fs.mkdirSync(path.join(dir, "site", "details"), { recursive: true });
