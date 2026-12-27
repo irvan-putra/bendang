@@ -24,6 +24,7 @@ const dryRun = args.includes("--dry-run");
 const issue = arg("issue", "89");
 const runUrl = arg("run-url", "");
 const startedBy = arg("started-by", "schedule");
+const scope = arg("scope", "");
 const reportPath = arg("report", "reports/mutation/weekly.json");
 
 const report = JSON.parse(readFileSync(reportPath, "utf8"));
@@ -54,6 +55,7 @@ const lines = [
   "## Weekly mutation run over the code tree",
   "",
   "- Started: " + startedBy + (runUrl ? " (" + runUrl + ")" : ""),
+  ...(scope ? ["- Scope: " + scope + " (this dispatch only, not the curated list)"] : []),
   "- Files mutated: " + files.length + ", mutants: " + total,
   "- Score: **" +
     score.toFixed(2) +

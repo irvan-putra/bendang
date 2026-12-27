@@ -48,6 +48,13 @@ on:
         description: "Why this run is being started by hand"
         required: false
         default: "on demand"
+      files:
+        # Empty keeps the curated list in stryker.weekly.mjs, which is what the weekly run uses.
+        # A value here replaces it for this dispatch only, for proving the mechanism on one file
+        # without changing what the schedule does. Comma-separated, as Stryker's --mutate takes it.
+        description: "Files to mutate for this dispatch only (comma-separated); empty uses the curated list"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -74,13 +81,34 @@ jobs:
       - name: Run the mutants over the curated list
         # The list and the reason for each file are in stryker.weekly.mjs. Coverage analysis is off
         # there, because the black-box loader gives the runner no import graph to select tests from.
-        run: npx stryker run stryker.weekly.mjs
+        #
+        # A dispatch may name its own files instead, for proving the mechanism on one file without
+        # changing the weekly list. With related off every mutant runs all 262 tests, so the size of
+        # the list is what decides whether the job fits its window: one file is a proof, five files
+        # is the weekly run, and only the weekly run answers what the weekly run costs.
+        env:
+          MUTATE_FILES: ${{ inputs.files }}
+        run: |
+          set -eu
+          if [ -n "${MUTATE_FILES}" ]; then
+            echo "this dispatch mutates ${MUTATE_FILES} instead of the curated list"
+            npx stryker run stryker.weekly.mjs --mutate "${MUTATE_FILES}"
+          else
+            npx stryker run stryker.weekly.mjs
+          fi
       - name: Write the figure where the issue can read it
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           STARTED_BY: ${{ github.event_name }}
-        run: node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY"
+          MUTATE_FILES: ${{ inputs.files }}
+        run: |
+          set -eu
+          if [ -n "${MUTATE_FILES}" ]; then
+            node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY" --scope "${MUTATE_FILES}"
+          else
+            node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY"
+          fi
       - name: Keep the report
         if: always()
         uses: actions/upload-artifact@v4
