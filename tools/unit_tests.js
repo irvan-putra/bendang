@@ -590,7 +590,7 @@ t("the Pasai realm records Perlak as its predecessor, and starts there", () => {
     "Perlak",
     "Perlak is not recorded as the predecessor",
   );
-  assert.strictEqual(k.pred[0].y, 1297, "the join is not dated 1297");
+  assert.strictEqual(k.pred[0].y, 1267, "the join is not dated 1267");
 });
 
 t(
