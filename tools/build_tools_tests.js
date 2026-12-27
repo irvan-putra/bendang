@@ -11,6 +11,10 @@ const fs = require("fs"),
 const { reportArms } = require("./test_common.js");
 
 const failed = [];
+// Why a check failed, when the check can say more than that it did. A name alone cost a whole
+// coverage slice on 28 December 2026: the builder's default had changed under the check and the
+// log answered with the check's name and nothing else.
+const notes = new Map();
 let checks = 0;
 const ok = (name, cond) => {
   checks++;
@@ -1884,7 +1888,8 @@ ok(
 // check to fail.
 function report(failed, checks, log = console.log, exit = process.exit) {
   if (failed.length) {
-    for (const f of failed) log("[FAIL] " + f);
+    for (const f of failed)
+      log("[FAIL] " + f + (notes.has(f) ? ": " + notes.get(f) : ""));
     exit(1);
     return;
   }
@@ -1896,6 +1901,33 @@ function report(failed, checks, log = console.log, exit = process.exit) {
       " checks passed",
   );
 }
+
+// What two runs of a builder differ in, as a line a reader can act on: the two sizes, and the
+// first line that is not the same, both sides quoted. Equal inputs answer nothing, which is what
+// makes it usable as the condition of a check rather than only as a message.
+const differenceBetween = (made, want) => {
+  if (made === want) return "";
+  const a = String(made).split("\n");
+  const b = String(want).split("\n");
+  const sizes =
+    "wrote " +
+    String(made).length +
+    " bytes, the file beside it has " +
+    String(want).length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (a[i] === b[i]) continue;
+    return (
+      sizes +
+      "; first differing line " +
+      (i + 1) +
+      ": wrote " +
+      JSON.stringify(a[i] === undefined ? null : a[i]) +
+      ", there " +
+      JSON.stringify(b[i] === undefined ? null : b[i])
+    );
+  }
+  return sizes;
+};
 
 // The ArchaeoGLOBE builder: its two flags, its two refusals, and a real build from the release the
 // repository carries. The uncovered-region choice is the one constant the build turns on, so both
@@ -1974,13 +2006,24 @@ const agDefault = spawnSync(
   [path.join(agCopy, "tools", "build_archaeoglobe.js")],
   { encoding: "utf8" },
 );
+const agBeside = path.join(agCopy, "site", "data-archaeoglobe.js");
+const agWrote =
+  agDefault.status === 0 ? fs.readFileSync(agBeside, "utf8") : null;
+const agWanted = fs.readFileSync(path.join(agDir, "none.js"), "utf8");
+const agProblem =
+  agDefault.status !== 0
+    ? "the builder exited " +
+      agDefault.status +
+      ": " +
+      (agDefault.stderr || "").trim().split("\n").slice(0, 3).join(" | ")
+    : differenceBetween(agWrote, agWanted);
+notes.set(
+  "with no destination the builder writes the site file beside itself",
+  agProblem,
+);
 ok(
   "with no destination the builder writes the site file beside itself",
-  agDefault.status === 0 &&
-    fs.readFileSync(
-      path.join(agCopy, "site", "data-archaeoglobe.js"),
-      "utf8",
-    ) === fs.readFileSync(path.join(agDir, "none.js"), "utf8"),
+  !agProblem,
 );
 ok(
   "the builder can be loaded without building anything",
@@ -2009,6 +2052,21 @@ reportArms(report, "build tools: 3 of 3 checks passed", ok);
 // The runner's own failure line: a check that fails has to be named, and the name has to reach the
 // list the run reports at the end. The failure is taken back out of the list and the count so this
 // file's own total is not the deliberate one.
+ok(
+  "the difference describer names the first line that differs, and nothing when nothing does",
+  differenceBetween("a\nb\nc\n", "a\nb\nd\n").includes(
+    "first differing line 3",
+  ) &&
+    differenceBetween("same", "same") === "" &&
+    differenceBetween("a", "a\nb").includes("wrote null") &&
+    differenceBetween("short", "longer").includes(
+      "wrote 5 bytes, the file beside it has 6",
+    ),
+);
+notes.set(
+  "a check that fails on purpose",
+  "planted, so the report's note path is covered",
+);
 ok("a check that fails on purpose", false);
 const namedFailure = failed.pop();
 checks--;
