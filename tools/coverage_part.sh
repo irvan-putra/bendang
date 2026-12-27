@@ -56,6 +56,7 @@ fi
     # The version label shot: its own tests drive the page script and the run through a tab that
     # answers without Chrome, and the shot is taken for real in the same Chrome the pages above use.
     node tools/version_label_shot_tests.js
+    node tools/shot_common_tests.js
     node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
     # The first view marker check: its tests answer the page with a tab that is not Chrome, and the
     # two runs open the real one, once over the nine realms and once through its self test.

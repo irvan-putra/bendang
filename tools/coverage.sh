@@ -50,6 +50,10 @@ node tools/page_smoke_check.js --self-test-quiet
 # answers without Chrome, and the shot itself is taken for real in the same headless Chrome the
 # pages above use, so the tool's own path is measured rather than only its parts.
 node tools/version_label_shot_tests.js
+# The shot machinery's server and its one browser failure need no browser, so its tests run here
+# too: a page and its type, a missing file, a request that climbs out, and a browser that will not
+# start.
+node tools/shot_common_tests.js
 node tools/version_label_shot.js index.html /tmp/bendang-cover-shot.png > /dev/null
 # The first view marker check: its own tests answer the page's questions with a tab that is not
 # Chrome, and the two runs below open the real one, once over the nine realms and once through the
