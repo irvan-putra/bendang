@@ -3113,7 +3113,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.563";
+const VERSION = "v1.3.564";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -4693,27 +4693,25 @@ function openFirstView(i) {
         return Array.isArray(st) ? projLL(st[0], st[1]) : null;
       })
       .filter(Boolean);
-    if (pts.length) {
-      const xs = pts.map((q) => q[0]),
-        ys = pts.map((q) => q[1]);
-      const x0 = Math.min(...xs),
-        x1 = Math.max(...xs),
-        y0 = Math.min(...ys),
-        y1 = Math.max(...ys);
-      cx = (x0 + x1) / 2;
-      cy = (y0 + y1) / 2;
-      // The frame holds every settlement with a stated margin and no more: the wider of the two
-      // spans, after the map box's own aspect ratio has its say, plus 15%. The margin is the number
-      // tools/page_harness.js enforces, so a frame that grows a sea of empty water fails there.
-      const r = mapBox.getBoundingClientRect(),
-        asp = r.width && r.height ? r.width / r.height : VB0.w / VB0.h,
-        need = Math.max(x1 - x0, (y1 - y0) * asp);
-      vw = Math.max(60, need * 1.15);
-    } else {
-      vw = 45;
-      cx = HEXES[G.cities[0].hex][0];
-      cy = HEXES[G.cities[0].hex][1];
-    }
+    // A peak state has a settlement on the map, and the frame is the whole realm's: a realm whose
+    // every settlement is abroad has no point to frame, and the branch this replaces read a hex
+    // the city it reached for did not have, so it threw instead of framing nothing.
+    if (!pts.length) return;
+    const xs = pts.map((q) => q[0]),
+      ys = pts.map((q) => q[1]);
+    const x0 = Math.min(...xs),
+      x1 = Math.max(...xs),
+      y0 = Math.min(...ys),
+      y1 = Math.max(...ys);
+    cx = (x0 + x1) / 2;
+    cy = (y0 + y1) / 2;
+    // The frame holds every settlement with a stated margin and no more: the wider of the two
+    // spans, after the map box's own aspect ratio has its say, plus 15%. The margin is the number
+    // tools/page_harness.js enforces, so a frame that grows a sea of empty water fails there.
+    const r = mapBox.getBoundingClientRect(),
+      asp = r.width && r.height ? r.width / r.height : VB0.w / VB0.h,
+      need = Math.max(x1 - x0, (y1 - y0) * asp);
+    vw = Math.max(60, need * 1.15);
     applyVB();
   };
   // The board may be drawn on the 3D view's canvas, which keeps its own camera and only takes
