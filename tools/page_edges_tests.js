@@ -2287,6 +2287,65 @@ const boot = () => {
     },
   );
 
+  await t(
+    "the rebuild refuses what is not an id, and reads the rows it is given",
+    () => {
+      const out = g.run(`(() => {
+    var empty = [cardRebuild(""), cardRebuild(null), cardRebuild(42)];
+    var colonial = CCARDS.slice(0, 3).map(function (r) {
+      return r[1];
+    });
+    var early = earlyPool()
+      .filter(function (x) {
+        return x && x.choice && x.choice.cid;
+      })
+      .slice(0, 3)
+      .map(function (x) {
+        return x.choice.cid;
+      });
+    var got = colonial.concat(early).map(function (id) {
+      var c = null;
+      try {
+        c = cardRebuild(id);
+      } catch (e) {
+        return { id: id, threw: String(e && e.message) };
+      }
+      return {
+        id: id,
+        cid: c && c.cid,
+        runnable:
+          c && Array.isArray(c.opts)
+            ? c.opts.every(function (o) {
+                return o && typeof o[1] === "function";
+              })
+            : false,
+      };
+    });
+    return { empty: empty, got: got };
+  })()`);
+      assert.ok(
+        out.empty.every((v) => v === null),
+        "an empty id, a missing one and a number are not cards",
+      );
+      for (const card of out.got) {
+        assert.ok(
+          !card.threw,
+          card.id + " rebuilds rather than throwing: " + card.threw,
+        );
+        assert.strictEqual(
+          card.cid,
+          card.id,
+          card.id + " comes back as itself",
+        );
+        assert.strictEqual(
+          card.runnable,
+          true,
+          card.id + " has an option that can be run after the save",
+        );
+      }
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
