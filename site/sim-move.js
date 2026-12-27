@@ -172,18 +172,6 @@ function planUnit(u) {
       ay = HEXES[a][1];
     for (const b of near(ax, ay, 40)) {
       if (b === a || done[b]) continue;
-      if (b >= HEXES.length) {
-        // the seam between the two sets: an Indonesia hex and a world tile that touch. Priced by
-        // the world movement rules, like every other step onto a world tile.
-        const cost = worldStep(a, b) / SPEED[lv];
-        if (d + cost < dist[b]) {
-          dist[b] = d + cost;
-          prev[b] = a;
-          pveh[b] = lv;
-          heapPush(heap, [d + cost, b]);
-        }
-        continue;
-      }
       const dx = HEXES[b][0] - ax,
         dy = HEXES[b][1] - ay,
         d2 = dx * dx + dy * dy,

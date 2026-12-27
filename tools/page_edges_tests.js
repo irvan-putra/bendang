@@ -516,6 +516,41 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a unit bound for a world tile is planned across the seam, and priced for it",
+    () => {
+      const out = g.run(`(() => {
+    var hex = 1355;
+    var tile = WR.neighbours(hex).filter(function (i) { return i >= HEXES.length; })[0];
+    var u = { hex: hex, tile: tile, kind: "ship", km: 0 };
+    planUnit(u);
+    return {
+      tile: tile,
+      path: (u.path || []).slice(),
+      total: u.total,
+      veh: (u.vehs || [])[0],
+      price: worldStep(hex, tile) / SPEED[(u.vehs || [])[0]],
+      back: WR.neighbours(tile).indexOf(hex),
+    };
+  })()`);
+      assert.ok(
+        out.tile >= 0,
+        "a world tile touches the hex the unit stands on",
+      );
+      assert.ok(out.back >= 0, "and the two touch from the tile's side too");
+      assert.strictEqual(
+        JSON.stringify(out.path),
+        JSON.stringify([1355, out.tile]),
+        "the plan steps from the hex onto that tile",
+      );
+      assert.strictEqual(
+        out.total,
+        out.price,
+        "at the price the world rules give the step",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
