@@ -1555,6 +1555,22 @@ if (!PROVE) {
     );
   }
 
+  // A page that loaded a save is not showing the first view; a page that is, is caught. The second
+  // is the arm the harness's own run never takes, because its load lands in a running game.
+  {
+    const clean = H.boot("");
+    clean.run("startGame(0); drawGame()");
+    const quiet = H.loadShowsFirstView(clean);
+    clean.run("G.pv = { realm: 0 }");
+    const showing = H.loadShowsFirstView(clean);
+    H.drop(clean);
+    ok(
+      "a page in the running game is not showing the first view",
+      quiet === false,
+    );
+    ok("a page showing it is caught", showing === true);
+  }
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
