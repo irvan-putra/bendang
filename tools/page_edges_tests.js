@@ -2185,6 +2185,48 @@ const boot = () => {
     },
   );
 
+  await t("a modern card and a diplomacy row rebuild by their own id", () => {
+    const out = g.run(`(() => {
+    var ids = ["tsu2004", "hel2005", "cap2022", "intro1950", "linggadjati"];
+    return ids.map(function (id) {
+      var c = null;
+      try {
+        c = cardRebuild(id);
+      } catch (e) {
+        return { id: id, threw: String(e && e.message) };
+      }
+      return {
+        id: id,
+        cid: c && c.cid,
+        opts: c && Array.isArray(c.opts) ? c.opts.length : -1,
+        runnable:
+          c && Array.isArray(c.opts)
+            ? c.opts.every(function (o) {
+                return o && typeof o[1] === "function";
+              })
+            : false,
+      };
+    });
+  })()`);
+    for (const card of out) {
+      assert.ok(
+        !card.threw,
+        card.id + " rebuilds rather than throwing: " + card.threw,
+      );
+      assert.strictEqual(
+        card.cid,
+        card.id,
+        card.id + " comes back as itself, by the id a save carries",
+      );
+      assert.ok(card.opts > 0, card.id + " has options to answer with");
+      assert.strictEqual(
+        card.runnable,
+        true,
+        card.id + " has an option that can be run after the save",
+      );
+    }
+  });
+
   await failureArms(t, counts);
 
   finish();
