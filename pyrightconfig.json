@@ -1,9 +1,4 @@
 {
-  "include": [
-    "tools",
-    "tests_py"
-  ],
-  "extraPaths": [
-    "tools"
-  ]
+  "include": ["tools", "tests_py"],
+  "extraPaths": ["tools"]
 }
