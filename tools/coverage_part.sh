@@ -226,7 +226,8 @@ sh tools/run.sh node tools/visual_check.js
     node tools/far_playthrough_tests.js
     node tools/far_playthrough.js --games 0 > /dev/null
     node tools/eslint_rules/no_inventing_fallback.test.js
-    node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
+        node tools/core_sim_tests.js
+node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
     # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
     env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
     ;;

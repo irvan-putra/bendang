@@ -262,10 +262,10 @@ function play(realm, seed, policy, until, trace, opts) {
   );
   return out;
 }
-module.exports = { play, load, loadFiles, startAt, runner };
+module.exports = { main, play, load, loadFiles, startAt, runner };
 
-if (require.main === module) {
-  const [cmd, ...rest] = process.argv.slice(2);
+function main(argv) {
+  const [cmd, ...rest] = argv;
   if (cmd === "one") {
     const [realm, seed, policy, until] = rest;
     const r = play(realm, +seed, policy, +until, true);
@@ -304,4 +304,7 @@ if (require.main === module) {
         outp,
     );
   }
+  return 0;
 }
+
+if (require.main === module) process.exit(main(process.argv.slice(2)));
