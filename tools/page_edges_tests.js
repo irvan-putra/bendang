@@ -551,6 +551,116 @@ const boot = () => {
     },
   );
 
+  await t(
+    "an old save that cannot be read is said, and the game carries on",
+    () => {
+      const said = g.run(`(() => {
+    var was = window.localStorage;
+    var before = G.note;
+    var stub = {
+      getItem: function () { throw new Error("storage gone"); },
+      setItem: function () {},
+      removeItem: function () {},
+    };
+    Object.defineProperty(window, "localStorage", { value: stub, configurable: true });
+    G.note = "";
+    dropOldSaves();
+    var refused = G.note;
+    Object.defineProperty(window, "localStorage", { value: was, configurable: true });
+    G.note = "";
+    localStorage.setItem("bendang-slot-2", "{not json");
+    dropOldSaves();
+    var unparsed = G.note;
+    localStorage.removeItem("bendang-slot-2");
+    G.note = before;
+    return { refused: refused, unparsed: unparsed, restored: window.localStorage === was };
+  })()`);
+      assert.strictEqual(
+        said.refused,
+        "The old saves could not be cleared: storage gone",
+        "a storage that refuses carries its own reason into the note",
+      );
+      assert.ok(
+        /^The old saves could not be cleared: ./.test(said.unparsed),
+        "and a save that will not parse is said too: " + said.unparsed,
+      );
+      assert.strictEqual(
+        said.restored,
+        true,
+        "the page's own storage is put back",
+      );
+    },
+  );
+
+  await t(
+    "a founding whose controls fail is founded, and the failure is said",
+    () => {
+      const note = g.run(`(() => {
+    var was = { cities: G.cities.slice(), units: G.units.slice(), note: G.note, ensure: UI.ensure };
+    var u = { hex: G.cities[0].hex, target: "Seamwatch", veh: "horse" };
+    G.units.push(u);
+    UI.ensure = function () { throw new Error("no controls"); };
+    foundCity(u);
+    var said = G.note;
+    UI.ensure = was.ensure;
+    G.cities = was.cities;
+    G.units = was.units;
+    G.note = was.note;
+    return said;
+  })()`);
+      assert.ok(
+        /^Seamwatch founded at its historical site/.test(note),
+        "the town is founded either way: " + note,
+      );
+      assert.ok(
+        note.indexOf(" The controls could not be built: no controls") > 0,
+        "and the controls failure is added, not dropped",
+      );
+    },
+  );
+
+  await t(
+    "a note follows the option the player picked, and is left alone otherwise",
+    () => {
+      const said = g.run(`(() => {
+    var was = G.picks;
+    var sov = "27 Dec 1949: sovereignty is transferred, and Yogyakarta's years as the Republic's capital end.";
+    var cap = "2024: the new capital's zone opens to the government.";
+    G.picks = { jg1946: 1, cap2022: 1 };
+    var picked = [noteVariant(sov), noteVariant(cap), noteVariant("a plain note")];
+    G.picks = {};
+    var plain = [noteVariant(sov), noteVariant(cap)];
+    G.picks = was;
+    return { picked: picked, plain: plain };
+  })()`);
+      assert.ok(
+        /^In documented history Yogyakarta is the capital until 27 Dec 1949\./.test(
+          said.picked[0],
+        ),
+        "the sovereignty note is answered by the government-stays option",
+      );
+      assert.ok(
+        /^In documented history the new capital's zone opens to the government in 2024\./.test(
+          said.picked[1],
+        ),
+        "and the capital note by the not-built option",
+      );
+      assert.strictEqual(
+        said.picked[2],
+        "a plain note",
+        "every other note is itself",
+      );
+      assert.ok(
+        /^27 Dec 1949: sovereignty is transferred/.test(said.plain[0]),
+        "with no option picked the note is unchanged",
+      );
+      assert.ok(
+        /^2024: the new capital's zone opens/.test(said.plain[1]),
+        "both of them",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
