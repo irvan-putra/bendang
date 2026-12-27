@@ -102,6 +102,10 @@ for tool in credits_link_check expedition_gate_check first_view_label_check firs
   node "tools/$tool.js"
   node "tools/$tool.js" --self-test
 done
+# The status notes check's own tests: a notes file that breaks each rule it guards is refused by
+# name, a tree it cannot read is refused rather than crashed on, and both answers of the run are
+# driven from a tree of the test's own instead of the file that ships.
+node tools/status_notes_check_tests.js
 # Every voyage's money and stores: the tool prints the table, and its own tests drive the scale,
 # the rows off the site's tables and both answers the run gives.
 node tools/voyage_scale.js > /dev/null

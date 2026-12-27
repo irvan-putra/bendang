@@ -9,7 +9,7 @@
 //   - the entries run newest first, which is the order the panel shows them in.
 // It also asks the window the game asks, with the clock seeded: a note from yesterday is shown, one
 // from eight days ago is not, an empty list shows nothing, and a note dated tomorrow waits.
-// Run: node tools/status_notes_check.js [--self-test]
+// Run: node tools/status_notes_check.js [--self-test] [--root DIR]
 const fs = require("fs"),
   os = require("os"),
   path = require("path"),
@@ -108,7 +108,16 @@ function windowProblems(c) {
 // in Jakarta the local day is already the 28th while UTC is still on the 27th, so a note dated the
 // 28th has to show there and must not show yet in UTC. Each run is a child with its own TZ, because
 // a process cannot change its own timezone after it starts.
-function timezoneProblems() {
+// What a probe that answered nothing is reported as: what it said on stderr, so a broken window
+// file reads as itself rather than as a parse error, and an empty stderr reads as an empty answer.
+function noAnswer(r) {
+  return {
+    day: "no answer (" + (r.stderr || "").slice(0, 160) + ")",
+    shown: -1,
+  };
+}
+
+function timezoneProblems(dir = ROOT) {
   const out = [];
   const probe =
     "const fs = require('fs'), vm = require('vm');" +
@@ -121,17 +130,14 @@ function timezoneProblems() {
     const r = spawnSync(process.execPath, ["-e", probe], {
       env: Object.assign({}, process.env, {
         TZ: tz,
-        NOTE_FILE: path.join(ROOT, FILES[1]),
+        NOTE_FILE: path.join(dir, FILES[1]),
       }),
       encoding: "utf8",
     });
     try {
       return JSON.parse(r.stdout);
     } catch (err) {
-      return {
-        day: "no answer (" + (r.stderr || "").slice(0, 160) + ")",
-        shown: -1,
-      };
+      return noAnswer(r);
     }
   };
   const jakarta = ask("Asia/Jakarta");
@@ -154,32 +160,30 @@ function report(dir, today) {
   return dir === ROOT ? found.concat(timezoneProblems()) : found;
 }
 
-// Each case is a notes file that breaks one rule, and has to be refused.
-function selfTest() {
+// Each case is a notes file that breaks one rule, and has to be refused. The list is an argument so
+// a test can hand the self test a case nothing can refuse and see it say so.
+const CASES = [
+  ["undated", "[{ text: 'a change' }]", "no date this check can read"],
+  ["not a day", "[{ date: '2026-02-31', text: 'a change' }]", "is not a day"],
+  ["future", "[{ date: '2099-01-01', text: 'a change' }]", "is in the future"],
+  ["no text", "[{ date: '2026-12-26', text: '  ' }]", "no text"],
+  [
+    "repeat",
+    "[{ date: '2026-12-26', text: 'a change' }, { date: '2026-12-26', text: 'a change' }]",
+    "repeats 2026-12-26",
+  ],
+  [
+    "order",
+    "[{ date: '2026-12-25', text: 'older' }, { date: '2026-12-26', text: 'newer' }]",
+    "and the list runs newest first",
+  ],
+  ["empty", "[]", "not a non-empty array"],
+  ["no list", "({})", "not a non-empty array"],
+];
+
+function selfTest(cases = CASES) {
   const real = fs.readFileSync(path.join(ROOT, FILES[1]), "utf8");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "status-notes-"));
-  const cases = [
-    ["undated", "[{ text: 'a change' }]", "no date this check can read"],
-    ["not a day", "[{ date: '2026-02-31', text: 'a change' }]", "is not a day"],
-    [
-      "future",
-      "[{ date: '2099-01-01', text: 'a change' }]",
-      "is in the future",
-    ],
-    ["no text", "[{ date: '2026-12-26', text: '  ' }]", "no text"],
-    [
-      "repeat",
-      "[{ date: '2026-12-26', text: 'a change' }, { date: '2026-12-26', text: 'a change' }]",
-      "repeats 2026-12-26",
-    ],
-    [
-      "order",
-      "[{ date: '2026-12-25', text: 'older' }, { date: '2026-12-26', text: 'newer' }]",
-      "and the list runs newest first",
-    ],
-    ["empty", "[]", "not a non-empty array"],
-    ["no list", "({})", "not a non-empty array"],
-  ];
   const failures = [];
   fs.mkdirSync(path.join(dir, "site"));
   fs.writeFileSync(path.join(dir, FILES[1]), real);
@@ -207,10 +211,10 @@ function selfTest() {
   return 0;
 }
 
-function main(argv) {
-  if (argv.includes("--self-test")) return selfTest();
-  const today = new Date().toISOString().slice(0, 10);
-  const found = report(ROOT, today);
+function main(o = {}) {
+  if (o.selfTest) return selfTest(o.cases);
+  const today = o.today || new Date().toISOString().slice(0, 10);
+  const found = report(o.root || ROOT, today);
   if (found.length) {
     for (const p of found) console.error("status notes: " + p);
     return 1;
@@ -219,5 +223,20 @@ function main(argv) {
   return 0;
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { problems, windowProblems, report, main };
+if (require.main === module) {
+  const argv = process.argv.slice(2);
+  const at = argv.indexOf("--root");
+  process.exitCode = main({
+    selfTest: argv.includes("--self-test"),
+    root: at < 0 ? undefined : argv[at + 1],
+  });
+}
+module.exports = {
+  problems,
+  noAnswer,
+  windowProblems,
+  timezoneProblems,
+  report,
+  selfTest,
+  main,
+};

@@ -112,6 +112,10 @@ fi
       node "tools/$tool.js"
       node "tools/$tool.js" --self-test
     done
+    # The status notes check's own tests: a notes file that breaks each rule it guards is refused
+    # by name, a tree it cannot read is refused rather than crashed on, and both answers of the run
+    # are driven from a tree of the test's own instead of the file that ships.
+    node tools/status_notes_check_tests.js
     # The mark label check's self test is a fixture now, so its own tests drive both answers.
     node tools/mark_label_check_tests.js
     for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedition_panel_check \
