@@ -1,0 +1,79 @@
+name: Mutation, weekly over the code tree
+
+# The weekly mutation run, widened from one module to the code tree, report-only.
+#
+# Why this shape (measured 27 December 2026, the figures on issue #89):
+# - The whole tree is 723,415 mutants and 695,846 of them sit in the generated data tables
+#   (site/data-*.js and site/page-data.js). A run over all of it is about 8,000 core-hours, which
+#   is not a weekly job, so the weekly run covers the code and the data is left to the per-diff
+#   shape, where a change touches a handful of lines.
+# - That exclusion is the only one in this repository, it is made in stryker.weekly.json by
+#   pattern rather than by a hand-kept list, and the reason is written in both files so nobody has
+#   to guess why two patterns are there. If the generated tables ever gain logic, they stop being
+#   generated and come back into this list.
+# - The code tree is 27,569 mutants. At the 0.17 s per mutant measured on site/save-text.js that is
+#   roughly 20 to 30 minutes on four workers, which is why concurrency is 4.
+#
+# Report-only on purpose: nothing here can fail a pull request, and a survivor is a finding for the
+# issue, never a red build. The push gate is a separate job that mutates only the lines a diff
+# touches.
+#
+# What the first real run settles: the wall clock and the CI minutes of a full code-tree run, which
+# are a projection until then, and the mutation score over the whole code tree rather than over one
+# module. Both go on issue #89 as a comment.
+#
+# It also settles the comparison the port left open (#90): the same suite under the old harness and
+# under vitest, on the same coverage measure. That comparison needs a command longer than a sandbox
+# gives, and this workflow is the place that has one: the run's own log carries the vitest coverage
+# figure, and the harness figure comes from the same suite run once by hand in the same job.
+on:
+  schedule:
+    # Mondays, 05:17 Jakarta time (22:17 UTC Sunday), the slot the single-module run already used.
+    - cron: "17 22 * * 0"
+  workflow_dispatch:
+    inputs:
+      why:
+        description: "Why this run is being started by hand"
+        required: false
+        default: "on demand"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mutation-weekly
+  cancel-in-progress: false
+
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Restore node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install dev tools
+        run: npm ci --legacy-peer-deps
+      - name: Run the mutants over the code tree
+        # Stryker's vitest runner with perTest coverage, which is what makes a whole-tree run
+        # possible without a hand-kept file list: it knows which test covers which line.
+        run: npx stryker run stryker.weekly.json
+      - name: Write the figure where the issue can read it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STARTED_BY: ${{ github.event_name }}
+        run: node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY"
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-weekly-report
+          path: reports/mutation/weekly.json
+          if-no-files-found: warn
+          retention-days: 30
