@@ -1247,6 +1247,89 @@ if (!PROVE) {
     stripped === "<script>var keep = 1;</script>",
   );
 
+  // A first view that says one thing while the state says another: fullGame's own checks are what
+  // have to catch it, and each has to name the numbers that disagree. The page is a stand-in, so
+  // the walk stops at its first advance and no game is played.
+  const said = {
+    textContent:
+      "2 settlements  treasury 5 units  (food 10, production 4)  the realm's summary",
+  };
+  const clicked = [];
+  const barEl = {
+    querySelectorAll: () => [
+      { textContent: "Srivijaya", click: () => clicked.push("realm") },
+    ],
+  };
+  const startEl = { click: () => clicked.push("start") };
+  const answers = {
+    "G.cities.length": 3,
+    "G.t": 500.4,
+    G: { ended: true, t: 500.4, era: "early" },
+    "G.era": "early",
+  };
+  const stub = {
+    clicked: clicked,
+    run: (script) => {
+      if (script in answers) return answers[script];
+      if (script.startsWith("fmtMoney(")) return "999 units";
+      if (script.startsWith("(KINGDOMS.find(")) return 400;
+      if (script.startsWith("JSON.stringify({ era:"))
+        return JSON.stringify({
+          era: "early",
+          t: 500.4,
+          cities: 3,
+          gold: 5,
+          food: 10,
+          prod: 4,
+          tech: 0,
+          str: 0,
+          happy: 50,
+        });
+      if (script === "JSON.stringify(G.statusDone || [])") return "[]";
+      if (script === "!!(G.ended || G.realmEnded)") return true;
+      if (script === "!!G.deviated") return false;
+      if (script === "G.ended || ''") return "";
+      if (script === "saveText(saveStateFor(G))") return "save";
+      return undefined;
+    },
+    doc: {
+      getElementById: (id) =>
+        id === "realmpanel"
+          ? said
+          : id === "gamebar"
+            ? barEl
+            : id === "firstview-start"
+              ? startEl
+              : null,
+    },
+  };
+  H.errors.length = 0;
+  H.fullGame(stub, "Srivijaya", 4);
+  const told = messages(H.errors);
+  ok(
+    "a first view that miscounts its settlements is named: " + told,
+    told.includes(
+      "the first view says 2 settlements, the state it is showing has 3",
+    ),
+  );
+  ok(
+    "a first view whose treasury disagrees is named: " + told,
+    told.includes(
+      "the first view says a treasury of 5 units, the state it is showing prints 999 units",
+    ),
+  );
+  ok(
+    "a game that began at the wrong year is named: " + told,
+    told.includes(
+      "Start from the beginning began the game at 500, not the realm's start year 400",
+    ),
+  );
+  ok(
+    "the realm link and its one button were both pressed: " + clicked.join(","),
+    clicked.join(",") === "realm,start",
+  );
+  H.errors.length = 0;
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
