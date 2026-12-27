@@ -54,6 +54,11 @@ const game = (state) => {
     if (src.startsWith("KINGDOMS.findIndex")) return 0;
     if (src.startsWith("startGame(")) return undefined;
     if (src === "G") return s;
+    // The turn step asks the game's own fields through `run` (bendang #5, the core moves), so the
+    // stand-in answers them the way the context would.
+    if (src === "G.pending") return s.pending;
+    if (src === "G.bOpen") return s.bOpen;
+    if (src === "G.t") return s.t;
     if (src.startsWith("gateReason(G.pending.opts[")) {
       const at = Number(src.match(/opts\[(\d+)\]/)[1]);
       return s.gated && s.gated.includes(at) ? "no" : null;
@@ -69,7 +74,7 @@ const game = (state) => {
       if (s.onSkip) s.onSkip();
       return undefined;
     }
-    if (src.startsWith("(()=>{ if (expeditionState()")) {
+    if (src === "openExpedition()") {
       if (!s.expedition) return false;
       s.expedition = false;
       s.pending = { opts: opts("Sail on"), hist: -1, text: "an expedition" };

@@ -22,6 +22,7 @@
 // Run: node tools/golden_gate_check.js [--games N] [--until YEAR]
 const vm = require("vm");
 const { load } = require("./core_sim.js");
+const { stepTurn } = require("./turn_step.js");
 const METERS = ["gold", "food", "prod", "tech", "str"];
 function walk(games, until, opts) {
   const o = Object.assign(
@@ -146,16 +147,15 @@ function walk(games, until, opts) {
           // walk presses it, so every clock move here comes from a press a player makes. A modern
           // card that hands over to the next one in the same turn leaves one pending, and then
           // the loop answers that instead.
-          if (!run("G.pending") && run("G.t") === t0) run("skipAhead()");
+          stepTurn({ run, answered: t0, barBlocksAdvance: false });
           continue;
-        }
-        if (G.era === "early" || G.era === "colonial") {
-          const opened = run("openExpedition()");
-          if (opened) continue;
         }
         // The game's own Advance button, which is the only thing that moves the clock here: the
         // button's handler in site/page.js runs feel.tick() and then this same skipAhead().
-        run("skipAhead()");
+        stepTurn({
+          run,
+          expeditionEra: () => G.era === "early" || G.era === "colonial",
+        });
       }
     }
   return { found, stats };
