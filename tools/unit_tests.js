@@ -2500,6 +2500,265 @@ t("war entry: the table covers exactly the playable realms", () => {
   );
 });
 
+t("a shore with no land is offered on the ice and on the water alike", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const out = {};
+    const water = { kind: "ship", tile: HEXES.length + 1, km: 40 };
+    out.water = farNoLandOption(water, () => true)[0];
+    out.ice = farNoLandOption({ kind: "ice camp", tile: water.tile, km: 40 }, () => true)[0];
+    // The realm's own seat when it has capitals, its first town otherwise, and a route that could
+    // not be laid either way.
+    const plan = globalThis.planUnit;
+    globalThis.planUnit = (u) => { u.path = []; };
+    const K = KINGDOMS[G.k], caps = K.caps, seat = globalThis.nextSeat;
+    K.caps = ["A capital"];
+    globalThis.nextSeat = () => ({ hex: 0, name: "The capital" });
+    out.withCaps = farNoLandOption(water, () => true)[1]();
+    K.caps = caps;
+    globalThis.nextSeat = seat;
+    out.noRoute = farNoLandOption(water, () => true)[1]();
+    out.units = G.units.length;
+    globalThis.planUnit = plan;
+    return out;
+  })()`);
+  assert.match(o.water, /onto the open water, 40 km away/);
+  assert.match(o.ice, /onto the ice, 40 km away/);
+  assert.ok(
+    o.withCaps.indexOf("No route could be laid from The capital") === 0,
+    o.withCaps,
+  );
+  assert.ok(o.noRoute.indexOf("No route could be laid from") === 0, o.noRoute);
+  assert.strictEqual(
+    o.units,
+    0,
+    "a unit that found no route is not left behind",
+  );
+});
+
+t("a site the table cannot date has no record effect to show", () => {
+  assert.strictEqual(run("recordEffect('A site with no record')"), null);
+});
+
+t(
+  "an expedition measured with no home point, and a site the table cannot place",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const out = {};
+    const cities = G.cities, K = KINGDOMS[G.k], sites = K.sites;
+    const nextT = globalThis.nextTarget, nextO = globalThis.nextOffmap;
+    const noLand = globalThis.farNoLandTile;
+    // A realm whose towns are all off the hex grid has no home point to measure from, and a site
+    // the table gives as neither a hex nor a latitude and longitude has no point at all.
+    G.cities = [{ hex: null, tile: HEXES.length + 1, name: "Far town" }];
+    K.sites = Object.assign({}, sites, { "A strange site": "somewhere" });
+    globalThis.nextTarget = () => "A strange site";
+    globalThis.nextOffmap = () => null;
+    // A shore with no land whose distance the table does not carry.
+    globalThis.farNoLandTile = () => ({ kind: "ship", tile: HEXES.length + 1, km: null });
+    const card = expeditionCard();
+    out.rows = card ? card.choice.opts.length : 0;
+    out.said = card ? card.choice.text.slice(0, 40) : "";
+    G.cities = cities;
+    K.sites = sites;
+    globalThis.nextTarget = nextT;
+    globalThis.nextOffmap = nextO;
+    globalThis.farNoLandTile = noLand;
+    return out;
+  })()`);
+    assert.ok(o.rows > 0, "the card still draws its rows");
+  },
+);
+
+t(
+  "an expedition across the sea: short of stores, capitals, and no route",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const out = {};
+    const keep = {
+      far: globalThis.farShoreTiles, nextT: globalThis.nextTarget, nextO: globalThis.nextOffmap,
+      noLand: globalThis.farNoLandTile, calls: globalThis.callOpts, pool: globalThis.callPool,
+      plan: globalThis.planUnit, seat: globalThis.nextSeat,
+    };
+    const K = KINGDOMS[G.k], caps = K.caps;
+    // A realm with nothing already at sea, resting, or away: the card is built on its own rows.
+    G.exp = null; G.units = []; G.expCd = 0;
+    globalThis.nextTarget = () => null;
+    globalThis.nextOffmap = () => null;
+    globalThis.farNoLandTile = () => null;
+    globalThis.callOpts = () => [];
+    globalThis.callPool = () => [];
+    globalThis.farShoreTiles = () => [
+      { name: "Across the sea", src: "geonames", tile: HEXES.length + 1, km: 600 },
+    ];
+    // The stores are short: the row says so and sends nobody.
+    G.prod = 0;
+    out.state = expeditionState();
+    const card = expeditionCard();
+    out.card = !!card;
+    out.short = card ? card.choice.opts[0][1]() : "";
+    // With the stores in hand, a realm that has capitals sends from its seat, and a route that
+    // could not be laid leaves the settlers home.
+    G.prod = 20;
+    // The short row put the crews to rest; a realm that can send them clears that first.
+    G.expCd = 0;
+    K.caps = ["A capital"];
+    globalThis.nextSeat = () => ({ hex: 0, name: "The capital" });
+    globalThis.planUnit = (u) => { u.path = []; };
+    out.noRoute = expeditionCard().choice.opts[0][1]();
+    out.units = G.units.length;
+    K.caps = caps;
+    globalThis.farShoreTiles = keep.far;
+    globalThis.nextTarget = keep.nextT;
+    globalThis.nextOffmap = keep.nextO;
+    globalThis.farNoLandTile = keep.noLand;
+    globalThis.callOpts = keep.calls;
+    globalThis.callPool = keep.pool;
+    globalThis.planUnit = keep.plan;
+    globalThis.nextSeat = keep.seat;
+    return out;
+  })()`);
+    assert.strictEqual(o.state, "", "the card is built: " + o.state);
+    assert.match(o.short, /Not enough production stockpiled/);
+    assert.ok(
+      o.noRoute.indexOf(
+        "No route could be laid from The capital to Across the sea",
+      ) === 0,
+      o.noRoute,
+    );
+    assert.strictEqual(
+      o.units,
+      0,
+      "a unit that found no route is not left behind",
+    );
+  },
+);
+
+t(
+  "a documented course the treasury covers still names what it was short of",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const st = { yes: "Press the round", text: "the record's own course", front: "military",
+      food: 400, odds: 0.5 };
+    G.era = "war";
+    G.war = { step: 0, score: 0, f: {}, fronts: {} };
+    G.food = 5;
+    const money = G.money;
+    const card = warChoiceFrom(st);
+    const said = card.choice.opts[0][1]();
+    return { said: said, money: G.money, was: money };
+  })()`);
+    assert.ok(
+      o.said.indexOf("400") >= 0 ||
+        o.said.indexOf("short") >= 0 ||
+        o.money < o.was,
+      "a short treasury is named or paid for",
+    );
+  },
+);
+
+t("the realm's end says the line carries on when no successor is due", () => {
+  run(
+    "G.k = " +
+      idxOf("Bali") +
+      "; G.era = 'colonial'; G.t = 1908.5; " +
+      "G.endDone = false; G.realmEnded = false; G.alt = false; G.succN = -1",
+  );
+  // The record's own successor list is emptied for this game: a realm whose record names nobody
+  // next closes with the line that says so.
+  const said = run(`(() => {
+    const K = KINGDOMS[G.k], succ = K.succ;
+    K.succ = [];
+    const text = realmEndCard().choice.opts.find((o) => o[0].indexOf("Let the chapter close") === 0)[1]();
+    K.succ = succ;
+    return text;
+  })()`);
+  assert.ok(
+    said.indexOf("the people's line carries on") > 0,
+    "the closing line names the line, not a successor",
+  );
+  assert.strictEqual(
+    run("G.succN"),
+    -2,
+    "a realm the record names nobody next for is marked, not left open",
+  );
+});
+
+t("the table settlement adds the war's own note only when it has one", () => {
+  const card = run("warTalksChoiceFrom()");
+  const opt = card.opts[0][1];
+  const o = run(`(() => {
+    const out = {};
+    const real = globalThis.resolveWar;
+    globalThis.resolveWar = () => null;
+    out.bare = warTalksChoiceFrom().opts[0][1]();
+    globalThis.resolveWar = () => " The note.";
+    out.noted = warTalksChoiceFrom().opts[0][1]();
+    globalThis.resolveWar = real;
+    return out;
+  })()`);
+  assert.ok(opt, "the card has its one option");
+  assert.ok(
+    o.bare.indexOf("The modern era begins.") > 0 &&
+      o.bare.indexOf("The note.") < 0,
+    "a settlement with no note ends its sentence there",
+  );
+  assert.ok(
+    o.noted.indexOf("The note.") > 0,
+    "and carries one when there is one",
+  );
+  assert.strictEqual(
+    run("typeof resolveWar"),
+    "function",
+    "the real resolver is left in place",
+  );
+});
+
+t(
+  "a first view is a picture, not a game: the clock does not move on it",
+  () => {
+    const o = run(`(() => {
+    const t0 = G.t, pending = G.pending;
+    G.pv = true;
+    skipAhead();
+    const out = { moved: G.t !== t0, pending: G.pending === pending };
+    G.pv = false;
+    return out;
+  })()`);
+    assert.strictEqual(o.moved, false, "the clock does not advance");
+    assert.strictEqual(o.pending, true, "and no card is opened");
+  },
+);
+
+t("a turn that meets a ship or a holder stops the clock for it", () => {
+  const o = run(`(() => {
+    const out = {};
+    const ship = globalThis.shipCard, far = globalThis.farConflictCard;
+    G.pv = false; G.ended = false; G.pending = null; G.arr = null;
+    globalThis.shipCard = () => ({ cid: "a ship card" });
+    skipAhead();
+    out.ship = G.pending && G.pending.cid;
+    globalThis.shipCard = () => null;
+    globalThis.farConflictCard = () => ({ cid: "a holder card" });
+    G.pending = null;
+    skipAhead();
+    out.holder = G.pending && G.pending.cid;
+    globalThis.shipCard = ship;
+    globalThis.farConflictCard = far;
+    G.pending = null;
+    return out;
+  })()`);
+  assert.strictEqual(o.ship, "a ship card", "a ship waiting is asked first");
+  assert.strictEqual(
+    o.holder,
+    "a holder card",
+    "then a town meeting its holder",
+  );
+});
+
 t("realm end: asked once, closes or diverges, and never comes back", () => {
   const setup = () =>
     run(

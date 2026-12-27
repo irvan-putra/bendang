@@ -596,9 +596,12 @@ function expeditionCard() {
     if (harborIdx != null) order.push(harborIdx);
     const withDest = [];
     for (let i = 0; i < opts.length; i++) if (i !== harborIdx) withDest.push(i);
+    // Every row that carries a destination set its distance when it was pushed, and the one row
+    // that sets none is the harbor, which is kept out of this list above. So there is nothing to
+    // fall back to here: a row with no distance is a row that cannot reach this sort at all.
     withDest.sort((a, b) => {
-      const da = distOf.has(a) ? distOf.get(a) : null;
-      const db = distOf.has(b) ? distOf.get(b) : null;
+      const da = distOf.get(a);
+      const db = distOf.get(b);
       if (da !== null && db !== null) return da - db || a - b;
       if (da !== null) return -1;
       if (db !== null) return 1;
