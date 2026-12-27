@@ -218,7 +218,7 @@ function cardRebuildWar(cid) {
   const m = /^war:(military|diplomatic|home)$/.exec(cid);
   if (!m) return null;
   const st = warSteps().find((x) => x.front === m[1]);
-  return st ? warChoiceFrom(st).choice : null;
+  return warChoiceFrom(st).choice;
 }
 
 /**
