@@ -1337,6 +1337,74 @@ const boot = () => {
     },
   );
 
+  // The first view frames the whole realm, and it frames nothing rather than throwing when every
+  // settlement is abroad. The 3D view keeps its own camera, so the framing is handed to it: the
+  // stub here takes the handover and calls it, which is the only way to reach that closure.
+  await t(
+    "the first view frames the realm's settlements and frames nothing when none are on the map",
+    () => {
+      const said = g.run(`(() => {
+    var out = {};
+    var wasView = window.bendangView;
+    var wasCities = G.cities.slice();
+    var handed = null;
+    window.bendangView = {
+      mode: function () { return "3d"; },
+      refit: function (f) { handed = f; },
+    };
+    G.pv = false;
+    openFirstView(0);
+    out.handed = typeof handed === "function";
+    out.before = { cx: cx, cy: cy, vw: vw };
+    handed();
+    out.framed = { cx: cx, cy: cy, vw: vw };
+    G.cities = [{ hex: null, tile: WR.n0, name: "Abroad only", pop: 1 }];
+    handed();
+    out.empty = { cx: cx, cy: cy, vw: vw };
+    G.cities = wasCities;
+    window.bendangView = wasView;
+    return out;
+  })()`);
+      assert.strictEqual(
+        said.handed,
+        true,
+        "the 3D view is handed the framing rather than the flat map doing it alone",
+      );
+      assert.notDeepStrictEqual(
+        said.framed,
+        said.before,
+        "a realm with settlements on the map is framed: " +
+          JSON.stringify(said.framed),
+      );
+      assert.deepStrictEqual(
+        said.empty,
+        said.framed,
+        "a realm whose settlements are all abroad frames nothing and throws nothing",
+      );
+    },
+  );
+
+  // A recorded peak state that cannot be loaded says so and draws the bar, rather than leaving the
+  // player on a map with no bar and no word about why.
+  await t("a first view whose peak state will not load says so", () => {
+    const said = g.run(`(() => {
+    var id = KINGDOMS[0].id;
+    var was = FIRST_VIEW[id];
+    FIRST_VIEW[id] = { card: "A later state", year: 1900, source: "test", state: "{not a save" };
+    G.pv = false;
+    G.note = "";
+    openFirstView(0);
+    var note = G.note;
+    FIRST_VIEW[id] = was;
+    return note;
+  })()`);
+    assert.match(
+      said,
+      /peak state could not be loaded/,
+      "the note says the peak state could not be loaded: " + said,
+    );
+  });
+
   await t(
     "a save's card that no table carries any more rebuilds to nothing",
     () => {
