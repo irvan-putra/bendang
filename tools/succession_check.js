@@ -255,6 +255,167 @@ function historyProblems(html, ctx) {
   return problems;
 }
 
+/**
+ * What the record says became of each realm, and the year it says so (bendang #5, the handovers).
+ *
+ * The note states a handover in its own prose, and `check:successions` compared names rather than
+ * asking whether a handover exists at all: a realm whose record says its line carried on could play
+ * none and nothing failed. Each row here carries the note's own sentence, quoted, so this table
+ * cannot drift from the page in silence: an edit to the prose fails the check even when the year and
+ * the successor still agree.
+ *
+ * A row says: the note states that this realm's line carried on as this successor, in this year.
+ * The realm data has to play that handover, and the failure names the realm, the successor and the
+ * year. Every section of the note has to be either a row or a name in NO_HANDOVER_IN_NOTE, so a
+ * realm added to the note forces a decision here rather than slipping through.
+ */
+const HANDOVERS_IN_NOTE = [
+  {
+    id: "gowa",
+    into: "Gowa",
+    year: 1669,
+    sentence: "the realm became a vassal",
+  },
+  {
+    id: "medang",
+    into: "Kediri",
+    year: 1042,
+    sentence: "the line carries on as Kediri",
+  },
+  {
+    id: "perlak",
+    into: "Aceh",
+    year: 1524,
+    sentence: "Aceh takes Pasai and the line of rulers carries on under Aceh",
+  },
+  {
+    id: "pajajaran",
+    into: "Banten",
+    year: 1579,
+    sentence: "Pakuan falls and the line of rulers carries on under Banten",
+  },
+  {
+    id: "kutai",
+    into: "Kutai Kartanegara",
+    year: 1635,
+    sentence: "the line carries on as Kutai Kartanegara",
+  },
+  {
+    id: "ternate-tidore",
+    into: "Ternate & Tidore",
+    year: 1683,
+    sentence: "the sultanate became a vassal",
+  },
+  {
+    id: "raja-ampat",
+    into: "Raja Ampat",
+    year: 1911,
+    sentence: "a suzerain's authority lapsing",
+  },
+  {
+    id: "singhasari",
+    into: "Majapahit",
+    year: 1293,
+    sentence: "the line carries on rather than stopping",
+  },
+  {
+    id: "majapahit",
+    into: "Demak",
+    year: 1527,
+    sentence: "Demak is recorded as a vassal state of Majapahit",
+  },
+  {
+    id: "demak",
+    into: "Pajang",
+    year: 1568,
+    sentence: "the handover in 1568",
+  },
+  {
+    id: "pajang",
+    into: "Mataram Sultanate",
+    year: 1586,
+    sentence: "hands over, and it dates that handover to 1586",
+  },
+  {
+    id: "mataram-sultanate",
+    into: "Surakarta and Yogyakarta",
+    year: 1755,
+    sentence: "An end by treaty, dividing the realm into two successors",
+  },
+];
+
+/**
+ * The sections whose note states the handover without the sentence a row needs, named with the
+ * reason rather than left out: a realm with no row and no entry here fails the check.
+ */
+const NO_HANDOVER_IN_NOTE = {
+  // The section ends on the Dutch columns of 1906 and 1908 and the state founded at Denpasar in
+  // 1946, and states both as events rather than as the line carrying on; the data plays 1383 to
+  // Gelgel and 1946 to the State of East Indonesia, and both are already held by historyProblems
+  // and by the map's own arrows.
+  bali: "the note states 1383 and 1946 as events, not as the line carrying on",
+  // The section ends with the 1025 raid and the 1377 sack of Palembang; the line carrying on under
+  // Majapahit is in the realm data's own entry and in the map's arrow, not in a sentence here.
+  srivijaya: "the note states the 1377 sack, not the line carrying on",
+};
+
+/** The note's section text, tags off and whitespace closed up, for a sentence to be found in. */
+function noteText(html, id) {
+  const at = html.indexOf('<section id="' + id + '">');
+  const end = html.indexOf("</section>", at);
+  return html
+    .slice(at, end)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * The handovers the note states, against the handovers the realm data plays.
+ * @param {string} html The realm-history note.
+ * @param {{KINGDOMS: any[]}} ctx The realm data, read the way the game reads it.
+ * @returns {string[]} One sentence per disagreement, empty when every handover the note states is
+ *   one the data plays.
+ */
+function handoverProblems(html, ctx) {
+  const problems = [];
+  const sections = [...html.matchAll(/<section id="([a-z0-9-]+)">/g)].map(
+    (m) => m[1],
+  );
+  for (const id of sections) {
+    const row = HANDOVERS_IN_NOTE.find((r) => r.id === id);
+    if (!row && !NO_HANDOVER_IN_NOTE[id])
+      problems.push(
+        `the realm-history note carries a section for ${id}, and neither a handover row nor a reason it has none is written in tools/succession_check.js`,
+      );
+    if (!row) continue;
+    const K = ctx.KINGDOMS.find((k) => k.id === id);
+    if (!K) {
+      problems.push(
+        `the handover table names ${id}, which is no realm in the data`,
+      );
+      continue;
+    }
+    if (!noteText(html, id).includes(row.sentence))
+      problems.push(
+        `the realm-history note no longer says "${row.sentence}" in its ${id} section, so the handover table has drifted from the page`,
+      );
+    const played = (K.succ || []).some(
+      (x) => x.name === row.into && yearOf(x.y) === row.year,
+    );
+    if (!played)
+      problems.push(
+        `the record says ${K.name}'s line carried on as ${row.into} in ${row.year} ("${row.sentence}"), but the realm data plays no handover to ${row.into} in ${row.year}`,
+      );
+  }
+  for (const row of HANDOVERS_IN_NOTE)
+    if (!sections.includes(row.id))
+      problems.push(
+        `the handover table carries a row for ${row.id}, and the realm-history note has no section for it`,
+      );
+  return problems;
+}
+
 function check(html, KINGDOMS, ctx) {
   const problems = [];
   const hs = handovers(KINGDOMS);
@@ -419,6 +580,17 @@ function main(o) {
         );
         return 1;
       }
+      // And a handover the note states that the data does not play: Perlak's own row, with the
+      // realm's successor entry taken out of the data it is checked against.
+      const short = realmContext();
+      for (const k of short.KINGDOMS) if (k.id === "perlak") k.succ = [];
+      const missing = handoverProblems(history, short);
+      if (!missing.some((p) => p.includes("Perlak") && p.includes("Aceh"))) {
+        opt.err(
+          "succession self-test: a handover the note states and the data does not play was not reported",
+        );
+        return 1;
+      }
     }
     opt.log(
       "succession self-test: the Perlak fault is caught, the wrong pair on an arrow is caught, " +
@@ -431,7 +603,8 @@ function main(o) {
   }
   const problems = check(html, KINGDOMS, ctx);
   const note = history ? historyProblems(history, ctx) : [];
-  problems.push(...note);
+  const handoverFaults = history ? handoverProblems(history, ctx) : [];
+  problems.push(...note, ...handoverFaults);
   for (const p of problems) opt.err("FAIL " + p);
   const hs = handovers(KINGDOMS);
   const shown = page(html);
@@ -450,7 +623,11 @@ function main(o) {
       "realm history: " +
         (note.length
           ? note.length + " heading(s) disagree"
-          : "every heading names its realm the way the game does"),
+          : "every heading names its realm the way the game does") +
+        ", " +
+        (handoverFaults.length
+          ? handoverFaults.length + " handover(s) disagree"
+          : "every handover the note states is one the data plays"),
     );
   return problems.length ? 1 : 0;
 }
@@ -465,6 +642,9 @@ module.exports = {
   sideNames,
   listProblems,
   historyProblems,
+  handoverProblems,
+  HANDOVERS_IN_NOTE,
+  NO_HANDOVER_IN_NOTE,
   check,
   main,
 };
