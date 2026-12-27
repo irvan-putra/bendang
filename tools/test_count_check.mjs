@@ -45,19 +45,30 @@ export function collect(root) {
     ],
     { cwd: root, encoding: "utf8" },
   );
-  let collected = null;
-  if (run.status === 0) {
-    try {
-      collected = JSON.parse(readFileSync(out, "utf8")).numTotalTests;
-    } catch {
-      collected = null;
-    }
+  // The report is read whether the suite passed or failed. On a failure it is the only place the
+  // failing tests are named: vitest runs with --reporter=json, so its own output names nothing, and
+  // a check that says only "the suite did not pass" leaves the next person with no way to find out
+  // which test it was.
+  let report = null;
+  try {
+    report = JSON.parse(readFileSync(out, "utf8"));
+  } catch {
+    report = null;
+  }
+  const collected = run.status === 0 && report ? report.numTotalTests : null;
+  const failures = [];
+  if (run.status !== 0 && report && Array.isArray(report.testResults)) {
+    for (const file of report.testResults)
+      for (const one of file.assertionResults || [])
+        if (one.status === "failed")
+          failures.push(one.fullName || one.title || file.name);
   }
   return {
     status: run.status,
     stdout: run.stdout || "",
     stderr: run.stderr || "",
     collected,
+    failures,
   };
 }
 
@@ -71,13 +82,13 @@ export function check(o) {
   const run = o.run || collect;
   const r = run(o.root);
   if (r.status !== 0) {
-    return {
-      code: 1,
-      said: [
-        (r.stdout || "") + (r.stderr || ""),
-        "the suite did not pass, so its count is not the thing to look at",
-      ],
-    };
+    const said = [(r.stdout || "") + (r.stderr || "")];
+    if (r.failures && r.failures.length)
+      said.push("the suite failed these tests: " + r.failures.join("; "));
+    said.push(
+      "the suite did not pass, so its count is not the thing to look at",
+    );
+    return { code: 1, said };
   }
   const collected = r.collected;
   if (collected == null)

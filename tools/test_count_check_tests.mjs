@@ -48,6 +48,29 @@ await t(
 );
 
 await t(
+  "a failed suite names the tests that failed, not only that it failed",
+  () => {
+    const r = check({
+      root,
+      recorded: { count: 262 },
+      run: () => ({
+        status: 1,
+        collected: null,
+        stdout: "",
+        stderr: "",
+        failures: ["site/status-notes.test.js > it says what it measured"],
+      }),
+    });
+    assert.strictEqual(r.code, 1);
+    assert.match(
+      r.said[1],
+      /site\/status-notes\.test\.js > it says what it measured/,
+    );
+    assert.match(r.said[2], /not the thing to look at/);
+  },
+);
+
+await t(
   "a suite that did not pass is refused, and says why it cannot count",
   () => {
     const r = check({ root, recorded: { count: 262 }, run: runOf(1, null) });
