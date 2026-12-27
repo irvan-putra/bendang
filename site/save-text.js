@@ -51,10 +51,11 @@ function saveShapeProblem(s) {
     return "its southern station is not a station";
   // A card is a list of options, and an option carries the function that answers it: the game
   // builds them that way (site/game-turn.js) and site/events-choose.js calls that function when
-  // the button is pressed. JSON cannot hold a function, so a file saved with a card open comes
-  // back with buttons that throw on the first click. The game saves between cards, so a file
-  // waiting on one is not a state it can continue: refuse it rather than load a game that dies
-  // on its next click (found on 23 December 2026, when a first-view state carried a shock card).
+  // the button is pressed. JSON cannot hold a function, so a file saved with a card open comes back
+  // with buttons that throw on the first click (found on 23 December 2026, when a first-view state
+  // carried a shock card). The answer is the card's id, not a refusal: the file carries the id and
+  // the load rebuilds the card from it, so the only file refused here is one whose card no builder
+  // can read.
   if (s.pending != null) {
     if (typeof s.pending !== "object" || Array.isArray(s.pending))
       return "its open card is not a card";
@@ -63,7 +64,16 @@ function saveShapeProblem(s) {
     for (const o of s.pending.opts)
       if (!Array.isArray(o) || typeof o[0] !== "string")
         return "one of its open card's options is not an option";
-    return "it is waiting on a card a file cannot carry";
+    // A card is rebuilt from its id when the file is loaded (site/card-rebuild.js), because the
+    // functions that answer its options cannot be written to a file. So a file waiting on a card is
+    // a file the game can continue; only a card id nothing answers is broken (Irvan, 24 December
+    // 2026: a waiting card stores its id, and the load rebuilds it).
+    if (typeof s.pending.cid !== "string" || !s.pending.cid)
+      return "its open card carries no id to rebuild it from";
+    if (!cardRebuild(s.pending.cid))
+      return (
+        "it is waiting on a card this game cannot rebuild: " + s.pending.cid
+      );
   }
   return null;
 }

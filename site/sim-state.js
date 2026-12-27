@@ -98,6 +98,9 @@ function restoreGameState(saved) {
     saved,
   );
   normalizeG();
+  // The card the file was waiting on comes back from its id, with the functions its options
+  // answer with: a file can carry the id, never a function (bendang #5, the save format switch).
+  if (G.pending) G.pending = cardLive(G.pending);
   restoreEntryCard();
 }
 function normalizeG() {
