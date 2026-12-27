@@ -35,7 +35,17 @@ function restoreGlobals() {
 const PLAY = run("KINGDOMS.filter(k => !k.nostart).map(k => k.name)");
 let pass = 0,
   fail = 0;
+// Under a real runner (vitest) the same tests are registered with it instead of being run here:
+// one definition, two runners, and the count is comparable because it is the same list either way.
+const underVitest = typeof globalThis.__vitestTest === "function";
 function t(name, fn) {
+  if (underVitest) {
+    globalThis.__vitestTest(name, () => {
+      restoreGlobals();
+      fn();
+    });
+    return;
+  }
   restoreGlobals();
   try {
     fn();
@@ -5273,6 +5283,28 @@ t("a war lost halves strength and leaves the realm under pressure", () => {
   assert.strictEqual(run("G.unrest"), 30, "a lost war raised no unrest");
 });
 t("the runner counts a failing check as a failure", () => {
+  if (underVitest) {
+    // Under vitest the counter is vitest's own. What this repository still owns, and what this
+    // test now pins, is that a check handed to t() is registered with the runner and not run at
+    // collection time, and that the registered check throws when it fails: a check that ran here
+    // would fail the collection instead of the test.
+    let ran = false;
+    const registered = [];
+    const real = globalThis.__vitestTest;
+    globalThis.__vitestTest = (name, fn) => registered.push({ name, fn });
+    try {
+      t("deliberately failing check", () => {
+        ran = true;
+        throw new Error("expected failure");
+      });
+    } finally {
+      globalThis.__vitestTest = real;
+    }
+    assert.strictEqual(ran, false, "the check ran at registration time");
+    assert.strictEqual(registered.length, 1, "the check was registered once");
+    assert.throws(() => registered[0].fn(), /expected failure/);
+    return;
+  }
   const before = fail,
     log = console.log;
   // eslint-disable-next-line no-empty-function -- this test silences the runner's own printing
@@ -6536,5 +6568,7 @@ t(
   },
 );
 
-console.log(pass + " passed, " + fail + " failed");
-process.exit(Math.min(fail, 1));
+if (!underVitest) {
+  console.log(pass + " passed, " + fail + " failed");
+  process.exit(Math.min(fail, 1));
+}
