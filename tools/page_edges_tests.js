@@ -438,6 +438,38 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a neighbour realm's capital is seen once a known hex comes near it",
+    () => {
+      const out = g.run(`(() => {
+    const was = G.fog;
+    // Every hex known, then one neighbour realm's capital unknown: the ring around it is known, so
+    // the capital is revealed as Seen rather than left as a name with no place.
+    G.fog = "2".repeat(HEXES.length);
+    const i = KINGDOMS.findIndex(
+      (k, j) =>
+        j !== G.k &&
+        k.hex != null &&
+        !(k.year > G.t) &&
+        !(k.end && k.end.y < G.t),
+    );
+    const ch = KINGDOMS[i].hex;
+    G.fog = G.fog.slice(0, ch) + "0" + G.fog.slice(ch + 1);
+    const before = G.fog.charAt(ch);
+    fogNeighbors();
+    const said = { realm: KINGDOMS[i].name, before: before, after: G.fog.charAt(ch) };
+    G.fog = was;
+    return said;
+  })()`);
+      assert.strictEqual(out.before, "0", "the capital starts unknown");
+      assert.strictEqual(
+        out.after,
+        "1",
+        "and is seen once the ring around it is known",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
