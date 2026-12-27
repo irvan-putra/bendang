@@ -1372,6 +1372,81 @@ const boot = () => {
     );
   });
 
+  await t("the far shore offers only named land inside the reach", () => {
+    const out = g.run(`(() => {
+    var was = {
+      fic: G.fic,
+      cities: G.cities.slice(),
+      units: G.units.slice(),
+      names: globalThis.WORLD_NAMES,
+    };
+    G.fic = true;
+    G.units.length = 0;
+    var from = G.cities.filter(function (c) { return c.hex != null; })[0];
+    var o = nodeXY(from.hex);
+    var pick = { near: null, far: null, dry: null, bare: null, kept: [], lost: [] };
+    for (var i = HEXES.length; i < WR.count; i++) {
+      if (G.cities.some(function (c) { return c.tile === i; })) continue;
+      var p = nodeXY(i), d = Math.hypot(p[0] - o[0], p[1] - o[1]);
+      if (d < 60) { if (pick.near == null) pick.near = i; continue; }
+      if (d > 1400) { if (pick.far == null) pick.far = i; continue; }
+      if (!WR.yieldOf(i)) { if (pick.dry == null) pick.dry = i; continue; }
+      if (pick.kept.length + pick.lost.length < 6) {
+        if (pick.kept.length < 2) pick.kept.push(i);
+        else pick.lost.push(i);
+      }
+    }
+    var t = { tiles: {} };
+    var name = function (i, src) {
+      t.tiles[i] = ["a place at " + i, 12.5].concat(src === undefined ? ["geonames"] : [src]);
+    };
+    name(pick.kept[0]);
+    name(pick.kept[1], null);
+    name(pick.near);
+    name(pick.far);
+    name(pick.dry);
+    globalThis.WORLD_NAMES = t;
+    var offered = farShoreTiles(10);
+    G.cities.push({ name: "on the first", hex: from.hex, tile: pick.kept[0] });
+    G.units.push({ hex: null, tile: pick.kept[1], target: "on the second" });
+    var after = farShoreTiles(10);
+    var dryOnly = farShoreTiles(10);
+    globalThis.WORLD_NAMES = was.names;
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, was.cities);
+    G.units.length = 0;
+    G.units.push.apply(G.units, was.units);
+    G.fic = was.fic;
+    return {
+      offered: offered.map(function (r) { return r.tile; }),
+      sources: offered.map(function (r) { return r.src; }),
+      after: after.map(function (r) { return r.tile; }),
+      dry: pick.dry,
+      lost: pick.lost,
+      near: pick.near,
+      far: pick.far,
+      kept: pick.kept,
+    };
+  })()`);
+    assert.strictEqual(
+      JSON.stringify(out.offered),
+      JSON.stringify(out.kept),
+      "the two named tiles inside the reach, and nothing else",
+    );
+    assert.strictEqual(
+      JSON.stringify(out.sources),
+      JSON.stringify(["geonames", ""]),
+      "each carries its source, and a row without one carries an empty string",
+    );
+    assert.strictEqual(
+      out.after.length,
+      0,
+      "a city or a unit already on the tile takes it out of the offer",
+    );
+    assert.notStrictEqual(out.far, null, "and one beyond it");
+    assert.strictEqual(out.lost.length, 4, "and two unnamed ones");
+  });
+
   await failureArms(t, counts);
 
   finish();
