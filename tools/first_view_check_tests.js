@@ -165,6 +165,73 @@ const what = (o) => first.check(Object.assign({ replay: reaches }, o));
     },
   );
 
+  // A peak is a height, not a slide: the state has to be one everything on view is clear and
+  // settled in. Both arms below were added on 27 December 2026, when Pajajaran's drawn peak at
+  // 1513 turned out to be seven towns at happiness 3 with the hunger card open on Cimanuk, and
+  // the check had nothing to say about it (issue #91).
+  const withState = (rec, change) => {
+    const st = JSON.parse(rec.state);
+    change(st);
+    rec.state = JSON.stringify(st);
+    return () => ({ state: rec.state });
+  };
+
+  await t("a peak with an open loss card is named", () => {
+    const rec = clone();
+    const replay = withState(rec, (st) => {
+      st.lossCard = {
+        cid: "loss:hunger:Cimanuk",
+        text: "The stores are empty.",
+        kind: "people",
+        opts: [],
+      };
+      st.loss = Object.assign({}, st.loss, {
+        warn: { cause: "hunger", name: "Cimanuk", armed: false },
+      });
+    });
+    const said = what({ peaks: [PEAK], views: { [id]: rec }, replay });
+    assert.match(said[0], /open loss card \(hunger on Cimanuk\)/);
+  });
+
+  await t("a peak under the happiness floor is named", () => {
+    const rec = clone();
+    const replay = withState(rec, (st) => {
+      st.happy = 3;
+    });
+    const said = what({ peaks: [PEAK], views: { [id]: rec }, replay });
+    assert.match(said[0], /happiness 3 at the peak, under the floor of 50/);
+  });
+
+  await t("a realm with neither a peak nor a named hold is named", () => {
+    const said = what({
+      peaks: [],
+      views: {},
+      realms: ["pajajaran"],
+      held: [],
+    });
+    assert.match(said[0], /neither a recorded peak nor a named hold/);
+  });
+
+  await t("a held realm that is played again is named", () => {
+    const said = what({
+      peaks: [PEAK],
+      views: { [id]: clone() },
+      held: [{ id, issue: 91, reason: "a balance question" }],
+      realms: [],
+    });
+    assert.match(said[0], /held out of the first view and played/);
+  });
+
+  await t("a hold with no issue to end it is named", () => {
+    const said = what({
+      peaks: [],
+      views: {},
+      held: [{ id: "pajajaran", reason: "a balance question" }],
+      realms: [],
+    });
+    assert.match(said[0], /no issue number to end it/);
+  });
+
   // The runner's own failure line, driven against a test that throws on purpose, and against one
   // that throws something that is not an error at all. The arm lives in tools/test_common.js,
   // shared with the other runners in tools; it puts the counts back afterwards.

@@ -10,7 +10,7 @@
 const fs = require("fs"),
   path = require("path"),
   vm = require("vm");
-const { peakState, PEAKS } = require("./build_peak_state.js");
+const { peakState, PEAKS, HELD } = require("./build_peak_state.js");
 
 const ROOT = path.resolve(__dirname, "..");
 
@@ -24,6 +24,15 @@ const ROOT = path.resolve(__dirname, "..");
 // realm's data moves, so a peak that drops under it is a decision, not an automatic fail.
 const FLOOR = { settlements: 5, treasury: 50 };
 
+// A peak has to look like a peak, not only be reachable: everything on view clear and settled
+// (Irvan, 27 December 2026, on Pajajaran's drawn state at 1513, where happiness sat at 3 with the
+// hunger card open on Cimanuk). Two things are refused outright, because both are states a peak
+// cannot be in and neither is a matter of taste:
+//   - an open loss card or a loss warning: a town is about to leave, which is not a height;
+//   - happiness under this floor. Every recorded peak but that one sits at 100, so 50 is well
+//     under the real spread and still catches a realm sliding to the bottom of its own happiness.
+const PEAK = { happiness: 50 };
+
 // The card is read at a glance on a phone, and a card that grew back into a page of history was
 // the fault Irvan named on 24 December 2026: Gowa's and Ternate and Tidore's ran half again as
 // long as Srivijaya's, with two or three forward dates stacked where one belongs. Srivijaya's card
@@ -31,6 +40,15 @@ const FLOOR = { settlements: 5, treasury: 50 };
 // coming, and "You are the unknown factor." The band is a word count around that card, wide
 // enough for a shorter realm and narrow enough that a stack of dates cannot come back.
 const CARD_WORDS = { min: 60, max: 90 };
+
+/** The realms a player can start a game as, read from the game's own rules core. */
+function playableRealms() {
+  const ctx = require("./core_sim.js").load(7);
+  return vm.runInContext(
+    "KINGDOMS.filter((k) => !k.nostart).map((k) => k.id)",
+    ctx,
+  );
+}
 
 /** The recorded first views, read out of the file the site loads. */
 function recorded(root) {
@@ -105,6 +123,31 @@ function check(o) {
           " treasury at the peak, under the mid-game floor of " +
           FLOOR.treasury,
       );
+    // A peak is a height, not a slide: an open loss card or a loss warning means a town is about
+    // to go its own way, and happiness near the floor means the realm is not thriving at all.
+    const loss = st.loss || {};
+    const openLoss = loss.warn || st.lossCard || null;
+    if (openLoss)
+      problems.push(
+        p.id +
+          ": the recorded peak carries an open loss card" +
+          (openLoss.cause
+            ? " (" + openLoss.cause + " on " + openLoss.name + ")"
+            : openLoss.cid
+              ? " (" + openLoss.cid + ")"
+              : "") +
+          "; a peak is a state everything on view is clear and settled in, so this state is " +
+          "not a peak and the first view should be held rather than drawn from it",
+      );
+    if (st.happy < PEAK.happiness)
+      problems.push(
+        p.id +
+          ": happiness " +
+          Math.round(st.happy * 10) / 10 +
+          " at the peak, under the floor of " +
+          PEAK.happiness +
+          "; the realm is not thriving at the year the view calls its height",
+      );
     let got;
     try {
       got = replay(p.realm, p.year);
@@ -125,6 +168,41 @@ function check(o) {
   for (const id of Object.keys(views))
     if (!peaks.some((p) => p.id === id))
       problems.push(id + ": a recorded peak state with no peak entry");
+  // The holds: a realm whose view is held has no entry in the file, and the hold has to say which
+  // issue ends it, or the debt is a hole instead of a record. A realm that is played again while
+  // still on the held list fails, so lifting a hold is a visible edit.
+  // A test hands in its own peaks and views, so the two arms that describe this repository's own
+  // realms (the holds and the every-realm-is-accounted-for sweep) are skipped unless the test asks
+  // for them: a fixture is not the site.
+  const fixture = Boolean(o && o.peaks);
+  const held = (o && o.held) || (fixture ? [] : HELD);
+  const realms = (o && o.realms) || (fixture ? [] : playableRealms());
+  for (const h of held) {
+    if (!h.issue || !Number.isInteger(h.issue))
+      problems.push(
+        h.id + ": a held first view with no issue number to end it",
+      );
+    if (!h.reason || !String(h.reason).trim())
+      problems.push(h.id + ": a held first view with no reason");
+    if (peaks.some((p) => p.id === h.id))
+      problems.push(
+        h.id +
+          ": held out of the first view and played as a peak at the same time; lift the hold " +
+          "or take the entry out",
+      );
+    if (views[h.id])
+      problems.push(
+        h.id +
+          ": held out of the first view, but the file still carries a recorded state",
+      );
+  }
+  for (const id of realms)
+    if (!peaks.some((p) => p.id === id) && !held.some((h) => h.id === id))
+      problems.push(
+        id +
+          ": a realm a player can start with neither a recorded peak nor a named hold; add a " +
+          "peak entry or a HELD entry saying which issue holds it",
+      );
   return problems;
 }
 
