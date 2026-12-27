@@ -2537,6 +2537,74 @@ const boot = () => {
     );
   });
 
+  await t("the seat goes home on trust, and leaves on the lack of it", () => {
+    const out = g.run(`(() => {
+    var was = {
+      t: G.t,
+      cap: G.cap,
+      capHost: G.capHost,
+      happy: G.happy,
+      era: G.era,
+      boons: G.boons.slice(),
+      seatLeft: G.seatLeft,
+    };
+    function run(trust) {
+      G.era = "colonial";
+      G.t = SOVEREIGNTY + 1;
+      G.cap = {
+        trust: trust,
+        strain: 0,
+        score: 0,
+        step: 0,
+        rounds: 0,
+        recovery: false,
+        seatLeft: false,
+        extra: false,
+        done: false,
+      };
+      G.capHost = true;
+      G.happy = 50;
+      var before = G.boons.length;
+      var card = capitalCard({ y: 1945 });
+      var said = card && card.choice ? card.choice.opts[0][1]() : null;
+      return {
+        said: String(said),
+        happy: G.happy,
+        boon: G.boons.length - before,
+        done: G.cap.done,
+        seatLeft: G.cap.seatLeft,
+      };
+    }
+    var held = run(10),
+      left = run(0);
+    G.t = was.t;
+    G.cap = was.cap;
+    G.capHost = was.capHost;
+    G.happy = was.happy;
+    G.era = was.era;
+    G.seatLeft = was.seatLeft;
+    G.boons.length = 0;
+    G.boons.push.apply(G.boons, was.boons);
+    return { held: held, left: left };
+  })()`);
+    assert.match(
+      out.held.said,
+      /goes home/,
+      "a court that held says the seat goes home",
+    );
+    assert.strictEqual(out.held.happy, 60, "and the realm gains ten");
+    assert.strictEqual(out.held.boon, 1, "and keeps the Seat of the Republic");
+    assert.strictEqual(out.held.done, true, "and the chapter closes");
+    assert.match(
+      out.left.said,
+      /moves on/,
+      "a court that did not hold says the seat moves on",
+    );
+    assert.strictEqual(out.left.happy, 44, "and the realm loses six");
+    assert.strictEqual(out.left.boon, 0, "and gains no boon");
+    assert.strictEqual(out.left.seatLeft, true, "and the seat is marked gone");
+  });
+
   await failureArms(t, counts);
 
   finish();
