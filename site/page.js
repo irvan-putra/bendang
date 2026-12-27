@@ -3784,7 +3784,6 @@ function regencyNote() {
 // used, the multiplier that turns them into a yield is ours, and the slice's own year is printed
 // beside the figure so a reader can see which year the statement belongs to, never the played year.
 function archaeoNote() {
-  if (typeof WR === "undefined" || !WR.agSlice) return "";
   const hexes = G.cities.filter((c) => c.hex != null).map((c) => c.hex);
   const mults = [...new Set(hexes.map((h) => WR.agMult(h, G.t)))].filter(
     (m) => m !== 1,
@@ -4665,7 +4664,7 @@ if (!EMBED)
 // never drift away from what the game can produce.
 function openFirstView(i) {
   const k = KINGDOMS[i];
-  const rec = k && typeof FIRST_VIEW !== "undefined" ? FIRST_VIEW[k.id] : null;
+  const rec = k ? FIRST_VIEW[k.id] : null;
   if (!rec) {
     startGame(i);
     return;
