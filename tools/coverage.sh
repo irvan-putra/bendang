@@ -194,6 +194,8 @@ for tool in anchor_check borders_check border_record_check claim_reference_check
   history_dep_check; do
   node "tools/$tool.js"
 done
+# The realms-over-time view, read the way its page loads it: no browser, no game state.
+node tools/view_realms_tests.js
 # The label the Pages workflow writes into the tree it publishes: run here against the tree in the
 # checkout, which writes a file the repository does not carry.
 node tools/write_version_label.js > /dev/null
