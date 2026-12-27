@@ -107,7 +107,7 @@ fi
 
     # The checkers mise runs in its own check tasks, which this slice never learned: asked both
     # ways where the checker carries a self test, once where it does not (26 December 2026).
-    for tool in credits_link_check expedition_gate_check first_view_star_check mark_label_check \
+    for tool in credits_link_check expedition_gate_check first_view_label_check first_view_star_check mark_label_check \
       notes_decision_check succession_check succession_layout_check version_guard_check; do
       node "tools/$tool.js"
       node "tools/$tool.js" --self-test

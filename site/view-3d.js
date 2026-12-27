@@ -27,6 +27,9 @@
   // shrinking to its floor, and each place pulled inside the map's bounds before it is tested. The
   // horizontal sides come first, then below and above, then the four diagonals, which is the order
   // Irvan set; a name hides only when nothing on the map is free (23 Dec 2026).
+  // The clearance a name keeps from the map's edge. Six pixels is a letter's worth at the smallest
+  // font the labels use, and it is the margin tools/first_view_label_check.js measures.
+  const EDGE = 6;
   function placeLabel(t, boxes, mb, skip) {
     const W = cv.clientWidth,
       H = cv.clientHeight,
@@ -58,6 +61,19 @@
             sx > 0 ? mb[2] + gap + w / 2 : sx < 0 ? mb[0] - gap - w / 2 : cx;
           let y =
             sy > 0 ? mb[3] + gap + h / 2 : sy < 0 ? mb[1] - gap - h / 2 : cy;
+          // A side whose box would fall outside the map is not a side: try the next one rather
+          // than clamping the name against the edge, which leaves it jammed where the next wider
+          // realm loses it (bendang, 27 December 2026: Banten Girang sat 2px from the edge of
+          // Pajajaran's first view, and Cimanuk 16px, both because the clamp was doing the work a
+          // free side should have done). The clamp below is the last resort, after every side has
+          // been tried.
+          if (
+            x - w / 2 < EDGE ||
+            x + w / 2 > W - EDGE ||
+            y - h / 2 < EDGE ||
+            y + h / 2 > H - EDGE
+          )
+            continue;
           x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
           y = Math.max(h / 2 + 2, Math.min(H - h / 2 - 2, y));
           const b = [
@@ -84,7 +100,19 @@
         }
       }
     }
-    return null;
+    // Every side was blocked or outside the map. A name a player can read beats a name that is
+    // not there, so it goes below its marker, pulled inside the frame, and the label check reports
+    // the overlap rather than the map going quiet (Irvan's rule, 27 December 2026).
+    const size = 9,
+      w2 = ctx.measureText(t).width,
+      h2 = size * 1.2;
+    ctx.font = "700 " + size + "px system-ui,sans-serif";
+    const bx = Math.max(w2 / 2 + EDGE, Math.min(W - w2 / 2 - EDGE, cx)),
+      by = Math.max(
+        h2 / 2 + EDGE,
+        Math.min(H - h2 / 2 - EDGE, mb[3] + 3 + h2 / 2),
+      );
+    return { x: bx, y: by, size: size };
   }
   const live = () => typeof G !== "undefined" && G && G.on;
   let mode = "2d"; // "2d": the flat SVG map is shown; otherwise this canvas is
