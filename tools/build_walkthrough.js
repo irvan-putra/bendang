@@ -60,7 +60,7 @@ for (const f of fs.readdirSync(path.join(ROOT, "site"))) {
 // what the page prints goes through the function (bendang #5, the rest of the name sweep). A page
 // that typed the name would keep calling a realm Perlak after the game had renamed it, which is
 // exactly what the succession map and realms-over-time did on 24 December 2026.
-const realmNames = (() => {
+const realmData = (() => {
   const c = vm.createContext({
     KINGDOMS: [],
     dateT: (y, m, d) => y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365,
@@ -70,13 +70,45 @@ const realmNames = (() => {
     if (/^data-realm-.*\.js$/.test(f))
       vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
   vm.runInContext(fs.readFileSync(path.join(dir, "realm-name.js"), "utf8"), c);
-  const out = {};
-  for (const K of c.KINGDOMS) out[K.name] = c.realmNameAt(K, K.year, {});
-  return out;
+  return c;
 })();
-/** The name a page gives a realm: the function's answer, or the record's own string for a realm
- * the realm data does not carry, so a page is never blank rather than wrong. */
-const nameOf = (realm) => realmNames[realm] || realm;
+
+/**
+ * The name a page gives a realm, from the one function the game names realms with.
+ *
+ * The record binds a run by the name it started under, so that string is what this is handed; the
+ * answer is what the game calls that realm at the year the page introduces it. A record that names
+ * a realm the data does not carry, or one the game names differently at that year, throws here
+ * rather than printing a name the game does not use: a byte diff tells the next person that a page
+ * changed, and this tells them which realm, at which year, and what the page should have said.
+ * @param {string} realm The realm name the playthrough record carries.
+ * @returns {string} What the page calls that realm.
+ */
+function nameOf(realm) {
+  const K = realmData.KINGDOMS.find((k) => k.name === realm);
+  if (!K)
+    throw new Error(
+      "the walkthrough record names a realm the realm data does not carry: " +
+        realm +
+        " (the data has " +
+        realmData.KINGDOMS.map((k) => k.name).join(", ") +
+        ")",
+    );
+  const want = realmData.realmNameAt(K, K.year, {});
+  if (want !== realm)
+    throw new Error(
+      "the walkthrough page would name " +
+        realm +
+        " at " +
+        K.year +
+        ", but the game names that realm " +
+        want +
+        " at " +
+        K.year +
+        " (site/realm-name.js)",
+    );
+  return want;
+}
 
 const dates = {};
 for (const m of table.matchAll(
