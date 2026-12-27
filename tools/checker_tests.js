@@ -1976,7 +1976,6 @@ function sweepFake(sc) {
       if (sc.tick !== false) state.t += 100;
       return true;
     }
-    if (src.includes("expeditionState()")) return false;
     if (src.startsWith("if (G.bOpen && budgetDoc())")) return undefined;
     if (src === "skipAhead()") {
       if (sc.tick !== false) state.t += 100;
