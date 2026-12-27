@@ -130,23 +130,6 @@ const PEAKS = [
       "factor.",
   },
   {
-    id: "pajajaran",
-    realm: "Pajajaran",
-    year: 1513,
-    source:
-      "Realm history: Pajajaran (site/notes/realm-history/#pajajaran): the golden age placed in " +
-      "the reign of 1482-1521; 1513 is the year of the Portuguese account of the capital and " +
-      "its six north-coast harbours. Nina Herlina, Kabuyutan 3:3 (2024).",
-    card:
-      "Pajajaran, around the year 1513. A Sundanese Hindu kingdom in western Java, " +
-      "called Sunda until 1482, when the two crowns of Sunda and Galuh passed to one " +
-      "ruler and the realm took the name Pajajaran. It holds both coasts of the Sunda " +
-      "Strait, its capital inland at Pakuan. Six harbours run along the north coast, " +
-      "from Banten and Kalapa east to Cimanuk, and a Portuguese account of this year " +
-      "calls the capital a great city. In 1527 Demak will take the harbour at Kalapa. " +
-      "You are the unknown factor.",
-  },
-  {
     id: "bali",
     realm: "Bali",
     year: 1550,
@@ -284,6 +267,26 @@ function walk(run, until, realm) {
   };
 }
 
+// A realm whose first view is held out of the file, and why. The view is a promise of the mid
+// game, so a realm whose documented path cannot reach a state that reads as a peak has no honest
+// picture to draw, and the file carries none rather than a bad one (Irvan, 27 December 2026: a
+// first view that opens with a town about to be lost and happiness at 3 is not a peak). The check
+// fails if a realm is neither played nor held, so a view cannot vanish quietly, and it fails if a
+// held realm is played again while this entry is still here.
+const HELD = [
+  {
+    id: "pajajaran",
+    realm: "Pajajaran",
+    issue: 91,
+    reason:
+      "played from 932 the documented path runs a permanent food deficit: food reaches zero " +
+      "about 1100, happiness decays to the floor of 3 by 1400 and stays there, and the hunger " +
+      "card is open on Cimanuk at the documented peak year. The map is only fully clear from " +
+      "about 1340, where happiness is already 16.7, so no year both reads as a peak and shows " +
+      "the realm whole. The balance question is issue #91, which ends this hold.",
+  },
+];
+
 /** The peak state of one realm, played from its start year in the game's own rules core. */
 function peakState(realm, until) {
   const ctx = load(SEED);
@@ -377,7 +380,7 @@ async function main(o) {
   }
 }
 
-module.exports = { peakState, walk, render, main, PEAKS, OUT };
+module.exports = { peakState, walk, render, main, PEAKS, HELD, OUT };
 
 if (require.main === module)
   main().then((code) => {
