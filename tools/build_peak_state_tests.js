@@ -83,6 +83,8 @@ const game = (o) => {
       return true;
     }
     if (src === "!!G.shockCard") return Boolean(s.shock);
+    if (src === "!!G.lossCard") return false;
+    if (src === "G.pending = G.lossCard; G.lossCard = null;") return true;
     if (src.startsWith("G.pending = G.shockCard")) {
       s.pending = s.shock;
       s.shock = null;

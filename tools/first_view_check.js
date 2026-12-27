@@ -28,7 +28,9 @@ const FLOOR = { settlements: 5, treasury: 50 };
 // (Irvan, 27 December 2026, on Pajajaran's drawn state at 1513, where happiness sat at 3 with the
 // hunger card open on Cimanuk). Two things are refused outright, because both are states a peak
 // cannot be in and neither is a matter of taste:
-//   - an open loss card or a loss warning: a town is about to leave, which is not a height;
+//   - an open loss card or an ARMED loss warning: a town is about to leave, which is not a
+//     height. An unarmed warning is a risk on the map that the player can still answer, so it is
+//     allowed at a peak; the armed one is the three-turn streak that takes the town;
 //   - happiness under this floor. Every recorded peak but that one sits at 100, so 50 is well
 //     under the real spread and still catches a realm sliding to the bottom of its own happiness.
 const PEAK = { happiness: 50 };
@@ -125,8 +127,13 @@ function check(o) {
       );
     // A peak is a height, not a slide: an open loss card or a loss warning means a town is about
     // to go its own way, and happiness near the floor means the realm is not thriving at all.
+    // A warning is a risk the player can see and answer; an armed warning is the streak that
+    // takes the town, and an open loss card is the town already leaving. A peak may carry the
+    // first and may not carry the other two (Irvan's rule, 27 December 2026, on Kutai's 1806 where
+    // the press warning sits unarmed and the realm is otherwise thriving).
     const loss = st.loss || {};
-    const openLoss = loss.warn || st.lossCard || null;
+    const warn = loss.warn && loss.warn.armed ? loss.warn : null;
+    const openLoss = warn || st.lossCard || null;
     if (openLoss)
       problems.push(
         p.id +
