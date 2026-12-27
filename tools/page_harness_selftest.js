@@ -1478,6 +1478,68 @@ if (!PROVE) {
     );
   }
 
+  // The record-row walks, driven with walks that went wrong: the documented one that could not
+  // finish, one that recorded a deviation, one that served none of the record's rows; and the walk
+  // that answered off the record, one that could not finish, one that recorded no deviation, and
+  // one that still served a row its timeline no longer describes.
+  {
+    const pair = () => ({
+      on: {
+        r: { error: null, deviated: false, clicks: 100, t: 1300 },
+        rows: ["1222"],
+        served: ["1222"],
+      },
+      off: {
+        r: { error: null, deviated: true, clicks: 100, t: 1300 },
+        rows: ["1222"],
+        served: [],
+      },
+    });
+    const said = (mutate) => {
+      const p = pair();
+      mutate(p);
+      const errs = [];
+      H.recordRowComplaints(p.on, p.off, errs);
+      return errs.join(" | ");
+    };
+    const clean = said((p) => p);
+    ok(
+      "the two walks that did what they should are not complained about: " +
+        clean,
+      clean === "",
+    );
+    const stuck = said((p) => (p.on.r.error = "stuck"));
+    ok(
+      "a documented walk that could not finish is named: " + stuck,
+      /documented walk could not finish: stuck/.test(stuck),
+    );
+    const deviated = said((p) => (p.on.r.deviated = true));
+    ok(
+      "one that went off the record is named: " + deviated,
+      /recorded a deviation off the record/.test(deviated),
+    );
+    const none = said((p) => (p.on.served = []));
+    ok(
+      "one that served none of the record's rows is named: " + none,
+      /served none of Medang's record rows/.test(none),
+    );
+    const refusedStuck = said((p) => (p.off.r.error = "stuck"));
+    ok(
+      "a refusing walk that could not finish is named: " + refusedStuck,
+      /refused a documented option could not finish: stuck/.test(refusedStuck),
+    );
+    const noDeviation = said((p) => (p.off.r.deviated = false));
+    ok(
+      "one that recorded no deviation is named: " + noDeviation,
+      /recorded no deviation/.test(noDeviation),
+    );
+    const stillServed = said((p) => (p.off.served = ["1222"]));
+    ok(
+      "one that still served a record row is named: " + stillServed,
+      /still served 1222/.test(stillServed),
+    );
+  }
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
