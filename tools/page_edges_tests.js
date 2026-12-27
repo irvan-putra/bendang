@@ -2912,6 +2912,32 @@ const boot = () => {
     },
   );
 
+  await t(
+    "the weakest front is the one the compass and the lantern name",
+    () => {
+      // The realm's three fronts are read in one place: the compass names the thinnest and the
+      // lantern raises it, so a realm whose tech is under its strength has to be told so.
+      const out = g.run(`(() => {
+    var was = { str: G.str, tech: G.tech, happy: G.happy };
+    var said = {};
+    G.str = 50; G.tech = 10; G.happy = 40; said.tech = weakFront();
+    G.str = 50; G.tech = 40; G.happy = 10; said.happy = weakFront();
+    G.str = 10; G.tech = 40; G.happy = 40; said.str = weakFront();
+    G.str = 30; G.tech = 30; G.happy = 30; said.tie = weakFront();
+    G.str = was.str; G.tech = was.tech; G.happy = was.happy;
+    return said;
+  })()`);
+      assert.strictEqual(out.tech, "tech");
+      assert.strictEqual(out.happy, "happy");
+      assert.strictEqual(out.str, "str");
+      assert.strictEqual(
+        out.tie,
+        "str",
+        "a realm level on all three is read on strength",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
