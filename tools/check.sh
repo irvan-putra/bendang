@@ -47,6 +47,7 @@ step "Markdown check" check:markdown
 step "Spell check" check:spell
 step "Licence check" check:licences
 step "Dead code check" check:dead_code
+step "Coverage wiring" check:coverage_wiring
 step "Duplication check" check:duplication
 step "Dependency audit" check:audit
 step "Personal-data check" check:pii

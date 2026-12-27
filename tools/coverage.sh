@@ -190,6 +190,10 @@ node tools/spell_check.js
 node tools/licence_check.js --js-only
 node tools/dead_code_check.js
 node tools/pii_check.js
+# The two coverage scripts against each other: a command in the laptop run that no slice runs reads
+# as zero in CI forever, which is how the mutation report and its tests read at 0 for a day.
+node tools/coverage_wiring_check.js
+node tools/coverage_wiring_check_tests.js
 node tools/audit_check.js --npm-only
 node tools/a11y_check.js --page index.html
 sh tools/run.sh node tools/visual_check.js

@@ -32,6 +32,7 @@
     "visual": "sh tools/run.sh node tools/visual_check.js",
     "mutation": "sh tools/run.sh node tools/mutation_check.js",
     "dead_code": "sh tools/run.sh node tools/dead_code_check.js",
+    "coverage_wiring": "sh tools/run.sh node tools/coverage_wiring_check.js",
     "python": "ruff check . && ruff format --check . && pyright",
     "pytest": "coverage run -m pytest -q tests_py && coverage report",
     "yaml": "sh tools/have_files.sh '*.yml' && yamllint $(git ls-files '*.yml') && actionlint .github/workflows/*.yml",

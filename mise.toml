@@ -92,6 +92,10 @@ run = "sh tools/run.sh npm run --silent licences"
 description = "a top-level function or a tool export that nothing names anywhere else"
 run = "sh tools/run.sh npm run --silent dead_code"
 
+[tasks."check:coverage_wiring"]
+description = "every command tools/coverage.sh runs, tools/coverage_part.sh runs too"
+run = "sh tools/run.sh npm run --silent coverage_wiring"
+
 [tasks."check:duplication"]
 description = "jscpd over the game's scripts, 70 tokens or more, against the threshold in .jscpd.json"
 run = "sh tools/run.sh npm run --silent duplication"
