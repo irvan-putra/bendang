@@ -1596,6 +1596,58 @@ if (!PROVE) {
     const noLayer = said();
     svg.remove();
     const noMap = said();
+    // The summary the first view prints, and a page that drew no panel to print it in: the walk
+    // reads the panel rather than assuming the page gave it one. It runs on this page rather than
+    // one of its own, because another jsdom page of this game is what runs this process out of
+    // memory under the coverage run.
+    doc.querySelectorAll("#realmpanel").forEach((n) => n.remove());
+    const panel = doc.createElement("div");
+    panel.id = "realmpanel";
+    panel.textContent = "12 settlements, treasury 11,900";
+    doc.body.appendChild(panel);
+    const panelSaid = H.panelText(doc);
+    panel.remove();
+    const noPanel = H.panelText(doc);
+    ok(
+      "the first view's summary is what the page printed: " + panelSaid,
+      panelSaid === "12 settlements, treasury 11,900",
+    );
+    ok(
+      "a page with no panel says nothing rather than throwing",
+      noPanel === "",
+    );
+    // A script the page adds a second time is not run twice: the page's own hook fires either
+    // way, and the second add only gets its load event.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "added-"));
+    const twice = path.join(dir, "twice.js");
+    fs.writeFileSync(
+      twice,
+      "globalThis.__ranTwice = (globalThis.__ranTwice||0)+1;\n",
+    );
+    const add = (src) => {
+      const el = doc.createElement("script");
+      el.setAttribute("src", src);
+      let loads = 0;
+      el.addEventListener("load", () => loads++);
+      doc.body.appendChild(el);
+      return () => loads;
+    };
+    const ran = new Set([twice]);
+    const addedErrs = [];
+    const loads1 = add(twice);
+    H.runAddedScripts(g.win, g.ctx, ran, addedErrs, "added");
+    const skipped = g.run("typeof globalThis.__ranTwice");
+    const loads2 = add(twice);
+    H.runAddedScripts(g.win, g.ctx, new Set(), addedErrs, "added");
+    const ranOnce = g.run("String(globalThis.__ranTwice)");
+    ok(
+      "a script the page already ran is not run again: " + messages(addedErrs),
+      skipped === "undefined" && loads1() === 1 && !addedErrs.length,
+    );
+    ok(
+      "the same script added later runs once: " + ranOnce,
+      ranOnce === "1" && loads2() === 1 && !addedErrs.length,
+    );
     H.drop(g);
     ok(
       "a layer that drew nothing is named: " + drewNothing,
@@ -1629,70 +1681,6 @@ if (!PROVE) {
       "an end-state record is read as it was written",
       H.endRecordAt(one).Kutai.gold === 3,
     );
-  }
-
-  // The summary the first view prints, and a page that drew no panel to print it in: the walk
-  // reads the panel rather than assuming the page gave it one.
-  {
-    const pv = H.boot("");
-    const panel =
-      pv.doc.getElementById("realmpanel") || pv.doc.createElement("div");
-    if (!panel.id) {
-      panel.id = "realmpanel";
-      pv.doc.body.appendChild(panel);
-    }
-    panel.textContent = "12 settlements, treasury 11,900";
-    ok(
-      "the first view's summary is what the page printed: " +
-        H.panelText(pv.doc),
-      H.panelText(pv.doc) === "12 settlements, treasury 11,900",
-    );
-    panel.remove();
-    ok(
-      "a page with no panel says nothing rather than throwing",
-      H.panelText(pv.doc) === "",
-    );
-    H.drop(pv);
-  }
-
-  // A script the page adds a second time is not run twice: the page's own hook fires either way,
-  // and the second add only gets its load event.
-  {
-    const rp = H.boot("");
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "added-"));
-    const f = path.join(dir, "twice.js");
-    fs.writeFileSync(
-      f,
-      "globalThis.__ranTwice = (globalThis.__ranTwice||0)+1;\n",
-    );
-    const add = (src) => {
-      const el = rp.doc.createElement("script");
-      el.setAttribute("src", src);
-      let loads = 0;
-      el.addEventListener("load", () => loads++);
-      rp.doc.body.appendChild(el);
-      return () => loads;
-    };
-    const ran = new Set([f]);
-    const errs = [];
-    const loads1 = add(f);
-    H.runAddedScripts(rp.win, rp.ctx, ran, errs, "added");
-    ok(
-      "a script the page already ran is not run again: " + messages(errs),
-      rp.run("typeof globalThis.__ranTwice") === "undefined" &&
-        loads1() === 1 &&
-        !errs.length,
-    );
-    const loads2 = add(f);
-    H.runAddedScripts(rp.win, rp.ctx, new Set(), errs, "added");
-    ok(
-      "the same script added later runs once: " +
-        rp.run("String(globalThis.__ranTwice)"),
-      rp.run("String(globalThis.__ranTwice)") === "1" &&
-        loads2() === 1 &&
-        !errs.length,
-    );
-    H.drop(rp);
   }
 
   // A walk in its own process that printed no result is named with the last thing it said, and
