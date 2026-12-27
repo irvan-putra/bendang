@@ -315,6 +315,110 @@ const standIn = (G) => {
   );
 
   await t(
+    "a walk whose nodes tie on tech, and one that ends mid-walk, are both walked",
+    async () => {
+      // A game that answers for itself: every card offers two options, the second of which ends
+      // the game, and every node reports the same tech so the beam has to fall through to gold.
+      // The snapshot is restored the way the page restores it. Answering that restore script with
+      // anything else - undefined, say - leaves the game in the state the last branch left it, and
+      // the walk then fails with "nd.opts is not iterable" the moment it reaches the next node,
+      // which is a long way from the line that caused it.
+      const standInGame = () => {
+        let taken = 0;
+        const G = {
+          t: 1200,
+          era: "early",
+          fic: false,
+          gold: 10,
+          food: 10,
+          prod: 10,
+          tech: 1,
+          str: 1,
+          happy: 50,
+          cities: [],
+          pending: {
+            cid: "c",
+            opts: [
+              ["a", 1],
+              ["b", 1],
+            ],
+            text: "Card",
+          },
+          k: 0,
+        };
+        const card = {
+          cid: "c",
+          opts: [
+            ["a", 1],
+            ["b", 1],
+          ],
+          text: "Card",
+        };
+        const rt = {
+          ctx: {},
+          run: (s) => {
+            if (s === "G") return G;
+            if (s.startsWith("KINGDOMS.findIndex")) return 0;
+            // The card's own open options, which is what the walk asks it for.
+            if (s.includes("gateReason(x)")) return [0, 1];
+            if (s.startsWith("choose(")) {
+              // The card is answered twice before the second option ends the game, so the first
+              // depth has two live nodes that tie on tech, and a later choice ends the walk.
+              taken += 1;
+              if (+s.slice(7, -1) === 1 && taken > 2) {
+                G.pending = null;
+                G.t = 2023;
+              } else {
+                G.pending = card;
+                G.gold = 10 + taken;
+              }
+              return undefined;
+            }
+            if (s.startsWith("(()=>{const o=JSON.parse(__s)")) {
+              const o = JSON.parse(rt.ctx.__s);
+              for (const k of Object.keys(G)) delete G[k];
+              Object.assign(G, o);
+              return undefined;
+            }
+            if (s.includes("k==='look'")) return JSON.stringify(G);
+            if (s.includes("era:G.era"))
+              return { t: G.t, era: G.era, tech: G.tech, gold: G.gold };
+            if (s.includes("JSON.stringify(G,(k,v)=>"))
+              return "K" + G.t + "-" + G.gold;
+            return undefined;
+          },
+        };
+        return rt;
+      };
+      await tempFile("rules-graph-", "out.json", "", async (dir) => {
+        for (const prior of [undefined, path.join(dir, "earlier")]) {
+          if (prior === undefined) delete process.env.BENDANG_GRAPH_OUT;
+          else process.env.BENDANG_GRAPH_OUT = prior;
+          const had = process.env.BENDANG_GRAPH_OUT;
+          process.env.BENDANG_GRAPH_OUT = path.join(dir, "graph");
+          try {
+            const ran = await quiet(() =>
+              graph.main(["3", "1", "2", "8000"], standInGame()),
+            );
+            assert.strictEqual(ran.code, 0);
+          } finally {
+            if (had === undefined) delete process.env.BENDANG_GRAPH_OUT;
+            else process.env.BENDANG_GRAPH_OUT = had;
+          }
+        }
+        const written = JSON.parse(
+          fs.readFileSync(path.join(dir, "graph", "graph.json"), "utf8"),
+        );
+        assert.ok(written.nodes.length >= 2, "the walk found nodes");
+        assert.ok(
+          written.beam.length >= 1,
+          "and the beam walked past the exact depth",
+        );
+      });
+    },
+  );
+
+  await t(
     "the graph a real walk writes is the one this seed makes",
     async () => {
       // A figure a person can check by hand: at this seed the root's own card offers its first
