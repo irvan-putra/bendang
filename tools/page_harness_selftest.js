@@ -1614,6 +1614,176 @@ if (!PROVE) {
     ok("a missing map is named: " + noMap, /no map svg/.test(noMap));
   }
 
+  // The record a tree has never written: no file means no end states, and then the literals in
+  // playthroughRun are the record. A file that is there is read exactly as it was written.
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "endrec-"));
+    const none = H.endRecordAt(path.join(dir, "never-written.json"));
+    ok(
+      "a tree with no end-state record has none: " + JSON.stringify(none),
+      JSON.stringify(none) === "{}",
+    );
+    const one = path.join(dir, "record.json");
+    fs.writeFileSync(one, JSON.stringify({ Kutai: { gold: 3 } }));
+    ok(
+      "an end-state record is read as it was written",
+      H.endRecordAt(one).Kutai.gold === 3,
+    );
+  }
+
+  // The summary the first view prints, and a page that drew no panel to print it in: the walk
+  // reads the panel rather than assuming the page gave it one.
+  {
+    const pv = H.boot("");
+    const panel =
+      pv.doc.getElementById("realmpanel") || pv.doc.createElement("div");
+    if (!panel.id) {
+      panel.id = "realmpanel";
+      pv.doc.body.appendChild(panel);
+    }
+    panel.textContent = "12 settlements, treasury 11,900";
+    ok(
+      "the first view's summary is what the page printed: " +
+        H.panelText(pv.doc),
+      H.panelText(pv.doc) === "12 settlements, treasury 11,900",
+    );
+    panel.remove();
+    ok(
+      "a page with no panel says nothing rather than throwing",
+      H.panelText(pv.doc) === "",
+    );
+    H.drop(pv);
+  }
+
+  // A script the page adds a second time is not run twice: the page's own hook fires either way,
+  // and the second add only gets its load event.
+  {
+    const rp = H.boot("");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "added-"));
+    const f = path.join(dir, "twice.js");
+    fs.writeFileSync(
+      f,
+      "globalThis.__ranTwice = (globalThis.__ranTwice||0)+1;\n",
+    );
+    const add = (src) => {
+      const el = rp.doc.createElement("script");
+      el.setAttribute("src", src);
+      let loads = 0;
+      el.addEventListener("load", () => loads++);
+      rp.doc.body.appendChild(el);
+      return () => loads;
+    };
+    const ran = new Set([f]);
+    const errs = [];
+    const loads1 = add(f);
+    H.runAddedScripts(rp.win, rp.ctx, ran, errs, "added");
+    ok(
+      "a script the page already ran is not run again: " + messages(errs),
+      rp.run("typeof globalThis.__ranTwice") === "undefined" &&
+        loads1() === 1 &&
+        !errs.length,
+    );
+    const loads2 = add(f);
+    H.runAddedScripts(rp.win, rp.ctx, new Set(), errs, "added");
+    ok(
+      "the same script added later runs once: " +
+        rp.run("String(globalThis.__ranTwice)"),
+      rp.run("String(globalThis.__ranTwice)") === "1" &&
+        loads2() === 1 &&
+        !errs.length,
+    );
+    H.drop(rp);
+  }
+
+  // A walk in its own process that printed no result is named with the last thing it said, and
+  // a walk that did print one comes back as the record it measured.
+  {
+    const errs = [];
+    const said = H.walkResultOf(
+      "Kutai",
+      { stdout: "", stderr: "boom: out of memory\n", status: 1 },
+      errs,
+    );
+    ok(
+      "a child that printed no result is named: " + messages(errs),
+      said === null &&
+        /printed no result: boom: out of memory/.test(messages(errs)),
+    );
+    const quiet = [];
+    const silent = H.walkResultOf("Kutai", { stdout: "", status: 137 }, quiet);
+    ok(
+      "a child killed without a word is named by its exit: " + messages(quiet),
+      silent === null && /exit 137/.test(messages(quiet)),
+    );
+    const got = H.walkResultOf(
+      "Kutai",
+      { stdout: 'noise\nRESULT {"clicks":7}\n', status: 0 },
+      quiet,
+    );
+    ok(
+      "the record a child printed comes back: " + JSON.stringify(got),
+      got && got.clicks === 7,
+    );
+  }
+
+  // A walk's record once it is in the parent: kept for the walkthrough page, compared with the
+  // end state it has to match, and a walk that reports a failure stops there. The walk here is a
+  // made-up one, because the branch under test is which record the parent compares against; the
+  // recording run compares a walk with itself, so a drifted end state passes there and fails on
+  // the run after it.
+  {
+    const walk = {
+      clicks: 9,
+      eras: "early>colonial>war>modern",
+      snap: {
+        era: "modern",
+        t: 2023.4,
+        cities: 1,
+        gold: 12,
+        food: 30,
+        prod: 90,
+        tech: 40,
+        str: 20,
+        happy: 55,
+      },
+    };
+    const kept = [];
+    const recording = [];
+    process.env.PLAYTHROUGH_RECORD = "1";
+    H.tookWalk("Nowhere", 0, walk, H.expect, recording, kept);
+    delete process.env.PLAYTHROUGH_RECORD;
+    ok(
+      "a recording run compares a walk with itself: " + messages(recording),
+      !recording.length,
+    );
+    const after = [];
+    H.tookWalk("Nowhere", 0, walk, H.expect, after, []);
+    ok(
+      "the run after it compares the walk with the record: " + messages(after),
+      /end state/.test(messages(after)),
+    );
+    ok(
+      "the walk is kept for the walkthrough page",
+      kept.length === 1 && kept[0].realm === "Nowhere",
+    );
+    const failedRun = [];
+    const failedKept = [];
+    const went = H.tookWalk(
+      "Kutai",
+      0,
+      { error: "the bar had nothing to press" },
+      H.expect,
+      failedRun,
+      failedKept,
+    );
+    ok(
+      "a walk that reports a failure stops there: " + messages(failedRun),
+      went === false &&
+        failedKept.length === 1 &&
+        /nothing to press/.test(messages(failedRun)),
+    );
+  }
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",

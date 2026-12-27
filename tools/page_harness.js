@@ -14,10 +14,13 @@ const { JSDOM } = require("jsdom");
 // Golden-path walk's "record" input) and compared against on every run after it. Empty when there
 // is no record, and then the literals in playthroughRun are the record (24 December 2026).
 let END_RECORD = null;
+// The record a file holds, or nothing at all when there is no file: a tree that has never run a
+// recording has no end states, and then the literals in playthroughRun are the record.
+const endRecordAt = (p) =>
+  fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
 function recordedEndStates() {
   if (END_RECORD) return END_RECORD;
-  const p = path.join(__dirname, "playthrough_end_states.json");
-  END_RECORD = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
+  END_RECORD = endRecordAt(path.join(__dirname, "playthrough_end_states.json"));
   return END_RECORD;
 }
 const prettier = require("prettier");
@@ -3572,6 +3575,50 @@ async function checkSoundToggle(main, errors) {
 
 // One playthrough run: a page of its own, the whole game through the bar, and the checks that go
 // with it. A run that could not finish is reported and the caller carries on with the next realm.
+// What a walk in its own process printed: the record it measured, or null with the reason in
+// `errors` when the child printed no RESULT line at all (it died, or it never got to a walk).
+const walkResultOf = (realm, res, errors) => {
+  const line = (res.stdout || "")
+    .split("\n")
+    .find((l) => l.startsWith("RESULT "));
+  if (!line) {
+    errors.push(
+      "playthrough " +
+        realm +
+        ": the walk in its own process printed no result: " +
+        ((res.stderr || "").trim().split("\n").pop() || "exit " + res.status),
+    );
+    return null;
+  }
+  return JSON.parse(line.slice("RESULT ".length));
+};
+
+// What one walk's record does once it is in the parent: it is kept for the walkthrough page, it
+// is compared with the record it has to match, and a walk that reports a failure stops there.
+function tookWalk(realm, clock, r, expect, errors, runs) {
+  runs.push(Object.assign({ realm: realm, clock: clock }, r));
+  if (reportRun(realm, r, errors)) return false;
+  console.log(
+    "playthrough",
+    realm,
+    "clock " + clock,
+    r.clicks + " clicks",
+    r.eras,
+    JSON.stringify(r.snap),
+  );
+  // A recording run cannot disagree with itself: its own end state is what it writes, and the
+  // file it writes is what the next run compares against.
+  checkPlayedRun(
+    realm,
+    r,
+    process.env.PLAYTHROUGH_RECORD
+      ? Object.assign({ eras: r.eras }, r.snap)
+      : recordedEndStates()[realm] || expect[realm],
+    errors,
+  );
+  return true;
+}
+
 function playthroughGame(realm, clock, cap, expect, errors, runs) {
   clockStart = clock;
   const g = boot("");
@@ -3816,6 +3863,12 @@ const ENTRY_CARDS = {
 // refuse: the card at which the walk answers off the documented option, so the other direction of
 // a declared dependency can be walked on purpose. "first" refuses the first card that names a
 // documented option; a card id refuses that card; empty walks the documented line throughout.
+// The summary the first view prints, or nothing when the page drew no panel to print it in.
+const panelText = (doc) => {
+  const panel = doc.getElementById("realmpanel");
+  return panel ? panel.textContent : "";
+};
+
 function fullGame(g, realm, cap, errs, refuse) {
   g.run(
     "var HARNESS_REFUSE = " +
@@ -3856,8 +3909,7 @@ function fullGame(g, realm, cap, errs, refuse) {
     // The preview has to describe one state: the map, the card and the summary under the map are
     // all the recorded peak's. A summary left over from the starting position is the failure this
     // catches, and it is invisible to a state comparison because the state itself is right.
-    const panel = g.doc.getElementById("realmpanel");
-    const said = panel ? panel.textContent : "";
+    const said = panelText(g.doc);
     const towns = g.run("G.cities.length");
     const m = said.match(/(\d+)\s+settlement/);
     if (m && +m[1] !== towns)
@@ -4352,39 +4404,9 @@ async function playthroughRun() {
         maxBuffer: 64 * 1024 * 1024,
       },
     );
-    const line = (res.stdout || "")
-      .split("\n")
-      .find((l) => l.startsWith("RESULT "));
-    if (!line) {
-      errors.push(
-        "playthrough " +
-          realm +
-          ": the walk in its own process printed no result: " +
-          ((res.stderr || "").trim().split("\n").pop() || "exit " + res.status),
-      );
-      return;
-    }
-    const r = JSON.parse(line.slice("RESULT ".length));
-    runs.push(Object.assign({ realm: realm, clock: clock }, r));
-    if (reportRun(realm, r, errors)) return;
-    console.log(
-      "playthrough",
-      realm,
-      "clock " + clock,
-      r.clicks + " clicks",
-      r.eras,
-      JSON.stringify(r.snap),
-    );
-    // A recording run cannot disagree with itself: its own end state is what it writes, and the
-    // file it writes is what the next run compares against.
-    checkPlayedRun(
-      realm,
-      r,
-      process.env.PLAYTHROUGH_RECORD
-        ? Object.assign({ eras: r.eras }, r.snap)
-        : recordedEndStates()[realm] || expect[realm],
-      errors,
-    );
+    const r = walkResultOf(realm, res, errors);
+    if (!r) return;
+    tookWalk(realm, clock, r, expect, errors, runs);
   };
   // The child: one realm, one walk, its record printed for the parent to compare.
   if (process.env.PLAYTHROUGH_REALM) {
@@ -4973,6 +4995,10 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 module.exports = {
   exitWith,
   playthroughCode,
+  endRecordAt,
+  panelText,
+  tookWalk,
+  walkResultOf,
   worldPlanLine,
   recordRowComplaints,
   statusRowsOf,
