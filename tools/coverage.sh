@@ -197,6 +197,9 @@ for tool in anchor_check borders_check border_record_check claim_reference_check
   history_dep_check; do
   node "tools/$tool.js"
 done
+# The claim reference check is handed its card reader, so its own tests answer for a card rather
+# than opening a page, one thing the card can stop saying at a time.
+node tools/claim_reference_check_tests.js
 # The border record check is handed its record and its figures, so its own tests drive every
 # disagreement it can report, and write a record of their own from the map.
 node tools/border_record_check_tests.js
