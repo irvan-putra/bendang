@@ -1726,6 +1726,44 @@ const boot = () => {
     );
   });
 
+  await t("the game page's own tables are loaded before it too", () => {
+    const fs = require("fs");
+    const path = require("path");
+    const site = path.join(__dirname, "..", "site");
+    const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
+    const order = [...html.matchAll(/<script src="([a-z0-9-]+\.js)"/g)].map(
+      (m) => m[1],
+    );
+    const at = order.indexOf("page.js");
+    assert.ok(at > 0, "the game page loads page.js");
+    const loaders = fs
+      .readdirSync(site)
+      .filter((f) => f.endsWith(".html"))
+      .filter((f) =>
+        fs.readFileSync(path.join(site, f), "utf8").includes('"page.js"'),
+      );
+    assert.strictEqual(
+      JSON.stringify(loaders),
+      JSON.stringify(["index.html"]),
+      "and it is the only page that does",
+    );
+    for (const [name, owner] of [
+      ["WR", "world-switch.js"],
+      ["FIRST_VIEW", "data-first-view.js"],
+    ]) {
+      assert.ok(order.indexOf(owner) > -1, owner + " is a page script");
+      assert.ok(
+        order.indexOf(owner) < at,
+        name + " is loaded before page.js, by " + owner,
+      );
+    }
+    assert.strictEqual(
+      g.run("typeof WR.agSlice"),
+      "function",
+      "and the world rules carry the land-use slice the archaeo note reads",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
