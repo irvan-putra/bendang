@@ -44,15 +44,24 @@ async function tree(o, fn) {
 }
 
 /** The script, run as the workflow runs it, with the test's own tree and `gh` on the path. */
-const run = (o, args) =>
+const run = (o, args, env) =>
   spawnSync(process.execPath, [SCRIPT, ...args], {
     cwd: o.dir,
     encoding: "utf8",
-    env: Object.assign({}, process.env, {
-      PATH: o.bin + ":" + (process.env.PATH || ""),
-      GITHUB_REPOSITORY: "irvan-putra/bendang",
-    }),
+    env: Object.assign(
+      {},
+      process.env,
+      {
+        PATH: o.bin + ":" + (process.env.PATH || ""),
+        GITHUB_REPOSITORY: "irvan-putra/bendang",
+      },
+      env,
+    ),
   });
+
+/** How many by-file survivor lines a body carries. */
+const survivorLines = (body) =>
+  (body.match(/^- `site\/[^`]+`: \d+ of \d+$/gm) || []).length;
 
 /** A `gh` that answers the queue wait with two times and comments successfully. */
 const GH_OK =
@@ -114,6 +123,11 @@ const GH_OK =
           /^Nothing survived this week: every mutant was caught by the tests\.$/m,
         );
         assert.ok(!/### Survivors by file/.test(r.stdout));
+        assert.strictEqual(
+          survivorLines(r.stdout),
+          0,
+          "no survivor lines at all",
+        );
       },
     );
   });
@@ -152,11 +166,7 @@ const GH_OK =
       await tree({ report: report(files) }, async (o) => {
         const r = run(o, ["--dry-run", "--report", o.file]);
         assert.strictEqual(r.status, 0, r.stderr);
-        assert.strictEqual(
-          (r.stdout.match(/^- `site\/f\d+\.js`: 1 of 1$/gm) || []).length,
-          20,
-          "twenty are listed",
-        );
+        assert.strictEqual(survivorLines(r.stdout), 20, "twenty are listed");
         assert.match(r.stdout, /^- and 2 more files$/m);
       });
     },
@@ -351,24 +361,16 @@ const GH_OK =
     "the queue wait is asked of this repository when the run does not name one",
     async () => {
       await tree({ report: report({}), gh: GH_OK }, async (o) => {
-        const r = spawnSync(
-          process.execPath,
+        const r = run(
+          o,
           [
-            SCRIPT,
             "--dry-run",
             "--report",
             o.file,
             "--run-url",
             "https://github.com/irvan-putra/bendang/actions/runs/1",
           ],
-          {
-            cwd: o.dir,
-            encoding: "utf8",
-            env: Object.assign({}, process.env, {
-              PATH: o.bin + ":" + (process.env.PATH || ""),
-              GITHUB_REPOSITORY: undefined,
-            }),
-          },
+          { GITHUB_REPOSITORY: undefined },
         );
         assert.strictEqual(r.status, 0, r.stderr);
         assert.match(r.stdout, /after a queue wait of 2m30s/);
@@ -498,6 +500,37 @@ const GH_OK =
       );
     },
   );
+
+  await t("a tree with no report in it is a report with no files", async () => {
+    await tree({}, async (o) => {
+      const r = run(o, ["--dry-run", "--report", o.file]);
+      assert.strictEqual(r.status, 0, r.stderr);
+      assert.match(r.stdout, /^- Files mutated: 0, mutants: 0$/m);
+    });
+  });
+
+  await t("with no PATH at all the run still writes its body", async () => {
+    // The queue wait is asked of `gh`, which is not on a path that does not exist: the run says
+    // nothing about a wait and still writes the body, which is what a runner without gh sees.
+    await tree({ report: report({}) }, async (o) => {
+      const was = process.env.PATH;
+      delete process.env.PATH;
+      const r = run(
+        o,
+        [
+          "--dry-run",
+          "--report",
+          o.file,
+          "--run-url",
+          "https://github.com/irvan-putra/bendang/actions/runs/1",
+        ],
+        { PATH: undefined },
+      );
+      process.env.PATH = was;
+      assert.strictEqual(r.status, 0, r.stderr);
+      assert.ok(!/queue wait/.test(r.stdout), "no gh, no wait");
+    });
+  });
 
   finish();
 })();
