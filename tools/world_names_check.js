@@ -159,13 +159,15 @@ function check(data) {
   return res;
 }
 
-if (require.main === module) {
-  const res = check(load());
+function main(data) {
+  const res = check(data);
   let bad = 0;
   for (const c of res) {
     console.log((c.ok ? "ok   " : "FAIL ") + c.name + " :: " + c.detail);
     if (!c.ok) bad++;
   }
-  process.exit(bad ? 1 : 0);
+  return bad ? 1 : 0;
 }
-module.exports = { check, load };
+
+if (require.main === module) process.exit(main(load()));
+module.exports = { check, load, main };

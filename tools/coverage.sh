@@ -112,6 +112,9 @@ done
 node tools/archaeoglobe_check_tests.js
 node tools/archaeoglobe_yields_check_tests.js
 node tools/plan_guard_check_tests.js
+# The world name check reads the table it ships, so its own tests hand it tables doctored one
+# rule at a time.
+node tools/world_names_check_tests.js
 # The intro claims check carries no self test of its own: its tests hand it a realm table with a
 # line broken, which the real data never does.
 node tools/intro_claims_check_tests.js
