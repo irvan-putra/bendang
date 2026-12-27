@@ -1840,6 +1840,53 @@ const boot = () => {
     }
   });
 
+  await t("a card id no builder can read rebuilds to nothing", () => {
+    const out = g.run(`(() => {
+    var ids = [
+      "loss:",
+      "loss:nocolon",
+      "loss:revolt:nowhere",
+      "loss-back",
+      "dist-",
+      "dist-xx-town",
+      "dist-ind:nowhere",
+      "diplo:nothing",
+      "modern:nope",
+      "vassal:nope",
+      "status:nope",
+      "ant_zz",
+      "ant_rep1",
+      "ant_offer1500",
+      "wonder-",
+      "wonder:nope",
+      "shock:999",
+      "war:nowhere",
+      "outside:nope",
+      "early:nope",
+      "capital-nope",
+      "nothing",
+    ];
+    var built = ids.map(function (id) {
+      return cardRebuild(id) === null;
+    });
+    var was = DIPLO_CARDS.blank;
+    DIPLO_CARDS.blank = null;
+    var eraMiss = cardRebuild("diplo:nothing") === null;
+    if (was === undefined) delete DIPLO_CARDS.blank;
+    else DIPLO_CARDS.blank = was;
+    return { built: built, eraMiss: eraMiss };
+  })()`);
+    assert.ok(
+      out.built.every(Boolean),
+      "every id no builder can read rebuilds to nothing",
+    );
+    assert.strictEqual(
+      out.eraMiss,
+      true,
+      "and an era whose table is missing is passed over rather than thrown on",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
