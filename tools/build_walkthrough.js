@@ -8,6 +8,7 @@
 // saying what used to be true.
 const fs = require("fs"),
   path = require("path"),
+  vm = require("vm"),
   prettier = require("prettier");
 const { labelHtml } = require("./table_labels.js");
 
@@ -53,6 +54,30 @@ for (const f of fs.readdirSync(path.join(ROOT, "site"))) {
   );
   if (m) idOf[m[2]] = m[1];
 }
+// What each realm is called on the page, from the one function the game names realms with
+// (site/realm-name.js), read at the year the page introduces it: its own start year. The record
+// binds a run by the name it started under, so that string stays the key everywhere below and only
+// what the page prints goes through the function (bendang #5, the rest of the name sweep). A page
+// that typed the name would keep calling a realm Perlak after the game had renamed it, which is
+// exactly what the succession map and realms-over-time did on 24 December 2026.
+const realmNames = (() => {
+  const c = vm.createContext({
+    KINGDOMS: [],
+    dateT: (y, m, d) => y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365,
+  });
+  const dir = path.join(ROOT, "site");
+  for (const f of fs.readdirSync(dir))
+    if (/^data-realm-.*\.js$/.test(f))
+      vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
+  vm.runInContext(fs.readFileSync(path.join(dir, "realm-name.js"), "utf8"), c);
+  const out = {};
+  for (const K of c.KINGDOMS) out[K.name] = c.realmNameAt(K, K.year, {});
+  return out;
+})();
+/** The name a page gives a realm: the function's answer, or the record's own string for a realm
+ * the realm data does not carry, so a page is never blank rather than wrong. */
+const nameOf = (realm) => realmNames[realm] || realm;
+
 const dates = {};
 for (const m of table.matchAll(
   /realmId: "([^"]+)",\s*\n\s*y: dateT\((\d+), (\d+), (\d+)\)/g,
@@ -148,7 +173,7 @@ function followFor(r) {
     '      <h3 id="follow-' +
     slug(r.realm) +
     '">' +
-    esc(r.realm) +
+    esc(nameOf(r.realm)) +
     ", " +
     steps.length +
     " steps</h3>\n" +
@@ -317,7 +342,7 @@ const runTable = (runs) =>
   runs
     .map((r) =>
       row([
-        cell(esc(r.realm)),
+        cell(esc(nameOf(r.realm))),
         cell("clock " + (r.clock ? "+" + r.clock + " ms" : "0")),
         cell(entryCell(r)),
         cell(String(r.warCards)),
@@ -338,7 +363,7 @@ const snapTable = (runs) =>
   runs
     .map((r) =>
       row([
-        cell(esc(r.realm)),
+        cell(esc(nameOf(r.realm))),
         cell(r.snap.t.toFixed(1)),
         cell(String(r.snap.cities)),
         cell(String(r.snap.gold)),
@@ -435,7 +460,9 @@ function indexPage() {
       const runs = rec.runs.filter((r) => r.realm === realm);
       const last = runs[runs.length - 1];
       return row([
-        cell('<a href="' + slug(realm) + '.html">' + esc(realm) + "</a>"),
+        cell(
+          '<a href="' + slug(realm) + '.html">' + esc(nameOf(realm)) + "</a>",
+        ),
         cell(entryCell(last)),
         cell(String(last.clicks)),
         cell(esc(erasCell(last.eras))),
@@ -480,14 +507,14 @@ function realmPage(r) {
   const runs = rec.runs.filter((x) => x.realm === r.realm);
   const body =
     "      <h1>The documented walkthrough, " +
-    esc(r.realm) +
+    esc(nameOf(r.realm)) +
     "</h1>\n" +
     scope +
     '      <h2 id="follow">Follow it yourself</h2>\n' +
     "      <p>\n        The same sequence the test plays, in order, so a person can follow it on\n" +
     '        the live game at\n        <a href="https://vanipy.com/bendang/">vanipy.com/bendang</a>. Pick\n' +
     "        " +
-    esc(r.realm) +
+    esc(nameOf(r.realm)) +
     " from the realm bar, then take each option below when its card\n" +
     "        appears. Between two steps you press Advance until the next card shows.\n" +
     "        Each card is quoted in full, exactly as the game shows it, with only its\n" +
@@ -505,7 +532,11 @@ function realmPage(r) {
     "      <h2>The numbers the test holds it to</h2>\n" +
     expectTable([r.realm]) +
     cannotShow;
-  return shell("The documented walkthrough, " + r.realm, esc(r.realm), body);
+  return shell(
+    "The documented walkthrough, " + nameOf(r.realm),
+    esc(nameOf(r.realm)),
+    body,
+  );
 }
 
 // Every page the generator writes, by file name. The index is first, and each realm the record
