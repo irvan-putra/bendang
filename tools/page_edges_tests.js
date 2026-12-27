@@ -1447,6 +1447,33 @@ const boot = () => {
     assert.strictEqual(out.lost.length, 4, "and two unnamed ones");
   });
 
+  await t("with no harbour to sail from, no far shore is offered", () => {
+    const out = g.run(`(() => {
+    var was = { fic: G.fic, cities: G.cities.slice() };
+    G.fic = true;
+    G.cities.length = 0;
+    G.cities.push({ name: "no hex", hex: null });
+    var names = globalThis.WORLD_NAMES;
+    globalThis.WORLD_NAMES = { tiles: {} };
+    var shore = farShoreTiles(3);
+    globalThis.WORLD_NAMES = names;
+    var landless = farNoLandTile();
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, was.cities);
+    G.fic = false;
+    var quietEra = farNoLandTile();
+    G.fic = was.fic;
+    return { shore: shore.length, landless: landless, quietEra: quietEra };
+  })()`);
+    assert.strictEqual(out.shore, 0, "no shore without a city to sail from");
+    assert.strictEqual(out.landless, null, "and no landless tile either");
+    assert.strictEqual(
+      out.quietEra,
+      null,
+      "and none at all outside the era that draws the world map, harbour or not",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
