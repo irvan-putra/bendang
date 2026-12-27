@@ -23,6 +23,9 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const PAGE = path.join(ROOT, "site", "successions.html");
+// The realm-history note: one page, a section per realm, prose that names each realm. Its
+// headings are the only thing compared here; its handover sentences are the note's own record.
+const HISTORY = path.join(ROOT, "site", "notes", "realm-history", "index.html");
 
 /** Every realm the data carries, loaded the way the game loads them. */
 function realmContext() {
@@ -182,6 +185,76 @@ function listProblems(data, list) {
   return problems;
 }
 
+/**
+ * The realm-history note's headings against the naming rule: a section names its realm the way the
+ * game names that realm at the year the section starts from, so a realm renamed in the data cannot
+ * keep an old name on the page.
+ *
+ * Two things this deliberately does not do. It does not compare the note's handover sentences with
+ * the data's years: the Perlak section says Samudera Pasai "from 1267" where the data hands over in
+ * 1297, and the note's year is the note's own record rather than a copy of the data (bendang #5,
+ * open question). And it does not require a section per realm: Aceh is one of the six realms nobody
+ * starts and has none, so a realm without a section is held to the naming rule alone.
+ *
+ * The one normalisation: a heading writes "Ternate and Tidore" where the realm data has
+ * "Ternate & Tidore". A heading is prose for a reader, and the site writes ampersands as the word
+ * in text, so the two are the same name written two ways; nothing else is normalised.
+ * @param {string} html The note's page.
+ * @param {{KINGDOMS: any[], realmNameAt: Function}} ctx The realm data and the naming rule.
+ * @returns {string[]} One sentence per disagreement, empty when the page agrees.
+ */
+function historyProblems(html, ctx) {
+  const problems = [];
+  const norm = (t) =>
+    t
+      .replace(/&amp;/g, "&")
+      .replace(/\s+and\s+/g, " & ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const seen = new Set();
+  const sections = [
+    ...html.matchAll(
+      /<section id="([a-z0-9-]+)">([\s\S]*?)<h2>([\s\S]*?)<button/g,
+    ),
+  ];
+  for (const m of sections) {
+    const id = m[1],
+      head = m[3];
+    const K = ctx.KINGDOMS.find((k) => k.id === id);
+    if (!K) {
+      problems.push(
+        `the realm-history note carries a section for ${id}, which is no realm in the data`,
+      );
+      continue;
+    }
+    seen.add(id);
+    const name = head.match(/Realm history:\s*([^<]+)/);
+    if (!name) {
+      problems.push(
+        `the realm-history note's ${id} section carries no "Realm history:" heading`,
+      );
+      continue;
+    }
+    const want = ctx.realmNameAt(K, K.year);
+    if (norm(name[1]) !== norm(want))
+      problems.push(
+        `the realm-history note calls ${K.name} "${name[1].trim()}" at ${K.year}, ` +
+          `but the game names it "${want}" there`,
+      );
+  }
+  // The six realms nobody starts are named by the same rule even where the note has no section:
+  // five of them are checked above, and this is the arm that covers the one that is not.
+  for (const K of ctx.KINGDOMS.filter((k) => k.nostart && !seen.has(k.id))) {
+    const want = ctx.realmNameAt(K, K.year);
+    if (want !== K.name)
+      problems.push(
+        `the realm-history note has no section for ${K.name}, and the game names it ` +
+          `"${want}" at ${K.year} where the data calls it "${K.name}"`,
+      );
+  }
+  return problems;
+}
+
 function check(html, KINGDOMS, ctx) {
   const problems = [];
   const hs = handovers(KINGDOMS);
@@ -272,6 +345,14 @@ function main(o) {
   const html = opt.html || fs.readFileSync(PAGE, "utf8");
   const ctx = opt.ctx || realmContext();
   const KINGDOMS = ctx.KINGDOMS;
+  // The note is read only when the run is this repository's own: a test hands in a page and a data
+  // table of its own, and comparing the real note with that table would report every section of it.
+  const history =
+    opt.history != null
+      ? opt.history
+      : opt.html || opt.ctx
+        ? ""
+        : fs.readFileSync(HISTORY, "utf8");
   if (opt.selfTest) {
     // The Perlak fault itself: a page with the Pasai handover taken out of it - the box and the
     // review-list arrow - must fail, or this check has no teeth.
@@ -318,8 +399,30 @@ function main(o) {
       );
       return 1;
     }
+    // The realm-history note: a heading that names the realm as it was before its handover has to
+    // be reported, or the note drifts from the game the way the succession map did.
+    if (history) {
+      const renamed = history.replace(
+        "Realm history: Perlak",
+        "Realm history: Samudera Pasai",
+      );
+      if (renamed === history) {
+        opt.err(
+          "succession self-test: the realm-history note names no Perlak to rename",
+        );
+        return 1;
+      }
+      const note = historyProblems(renamed, ctx);
+      if (!note.some((p) => p.includes("Perlak"))) {
+        opt.err(
+          "succession self-test: a realm-history heading renamed past its handover was not reported",
+        );
+        return 1;
+      }
+    }
     opt.log(
       "succession self-test: the Perlak fault is caught, the wrong pair on an arrow is caught, " +
+        (history ? "a renamed realm-history heading is caught, " : "") +
         "the missing 1297 join is caught, " +
         (broken.length + misnamed.length + missing.length) +
         " problem(s) across the three",
@@ -327,6 +430,8 @@ function main(o) {
     return 0;
   }
   const problems = check(html, KINGDOMS, ctx);
+  const note = history ? historyProblems(history, ctx) : [];
+  problems.push(...note);
   for (const p of problems) opt.err("FAIL " + p);
   const hs = handovers(KINGDOMS);
   const shown = page(html);
@@ -340,6 +445,13 @@ function main(o) {
       " arrows on the page, " +
       (problems.length ? problems.length + " disagree" : "all agree"),
   );
+  if (history)
+    opt.log(
+      "realm history: " +
+        (note.length
+          ? note.length + " heading(s) disagree"
+          : "every heading names its realm the way the game does"),
+    );
   return problems.length ? 1 : 0;
 }
 
@@ -352,6 +464,7 @@ module.exports = {
   page,
   sideNames,
   listProblems,
+  historyProblems,
   check,
   main,
 };

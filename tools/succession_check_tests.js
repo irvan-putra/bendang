@@ -368,6 +368,104 @@ const clean = () => ({
     ]);
   });
 
+  // The realm-history note: a heading that names a realm as it was before its handover is the
+  // drift the succession map had, and it has to be reported with the realm, the year and the name
+  // the game uses.
+  const NOTE = (id, name) =>
+    '<section id="' +
+    id +
+    '"><h2>Realm history: ' +
+    name +
+    "<button>#</button></h2></section>";
+
+  await t("a realm-history heading named past its handover is reported", () => {
+    const note = NOTE("perlak", "Samudera Pasai");
+    const perlak = K({ year: 840 });
+    const problems = succ.historyProblems(note, ctxOf([perlak], []));
+    assert.deepStrictEqual(problems, [
+      'the realm-history note calls Perlak "Samudera Pasai" at 840, but the game names it "Perlak" there',
+    ]);
+  });
+
+  await t(
+    "a heading that agrees, and the one ampersand written as a word, say nothing",
+    () => {
+      const kingdoms = [
+        K({ id: "ternate-tidore", name: "Ternate & Tidore", year: 1257 }),
+      ];
+      assert.deepStrictEqual(
+        succ.historyProblems(
+          NOTE("ternate-tidore", "Ternate and Tidore"),
+          ctxOf(kingdoms, []),
+        ),
+        [],
+      );
+    },
+  );
+
+  await t("a section for a realm the data does not carry is named", () => {
+    const problems = succ.historyProblems(
+      NOTE("atlantis", "Atlantis"),
+      ctxOf([ACEH], []),
+    );
+    assert.deepStrictEqual(problems, [
+      "the realm-history note carries a section for atlantis, which is no realm in the data",
+    ]);
+  });
+
+  await t("a section with no heading of its own is named", () => {
+    const note =
+      '<section id="perlak"><h2>Where Pasai is<button>#</button></h2></section>';
+    assert.deepStrictEqual(succ.historyProblems(note, ctxOf([ACEH], [])), [
+      'the realm-history note\'s perlak section carries no "Realm history:" heading',
+    ]);
+  });
+
+  await t(
+    "a realm with no section is held to the naming rule on its own",
+    () => {
+      // Aceh is one of the six realms nobody starts and has no section: a rule that renames it at its
+      // own start year has to be reported, because the note would have nothing to show the reader.
+      const aceh = {
+        id: "aceh",
+        name: "Aceh",
+        year: 1514,
+        nostart: true,
+        pred: [],
+        succ: [],
+      };
+      const renamed = (k) => (k.id === "aceh" ? "Aceh Sultanate" : k.name);
+      const ctx = {
+        KINGDOMS: [aceh],
+        realmNameAt: renamed,
+        realmMergesBy: () => [],
+      };
+      assert.deepStrictEqual(succ.historyProblems("", ctx), [
+        'the realm-history note has no section for Aceh, and the game names it "Aceh Sultanate" at 1514 where the data calls it "Aceh"',
+      ]);
+    },
+  );
+
+  await t("the self test fails when the note names no realm to rename", () => {
+    assert.strictEqual(
+      run({ selfTest: true, history: "<p>no headings here</p>" }),
+      1,
+    );
+    assert.deepStrictEqual(said, [
+      "succession self-test: the realm-history note names no Perlak to rename",
+    ]);
+  });
+
+  await t(
+    "the self test renames the note's heading and passes once the rename is caught",
+    () => {
+      // A note of this test's own, so the arm is driven without the repository's page: the heading
+      // is renamed and the renamed page is what the check has to report.
+      const note = NOTE("perlak", "Perlak");
+      assert.strictEqual(run({ selfTest: true, history: note }), 0);
+    },
+  );
+
   await t("the self test passes on this repository's own page", () => {
     assert.strictEqual(run({ selfTest: true }), 0);
     assert.match(said[0], /^succession self-test: the Perlak fault is caught/);
