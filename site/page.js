@@ -2615,8 +2615,13 @@ function drawGame(seed) {
     }
   }
   if (typeof drawHints === "function") drawHints(cr, cr, gameLayer);
-  for (let mi = 0; mi < MARKS.length; mi++) {
-    const m = MARKS[mi];
+  // A first view shows no mark at all, ring or label (Irvan, 27 December 2026: "why do we want
+  // non settlement city label in first view map, it is too confusing"). A mark is a documented
+  // place with no realm of its own, and it belongs to the maps a player has explored, not to the
+  // picture that opens a realm: its ring alone reads as a town the realm does not have.
+  const markList = G.pv ? [] : MARKS;
+  for (let mi = 0; mi < markList.length; mi++) {
+    const m = markList[mi];
     if (G.t < m[2]) continue;
     if (typeof fogActive === "function" && fogActive()) {
       const mh =
@@ -3108,7 +3113,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.553";
+const VERSION = "v1.3.554";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
