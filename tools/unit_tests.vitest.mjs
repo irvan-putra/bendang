@@ -6,6 +6,18 @@
 // the same list under vitest so a mutation run can ask which test covers which line.
 //
 // Run: npx vitest run --config vitest.config.mjs
+//
+// Why no coverage shard runs this file (decided 28 December 2026, not an oversight): it is 27
+// statements of adapter, and the only way to reach them is a real vitest run - vitest.config.mjs
+// includes this file and nothing else - which is a second full pass of the unit suite that
+// tools/coverage.sh already runs under plain node in core-a. The gate reads it at 0 and stays
+// there on purpose: a shard added to move the number would be a permanent cost for a figure.
+//
+// What changes the decision: per-test selection is currently OFF in the weekly mutation run,
+// because the suite loads site code through fs.readFileSync and vm, so there is no import graph
+// for vitest --related to walk and the runner exits with "No tests were executed" (run
+// 52127377901, written up in mutation-weekly.yml). This file exists for that per-test selection.
+// When it comes back on, the shard comes with it, and this note is the trigger.
 import { test } from "vitest";
 
 // Three of these tests are heavy by design, and vitest's 30 s default is shorter than they need on
