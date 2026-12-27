@@ -3607,6 +3607,13 @@ function playthroughCode(errors) {
   return 1;
 }
 
+// Whether a page that loaded a save is showing the first view. A load goes straight into the
+// running game, so this is the one thing it must not show; the check is a function so the self test
+// can ask a page that is showing it, which the harness's own run never does.
+function loadShowsFirstView(g) {
+  return !!(g.run("G.pv") || g.doc.getElementById("firstview-start"));
+}
+
 // The record rows a played run says it served. A run that wrote none says nothing rather than
 // failing to parse, which is what an empty answer from a page means.
 function statusRowsOf(r) {
@@ -4607,7 +4614,7 @@ const runHarness = async () => {
     // page that never started a game, and that is what the harness cannot afford: one more jsdom
     // page of the game is what pushes this process over its heap (see the playthrough note above).
     // So this holds the promise on the page that has a game running, which is where a load lands.
-    if (main.run("G.pv") || main.doc.getElementById("firstview-start"))
+    if (loadShowsFirstView(main))
       errors.push("load: a save loaded through Load shows the first view");
     await settle(main, 150);
     // The polities of the year are drawn on the play map, under the realm's own marks, and take no
@@ -4961,6 +4968,7 @@ module.exports = {
   worldPlanLine,
   recordRowComplaints,
   statusRowsOf,
+  loadShowsFirstView,
   worldMoveLine,
   strayErrorsReport,
   reportRun,
