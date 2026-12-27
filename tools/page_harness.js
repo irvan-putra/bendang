@@ -3607,6 +3607,48 @@ function playthroughCode(errors) {
   return 1;
 }
 
+// What the two record-row walks have to have done: the documented walk keeps every row that
+// describes its line, and the same walk with one card answered off the record takes them quiet and
+// still runs to its end. The complaints are a function of the two runs so the self test can feed it
+// walks that went wrong, which is the one thing a real walk never does.
+function recordRowComplaints(onRecord, offRecord, errors) {
+  if (onRecord.r.error)
+    errors.push(
+      "record rows: the documented walk could not finish: " + onRecord.r.error,
+    );
+  else if (onRecord.r.deviated)
+    errors.push(
+      "record rows: the documented walk recorded a deviation off the record",
+    );
+  const kept = onRecord.rows.filter((id) => onRecord.served.includes(id));
+  if (!kept.length)
+    errors.push(
+      "record rows: the documented walk served none of Medang's record rows in " +
+        onRecord.r.clicks +
+        " clicks to " +
+        onRecord.r.t +
+        ", so nothing proves a row keeps its line",
+    );
+  if (offRecord.r.error)
+    errors.push(
+      "record rows: the walk that refused a documented option could not finish: " +
+        offRecord.r.error,
+    );
+  else {
+    if (!offRecord.r.deviated)
+      errors.push(
+        "record rows: a walk that answered one card off the record recorded no deviation",
+      );
+    const left = offRecord.rows.filter((id) => offRecord.served.includes(id));
+    if (left.length)
+      errors.push(
+        "record rows: a walk one option off the record still served " +
+          left.join(", ") +
+          ", which no longer describes its timeline",
+      );
+  }
+}
+
 // The walkthrough's two lines about the world beyond the realm, as words rather than a console
 // call: a plan that was not made and a step that was not priced say so in the line, and the self
 // test can read both answers.
@@ -4399,43 +4441,7 @@ async function playthroughRun() {
     const served = JSON.parse(r.statusRows || "[]");
     return { r: r, rows: rows, served: served };
   };
-  const onRecord = recordArm("");
-  const offRecord = recordArm("first");
-  if (onRecord.r.error)
-    errors.push(
-      "record rows: the documented walk could not finish: " + onRecord.r.error,
-    );
-  else if (onRecord.r.deviated)
-    errors.push(
-      "record rows: the documented walk recorded a deviation off the record",
-    );
-  const kept = onRecord.rows.filter((id) => onRecord.served.includes(id));
-  if (!kept.length)
-    errors.push(
-      "record rows: the documented walk served none of Medang's record rows in " +
-        onRecord.r.clicks +
-        " clicks to " +
-        onRecord.r.t +
-        ", so nothing proves a row keeps its line",
-    );
-  if (offRecord.r.error)
-    errors.push(
-      "record rows: the walk that refused a documented option could not finish: " +
-        offRecord.r.error,
-    );
-  else {
-    if (!offRecord.r.deviated)
-      errors.push(
-        "record rows: a walk that answered one card off the record recorded no deviation",
-      );
-    const left = offRecord.rows.filter((id) => offRecord.served.includes(id));
-    if (left.length)
-      errors.push(
-        "record rows: a walk one option off the record still served " +
-          left.join(", ") +
-          ", which no longer describes its timeline",
-      );
-  }
+  recordRowComplaints(recordArm(""), recordArm("first"), errors);
   checkDeterminism(runs, errors);
 
   // The same card draws the same order in two separate pages, and a saved card keeps the order
@@ -4947,6 +4953,7 @@ module.exports = {
   exitWith,
   playthroughCode,
   worldPlanLine,
+  recordRowComplaints,
   worldMoveLine,
   strayErrorsReport,
   reportRun,
