@@ -25,6 +25,12 @@ name: Mutation, weekly over a curated list
 #   files that finish beat six that might not: a timed-out job returns nothing.
 # - The figure this run reports is a scoped surface, not a score over the tree. Issue #92 carries
 #   the two routes back to the full 41 files, an import path and incremental mode, with their costs.
+# - What it costs on CI, measured rather than estimated (run 52152049320, 28 December 2026, one file
+#   and 4 mutants, site/world-switch.js): the job took 2 min 10 s from start to end, of which the
+#   initial test run was 49 s for 262 tests, and Stryker itself reported "Done in 1 minute and 48
+#   seconds". The 8 min 44 s the job spent queued before a runner picked it up is not part of that
+#   and should not be added to it. At that pace the 180 minute window holds far more than the ~350
+#   mutants the list is sized for, so the margin above is real headroom rather than a guess.
 #
 # Report-only on purpose: nothing here can fail a pull request, and a survivor is a finding for the
 # issue, never a red build. The push gate is a separate job that mutates only the lines a diff
