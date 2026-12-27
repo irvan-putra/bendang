@@ -175,6 +175,28 @@ function readRecord(file) {
   }
 }
 
+/**
+ * Which realms moved at a change point, and in which of the two readings, as a phrase that follows
+ * the year. A finding that names only the year costs the reader an experiment, and the experiment
+ * is always the same one, so the check runs it and says the answer.
+ */
+function movedRealms(was, now) {
+  const parts = [];
+  for (const mode of ["withLayer", "withoutLayer"]) {
+    const a = (now && now[mode]) || {};
+    const b = (was && was[mode]) || {};
+    const names = [];
+    for (const id of new Set([...Object.keys(a), ...Object.keys(b)]))
+      if (JSON.stringify(a[id]) !== JSON.stringify(b[id])) names.push(id);
+    if (names.length)
+      parts.push(
+        names.sort().join(", ") +
+          (mode === "withLayer" ? " (with the layer)" : " (without the layer)"),
+      );
+  }
+  return parts.length ? ": " + parts.join("; ") : "";
+}
+
 /** One finding per figure that moved, and one per figure the record does not carry. */
 function figureFindings(record, now) {
   const findings = [];
@@ -221,7 +243,8 @@ function figureFindings(record, now) {
         detail:
           "held ground at change point " +
           year +
-          " no longer matches the record",
+          " no longer matches the record" +
+          movedRealms(oldYears[year], now.years[year]),
       });
   }
   if (JSON.stringify(record.game) !== JSON.stringify(now.game))
