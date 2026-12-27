@@ -5196,6 +5196,353 @@ t(
   },
 );
 
+// far-holders.js on its own, in a context with no world map: the arms a page that never draws the
+// map cannot reach, which the shared context cannot show because its world rules are a const.
+function bareHolders(extra) {
+  const ctx = vm.createContext(Object.assign({}, extra));
+  // The file's own path, so its coverage lands on it and not on a script of the same name.
+  const p = path.join(__dirname, "..", "site", "far-holders.js");
+  new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(ctx);
+  return ctx;
+}
+
+t("the hold answers for a tile and a realm the map cannot place", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const cities = G.cities;
+    const noTile = farHold(null);
+    G.cities = [];
+    const noHome = farHold(HEXES.length + 1);
+    G.cities = cities;
+    return { noTile: noTile, noHome: noHome, cap: FAR_HOLD_CAP };
+  })()`);
+  assert.strictEqual(o.noTile, o.cap, "no tile is the cap, not a throw");
+  assert.strictEqual(
+    o.noHome,
+    o.cap,
+    "a realm with no city on a hex has no home to measure from",
+  );
+});
+
+t("a tile's surface is land when there is no world map to ask", () => {
+  assert.strictEqual(
+    vm.runInContext("farKind(5)", bareHolders({})),
+    "land",
+    "no surface reader, no ship and no ice camp",
+  );
+});
+
+t("a polity needs a world map, a position and a ring of three points", () => {
+  assert.strictEqual(
+    vm.runInContext("farPolityAt(5, 2024)", bareHolders({})),
+    null,
+    "no world map, no polity",
+  );
+  assert.strictEqual(
+    vm.runInContext(
+      "farPolityAt(5, 2024)",
+      bareHolders({ WR: {}, BORDERS_WORLD: { polities: [] } }),
+    ),
+    null,
+    "a world map with no position reader is no world map",
+  );
+  assert.strictEqual(
+    vm.runInContext(
+      "farPolityAt(5, 2024)",
+      bareHolders({
+        WR: { pos: () => null },
+        BORDERS_WORLD: {
+          polities: [
+            [
+              "A ring",
+              1000,
+              2000,
+              [
+                [
+                  [0, 0],
+                  [1, 0],
+                  [1, 1],
+                ],
+              ],
+            ],
+          ],
+        },
+      }),
+    ),
+    null,
+    "a reader with no answer for the tile is no polity",
+  );
+});
+
+t(
+  "the holder tables are asked for once, and a read with no callback still asks",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const H = globalThis.FAR_HOLDERS_PEOPLES, B = globalThis.BORDERS_WORLD;
+    globalThis.FAR_HOLDERS_PEOPLES = undefined;
+    globalThis.BORDERS_WORLD = undefined;
+    let ensured = 0;
+    const be = globalThis.bordersEnsure;
+    globalThis.bordersEnsure = () => { ensured++; };
+    const doc = globalThis.document;
+    const scripts = [];
+    globalThis.document = {
+      createElement: () => ({}),
+      body: { appendChild: (s) => scripts.push(s) },
+    };
+    // No callback: the read is still asked for, and nothing is queued.
+    farHoldersLoad();
+    const askedOnce = farHoldersAsked, afterFirst = scripts.length;
+    // With a callback: it is queued, and the second read does not ask again.
+    farHoldersLoad(() => {});
+    const queued = (farHoldersLoading || []).length;
+    farHoldersLoad(() => {});
+    const queuedTwice = (farHoldersLoading || []).length;
+    const askedTwice = farHoldersAsked;
+    // The read answers: the script's own load runs both callbacks, and the queue is cleared.
+    let ran = 0;
+    const callbacks = farHoldersLoading;
+    scripts[0].onload();
+    for (const f of callbacks || []) { f(); ran++; }
+    // A read that fails says so, runs the callback that was waiting, and leaves no queue behind.
+    farHoldersAsked = false;
+    farHoldersLoad(() => { ran += 10; });
+    scripts[1].onerror();
+    const failed = farHoldersError, queueAfter = farHoldersLoading;
+    farHoldersError = null;
+    globalThis.document = doc;
+    globalThis.bordersEnsure = be;
+    globalThis.FAR_HOLDERS_PEOPLES = H;
+    globalThis.BORDERS_WORLD = B;
+    farHoldersAsked = false;
+    return { ensured: ensured, askedOnce: askedOnce, afterFirst: afterFirst,
+      queued: queued, queuedTwice: queuedTwice, askedTwice: askedTwice, ran: ran,
+      failed: failed, queueAfter: queueAfter, scripts: scripts.length };
+  })()`);
+    assert.strictEqual(
+      o.ensured,
+      4,
+      "the borders layer is asked for on every read",
+    );
+    assert.strictEqual(o.askedOnce, true, "the first read asks for the table");
+    assert.strictEqual(o.afterFirst, 1, "and adds one script to the page");
+    assert.strictEqual(o.queued, 1, "a callback waits for the read");
+    assert.strictEqual(o.queuedTwice, 2, "and so does the next one");
+    assert.strictEqual(o.askedTwice, true, "the table is asked for once");
+    assert.strictEqual(
+      o.ran,
+      12,
+      "both callbacks run when the read answers, and so does a failing one",
+    );
+    assert.strictEqual(
+      o.failed,
+      "the record of who holds this shore could not be read",
+      "a read that fails says so plainly",
+    );
+    assert.strictEqual(o.queueAfter, null, "and leaves nothing waiting");
+    assert.strictEqual(
+      o.scripts,
+      2,
+      "a second read after a failed one asks again",
+    );
+  },
+);
+
+t(
+  "a holder is asked for the game's own year when none is given, and the layer's rings are its own",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const H = globalThis.FAR_HOLDERS_PEOPLES, B = globalThis.BORDERS_WORLD;
+    const tile = +Object.keys(H.tiles)[0];
+    const row = H.tiles[tile][0];
+    // No year given: the game's own clock is used, so a game set in the row's own years holds.
+    G.t = row[1] + 0.5;
+    const byClock = farHolder(tile);
+    // A ring with fewer than three points is not a ring, and a year outside the polity's own is
+    // not asked about.
+    globalThis.BORDERS_WORLD = {
+      polities: [
+        ["A two-point ring", 1000, 2000, [[[0, 0], [1, 1]]]],
+        ["Another age", 1800, 1900, [[[0, 0], [1, 0], [1, 1]]]],
+      ],
+    };
+    const shortRing = farPolityAt(tile, 1500);
+    globalThis.BORDERS_WORLD = B;
+    return { byClock: byClock && byClock.name, want: H.names[row[0]],
+      shortRing: shortRing };
+  })()`);
+    assert.strictEqual(
+      o.byClock,
+      o.want,
+      "with no year given the game's own clock decides",
+    );
+    assert.strictEqual(o.shortRing, null, "a two-point ring is not a ring");
+  },
+);
+
+t("a ship's two answers: it sails, or it says why it stays", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const city = { hex: null, tile: HEXES.length + 1, name: "Far Ship", kind: "ship" };
+    G.cities = [city];
+    // No other shore to sail to: the card says so and the ship stays.
+    const next = globalThis.nextNoLandTile;
+    globalThis.nextNoLandTile = () => null;
+    const card = shipChoice(city);
+    const noShore = card.opts[1][1]();
+    // A shore, but no route laid to it: the ship stays at anchor and says so.
+    globalThis.nextNoLandTile = () => city.tile + 1;
+    const plan = globalThis.planUnit;
+    globalThis.planUnit = () => undefined;
+    const noRoute = shipChoice(city).opts[1][1]();
+    const stayed = city.sail;
+    // A route with no cumulative times: the leg is the journey rule's own fallback.
+    globalThis.planUnit = (u) => { u.path = [u.hex, u.tile]; };
+    city.sail = undefined;
+    const sailing = shipChoice(city).opts[1][1]();
+    const sail = city.sail && { path: city.sail.path.length, step: city.sail.step,
+      due: Math.round(city.sail.due - G.t) };
+    const leg = legTime(undefined, 0);
+    // A ship that has already chosen is not asked again, and a town is never asked.
+    const askedAgain = shipChoice(city);
+    const anchored = shipChoice({ hex: null, tile: 1, name: "A Town", kind: "land" });
+    // A realm with a town and a ship that has already chosen: the search reads both kinds and
+    // finds no ship to ask. Then a ship that has not chosen: it is the one the card is for.
+    G.cities = [
+      { hex: 0, name: "Home" },
+      { hex: null, tile: city.tile, name: "Anchored", kind: "ship", sail: "anchored" },
+    ];
+    const noShip = shipCard();
+    G.cities = [
+      { hex: 0, name: "Home" },
+      { hex: null, tile: city.tile, name: "Free", kind: "ship" },
+    ];
+    const oneShip = shipCard();
+    globalThis.nextNoLandTile = next;
+    globalThis.planUnit = plan;
+    return { shipTile: city.tile, noShore: noShore, noRoute: noRoute, stayed: stayed,
+      sailing: sailing, sail: sail, leg: leg, askedAgain: askedAgain, anchored: anchored,
+      noShip: noShip, oneShip: oneShip && oneShip.cid };
+  })()`);
+  assert.ok(
+    o.noShore.indexOf("No other shore with no land") === 0,
+    "a ship with nowhere to sail says so",
+  );
+  assert.ok(
+    o.noRoute.indexOf("No route could be laid") === 0,
+    "a shore with no route leaves the ship at anchor",
+  );
+  assert.strictEqual(
+    o.stayed,
+    "anchored",
+    "and the ship is anchored, not sailing",
+  );
+  assert.ok(
+    o.sailing.indexOf("weighs anchor") > 0,
+    "a route with no times still sets a leg",
+  );
+  assert.strictEqual(o.sail.path, 2, "the route is kept as it was laid");
+  assert.strictEqual(o.sail.step, 0, "at its first leg");
+  assert.ok(o.sail.due >= 0, "with a time to sail");
+  assert.strictEqual(
+    o.leg,
+    1,
+    "with no times at all a leg is the one step the rule falls back to",
+  );
+  assert.strictEqual(
+    o.askedAgain,
+    null,
+    "a ship that has chosen is not asked again",
+  );
+  assert.strictEqual(o.anchored, null, "a town on ground is never asked");
+  assert.strictEqual(o.noShip, null, "no ship waiting is no card");
+  assert.strictEqual(
+    o.oneShip,
+    "ship_" + o.shipTile,
+    "the one ship that has not chosen is the one asked",
+  );
+});
+
+t("a voyage moves only when its leg is up, and the last point ends it", () => {
+  run("startGame(" + idxOf("Srivijaya") + ")");
+  const o = run(`(() => {
+    const a = { hex: null, tile: HEXES.length + 1, name: "Sailing", sail: {
+      path: [HEXES.length + 1, HEXES.length + 2, HEXES.length + 3], cum: [0, 1, 2], step: 0, due: 99 } };
+    const b = { hex: null, tile: HEXES.length + 1, name: "Arriving", sail: {
+      path: [HEXES.length + 1, HEXES.length + 2], cum: [0, 1], step: 0, due: 0 } };
+    const c = { hex: null, tile: HEXES.length + 1, name: "Anchored", sail: "anchored" };
+    const d = { hex: 0, name: "Home" };
+    G.cities = [a, b, c, d];
+    G.t = 0;
+    shipStep();
+    const waiting = { tile: a.tile, due: a.sail && a.sail.due };
+    G.t = 99;
+    shipStep();
+    const moved = { tile: a.tile, step: a.sail && a.sail.step };
+    const arrived = { tile: b.tile, sail: b.sail };
+    return { waiting: waiting, moved: moved, arrived: arrived };
+  })()`);
+  assert.strictEqual(o.waiting.due, 99, "a leg that is not up is not sailed");
+  assert.strictEqual(
+    o.moved.step,
+    1,
+    "a leg that is up moves the ship one point",
+  );
+  assert.strictEqual(
+    o.arrived.sail,
+    undefined,
+    "the last point ends the voyage",
+  );
+});
+
+t("a shore with no land is the nearest one, or none at all", () => {
+  const o = run(`(() => {
+    const cities = G.cities;
+    // Every shore the world has already has a ship on it, so there is none left to sail to.
+    G.cities = [];
+    for (let i = HEXES.length; i < WR.count; i++)
+      if (WR.surface(i) !== "land") G.cities.push({ tile: i, sail: "anchored" });
+    const none = nextNoLandTile(HEXES.length + 1);
+    G.cities = cities;
+    return none;
+  })()`);
+  assert.strictEqual(o, null, "no shore left to sail to is no shore");
+});
+
+t(
+  "a town waiting on the record gets its holder the moment the tables arrive",
+  () => {
+    run("startGame(" + idxOf("Srivijaya") + ")");
+    const o = run(`(() => {
+    const H = globalThis.FAR_HOLDERS_PEOPLES, B = globalThis.BORDERS_WORLD;
+    const tile = +Object.keys(H.tiles)[0];
+    const yr = H.tiles[tile][0][1];
+    const waiting = { hex: null, tile: tile, name: "Waiting", holdPending: yr };
+    const plain = { hex: null, tile: tile, name: "Plain" };
+    G.cities = [plain, waiting];
+    G.era = "early";
+    // The record is not in yet: the card waits rather than founding as if nobody is there.
+    globalThis.FAR_HOLDERS_PEOPLES = undefined;
+    globalThis.BORDERS_WORLD = undefined;
+    const before = farConflictCard();
+    globalThis.FAR_HOLDERS_PEOPLES = H;
+    globalThis.BORDERS_WORLD = B;
+    const after = farConflictCard();
+    return { before: before, pending: waiting.holdPending, holder: waiting.holder && waiting.holder.name,
+      after: after && after.text };
+  })()`);
+    assert.strictEqual(o.before, null, "no record, no card yet");
+    assert.strictEqual(
+      o.pending,
+      undefined,
+      "the town is dropped from the pending list",
+    );
+    assert.ok(o.holder, "and it keeps the holder the record names");
+  },
+);
+
 t(
   "the borders layer holds the modern world, and a later year inherits 2024",
   () => {
