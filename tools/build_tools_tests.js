@@ -1987,8 +1987,16 @@ ok(
 const agCopy = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-agcopy-"));
 const realSite = path.join(__dirname, "..", "site");
 for (const d of ["tools", "site", "data"]) fs.mkdirSync(path.join(agCopy, d));
-for (const f of ["build_archaeoglobe.js", "core_sim.js"])
-  fs.copyFileSync(path.join(__dirname, f), path.join(agCopy, "tools", f));
+// The whole tools directory, not a list of the files the builder needs today. Enumerating that
+// chain by hand is what made this check born-broken: it copied build_archaeoglobe.js and
+// core_sim.js, and core_sim.js requires turn_step.js, so the builder died in the copy with
+// MODULE_NOT_FOUND before it wrote anything and the check never passed (3b69d00, 28 December
+// 2026). A copy that takes the directory cannot go stale against a builder that grows a require.
+for (const f of fs.readdirSync(__dirname)) {
+  const from = path.join(__dirname, f);
+  if (fs.statSync(from).isFile())
+    fs.copyFileSync(from, path.join(agCopy, "tools", f));
+}
 for (const f of fs.readdirSync(realSite)) {
   const to = path.join(agCopy, "site", f);
   // The layer itself is a copy, not a link: the page's loader reads it at startup, and the write
