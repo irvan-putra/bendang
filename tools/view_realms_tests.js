@@ -115,26 +115,15 @@ function realmsPage(opts) {
         arc: noop,
         measureText: (t) => ({ width: String(t).length * 6 }),
       }),
-      getBoundingClientRect: () => ({
-        width: 600,
-        height: 400,
-        left: 0,
-        top: 0,
-      }),
       addEventListener: (n, f) => {
         (handlers[id + ":" + n] = handlers[id + ":" + n] || []).push(f);
       },
-      removeEventListener: () => undefined,
-      appendChild: () => undefined,
-      querySelectorAll: () => [],
     };
     return el;
   };
   for (const id of ["cv", "yr", "yrl", "cap", "mg"]) els[id] = make(id);
   ctx.document = {
     getElementById: (id) => els[id] || null,
-    addEventListener: () => undefined,
-    createElement: () => make("made"),
     body: make("body"),
   };
   ctx.window = ctx;
@@ -164,6 +153,13 @@ function realmsPage(opts) {
     ctx: ctx,
     observed: () => !!ctx.__observed,
     draws: () => els.cv.__box.draws,
+    // The page's own answer to a load: the listener fires, and the redraw it schedules runs. A page
+    // that cannot watch its canvas with a ResizeObserver wires this one instead, and nothing drove it.
+    load: () => {
+      // The page registers this listener and draws on it directly, so it is always there: a default
+      // here would be a branch nothing could take.
+      for (const f of handlers["window:load"]) f();
+    },
     // The page's own answer to a resize: the listener fires, and the redraw it schedules runs.
     resize: () => {
       for (const f of handlers["window:resize"] || []) f();
@@ -583,6 +579,68 @@ function realmsPage(opts) {
   });
 
   await failureArms(t, counts);
+
+  await t("a polity with a shape is named on the map", () => {
+    // A ring of two points is a shape no label can sit in, which is what the test above hands in.
+    // Four points is a shape the view names, and the name is stroked before it is filled so it
+    // stays readable over whatever the layer drew underneath.
+    const v = view({
+      polities: [
+        [
+          "Named",
+          1000,
+          1500,
+          [
+            [
+              [100, -6],
+              [101, -6],
+              [101, -5],
+              [100, -5],
+            ],
+          ],
+        ],
+      ],
+    });
+    v.window = { devicePixelRatio: 2 };
+    const ctx = canvas();
+    const box = {
+      clientWidth: 1000,
+      style: {},
+      width: 0,
+      height: 0,
+      getContext: () => ctx,
+    };
+    v.drawRealms(box, 1200);
+    const stroked = ctx.calls
+      .filter((c) => c[0] === "strokeText")
+      .map((c) => c[1]);
+    assert.deepStrictEqual(stroked, ["Named"], json(ctx.calls.slice(0, 12)));
+    assert.ok(
+      ctx.calls.some((c) => c[0] === "fillText" && c[1] === "Named"),
+      "and it is filled over the stroke, which is what makes it readable",
+    );
+  });
+
+  await t(
+    "a page that cannot watch its canvas redraws when the window loads",
+    () => {
+      const p = realmsPage();
+      assert.strictEqual(
+        p.ctx.document.getElementById("no such element"),
+        null,
+        "an element the page does not carry is nothing rather than a throw",
+      );
+      const before = p.draws();
+      p.load();
+      assert.ok(
+        p.draws() > before,
+        "the load listener redraws the year on screen: " +
+          before +
+          " then " +
+          p.draws(),
+      );
+    },
+  );
 
   finish();
 })();
