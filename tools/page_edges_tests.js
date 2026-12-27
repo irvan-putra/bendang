@@ -2398,6 +2398,100 @@ const boot = () => {
     }
   });
 
+  await t(
+    "the realm's end, a budget moment and the waiting card rebuild",
+    () => {
+      const out = g.run(`(() => {
+    var was = {
+      k: G.k,
+      t: G.t,
+      era: G.era,
+      endDone: G.endDone,
+      alt: G.alt,
+      realmEnded: G.realmEnded,
+      ant: G.ant,
+    };
+    var realm = KINGDOMS.filter(function (k) {
+      return k.end && !k.vassal;
+    })[0];
+    G.k = KINGDOMS.indexOf(realm);
+    G.era = "colonial";
+    G.t = realm.end.y + 1;
+    G.endDone = false;
+    G.alt = false;
+    G.realmEnded = false;
+    var said = {
+      realm: realm.id,
+      end: (function () {
+        var c = cardRebuild("realm-end");
+        return c && c.cid;
+      })(),
+      budget: (function () {
+        var c = cardRebuild(BMOMENTS[0][1]);
+        return c && c.cid;
+      })(),
+      waiting: (function () {
+        var c = cardRebuild("waiting");
+        return c && c.cid;
+      })(),
+      notStation: (function () {
+        G.ant = { st: "camp" };
+        var c = cardRebuild("ant_rep1");
+        G.ant = was.ant;
+        return c === null;
+      })(),
+      fronts: (function () {
+        var names = ["military", "diplomatic", "home"],
+          have = warSteps().map(function (x) {
+            return x.front;
+          });
+        return names.every(function (n) {
+          return have.indexOf(n) > -1;
+        });
+      })(),
+    };
+    G.k = was.k;
+    G.t = was.t;
+    G.era = was.era;
+    G.endDone = was.endDone;
+    G.alt = was.alt;
+    G.realmEnded = was.realmEnded;
+    said.notDue = cardRebuild("realm-end") === null;
+    return said;
+  })()`);
+      assert.strictEqual(
+        out.end,
+        "realm-end",
+        "the realm's end rebuilds at its year",
+      );
+      assert.strictEqual(
+        out.budget,
+        "b1950",
+        "a budget moment rebuilds by its row id",
+      );
+      assert.strictEqual(
+        out.waiting,
+        "waiting",
+        "the waiting card rebuilds by its id",
+      );
+      assert.strictEqual(
+        out.notStation,
+        true,
+        "a station card is not rebuilt for a camp",
+      );
+      assert.strictEqual(
+        out.fronts,
+        true,
+        "and every front a war id names is a front the war has",
+      );
+      assert.strictEqual(
+        out.notDue,
+        true,
+        "and a realm whose end is not due rebuilds nothing",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
