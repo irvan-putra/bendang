@@ -569,6 +569,10 @@ function main(o) {
       return 1;
     }
     const misnamed = check(wrong, KINGDOMS, ctx);
+    // The handover arm's answer, counted in the log line below rather than asserted here: the arm
+    // is declared outside the `if (history)` block so its count survives to that line, which is
+    // where the number belongs (a shadowed name here left it out of the total).
+    let handoverMissing = [];
     if (!misnamed.some((p) => p.includes("Perlak") && p.includes("1524"))) {
       opt.err(
         "succession self-test: the old wrong label on the 1524 arrow was not reported",
@@ -622,11 +626,15 @@ function main(o) {
       // tools/succession_check_tests.js, which asks handoverProblems for that exact sentence.
       const short = realmContext();
       for (const k of short.KINGDOMS) if (k.id === "perlak") k.succ = [];
-      const missing = handoverProblems(history, short);
+      handoverMissing = handoverProblems(history, short);
     }
     opt.log(
       "succession self-test: the Perlak fault is caught, the wrong pair on an arrow is caught, " +
-        (history ? "a renamed realm-history heading is caught, " : "") +
+        (history
+          ? "a renamed realm-history heading is caught, the handover the note states is caught (" +
+            handoverMissing.length +
+            " problem(s)), "
+          : "") +
         "the missing 1297 join is caught, " +
         (broken.length + misnamed.length + missing.length) +
         " problem(s) across the three",

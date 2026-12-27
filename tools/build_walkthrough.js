@@ -99,7 +99,6 @@ function nameOf(realm) {
   // Pajajaran's start moved to 932 and the realm took the name Pajajaran only from 1482: the page
   // says Sunda at 932, the record and the page's slug stay keyed to the realm (site/realm-name.js).
   return realmData.realmNameAt(K, K.year, {});
-  return want;
 }
 
 const dates = {};
