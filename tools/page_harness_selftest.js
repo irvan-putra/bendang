@@ -964,6 +964,30 @@ if (!PROVE) {
 }
 
 (async () => {
+  // A walk asked for in a child process of its own, with the clock and the cap left at their
+  // defaults: the child branch is the only place those two defaults live, and every real walk
+  // passes both in, so nothing else reaches them. The realm is one the bar does not offer, so the
+  // child answers at once instead of walking a realm for the whole cap.
+  {
+    const env = Object.assign({}, process.env, {
+      PLAYTHROUGH: "1",
+      PLAYTHROUGH_REALM: "Nowhere",
+    });
+    delete env.PLAYTHROUGH_CLOCK;
+    delete env.CAP;
+    const res = spawnSync(process.execPath, [H_PATH], {
+      env: env,
+      encoding: "utf8",
+      timeout: 60000,
+    });
+    const said = (res.stdout || "") + (res.stderr || "");
+    ok(
+      "a child walk with no clock and no cap answers for the realm it was given: " +
+        (said.trim().split("\n").pop() || ""),
+      /no start link for Nowhere/.test(said) && /"clock":0/.test(said),
+    );
+  }
+
   // The two reports the harness reads back from the page, driven with the four things a download
   // can be: absent, not JSON, the wrong shape, and the report. A file that never arrived and a file
   // that arrived and is not the report are different sentences, so both are asked for by name.
