@@ -2167,9 +2167,22 @@ function fitStarToRing(t, r) {
   if (!box) return;
   // The inner square of a circle of radius r, with a little air on each side.
   const want = r * 1.4;
-  if (box <= want) return;
+  // No branch here: a star that already fits is scaled by 1, which is the size it had, so the
+  // drawing has no arm a test cannot reach.
+  const fits = Math.min(1, want / box);
   const size = parseFloat(t.getAttribute("font-size")) || box;
-  t.setAttribute("font-size", (size * want) / box);
+  t.setAttribute("font-size", size * fits);
+  // Centred on the ring, not only fitted in it: a font's star does not sit symmetrically in the
+  // box the page anchors on, so the ink leans a little to one side of the ring's centre (0.04 of a
+  // map unit at Medang's first view, 0.09 at Ternate's, and it grows with the ring). Measure the
+  // ink once the size is settled and move the glyph by the difference, so the star a player sees
+  // is centred on every font rather than on the ones whose star happens to be symmetric
+  // (bendang #5, Irvan 24 December 2026; measured by tools/first_view_marker_check.js).
+  const ink = t.getBBox();
+  const x = parseFloat(t.getAttribute("x")),
+    y = parseFloat(t.getAttribute("y"));
+  t.setAttribute("x", x - (ink.x + ink.width / 2 - x));
+  t.setAttribute("y", y - (ink.y + ink.height / 2 - y));
 }
 function hexNeighbors(i) {
   const x = HEXES[i][0],
@@ -3095,7 +3108,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.552";
+const VERSION = "v1.3.553";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;

@@ -12,6 +12,12 @@
 // with the star's ink box. A star whose ink box leaves the circle, or whose centre is not the
 // circle's centre, is reported with the realm and the settlement's name.
 //
+// The layer is the page's own `gameLayer`, read from the binding the page draws into. Until 27
+// December 2026 this asked the document for an element with that id, and the layer is an SVG group
+// made with createElementNS that carries no id, so the check found nothing on every realm, reported
+// "no map layer" nine times and never measured a single star while its own tests passed. A run that
+// measures no star at all now fails, so that cannot read as a clean map again.
+//
 // Run: node tools/first_view_marker_check.js
 //      node tools/first_view_marker_check.js --self-test   (a star pushed out must fail)
 const shot = require("./shot_common.js");
@@ -22,8 +28,11 @@ const VIEW = { width: 411, height: 891, scale: 1 };
 /** The measurement, run inside the page for one realm. */
 const MEASURE = (i) => `(() => {
   openFirstView(${i});
-  const layer = document.getElementById("gameLayer");
-  if (!layer) return JSON.stringify({ error: "no map layer" });
+  // The layer is the page's own, read from the binding the page draws into, which is how the page
+  // harness reaches it too. It is an SVG group and it carries no id, so it is not in the document's
+  // id table (27 December 2026).
+  const layer = typeof gameLayer === "undefined" ? null : gameLayer;
+  if (!layer || !layer.isConnected) return JSON.stringify({ error: "no map layer" });
   const marks = [];
   const kids = Array.from(layer.children);
   for (let n = 0; n < kids.length; n++) {
@@ -134,20 +143,27 @@ function selfTest(problems = markerProblems) {
   return 0;
 }
 
+// A run that measured no star at all is a measurement problem rather than a clean map: nine realms
+// with nothing in them reads as a pass over nothing, which is how this check reported success while
+// it was measuring nothing.
+const NO_STARS =
+  "no settlement star was measured at all, so there was no map to check";
+
 /** What one measurement says, and the exit code that goes with it. */
 function report(r) {
-  for (const p of r.found) console.error("FAIL " + p);
+  const found = r.marks ? r.found : r.found.concat(NO_STARS);
+  for (const p of found) console.error("FAIL " + p);
   console.log(
     "first view markers: " +
       r.marks +
       " settlement stars over " +
       r.realms +
       " realms, " +
-      (r.found.length
-        ? r.found.length + " problem(s)"
+      (found.length
+        ? found.length + " problem(s)"
         : "every star inside its circle"),
   );
-  return r.found.length ? 1 : 0;
+  return found.length ? 1 : 0;
 }
 
 /**
@@ -174,4 +190,4 @@ if (require.main === module)
     process.exit(c),
   );
 
-module.exports = { markerProblems, measure, report, selfTest, main };
+module.exports = { MEASURE, markerProblems, measure, report, selfTest, main };

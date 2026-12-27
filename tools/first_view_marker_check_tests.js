@@ -221,6 +221,33 @@ const openOf = (tab, asked) => async (o) => {
   );
 
   await t(
+    "a run that measured no star at all fails rather than reading as a clean map",
+    async () => {
+      const { code, said } = await quiet(() =>
+        mark.main({ open: openOf(tabOf([{ marks: [] }, { marks: [] }]), []) }),
+      );
+      assert.strictEqual(code, 1);
+      assert.deepStrictEqual(said, [
+        "FAIL no settlement star was measured at all, so there was no map to check",
+        "first view markers: 0 settlement stars over 2 realms, 1 problem(s)",
+      ]);
+    },
+  );
+
+  // The fault this check shipped with: it asked the document for an element with the layer's name,
+  // and the page's layer is an SVG group with no id, so the measurement found nothing on every
+  // realm and the check passed over nothing. The expression it sends is the thing that was wrong,
+  // so the expression is what this holds.
+  await t(
+    "the measurement asks the page's own layer, not an element with that id",
+    () => {
+      const expression = mark.MEASURE(0);
+      assert.match(expression, /typeof gameLayer/);
+      assert.ok(!expression.includes("getElementById"));
+    },
+  );
+
+  await t(
     "a page that cannot be measured is a failure with a reason",
     async () => {
       const { code, said } = await quiet(() =>
