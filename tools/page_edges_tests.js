@@ -2346,6 +2346,58 @@ const boot = () => {
     },
   );
 
+  await t("the realm's entry card rebuilds at its own year", () => {
+    const out = g.run(`(() => {
+    var was = { k: G.k, t: G.t, era: G.era, cap: G.cap };
+    var got = ["ternate-tidore", "medang", "kutai", "raja-ampat"].map(function (id) {
+      G.k = KINGDOMS.findIndex(function (k) {
+        return k.id === id;
+      });
+      var e = warEntryFor(id);
+      G.era = "colonial";
+      G.t = e.y + 1;
+      G.cap = null;
+      var served = outsideNow(),
+        cid = served && served.choice && served.choice.cid,
+        back = cid ? cardRebuild(cid) : null;
+      return {
+        realm: id,
+        cid: cid,
+        back: back && back.cid,
+        runnable:
+          back && Array.isArray(back.opts)
+            ? back.opts.every(function (o) {
+                return o && typeof o[1] === "function";
+              })
+            : false,
+      };
+    });
+    G.k = was.k;
+    G.t = was.t;
+    G.era = was.era;
+    G.cap = was.cap;
+    return got;
+  })()`);
+    assert.strictEqual(
+      out.length,
+      4,
+      "four realms enter the colonial era on a card",
+    );
+    for (const card of out) {
+      assert.ok(card.cid, card.realm + " is served an entry card at its year");
+      assert.strictEqual(
+        card.back,
+        card.cid,
+        card.realm + "'s entry card rebuilds as itself",
+      );
+      assert.strictEqual(
+        card.runnable,
+        true,
+        card.realm + "'s entry card has an option that can be run",
+      );
+    }
+  });
+
   await failureArms(t, counts);
 
   finish();
