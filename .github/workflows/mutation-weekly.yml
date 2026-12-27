@@ -77,6 +77,10 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
+      - name: Note when this job began
+        # The report puts the wall clock in the issue comment, and the job is the only thing that
+        # knows when it started: the queue wait is read from the run, not from here.
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
       - name: Restore node_modules
         uses: actions/cache@v4
         with:
@@ -126,12 +130,14 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           STARTED_BY: ${{ github.event_name }}
           MUTATE_FILES: ${{ inputs.files }}
+          JOB_START: ${{ env.JOB_START }}
+          STRYKER_LOG: /tmp/stryker.log
         run: |
           set -eu
           if [ -n "${MUTATE_FILES}" ]; then
-            node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY" --scope "${MUTATE_FILES}"
+            node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY" --scope "${MUTATE_FILES}" --job-start "$JOB_START" --stryker-log "$STRYKER_LOG"
           else
-            node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY"
+            node tools/mutation_weekly_report.mjs --issue 89 --run-url "$RUN_URL" --started-by "$STARTED_BY" --job-start "$JOB_START" --stryker-log "$STRYKER_LOG"
           fi
       - name: Keep the report
         if: always()

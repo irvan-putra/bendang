@@ -10,6 +10,10 @@
 //
 // Run: node tools/mutation_weekly_report.mjs --issue 89 --run-url <url> --started-by schedule
 //      node tools/mutation_weekly_report.mjs --dry-run          print the body, post nothing
+//
+// --job-start <epoch seconds> is when the job began, and --stryker-log <path> is the Stryker output
+// the step already keeps; together with the run's own queue wait they put the wall clock in the
+// comment rather than only in the workflow.
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -26,6 +30,8 @@ const runUrl = arg("run-url", "");
 const startedBy = arg("started-by", "schedule");
 const scope = arg("scope", "");
 const reportPath = arg("report", "reports/mutation/weekly.json");
+const jobStart = Number(arg("job-start", ""));
+const strykerLog = arg("stryker-log", "/tmp/stryker.log");
 
 const report = JSON.parse(readFileSync(reportPath, "utf8"));
 const files = Object.entries(report.files || {});
@@ -51,12 +57,124 @@ const byFile = files
   .filter((f) => f.survived > 0)
   .sort((a, b) => b.survived - a.survived);
 
+// The wall clock, in the run's own words rather than only in a workflow comment three files away.
+// Three numbers and one that is not a number: the job's own time, Stryker's own total, the first
+// pass over the suite, and the queue wait, which is named apart because it is not this run's cost.
+function seconds(value) {
+  const m = /^(?:(\d+)m)?(?:(\d+)s)?$/.exec(value.trim());
+  return m ? Number(m[1] || 0) * 60 + Number(m[2] || 0) : null;
+}
+
+function spelled(secs) {
+  if (secs == null) return "";
+  const m = Math.floor(secs / 60);
+  const s = Math.round(secs % 60);
+  return m ? m + "m" + String(s).padStart(2, "0") + "s" : s + "s";
+}
+
+function queueWait() {
+  const id = (runUrl.match(/\/runs\/(\d+)/) || [])[1];
+  if (!id) return null;
+  const repo = process.env.GITHUB_REPOSITORY || "irvan-putra/bendang";
+  const got = spawnSync(
+    "gh",
+    [
+      "api",
+      "repos/" + repo + "/actions/runs/" + id,
+      "--jq",
+      "[.created_at, .started_at] | @tsv",
+    ],
+    { encoding: "utf8" },
+  );
+  if (got.status !== 0) return null;
+  const [created, started] = (got.stdout || "").trim().split("\t");
+  if (!created || !started) return null;
+  const secs = (Date.parse(started) - Date.parse(created)) / 1000;
+  return Number.isFinite(secs) && secs >= 0 ? secs : null;
+}
+
+function strykerClock() {
+  let log = "";
+  try {
+    log = readFileSync(strykerLog, "utf8");
+  } catch {
+    return {};
+  }
+  const first = /(\d+)-second initial run over (\d+) tests/.exec(log);
+  const done = /Stryker done in ([0-9ms ]+)/i.exec(log);
+  return {
+    firstSecs: first ? Number(first[1]) : null,
+    tests: first ? Number(first[2]) : null,
+    totalSecs: done ? seconds(done[1]) : null,
+  };
+}
+
+function clockLines() {
+  const job =
+    Number.isFinite(jobStart) && jobStart > 0
+      ? Math.max(0, Math.round(Date.now() / 1000 - jobStart))
+      : null;
+  const queue = queueWait();
+  const stryker = strykerClock();
+  const parts = [];
+  if (job != null) parts.push("the job took " + spelled(job));
+  if (queue != null) parts.push("after a queue wait of " + spelled(queue));
+  const head = parts.length ? "- Time: " + parts.join(" ") + "." : "";
+  const detail = [];
+  if (stryker.totalSecs != null)
+    detail.push("Stryker itself " + spelled(stryker.totalSecs));
+  if (stryker.firstSecs != null)
+    detail.push(
+      "of which the first pass over " +
+        (stryker.tests == null ? "the suite" : stryker.tests + " tests") +
+        " was " +
+        spelled(stryker.firstSecs),
+    );
+  if (detail.length)
+    detail[0] = detail[0][0].toUpperCase() + detail[0].slice(1);
+  const measured =
+    total && stryker.totalSecs != null
+      ? Math.max(
+          0,
+          Math.round((stryker.totalSecs - (stryker.firstSecs || 0)) / total),
+        )
+      : null;
+  const body = [];
+  if (detail.length)
+    body.push(
+      detail.join(", ") +
+        ", for " +
+        total +
+        " mutants over " +
+        files.length +
+        " file" +
+        (files.length === 1 ? "" : "s") +
+        ".",
+    );
+  if (queue != null) body.push("The queue wait is not part of the run's cost.");
+  if (measured != null)
+    body.push("Here that is about " + measured + " seconds a mutant.");
+  const out = [];
+  if (head) out.push(head);
+  if (body.length) out.push("  " + body.join(" "));
+  if (head || body.length)
+    out.push(
+      "  This is what this run measured, not what the weekly list costs: a dispatch over one " +
+        "file is not the five-file list, and the first scheduled run is what settles whether " +
+        "that fits the 180-minute window.",
+    );
+  return out;
+}
+
 const lines = [
   "## Weekly mutation run over the code tree",
   "",
   "- Started: " + startedBy + (runUrl ? " (" + runUrl + ")" : ""),
-  ...(scope ? ["- Scope: " + scope + " (this dispatch only, not the curated list)"] : []),
+  ...(scope
+    ? ["- Scope: " + scope + " (this dispatch only, not the curated list)"]
+    : []),
   "- Files mutated: " + files.length + ", mutants: " + total,
+  ...clockLines(),
   "- Score: **" +
     score.toFixed(2) +
     "%** (" +
