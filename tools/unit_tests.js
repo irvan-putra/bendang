@@ -2500,6 +2500,61 @@ t("war entry: the table covers exactly the playable realms", () => {
   );
 });
 
+t(
+  "a realm is named by the rule, in every state the record can put it in",
+  () => {
+    const o = run(`(() => {
+    const K = {
+      name: "Perlak",
+      cap: "Perlak town",
+      succ: [{ y: 1297, name: "Samudera Pasai" }],
+      pred: [{ y: 1200, as: "Lamuri" }],
+      late: [{ name: "Late town" }],
+    };
+    const out = {};
+    out.noRealm = realmNameAt(null, 1300, {});
+    out.modern = realmNameAt(K, 1300, { era: "modern" });
+    out.ownName = realmNameAt(K, 1100, {});
+    out.runSucc = realmNameAt(K, 1100, { succ: 0 });
+    out.pageSucc = realmNameAt(K, 1300, {});
+    out.joined = realmNameAt(K, 1250, {});
+    out.ended = realmNameAt(K, 1000, { ended: true });
+    out.lostLate = realmNameAt(K, 1000, { cities: [{ name: "Somewhere else" }] });
+    out.keptLate = realmNameAt(K, 1000, { cities: [{ name: "Late town" }] });
+    return out;
+  })()`);
+    assert.strictEqual(o.noRealm, "", "no realm, no name");
+    assert.strictEqual(o.modern, "Indonesia", "the modern era names the state");
+    assert.strictEqual(
+      o.ownName,
+      "Perlak",
+      "before any handover it is its own name",
+    );
+    assert.strictEqual(
+      o.runSucc,
+      "Samudera Pasai",
+      "a run's own successor index names it",
+    );
+    assert.strictEqual(
+      o.pageSucc,
+      "Samudera Pasai",
+      "a page takes the dated successor",
+    );
+    assert.strictEqual(o.joined, "Lamuri", "and a predecessor's join names it");
+    assert.strictEqual(o.ended, "Pre-Indonesia", "an ended realm says so");
+    assert.strictEqual(
+      o.lostLate,
+      "Perlak town",
+      "late capitals lost, it is its capital",
+    );
+    assert.strictEqual(
+      o.keptLate,
+      "Perlak",
+      "with them kept, its own name stands",
+    );
+  },
+);
+
 t("a global a test replaced is put back before the next test", () => {
   // The harness exists because a test that leaves a stub behind hands it to the next test. This is
   // that mechanism, asked directly: a global replaced and then put back.
