@@ -3614,6 +3614,32 @@ function loadShowsFirstView(g) {
   return !!(g.run("G.pv") || g.doc.getElementById("firstview-start"));
 }
 
+// What the map's border layer looks like to a check: the year's polities have to be drawn,
+// under the realm's own marks, above the fog and taking no pointer events. The answer is a
+// sentence, and the self test asks a page it breaks on purpose, which the harness's own run never
+// does.
+function borderLayerComplaint(g) {
+  return g.run(
+    `(() => {
+          const svg = document.querySelector("#map svg");
+          if (!svg) return "no map svg";
+          const layer = svg.querySelector('[data-layer="borders"]');
+          if (!layer) return "no border layer on the map";
+          const kids = layer.children.length;
+          if (!kids) return "the border layer drew nothing for " + Math.round(G.t);
+          if (layer.getAttribute("pointer-events") !== "none")
+            return "the border layer takes pointer events";
+          const order = [...svg.children];
+          const at = order.indexOf(layer);
+          const fog = order.findIndex((n) => n.getAttribute && n.getAttribute("id") === "fog");
+          if (fog >= 0 && at > fog)
+            return "the border layer sits above the fog, so an unexplored hex would show its polity";
+          if (at < 1) return "the border layer sits under the land grid";
+          return "ok:" + kids;
+        })()`,
+  );
+}
+
 // The record rows a played run says it served. A run that wrote none says nothing rather than
 // failing to parse, which is what an empty answer from a page means.
 function statusRowsOf(r) {
@@ -4626,25 +4652,7 @@ const runHarness = async () => {
       // check see the coastlines and the polity paths rather than an empty layer (bendang #9).
       runAddedScripts(main.win, main.ctx, new Set(), errors, "map");
       await settle(main, 200);
-      const seen = main.run(
-        `(() => {
-          const svg = document.querySelector("#map svg");
-          if (!svg) return "no map svg";
-          const layer = svg.querySelector('[data-layer="borders"]');
-          if (!layer) return "no border layer on the map";
-          const kids = layer.children.length;
-          if (!kids) return "the border layer drew nothing for " + Math.round(G.t);
-          if (layer.getAttribute("pointer-events") !== "none")
-            return "the border layer takes pointer events";
-          const order = [...svg.children];
-          const at = order.indexOf(layer);
-          const fog = order.findIndex((n) => n.getAttribute && n.getAttribute("id") === "fog");
-          if (fog >= 0 && at > fog)
-            return "the border layer sits above the fog, so an unexplored hex would show its polity";
-          if (at < 1) return "the border layer sits under the land grid";
-          return "ok:" + kids;
-        })()`,
-      );
+      const seen = borderLayerComplaint(main);
       if (!String(seen).startsWith("ok:"))
         errors.push("map: the polities of the year: " + seen);
       else
@@ -4968,6 +4976,7 @@ module.exports = {
   worldPlanLine,
   recordRowComplaints,
   statusRowsOf,
+  borderLayerComplaint,
   loadShowsFirstView,
   worldMoveLine,
   strayErrorsReport,
