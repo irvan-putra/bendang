@@ -61,7 +61,7 @@ const game = (o) => {
       return i;
     }
     if (src.includes("G.era === 'early'")) return s.era === "early";
-    if (src.startsWith("(()=>{ if (expeditionState()")) {
+    if (src === "openExpedition()") {
       // One expedition card, the way a realm meets one: opened once, then never again.
       if (!s.expedition) return false;
       s.expedition = false;

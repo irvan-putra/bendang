@@ -122,8 +122,8 @@ const PEAKS = [
       'Toyo Bunko, "The Rise of Muslim Coastal States in North Sumatra".',
     card:
       "Perlak, around the year 1345. The realm began as Perlak in 840 and carries on " +
-      "as Samudera Pasai from 1297, when the last Perlak sultan's daughter married " +
-      "into the line that held Pasai. The map shows the coast it holds, its capital " +
+      "as Samudera Pasai from 1267, when the contemporary record takes over. The map " +
+      "shows the coast it holds, its capital " +
       "at Perlak and its chief port at Pasai, with gold, forest produce and pepper " +
       "coming down from the interior. A traveller from Morocco found a pious ruler, " +
       "scholars and ships. In 1524 Aceh will take the port. You are the unknown " +
@@ -139,11 +139,12 @@ const PEAKS = [
       "its six north-coast harbours. Nina Herlina, Kabuyutan 3:3 (2024).",
     card:
       "Pajajaran, around the year 1513. A Sundanese Hindu kingdom in western Java, " +
-      "holding both coasts of the Sunda Strait, with its capital inland at Pakuan " +
-      "between two rivers. Six harbours run along the north coast, from Banten and " +
-      "Kalapa east to Cimanuk, and a Portuguese account of this year calls the " +
-      "capital a great city. In 1527 Demak will take the harbour at Kalapa. You are " +
-      "the unknown factor.",
+      "called Sunda until 1482, when the two crowns of Sunda and Galuh passed to one " +
+      "ruler and the realm took the name Pajajaran. It holds both coasts of the Sunda " +
+      "Strait, its capital inland at Pakuan. Six harbours run along the north coast, " +
+      "from Banten and Kalapa east to Cimanuk, and a Portuguese account of this year " +
+      "calls the capital a great city. In 1527 Demak will take the harbour at Kalapa. " +
+      "You are the unknown factor.",
   },
   {
     id: "bali",

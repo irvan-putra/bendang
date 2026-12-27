@@ -23,6 +23,36 @@ const run = (s) => vm.runInContext(s, ctx);
   "data-world-names.js",
   "data-world-names-invented.js",
 ].forEach(load);
+/**
+ * The realm-history note, as text: one page, a section per realm, and prose that states the year a
+ * realm starts where the record gives one (bendang #5, the start-year check).
+ */
+const NOTE = fs.readFileSync(
+  path.join(__dirname, "..", "site", "notes", "realm-history", "index.html"),
+  "utf8",
+);
+/** One section of the note, tags off and whitespace closed up, so a sentence can be found in it. */
+function noteSection(id) {
+  const at = NOTE.indexOf('<section id="' + id + '">');
+  const end = NOTE.indexOf("</section>", at);
+  return NOTE.slice(at, end)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+/** The realm data, loaded the way the game loads it, for the years a realm starts at. */
+function realmYears() {
+  const c = vm.createContext({
+    KINGDOMS: [],
+    dateT: (y, m, d) => y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365,
+  });
+  const dir = path.join(__dirname, "..", "site");
+  for (const f of fs.readdirSync(dir))
+    if (/^data-realm-.*\.js$/.test(f))
+      vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
+  return c.KINGDOMS.map((k) => ({ id: k.id, year: k.year }));
+}
+
 const { makeHarness } = require("./test_harness.js");
 const { t, counts, code } = makeHarness(console.log);
 
@@ -361,4 +391,64 @@ t("invented names: 2,289 rows, every one of them labelled invented", () => {
 });
 
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
+// The start year the note gives each realm, quoted so an edit to the note fails here rather than
+// letting the two drift: the sentence has to still be on the page, and the year in it has to be the
+// year the realm data starts the realm at (bendang #5; Mataram's 1584 against the note's 1586 is the
+// case that made this a check rather than a reading).
+const START_IN_NOTE = [
+  { id: "perlak", sentence: "begins as Perlak in 840", year: 840 },
+  { id: "bali", sentence: "runs from 914", year: 914 },
+  { id: "kutai", sentence: "runs from about 400 to 1635", year: 400 },
+  { id: "pajajaran", sentence: "ran from 932 to about 1579", year: 932 },
+  { id: "singhasari", sentence: "takes its place in 1222", year: 1222 },
+  { id: "majapahit", sentence: "founded in 1293", year: 1293 },
+  {
+    id: "mataram-sultanate",
+    sentence: "dates its independence from Pajang to 1584",
+    year: 1584,
+  },
+];
+// The realms whose note states no start year, named rather than skipped: a realm added to the data
+// has to be decided here, either with a sentence and a year or with the reason it has none.
+const NO_START_IN_NOTE = [
+  "aceh",
+  "demak",
+  "gowa",
+  "medang",
+  "pajang",
+  "raja-ampat",
+  "srivijaya",
+  "ternate-tidore",
+];
+
+t("every realm's start year is the year its own history note gives", () => {
+  const years = realmYears();
+  const bad = START_IN_NOTE.filter((r) => {
+    const text = noteSection(r.id);
+    const data = years.find((k) => k.id === r.id) || {};
+    return !text.includes(r.sentence) || data.year !== r.year;
+  }).map((r) => {
+    const data = years.find((k) => k.id === r.id) || {};
+    return (
+      r.id +
+      ": the note says " +
+      r.year +
+      ' ("' +
+      r.sentence +
+      '"), the realm data starts it at ' +
+      data.year
+    );
+  });
+  assert.deepStrictEqual(bad, [], bad.join("; "));
+  const unlisted = years
+    .map((k) => k.id)
+    .filter((id) => !START_IN_NOTE.some((r) => r.id === id));
+  assert.deepStrictEqual(
+    unlisted,
+    NO_START_IN_NOTE,
+    "a realm whose note states no start year is not in the list: " +
+      unlisted.filter((id) => !NO_START_IN_NOTE.includes(id)).join(", "),
+  );
+});
+
 process.exit(code());
