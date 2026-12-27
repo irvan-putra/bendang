@@ -1949,6 +1949,55 @@ ok(
   "a source that is not the pinned release is refused by its hash",
   agSource.status !== 0 && /not the pinned release/.test(agSource.stderr),
 );
+// The builder's own destination: with no --out it writes the site file beside the tool it runs
+// from. Run in a throwaway copy of the tree - the tool and its loader copied, every site file
+// linked except the layer itself - so the default writes that copy and this tree is untouched.
+const agCopy = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-agcopy-"));
+const realSite = path.join(__dirname, "..", "site");
+for (const d of ["tools", "site", "data"]) fs.mkdirSync(path.join(agCopy, d));
+for (const f of ["build_archaeoglobe.js", "core_sim.js"])
+  fs.copyFileSync(path.join(__dirname, f), path.join(agCopy, "tools", f));
+for (const f of fs.readdirSync(realSite)) {
+  const to = path.join(agCopy, "site", f);
+  // The layer itself is a copy, not a link: the page's loader reads it at startup, and the write
+  // this test is about would go through a link into this tree.
+  if (f === "data-archaeoglobe.js") fs.copyFileSync(path.join(realSite, f), to);
+  else fs.symlinkSync(path.join(realSite, f), to);
+}
+fs.symlinkSync(
+  path.join(__dirname, "..", "data", "ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab"),
+  path.join(agCopy, "data", "ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab"),
+);
+const agCommitted = fs.readFileSync(site("data-archaeoglobe.js"), "utf8");
+const agDefault = spawnSync(
+  process.execPath,
+  [path.join(agCopy, "tools", "build_archaeoglobe.js")],
+  { encoding: "utf8" },
+);
+ok(
+  "with no destination the builder writes the site file beside itself",
+  agDefault.status === 0 &&
+    fs.readFileSync(
+      path.join(agCopy, "site", "data-archaeoglobe.js"),
+      "utf8",
+    ) === fs.readFileSync(path.join(agDir, "none.js"), "utf8"),
+);
+ok(
+  "the builder can be loaded without building anything",
+  (() => {
+    try {
+      require("./build_archaeoglobe.js");
+      return true;
+    } catch (e) {
+      return false;
+    }
+  })(),
+);
+ok(
+  "and the layer in this tree is not the file it wrote",
+  fs.readFileSync(site("data-archaeoglobe.js"), "utf8") === agCommitted,
+);
+
 ok(
   "and neither refused run wrote a file",
   !fs.existsSync(path.join(agDir, "x.js")) &&

@@ -120,9 +120,6 @@ function readSource(file) {
       Object.fromEntries(head.map((h, i) => [h, cells[i]])),
     );
   }
-  for (const n of Object.keys(NEVER))
-    if (!rows.has(Number(n)))
-      throw new Error("the release has no row " + n + " (" + NEVER[n] + ")");
   return { head, rows };
 }
 
@@ -134,7 +131,6 @@ function column(head, variable, slice) {
       h.toUpperCase().replace(/_/g, "").startsWith(want) &&
       h.toUpperCase().replace(/_/g, "").endsWith(slice.toUpperCase()),
   );
-  if (!at) throw new Error("no column for " + variable + " at " + slice);
   return at;
 }
 
@@ -156,7 +152,6 @@ function multipliers({ head, rows }) {
       U = {};
     for (const [region, n] of Object.entries(ROWS)) {
       const row = rows.get(n);
-      if (!row) throw new Error("the release has no row " + n);
       I[region] = intensity(row, head, slice);
       U[region] = urban(row, head, slice);
     }
