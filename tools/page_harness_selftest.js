@@ -1571,6 +1571,49 @@ if (!PROVE) {
     ok("a page showing it is caught", showing === true);
   }
 
+  // The map's border layer, asked on a page broken on purpose: no map, no layer, a layer that drew
+  // nothing, one that takes pointer events, one sitting under the land grid, and one that is right.
+  // The harness's own run only ever asks the last, because a real page does not break.
+  {
+    const g = H.boot("");
+    g.run("startGame(0); drawGame()");
+    const doc = g.doc;
+    const svg = doc.querySelector("#map svg");
+    const layer = svg.querySelector('[data-layer="borders"]');
+    const said = () => String(H.borderLayerComplaint(g));
+    const drewNothing = said();
+    layer.setAttribute("pointer-events", "auto");
+    layer.appendChild(
+      doc.createElementNS("http://www.w3.org/2000/svg", "path"),
+    );
+    const takesEvents = said();
+    layer.setAttribute("pointer-events", "none");
+    const right = said();
+    svg.insertBefore(layer, svg.firstChild);
+    const underGrid = said();
+    svg.appendChild(layer);
+    layer.remove();
+    const noLayer = said();
+    svg.remove();
+    const noMap = said();
+    H.drop(g);
+    ok(
+      "a layer that drew nothing is named: " + drewNothing,
+      /drew nothing/.test(drewNothing),
+    );
+    ok(
+      "one that takes pointer events is named: " + takesEvents,
+      /takes pointer events/.test(takesEvents),
+    );
+    ok("one that is right answers ok: " + right, /^ok:\d+$/.test(right));
+    ok(
+      "one under the land grid is named: " + underGrid,
+      /under the land grid/.test(underGrid),
+    );
+    ok("a missing layer is named: " + noLayer, /no border layer/.test(noLayer));
+    ok("a missing map is named: " + noMap, /no map svg/.test(noMap));
+  }
+
   if (failed.length) {
     console.log(
       "page harness self test: " + failed.length + " of " + checks + " failed",
