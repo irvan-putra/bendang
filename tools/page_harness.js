@@ -3661,6 +3661,14 @@ function loadShowsFirstView(g) {
   return !!(g.run("G.pv") || g.doc.getElementById("firstview-start"));
 }
 
+// A save loaded through Load goes straight into the running game: the first view is what a realm
+// pick shows, never what a load shows (#5). The sentence is a function of the page so the self test
+// can hand it a page that does show one, which the harness's own run never does.
+const loadFirstViewNote = (g, errors) => {
+  if (loadShowsFirstView(g))
+    errors.push("load: a save loaded through Load shows the first view");
+};
+
 // What the map's border layer looks like to a check: the year's polities have to be drawn,
 // under the realm's own marks, above the fog and taking no pointer events. The answer is a
 // sentence, and the self test asks a page it breaks on purpose, which the harness's own run never
@@ -3686,6 +3694,21 @@ function borderLayerComplaint(g) {
         })()`,
   );
 }
+
+// The polities of the year are drawn on the play map, under the realm's own marks, and take no
+// pointer events. A layer that is not right is the run's error; one that is right says how many
+// shapes it drew, so the number a person reads is the number the page painted.
+const mapPolitiesNote = (g, errors) => {
+  const seen = borderLayerComplaint(g);
+  if (!String(seen).startsWith("ok:"))
+    errors.push("map: the polities of the year: " + seen);
+  else
+    console.log(
+      "borders drawn:",
+      seen.slice(3),
+      "shapes for the year on screen",
+    );
+};
 
 // The record rows a played run says it served. A run that wrote none says nothing rather than
 // failing to parse, which is what an empty answer from a page means.
@@ -4662,8 +4685,7 @@ const runHarness = async () => {
     // page that never started a game, and that is what the harness cannot afford: one more jsdom
     // page of the game is what pushes this process over its heap (see the playthrough note above).
     // So this holds the promise on the page that has a game running, which is where a load lands.
-    if (loadShowsFirstView(main))
-      errors.push("load: a save loaded through Load shows the first view");
+    loadFirstViewNote(main, errors);
     await settle(main, 150);
     // The polities of the year are drawn on the play map, under the realm's own marks, and take no
     // pointer events (bendang #9, the third of its four closing checks). The layer loads after the
@@ -4674,15 +4696,7 @@ const runHarness = async () => {
       // check see the coastlines and the polity paths rather than an empty layer (bendang #9).
       runAddedScripts(main.win, main.ctx, new Set(), errors, "map");
       await settle(main, 200);
-      const seen = borderLayerComplaint(main);
-      if (!String(seen).startsWith("ok:"))
-        errors.push("map: the polities of the year: " + seen);
-      else
-        console.log(
-          "borders drawn:",
-          seen.slice(3),
-          "shapes for the year on screen",
-        );
+      mapPolitiesNote(main, errors);
     }
     games += play(main, STEPS, 400);
     await deepZoom(main);
@@ -5004,6 +5018,8 @@ module.exports = {
   statusRowsOf,
   borderLayerComplaint,
   loadShowsFirstView,
+  loadFirstViewNote,
+  mapPolitiesNote,
   worldMoveLine,
   strayErrorsReport,
   reportRun,
