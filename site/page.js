@@ -3113,7 +3113,7 @@ function budgetBar() {
 function gameYear(turn) {
   return G.t;
 }
-const VERSION = "v1.3.562";
+const VERSION = "v1.3.563";
 {
   const mv = document.getElementById("maptitlever");
   if (mv) mv.textContent = VERSION;
@@ -3751,7 +3751,7 @@ function abroadLine() {
       "On the world map: " +
       far
         .map((c) => {
-          const nm = c.tile != null ? worldTileName(c.tile) : null;
+          const nm = worldTileName(c.tile);
           return c.name + nameMark(nm && nm.source);
         })
         .join(", ") +
