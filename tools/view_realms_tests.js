@@ -71,6 +71,115 @@ const xy = (lon, lat) => [lon, lat];
 const get = (ctx, name) => vm.runInContext(name, ctx);
 const json = (x) => JSON.stringify(x);
 
+/**
+ * The realms page itself: the same scripts, then realms.js over a document that answers it. The
+ * view keeps its state in the page's elements, so a stub for each of the five it names is what
+ * lets a year be shown and the caption read back.
+ */
+function realmsPage(opts) {
+  const ctx = view(opts && opts.borders);
+  const els = {};
+  const handlers = {};
+  // A canvas that counts what it drew rather than keeping it: the sweep below draws hundreds of
+  // years, and a list of every call in every one of them is what runs a small machine out of heap.
+  const noop = () => undefined;
+  const make = (id) => {
+    const el = {
+      id: id,
+      __box: { draws: 0 },
+      value: "1300",
+      textContent: "",
+      innerHTML: "",
+      style: {},
+      width: 600,
+      height: 400,
+      clientWidth: 600,
+      clientHeight: 400,
+      getContext: () => ({
+        save: noop,
+        restore: noop,
+        beginPath: noop,
+        closePath: noop,
+        moveTo: noop,
+        lineTo: noop,
+        fill: noop,
+        stroke: noop,
+        setTransform: noop,
+        clearRect: () => {
+          el.__box.draws++;
+        },
+        fillRect: noop,
+        setLineDash: noop,
+        fillText: noop,
+        strokeText: noop,
+        arc: noop,
+        measureText: (t) => ({ width: String(t).length * 6 }),
+      }),
+      getBoundingClientRect: () => ({
+        width: 600,
+        height: 400,
+        left: 0,
+        top: 0,
+      }),
+      addEventListener: (n, f) => {
+        (handlers[id + ":" + n] = handlers[id + ":" + n] || []).push(f);
+      },
+      removeEventListener: () => undefined,
+      appendChild: () => undefined,
+      querySelectorAll: () => [],
+    };
+    return el;
+  };
+  for (const id of ["cv", "yr", "yrl", "cap", "mg"]) els[id] = make(id);
+  ctx.document = {
+    getElementById: (id) => els[id] || null,
+    addEventListener: () => undefined,
+    createElement: () => make("made"),
+    body: make("body"),
+  };
+  ctx.window = ctx;
+  ctx.addEventListener = (n, f) => {
+    (handlers["window:" + n] = handlers["window:" + n] || []).push(f);
+  };
+  ctx.setTimeout = (f) => {
+    ctx.__timer = f;
+    return 1;
+  };
+  ctx.clearTimeout = () => {
+    ctx.__timer = null;
+  };
+  if (opts && opts.resizeObserver)
+    ctx.ResizeObserver = class {
+      constructor(f) {
+        this.f = f;
+      }
+      observe() {
+        ctx.__observed = true;
+      }
+    };
+  new vm.Script(S("realms.js"), {
+    filename: path.join(SITE, "realms.js"),
+  }).runInContext(ctx);
+  return {
+    ctx: ctx,
+    observed: () => !!ctx.__observed,
+    draws: () => els.cv.__box.draws,
+    // The page's own answer to a resize: the listener fires, and the redraw it schedules runs.
+    resize: () => {
+      for (const f of handlers["window:resize"] || []) f();
+      if (ctx.__timer) ctx.__timer();
+    },
+    show: (y) => {
+      els.yr.value = String(y);
+      for (const f of handlers["yr:input"] || []) f();
+      return {
+        cap: els.cap.innerHTML.replace(/<[^>]*>/g, ""),
+        mg: els.mg.innerHTML.replace(/<[^>]*>/g, ""),
+      };
+    },
+  };
+}
+
 (async () => {
   await t("a realm the record never ends still stands", () => {
     const v = view();
@@ -104,6 +213,75 @@ const json = (x) => JSON.stringify(x);
       "with the line that holds its sites",
     );
   });
+
+  // Every year the view can show gets a caption, and the sweep reaches each kind the caption has a
+  // branch for: no source realm in the picture, one, many; a realm the source never draws; a realm
+  // it draws only later; and both kinds of change in the list below the map. The year each kind
+  // first appears is printed, so a shape that stops being reachable says which year it lost.
+  await t(
+    "every year the view shows gets a caption, and the sweep reaches each kind",
+    () => {
+      const p = realmsPage({ resizeObserver: true });
+      // A source layer of this test's own, in the corner the view draws: Srivijaya drawn from
+      // 1200, which is inside that realm's own lifetime, so the years before 1200 are the years
+      // the caption has to say the source draws it later; and Kutai from 1450, which makes two.
+      // Wide enough to hold a capital: whether the source covers a realm is asked of the realm's
+      // own capital point, not of the picture's corner.
+      const ring = [
+        [
+          [95, -10],
+          [112, -10],
+          [112, 6],
+          [95, 6],
+        ],
+      ];
+      const withSource = realmsPage({
+        borders: {
+          polities: [
+            ["Srivijaya", 1200, 1500, ring],
+            ["Kutai", 1450, 1500, ring],
+          ],
+        },
+      });
+      const kinds = {
+        noSource: /the source draws no realm here/,
+        oneSource: /the source draws 1 realm here, /,
+        manySource: /the source draws \d+ realms here, /,
+        noPlayable: /no playable realm in this record stands/,
+        neverDrawn: /The source never draws a boundary for /,
+        drawnLater: /It first draws /,
+        joinMerge: / joins /,
+        passesMerge: / passes to /,
+      };
+      const seen = {};
+      const look = (said, y) => {
+        for (const k of Object.keys(kinds)) {
+          if (seen[k]) continue;
+          if (kinds[k].test(said.cap + " " + said.mg)) seen[k] = y;
+        }
+      };
+      for (let y = 400; y <= 2024; y += 4) look(p.show(y), y);
+      for (let y = 1100; y <= 1500; y += 10) look(withSource.show(y), y);
+      const missing = Object.keys(kinds).filter((k) => !seen[k]);
+      assert.deepStrictEqual(
+        missing,
+        [],
+        "every kind of caption is reached: " + JSON.stringify(seen),
+      );
+      assert.strictEqual(
+        p.observed(),
+        true,
+        "the view watches the canvas for a resize when the page can",
+      );
+      // A resize is a redraw of the year on screen, not a scaled-up picture.
+      const before = p.draws();
+      p.resize();
+      assert.ok(
+        p.draws() > before,
+        "a resize redraws the year on screen: " + before + " then " + p.draws(),
+      );
+    },
+  );
 
   await t(
     "a site given as a longitude and latitude is drawn where it says",
