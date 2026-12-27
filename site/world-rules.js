@@ -25,7 +25,7 @@ function worldRulesBuild(W, hexReg, hexRid) {
     // null for an
     // Indonesia tile (the game's class table decides there) and for a closed tile (no land)
     yieldOf: (i) => {
-      if (i < n0 || i >= W.n || typeof WYIELD === "undefined") return null;
+      if (i < n0 || i >= W.n) return null;
       const s = WYIELD.substr((i - WYIELD_N0) * 3, 3);
       if (s.charAt(0) === "-") return null;
       return [
@@ -38,7 +38,7 @@ function worldRulesBuild(W, hexReg, hexRid) {
     // same row the yields come from, so a rule can ask what a tile is instead of reading it out of
     // the yield. Null inside Indonesia, where the game's own class table decides.
     surface: (i) => {
-      if (i < n0 || i >= W.n || typeof WSURF === "undefined") return null;
+      if (i < n0 || i >= W.n) return null;
       const ch = WSURF.charAt(i - WYIELD_N0);
       return ch === "l" ? "land" : ch === "i" ? "ice" : "water";
     },

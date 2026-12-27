@@ -84,7 +84,7 @@ function yields() {
       // A settlement on a world tile earns the stored world-tile yield (#7): food, production and
       // money as data-world-yields.js gives them, with no era or regency multiplier, because there is
       // no regency data out there. A tile with no land has no yield, and earns the holding's money.
-      const w = typeof WR !== "undefined" ? WR.yieldOf(c.tile) : null;
+      const w = WR.yieldOf(c.tile);
       if (w) {
         y[0] += Math.max(1, w[0]);
         y[1] += Math.max(1, w[1]);
@@ -114,8 +114,7 @@ function yields() {
     // The ArchaeoGLOBE modifier (bendang #50) multiplies the tile's own yield: the levels are expert
     // assessments of how the land was used, the multiplier is ours, and it is labelled an estimate
     // wherever the game shows it.
-    const agm =
-      typeof WR !== "undefined" && WR.agMult ? WR.agMult(c.hex, G.t) : 1;
+    const agm = WR.agMult(c.hex, G.t);
     y[0] += Math.max(
       1,
       (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0) * agm,
