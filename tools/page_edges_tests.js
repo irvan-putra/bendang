@@ -470,6 +470,52 @@ const boot = () => {
     },
   );
 
+  await t(
+    "the ring is the size it says: a hex just outside it reveals nothing",
+    () => {
+      const out = g.run(`(() => {
+    const was = G.fog;
+    const R = FOG_NEIGHBOR;
+    const i = KINGDOMS.findIndex(
+      (k, j) =>
+        j !== G.k &&
+        k.hex != null &&
+        !(k.year > G.t) &&
+        !(k.end && k.end.y < G.t),
+    );
+    const ch = KINGDOMS[i].hex,
+      cx = HEXES[ch][0],
+      cy = HEXES[ch][1];
+    const ring = near(cx, cy, R);
+    const inside = ring.filter((h) => h !== ch);
+    const outside = near(cx, cy, R + 8).filter((h) => ring.indexOf(h) < 0);
+    const probe = (hex) => {
+      G.fog = "0".repeat(HEXES.length);
+      if (hex != null)
+        G.fog = G.fog.slice(0, hex) + "2" + G.fog.slice(hex + 1);
+      fogNeighbors();
+      return G.fog.charAt(ch);
+    };
+    const said = {
+      radius: R,
+      inside: probe(inside[0]),
+      outside: probe(outside[0]),
+      nothing: probe(null),
+    };
+    G.fog = was;
+    return said;
+  })()`);
+      assert.ok(out.radius > 0, "the ring has a size");
+      assert.strictEqual(
+        out.inside,
+        "1",
+        "a known hex inside the ring reveals it",
+      );
+      assert.strictEqual(out.outside, "0", "one outside the ring does not");
+      assert.strictEqual(out.nothing, "0", "and no known hex at all does not");
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
