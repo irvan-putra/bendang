@@ -1674,6 +1674,58 @@ const boot = () => {
     },
   );
 
+  await t("every table the card rebuild reads is loaded before it", () => {
+    const fs = require("fs");
+    const path = require("path");
+    const site = path.join(__dirname, "..", "site");
+    const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
+    const order = [...html.matchAll(/<script src="([a-z0-9-]+\.js)"/g)].map(
+      (m) => m[1],
+    );
+    const at = order.indexOf("card-rebuild.js");
+    assert.ok(at > 0, "the game page loads the card rebuild");
+    const loaders = fs
+      .readdirSync(site)
+      .filter((f) => f.endsWith(".html"))
+      .filter((f) =>
+        fs
+          .readFileSync(path.join(site, f), "utf8")
+          .includes('"card-rebuild.js"'),
+      );
+    assert.strictEqual(
+      JSON.stringify(loaders),
+      JSON.stringify(["index.html"]),
+      "and it is the only page that does",
+    );
+    const files = fs.readdirSync(site).filter((f) => f.endsWith(".js"));
+    for (const name of [
+      "MODERN_CARDS",
+      "KINGDOMS",
+      "REALM_CARDS",
+      "DIPLO_CARDS",
+      "REGIONAL_CARDS",
+      "RESIST",
+      "SHOCKS",
+      "CCARDS",
+      "BMOMENTS",
+    ]) {
+      const owner = files.find((f) =>
+        new RegExp("^\\s*(?:var|const|let) " + name + "\\b", "m").test(
+          fs.readFileSync(path.join(site, f), "utf8"),
+        ),
+      );
+      assert.ok(owner, name + " is defined in the site");
+      assert.ok(
+        order.indexOf(owner) > -1 && order.indexOf(owner) < at,
+        name + " is loaded before the card rebuild, by " + owner,
+      );
+    }
+    assert.ok(
+      Array.isArray(g.run("G.cities")),
+      "and the game state carries its cities from the start",
+    );
+  });
+
   await failureArms(t, counts);
 
   finish();
