@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// The suite-count check's own tests: a count and a status handed in, so the passing arm, a count
+// that fell, a suite that did not pass and a run that wrote no count are each seen, without running
+// the suite four times.
+// Run: node tools/test_count_check_tests.mjs
+// Exit code 1 if any test fails.
+import assert from "node:assert";
+import { runner } from "./test_common.js";
+import { check, recordedAt } from "./test_count_check.mjs";
+
+const { t, finish } = runner();
+const root = new URL("..", import.meta.url).pathname;
+
+/** A run that answers with one status and one count. */
+const runOf = (status, collected) => () => ({
+  status,
+  collected,
+  stdout: status === 0 ? "" : "the suite said why",
+  stderr: "",
+});
+
+await t("a count at the recorded number passes", () => {
+  const r = check({ root, recorded: { count: 262 }, run: runOf(0, 262) });
+  assert.strictEqual(r.code, 0);
+  assert.deepStrictEqual(r.said, [
+    "the suite collects 262 tests, at least the 262 recorded",
+  ]);
+});
+
+await t("a count above the recorded number passes too", () => {
+  const r = check({ root, recorded: { count: 262 }, run: runOf(0, 300) });
+  assert.strictEqual(r.code, 0);
+  assert.match(
+    r.said[0],
+    /^the suite collects 300 tests, at least the 262 recorded$/,
+  );
+});
+
+await t(
+  "a count below the recorded number is refused, with the difference",
+  () => {
+    const r = check({ root, recorded: { count: 262 }, run: runOf(0, 258) });
+    assert.strictEqual(r.code, 1);
+    assert.deepStrictEqual(r.said, [
+      "the suite collects 258 tests, and the repository records 262: 4 test(s) are gone. A fall is a failure to explain, not a number to edit.",
+    ]);
+  },
+);
+
+await t(
+  "a suite that did not pass is refused, and says why it cannot count",
+  () => {
+    const r = check({ root, recorded: { count: 262 }, run: runOf(1, null) });
+    assert.strictEqual(r.code, 1);
+    assert.deepStrictEqual(r.said, [
+      "the suite said why",
+      "the suite did not pass, so its count is not the thing to look at",
+    ]);
+  },
+);
+
+await t("a suite that passed and wrote no count is refused", () => {
+  const r = check({ root, recorded: { count: 262 }, run: runOf(0, null) });
+  assert.strictEqual(r.code, 1);
+  assert.deepStrictEqual(r.said, [
+    "the suite passed and wrote no count, so there is nothing to compare",
+  ]);
+});
+
+await t("the recorded number is read from the tree", () => {
+  const recorded = recordedAt(root);
+  assert.strictEqual(typeof recorded.count, "number");
+  assert.ok(recorded.count > 0);
+});
+
+finish();

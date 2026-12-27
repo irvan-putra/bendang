@@ -223,6 +223,10 @@ fi
     node tools/pii_check.js
     # The two coverage scripts against each other: a command in the laptop run that no slice runs
     # reads as zero in CI forever, which is how the mutation report and its tests read at 0 for a day.
+    # The suite's own size: the vitest run is the only command that loads the vitest adapter, and
+    # its own tests drive the count's refusal arms without a second suite run.
+    node tools/test_count_check.mjs
+    node tools/test_count_check_tests.mjs
     node tools/coverage_wiring_check.js
     node tools/coverage_wiring_check_tests.js
     node tools/audit_check.js --npm-only
