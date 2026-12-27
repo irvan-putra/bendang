@@ -197,6 +197,9 @@ for tool in anchor_check borders_check border_record_check claim_reference_check
   history_dep_check; do
   node "tools/$tool.js"
 done
+# The border record check is handed its record and its figures, so its own tests drive every
+# disagreement it can report, and write a record of their own from the map.
+node tools/border_record_check_tests.js
 # The history dependency check reads cards out of site/*.js, so its refusals need a tree that
 # breaks the rule; its own tests hand it one tree per refusal, and the tree this repository ships.
 node tools/history_dep_check_tests.js
