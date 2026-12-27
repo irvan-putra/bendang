@@ -1887,6 +1887,79 @@ const boot = () => {
     );
   });
 
+  await t(
+    "a voyage's stake and line come off its own days, unless it names them",
+    () => {
+      const out = g.run(`(() => {
+    var noLine = null,
+      withLine = null;
+    Object.keys(VOYAGES).forEach(function (k) {
+      (VOYAGES[k] || []).forEach(function (v) {
+        if (v.noLine && !noLine) noLine = voyageLine(v);
+        if (v.days && !v.noLine && withLine == null) withLine = voyageLine(v);
+      });
+    });
+    return {
+      days: voyageStake({ days: 240 }),
+      own: voyageStake({ stake: { food: 4 } }),
+      lineDays: voyageLine({ days: 240 }),
+      lineOwn: voyageLine({ line: 7 }),
+      noLine: noLine,
+      realLine: withLine,
+      realStake: voyageStake({ days: 96 }),
+      prodOnly: voyageStake({ stake: { prod: 2 } }),
+      nothing: voyageStake({}),
+      lineNothing: voyageLine({}),
+    };
+  })()`);
+      assert.strictEqual(
+        JSON.stringify(out.days),
+        JSON.stringify({ food: 10, prod: 3 }),
+        "a voyage with no stake of its own takes food and goods off its days",
+      );
+      assert.strictEqual(
+        JSON.stringify(out.own),
+        JSON.stringify({ food: 4, prod: 0 }),
+        "and one that names a stake keeps it, with the part it does not name at nothing",
+      );
+      assert.strictEqual(
+        out.lineDays,
+        5,
+        "the line is its days over forty-eight",
+      );
+      assert.strictEqual(
+        out.lineOwn,
+        7,
+        "unless the voyage names its own line",
+      );
+      assert.strictEqual(
+        out.noLine,
+        null,
+        "and a voyage that carries no line at all has none",
+      );
+      assert.strictEqual(
+        typeof out.realLine,
+        "number",
+        "a real voyage in the record answers with a line",
+      );
+      assert.strictEqual(
+        JSON.stringify(out.prodOnly),
+        JSON.stringify({ food: 0, prod: 2 }),
+        "a stake that names only goods carries no food",
+      );
+      assert.strictEqual(
+        JSON.stringify(out.nothing),
+        JSON.stringify({ food: 0, prod: 0 }),
+        "and a voyage with neither days nor a stake costs nothing up front",
+      );
+      assert.strictEqual(
+        out.lineNothing,
+        0,
+        "and a line from no days is nothing rather than a crash",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
