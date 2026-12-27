@@ -1960,6 +1960,80 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a card's premise holds only while the picks it names still stand",
+    () => {
+      const out = g.run(`(() => {
+    var was = {
+      followed: G.followed,
+      pickLabel: G.pickLabel,
+      deviated: G.deviated,
+    };
+    var said = {};
+    said.none = historyHolds(null);
+    G.deviated = false;
+    said.record = historyHolds("record");
+    G.deviated = true;
+    said.deviated = historyHolds("record");
+    G.deviated = was.deviated;
+    said.history = historyHolds("history") === fateFull();
+    G.followed = undefined;
+    G.pickLabel = undefined;
+    said.documentedGone = historyHolds([{ cid: "x", pick: "documented" }]);
+    said.pickedGone = historyHolds([{ cid: "y", pick: 2 }]);
+    G.followed = { x: true };
+    G.pickLabel = { y: 2 };
+    said.documentedKept = historyHolds([{ cid: "x", pick: "documented" }]);
+    said.pickedKept = historyHolds([{ cid: "y", pick: 2 }]);
+    said.wrongPick = historyHolds([{ cid: "y", pick: 1 }]);
+    G.followed = was.followed;
+    G.pickLabel = was.pickLabel;
+    return said;
+  })()`);
+      assert.strictEqual(
+        out.none,
+        true,
+        "a card that declares nothing always fires",
+      );
+      assert.strictEqual(
+        out.record,
+        true,
+        "a run that has taken no undocumented option is still on the record",
+      );
+      assert.strictEqual(out.deviated, false, "and one that has is not");
+      assert.strictEqual(
+        out.history,
+        true,
+        "the history premise is the drift meter the Fate line shows",
+      );
+      assert.strictEqual(
+        out.documentedGone,
+        false,
+        "a documented pick that was never made leaves the premise unheld",
+      );
+      assert.strictEqual(
+        out.pickedGone,
+        false,
+        "and so does a pick the game never recorded",
+      );
+      assert.strictEqual(
+        out.documentedKept,
+        true,
+        "a documented pick that was made holds it",
+      );
+      assert.strictEqual(
+        out.pickedKept,
+        true,
+        "and so does the option that was taken",
+      );
+      assert.strictEqual(
+        out.wrongPick,
+        false,
+        "while another option at the same card does not",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
