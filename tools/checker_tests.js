@@ -1962,6 +1962,13 @@ function sweepFake(sc) {
     if (src.startsWith("KINGDOMS.findIndex")) return 0;
     if (src.startsWith("startGame(")) return undefined;
     if (src === "G") return state;
+    // The four questions the one step function asks of the page rather than of the state object: it
+    // reads the card, the bar and the clock by name, because a runner that fetched the whole state
+    // on every step is the shape the three runners drifted apart in.
+    if (src === "G.pending") return state.pending;
+    if (src === "G.bOpen") return false;
+    if (src === "G.t") return state.t;
+    if (src === "openExpedition()") return false;
     if (src.startsWith("gateReason(")) return sc.gate ? "needs 5 tech" : null;
     if (src.startsWith("choose(")) {
       if (sc.chooseThrows) throw new Error("the core broke");
