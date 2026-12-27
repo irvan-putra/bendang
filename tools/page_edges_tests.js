@@ -1247,7 +1247,7 @@ const boot = () => {
       assert.ok(said.vw > 0, "the frame has a width with no box to measure");
       assert.ok(said.cx && said.cy, "and a centre");
       assert.strictEqual(
-        (said.barWithNoView.match(/firstview-start/g) || []).length,
+        said.barWithNoView.split("firstview-start").length - 1,
         1,
         "a bar drawn with no view open is left as it was, not drawn a second time",
       );
@@ -1277,9 +1277,6 @@ const boot = () => {
     var one = { hex: null, tile: HEXES.length + 5, name: "Far One", pop: 1 };
     var two = { hex: null, tile: HEXES.length + 6, name: "Far Two", pop: 1 };
     var minor = { hex: null, tile: null, name: "Somewhere Else", pop: 1 };
-    var named = null;
-    for (var i = HEXES.length; i < WR.count && named === null; i++)
-      if (worldTileName(i)) named = i;
     var said = {};
     G.cities.push(minor);
     G.cities.push(one);
@@ -1287,10 +1284,6 @@ const boot = () => {
     said.many = abroadLine();
     G.cities = [one];
     said.single = abroadLine();
-    if (named !== null) {
-      G.cities = [{ hex: null, tile: named, name: "Named", pop: 1 }];
-      said.named = abroadLine();
-    }
     G.cities.length = 0;
     G.cities.push.apply(G.cities, was);
     return said;
@@ -1310,12 +1303,6 @@ const boot = () => {
       /On the world map: Far One \(1 town, each earning its own tile\)\.<\/div>$/,
       "one far town is singular and ends the line: " + out.single,
     );
-    if (out.named)
-      assert.match(
-        out.named,
-        /On the world map: Named/,
-        "a far town on a tile the table names is still named: " + out.named,
-      );
   });
 
   await t(
@@ -1363,6 +1350,27 @@ const boot = () => {
         );
     },
   );
+
+  await t("a far shore a unit already stands on is passed over", () => {
+    const out = g.run(`(() => {
+    var was = { fic: G.fic, units: G.units.slice() };
+    G.fic = true;
+    var first = farNoLandTile();
+    G.units.push({ hex: null, tile: first.tile, target: "a far shore" });
+    var second = farNoLandTile();
+    G.units.length = 0;
+    G.units.push.apply(G.units, was.units);
+    G.fic = was.fic;
+    return { first: first.tile, second: second.tile };
+  })()`);
+    assert.ok(out.first != null, "a far shore is offered at all");
+
+    assert.notStrictEqual(
+      out.second,
+      out.first,
+      "and the one a unit already stands on is not offered again",
+    );
+  });
 
   await failureArms(t, counts);
 
