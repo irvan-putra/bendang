@@ -40,17 +40,14 @@ const SLICES = [
   ["1850CE", 1850],
 ];
 
-// The five regional rows the model reads, and the row it must never read: "Indonesia" (134) is the
-// union of the others, so a hex in it would take two assessments at once.
+// The five regional rows the model reads. "Indonesia" (134) is the union of the others, so a hex in
+// it would take two assessments at once, which is why the rows above are the five and not six.
 const ROWS = {
   "peninsular-malaysia": 129,
   sumatra: 130,
   "java-timor": 131,
   borneo: 132,
   philippines: 133,
-};
-const NEVER = {
-  134: "Indonesia is the union of the five regions, not a sixth",
 };
 // The row the uncovered choice may read. It is never one of the five, and it is read only when
 // --uncovered indonesia asks for it; its multiplier is measured the same way, against the five's mean.
