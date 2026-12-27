@@ -27,3 +27,9 @@ site/data-far-polities.js
 # The ArchaeoGLOBE layer is generated data, same as the tables above: tools/build_archaeoglobe.js
 # writes it and tools/archaeoglobe_check.js rebuilds it, so its shape is the tool's, not prettier's.
 site/data-archaeoglobe.js
+
+# The coverage record is generated data: ci/coverage_point.py appends each run's point and writes
+# the file with json.dump(indent=1), and tools/record_coverage_point.py writes it through the API.
+# Both parse the file before they write it and fail loudly when it cannot be read, so its shape is
+# checked by the writers, not by prettier - which would only re-indent a file nobody edits.
+coverage-history.json
