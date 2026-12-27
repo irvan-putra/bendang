@@ -70,28 +70,34 @@ await t(
   },
 );
 
-await t("a failed test is named with its file and its first assertion line", () => {
-  const line = namedFailure(
-    {
-      fullName: "the core keeps a save",
-      status: "failed",
-      failureMessages: [
-        "AssertionError: expected 1 to be 2\n  at tools/unit_tests.vitest.mjs:40:5",
-      ],
-    },
-    { name: "/tree/tools/unit_tests.vitest.mjs" },
-    "/tree",
-  );
-  assert.strictEqual(
-    line,
-    "the core keeps a save (tools/unit_tests.vitest.mjs) - AssertionError: expected 1 to be 2",
-  );
-});
+await t(
+  "a failed test is named with its file and its first assertion line",
+  () => {
+    const line = namedFailure(
+      {
+        fullName: "the core keeps a save",
+        status: "failed",
+        failureMessages: [
+          "AssertionError: expected 1 to be 2\n  at tools/unit_tests.vitest.mjs:40:5",
+        ],
+      },
+      { name: "/tree/tools/unit_tests.vitest.mjs" },
+      "/tree",
+    );
+    assert.strictEqual(
+      line,
+      "the core keeps a save (tools/unit_tests.vitest.mjs) - AssertionError: expected 1 to be 2",
+    );
+  },
+);
 
-await t("a failed test with no message, no name and no file still names itself", () => {
-  assert.strictEqual(namedFailure({ title: "bare" }, {}, "/tree"), "bare");
-  assert.strictEqual(namedFailure({}, null, "/tree"), "(unnamed)");
-});
+await t(
+  "a failed test with no message, no name and no file still names itself",
+  () => {
+    assert.strictEqual(namedFailure({ title: "bare" }, {}, "/tree"), "bare");
+    assert.strictEqual(namedFailure({}, null, "/tree"), "(unnamed)");
+  },
+);
 
 await t(
   "a suite that did not pass is refused, and says why it cannot count",
