@@ -2067,6 +2067,24 @@ ok(
     !fs.existsSync(path.join(agDir, "y.js")),
 );
 
+// A failing check the file has no note for: the line is the check's name and nothing else, which is
+// the other half of the note lookup the report makes. Driven through the same sink and exit as the
+// arms above, so the exit is taken from here rather than waited for.
+{
+  const plain = [];
+  let code = null;
+  report(
+    ["a check with no note"],
+    3,
+    (m) => plain.push(m),
+    (c) => (code = c),
+  );
+  ok(
+    "a failed check with no note is named without one: " + plain[0],
+    plain[0] === "[FAIL] a check with no note" && code === 1,
+  );
+}
+
 reportArms(report, "build tools: 3 of 3 checks passed", ok);
 
 // The runner's own failure line: a check that fails has to be named, and the name has to reach the
@@ -2079,6 +2097,8 @@ ok(
   ) &&
     differenceBetween("same", "same") === "" &&
     differenceBetween("a", "a\nb").includes("wrote null") &&
+    differenceBetween("a\nb", "a").includes("there null") &&
+    differenceBetween(1, "1") === "wrote 1 bytes, the file beside it has 1" &&
     differenceBetween("short", "longer").includes(
       "wrote 5 bytes, the file beside it has 6",
     ),
