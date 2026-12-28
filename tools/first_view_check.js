@@ -106,6 +106,18 @@ function check(o) {
         p.id + ": the card does not end with the line the shape ends with",
       );
     const st = JSON.parse(rec.state);
+    // The state is what a game is started from, so a peak that carries the opening arc's progress
+    // starts every game with the arc already answered and the ten cards never appear. That is what
+    // happened on 28 December 2026, the arc's first day on main, and it is invisible to a state
+    // comparison because the peak itself was reached with the arc played. A peak is a picture of
+    // the realm, not of the arc, so this fails rather than warns.
+    if (st.arc)
+      problems.push(
+        p.id +
+          ": the peak state carries the opening arc (" +
+          JSON.stringify(st.arc) +
+          "), so a game started from it begins with the arc already answered",
+      );
     const settlements = st.cities.length;
     const treasury = Math.round(st.gold);
     if (settlements < FLOOR.settlements)
