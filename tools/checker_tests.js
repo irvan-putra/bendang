@@ -4245,6 +4245,41 @@ async function visualTests() {
     );
   });
 
+  await t(
+    "visual_check writes a page's boxes once, and a second update leaves them",
+    async () => {
+      // The recorder is the check's other half: the first run writes the file, and the second
+      // finds the file it just wrote and has nothing to change. A recorder that rewrote the file
+      // every time would hide the difference between "nothing moved" and "everything rewritten".
+      const root = visualRoot();
+      const value = pageAt({});
+      const o = {
+        root,
+        update: true,
+        serve: async () => ({ url: "http://site.test", close() {} }),
+        read: async () => [{ page: "index.html", value }],
+      };
+      await visual.main(o);
+      const file = visual.boxFile(root, "index.html");
+      assert.ok(
+        fs.existsSync(file),
+        "the first update writes the page's boxes",
+      );
+      const wrote = fs.readFileSync(file, "utf8");
+      const second = await visual.main(o);
+      assert.strictEqual(
+        fs.readFileSync(file, "utf8"),
+        wrote,
+        "the second update finds it already there and writes nothing",
+      );
+      assert.deepStrictEqual(
+        second.findings,
+        [],
+        "and it has nothing to report",
+      );
+    },
+  );
+
   await t("visual_check refuses a page that is not the page", () => {
     assert.strictEqual(
       visual.wrongPage(
