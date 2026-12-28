@@ -65,70 +65,19 @@ function check(res) {
       continue;
     }
     covered++;
-    // Money is not the same shape as food and production, and the difference is a rule rather
-    // than an accident (bendang #54, 28 December 2026). site/sim-econ.js computes a settlement's
-    // money in two parts:
+    // The floor comes first and the multiplier second, for money as for the other two categories
+    // (bendang #54, 28 December 2026). A settlement's money is its tile's own money floored at 1,
+    // plus what its people earn from the production figure, and the modifier scales both:
     //
-    //   y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c) * agm);          // the tile's own money
-    //   y[2] += (c.pop || 0) * PEOPLE_GOLD * prod;                       // what its people earn
+    //   y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c)) * agm;   // floored, then scaled
+    //   y[2] += (c.pop || 0) * PEOPLE_GOLD * prod;                // the people's earning, with agm
     //
-    // with prod, the production figure, carrying the same agm. The clamp is on the first part
-    // only - the tile's own money, before the people's earning is added - and the people's
-    // earning is added afterwards and always scales with the land. So the figure is
-    // max(1, tile x m) + people x m, and what a row does depends on the tile's own money, not on
-    // the total:
-    //
-    //   - tile at or under the floor, which is most settled tiles: the 1 is a subsistence floor
-    //     the multiplier does not touch and only the people's earning above it moves, so the
-    //     figure is 1 + (off - 1) x m. Hex 28 in 1000 BCE is this case: its tile money is 0.8,
-    //     under the floor both with the multiplier and without it, so the whole difference
-    //     between 1.2720238095238097 and 1.2888892857142857 is the people's earning.
-    //   - tile above the floor: nothing is clamped and both parts scale, which is off x m.
-    //
-    // A total above 1 says nothing on its own: a floor of 1 plus an earning is above 1 too. Both
-    // are exact figures and a row has to match one of them to the last digit.
-    //
-    // The floor is applied after the multiplier, and that is the whole of what the modifier does
-    // not touch: a poor tile cannot be pushed above 1 by good land, and a tile already above 1
-    // gets the full benefit of it.
-    const money = (off, m) => [Math.max(1, off * m), 1 + (off - 1) * m];
+    // So the whole figure scales, and the floor is what makes every settlement bring in at least
+    // one unit of money: good land on a poor tile shows instead of being flattened to 1. The
+    // order is the rule - Irvan chose it on 28 December 2026 over scaling first and flooring
+    // after, where a poor tile's gain was swallowed by the floor. Hex 28 in 1000 BCE reads
+    // 1.350889285714286, which is its 1.2720238095238097 at the floor, times 1.062.
     for (let k = 0; k < 3; k++) {
-      if (k === 2) {
-        if (off[2] <= 1) {
-          atFloor++;
-          if (Math.abs(on[2] - 1) > 1e-9)
-            fail(
-              "hex " +
-                hex +
-                " at " +
-                year +
-                " reads " +
-                on[2] +
-                " in money, the layer's " +
-                m +
-                " leaves a settlement earning nothing above the floor at 1",
-            );
-          continue;
-        }
-        const [whole, surplus] = money(off[2], m);
-        if (Math.abs(on[2] - whole) > 1e-9 && Math.abs(on[2] - surplus) > 1e-9)
-          fail(
-            "hex " +
-              hex +
-              " at " +
-              year +
-              " reads " +
-              on[2] +
-              " in money, the layer's " +
-              m +
-              " gives " +
-              whole +
-              ", or " +
-              surplus +
-              " where the floor holds",
-          );
-        continue;
-      }
       // The game clamps every category to at least 1. A category above the floor has to be exactly
       // the layer's figure; one already at the floor was clamped up from something at or below 1, so
       // the raw number is not knowable from here. What is knowable: the multiplier can only lift it,

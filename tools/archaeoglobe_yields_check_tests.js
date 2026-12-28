@@ -120,51 +120,30 @@ const row = (m, on, off) => [1600, 7, m, on, off];
     ]);
   });
 
-  await t("money at the floor of 1 is untouched by the modifier", () => {
-    // The rule since people earn from their land: money is a floor of 1 plus what the land
-    // earns. A settlement with no earned surplus keeps its 1 whatever the land's multiplier is.
-    const r = yields.check([row(2, [20, 20, 1], [10, 10, 1])]);
-    assert.deepStrictEqual(r.problems, [], "the floor is not the multiplier's");
-    const moved = yields.check([row(2, [20, 20, 2], [10, 10, 1])]);
-    assert.deepStrictEqual(moved.problems, [
-      "hex 7 at 1600 reads 2 in money, the layer's 2 leaves a settlement earning nothing above the floor at 1",
-    ]);
-  });
-
   await t(
-    "money above the floor scales only its earned surplus when the tile's own money was clamped",
+    "a poor tile's money differs with the multiplier, because the floor comes first",
     () => {
-      // 1.062 is the layer's figure at hex 28 in 1000 BCE: the tile's own money is under the
-      // floor, so the figure reads 1 + 0.2720238095238097 x 1.062.
+      // Hex 28 in 1000 BCE: the tile's own money is 0.8, the floor lifts it to 1, and the
+      // multiplier then scales that 1. If the order ever flipped back, this row would read 1 and
+      // the check would name it.
       const r = yields.check([
-        row(
-          1.062,
-          [1.622736, 2.8888928571428574, 1.2888892857142857],
-          [1.528, 2.7202380952380953, 1.2720238095238097],
-        ),
-      ]);
-      assert.deepStrictEqual(r.problems, []);
-      const whole = yields.check([
         row(
           1.062,
           [1.622736, 2.8888928571428574, 1.350889285714286],
           [1.528, 2.7202380952380953, 1.2720238095238097],
         ),
       ]);
-      assert.deepStrictEqual(
-        whole.problems,
-        [],
-        "the unclamped shape is legal too",
-      );
-      const bad = yields.check([
+      assert.deepStrictEqual(r.problems, []);
+      const floored = yields.check([
         row(
           1.062,
-          [1.622736, 2.8888928571428574, 1.3],
+          [1.622736, 2.8888928571428574, 1],
           [1.528, 2.7202380952380953, 1.2720238095238097],
         ),
       ]);
-      assert.strictEqual(bad.problems.length, 1);
-      assert.match(bad.problems[0], /reads 1\.3 in money/);
+      assert.deepStrictEqual(floored.problems, [
+        "hex 7 at 1600 reads 1, the layer's 1.062 gives 1.350889285714286",
+      ]);
     },
   );
 
