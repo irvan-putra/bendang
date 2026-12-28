@@ -31,6 +31,12 @@ const startedBy = arg("started-by", "schedule");
 const scope = arg("scope", "");
 const reportPath = arg("report", "reports/mutation/weekly.json");
 const jobStart = Number(arg("job-start", ""));
+// The clock the elapsed time is measured against. A test passes a fixed one, so
+// the line it asserts is the formatting and not how long the test itself took:
+// reading the wall clock made this assertion fail by a second whenever the run
+// crossed a second boundary (28 December 2026).
+const nowArg = Number(arg("now", ""));
+const now = Number.isFinite(nowArg) && nowArg > 0 ? nowArg : Math.round(Date.now() / 1000);
 const strykerLog = arg("stryker-log", "/tmp/stryker.log");
 
 const report = JSON.parse(readFileSync(reportPath, "utf8"));
@@ -111,7 +117,7 @@ function strykerClock() {
 function clockLines() {
   const job =
     Number.isFinite(jobStart) && jobStart > 0
-      ? Math.max(0, Math.round(Date.now() / 1000 - jobStart))
+      ? Math.max(0, Math.round(now - jobStart))
       : null;
   const queue = queueWait();
   const stryker = strykerClock();

@@ -266,6 +266,9 @@ const GH_OK =
     },
   );
 
+  // A fixed job start, so the clock line is a formatting assertion rather than a
+  // race against the wall clock.
+  const jobStartFixed = 1766960000;
   await t(
     "the clock line carries the job, the queue wait and Stryker's own times",
     async () => {
@@ -287,7 +290,12 @@ const GH_OK =
             "--run-url",
             "https://github.com/irvan-putra/bendang/actions/runs/52127377901",
             "--job-start",
-            String(Math.round(Date.now() / 1000) - 90),
+            String(jobStartFixed),
+            // The clock the elapsed time is measured against, fixed here: the line
+            // under test is the formatting, and a wall clock made it fail by a
+            // second whenever the run crossed a second boundary.
+            "--now",
+            String(jobStartFixed + 90),
             "--stryker-log",
             o.log,
           ]);
@@ -593,6 +601,46 @@ const GH_OK =
       assert.strictEqual(r.status, 0, r.stderr);
       assert.ok(!/queue wait/.test(r.stdout), "no gh, no wait");
     });
+  });
+
+  // The rounding rule itself, pinned apart from the clock line: seconds under a
+  // minute are seconds, a minute is m+ss with the seconds padded, and rounding is
+  // to the nearest second. This is the case that keeps the rule from drifting when
+  // the formatting test injects a fixed clock.
+  await t("the elapsed time is spelled by the rounding rule", async () => {
+    const cases = [
+      [0, "0s"],
+      [59, "59s"],
+      [60, "1m00s"],
+      [90, "1m30s"],
+      [3599, "59m59s"],
+    ];
+    for (const [elapsed, wanted] of cases) {
+      await tree(
+        {
+          report: report({ "site/a.js": { mutants: [mutant("Killed")] } }),
+          log: "Stryker done in 1m00s\n",
+          gh: GH_OK,
+        },
+        async (o) => {
+          const r = run(o, [
+            "--dry-run",
+            "--report",
+            o.file,
+            "--job-start",
+            String(jobStartFixed),
+            "--now",
+            String(jobStartFixed + elapsed),
+          ]);
+          assert.strictEqual(r.status, 0, r.stderr);
+          assert.match(
+            r.stdout,
+            new RegExp("^- Time: the job took " + wanted + "\\.$", "m"),
+            `${elapsed} seconds should read ${wanted}`,
+          );
+        },
+      );
+    }
   });
 
   finish();
