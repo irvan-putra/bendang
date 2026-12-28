@@ -904,13 +904,23 @@ ok(
   );
   const stamped = new f.win.Date(0);
   const born = new f.win.Date();
+  /** Whether a page's two dates came from the harness clock: the epoch, and the clock's now. */
+  const datesFromClock = (atZero, atNow, now) =>
+    atZero.getTime() === 0 && atNow.getTime() === now;
   ok(
     "a page's dates come from the harness clock: " +
       stamped.toISOString() +
       " " +
       born.getTime(),
-    stamped.getTime() === 0 && born.getTime() === f.win.__clock.now(),
+    datesFromClock(stamped, born, f.win.__clock.now()),
   );
+  ok(
+    "and a date a millisecond off the clock is not that date",
+    datesFromClock(stamped, born, f.win.__clock.now() + 1) === false,
+  );
+  /** Whether the page's box is the map's alone: 411 by 300, and nothing else measured. */
+  const mapBoxOnly = (m, body) =>
+    m.clientWidth === 411 && m.clientHeight === 300 && body.clientWidth === 0;
   const mq = f.win.matchMedia("(max-width: 600px)");
   // The call is the thing being measured: a page that watches a media query must not fall over
   // on the fake, which has nowhere to put a listener and says so by doing nothing.
@@ -921,7 +931,12 @@ ok(
     mq.matches === false,
   );
   const r = f.win.Math.random();
-  ok("the page's random numbers are seeded into [0, 1): " + r, r >= 0 && r < 1);
+  const inUnit = (x) => x >= 0 && x < 1;
+  ok("the page's random numbers are seeded into [0, 1): " + r, inUnit(r));
+  ok(
+    "and one is not in the unit range, which is what lets the check fail",
+    inUnit(1) === false,
+  );
   ok(
     "an element can be scrolled into view without a layout: " +
       typeof f.doc.body.scrollIntoView,
@@ -949,9 +964,12 @@ ok(
       map.clientWidth +
       " " +
       f.doc.body.clientWidth,
-    map.clientWidth === 411 &&
-      map.clientHeight === 300 &&
-      f.doc.body.clientWidth === 0,
+    mapBoxOnly(map, f.doc.body),
+  );
+  ok(
+    "and a page that measures another element is not that box",
+    mapBoxOnly({ clientWidth: 400, clientHeight: 300 }, { clientWidth: 0 }) ===
+      false,
   );
   const url = f.win.URL.createObjectURL(new f.win.Blob(["saved"]));
   f.win.URL.revokeObjectURL(url);
@@ -967,6 +985,8 @@ ok(
     "a download link is recorded rather than followed",
     anchor.getAttribute("download") === "save.txt",
   );
+  /** Whether a dialog that opened has shut again. */
+  const dialogShut = (wasOpen, d) => wasOpen && !d.hasAttribute("open");
   const dialog = f.doc.createElement("dialog");
   dialog.showModal();
   const opened = dialog.hasAttribute("open");
@@ -976,8 +996,17 @@ ok(
       opened +
       " " +
       dialog.hasAttribute("open"),
-    opened && !dialog.hasAttribute("open"),
+    dialogShut(opened, dialog),
   );
+  ok(
+    "and a dialog that stayed open is not one that shut",
+    dialogShut(true, { hasAttribute: () => true }) === false &&
+      dialogShut(false, { hasAttribute: () => false }) === false,
+  );
+  /** Whether the page's error was recorded against it: one more, and the message asked for. */
+  const recordedError = (list, from) =>
+    list.length === from + 1 &&
+    /boom from the fake/.test(list[list.length - 1]);
   const before = H.errors.length;
   f.win.dispatchEvent(
     new f.win.ErrorEvent("error", {
@@ -989,8 +1018,11 @@ ok(
   ok(
     "an error the page raises is recorded against it: " +
       H.errors[H.errors.length - 1],
-    H.errors.length === before + 1 &&
-      /boom from the fake/.test(H.errors[H.errors.length - 1]),
+    recordedError(H.errors, before),
+  );
+  ok(
+    "and a list that did not grow is not that record",
+    recordedError(H.errors, before + 1) === false,
   );
   H.drop(f);
 }
