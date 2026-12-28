@@ -253,7 +253,9 @@ def stale_entries(exempt, explained, measured):
     nothing to say about whether its reason still holds. A file that is measured and at 100 is
     stale, and its line has to come off the list.
     """
-    return [key for key in sorted(exempt) if key not in explained and key[0] in measured]
+    return [
+        key for key in sorted(exempt) if key not in explained and key[0] in measured
+    ]
 
 
 def main():
@@ -302,7 +304,8 @@ def main():
         listed = sorted({key[0] for key in exempt})
         print(
             f"\ncoverage gate: {unreachable_total} branch(es) are unreachable by construction, "
-            "each with its reason in tools/unreachable_ranges.json: " + ", ".join(listed)
+            "each with its reason in tools/unreachable_ranges.json: "
+            + ", ".join(listed)
         )
     for line in missing:
         print("\n" + line)

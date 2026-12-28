@@ -528,7 +528,9 @@ def test_unreachable_ranges_reads_the_list_this_repository_carries():
             assert len(one["reason"]) > 40
 
 
-def test_unreachable_ranges_answers_nothing_when_the_list_is_missing(tmp_path, monkeypatch):
+def test_unreachable_ranges_answers_nothing_when_the_list_is_missing(
+    tmp_path, monkeypatch
+):
     """A tree without the list is a tree with nothing explained, rather than a crash."""
     monkeypatch.setattr(gate, "UNREACHABLE", str(tmp_path / "none.json"))
 
