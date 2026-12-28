@@ -4193,6 +4193,58 @@ async function visualTests() {
     },
   );
 
+  await t(
+    "visual_check leaves a box over the words of a grandparent's landmark",
+    () => {
+      // Two levels up, not one: the walk from a box to the landmark that owns the words has to
+      // follow the chain past the box's own parent, which is what a heading inside a section
+      // inside the page's main does.
+      const boxes = () => [
+        boxAt({ k: "main#1", tag: "main" }),
+        boxAt({ k: "section#1", in: "main#1" }),
+        boxAt({ k: "h1#1", in: "section#1" }),
+      ];
+      const got = pageAt({
+        boxes: boxes(),
+        texts: [{ x: 0, y: 0, w: 100, h: 20, own: "h1#1" }],
+      });
+      assert.deepStrictEqual(
+        visual.compare(
+          { name: "index.html" },
+          boxesFor({ boxes: boxes() }),
+          got,
+          {
+            width: 411,
+            height: 891,
+          },
+        ),
+        [],
+      );
+    },
+  );
+
+  await t("visual_check ignores words a box never meets", () => {
+    // A page's text and a box on it that do not overlap are not a cover: the pair is dropped
+    // before anything is named, which is the ordinary case on a long page.
+    const boxes = () => [boxAt({ k: "main#1", tag: "main" })];
+    const got = pageAt({
+      boxes: boxes(),
+      texts: [{ x: 0, y: 400, w: 100, h: 20, own: null }],
+    });
+    assert.deepStrictEqual(
+      visual.compare(
+        { name: "index.html" },
+        boxesFor({ boxes: boxes() }),
+        got,
+        {
+          width: 411,
+          height: 891,
+        },
+      ),
+      [],
+    );
+  });
+
   await t("visual_check refuses a page that is not the page", () => {
     assert.strictEqual(
       visual.wrongPage(
