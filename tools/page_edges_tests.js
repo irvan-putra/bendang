@@ -3242,6 +3242,19 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a cost naming something the state does not carry is paid from nothing",
+    () => {
+      // canPay reads each key of a cost off the state. A key the state has never heard of reads as
+      // nothing rather than as undefined, so a cost of nothing is affordable and a cost of one is
+      // not - which is what keeps a district whose cost names a meter this era does not have from
+      // being refused outright.
+      assert.strictEqual(g.run("canPay({ notAThing: 0 })"), true);
+      assert.strictEqual(g.run("canPay({ notAThing: 1 })"), false);
+      assert.strictEqual(g.run("canPay({})"), true);
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
