@@ -188,10 +188,10 @@ function pipSide(run, root) {
         accepted: [],
         error:
           "audit unavailable: could not reach the index (" +
-          ((r.error ? r.error.message : (r.stderr || "").trim())
+          (r.error ? r.error.message : (r.stderr || "").trim())
             .split("\n")
             .filter(Boolean)
-            .pop() || "no output") +
+            .pop() +
           ")",
       };
     return {

@@ -3362,6 +3362,20 @@ async function auditTests() {
         /audit unavailable: could not reach the index/,
         "an unreachable index says so, and does not read as an advisory",
       );
+      // The same answer when the failure arrives as a thrown error rather than as stderr: the
+      // sentence names what the run said either way.
+      const threw = audit.pipSide(
+        () => ({
+          status: 1,
+          stdout: "",
+          error: new Error("Max retries exceeded with url: /simple/"),
+        }),
+        root,
+      );
+      assert.match(
+        threw.error,
+        /audit unavailable: could not reach the index \(Max retries exceeded with url: \/simple\/\)/,
+      );
       assert.strictEqual(
         calls,
         3,
