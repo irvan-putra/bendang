@@ -52,8 +52,13 @@ jobs:
         run: npm ci --legacy-peer-deps
       # The harness drives the real page in jsdom, which is the point: a record taken from a
       # simulation would not be the record of the page.
+      # PLAYTHROUGH is what makes the harness run the scripted walk at all; PLAYTHROUGH_RECORD is
+      # what makes it write the two files instead of only checking them. Without the first the
+      # harness runs its page checks and exits, the files stay as they were, and an unchanged
+      # artifact looks exactly like a record that found nothing to move.
       - name: Record the walkthrough
         env:
+          PLAYTHROUGH: "1"
           PLAYTHROUGH_RECORD: "1"
         run: node tools/page_harness.js
       # The two files and nothing else. `git status` in the log says whether the recorder wrote
