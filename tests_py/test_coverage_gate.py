@@ -587,3 +587,26 @@ def test_main_is_red_when_a_listed_file_is_shorter_than_the_list_says(
 
     assert gate.main() == 1
     assert "the count changed" in capsys.readouterr().out
+
+
+def test_main_says_nothing_about_a_list_it_does_not_have(monkeypatch, capsys):
+    """A tree with no manifest is a gate with nothing excused, and no line claiming otherwise."""
+    monkeypatch.setattr(gate, "unreachable_ranges", lambda: ({}, 0))
+    monkeypatch.setattr(gate, "source_roots", lambda: ["site"])
+    monkeypatch.setattr(
+        gate,
+        "js_report",
+        lambda roots: {
+            os.path.join("site", "not-listed.js"): {
+                "statements": (1, 1),
+                "functions": (1, 1),
+                "branches": (1, 1),
+                "lines": (1, 1),
+            }
+        },
+    )
+    monkeypatch.setattr(gate, "py_report", lambda: {})
+    monkeypatch.setattr(sys, "argv", ["coverage_gate.py"])
+
+    assert gate.main() == 0
+    assert "unreachable by construction" not in capsys.readouterr().out

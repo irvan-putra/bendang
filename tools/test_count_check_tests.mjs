@@ -5,6 +5,7 @@
 // Run: node tools/test_count_check_tests.mjs
 // Exit code 1 if any test fails.
 import assert from "node:assert";
+import path from "node:path";
 import { runner } from "./test_common.js";
 import {
   check,
@@ -173,6 +174,31 @@ await t(
   },
 );
 
+await t("a report of tests that all passed names no failures", () => {
+  // The report a green suite writes: assertions in it, none of them failed. Reading it is what
+  // keeps the failure list empty rather than the report being absent.
+  const report = {
+    testResults: [
+      {
+        name: path.join(root, "tools", "a.test.js"),
+        assertionResults: [
+          { status: "passed", fullName: "a test that passed" },
+          { status: "pending", title: "a test that was skipped" },
+        ],
+      },
+    ],
+  };
+  assert.deepStrictEqual(failuresIn(report, root), []);
+  // A file in the report that lists no assertions at all: a suite file that was skipped whole.
+  assert.deepStrictEqual(
+    failuresIn(
+      { testResults: [{ name: path.join(root, "tools", "b.test.js") }] },
+      root,
+    ),
+    [],
+  );
+});
+
 await t(
   "a failure with no name, and one with no file, still read as a line",
   () => {
@@ -183,6 +209,24 @@ await t(
     );
   },
 );
+
+await t("a failing run that said nothing prints no empty line", () => {
+  // A suite that failed without writing a word - killed, or gone without a message - leaves the
+  // first line of the report empty, and an empty line is not printed: the run's own words are
+  // skipped rather than printed as a blank, and the two sentences that follow still are.
+  const said = [],
+    erred = [];
+  const code = main(
+    root,
+    { log: (l) => said.push(l), error: (l) => erred.push(l) },
+    () => ({ status: 1, stdout: "", stderr: "" }),
+  );
+  assert.strictEqual(code, 1);
+  assert.deepStrictEqual(said, []);
+  assert.deepStrictEqual(erred, [
+    "the suite did not pass, so its count is not the thing to look at",
+  ]);
+});
 
 await t("the recorded number is read from the tree", () => {
   const recorded = recordedAt(root);
