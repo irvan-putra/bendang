@@ -198,6 +198,18 @@ jobs:
           test -f coverage/python.json || { echo "no coverage json found, so nothing was recorded" >&2; exit 1; }
           mkdir -p coverage-point
           python3 ci/coverage_point.py --coverage-json coverage/python.json --history coverage-point/point.json
+      - name: Upload this run's point for the recorder
+        # Here, beside the point it uploads, rather than in the `pages` job: that job is skipped
+        # whenever the change set does not touch the harness, and the recorder then found no
+        # artifact and recorded nothing while concluding success. always(): a red gate is the run
+        # whose point the history most needs.
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-point
+          path: coverage-point/point.json
+          if-no-files-found: ignore
+          retention-days: 7
   coverage-core:
     runs-on: ubuntu-latest
     # Five shards of the core slice, one job each (24 December 2026). The slice was one job whose
@@ -447,11 +459,3 @@ jobs:
         run: npm ci --legacy-peer-deps
       - name: Test and prototype pages
         run: npm run pages
-      - name: Upload this run's point for the recorder
-        if: always() && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-point
-          path: coverage-point/point.json
-          if-no-files-found: ignore
-          retention-days: 7
