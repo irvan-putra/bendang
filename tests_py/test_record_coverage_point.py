@@ -270,3 +270,22 @@ def test_the_script_runs_as_a_script(
         runpy.run_path(str(SCRIPT), run_name="__main__")
     assert stop.value.code == 0
     assert "uploaded no point" in capsys.readouterr().out
+
+
+def test_a_prettier_that_cannot_be_reached_keeps_the_plain_form(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The point must not be lost because the formatter could not be run.
+
+    The record step is the last thing a coverage run does; if npm is missing or
+    the network is down, the file is written in the plain form with a note in
+    the log rather than the run failing after the tests already passed.
+    """
+
+    def no_prettier(*args: object, **kwargs: object) -> None:
+        raise FileNotFoundError("npx")
+
+    monkeypatch.setattr(recorder.subprocess, "run", no_prettier)
+    text = '{"run": 4}\n'
+    assert recorder.through_prettier(text) == text
+    assert "prettier unavailable" in capsys.readouterr().err
