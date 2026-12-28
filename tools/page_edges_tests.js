@@ -3255,6 +3255,41 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a settlement with no population recorded earns the tile's money, not a share of people",
+    () => {
+      // A holding on a world tile earns the stored yield plus a share per person. A settlement whose
+      // population was never recorded has no people to take a share of, so it earns what one with
+      // no people earns - and one with people earns more than it.
+      const out = g.run(`(() => {
+    var tile = null;
+    for (var i = HEXES.length; i < WR.count; i++) {
+      if (WR.yieldOf(i)) { tile = i; break; }
+    }
+    if (tile == null) return null;
+    var holding = function (pop) {
+      var c = { name: "Plantation", tile: tile, hex: null };
+      if (pop !== undefined) c.pop = pop;
+      return cityYields(c);
+    };
+    return { none: holding(), zero: holding(0), people: holding(5) };
+  })()`);
+      assert.ok(out, "no world tile in this tree has a yield to earn");
+      assert.deepStrictEqual(
+        out.none,
+        out.zero,
+        "a settlement with no population recorded earns something other than nothing per person",
+      );
+      assert.ok(
+        out.people[2] > out.none[2],
+        "a settlement with people in it earns no more money than one without: " +
+          out.people[2] +
+          " and " +
+          out.none[2],
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
