@@ -2635,6 +2635,8 @@ const boot = () => {
     };
     var live = cardLive(dead);
     var named = { cid: "no-such-card", opts: [["One", null]] };
+    // A card no builder can rebuild used to be left exactly as it came, which is how a save with an
+    // option that holds no function reached choose() and threw where nothing could name the card.
     var same = cardLive(named);
     var runnable = { cid: "x", opts: [["One", function () { return 1; }]] };
     return {
@@ -2647,7 +2649,7 @@ const boot = () => {
         live.opts.every(function (o) {
           return typeof o[1] === "function";
         }),
-      kept: same === named,
+      kept: same === null && (G.unanswerableCards || []).indexOf("no-such-card") >= 0,
       already: cardLive(runnable) === runnable,
     };
   })()`);
@@ -2660,7 +2662,7 @@ const boot = () => {
     assert.strictEqual(
       out.kept,
       true,
-      "and a card no builder can rebuild is left exactly as it came",
+      "and a card no builder can rebuild is refused, and the refusal names it",
     );
     assert.strictEqual(
       out.already,
@@ -3135,6 +3137,35 @@ const boot = () => {
     assert.strictEqual(out.disabled, false, "a disabled row takes no wash");
     assert.strictEqual(out.enabled, true, "an enabled one does");
   });
+
+  await t(
+    "a press on an option with nothing to run names its card instead of throwing",
+    () => {
+      // The crash bombadil found: a card out of a save carried an option whose handler JSON could
+      // not hold, and the press threw an uncaught TypeError where nothing could name the card.
+      // The load path now refuses that card; this keeps the press itself from being a hole if one
+      // ever reaches it another way.
+      const p = H.boot("");
+      p.run("startGame(0); drawGame()");
+      const out = p.run(`(() => {
+    G.pending = { cid: "loss:hunger:Gowa", opts: [["Keep it", null]], hist: 0 };
+    var threw = null;
+    var ret;
+    try { ret = choose(0); } catch (e) { threw = String(e); }
+    return { threw: threw, ret: ret, note: G.note || "" };
+  })()`);
+      assert.strictEqual(
+        out.threw,
+        null,
+        "the press threw instead of naming the card",
+      );
+      assert.strictEqual(out.ret, false, "an unanswerable option was taken");
+      assert.ok(
+        out.note.indexOf("loss:hunger:Gowa") >= 0,
+        "the note does not name the card: " + out.note,
+      );
+    },
+  );
 
   await failureArms(t, counts);
 

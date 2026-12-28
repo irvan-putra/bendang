@@ -176,6 +176,10 @@ const api = (over) => {
       seen.push(["paj-lake"]);
       return { choice: { cid: "outside:paj-lake", opts: [] } };
     },
+    pajBubatChoiceFrom: () => {
+      seen.push(["paj-bubat"]);
+      return { choice: { cid: "outside:paj-bubat", opts: [] } };
+    },
     colonialCard: (kind) => {
       seen.push(["colonial-card", kind]);
       return { cid: "colonial-" + kind, opts: [] };
@@ -242,14 +246,122 @@ const tests = (t) => {
     );
   });
 
-  t("a card nothing can rebuild is served as it is", () => {
-    const { cardLive } = api();
+  // This used to assert the card came back exactly as it went in. That was the hole: a card whose
+  // options hold no function reached choose() looking answerable, and the first press threw an
+  // uncaught TypeError that could not name the card (bombadil: Save, Load, Load file). A card the
+  // load path cannot make answerable is now refused, and the refusal names it.
+  t("a card nothing can rebuild is refused by name, not served", () => {
+    const { cardLive, ctx } = api();
     const card = { cid: "no-such-card", opts: [["Keep it", null]] };
     assert.strictEqual(
       cardLive(card),
-      card,
-      "a card with no builder was replaced",
+      null,
+      "a card with no builder was handed to the page anyway",
     );
+    // The array was built inside the context's own realm, so it is read back as plain data.
+    assert.strictEqual(
+      JSON.stringify(ctx.G.unanswerableCards),
+      JSON.stringify(["no-such-card"]),
+      "the refused card was not named",
+    );
+  });
+
+  t("a rebuild that answers with an option to run nothing is refused too", () => {
+    const { cardLive, ctx } = api();
+    ctx.lossCardFor = () => ({
+      cid: "loss:hunger:Gowa",
+      opts: [["Keep it", () => "kept"]],
+    });
+    // The save carries two options and the rebuild answers one: the index the player pressed would
+    // land on nothing, so the card is refused rather than served half-built.
+    const card = {
+      cid: "loss:hunger:Gowa",
+      opts: [
+        ["Keep it", null],
+        ["Let it go", null],
+      ],
+    };
+    assert.strictEqual(cardLive(card), null);
+    assert.strictEqual(
+      JSON.stringify(ctx.G.unanswerableCards),
+      JSON.stringify(["loss:hunger:Gowa"]),
+    );
+  });
+
+  // The property that keeps the class closed: whatever a save carries, loading it either gives a
+  // card whose every option can be run, or gives no card and names the id. There is no third
+  // outcome where the page holds a card that throws on its first press.
+  t(
+    "every literal card id the draw path stamps loads answerable or is refused by name",
+    () => {
+      const dir = path.join(__dirname, "..", "site");
+      const cids = new Set();
+      for (const f of require("fs").readdirSync(dir))
+        if (f.endsWith(".js")) {
+          const src = require("fs").readFileSync(path.join(dir, f), "utf8");
+          for (const m of src.matchAll(/cid:\s*"([^"]+)"/g))
+            cids.add(m[1]);
+        }
+      assert.ok(cids.size >= 20, "the sweep found only " + cids.size + " ids");
+      const { cardLive, ctx } = api();
+      const refused = [];
+      for (const cid of cids) {
+        // A save is JSON: the labels survive, the handlers do not.
+        const saved = JSON.parse(
+          JSON.stringify({
+            cid,
+            text: "a card",
+            opts: [
+              ["Keep it", () => "kept"],
+              ["Let it go", () => "let go"],
+            ],
+          }),
+        );
+        const live = cardLive(saved);
+        if (live === null) {
+          refused.push(cid);
+          continue;
+        }
+        for (const o of live.opts)
+          assert.strictEqual(
+            typeof o[1],
+            "function",
+            cid + " loaded with an option nothing can run",
+          );
+      }
+      for (const cid of refused)
+        assert.ok(
+          (ctx.G.unanswerableCards || []).includes(cid),
+          cid + " was refused without being named",
+        );
+    },
+  );
+
+  t("a card built at runtime loads answerable when its builder is registered", () => {
+    const { cardLive, ctx } = api();
+    // The rebuild answers the same number of options, each with something to run: the load path
+    // must keep it, and every option must be callable.
+    ctx.lossCardFor = () => ({
+      cid: "loss:hunger:Gowa",
+      opts: [
+        ["Keep it", () => "kept"],
+        ["Let it go", () => "let go"],
+      ],
+    });
+    const saved = JSON.parse(
+      JSON.stringify({
+        cid: "loss:hunger:Gowa",
+        opts: [
+          ["Keep it", () => "kept"],
+          ["Let it go", () => "let go"],
+        ],
+      }),
+    );
+    const live = cardLive(saved);
+    assert.ok(live, "a registered family was refused");
+    assert.strictEqual(live.opts.length, 2);
+    assert.strictEqual(live.opts[0][1](), "kept");
+    assert.strictEqual(live.opts[1][1](), "let go");
   });
 
   t(
@@ -639,7 +751,7 @@ function run(suite, log = console.log) {
 /** The exit code a run with this many failures ends with. */
 const exitCode = (failed) => (failed ? 1 : 0);
 
-module.exports = { tests, run, exitCode };
+module.exports = { tests, run, exitCode, api };
 if (require.main === module) {
   process.exit(exitCode(run(tests)));
 }

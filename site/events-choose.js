@@ -220,6 +220,22 @@ function choose(i) {
   const pend = G.pending,
     o = pend && pend.opts[i];
   if (!o || gateReason(o)) return false;
+  // A card can reach here from a save with an option that has no answer: JSON cannot carry a
+  // function, and a rebuild that answers nothing used to leave the card looking answerable until
+  // the first press threw an uncaught TypeError where nothing could name the card (bombadil found
+  // it by clicking Save, Load, Load file; the trace named events-choose.js:346). A card the page
+  // cannot answer says which one it is and changes nothing.
+  if (typeof o[1] !== "function") {
+    G.note =
+      "That choice cannot be answered: " +
+      ((pend && pend.cid) || "a card with no id") +
+      " came back without an answer for option " +
+      (i + 1) +
+      ". Nothing has changed.";
+    if (!G.unanswerable) G.unanswerable = {};
+    G.unanswerable[(pend && pend.cid) || ""] = i;
+    return false;
+  }
   const sf = softShort(o);
   trackTools(pend, i, o);
   if (pend && pend.cid) {
