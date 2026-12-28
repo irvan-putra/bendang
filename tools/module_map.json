@@ -1,0 +1,1934 @@
+{
+  "files": {
+    "antarctic.js": {
+      "declares": [
+        "ANT",
+        "antGain",
+        "antLostCard",
+        "antMark",
+        "antOfferCard",
+        "antReportCard",
+        "antarcticStep"
+      ],
+      "reads": {
+        "G": "sim-state.js"
+      }
+    },
+    "card-rebuild.js": {
+      "declares": [
+        "CARD_REBUILDERS",
+        "cardLive",
+        "cardRebuild",
+        "cardRebuildAntarctic",
+        "cardRebuildBudget",
+        "cardRebuildColonial",
+        "cardRebuildDiplo",
+        "cardRebuildDistrict",
+        "cardRebuildEarly",
+        "cardRebuildEntry",
+        "cardRebuildFamPlan",
+        "cardRebuildLoss",
+        "cardRebuildLossBack",
+        "cardRebuildModern",
+        "cardRebuildOutside",
+        "cardRebuildRealmEnd",
+        "cardRebuildRealmNote",
+        "cardRebuildRegional",
+        "cardRebuildResist",
+        "cardRebuildShock",
+        "cardRebuildStatus",
+        "cardRebuildVassal",
+        "cardRebuildWaiting",
+        "cardRebuildWar",
+        "cardRebuildWonder"
+      ],
+      "reads": {
+        "BMOMENTS": "sim-econ.js",
+        "CCARDS": "sim-econ.js",
+        "DIPLO_CARDS": "game-cards.js",
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "MODERN_CARDS": "events-modern.js",
+        "REALM_CARDS": "game-cards.js",
+        "REGIONAL_CARDS": "game-cards.js",
+        "RESIST": "game-cards.js",
+        "SHOCKS": "sim-time.js",
+        "allianceChoiceFrom": "events-serve.js",
+        "antLostCard": "antarctic.js",
+        "antOfferCard": "antarctic.js",
+        "antReportCard": "antarctic.js",
+        "budgetCardFrom": "game-turn.js",
+        "colonialCard": "sim-econ.js",
+        "colonialChoiceFrom": "game-turn.js",
+        "diploChoiceFrom": "events-serve.js",
+        "dissolvedChoiceFrom": "events-serve.js",
+        "districtOffer": "sim-districts.js",
+        "earlyPool": "events-serve.js",
+        "famPlanCard": "game-turn.js",
+        "lossBackCard": "events-loss.js",
+        "lossCardFor": "events-loss.js",
+        "lossState": "events-loss.js",
+        "modernCardFrom": "events-modern.js",
+        "outsideNow": "events-serve.js",
+        "pajBubatChoiceFrom": "events-serve.js",
+        "pajLakeChoiceFrom": "events-serve.js",
+        "realmChoiceFrom": "events-modern.js",
+        "realmEndCard": "events-serve.js",
+        "regionalChoiceFrom": "events-serve.js",
+        "resistChoiceFrom": "game-cards.js",
+        "shockChoiceFrom": "game-turn.js",
+        "statusCard": "events-waiting.js",
+        "vassalCard": "events-waiting.js",
+        "waitingCard": "events-waiting.js",
+        "warChoiceFrom": "events-serve.js",
+        "warNoWaitChoiceFrom": "events-serve.js",
+        "warProclaimChoiceFrom": "events-serve.js",
+        "warRegroupChoiceFrom": "events-serve.js",
+        "warSteps": "events-serve.js",
+        "warTalksChoiceFrom": "events-serve.js",
+        "wonderOffer": "sim-districts.js",
+        "wonderPlan": "sim-districts.js"
+      }
+    },
+    "data-archaeoglobe.js": {
+      "declares": [
+        "AG_HEXREGION",
+        "AG_LEVELS",
+        "AG_MULT",
+        "AG_PIN",
+        "AG_REGIONS",
+        "AG_SLICES",
+        "AG_UNCOVERED"
+      ],
+      "reads": {}
+    },
+    "data-borders-world.js": {
+      "declares": [],
+      "reads": {}
+    },
+    "data-borders.js": {
+      "declares": [],
+      "reads": {}
+    },
+    "data-countries.js": {
+      "declares": [
+        "COUNTRY_LABELS"
+      ],
+      "reads": {}
+    },
+    "data-far-holders.js": {
+      "declares": [
+        "FAR_HOLDERS_PEOPLES"
+      ],
+      "reads": {}
+    },
+    "data-first-view.js": {
+      "declares": [
+        "FIRST_VIEW"
+      ],
+      "reads": {}
+    },
+    "data-hexes.js": {
+      "declares": [
+        "HEXES"
+      ],
+      "reads": {}
+    },
+    "data-hexreg.js": {
+      "declares": [
+        "HEXREG",
+        "HEXRID",
+        "hexReg",
+        "hexRid"
+      ],
+      "reads": {}
+    },
+    "data-hyde.js": {
+      "declares": [
+        "HYDE_AL",
+        "HYDE_CROP",
+        "HYDE_GRAZ",
+        "HYDE_HI",
+        "HYDE_LO",
+        "HYDE_POP",
+        "HYDE_Y"
+      ],
+      "reads": {}
+    },
+    "data-map.js": {
+      "declares": [
+        "DAY",
+        "ROB_X",
+        "ROB_Y",
+        "WLON",
+        "dateT",
+        "ll2xy",
+        "moved",
+        "pinchD",
+        "pts",
+        "robTab",
+        "worldProj"
+      ],
+      "reads": {}
+    },
+    "data-rail.js": {
+      "declares": [
+        "RAILSEGS",
+        "ROADSEGS"
+      ],
+      "reads": {}
+    },
+    "data-realm-aceh.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-bali.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-demak.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-gowa.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-kutai.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-majapahit.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-mataram-sultanate.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-medang.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-pajajaran.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-pajang.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js"
+      }
+    },
+    "data-realm-perlak.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-raja-ampat.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-singhasari.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-srivijaya.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realm-ternate-tidore.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-realms.js": {
+      "declares": [
+        "KINGDOMS"
+      ],
+      "reads": {}
+    },
+    "data-regency.js": {
+      "declares": [
+        "REGENCY",
+        "REGENCY_MISSING"
+      ],
+      "reads": {}
+    },
+    "data-rivers-osm.js": {
+      "declares": [
+        "OSM_ISLANDS",
+        "OSM_RIVERS",
+        "OSM_RIVER_GROUPS",
+        "OSM_RIVER_HEX",
+        "OSM_RIVER_PIN"
+      ],
+      "reads": {}
+    },
+    "data-rivers.js": {
+      "declares": [
+        "RIVERPTS",
+        "RIVERS"
+      ],
+      "reads": {
+        "ll2xy": "data-map.js"
+      }
+    },
+    "data-status-notes.js": {
+      "declares": [
+        "STATUS_NOTES"
+      ],
+      "reads": {}
+    },
+    "data-terrain.js": {
+      "declares": [
+        "TERRAIN"
+      ],
+      "reads": {}
+    },
+    "data-war-entry.js": {
+      "declares": [
+        "WAR_ENTRY",
+        "WAR_ENTRY_FIGHT",
+        "sovereigntyT"
+      ],
+      "reads": {
+        "SOVEREIGNTY": "sim-time.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "data-world-names-invented.js": {
+      "declares": [
+        "WORLD_NAMES_INVENTED"
+      ],
+      "reads": {}
+    },
+    "data-world-names.js": {
+      "declares": [],
+      "reads": {}
+    },
+    "data-world-tiles.js": {
+      "declares": [
+        "WORLD_TILES"
+      ],
+      "reads": {}
+    },
+    "data-world-yields.js": {
+      "declares": [
+        "WSURF",
+        "WYIELD",
+        "WYIELD_N0"
+      ],
+      "reads": {}
+    },
+    "data-world.js": {
+      "declares": [
+        "FAR_REACH",
+        "UI",
+        "farNoLandTile",
+        "farShoreTiles",
+        "nextOffmap",
+        "nextSeat",
+        "nextTarget",
+        "worldInfo"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "WR": "world-switch.js",
+        "farKind": "far-holders.js",
+        "hexLL": "sim-state.js",
+        "nodeXY": "sim-move.js",
+        "worldNamesReady": "world-names.js",
+        "worldTileName": "world-names.js"
+      }
+    },
+    "data-yieldprov.js": {
+      "declares": [
+        "HEXYP",
+        "YP_MEAN",
+        "hexYP"
+      ],
+      "reads": {}
+    },
+    "events-choose.js": {
+      "declares": [
+        "ESTIMATE_OPTS",
+        "FRONT_NAME",
+        "FX_COLOR",
+        "FX_ICON",
+        "FX_MEAN",
+        "FX_NAME",
+        "TOOL_GAIN",
+        "TOOL_NEED",
+        "TOOL_REST",
+        "choose",
+        "estMark",
+        "fxOf",
+        "kindOf",
+        "memoryCue",
+        "subjectOf",
+        "toolHeld",
+        "toolSt",
+        "toolUse",
+        "toolWhy",
+        "trackTools",
+        "weakFront"
+      ],
+      "reads": {
+        "FATE_FX": "sim-state.js",
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "MODERN_CARDS": "events-modern.js",
+        "depotsToll": "sim-state.js",
+        "fateDue": "events-serve.js",
+        "fateNudge": "sim-state.js",
+        "fateStirs": "events-serve.js",
+        "fogCardDone": "events-fog.js",
+        "gateReason": "sim-state.js",
+        "meterCardBonus": "sim-state.js",
+        "modernCard": "events-modern.js",
+        "softShort": "sim-state.js",
+        "withReturn": "events-modern.js"
+      }
+    },
+    "events-conquest.js": {
+      "declares": [
+        "CLAIM_COST",
+        "CLAIM_FEED",
+        "CLAIM_GAIN",
+        "CLAIM_JUST",
+        "CLAIM_JUST_FIC",
+        "CLAIM_JUST_YEARS",
+        "CLAIM_LOW_DRIFT",
+        "CLAIM_LOW_HAPPY",
+        "CLAIM_LOW_UNREST",
+        "CLAIM_SPEND_DIV",
+        "CLAIM_SPEND_MIN",
+        "CLAIM_STALL_SUP",
+        "CLAIM_STALL_UNREST",
+        "CLAIM_THRESHOLD",
+        "claimCampaign",
+        "claimHeld",
+        "claimHold",
+        "claimList",
+        "claimPress",
+        "claimRowLine",
+        "claimSpend",
+        "claimsRemain",
+        "pushClaimJust"
+      ],
+      "reads": {
+        "FIC_END": "events-modern.js",
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "MODERN_CARDS": "events-modern.js",
+        "ficYear": "events-modern.js",
+        "fogTown": "events-fog.js",
+        "hexLL": "sim-state.js",
+        "startPop": "sim-econ.js"
+      }
+    },
+    "events-fog.js": {
+      "declares": [
+        "FOG_CARD_PLACES",
+        "FOG_GROW",
+        "FOG_NEIGHBOR",
+        "FOG_RING1",
+        "FOG_RING2",
+        "FOG_RINGSTEP",
+        "FOG_TECH_COAST",
+        "FOG_TECH_RING",
+        "fogActive",
+        "fogCardDone",
+        "fogCoastKnow",
+        "fogEnsure",
+        "fogHexAt",
+        "fogHidesTargets",
+        "fogKnown",
+        "fogLanes",
+        "fogNeighbors",
+        "fogOn",
+        "fogRecede",
+        "fogReveal",
+        "fogRing",
+        "fogRoute",
+        "fogRouteLL",
+        "fogTargetLL",
+        "fogTechApply",
+        "fogTick",
+        "fogTown",
+        "fogVer"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "WR": "world-switch.js",
+        "hexGrid": "sim-move.js",
+        "ll2xy": "data-map.js",
+        "near": "sim-move.js",
+        "projLL": "page.js",
+        "stepNow": "sim-time.js"
+      }
+    },
+    "events-hints.js": {
+      "declares": [
+        "HINT_CLEAR",
+        "HINT_SHOW",
+        "HINT_WORDS",
+        "drawHints",
+        "hintCaption",
+        "hintCaptionHTML",
+        "hintLean",
+        "hintScore"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "claimHeld": "events-conquest.js",
+        "claimList": "events-conquest.js",
+        "fogActive": "events-fog.js",
+        "fogKnown": "events-fog.js",
+        "gD": "events-modern.js",
+        "gF": "events-modern.js",
+        "gG": "events-modern.js",
+        "gH": "events-modern.js",
+        "gM": "events-modern.js",
+        "gO": "events-modern.js",
+        "mapBox": "page.js",
+        "svg": "page.js",
+        "svgNS": "page.js"
+      }
+    },
+    "events-loss.js": {
+      "declares": [
+        "CESSION_POP",
+        "CESSION_YEARS",
+        "LOSS_CALM",
+        "LOSS_STREAK",
+        "LOSS_WORDS",
+        "PRESS_TAKINGS",
+        "lossBackCard",
+        "lossCardFor",
+        "lossHolds",
+        "lossState",
+        "lossTake",
+        "lossTick",
+        "lossTown",
+        "pressTaking",
+        "pressWords"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "fogTown": "events-fog.js",
+        "stepNow": "sim-time.js"
+      }
+    },
+    "events-modern.js": {
+      "declares": [
+        "CAP_LINE",
+        "COST_NAME",
+        "ENDING_TXT",
+        "END_GATES",
+        "EXTRA_COST",
+        "FADE_TURNS",
+        "FADE_WARN",
+        "FIC_CRISES",
+        "FIC_END",
+        "FLOOR",
+        "INLINE_COST",
+        "MODERN_CARDS",
+        "biakDone",
+        "biakOK",
+        "cardRealms",
+        "costOpt",
+        "diploCost",
+        "endGate",
+        "endStats",
+        "endingOpen",
+        "endingOpts",
+        "extraCost",
+        "fadeTick",
+        "ficYear",
+        "finishEnding",
+        "gD",
+        "gF",
+        "gG",
+        "gH",
+        "gM",
+        "gO",
+        "introPick",
+        "modernCard",
+        "modernCardFrom",
+        "realmCard",
+        "realmChoiceFrom",
+        "termOpts",
+        "withReturn"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "METERS": "sim-state.js",
+        "REALM_CARDS": "game-cards.js",
+        "claimHeld": "events-conquest.js",
+        "claimList": "events-conquest.js",
+        "gateReason": "sim-state.js",
+        "seedApply": "sim-state.js",
+        "stepNow": "sim-time.js"
+      }
+    },
+    "events-rivals.js": {
+      "declares": [
+        "RIVAL_FADE_MIN",
+        "RIVAL_FADE_YEARS",
+        "RIVAL_HEIGHT",
+        "RIVAL_HEIGHT_X",
+        "RIVAL_POINT_YEARS",
+        "newsCard",
+        "rivalAlive",
+        "rivalFactor",
+        "rivalList",
+        "rivalTownYear"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "REALM_CARDS": "game-cards.js",
+        "SITE_DOC": "sim-state.js"
+      }
+    },
+    "events-serve.js": {
+      "declares": [
+        "CALL_KM_FULL",
+        "CALL_PAY",
+        "CALL_PROD",
+        "CALL_PROD_DUES",
+        "FRONT_TILT",
+        "HOME_FOOD",
+        "HOME_SHORT",
+        "MOB_PER_YEAR",
+        "OPENING_STEPS",
+        "WAR_EASE",
+        "WAR_START",
+        "WAR_TOLL",
+        "allianceChoiceFrom",
+        "callKey",
+        "callList",
+        "callNeed",
+        "callOpts",
+        "callPlan",
+        "callPool",
+        "diploChoiceFrom",
+        "dissolvedChoiceFrom",
+        "earlyPool",
+        "expeditionCard",
+        "expeditionState",
+        "farNoLandOption",
+        "fateDue",
+        "fateStirs",
+        "nearestHex",
+        "noFxOf",
+        "noteSets",
+        "openExpedition",
+        "openingCard",
+        "outsideNow",
+        "pajBubatChoiceFrom",
+        "pajLakeChoiceFrom",
+        "realmEndCard",
+        "recordEffect",
+        "regionalChoiceFrom",
+        "rollEvent",
+        "rollEventUngated",
+        "sailedYet",
+        "settleEntryRound",
+        "skipAhead",
+        "warChoiceFrom",
+        "warEntryFor",
+        "warMobBase",
+        "warNoWaitChoiceFrom",
+        "warProclaim",
+        "warProclaimChoiceFrom",
+        "warRegroupChoiceFrom",
+        "warStart",
+        "warStartCard",
+        "warSteps",
+        "warTalksChoiceFrom"
+      ],
+      "reads": {
+        "ANIMS": "sim-move.js",
+        "DIPLO_CARDS": "game-cards.js",
+        "DIPLO_GATES": "game-cards.js",
+        "EXT_NOTES": "sim-time.js",
+        "FATE_FX": "sim-state.js",
+        "FOCUS": "sim-time.js",
+        "FOUND_MARGIN": "sim-state.js",
+        "FRONT_NAME": "events-choose.js",
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "INLINE_COST": "events-modern.js",
+        "KINGDOMS": "data-realms.js",
+        "MARKS": "sim-time.js",
+        "PAJ_LAKE": "game-cards.js",
+        "PAJ_WALL": "game-cards.js",
+        "REGIONAL_CARDS": "game-cards.js",
+        "SHOCKS": "sim-time.js",
+        "SITE_DOC": "sim-state.js",
+        "SOVEREIGNTY": "sim-time.js",
+        "SPEED": "sim-routes.js",
+        "STAT_NAME": "sim-state.js",
+        "TOOL_GAIN": "events-choose.js",
+        "TOOL_REST": "events-choose.js",
+        "UI": "data-world.js",
+        "VOYAGES": "sim-routes.js",
+        "WAR_ENTRY": "data-war-entry.js",
+        "antarcticStep": "antarctic.js",
+        "baseStep": "sim-time.js",
+        "capitalCard": "events-waiting.js",
+        "cardLive": "card-rebuild.js",
+        "costOpt": "events-modern.js",
+        "diploCost": "events-modern.js",
+        "districtCard": "sim-districts.js",
+        "endTurn": "game-turn.js",
+        "farConflictCard": "far-holders.js",
+        "farNoLandTile": "data-world.js",
+        "farShoreTiles": "data-world.js",
+        "fateNudge": "sim-state.js",
+        "federalCard": "events-waiting.js",
+        "fmtPop": "sim-time.js",
+        "fogActive": "events-fog.js",
+        "fogCardDone": "events-fog.js",
+        "fogHidesTargets": "events-fog.js",
+        "fogKnown": "events-fog.js",
+        "fogRoute": "events-fog.js",
+        "fogRouteLL": "events-fog.js",
+        "fogTown": "events-fog.js",
+        "frontMove": "sim-time.js",
+        "gateReason": "sim-state.js",
+        "hexGrid": "sim-move.js",
+        "hexLL": "sim-state.js",
+        "historyHolds": "sim-state.js",
+        "lastRepeat": "sim-routes.js",
+        "lineText": "sim-routes.js",
+        "ll2xy": "data-map.js",
+        "meterAdd": "sim-state.js",
+        "modernCard": "events-modern.js",
+        "nameMark": "world-names.js",
+        "nextOffmap": "data-world.js",
+        "nextSeat": "data-world.js",
+        "nextTarget": "data-world.js",
+        "noteVariant": "game-start.js",
+        "planUnit": "sim-move.js",
+        "reachOf": "game-cards.js",
+        "realmCard": "events-modern.js",
+        "resistCard": "game-cards.js",
+        "resolveWar": "sim-state.js",
+        "rivalFactor": "events-rivals.js",
+        "sailVoyage": "sim-routes.js",
+        "seedApply": "sim-state.js",
+        "shipCard": "far-holders.js",
+        "shipStep": "far-holders.js",
+        "splitCard": "events-waiting.js",
+        "stakeText": "sim-routes.js",
+        "statLim": "sim-state.js",
+        "statusCard": "events-waiting.js",
+        "transferCard": "events-waiting.js",
+        "vassalCard": "events-waiting.js",
+        "voyageStake": "sim-routes.js",
+        "voyageStakeOk": "sim-routes.js",
+        "voyageWind": "sim-routes.js",
+        "weakFront": "events-choose.js",
+        "whenText": "sim-time.js",
+        "withReturn": "events-modern.js",
+        "worldInfo": "data-world.js"
+      }
+    },
+    "events-waiting.js": {
+      "declares": [
+        "CAPITAL_AFTER_DEPARTURE",
+        "CAPITAL_OPEN",
+        "CAPITAL_RECOVERY",
+        "CAPITAL_SEASON",
+        "CHAPTER_WAIT_GAP",
+        "CHAPTER_WAIT_START",
+        "FEDERAL_RECOVERY",
+        "FEDERAL_SESSION",
+        "FEDERAL_SESSIONS",
+        "SPLIT_OPEN",
+        "SPLIT_SEASON",
+        "TRANSFER_SEASON",
+        "capitalActive",
+        "capitalCard",
+        "capitalSeason",
+        "entryDecision",
+        "entryMotion",
+        "entryMove",
+        "entryMoveCard",
+        "entrySeasonActive",
+        "entrySeasonCard",
+        "federalCard",
+        "federalSeason",
+        "handoverCard",
+        "restoreEntryCard",
+        "splitActive",
+        "splitCard",
+        "splitCourtCard",
+        "splitSeason",
+        "splitSign",
+        "statusCard",
+        "transferCard",
+        "vassalCard",
+        "waitingCard",
+        "waitingDue"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "SOVEREIGNTY": "sim-time.js",
+        "TOOL_REST": "events-choose.js",
+        "WAR_ENTRY_FIGHT": "data-war-entry.js",
+        "cardRebuildEntry": "card-rebuild.js",
+        "enterModernIfDue": "game-turn.js",
+        "fogTown": "events-fog.js",
+        "settleEntryRound": "events-serve.js",
+        "startPop": "sim-econ.js",
+        "warEntryFor": "events-serve.js"
+      }
+    },
+    "far-holders.js": {
+      "declares": [
+        "FAR_HOLD_BASE",
+        "FAR_HOLD_CAP",
+        "FAR_HOLD_KM",
+        "FAR_LAST_YEAR",
+        "FAR_RULES",
+        "POWER_NAME_PARTS",
+        "POWER_TYPES",
+        "farConflictCard",
+        "farConflictChoice",
+        "farHold",
+        "farHolder",
+        "farHoldersAsked",
+        "farHoldersError",
+        "farHoldersFailed",
+        "farHoldersLoad",
+        "farHoldersLoading",
+        "farHoldersReady",
+        "farHoldersTable",
+        "farKind",
+        "farPolityAt",
+        "farSeed",
+        "legTime",
+        "nextNoLandTile",
+        "politiesByYear",
+        "politiesInYear",
+        "powerName",
+        "powerType",
+        "ringBoxes",
+        "ringBoxesByPolity",
+        "shipCard",
+        "shipChoice",
+        "shipStep",
+        "townKind"
+      ],
+      "reads": {
+        "CLAIM_SPEND_DIV": "events-conquest.js",
+        "CLAIM_SPEND_MIN": "events-conquest.js",
+        "CLAIM_STALL_SUP": "events-conquest.js",
+        "CLAIM_STALL_UNREST": "events-conquest.js",
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "WR": "world-switch.js",
+        "bordersEnsure": "page.js",
+        "inRing": "geo-ring.js",
+        "nodeXY": "sim-move.js",
+        "planUnit": "sim-move.js"
+      }
+    },
+    "feel.js": {
+      "declares": [
+        "feel"
+      ],
+      "reads": {
+        "G": "sim-state.js"
+      }
+    },
+    "game-cards.js": {
+      "declares": [
+        "DIPLO_CARDS",
+        "DIPLO_GATES",
+        "PAJ_LAKE",
+        "PAJ_WALL",
+        "REALM_CARDS",
+        "REGIONAL_CARDS",
+        "REGION_LINKS",
+        "RESIST",
+        "RESIST_FX",
+        "reachOf",
+        "resistCard",
+        "resistChoiceFrom"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "costOpt": "events-modern.js",
+        "dateT": "data-map.js"
+      }
+    },
+    "game-start.js": {
+      "declares": [
+        "SAVE_FORMAT",
+        "START_CLASS",
+        "UPKEEP_EARLY",
+        "cityCls",
+        "dropOldSaves",
+        "endGame",
+        "foundCity",
+        "foundFarTown",
+        "noteSkip",
+        "noteVariant",
+        "oldSaveDropped",
+        "placeHex",
+        "saveGame",
+        "startGame",
+        "unitPlace"
+      ],
+      "reads": {
+        "ANIMS": "sim-move.js",
+        "CESSION_POP": "events-loss.js",
+        "FATE_FX": "sim-state.js",
+        "FOUND_MARGIN": "sim-state.js",
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "SITE_DOC": "sim-state.js",
+        "START_PROD": "sim-time.js",
+        "START_STOCK_PER_TOWN": "sim-time.js",
+        "TERRAIN": "data-terrain.js",
+        "UI": "data-world.js",
+        "WR": "world-switch.js",
+        "farHolder": "far-holders.js",
+        "farHoldersFailed": "far-holders.js",
+        "farHoldersLoad": "far-holders.js",
+        "farKind": "far-holders.js",
+        "fateNudge": "sim-state.js",
+        "fogEnsure": "events-fog.js",
+        "fogTown": "events-fog.js",
+        "legVehs": "sim-move.js",
+        "ll2xy": "data-map.js",
+        "nodeXY": "sim-move.js",
+        "saveStateFor": "sim-time.js",
+        "saveText": "save-text.js",
+        "startPop": "sim-econ.js",
+        "worldTileName": "world-names.js"
+      }
+    },
+    "game-turn.js": {
+      "declares": [
+        "addNote",
+        "budgetCardFrom",
+        "colonialChoiceFrom",
+        "endTurn",
+        "enterModernIfDue",
+        "famPlanCard",
+        "shockChoiceFrom"
+      ],
+      "reads": {
+        "BMOMENTS": "sim-econ.js",
+        "CCARDS": "sim-econ.js",
+        "CLAIM_FEED": "events-conquest.js",
+        "EXT_NOTES": "sim-time.js",
+        "FOCUS": "sim-time.js",
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "SHOCKS": "sim-time.js",
+        "SOVEREIGNTY": "sim-time.js",
+        "baseStep": "sim-time.js",
+        "budgetNow": "sim-econ.js",
+        "budgetPenalty": "sim-econ.js",
+        "capOf": "sim-econ.js",
+        "capitalActive": "events-waiting.js",
+        "claimsRemain": "events-conquest.js",
+        "colonialCard": "sim-econ.js",
+        "districtTurn": "sim-districts.js",
+        "eatNow": "sim-econ.js",
+        "entrySeasonActive": "events-waiting.js",
+        "fadeTick": "events-modern.js",
+        "fertilityStep": "sim-era.js",
+        "fogTick": "events-fog.js",
+        "fogTown": "events-fog.js",
+        "foundCity": "game-start.js",
+        "inherit": "sim-state.js",
+        "lossTick": "events-loss.js",
+        "markTick": "sim-state.js",
+        "moneyEraMult": "sim-econ.js",
+        "noteSkip": "game-start.js",
+        "noteVariant": "game-start.js",
+        "placeHex": "game-start.js",
+        "planUnit": "sim-move.js",
+        "resolveWar": "sim-state.js",
+        "sciDrip": "sim-econ.js",
+        "sinksNow": "sim-econ.js",
+        "sovereigntyT": "data-war-entry.js",
+        "splitActive": "events-waiting.js",
+        "startPop": "sim-econ.js",
+        "stepNow": "sim-time.js",
+        "unitPlace": "game-start.js",
+        "waitingCard": "events-waiting.js",
+        "waitingDue": "events-waiting.js",
+        "yields": "sim-econ.js"
+      }
+    },
+    "geo-ring.js": {
+      "declares": [
+        "inRing"
+      ],
+      "reads": {}
+    },
+    "horizon-world-elev.js": {
+      "declares": [
+        "WE",
+        "WE_N1",
+        "WE_N2"
+      ],
+      "reads": {}
+    },
+    "page-data.js": {
+      "declares": [
+        "DATA",
+        "ELEV",
+        "FOG_HEX",
+        "HEXOUTLINES",
+        "HEXR",
+        "LENSES",
+        "OPEN_LAND",
+        "OPEN_LAND_ALPHA",
+        "PATHS",
+        "STEPS",
+        "TCLASS",
+        "TCOLOR",
+        "WATER_CLASS",
+        "WORLD",
+        "WORLD2"
+      ],
+      "reads": {
+        "WLON": "data-map.js"
+      }
+    },
+    "page.js": {
+      "declares": [
+        "B62",
+        "BORDER_FINE_DEG",
+        "BORDER_TONES",
+        "BREAKS",
+        "EMBED",
+        "ERAS",
+        "ERA_NOTES",
+        "ERA_REALM",
+        "FIRST_VIEW_KEY",
+        "FOODK",
+        "HEXB",
+        "ICON",
+        "KIND_COLOR",
+        "MARKHX",
+        "MONEYK",
+        "NOTES_SEEN_KEY",
+        "PARAMS",
+        "PLACE_LABEL",
+        "PROJ",
+        "R2D",
+        "REGCOL",
+        "REGLENS",
+        "REGNOTE",
+        "SLOTS",
+        "VB0",
+        "VB_ID",
+        "VB_WORLD",
+        "VEH_P",
+        "VERSION",
+        "WORLD_D",
+        "WORLD_X0",
+        "WORLD_X1",
+        "abroadLine",
+        "adjustBudget",
+        "alongPts",
+        "applyVB",
+        "applyView",
+        "archaeoNote",
+        "aziXY",
+        "bendangPan",
+        "bigNum",
+        "borderLayer",
+        "borderPaths",
+        "borderState",
+        "bordersAt",
+        "bordersEnsure",
+        "bordersLastYear",
+        "bordersPaint",
+        "bordersVisibleDegrees",
+        "breaksFor",
+        "budgetBar",
+        "budgetTarget",
+        "byName",
+        "cell",
+        "cellD",
+        "cityHexes",
+        "colorFor",
+        "cx",
+        "cy",
+        "defaultView",
+        "defs",
+        "describeState",
+        "diagnostics",
+        "dlg",
+        "dottedLine",
+        "downloadJSON",
+        "downloadSave",
+        "drawGame",
+        "drawLayers",
+        "drawStart",
+        "endPt",
+        "ensureVisible",
+        "eraIdx",
+        "eraKey",
+        "eraLadder",
+        "eraYear",
+        "fateBar",
+        "fateLine",
+        "fillLegend",
+        "firstViewBar",
+        "fitCities",
+        "fitStarToRing",
+        "fitStrip",
+        "fmtFood",
+        "fmtMoney",
+        "fmtProd",
+        "focusEffects",
+        "focusOn",
+        "fogEls",
+        "fogFit",
+        "fogFitVer",
+        "fogLayer",
+        "fogPaint",
+        "fogProvUnknown",
+        "fogSeenVer",
+        "frontBars",
+        "gameBar",
+        "gameLayer",
+        "gameYear",
+        "headLine",
+        "hexCount",
+        "hexDot",
+        "hexEls",
+        "hexFlag",
+        "hexLayer",
+        "hexNeighbors",
+        "hexPattern",
+        "hexRing",
+        "hexText",
+        "ic",
+        "labelFits",
+        "landGridEl",
+        "landPt",
+        "lastFit",
+        "lastStamp",
+        "lens",
+        "loadInput",
+        "lookKey",
+        "lookRand",
+        "mapBox",
+        "meterLine",
+        "moveOpts",
+        "nextCityName",
+        "onResize",
+        "openEls",
+        "openFirstView",
+        "openLayer",
+        "openPaint",
+        "openSlots",
+        "origApplyVB",
+        "outlineEls",
+        "outlineLayer",
+        "outlinePath",
+        "paint",
+        "pinchDist",
+        "placeLabel",
+        "placed",
+        "projBlend",
+        "projLL",
+        "projT",
+        "provNames",
+        "realText",
+        "refitView",
+        "regBreaks",
+        "regDraw",
+        "regLayer",
+        "regLoad",
+        "regLoading",
+        "regPaint",
+        "regencyNote",
+        "reproj",
+        "reprojApply",
+        "reprojSoon",
+        "riverEls",
+        "riverLayer",
+        "riverPath",
+        "runAnims",
+        "runCheckCase",
+        "saveGame",
+        "scrolledCard",
+        "scrolledTurn",
+        "settlementPanel",
+        "shortStamp",
+        "showStatusNotes",
+        "shownSettlements",
+        "slotInfo",
+        "slotKey",
+        "stampN",
+        "stampName",
+        "startLayer",
+        "svg",
+        "svgNS",
+        "tileXY",
+        "toolRow",
+        "townLabel",
+        "vehicleIcon",
+        "view",
+        "voyagePts",
+        "vw",
+        "wasNarrow",
+        "wlPend",
+        "worldLabelEls",
+        "worldLabelOrderOk",
+        "worldLabels",
+        "worldLabelsFit",
+        "worldLandD",
+        "worldMapEl",
+        "worldOn",
+        "worldPtOrder",
+        "worldSync",
+        "wpEl",
+        "yearBand",
+        "yearsAhead",
+        "yieldNote",
+        "zoomAt",
+        "zoomCtl"
+      ],
+      "reads": {
+        "ANIMS": "sim-move.js",
+        "BUDGET_HIST": "sim-econ.js",
+        "BUDGET_PEN": "sim-econ.js",
+        "CLAIM_COST": "events-conquest.js",
+        "CLAIM_GAIN": "events-conquest.js",
+        "CLAIM_THRESHOLD": "events-conquest.js",
+        "COUNTRY_LABELS": "data-countries.js",
+        "DATA": "page-data.js",
+        "ELEV": "page-data.js",
+        "FIRST_VIEW": "data-first-view.js",
+        "FOCUS": "sim-time.js",
+        "FOG_HEX": "page-data.js",
+        "FX_COLOR": "events-choose.js",
+        "FX_MEAN": "events-choose.js",
+        "FX_NAME": "events-choose.js",
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "HEXOUTLINES": "page-data.js",
+        "HEXR": "page-data.js",
+        "INTROS": "sim-routes.js",
+        "KINGDOMS": "data-realms.js",
+        "LENSES": "page-data.js",
+        "MARKS": "sim-time.js",
+        "METERS": "sim-state.js",
+        "MON": "sim-time.js",
+        "OPEN_LAND": "page-data.js",
+        "OPEN_LAND_ALPHA": "page-data.js",
+        "PATHS": "page-data.js",
+        "RAILPATHS": "sim-move.js",
+        "REGENCY": "data-regency.js",
+        "RIVERS": "data-rivers.js",
+        "ROADPATHS": "sim-move.js",
+        "SAVE_FORMAT": "game-start.js",
+        "STATUS_NOTES": "data-status-notes.js",
+        "STEPS": "page-data.js",
+        "TCLASS": "page-data.js",
+        "TCOLOR": "page-data.js",
+        "TERRAIN": "data-terrain.js",
+        "TRAITS": "sim-routes.js",
+        "UI": "data-world.js",
+        "WATER_CLASS": "page-data.js",
+        "WLON": "data-map.js",
+        "WORLD": "page-data.js",
+        "WORLD2": "page-data.js",
+        "WR": "world-switch.js",
+        "animTok": "sim-move.js",
+        "baseStep": "sim-time.js",
+        "bendangView": "view-3d.js",
+        "budgetAway": "sim-econ.js",
+        "budgetDoc": "sim-econ.js",
+        "budgetNow": "sim-econ.js",
+        "capOf": "sim-econ.js",
+        "choose": "events-choose.js",
+        "cityYield": "sim-econ.js",
+        "claimCampaign": "events-conquest.js",
+        "claimHeld": "events-conquest.js",
+        "claimHold": "events-conquest.js",
+        "claimList": "events-conquest.js",
+        "claimPress": "events-conquest.js",
+        "claimRowLine": "events-conquest.js",
+        "districtLines": "sim-districts.js",
+        "drawHints": "events-hints.js",
+        "dropOldSaves": "game-start.js",
+        "eatNow": "sim-econ.js",
+        "endGame": "game-start.js",
+        "expeditionState": "events-serve.js",
+        "fateFull": "sim-time.js",
+        "feel": "feel.js",
+        "fmtPop": "sim-time.js",
+        "fogActive": "events-fog.js",
+        "fogEnsure": "events-fog.js",
+        "fogHexAt": "events-fog.js",
+        "fogVer": "events-fog.js",
+        "fxOf": "events-choose.js",
+        "gateReason": "sim-state.js",
+        "hexGrid": "sim-move.js",
+        "hintCaptionHTML": "events-hints.js",
+        "kindOf": "events-choose.js",
+        "landMix": "sim-routes.js",
+        "legVehs": "sim-move.js",
+        "ll2xy": "data-map.js",
+        "loadText": "save-text.js",
+        "moneyRatio": "sim-econ.js",
+        "moved": "data-map.js",
+        "nameMark": "world-names.js",
+        "nextOffmap": "data-world.js",
+        "nextTarget": "data-world.js",
+        "oldSaveDropped": "game-start.js",
+        "openExpedition": "events-serve.js",
+        "pinchD": "data-map.js",
+        "planUnit": "sim-move.js",
+        "pts": "data-map.js",
+        "realmNameAt": "realm-name.js",
+        "realmNameNow": "realm-name.js",
+        "restoreGameState": "sim-state.js",
+        "rivalList": "events-rivals.js",
+        "saveShapeProblem": "save-text.js",
+        "saveStateFor": "sim-time.js",
+        "saveText": "save-text.js",
+        "seaMix": "sim-routes.js",
+        "selfTest": "selftest.js",
+        "sinksNow": "sim-econ.js",
+        "skipAhead": "events-serve.js",
+        "softSuffix": "sim-state.js",
+        "sovereigntyT": "data-war-entry.js",
+        "startGame": "game-start.js",
+        "statusNoteDate": "status-notes.js",
+        "statusNoteToday": "status-notes.js",
+        "statusNotesKey": "status-notes.js",
+        "statusNotesWindow": "status-notes.js",
+        "stepNow": "sim-time.js",
+        "toolHeld": "events-choose.js",
+        "toolSt": "events-choose.js",
+        "toolUse": "events-choose.js",
+        "toolWhy": "events-choose.js",
+        "unitPlace": "game-start.js",
+        "whenText": "sim-time.js",
+        "worldNamesLoad": "world-names.js",
+        "worldProj": "data-map.js",
+        "worldTileName": "world-names.js",
+        "yields": "sim-econ.js",
+        "ypSummary": "sim-econ.js"
+      }
+    },
+    "permalink.js": {
+      "declares": [],
+      "reads": {}
+    },
+    "realm-name.js": {
+      "declares": [
+        "realmNameAt",
+        "realmNameNow"
+      ],
+      "reads": {
+        "KINGDOMS": "data-realms.js"
+      }
+    },
+    "realms.js": {
+      "declares": [],
+      "reads": {
+        "KINGDOMS": "data-realms.js",
+        "drawRealms": "view-realms.js",
+        "politiesHere": "view-realms.js",
+        "realmCoveredAt": "view-realms.js",
+        "realmFirstCovered": "view-realms.js",
+        "realmMergesBy": "view-realms.js",
+        "realmNameAt": "realm-name.js",
+        "realmStatesAt": "view-realms.js"
+      }
+    },
+    "save-text.js": {
+      "declares": [
+        "loadText",
+        "saveShapeProblem",
+        "saveText"
+      ],
+      "reads": {
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "cardRebuild": "card-rebuild.js"
+      }
+    },
+    "sea-crossings.js": {
+      "declares": [
+        "seaCrossingsBuild"
+      ],
+      "reads": {}
+    },
+    "selftest.js": {
+      "declares": [
+        "selfTest"
+      ],
+      "reads": {
+        "DEPOP_FLOOR": "sim-era.js",
+        "END_GATES": "events-modern.js",
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "HYDE_CROP": "data-hyde.js",
+        "HYDE_GRAZ": "data-hyde.js",
+        "HYDE_HI": "data-hyde.js",
+        "HYDE_LO": "data-hyde.js",
+        "HYDE_POP": "data-hyde.js",
+        "HYDE_Y": "data-hyde.js",
+        "KINGDOMS": "data-realms.js",
+        "MARKS": "sim-time.js",
+        "MON": "sim-time.js",
+        "REALM_CARDS": "game-cards.js",
+        "RIVAL_FADE_MIN": "events-rivals.js",
+        "RIVAL_HEIGHT": "events-rivals.js",
+        "RIVAL_HEIGHT_X": "events-rivals.js",
+        "SITE_DOC": "sim-state.js",
+        "UI": "data-world.js",
+        "capOf": "sim-econ.js",
+        "cardRealms": "events-modern.js",
+        "claimHold": "events-conquest.js",
+        "claimList": "events-conquest.js",
+        "dateT": "data-map.js",
+        "depopNow": "sim-era.js",
+        "endGame": "game-start.js",
+        "endTurn": "game-turn.js",
+        "fertilityStep": "sim-era.js",
+        "fogEnsure": "events-fog.js",
+        "fogKnown": "events-fog.js",
+        "hydeAt": "sim-era.js",
+        "noteSets": "events-serve.js",
+        "rivalFactor": "events-rivals.js",
+        "rivalList": "events-rivals.js",
+        "startGame": "game-start.js"
+      }
+    },
+    "sim-districts.js": {
+      "declares": [
+        "AREA",
+        "CAM_COST",
+        "DIST_WAIT",
+        "IND_COST",
+        "LANDMARKS",
+        "ORD",
+        "WONDER_GAP",
+        "WON_COST",
+        "WON_GAIN",
+        "WTYPES",
+        "canPay",
+        "cap1",
+        "distLive",
+        "districtCard",
+        "districtLines",
+        "districtOffer",
+        "districtTurn",
+        "fk",
+        "industrialCount",
+        "payNow",
+        "payText",
+        "wonderCount",
+        "wonderOffer",
+        "wonderPlan",
+        "wonderRaise"
+      ],
+      "reads": {
+        "COST_NAME": "events-modern.js",
+        "G": "sim-state.js"
+      }
+    },
+    "sim-econ.js": {
+      "declares": [
+        "BMOMENTS",
+        "BUDGET_HIST",
+        "BUDGET_PEN",
+        "CAPT",
+        "CCARDS",
+        "DENSE_FOOD",
+        "FIXED_BUDGET",
+        "MONEY_LATE_MULT",
+        "ORE_HEX",
+        "PEOPLE_GOLD",
+        "START_POP_BAND",
+        "YP_SCI",
+        "YP_SIZE",
+        "budgetAway",
+        "budgetDoc",
+        "budgetNow",
+        "budgetPenalty",
+        "capOf",
+        "cityYield",
+        "cityYields",
+        "colonialCard",
+        "denseFood",
+        "eatNow",
+        "moneyEraMult",
+        "moneyRatio",
+        "sciDrip",
+        "sinksNow",
+        "startPop",
+        "yields",
+        "ypMult",
+        "ypSummary"
+      ],
+      "reads": {
+        "DEPOP_FROM": "sim-era.js",
+        "G": "sim-state.js",
+        "HEDGE": "sim-move.js",
+        "KINGDOMS": "data-realms.js",
+        "TYIELD": "sim-state.js",
+        "UPKEEP_EARLY": "game-start.js",
+        "WR": "world-switch.js",
+        "YP_MEAN": "data-yieldprov.js",
+        "cityCls": "game-start.js",
+        "dateT": "data-map.js",
+        "depopNow": "sim-era.js",
+        "eraCrop": "sim-era.js",
+        "eraGraz": "sim-era.js",
+        "eraPop": "sim-era.js",
+        "fertilityCap": "sim-era.js",
+        "hexGrid": "sim-move.js",
+        "hexYP": "data-yieldprov.js",
+        "industrialCount": "sim-districts.js"
+      }
+    },
+    "sim-era.js": {
+      "declares": [
+        "DEPOP_FLOOR",
+        "DEPOP_FROM",
+        "DEPOP_PER_YEAR",
+        "ERA_GRAZ_SHARE",
+        "FERT_MIN_POP",
+        "FERT_STEP_YEARS",
+        "depopNow",
+        "eraCrop",
+        "eraGraz",
+        "eraPop",
+        "fertilityCap",
+        "fertilityStep",
+        "hydeAt"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "HYDE_AL": "data-hyde.js",
+        "HYDE_CROP": "data-hyde.js",
+        "HYDE_GRAZ": "data-hyde.js",
+        "HYDE_HI": "data-hyde.js",
+        "HYDE_LO": "data-hyde.js",
+        "HYDE_POP": "data-hyde.js",
+        "HYDE_Y": "data-hyde.js"
+      }
+    },
+    "sim-heap.js": {
+      "declares": [
+        "heapPop",
+        "heapPush"
+      ],
+      "reads": {}
+    },
+    "sim-move.js": {
+      "declares": [
+        "ANIMS",
+        "HEDGE",
+        "HGRID",
+        "HRAIL",
+        "HRIVER",
+        "HRIVERLEG",
+        "HROAD",
+        "LINKS",
+        "RAILPATHS",
+        "ROADPATHS",
+        "animTok",
+        "hexGrid",
+        "layerPath",
+        "legVehs",
+        "near",
+        "nodeXY",
+        "planNodeCount",
+        "planUnit",
+        "waterClear",
+        "worldStep"
+      ],
+      "reads": {
+        "CAR_FROM": "sim-routes.js",
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "RAILSEGS": "data-rail.js",
+        "RIVERPTS": "data-rivers.js",
+        "ROADSEGS": "data-rail.js",
+        "SPEED": "sim-routes.js",
+        "TERRAIN": "data-terrain.js",
+        "WLON": "data-map.js",
+        "WR": "world-switch.js",
+        "heapPop": "sim-heap.js",
+        "heapPush": "sim-heap.js",
+        "landMix": "sim-routes.js",
+        "ll2xy": "data-map.js",
+        "pick": "sim-routes.js",
+        "seaMix": "sim-routes.js",
+        "worldMove": "world-switch.js"
+      }
+    },
+    "sim-routes.js": {
+      "declares": [
+        "CAR_FROM",
+        "INTROS",
+        "SPEED",
+        "TERNATE_ROUTES",
+        "TRAITS",
+        "VOYAGES",
+        "landMix",
+        "lastRepeat",
+        "lineText",
+        "monsoon",
+        "pick",
+        "sailVoyage",
+        "seaMix",
+        "stakeText",
+        "voyageLine",
+        "voyageStake",
+        "voyageStakeOk",
+        "voyageWind",
+        "windSail"
+      ],
+      "reads": {
+        "G": "sim-state.js",
+        "hexLL": "sim-state.js"
+      }
+    },
+    "sim-state.js": {
+      "declares": [
+        "FATE_FX",
+        "FOUND_MARGIN",
+        "G",
+        "INH_LAST",
+        "MARK_YEARS",
+        "METERS",
+        "SITE_DOC",
+        "STAT_NAME",
+        "TYIELD",
+        "depotsToll",
+        "fateNudge",
+        "gateReason",
+        "hexLL",
+        "historyHolds",
+        "inherit",
+        "inheritText",
+        "markTick",
+        "meterAdd",
+        "meterCardBonus",
+        "normalizeG",
+        "resolveWar",
+        "restoreGameState",
+        "seedApply",
+        "softShort",
+        "softSuffix",
+        "statLim"
+      ],
+      "reads": {
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "WLON": "data-map.js",
+        "cardLive": "card-rebuild.js",
+        "fateFull": "sim-time.js",
+        "fmtFood": "page.js",
+        "fmtMoney": "page.js",
+        "fmtProd": "page.js",
+        "legacyYear": "sim-time.js",
+        "loadSavedStrings": "sim-time.js",
+        "restoreEntryCard": "events-waiting.js",
+        "saveGame": [
+          "game-start.js",
+          "page.js"
+        ]
+      }
+    },
+    "sim-time.js": {
+      "declares": [
+        "DLOG_RX",
+        "EXT_NOTES",
+        "FOCUS",
+        "MARKS",
+        "MON",
+        "SHOCKS",
+        "SOVEREIGNTY",
+        "START_PROD",
+        "START_STOCK_PER_TOWN",
+        "TEXT_IDS",
+        "baseStep",
+        "dlogToId",
+        "dlogToText",
+        "fateFull",
+        "fmtPop",
+        "frontMove",
+        "idToText",
+        "legacyYear",
+        "loadSavedStrings",
+        "popK",
+        "saveStateFor",
+        "stepNow",
+        "textIds",
+        "textToId",
+        "whenText"
+      ],
+      "reads": {
+        "DAY": "data-map.js",
+        "G": "sim-state.js",
+        "KINGDOMS": "data-realms.js",
+        "VOYAGES": "sim-routes.js",
+        "WAR_ENTRY": "data-war-entry.js",
+        "dateT": "data-map.js",
+        "entrySeasonActive": "events-waiting.js",
+        "inheritText": "sim-state.js",
+        "sovereigntyT": "data-war-entry.js",
+        "splitActive": "events-waiting.js"
+      }
+    },
+    "status-notes.js": {
+      "declares": [
+        "STATUS_MONTHS",
+        "STATUS_NOTE_DAYS",
+        "statusNoteDate",
+        "statusNoteDay",
+        "statusNoteToday",
+        "statusNotesKey",
+        "statusNotesWindow"
+      ],
+      "reads": {}
+    },
+    "view-3d.js": {
+      "declares": [
+        "BENDANG_TILTBALL",
+        "bendangView",
+        "drawStarInRing",
+        "gameBar",
+        "starBoxInRing"
+      ],
+      "reads": {
+        "ANIMS": "sim-move.js",
+        "COUNTRY_LABELS": "data-countries.js",
+        "ELEV": "page-data.js",
+        "FOG_HEX": "page-data.js",
+        "G": "sim-state.js",
+        "HEXES": "data-hexes.js",
+        "HEXOUTLINES": "page-data.js",
+        "HEXR": "page-data.js",
+        "KINGDOMS": "data-realms.js",
+        "MARKS": "sim-time.js",
+        "OPEN_LAND": "page-data.js",
+        "OPEN_LAND_ALPHA": "page-data.js",
+        "RAILPATHS": "sim-move.js",
+        "RIVERS": "data-rivers.js",
+        "ROADPATHS": "sim-move.js",
+        "ROB_X": "data-map.js",
+        "TCOLOR": "page-data.js",
+        "TERRAIN": "data-terrain.js",
+        "WATER_CLASS": "page-data.js",
+        "WLON": "data-map.js",
+        "WORLD": "page-data.js",
+        "WORLD2": "page-data.js",
+        "alongPts": "page.js",
+        "bendangPan": "page.js",
+        "claimHeld": "events-conquest.js",
+        "claimList": "events-conquest.js",
+        "fogActive": "events-fog.js",
+        "fogHexAt": "events-fog.js",
+        "legVehs": "sim-move.js",
+        "ll2xy": "data-map.js",
+        "planUnit": "sim-move.js",
+        "projLL": "page.js",
+        "rivalList": "events-rivals.js",
+        "robTab": "data-map.js",
+        "unitPlace": "game-start.js",
+        "voyagePts": "page.js",
+        "worldProj": "data-map.js"
+      }
+    },
+    "view-realms.js": {
+      "declares": [
+        "BORDER_EDGE",
+        "BORDER_FILL",
+        "BORDER_FILL_ALT",
+        "HELD_CORNERS",
+        "HELD_X",
+        "HELD_Y",
+        "HERE",
+        "LABEL_FLOOR",
+        "LAND_FILL",
+        "REALM_VIEW_FROM",
+        "REALM_VIEW_TO",
+        "SIM_CAP_HEXES",
+        "SIM_CAP_HOPS",
+        "SIM_HEXES_PER_SITE",
+        "SIM_HOP",
+        "borderPolitiesAt",
+        "boxIsFree",
+        "drawBorders",
+        "drawHeldOutline",
+        "drawLand",
+        "drawRealms",
+        "fitX",
+        "heldGround",
+        "heldOutline",
+        "hexNeighbourCache",
+        "hexNeighbourIndex",
+        "hexPath",
+        "nameAfter",
+        "nameBefore",
+        "placeDot",
+        "placeLabel",
+        "pointInPolity",
+        "politiesHere",
+        "politiesHereIndex",
+        "polityLabelPoint",
+        "realmCoveredAt",
+        "realmFirstCovered",
+        "realmHexIndex",
+        "realmHexLL",
+        "realmMergesBy",
+        "realmSiteBounds",
+        "realmSitesAt",
+        "realmStateAt",
+        "realmStatesAt",
+        "realmViewBounds",
+        "simSeeds",
+        "simulatedHexes"
+      ],
+      "reads": {
+        "HEXES": "data-hexes.js",
+        "KINGDOMS": "data-realms.js",
+        "TERRAIN": "data-terrain.js",
+        "WLON": "data-map.js",
+        "ll2xy": "data-map.js",
+        "realmNameAt": "realm-name.js"
+      }
+    },
+    "world-move.js": {
+      "declares": [
+        "WM_GAME_PER_TRUE",
+        "WM_KM",
+        "worldMoveBuild"
+      ],
+      "reads": {
+        "heapPop": "sim-heap.js",
+        "heapPush": "sim-heap.js"
+      }
+    },
+    "world-names.js": {
+      "declares": [
+        "nameMark",
+        "worldNamesLoad",
+        "worldNamesLoading",
+        "worldNamesReady",
+        "worldNamesTable",
+        "worldTileName"
+      ],
+      "reads": {}
+    },
+    "world-rules.js": {
+      "declares": [
+        "worldRulesBuild",
+        "worldRulesLazy"
+      ],
+      "reads": {
+        "AG_HEXREGION": "data-archaeoglobe.js",
+        "AG_MULT": "data-archaeoglobe.js",
+        "AG_REGIONS": "data-archaeoglobe.js",
+        "AG_SLICES": "data-archaeoglobe.js",
+        "WSURF": "data-world-yields.js",
+        "WYIELD": "data-world-yields.js",
+        "WYIELD_N0": "data-world-yields.js",
+        "worldTilesBuild": "world-tiles.js"
+      }
+    },
+    "world-switch.js": {
+      "declares": [
+        "WM",
+        "WR",
+        "worldMove"
+      ],
+      "reads": {
+        "HEXES": "data-hexes.js",
+        "WLON": "data-map.js",
+        "WORLD_TILES": "data-world-tiles.js",
+        "hexReg": "data-hexreg.js",
+        "hexRid": "data-hexreg.js",
+        "worldMoveBuild": "world-move.js",
+        "worldRulesLazy": "world-rules.js"
+      }
+    },
+    "world-tiles.js": {
+      "declares": [
+        "WT_KM",
+        "worldTilesBuild"
+      ],
+      "reads": {}
+    }
+  }
+}

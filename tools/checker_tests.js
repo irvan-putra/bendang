@@ -21,6 +21,7 @@ const worldTiles = require("./world_tiles_check.js");
 const worldMove = require("./world_move_check.js");
 const coreSim = require("./core_sim.js");
 const worldRules = require("./world_rules_check.js");
+const moduleMap = require("./module_map.js");
 const sweep = require("./sweep.js");
 const checkTypes = require("./check_types.js");
 const { makeHarness } = require("./test_harness.js");
@@ -6144,6 +6145,175 @@ async function bombadilTests() {
    * checker's tests costs its own seconds rather than every checker's: that is what makes it a
    * usable runner for the mutation check, which needs one quick run per planted fault.
    */
+  // ---------------------------------------------------------------- module_map.js
+
+  async function moduleMapTests() {
+    const fixture = () => {
+      const dir = tmp();
+      write(
+        path.join(dir, "a.js"),
+        "const X = 1;\nfunction ax() { return X + Y + SHARED + Math.max(1, 2); }\n",
+      );
+      write(path.join(dir, "b.js"), "function Y() {}\nconst SHARED = 1;\n");
+      write(
+        path.join(dir, "c.js"),
+        "const SHARED = 2;\nwindow.cGlob = 1;\nfunction readIt() { return cGlob; }\n",
+      );
+      write(path.join(dir, "d.js"), "var z = inlineName;\n");
+      write(path.join(dir, "_skipped.js"), "function ignored() {}\n");
+      write(path.join(dir, "notes.txt"), "not a script\n");
+      write(
+        path.join(dir, "index.html"),
+        '<script src="a.js"></script><script>var inlineName = 1;</script>\n',
+      );
+      return dir;
+    };
+
+    await t(
+      "module_map reads each script's own names and the names it takes",
+      async () => {
+        const map = moduleMap.build(fixture());
+        assert.deepStrictEqual(Object.keys(map).sort(), [
+          "a.js",
+          "b.js",
+          "c.js",
+          "d.js",
+        ]);
+        assert.deepStrictEqual(map["a.js"].declares, ["X", "ax"]);
+        assert.deepStrictEqual(map["a.js"].reads, {
+          SHARED: ["b.js", "c.js"],
+          Y: "b.js",
+        });
+        assert.deepStrictEqual(map["d.js"].reads, { inlineName: "index.html" });
+      },
+    );
+
+    await t(
+      "module_map leaves a host global out and names the shared ones",
+      async () => {
+        const map = moduleMap.build(fixture());
+        assert.strictEqual(map["a.js"].reads.Math, undefined);
+        assert.deepStrictEqual(moduleMap.shared(map), {
+          SHARED: ["b.js", "c.js"],
+        });
+        assert.deepStrictEqual(moduleMap.edges(map)["a.js"], ["b.js", "c.js"]);
+        assert.deepStrictEqual(moduleMap.edges(map)["b.js"], []);
+        assert.match(moduleMap.summary(map), /^4 scripts, 3 edges, 1 names/);
+        assert.match(
+          moduleMap.summary(map),
+          /SHARED is declared by b\.js and c\.js/,
+        );
+      },
+    );
+
+    await t("module_map names every difference it can find", async () => {
+      const committed = {
+        "a.js": { declares: ["X"], reads: { Y: "b.js", Z: "c.js" } },
+        "gone.js": { declares: [], reads: {} },
+      };
+      const computed = {
+        "a.js": { declares: ["ax"], reads: { Y: "c.js", W: "d.js" } },
+        "new.js": { declares: [], reads: {} },
+      };
+      const diffs = moduleMap.differences(committed, computed);
+      assert.deepStrictEqual(diffs, [
+        "a.js declares ax",
+        "a.js no longer declares X",
+        'a.js reads Y from "c.js", the map says "b.js"',
+        "a.js reads W from d.js",
+        "a.js no longer reads Z",
+        "gone.js is gone",
+        "new.js is new",
+      ]);
+    });
+
+    await t(
+      "module_map writes the map, then checks it, then refuses a stale one",
+      async () => {
+        const dir = fixture();
+        const mapPath = path.join(dir, "module_map.json");
+        const wrote = moduleMap.main({
+          site: dir,
+          map: mapPath,
+          args: ["--write"],
+        });
+        assert.strictEqual(wrote.written, true);
+        assert.match(wrote.text, /^wrote 4$/);
+        const checked = moduleMap.main({
+          site: dir,
+          map: mapPath,
+          args: ["--check"],
+        });
+        assert.deepStrictEqual(checked.diffs, []);
+        assert.match(checked.text, /^the map matches 4 scripts$/);
+        write(path.join(dir, "a.js"), "const X = 2;\n");
+        const stale = moduleMap.main({
+          args: ["--site", dir, "--map", mapPath, "--check"],
+        });
+        assert.ok(
+          stale.diffs.includes("a.js no longer declares ax"),
+          stale.diffs,
+        );
+        assert.match(stale.text, /^the map is out of date:/);
+      },
+    );
+
+    await t(
+      "module_map prints the summary when it is asked for nothing else",
+      async () => {
+        const said = moduleMap.main({
+          site: fixture(),
+          map: "/nonexistent.json",
+        });
+        assert.strictEqual(said.written, false);
+        assert.match(said.text, /scripts, \d+ edges/);
+      },
+    );
+
+    await t(
+      "module_map sets the exit code from what the check found",
+      async () => {
+        const dir = fixture();
+        const mapPath = path.join(dir, "module_map.json");
+        const run = () =>
+          spawnSync(
+            process.execPath,
+            [
+              path.join(__dirname, "module_map.js"),
+              "--check",
+              "--site",
+              dir,
+              "--map",
+              mapPath,
+            ],
+            { encoding: "utf8" },
+          );
+        assert.strictEqual(
+          spawnSync(
+            process.execPath,
+            [
+              path.join(__dirname, "module_map.js"),
+              "--write",
+              "--site",
+              dir,
+              "--map",
+              mapPath,
+            ],
+            { encoding: "utf8" },
+          ).status,
+          0,
+        );
+        const good = run();
+        assert.strictEqual(good.status, 0, good.stdout + good.stderr);
+        assert.match(good.stdout, /the map matches 4 scripts/);
+        write(path.join(dir, "b.js"), "function Y() {}\n");
+        const bad = run();
+        assert.strictEqual(bad.status, 1);
+        assert.match(bad.stdout, /b\.js no longer declares SHARED/);
+      },
+    );
+  }
+
   function groups() {
     return [
       ["bootstrap", bootstrapTests],
@@ -6157,6 +6327,7 @@ async function bombadilTests() {
       ["world_tiles", worldTilesTests],
       ["world_move", worldMoveTests],
       ["world_rules", worldRulesTests],
+      ["module_map", moduleMapTests],
       ["core_sim", coreSimTests],
       ["fake_alarm", fakeAlarmTests],
       ["sweep", sweepTests],

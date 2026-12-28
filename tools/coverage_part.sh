@@ -114,7 +114,7 @@ fi
     # And one long walk, which is the only run that reaches the end of the deck and the modern
     # years, so the card the game stops serving and the year it stops at are both met.
     node tools/rules_graph.js 400 6 10 40000
-    for tool in check_script_order check_types lint_globals card_audit budget_check \
+    for tool in check_script_order module_map check_types lint_globals card_audit budget_check \
       world_move_check world_tiles_check world_rules_check build_drift_check \
       plan_guard_check world_names_check \
       check_page_refs; do
