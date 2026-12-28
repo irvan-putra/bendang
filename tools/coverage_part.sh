@@ -28,6 +28,15 @@ case "$part" in
     # The suite's other runner: the same list registered with a runner instead of run here, and
     # the two arms only a runner reaches. No vitest is involved: the runner is a recorder.
     node tools/unit_tests_runner_tests.js
+    # The same list under a real runner, which is the only way tools/unit_tests.vitest.mjs is
+    # reached: the file is an adapter that exists only while vitest runs. It was in the laptop
+    # run and in no slice, so CI never loaded it and the gate read it at 0 of 43 while the
+    # laptop run measured it (28 December 2026).
+    npx vitest run --config vitest.config.mjs
+    # The patch check and its own tests: the paths a patch names against the paths a commit
+    # carries, which is how a same-size edit that never reached the commit gets caught.
+    # Nothing ran either file, so the gate read both at 0 (28 December 2026).
+    node tools/patch_staged_check_tests.js
     node tools/property_tests.js --self-test
 # The self test's other answer: a property that cannot catch the planted fault has to say so and
 # fail, or the self test has no teeth and nobody would know.

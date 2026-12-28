@@ -18,6 +18,10 @@ node tools/unit_tests.js
 # two arms only a runner reaches - the restore before a registered check, and the failing check's
 # own vitest arm. No vitest is involved: the runner is a recorder the test installs.
 node tools/unit_tests_runner_tests.js
+# The patch check and its own tests: the paths a patch names against the paths a commit
+# carries, and the answer each one gives, which is how a same-size edit that never reached the
+# commit gets caught (28 December 2026).
+node tools/patch_staged_check_tests.js
 # The same list under a real runner, which is the only way tools/unit_tests.vitest.mjs is reached
 # at all: the file is an adapter that exists only while vitest runs. Its forks inherit
 # NODE_V8_COVERAGE, so their coverage lands in the same directory as every other process here and

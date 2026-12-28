@@ -26,7 +26,10 @@ function patchPaths(text) {
   for (const line of text.split("\n")) {
     const m = /^diff --git a\/(.*?) b\/(.*)$/.exec(line);
     if (!m) continue;
-    out.push(m[2] === "/dev/null" ? m[1] : m[2]);
+    // The file git names second is the one the patch is about. A deletion still names it there:
+    // the "/dev/null" a deletion carries is on its +++ line, not on this one, so there is no
+    // second case to choose between (28 December 2026).
+    out.push(m[2]);
   }
   return out;
 }
@@ -51,8 +54,16 @@ function compare(patch, commit) {
   return { ok: lines.length === 0, lines: lines };
 }
 
-/** The run: read both lists, say what they hold, answer with the exit code. */
-function main(argv) {
+/**
+ * The run: read both lists, say what they hold, answer with the exit code.
+ *
+ * The git reader is an argument, so its tests drive both answers without staging anything in the
+ * checkout, the way every other checker here takes its inputs (28 December 2026).
+ * @param {string[]} argv the command line
+ * @param {(args: string[]) => string[]} [git] the git reader; `gitPaths` unless a test hands one in
+ */
+function main(argv, git) {
+  const read = git || gitPaths;
   const at = argv.indexOf("--patch");
   if (at === -1 || !argv[at + 1]) {
     console.log("patch check: name the patch with --patch FILE");
@@ -66,8 +77,8 @@ function main(argv) {
   const patch = patchPaths(fs.readFileSync(file, "utf8"));
   const head = argv.includes("--head");
   const commit = head
-    ? gitPaths(["show", "--name-only", "--format=", "HEAD"])
-    : gitPaths(["diff", "--cached", "--name-only"]);
+    ? read(["show", "--name-only", "--format=", "HEAD"])
+    : read(["diff", "--cached", "--name-only"]);
   const r = compare(patch, commit);
   for (const line of r.lines) console.log("patch check: " + line);
   console.log(
@@ -86,4 +97,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { compare, main, patchPaths };
+module.exports = { compare, gitPaths, main, patchPaths };
