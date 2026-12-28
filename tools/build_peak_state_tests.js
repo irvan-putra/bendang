@@ -43,6 +43,7 @@ const game = (o) => {
       state: JSON.stringify({ on: true, gold: 42, arc: { step: 10 } }, null, 2),
       cards: [],
       shock: null,
+      loss: null,
       expedition: false,
       picked: [],
       asked: [],
@@ -86,10 +87,15 @@ const game = (o) => {
       return true;
     }
     if (src === "!!G.shockCard") return Boolean(s.shock);
-    if (src === "!!G.lossCard") return false;
+    if (src === "!!G.lossCard") return Boolean(s.loss);
     if (src.startsWith("G.pending = G.shockCard")) {
       s.pending = s.shock;
       s.shock = null;
+      return true;
+    }
+    if (src.startsWith("G.pending = G.lossCard")) {
+      s.pending = s.loss;
+      s.loss = null;
       return true;
     }
     if (src === "+G.t.toFixed(1)") return Math.round(s.t * 10) / 10;
@@ -222,6 +228,19 @@ const treeOf = () => {
         t: 900,
         shock: card([0, 1], 0, [["Recorded"], ["Other"]]),
       });
+      const got = peaks.walk(g.run, 900, "Srivijaya");
+      assert.strictEqual(got.year, 900);
+      assert.deepStrictEqual(g.s.picked, [0]);
+      assert.deepStrictEqual(g.s.unexpected, []);
+    },
+  );
+
+  await t(
+    "a loss card still open on the peak turn is answered, not left hanging",
+    () => {
+      // A town going its own way sits in its own slot rather than the pending one, so the walk
+      // serves it and answers it the way a player standing on that year would.
+      const g = game({ t: 900, loss: card([0], -1, [["Let it go"]]) });
       const got = peaks.walk(g.run, 900, "Srivijaya");
       assert.strictEqual(got.year, 900);
       assert.deepStrictEqual(g.s.picked, [0]);
