@@ -110,7 +110,19 @@ function farShoreTiles(n) {
 }
 function nextTarget() {
   const K = KINGDOMS[G.k];
-  const used = G.cities.map((c) => c.name).concat(G.units.map((u) => u.target));
+  // A post given up to the company is not the realm's to found again (bendang #54). Without this a
+  // realm re-founded the same documented site every half century and the colonial order took it
+  // again each time: Kutai Lama was lost five times at 1786.8, 1839.6, 1892.4, 1942.8 and 1950.3,
+  // each founding the same place with the same people. A town lost to hunger or unrest can still
+  // come back - that is the loss-back card, and it is the realm's own people asking - but a cession
+  // is a cession.
+  const ceded = ((G.loss && G.loss.lost) || [])
+    .filter((l) => l.cause === "press")
+    .map((l) => l.name);
+  const used = G.cities
+    .map((c) => c.name)
+    .concat(G.units.map((u) => u.target))
+    .concat(ceded);
   for (const nm of K.cities)
     if (
       !used.includes(nm) &&
