@@ -3,6 +3,13 @@
 // hunger, unrest and outside pressure. No dice. The first town is never lost.
 const LOSS_STREAK = 3,
   LOSS_CALM = 10;
+// A cession is a loss of control for a period, not the erasure of a place (bendang #54, main's
+// reading of Irvan's decision, 28 December 2026): the company holds the post for CESSION_YEARS and
+// the realm may found there again after that, but the people who left do not all come back, so a
+// realm that returns to a ceded post is visibly poorer for it. Both are design settings; the years
+// are ours, the share is ours.
+const CESSION_YEARS = 15,
+  CESSION_POP = 0.5;
 const LOSS_WORDS = {
   hunger:
     "The stores of NAME are empty and its people are unhappy. Without help it will go its " +
@@ -48,6 +55,16 @@ function lossTake(cause, c) {
   G.cities.splice(i, 1);
   const L = lossState();
   L.lost.push({ name: c.name, cause: cause, t: G.t, pop: c.pop });
+  if (cause === "press") {
+    // The company holds the post, so the site is not the realm's to found again until the period
+    // is up. Without the period the realm re-founded the same place half a century later with the
+    // same people, and the colonial order took it again: that was the Kutai Lama loop.
+    (L.ceded = L.ceded || []).push({
+      name: c.name,
+      hex: c.hex,
+      until: G.t + CESSION_YEARS,
+    });
+  }
   if (cause !== "press")
     L.back = {
       name: c.name,

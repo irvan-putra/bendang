@@ -309,7 +309,17 @@ function foundCity(u) {
         );
     }
   }
-  G.cities.push({ hex: u.hex, name: u.target, pop: startPop(u.hex) });
+  // A site the realm is returning to after a cession starts from fewer people (bendang #54): the
+  // company held it for a period, and the people who left do not all come back, so a realm that
+  // recovers a post is poorer for it. Any other founding starts as it always did.
+  const back = ((G.loss && G.loss.ceded) || []).some(
+    (x) => x.name === u.target,
+  );
+  G.cities.push({
+    hex: u.hex,
+    name: u.target,
+    pop: startPop(u.hex) * (back ? CESSION_POP : 1),
+  });
   if (u.hex != null) fogTown(u.hex);
   G.units.splice(G.units.indexOf(u), 1);
   G.arr = {
