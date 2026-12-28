@@ -193,6 +193,21 @@ const what = (o) => first.check(Object.assign({ replay: reaches }, o));
     assert.match(said[0], /open loss card \(hunger on Cimanuk\)/);
   });
 
+  await t("an open loss card with only a cid is named by its cid", () => {
+    const rec = clone();
+    const replay = withState(rec, (st) => {
+      st.lossCard = {
+        cid: "loss:hunger:Cimanuk",
+        text: "The stores are empty.",
+        kind: "people",
+        opts: [],
+      };
+      st.loss = Object.assign({}, st.loss, { warn: null });
+    });
+    const said = what({ peaks: [PEAK], views: { [id]: rec }, replay });
+    assert.match(said[0], /open loss card \(loss:hunger:Cimanuk\)/);
+  });
+
   await t(
     "an unarmed warning at the peak is allowed, and an armed one is not",
     () => {

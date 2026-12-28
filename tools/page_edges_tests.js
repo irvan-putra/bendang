@@ -247,8 +247,8 @@ const boot = () => {
       // A save is made on one page and read on the next, which is what a player who closes the tab
       // and comes back does.
       const first = boot();
-      let save = "",
-        year = 0;
+      let save;
+      let year;
       try {
         save = first.run(
           '(function () { saveGame(); return localStorage.getItem("bendang-save"); })()',
@@ -2954,6 +2954,7 @@ const boot = () => {
     said.oldInAMonth = statusNotesWindow([{ date: "2026-12-07", text: "a change" }], "2026-12-27", 30).length;
     said.noToday = statusNotesWindow([{ date: "2026-12-26", text: "a change" }], "not a day").length;
     said.notAList = statusNotesWindow("nope", "2026-12-27").length;
+    said.badNote = statusNotesWindow([{ date: "not a day", text: "a change" }], "2026-12-27").length;
     said.readable = statusNoteDate("2026-12-26");
     said.unreadable = statusNoteDate("not a day");
     said.noList = statusNotesKey(null);
@@ -2983,6 +2984,7 @@ const boot = () => {
         0,
         "a notes file that is not a list shows nothing",
       );
+      assert.strictEqual(out.badNote, 0, "a note dated nothing is never shown");
       assert.strictEqual(out.readable, "26 December 2026");
       assert.strictEqual(
         out.unreadable,
@@ -3022,6 +3024,30 @@ const boot = () => {
   })()`);
     assert.strictEqual(out.threw, "", "a state with no cities does not throw");
     assert.ok(out.drawn > 0, "the board still draws what it can");
+  });
+
+  await t("a disabled option row does not take the pressed wash", () => {
+    // The wash answers the finger the moment it lands, so a player can see the row they chose. A
+    // row that is disabled - a card option the gate has shut - must not answer at all.
+    const p = H.boot("");
+    p.run("startGame(0); drawGame()");
+    const out = p.run(`(() => {
+    G.pending = { cid: "t", opts: [["a", 1], ["b", 1]], hist: 0 };
+    gameBar();
+    const b = document.querySelector(".row");
+    if (!b) return { found: false };
+    const press = () =>
+      b.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    b.disabled = true;
+    press();
+    const disabled = b.classList.contains("pressed");
+    b.disabled = false;
+    press();
+    return { found: true, disabled: disabled, enabled: b.classList.contains("pressed") };
+  })()`);
+    assert.strictEqual(out.found, true, "a row was built");
+    assert.strictEqual(out.disabled, false, "a disabled row takes no wash");
+    assert.strictEqual(out.enabled, true, "an enabled one does");
   });
 
   await failureArms(t, counts);
