@@ -808,6 +808,13 @@ const clean = () => ({
     },
   );
 
+  await t("a realm whose data carries no handovers has nothing to play", () => {
+    // A realm with no succ key at all - not an empty list, the key absent - is a realm that made
+    // no handover in this data. It has nothing unplayed, and asking must not throw.
+    const none = { id: "lamuri", name: "Lamuri", year: 1100 };
+    assert.deepStrictEqual(succ.playedProblems({ KINGDOMS: [none] }), []);
+  });
+
   await t(
     "a handover nothing plays is named, and each of the four that can play one is not",
     () => {
