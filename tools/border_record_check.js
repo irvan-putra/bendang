@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source: siteSource } = require("./module_host.js");
 // The record around the border layer (bendang #9): the figures the layer moved, in one place,
 // with the walk that produces them, and the attribution on Details kept in step with the layer's
 // own header.
@@ -45,7 +46,7 @@ function mapContext(root) {
     // (Irvan, 25 December 2026), and it draws a header rather than touching the map, so the map's
     // own code is read without it.
     if (s !== "version-label.js")
-      new vm.Script(fs.readFileSync(path.join(root, "site", s), "utf8"), {
+      new vm.Script(siteSource(path.join(root, "site", s)), {
         filename: s,
       }).runInContext(ctx);
   return ctx;

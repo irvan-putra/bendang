@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // The tests for site/card-rebuild.js: a card saved mid-question comes back as the same card, built
 // again from its id (bendang #5; Irvan's rule that everything in a save is derivable from ids).
 //
@@ -8,8 +9,7 @@ const { strykerContext } = require("./stryker_context.js");
 // loads and continues lives in the page harness, where a real game can be driven.
 //
 // Run on its own: node tools/card_rebuild_tests.js
-const fs = require("fs"),
-  path = require("path"),
+const path = require("path"),
   vm = require("vm"),
   assert = require("assert");
 const FILE = path.join(__dirname, "..", "site", "card-rebuild.js");
@@ -181,11 +181,9 @@ const api = (over) => {
       return { cid: "colonial-" + kind, opts: [] };
     },
   });
-  vm.runInContext(
-    fs.readFileSync(FILE, "utf8") + ";this.api={cardRebuild,cardLive};",
-    c,
-    { filename: FILE },
-  );
+  vm.runInContext(source(FILE) + ";this.api={cardRebuild,cardLive};", c, {
+    filename: FILE,
+  });
   return {
     cardRebuild: c.api.cardRebuild,
     cardLive: c.api.cardLive,

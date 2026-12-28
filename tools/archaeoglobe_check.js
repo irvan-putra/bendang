@@ -13,6 +13,7 @@
 //
 // Run: node tools/archaeoglobe_check.js [--source ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab]
 const fs = require("fs");
+const { source } = require("./module_host.js");
 const path = require("path");
 const vm = require("vm");
 const { load } = require("./core_sim.js");
@@ -27,7 +28,7 @@ function hexCount() {
 
 /** The layer as the site loads it: its own text, and the numbers it declares. */
 function layerAt(file) {
-  const src = fs.readFileSync(file, "utf8");
+  const src = source(file);
   const L = vm.runInNewContext(
     src +
       "\n({ AG_PIN, AG_SLICES, AG_REGIONS, AG_HEXREGION, AG_MULT, AG_LEVELS, AG_UNCOVERED })",

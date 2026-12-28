@@ -19,6 +19,7 @@ const fs = require("fs"),
   vm = require("vm"),
   { spawnSync } = require("child_process");
 const { JSDOM } = require("jsdom");
+const { source } = require("./module_host.js");
 
 const SITE = path.join(__dirname, "..", "site");
 const PAGES = [
@@ -283,7 +284,7 @@ async function manual(page, file, ink, errors, opts) {
       continue;
     }
     try {
-      new vm.Script(s.inline || fs.readFileSync(p, "utf8"), {
+      new vm.Script(s.inline || source(p), {
         filename: p,
       }).runInContext(ctx);
     } catch (e) {

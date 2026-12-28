@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // The phone fit script's own tests: every table shape it has an answer for, driven in a document
 // of its own rather than in the pages that ship. Run:
 // node tools/phone_fit_tests.js
 // Exit code 1 if any test fails.
 const assert = require("assert");
-const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const { JSDOM } = require("jsdom");
@@ -14,7 +14,7 @@ const { failureArms, runner } = require("./test_common.js");
 const { counts, t, finish } = runner();
 
 const FILE = path.join(__dirname, "..", "site", "notes", "phone-fit.js");
-const SOURCE = fs.readFileSync(FILE, "utf8");
+const SOURCE = source(FILE);
 
 /**
  * The script run in a document of its own: the page it fits, a screen that is narrow unless the

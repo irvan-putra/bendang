@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // Focused unit tests on the rules core (no browser). Run: node tools/unit_tests.js
 // Each test starts from a fresh game state. Exit code 1 if any test fails.
 const vm = require("vm"),
@@ -3190,12 +3191,9 @@ const realmFiles = [
   .map((m) => m[1])
   .filter((f) => f !== "realms.js");
 for (const f of realmFiles)
-  new vm.Script(
-    fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8"),
-    {
-      filename: path.join(__dirname, "..", "site", f),
-    },
-  ).runInContext(rctx);
+  new vm.Script(source(path.join(__dirname, "..", "site", f)), {
+    filename: path.join(__dirname, "..", "site", f),
+  }).runInContext(rctx);
 const rrun = (src) => vm.runInContext(src, rctx);
 // By the realm's id, not its displayed name: the name is a function of the year, so the row that
 // began as Srivijaya is called Majapahit by 1400 and a lookup by name found nothing.

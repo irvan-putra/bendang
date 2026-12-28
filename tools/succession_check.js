@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // The succession map against the realm data, both ways (bendang #5).
 //
 // Why: the map drew Perlak as one arrow from 840 to 1524 and dropped the 1297 handover to
@@ -38,20 +39,14 @@ function realmContext() {
   const dir = path.join(ROOT, "site");
   for (const f of fs.readdirSync(dir)) {
     if (!/^data-realm-.*\.js$/.test(f)) continue;
-    vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx);
+    vm.runInContext(source(path.join(dir, f)), ctx);
   }
   // The naming rule itself, so a side can be named the way the game names it at a year rather
   // than the way its file starts (site/realm-name.js).
-  vm.runInContext(
-    fs.readFileSync(path.join(dir, "realm-name.js"), "utf8"),
-    ctx,
-  );
+  vm.runInContext(source(path.join(dir, "realm-name.js")), ctx);
   // And the view the realms-over-time list is drawn from, so the list is read as the page draws it
   // rather than as a copy of it.
-  vm.runInContext(
-    fs.readFileSync(path.join(dir, "view-realms.js"), "utf8"),
-    ctx,
-  );
+  vm.runInContext(source(path.join(dir, "view-realms.js")), ctx);
   return ctx;
 }
 

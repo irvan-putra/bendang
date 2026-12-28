@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // The tests for site/save-text.js: a saved game as text, the older {"$s": [...]} form it still
 // reads, and the shape check an uploaded save has to pass before it replaces the running game.
 //
@@ -22,11 +23,9 @@ const FILE = path.join(__dirname, "..", "site", "save-text.js");
 /** saveText and loadText, in a context of their own: they read nothing else. */
 const textApi = () => {
   const c = strykerContext({ process });
-  vm.runInContext(
-    fs.readFileSync(FILE, "utf8") + ";this.api={saveText,loadText};",
-    c,
-    { filename: FILE },
-  );
+  vm.runInContext(source(FILE) + ";this.api={saveText,loadText};", c, {
+    filename: FILE,
+  });
   return c.api;
 };
 
@@ -40,11 +39,9 @@ const shapeApi = (rebuild) => {
     // ids its own game can rebuild.
     cardRebuild: rebuild || ((cid) => (cid === "shock" ? { cid } : null)),
   });
-  vm.runInContext(
-    fs.readFileSync(FILE, "utf8") + ";this.api={saveShapeProblem};",
-    c,
-    { filename: FILE },
-  );
+  vm.runInContext(source(FILE) + ";this.api={saveShapeProblem};", c, {
+    filename: FILE,
+  });
   return c.api;
 };
 
@@ -131,7 +128,7 @@ function tests(t) {
       const { loadText } = textApi(),
         dir = __dirname + "/../site/antarctic-test/",
         fmt = +/const SAVE_FORMAT = (\d+);/.exec(
-          fs.readFileSync(__dirname + "/../site/game-start.js", "utf8"),
+          source(__dirname + "/../site/game-start.js"),
         )[1];
       for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
         const save = loadText(fs.readFileSync(dir + f, "utf8"));

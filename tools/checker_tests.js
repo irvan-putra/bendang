@@ -6372,6 +6372,21 @@ async function bombadilTests() {
       },
     );
 
+    await t(
+      "module_host.source leaves a classic file alone and cleans a module",
+      async () => {
+        const dir = site();
+        assert.match(
+          moduleHost.source(path.join(dir, "boom.js")),
+          /^\/\/ boom$/m,
+        );
+        assert.strictEqual(
+          moduleHost.source(path.join(dir, "a.js")).split("\n").length,
+          fs.readFileSync(path.join(dir, "a.js"), "utf8").split("\n").length,
+        );
+      },
+    );
+
     await t("module_host rewrites one line for one line", async () => {
       const code = fs.readFileSync(path.join(site(), "b.js"), "utf8");
       const out = moduleHost.rewritten(code);

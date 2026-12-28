@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext, realmContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // Data validation tests: load each data file the way the page does and check its shape, counts and
 // ranges against what the build tools and the Details page state. Run: node tools/data_tests.js
 // Exit code 1 if any test fails.
@@ -10,7 +11,7 @@ const vm = require("vm"),
 const ctx = strykerContext({});
 const load = (f) => {
   const p = path.join(__dirname, "..", "site", f);
-  new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(ctx);
+  new vm.Script(source(p), { filename: p }).runInContext(ctx);
 };
 const run = (s) => vm.runInContext(s, ctx);
 [

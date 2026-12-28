@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // Headless auto-play of bendang using the site rules core (the script files index.html loads,
 // in order) only (no browser, no DOM).
 // Same seeded RNG and policies as tools/balance_sim.py, so the two can be compared run for run.
@@ -21,7 +22,7 @@ const SCRIPTS = [...HTML.matchAll(/<script src="([a-z-]+\.js)"><\/script>/g)]
   .map((m) => m[1])
   .filter((f) => !PAGE_ONLY.includes(f));
 const SRC = SCRIPTS.map((f) =>
-  fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8"),
+  source(path.join(__dirname, "..", "site", f)),
 ).join("\n");
 
 // Load site scripts into ctx: as separate named scripts under COVER, so c8 attributes
@@ -30,16 +31,12 @@ function loadFiles(ctx, files) {
   if (process.env.COVER) {
     for (const f of files) {
       const p = path.join(__dirname, "..", "site", f);
-      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
-        ctx,
-      );
+      new vm.Script(source(p), { filename: p }).runInContext(ctx);
     }
   } else {
     vm.runInContext(
       files
-        .map((f) =>
-          fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8"),
-        )
+        .map((f) => source(path.join(__dirname, "..", "site", f)))
         .join("\n"),
       ctx,
     );

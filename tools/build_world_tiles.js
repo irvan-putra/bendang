@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // Builds site/data-world-tiles.js: which 25 km and 50 km hex tiles of the world are land.
 // The same lattice and land test the tile prototypes used, before they went,
 // so the
@@ -9,7 +10,7 @@ const { strykerContext } = require("./stryker_context.js");
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
-const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
+const S = (f) => source(path.join(__dirname, "..", "site", f));
 const ctx = strykerContext({});
 vm.runInContext(
   // data-map.js first: WLON moved there in the data reorg, and horizon-world.js itself is gone
