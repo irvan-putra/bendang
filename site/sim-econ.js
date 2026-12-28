@@ -135,7 +135,7 @@ function cityYields(c) {
     1,
     (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1) * agm,
   );
-  y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c) * agm);
+  y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c)) * agm;
   // People earn: the same production figure the line above y[1] is built from, times the rate.
   // Read from that expression rather than recomputed, so the money and the production cannot
   // drift apart when the era or ArchaeoGLOBE factors change.
