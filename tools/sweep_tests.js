@@ -8,7 +8,6 @@ const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const vm = require("vm");
 const { failureArms, runner } = require("./test_common.js");
 const sweep = require("./sweep.js");
 
