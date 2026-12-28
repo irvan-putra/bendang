@@ -29,11 +29,13 @@ export function recordedAt(root) {
 /**
  * Run the suite once and answer what it collected.
  * @param {string} root the tree whose suite to run
+ * @param {Function} [spawn] the process runner, so a test can answer for a run that wrote no
+ *   report without starting the suite
  * @returns {{status: number, stdout: string, stderr: string, collected: number|null}}
  */
-export function collect(root) {
+export function collect(root, spawn = spawnSync) {
   const out = join(mkdtempSync(join(tmpdir(), "test-count-")), "vitest.json");
-  const run = spawnSync(
+  const run = spawn(
     process.execPath,
     [
       join(root, "node_modules", "vitest", "vitest.mjs"),
