@@ -247,6 +247,10 @@ jobs:
         if: always()
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" sh tools/shard_reached_check.sh core-${{ matrix.shard }}
       - name: Upload coverage slice
+        # always(): a red shard is the one whose partial data matters most, and a slice dropped
+        # because a test failed leaves the merged report with nothing to read (Irvan, 28 December
+        # 2026: a red run should still publish and record its point).
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-core-${{ matrix.shard }}
@@ -288,6 +292,7 @@ jobs:
         if: always()
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" sh tools/shard_reached_check.sh harness-${{ matrix.group }}
       - name: Upload coverage slice
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-harness-${{ matrix.group }}
