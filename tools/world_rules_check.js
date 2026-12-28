@@ -9,19 +9,20 @@ const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
 // opts carries a patch for either side of the comparison, so the check can be run against a
 // world that answers wrongly: a check nobody has seen fail is a check nobody can trust, and the
 // failure arms below are the only place its answers are ever judged.
-function check(opts) {
-  const o = opts || {},
-    ctx = strykerContext({});
+/** A world, loaded the way the page loads it. `extra` names files a caller also needs in it. */
+function loadWorld(extra) {
+  const ctx = strykerContext({});
   const { loadFiles } = require("./core_sim.js");
-  loadFiles(ctx, [
-    "data-map.js",
-    "data-hexes.js",
-    "data-hexreg.js",
-    "data-world-tiles.js",
-    "data-world-yields.js",
-    "world-tiles.js",
-    "world-rules.js",
-  ]);
+  loadFiles(
+    ctx,
+    [
+      "data-map.js",
+      "data-hexes.js",
+      "data-hexreg.js",
+      "data-world-tiles.js",
+      "data-world-yields.js",
+    ].concat(extra || [], ["world-tiles.js", "world-rules.js"]),
+  );
   vm.runInContext(
     S("sim-move.js").split("function planUnit")[0] +
       ";this.HEXES=HEXES;this.WLON=WLON;this.WT=WORLD_TILES;this.build=worldTilesBuild;this." +
@@ -31,8 +32,16 @@ function check(opts) {
       "(k))HGRID.set(k,[]);HGRID.get(k).push(i);});};",
     ctx,
   );
-  const W = ctx.build(ctx.HEXES, ctx.WLON, ctx.WT, 2.875),
-    R = (o.patchRules || ((x) => x))(ctx.rules(W, ctx.hexReg, ctx.hexRid)),
+  const W = ctx.build(ctx.HEXES, ctx.WLON, ctx.WT, 2.875);
+  return { ctx, W, R: ctx.rules(W, ctx.hexReg, ctx.hexRid) };
+}
+
+function check(opts) {
+  const o = opts || {},
+    loaded = loadWorld(),
+    ctx = loaded.ctx,
+    W = loaded.W,
+    R = (o.patchRules || ((x) => x))(loaded.R),
     res = [];
   const add = (name, ok, detail) => res.push({ name, ok, detail });
   add(
@@ -254,7 +263,7 @@ function check(opts) {
   );
   add(
     "agMult answers 1 where the layer is not loaded, which is where this check runs",
-    typeof ctx.AG_HEXREGION === "undefined" &&
+    vm.runInContext('typeof AG_HEXREGION === "undefined"', ctx) &&
       R.agMult(0, 1500) === 1 &&
       R.agMult(R.count - 1, 1850) === 1 &&
       R.agMult(-1, 1500) === 1,
@@ -269,6 +278,68 @@ function check(opts) {
       return true;
     })(),
     "checked all 30,795",
+  );
+  // The ArchaeoGLOBE modifier with the layer actually loaded, which is the only way its guard arms
+  // can be asked anything: without the layer every call answers 1 at the first condition and the
+  // other four are never reached.
+  const ag = loadWorld(["data-archaeoglobe.js"]);
+  // A const at the top of a vm script is a binding in the context, not a property of its global
+  // object, so the layer is read by evaluating its name rather than by reaching into the context.
+  const read = (name) => vm.runInContext(name, ag.ctx);
+  const hexRegion = read("AG_HEXREGION"),
+    regions = read("AG_REGIONS"),
+    mult = read("AG_MULT"),
+    slices = read("AG_SLICES");
+  const regionAt = (i) => regions[parseInt(hexRegion.charAt(i), 36)];
+  const tiles = Array.from({ length: hexRegion.length }, (_, i) => i);
+  const noneAt = tiles.find((i) => regionAt(i) === "none");
+  const someAt = tiles.find((i) => regionAt(i) && regionAt(i) !== "none");
+  const sliceFor = (year) =>
+    slices.reduce((best, [name, y]) => {
+      const d = Math.abs(year - y);
+      return !best || d < best.d ? { d, name, year: y } : best;
+    }, null);
+  add(
+    "agMult answers 1 outside the layer's own range",
+    ag.R.agMult(-1, 1500) === 1 &&
+      ag.R.agMult(hexRegion.length, 1500) === 1 &&
+      ag.R.agMult(hexRegion.length + 1, 1500) === 1,
+    "-1, " + hexRegion.length + ", " + (hexRegion.length + 1),
+  );
+  add(
+    "no hex records the none region, so the arm that answers for it cannot be reached here",
+    noneAt === undefined && regions.indexOf("none") === -1,
+    "the uncovered choice this layer records is " +
+      vm.runInContext("AG_UNCOVERED", ag.ctx) +
+      ", so its region list has no none in it",
+  );
+  add(
+    "agMult reads the nearest slice's multiplier for the hex's region",
+    someAt !== undefined &&
+      ag.R.agMult(someAt, 1500) === mult["1500CE"][regionAt(someAt)] &&
+      ag.R.agMult(someAt, 1750) === mult["1750CE"][regionAt(someAt)],
+    "tile " + someAt + ", " + regionAt(someAt),
+  );
+  add(
+    "agMult moves to the nearer slice when the year sits between two",
+    someAt !== undefined &&
+      ag.R.agMult(someAt, 1600) ===
+        mult[sliceFor(1600).name][regionAt(someAt)] &&
+      ag.R.agMult(someAt, 1700) ===
+        mult[sliceFor(1700).name][regionAt(someAt)] &&
+      sliceFor(1600).name !== sliceFor(1700).name,
+    sliceFor(1600).name + " at 1600, " + sliceFor(1700).name + " at 1700",
+  );
+  add(
+    "agSlice names the nearest slice and the year that slice states",
+    JSON.stringify(ag.R.agSlice(1500)) ===
+      JSON.stringify({ slice: "1500CE", year: 1500 }) &&
+      JSON.stringify(ag.R.agSlice(1625)) ===
+        JSON.stringify({
+          slice: sliceFor(1625).name,
+          year: sliceFor(1625).year,
+        }),
+    "1500 exactly, and the tie at 1625 resolved to " + sliceFor(1625).name,
   );
   return res;
 }
