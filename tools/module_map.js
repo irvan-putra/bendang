@@ -70,7 +70,10 @@ function inlineScripts(html) {
 function build(dir) {
   const files = fs
     .readdirSync(dir)
-    .filter((f) => f.endsWith(".js") && !f.startsWith("_"))
+    .filter(
+      (f) =>
+        f.endsWith(".js") && !f.startsWith("_") && f !== "version-label.js",
+    )
     .sort();
   const source = {};
   for (const f of files) source[f] = fs.readFileSync(path.join(dir, f), "utf8");

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // Builds site/data-hexreg.js: for every hex, four digits taken from the regency its center lies in
 // (design settings of 6 Dec 2026, Irvan's Details-data picks; labeled on Details):
 //   P population band 0-2 (tertiles of the 514 regencies), D density band 0-2 (tertiles of
@@ -10,7 +11,7 @@ const { strykerContext } = require("./stryker_context.js");
 const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
-const S = (p) => fs.readFileSync(path.join(__dirname, "..", "site", p), "utf8");
+const S = (p) => source(path.join(__dirname, "..", "site", p));
 const c = strykerContext({});
 vm.runInContext(
   S("data-hexes.js") +

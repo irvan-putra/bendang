@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // The border layers (#43, #51): that every year the view can show resolves to a window, that every
 // polity sits inside the box it was clipped to, that each row carries a span and rings a canvas can
 // draw, that the file says which source release and file hash it came from, and that the world file
@@ -10,8 +11,7 @@ const { strykerContext } = require("./stryker_context.js");
 // The site directory is an argument, defaulting to this repository's site/: the checks are a
 // function of the files they read, so each of their refusals is driven from a fixture in
 // tools/build_tools_tests.js rather than only by breaking the committed layers.
-const fs = require("fs"),
-  vm = require("vm"),
+const vm = require("vm"),
   path = require("path");
 const SITE = path.join(__dirname, "..", "site");
 
@@ -25,19 +25,16 @@ function check(site) {
   const ctx = { console };
   ctx.globalThis = ctx;
   strykerContext(ctx);
-  new vm.Script(fs.readFileSync(path.join(site, "data-borders.js"), "utf8"), {
+  new vm.Script(source(path.join(site, "data-borders.js")), {
     filename: "data-borders.js",
   }).runInContext(ctx);
   const B = ctx.BORDERS;
-  new vm.Script(
-    fs.readFileSync(path.join(site, "data-borders-world.js"), "utf8"),
-    {
-      filename: "data-borders-world.js",
-    },
-  ).runInContext(ctx);
+  new vm.Script(source(path.join(site, "data-borders-world.js")), {
+    filename: "data-borders-world.js",
+  }).runInContext(ctx);
   const W = ctx.BORDERS_WORLD;
   const view = strykerContext({});
-  new vm.Script(fs.readFileSync(path.join(site, "view-realms.js"), "utf8"), {
+  new vm.Script(source(path.join(site, "view-realms.js")), {
     filename: "view-realms.js",
   }).runInContext(view);
   // the view's own span, read out of the page rather than restated here

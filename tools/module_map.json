@@ -1767,10 +1767,6 @@
       ],
       "reads": {}
     },
-    "version-label.js": {
-      "declares": [],
-      "reads": {}
-    },
     "view-3d.js": {
       "declares": [
         "BENDANG_TILTBALL",

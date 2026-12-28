@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // Rules and tests, step 4a check: the world rules answer exactly as the game does for every Indonesia tile.
 //   node tools/world_rules_check.js
-const fs = require("fs"),
-  vm = require("vm"),
+const vm = require("vm"),
   path = require("path");
-const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
+const S = (f) => source(path.join(__dirname, "..", "site", f));
 // opts carries a patch for either side of the comparison, so the check can be run against a
 // world that answers wrongly: a check nobody has seen fail is a check nobody can trust, and the
 // failure arms below are the only place its answers are ever judged.

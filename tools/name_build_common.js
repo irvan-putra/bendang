@@ -1,8 +1,8 @@
 const { strykerContext } = require("./stryker_context.js");
+const { source } = require("./module_host.js");
 // Shared bits of the world name builders: reading a flag, and loading the site's data files into a
 // context of their own. Kept in one place so the builders do not each grow their own copy.
-const fs = require("fs"),
-  vm = require("vm"),
+const vm = require("vm"),
   path = require("path");
 const ROOT = path.join(__dirname, "..");
 function arg(k, d) {
@@ -19,7 +19,7 @@ function siteContext(files) {
   c.globalThis = c;
   strykerContext(c);
   for (const f of files)
-    vm.runInContext(fs.readFileSync(path.join(ROOT, "site", f), "utf8"), c, {
+    vm.runInContext(source(path.join(ROOT, "site", f)), c, {
       filename: f,
     });
   return c;

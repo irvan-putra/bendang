@@ -90,6 +90,11 @@ function rewritten(code) {
   return lines.join("\n");
 }
 
+/** A site file's text, ready to run as a script: its import and export lines are comments. */
+function source(file) {
+  return rewritten(fs.readFileSync(file, "utf8"));
+}
+
 /**
  * Run a page's module graph in a jsdom window's context. `entries` are the file names the page's
  * module tags name, relative to `site`. A module that throws is recorded against its file in
@@ -127,4 +132,4 @@ function host(o) {
   return { loaded };
 }
 
-module.exports = { importsOf, exportsOf, rewritten, host };
+module.exports = { importsOf, exportsOf, rewritten, source, host };

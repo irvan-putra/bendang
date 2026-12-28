@@ -24,7 +24,7 @@ function recordedEndStates() {
   return END_RECORD;
 }
 const prettier = require("prettier");
-const { host: hostModules } = require("./module_host.js");
+const { host: hostModules, source } = require("./module_host.js");
 const SITE = path.join(__dirname, "..", "site");
 // A page names its scripts with a plain tag, and this one shape is what both the listing and the
 // stripping below read, so the two cannot drift apart. It takes any case, and a closing tag with
@@ -95,9 +95,7 @@ function runScripts(ctx, files, errors, where) {
     // working tree without it is a page the harness reads rather than an error to report.
     if (path.basename(p) === "version-label.js" && !fs.existsSync(p)) continue;
     try {
-      new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(
-        ctx,
-      );
+      new vm.Script(source(p), { filename: p }).runInContext(ctx);
     } catch (e) {
       errors.push(where + " " + f + ": " + e.message);
     }
