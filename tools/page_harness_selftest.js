@@ -25,19 +25,32 @@ function ok(name, cond) {
   if (!cond) failed.push(name);
 }
 
+// The summary and its exit code, in one place: the end of the run and the proof mode both call
+// it, so the lines a failing run prints are the lines the proof mode exercises.
+function finish() {
+  if (failed.length) {
+    console.log(
+      "page harness self test: " + failed.length + " of " + checks + " failed",
+    );
+    for (const f of failed) console.log("  " + f);
+    process.exit(1);
+  }
+  console.log("page harness self test: " + checks + " checks, all pass");
+}
 // The proof mode does one thing and stops: a failing check, named, with the exit code a failure
 // gives. Running the whole suite again to prove that would make the proof depend on every check
 // still passing, which is the one thing it must not depend on.
 if (PROVE) {
   ok("this failure is deliberate", false);
-  console.log(
-    "page harness self test: " + failed.length + " of " + checks + " failed",
-  );
-  for (const f of failed) console.log("  " + f);
-  process.exit(1);
+  finish();
 }
 function messages(list) {
   return list.join(" | ");
+}
+// The first match, or what to say when there was none: a message built from a match the check
+// then fails on has to say something either way, and the fallback is asked for by name below.
+function firstOr(m, fallback) {
+  return m ? m[0] : fallback;
 }
 
 /**
@@ -998,13 +1011,16 @@ ok(
       dialog.hasAttribute("open"),
     dialogShut(opened, dialog),
   );
+  // One element that still says it is open, asked of both checks: an element answering for
+  // itself is the second half of the predicate, and it has to be the same element that answers.
+  const stillOpen = { hasAttribute: () => true };
   ok(
     "and a dialog that stayed open is not one that shut",
-    dialogShut(true, { hasAttribute: () => true }) === false,
+    dialogShut(true, stillOpen) === false,
   );
   ok(
     "and one that never opened is not one that shut either",
-    dialogShut(false, { hasAttribute: () => false }) === false,
+    dialogShut(false, stillOpen) === false,
   );
   /** Whether the page's error was recorded against it: one more, and the message asked for. */
   const recordedError = (list, from) =>
@@ -1044,7 +1060,9 @@ if (!PROVE) {
       child.status +
       " " +
       String(child.stdout).trim(),
-    child.status === 1 && /1 of \d+ failed/.test(String(child.stdout)),
+    child.status === 1 &&
+      /1 of \d+ failed/.test(String(child.stdout)) &&
+      /^ {2}this failure is deliberate$/m.test(String(child.stdout)),
   );
   console.log(
     "the failure path is proved in a child run with --prove-failure: " +
@@ -1069,10 +1087,10 @@ if (!PROVE) {
       encoding: "utf8",
       timeout: 60000,
     });
-    const said = (res.stdout || "") + (res.stderr || "");
+    const said = [res.stdout, res.stderr].filter(Boolean).join("");
     ok(
       "a child walk with no clock and no cap answers for the realm it was given: " +
-        (said.trim().split("\n").pop() || ""),
+        said.trim().split("\n").slice(-1)[0],
       /no start link for Nowhere/.test(said) && /"clock":0/.test(said),
     );
   }
@@ -1552,13 +1570,17 @@ if (!PROVE) {
     );
     ok(
       "the report names the run that stopped short: " +
-        (said.match(/stopped at [0-9.]+/) || ["nothing"])[0],
+        firstOr(said.match(/stopped at [0-9.]+/), "nothing"),
       /stopped at [0-9.]+/.test(said),
     );
     ok(
       "and the end state it disagrees with: " +
-        (said.match(/end state \{/) || ["nothing"])[0],
+        firstOr(said.match(/end state \{/), "nothing"),
       /end state \{/.test(said),
+    );
+    ok(
+      "a report with nothing to show says so: " + firstOr(null, "nothing"),
+      firstOr(null, "nothing") === "nothing",
     );
   }
 
@@ -1807,7 +1829,7 @@ if (!PROVE) {
       H.drop(g);
       ok(
         "a closed documented option is named, not walked around: " +
-          (r.error || ""),
+          String(r.error),
         /card with no open option: the documented option is closed \(/.test(
           String(r.error),
         ),
@@ -1982,12 +2004,5 @@ if (!PROVE) {
     );
   }
 
-  if (failed.length) {
-    console.log(
-      "page harness self test: " + failed.length + " of " + checks + " failed",
-    );
-    for (const f of failed) console.log("  " + f);
-    process.exit(1);
-  }
-  console.log("page harness self test: " + checks + " checks, all pass");
+  finish();
 })();
