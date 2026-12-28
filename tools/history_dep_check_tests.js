@@ -152,6 +152,22 @@ const clean = {
     );
   });
 
+  await t(
+    "a tree with no site files at all is read as one card, none",
+    async () => {
+      // The tree helper is handed no site files here: a run against an empty site is a run where
+      // every id in the list is missing, and it has to say so rather than throw on the way past.
+      await tree({ deps: [{ id: "zz9999" }] }, async (dir) => {
+        const lines = await said(dir);
+        assert.strictEqual(lines.length, 1);
+        assert.match(
+          lines[0],
+          /^FAIL history_deps\.json names zz9999, and no card has that id$/,
+        );
+      });
+    },
+  );
+
   await t("the list naming a card no file has is refused", async () => {
     await tree(
       { site: { "a.js": card("aa0001") }, deps: [{ id: "zz9999" }] },
