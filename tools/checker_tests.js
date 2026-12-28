@@ -22,6 +22,7 @@ const worldMove = require("./world_move_check.js");
 const coreSim = require("./core_sim.js");
 const worldRules = require("./world_rules_check.js");
 const moduleMap = require("./module_map.js");
+const moduleHost = require("./module_host.js");
 const sweep = require("./sweep.js");
 const checkTypes = require("./check_types.js");
 const { makeHarness } = require("./test_harness.js");
@@ -6314,6 +6315,149 @@ async function bombadilTests() {
     );
   }
 
+  // ---------------------------------------------------------------- module_host.js
+
+  async function moduleHostTests() {
+    const { JSDOM } = require("jsdom");
+    const site = () => {
+      const dir = tmp();
+      write(
+        path.join(dir, "a.js"),
+        "// a\nconst A = 1;\nlet counter = 0;\nfunction bump() {\n  counter++;\n}\nexport { A, counter, bump };\n",
+      );
+      write(
+        path.join(dir, "b.js"),
+        '// b\nimport { counter, bump } from "./a.js";\nfunction g() {\n  bump();\n  return counter;\n}\nexport { g };\n',
+      );
+      write(
+        path.join(dir, "c.js"),
+        '// c\nimport { d } from "./d.js";\nfunction c() {\n  return "c" + d();\n}\nexport { c };\n',
+      );
+      write(
+        path.join(dir, "d.js"),
+        '// d\nimport { c } from "./c.js";\nfunction d() {\n  return "d";\n}\nexport { d };\n',
+      );
+      write(path.join(dir, "side.js"), '// side\nimport "./a.js";\n');
+      write(
+        path.join(dir, "boom.js"),
+        "// boom\nthrow new Error('boom');\nexport { };\n",
+      );
+      return dir;
+    };
+    const window = () => {
+      const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+        runScripts: "dangerously",
+      });
+      return { dom, win: dom.window, ctx: dom.getInternalVMContext() };
+    };
+
+    await t(
+      "module_host reads the import and export lines it is given",
+      async () => {
+        const code =
+          '// x\nimport { a, b } from "./one.js";\nimport "./two.js";\nconst z = 1;\nexport { z, a };\n';
+        assert.deepStrictEqual(moduleHost.importsOf(code), [
+          { names: ["a", "b"], from: "one.js" },
+          { names: [], from: "two.js" },
+        ]);
+        assert.deepStrictEqual(moduleHost.exportsOf(code), {
+          line: 4,
+          names: ["z", "a"],
+        });
+        assert.deepStrictEqual(moduleHost.exportsOf("const q = 1;\n"), {
+          line: -1,
+          names: [],
+        });
+        assert.deepStrictEqual(moduleHost.importsOf("const q = 1;\n"), []);
+      },
+    );
+
+    await t("module_host rewrites one line for one line", async () => {
+      const code = fs.readFileSync(path.join(site(), "b.js"), "utf8");
+      const out = moduleHost.rewritten(code);
+      assert.strictEqual(out.split("\n").length, code.split("\n").length);
+      assert.match(out, /^\/\/ imports counter, bump from a\.js$/m);
+      assert.match(out, /^\/\/ exports g$/m);
+      const bare = moduleHost.rewritten('import "./a.js";\n');
+      assert.strictEqual(bare, "// imports a.js\n");
+    });
+
+    await t(
+      "module_host runs a graph in the order its imports give",
+      async () => {
+        const { win, ctx } = window();
+        const errors = [];
+        const r = moduleHost.host({
+          win,
+          ctx,
+          site: site(),
+          entries: ["b.js"],
+          errors,
+        });
+        assert.deepStrictEqual(r.loaded, ["a.js", "b.js"]);
+        assert.deepStrictEqual(errors, []);
+        assert.strictEqual(win.g(), 1);
+        assert.strictEqual(win.g(), 2);
+      },
+    );
+
+    await t(
+      "module_host survives a cycle, because both files share one scope",
+      async () => {
+        const { win, ctx } = window();
+        const errors = [];
+        moduleHost.host({ win, ctx, site: site(), entries: ["c.js"], errors });
+        assert.strictEqual(win.c(), "cd");
+        assert.deepStrictEqual(errors, []);
+      },
+    );
+
+    await t(
+      "module_host loads a bare import for its side effects",
+      async () => {
+        const { win, ctx } = window();
+        const errors = [];
+        const r = moduleHost.host({
+          win,
+          ctx,
+          site: site(),
+          entries: ["side.js"],
+          errors,
+        });
+        assert.deepStrictEqual(r.loaded, ["a.js", "side.js"]);
+      },
+    );
+
+    await t(
+      "module_host records a throw and a missing file against the file",
+      async () => {
+        const { win, ctx } = window();
+        const errors = [];
+        const r = moduleHost.host({
+          win,
+          ctx,
+          site: site(),
+          entries: ["boom.js", "gone.js"],
+          errors,
+          where: "?check=x",
+        });
+        assert.deepStrictEqual(r.loaded, []);
+        assert.strictEqual(errors.length, 2);
+        assert.match(errors[0], /^\?check=x boom\.js: boom$/);
+        assert.match(errors[1], /^\?check=x gone\.js: ENOENT/);
+      },
+    );
+
+    await t(
+      "module_host answers a page with no module tags with nothing loaded",
+      async () => {
+        const { win, ctx } = window();
+        const r = moduleHost.host({ win, ctx, site: site(), entries: [] });
+        assert.deepStrictEqual(r.loaded, []);
+      },
+    );
+  }
+
   function groups() {
     return [
       ["bootstrap", bootstrapTests],
@@ -6328,6 +6472,7 @@ async function bombadilTests() {
       ["world_move", worldMoveTests],
       ["world_rules", worldRulesTests],
       ["module_map", moduleMapTests],
+      ["module_host", moduleHostTests],
       ["core_sim", coreSimTests],
       ["fake_alarm", fakeAlarmTests],
       ["sweep", sweepTests],

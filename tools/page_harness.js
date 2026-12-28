@@ -24,6 +24,7 @@ function recordedEndStates() {
   return END_RECORD;
 }
 const prettier = require("prettier");
+const { host: hostModules } = require("./module_host.js");
 const SITE = path.join(__dirname, "..", "site");
 // A page names its scripts with a plain tag, and this one shape is what both the listing and the
 // stripping below read, so the two cannot drift apart. It takes any case, and a closing tag with
@@ -31,11 +32,20 @@ const SITE = path.join(__dirname, "..", "site");
 // page for jsdom to look at, or skipped without a word (CodeQL js/bad-tag-filter).
 const scriptTag = () =>
   /<script\b[^>]*\ssrc="([a-z0-9-]+\.js)"[^>]*>\s*<\/script[^>]*>/gi;
+// A module tag is the same shape with a type on it, and it is read first: jsdom does not execute a
+// module script, and the harness cannot run one as a classic script either, so the module host runs
+// it and everything it imports (tools/module_host.js).
+const moduleTag = () =>
+  /<script\b[^>]*\stype="module"[^>]*\ssrc="([a-z0-9-]+\.js)"[^>]*>\s*<\/script[^>]*>/gi;
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-const scripts = [...html.matchAll(scriptTag())].map((m) => m[1]);
+const modules = [...html.matchAll(moduleTag())].map((m) => m[1]);
+const scripts = [...html.matchAll(scriptTag())]
+  .map((m) => m[1])
+  .filter((f) => !modules.includes(f));
 // The page's own scripts are the harness's to run, not jsdom's to fetch: they come out of the HTML
 // before it is parsed, and runScripts puts them back as vm scripts below.
-const withoutExternalScripts = (text) => text.replace(scriptTag(), "");
+const withoutExternalScripts = (text) =>
+  text.replace(moduleTag(), "").replace(scriptTag(), "");
 const errors = [];
 // The playthrough reports its own way, through a list of its own. A check inside a whole game that
 // pushes to this one instead runs, fails, and is never printed: the playthrough still says it was
@@ -414,8 +424,22 @@ function boot(search, store, extra, pageSeed, pre) {
   );
   if (pre) pre(win);
   const ctx = dom.getInternalVMContext();
+  // A page that names a module gets its graph run first, in the order its imports give, so the
+  // classic scripts after it read what it defined. That is the order a browser uses too: a module
+  // script and a deferred classic script both run after parsing, in document order.
+  const loadedModules = modules.length
+    ? hostModules({
+        ctx,
+        site: SITE,
+        entries: modules,
+        errors,
+        where: search || "page",
+      }).loaded
+    : [];
   runScripts(ctx, scripts, errors, search);
-  const ranSrc = new Set(scripts.map((f) => path.join(SITE, f)));
+  const ranSrc = new Set(
+    [...scripts, ...loadedModules].map((f) => path.join(SITE, f)),
+  );
   runAddedScripts(win, ctx, ranSrc, errors, search);
   win.dispatchEvent(new win.Event("load"));
   return {
