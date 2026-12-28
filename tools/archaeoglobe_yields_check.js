@@ -65,7 +65,52 @@ function check(res) {
       continue;
     }
     covered++;
+    // Money is not the same shape as food and production, and the difference is a rule rather
+    // than an accident (bendang #54, 28 December 2026). Since people earn from their land, a
+    // settlement's money is its tile's own money floored at 1, plus what its people earn from the
+    // production figure. The modifier scales what the land gives: where the tile's own money sits
+    // at or under the floor, the 1 is a subsistence floor the multiplier does not touch and only
+    // the earned surplus above it moves, so the figure is 1 + (off - 1) x m. Where the tile's own
+    // money is itself above the floor, nothing is clamped and the whole figure scales, which is
+    // off x m. Both are exact figures; a row has to match one of them to the last digit.
+    const money = (off, m) => [Math.max(1, off * m), 1 + (off - 1) * m];
     for (let k = 0; k < 3; k++) {
+      if (k === 2) {
+        if (off[2] <= 1) {
+          atFloor++;
+          if (Math.abs(on[2] - 1) > 1e-9)
+            fail(
+              "hex " +
+                hex +
+                " at " +
+                year +
+                " reads " +
+                on[2] +
+                " in money, the layer's " +
+                m +
+                " leaves a settlement earning nothing above the floor at 1",
+            );
+          continue;
+        }
+        const [whole, surplus] = money(off[2], m);
+        if (Math.abs(on[2] - whole) > 1e-9 && Math.abs(on[2] - surplus) > 1e-9)
+          fail(
+            "hex " +
+              hex +
+              " at " +
+              year +
+              " reads " +
+              on[2] +
+              " in money, the layer's " +
+              m +
+              " gives " +
+              whole +
+              ", or " +
+              surplus +
+              " where the floor holds",
+          );
+        continue;
+      }
       // The game clamps every category to at least 1. A category above the floor has to be exactly
       // the layer's figure; one already at the floor was clamped up from something at or below 1, so
       // the raw number is not knowable from here. What is knowable: the multiplier can only lift it,
