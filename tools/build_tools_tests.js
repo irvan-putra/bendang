@@ -1932,6 +1932,33 @@ const differenceBetween = (made, want) => {
   return sizes;
 };
 
+// Why a run of a builder is not the run this file wants: the exit it gave and the first lines it
+// complained with, or the difference between what it wrote and what it had to write. Both answers
+// are asked for below, so the exit branch is not a message nothing has ever printed.
+const builderProblem = (status, stderr, made, want) =>
+  status !== 0
+    ? "the builder exited " +
+      status +
+      ": " +
+      String(stderr || "")
+        .trim()
+        .split("\n")
+        .slice(0, 3)
+        .join(" | ")
+    : differenceBetween(made, want);
+
+// Whether a module can be required at all. The answer is a check rather than a throw, so a file
+// that fails while it loads is named here; the other answer is asked for below against a file
+// written to throw.
+const canLoad = (file) => {
+  try {
+    require(file);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
 // The ArchaeoGLOBE builder: its two flags, its two refusals, and a real build from the release the
 // repository carries. The uncovered-region choice is the one constant the build turns on, so both
 // of its words are built and compared, and both wrong inputs are refused before anything is written.
@@ -2030,13 +2057,12 @@ const agWrote =
 // The builder with no flag builds its default, which is the indonesia layer, so that is what the
 // file beside it has to match; the none build is the other word, compared above.
 const agWanted = fs.readFileSync(path.join(agDir, "indonesia.js"), "utf8");
-const agProblem =
-  agDefault.status !== 0
-    ? "the builder exited " +
-      agDefault.status +
-      ": " +
-      (agDefault.stderr || "").trim().split("\n").slice(0, 3).join(" | ")
-    : differenceBetween(agWrote, agWanted);
+const agProblem = builderProblem(
+  agDefault.status,
+  agDefault.stderr,
+  agWrote,
+  agWanted,
+);
 notes.set(
   "with no destination the builder writes the site file beside itself",
   agProblem,
@@ -2045,16 +2071,24 @@ ok(
   "with no destination the builder writes the site file beside itself",
   !agProblem,
 );
+const agThrows = path.join(agDir, "throws.js");
+fs.writeFileSync(agThrows, 'throw new Error("planted");\n');
 ok(
   "the builder can be loaded without building anything",
-  (() => {
-    try {
-      require("./build_archaeoglobe.js");
-      return true;
-    } catch (e) {
-      return false;
-    }
-  })(),
+  canLoad("./build_archaeoglobe.js"),
+);
+ok(
+  "and a module that throws while it loads is answered rather than thrown: " +
+    canLoad(agThrows),
+  canLoad(agThrows) === false,
+);
+ok(
+  "a run that exits badly is reported with its exit and its own first lines: " +
+    builderProblem(2, "boom one\nboom two\nboom three\nboom four", null, null),
+  builderProblem(2, "boom one\nboom two\nboom three\nboom four", null, null) ===
+    "the builder exited 2: boom one | boom two | boom three" &&
+    builderProblem(3, null, null, null) === "the builder exited 3: " &&
+    builderProblem(0, "", "same", "same") === "",
 );
 ok(
   "and the layer in this tree is not the file it wrote",
