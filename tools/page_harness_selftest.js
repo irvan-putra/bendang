@@ -464,6 +464,33 @@ ok(
     measured.width === 10,
 );
 
+// A page that names a module has that module's graph run before its classic scripts, in the order
+// its imports give. No page in this tree names one yet (issue #92), so the entry and the provider it
+// imports are written to a directory of their own and the page is booted against that: the provider
+// is loaded first because the import says so, and the entry then reads what it provided.
+const moduleDir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-module-"));
+fs.writeFileSync(
+  path.join(moduleDir, "provider.js"),
+  "let providedThing = 7;\nexport { providedThing };\n",
+);
+fs.writeFileSync(
+  path.join(moduleDir, "entry.js"),
+  'import { providedThing } from "./provider.js";\nlet entrySaw = providedThing;\nexport { entrySaw };\n',
+);
+const modulePage = H.boot("", undefined, undefined, undefined, undefined, {
+  modules: ["entry.js"],
+  site: moduleDir,
+});
+ok(
+  "a page that names a module has its graph run first: " +
+    modulePage.loadedModules.join(", "),
+  modulePage.loadedModules.join(",") === "provider.js,entry.js" &&
+    modulePage.run("entrySaw") === 7 &&
+    H.errors.length === 0,
+);
+H.drop(modulePage);
+fs.rmSync(moduleDir, { recursive: true, force: true });
+
 // --- closing a page -----------------------------------------------------------
 let collected = 0;
 global.gc = () => collected++;

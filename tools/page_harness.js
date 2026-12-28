@@ -156,7 +156,7 @@ function installBuzz(win) {
 }
 // One page load. `search` is the query string (?embed=1&view=...); `extra` is HTML added to
 // the body before the page scripts run, for markup only some pages carry.
-function boot(search, store, extra, pageSeed, pre) {
+function boot(search, store, extra, pageSeed, pre, options) {
   // Every page starts the click stream over: a second page only sees the same clicks if it does.
   resetSeed();
   const dom = new JSDOM(withoutExternalScripts(html), {
@@ -425,11 +425,16 @@ function boot(search, store, extra, pageSeed, pre) {
   // A page that names a module gets its graph run first, in the order its imports give, so the
   // classic scripts after it read what it defined. That is the order a browser uses too: a module
   // script and a deferred classic script both run after parsing, in document order.
-  const loadedModules = modules.length
+  // A page's module tags are read from index.html, and no page in this tree names one yet (issue
+  // #92). The two things that decide it are handed in by the caller instead, so a test can boot a
+  // page whose graph is a fixture of its own rather than waiting for the site to convert.
+  const entries = (options && options.modules) || modules;
+  const siteDir = (options && options.site) || SITE;
+  const loadedModules = entries.length
     ? hostModules({
         ctx,
-        site: SITE,
-        entries: modules,
+        site: siteDir,
+        entries: entries,
         errors,
         where: search || "page",
       }).loaded
@@ -447,6 +452,7 @@ function boot(search, store, extra, pageSeed, pre) {
     ctx,
     downloads,
     blobs,
+    loadedModules,
     run: (s) => vm.runInContext(s, ctx),
   };
 }
