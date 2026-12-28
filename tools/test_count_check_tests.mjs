@@ -9,6 +9,7 @@ import { runner } from "./test_common.js";
 import {
   check,
   failuresIn,
+  main,
   namedFailure,
   recordedAt,
 } from "./test_count_check.mjs";
@@ -148,6 +149,38 @@ await t("the recorded number is read from the tree", () => {
   const recorded = recordedAt(root);
   assert.strictEqual(typeof recorded.count, "number");
   assert.ok(recorded.count > 0);
+});
+
+await t(
+  "a failing check is printed to the error sink and answers its code",
+  () => {
+    const said = [],
+      erred = [];
+    const code = main(
+      root,
+      { log: (l) => said.push(l), error: (l) => erred.push(l) },
+      runOf(1, null),
+    );
+    assert.strictEqual(code, 1);
+    assert.deepStrictEqual(said, []);
+    assert.deepStrictEqual(erred, [
+      "the suite said why",
+      "the suite did not pass, so its count is not the thing to look at",
+    ]);
+  },
+);
+
+await t("and a passing check is printed to the log and answers zero", () => {
+  const said = [],
+    erred = [];
+  const code = main(
+    root,
+    { log: (l) => said.push(l), error: (l) => erred.push(l) },
+    runOf(0, 99999),
+  );
+  assert.strictEqual(code, 0);
+  assert.strictEqual(said.length, 1);
+  assert.deepStrictEqual(erred, []);
 });
 
 finish();

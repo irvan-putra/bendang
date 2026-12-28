@@ -153,9 +153,22 @@ export function check(o) {
   };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const result = check({ root: ROOT, recorded: recordedAt(ROOT) });
-  for (const line of result.said)
-    if (line) (result.code ? console.error : console.log)(line);
-  process.exitCode = result.code;
+/**
+ * The command itself: the check's lines printed where they belong, and the code the process should
+ * exit with. It is a function so that both answers - a failing check printed as an error and a
+ * passing one printed as a log - are driven by the tests rather than only by a real run.
+ * @param {string} root the tree to check
+ * @param {{log?: Function, error?: Function}} io where the lines go
+ * @param {Function} [run] the suite run, so a test does not have to run the suite
+ * @returns {number} the exit code
+ */
+export function main(root, io = {}, run) {
+  const log = io.log || console.log,
+    error = io.error || console.error;
+  const result = check({ root, recorded: recordedAt(root), run });
+  for (const line of result.said) if (line) (result.code ? error : log)(line);
+  return result.code;
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  process.exitCode = main(ROOT);
