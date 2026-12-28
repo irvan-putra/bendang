@@ -31,7 +31,15 @@ ok(
   /tip of main \(5e43e62/.test(tip.line),
 );
 
-const stopped = tipCheck(OLD, TIP);
+const behind = tipCheck(OLD, TIP, "true");
+ok("a run for an older commit that is still on main deploys", behind.deploy === true);
+ok("a run for an older commit exits 0", behind.exitCode === 0);
+ok(
+  "a run for an older commit says which commit it publishes",
+  behind.line.includes(OLD) && behind.line.includes(TIP),
+);
+
+const stopped = tipCheck(OLD, TIP, "false");
 ok("a run main has moved past does not deploy", stopped.deploy === false);
 ok("a stopped run exits 1", stopped.exitCode === 1);
 ok("the stop names the commit the run was for", stopped.summary.includes(OLD));
@@ -51,12 +59,12 @@ ok(
 
 // The command line the workflow runs, with the two files it writes.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tipcheck-"));
-const run = (head, name) => {
+const run = (head, name, onMain = "true") => {
   const out = path.join(dir, name + "-out.txt");
   const sum = path.join(dir, name + "-summary.md");
   const r = spawnSync(
     process.execPath,
-    [path.join(__dirname, "deploy_tip_check.js"), head, TIP],
+    [path.join(__dirname, "deploy_tip_check.js"), head, TIP, onMain],
     {
       encoding: "utf8",
       env: { ...process.env, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: sum },
@@ -80,9 +88,13 @@ ok(
 ok("the deploy run exits 0", deployed.status === 0);
 ok("a deploy run writes no summary", deployed.summary === null);
 
-const skipped = run(OLD, "skipped");
+const behindRun = run(OLD, "behind", "true");
+ok("the workflow reads deploy=true for a commit behind main", behindRun.out === "deploy=true\n");
+ok("a run behind main exits 0", behindRun.status === 0);
+
+const skipped = run(OLD, "skipped", "false");
 ok(
-  "the workflow reads deploy=false when main moved on",
+  "the workflow reads deploy=false when the commit is not on main",
   skipped.out === "deploy=false\n",
 );
 ok("the stopped run exits 1", skipped.status === 1);

@@ -4,12 +4,20 @@ name: Deploy site to GitHub Pages
 # finishing, and it does nothing at all unless it passed, so a red check never ships a commit.
 # Irvan asked for that on 11 December 2026, the same way the golden-path walk gates this deploy.
 #
-# The rule this workflow holds: the deploy publishes the tip of main, or it publishes nothing.
-# A workflow_run checks out the commit its Code checks run was for, and two commits can land close
-# enough together that the older one's run finishes last. On 14 December 2026 that published the
+# The rule this workflow holds: a green commit publishes, even if another push lands while its
+# deploy is queued, and a red one never does.
+#
+# It used to hold a different rule - publish the tip of main or publish nothing - because a
+# workflow_run checks out the commit its Code checks run was for, and two commits can land close
+# enough together that the older one's run finishes last; on 14 December 2026 that published the
 # tree from before the prototype-page deletion over the tree after it, and every deleted page came
-# back for a while. So the check stops when main has moved on, and the run for the newer commit is
-# the one that deploys.
+# back for a while. The tip rule had the opposite failure: every push supersedes the previous Code
+# checks run, so while work was landing the tip never held still, no deploy ever ran, and the site
+# went stale exactly when the repository was busiest (28 December 2026, the land-compound page).
+#
+# So the guard is about the commit, not about the tip. A run publishes when its commit is main or is
+# still on main, and it refuses when a commit after its own is already live, which is the ordering
+# the tip rule was really protecting.
 #
 # What a stopped run looks like from outside, decided by Irvan on 16 December 2026 (both answers,
 # not one): it fails, so it cannot be mistaken for a deploy that went through, and it makes no
@@ -51,10 +59,11 @@ jobs:
     permissions:
       contents: read
       actions: read
+      deployments: read
       pages: write
       id-token: write
     outputs:
-      deploy: ${{ steps.tip.outputs.deploy }}
+      deploy: ${{ steps.publishable.outputs.deploy }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
@@ -64,20 +73,57 @@ jobs:
       # The deploy publishes the tip of main, or it publishes nothing. See the rule at the top of
       # this file: an older run that finishes last must not put an older tree back on the site.
       # A run that stops here fails, and its message says which two commits it compared.
-      - name: Only the tip of main is deployed
+      - name: The commit this run is for, and whether it is still on main
         id: tip
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin main
           tip=$(git rev-parse origin/main)
           head=$(git rev-parse HEAD)
-          node tools/deploy_tip_check.js "$head" "$tip"
+          on_main=false
+          if [ "$head" = "$tip" ]; then
+            on_main=true
+          else
+            # The ancestor question needs the history between the two, so this one fetch is not
+            # shallow: a run whose commit is still on main publishes, and one whose commit was
+            # rewritten away does not.
+            git fetch --no-tags --unshallow origin main 2>/dev/null || git fetch --no-tags --depth=200 origin main
+            if git merge-base --is-ancestor "$head" "$tip"; then on_main=true; fi
+          fi
+          node tools/deploy_tip_check.js "$head" "$tip" "$on_main"
+      # A commit that is on main can still be older than what is already live: two green runs
+      # finish out of order and the older one deploys last. The deployment records say which commit
+      # is live, and a commit that already has a descendant live does not go over it.
+      - name: What is already live, and whether this commit is behind it
+        id: publishable
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.tip.outputs.deploy }}" != "true" ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          head=$(git rev-parse HEAD)
+          live=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=30" \
+            --jq '[.[] | select(.ref == "main" or .ref == "refs/heads/main")][0].sha // empty' || true)
+          if [ -z "$live" ] || [ "$live" = "$head" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "$live" 2>/dev/null || true
+          if git merge-base --is-ancestor "$head" "$live" 2>/dev/null; then
+            echo "::notice::Not deploying $head: $live, a commit after it, is already live."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       # The golden-path walk is part of the unit tests and gates this deploy: a documented
       # choice that is disabled or unusable fails here, before the artifact is built or
       # uploaded, so a failing walk stops the deploy. Irvan asked for that on 11 December 2026.
       # SKIP_GOLDEN_WALK is not set on purpose; do not add it back.
       - name: Run the rules tests and the golden-path walk
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.publishable.outputs.deploy == 'true'
         run: node tools/unit_tests.js
       # The version label is generated here, into the tree this run uploads, rather than committed
       # (Irvan, 25 December 2026: "i prefer the pipeline run it if that means fewer check. Something
@@ -91,13 +137,13 @@ jobs:
       # fails the guard. The label says which version is live; the record says whether the version
       # moved when the game did.
       - name: Write the version label into the tree being published
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.publishable.outputs.deploy == 'true'
         run: node tools/write_version_label.js site
       - name: Configure GitHub Pages
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.publishable.outputs.deploy == 'true'
         uses: actions/configure-pages@v6
       - name: Upload Pages artifact
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.publishable.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
