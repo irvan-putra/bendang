@@ -28,6 +28,21 @@
       ]
     },
     {
+      "file": "site/game-start.js",
+      "measure": "branches",
+      "short": 2,
+      "ranges": [
+        {
+          "line": 261,
+          "reason": "`farHoldersFailed()` in the callback farHoldersLoad queues when a far town is founded: the tables it waits for are fetched with a script element, and the harness's jsdom does not fetch it, so its onerror never fires. Measured in a boot: a far town founded on tile 4505 with holdPending 671, then the clock advanced twice by ten seconds with promises settled - farHoldersFailed stayed false, the callback never ran, and holdUnknown was never set. A real browser whose fetch fails does reach it; the harness cannot."
+        },
+        {
+          "line": 268,
+          "reason": "`u.vehs && u.vehs.length ? ... : \"ship\"` in foundFarTown: every unit that founds a far town is planned by planUnit first, and the pathfinder always assigns u.vehs - a single leg returns with [sv], a longer route fills one vehicle per hop. The \"ship\" is for a unit whose vehicles were lost, which is a save from an older shape rather than a state the game makes."
+        }
+      ]
+    },
+    {
       "file": "site/sim-move.js",
       "measure": "branches",
       "short": 1,
