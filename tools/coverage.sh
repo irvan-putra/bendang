@@ -88,6 +88,8 @@ node --expose-gc tools/playthrough_check.js
 # paths never run is a harness nobody can trust to fail.
 node tools/page_edges_tests.js
 node tools/page_harness_selftest.js
+node tools/page_patch_tests.js --self-test
+node tools/page_patch_tests.js
 # The rules graph harness, at its smallest setting, so its code is measured too.
 node tools/rules_graph_tests.js
 node tools/rules_graph.js 8 1 4 12000
