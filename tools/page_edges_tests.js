@@ -1227,6 +1227,14 @@ const boot = () => {
     out.forgot = calls;
     out.after = { pv: !!G.pv, started: G.cities.length > 0 };
     Object.defineProperty(window, "localStorage", { value: was, configurable: true });
+    // The stub above answers for the map and hands everything else back to the browser. This is
+    // the one element that is not the map, so the hand-back is the path it takes.
+    out.otherRect = Object.keys(
+      document.createElement("div").getBoundingClientRect(),
+    ).join(",");
+    out.mapRect = Object.keys(
+      document.getElementById("map").getBoundingClientRect(),
+    ).join(",");
     return out;
   })()`);
       p.dom.window.close();
@@ -1267,6 +1275,11 @@ const boot = () => {
         "the button asks the browser to forget the view, and survives it refusing",
       );
       assert.strictEqual(said.after.pv, false, "the view is closed either way");
+      assert.notStrictEqual(
+        said.otherRect,
+        said.mapRect,
+        "an element that is not the map is measured by the browser's own function, not by the stub",
+      );
       assert.strictEqual(said.after.started, true, "and the game is started");
     },
   );
