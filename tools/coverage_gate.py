@@ -246,9 +246,14 @@ def report(runner, files, problems, exempt=None):
     return explained
 
 
-def stale_entries(exempt, explained):
-    """The listed branches that are no longer short: the lines whose reason has stopped being true."""
-    return [key for key in sorted(exempt) if key not in explained]
+def stale_entries(exempt, explained, measured):
+    """The listed branches that are measured and no longer short.
+
+    A file the report does not carry at all is not stale: it was not measured here, so this run has
+    nothing to say about whether its reason still holds. A file that is measured and at 100 is
+    stale, and its line has to come off the list.
+    """
+    return [key for key in sorted(exempt) if key not in explained and key[0] in measured]
 
 
 def main():
@@ -286,7 +291,7 @@ def main():
         # A listed branch that is no longer short is a stale line rather than a green one: the
         # reason it gives has stopped being true, and the list has to be corrected rather than
         # quietly carrying a range that is now covered.
-        for key in stale_entries(exempt, explained):
+        for key in stale_entries(exempt, explained, js):
             problems.append(
                 f"javascript: {key[0]} is no longer short of {key[1]}, and "
                 "tools/unreachable_ranges.json still lists it"

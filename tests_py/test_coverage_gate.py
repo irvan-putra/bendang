@@ -504,8 +504,9 @@ def test_stale_entries_names_the_listed_branches_that_are_no_longer_short():
         (os.path.join("site", "world-rules.js"), "branches"): {"short": 3},
     }
     explained = {(os.path.join("site", "page.js"), "branches")}
+    measured = {key[0]: {} for key in exempt}
 
-    assert gate.stale_entries(exempt, explained) == [
+    assert gate.stale_entries(exempt, explained, measured) == [
         (os.path.join("site", "world-rules.js"), "branches")
     ]
 
