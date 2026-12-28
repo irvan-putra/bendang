@@ -147,8 +147,12 @@ function npmSide(run) {
 const UNREACHABLE =
   /handshake|timed out|timeout|connection|name or service|max retries|ssl|network is unreachable|temporary failure in name resolution|proxy/i;
 
-const unreachable = (r) =>
-  UNREACHABLE.test(r.error ? r.error.message : r.stderr || "");
+// The words a run left behind when it could not reach the index: the error it threw if it threw
+// one, and otherwise what it wrote to stderr. Read once, so the test for an unreachable index and
+// the sentence that reports it cannot disagree about what the run said.
+const unreachableText = (r) => (r.error ? r.error.message : r.stderr || "");
+
+const unreachable = (r) => UNREACHABLE.test(unreachableText(r));
 
 const parses = (r) => {
   try {
@@ -188,10 +192,7 @@ function pipSide(run, root) {
         accepted: [],
         error:
           "audit unavailable: could not reach the index (" +
-          (r.error ? r.error.message : (r.stderr || "").trim())
-            .split("\n")
-            .filter(Boolean)
-            .pop() +
+          unreachableText(r).trim().split("\n").filter(Boolean).pop() +
           ")",
       };
     return {

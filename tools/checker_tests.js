@@ -3346,6 +3346,13 @@ async function auditTests() {
         root,
       );
       assert.match(bad.error, /pip-audit gave no report: boom/);
+      // A run that said nothing at all: the report is still not JSON, and the sentence is the one
+      // for a report that is missing rather than for an index that could not be reached.
+      const silent = audit.pipSide(
+        () => ({ status: 0, stdout: "nope", stderr: "" }),
+        root,
+      );
+      assert.match(silent.error, /pip-audit gave no report: exit 0$/);
       let calls = 0;
       const index = audit.pipSide(() => {
         calls += 1;
@@ -6301,11 +6308,12 @@ async function bombadilTests() {
         // Two names shared by the same two files: the list is sorted by name, so a reader can find
         // the one they are looking for without reading both.
         const map = {
-          "a.js": { declares: ["ZETA", "ALPHA"], reads: {} },
-          "b.js": { declares: ["ALPHA", "ZETA"], reads: {} },
+          "a.js": { declares: ["ZETA", "ALPHA", "MU"], reads: {} },
+          "b.js": { declares: ["ALPHA", "ZETA", "MU"], reads: {} },
         };
         assert.deepStrictEqual(Object.keys(moduleMap.shared(map)), [
           "ALPHA",
+          "MU",
           "ZETA",
         ]);
       },
