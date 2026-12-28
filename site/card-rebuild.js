@@ -37,13 +37,27 @@ function cardLive(c) {
     !Array.isArray(again.opts) ||
     again.opts.length !== c.opts.length
   )
-    return c;
+    return unanswerable(c);
   // The card the player saw keeps what it was showing - its text, the order its options were
   // drawn in, the look the page worked out - and the rebuild supplies only the answers, which are
   // the one thing a file cannot carry. A rebuilt card that replaced the saved one would answer
   // correctly and draw itself differently from the card the player left open (found by the entry
   // shape test, 27 December 2026: a saved Medang choice lost its look).
-  return Object.assign({}, c, { opts: again.opts });
+  const live = Object.assign({}, c, { opts: again.opts });
+  // The rebuild itself can hand back an option with nothing to run - a builder that names a
+  // handler the page no longer has. That is the same hole one level down, so it is refused here
+  // too rather than passed on to the first press.
+  return live.opts.every((o) => o && typeof o[1] === "function") ? live : unanswerable(c);
+}
+
+/**
+ * A card the load path cannot make answerable: named and dropped, so the page has no card rather
+ * than a card whose first press throws where nothing can say which one it was.
+ */
+function unanswerable(c) {
+  if (!G.unanswerableCards) G.unanswerableCards = [];
+  G.unanswerableCards.push((c && c.cid) || "");
+  return null;
 }
 
 /** A town that is going its own way: "loss:<cause>:<town>", rebuilt from the realm's own towns. */
