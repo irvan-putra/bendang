@@ -316,19 +316,20 @@ jobs:
     # rather than leaving a number that reads as a pass over a smaller tree (Irvan, 17 Dec 2026:
     # "do fail"). The check comes first, so a skipped slice is named in the log and the steps
     # after it, which make the report, are skipped rather than run on what is left.
-    if: always()
+    #
+    # A cancelled slice is the one exception, and it skips the job instead of failing it: a run
+    # cut off before a slice finished measured nothing, so it is cancelled, not red. Failing here
+    # made a cancelled run read as a failed check in the run list, and sent the next reader after
+    # a fault that does not exist (Irvan, 28 December 2026).
+    if: ${{ always() && needs.coverage-core.result != 'cancelled' && needs.harness.result != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - name: Refuse a report with a slice missing
         if: ${{ !cancelled() && (needs.coverage-core.result != 'success' || needs.harness.result != 'success') }}
         run: |
-          # A cancelled run is cancelled, not red: a slice that was cut off before it could finish
-          # measures nothing, and calling that a failing check sends the next reader after a fault
-          # that does not exist. Every other non-success is still refused here, by name.
-          if [ "${{ needs.coverage-core.result }}" = "cancelled" ] || [ "${{ needs.harness.result }}" = "cancelled" ]; then
-            echo "::error::This run was cancelled before every coverage slice finished: core=${{ needs.coverage-core.result }}, harness=${{ needs.harness.result }}. Nothing was measured, so the run is cancelled, not a check that failed."
-            exit 1
-          fi
+          # The job's own condition has already skipped this one when a slice was cancelled, so
+          # anything that reaches here is a slice that ran and did not succeed. That is a fault and
+          # it is refused by name.
           echo "::error::A coverage slice did not run: core=${{ needs.coverage-core.result }}, harness=${{ needs.harness.result }}. A report with a slice missing is not a report, so this job fails."
           exit 1
       - name: Check out the repository
