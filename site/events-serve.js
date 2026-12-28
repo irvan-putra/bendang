@@ -1646,7 +1646,139 @@ function earlyPool() {
   return pool;
 }
 
+// The opening arc (bendang #54): ten cards, one a turn, each with the documented option the golden
+// path takes. Irvan's rule is the design note's: teach by the first ten turns, not by text - turn 1
+// founds the capital, a first build finishes by turn 3, a second seat is possible by turn 8.
+// A returning player skips it, and the skip is not a different game: it answers each remaining step
+// with its documented option on that step's own turn, so the turn count and the state match a run
+// that answered every card by hand.
+const OPENING_STEPS = [
+  {
+    text: (g) =>
+      "You hold " +
+      (g.cities[0] && g.cities[0].name ? g.cities[0].name : "the capital") +
+      ". This is what it yields, and this is what it owes.",
+    documented: "Keep the seat where the record puts it",
+    run: () =>
+      "The seat stands: the capital's fields, harbour and workshops are yours to spend.",
+  },
+  {
+    text: () =>
+      "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+    documented: "Build the granary",
+    run: () => {
+      G.builds.granary += 1;
+      return "Granary built: +2 food a turn from now on.";
+    },
+  },
+  {
+    text: () => "The granary is finished.",
+    documented: "Take the harvest",
+    run: () => "The granary holds: +2 food a turn, every turn.",
+  },
+  {
+    text: () =>
+      "What finishes next: the build in " +
+      Math.max(1, 3 - G.turn) +
+      " turns, growth in a few more.",
+    documented: "Let it run",
+    run: () => "The clock runs; the next thing to finish is already in sight.",
+  },
+  {
+    text: () =>
+      "A trader calls at the harbour and asks for a share of the cargo.",
+    documented: "Trade with them",
+    run: () => {
+      G.gold += 6;
+      return "The trader sails with a full hold (+6 money).";
+    },
+  },
+  {
+    text: () =>
+      "A second seat costs production, and the treasury pays for the rest.",
+    documented: "Save for the second seat",
+    run: () => "The stores are kept back for a second seat.",
+  },
+  {
+    text: () => "A shore nearby knows your name and would take settlers.",
+    documented: "Send word ahead",
+    run: () => "Word goes ahead; the shore expects you.",
+  },
+  {
+    text: () => "The second seat can be paid for now.",
+    documented: "Encourage settlers toward the near shore",
+    run: () => "Settlers are encouraged; the second seat is in reach.",
+  },
+  {
+    text: (g) =>
+      (g.cities.length > 1 && g.cities[1] && g.cities[1].name
+        ? g.cities[1].name
+        : "The second seat") + " is founded.",
+    documented: "Take the new seat",
+    run: () => "The second seat stands: it pays back over the next ten turns.",
+  },
+  {
+    text: () =>
+      "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+    documented: "Carry on",
+    run: () => "The opening is done; the loop is yours.",
+  },
+];
+
+/** The opening arc's card for this turn, or null when the arc is over or this turn has no step. */
+function openingCard() {
+  if (!G.arc) G.arc = { step: 0, auto: false };
+  const a = G.arc;
+  if (a.step >= OPENING_STEPS.length) return null;
+  // One step a turn. The clock counts the founding turn as turn 1 and serves no card on it, so the
+  // arc's first card lands on turn 2 and the tenth on turn 11: ten cards, ten turns, no gap.
+  if (G.turn !== a.step + 2) return null;
+  const st = OPENING_STEPS[a.step];
+  const advance = () => {
+    const line = st.run();
+    a.step += 1;
+    return line;
+  };
+  if (a.auto) {
+    // A skipped step still holds the clock for its turn, the way its card would: the line is served
+    // as a note, which ends this turn's advance exactly as an answered card does. Without this the
+    // skipped run races ahead of the answered one and the skip becomes a different game.
+    return { note: advance() };
+  }
+  const opts = [
+    [
+      st.documented,
+      () => {
+        const line = advance();
+        G.lastEv = G.turn;
+        return line;
+      },
+    ],
+  ];
+  // The skip answers every remaining step with its documented option, on its own turn, so the
+  // state and the turn count are the ones a player who answered every card would have.
+  opts.push([
+    "Skip the opening",
+    () => {
+      a.auto = true;
+      const line = advance();
+      G.lastEv = G.turn;
+      return line + " The rest of the opening answers itself.";
+    },
+  ]);
+  return {
+    choice: {
+      cid: "opening:" + a.step,
+      text: typeof st.text === "function" ? st.text(G) : st.text,
+      opts: opts,
+    },
+  };
+}
+
 function rollEventUngated() {
+  // The opening arc is asked before anything else: its ten steps are the first ten turns.
+  const oc0 = openingCard();
+  if (oc0) return oc0;
   // The struggle is asked first in a real-history game: it is an outside event on the realm's own
   // date, so neither a joining card nor a realm's own backlog may hold it back (Irvan, 10 Dec
   // 2026). A fictional game has no struggle.
