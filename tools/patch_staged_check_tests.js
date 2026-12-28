@@ -137,11 +137,19 @@ const PATCH = [
     );
   });
 
-  await t("the git reader answers with the files the last commit carries", () => {
-    const files = check.gitPaths(["show", "--name-only", "--format=", "HEAD"]);
-    assert.ok(files.length > 0, "the checkout has a commit with files in it");
-    assert.ok(files.every((one) => typeof one === "string"));
-  });
+  await t(
+    "the git reader answers with the files the last commit carries",
+    () => {
+      const files = check.gitPaths([
+        "show",
+        "--name-only",
+        "--format=",
+        "HEAD",
+      ]);
+      assert.ok(files.length > 0, "the checkout has a commit with files in it");
+      assert.ok(files.every((one) => typeof one === "string"));
+    },
+  );
 
   await t("the git reader refuses a command git fails on", () => {
     assert.throws(() => check.gitPaths(["no-such-subcommand"]), /failed/);
@@ -157,11 +165,18 @@ const PATCH = [
 
   await t("the command line answers when the file is run as a program", () => {
     const file = written(PATCH);
-    const run = spawnSync(process.execPath, ["tools/patch_staged_check.js", "--patch", file], {
-      cwd: path.join(__dirname, ".."),
-      encoding: "utf8",
-    });
-    assert.ok([0, 1].includes(run.status), "the program answers with an exit code");
+    const run = spawnSync(
+      process.execPath,
+      ["tools/patch_staged_check.js", "--patch", file],
+      {
+        cwd: path.join(__dirname, ".."),
+        encoding: "utf8",
+      },
+    );
+    assert.ok(
+      [0, 1].includes(run.status),
+      "the program answers with an exit code",
+    );
     assert.ok(run.stdout.includes("patch check:"), run.stdout);
   });
 

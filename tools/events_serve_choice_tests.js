@@ -31,7 +31,11 @@ const game = () => {
     const choice = run(
       "regionalChoiceFrom({ id: 'test-envoys', text: 'Envoys?', yes: 'Send envoys', result: 'They go.' })",
     ).choice;
-    assert.strictEqual(choice.opts.length, 2, "one way to send them, one to send none");
+    assert.strictEqual(
+      choice.opts.length,
+      2,
+      "one way to send them, one to send none",
+    );
     assert.strictEqual(choice.opts[1][0], "Send no envoys");
     const said = choice.opts[1][1]();
     assert.strictEqual(run("G.gold"), 12, "the purse stays in the treasury");
@@ -41,13 +45,23 @@ const game = () => {
 
   await t("the war-regroup card's Regroup arm heals the thinnest front", () => {
     const run = game();
-    run("G.str = 80; G.tech = 20; G.happy = 70; G.war = { regroup: true, regT: 0 }; G.t = 12;");
+    run(
+      "G.str = 80; G.tech = 20; G.happy = 70; G.war = { regroup: true, regT: 0 }; G.t = 12;",
+    );
     const choice = run("warRegroupChoiceFrom()");
     assert.strictEqual(choice.cid, "war-regroup");
     const said = choice.opts[0][1]();
-    assert.strictEqual(run("G.tech"), 25, "the diplomatic front was the thinnest and gains 5");
+    assert.strictEqual(
+      run("G.tech"),
+      25,
+      "the diplomatic front was the thinnest and gains 5",
+    );
     assert.strictEqual(run("G.war.regroup"), false, "the regroup is spent");
-    assert.strictEqual(run("G.war.regT"), 12, "and stamped with the turn it happened on");
+    assert.strictEqual(
+      run("G.war.regT"),
+      12,
+      "and stamped with the turn it happened on",
+    );
     assert.match(said, /the realm regroups/i);
     assert.match(said, /diplomatic front gains 5/);
   });
