@@ -14,6 +14,13 @@ const path = require("path"),
   assert = require("assert");
 const FILE = path.join(__dirname, "..", "site", "card-rebuild.js");
 
+// The handlers a card carries before it is saved. A save is JSON, so these are exactly what it
+// loses, and they answer something, so what a load puts back is a working handler rather than a
+// placeholder. The checks below use the same two both as the handlers a rebuild supplies and as
+// the ones a save drops.
+const keepIt = () => "kept";
+const letItGo = () => "let go";
+
 /** The registry, in a context with the families it reads as stubs that record their arguments. */
 const api = (over) => {
   const seen = [];
@@ -276,7 +283,7 @@ const tests = (t) => {
       const { cardLive, ctx } = api();
       ctx.lossCardFor = () => ({
         cid: "loss:hunger:Gowa",
-        opts: [["Keep it", () => "kept"]],
+        opts: [["Keep it", keepIt]],
       });
       // The save carries two options and the rebuild answers one: the index the player pressed would
       // land on nothing, so the card is refused rather than served half-built.
@@ -310,6 +317,17 @@ const tests = (t) => {
         }
       assert.ok(cids.size >= 20, "the sweep found only " + cids.size + " ids");
       const { cardLive, ctx } = api();
+      // No literal id in this tree is answerable from the state as it starts: every family's
+      // builder here answers with no options, so the sweep would only ever see refusals. One
+      // family is registered for it, so the property is asked for both of its outcomes.
+      ctx.lossCardFor = () => ({
+        cid: "loss:hunger:Gowa",
+        opts: [
+          ["Keep it", keepIt],
+          ["Let it go", letItGo],
+        ],
+      });
+      cids.add("loss:hunger:Gowa");
       const refused = [];
       for (const cid of cids) {
         // A save is JSON: the labels survive, the handlers do not.
@@ -318,8 +336,8 @@ const tests = (t) => {
             cid,
             text: "a card",
             opts: [
-              ["Keep it", () => "kept"],
-              ["Let it go", () => "let go"],
+              ["Keep it", keepIt],
+              ["Let it go", letItGo],
             ],
           }),
         );
@@ -335,9 +353,11 @@ const tests = (t) => {
             cid + " loaded with an option nothing can run",
           );
       }
+      // The list is the one cardLive itself creates before it refuses, so a refusal that did not
+      // name its id would be a failure here rather than a pass on an empty list.
       for (const cid of refused)
         assert.ok(
-          (ctx.G.unanswerableCards || []).includes(cid),
+          ctx.G.unanswerableCards.includes(cid),
           cid + " was refused without being named",
         );
     },
@@ -352,16 +372,16 @@ const tests = (t) => {
       ctx.lossCardFor = () => ({
         cid: "loss:hunger:Gowa",
         opts: [
-          ["Keep it", () => "kept"],
-          ["Let it go", () => "let go"],
+          ["Keep it", keepIt],
+          ["Let it go", letItGo],
         ],
       });
       const saved = JSON.parse(
         JSON.stringify({
           cid: "loss:hunger:Gowa",
           opts: [
-            ["Keep it", () => "kept"],
-            ["Let it go", () => "let go"],
+            ["Keep it", keepIt],
+            ["Let it go", letItGo],
           ],
         }),
       );
