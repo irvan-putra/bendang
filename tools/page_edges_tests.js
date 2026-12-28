@@ -2993,6 +2993,37 @@ const boot = () => {
     },
   );
 
+  await t("a map with no cities in it still draws its holdings", () => {
+    // The holdings a realm holds by latitude and longitude are labelled before their markers, and
+    // the loop that reads them runs over the game's own city list. A state with no list at all -
+    // a save from before cities were carried, or a page that has not started - has to draw the
+    // rest of the board rather than throw on the way past.
+    const p = H.boot("");
+    p.run("startGame(0); drawGame()");
+    const out = p.run(`(() => {
+    const cv = document.querySelector("#map canvas");
+    Object.defineProperty(cv, "clientWidth", { value: 411, configurable: true });
+    Object.defineProperty(cv, "clientHeight", { value: 300, configurable: true });
+    const ctx = cv.getContext("2d");
+    const seen = [];
+    ctx.fillText = (t, x, y) => seen.push([t, Math.round(x), Math.round(y)]);
+    bendangView.set("3d");
+    window.__clock.advance(3000);
+    const was = G.cities;
+    G.cities = undefined;
+    let threw = "";
+    try {
+      bendangView.draw();
+    } catch (e) {
+      threw = e.message;
+    }
+    G.cities = was;
+    return { threw: threw, drawn: seen.length };
+  })()`);
+    assert.strictEqual(out.threw, "", "a state with no cities does not throw");
+    assert.ok(out.drawn > 0, "the board still draws what it can");
+  });
+
   await failureArms(t, counts);
 
   finish();
