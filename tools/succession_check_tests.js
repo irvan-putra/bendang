@@ -417,6 +417,54 @@ const clean = () => ({
     },
   );
 
+  // A realm that took its own name partway through: the section is headed by that later name,
+  // and what it has to do is say what the realm was called before. A section that stays silent
+  // about the earlier name leaves the reader with a history that starts at the handover.
+  const NOTE_BODY = (id, name, body) =>
+    '<section id="' +
+    id +
+    '"><h2>Realm history: ' +
+    name +
+    "<button>#</button></h2><p>" +
+    body +
+    "</p></section>";
+  const PAJAJARAN = () =>
+    K({
+      id: "pajajaran",
+      name: "Pajajaran",
+      year: 1482,
+      early: { name: "Sunda", y: 1482 },
+    });
+
+  await t(
+    "a section headed by a realm's later name has to say what it was called before",
+    () => {
+      const note = NOTE_BODY(
+        "pajajaran",
+        "Pajajaran",
+        "The kingdom held the highlands from 1482.",
+      );
+      assert.deepStrictEqual(
+        succ.historyProblems(note, ctxOf([PAJAJARAN()], [])),
+        [
+          "the realm-history note's pajajaran section is headed Pajajaran, but the game calls the realm Sunda before 1482 and the section never says so",
+        ],
+      );
+    },
+  );
+
+  await t("and a section that says the earlier name is left alone", () => {
+    const note = NOTE_BODY(
+      "pajajaran",
+      "Pajajaran",
+      "The Sunda kingdom took the name in 1482.",
+    );
+    assert.deepStrictEqual(
+      succ.historyProblems(note, ctxOf([PAJAJARAN()], [])),
+      [],
+    );
+  });
+
   await t("a section for a realm the data does not carry is named", () => {
     const problems = succ.historyProblems(
       NOTE("atlantis", "Atlantis"),
