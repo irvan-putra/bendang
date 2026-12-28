@@ -25,6 +25,9 @@ case "$part" in
     # The unit and data tests: about 200 s of the old core slice, and the reason it is a shard
     # of its own rather than part of another.
     node tools/unit_tests.js
+    # The suite's other runner: the same list registered with a runner instead of run here, and
+    # the two arms only a runner reaches. No vitest is involved: the runner is a recorder.
+    node tools/unit_tests_runner_tests.js
     node tools/property_tests.js --self-test
 # The self test's other answer: a property that cannot catch the planted fault has to say so and
 # fail, or the self test has no teeth and nobody would know.

@@ -14,6 +14,10 @@ cd "$(dirname "$0")/.."
 rm -rf coverage/tmp
 export COVER=1 NODE_V8_COVERAGE=coverage/tmp
 node tools/unit_tests.js
+# The suite's other runner: the same list registered with a runner instead of run here, and the
+# two arms only a runner reaches - the restore before a registered check, and the failing check's
+# own vitest arm. No vitest is involved: the runner is a recorder the test installs.
+node tools/unit_tests_runner_tests.js
 node tools/property_tests.js --self-test
 # The self test's other answer: a property that cannot catch the planted fault has to say so and
 # fail, or the self test has no teeth and nobody would know.
