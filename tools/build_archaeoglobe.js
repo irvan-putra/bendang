@@ -10,7 +10,10 @@
 // The layer is never hand-edited. tools/archaeoglobe_check.js rebuilds it from the source and fails
 // unless the bytes match, so a number on a page cannot drift from the rule.
 //
-// Run: node tools/build_archaeoglobe.js --source ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab [--out FILE]
+// Run: node tools/build_archaeoglobe.js [--source ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab] [--out FILE]
+//      node tools/build_archaeoglobe.js --check     rebuild and compare with the committed layer
+// The uncovered choice defaults to indonesia, the choice the game ships; --uncovered none asks for
+// the other one. A plain run reproduces site/data-archaeoglobe.js byte for byte.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -67,14 +70,26 @@ const LEVEL = {
 // What a hex outside all five regions gets. This is the one constant the choice turns on: "none"
 // leaves it unmodified and the game says nothing about it, "indonesia" reads row 134 for it. The
 // issue carries the choice; nothing else in the build changes with it.
-// `--uncovered indonesia` switches it, so the choice is one flag rather than a rewrite.
+// The default is indonesia; `--uncovered none` switches it, so the choice is one flag rather than a rewrite.
+// The choice is indonesia, and that is the default, because that is what the game ships and what the
+// committed layer records. Before this the default was "none", so the documented run wrote a layer
+// whose region list and 46 grid rows disagreed with the committed one, and nothing failed: the check
+// rebuilt with whatever choice the layer recorded, so it always agreed with itself.
+// `--uncovered none` or AG_UNCOVERED=none asks for the other choice; nothing else in the build changes.
 const UNCOVERED = (() => {
   const i = process.argv.indexOf("--uncovered");
-  const v = i > 0 ? process.argv[i + 1] : process.env.AG_UNCOVERED || "none";
-  if (v !== "none" && v !== "indonesia")
-    throw new Error("--uncovered takes none or indonesia, not " + v);
-  return v;
+  if (i > 0) return chooseUncovered(process.argv[i + 1], "--uncovered");
+  if (process.env.AG_UNCOVERED)
+    return chooseUncovered(process.env.AG_UNCOVERED, "AG_UNCOVERED");
+  return "indonesia";
 })();
+
+/** The uncovered choice, or a refusal that names where the bad value came from. */
+function chooseUncovered(v, from) {
+  if (v !== "none" && v !== "indonesia")
+    throw new Error(from + " takes none or indonesia, not " + v);
+  return v;
+}
 
 // The islands the board actually has, by where each one sits. A hex takes the region of the island
 // it is connected to, and an island takes a region by this list, first match wins. The boxes are
@@ -345,6 +360,21 @@ const outArg = (() => {
 
 if (require.main === module) {
   const l = layer();
+  if (process.argv.includes("--check")) {
+    const have = fs.existsSync(outArg) ? fs.readFileSync(outArg, "utf8") : null;
+    if (have === l.text) {
+      console.log(
+        "archaeoglobe: the committed layer is what the builder writes, byte for byte",
+      );
+      process.exit(0);
+    }
+    console.error(
+      "archaeoglobe: the committed layer is not what the builder writes" +
+        (have === null ? " (there is no file at " + outArg + ")" : "") +
+        "; run node tools/build_archaeoglobe.js",
+    );
+    process.exit(1);
+  }
   fs.writeFileSync(outArg, l.text);
   console.log(
     "archaeoglobe: " +
