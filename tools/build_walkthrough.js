@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { strykerContext } = require("./stryker_context.js");
+const { strykerContext, realmContext } = require("./stryker_context.js");
 // Builds site/walkthrough/index.html from tools/walkthrough.json, the record the scripted
 // playthrough writes when it finishes. Nothing on the page is typed in by hand: every date,
 // click count, card count and meter comes from that record, and the documented entry dates come
@@ -66,18 +66,10 @@ for (const f of fs.readdirSync(path.join(ROOT, "site"))) {
 // what the page prints goes through the function (bendang #5, the rest of the name sweep). A page
 // that typed the name would keep calling a realm Perlak after the game had renamed it, which is
 // exactly what the succession map and realms-over-time did on 24 December 2026.
-const realmData = (() => {
-  const c = strykerContext({ KINGDOMS: [] });
-  const dir = path.join(ROOT, "site");
-  // The game's own dateT, from the file that defines it, rather than a copy kept in step by hand:
-  // the copy read 1946.97968 where the game reads 1946.97741, most of a day out.
-  vm.runInContext(fs.readFileSync(path.join(dir, "data-map.js"), "utf8"), c);
-  for (const f of fs.readdirSync(dir))
-    if (/^data-realm-.*\.js$/.test(f))
-      vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
-  vm.runInContext(fs.readFileSync(path.join(dir, "realm-name.js"), "utf8"), c);
-  return c;
-})();
+// The game's own dateT, from the file that defines it, rather than a copy kept in step by hand: the
+// copy read 1946.97968 where the game reads 1946.97741, most of a day out. The loader is shared with
+// tools/data_tests.js, which needs the same data.
+const realmData = realmContext(path.join(ROOT, "site"), ["realm-name.js"]);
 
 /**
  * The name a page gives a realm, from the one function the game names realms with.

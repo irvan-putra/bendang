@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { strykerContext } = require("./stryker_context.js");
+const { strykerContext, realmContext } = require("./stryker_context.js");
 // Data validation tests: load each data file the way the page does and check its shape, counts and
 // ranges against what the build tools and the Details page state. Run: node tools/data_tests.js
 // Exit code 1 if any test fails.
@@ -43,14 +43,9 @@ function noteSection(id) {
 }
 /** The realm data, loaded the way the game loads it, for the years a realm starts at. */
 function realmYears() {
-  const c = strykerContext({ KINGDOMS: [] });
-  const dir = path.join(__dirname, "..", "site");
   // The game's own dateT, from the file that defines it, rather than a copy kept in step by hand:
   // the copy read 1946.97968 where the game reads 1946.97741, most of a day out.
-  vm.runInContext(fs.readFileSync(path.join(dir, "data-map.js"), "utf8"), c);
-  for (const f of fs.readdirSync(dir))
-    if (/^data-realm-.*\.js$/.test(f))
-      vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
+  const c = realmContext(path.join(__dirname, "..", "site"));
   return c.KINGDOMS.map((k) => ({ id: k.id, year: k.year }));
 }
 
