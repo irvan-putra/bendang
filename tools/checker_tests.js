@@ -1151,7 +1151,7 @@ async function cardAuditTests() {
     const said = [];
     const realLog = console.log;
     console.log = (s) => said.push(s);
-    let code = 0;
+    let code;
     try {
       code = cardAudit.cli([file], {
         runIn: fake.runIn,
@@ -1336,7 +1336,7 @@ async function worldTilesTests() {
     const said = [];
     const realLog = console.log;
     console.log = (s) => said.push(s);
-    let code = 0;
+    let code;
     try {
       code = worldTiles.cli({ world: brokenWorld() });
     } finally {
@@ -1563,7 +1563,7 @@ async function worldRulesTests() {
   });
   await t("world rules check: the command line says FAIL and exits 1", () => {
     const log = console.log;
-    let code = 0;
+    let code;
     // eslint-disable-next-line no-empty-function -- this test silences the checker's own printing
     console.log = () => {};
     try {
@@ -1687,7 +1687,7 @@ async function worldMoveTests() {
       const said = [];
       const realLog = console.log;
       console.log = (s) => said.push(s);
-      let code = 0;
+      let code;
       try {
         code = worldMove.cli({ data: moveFake() });
       } finally {
@@ -2331,7 +2331,7 @@ async function checkTypesTests() {
       const said = [];
       const realLog = console.log;
       console.log = (x) => said.push(x);
-      let code = 0;
+      let code;
       try {
         code = checkTypes.cli({ root: dir });
       } finally {
@@ -2362,7 +2362,7 @@ async function checkTypesTests() {
     const said = [];
     const realLog = console.log;
     console.log = (x) => said.push(x);
-    let code = 0;
+    let code;
     try {
       code = checkTypes.cli({ root: dir });
     } finally {
