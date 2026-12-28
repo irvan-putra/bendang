@@ -383,6 +383,34 @@ const tests = (t) => {
     },
   );
 
+  t("the expedition card is rebuilt from the serving path", () => {
+    const { cardRebuild, seen } = api();
+    const card = cardRebuild("expedition");
+    assert.ok(card, "the builder answered nothing");
+    assert.strictEqual(card.cid, "expedition");
+    assert.deepStrictEqual(seen, [["expedition"]]);
+  });
+
+  t("the expedition builder answers nothing when the card cannot open", () => {
+    const { cardRebuild, ctx } = api();
+    ctx.expeditionCard = () => null;
+    assert.strictEqual(
+      cardRebuild("expedition"),
+      null,
+      "a builder that answered with no card still returned one",
+    );
+  });
+
+  t("two refused cards are both named, in one context", () => {
+    const { cardLive, ctx } = api();
+    cardLive({ cid: "no-such-card", opts: [["Keep it", null]] });
+    cardLive({ cid: "also-no-such-card", opts: [["Keep it", null]] });
+    assert.strictEqual(
+      JSON.stringify(ctx.G.unanswerableCards),
+      JSON.stringify(["no-such-card", "also-no-such-card"]),
+    );
+  });
+
   t("a card is rebuilt from the id a save carries", () => {
     const { cardRebuild, seen } = api();
     const card = cardRebuild("loss:hunger:Gowa");
