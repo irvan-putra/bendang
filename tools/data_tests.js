@@ -43,11 +43,11 @@ function noteSection(id) {
 }
 /** The realm data, loaded the way the game loads it, for the years a realm starts at. */
 function realmYears() {
-  const c = strykerContext({
-    KINGDOMS: [],
-    dateT: (y, m, d) => y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365,
-  });
+  const c = strykerContext({ KINGDOMS: [] });
   const dir = path.join(__dirname, "..", "site");
+  // The game's own dateT, from the file that defines it, rather than a copy kept in step by hand:
+  // the copy read 1946.97968 where the game reads 1946.97741, most of a day out.
+  vm.runInContext(fs.readFileSync(path.join(dir, "data-map.js"), "utf8"), c);
   for (const f of fs.readdirSync(dir))
     if (/^data-realm-.*\.js$/.test(f))
       vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
@@ -422,10 +422,16 @@ const NO_START_IN_NOTE = [
   "ternate-tidore",
 ];
 
-t("every realm's start year is the year its own history note gives", () => {
-  const years = realmYears();
-  const bad = START_IN_NOTE.filter((r) => {
-    const text = noteSection(r.id);
+/**
+ * The realms whose note sentence and start year disagree, as the sentences that say so.
+ *
+ * It takes the years and the note text as arguments rather than reading them, so the case below can
+ * hand it a pair that really disagrees: the message it builds had never been printed, because the
+ * data and the note agree.
+ */
+function startYearFailures(years, noteOf) {
+  return START_IN_NOTE.filter((r) => {
+    const text = noteOf(r.id);
     const data = years.find((k) => k.id === r.id) || {};
     return !text.includes(r.sentence) || data.year !== r.year;
   }).map((r) => {
@@ -440,6 +446,11 @@ t("every realm's start year is the year its own history note gives", () => {
       data.year
     );
   });
+}
+
+t("every realm's start year is the year its own history note gives", () => {
+  const years = realmYears();
+  const bad = startYearFailures(years, noteSection);
   assert.deepStrictEqual(bad, [], bad.join("; "));
   const unlisted = years
     .map((k) => k.id)
@@ -449,6 +460,39 @@ t("every realm's start year is the year its own history note gives", () => {
     NO_START_IN_NOTE,
     "a realm whose note states no start year is not in the list: " +
       unlisted.filter((id) => !NO_START_IN_NOTE.includes(id)).join(", "),
+  );
+});
+
+t("a note the realm data disagrees with is named, three ways", () => {
+  const years = realmYears();
+  // The sentence is gone from the note.
+  const noSentence = startYearFailures(years, (id) =>
+    id === "bali" ? "a note that says nothing about 914" : noteSection(id),
+  );
+  assert.strictEqual(noSentence.length, 1, "one realm disagrees");
+  assert.match(
+    noSentence[0],
+    /^bali: the note says 914 \("runs from 914"\), the realm data starts it at /,
+  );
+  // The sentence is there and the data moved under it.
+  const movedYear = startYearFailures(
+    years.map((k) => (k.id === "bali" ? { id: k.id, year: k.year + 1 } : k)),
+    noteSection,
+  );
+  assert.match(
+    movedYear[0],
+    /^bali: the note says 914 /,
+    "the same sentence, a different year",
+  );
+  // A realm the note names and the data does not carry at all.
+  const noRealm = startYearFailures(
+    years.filter((k) => k.id !== "bali"),
+    noteSection,
+  );
+  assert.match(
+    noRealm[0],
+    /starts it at undefined$/,
+    "a realm with no row says so rather than throwing",
   );
 });
 
