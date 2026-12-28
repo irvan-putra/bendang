@@ -286,7 +286,23 @@ function boot(search, store, extra, pageSeed, pre) {
       {
         get(t, k) {
           if (k in t) return t[k];
-          if (k === "measureText") return () => ({ width: 10 });
+          // A browser answers the glyph's box as well as its width, and code that centres a star
+          // or a name reads it: site/view-3d.js's starBoxInRing falls back to the width and the
+          // font size when it is missing, so a context without it exercised the fallback in every
+          // test and never the path a browser takes. The numbers are the ones the fallback gave -
+          // ten wide, the font size tall, nothing to the left or below - so no placement moves.
+          if (k === "measureText")
+            return () => {
+              const m = /(\d+(?:\.\d+)?)px/.exec(t.font || "");
+              const size = m ? Number(m[1]) : 11;
+              return {
+                width: 10,
+                actualBoundingBoxLeft: 0,
+                actualBoundingBoxRight: 10,
+                actualBoundingBoxAscent: size,
+                actualBoundingBoxDescent: 0,
+              };
+            };
           if (k === "createLinearGradient" || k === "createRadialGradient")
             return grad;
           if (k === "createPattern") return () => ({});
