@@ -421,6 +421,17 @@ const tests = (t) => {
     );
   });
 
+  t("a card with no id at all is refused and named as nothing", () => {
+    // A card the save carried without an id cannot be rebuilt, and there is no name to report it
+    // by: it is refused, and the list says so with the empty name rather than leaving the slot out.
+    const { cardLive, ctx } = api();
+    assert.strictEqual(cardLive({ opts: [["Keep it", null]] }), null);
+    assert.strictEqual(
+      JSON.stringify(ctx.G.unanswerableCards),
+      JSON.stringify([""]),
+    );
+  });
+
   t("two refused cards are both named, in one context", () => {
     const { cardLive, ctx } = api();
     cardLive({ cid: "no-such-card", opts: [["Keep it", null]] });
