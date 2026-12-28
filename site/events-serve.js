@@ -662,7 +662,10 @@ function openExpedition() {
   if (expeditionState()) return false;
   const ec = expeditionCard();
   if (!ec) return false;
-  G.pending = withReturn(ec.choice);
+  // The card carries its id so a save taken while it is open comes back as the same card: the
+  // options answer with functions, which a file cannot hold, and the id is what rebuilds them
+  // (the load path refuses a card it cannot make answerable, 28 December 2026).
+  G.pending = withReturn(Object.assign({ cid: "expedition" }, ec.choice));
   return true;
 }
 
