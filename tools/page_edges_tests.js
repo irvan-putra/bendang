@@ -1606,55 +1606,74 @@ const boot = () => {
     };
     var res = { shapes: {}, words: {}, labels: {}, vassal: {} };
     var shapes = { succ: null, join: null, plain: null, labeled: null, bare: null };
-    KINGDOMS.forEach(function (k, ki) {
-      (k.status || []).forEach(function (r, ri) {
-        if (r.succ != null && !shapes.succ) shapes.succ = [ki, ri];
-        else if (r.join != null && !shapes.join) shapes.join = [ki, ri];
-        else if (r.succ == null && r.join == null) {
-          if (r.label && !shapes.labeled) shapes.labeled = [ki, ri];
-          else if (!r.label && !shapes.bare) shapes.bare = [ki, ri];
-          else if (!shapes.plain) shapes.plain = [ki, ri];
-        }
+    // No status row in this tree is bare: every one either carries succ or join or names its own
+    // option. The card's fallback is still the line a bare row takes, so one is planted for the
+    // length of these reads and put back in a finally, so a check that throws inside them leaves
+    // the kingdom as it found it.
+    var withBareRow = function (fn) {
+      var host = KINGDOMS[0],
+        hostStatus = host.status;
+      host.status = (host.status || []).concat([
+        { id: "planted-bare", y: -1, text: "A planted record statement." },
+      ]);
+      try {
+        return fn();
+      } finally {
+        host.status = hostStatus;
+      }
+    };
+    withBareRow(function () {
+      KINGDOMS.forEach(function (k, ki) {
+        (k.status || []).forEach(function (r, ri) {
+          if (r.succ != null && !shapes.succ) shapes.succ = [ki, ri];
+          else if (r.join != null && !shapes.join) shapes.join = [ki, ri];
+          else if (r.succ == null && r.join == null) {
+            if (r.label && !shapes.labeled) shapes.labeled = [ki, ri];
+            else if (!r.label && !shapes.bare) shapes.bare = [ki, ri];
+            else if (!shapes.plain) shapes.plain = [ki, ri];
+          }
+        });
+      });
+      var read = function (name) {
+        var pick = shapes[name];
+        if (!pick) return null;
+        var k = KINGDOMS[pick[0]],
+          r = k.status[pick[1]];
+        G.k = pick[0];
+        G.t = r.y;
+        G.statusDone = (k.status || [])
+          .filter(function (o) {
+            return o.id !== r.id && o.y <= r.y;
+          })
+          .map(function (o) {
+            return o.id;
+          });
+        var card = statusCard(k);
+        if (!card) return null;
+        var src =
+          r.succ != null
+            ? (k.succ || [])[r.succ]
+            : r.join != null
+              ? (k.joins || [])[r.join]
+              : null;
+        return {
+          text: card.choice.text,
+          want: src ? src.text : r.text,
+          label: card.choice.opts[0][0],
+          rowLabel: r.label || null,
+        };
+      };
+      ["succ", "join", "plain", "labeled", "bare"].forEach(function (n) {
+        var got = read(n);
+        if (!got) return;
+        res.shapes[n] = true;
+        res.words[n] = got.text === got.want;
+        res.labels[n] = got.label;
+        res.rowLabel = res.rowLabel || {};
+        res.rowLabel[n] = got.rowLabel;
       });
     });
-    var read = function (name) {
-      var pick = shapes[name];
-      if (!pick) return null;
-      var k = KINGDOMS[pick[0]],
-        r = k.status[pick[1]];
-      G.k = pick[0];
-      G.t = r.y;
-      G.statusDone = (k.status || [])
-        .filter(function (o) {
-          return o.id !== r.id && o.y <= r.y;
-        })
-        .map(function (o) {
-          return o.id;
-        });
-      var card = statusCard(k);
-      if (!card) return null;
-      var src =
-        r.succ != null
-          ? (k.succ || [])[r.succ]
-          : r.join != null
-            ? (k.joins || [])[r.join]
-            : null;
-      return {
-        text: card.choice.text,
-        want: src ? src.text : r.text,
-        label: card.choice.opts[0][0],
-        rowLabel: r.label || null,
-      };
-    };
-    ["succ", "join", "plain", "labeled", "bare"].forEach(function (n) {
-      var got = read(n);
-      if (!got) return;
-      res.shapes[n] = true;
-      res.words[n] = got.text === got.want;
-      res.labels[n] = got.label;
-      res.rowLabel = res.rowLabel || {};
-      res.rowLabel[n] = got.rowLabel;
-    });
+
     var kv = KINGDOMS.filter(function (k) { return k.vassal; })[0];
     if (kv) {
       G.k = KINGDOMS.indexOf(kv);
