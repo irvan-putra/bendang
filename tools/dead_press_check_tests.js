@@ -32,7 +32,10 @@ const fakeCore = (cards) => {
   let pending = false;
   let digest = "d0";
   const run = (expr) => {
-    if (expr.startsWith("JSON.stringify([")) return digest;
+    if (expr.startsWith("JSON.stringify([")) {
+      fakeCore.asked = expr;
+      return digest;
+    }
     if (expr === "G.sv = SAVE_FORMAT") return undefined;
     if (expr === "G.pending") return pending ? { at } : null;
     if (expr === "skipAhead()") {
@@ -289,6 +292,17 @@ const STEP = (over) =>
     } finally {
       console.log = log;
     }
+  });
+
+  await t("the digest asks the game for the opening arc's step", () => {
+    dead.replay("Kutai", [STEP()], fakeCore([CARD()]));
+    // The arc's ten cards are the first ten turns of a realm and most of them move nothing else,
+    // so a digest that leaves the arc out calls every one of them a dead press. This is the line
+    // that keeps it in the list, whatever else the list grows.
+    assert.ok(
+      String(fakeCore.asked).includes("JSON.stringify(G.arc || null)"),
+      "the compared digest does not read G.arc: " + fakeCore.asked,
+    );
   });
 
   await t("the scripted core refuses a question it was not written for", () => {
