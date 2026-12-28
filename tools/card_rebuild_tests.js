@@ -270,27 +270,30 @@ const tests = (t) => {
     );
   });
 
-  t("a rebuild that answers with an option to run nothing is refused too", () => {
-    const { cardLive, ctx } = api();
-    ctx.lossCardFor = () => ({
-      cid: "loss:hunger:Gowa",
-      opts: [["Keep it", () => "kept"]],
-    });
-    // The save carries two options and the rebuild answers one: the index the player pressed would
-    // land on nothing, so the card is refused rather than served half-built.
-    const card = {
-      cid: "loss:hunger:Gowa",
-      opts: [
-        ["Keep it", null],
-        ["Let it go", null],
-      ],
-    };
-    assert.strictEqual(cardLive(card), null);
-    assert.strictEqual(
-      JSON.stringify(ctx.G.unanswerableCards),
-      JSON.stringify(["loss:hunger:Gowa"]),
-    );
-  });
+  t(
+    "a rebuild that answers with an option to run nothing is refused too",
+    () => {
+      const { cardLive, ctx } = api();
+      ctx.lossCardFor = () => ({
+        cid: "loss:hunger:Gowa",
+        opts: [["Keep it", () => "kept"]],
+      });
+      // The save carries two options and the rebuild answers one: the index the player pressed would
+      // land on nothing, so the card is refused rather than served half-built.
+      const card = {
+        cid: "loss:hunger:Gowa",
+        opts: [
+          ["Keep it", null],
+          ["Let it go", null],
+        ],
+      };
+      assert.strictEqual(cardLive(card), null);
+      assert.strictEqual(
+        JSON.stringify(ctx.G.unanswerableCards),
+        JSON.stringify(["loss:hunger:Gowa"]),
+      );
+    },
+  );
 
   // The property that keeps the class closed: whatever a save carries, loading it either gives a
   // card whose every option can be run, or gives no card and names the id. There is no third
@@ -303,8 +306,7 @@ const tests = (t) => {
       for (const f of require("fs").readdirSync(dir))
         if (f.endsWith(".js")) {
           const src = require("fs").readFileSync(path.join(dir, f), "utf8");
-          for (const m of src.matchAll(/cid:\s*"([^"]+)"/g))
-            cids.add(m[1]);
+          for (const m of src.matchAll(/cid:\s*"([^"]+)"/g)) cids.add(m[1]);
         }
       assert.ok(cids.size >= 20, "the sweep found only " + cids.size + " ids");
       const { cardLive, ctx } = api();
@@ -341,32 +343,35 @@ const tests = (t) => {
     },
   );
 
-  t("a card built at runtime loads answerable when its builder is registered", () => {
-    const { cardLive, ctx } = api();
-    // The rebuild answers the same number of options, each with something to run: the load path
-    // must keep it, and every option must be callable.
-    ctx.lossCardFor = () => ({
-      cid: "loss:hunger:Gowa",
-      opts: [
-        ["Keep it", () => "kept"],
-        ["Let it go", () => "let go"],
-      ],
-    });
-    const saved = JSON.parse(
-      JSON.stringify({
+  t(
+    "a card built at runtime loads answerable when its builder is registered",
+    () => {
+      const { cardLive, ctx } = api();
+      // The rebuild answers the same number of options, each with something to run: the load path
+      // must keep it, and every option must be callable.
+      ctx.lossCardFor = () => ({
         cid: "loss:hunger:Gowa",
         opts: [
           ["Keep it", () => "kept"],
           ["Let it go", () => "let go"],
         ],
-      }),
-    );
-    const live = cardLive(saved);
-    assert.ok(live, "a registered family was refused");
-    assert.strictEqual(live.opts.length, 2);
-    assert.strictEqual(live.opts[0][1](), "kept");
-    assert.strictEqual(live.opts[1][1](), "let go");
-  });
+      });
+      const saved = JSON.parse(
+        JSON.stringify({
+          cid: "loss:hunger:Gowa",
+          opts: [
+            ["Keep it", () => "kept"],
+            ["Let it go", () => "let go"],
+          ],
+        }),
+      );
+      const live = cardLive(saved);
+      assert.ok(live, "a registered family was refused");
+      assert.strictEqual(live.opts.length, 2);
+      assert.strictEqual(live.opts[0][1](), "kept");
+      assert.strictEqual(live.opts[1][1](), "let go");
+    },
+  );
 
   t(
     "nothing at all, and a card with no options, come back as they went in",

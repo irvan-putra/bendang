@@ -48,10 +48,15 @@ function cardLive(c) {
   const live = Object.assign({}, c, {
     opts: c.opts.map((saved, i) => {
       const built = again.opts[i];
-      return [saved[0], built && typeof built[1] === "function" ? built[1] : null];
+      return [
+        saved[0],
+        built && typeof built[1] === "function" ? built[1] : null,
+      ];
     }),
   });
-  return live.opts.every((o) => o && typeof o[1] === "function") ? live : unanswerable(c);
+  return live.opts.every((o) => o && typeof o[1] === "function")
+    ? live
+    : unanswerable(c);
 }
 
 /**
