@@ -24,8 +24,11 @@ const common = require("./check_common.js");
 const ROOT = path.join(__dirname, "..");
 const LOCAL = path.join(__dirname, "coverage.sh");
 const SHARDS = path.join(__dirname, "coverage_part.sh");
-// A command that measures: a node program the coverage run is about.
-const MEASURES = /^node "?(?:tools|site)\/[\w./-]+"?/;
+// A command that measures: a node program the coverage run is about, or a runner that loads one.
+// `npx vitest run` is named because it is the only command that loads tools/unit_tests.vitest.mjs,
+// and while this matcher could not see it that file read 0 of 43 in CI and this check reported no
+// drift at all (28 December 2026). A check that cannot see a command is worse than no check.
+const MEASURES = /^(?:node "?(?:tools|site)\/[\w./-]+"?|npx vitest run)/;
 
 /** A script's commands: continuations joined, comments and blanks dropped, each with its line. */
 function lines(text) {
