@@ -18,6 +18,9 @@ node tools/unit_tests.js
 # two arms only a runner reaches - the restore before a registered check, and the failing check's
 # own vitest arm. No vitest is involved: the runner is a recorder the test installs.
 node tools/unit_tests_runner_tests.js
+# The adapter itself, run as an ordinary program with a stub vitest standing in for the real one,
+# so the gate has a number for the file vitest's module runner hides from V8 (28 December 2026).
+node tools/vitest_adapter_tests.js
 # The patch check and its own tests: the paths a patch names against the paths a commit
 # carries, and the answer each one gives, which is how a same-size edit that never reached the
 # commit gets caught (28 December 2026).

@@ -33,6 +33,10 @@ case "$part" in
     # run and in no slice, so CI never loaded it and the gate read it at 0 of 43 while the
     # laptop run measured it (28 December 2026).
     npx vitest run --config vitest.config.mjs
+    # The adapter itself, run as an ordinary program with a stub vitest: vitest's own module runner
+    # keeps the file out of V8's sight, so the shard above runs its 265 tests and the gate still
+    # read it at 0 of 43 (28 December 2026).
+    node tools/vitest_adapter_tests.js
     # The patch check and its own tests: the paths a patch names against the paths a commit
     # carries, which is how a same-size edit that never reached the commit gets caught.
     # Nothing ran either file, so the gate read both at 0 (28 December 2026).

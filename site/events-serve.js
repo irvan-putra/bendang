@@ -558,10 +558,11 @@ function expeditionCard() {
   const calls = callOpts();
   const poolCalls = calls.length ? callPool().slice(0, 2) : [];
   calls.forEach((o, i) => {
-    distOf.set(
-      opts.length,
-      poolCalls[i] && poolCalls[i].km != null ? poolCalls[i].km / 6.25 : null,
-    );
+    // Every call row is measured on the same scale as the rest: the party's own distance, the
+    // same number its sentence prints. The row's place in the pool is the row's place in the
+    // card - callOpts() is this same callPool().slice(0, 2) - and every entry the pool returns
+    // carries a numeric km (line 136, a hypot), so there is no entry here without a distance.
+    distOf.set(opts.length, poolCalls[i].km / 6.25);
     opts.push(o);
   });
   if (opts.length) {
@@ -1964,13 +1965,14 @@ function rollEventUngated() {
       // A voyage that repeats stays on the record, so the realm can send it again once the fleet
       // is home and its cooldown is out; every other documented voyage is sailed once. Whether
       // this is a repeat is read before the date is stamped, so a first run is a first run.
-      const repeated = !!(dv.repeat && G.repAt && G.repAt[dv.name] != null);
       if (!dv.repeat) G.docDone = (G.docDone || []).concat(dv.name);
       else {
         G.repAt = G.repAt || {};
         G.repAt[dv.name] = G.t;
       }
-      const pay = repeated && dv.repeatPay != null ? dv.repeatPay : dv.pay,
+      // A voyage that repeats pays what the voyage pays. There is no separate repeat price: the
+      // field this used to read was set by nothing in site/, tools/ or docs/.
+      const pay = dv.pay,
         wnd = voyageWind(dv);
       sailVoyage(dv, wnd, pay, false);
       G.lastEv = G.turn;

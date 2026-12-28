@@ -66,6 +66,86 @@ const game = () => {
     assert.match(said, /diplomatic front gains 5/);
   });
 
+  await t(
+    "the opening card names the capital when the seat has no name yet",
+    () => {
+      const run = game();
+      const said = run("OPENING_STEPS[0].text({ cities: [] })");
+      assert.match(said, /You hold the capital/);
+      const named = run(
+        "OPENING_STEPS[0].text({ cities: [{ name: 'Palembang' }] })",
+      );
+      assert.match(named, /You hold Palembang/);
+    },
+  );
+
+  await t(
+    "an opening step whose text is written rather than computed is served",
+    () => {
+      const run = game();
+      run("OPENING_STEPS[0].text = 'A line written down.'");
+      run("G.arc = { step: 0, auto: false }; G.turn = 2;");
+      const card = run("openingCard()");
+      assert.strictEqual(card.choice.text, "A line written down.");
+    },
+  );
+
+  await t(
+    "a documented war option with an empty store is covered by the treasury",
+    () => {
+      const run = game();
+      run(
+        "G.era = 'war'; G.war = { step: 0, score: 0, f: {} }; G.food = 0; G.gold = 100; G.happy = 60; G.t = 1947;",
+      );
+      const choice = run("warChoiceFrom(warSteps()[2])").choice;
+      assert.match(choice.opts[0][0], /Encourage sharing the stockpiles/);
+      const said = choice.opts[0][1]();
+      assert.match(
+        said,
+        /The stores were short: the treasury covered them/,
+        "an empty store is the treasury's problem, not a greyed row",
+      );
+      assert.ok(run("G.gold") < 100, "the treasury paid for the shortfall");
+      assert.strictEqual(
+        run("G.food"),
+        0,
+        "the store stays at nothing rather than going under",
+      );
+    },
+  );
+
+  await t(
+    "two voyage rows at the same distance keep the order they were pushed in",
+    () => {
+      const run = game();
+      const pair = run(
+        `(() => {
+        const list = VOYAGES[KINGDOMS[G.k].id] || [];
+        const v = list.filter(
+          (x) => !x.doc && x.routes && x.routes[0] && (x.routes[0].pts || []).length,
+        )[0];
+        if (!v) return null;
+        const twin = JSON.parse(JSON.stringify(v));
+        twin.name = v.name + " (second ship)";
+        list.push(twin);
+        G.sailed = [];
+        return [v.name, twin.name];
+      })()`,
+      );
+      assert.ok(pair, "a voyage with a route to copy");
+      const card = run("expeditionCard()");
+      assert.ok(card, "the expedition card is served");
+      const labels = card.choice.opts.map((o) => o[0]);
+      const first = labels.findIndex((l) => l.includes(pair[0]));
+      const second = labels.findIndex((l) => l.includes(pair[1]));
+      assert.ok(first >= 0 && second >= 0, "both ships are offered");
+      assert.ok(
+        first < second,
+        "equal distances fall back to the row's own place, so the order does not depend on the sort",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();

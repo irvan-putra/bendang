@@ -7,6 +7,7 @@ const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { failureArms, quiet, runner } = require("./test_common.js");
 const wiring = require("./coverage_wiring_check.js");
 
@@ -242,6 +243,27 @@ const pair = async (local, shards, fn) => {
     );
     assert.deepStrictEqual(r.findings, []);
   });
+
+  // The check as a program: its command-line entry is the line the gate read at 97 per cent of
+  // branches, because nothing ran the file the way CI runs it (28 December 2026).
+  await t(
+    "the check answers on the command line when it is run as a program",
+    () => {
+      const run = spawnSync(
+        process.execPath,
+        ["tools/coverage_wiring_check.js"],
+        {
+          cwd: path.join(__dirname, ".."),
+          encoding: "utf8",
+        },
+      );
+      assert.strictEqual(run.status, 0, run.stdout + run.stderr);
+      assert.match(
+        run.stdout,
+        /commands? the shards do not run, of [0-9]+ in tools\/coverage\.sh/,
+      );
+    },
+  );
 
   await failureArms(t, counts);
 
