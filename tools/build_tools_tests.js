@@ -126,7 +126,10 @@ ok(
   "a card quoted with its runs of whitespace collapsed",
   walk.one("  a\n  b ") === "a b",
 );
-ok("no text at all", walk.one(undefined) === "");
+// "Nothing at all" is the empty string, which is what the record holds when a card has no text.
+// Not `undefined`: ca88ea9 removed one()'s `|| ""` on purpose, because the one call site hands it
+// a card only when the record has one, so a fallback would be an arm no run can reach.
+ok("no text at all", walk.one("") === "");
 
 // The tile builder's path unwrapping: a step that jumps the dateline each way, and a path that
 // spans enough of the board to be closed over a pole.
@@ -1939,7 +1942,14 @@ const agRun = (args) =>
     [path.join(__dirname, "build_archaeoglobe.js")].concat(args),
     { encoding: "utf8" },
   );
-const agNone = agRun(["--out", path.join(agDir, "none.js")]);
+// The builder's default is the indonesia layer (the choice the game ships), so the baseline that
+// the indonesia build is compared against has to ask for the other word by name.
+const agNone = agRun([
+  "--uncovered",
+  "none",
+  "--out",
+  path.join(agDir, "none.js"),
+]);
 ok(
   "archaeoglobe builds the layer and says what it built",
   agNone.status === 0 && /archaeoglobe: \d+ hexes/.test(agNone.stdout),
@@ -2017,7 +2027,9 @@ const agDefault = spawnSync(
 const agBeside = path.join(agCopy, "site", "data-archaeoglobe.js");
 const agWrote =
   agDefault.status === 0 ? fs.readFileSync(agBeside, "utf8") : null;
-const agWanted = fs.readFileSync(path.join(agDir, "none.js"), "utf8");
+// The builder with no flag builds its default, which is the indonesia layer, so that is what the
+// file beside it has to match; the none build is the other word, compared above.
+const agWanted = fs.readFileSync(path.join(agDir, "indonesia.js"), "utf8");
 const agProblem =
   agDefault.status !== 0
     ? "the builder exited " +
