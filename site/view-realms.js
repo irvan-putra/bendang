@@ -279,7 +279,7 @@ function drawBorders(ctx, xy, y) {
 
 // Where a polity's name goes: the middle of the box around its biggest ring. The layer holds a
 // polity as one or more rings, and the biggest ring is the body of it; a name placed there sits on
-// the shape, and placeLabel leaves it out when it would touch another name.
+// the shape, and drawPlaceLabel leaves it out when it would touch another name.
 function polityLabelPoint(p, xy) {
   let best = null,
     bestArea = 0;
@@ -323,7 +323,7 @@ function fitX(ctx, text, x, base, W) {
   return Math.min(Math.max(x, w / 2 + 2), W - w / 2 - 2);
 }
 // Widths are measured rather than guessed, because the label is drawn at the size it is placed at.
-function placeLabel(ctx, text, x, y, base, boxes) {
+function drawPlaceLabel(ctx, text, x, y, base, boxes) {
   for (let size = Math.round(base); size >= base * LABEL_FLOOR; size--) {
     ctx.font = "600 " + size + "px system-ui, sans-serif";
     const w = ctx.measureText(text).width,
@@ -530,7 +530,7 @@ function drawRealms(cv, y) {
     // than cut in half by its top edge.
     const ly = Math.max(at[1], pad + base * 0.8);
     const lx = fitX(ctx, p[0], at[0], base, W);
-    const size = placeLabel(ctx, p[0], lx, ly, base, boxes);
+    const size = drawPlaceLabel(ctx, p[0], lx, ly, base, boxes);
     if (!size) continue;
     ctx.font = "600 " + size + "px system-ui, sans-serif";
     ctx.lineWidth = Math.max(2, size * 0.3);
@@ -553,7 +553,7 @@ function drawRealms(cv, y) {
     if (!realmStateAt(K, y).own || K.hex == null) continue;
     const ll = realmHexLL(K.hex);
     const p = xy(ll[0], ll[1]);
-    const size = placeLabel(
+    const size = drawPlaceLabel(
       ctx,
       K.name,
       fitX(ctx, K.name, p[0], base, W),
