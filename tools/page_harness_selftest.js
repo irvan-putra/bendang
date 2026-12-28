@@ -408,9 +408,14 @@ const tooMany = (() => {
     return err;
   }
 })();
+const clockRefused = (e) => !!e && /more than 20000 timers/.test(e.message);
 ok(
   "the clock refuses to hold more than 20000 timers: " + tooMany,
-  !!tooMany && /more than 20000 timers/.test(tooMany.message),
+  clockRefused(tooMany),
+);
+ok(
+  "and a clock that refused nothing is not that refusal, which is what lets the check fail",
+  clockRefused(null) === false,
 );
 
 // --- the fake canvas ----------------------------------------------------------
@@ -445,9 +450,14 @@ H.checkErrorReturn(
 );
 ok("a run that says why it stopped passes", errs.length === 0);
 H.checkErrorReturn("a broken bar", {}, /no start link/, errs);
+const reportedOne = (list, re) => list.length === 1 && re.test(list[0]);
 ok(
   "a run that stopped without saying why is reported: " + errs[0],
-  errs.length === 1 && /a broken bar was not reported: no error/.test(errs[0]),
+  reportedOne(errs, /a broken bar was not reported: no error/),
+);
+ok(
+  "and a list that is not one sentence is not that report",
+  reportedOne([], /a broken bar was not reported: no error/) === false,
 );
 
 // --- a browser that will not take the buzz, and page errors ---------------------
@@ -495,9 +505,14 @@ H.gestures(bare);
 ok("a page whose map has another id still gets its gestures", true);
 // The pointer states drive the map's own svg, and a page whose #map carries none still has one.
 const bareSvg = H.mapSvg(bare);
+const isSvg = (el) => !!el && el.tagName.toLowerCase() === "svg";
 ok(
   "the map's svg is found even when #map is not the page's own: " + !!bareSvg,
-  !!bareSvg && bareSvg.tagName.toLowerCase() === "svg",
+  isSvg(bareSvg),
+);
+ok(
+  "and nothing found is not an svg, which is what lets the check fail",
+  isSvg(null) === false,
 );
 H.drop(bare);
 
@@ -657,6 +672,11 @@ ok(
 // The overseas settle fits the view after it records the holding, and that fit is the page's own
 // net: the holding has to stand even when the fit fails, and the player has to hear about it.
 {
+  /** The three answers that case asks of one run: the record, the note and the town. */
+  const holdingAbroad = (o) =>
+    /is now a holding abroad/.test(o[0]) &&
+    /controls could not be fitted to the screen: no screen here/.test(o[1]) &&
+    o[2] === true;
   const f = H.boot("");
   const out = f.win.eval(
     "(() => { startGame(KINGDOMS.findIndex((k) => k.name === 'Pajajaran'));" +
@@ -674,11 +694,11 @@ ok(
   ok(
     "a holding abroad is recorded and the fit failure is said: " +
       out.join(" | "),
-    /is now a holding abroad/.test(out[0]) &&
-      /controls could not be fitted to the screen: no screen here/.test(
-        out[1],
-      ) &&
-      out[2] === true,
+    holdingAbroad(out),
+  );
+  ok(
+    "and a run that recorded nothing is not that holding",
+    holdingAbroad(["", "", false]) === false,
   );
   H.drop(f);
 }
