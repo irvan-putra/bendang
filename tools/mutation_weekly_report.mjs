@@ -36,7 +36,10 @@ const jobStart = Number(arg("job-start", ""));
 // reading the wall clock made this assertion fail by a second whenever the run
 // crossed a second boundary (28 December 2026).
 const nowArg = Number(arg("now", ""));
-const now = Number.isFinite(nowArg) && nowArg > 0 ? nowArg : Math.round(Date.now() / 1000);
+const now =
+  Number.isFinite(nowArg) && nowArg > 0
+    ? nowArg
+    : Math.round(Date.now() / 1000);
 const strykerLog = arg("stryker-log", "/tmp/stryker.log");
 
 const report = JSON.parse(readFileSync(reportPath, "utf8"));
