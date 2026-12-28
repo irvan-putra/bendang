@@ -295,8 +295,25 @@ function walk(run, until, realm) {
     gold: run("Math.round(G.gold)"),
     documented,
     misses,
-    state: run("saveText(saveStateFor(G))"),
+    state: withoutArc(run("saveText(saveStateFor(G))")),
   };
+}
+
+/**
+ * A peak with the opening arc taken out of it.
+ *
+ * The peak is a picture of the realm at its height, and the state is what a game is started from:
+ * site/page.js openFirstView() restores it under the first view's Start button. The arc's progress
+ * lives in G.arc, so a state saved after the arc had been played carried `"arc": {"step": 10}`
+ * and every game that started from that peak began with the arc already answered - the ten cards
+ * never appeared to the player or to the playthrough, and the walk ran 20 clicks short while the
+ * record still claimed the arc (found 28 December 2026, the arc's first day on main). A fresh game
+ * always starts its own arc, so the peak carries none.
+ */
+function withoutArc(text) {
+  const state = JSON.parse(text);
+  delete state.arc;
+  return JSON.stringify(state, null, 2);
 }
 
 // A realm whose first view is held out of the file, and why. The view is a promise of the mid
