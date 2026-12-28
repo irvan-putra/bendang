@@ -8,6 +8,7 @@ import assert from "node:assert";
 import { runner } from "./test_common.js";
 import {
   check,
+  collect,
   failuresIn,
   main,
   namedFailure,
@@ -145,25 +146,69 @@ await t("a suite that passed and wrote no count is refused", () => {
   ]);
 });
 
+await t(
+  "a run that wrote no report answers no count and names no failures",
+  () => {
+    // The suite is not started: the runner answers for a run that failed and wrote nothing, which
+    // is the case where the report is the only place a failure could have been named and there is
+    // none to read.
+    const out = collect(root, () => ({
+      status: 1,
+      stdout: "the suite said why",
+      stderr: "",
+    }));
+    assert.strictEqual(out.status, 1);
+    assert.strictEqual(out.collected, null);
+    assert.deepStrictEqual(out.failures, []);
+    assert.strictEqual(out.stdout, "the suite said why");
+  },
+);
+
+await t(
+  "a report that is missing or not shaped like one names no failures",
+  () => {
+    assert.deepStrictEqual(failuresIn(null, root), []);
+    assert.deepStrictEqual(failuresIn({ testResults: "not a list" }, root), []);
+    assert.deepStrictEqual(failuresIn({ testResults: [] }, root), []);
+  },
+);
+
+await t(
+  "a failure with no name, and one with no file, still read as a line",
+  () => {
+    assert.strictEqual(namedFailure({}, {}, root), "(unnamed)");
+    assert.strictEqual(
+      namedFailure({ title: "the core keeps a save" }, {}, root),
+      "the core keeps a save",
+    );
+  },
+);
+
 await t("the recorded number is read from the tree", () => {
   const recorded = recordedAt(root);
   assert.strictEqual(typeof recorded.count, "number");
   assert.ok(recorded.count > 0);
 });
 
+// One pair of sinks for both commands, emptied before each: a failing check prints to the error
+// side and a passing one to the log, so the same two functions are called either way and neither
+// is a function only one of the two answers can reach.
+const sinkSaid = [],
+  sinkErred = [];
+const sinks = {
+  log: (l) => sinkSaid.push(l),
+  error: (l) => sinkErred.push(l),
+};
+
 await t(
   "a failing check is printed to the error sink and answers its code",
   () => {
-    const said = [],
-      erred = [];
-    const code = main(
-      root,
-      { log: (l) => said.push(l), error: (l) => erred.push(l) },
-      runOf(1, null),
-    );
+    sinkSaid.length = 0;
+    sinkErred.length = 0;
+    const code = main(root, sinks, runOf(1, null));
     assert.strictEqual(code, 1);
-    assert.deepStrictEqual(said, []);
-    assert.deepStrictEqual(erred, [
+    assert.deepStrictEqual(sinkSaid, []);
+    assert.deepStrictEqual(sinkErred, [
       "the suite said why",
       "the suite did not pass, so its count is not the thing to look at",
     ]);
@@ -171,16 +216,12 @@ await t(
 );
 
 await t("and a passing check is printed to the log and answers zero", () => {
-  const said = [],
-    erred = [];
-  const code = main(
-    root,
-    { log: (l) => said.push(l), error: (l) => erred.push(l) },
-    runOf(0, 99999),
-  );
+  sinkSaid.length = 0;
+  sinkErred.length = 0;
+  const code = main(root, sinks, runOf(0, 99999));
   assert.strictEqual(code, 0);
-  assert.strictEqual(said.length, 1);
-  assert.deepStrictEqual(erred, []);
+  assert.strictEqual(sinkSaid.length, 1);
+  assert.deepStrictEqual(sinkErred, []);
 });
 
 finish();
