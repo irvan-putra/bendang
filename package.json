@@ -43,6 +43,7 @@
     "links": "sh tools/run.sh node tools/link_check.js",
     "links:local": "LINKS_LOCAL=1 sh tools/run.sh node tools/link_check.js",
     "first_view": "node tools/first_view_check.js",
+    "economy_ballpark": "node tools/economy_ballpark_check.js",
     "status_notes": "node tools/status_notes_check.js",
     "intro_claims": "node tools/intro_claims_check.js",
     "plain_names": "node tools/plain_names_check.js",

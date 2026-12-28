@@ -3,6 +3,14 @@
 // Regency data in the rules (his picks of 6 Dec 2026, design settings labeled on Details):
 // a settlement in a dense regency (top third by people per km2) grows 5% more food.
 const DENSE_FOOD = 0.05;
+// People earn (Irvan, 28 December 2026: "they should earn income from their productivity"). A
+// settlement's people produce treasury in proportion to the productivity of the land they work:
+// the production yield of that settlement's own tile, the same quantity y[1] is built from. So a
+// settlement on rich land pays for its people several times over and a poor one barely does, and
+// growing a settlement becomes a choice about where rather than a penalty. This is a design
+// setting, labeled on Details with the other economy numbers: the productivity is the game's own
+// figure, the rate is ours.
+const PEOPLE_GOLD = 0.1;
 // A new settlement starts with x0.8 / x1.0 / x1.25 of one people-unit by its regency's
 // population band (bottom, middle, top third). The exact fraction is kept in c.pop; only the
 // display rounds up (fmtPop). Realm-level population is not scaled.
@@ -77,53 +85,72 @@ function cityYield(c) {
 // South China Sea, and Ferlec in Marco Polo's account of 1292. fieldFood: a realm whose record
 // describes the richest farming carries food a turn; Bali has it, wet rice under the subak
 // irrigation works.
+// What one settlement earns in a turn, before the realm's own terms (buildings, boons, a realm's
+// named port or fields): food, production and money. yields() sums these, and the ballpark check
+// (tools/economy_ballpark_check.js) reads the same function for a single settlement, so a check of
+// what one settlement earns cannot drift from what the game pays it.
+function cityYields(c) {
+  const y = [0, 0, 0];
+  if (c.tile != null) {
+    // A settlement on a world tile earns the stored world-tile yield (#7): food, production and
+    // money as data-world-yields.js gives them, with no era or regency multiplier, because there is
+    // no regency data out there. A tile with no land has no yield, and earns the holding's money.
+    const w = WR.yieldOf(c.tile);
+    if (w) {
+      y[0] += Math.max(1, w[0]);
+      y[1] += Math.max(1, w[1]);
+      y[2] += Math.max(1, w[2]);
+      y[2] += (c.pop || 0) * PEOPLE_GOLD * Math.max(1, w[1]);
+    } else {
+      // A settlement on a tile with no land (Irvan, 20 Dec 2026): the floor of the world tiles'
+      // yields, resource by resource, as world-rules derives it from data-world-yields.js. Not a
+      // number written here: it moves with the data, and if the data ever holds a zero the floor
+      // is zero. Measured with the 72-game scripted playthrough named in site/notes/far-settlement-rules (Z4).
+      const fl = WR.yieldFloor();
+      y[0] += Math.max(1, fl[0]);
+      y[1] += Math.max(1, fl[1]);
+      y[2] += Math.max(1, fl[2]);
+    }
+    return y;
+  }
+  if (c.hex == null) {
+    y[2] += 2;
+    return y;
+  }
+  const b = cityYield(c);
+  // Every tile gives at least 1 in every category (Irvan, 21 Dec 2026). The clamp sits here, in
+  // the yield function, rather than in the data, so it holds however a tile is reached: the era
+  // factor, the regency money ratio and the yieldprov factor can each take a category below 1,
+  // and this is the one place that catches them. The bottom of the regency money band is 1.0 from
+  // now on, not 0.7.
+  // The ArchaeoGLOBE modifier (bendang #50) multiplies the tile's own yield: the levels are expert
+  // assessments of how the land was used, the multiplier is ours, and it is labelled an estimate
+  // wherever the game shows it.
+  const agm = WR.agMult(c.hex, G.t);
+  y[0] += Math.max(
+    1,
+    (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0) * agm,
+  );
+  y[1] += Math.max(
+    1,
+    (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1) * agm,
+  );
+  y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c) * agm);
+  // People earn: the same production figure the line above y[1] is built from, times the rate.
+  // Read from that expression rather than recomputed, so the money and the production cannot
+  // drift apart when the era or ArchaeoGLOBE factors change.
+  const prod =
+    (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1) * agm;
+  y[2] += (c.pop || 0) * PEOPLE_GOLD * prod;
+  return y;
+}
 function yields() {
   const y = [0, 0, 0];
   for (const c of G.cities) {
-    if (c.tile != null) {
-      // A settlement on a world tile earns the stored world-tile yield (#7): food, production and
-      // money as data-world-yields.js gives them, with no era or regency multiplier, because there is
-      // no regency data out there. A tile with no land has no yield, and earns the holding's money.
-      const w = WR.yieldOf(c.tile);
-      if (w) {
-        y[0] += Math.max(1, w[0]);
-        y[1] += Math.max(1, w[1]);
-        y[2] += Math.max(1, w[2]);
-      } else {
-        // A settlement on a tile with no land (Irvan, 20 Dec 2026): the floor of the world tiles'
-        // yields, resource by resource, as world-rules derives it from data-world-yields.js. Not a
-        // number written here: it moves with the data, and if the data ever holds a zero the floor
-        // is zero. Measured with the 72-game scripted playthrough named in site/notes/far-settlement-rules (Z4).
-        const fl = WR.yieldFloor();
-        y[0] += Math.max(1, fl[0]);
-        y[1] += Math.max(1, fl[1]);
-        y[2] += Math.max(1, fl[2]);
-      }
-      continue;
-    }
-    if (c.hex == null) {
-      y[2] += 2;
-      continue;
-    }
-    const b = cityYield(c);
-    // Every tile gives at least 1 in every category (Irvan, 21 Dec 2026). The clamp sits here, in
-    // the yield function, rather than in the data, so it holds however a tile is reached: the era
-    // factor, the regency money ratio and the yieldprov factor can each take a category below 1,
-    // and this is the one place that catches them. The bottom of the regency money band is 1.0 from
-    // now on, not 0.7.
-    // The ArchaeoGLOBE modifier (bendang #50) multiplies the tile's own yield: the levels are expert
-    // assessments of how the land was used, the multiplier is ours, and it is labelled an estimate
-    // wherever the game shows it.
-    const agm = WR.agMult(c.hex, G.t);
-    y[0] += Math.max(
-      1,
-      (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0) * agm,
-    );
-    y[1] += Math.max(
-      1,
-      (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1) * agm,
-    );
-    y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c) * agm);
+    const one = cityYields(c);
+    y[0] += one[0];
+    y[1] += one[1];
+    y[2] += one[2];
   }
   if (G.ant && G.ant.st === "station" && G.t >= G.ant.t0) y[2] += 1; // Antarctic coast tile
   y[1] += industrialCount() * 2; // Industrial estates, per settlement
