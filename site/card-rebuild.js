@@ -32,21 +32,25 @@ function cardLive(c) {
   if (!c || !Array.isArray(c.opts)) return c;
   if (c.opts.every((o) => o && typeof o[1] === "function")) return c;
   const again = cardRebuild(c.cid);
-  if (
-    !again ||
-    !Array.isArray(again.opts) ||
-    again.opts.length !== c.opts.length
-  )
-    return unanswerable(c);
+  if (!again || !Array.isArray(again.opts)) return unanswerable(c);
   // The card the player saw keeps what it was showing - its text, the order its options were
   // drawn in, the look the page worked out - and the rebuild supplies only the answers, which are
   // the one thing a file cannot carry. A rebuilt card that replaced the saved one would answer
   // correctly and draw itself differently from the card the player left open (found by the entry
   // shape test, 27 December 2026: a saved Medang choice lost its look).
-  const live = Object.assign({}, c, { opts: again.opts });
-  // The rebuild itself can hand back an option with nothing to run - a builder that names a
-  // handler the page no longer has. That is the same hole one level down, so it is refused here
-  // too rather than passed on to the first press.
+  // Matched by index, not replaced: the saved option keeps the label the player is looking at,
+  // and the rebuild supplies only the answer. Replacing the rows with the rebuilt ones drew the
+  // card in the builder's order rather than the order the player saw, which is what the saved
+  // `look` records (found by the card-order check in the playthrough, 28 December 2026). The
+  // rebuild may answer with fewer rows than the save carries - a card whose rows depend on state
+  // restored later - and an index with nothing to run is a card that would throw on that press,
+  // so it is refused rather than served.
+  const live = Object.assign({}, c, {
+    opts: c.opts.map((saved, i) => {
+      const built = again.opts[i];
+      return [saved[0], built && typeof built[1] === "function" ? built[1] : null];
+    }),
+  });
   return live.opts.every((o) => o && typeof o[1] === "function") ? live : unanswerable(c);
 }
 
@@ -316,6 +320,13 @@ function cardRebuildOpening(cid) {
   return card && card.cid === cid ? card : null;
 }
 
+/** The expedition card: one fixed id, rebuilt by asking the serving path for the card it opens. */
+function cardRebuildExpedition(cid) {
+  if (cid !== "expedition") return null;
+  const ec = expeditionCard();
+  return ec ? Object.assign({ cid: "expedition" }, ec.choice) : null;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -323,6 +334,7 @@ function cardRebuildWaiting(cid) {
 }
 
 CARD_REBUILDERS.push(
+  cardRebuildExpedition,
   cardRebuildLoss,
   cardRebuildLossBack,
   cardRebuildModern,

@@ -4596,8 +4596,11 @@ async function playthroughRun() {
     g.run(
       "JSON.stringify(((G.pending && G.pending.look) || []).map(([i]) => G.pending.opts[i][0]))",
     );
-  const card =
-    "startGame(0); G.pending = withReturn(expeditionCard().choice); gameBar()";
+  // The card is opened the way the game opens it, not built inline: a hand-built card carried no
+  // id, so it could not be rebuilt from a save at all and the check was really testing that a card
+  // nothing can answer is handed back as it came - the hole the load path now closes. Through
+  // openExpedition the card carries "expedition", and the save comes back as the same card.
+  const card = "startGame(0); openExpedition(); gameBar()";
   clockStart = 0;
   const one = boot("");
   one.run(card);
