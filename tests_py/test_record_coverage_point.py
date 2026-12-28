@@ -103,12 +103,13 @@ def test_no_token_or_repository_is_a_usage_error(
     assert "GITHUB_TOKEN and GITHUB_REPOSITORY are required" in capsys.readouterr().err
 
 
-def test_a_run_with_no_artifact_records_nothing(
+def test_a_run_with_no_artifact_is_a_failure(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """A green record step that recorded nothing proves nothing (2026-12-29, run 52367332730)."""
     api = Api()
-    assert run(monkeypatch, api, ["--point", str(tmp_path / "absent.json")]) == 0
-    assert "uploaded no point" in capsys.readouterr().out
+    assert run(monkeypatch, api, ["--point", str(tmp_path / "absent.json")]) == 1
+    assert "uploaded no point" in capsys.readouterr().err
     assert api.requests == []
 
 
@@ -268,8 +269,10 @@ def test_the_script_runs_as_a_script(
     )
     with pytest.raises(SystemExit) as stop:
         runpy.run_path(str(SCRIPT), run_name="__main__")
-    assert stop.value.code == 0
-    assert "uploaded no point" in capsys.readouterr().out
+    # The point is absent, and that is a failure now (run 52367332730 recorded nothing and
+    # concluded success), so what this test proves is that main()'s code reaches sys.exit.
+    assert stop.value.code == 1
+    assert "uploaded no point" in capsys.readouterr().err
 
 
 def test_a_prettier_that_cannot_be_reached_keeps_the_plain_form(
