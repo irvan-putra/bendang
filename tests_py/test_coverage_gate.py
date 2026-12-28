@@ -448,3 +448,85 @@ def test_the_script_runs_as_a_script(monkeypatch, capsys):
 
     assert excinfo.value.code == 0
     assert "coverage gate: source roots" in capsys.readouterr().out
+
+
+def one_short_file(short):
+    """One product file whose branches are short by the number given, everything else at 100."""
+    return {
+        os.path.join("site", "page.js"): {
+            "statements": (1, 1),
+            "functions": (1, 1),
+            "branches": (4 - short, 4),
+            "lines": (1, 1),
+        }
+    }
+
+
+def test_report_explains_a_shortfall_the_unreachable_list_states(capsys):
+    """A figure the list explains is not a problem, and the key comes back as explained."""
+    problems = []
+    exempt = {(os.path.join("site", "page.js"), "branches"): {"short": 1}}
+
+    explained = gate.report("javascript", one_short_file(1), problems, exempt)
+
+    assert problems == []
+    assert explained == {(os.path.join("site", "page.js"), "branches")}
+    assert "branches 75.00%" in capsys.readouterr().out
+
+
+def test_report_fails_when_the_shortfall_is_not_the_number_the_list_states(capsys):
+    """A listed file that gets shorter, or longer, than the list says is a problem either way."""
+    problems = []
+    exempt = {(os.path.join("site", "page.js"), "branches"): {"short": 1}}
+
+    explained = gate.report("javascript", one_short_file(2), problems, exempt)
+
+    assert explained == set()
+    assert any("the count changed" in p for p in problems)
+    assert any("explains 1" in p for p in problems)
+    capsys.readouterr()
+
+
+def test_report_fails_on_a_shortfall_no_entry_explains(capsys):
+    """Nothing on the list means the figure is a problem, exactly as before the list existed."""
+    problems = []
+
+    gate.report("javascript", one_short_file(1), problems, {})
+
+    assert any("is 3 of 4 (branches)" in p for p in problems)
+    capsys.readouterr()
+
+
+def test_stale_entries_names_the_listed_branches_that_are_no_longer_short():
+    """A reason that has stopped being true is named, so the list cannot quietly go stale."""
+    exempt = {
+        (os.path.join("site", "page.js"), "branches"): {"short": 1},
+        (os.path.join("site", "world-rules.js"), "branches"): {"short": 3},
+    }
+    explained = {(os.path.join("site", "page.js"), "branches")}
+
+    assert gate.stale_entries(exempt, explained) == [
+        (os.path.join("site", "world-rules.js"), "branches")
+    ]
+
+
+def test_unreachable_ranges_reads_the_list_this_repository_carries():
+    """The list on disk loads, and every range it names gives its reason."""
+    exempt, total = gate.unreachable_ranges()
+
+    assert total == sum(entry["short"] for entry in exempt.values())
+    assert total >= 1
+    for key, entry in exempt.items():
+        assert entry["file"] == key[0]
+        assert entry["measure"] == key[1]
+        assert entry["short"] == len(entry["ranges"])
+        for one in entry["ranges"]:
+            assert isinstance(one["line"], int)
+            assert len(one["reason"]) > 40
+
+
+def test_unreachable_ranges_answers_nothing_when_the_list_is_missing(tmp_path, monkeypatch):
+    """A tree without the list is a tree with nothing explained, rather than a crash."""
+    monkeypatch.setattr(gate, "UNREACHABLE", str(tmp_path / "none.json"))
+
+    assert gate.unreachable_ranges() == ({}, 0)
