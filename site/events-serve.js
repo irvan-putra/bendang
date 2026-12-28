@@ -782,11 +782,25 @@ function realmEndCard() {
   // premise ("the record ends the realm here") is false there, and two cards in one year would
   // ask the player the same event twice (Irvan, 24 Dec 2026).
   if (K.vassal) return vassalCard(K);
+  // The successor this card takes, worked out before its text is written. A handover the record
+  // dates on or before the realm's own end is this card's own event, so the card names the realm
+  // the line carries on as instead of leaving it to the sentence the answer returns: the change is
+  // shown rather than found in a line of text (bendang #99, 28 December 2026). Srivijaya's 1377 to
+  // Majapahit and Pajajaran's 1579 to Banten are the two this names today.
+  const ni = G.succN == null ? 0 : G.succN + 1;
+  const nxt = K.succ && K.succ[ni];
+  // A successor the record dates after the realm's end is a later handover: the year loop gives it
+  // at its own date, and the end card must not say it early (Bali hands over to Gelgel in 1343 and
+  // to the state founded at Denpasar in 1946, and its end is the puputan of 1908).
+  const handsOn = !!(nxt && !(K.end && nxt.y > K.end.y));
   return {
     choice: {
       cid: "realm-end",
       text:
-        K.end.text + " The record ends the realm here. What does the court do?",
+        K.end.text +
+        " The record ends the realm here" +
+        (handsOn ? ", and its line of rulers carries on as " + nxt.name : "") +
+        ". What does the court do?",
       kind: "people",
       hist: 0,
       opts: [
@@ -795,13 +809,8 @@ function realmEndCard() {
           () => {
             G.endDone = true;
             G.realmEnded = true;
-            const ni = G.succN == null ? 0 : G.succN + 1;
-            const nxt = K.succ && K.succ[ni];
-            // A successor the record dates after the realm's end is a later handover: the year
-            // loop gives it at its own date, and the end card must not say it early (Bali hands
-            // over to Gelgel in 1343 and to the state founded at Denpasar in 1946, and its end is
-            // the puputan of 1908).
-            if (nxt && !(K.end && nxt.y > K.end.y)) {
+            // The successor the card took is the one its text named.
+            if (handsOn) {
               G.succN = ni;
               return nxt.text;
             }

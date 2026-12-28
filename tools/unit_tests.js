@@ -3018,6 +3018,48 @@ t("a turn that meets a ship or a holder stops the clock for it", () => {
   );
 });
 
+t("the end card names the realm its line carries on as", () => {
+  // The change a player is shown, not a sentence they find afterwards (bendang #99): a successor
+  // the record dates on or before the realm's own end is taken by this card, so the card says the
+  // name. Srivijaya's 1377 to Majapahit and Pajajaran's 1579 to Banten are the two.
+  const cardAt = (realm, t, succN) =>
+    run(
+      "G.k = " +
+        idxOf(realm) +
+        "; G.era = 'colonial'; G.t = " +
+        t +
+        "; G.endDone = false; G.realmEnded = false; G.alt = false; G.succN = " +
+        (succN === undefined ? "null" : succN) +
+        "; realmEndCard()",
+    );
+  const srivijaya = cardAt("Srivijaya", 1377.5);
+  assert(
+    srivijaya.choice.text.indexOf("carries on as Majapahit") > 0,
+    srivijaya.choice.text,
+  );
+  assert(
+    srivijaya.choice.text.indexOf("What does the court do?") > 0,
+    "and the card still asks",
+  );
+  const pajajaran = cardAt("Pajajaran", 1579.5);
+  assert(
+    pajajaran.choice.text.indexOf("carries on as Banten") > 0,
+    pajajaran.choice.text,
+  );
+  // Bali's end is the puputan of 1908 and its handover to the State of East Indonesia is 1946, so
+  // the end card says nothing about it: a later handover is not this card's to announce. The run
+  // has already played Gelgel by the year loop, which is the index the card reads.
+  const bali = cardAt("Bali", 1908.5, 0);
+  assert(
+    bali.choice.text.indexOf("Negara Indonesia Timur") < 0,
+    bali.choice.text,
+  );
+  assert(
+    bali.choice.text.indexOf("The record ends the realm here. What") > 0,
+    "and an end with no handover due keeps the plain sentence",
+  );
+});
+
 t("realm end: asked once, closes or diverges, and never comes back", () => {
   const setup = () =>
     run(
