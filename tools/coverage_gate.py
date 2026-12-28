@@ -168,6 +168,24 @@ def py_report():
 
 
 MEASURES = ("statements", "functions", "branches", "lines")
+# The branches no run can take, each with the reason it cannot. The file is read here rather than
+# named in the report, so a reader of a red gate can open it and read why a figure is not 100.
+UNREACHABLE = os.path.join(ROOT, "tools", "unreachable_ranges.json")
+
+
+def unreachable_ranges():
+    """The branches this repository says no run can take, keyed by file and measure."""
+    if not os.path.isfile(UNREACHABLE):
+        return {}, 0
+    with open(UNREACHABLE, encoding="utf-8") as f:
+        raw = json.load(f)
+    out = {}
+    total = 0
+    for entry in raw.get("ranges", []):
+        key = (entry["file"], entry["measure"])
+        out[key] = entry
+        total += entry.get("short", 0)
+    return out, total
 
 
 def totals(files, measure):
@@ -183,8 +201,15 @@ def figure(files, measure):
     return 100.0 * covered / total
 
 
-def report(runner, files, problems):
-    """Print one runner's two figures and record what is below 100."""
+def report(runner, files, problems, exempt=None):
+    """Print one runner's two figures and record what is below 100.
+
+    A figure the unreachable list explains is printed as explained rather than as a problem, and
+    a figure whose shortfall is not the number the list states is a problem: that is how the list
+    stays honest when a branch is added or when one of the listed ones starts being taken.
+    """
+    exempt = exempt or {}
+    explained = set()
     product = {k: v for k, v in files.items() if not is_test(k)}
     print(f"\n== {runner}: {len(files)} files measured")
     for label, group in (("total", files), ("product-only", product)):
@@ -202,11 +227,28 @@ def report(runner, files, problems):
                     if measure in v and v[measure][0] < v[measure][1]
                 )
                 for name, (covered, total) in under:
-                    problems.append(
-                        f"{runner} {label}: {name} is {covered} of {total} ({measure})"
-                    )
+                    entry = exempt.get((name, measure))
+                    if entry is None:
+                        problems.append(
+                            f"{runner} {label}: {name} is {covered} of {total} ({measure})"
+                        )
+                    elif entry.get("short") != total - covered:
+                        problems.append(
+                            f"{runner} {label}: {name} is {covered} of {total} ({measure}), and "
+                            f"tools/unreachable_ranges.json explains {entry.get('short')}: the "
+                            "count changed, so either a branch was added or a listed one is now "
+                            "taken"
+                        )
+                    else:
+                        explained.add((name, measure))
         joined = ", ".join(parts)
         print(f"  {label:<13} {joined}")
+    return explained
+
+
+def stale_entries(exempt, explained):
+    """The listed branches that are no longer short: the lines whose reason has stopped being true."""
+    return [key for key in sorted(exempt) if key not in explained]
 
 
 def main():
@@ -220,6 +262,7 @@ def main():
     print("coverage gate: source roots {}".format(", ".join(roots)))
     problems = []
     missing = []
+    exempt, unreachable_total = unreachable_ranges()
     try:
         js = js_report(roots)
     except SystemExit as e:
@@ -237,10 +280,25 @@ def main():
             print(f"  py {rel}")
         return 0
 
+    explained = set()
     if js:
-        report("javascript", js, problems)
+        explained |= report("javascript", js, problems, exempt)
+        # A listed branch that is no longer short is a stale line rather than a green one: the
+        # reason it gives has stopped being true, and the list has to be corrected rather than
+        # quietly carrying a range that is now covered.
+        for key in stale_entries(exempt, explained):
+            problems.append(
+                f"javascript: {key[0]} is no longer short of {key[1]}, and "
+                "tools/unreachable_ranges.json still lists it"
+            )
     if py:
         report("python", py, problems)
+    if exempt:
+        listed = len({key[0] for key in exempt})
+        print(
+            f"\ncoverage gate: {unreachable_total} branch(es) in {listed} file(s) are unreachable "
+            "by construction, each with its reason in tools/unreachable_ranges.json"
+        )
     for line in missing:
         print("\n" + line)
     print(
