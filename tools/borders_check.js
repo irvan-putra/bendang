@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The border layers (#43, #51): that every year the view can show resolves to a window, that every
 // polity sits inside the box it was clipped to, that each row carries a span and rings a canvas can
 // draw, that the file says which source release and file hash it came from, and that the world file
@@ -23,7 +24,7 @@ const SITE = path.join(__dirname, "..", "site");
 function check(site) {
   const ctx = { console };
   ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  strykerContext(ctx);
   new vm.Script(fs.readFileSync(path.join(site, "data-borders.js"), "utf8"), {
     filename: "data-borders.js",
   }).runInContext(ctx);
@@ -35,7 +36,7 @@ function check(site) {
     },
   ).runInContext(ctx);
   const W = ctx.BORDERS_WORLD;
-  const view = vm.createContext({});
+  const view = strykerContext({});
   new vm.Script(fs.readFileSync(path.join(site, "view-realms.js"), "utf8"), {
     filename: "view-realms.js",
   }).runInContext(view);

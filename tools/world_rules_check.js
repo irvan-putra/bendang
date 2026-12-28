@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Rules and tests, step 4a check: the world rules answer exactly as the game does for every Indonesia tile.
 //   node tools/world_rules_check.js
 const fs = require("fs"),
@@ -10,7 +11,7 @@ const S = (f) => fs.readFileSync(path.join(__dirname, "..", "site", f), "utf8");
 // failure arms below are the only place its answers are ever judged.
 function check(opts) {
   const o = opts || {},
-    ctx = vm.createContext({});
+    ctx = strykerContext({});
   const { loadFiles } = require("./core_sim.js");
   loadFiles(ctx, [
     "data-map.js",

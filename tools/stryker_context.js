@@ -1,0 +1,23 @@
+// Stryker's instrumented code decides whether a mutant is active by reading a namespace off the
+// global object of the code it instrumented:
+//
+//   var g = ... globalThis ...; var ns = g.__stryker__ || (g.__stryker__ = {});
+//   if (ns.activeMutant === id) { /* the mutant */ } else { /* the original */ }
+//
+// The site's scripts are evaluated in vm contexts here, not in the worker's own realm, so each
+// context has to carry that namespace. Without it the switch never finds an active mutant: it runs
+// the original code, the suite passes, and Stryker records a survivor for a mutant nothing ever
+// tested. Every mutant in a site file read as a survivor for that reason (bendang #89).
+//
+// Outside a mutation run globalThis.__stryker__ is undefined, so this sets an undefined property
+// and changes nothing.
+const vm = require("vm");
+
+// Contextify ctx with Stryker's namespace on it. Returns the same object, contextified, so a caller
+// that keeps building the context before handing it over still works.
+function strykerContext(ctx = {}) {
+  ctx.__stryker__ = globalThis.__stryker__;
+  return vm.createContext(ctx);
+}
+
+module.exports = { strykerContext };

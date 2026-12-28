@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The checkers' own tests: every one of them is run against a fixture that breaks the thing it
 // checks, and has to fail. A gate whose failure path never runs is a gate nobody has seen work,
 // which is the shape of the drift issue 31 found. Run: node tools/checker_tests.js
@@ -1851,7 +1852,7 @@ async function coreSimTests() {
       // Both ways: with the coverage flag unset, and with it set, which is the way the coverage
       // run itself sets it.
       const load = () => {
-        const ctx = vm.createContext({});
+        const ctx = strykerContext({});
         coreSim.loadFiles(ctx, ["data-map.js", "data-hexes.js"]);
         assert.strictEqual(vm.runInContext("typeof WLON", ctx), "object");
         assert.strictEqual(vm.runInContext("typeof HEXES", ctx), "object");

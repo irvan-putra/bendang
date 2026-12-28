@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Focused unit tests on the rules core (no browser). Run: node tools/unit_tests.js
 // Each test starts from a fresh game state. Exit code 1 if any test fails.
 const vm = require("vm"),
@@ -1355,7 +1356,7 @@ t(
   "sea crossings: land pieces and gaps are measured, every gap " +
     "is 0 to 400 km (site/sea-crossings.js)",
   () => {
-    const ctx = require("vm").createContext({});
+    const ctx = strykerContext({});
     require("./core_sim.js").loadFiles(ctx, [
       "data-map.js",
       "data-hexes.js",
@@ -3180,7 +3181,7 @@ t("war start: the proclamation offers only its own two options", () => {
 
 // The realms-over-time view (site/realms.html) reads the realm data only, so it is loaded here
 // in its own context: every script the page loads except its own drawing code.
-const rctx = vm.createContext({ console, Math, Date, JSON, Map, Set });
+const rctx = strykerContext({ console, Math, Date, JSON, Map, Set });
 const realmFiles = [
   ...fs
     .readFileSync(path.join(__dirname, "..", "site", "realms.html"), "utf8")
@@ -5827,7 +5828,7 @@ t(
 // far-holders.js on its own, in a context with no world map: the arms a page that never draws the
 // map cannot reach, which the shared context cannot show because its world rules are a const.
 function bareHolders(extra) {
-  const ctx = vm.createContext(Object.assign({}, extra));
+  const ctx = strykerContext(Object.assign({}, extra));
   // The file's own path, so its coverage lands on it and not on a script of the same name.
   const p = path.join(__dirname, "..", "site", "far-holders.js");
   new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(ctx);

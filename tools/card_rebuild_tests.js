@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The tests for site/card-rebuild.js: a card saved mid-question comes back as the same card, built
 // again from its id (bendang #5; Irvan's rule that everything in a save is derivable from ids).
 //
@@ -16,7 +17,7 @@ const FILE = path.join(__dirname, "..", "site", "card-rebuild.js");
 /** The registry, in a context with the families it reads as stubs that record their arguments. */
 const api = (over) => {
   const seen = [];
-  const c = vm.createContext({
+  const c = strykerContext({
     seen,
     G: Object.assign(
       {

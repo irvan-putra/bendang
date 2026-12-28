@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The name table for the world tiles outside Indonesia: which documented place, if any, sits within
 // 35 km of a tile's centre, and where that name came from.
 //   node tools/build_world_names.js --geonames /tmp/geo/cities15000.txt [--out site/data-world-names.js]
@@ -19,7 +20,7 @@ const MAX_KM = 35; // the radius the proposal page used
 const R = Math.PI / 180;
 
 function tiles() {
-  const ctx = vm.createContext({});
+  const ctx = strykerContext({});
   loadFiles(ctx, [
     "data-map.js",
     "data-hexes.js",

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The succession map against the realm data, both ways (bendang #5).
 //
 // Why: the map drew Perlak as one arrow from 840 to 1524 and dropped the 1297 handover to
@@ -33,7 +34,7 @@ function realmContext() {
     KINGDOMS: [],
     dateT: (y, m, d) => y + (m - 1) / 12 + (d - 1) / 365,
   };
-  vm.createContext(ctx);
+  strykerContext(ctx);
   const dir = path.join(ROOT, "site");
   for (const f of fs.readdirSync(dir)) {
     if (!/^data-realm-.*\.js$/.test(f)) continue;

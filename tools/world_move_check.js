@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Movement checks: step prices by centre distance, what the row drift costs, and old versus new
 // journeys.
 //   node tools/world_move_check.js
@@ -6,7 +7,7 @@ const vm = require("vm");
 const { loadFiles } = require("./core_sim.js");
 const { landComponents } = require("./world_common.js");
 function load() {
-  const ctx = vm.createContext({});
+  const ctx = strykerContext({});
   loadFiles(ctx, [
     "data-map.js",
     "data-hexes.js",

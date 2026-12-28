@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Checks the world tiles (site/world-tiles.js + site/data-world-tiles.js): counts, neighbour
 // rules and
 // an independent geometric adjacency check. Prints a table; exit code 1 if any check fails.
@@ -9,7 +10,7 @@ const vm = require("vm");
 const { loadFiles } = require("./core_sim.js");
 const { landComponents } = require("./world_common.js");
 function load() {
-  const ctx = vm.createContext({});
+  const ctx = strykerContext({});
   loadFiles(ctx, [
     "data-map.js",
     "data-hexes.js",

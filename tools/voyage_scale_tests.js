@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The voyage scale's own tests: the two numbers a voyage pays for, the rows read off the site's
 // tables, and the table a person reads. Run: node tools/voyage_scale_tests.js
 // Exit code 1 if any test fails.
@@ -14,7 +15,7 @@ const { counts, t, finish } = runner();
  * destination, and one realm the map does not carry at all.
  */
 const small = () => {
-  const c = vm.createContext({});
+  const c = strykerContext({});
   vm.runInContext(
     `var KINGDOMS = [
        { id: "a", sites: { town: 3 }, cities: ["town"] },

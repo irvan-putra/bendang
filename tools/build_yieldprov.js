@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Builds site/data-yieldprov.js: for every hex, three digits 0-9 (food, production, science)
 // from the
 // province its regency lies in. Design settings of 6 Dec 2026 (labeled on Details). Square-root
@@ -12,7 +13,7 @@ const fs = require("fs"),
   vm = require("vm"),
   path = require("path");
 const S = (p) => fs.readFileSync(path.join(__dirname, "..", "site", p), "utf8");
-const c = vm.createContext({});
+const c = strykerContext({});
 vm.runInContext(
   S("data-regency.js") +
     ";" +

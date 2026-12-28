@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Data validation tests: load each data file the way the page does and check its shape, counts and
 // ranges against what the build tools and the Details page state. Run: node tools/data_tests.js
 // Exit code 1 if any test fails.
@@ -6,7 +7,7 @@ const vm = require("vm"),
   fs = require("fs"),
   path = require("path"),
   assert = require("assert");
-const ctx = vm.createContext({});
+const ctx = strykerContext({});
 const load = (f) => {
   const p = path.join(__dirname, "..", "site", f);
   new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }).runInContext(ctx);
@@ -42,7 +43,7 @@ function noteSection(id) {
 }
 /** The realm data, loaded the way the game loads it, for the years a realm starts at. */
 function realmYears() {
-  const c = vm.createContext({
+  const c = strykerContext({
     KINGDOMS: [],
     dateT: (y, m, d) => y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365,
   });

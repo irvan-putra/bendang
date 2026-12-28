@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Invented names for the world tiles no source could document (Irvan, 8 Dec 2026: N2, a made-up
 // place name with a regional sound, picked by its surroundings; D1, the same name every game; C3,
 // the collision checks). Nothing here is written into the game's table unless --write is passed, and
@@ -19,7 +20,7 @@ const { loadFiles } = require("./core_sim.js");
  * @returns {{T: object, table: object, n0: number}} the tile board and the table
  */
 function siteTables() {
-  const tctx = vm.createContext({});
+  const tctx = strykerContext({});
   loadFiles(tctx, [
     "data-map.js",
     "data-hexes.js",

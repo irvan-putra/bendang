@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The world name table: what it covers, that every row is well formed, and that it names tiles
 // outside Indonesia only.
 //   node tools/world_names_check.js
@@ -9,7 +10,7 @@ const SITE = path.join(__dirname, "..", "site");
 const { loadFiles } = require("./core_sim.js");
 
 function load() {
-  const ctx = vm.createContext({});
+  const ctx = strykerContext({});
   loadFiles(ctx, [
     "data-map.js",
     "data-hexes.js",
@@ -79,7 +80,7 @@ function check(data) {
       return null;
     })();
   const api = (() => {
-    const ctx = vm.createContext({});
+    const ctx = strykerContext({});
     loadFiles(ctx, [
       "data-map.js",
       "data-hexes.js",

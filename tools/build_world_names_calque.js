@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The invented names, rewritten the way Irvan asked on 21 December 2026: "1", meaning an invented
 // name borrows from the nearest real place, and where there is nothing to borrow the tile is
 // described by what is on it.
@@ -81,7 +82,7 @@ function siteTables() {
   const g = vm.runInContext("({names: WORLD_NAMES})", c);
   const table = g.names.tiles;
   // the tile lattice: latitude and longitude per tile, the same way the game builds it
-  const tctx = vm.createContext({});
+  const tctx = strykerContext({});
   loadFiles(tctx, [
     "data-map.js",
     "data-hexes.js",

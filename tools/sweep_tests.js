@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The sweep's own tests: every policy's pick, every invariant it watches, the play loop driven by a
 // game that answers for itself, and the jobs a command line makes. Run:
 // node tools/sweep_tests.js
@@ -354,7 +355,7 @@ const game = (state) => {
             out,
           ],
           {
-            load: () => vm.createContext({ KINGDOMS: [{ name: "A" }] }),
+            load: () => strykerContext({ KINGDOMS: [{ name: "A" }] }),
             play: (realm, seed, policy, o) => {
               played.push([realm, seed, policy, o.until]);
               return { realm, seed, policy };
@@ -402,7 +403,7 @@ const game = (state) => {
         {
           // The realms a real load would answer with, asked through the core's own filter.
           load: () =>
-            vm.createContext({
+            strykerContext({
               KINGDOMS: [{ name: "A" }, { name: "B" }, { name: "C" }],
             }),
           play: (realm, seed, policy, o) => {
@@ -440,7 +441,7 @@ const game = (state) => {
     try {
       sweep.cli(["--games", "1", "--policy", "first", "--out", out], {
         load: () =>
-          vm.createContext({
+          strykerContext({
             KINGDOMS: [
               { name: "A", nostart: false },
               { name: "B", nostart: true },

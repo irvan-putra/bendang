@@ -1,3 +1,4 @@
+const { strykerContext } = require("./stryker_context.js");
 // Builds the far-holder tables from historitory.com's atlas: which tiles the source records a
 // holder on, and in which years.
 //   node tools/build_far_holders.js --layer peoples  /tmp/hg --out site/data-far-holders.js  --write
@@ -49,7 +50,7 @@ function outPath(layer, given) {
  * @returns {{T: object, bucket: Map<string, number[]>}} the board and its buckets
  */
 function board() {
-  const ctx = vm.createContext({});
+  const ctx = strykerContext({});
   require("./core_sim.js").loadFiles(ctx, [
     "data-map.js",
     "data-hexes.js",
