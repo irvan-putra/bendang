@@ -65,6 +65,30 @@ const answer = (value) => ({ result: { result: { value: value } } });
 /** An open that hands back the tab given. */
 const openOf = (tab) => async () => tab;
 
+/**
+ * Run the label check over the tab given with console.error caught, so a case can read what the
+ * run said rather than only what it returned. The findings stay the cases' own: this is the setup
+ * both fault cases share, not the answer either of them looks for.
+ * @param {object} tab the tab the walk is given
+ * @returns {Promise<{code: number, errors: string[]}>} the exit code and what the run said
+ */
+const runCaught = async (tab) => {
+  said.length = 0;
+  const errors = [];
+  const logged = console.error;
+  console.error = (m) => errors.push(m);
+  try {
+    const code = await label.main({
+      open: openOf(tab),
+      realms: REALMS,
+      log: log,
+    });
+    return { code, errors };
+  } finally {
+    console.error = logged;
+  }
+};
+
 /** The rows one realm's names came to, as the page's own READ answers. */
 const row = (name, o = {}) => ({
   name: name,
@@ -87,21 +111,9 @@ const row = (name, o = {}) => ({
   });
 
   await t("a name under the margin is named with how close", async () => {
-    const tab = tabOf([[row("Palembang", { margin: 2.4 })], []]);
-    said.length = 0;
-    const errors = [];
-    const logged = console.error;
-    console.error = (m) => errors.push(m);
-    let code;
-    try {
-      code = await label.main({
-        open: openOf(tab),
-        realms: REALMS,
-        log: log,
-      });
-    } finally {
-      console.error = logged;
-    }
+    const { code, errors } = await runCaught(
+      tabOf([[row("Palembang", { margin: 2.4 })], []]),
+    );
     assert.strictEqual(code, 1);
     assert.deepStrictEqual(errors, [
       "first view label: Srivijaya: Palembang sits 2px from the edge, under the 6px a name needs",
@@ -109,24 +121,12 @@ const row = (name, o = {}) => ({
   });
 
   await t("both faults in one run are both reported", async () => {
-    const tab = tabOf([
-      [row("Palembang", { outside: 3 }), row("Jambi", { margin: 1 })],
-      [],
-    ]);
-    said.length = 0;
-    const errors = [];
-    const logged = console.error;
-    console.error = (m) => errors.push(m);
-    let code;
-    try {
-      code = await label.main({
-        open: openOf(tab),
-        realms: REALMS,
-        log: log,
-      });
-    } finally {
-      console.error = logged;
-    }
+    const { code, errors } = await runCaught(
+      tabOf([
+        [row("Palembang", { outside: 3 }), row("Jambi", { margin: 1 })],
+        [],
+      ]),
+    );
     assert.strictEqual(code, 1);
     assert.deepStrictEqual(errors, [
       "first view label: Srivijaya: Palembang runs 3px outside the frame",
