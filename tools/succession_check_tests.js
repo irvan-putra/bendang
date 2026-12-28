@@ -437,17 +437,48 @@ const clean = () => ({
         pred: [],
         succ: [],
       };
-      const renamed = (k) => (k.id === "aceh" ? "Aceh Sultanate" : k.name);
+      // One realm in this fixture, so the name is the game's answer for it: the case with two
+      // realms, where the answer depends on which realm is asked, has its own test.
+      const renamed = () => "Aceh Sultanate";
       const ctx = {
         KINGDOMS: [aceh],
         realmNameAt: renamed,
-        realmMergesBy: () => [],
       };
       assert.deepStrictEqual(succ.historyProblems("", ctx), [
         'the realm-history note has no section for Aceh, and the game names it "Aceh Sultanate" at 1514 where the data calls it "Aceh"',
       ]);
     },
   );
+
+  await t("two realms renamed by the game are both named", () => {
+    const perlak = {
+      id: "perlak",
+      name: "Perlak",
+      year: 1200,
+      nostart: true,
+      pred: [],
+      succ: [],
+    };
+    const ctx = {
+      KINGDOMS: [
+        {
+          id: "aceh",
+          name: "Aceh",
+          year: 1514,
+          nostart: true,
+          pred: [],
+          succ: [],
+        },
+        perlak,
+      ],
+      realmNameAt: (k) =>
+        k.id === "aceh" ? "Aceh Sultanate" : "Perlak Sultanate",
+    };
+    assert.deepStrictEqual(succ.historyProblems("", ctx), [
+      'the realm-history note has no section for Aceh, and the game names it "Aceh Sultanate" at 1514 where the data calls it "Aceh"',
+      'the realm-history note has no section for Perlak, and the game names it "Perlak Sultanate" at 1200 where the data calls it "Perlak"',
+    ]);
+  });
 
   await t("the self test fails when the note names no realm to rename", () => {
     assert.strictEqual(
