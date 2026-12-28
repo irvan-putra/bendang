@@ -89,6 +89,8 @@ fi
     node tools/playthrough_check.js
     node tools/page_edges_tests.js
     node tools/page_harness_selftest.js
+    node tools/page_patch_tests.js --self-test
+    node tools/page_patch_tests.js
     ;;
   core-d)
     # The rules graph harness and the checkers that run as their own programs, plus the two

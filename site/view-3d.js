@@ -950,6 +950,7 @@
     }
   }
   function draw() {
+    if (window.bendangView) window.bendangView.draws++;
     if (mode === "2d") return;
     {
       const gl = isGlobe();
@@ -1794,6 +1795,10 @@
     };
   }
   window.bendangView = {
+    // How many times the view has drawn, so a caller can tell a redraw from a quiet frame: the
+    // game bar's wrapper (below) redraws after every refresh, and a test that cannot count the
+    // redraws cannot tell that wrapper from a no-op.
+    draws: 0,
     toFlat() {
       if (mode === "2d") setMode("25d");
       S.zoom = (S.span / 5100) * 0.9;
