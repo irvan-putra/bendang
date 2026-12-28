@@ -1000,8 +1000,11 @@ ok(
   );
   ok(
     "and a dialog that stayed open is not one that shut",
-    dialogShut(true, { hasAttribute: () => true }) === false &&
-      dialogShut(false, { hasAttribute: () => false }) === false,
+    dialogShut(true, { hasAttribute: () => true }) === false,
+  );
+  ok(
+    "and one that never opened is not one that shut either",
+    dialogShut(false, { hasAttribute: () => false }) === false,
   );
   /** Whether the page's error was recorded against it: one more, and the message asked for. */
   const recordedError = (list, from) =>
