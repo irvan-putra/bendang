@@ -4256,7 +4256,13 @@ async function visualTests() {
       const o = {
         root,
         update: true,
-        serve: async () => ({ url: "http://site.test", close() {} }),
+        serve: async () => ({
+          url: "http://site.test",
+          close() {
+            // Nothing to close: the stub serves no socket, it only has to be there for the
+            // recorder's own teardown to call.
+          },
+        }),
         read: async () => [{ page: "index.html", value }],
       };
       await visual.main(o);
