@@ -105,6 +105,7 @@ step "The ArchaeoGLOBE layer holds its rules" check:archaeoglobe
 step "The committed layer is what the builder writes" check:archaeoglobe_builder
 step "The page's edges, in one boot" check:page_edges
 step "The build tools' destinations" check:build_tools
+step "The shard guard names a shard that stopped" check:shard_guard
 step "The yields read the layer" check:archaeoglobe_yields
 step "Border layer covers every year" check:borders
 step "The border layer's figures and its attribution" check:border_record

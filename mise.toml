@@ -235,6 +235,10 @@ description = "the page's edges, driven through real page calls in one boot"
 # to be written and then never run by anything (28 December 2026).
 run = "sh tools/run.sh node --max-old-space-size=4096 tools/page_edges_tests.js"
 
+[tasks."check:shard_guard"]
+description = "the coverage shard guard tells a finished shard from one that stopped early"
+run = "sh tools/shard_reached_check_tests.sh"
+
 [tasks."check:build_tools"]
 description = "the build tools' two destinations, and every declared card dependency"
 # Named here because until 28 December 2026 this suite ran in one place only, the coverage slice
