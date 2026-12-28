@@ -18,6 +18,11 @@ node tools/unit_tests.js
 # two arms only a runner reaches - the restore before a registered check, and the failing check's
 # own vitest arm. No vitest is involved: the runner is a recorder the test installs.
 node tools/unit_tests_runner_tests.js
+# The same list under a real runner, which is the only way tools/unit_tests.vitest.mjs is reached
+# at all: the file is an adapter that exists only while vitest runs. Its forks inherit
+# NODE_V8_COVERAGE, so their coverage lands in the same directory as every other process here and
+# the one c8 report at the end merges it. No coverage provider is needed for that.
+npx vitest run --config vitest.config.mjs
 node tools/property_tests.js --self-test
 # The self test's other answer: a property that cannot catch the planted fault has to say so and
 # fail, or the self test has no teeth and nobody would know.

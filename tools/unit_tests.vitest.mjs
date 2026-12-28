@@ -7,17 +7,21 @@
 //
 // Run: npx vitest run --config vitest.config.mjs
 //
-// Why no coverage shard runs this file (decided 28 December 2026, not an oversight): it is 27
-// statements of adapter, and the only way to reach them is a real vitest run - vitest.config.mjs
-// includes this file and nothing else - which is a second full pass of the unit suite that
-// tools/coverage.sh already runs under plain node in core-a. The gate reads it at 0 and stays
-// there on purpose: a shard added to move the number would be a permanent cost for a figure.
+// Why a coverage shard runs this file (decided 28 December 2026, revised the same day): it is 39
+// statements of adapter, and while nothing ran it under coverage the gate read all 39 at 0 by
+// decision rather than by gap. That is the one thing a gate must not do - a file below 100 has to
+// mean something is unmeasured, not that we agreed not to look. The shard is one line in
+// tools/coverage.sh, next to the suite's other runner, and the cost is one more pass of this suite;
+// the added wall time on CI is recorded on the bendang issue rather than guessed here.
 //
-// What changes the decision: per-test selection is currently OFF in the weekly mutation run,
-// because the suite loads site code through fs.readFileSync and vm, so there is no import graph
-// for vitest --related to walk and the runner exits with "No tests were executed" (run
-// 52127377901, written up in mutation-weekly.yml). This file exists for that per-test selection.
-// When it comes back on, the shard comes with it, and this note is the trigger.
+// The pass is also the only place these lines can be reached: vitest.config.mjs includes this file
+// and nothing else, so nothing but a real vitest run ever loads it.
+//
+// Per-test selection itself is still off in the weekly mutation run, for a reason that is not this
+// shard's: the suite loads site code through fs.readFileSync and vm, so there is no import graph
+// for vitest --related to walk and the runner exits with "No tests were executed" (run 52127377901,
+// written up in mutation-weekly.yml). This file exists for that per-test selection; the coverage
+// pass above does not wait for it.
 import { test } from "vitest";
 
 // Three of these tests are heavy by design, and vitest's 30 s default is shorter than they need on
