@@ -1449,6 +1449,13 @@ if (!PROVE) {
               : null,
     },
   };
+  // An element the page has not got answers nothing, rather than the last one it handed back: the
+  // stub is asked for one before the walk, so the answer is proven rather than assumed.
+  ok(
+    "an element the page has not got answers nothing: " +
+      String(stub.doc.getElementById("not-on-this-page")),
+    stub.doc.getElementById("not-on-this-page") === null,
+  );
   H.errors.length = 0;
   H.fullGame(stub, "Srivijaya", 4);
   const told = messages(H.errors);
