@@ -1599,15 +1599,31 @@ function earlyPool() {
     pool.push({
       choice: {
         cid: "early:a-one-sided-treaty-is",
-        text: "A one-sided treaty is pressed on the court.",
+        text: (G.signed || []).includes("early:a-one-sided-treaty-is")
+          ? "Another one-sided treaty is pressed on the court. The last one is still on the record."
+          : "A one-sided treaty is pressed on the court.",
         hist: 0,
         opts: [
           [
             "Sign it",
             () => {
+              const paid = Math.min(10, Math.max(0, G.gold));
               G.gold = Math.max(0, G.gold - 10);
               G.pressure = Math.min(100, G.pressure + 4);
-              return "Signed under pressure: -10 money.";
+              // A treaty signed is a treaty signed, even with an empty treasury and the pressure
+              // already at its ceiling, where both costs clamp to nothing and the press would move
+              // nothing at all (bendang #5: Ternate & Tidore at 1842.5). The record is the change,
+              // and tools/dead_press_check.js reads it.
+              (G.signed = G.signed || []).push("early:a-one-sided-treaty-is");
+              // The line says what the court actually paid: with an empty treasury the ten money
+              // clamps to nothing, and "-10 money" would be a lie about what just happened.
+              return (
+                "Signed under pressure" +
+                (paid > 0
+                  ? ": -" + paid + " money."
+                  : ": the treasury was empty.") +
+                " The treaty is on the record."
+              );
             },
           ],
           [
