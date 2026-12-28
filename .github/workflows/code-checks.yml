@@ -195,7 +195,7 @@ jobs:
         # Not on pull_request: a PR head is a merge commit in a detached checkout.
         if: always() && github.event_name != 'pull_request'
         run: |
-          test -f coverage/python.json || { echo "no coverage json found, so nothing was recorded"; exit 0; }
+          test -f coverage/python.json || { echo "no coverage json found, so nothing was recorded" >&2; exit 1; }
           mkdir -p coverage-point
           python3 ci/coverage_point.py --coverage-json coverage/python.json --history coverage-point/point.json
   coverage-core:
@@ -381,7 +381,7 @@ jobs:
       - name: Record the merged JavaScript coverage in the repository
         if: always() && github.event_name != 'pull_request'
         run: |
-          test -f coverage/json/coverage-summary.json || { echo "no merged javascript report was produced, so nothing was recorded"; exit 0; }
+          test -f coverage/json/coverage-summary.json || { echo "no merged javascript report was produced, so nothing was recorded" >&2; exit 1; }
           python3 ci/coverage_point.py --istanbul coverage/json/coverage-summary.json --run-id "${GITHUB_RUN_ID}-js"
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
