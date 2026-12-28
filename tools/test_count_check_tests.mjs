@@ -174,6 +174,32 @@ await t(
   },
 );
 
+await t(
+  "a failed test is named with its file and the first line it said",
+  () => {
+    // The whole point of reading the report: a failed run names the test that failed, where it lives
+    // and the first line of what it said, so the next reader does not have to run the suite again.
+    const report = {
+      testResults: [
+        {
+          name: path.join(root, "tools", "a.test.js"),
+          assertionResults: [
+            {
+              status: "failed",
+              fullName: "the core keeps a save",
+              failureMessages: ["expected 2 to be 3\n    at somewhere.js:1:1"],
+            },
+            { status: "passed", fullName: "a test that passed" },
+          ],
+        },
+      ],
+    };
+    assert.deepStrictEqual(failuresIn(report, root), [
+      "the core keeps a save (tools/a.test.js) - expected 2 to be 3",
+    ]);
+  },
+);
+
 await t("a report of tests that all passed names no failures", () => {
   // The report a green suite writes: assertions in it, none of them failed. Reading it is what
   // keeps the failure list empty rather than the report being absent.
