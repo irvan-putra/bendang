@@ -294,6 +294,63 @@ const what = (o) => first.check(Object.assign({ replay: reaches }, o));
     assert.match(said[0], /no issue number to end it/);
   });
 
+  await t("a hold with a blank reason is named", () => {
+    const said = what({
+      peaks: [],
+      views: {},
+      held: [{ id: "pajajaran", issue: 91, reason: "   " }],
+      realms: [],
+    });
+    assert.match(said[0], /no reason/);
+  });
+
+  // A peak is refused when the state carries a loss card, and the sentence names the card when the
+  // state says what it is. The recorded state is the string a game is started from, so the card is
+  // put into that string rather than onto the record.
+  await t("a peak carrying an open loss card is refused, named or not", () => {
+    const named = clone();
+    const namedState = JSON.parse(named.state);
+    namedState.lossCard = { cause: "hunger", name: "Gowa" };
+    named.state = JSON.stringify(namedState);
+    const namedSaid = what({
+      peaks: [PEAK],
+      views: { [id]: named },
+      replay: () => ({ state: named.state }),
+    });
+    assert.match(namedSaid.join(" | "), /open loss card \(hunger on Gowa\)/);
+    const bare = clone();
+    const bareState = JSON.parse(bare.state);
+    bareState.lossCard = {};
+    bare.state = JSON.stringify(bareState);
+    const bareSaid = what({
+      peaks: [PEAK],
+      views: { [id]: bare },
+      replay: () => ({ state: bare.state }),
+    });
+    assert.match(
+      bareSaid.join(" | "),
+      /open loss card; a peak is a state everything on view is clear/,
+    );
+  });
+
+  // A state with no loss record at all is a state with nothing on the way out: the peak rule reads
+  // it as clear rather than falling over the missing key.
+  await t(
+    "a peak state with no loss record at all is not refused for one",
+    () => {
+      const bare = clone();
+      const bareState = JSON.parse(bare.state);
+      delete bareState.loss;
+      bare.state = JSON.stringify(bareState);
+      const said = what({
+        peaks: [PEAK],
+        views: { [id]: bare },
+        replay: () => ({ state: bare.state }),
+      });
+      assert.ok(!said.some((l) => /open loss card/.test(l)), said.join(" | "));
+    },
+  );
+
   // The runner's own failure line, driven against a test that throws on purpose, and against one
   // that throws something that is not an error at all. The arm lives in tools/test_common.js,
   // shared with the other runners in tools; it puts the counts back afterwards.
