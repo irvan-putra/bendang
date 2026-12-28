@@ -443,6 +443,26 @@ ok(
   "the fake canvas has image data of the size asked for",
   ctx2d.getImageData(0, 0, 2, 3).data.length === 24,
 );
+// The measurement the star box reads: the height is the font size the context was given, and a
+// context with no size, or one it cannot read, answers the eleven the fallback has always given.
+ctx2d.font = "12px serif";
+const measured = ctx2d.measureText("x");
+ctx2d.font = "";
+const unsized = ctx2d.measureText("x");
+delete ctx2d.font;
+const fontless = ctx2d.measureText("x");
+ok(
+  "the fake canvas measures the font size it was given, and falls back without one: " +
+    measured.actualBoundingBoxAscent +
+    " " +
+    unsized.actualBoundingBoxAscent +
+    " " +
+    fontless.actualBoundingBoxAscent,
+  measured.actualBoundingBoxAscent === 12 &&
+    unsized.actualBoundingBoxAscent === 11 &&
+    fontless.actualBoundingBoxAscent === 11 &&
+    measured.width === 10,
+);
 
 // --- closing a page -----------------------------------------------------------
 let collected = 0;
