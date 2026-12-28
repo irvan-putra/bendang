@@ -293,8 +293,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Refuse a report with a slice missing
-        if: needs.coverage-core.result != 'success' || needs.harness.result != 'success'
+        if: ${{ !cancelled() && (needs.coverage-core.result != 'success' || needs.harness.result != 'success') }}
         run: |
+          # A cancelled run is cancelled, not red: a slice that was cut off before it could finish
+          # measures nothing, and calling that a failing check sends the next reader after a fault
+          # that does not exist. Every other non-success is still refused here, by name.
+          if [ "${{ needs.coverage-core.result }}" = "cancelled" ] || [ "${{ needs.harness.result }}" = "cancelled" ]; then
+            echo "::error::This run was cancelled before every coverage slice finished: core=${{ needs.coverage-core.result }}, harness=${{ needs.harness.result }}. Nothing was measured, so the run is cancelled, not a check that failed."
+            exit 1
+          fi
           echo "::error::A coverage slice did not run: core=${{ needs.coverage-core.result }}, harness=${{ needs.harness.result }}. A report with a slice missing is not a report, so this job fails."
           exit 1
       - name: Check out the repository
