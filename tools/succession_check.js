@@ -691,7 +691,7 @@ function main(o) {
     if (joinYear === "NaN" || !missing.some((p) => p.includes(joinYear))) {
       opt.err(
         "succession self-test: a list without the " +
-          (joinYear || "Perlak") +
+          joinYear +
           " join was not reported",
       );
       return 1;

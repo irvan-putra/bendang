@@ -310,6 +310,63 @@ const clean = () => ({
     },
   });
 
+  await t(
+    "a fixture whose Perlak has no handover to read the join year from is refused",
+    () => {
+      // The self test reads the join year off the data it is comparing against. A fixture with no
+      // handover there leaves it with nothing to read, and that is a fault in the fixture rather
+      // than a finding about the page, so the run says so and exits 1.
+      const f = planted();
+      f.short = {
+        KINGDOMS: [K({ pred: [] }), ACEH_REALM],
+        realmNameAt: byName,
+        realmMergesBy: () => [],
+      };
+      assert.strictEqual(run(Object.assign(f, { selfTest: true })), 1);
+      assert.match(said[0], /a list without the NaN join was not reported$/);
+    },
+  );
+
+  await t("a run with nothing to disagree with says so in its summary", () => {
+    const html = htmlOf([], []);
+    // The realm-history note's index names an id the data does not have, which is a line to skip
+    // rather than a problem to report.
+    run({
+      html,
+      ctx: ctxOf([], []),
+      history: '<ul><li><a href="#nowhere">Nowhere</a></li></ul>',
+    });
+    assert.ok(
+      said.some((l) =>
+        l.includes("the six realms nobody starts are named by the rule"),
+      ),
+      said.join(" | "),
+    );
+  });
+
+  await t("a run that disagrees about a name counts it in the summary", () => {
+    // A realm nobody starts, called in the data something the naming rule does not call it: the
+    // summary has to say how many disagree rather than claim they all agree.
+    const demak = {
+      id: "demak",
+      name: "Demak Sultanate",
+      year: 1478,
+      nostart: true,
+      succ: [],
+      joins: [],
+    };
+    const ctx = {
+      KINGDOMS: [demak],
+      realmNameAt: () => "Demak",
+      realmMergesBy: () => [],
+    };
+    run({ html: htmlOf([], []), ctx });
+    assert.ok(
+      said.some((l) => /\d+ of the six names disagree/.test(l)),
+      said.join(" | "),
+    );
+  });
+
   await t("the self test catches all three faults it plants", () => {
     const code = run(Object.assign(planted(), { selfTest: true }));
     assert.strictEqual(code, 0);
