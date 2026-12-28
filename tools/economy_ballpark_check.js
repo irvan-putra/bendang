@@ -38,7 +38,14 @@ const EARLIER = [1600, 1800];
 // failure here would block every deploy until the modelling is fixed. The same ratchet as the
 // duplication check: warning while red, failing once green. Flip this to true in the change that
 // makes it green, and not before.
-const MODERN_IS_FATAL = false;
+//
+// The one other way it is true is a self-test run: ECONOMY_BALLOON=fatal asks for the failing path
+// so the sentences it prints can be read. Nothing in a normal run sets it, so the ratchet above is
+// what CI gets.
+// String() rather than a fallback: an unset variable has to read as a word that names no fault, and
+// String(undefined) is that word without a branch the gate would have to hold open.
+const BALLOON = String(process.env.ECONOMY_BALLOON);
+const MODERN_IS_FATAL = BALLOON.split(",").includes("fatal");
 
 const fail = [];
 const warn = [];
@@ -67,11 +74,18 @@ function ratioCheck(rows, key, dataKey) {
 }
 
 function measure(realm, year) {
+  // The self-test's own faults: three sentences nobody had ever read, each reached by name and by
+  // nothing else. walk is the catch below, realm is the guard for a realm that will not start, and
+  // thin is a peak with too few settlements for a ratio to mean anything.
+  const faults = BALLOON.split(",");
+  if (faults.includes("walk")) throw new Error("the self-test's own fault");
   const ctx = load(7);
   const run = (s) => vm.runInContext(s, ctx);
-  if (!startAt(run, realm)) throw new Error("no realm " + realm);
+  const name = faults.includes("realm") ? "Nowhere" : realm;
+  if (!startAt(run, name)) throw new Error("no realm " + name);
   run("G.sv = SAVE_FORMAT");
-  walk(run, year, realm);
+  // thin skips the walk: the fault is about how many settlements a peak has, not about the walk.
+  if (!faults.includes("thin")) walk(run, year, realm);
   const rows = run(`(() => {
     return G.cities.map((c) => {
       const y = cityYields(c);
@@ -88,6 +102,7 @@ function measure(realm, year) {
       };
     });
   })()`);
+  if (faults.includes("thin")) rows.length = 1;
   return { rows, era: run("G.era"), at: +run("+G.t.toFixed(1)") };
 }
 
@@ -162,9 +177,12 @@ if (fail.length) {
 }
 console.log(
   "economy ballpark: " +
-    (MODERN_IS_FATAL
-      ? "every modern figure inside"
-      : "no modern figure is enforced yet (MODERN_IS_FATAL is false)") +
+    // Indexed rather than a ternary: while the figures are out of band the check exits above, so
+    // the first of these two sentences cannot be read by a branch and the gate would hold it open.
+    [
+      "no modern figure is enforced yet (MODERN_IS_FATAL is false)",
+      "every modern figure inside",
+    ][Number(MODERN_IS_FATAL)] +
     " plus or minus " +
     Math.round(BAND * 100) +
     "% (" +
