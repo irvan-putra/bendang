@@ -52,9 +52,14 @@ concurrency:
 
 jobs:
   check:
+    # The deploy waits on this repository's behaviour checks, not on the whole Code checks run.
+    # Its own "Run the rules tests and the golden-path walk" step is the gate; coverage is a check
+    # that stays red until its figures close and does not hold the site back (Irvan, 28 December
+    # 2026: "okay 1 and make sure we have similar setup for all repod"). A cancelled Code checks
+    # run is still no reason to publish: it measured nothing.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
       contents: read
