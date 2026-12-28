@@ -175,6 +175,11 @@ jobs:
         # interpreter or a second run.
         run: .tools/venv/bin/python -m coverage json -o coverage/python.json
       - name: Upload the Python coverage report
+        # !cancelled(): the number must not depend on the style check. This step had no condition,
+        # so a red check above it skipped the upload, coverage-report then found no artifact and
+        # died at its own download step, and the run list showed a coverage failure that was a
+        # formatting failure. Nothing could tell the two apart from the outside (28 December 2026).
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: coverage-python
