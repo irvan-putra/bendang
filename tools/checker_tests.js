@@ -6282,6 +6282,22 @@ async function bombadilTests() {
     );
 
     await t(
+      "module_map lists two shared names in the order a reader expects",
+      () => {
+        // Two names shared by the same two files: the list is sorted by name, so a reader can find
+        // the one they are looking for without reading both.
+        const map = {
+          "a.js": { declares: ["ZETA", "ALPHA"], reads: {} },
+          "b.js": { declares: ["ALPHA", "ZETA"], reads: {} },
+        };
+        assert.deepStrictEqual(Object.keys(moduleMap.shared(map)), [
+          "ALPHA",
+          "ZETA",
+        ]);
+      },
+    );
+
+    await t(
       "module_map leaves a host global out and names the shared ones",
       async () => {
         const map = moduleMap.build(fixture());
