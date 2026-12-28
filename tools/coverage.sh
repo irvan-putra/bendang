@@ -124,7 +124,7 @@ node tools/first_view_label_check_tests.js
 # The checkers with no self test of their own: each reads the tree it ships with, and its
 # refusals are reached by the fixture the checker carries.
 for tool in archaeoglobe_check archaeoglobe_yields_check dead_press_check expedition_panel_check \
-  far_panel_check first_view_check intro_claims_check plain_names_check shared_css_check \
+  far_panel_check first_view_check economy_ballpark_check intro_claims_check plain_names_check shared_css_check \
   table_labels yield_floor_check; do
   node "tools/$tool.js"
 done

@@ -5485,9 +5485,16 @@ t("a town founded on a world tile takes the tile's name and its yield", () => {
     // arrays, so they are compared as text rather than by prototype
     const r3 = (v) => Math.round(v * 1000) / 1000;
     assert.strictEqual(
-      [r3(o.food), r3(o.prod), r3(o.money)].join(","),
-      o.stored.map(r3).join(","),
-      "the town earns its tile's yield",
+      [r3(o.food), r3(o.prod)].join(","),
+      o.stored.slice(0, 2).map(r3).join(","),
+      "the town earns its tile's yield in food and production",
+    );
+    // ...and its people earn on top of the tile (Irvan, 28 Dec 2026): one person here, paid at the
+    // rate times the productivity of this tile, which is the production figure it just earned.
+    assert.strictEqual(
+      r3(o.money),
+      r3(o.stored[2] + o.pop * 0.1 * Math.max(1, o.stored[1])),
+      "the town's money is its tile's yield plus what its people earn on that land",
     );
     assert.strictEqual(
       o.shape,
