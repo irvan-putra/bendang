@@ -3290,6 +3290,54 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a star is fitted from the box a canvas measures, or from its width when it has none",
+    () => {
+      // The star box reads the glyph's bounding box where the canvas reports one and falls back to
+      // the width and the size where it does not, which is the older measureText a browser can
+      // still hand over. The function takes the canvas, so both shapes are a real input rather
+      // than a stub of the page.
+      const out = g.run(`(() => {
+    var plain = { font: "", measureText: function () { return { width: 10 }; } };
+    var boxed = { font: "", measureText: function () {
+      return {
+        width: 12,
+        actualBoundingBoxLeft: 1,
+        actualBoundingBoxRight: 11,
+        actualBoundingBoxAscent: 9,
+        actualBoundingBoxDescent: 2,
+      };
+    } };
+    return { plain: starBoxInRing(plain, 6, 9), boxed: starBoxInRing(boxed, 6, 9) };
+  })()`);
+      assert.strictEqual(
+        out.plain.w,
+        10,
+        "the width fallback is not the measured width",
+      );
+      assert.strictEqual(
+        out.plain.h,
+        out.plain.size,
+        "the height fallback is not the size the star was set in",
+      );
+      assert.strictEqual(
+        out.boxed.w,
+        12,
+        "the box's width is not its two sides",
+      );
+      assert.strictEqual(
+        out.boxed.h,
+        11,
+        "the box's height is not its ascent and descent",
+      );
+      assert.strictEqual(
+        out.boxed.left,
+        1,
+        "the box's left is not the measured left",
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
