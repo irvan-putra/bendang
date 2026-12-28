@@ -3174,7 +3174,9 @@ const boot = () => {
       // site/events-serve.js 1323-1329. Taking it is the only way to know it charges production
       // and pays strength rather than the reverse.
       const p = H.boot("");
-      p.run("startGame(8); G.pending = withReturn(pajLakeChoiceFrom().choice); gameBar()");
+      p.run(
+        "startGame(8); G.pending = withReturn(pajLakeChoiceFrom().choice); gameBar()",
+      );
       const out = p.run(`(() => {
     var i = G.pending.opts.findIndex(function (o) { return /^Raise the wall/.test(o[0]); });
     if (i < 0) return { i: i };
