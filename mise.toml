@@ -228,6 +228,13 @@ run = "sh tools/run.sh npm run --silent archaeoglobe_yields"
 description = "the ArchaeoGLOBE layer holds its ladder, its coverage and its release"
 run = "sh tools/run.sh npm run --silent archaeoglobe"
 
+[tasks."check:page_edges"]
+description = "the page's edges, driven through real page calls in one boot"
+# The heap is named here because one boot keeps a whole page alive for every state it drives: at
+# node's default the process runs out of memory before the last test, which is how this file came
+# to be written and then never run by anything (28 December 2026).
+run = "sh tools/run.sh node --max-old-space-size=4096 tools/page_edges_tests.js"
+
 [tasks."check:archaeoglobe_builder"]
 description = "the committed ArchaeoGLOBE layer is what the builder writes, byte for byte"
 run = "sh tools/run.sh npm run --silent archaeoglobe_builder"

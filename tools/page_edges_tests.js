@@ -2,7 +2,10 @@
 // The page's edges: the states a short play never reaches, driven through real page calls in one
 // boot - the border layer at both zooms and past the year its source stops at, a town on a world
 // tile, and the star that has to fit inside its ring whatever box the glyph reports.
-// Run: node tools/page_edges_tests.js
+// Run: node --max-old-space-size=4096 tools/page_edges_tests.js
+// The flag is part of the run, not an optimisation: one boot keeps a whole page alive for every
+// state below, and at node's default heap the process runs out of memory before the last test.
+// tools/check.sh runs it as "The page's edges, in one boot", so the Code checks job carries it.
 // Exit code 1 if any test fails.
 const assert = require("assert");
 const { failureArms, runner } = require("./test_common.js");
@@ -2785,6 +2788,60 @@ const boot = () => {
       );
     },
   );
+
+  await t("a far shore's card saved mid-question comes back answerable", () => {
+    // The crash the page crawl found on 28 December 2026: Save, an empty slot, Save, a save file,
+    // then a choice threw "o[1] is not a function". A save carries the card but not the function its
+    // options answer with, and the rebuild only knew the families it had been taught, so a far
+    // shore's card came back looking answerable and had nothing to run.
+    const out = g.run(`(() => {
+    var was = G.pending, wasNote = G.note, wasFic = G.fic, wasCities = G.cities.slice();
+    // A far town on a held shore, raised the way the turn raises it.
+    G.fic = true;
+    G.cities.push({ hex: null, tile: 12345, name: "A test shore", pop: 1,
+      holder: { name: "The holder", terms: null }, met: false });
+    var card = farConflictCard();
+    // What a save keeps: the card as JSON, which is the card without its functions.
+    var saved = JSON.parse(JSON.stringify(card));
+    var live = cardLive(saved);
+    var threw = null, note = null;
+    try {
+      G.pending = live;
+      G.note = "";
+      choose(0);
+      note = String(G.note);
+    } catch (e) {
+      threw = String((e && e.message) || e);
+    }
+    G.pending = was;
+    G.note = wasNote;
+    G.fic = wasFic;
+    G.cities.length = 0;
+    G.cities.push.apply(G.cities, wasCities);
+    return {
+      cid: card.cid,
+      answered: typeof ((live.opts || [])[0] || [])[1] === "function",
+      threw: threw,
+      note: note,
+    };
+  })()`);
+    assert.match(
+      out.cid,
+      /^farhold_12345$/,
+      "the card names the shore it is about",
+    );
+    assert.strictEqual(
+      out.answered,
+      true,
+      "its first option has something to run after the save",
+    );
+    assert.strictEqual(out.threw, null, "pressing it throws nothing");
+    assert.match(
+      String(out.note),
+      /\S/,
+      "and it answers with the note the option gives",
+    );
+  });
 
   await t("a border polygon with no ring to draw adds nothing", () => {
     const out = g.run(`(() => {

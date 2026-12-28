@@ -284,6 +284,24 @@ function cardRebuildEntry(cid) {
   return card.choice;
 }
 
+/** The far shore's cards: "farhold_<tile>", "farhold_unknown_<tile>" and "ship_<tile>". Each asks
+ *  the same builder the serving path asks, and answers only when the card that comes back is the one
+ *  the id names: a rebuild that returned a different card would answer the wrong question, which is
+ *  worse than answering none. */
+function cardRebuildFarShore(cid) {
+  const m = /^(farhold|farhold_unknown|ship)_(\d+)$/.exec(cid);
+  if (!m) return null;
+  const card = m[1] === "ship" ? shipCard() : farConflictCard();
+  return card && card.cid === cid ? card : null;
+}
+
+/** The opening's cards: "opening:<step>", the first cards a run is ever asked. */
+function cardRebuildOpening(cid) {
+  if (!/^opening:/.test(cid)) return null;
+  const card = openingCard();
+  return card && card.cid === cid ? card : null;
+}
+
 /** The waiting card: one fixed card, so its id is the card itself. */
 function cardRebuildWaiting(cid) {
   if (cid !== "waiting") return null;
@@ -313,4 +331,6 @@ CARD_REBUILDERS.push(
   cardRebuildOutside,
   cardRebuildEarly,
   cardRebuildEntry,
+  cardRebuildFarShore,
+  cardRebuildOpening,
 );
