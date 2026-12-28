@@ -211,7 +211,6 @@ function listProblems(data, list) {
  */
 function saysEarlyName(html, id, early) {
   const start = html.indexOf('<section id="' + id + '">');
-  if (start < 0) return false;
   const next = html.indexOf("<section id=", start + 1);
   const body = html.slice(start, next === -1 ? html.length : next);
   return new RegExp("\\b" + early + "\\b").test(body);
