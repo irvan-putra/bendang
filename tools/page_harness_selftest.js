@@ -491,6 +491,58 @@ ok(
 H.drop(modulePage);
 fs.rmSync(moduleDir, { recursive: true, force: true });
 
+// A walk the child answered nothing for is dropped rather than compared, and one it answered is
+// compared. Both answers, so the guard is not a line only a dead child can reach.
+{
+  const taken = [];
+  H.keepWalk(null, (w) => taken.push(w));
+  H.keepWalk({ realm: "Kutai" }, (w) => taken.push(w));
+  ok(
+    "a walk with no record is dropped and one with a record is kept: " +
+      taken.length,
+    taken.length === 1 && taken[0].realm === "Kutai",
+  );
+}
+
+// The button that offers a card's option: found by the label the page kept on the element, by its
+// own words when it kept none, never a disabled one, and nothing when no button offers it.
+{
+  const bs = [
+    { disabled: true, dataset: { label: "Keep it" }, textContent: "Keep it" },
+    {
+      disabled: false,
+      dataset: { label: "Keep it" },
+      textContent: "Keep it now",
+    },
+    { disabled: false, dataset: {}, textContent: "Let it go" },
+  ];
+  ok(
+    "a card's option is found by its kept label, by its own words, and not when disabled",
+    H.buttonFor(bs, "Keep it") === bs[1] &&
+      H.buttonFor(bs, "Let it go") === bs[2] &&
+      H.buttonFor(bs, "Neither of them") === undefined,
+  );
+}
+
+// A recording run writes the end-state record and a plain run does not: the mode is a function with
+// both answers, asked here with a writer of its own rather than the real one.
+{
+  const wrote = [];
+  const write = (runs, dir) => wrote.push(dir);
+  const off = H.maybeRecord([], "/tmp/end", {}, write);
+  const on = H.maybeRecord([], "/tmp/end", { PLAYTHROUGH_RECORD: "1" }, write);
+  ok(
+    "a recording run writes the end record and a plain run does not: " +
+      off +
+      " " +
+      on,
+    off === false &&
+      on === true &&
+      wrote.length === 1 &&
+      wrote[0] === "/tmp/end",
+  );
+}
+
 // --- closing a page -----------------------------------------------------------
 let collected = 0;
 global.gc = () => collected++;
