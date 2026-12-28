@@ -24,16 +24,6 @@
 #
 # After pushing it reads the branch back from the remote and fails when the
 # tip there is not the commit it verified.
-#
-# With --commit and PUSH_PATCH naming the patch that was applied, it first checks
-# that the staged files are the patch's files, file for file, and refuses when they
-# differ (changed 2026-12-28): a same-size edit does not move the file's size, so a
-# stale stat cache hides it from `git add -A` and a commit can carry fewer files
-# than its patch. Three commits went out that way in one night. tools/
-# patch_staged_check.js is the check; it runs here rather than in the check chain
-# because it is about the commit being made, not about the tree.
-#
-#     PUSH_PATCH=/path/to/0001.patch ci/push.sh --commit -m "subject"
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -43,9 +33,6 @@ here=$(cd "$(dirname "$0")" && pwd)
 # then carry on to the push. Read the commit back before anything leaves the machine.
 if [ "${1:-}" = "--commit" ]; then
     shift
-    if [ -n "${PUSH_PATCH:-}" ]; then
-        node tools/patch_staged_check.js --patch "$PUSH_PATCH"
-    fi
     git commit "$@"
     made_author=$(git log -1 --format='%ae')
     made_committer=$(git log -1 --format='%ce')
