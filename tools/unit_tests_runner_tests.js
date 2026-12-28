@@ -14,6 +14,8 @@
 // Run: node tools/unit_tests_runner_tests.js
 // Exit code 1 if any test fails.
 const assert = require("assert");
+const path = require("path");
+const { spawnSync } = require("child_process");
 const { runner } = require("./test_common.js");
 
 const { t, finish } = runner();
@@ -30,9 +32,25 @@ const { t, finish } = runner();
   }
 
   await t("the whole suite is registered rather than run", () => {
-    assert.ok(
-      registered.length > 100,
-      "the list is long: " + registered.length,
+    // The count is the plain runner's own, taken from a child process rather than from this one:
+    // a floor would pass with a hundred and one checks registered and the rest quietly missing.
+    const plain = spawnSync(
+      process.execPath,
+      [path.join(__dirname, "unit_tests.js")],
+      { encoding: "utf8" },
+    );
+    const printed = /^(\d+) passed, 0 failed$/m.exec(plain.stdout.trim());
+    assert.ok(printed, "the plain runner counts its checks: " + plain.stdout);
+    assert.strictEqual(
+      registered.length,
+      Number(printed[1]),
+      "the runner is handed the same list the plain run counts",
+    );
+    const names = registered.map((r) => r.name);
+    assert.strictEqual(
+      new Set(names).size,
+      names.length,
+      "no check is registered under a name another check already uses",
     );
     for (const r of registered) {
       assert.strictEqual(typeof r.name, "string", "every check has a name");

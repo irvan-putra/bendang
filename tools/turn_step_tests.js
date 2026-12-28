@@ -126,7 +126,7 @@ t(
 
 t("a card already open is not stepped over", () => {
   const { s, run } = standIn({ pending: true, canOpen: true });
-  assert.strictEqual(stepTurn({ run, expeditionEra: () => true }), "card");
+  assert.strictEqual(stepTurn({ run }), "card");
   assert.strictEqual(s.advanced, 0, "a card nobody answered is never skipped");
 });
 
@@ -139,6 +139,19 @@ t("a policy that does not follow the record leaves the split alone", () => {
     "no split is set by a policy that does not ask for one",
   );
   assert.strictEqual(s.advanced, 1, "and the clock still moves");
+});
+
+t("a question no stand-in knows is refused by name", () => {
+  const { run } = standIn({});
+  assert.throws(
+    () => run("G.somethingNew"),
+    /the step asked the game something no test knows: G.somethingNew/,
+  );
+});
+
+t("a stand-in that may not open an expedition refuses to", () => {
+  const { run } = standIn({ canOpen: false });
+  assert.strictEqual(run("openExpedition()"), false);
 });
 
 process.exit(code());
