@@ -79,6 +79,27 @@ const what = (o) => first.check(Object.assign({ replay: reaches }, o));
     assert.match(found[1], /does not end with the line/);
   });
 
+  await t("a peak state that carries the opening arc is named", () => {
+    // The fault that reached main on 28 December 2026, the arc's first day: a peak recorded with
+    // the arc played starts every game with the arc already answered, and a state comparison cannot
+    // see it because the peak itself was reached that way.
+    const rec = clone();
+    const st = JSON.parse(rec.state);
+    st.arc = { step: 3, auto: false };
+    rec.state = JSON.stringify(st);
+    assert.deepStrictEqual(
+      what({
+        peaks: [PEAK],
+        views: { [id]: rec },
+        replay: () => ({ state: rec.state }),
+      }),
+      [
+        id +
+          ': the peak state carries the opening arc ({"step":3,"auto":false}), so a game started from it begins with the arc already answered',
+      ],
+    );
+  });
+
   await t("a peak under the settlements floor is named", () => {
     const rec = clone();
     const st = JSON.parse(rec.state);
