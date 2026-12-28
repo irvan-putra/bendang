@@ -3344,6 +3344,41 @@ async function auditTests() {
         root,
       );
       assert.match(bad.error, /pip-audit gave no report: boom/);
+      let calls = 0;
+      const index = audit.pipSide(() => {
+        calls += 1;
+        return {
+          status: 1,
+          stdout: "",
+          stderr:
+            "TimeoutError: _ssl.c:994: The handshake operation timed out\n" +
+            "urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='pypi.org', port=443): Read timed out.",
+        };
+      }, root);
+      assert.match(
+        index.error,
+        /audit unavailable: could not reach the index/,
+        "an unreachable index says so, and does not read as an advisory",
+      );
+      assert.strictEqual(
+        calls,
+        3,
+        "the index was tried three times before it was called unavailable",
+      );
+      let flaky = 0;
+      const retried = audit.pipSide(() => {
+        flaky += 1;
+        if (flaky === 1)
+          return { status: 1, stdout: "", stderr: "Read timed out." };
+        return { status: 0, stdout: rows, stderr: "" };
+      }, root);
+      assert.strictEqual(retried.error, null, "the second try answered");
+      assert.strictEqual(
+        flaky,
+        2,
+        "and the first was retried, not given up on",
+      );
+      assert.strictEqual(retried.packages, 2);
     },
   );
 

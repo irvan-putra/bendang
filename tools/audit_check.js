@@ -135,6 +135,38 @@ function npmSide(run) {
   return { findings, accepted, error: null, packages: total };
 }
 
+/**
+ * Whether a failed pip-audit run failed because it could not reach the index.
+ *
+ * A runner that cannot open a socket to pypi has no opinion about a package. On 28 December 2026
+ * that arrived as `TimeoutError: _ssl.c:994: The handshake operation timed out` followed by a
+ * ReadTimeoutError from pypi.org, and the step read like an advisory finding - a red that says
+ * nothing about the code. An unreachable index is not a finding and it is not a pass either, so
+ * the check tries again and then says what it is.
+ */
+const UNREACHABLE =
+  /handshake|timed out|timeout|connection|name or service|max retries|ssl|network is unreachable|temporary failure in name resolution|proxy/i;
+
+const unreachable = (r) =>
+  UNREACHABLE.test(r.error ? r.error.message : r.stderr || "");
+
+const parses = (r) => {
+  try {
+    JSON.parse(r.stdout);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+/** pip-audit's report, tried again while the index cannot be reached. */
+function pipAudit(run, dir) {
+  let r = run("pip-audit", ["--path", dir, "--format", "json"]);
+  for (let tries = 1; tries < 3 && !parses(r) && unreachable(r); tries++)
+    r = run("pip-audit", ["--path", dir, "--format", "json"]);
+  return r;
+}
+
 /** What pip-audit says about the declared packages: their findings, and how many were read. */
 function pipSide(run, root) {
   const dir = sitePackages(root);
@@ -143,11 +175,25 @@ function pipSide(run, root) {
       findings: [],
       error: "there is no .tools/venv to audit; run tools/bootstrap.js first",
     };
-  const r = run("pip-audit", ["--path", dir, "--format", "json"]);
+  const r = pipAudit(run, dir);
   let j;
   try {
     j = JSON.parse(r.stdout);
   } catch (e) {
+    // Not a finding and not a pass: the index was never read, and the step has to say so in a way
+    // nobody can read as an advisory about a package.
+    if (unreachable(r))
+      return {
+        findings: [],
+        accepted: [],
+        error:
+          "audit unavailable: could not reach the index (" +
+          ((r.error ? r.error.message : (r.stderr || "").trim())
+            .split("\n")
+            .filter(Boolean)
+            .pop() || "no output") +
+          ")",
+      };
     return {
       findings: [],
       error:
