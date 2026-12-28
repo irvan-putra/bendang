@@ -118,10 +118,29 @@ const whats = (fs_) => fs_.map((f) => f.what);
   await t(
     "the card is asked before the claim, so a broken card says only that",
     () => {
-      const f = claims.cardFrom(
-        reader({ read: () => null, claim: () => null }),
-      );
+      const f = claims.cardFrom(reader({ read: () => null }));
       assert.deepStrictEqual(whats(f), ["card"]);
+    },
+  );
+
+  await t(
+    "a card with no claim open, and a press that says nothing, are both named",
+    () => {
+      const noClaim = claims.cardFrom(reader({ claim: () => null }));
+      assert.deepStrictEqual(noClaim, [
+        {
+          what: "claim",
+          detail: "the modern era offers no open claim to press",
+        },
+      ]);
+      const noPress = claims.cardFrom(reader({ press: () => null }));
+      assert.deepStrictEqual(noPress, [
+        {
+          what: "spend",
+          detail:
+            "the press does not state the 6 strength it spends: it said nothing",
+        },
+      ]);
     },
   );
 
@@ -212,9 +231,15 @@ const whats = (fs_) => fs_.map((f) => f.what);
         run: (script) => {
           if (script === "startGame(0)") return undefined;
           if (script.startsWith("G.era")) return undefined;
+          // Both scripts that carry box.querySelectorAll - the card read and the press - also
+          // carry "Press the claim on ", so one condition answers both and the second could
+          // never be reached.
           if (script.includes("Press the claim on ")) return card();
-          if (script.includes("box.querySelectorAll")) return card();
-          return claim();
+          // The claim itself: the first open claim the card carries.
+          if (script.includes("claimList()")) return claim();
+          // A question this boot does not know is refused, not answered with a claim: a fake that
+          // guesses lets a new question read as covered when nothing has answered it.
+          throw new Error("this boot does not answer: " + script);
         },
         dom: {
           window: {
@@ -231,6 +256,11 @@ const whats = (fs_) => fs_.map((f) => f.what);
       assert.deepStrictEqual(ran, [""]);
       assert.strictEqual(closed, 1);
       assert.ok(Array.isArray(f));
+      assert.throws(
+        () => boot().run("G.gold"),
+        /this boot does not answer: G.gold/,
+        "a question the boot does not know is refused",
+      );
     },
   );
 
