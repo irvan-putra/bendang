@@ -53,7 +53,6 @@ const standIn = (over = {}) => {
     if (s === "G.bOpen") return G.bOpen;
     if (s === "G.t") return G.t;
     if (s.startsWith("KINGDOMS.findIndex")) return 0;
-    if (s.includes("expeditionState()")) return false;
     if (s.startsWith("choose(")) {
       picks.push(+s.slice(7, -1));
       G.t += 1;
