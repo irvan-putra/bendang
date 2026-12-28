@@ -27,9 +27,11 @@
         "cardRebuildEarly",
         "cardRebuildEntry",
         "cardRebuildFamPlan",
+        "cardRebuildFarShore",
         "cardRebuildLoss",
         "cardRebuildLossBack",
         "cardRebuildModern",
+        "cardRebuildOpening",
         "cardRebuildOutside",
         "cardRebuildRealmEnd",
         "cardRebuildRealmNote",
@@ -65,10 +67,12 @@
         "districtOffer": "sim-districts.js",
         "earlyPool": "events-serve.js",
         "famPlanCard": "game-turn.js",
+        "farConflictCard": "far-holders.js",
         "lossBackCard": "events-loss.js",
         "lossCardFor": "events-loss.js",
         "lossState": "events-loss.js",
         "modernCardFrom": "events-modern.js",
+        "openingCard": "events-serve.js",
         "outsideNow": "events-serve.js",
         "pajBubatChoiceFrom": "events-serve.js",
         "pajLakeChoiceFrom": "events-serve.js",
@@ -76,6 +80,7 @@
         "realmEndCard": "events-serve.js",
         "regionalChoiceFrom": "events-serve.js",
         "resistChoiceFrom": "game-cards.js",
+        "shipCard": "far-holders.js",
         "shockChoiceFrom": "game-turn.js",
         "statusCard": "events-waiting.js",
         "vassalCard": "events-waiting.js",
@@ -1760,6 +1765,10 @@
         "statusNotesKey",
         "statusNotesWindow"
       ],
+      "reads": {}
+    },
+    "version-label.js": {
+      "declares": [],
       "reads": {}
     },
     "view-3d.js": {
