@@ -1864,6 +1864,22 @@ const boot = () => {
       "function",
       "and the world rules carry the land-use slice the archaeo note reads",
     );
+    // The world's own movement is built the first time a rule asks about a journey outside
+    // Indonesia, and kept. Both halves matter: a router that is never built leaves every far
+    // journey without one, and a router rebuilt on every call is the same answer computed again
+    // for each step. The mutation run scored this file 0 of 4 because nothing asserted either.
+    assert.strictEqual(
+      g.run(
+        '(function () { var m = worldMove(); return typeof m + " " + typeof m.stepKm; })()',
+      ),
+      "object function",
+      "the world's own movement hands back a router with a step on it",
+    );
+    assert.strictEqual(
+      g.run("(function () { return String(worldMove() === worldMove()); })()"),
+      "true",
+      "and the second call hands back the same router rather than building another",
+    );
     assert.strictEqual(
       g.run('typeof WR.yieldOf + " " + typeof WR.agMult'),
       "function function",
