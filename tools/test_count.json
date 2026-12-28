@@ -2,6 +2,6 @@
   "note": "How many tests the suite collects, recorded so a port or a refactor that quietly loses tests is red rather than merely smaller. Raise it when tests are added; a fall is a failure to explain, not a number to edit.",
   "runner": "vitest",
   "file": "tools/unit_tests.vitest.mjs",
-  "count": 260,
-  "recorded": "2026-12-27"
+  "count": 261,
+  "recorded": "2026-12-28"
 }

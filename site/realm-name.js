@@ -12,7 +12,9 @@
 // the realm's own name stands, or its capital once the late capitals are lost.
 //
 // `s` carries the game's own facts where a page has them, and may be empty: a page that reads the
-// realm data only gets the documented names and dates, which is all it should show.
+// realm data only gets the documented names and dates, which is all it should show. A run says so
+// with `live`, because the one thing a run knows and a page does not is whether the handover has
+// been played.
 function realmNameAt(K, t, s) {
   const st = s || {};
   if (!K) return "";
@@ -30,7 +32,11 @@ function realmNameAt(K, t, s) {
     if (st.succ != null && st.succ >= 0 && K.succ[st.succ])
       return K.succ[st.succ].name;
     // A page has no run to read: it takes the successor the record dates on or before its year.
-    if (st.succ == null) {
+    // A run is not guessed at. The date is when the record hands the realm over, not when the
+    // player was handed it: Srivijaya's 1377 and Pajajaran's 1579 are played by the realm-end card,
+    // so a run that has not answered that card - and one that refused it and left the record - was
+    // still being renamed on the successor's date (bendang #99, 28 December 2026).
+    if (st.succ == null && !st.live) {
       const byDate = K.succ.filter((x) => t >= x.y).pop();
       if (byDate) return byDate.name;
     }
@@ -69,5 +75,7 @@ function realmNameNow(G) {
     succ: G.succN,
     ended: G.realmEnded,
     cities: G.cities,
+    // The run itself, so a handover it has not played cannot reach the header.
+    live: true,
   });
 }

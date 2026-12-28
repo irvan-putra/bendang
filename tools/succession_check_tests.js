@@ -236,12 +236,23 @@ const clean = () => ({
     assert.strictEqual(succ.yearOf(1524), 1524);
   });
 
+  // The report's lines are found by what they say rather than by where they sit: the two arms
+  // added on 28 December 2026 (#99, #101) print their own line beside the map's.
+  const lineOf = (start) => said.find((l) => l.startsWith(start)) || "";
+
   await t("the run says how much it compared and exits zero", () => {
     const f = clean();
     const code = run({ html: f.html, ctx: f.ctx });
     assert.strictEqual(code, 0);
-    assert.match(said[0], /^succession map: 1 handover\(s\) in the data/);
-    assert.match(said[0], /all agree$/);
+    assert.match(
+      lineOf("succession map"),
+      /^succession map: 1 handover\(s\) in the data/,
+    );
+    assert.match(lineOf("succession map"), /all agree$/);
+    assert.match(
+      lineOf("handovers played"),
+      /every playable realm's handover is played/,
+    );
   });
 
   await t("the run names each disagreement and exits one", () => {
@@ -250,7 +261,7 @@ const clean = () => ({
     const code = run({ html: f.html, ctx: f.ctx });
     assert.strictEqual(code, 1);
     assert.match(said[0], /^FAIL /);
-    assert.match(said[said.length - 1], /disagree$/);
+    assert.match(lineOf("succession map"), /disagree$/);
   });
 
   /** A page and data the self test can run against, with the strings it plants on. */
@@ -748,6 +759,148 @@ const clean = () => ({
       }
     },
   );
+
+  await t(
+    "a handover nothing plays is named, and each of the four that can play one is not",
+    () => {
+      const realm = (over) =>
+        K(Object.assign({ id: "srivijaya", name: "Srivijaya" }, over));
+      // The shape #99 asked about: the successor is in the data and nothing shows it. A successor
+      // dated after the realm's end is a later handover, which the end card deliberately leaves to
+      // its own year, so something has to play it.
+      const unplayed = realm({
+        end: { y: 1546 },
+        succ: [{ name: "Pajang", y: 1568 }],
+      });
+      assert.deepStrictEqual(succ.playedProblems({ KINGDOMS: [unplayed] }), [
+        "Srivijaya's handover to Pajang in 1568 is in the data and nothing plays it: " +
+          "no status row names it, the realm-end card does not take it, and it carries no mid entry",
+      ]);
+      // And the four that do play one: a status row naming it, a vassal card taking the first, the
+      // end card taking the first when the record dates it on or before the end, and a mid entry
+      // the turn loop says at its own year.
+      const played = [
+        realm({
+          end: { y: 1546 },
+          succ: [{ name: "Pajang", y: 1568 }],
+          status: [{ id: "x", y: 1568, succ: 0 }],
+        }),
+        realm({
+          end: { y: 1546 },
+          succ: [{ name: "Pajang", y: 1568 }],
+          vassal: {},
+        }),
+        realm({ end: { y: 1568 }, succ: [{ name: "Pajang", y: 1568 }] }),
+        realm({
+          end: { y: 1546 },
+          succ: [{ name: "Pajang", y: 1568, mid: true }],
+        }),
+      ];
+      for (const k of played)
+        assert.deepStrictEqual(
+          succ.playedProblems({ KINGDOMS: [k] }),
+          [],
+          k.name,
+        );
+      // A realm nobody starts is out of scope: a card there would play to nobody.
+      assert.deepStrictEqual(
+        succ.playedProblems({
+          KINGDOMS: [
+            realm({
+              nostart: true,
+              end: { y: 1546 },
+              succ: [{ name: "Pajang", y: 1568 }],
+            }),
+          ],
+        }),
+        [],
+      );
+    },
+  );
+
+  await t("the six realms nobody starts are held to the naming rule", () => {
+    const demak = {
+      id: "demak",
+      name: "Demak",
+      year: 1478,
+      nostart: true,
+      succ: [{ name: "Pajang", y: 1568 }],
+    };
+    const pajang = { id: "pajang", name: "Pajang", year: 1568, nostart: true };
+    // The rule the real data has: Demak is Demak at its own year, and a realm it hands to is named
+    // as the rule names it at the handover's year.
+    const ctx = {
+      KINGDOMS: [demak, pajang],
+      realmNameAt: (k, y) =>
+        k.id === "demak" && y >= 1500 ? "Demak Sultanate" : k.name,
+    };
+    // Demak's own year is before the rule's rename, so the file and the rule agree there; its
+    // handover to Pajang is fine; what the arms catch is a file called one thing and named another.
+    assert.deepStrictEqual(succ.nostartProblems(ctx), []);
+    const renamed = {
+      KINGDOMS: [demak, pajang],
+      realmNameAt: () => "Demak Sultanate",
+    };
+    assert.match(
+      succ.nostartProblems(renamed)[0],
+      /the realm data calls Demak that in its own file, and the naming rule calls it "Demak Sultanate" at 1478/,
+    );
+    const chain = {
+      KINGDOMS: [
+        demak,
+        pajang,
+        {
+          id: "mataram",
+          name: "Mataram",
+          year: 1584,
+          succ: [{ name: "Pajang", y: 1600 }],
+        },
+      ],
+      realmNameAt: (k, y) =>
+        k.id === "pajang" && y >= 1600 ? "Mataram Sultanate" : k.name,
+    };
+    assert.match(
+      succ.nostartProblems(chain)[0],
+      /Mataram's handover names Pajang in 1600, and the naming rule calls that realm "Mataram Sultanate" there/,
+    );
+  });
+
+  await t("the realm-history note's index is held to the naming rule", () => {
+    const note =
+      '<ul><li><a href="#perlak">Perlak</a></li><li><a href="#pajajaran">Pajajaran</a></li></ul>' +
+      '<section id="perlak"><h2>Realm history: Perlak</h2><button>b</button>prose</section>' +
+      '<section id="pajajaran"><h2>Realm history: Pajajaran</h2><button>b</button>' +
+      "it was Sunda until 1482</section>";
+    const perlak = K({ id: "perlak", name: "Perlak", year: 840 });
+    const pajajaran = {
+      id: "pajajaran",
+      name: "Pajajaran",
+      year: 932,
+      early: { y: 1482, name: "Sunda" },
+    };
+    // Pajajaran's index entry keeps the realm's own name, which its section then explains; Perlak's
+    // agrees. Nothing to say.
+    assert.deepStrictEqual(
+      succ.historyProblems(note, {
+        KINGDOMS: [perlak, pajajaran],
+        realmNameAt: (k, y) =>
+          k.id === "pajajaran" && y < 1482 ? "Sunda" : k.name,
+      }),
+      [],
+    );
+    // The index naming Perlak as the realm it became: the drift #100 is about.
+    const drifted = note.replace(
+      '<a href="#perlak">Perlak</a>',
+      '<a href="#perlak">Samudera Pasai</a>',
+    );
+    assert.match(
+      succ.historyProblems(drifted, {
+        KINGDOMS: [perlak, pajajaran],
+        realmNameAt: (k) => k.name,
+      })[0],
+      /the realm-history note's index calls Perlak "Samudera Pasai", and the game names it "Perlak" at 840/,
+    );
+  });
 
   // The runner's own failure line, driven against a test that throws on purpose, and against one
   // that throws something that is not an error at all. The arm lives in tools/test_common.js,
