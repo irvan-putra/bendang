@@ -51,6 +51,11 @@ jobs:
       - name: Install dev tools
         if: steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci --legacy-peer-deps
+      # The peaks come first, because the walk starts from one: site/page.js openFirstView()
+      # restores the peak state, so a peak that still carried the opening arc's progress would
+      # hide the arc from the walk recorded below it (28 December 2026, the arc's first day).
+      - name: Record the first-view peaks
+        run: node tools/build_peak_state.js
       # The harness drives the real page in jsdom, which is the point: a record taken from a
       # simulation would not be the record of the page.
       # PLAYTHROUGH is what makes the harness run the scripted walk at all; PLAYTHROUGH_RECORD is
@@ -65,11 +70,6 @@ jobs:
       # The two files and nothing else. `git status` in the log says whether the recorder wrote
       # anything at all, so an artifact that comes back unchanged is visible as such rather than
       # being mistaken for a record that did not run.
-      # The peaks are a state the game produced by playing to a realm's peak year, so a rules
-      # change moves them. They are regenerated in the same pass as the record because the record
-      # and the peaks have to agree: a first-view check that fails names this script.
-      - name: Record the first-view peaks
-        run: node tools/build_peak_state.js
       - name: Say what the recorder wrote
         run: git status --porcelain tools/walkthrough.json tools/playthrough_end_states.json site/data-first-view.js
       - name: Upload the two recorded files
