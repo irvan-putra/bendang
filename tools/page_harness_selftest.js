@@ -40,6 +40,15 @@ function messages(list) {
   return list.join(" | ");
 }
 
+/**
+ * Whether a list holds exactly the one sentence given. The checks below ask this of the errors a
+ * run recorded, and each of them is proven able to answer false by the one case under it: a
+ * comparison that only ever runs its true side is a check nobody has shown can fail.
+ */
+function saidExactly(list, sentence) {
+  return list.length === 1 && list[0] === sentence;
+}
+
 // The checks print what they compare; the self test only needs to know it was said.
 const quiet = () => {
   const log = console.log;
@@ -95,8 +104,7 @@ errors = [];
 H.checkPlayedRun("Srivijaya", withRun({ eras: "early>war" }), snap, errors);
 ok(
   "a run that skips an era fails: " + messages(errors),
-  errors.length === 1 &&
-    errors[0] === "playthrough Srivijaya: eras ran early>war",
+  saidExactly(errors, "playthrough Srivijaya: eras ran early>war"),
 );
 
 errors = [];
@@ -164,20 +172,35 @@ const page0 = H.boot("");
 H.setStateName("state under test");
 const missedBefore = H.missed.length,
   unmetBefore = H.unmet.length;
+/** The three counts the cases below ask about, each a predicate so both answers can be asked. */
+const recordedMiss = (from) =>
+  H.missed.length === from + 1 &&
+  H.missed[H.missed.length - 1].startsWith("state under test: ");
+const recordedBareMiss = (from) =>
+  H.missed.length === from + 2 &&
+  /the page said no/.test(H.missed[H.missed.length - 1]);
+const recordedUnmet = (from) =>
+  H.unmet.length === from + 1 && H.unmet[H.unmet.length - 1] === "1 + 1: got 2";
 H.tryRun(page0, "this is not javascript");
 ok(
   "a state the page refuses is recorded as a miss: " +
     H.missed[H.missed.length - 1],
-  H.missed.length === missedBefore + 1 &&
-    H.missed[H.missed.length - 1].startsWith("state under test: "),
+  recordedMiss(missedBefore),
+);
+ok(
+  "and a count that did not move is not that miss, which is what lets the check fail",
+  recordedMiss(missedBefore - 1) === false,
 );
 // A state that throws something which is not an Error: the message is the value itself.
 H.tryRun(page0, 'throw "the page said no"');
 ok(
   "a state that throws a bare value is recorded as a miss: " +
     H.missed[H.missed.length - 1],
-  H.missed.length === missedBefore + 2 &&
-    /the page said no/.test(H.missed[H.missed.length - 1]),
+  recordedBareMiss(missedBefore),
+);
+ok(
+  "and a count that moved by one is not this miss either",
+  recordedBareMiss(missedBefore + 1) === false,
 );
 H.tryRun(page0, "1 + 1");
 ok("a state that runs is not a miss", H.missed.length === missedBefore + 2);
@@ -192,8 +215,11 @@ H.expect(page0, "1 + 1", 3);
 ok(
   "a state that answers something else is recorded as unmet: " +
     H.unmet[H.unmet.length - 1],
-  H.unmet.length === unmetBefore + 1 &&
-    H.unmet[H.unmet.length - 1] === "1 + 1: got 2",
+  recordedUnmet(unmetBefore),
+);
+ok(
+  "and a count that did not move is not that answer",
+  recordedUnmet(unmetBefore - 1) === false,
 );
 H.expect(page0, "1 + 1", 2);
 ok(
@@ -213,9 +239,10 @@ errors = [];
 H.checkDeterminism([run, withRun({ save: "other" })], errors);
 ok(
   "two different saves at two clocks fail: " + messages(errors),
-  errors.length === 1 &&
-    errors[0] ===
-      "playthrough: the same clicks at two clocks ended differently",
+  saidExactly(
+    errors,
+    "playthrough: the same clicks at two clocks ended differently",
+  ),
 );
 
 errors = [];
@@ -244,9 +271,10 @@ H.checkCardOrder('["a","b"]', '["b","a"]', errors);
 ok(
   "a card that draws a different order in a second page fails: " +
     messages(errors),
-  errors.length === 1 &&
-    errors[0] ===
-      "order: the same card drew a different order in a second page",
+  saidExactly(
+    errors,
+    "order: the same card drew a different order in a second page",
+  ),
 );
 
 errors = [];
@@ -325,8 +353,7 @@ errors = [];
 H.runScripts(page.ctx, [boom], errors, "selftest");
 ok(
   "a page script that throws is recorded against the page: " + messages(errors),
-  errors.length === 1 &&
-    errors[0] === "selftest " + boom + ": boom from the page",
+  saidExactly(errors, "selftest " + boom + ": boom from the page"),
 );
 
 errors = [];
@@ -337,10 +364,16 @@ H.runAddedScripts(page.win, page.ctx, new Set(), errors, "selftest");
 ok(
   "a script the page adds that throws is recorded against the page: " +
     messages(errors),
-  errors.length === 1 &&
-    errors[0] === "selftest " + boom + ": boom from the page",
+  saidExactly(errors, "selftest " + boom + ": boom from the page"),
 );
 ok("the page's own script tags are left marked as run", tag.__ran === true);
+// The same question asked of a run that said nothing, and of one that said something else: both
+// false, which is what lets the two checks above fail when the words change.
+ok(
+  "a run that said nothing is not one sentence, and neither is one that said another",
+  saidExactly([], "selftest: boom from the page") === false &&
+    saidExactly(["something else"], "selftest: boom from the page") === false,
+);
 
 // --- the fake clock -----------------------------------------------------------
 let ticks = 0;
