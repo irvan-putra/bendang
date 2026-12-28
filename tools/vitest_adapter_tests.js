@@ -38,9 +38,14 @@ const handover = () => {
   assert.strictEqual(
     out.status,
     0,
-    "the adapter ran as a program: " + (out.stderr || "").slice(-600),
+    "the adapter ran as a program: " + String(out.stderr).slice(-600),
   );
-  const line = (out.stdout || "").split("\n").find((l) => l.startsWith(MARKER));
+  // String() rather than a fallback: spawnSync answers null for a program it could not start, and
+  // the status check above is what catches that. A `|| ""` here is a branch that only fires on a
+  // run that never happened, and the gate would hold this file below 100 for it.
+  const line = String(out.stdout)
+    .split("\n")
+    .find((l) => l.startsWith(MARKER));
   assert.ok(line, "the stub reported what it was handed");
   return JSON.parse(line.slice(MARKER.length));
 };

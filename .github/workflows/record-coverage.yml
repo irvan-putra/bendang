@@ -14,6 +14,12 @@ permissions:
   contents: write
 jobs:
   record:
+    # The same group as the coverage-report job in code-checks.yml: both write coverage-history.json
+    # and neither may run while the other is writing it. cancel-in-progress false means a second
+    # writer waits, which is the point.
+    concurrency:
+      group: coverage-record-${{ github.ref }}
+      cancel-in-progress: false
     # A cancelled or skipped run measured nothing and uploaded nothing; every other run,
     # red gate included, has a point worth recording.
     if: >-

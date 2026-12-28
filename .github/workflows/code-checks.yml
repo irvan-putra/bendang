@@ -290,6 +290,14 @@ jobs:
   # merge, and says so in its own job, so a skip can never be read as a pass.
   coverage-report:
     needs: [coverage-core, harness]
+    # One writer at a time for the coverage history. record-coverage.yml writes the same file when
+    # this run finishes, and on 28 December 2026 the two fired on one head and the loser could not
+    # push after eight attempts. The group is shared with that workflow on purpose, and
+    # cancel-in-progress is false so the second writer waits for the first rather than losing the
+    # point (Irvan, 28 December 2026: one writer, whichever of the two it is).
+    concurrency:
+      group: coverage-record-${{ github.ref }}
+      cancel-in-progress: false
     # A report is every slice or it is not a report: a slice that did not run fails this job
     # rather than leaving a number that reads as a pass over a smaller tree (Irvan, 17 Dec 2026:
     # "do fail"). The check comes first, so a skipped slice is named in the log and the steps
