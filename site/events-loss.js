@@ -10,6 +10,44 @@ const LOSS_STREAK = 3,
 // are ours, the share is ours.
 const CESSION_YEARS = 15,
   CESSION_POP = 0.5;
+// The documented takings (bendang #54). A realm loses a settlement to an outside power only where
+// the record says it did, at the year the record gives, to the power the record names. Pressure on
+// its own does not take a town: it already costs happiness and it can bring the realm into a war,
+// and those are the effects it keeps everywhere. The record supports four takings across three
+// realms, and nothing at all for the other five, so for them the press never fires.
+// Sources: site/notes/realm-history/index.html, the sections named on each entry.
+const PRESS_TAKINGS = {
+  gowa: [
+    {
+      y: 1667,
+      to: "the Dutch East India Company",
+      text: "the Bungaya treaty: its dependencies pass to the company and its forts but one are destroyed",
+      source: "realm-history, Gowa, The 1667 treaty (18 November 1667)",
+    },
+  ],
+  "raja-ampat": [
+    {
+      y: 1901,
+      to: "the Dutch",
+      text: "a sultan of Tidore cedes South New Guinea",
+      source: "realm-history, Raja Ampat",
+    },
+    {
+      y: 1911,
+      to: "the Dutch",
+      text: "the islands pass to the Residency of the Moluccas at Ambon",
+      source: "realm-history, Raja Ampat",
+    },
+  ],
+  perlak: [
+    {
+      y: 1524,
+      to: "Aceh",
+      text: "Aceh annexes the territory after the Portuguese garrison evacuates",
+      source: "realm-history, Perlak, 1524: the end",
+    },
+  ],
+};
 const LOSS_WORDS = {
   hunger:
     "The stores of NAME are empty and its people are unhappy. Without help it will go its " +
@@ -39,15 +77,21 @@ function lossTown() {
     if (best < 0 || G.cities[i].pop <= G.cities[best].pop) best = i;
   return best;
 }
+/** The documented taking this realm owes, or null: the earliest one whose year has come and which
+ *  has not been played. */
+function pressTaking() {
+  const list = PRESS_TAKINGS[KINGDOMS[G.k] && KINGDOMS[G.k].id] || [];
+  const done = (G.loss && G.loss.pressDone) || [];
+  for (const t of list) if (G.t >= t.y && !done.includes(t.y)) return t;
+  return null;
+}
 function lossHolds(cause, fed) {
   if (cause === "hunger") return !fed && G.happy < 30;
   if (cause === "unrest") return G.unrest >= 70;
-  // A settlement loss is the colonial order taking a town, so its own rule asks for the colonial
-  // order and for the outside pressure that drives it, and for a town that is not the realm's
-  // first: a realm with one town has only its capital to lose, and that one is never taken. The
-  // resistance numbers this used to borrow (a grievance over 30, which climbs slowly) measured
-  // what the realm's own people thought, not what was being done to it.
-  return G.era === "colonial" && G.pressure >= 85 && G.cities.length > 1;
+  // A settlement is taken only where the record says one was taken (bendang #54): a documented
+  // taking for this realm, at or after its year, not yet played, and a town to take. A realm whose
+  // record has no taking never loses a settlement this way, whatever its pressure.
+  return pressTaking() != null && G.cities.length > 1;
 }
 function lossTake(cause, c) {
   const i = G.cities.indexOf(c);
@@ -73,6 +117,24 @@ function lossTake(cause, c) {
       due: G.turn + 1,
       cause: cause,
     };
+}
+/** The card's words: for a press, the documented taking that is due, named with its power and its
+ *  year, because the record is what the card is standing on. */
+function pressWords(cause, nm) {
+  if (cause !== "press") return LOSS_WORDS[cause].replace("NAME", nm);
+  const t = pressTaking();
+  if (!t) return LOSS_WORDS[cause].replace("NAME", nm);
+  return (
+    Math.floor(t.y) +
+    ": " +
+    nm +
+    ". " +
+    t.text.charAt(0).toUpperCase() +
+    t.text.slice(1) +
+    ". Without an answer the post passes to " +
+    t.to +
+    "."
+  );
 }
 function lossCardFor(cause, c) {
   const L = lossState(),
@@ -139,6 +201,8 @@ function lossCardFor(cause, c) {
       "Give the company its post to keep the rest (-1 town, +4 money, pressure -20)",
       () => {
         keep();
+        const t = pressTaking();
+        if (t) (L.pressDone = L.pressDone || []).push(t.y);
         lossTake("press", c);
         G.gold += 4;
         G.pressure = Math.max(0, G.pressure - 20);
@@ -160,7 +224,7 @@ function lossCardFor(cause, c) {
   }
   return {
     cid: "loss:" + cause + ":" + nm,
-    text: LOSS_WORDS[cause].replace("NAME", nm),
+    text: pressWords(cause, nm),
     kind: "people",
     hist: -1,
     opts: o,
