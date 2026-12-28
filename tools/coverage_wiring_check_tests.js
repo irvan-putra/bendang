@@ -215,6 +215,34 @@ const pair = async (local, shards, fn) => {
   // The runner's own failure line, driven against a test that throws on purpose, and against one
   // that throws something that is not an error at all. The arm lives in tools/test_common.js,
   // shared with the other runners in tools; it puts the counts back afterwards.
+  // The command that loads tools/unit_tests.vitest.mjs. It starts with npx, and while this check
+  // could not see that shape it reported no drift at all while the file read 0 of 43 in CI
+  // (28 December 2026). These two cases fail if the matcher loses it again.
+  await t("a runner command the shards do not run is named", async () => {
+    const r = await pair(
+      "npx vitest run --config vitest.config.mjs\n",
+      "",
+      (o) => wiring.main(o),
+    );
+    assert.deepStrictEqual(r.findings, [
+      {
+        file: "tools/coverage.sh",
+        line: 1,
+        kind: "not in the shards",
+        value: "npx vitest run --config vitest.config.mjs",
+      },
+    ]);
+  });
+
+  await t("a runner command in both scripts agrees", async () => {
+    const r = await pair(
+      "npx vitest run --config vitest.config.mjs\n",
+      "npx vitest run --config vitest.config.mjs\n",
+      (o) => wiring.main(o),
+    );
+    assert.deepStrictEqual(r.findings, []);
+  });
+
   await failureArms(t, counts);
 
   finish();
