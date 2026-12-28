@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { strykerContext, realmContext } = require("./stryker_context.js");
+const { realmContext } = require("./stryker_context.js");
 // Builds site/walkthrough/index.html from tools/walkthrough.json, the record the scripted
 // playthrough writes when it finishes. Nothing on the page is typed in by hand: every date,
 // click count, card count and meter comes from that record, and the documented entry dates come
@@ -9,7 +9,6 @@ const { strykerContext, realmContext } = require("./stryker_context.js");
 // saying what used to be true.
 const fs = require("fs"),
   path = require("path"),
-  vm = require("vm"),
   prettier = require("prettier");
 const { labelHtml } = require("./table_labels.js");
 
