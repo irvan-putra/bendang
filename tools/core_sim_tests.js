@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The rules core's own tests: the two ways it loads the scripts, the realm it was asked for, the
 // knobs a measurement turns, and the picks its policies make - each driven against a game that
 // answers for itself, so a policy's choice can be seen without waiting for a card to turn up.
@@ -81,7 +82,7 @@ const pair = [
   });
 
   await t("without COVER the scripts are concatenated into one", () => {
-    const ctx = vm.createContext({});
+    const ctx = strykerContext({});
     withEnv("COVER", undefined, () => core.loadFiles(ctx, ["data-map.js"]));
     assert.strictEqual(vm.runInContext("typeof ll2xy", ctx), "function");
   });

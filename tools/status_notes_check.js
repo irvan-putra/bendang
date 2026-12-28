@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The status notes' guard (bendang #60). The game shows a returning player the player-facing changes
 // from the last week, and the notes carry their own dates because nothing records which version a
 // player is on. This check holds the file that feeds that panel:
@@ -23,7 +24,7 @@ const FILES = ["site/data-status-notes.js", "site/status-notes.js"];
 // The notes file and the window functions, loaded the way the page loads them: as scripts sharing
 // one context.
 function loadTree(dir) {
-  const c = vm.createContext({});
+  const c = strykerContext({});
   for (const f of FILES)
     vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c, {
       filename: f,
@@ -121,7 +122,7 @@ function timezoneProblems(dir = ROOT) {
   const out = [];
   const probe =
     "const fs = require('fs'), vm = require('vm');" +
-    "const c = vm.createContext({});" +
+    "const c = strykerContext({});" +
     "vm.runInContext(fs.readFileSync(process.env.NOTE_FILE, 'utf8'), c);" +
     "const day = c.statusNoteToday(Date.parse('2026-12-27T17:30:00Z'));" +
     "const shown = c.statusNotesWindow([{ date: '2026-12-28', text: 'a change' }], day).length;" +

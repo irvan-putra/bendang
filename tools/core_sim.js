@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Headless auto-play of bendang using the site rules core (the script files index.html loads,
 // in order) only (no browser, no DOM).
 // Same seeded RNG and policies as tools/balance_sim.py, so the two can be compared run for run.
@@ -46,7 +47,7 @@ function loadFiles(ctx, files) {
 }
 
 function load(seed) {
-  const ctx = vm.createContext({
+  const ctx = strykerContext({
     console,
     Math: Object.create(Math),
     Date,

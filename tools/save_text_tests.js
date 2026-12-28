@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The tests for site/save-text.js: a saved game as text, the older {"$s": [...]} form it still
 // reads, and the shape check an uploaded save has to pass before it replaces the running game.
 //
@@ -20,7 +21,7 @@ const FILE = path.join(__dirname, "..", "site", "save-text.js");
 // the unmutated file, which reports them all as survivors.
 /** saveText and loadText, in a context of their own: they read nothing else. */
 const textApi = () => {
-  const c = vm.createContext({ process });
+  const c = strykerContext({ process });
   vm.runInContext(
     fs.readFileSync(FILE, "utf8") + ";this.api={saveText,loadText};",
     c,
@@ -31,7 +32,7 @@ const textApi = () => {
 
 /** The shape check, with the realm list and the hex table it reads as stubs. */
 const shapeApi = (rebuild) => {
-  const c = vm.createContext({
+  const c = strykerContext({
     process,
     KINGDOMS: [{ name: "Gowa" }],
     HEXES: new Array(5000).fill([0, 0]),

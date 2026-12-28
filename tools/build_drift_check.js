@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Checks that every committed data file still matches what its generator makes from the sources
 // in the repo. The generators write hand-formatted files, so the comparison is on the values,
 // not the bytes: each file is loaded in a vm and its constants and helper functions are
@@ -16,7 +17,7 @@ const fs = require("fs"),
 const ROOT = path.join(__dirname, "..");
 
 const load = (file, expr) => {
-  const c = vm.createContext({});
+  const c = strykerContext({});
   vm.runInContext(fs.readFileSync(file, "utf8") + ";this.out=" + expr, c);
   return c.out;
 };

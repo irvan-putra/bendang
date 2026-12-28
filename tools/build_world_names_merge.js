@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Merge the later name passes into the world tile table, keeping every name with the source it came
 // from and the date this merge ran, so a later crawl can be compared with it rather than replacing
 // it silently.
@@ -75,7 +76,7 @@ function merge(opts = {}) {
   if (opts.invented) {
     const c2 = { console };
     c2.globalThis = c2;
-    vm.createContext(c2);
+    strykerContext(c2);
     vm.runInContext(
       fs.readFileSync(path.resolve(ROOT, opts.invented), "utf8"),
       c2,

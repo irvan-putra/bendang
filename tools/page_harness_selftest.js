@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Drives page_harness's own checks with inputs that break them, and asserts that each one says
 // so. A harness whose failure paths never run is a harness nobody can trust to fail: the
 // coverage run measures those lines, and this is what proves they mean something. Every check
@@ -1060,7 +1061,7 @@ if (!PROVE) {
   );
   // A script tag boot left alone: the regency data file is run in the page and its load event
   // fired, and a tag that already ran is left where it is.
-  const tagCtx = vm.createContext({});
+  const tagCtx = strykerContext({});
   let tagLoaded = 0;
   // One load handler for both tags: the tag that already ran must not call it, so a handler of its
   // own there would be a function nothing calls.

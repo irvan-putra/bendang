@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // Builds site/walkthrough/index.html from tools/walkthrough.json, the record the scripted
 // playthrough writes when it finishes. Nothing on the page is typed in by hand: every date,
 // click count, card count and meter comes from that record, and the documented entry dates come
@@ -61,7 +62,7 @@ for (const f of fs.readdirSync(path.join(ROOT, "site"))) {
 // that typed the name would keep calling a realm Perlak after the game had renamed it, which is
 // exactly what the succession map and realms-over-time did on 24 December 2026.
 const realmData = (() => {
-  const c = vm.createContext({
+  const c = strykerContext({
     KINGDOMS: [],
     dateT: (y, m, d) => y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365,
   });

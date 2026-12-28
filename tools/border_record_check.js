@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The record around the border layer (bendang #9): the figures the layer moved, in one place,
 // with the walk that produces them, and the attribution on Details kept in step with the layer's
 // own header.
@@ -38,7 +39,7 @@ function pageScripts(root) {
 function mapContext(root) {
   const ctx = { console };
   ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  strykerContext(ctx);
   for (const s of pageScripts(root))
     // The version label is generated into the published tree by the Pages run, not committed
     // (Irvan, 25 December 2026), and it draws a header rather than touching the map, so the map's

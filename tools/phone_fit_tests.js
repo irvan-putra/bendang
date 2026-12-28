@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The phone fit script's own tests: every table shape it has an answer for, driven in a document
 // of its own rather than in the pages that ship. Run:
 // node tools/phone_fit_tests.js
@@ -23,7 +24,7 @@ const page = (html, narrow) => {
   const dom = new JSDOM(html);
   dom.window.matchMedia = () => ({ matches: narrow !== false });
   const timers = [];
-  const ctx = vm.createContext({
+  const ctx = strykerContext({
     window: dom.window,
     document: dom.window.document,
     setTimeout: (fn) => {

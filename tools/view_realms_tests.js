@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { strykerContext } = require("./stryker_context.js");
 // The realms-over-time view's own edges: a realm the record never ends, a site given as a longitude
 // and latitude rather than a hex, a page with no border layer loaded, the year the view leaves at
 // its own default, and a border layer whose rings a canvas cannot fill.
@@ -22,7 +23,7 @@ const S = (f) => fs.readFileSync(path.join(SITE, f), "utf8");
 function view(borders) {
   const ctx = { console };
   ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  strykerContext(ctx);
   const html = S("realms.html");
   const names = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(
     (m) => m[1],
