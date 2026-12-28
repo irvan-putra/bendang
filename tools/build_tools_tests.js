@@ -1947,6 +1947,12 @@ const builderProblem = (status, stderr, made, want) =>
         .join(" | ")
     : differenceBetween(made, want);
 
+// What the builder wrote beside itself, or nothing when the run that should have written it
+// failed. Both answers are asked for below, the second so the read is never attempted on a run
+// that did not get that far.
+const wroteOrNull = (status, file) =>
+  status === 0 ? fs.readFileSync(file, "utf8") : null;
+
 // Whether a module can be required at all. The answer is a check rather than a throw, so a file
 // that fails while it loads is named here; the other answer is asked for below against a file
 // written to throw.
@@ -2052,8 +2058,7 @@ const agDefault = spawnSync(
   { encoding: "utf8" },
 );
 const agBeside = path.join(agCopy, "site", "data-archaeoglobe.js");
-const agWrote =
-  agDefault.status === 0 ? fs.readFileSync(agBeside, "utf8") : null;
+const agWrote = wroteOrNull(agDefault.status, agBeside);
 // The builder with no flag builds its default, which is the indonesia layer, so that is what the
 // file beside it has to match; the none build is the other word, compared above.
 const agWanted = fs.readFileSync(path.join(agDir, "indonesia.js"), "utf8");
@@ -2081,6 +2086,11 @@ ok(
   "and a module that throws while it loads is answered rather than thrown: " +
     canLoad(agThrows),
   canLoad(agThrows) === false,
+);
+ok(
+  "a run that failed wrote nothing to read: " +
+    String(wroteOrNull(1, path.join(agDir, "not-written"))),
+  wroteOrNull(1, path.join(agDir, "not-written")) === null,
 );
 ok(
   "a run that exits badly is reported with its exit and its own first lines: " +
@@ -2116,6 +2126,22 @@ ok(
   ok(
     "a failed check with no note is named without one: " + plain[0],
     plain[0] === "[FAIL] a check with no note" && code === 1,
+  );
+  // The other half: a failure the file does have a note for carries it, which is the sentence a
+  // reader needs when the name alone does not say what went wrong.
+  const noted = [];
+  let notedCode = null;
+  notes.set("a check with a note", "the note that says why");
+  report(
+    ["a check with a note"],
+    3,
+    (m) => noted.push(m),
+    (c) => (notedCode = c),
+  );
+  ok(
+    "a failed check with a note carries it: " + noted[0],
+    noted[0] === "[FAIL] a check with a note: the note that says why" &&
+      notedCode === 1,
   );
 }
 
