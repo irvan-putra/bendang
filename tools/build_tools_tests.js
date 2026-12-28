@@ -2112,15 +2112,13 @@ const agCheckSame = path.join(agDir, "check-same.js");
 fs.copyFileSync(site("data-archaeoglobe.js"), agCheckSame);
 const agCheckDiff = path.join(agDir, "check-diff.js");
 fs.writeFileSync(agCheckDiff, "not the layer\n");
+// The check runs from this tree's own builder, not the copy the build above writes into: the
+// check reads and compares, so it writes nothing here, and a run of this file in the tree is what
+// makes the lines count for that tree's builder rather than for a copy of it.
 const agCheck = (out) =>
   spawnSync(
     process.execPath,
-    [
-      path.join(agCopy, "tools", "build_archaeoglobe.js"),
-      "--check",
-      "--out",
-      out,
-    ],
+    [path.join(__dirname, "build_archaeoglobe.js"), "--check", "--out", out],
     { encoding: "utf8" },
   );
 const agSame = agCheck(agCheckSame);
