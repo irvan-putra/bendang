@@ -170,6 +170,22 @@ t("check_page_refs treats a path above the site root as external", () => {
   assert.strictEqual(refs.main({ site: dir, base: BASE }), 0);
 });
 
+t(
+  "the site's own base is the page itself, and a path from the server root is external",
+  () => {
+    // Two references the fixture pages never wrote: the base with nothing after it is this page,
+    // and a path from the server's root is somewhere this check does not look, so it is external
+    // rather than a page that is missing.
+    assert.deepStrictEqual(refs.resolve(BASE, "index.html", BASE), {
+      kind: "self",
+    });
+    assert.deepStrictEqual(
+      refs.resolve(BASE, "index.html", "/elsewhere/page.html"),
+      { kind: "external" },
+    );
+  },
+);
+
 for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
 // The runner's own failure line: a test that throws has to be counted and named, or a broken check
 // would be read as a passing one. The arm lives in tools/test_common.js, shared with the other
