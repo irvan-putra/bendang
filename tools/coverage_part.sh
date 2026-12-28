@@ -154,6 +154,10 @@ fi
       table_labels yield_floor_check; do
       node "tools/$tool.js"
     done
+    # The opening arc's guard carries fifteen sentences for fifteen rules, and none of them had ever
+    # been printed: the gate read the file at 129 of 187 statements. Its own tests plant each fault in
+    # turn and hold the guard to the sentence it should say (28 December 2026).
+    node tools/opening_arc_check_tests.js
     # The ArchaeoGLOBE check reads the layer it ships and would never see a broken one, so its own
     # tests hand it a layer doctored one rule at a time.
     node tools/archaeoglobe_check_tests.js

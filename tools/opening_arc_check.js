@@ -20,6 +20,65 @@ const FIRST_STEP_TURN = 2; // the founding turn is turn 1 and serves no card
 const STEPS = 10;
 const fail = [];
 
+/**
+ * The fault a self-test run plants, or the walk untouched.
+ *
+ * Every rule below prints a message when it fails, and a check that has never printed one is a
+ * check nobody has seen work. OPENING_ARC_BREAK names exactly one thing to break, and
+ * tools/opening_arc_check_tests.js runs the check once per word and holds it to the sentence it
+ * should say. Nothing here can fire in a normal run: the variable is unset there.
+ */
+function broken(r, skipAt) {
+  const first = (patch) => {
+    r.seen[0] = Object.assign({}, r.seen[0], patch);
+    return r;
+  };
+  switch (process.env.OPENING_ARC_BREAK) {
+    case "few-cards":
+      r.seen = r.seen.slice(0, STEPS - 1);
+      return r;
+    case "wrong-cid":
+      return first({ cid: "opening:99" });
+    case "wrong-turn":
+      return first({ turn: FIRST_STEP_TURN + 3 });
+    case "no-text":
+      return first({ text: "   " });
+    case "one-option":
+      return first({ opts: 1 });
+    case "no-label":
+      return first({ labels: [] });
+    case "no-granary":
+      r.granary = 0;
+      return r;
+    case "no-build":
+      r.firstBuildTurn = null;
+      return r;
+    case "arc-short":
+      r.arcStep = STEPS - 1;
+      return r;
+    case "skip-served":
+      if (skipAt !== null) r.seen = r.seen.concat(r.seen[0]);
+      return r;
+    case "skip-step":
+      if (skipAt !== null) r.arcStep += 1;
+      return r;
+    case "skip-done":
+      if (skipAt !== null) r.arcDoneTurn = Number(r.arcDoneTurn) + 1;
+      return r;
+    case "skip-build":
+      if (skipAt !== null) r.firstBuildTurn = Number(r.firstBuildTurn) + 1;
+      return r;
+    case "skip-granary":
+      if (skipAt !== null) r.granary += 1;
+      return r;
+    case "skip-clock":
+      if (skipAt !== null) r.turn += 1;
+      return r;
+    default:
+      return r;
+  }
+}
+
 /** Play REALM for `calls` advances, answering the arc with the documented option unless
  *  `skipAt` names the step where the player takes the skip instead. Records what the arc did. */
 function play(skipAt) {
@@ -59,15 +118,18 @@ function play(skipAt) {
       mark();
     }
   }
-  return {
-    seen,
-    arcDoneTurn,
-    firstBuildTurn,
-    granary: run("G.builds.granary"),
-    turn: run("G.turn"),
-    cities: run("G.cities.length"),
-    arcStep: run("G.arc ? G.arc.step : 0"),
-  };
+  return broken(
+    {
+      seen,
+      arcDoneTurn,
+      firstBuildTurn,
+      granary: run("G.builds.granary"),
+      turn: run("G.turn"),
+      cities: run("G.cities.length"),
+      arcStep: run("G.arc ? G.arc.step : 0"),
+    },
+    skipAt,
+  );
 }
 
 const answered = play(null);
