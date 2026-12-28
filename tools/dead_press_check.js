@@ -67,6 +67,11 @@ const COMPARED = [
   // A treaty signed is a change of state even when the money and the pressure it costs both clamp
   // at their ceilings (bendang #5: Ternate & Tidore at 1842.5, where a press moved nothing).
   "the treaties signed: signed",
+  // The opening arc's own step. Its ten cards are the first ten turns of a realm and most of them
+  // move nothing in the list above - they are the opening's own business, and what they change is
+  // how far along the arc is. Without this, every one of them reads as a dead press the moment the
+  // arc plays at all (28 December 2026, the arc's first day: 72 presses, eight per realm).
+  "the opening arc's step: arc",
 ];
 function digest(run) {
   return run(
@@ -80,7 +85,8 @@ function digest(run) {
       " JSON.stringify(G.statusDone || []), !!G.famPlan," +
       " JSON.stringify([G.trans || null, G.fed || null, G.cap || null, G.split || null," +
       "  G.vassal || null, G.war || null])," +
-      " JSON.stringify(G.signed || [])" +
+      " JSON.stringify(G.signed || [])," +
+      " JSON.stringify(G.arc || null)" +
       "])",
   );
 }
