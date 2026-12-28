@@ -1362,7 +1362,6 @@
             skip || [q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6],
             skip,
           );
-          if (!spot) return;
           ctx.font = "700 " + spot.size + "px system-ui,sans-serif";
           ctx.lineWidth = 3;
           ctx.strokeStyle = "#f4f1eb";
