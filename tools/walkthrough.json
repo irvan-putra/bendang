@@ -4,7 +4,7 @@
     {
       "realm": "Srivijaya",
       "clock": 0,
-      "clicks": 222,
+      "clicks": 242,
       "eras": "early>colonial>war>modern",
       "warEntry": 1947,
       "warCards": 5,
@@ -18,40 +18,100 @@
           "pick": "Srivijaya"
         },
         {
-          "year": 780.53,
+          "year": 678.82,
+          "era": "early",
+          "card": "You hold Palembang. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 686.65,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 694.47,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 702.29,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 710.12,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 717.94,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 725.76,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 733.59,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 741.41,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 749.24,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 866.59,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 827.47,
+          "year": 913.53,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 874.41,
+          "year": 960.47,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 921.35,
+          "year": 1007.41,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 968.29,
-          "era": "early",
-          "card": "A wandering scholar offers to teach at the court.",
-          "pick": "Patronize (-1,000 treasury units)"
-        },
-        {
-          "year": 1038.71,
+          "year": 1030.88,
           "era": "early",
           "card": "1025: the Chola king Rajendra I's fleet raids the ports from Palembang to Kedah and carries off King Sangrama Vijayatunggavarman. The court must decide what comes first.",
           "pick": "Rebuild the ports at once (-400 treasury units, +1 strength)"
+        },
+        {
+          "year": 1054.35,
+          "era": "early",
+          "card": "A wandering scholar offers to teach at the court.",
+          "pick": "Patronize (-1,000 treasury units)"
         },
         {
           "year": 1257.76,
@@ -448,10 +508,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 312,
-        "food": 17,
+        "gold": 276,
+        "food": 77,
         "prod": 257,
-        "tech": 85,
+        "tech": 86,
         "str": 26,
         "happy": 100
       }
@@ -459,7 +519,7 @@
     {
       "realm": "Srivijaya",
       "clock": 600000,
-      "clicks": 222,
+      "clicks": 242,
       "eras": "early>colonial>war>modern",
       "warEntry": 1947,
       "warCards": 5,
@@ -473,40 +533,100 @@
           "pick": "Srivijaya"
         },
         {
-          "year": 780.53,
+          "year": 678.82,
+          "era": "early",
+          "card": "You hold Palembang. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 686.65,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 694.47,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 702.29,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 710.12,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 717.94,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 725.76,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 733.59,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 741.41,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 749.24,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 866.59,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 827.47,
+          "year": 913.53,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 874.41,
+          "year": 960.47,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 921.35,
+          "year": 1007.41,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 968.29,
-          "era": "early",
-          "card": "A wandering scholar offers to teach at the court.",
-          "pick": "Patronize (-1,000 treasury units)"
-        },
-        {
-          "year": 1038.71,
+          "year": 1030.88,
           "era": "early",
           "card": "1025: the Chola king Rajendra I's fleet raids the ports from Palembang to Kedah and carries off King Sangrama Vijayatunggavarman. The court must decide what comes first.",
           "pick": "Rebuild the ports at once (-400 treasury units, +1 strength)"
+        },
+        {
+          "year": 1054.35,
+          "era": "early",
+          "card": "A wandering scholar offers to teach at the court.",
+          "pick": "Patronize (-1,000 treasury units)"
         },
         {
           "year": 1257.76,
@@ -903,10 +1023,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 312,
-        "food": 17,
+        "gold": 276,
+        "food": 77,
         "prod": 257,
-        "tech": 85,
+        "tech": 86,
         "str": 26,
         "happy": 100
       }
@@ -914,7 +1034,7 @@
     {
       "realm": "Perlak",
       "clock": 0,
-      "clicks": 214,
+      "clicks": 234,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 7,
@@ -928,31 +1048,91 @@
           "pick": "Perlak"
         },
         {
-          "year": 910.44,
+          "year": 846.4,
+          "era": "early",
+          "card": "You hold Perlak. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 852.81,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 859.21,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 865.61,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 872.02,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 878.42,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 884.82,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 891.23,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 897.63,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 904.03,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 961.66,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 948.86,
+          "year": 1000.08,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 987.28,
+          "year": 1038.5,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1025.7,
+          "year": 1076.92,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1064.12,
+          "year": 1115.34,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -1382,10 +1562,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 579,
-        "food": 117,
+        "gold": 524,
+        "food": 74,
         "prod": 232,
-        "tech": 94,
+        "tech": 95,
         "str": 32,
         "happy": 100
       }
@@ -1393,7 +1573,7 @@
     {
       "realm": "Kutai",
       "clock": 0,
-      "clicks": 196,
+      "clicks": 214,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -1407,58 +1587,112 @@
           "pick": "Kutai"
         },
         {
-          "year": 450.5,
+          "year": 410.1,
           "era": "early",
-          "card": "The Yupa stones, from the later 4th century, say that Mulawarman, grandson of Kudungga, defeated other kings in battle and made them tributaries. Their gifts begin to arrive.",
-          "pick": "Send the war-boats upriver to collect (-180 work-years)"
+          "card": "You hold Muara Kaman. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
         },
         {
-          "year": 511.11,
+          "year": 420.2,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 430.3,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 440.4,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 450.5,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 460.61,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 470.71,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 480.81,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 490.91,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 501.01,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 531.31,
           "era": "early",
           "card": "A Yupa stone records that Mulawarman gave 20,000 cattle to the brahmins at the sacred ground of Waprakeswara, and the pillar was set up to mark the gift.",
           "pick": "Give the cattle (-600 tonnes of food)"
         },
         {
-          "year": 541.41,
-          "era": "early",
-          "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
-          "pick": "Buy the spices (-1,000 treasury units)"
-        },
-        {
-          "year": 571.71,
+          "year": 561.61,
           "era": "early",
           "card": "Along the Mahakam come resin, rattan, aloeswood and gold from the uplands.",
           "pick": "Open the river landing to the upland traders (-1 happy)"
         },
         {
-          "year": 602.02,
+          "year": 652.52,
           "era": "early",
-          "card": "Veterans offer to train village guards.",
-          "pick": "Muster them (-800 treasury units)"
+          "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
+          "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 662.62,
-          "era": "early",
-          "card": "A wandering scholar offers to teach at the court.",
-          "pick": "Patronize (-1,000 treasury units)"
-        },
-        {
-          "year": 723.23,
+          "year": 713.13,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 844.44,
+          "year": 773.73,
+          "era": "early",
+          "card": "Veterans offer to train village guards.",
+          "pick": "Muster them (-800 treasury units)"
+        },
+        {
+          "year": 834.34,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
+          "year": 894.94,
+          "era": "early",
+          "card": "A wandering scholar offers to teach at the court.",
+          "pick": "Patronize (-1,000 treasury units)"
+        },
+        {
           "year": 1258.57,
           "era": "early",
           "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
-          "pick": "Share the stored grain (-300 tonnes of food) (costs 100 treasury units more: food below 300 tonnes of food)"
+          "pick": "Share the stored grain (-300 tonnes of food)"
         },
         {
           "year": 1602,
@@ -1578,7 +1812,7 @@
           "year": 1949.84,
           "era": "colonial",
           "card": "1944-45: under the occupation, famine and forced labour take a terrible toll.",
-          "pick": "Share the stores with the villages (-2,400 tonnes of food) (costs 1 million guilders more: food below 2,400 tonnes of food)"
+          "pick": "Share the stores with the villages (-2,400 tonnes of food)"
         },
         {
           "year": 1950.27,
@@ -1837,18 +2071,18 @@
         "era": "modern",
         "t": 2024.4,
         "cities": 1,
-        "gold": 331,
-        "food": 62,
-        "prod": 269,
-        "tech": 67,
-        "str": 17,
+        "gold": 236,
+        "food": 93,
+        "prod": 275,
+        "tech": 68,
+        "str": 18,
         "happy": 100
       }
     },
     {
       "realm": "Pajajaran",
       "clock": 0,
-      "clicks": 223,
+      "clicks": 245,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 7,
@@ -1862,31 +2096,91 @@
           "pick": "Pajajaran"
         },
         {
-          "year": 993.93,
+          "year": 937.63,
+          "era": "early",
+          "card": "You hold Pakuan. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 943.26,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 948.89,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 954.52,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 960.15,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 965.78,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 971.41,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 977.04,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 982.67,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 988.3,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 1038.97,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1027.71,
+          "year": 1072.76,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1061.5,
+          "year": 1106.54,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1095.28,
+          "year": 1140.32,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1129.06,
+          "year": 1174.1,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -2188,8 +2482,8 @@
         {
           "year": 1969.11,
           "era": "modern",
-          "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
-          "pick": "Encourage the association (-30,000 work-years)"
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 1970.11,
@@ -2200,14 +2494,14 @@
         {
           "year": 1971.11,
           "era": "modern",
-          "card": "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people across the world follow it by radio and television.",
-          "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
+          "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
+          "pick": "Encourage the association (-30,000 work-years)"
         },
         {
           "year": 1972.11,
           "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "card": "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people across the world follow it by radio and television.",
+          "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
         },
         {
           "year": 1977.11,
@@ -2218,14 +2512,14 @@
         {
           "year": 1979.11,
           "era": "modern",
-          "card": "The old records name the realm's ties across the archipelago, and the school texts retell them. The case for the claims finds a hearing.",
-          "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
-        },
-        {
-          "year": 1982.11,
-          "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 1980.11,
+          "era": "modern",
+          "card": "The old records name the realm's ties across the archipelago, and the school texts retell them. The case for the claims finds a hearing.",
+          "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
         },
         {
           "year": 1984.11,
@@ -2238,6 +2532,12 @@
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
           "pick": "Sign and honor the treaty (-Rp 4 trillion)"
+        },
+        {
+          "year": 1989.11,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 1990.11,
@@ -2340,18 +2640,18 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 351,
-        "food": 121,
+        "gold": 363,
+        "food": 110,
         "prod": 226,
-        "tech": 95,
-        "str": 29,
+        "tech": 97,
+        "str": 31,
         "happy": 100
       }
     },
     {
       "realm": "Medang",
       "clock": 0,
-      "clicks": 267,
+      "clicks": 287,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -2371,10 +2671,64 @@
           "pick": "Medang"
         },
         {
-          "year": 812.42,
+          "year": 739.31,
           "era": "early",
-          "card": "Harbor masters propose formal dues on every cargo.",
-          "pick": "Enact the dues"
+          "card": "You hold Medang. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 746.62,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 753.93,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 761.24,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 768.55,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 775.87,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 783.18,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 790.49,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 797.8,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 805.11,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
         },
         {
           "year": 848.97,
@@ -2385,8 +2739,8 @@
         {
           "year": 870.91,
           "era": "early",
-          "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
-          "pick": "Buy the spices (-1,000 treasury units)"
+          "card": "Harbor masters propose formal dues on every cargo.",
+          "pick": "Enact the dues"
         },
         {
           "year": 914.77,
@@ -2397,26 +2751,32 @@
         {
           "year": 936.71,
           "era": "early",
-          "card": "Veterans offer to train village guards.",
-          "pick": "Muster them (-800 treasury units)"
+          "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
+          "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
           "year": 980.57,
           "era": "early",
-          "card": "Farmers ask to terrace the high fields - work now, food forever.",
-          "pick": "Back them (-240 work-years)"
+          "card": "Veterans offer to train village guards.",
+          "pick": "Muster them (-800 treasury units)"
         },
         {
           "year": 1024.44,
           "era": "early",
-          "card": "A wandering scholar offers to teach at the court.",
-          "pick": "Patronize (-1,000 treasury units)"
+          "card": "Farmers ask to terrace the high fields - work now, food forever.",
+          "pick": "Back them (-240 work-years)"
         },
         {
           "year": 1046.37,
           "era": "early",
           "card": "1042: Airlangga divides the realm between his heirs into Janggala and Panjalu (Kediri). The single Medang kingdom ends; the Javanese line of rulers carries on through Kediri. The record ends the realm here, and its line of rulers carries on as Kediri. What does the court do?",
           "pick": "Let the chapter close, as the record has it"
+        },
+        {
+          "year": 1068.3,
+          "era": "early",
+          "card": "A wandering scholar offers to teach at the court.",
+          "pick": "Patronize (-1,000 treasury units)"
         },
         {
           "year": 1229.14,
@@ -2428,7 +2788,7 @@
           "year": 1258.39,
           "era": "early",
           "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
-          "pick": "Share the stored grain (-300 tonnes of food) (costs 100 treasury units more: food below 300 tonnes of food)"
+          "pick": "Share the stored grain (-300 tonnes of food)"
         },
         {
           "year": 1294.94,
@@ -2951,18 +3311,18 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 2,
-        "gold": 205,
-        "food": 90,
+        "gold": 187,
+        "food": 17,
         "prod": 245,
         "tech": 99,
-        "str": 34,
+        "str": 36,
         "happy": 96
       }
     },
     {
       "realm": "Bali",
       "clock": 0,
-      "clicks": 221,
+      "clicks": 242,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.88,
       "warCards": 4,
@@ -2976,28 +3336,76 @@
           "pick": "Bali"
         },
         {
+          "year": 919.78,
+          "era": "early",
+          "card": "You hold Bedulu. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 925.56,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 931.34,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 937.13,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 942.91,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 948.69,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 954.47,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
           "year": 960.25,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 966.03,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 971.82,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 989.16,
           "era": "early",
           "card": "955: a copper-plate charter from the north coast names the merchant guild banigrama in a port village with an international market. The guild's ships ask for a landing place and a share of the harbor.",
           "pick": "Welcome the guild's ships (-1 happy)"
         },
         {
-          "year": 977.6,
+          "year": 1041.19,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
-        },
-        {
-          "year": 1012.29,
-          "era": "early",
-          "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
-          "pick": "Buy the spices (-1,000 treasury units)"
-        },
-        {
-          "year": 1046.97,
-          "era": "early",
-          "card": "Veterans offer to train village guards.",
-          "pick": "Muster them (-800 treasury units)"
         },
         {
           "year": 1075.88,
@@ -3008,11 +3416,23 @@
         {
           "year": 1093.23,
           "era": "early",
+          "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
+          "pick": "Buy the spices (-1,000 treasury units)"
+        },
+        {
+          "year": 1127.92,
+          "era": "early",
+          "card": "Veterans offer to train village guards.",
+          "pick": "Muster them (-800 treasury units)"
+        },
+        {
+          "year": 1162.61,
+          "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1127.92,
+          "year": 1197.29,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -3236,14 +3656,14 @@
         {
           "year": 1967.81,
           "era": "modern",
-          "card": "10 January 1967: the Foreign Investment Law, Law No. 1 of 1967, is enacted, opening the economy to foreign capital. Later that year, creditor and donor governments, the Netherlands, Japan and the United States among them, form the Inter-Governmental Group on Indonesia to coordinate aid.",
-          "pick": "Encourage the foreign investors"
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 1968.81,
           "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "card": "10 January 1967: the Foreign Investment Law, Law No. 1 of 1967, is enacted, opening the economy to foreign capital. Later that year, creditor and donor governments, the Netherlands, Japan and the United States among them, form the Inter-Governmental Group on Indonesia to coordinate aid.",
+          "pick": "Encourage the foreign investors"
         },
         {
           "year": 1969.81,
@@ -3270,7 +3690,7 @@
           "pick": "Encourage the satellite crews (-Rp 6 trillion)"
         },
         {
-          "year": 1978.81,
+          "year": 1977.81,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
@@ -3294,7 +3714,7 @@
           "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
         {
-          "year": 1988.81,
+          "year": 1987.81,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
@@ -3312,6 +3732,12 @@
           "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
         },
         {
+          "year": 1997.81,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
           "year": 1998.1,
           "era": "modern",
           "card": "15 January 1998: during the Asian financial crisis, the government signs a new letter of intent with the International Monetary Fund, setting the terms of a support program. The Ledger the unknown factor has carried stands at 6 marks.",
@@ -3322,12 +3748,6 @@
           "era": "modern",
           "card": "21 May 1998: President Suharto resigns after weeks of student protests and an economic crisis. The Reformasi era begins, and the state sets its priorities again.",
           "pick": "Set the priorities"
-        },
-        {
-          "year": 1998.98,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 2001.72,
@@ -3354,7 +3774,7 @@
           "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
         {
-          "year": 2009.72,
+          "year": 2008.72,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
@@ -3378,19 +3798,19 @@
           "pick": "Take the Melanesian seat (-Rp 4 trillion)"
         },
         {
-          "year": 2019.72,
+          "year": 2018.72,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
-          "year": 2020.72,
+          "year": 2019.72,
           "era": "modern",
           "card": "July 2019: at the Pacific Exposition in Auckland, the realm signs its first cooperation agreements with Niue and the Cook Islands.",
           "pick": "Fly the delegation to Auckland (-Rp 4 trillion)"
         },
         {
-          "year": 2020.72,
+          "year": 2019.72,
           "era": "modern",
           "card": "The old records name the realm's ties across the archipelago, and the school texts retell them. The case for the claims finds a hearing.",
           "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
@@ -3412,18 +3832,18 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 278,
-        "food": 105,
+        "gold": 272,
+        "food": 52,
         "prod": 586,
-        "tech": 92,
-        "str": 29,
-        "happy": 90
+        "tech": 95,
+        "str": 31,
+        "happy": 87
       }
     },
     {
       "realm": "Gowa",
       "clock": 0,
-      "clicks": 223,
+      "clicks": 253,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.94,
       "warCards": 4,
@@ -3437,31 +3857,91 @@
           "pick": "Gowa"
         },
         {
-          "year": 1327.92,
+          "year": 1302.54,
+          "era": "early",
+          "card": "You hold Gowa. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 1305.08,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 1307.61,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 1310.15,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 1312.69,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 1315.23,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 1317.76,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 1320.3,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 1322.84,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 1325.38,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 1348.22,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1343.14,
+          "year": 1363.45,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1358.37,
+          "year": 1378.67,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1373.6,
+          "year": 1393.9,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1388.82,
+          "year": 1409.13,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -3533,16 +4013,10 @@
           "pick": "Give the company its post to keep the rest (-1 town, +4 million guilders, pressure -20)"
         },
         {
-          "year": 1802.54,
+          "year": 1807.82,
           "era": "colonial",
           "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
           "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
-        },
-        {
-          "year": 1810.46,
-          "era": "colonial",
-          "card": "29 June 1669: the Bungaya settlement makes Gowa a vassal of the Company. Sultan Hasanuddin abdicates and his son Amir Hamzah takes the throne, and the Company holds Makassar's trade. The record does not end the realm here: it puts the realm under another power, and the line of rulers carries on.",
-          "pick": "Sign the record as it stands"
         },
         {
           "year": 1815.74,
@@ -3552,6 +4026,12 @@
         },
         {
           "year": 1834.22,
+          "era": "colonial",
+          "card": "29 June 1669: the Bungaya settlement makes Gowa a vassal of the Company. Sultan Hasanuddin abdicates and his son Amir Hamzah takes the throne, and the Company holds Makassar's trade. The record does not end the realm here: it puts the realm under another power, and the line of rulers carries on.",
+          "pick": "Sign the record as it stands"
+        },
+        {
+          "year": 1873.82,
           "era": "colonial",
           "card": "A one-sided treaty is pressed on the court.",
           "pick": "Sign it"
@@ -3855,10 +4335,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 845,
-        "food": 92,
-        "prod": 270,
-        "tech": 77,
+        "gold": 1812,
+        "food": 118,
+        "prod": 220,
+        "tech": 78,
         "str": 25,
         "happy": 99
       }
@@ -3866,7 +4346,7 @@
     {
       "realm": "Ternate & Tidore",
       "clock": 0,
-      "clicks": 261,
+      "clicks": 284,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -3886,31 +4366,91 @@
           "pick": "Ternate & Tidore"
         },
         {
-          "year": 1288.89,
+          "year": 1259.9,
+          "era": "early",
+          "card": "You hold Ternate. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 1262.8,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 1265.7,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 1268.6,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
+          "year": 1271.5,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 1274.39,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 1277.29,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 1280.19,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 1283.09,
+          "era": "early",
+          "card": "Tidore is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 1285.99,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 1312.08,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1306.29,
+          "year": 1329.48,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1323.68,
+          "year": 1346.87,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1341.08,
+          "year": 1364.27,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1358.47,
+          "year": 1381.66,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -3967,7 +4507,7 @@
           "year": 1800.26,
           "era": "colonial",
           "card": "The chartered company is dissolved at the end of 1799 and its holdings pass to the Dutch state (documented). The documented timeline calls the realm back.",
-          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years)"
+          "pick": "Return to the documented timeline (-15 million guilders, -3,000 work-years) (costs 5 million guilders more: Treasury below 15 million guilders)"
         },
         {
           "year": 1808.18,
@@ -4267,7 +4807,7 @@
           "year": 1962.62,
           "era": "modern",
           "card": "1 September 1961: the first Non-Aligned Movement summit opens in Belgrade; twenty-five states attend, Indonesia's President Sukarno among them, to stand outside the two blocs of the Cold War.",
-          "pick": "Encourage the non-aligned path (-Rp 6 trillion)"
+          "pick": "Encourage the non-aligned path (costs Rp 4 trillion more: happy below 30, -Rp 6 trillion)"
         },
         {
           "year": 1964.62,
@@ -4324,12 +4864,6 @@
           "pick": "Build the Campus at Tidore (-3 million work-years)"
         },
         {
-          "year": 1966.18,
-          "era": "modern",
-          "card": "Fort Tolukko could rise at Ternate: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
-          "pick": "Raise Fort Tolukko at Ternate (-6 million work-years and Rp 20 trillion)"
-        },
-        {
           "year": 1966.4,
           "era": "modern",
           "card": "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again.",
@@ -4364,6 +4898,18 @@
           "era": "modern",
           "card": "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people across the world follow it by radio and television.",
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
+        },
+        {
+          "year": 1975.22,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 1976.22,
+          "era": "modern",
+          "card": "Fort Tolukko could rise at Ternate: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
+          "pick": "Raise Fort Tolukko at Ternate (-6 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1977.22,
@@ -4503,17 +5049,17 @@
         "t": 2024.9,
         "cities": 2,
         "gold": 171,
-        "food": 72,
+        "food": 46,
         "prod": 617,
-        "tech": 98,
-        "str": 25,
+        "tech": 99,
+        "str": 28,
         "happy": 100
       }
     },
     {
       "realm": "Raja Ampat",
       "clock": 0,
-      "clicks": 202,
+      "clicks": 222,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -4532,43 +5078,103 @@
           "pick": "Raja Ampat"
         },
         {
+          "year": 1500.86,
+          "era": "early",
+          "card": "You hold Waigeo. This is what it yields, and this is what it owes.",
+          "pick": "Keep the seat where the record puts it"
+        },
+        {
+          "year": 1501.71,
+          "era": "early",
+          "card": "The first build: a granary feeds growth, a market pays later, a palisade answers raiders.",
+          "pick": "Build the granary"
+        },
+        {
+          "year": 1502.57,
+          "era": "early",
+          "card": "The granary is finished.",
+          "pick": "Take the harvest"
+        },
+        {
+          "year": 1503.43,
+          "era": "early",
+          "card": "What finishes next: the build in 1 turns, growth in a few more.",
+          "pick": "Let it run"
+        },
+        {
           "year": 1504.29,
+          "era": "early",
+          "card": "A trader calls at the harbour and asks for a share of the cargo.",
+          "pick": "Trade with them"
+        },
+        {
+          "year": 1505.14,
+          "era": "early",
+          "card": "A second seat costs production, and the treasury pays for the rest.",
+          "pick": "Save for the second seat"
+        },
+        {
+          "year": 1506,
+          "era": "early",
+          "card": "A shore nearby knows your name and would take settlers.",
+          "pick": "Send word ahead"
+        },
+        {
+          "year": 1506.86,
+          "era": "early",
+          "card": "The second seat can be paid for now.",
+          "pick": "Encourage settlers toward the near shore"
+        },
+        {
+          "year": 1507.71,
+          "era": "early",
+          "card": "The second seat is founded.",
+          "pick": "Take the new seat"
+        },
+        {
+          "year": 1508.57,
+          "era": "early",
+          "card": "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
+          "pick": "Carry on"
+        },
+        {
+          "year": 1511.14,
           "era": "early",
           "card": "The rajas send tribute to the sultan of Tidore. Some chiefs see it as a way to open exchange rather than as a mark of rank.",
           "pick": "Send the tribute (-120 tonnes of food)"
         },
         {
-          "year": 1512,
+          "year": 1513.71,
           "era": "early",
           "card": "Plumes of the birds of paradise from the Papuan coast reach the traders of Melaka; the Portuguese writer Tomé Pires notes the trade in his Suma Oriental (written 1512 to 1515). The chiefs can send a cargo through Tidore's network.",
           "pick": "Send the plumes (-1 happy)"
         },
         {
-          "year": 1514.57,
+          "year": 1524,
           "era": "early",
           "card": "Harbor masters propose formal dues on every cargo.",
           "pick": "Enact the dues"
         },
         {
-          "year": 1522.29,
+          "year": 1531.71,
           "era": "early",
           "card": "A spice merchant offers his cargo: 1,000 treasury units for 1,200 tonnes of food.",
           "pick": "Buy the spices (-1,000 treasury units)"
         },
         {
-          "year": 1530,
+          "year": 1539.43,
           "era": "early",
           "card": "Veterans offer to train village guards.",
           "pick": "Muster them (-800 treasury units)"
         },
         {
-          "year": 1537.71,
+          "year": 1547.14,
           "era": "early",
           "card": "Farmers ask to terrace the high fields - work now, food forever.",
           "pick": "Back them (-240 work-years)"
         },
         {
-          "year": 1545.43,
+          "year": 1554.86,
           "era": "early",
           "card": "A wandering scholar offers to teach at the court.",
           "pick": "Patronize (-1,000 treasury units)"
@@ -4661,7 +5267,7 @@
           "year": 1918.8,
           "era": "colonial",
           "card": "1918: influenza sweeps the Indies. The usual estimate is about one and a half million dead; some historians argue the true toll was far higher.",
-          "pick": "Close the markets for a season (-4 million guilders)"
+          "pick": "Close the markets for a season (-4 million guilders) (costs 2 million guilders more: Treasury below 4 million guilders)"
         },
         {
           "year": 1942.56,
@@ -4992,12 +5598,12 @@
         "era": "modern",
         "t": 2023.8,
         "cities": 1,
-        "gold": 83,
-        "food": 27,
+        "gold": 59,
+        "food": 57,
         "prod": 163,
-        "tech": 62,
-        "str": 15,
-        "happy": 74
+        "tech": 64,
+        "str": 16,
+        "happy": 75
       }
     }
   ],
