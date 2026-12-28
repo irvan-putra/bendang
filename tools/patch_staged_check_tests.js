@@ -3,6 +3,10 @@
 // gives when they agree. Run: node tools/patch_staged_check_tests.js
 // Exit code 1 if any test fails.
 const assert = require("assert");
+const { spawnSync } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const { failureArms, runner } = require("./test_common.js");
 const check = require("./patch_staged_check.js");
 
@@ -87,6 +91,85 @@ const PATCH = [
   });
 
   await failureArms(t, counts);
+
+  // The run itself: every answer it can give, driven without staging anything in this checkout.
+  // Until these ran, the checker read 59% of its own statements: its tests drove the two list
+  // comparisons and nothing that reads git or answers on the command line (28 December 2026).
+  const written = (text) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "patch-check-"));
+    const file = path.join(dir, "patch.diff");
+    fs.writeFileSync(file, text);
+    return file;
+  };
+
+  await t("the run refuses a patch it was not given", () => {
+    assert.strictEqual(check.main([]), 1);
+    assert.strictEqual(check.main(["--patch"]), 1);
+  });
+
+  await t("the run refuses a patch file that is not here", () => {
+    assert.strictEqual(check.main(["--patch", "/nonexistent/patch.diff"]), 1);
+  });
+
+  await t("the run reads the staged list and agrees when the two match", () => {
+    const asked = [];
+    const code = check.main(["--patch", written(PATCH)], (args) => {
+      asked.push(args.join(" "));
+      return ["site/page.js", "site/details/index.html"];
+    });
+    assert.strictEqual(code, 0);
+    assert.deepStrictEqual(asked, ["diff --cached --name-only"]);
+  });
+
+  await t("the run asks the last commit with --head", () => {
+    const asked = [];
+    check.main(["--patch", written(PATCH), "--head"], (args) => {
+      asked.push(args.join(" "));
+      return ["site/page.js"];
+    });
+    assert.deepStrictEqual(asked, ["show --name-only --format= HEAD"]);
+  });
+
+  await t("the run refuses when the commit and the patch disagree", () => {
+    assert.strictEqual(
+      check.main(["--patch", written(PATCH)], () => ["site/page.js"]),
+      1,
+    );
+  });
+
+  await t("the git reader answers with the files the last commit carries", () => {
+    const files = check.gitPaths(["show", "--name-only", "--format=", "HEAD"]);
+    assert.ok(files.length > 0, "the checkout has a commit with files in it");
+    assert.ok(files.every((one) => typeof one === "string"));
+  });
+
+  await t("the git reader refuses a command git fails on", () => {
+    assert.throws(() => check.gitPaths(["no-such-subcommand"]), /failed/);
+  });
+
+  await t("the run says the commit agreed when --head agrees", () => {
+    const code = check.main(["--patch", written(PATCH), "--head"], () => [
+      "site/page.js",
+      "site/details/index.html",
+    ]);
+    assert.strictEqual(code, 0);
+  });
+
+  await t("the command line answers when the file is run as a program", () => {
+    const file = written(PATCH);
+    const run = spawnSync(process.execPath, ["tools/patch_staged_check.js", "--patch", file], {
+      cwd: path.join(__dirname, ".."),
+      encoding: "utf8",
+    });
+    assert.ok([0, 1].includes(run.status), "the program answers with an exit code");
+    assert.ok(run.stdout.includes("patch check:"), run.stdout);
+  });
+
+  await t("the run with no reader reads this repository's own git", () => {
+    // Which answer it gives depends on what is staged here, so the test holds the shape: the run
+    // answers with an exit code and does not throw when it has to read git itself.
+    assert.ok([0, 1].includes(check.main(["--patch", written(PATCH)])));
+  });
 
   finish();
 })();
