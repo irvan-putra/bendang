@@ -129,8 +129,9 @@ function check(o) {
     // to go its own way, and happiness near the floor means the realm is not thriving at all.
     // A warning is a risk the player can see and answer; an armed warning is the streak that
     // takes the town, and an open loss card is the town already leaving. A peak may carry the
-    // first and may not carry the other two (Irvan's rule, 27 December 2026, on Kutai's 1806 where
-    // the press warning sits unarmed and the realm is otherwise thriving).
+    // first and may not carry the other two. Set on 27 December 2026, where Kutai's 1806 peak
+    // carries the press warning unarmed and the realm is otherwise thriving, so the rule refuses
+    // an open loss card, an armed loss warning, and happiness under 50.
     const loss = st.loss || {};
     const warn = loss.warn && loss.warn.armed ? loss.warn : null;
     const openLoss = warn || st.lossCard || null;
