@@ -4251,18 +4251,37 @@ t("a documented site gets its tile even when its regency is full", () => {
   );
 });
 t(
-  "a coastal town is warned about before it is taken, never the first town",
+  "a press card waits for a documented taking, then warns before it takes a town",
   () => {
-    // The pressure rule needs all three of a colonial realm, the company's pressure at 85 or more
-    // and a grievance over 30, held for three turns running; the grievance is the piece that is
-    // easy to miss, since it starts at 10.
-    run("startGame(0); delete G.loss");
+    // The press takes a settlement only where the record says one was taken (bendang #54). A realm
+    // whose record has no taking never loses a town to pressure, however high it runs.
+    run("startGame(" + idxOf("Srivijaya") + "); delete G.loss");
     run(
       "G.cities.push({ hex: G.cities[0].hex + 1, name: 'Test Town', pop: 2 })",
     );
     run(
       "G.era = 'colonial'; G.pressure = 95; G.hid = { grievance: 40, attn: 0 };" +
         " G.lossCard = null",
+    );
+    run(
+      "G.turn += 1; lossTick(false); G.turn += 1; lossTick(false);" +
+        " G.turn += 1; lossTick(false)",
+    );
+    assert.strictEqual(
+      run("G.lossCard"),
+      null,
+      "a realm with no documented taking lost a town to pressure",
+    );
+
+    // Gowa's record has one, the Bungaya treaty of 1667, and there the card comes: three turns of
+    // the streak, then a warning that names the town, and never the realm's first town.
+    run("startGame(" + idxOf("Gowa") + "); delete G.loss");
+    run(
+      "G.cities.push({ hex: G.cities[0].hex + 1, name: 'Test Town', pop: 2 })",
+    );
+    run(
+      "G.era = 'colonial'; G.pressure = 95; G.hid = { grievance: 40, attn: 0 };" +
+        " G.lossCard = null; G.t = 1668",
     );
     run("G.turn += 1; lossTick(false); G.turn += 1; lossTick(false)");
     assert.strictEqual(
