@@ -37,7 +37,10 @@ const game = (o) => {
       cities: 3,
       gold: 42,
       towns: ["Palembang", "Jambi"],
-      state: "SAVE-TEXT",
+      // A real save is indented JSON (site/save-text.js), and the peak strips the arc from it, so
+      // the fixture is JSON too: a placeholder that is not JSON would only prove the walk never
+      // reads it.
+      state: JSON.stringify({ on: true, gold: 42, arc: { step: 10 } }, null, 2),
       cards: [],
       shock: null,
       expedition: false,
@@ -138,7 +141,7 @@ const treeOf = () => {
       assert.strictEqual(got.gold, 42);
       assert.strictEqual(got.documented, 1);
       assert.deepStrictEqual(got.misses, []);
-      assert.strictEqual(got.state, "SAVE-TEXT");
+      assert.deepStrictEqual(JSON.parse(got.state), { on: true, gold: 42 });
       assert.deepStrictEqual(g.s.picked, [1]);
     },
   );
