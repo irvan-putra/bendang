@@ -264,6 +264,10 @@ sh tools/run.sh node tools/visual_check.js
     node tools/far_playthrough.js --games 0 > /dev/null
     node tools/eslint_rules/no_inventing_fallback.test.js
         node tools/core_sim_tests.js
+    # The two card options in site/events-serve.js that no policy ever picks: the envoys card
+    # with no "no" option, and the war-regroup card's Regroup arm. The gate read them at 17
+    # statements of 2214 for want of one answer each (28 December 2026).
+    node tools/events_serve_choice_tests.js
 node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.json
     # Once without COVER, so the concatenated-load branch of core_sim.js is covered too.
     env -u COVER node -e 'require("./tools/core_sim.js").load(3)'
