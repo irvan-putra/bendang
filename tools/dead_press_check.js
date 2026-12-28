@@ -64,6 +64,9 @@ const COMPARED = [
   "the budget panel being open: bOpen",
   "the story flags: alt, fic, realmEnded, ended, succN, statusDone, famPlan",
   "the chapter counters: trans, fed, cap, split, vassal, and the struggle's war record",
+  // A treaty signed is a change of state even when the money and the pressure it costs both clamp
+  // at their ceilings (bendang #5: Ternate & Tidore at 1842.5, where a press moved nothing).
+  "the treaties signed: signed",
 ];
 function digest(run) {
   return run(
@@ -76,7 +79,8 @@ function digest(run) {
       " !!G.alt, !!G.fic, !!G.realmEnded, G.ended || '', G.succN," +
       " JSON.stringify(G.statusDone || []), !!G.famPlan," +
       " JSON.stringify([G.trans || null, G.fed || null, G.cap || null, G.split || null," +
-      "  G.vassal || null, G.war || null])" +
+      "  G.vassal || null, G.war || null])," +
+      " JSON.stringify(G.signed || [])" +
       "])",
   );
 }

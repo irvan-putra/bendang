@@ -4482,10 +4482,15 @@ async function playthroughRun() {
     exitWith({ missed: [], unmet: [], errors: childErrors, allowedMiss: [] });
     return;
   }
+  // The pair is named rather than taken from the head of the list: it was WALKED[0], which became
+  // Perlak when the picker's order moved and left the determinism pair on the first realm while
+  // the comment above still said Srivijaya. Naming it keeps the pair where the comment says and
+  // stops the walkthrough record carrying the same realm twice for a reason nobody can see.
+  const TWICE = "Srivijaya";
   for (const [realm, clock] of [
-    [WALKED[0], 0],
-    [WALKED[0], 600000],
-    ...WALKED.slice(1).map((n) => [n, 0]),
+    [TWICE, 0],
+    [TWICE, 600000],
+    ...WALKED.filter((n) => n !== TWICE).map((n) => [n, 0]),
   ])
     walkInOwnProcess(realm, clock, EXPECT, errors, runs);
   // The run that could not finish, asked for on a realm the bar does not offer: it is reported
