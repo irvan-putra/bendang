@@ -164,6 +164,10 @@ fi
     # modern figure outside the band - had never printed a word, and the gate read the file at 156 of
     # 173 statements for it (28 December 2026).
     node tools/economy_ballpark_check_tests.js
+    # The walkthrough builder's own tests: its refusal of a record naming a realm the data lacks had
+    # never printed a word, and the gate read the file at 612 of 618 statements for it. The same file
+    # also proves the pages it writes are the pages committed (28 December 2026).
+    node tools/build_walkthrough_tests.js
     # The ArchaeoGLOBE check reads the layer it ships and would never see a broken one, so its own
     # tests hand it a layer doctored one rule at a time.
     node tools/archaeoglobe_check_tests.js
