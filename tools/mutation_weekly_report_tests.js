@@ -120,7 +120,7 @@ const GH_OK =
         );
         assert.match(
           r.stdout,
-          /^Nothing survived this week: every mutant was caught by the tests\.$/m,
+          /^Nothing survived this run: every mutant was caught by the tests\.$/m,
         );
         assert.ok(!/### Survivors by file/.test(r.stdout));
         assert.strictEqual(
@@ -206,6 +206,66 @@ const GH_OK =
     },
   );
 
+  // A line that describes a run has to read the run: the sentence that stood here said a dispatch
+  // over one file is not the five-file list, and it was printed on the five-file run too (run
+  // 52220365729, 28 December 2026).
+  await t("a dispatch says it is a dispatch, in its own numbers", async () => {
+    await tree(
+      {
+        report: report({
+          "site/save-text.js": { mutants: [mutant("Killed")] },
+        }),
+      },
+      async (o) => {
+        const r = run(o, [
+          "--dry-run",
+          "--report",
+          o.file,
+          "--scope",
+          "site/save-text.js",
+        ]);
+        assert.strictEqual(r.status, 0, r.stderr);
+        assert.match(
+          r.stdout,
+          /^## Mutation run over 1 file named by this dispatch$/m,
+        );
+        assert.match(
+          r.stdout,
+          /^  This dispatch mutated 1 file instead of the curated list, so it proves the mechanism rather than the weekly figure\.$/m,
+        );
+        assert.ok(
+          !/curated list's own run/.test(r.stdout),
+          "a dispatch does not claim to be the curated run",
+        );
+      },
+    );
+  });
+
+  await t(
+    "a run over the curated list says that, in its own numbers",
+    async () => {
+      const files = {};
+      for (const name of ["site/a.js", "site/b.js", "tools/c.js"])
+        files[name] = { mutants: [mutant("Killed"), mutant("Survived")] };
+      await tree({ report: report(files) }, async (o) => {
+        const r = run(o, ["--dry-run", "--report", o.file]);
+        assert.strictEqual(r.status, 0, r.stderr);
+        assert.match(
+          r.stdout,
+          /^## Weekly mutation run over the curated list$/m,
+        );
+        assert.match(
+          r.stdout,
+          /^  This is the curated list's own run: 3 files and 6 mutants, so it is the one that says whether the list fits the 180-minute window\.$/m,
+        );
+        assert.ok(
+          !/This dispatch mutated/.test(r.stdout),
+          "a curated run does not call itself a dispatch",
+        );
+      });
+    },
+  );
+
   await t(
     "the clock line carries the job, the queue wait and Stryker's own times",
     async () => {
@@ -245,7 +305,10 @@ const GH_OK =
             /The queue wait is not part of the run's cost\./,
           );
           assert.match(r.stdout, /Here that is about 0 seconds a mutant\./);
-          assert.match(r.stdout, /This is what this run measured/);
+          assert.match(
+            r.stdout,
+            /This is the curated list's own run: 1 file and 2 mutants/,
+          );
         },
       );
     },

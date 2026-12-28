@@ -157,23 +157,52 @@ function clockLines() {
   const out = [];
   if (head) out.push(head);
   if (body.length) out.push("  " + body.join(" "));
-  if (head || body.length)
-    out.push(
-      "  This is what this run measured, not what the weekly list costs: a dispatch over one " +
-        "file is not the five-file list, and the first scheduled run is what settles whether " +
-        "that fits the 180-minute window.",
-    );
   return out;
 }
 
+// What this run actually was, in its own numbers. The sentence that stood here said a dispatch
+// over one file is not the five-file list, which was true of the run it was written for and false
+// of the five-file run it was printed on (run 52220365729, 28 December 2026). A line that
+// describes a run has to read the run: a dispatch named its own files, and everything else is the
+// curated list's own run.
+function runLine() {
+  const n = files.length;
+  const plural = n === 1 ? "file" : "files";
+  if (scope)
+    return (
+      "  This dispatch mutated " +
+      n +
+      " " +
+      plural +
+      " instead of the curated list, so it proves the mechanism rather than the weekly figure."
+    );
+  return (
+    "  This is the curated list's own run: " +
+    n +
+    " " +
+    plural +
+    " and " +
+    total +
+    " mutants, so it is the one that says whether the list fits the 180-minute window."
+  );
+}
+
+const heading = scope
+  ? "## Mutation run over " +
+    files.length +
+    " " +
+    (files.length === 1 ? "file" : "files") +
+    " named by this dispatch"
+  : "## Weekly mutation run over the curated list";
 const lines = [
-  "## Weekly mutation run over the code tree",
+  heading,
   "",
   "- Started: " + startedBy + (runUrl ? " (" + runUrl + ")" : ""),
   ...(scope
     ? ["- Scope: " + scope + " (this dispatch only, not the curated list)"]
     : []),
   "- Files mutated: " + files.length + ", mutants: " + total,
+  runLine(),
   ...clockLines(),
   "- Score: **" +
     score.toFixed(2) +
@@ -192,7 +221,7 @@ const lines = [
 ];
 if (!survived) {
   lines.push(
-    "Nothing survived this week: every mutant was caught by the tests.",
+    "Nothing survived this run: every mutant was caught by the tests.",
     "",
   );
 } else {
