@@ -122,6 +122,12 @@ function timezoneProblems(dir = ROOT) {
   const out = [];
   const probe =
     "const fs = require('fs'), vm = require('vm');" +
+    // The child is a fresh process, so it needs the helper on its own: the parent's require does
+    // not reach it, and a probe that throws is read as the window answering nothing (found
+    // 28 December 2026, the check red on both timezones).
+    "const { strykerContext } = require(" +
+    JSON.stringify(path.join(__dirname, "stryker_context.js")) +
+    ");" +
     "const c = strykerContext({});" +
     "vm.runInContext(fs.readFileSync(process.env.NOTE_FILE, 'utf8'), c);" +
     "const day = c.statusNoteToday(Date.parse('2026-12-27T17:30:00Z'));" +
