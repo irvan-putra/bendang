@@ -240,6 +240,10 @@ const clean = () => ({
   // added on 28 December 2026 (#99, #101) print their own line beside the map's.
   const lineOf = (start) => said.find((l) => l.startsWith(start)) || "";
 
+  await t("a line the report never printed reads as nothing", () => {
+    assert.strictEqual(lineOf("no line starts like this"), "");
+  });
+
   await t("the run says how much it compared and exits zero", () => {
     const f = clean();
     const code = run({ html: f.html, ctx: f.ctx });
