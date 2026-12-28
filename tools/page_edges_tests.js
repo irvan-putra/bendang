@@ -3167,6 +3167,37 @@ const boot = () => {
     },
   );
 
+  await t(
+    "the Pajajaran lake's wall is taken, and the stores move the way it says",
+    () => {
+      // The wall option was the one branch of that card no test took: the gate named
+      // site/events-serve.js 1323-1329. Taking it is the only way to know it charges production
+      // and pays strength rather than the reverse.
+      const p = H.boot("");
+      p.run("startGame(8); G.pending = withReturn(pajLakeChoiceFrom().choice); gameBar()");
+      const out = p.run(`(() => {
+    var i = G.pending.opts.findIndex(function (o) { return /^Raise the wall/.test(o[0]); });
+    if (i < 0) return { i: i };
+    var before = { prod: G.prod, str: G.str };
+    choose(i);
+    return { i: i, prod: G.prod, str: G.str, before: before, note: G.note || "" };
+  })()`);
+      assert.ok(out.i >= 0, "the lake card offers no wall");
+      assert.ok(
+        out.prod <= out.before.prod,
+        "the wall cost no production: " + out.before.prod + " -> " + out.prod,
+      );
+      assert.ok(
+        out.str >= out.before.str,
+        "the wall paid no strength: " + out.before.str + " -> " + out.str,
+      );
+      assert.ok(
+        out.note.indexOf("wall and moat") >= 0,
+        "the note does not say what happened: " + out.note,
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
