@@ -3200,6 +3200,29 @@ const boot = () => {
     },
   );
 
+  await t(
+    "a press on an option with nothing to run, on a card with no id, still says so",
+    () => {
+      // The guard's other edge: the card it names when there is no id to name. A card that
+      // reaches the page from somewhere other than a save can have none, and the note must not
+      // read "undefined".
+      const p = H.boot("");
+      p.run("startGame(0); drawGame()");
+      const out = p.run(`(() => {
+    G.pending = { opts: [["Keep it", null]] };
+    var threw = null, ret;
+    try { ret = choose(0); } catch (e) { threw = String(e); }
+    return { threw: threw, ret: ret, note: G.note || "" };
+  })()`);
+      assert.strictEqual(out.threw, null, "the press threw: " + out.threw);
+      assert.strictEqual(out.ret, false, "an unanswerable option was taken");
+      assert.ok(
+        out.note.indexOf("a card with no id") >= 0,
+        "the note does not say the card had no id: " + out.note,
+      );
+    },
+  );
+
   await failureArms(t, counts);
 
   finish();
