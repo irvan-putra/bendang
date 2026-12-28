@@ -55,6 +55,10 @@ const api = (over) => {
       seen.push(["waiting"]);
       return { cid: "waiting", opts: [] };
     },
+    expeditionCard: () => {
+      seen.push(["expedition"]);
+      return { choice: { cid: "expedition", opts: [] } };
+    },
     KINGDOMS: [
       {
         id: "gowa",
