@@ -57,11 +57,13 @@ def through_prettier(text):
         with open(path, encoding="utf-8") as fh:
             return fh.read()
     except (OSError, subprocess.SubprocessError) as exc:
-        print(f"record: prettier unavailable ({exc}); keeping the plain form", file=sys.stderr)
+        print(
+            f"record: prettier unavailable ({exc}); keeping the plain form",
+            file=sys.stderr,
+        )
         return text
     finally:
         os.unlink(path)
-
 
 
 def api(method: str, url: str, token: str, body: dict[str, Any] | None = None) -> Any:

@@ -32,7 +32,10 @@ ok(
 );
 
 const behind = tipCheck(OLD, TIP, "true");
-ok("a run for an older commit that is still on main deploys", behind.deploy === true);
+ok(
+  "a run for an older commit that is still on main deploys",
+  behind.deploy === true,
+);
 ok("a run for an older commit exits 0", behind.exitCode === 0);
 ok(
   "a run for an older commit says which commit it publishes",
@@ -89,7 +92,10 @@ ok("the deploy run exits 0", deployed.status === 0);
 ok("a deploy run writes no summary", deployed.summary === null);
 
 const behindRun = run(OLD, "behind", "true");
-ok("the workflow reads deploy=true for a commit behind main", behindRun.out === "deploy=true\n");
+ok(
+  "the workflow reads deploy=true for a commit behind main",
+  behindRun.out === "deploy=true\n",
+);
 ok("a run behind main exits 0", behindRun.status === 0);
 
 const skipped = run(OLD, "skipped", "false");

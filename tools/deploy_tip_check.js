@@ -17,7 +17,11 @@ function tipCheck(head, tip, onMain) {
       line:
         head === tip
           ? "This run is the tip of main (" + tip + "), so it deploys."
-          : "This run is for " + head + ", which is on main behind " + tip + ", so it deploys.",
+          : "This run is for " +
+            head +
+            ", which is on main behind " +
+            tip +
+            ", so it deploys.",
       summary: "",
       exitCode: 0,
     };
@@ -48,7 +52,9 @@ function tipCheck(head, tip, onMain) {
 function main(argv) {
   const [head, tip, onMain] = argv;
   if (!head || !tip) {
-    console.error("usage: deploy_tip_check.js <head sha> <tip sha> <on-main true|false>");
+    console.error(
+      "usage: deploy_tip_check.js <head sha> <tip sha> <on-main true|false>",
+    );
     return 2;
   }
   const r = tipCheck(head, tip, onMain);
