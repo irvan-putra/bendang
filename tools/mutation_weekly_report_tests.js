@@ -231,7 +231,7 @@ const GH_OK =
         );
         assert.match(
           r.stdout,
-          /^  This dispatch mutated 1 file instead of the curated list, so it proves the mechanism rather than the weekly figure\.$/m,
+          /^ {2}This dispatch mutated 1 file instead of the curated list, so it proves the mechanism rather than the weekly figure\.$/m,
         );
         assert.ok(
           !/curated list's own run/.test(r.stdout),
@@ -256,7 +256,7 @@ const GH_OK =
         );
         assert.match(
           r.stdout,
-          /^  This is the curated list's own run: 3 files and 6 mutants, so it is the one that says whether the list fits the 180-minute window\.$/m,
+          /^ {2}This is the curated list's own run: 3 files and 6 mutants, so it is the one that says whether the list fits the 180-minute window\.$/m,
         );
         assert.ok(
           !/This dispatch mutated/.test(r.stdout),
