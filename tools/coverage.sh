@@ -110,11 +110,21 @@ done
 # push (26 December 2026). tools/first_view_marker_check.js draws the page, so it runs with the
 # tools that draw one rather than in this list: its own tests answer the page themselves, and the
 # two runs below measure the browser it really opens.
+# A checker that fails must not take the rest of the shard with it. Under `set -e` a
+# single red checker aborted the loop, and every tool after it contributed no coverage at
+# all: version_guard_check.js read 0 of 431 statements in run 52232188701 because a
+# checker ahead of it was red over a restated record. So each run is caught, the whole
+# list is measured, and the shard still fails at the end if any of them failed.
+checkers_failed=""
 for tool in credits_link_check expedition_gate_check first_view_label_check first_view_star_check mark_label_check \
   notes_decision_check status_notes_check succession_check succession_layout_check version_guard_check; do
-  node "tools/$tool.js"
-  node "tools/$tool.js" --self-test
+  node "tools/$tool.js" || checkers_failed="$checkers_failed $tool"
+  node "tools/$tool.js" --self-test || checkers_failed="$checkers_failed $tool --self-test"
 done
+if [ -n "$checkers_failed" ]; then
+  echo "these checkers failed:$checkers_failed" >&2
+  exit 1
+fi
 # The status notes check's own tests: a notes file that breaks each rule it guards is refused by
 # name, a tree it cannot read is refused rather than crashed on, and both answers of the run are
 # driven from a tree of the test's own instead of the file that ships.
