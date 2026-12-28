@@ -1380,6 +1380,26 @@ t(
     );
   },
 );
+// The world's own movement is built the first time a rule asks about a journey outside
+// Indonesia, and kept. The mutation run scored site/world-switch.js 0 of 4 because nothing in this
+// suite asserted either half: a router that is never built leaves every far journey without one, and
+// one rebuilt per call is the same answer computed again for every step.
+t(
+  "world: the world's own movement is built, and built once (site/world-switch.js)",
+  () => {
+    const first = run("worldMove()");
+    const second = run("worldMove()");
+    assert.ok(
+      first && typeof first.stepKm === "function",
+      "the world's own movement hands back a router with a step on it",
+    );
+    assert.strictEqual(
+      first,
+      second,
+      "and the second call hands back the same router rather than building another",
+    );
+  },
+);
 t(
   "saves: a save without the current format number is dropped, " +
     "a current one is kept (site/game-start.js)",
