@@ -3656,6 +3656,27 @@ const walkResultOf = (realm, res, errors) => {
   return JSON.parse(line.slice("RESULT ".length));
 };
 
+// A walk the child answered nothing for is dropped rather than compared: the record is what the
+// parent compares, and a child that printed no RESULT line has none to compare.
+const keepWalk = (r, take) => {
+  if (!r) return;
+  take(r);
+};
+
+// The button that offers a card's option: the page keeps the option's full label on the element,
+// because a row draws it across two lines, and a button that is still plain text falls back to its
+// own words. A disabled button offers nothing, so it is never the one.
+const buttonFor = (bs, want) =>
+  bs.find((x) => !x.disabled && (x.dataset.label || x.textContent) === want);
+
+// The end-state record a recording run writes. It is a mode rather than a line of the run, so it is
+// a function with both answers and the self test asks it for both with a writer of its own.
+const maybeRecord = (runs, dir, env, write) => {
+  if (!env.PLAYTHROUGH_RECORD) return false;
+  write(runs, dir);
+  return true;
+};
+
 // What one walk's record does once it is in the parent: it is kept for the walkthrough page, it
 // is compared with the record it has to match, and a walk that reports a failure stops there.
 function tookWalk(realm, clock, r, expect, errors, runs) {
@@ -4106,9 +4127,7 @@ function fullGame(g, realm, cap, errs, refuse) {
       );
       // A row draws its label across two lines, so the label the page rendered is kept on the
       // element; the fallback covers any button that is still plain text.
-      const b = bs.find(
-        (x) => !x.disabled && (x.dataset.label || x.textContent) === want,
-      );
+      const b = buttonFor(bs, want);
       if (!b)
         return {
           error:
@@ -4491,8 +4510,7 @@ async function playthroughRun() {
       },
     );
     const r = walkResultOf(realm, res, errors);
-    if (!r) return;
-    tookWalk(realm, clock, r, expect, errors, runs);
+    keepWalk(r, (walk) => tookWalk(realm, clock, walk, expect, errors, runs));
   };
   // The child: one realm, one walk, its record printed for the parent to compare.
   if (process.env.PLAYTHROUGH_REALM) {
@@ -4666,7 +4684,7 @@ async function playthroughRun() {
   }
   // A check that pushed to the harness's own list instead of the run's is an error nobody would
   // print here, so it fails this run rather than vanishing.
-  if (process.env.PLAYTHROUGH_RECORD) writeEndRecord(runs, __dirname);
+  maybeRecord(runs, __dirname, process.env, writeEndRecord);
   strayNote(errors);
   return playthroughCode(errors);
 }
@@ -5068,7 +5086,10 @@ if (require.main === module || process.env.PLAYTHROUGH) runHarness();
 // script throws, a played run that stops short, a card order that moves. Requiring this file
 // must not start a run, so everything the harness does on its own is behind require.main.
 module.exports = {
+  buttonFor,
   exitWith,
+  keepWalk,
+  maybeRecord,
   playthroughCode,
   endRecordAt,
   panelText,
