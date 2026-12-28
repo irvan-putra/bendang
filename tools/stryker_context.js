@@ -11,6 +11,8 @@
 //
 // Outside a mutation run globalThis.__stryker__ is undefined, so this sets an undefined property
 // and changes nothing.
+const fs = require("fs");
+const path = require("path");
 const vm = require("vm");
 
 // Contextify ctx with Stryker's namespace on it. Returns the same object, contextified, so a caller
@@ -20,4 +22,18 @@ function strykerContext(ctx = {}) {
   return vm.createContext(ctx);
 }
 
-module.exports = { strykerContext };
+/** The realm data, loaded the way the game loads it: dateT from data-map.js, then every realm file.
+ *  `extra` names files a caller also needs in the context. Shared, so the two tools that read it do
+ *  not each keep a copy: the copy that lived in two places had drifted once already. */
+function realmContext(dir, extra = []) {
+  const c = strykerContext({ KINGDOMS: [] });
+  vm.runInContext(fs.readFileSync(path.join(dir, "data-map.js"), "utf8"), c);
+  for (const f of fs.readdirSync(dir))
+    if (/^data-realm-.*\.js$/.test(f))
+      vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
+  for (const f of extra)
+    vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
+  return c;
+}
+
+module.exports = { strykerContext, realmContext };
