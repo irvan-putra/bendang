@@ -17,6 +17,11 @@ const ROOT = path.resolve(__dirname, "..");
 const rec = JSON.parse(
   fs.readFileSync(path.join(__dirname, "walkthrough.json"), "utf8"),
 );
+// A self-test's own fault: nameOf's refusal had never printed a word, because every record names a
+// realm the realm data carries. BUILD_WALKTHROUGH_BREAK=realm renames the first run's realm, and
+// nothing else sets it.
+if (process.env.BUILD_WALKTHROUGH_BREAK === "realm")
+  rec.runs[0].realm = "Nowhere";
 const esc = (s) =>
   String(s)
     .replace(/&/g, "&amp;")
@@ -62,11 +67,11 @@ for (const f of fs.readdirSync(path.join(ROOT, "site"))) {
 // that typed the name would keep calling a realm Perlak after the game had renamed it, which is
 // exactly what the succession map and realms-over-time did on 24 December 2026.
 const realmData = (() => {
-  const c = strykerContext({
-    KINGDOMS: [],
-    dateT: (y, m, d) => y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365,
-  });
+  const c = strykerContext({ KINGDOMS: [] });
   const dir = path.join(ROOT, "site");
+  // The game's own dateT, from the file that defines it, rather than a copy kept in step by hand:
+  // the copy read 1946.97968 where the game reads 1946.97741, most of a day out.
+  vm.runInContext(fs.readFileSync(path.join(dir, "data-map.js"), "utf8"), c);
   for (const f of fs.readdirSync(dir))
     if (/^data-realm-.*\.js$/.test(f))
       vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), c);
@@ -152,9 +157,9 @@ module.exports = { entryCell, endCell, followFor, one, outPath };
 // Irvan, 10 December 2026, on the step list: "make it as detailed as possible". So a card is
 // quoted in full, with only its runs of whitespace collapsed: nothing is cut short.
 function one(t) {
-  return String(t || "")
-    .replace(/\s+/g, " ")
-    .trim();
+  // No `|| ""`: the one call site hands this a card only when the record has one, so a fallback
+  // here would be an arm no run can reach.
+  return String(t).replace(/\s+/g, " ").trim();
 }
 const slug = (t) =>
   String(t)
