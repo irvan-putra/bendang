@@ -299,10 +299,10 @@ def main():
     if py:
         report("python", py, problems)
     if exempt:
-        listed = len({key[0] for key in exempt})
+        listed = sorted({key[0] for key in exempt})
         print(
-            f"\ncoverage gate: {unreachable_total} branch(es) in {listed} file(s) are unreachable "
-            "by construction, each with its reason in tools/unreachable_ranges.json"
+            f"\ncoverage gate: {unreachable_total} branch(es) are unreachable by construction, "
+            "each with its reason in tools/unreachable_ranges.json: " + ", ".join(listed)
         )
     for line in missing:
         print("\n" + line)

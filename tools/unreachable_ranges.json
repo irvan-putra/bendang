@@ -43,6 +43,17 @@
       ]
     },
     {
+      "file": "site/page.js",
+      "measure": "branches",
+      "short": 1,
+      "ranges": [
+        {
+          "line": 4666,
+          "reason": "`k ? FIRST_VIEW[k.id] : null` in openFirstView: every caller passes an index into KINGDOMS - the picker's own map, the resume path that guards with `KINGDOMS[fvi]` before calling, and the three first-view check tools, which take the index from the game's realm list - so the null side needs a caller that does not exist. Dropping the resume path's guard to reach it would be a behaviour change made to satisfy a measurement."
+        }
+      ]
+    },
+    {
       "file": "site/sim-move.js",
       "measure": "branches",
       "short": 1,
