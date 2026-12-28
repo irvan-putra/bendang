@@ -895,6 +895,10 @@ const clean = () => ({
     };
     // Demak's own year is before the rule's rename, so the file and the rule agree there; its
     // handover to Pajang is fine; what the arms catch is a file called one thing and named another.
+    // The rule's own two answers, asked directly: the fixture only says something about the check
+    // if it renames Demak after 1500 and leaves it alone before, which is what the real data does.
+    assert.strictEqual(ctx.realmNameAt(demak, 1478), "Demak");
+    assert.strictEqual(ctx.realmNameAt(demak, 1568), "Demak Sultanate");
     assert.deepStrictEqual(succ.nostartProblems(ctx), []);
     const renamed = {
       KINGDOMS: [demak, pajang],
