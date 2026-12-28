@@ -84,6 +84,15 @@ const realmData = (() => {
  * @param {string} realm The realm name the playthrough record carries.
  * @returns {string} What the page calls that realm.
  */
+/** The name a page's heading uses: the realm's earlier name, then its later one in brackets, the
+ *  way Irvan wrote it on 28 December 2026 (overnight decisions page): "Sunda (Pajajaran)". A realm
+ *  whose two names are the same shows one. */
+function headingName(realm) {
+  const K = realmData.KINGDOMS.find((k) => k.name === realm);
+  const early = nameOf(realm);
+  const later = K && K.name;
+  return later && later !== early ? early + " (" + later + ")" : early;
+}
 function nameOf(realm) {
   const K = realmData.KINGDOMS.find((k) => k.name === realm);
   if (!K)
@@ -530,7 +539,7 @@ function realmPage(r) {
   const runs = rec.runs.filter((x) => x.realm === r.realm);
   const body =
     "      <h1>The documented walkthrough, " +
-    esc(nameOf(r.realm)) +
+    esc(headingName(r.realm)) +
     "</h1>\n" +
     scope +
     '      <h2 id="follow">Follow it yourself</h2>\n' +
@@ -556,8 +565,8 @@ function realmPage(r) {
     expectTable([r.realm]) +
     cannotShow;
   return shell(
-    "The documented walkthrough, " + nameOf(r.realm),
-    esc(nameOf(r.realm)),
+    "The documented walkthrough, " + headingName(r.realm),
+    esc(headingName(r.realm)),
     body,
   );
 }
