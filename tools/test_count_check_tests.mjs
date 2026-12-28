@@ -236,22 +236,15 @@ await t(
   },
 );
 
-await t("a failing run that said nothing prints no empty line", () => {
-  // A suite that failed without writing a word - killed, or gone without a message - leaves the
-  // first line of the report empty, and an empty line is not printed: the run's own words are
-  // skipped rather than printed as a blank, and the two sentences that follow still are.
-  const said = [],
-    erred = [];
-  const code = main(
-    root,
-    { log: (l) => said.push(l), error: (l) => erred.push(l) },
-    () => ({ status: 1, stdout: "", stderr: "" }),
-  );
-  assert.strictEqual(code, 1);
-  assert.deepStrictEqual(said, []);
-  assert.deepStrictEqual(erred, [
-    "the suite did not pass, so its count is not the thing to look at",
-  ]);
+await t("a run that failed without a word still answers what it said", () => {
+  // A spawn that fails and writes nothing to either stream: the report is still read, and the two
+  // streams answer empty strings rather than undefined, so nothing downstream has to guard them.
+  const out = collect(root, () => ({ status: 1 }));
+  assert.strictEqual(out.status, 1);
+  assert.strictEqual(out.stdout, "");
+  assert.strictEqual(out.stderr, "");
+  assert.strictEqual(out.collected, null);
+  assert.deepStrictEqual(out.failures, []);
 });
 
 await t("the recorded number is read from the tree", () => {
@@ -292,6 +285,20 @@ await t("and a passing check is printed to the log and answers zero", () => {
   assert.strictEqual(code, 0);
   assert.strictEqual(sinkSaid.length, 1);
   assert.deepStrictEqual(sinkErred, []);
+});
+
+await t("a failing run that said nothing prints no empty line", () => {
+  // A suite that failed without writing a word - killed, or gone without a message - leaves the
+  // first line of the report empty, and an empty line is not printed: the run's own words are
+  // skipped rather than printed as a blank, and the two sentences that follow still are.
+  sinkSaid.length = 0;
+  sinkErred.length = 0;
+  const code = main(root, sinks, () => ({ status: 1, stdout: "", stderr: "" }));
+  assert.strictEqual(code, 1);
+  assert.deepStrictEqual(sinkSaid, []);
+  assert.deepStrictEqual(sinkErred, [
+    "the suite did not pass, so its count is not the thing to look at",
+  ]);
 });
 
 finish();
