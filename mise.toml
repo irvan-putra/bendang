@@ -64,6 +64,10 @@ run = "bash tools/coverage.sh"
 description = "Script order: the scripts index.html names are the order the files load in"
 run = "sh tools/run.sh npm run --silent order"
 
+[tasks."check:module_map"]
+description = "every name one script takes from another is in tools/module_map.json, the map the module conversion is checked against"
+run = "node tools/module_map.js --check"
+
 [tasks."check:lint"]
 description = "ESLint over site and tools"
 run = "sh tools/run.sh npm run --silent lint"

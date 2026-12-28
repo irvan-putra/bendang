@@ -100,7 +100,7 @@ node tools/rules_graph.js 8 1 4 12000 1
 # The one step function the three runners share: its own tests drive the five answers it
 # gives, so the branches a measured game reaches are measured here too (bendang #5).
 node tools/turn_step_tests.js
-for tool in check_script_order check_types lint_globals card_audit budget_check \
+for tool in check_script_order module_map check_types lint_globals card_audit budget_check \
   world_move_check world_tiles_check world_rules_check build_drift_check \
   check_page_refs; do
   node "tools/$tool.js"

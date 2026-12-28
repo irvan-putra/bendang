@@ -5,6 +5,7 @@
   "scripts": {
     "lint": "eslint site tools",
     "order": "node tools/check_script_order.js",
+    "module_map": "node tools/module_map.js --check",
     "unit": "node tools/unit_tests.js && node tools/data_tests.js && node tools/checker_tests.js && node tools/eslint_rules/no_inventing_fallback.test.js && node tools/property_tests.js --self-test && node tools/version_guard_check.js --self-test && node tools/notes_decision_check.js --self-test && node tools/status_notes_check.js --self-test",
     "test:vitest": "vitest run",
     "test:count": "node tools/test_count_check.mjs",
