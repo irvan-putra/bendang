@@ -188,6 +188,78 @@ function check(opts) {
       R.indonesiaNeighbours(4505).length === 0,
     "one Indonesia tile and one world tile",
   );
+  // The edges of each guard, one answer at a time. A range check written as `i >= 0 && i < n0`
+  // survives a mutation test that only ever asks it about tiles in the middle of the range: every
+  // branch has to be asked about the value that decides it, which is what these do.
+  add(
+    "isIndonesia answers at both edges and outside them",
+    R.isIndonesia(0) === true &&
+      R.isIndonesia(R.indonesiaCount - 1) === true &&
+      R.isIndonesia(R.indonesiaCount) === false &&
+      R.isIndonesia(R.count) === false &&
+      R.isIndonesia(-1) === false,
+    "0, " +
+      (R.indonesiaCount - 1) +
+      ", " +
+      R.indonesiaCount +
+      ", " +
+      R.count +
+      ", -1",
+  );
+  add(
+    "hexList with no size is every tile, and a copy of them",
+    (() => {
+      const all0 = R.hexList();
+      const len = all0.length;
+      all0.push(-1);
+      return (
+        len === R.count &&
+        R.hexList(null).length === R.count &&
+        R.hexList().length === R.count &&
+        R.hexList().indexOf(-1) === -1
+      );
+    })(),
+    "no argument and null both answer " +
+      R.count +
+      ", and editing the answer changes nothing",
+  );
+  add(
+    "hexList at each size answers only that size",
+    [0, 1, 2].every((lv) => R.hexList(lv).every((i) => R.level(i) === lv)) &&
+      R.hexList(3).length === 0,
+    "0, 1, 2 and a size nothing is",
+  );
+  add(
+    "regionOf answers null at both edges of the world and of Indonesia",
+    R.regionOf(0) !== null &&
+      R.regionOf(-1) === null &&
+      R.regionOf(R.indonesiaCount) === null &&
+      R.regionOf(R.count) === null,
+    "0 and -1, " + R.indonesiaCount + " and " + R.count,
+  );
+  add(
+    "yieldOf answers null inside Indonesia and past the last tile",
+    R.yieldOf(0) === null &&
+      R.yieldOf(R.indonesiaCount - 1) === null &&
+      R.yieldOf(R.count) === null,
+    "0, " + (R.indonesiaCount - 1) + ", " + R.count,
+  );
+  add(
+    "surface answers null inside Indonesia and past the last tile, and a word for a world tile",
+    R.surface(0) === null &&
+      R.surface(R.indonesiaCount) !== null &&
+      R.surface(R.count) === null &&
+      ["land", "ice", "water"].includes(R.surface(R.indonesiaCount)),
+    "0, " + R.indonesiaCount + ", " + R.count,
+  );
+  add(
+    "agMult answers 1 where the layer is not loaded, which is where this check runs",
+    typeof ctx.AG_HEXREGION === "undefined" &&
+      R.agMult(0, 1500) === 1 &&
+      R.agMult(R.count - 1, 1850) === 1 &&
+      R.agMult(-1, 1500) === 1,
+    "no layer: 1 everywhere, inside and outside the world",
+  );
   add(
     "neighbours are symmetric over all tiles",
     (() => {
