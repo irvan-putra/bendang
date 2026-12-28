@@ -6254,6 +6254,43 @@ t(
   },
 );
 
+t("the polity index answers exactly as the full scan does", () => {
+  // The scan farPolityAt used before the index, kept here as the reference the index has to match.
+  // Comparing the two over the same tiles and years is the proof; reading the code is not.
+  const o = run(`(() => {
+    const B = globalThis.BORDERS_WORLD;
+    const scan = (tile, year) => {
+      const p = WR.pos(tile);
+      if (!p) return null;
+      const lon = p[1], lat = p[0];
+      for (const pol of B.polities) {
+        if (!(pol[1] <= year && year <= pol[2])) continue;
+        for (const ring of pol[3]) {
+          if (ring.length < 3) continue;
+          if (inRing(lon, lat, ring)) return pol[0] + "|" + pol[1] + "|" + pol[2];
+        }
+      }
+      return null;
+    };
+    const indexed = (tile, year) => {
+      const h = farPolityAt(tile, year);
+      return h ? h.name + "|" + h.from + "|" + h.to : null;
+    };
+    const years = [1900, 1945, 1990, 2024, 2050];
+    let checked = 0, held = 0, differ = "";
+    for (let i = HEXES.length; i < WR.count; i += 37)
+      for (const y of years) {
+        checked++;
+        const a = scan(i, y), b = indexed(i, y);
+        if (a) held++;
+        if (a !== b && !differ) differ = i + "@" + y + ": scan " + a + ", index " + b;
+      }
+    return { checked: checked, held: held, differ: differ };
+  })()`);
+  assert.strictEqual(o.differ, "", "every tile answers the same either way");
+  assert.ok(o.checked > 1000, "enough tiles compared (" + o.checked + ")");
+  assert.ok(o.held > 100, "and enough of them held (" + o.held + ")");
+});
 t(
   "the borders layer holds the modern world, and a later year inherits 2024",
   () => {

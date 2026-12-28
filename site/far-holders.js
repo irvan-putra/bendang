@@ -184,6 +184,56 @@ function farHolder(tile, year) {
 // there. The test is in the layer's own coordinates: the tile's latitude and longitude come from the
 // world tile lattice, and the rings are longitude and latitude, so no projection is involved. The
 // inside test itself is site/geo-ring.js, so this and the builder cannot disagree.
+// The polity rows that cover one year, in the table's own order, worked out once per year and kept
+// beside the layer they came from. farPolityAt is asked about every tile of a year, and the borders
+// test alone asks about 50,000 tiles five times over: scanning all 8,564 rows for each of those was
+// what made that test thirty times slower under instrumentation than outside it (measured 28
+// December 2026, when the weekly mutation run's initial test run timed out at 90 s on it). The
+// layer is read-only once loaded, and the map is keyed on the layer object itself, so a test that
+// replaces globalThis.BORDERS_WORLD starts from an empty one rather than a stale one.
+const politiesByYear = new WeakMap();
+function politiesInYear(B, year) {
+  let years = politiesByYear.get(B);
+  if (!years) {
+    years = new Map();
+    politiesByYear.set(B, years);
+  }
+  let rows = years.get(year);
+  if (!rows) {
+    rows = [];
+    for (const pol of B.polities)
+      if (pol[1] <= year && year <= pol[2]) rows.push(pol);
+    years.set(year, rows);
+  }
+  return rows;
+}
+// Each ring's bounding box, worked out once per polity and kept beside it. A point outside a ring's
+// box cannot be inside the ring, so the box answers most tiles without calling inRing at all. That
+// matters because inRing is site/geo-ring.js, one of the files the weekly mutation run mutates, and
+// under instrumentation its per-vertex loop cost about 130 times what it costs plain (measured 28
+// December 2026: 44.9 s for one pass of the borders test with the five curated files instrumented,
+// against 0.35 s plain). The box is in the ring's own coordinates and only ever skips a ring that
+// could not have contained the point, so the answer cannot change.
+const ringBoxesByPolity = new WeakMap();
+function ringBoxes(pol) {
+  const known = ringBoxesByPolity.get(pol);
+  if (known) return known;
+  const boxes = pol[3].map((ring) => {
+    let w = Infinity,
+      s = Infinity,
+      e = -Infinity,
+      n = -Infinity;
+    for (const pt of ring) {
+      if (pt[0] < w) w = pt[0];
+      if (pt[0] > e) e = pt[0];
+      if (pt[1] < s) s = pt[1];
+      if (pt[1] > n) n = pt[1];
+    }
+    return [w, s, e, n];
+  });
+  ringBoxesByPolity.set(pol, boxes);
+  return boxes;
+}
 function farPolityAt(tile, year) {
   const B = globalThis.BORDERS_WORLD;
   if (!B || !Array.isArray(B.polities)) return null;
@@ -192,10 +242,16 @@ function farPolityAt(tile, year) {
   if (!p) return null;
   const lon = p[1],
     lat = p[0];
-  for (const pol of B.polities) {
-    if (!(pol[1] <= year && year <= pol[2])) continue;
-    for (const ring of pol[3]) {
+  // The year check that used to sit here is gone: politiesInYear has already kept only the rows
+  // that cover this year, so asking again said the same thing twice.
+  for (const pol of politiesInYear(B, year)) {
+    const boxes = ringBoxes(pol);
+    for (let r = 0; r < pol[3].length; r++) {
+      const ring = pol[3][r];
       if (ring.length < 3) continue;
+      const box = boxes[r];
+      if (lon < box[0] || lon > box[2] || lat < box[1] || lat > box[3])
+        continue;
       if (inRing(lon, lat, ring))
         return { name: pol[0], from: pol[1], to: pol[2], terms: null };
     }
