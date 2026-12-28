@@ -2105,6 +2105,38 @@ ok(
   fs.readFileSync(site("data-archaeoglobe.js"), "utf8") === agCommitted,
 );
 
+// The --check mode, three ways: the committed layer compared against what the builder writes and
+// found the same, found different, and not found at all. The files are written into this block's
+// own directory, so the tree is only read.
+const agCheckSame = path.join(agDir, "check-same.js");
+fs.copyFileSync(site("data-archaeoglobe.js"), agCheckSame);
+const agCheckDiff = path.join(agDir, "check-diff.js");
+fs.writeFileSync(agCheckDiff, "not the layer\n");
+const agCheck = (out) =>
+  spawnSync(
+    process.execPath,
+    [
+      path.join(agCopy, "tools", "build_archaeoglobe.js"),
+      "--check",
+      "--out",
+      out,
+    ],
+    { encoding: "utf8" },
+  );
+const agSame = agCheck(agCheckSame);
+const agDiff = agCheck(agCheckDiff);
+const agNoFile = agCheck(path.join(agDir, "check-nothere.js"));
+ok(
+  "the check mode passes on the committed layer and says what it found when it does not: " +
+    [agSame.status, agDiff.status, agNoFile.status].join(" "),
+  agSame.status === 0 &&
+    /what the builder writes, byte for byte/.test(agSame.stdout) &&
+    agDiff.status === 1 &&
+    /is not what the builder writes/.test(agDiff.stderr) &&
+    agNoFile.status === 1 &&
+    /there is no file at/.test(agNoFile.stderr),
+);
+
 ok(
   "and neither refused run wrote a file",
   !fs.existsSync(path.join(agDir, "x.js")) &&
