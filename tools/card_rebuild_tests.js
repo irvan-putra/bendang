@@ -95,6 +95,18 @@ const api = (over) => {
       seen.push(["ant-offer", cid]);
       return { cid: cid, opts: [] };
     },
+    shipCard: () => {
+      seen.push(["ship-card"]);
+      return { cid: "ship_77", opts: [] };
+    },
+    farConflictCard: () => {
+      seen.push(["far-card"]);
+      return c && c.farCid ? { cid: c.farCid, opts: [] } : null;
+    },
+    openingCard: () => {
+      seen.push(["opening-card"]);
+      return { cid: "opening:3", opts: [] };
+    },
     RESIST: [{ id: "pattimura", name: "Pattimura" }],
     resistChoiceFrom: (c) => {
       seen.push(["resist", c.id]);
@@ -332,6 +344,69 @@ const tests = (t) => {
     const { cardRebuild, seen } = api();
     assert.strictEqual(cardRebuild("asean1967").cid, "asean1967");
     assert.deepStrictEqual(seen, [["diplo", "asean1967"]]);
+  });
+
+  t(
+    "a far shore's card is rebuilt from its id, and only when it is that card",
+    () => {
+      const { cardRebuild, seen, ctx } = api();
+      ctx.farCid = "farhold_123";
+      assert.strictEqual(cardRebuild("farhold_123").cid, "farhold_123");
+      assert.strictEqual(
+        cardRebuild("farhold_124"),
+        null,
+        "a different tile is not this card",
+      );
+      ctx.farCid = "farhold_unknown_9";
+      assert.strictEqual(
+        cardRebuild("farhold_unknown_9").cid,
+        "farhold_unknown_9",
+      );
+      ctx.farCid = null;
+      assert.strictEqual(
+        cardRebuild("farhold_125"),
+        null,
+        "no card waiting answers nothing",
+      );
+      assert.strictEqual(
+        cardRebuild("farhold_"),
+        null,
+        "an id with no tile names no card",
+      );
+      assert.deepStrictEqual(seen, [
+        ["far-card"],
+        ["far-card"],
+        ["far-card"],
+        ["far-card"],
+      ]);
+    },
+  );
+
+  t("a ship's card is rebuilt from the ship's own id", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("ship_77").cid, "ship_77");
+    assert.strictEqual(
+      cardRebuild("ship_78"),
+      null,
+      "a different ship is not this card",
+    );
+    assert.deepStrictEqual(seen, [["ship-card"], ["ship-card"]]);
+  });
+
+  t("an opening card is rebuilt from its step, and nothing else is", () => {
+    const { cardRebuild, seen } = api();
+    assert.strictEqual(cardRebuild("opening:3").cid, "opening:3");
+    assert.strictEqual(
+      cardRebuild("opening:4"),
+      null,
+      "a different step is not this card",
+    );
+    assert.strictEqual(
+      cardRebuild("opener:3"),
+      null,
+      "an id that is not an opening asks nothing",
+    );
+    assert.deepStrictEqual(seen, [["opening-card"], ["opening-card"]]);
   });
 
   t("a regional card is rebuilt from the row its id names", () => {

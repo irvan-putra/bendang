@@ -103,6 +103,7 @@ step "The travel note's days drawing is the voyage table's" check:expedition_pan
 step "The far-settlement drawings are the game's numbers" check:far_panels
 step "The ArchaeoGLOBE layer holds its rules" check:archaeoglobe
 step "The committed layer is what the builder writes" check:archaeoglobe_builder
+step "The page's edges, in one boot" check:page_edges
 step "The yields read the layer" check:archaeoglobe_yields
 step "Border layer covers every year" check:borders
 step "The border layer's figures and its attribution" check:border_record
