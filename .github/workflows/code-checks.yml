@@ -240,6 +240,12 @@ jobs:
         run: npm ci --legacy-peer-deps
       - name: "Coverage slice: core ${{ matrix.shard }}"
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh core-${{ matrix.shard }}
+      # A shard that dies early takes the rest of its list with it and the log shows only the
+      # first failure, which is how build_tools_tests.js stayed red behind status_notes_check in
+      # core-d (28 December 2026). This says so out loud, and names the command it stopped at.
+      - name: "The slice reached its last line"
+        if: always()
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" sh tools/shard_reached_check.sh core-${{ matrix.shard }}
       - name: Upload coverage slice
         uses: actions/upload-artifact@v4
         with:
@@ -278,6 +284,9 @@ jobs:
         run: npm ci --legacy-peer-deps
       - name: "Coverage slice: harness ${{ matrix.group }}"
         run: NODE_V8_COVERAGE="$PWD/coverage/tmp" bash tools/coverage_part.sh harness-${{ matrix.group }}
+      - name: "The slice reached its last line"
+        if: always()
+        run: NODE_V8_COVERAGE="$PWD/coverage/tmp" sh tools/shard_reached_check.sh harness-${{ matrix.group }}
       - name: Upload coverage slice
         uses: actions/upload-artifact@v4
         with:

@@ -14,6 +14,15 @@ set -e
 cd "$(dirname "$0")/.."
 part="${1:?usage: coverage_part.sh core|core-a|core-b|core-c|core-d|core-e|harness-main|harness-page|harness-states|harness-peakview}"
 export COVER=1 NODE_V8_COVERAGE="${NODE_V8_COVERAGE:-coverage/tmp}"
+# Every shard says when it reached its last line, and records the command it stopped at when one
+# fails. Under `set -e` a shard that dies early takes the rest of its list with it and the job log
+# shows only the first failure: that is how build_tools_tests.js stayed red behind
+# status_notes_check in core-d (28 December 2026), and how a slice can run a list that is short by
+# half and still upload its artifact. tools/shard_reached_check.sh reads both files.
+SHARD_STATE="${NODE_V8_COVERAGE}"
+mkdir -p "$SHARD_STATE"
+rm -f "$SHARD_STATE/$part.reached-last-line" "$SHARD_STATE/$part.stopped-at"
+trap 'printf "%s\n" "$BASH_COMMAND" > "$SHARD_STATE/$part.stopped-at"' ERR
 mkdir -p "$NODE_V8_COVERAGE"
 case "$part" in
   core)
@@ -329,3 +338,4 @@ node tools/core_sim.js run --games 2 --until 1700 --out /tmp/bendang-cover-sim.j
   harness-peakview) node tools/page_harness.js --only=peakview ;;
   *) echo "coverage_part.sh: unknown part: $part" >&2; exit 2 ;;
 esac
+printf "%s\n" "$part" > "$SHARD_STATE/$part.reached-last-line"

@@ -48,6 +48,7 @@
     "opening_arc": "node tools/opening_arc_check.js",
     "status_notes": "node tools/status_notes_check.js",
     "build_tools": "node tools/build_tools_tests.js",
+    "shard_guard": "sh tools/shard_reached_check_tests.sh",
     "intro_claims": "node tools/intro_claims_check.js",
     "plain_names": "node tools/plain_names_check.js",
     "decisions": "node tools/notes_decision_check.js",
