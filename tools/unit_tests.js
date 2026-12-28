@@ -2527,6 +2527,11 @@ t(
     out.ownName = realmNameAt(K, 1100, {});
     out.runSucc = realmNameAt(K, 1100, { succ: 0 });
     out.pageSucc = realmNameAt(K, 1300, {});
+    // A run is not a page: it names the handover it has played and no other, so a successor the
+    // record dates before the realm's own clock has still not reached a run that never played it.
+    const plain = { name: "Srivijaya", cap: "Palembang", succ: [{ y: 1377, name: "Majapahit" }] };
+    out.pageHandover = realmNameAt(plain, 1400, {});
+    out.runUnplayed = realmNameAt(plain, 1400, { live: true });
     out.joined = realmNameAt(K, 1250, {});
     out.ended = realmNameAt(K, 1000, { ended: true });
     out.lostLate = realmNameAt(K, 1000, { cities: [{ name: "Somewhere else" }] });
@@ -2564,6 +2569,16 @@ t(
       "Samudera Pasai",
       "a page takes the dated successor",
     );
+    assert.strictEqual(
+      o.pageHandover,
+      "Majapahit",
+      "a page takes the dated successor",
+    );
+    assert.strictEqual(
+      o.runUnplayed,
+      "Srivijaya",
+      "a run keeps its own name until it plays the handover",
+    );
     assert.strictEqual(o.joined, "Lamuri", "and a predecessor's join names it");
     assert.strictEqual(o.ended, "Pre-Indonesia", "an ended realm says so");
     assert.strictEqual(
@@ -2592,6 +2607,73 @@ t(
       "a stubbed clock hands over in its own year",
     );
     assert.strictEqual(o.afterClock, "Indonesia", "and not a year before it");
+  },
+);
+
+t(
+  "the status panel's window and its dates, on the day the player is in",
+  () => {
+    // The panel a returning player reads (#60). Its four functions were measured only through the
+    // page, and the page shows the panel to a returning player, so the date it prints and the mark
+    // it keeps were the two things no run reached (the coverage gate named them, 27 December 2026).
+    const o = run(`(() => {
+    const out = {};
+    const note = (date) => ({ date: date, text: "a change" });
+    out.today = statusNoteToday(new Date(2026, 11, 28, 0, 30));
+    out.todayNow = typeof statusNoteToday();
+    out.day = statusNoteDay("2026-12-26");
+    out.notDay = statusNoteDay("not a day");
+    out.window = statusNotesWindow([note("2026-12-26")], "2026-12-27").length;
+    out.older = statusNotesWindow([note("2026-12-19")], "2026-12-27").length;
+    out.tomorrow = statusNotesWindow([note("2026-12-28")], "2026-12-27").length;
+    out.undated = statusNotesWindow([{ text: "a change" }], "2026-12-27").length;
+    out.noList = statusNotesWindow(null, "2026-12-27").length;
+    out.noDay = statusNotesWindow([note("2026-12-26")], "not a day").length;
+    // A window asked for in days: one the caller cannot read is the shipped week, not no window.
+    out.asked = statusNotesWindow([note("2026-12-24")], "2026-12-27", 2).length;
+    out.askedBad = statusNotesWindow([note("2026-12-24")], "2026-12-27", "two").length;
+    out.printed = statusNoteDate("2026-12-26");
+    out.unprinted = statusNoteDate("not a day");
+    out.key = statusNotesKey([note("2026-12-24"), note("2026-12-26")]);
+    out.keyEmpty = statusNotesKey([]);
+    out.keyNoList = statusNotesKey(null);
+    out.keyUndated = statusNotesKey([{ text: "a change" }]);
+    return out;
+  })()`);
+    assert.strictEqual(o.today, "2026-12-28", "the player's own day");
+    assert.strictEqual(
+      o.todayNow,
+      "string",
+      "and the clock's when none is given",
+    );
+    assert.ok(Number.isFinite(o.day), "a day is a number of milliseconds");
+    assert.ok(Number.isNaN(o.notDay), "and a date that is not a day is not");
+    assert.strictEqual(o.window, 1, "yesterday is in the window");
+    assert.strictEqual(o.older, 0, "eight days ago is not");
+    assert.strictEqual(o.tomorrow, 0, "tomorrow waits");
+    assert.strictEqual(o.undated, 0, "an undated note is never shown");
+    assert.strictEqual(o.noList, 0, "and no list shows nothing");
+    assert.strictEqual(
+      o.noDay,
+      0,
+      "a day the window cannot read shows nothing",
+    );
+    assert.strictEqual(o.asked, 0, "a window of two days leaves out the third");
+    assert.strictEqual(
+      o.askedBad,
+      1,
+      "and one it cannot read is the shipped week",
+    );
+    assert.strictEqual(o.printed, "26 December 2026", "a date reads as a day");
+    assert.strictEqual(
+      o.unprinted,
+      "not a day",
+      "and comes back as it went in",
+    );
+    assert.strictEqual(o.key, "2026-12-26", "the seen mark is the newest date");
+    assert.strictEqual(o.keyEmpty, "", "no notes, no mark");
+    assert.strictEqual(o.keyNoList, "", "no list, no mark");
+    assert.strictEqual(o.keyUndated, "", "and an undated note is no mark");
   },
 );
 

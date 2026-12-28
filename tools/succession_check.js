@@ -277,6 +277,110 @@ function historyProblems(html, ctx) {
           `"${want}" at ${K.year} where the data calls it "${K.name}"`,
       );
   }
+  // The note's own index names all fourteen realms at the top, typed by hand, and until 28 December
+  // 2026 nothing compared it with anything (bendang #100). Each entry is held to the rule its
+  // section's heading is held to: the name the game gives the realm at its own start year, or the
+  // realm's own name where the section says what it was called before it took that name.
+  for (const m of html.matchAll(
+    /<li><a href="#([a-z0-9-]+)">([^<]+)<\/a><\/li>/g,
+  )) {
+    const K = ctx.KINGDOMS.find((k) => k.id === m[1]);
+    if (!K) continue;
+    const want = ctx.realmNameAt(K, K.year);
+    const early = K.early && K.early.name;
+    const own = early && norm(m[2]) === norm(K.name);
+    if (norm(m[2]) !== norm(want) && !own)
+      problems.push(
+        `the realm-history note's index calls ${K.name} "${m[2].trim()}", ` +
+          `and the game names it "${want}" at ${K.year}`,
+      );
+  }
+  return problems;
+}
+
+/**
+ * Every handover a playable realm's record states has to be played by something a player meets
+ * (bendang #99).
+ *
+ * This file was written because the map drew a handover the game did not have; the other direction
+ * stayed open, and #99 asked whether Srivijaya's 1377 and Pajajaran's 1579 handovers were played at
+ * all. They are, by the realm-end card, which takes a successor the record dates on or before the
+ * realm's own end. What was missing was proof, so each `succ` entry is now held to one of the four
+ * things that can play it:
+ *   - `mid: true`, which the turn loop says at its own year (Bali's 1383 Gelgel);
+ *   - a `status` row whose `succ` index names it (Bali 1946, Medang's six later links);
+ *   - the realm's vassal card, which takes the first successor and keeps the name (Gowa, Ternate
+ *     and Tidore, Raja Ampat);
+ *   - the realm-end card, which takes the first successor when the record dates it on or before
+ *     the realm's end (Srivijaya, Pajajaran, Kutai, Perlak, Medang's 1042 Kediri).
+ * A `pred` entry needs nothing here: the turn loop says every one of them at its year.
+ *
+ * The six realms nobody starts are out of scope: a card in a realm nobody plays would play to
+ * nobody, and their names are what bendang #101 holds.
+ * @param {{KINGDOMS: any[]}} ctx The realm data, read the way the game reads it.
+ * @returns {string[]} One sentence per handover nothing plays.
+ */
+function playedProblems(ctx) {
+  const problems = [];
+  for (const K of ctx.KINGDOMS) {
+    if (K.nostart) continue;
+    const rows = K.status || [];
+    for (const [i, s] of (K.succ || []).entries()) {
+      const byYear = !!s.mid;
+      const byStatus = rows.some((r) => r.succ === i);
+      const byVassal = i === 0 && !!K.vassal;
+      const byEnd = i === 0 && !!K.end && s.y <= K.end.y + 1e-9;
+      if (byYear || byStatus || byVassal || byEnd) continue;
+      problems.push(
+        `${K.name}'s handover to ${s.name} in ${yearOf(s.y)} is in the data and ` +
+          `nothing plays it: no status row names it, the realm-end card does not take ` +
+          `it, and it carries no mid entry`,
+      );
+    }
+  }
+  return problems;
+}
+
+/**
+ * The six realm files nobody starts, named by the same rule as the nine (bendang #101).
+ *
+ * They are the realms a player meets only as a name in another realm's chain: Aceh, Demak,
+ * Majapahit, Mataram Sultanate, Pajang and Singhasari. `site/realm-name.js` names them at a year
+ * like any other realm, and until 28 December 2026 nothing held them to it: a file could carry a
+ * name the rule would never give it, and only the map's own labels would disagree.
+ *
+ * Two arms, both read through the rule rather than off the file:
+ *   - the realm's own name at its own start year, so a file cannot be called one thing and named
+ *     another;
+ *   - every successor entry in any realm that names one of the six, at the year of that handover,
+ *     so a chain cannot point at a name the game would not use.
+ * @param {{KINGDOMS: any[], realmNameAt: Function}} ctx The realm data and the naming rule.
+ * @returns {string[]} One sentence per name the rule does not give.
+ */
+function nostartProblems(ctx) {
+  const problems = [];
+  const six = ctx.KINGDOMS.filter((k) => k.nostart);
+  for (const K of six) {
+    const own = ctx.realmNameAt(K, K.year);
+    if (own !== K.name)
+      problems.push(
+        `the realm data calls ${K.name} that in its own file, and the naming rule ` +
+          `calls it "${own}" at ${K.year}`,
+      );
+  }
+  const byName = new Map(six.map((k) => [k.name, k]));
+  for (const K of ctx.KINGDOMS) {
+    for (const s of K.succ || []) {
+      const target = byName.get(s.name);
+      if (!target) continue;
+      const named = ctx.realmNameAt(target, s.y);
+      if (named !== s.name)
+        problems.push(
+          `${K.name}'s handover names ${s.name} in ${yearOf(s.y)}, and the naming ` +
+            `rule calls that realm "${named}" there`,
+        );
+    }
+  }
   return problems;
 }
 
@@ -644,10 +748,25 @@ function main(o) {
   const problems = check(html, KINGDOMS, ctx);
   const note = history ? historyProblems(history, ctx) : [];
   const handoverFaults = history ? handoverProblems(history, ctx) : [];
-  problems.push(...note, ...handoverFaults);
+  // The two arms about the data alone, so they run whether or not this is the repository's own
+  // note: every handover a playable realm states is played (#99), and the six realms nobody starts
+  // are named by the rule (#101).
+  const unplayed = playedProblems(ctx);
+  const unnamed = nostartProblems(ctx);
+  problems.push(...note, ...handoverFaults, ...unplayed, ...unnamed);
   for (const p of problems) opt.err("FAIL " + p);
   const hs = handovers(KINGDOMS);
   const shown = page(html);
+  opt.log(
+    "handovers played: " +
+      (unplayed.length
+        ? unplayed.length + " handover(s) nothing plays"
+        : "every playable realm's handover is played by a card, a status row or the year loop") +
+      ", " +
+      (unnamed.length
+        ? unnamed.length + " of the six names disagree"
+        : "the six realms nobody starts are named by the rule"),
+  );
   opt.log(
     "succession map: " +
       hs.length +
@@ -683,6 +802,8 @@ module.exports = {
   listProblems,
   historyProblems,
   handoverProblems,
+  playedProblems,
+  nostartProblems,
   HANDOVERS_IN_NOTE,
   NO_HANDOVER_IN_NOTE,
   check,
