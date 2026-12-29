@@ -77,14 +77,32 @@ PAGE_JS = r"""
 """
 
 
+def canon(o):
+    """The state with its numbers rounded, for comparing two runs.
+
+    The page and the core sum the same figures in the same order but not always in the same
+    chunking - the page's clock can be pressed in smaller steps - so a total can land a few units
+    in the last place apart. That is the same state; a different state is a different figure.
+    """
+    if isinstance(o, float):
+        return round(o, 9)
+    if isinstance(o, list):
+        return [canon(x) for x in o]
+    if isinstance(o, dict):
+        return {k: canon(v) for k, v in o.items()}
+    return o
+
+
 def main():
+    # The realms are the picker's own names: Pasai was in this list and is not a realm the game
+    # has, so the core answered "no realm" and the check died on the missing trace.
     games = sys.argv[1:] or [
         "Srivijaya:7:first:1650",
         "Gowa:3:random:1700",
         "Bali:5:last:1650",
-        "Pasai:2:random:1800",
         "Pajajaran:4:first:1650",
         "Medang:9:random:1650",
+        "Perlak:2:random:1800",
     ]
     port = 8791
     B.serve(port)
@@ -126,9 +144,20 @@ def main():
                     ]
                 )
             )
-            ok = page.get("steps") == node.get("steps") and page.get(
-                "hash"
-            ) == node.get("hash")
+            # The state is compared as data, not as text: JSON.stringify keeps the order the keys
+            # were inserted in, and a page whose game was started after a first view holds the same
+            # fields in a different order than the core's (a difference in the record's shape, not
+            # in the game). Comparing the parsed objects is what "the same state" means.
+            # Compared as canonical text, not as parsed objects: a NaN in the state is never
+            # equal to itself in Python, so two identical states read as different ones.
+            same_state = json.dumps(
+                canon(json.loads(page.get("hash") or "{}")), sort_keys=True
+            ) == json.dumps(canon(json.loads(node.get("hash") or "{}")), sort_keys=True)
+            ok = page.get("steps") == node.get("steps") and same_state
+            if node.get("error"):
+                bad += 1
+                print("ERROR", g, "the core could not play it:", node["error"])
+                continue
             if not ok:
                 bad += 1
                 ps, ns = page.get("steps") or [], node.get("steps") or []
@@ -136,6 +165,18 @@ def main():
                     (i for i, (x, y) in enumerate(zip(ps, ns, strict=False)) if x != y),
                     min(len(ps), len(ns)),
                 )
+                pa, na = (
+                    json.loads(page.get("hash") or "{}"),
+                    json.loads(node.get("hash") or "{}"),
+                )
+                open("/tmp/pa.json", "w").write(json.dumps(pa, sort_keys=True))
+                open("/tmp/na.json", "w").write(json.dumps(na, sort_keys=True))
+                moved = [
+                    k
+                    for k in sorted(set(pa) | set(na))
+                    if json.dumps(pa.get(k), sort_keys=True)
+                    != json.dumps(na.get(k), sort_keys=True)
+                ]
                 print(
                     "DIFF",
                     g,
@@ -145,12 +186,25 @@ def main():
                     ps[d : d + 3],
                     "core",
                     ns[d : d + 3],
-                    "hash equal:",
-                    page.get("hash") == node.get("hash"),
+                    "state equal:",
+                    same_state,
+                    "fields:",
+                    moved[:6],
+                    "values:",
+                    [
+                        (k, pa.get(k), na.get(k))
+                        for k in moved[:3]
+                        if not isinstance(pa.get(k), (dict, list))
+                    ],
+                    "lens:",
+                    (
+                        len(json.dumps(pa, sort_keys=True)),
+                        len(json.dumps(na, sort_keys=True)),
+                    ),
                     page.get("error", ""),
                 )
             else:
-                print("same", g, len(node["steps"]), "steps, state identical")
+                print("same", g, len(node.get("steps") or []), "steps, state identical")
     finally:
         ch.close()
     print("PARITY OK" if not bad else f"PARITY FAILED ({bad})")
