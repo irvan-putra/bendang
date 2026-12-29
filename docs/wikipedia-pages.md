@@ -229,7 +229,7 @@ for p in pages:
     t = toks(p.get("text") or "")
     ptoks[p["url"]] = t
     for i in range(len(t) - N + 1):
-        index[tuple(t[i:i + N])].append((p["url"], i))
+        index[tuple(t[i : i + N])].append((p["url"], i))
 
 
 def js_strings(path):
