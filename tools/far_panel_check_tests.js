@@ -87,7 +87,10 @@ const check = (html, o) => far.check(Object.assign({ html }, o));
   await t("a range that moved is named, for each resource", () => {
     assert.match(
       check(page({ food: "1 4" }))[0],
-      /the panel's food range is 1–4, the land tiles give 1–3/,
+      // The figure the game gives moved when a settlement started producing its land's yield
+      // times the share of it its people work (#96): 1–3 became 1–1.4650780257917606, which is
+      // the number this test is about naming.
+      /the panel's food range is 1–4, the land tiles give 1–1\.4650780257917606/,
     );
     assert.match(
       check(page({ production: "1 4" }))[0],
