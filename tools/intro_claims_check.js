@@ -198,17 +198,20 @@ function check(facts) {
       Math.max(...PICKER.filter((n) => n !== "Gowa").map((n) => f(n).topPay)) +
       ")",
   );
-  // Medang, "The evenest start."
+  // Medang, "The second-richest voyage to send." The evenest start is no longer Medang's: the
+  // population curve moved the yields, and the evenest of the nine is now Ternate & Tidore, whose
+  // own line already claims its two capitals, so that fact goes unsaid rather than being relabelled
+  // onto another realm. What Medang is, measured: its best voyage pays 90 money a run, and exactly
+  // one realm pays more.
   claim(
-    'Medang "The evenest start."',
-    held("Medang", "even", "min"),
-    "the gap between its best and worst yield at the start is " +
-      round(f("Medang").even) +
-      ", the smallest of the nine (next " +
-      round(
-        Math.min(...PICKER.filter((n) => n !== "Medang").map((n) => f(n).even)),
-      ) +
-      ")",
+    'Medang "The second-richest voyage to send."',
+    PICKER.filter((n) => f(n).topPay > f("Medang").topPay).length === 1,
+    "its best voyage pays " +
+      f("Medang").topPay +
+      " money a run, second to " +
+      PICKER.filter((n) => f(n).topPay > f("Medang").topPay).join(", ") +
+      "'s " +
+      Math.max(...PICKER.map((n) => f(n).topPay)),
   );
   // Ternate & Tidore, "Two capitals at the start."
   claim(

@@ -50,7 +50,7 @@ const TRAITS = {
   bali: "The best food.",
   gowa: "The richest voyage to send.",
   kutai: "Start with more than others.",
-  medang: "The evenest start.",
+  medang: "The second-richest voyage to send.",
   pajajaran: "The most ports of the realms.",
   perlak: "The best initial economy.",
   "raja-ampat": "Four kingdoms in one realm.",
