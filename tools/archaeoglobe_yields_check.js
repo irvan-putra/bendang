@@ -96,7 +96,10 @@ function check(res, rule) {
       // tile giving 2 takes the modifier twice and one giving 3 takes it three times).
       const once = (own) => {
         const at = Math.max(1, own);
-        return Math.max(1, at * Math.pow(m, m > 1 ? 1 + compound * (at - 1) : 1));
+        return Math.max(
+          1,
+          at * Math.pow(m, m > 1 ? 1 + compound * (at - 1) : 1),
+        );
       };
       // Food and production are the land's yield times the share of it the settlement's people
       // work, floored at 1 (#96), so `off` is that product and not the tile's own figure: the share
@@ -141,25 +144,25 @@ function check(res, rule) {
         fail(
           lo === hi
             ? "hex " +
-              hex +
-              " at " +
-              year +
-              " reads " +
-              on[k] +
-              ", the layer's " +
-              m +
-              " gives " +
-              lo
+                hex +
+                " at " +
+                year +
+                " reads " +
+                on[k] +
+                ", the layer's " +
+                m +
+                " gives " +
+                lo
             : "hex " +
-              hex +
-              " at " +
-              year +
-              " is at the floor and reads " +
-              on[k] +
-              ", outside " +
-              lo +
-              " to " +
-              hi,
+                hex +
+                " at " +
+                year +
+                " is at the floor and reads " +
+                on[k] +
+                ", outside " +
+                lo +
+                " to " +
+                hi,
         );
     }
   }
