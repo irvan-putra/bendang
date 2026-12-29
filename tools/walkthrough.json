@@ -510,7 +510,7 @@
         "cities": 1,
         "gold": 276,
         "food": 77,
-        "prod": 257,
+        "prod": 258,
         "tech": 86,
         "str": 26,
         "happy": 100
@@ -1025,7 +1025,7 @@
         "cities": 1,
         "gold": 276,
         "food": 77,
-        "prod": 257,
+        "prod": 258,
         "tech": 86,
         "str": 26,
         "happy": 100
@@ -1562,10 +1562,10 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 524,
+        "gold": 534,
         "food": 74,
-        "prod": 232,
-        "tech": 95,
+        "prod": 235,
+        "tech": 96,
         "str": 32,
         "happy": 100
       }
@@ -2071,10 +2071,10 @@
         "era": "modern",
         "t": 2024.4,
         "cities": 1,
-        "gold": 236,
-        "food": 93,
+        "gold": 243,
+        "food": 96,
         "prod": 275,
-        "tech": 68,
+        "tech": 69,
         "str": 18,
         "happy": 100
       }
@@ -2082,7 +2082,7 @@
     {
       "realm": "Pajajaran",
       "clock": 0,
-      "clicks": 245,
+      "clicks": 242,
       "eras": "early>colonial>war>modern",
       "warEntry": 1945.68,
       "warCards": 7,
@@ -2189,7 +2189,7 @@
           "year": 1258.55,
           "era": "early",
           "card": "1257: the Samalas eruption on Lombok, one of the largest eruptions of the last millennium, buries fields under ash; harvests fail across the region.",
-          "pick": "Share the stored grain (-300 tonnes of food)"
+          "pick": "Share the stored grain (-300 tonnes of food) (costs 100 treasury units more: food below 300 tonnes of food)"
         },
         {
           "year": 1359.9,
@@ -2462,6 +2462,12 @@
           "pick": "Build the Campus at Pakuan (-3 million work-years)"
         },
         {
+          "year": 1965.82,
+          "era": "modern",
+          "card": "The Batutulis inscription could rise at Pakuan: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
+          "pick": "Raise the Batutulis inscription at Pakuan (-6 million work-years and Rp 20 trillion)"
+        },
+        {
           "year": 1966.35,
           "era": "modern",
           "card": "11 March 1966: President Sukarno signs the Order of Eleventh March, Supersemar, authorizing General Suharto to take the measures needed to restore order. The New Order takes its start from it. Historians debate the circumstances, and the document survives in more than one version. Some writers, Peter Dale Scott among them, argue that Washington had a hand in the events of those years. Historians dispute this. The state sets its priorities again.",
@@ -2482,8 +2488,8 @@
         {
           "year": 1969.11,
           "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
+          "pick": "Encourage the association (-30,000 work-years)"
         },
         {
           "year": 1970.11,
@@ -2493,12 +2499,6 @@
         },
         {
           "year": 1971.11,
-          "era": "modern",
-          "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
-          "pick": "Encourage the association (-30,000 work-years)"
-        },
-        {
-          "year": 1972.11,
           "era": "modern",
           "card": "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people across the world follow it by radio and television.",
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
@@ -2511,12 +2511,6 @@
         },
         {
           "year": 1979.11,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
-        },
-        {
-          "year": 1980.11,
           "era": "modern",
           "card": "The old records name the realm's ties across the archipelago, and the school texts retell them. The case for the claims finds a hearing.",
           "pick": "Let the telling spread (+5 support, -Rp 4 trillion)"
@@ -2532,18 +2526,6 @@
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
           "pick": "Sign and honor the treaty (-Rp 4 trillion)"
-        },
-        {
-          "year": 1989.11,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
-        },
-        {
-          "year": 1990.11,
-          "era": "modern",
-          "card": "The Batutulis inscription could rise at Pakuan: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
-          "pick": "Raise the Batutulis inscription at Pakuan (-6 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1991.11,
@@ -2596,6 +2578,12 @@
         {
           "year": 2007.75,
           "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 2008.75,
+          "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
           "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
         },
@@ -2610,6 +2598,12 @@
           "era": "modern",
           "card": "June 2015: at the Melanesian Spearhead Group summit in Honiara, the realm is accepted as an associate member, speaking for its ~13 million Melanesian people.",
           "pick": "Take the Melanesian seat (-Rp 4 trillion)"
+        },
+        {
+          "year": 2017.75,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 2019.75,
@@ -2640,11 +2634,11 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 363,
-        "food": 110,
-        "prod": 226,
-        "tech": 97,
-        "str": 31,
+        "gold": 434,
+        "food": 15,
+        "prod": 416,
+        "tech": 99,
+        "str": 34,
         "happy": 100
       }
     },
@@ -3201,6 +3195,12 @@
         {
           "year": 1987.11,
           "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 1988.11,
+          "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
           "pick": "Sign and honor the treaty (-Rp 4 trillion)"
         },
@@ -3215,12 +3215,6 @@
           "era": "modern",
           "card": "1991: UNESCO inscribes Borobudur, the great temple of the realm's own age, on the World Heritage List.",
           "pick": "Fund the temple's care (-Rp 2 trillion)"
-        },
-        {
-          "year": 1994.11,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 1995.11,
@@ -3311,18 +3305,18 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 2,
-        "gold": 187,
-        "food": 17,
-        "prod": 245,
+        "gold": 206,
+        "food": 131,
+        "prod": 307,
         "tech": 99,
-        "str": 36,
-        "happy": 96
+        "str": 39,
+        "happy": 97
       }
     },
     {
       "realm": "Bali",
       "clock": 0,
-      "clicks": 242,
+      "clicks": 243,
       "eras": "early>colonial>war>modern",
       "warEntry": 1946.88,
       "warCards": 4,
@@ -3620,17 +3614,23 @@
         {
           "year": 1965.44,
           "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 1965.59,
+          "era": "modern",
           "card": "20 January 1965: Indonesia announces its withdrawal from the United Nations, after Malaysia is elected to the Security Council.",
           "pick": "Encourage the withdrawal"
         },
         {
-          "year": 1965.59,
+          "year": 1965.67,
           "era": "modern",
           "card": "23 February 1965: a United States memo prepared for the 303 Committee, declassified and published by the State Department, describes a political action program to reduce the influence of the Communist Party of Indonesia and to support non-Communist groups in the country.",
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
         },
         {
-          "year": 1965.73,
+          "year": 1965.74,
           "era": "modern",
           "card": "The Industrial estate at Bedulu could be built: 3 million work-years and Rp 20 trillion. While it stands it gives +20,000 work-years every turn, from Bedulu.",
           "pick": "Build the Industrial estate at Bedulu (-3 million work-years and Rp 20 trillion)"
@@ -3656,20 +3656,20 @@
         {
           "year": 1967.81,
           "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
-        },
-        {
-          "year": 1968.81,
-          "era": "modern",
           "card": "10 January 1967: the Foreign Investment Law, Law No. 1 of 1967, is enacted, opening the economy to foreign capital. Later that year, creditor and donor governments, the Netherlands, Japan and the United States among them, form the Inter-Governmental Group on Indonesia to coordinate aid.",
           "pick": "Encourage the foreign investors"
         },
         {
-          "year": 1969.81,
+          "year": 1968.81,
           "era": "modern",
           "card": "8 August 1967: Indonesia signs the ASEAN Declaration in Bangkok with Malaya, the Philippines, Singapore and Thailand, a standing regional association.",
           "pick": "Encourage the association (-30,000 work-years)"
+        },
+        {
+          "year": 1969.81,
+          "era": "modern",
+          "card": "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people across the world follow it by radio and television.",
+          "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
         },
         {
           "year": 1970.81,
@@ -3678,22 +3678,16 @@
           "pick": "Encourage the program"
         },
         {
-          "year": 1971.81,
+          "year": 1975.81,
           "era": "modern",
-          "card": "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people across the world follow it by radio and television.",
-          "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 1976.81,
           "era": "modern",
           "card": "9 July 1976: the satellite Palapa A1, Indonesia's first, is launched from Florida; Indonesia becomes the first developing country to run its own domestic satellite system.",
           "pick": "Encourage the satellite crews (-Rp 6 trillion)"
-        },
-        {
-          "year": 1977.81,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 1979.81,
@@ -3708,16 +3702,16 @@
           "pick": "Encourage the joint workshops (-Rp 4 trillion)"
         },
         {
+          "year": 1985.81,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
           "year": 1986.81,
           "era": "modern",
           "card": "October 1986: in Port Moresby, a treaty of mutual respect, friendship and cooperation is signed with Papua New Guinea: the border questions go to the table, not to arms.",
           "pick": "Sign and honor the treaty (-Rp 4 trillion)"
-        },
-        {
-          "year": 1987.81,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 1991.81,
@@ -3728,14 +3722,14 @@
         {
           "year": 1995.81,
           "era": "modern",
-          "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
-          "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
-        },
-        {
-          "year": 1997.81,
-          "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 1996.81,
+          "era": "modern",
+          "card": "10 August 1995: the N-250, a turboprop airliner designed in Indonesia, makes its first flight at Bandung.",
+          "pick": "Encourage the aircraft workshops (-Rp 4 trillion)"
         },
         {
           "year": 1998.1,
@@ -3768,16 +3762,16 @@
           "pick": "Encourage the new voters' rolls (-Rp 6 trillion)"
         },
         {
+          "year": 2006.72,
+          "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
           "year": 2007.72,
           "era": "modern",
           "card": "10 January 2007: the Indonesian satellite LAPAN-TUBSAT is launched into orbit from India aboard an Indian rocket, with three other satellites.",
           "pick": "Encourage the satellite workshops (-Rp 4 trillion)"
-        },
-        {
-          "year": 2008.72,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
         },
         {
           "year": 2012.72,
@@ -3798,10 +3792,16 @@
           "pick": "Take the Melanesian seat (-Rp 4 trillion)"
         },
         {
-          "year": 2018.72,
+          "year": 2016.72,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
           "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 2018.72,
+          "era": "modern",
+          "card": "Goa Gajah could rise at Bedulu: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
+          "pick": "Raise Goa Gajah at Bedulu (-6 million work-years and Rp 20 trillion)"
         },
         {
           "year": 2019.72,
@@ -3832,12 +3832,12 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 272,
-        "food": 52,
-        "prod": 586,
-        "tech": 95,
-        "str": 31,
-        "happy": 87
+        "gold": 292,
+        "food": 42,
+        "prod": 46,
+        "tech": 99,
+        "str": 33,
+        "happy": 99
       }
     },
     {
@@ -4335,7 +4335,7 @@
         "era": "modern",
         "t": 2024.7,
         "cities": 1,
-        "gold": 1812,
+        "gold": 1814,
         "food": 118,
         "prod": 220,
         "tech": 78,
@@ -4346,7 +4346,7 @@
     {
       "realm": "Ternate & Tidore",
       "clock": 0,
-      "clicks": 284,
+      "clicks": 281,
       "eras": "early>colonial>modern",
       "warEntry": null,
       "warCards": 0,
@@ -4800,11 +4800,17 @@
         {
           "year": 1961.62,
           "era": "modern",
+          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+        },
+        {
+          "year": 1962.62,
+          "era": "modern",
           "card": "18 May 1958: an American pilot flying for the regional rebels in Sulawesi is shot down over Ambon. United States government records, declassified and published by the State Department, describe American support for the rebellions in Sumatra and Sulawesi.",
           "pick": "Strengthen the coast watch (-Rp 4 trillion, +1 tech, +1 Depots)"
         },
         {
-          "year": 1962.62,
+          "year": 1963.62,
           "era": "modern",
           "card": "1 September 1961: the first Non-Aligned Movement summit opens in Belgrade; twenty-five states attend, Indonesia's President Sukarno among them, to stand outside the two blocs of the Cold War.",
           "pick": "Encourage the non-aligned path (costs Rp 4 trillion more: happy below 30, -Rp 6 trillion)"
@@ -4812,29 +4818,23 @@
         {
           "year": 1964.62,
           "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
-        },
-        {
-          "year": 1965.62,
-          "era": "modern",
           "card": "27 November 1963: a presidential decree founds the National Aeronautics and Space Institute, LAPAN, to study flight and the sky.",
           "pick": "Encourage the new institute (-Rp 4 trillion)"
         },
         {
-          "year": 1965.68,
+          "year": 1965.62,
           "era": "modern",
           "card": "14 August 1964: the first sounding rocket built in Indonesia, Kartika I, is launched from Pameungpeuk in West Java.",
           "pick": "Encourage the rocket workshops (-Rp 4 trillion)"
         },
         {
-          "year": 1965.71,
+          "year": 1965.68,
           "era": "modern",
           "card": "20 January 1965: Indonesia announces its withdrawal from the United Nations, after Malaysia is elected to the Security Council.",
           "pick": "Encourage the withdrawal"
         },
         {
-          "year": 1965.73,
+          "year": 1965.71,
           "era": "modern",
           "card": "23 February 1965: a United States memo prepared for the 303 Committee, declassified and published by the State Department, describes a political action program to reduce the influence of the Communist Party of Indonesia and to support non-Communist groups in the country.",
           "pick": "Tighten the ministries' own security (-Rp 4 trillion, +1 Depots)"
@@ -4862,6 +4862,12 @@
           "era": "modern",
           "card": "The Campus at Tidore could be built: 3 million work-years. While it stands it gives +1 tech every 12 turns, from Tidore.",
           "pick": "Build the Campus at Tidore (-3 million work-years)"
+        },
+        {
+          "year": 1966.04,
+          "era": "modern",
+          "card": "Fort Tolukko could rise at Ternate: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
+          "pick": "Raise Fort Tolukko at Ternate (-6 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1966.4,
@@ -4898,18 +4904,6 @@
           "era": "modern",
           "card": "20 July 1969: Apollo 11 lands on the Moon and two astronauts walk on its surface; people across the world follow it by radio and television.",
           "pick": "Encourage the schools and radio rooms (-Rp 2 trillion, +3 tech, +2 happy)"
-        },
-        {
-          "year": 1975.22,
-          "era": "modern",
-          "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
-        },
-        {
-          "year": 1976.22,
-          "era": "modern",
-          "card": "Fort Tolukko could rise at Ternate: 6 million work-years and Rp 20 trillion. While it stands it gives +2 happy every turn, from the wonder.",
-          "pick": "Raise Fort Tolukko at Ternate (-6 million work-years and Rp 20 trillion)"
         },
         {
           "year": 1977.22,
@@ -5048,11 +5042,11 @@
         "era": "modern",
         "t": 2024.9,
         "cities": 2,
-        "gold": 171,
-        "food": 46,
+        "gold": 180,
+        "food": 45,
         "prod": 617,
         "tech": 99,
-        "str": 28,
+        "str": 29,
         "happy": 100
       }
     },
@@ -5598,7 +5592,7 @@
         "era": "modern",
         "t": 2023.8,
         "cities": 1,
-        "gold": 59,
+        "gold": 64,
         "food": 57,
         "prod": 163,
         "tech": 64,

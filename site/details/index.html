@@ -775,6 +775,16 @@
           ours, an estimate on top of HYDE and not a second measurement of it.
         </li>
         <li>
+          How many times the land's multiplier is applied: a tile's own yield is
+          floored at 1, multiplied by the land's modifier once, and once more
+          for each unit it gives above that floor where the modifier is a gain -
+          so a tile giving 2 takes it twice and one giving 3 takes it three
+          times. Land used less than its neighbours takes it once, because poor
+          land has to go on feeding its people. The result is floored at 1
+          again, so every tile gives at least 1. The count is one design
+          setting, and this is where it is labelled.
+        </li>
+        <li>
           Era text: public histories (Wikipedia and the sources it cites),
           rewritten in our own words. Wikipedia text is CC BY-SA.
         </li>

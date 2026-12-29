@@ -11,6 +11,28 @@ const DENSE_FOOD = 0.05;
 // setting, labeled on Details with the other economy numbers: the productivity is the game's own
 // figure, the rate is ours.
 const PEOPLE_GOLD = 0.1;
+// Land compounds (Irvan, 28 December 2026): the same land multiplies harder the more the tile
+// itself gives, in food and production as in money - a bad seed still fills a stomach, but a good
+// seed improves more than once, and a poor worker still does the job while a good one improves
+// more than once. So a gain from the land's modifier is applied once at the minimum of 1 and once
+// more for each unit the tile gives above it, and the count grows continuously from that minimum,
+// so a tile at 1.00 and a tile at 1.01 take almost the same number of them and the floor is not a
+// cliff. A loss is not compounded: land used less than its neighbours still gives its own figure
+// once, because the poor land has to go on feeding its people. This constant is how many extra
+// applications a tile takes per unit it gives above the minimum; 0 applies the modifier exactly
+// once to every tile, the count the game used before this rule. The layer's own figures are
+// untouched - what changes is how many times they are applied. A design setting, labeled on
+// Details with the other economy numbers.
+const LAND_COMPOUND = 1;
+// What the land's modifier does to one category of a tile's own yield (see LAND_COMPOUND): the
+// tile's own figure floored at 1, multiplied by the land's modifier applied once plus once more
+// for each unit it gives above that floor where that modifier is a gain, and floored at 1 again
+// so every tile keeps a minimum.
+function landYield(own, agm) {
+  const at = Math.max(1, own);
+  const times = agm > 1 ? 1 + LAND_COMPOUND * (at - 1) : 1;
+  return Math.max(1, at * Math.pow(agm, times));
+}
 // A new settlement starts with x0.8 / x1.0 / x1.25 of one people-unit by its regency's
 // population band (bottom, middle, top third). The exact fraction is kept in c.pop; only the
 // display rounds up (fmtPop). Realm-level population is not scaled.
@@ -118,29 +140,32 @@ function cityYields(c) {
     return y;
   }
   const b = cityYield(c);
-  // Every tile gives at least 1 in every category (Irvan, 21 Dec 2026). The clamp sits here, in
-  // the yield function, rather than in the data, so it holds however a tile is reached: the era
-  // factor, the regency money ratio and the yieldprov factor can each take a category below 1,
-  // and this is the one place that catches them. The bottom of the regency money band is 1.0 from
-  // now on, not 0.7.
+  // Every tile gives at least 1 in every category (Irvan, 21 Dec 2026). The floors sit in
+  // landYield, the one place every category passes through, rather than in the data, so the
+  // minimum holds however a tile is reached: the era factor, the regency money ratio and the
+  // yieldprov factor can each take a category below 1.
   // The ArchaeoGLOBE modifier (bendang #50) multiplies the tile's own yield: the levels are expert
   // assessments of how the land was used, the multiplier is ours, and it is labelled an estimate
   // wherever the game shows it.
   const agm = WR.agMult(c.hex, G.t);
-  y[0] += Math.max(
-    1,
-    (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0) * agm,
-  );
-  y[1] += Math.max(
-    1,
-    (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1) * agm,
-  );
-  y[2] += Math.max(1, (b[2] + 1) * moneyRatio(c)) * agm;
+  // One rule for the three categories. The tile's own figure is floored at 1 first, so the land's
+  // modifier shows on the poorest tile instead of being flattened by the clamp; the modifier is
+  // then applied to it 1 + LAND_COMPOUND x (own - 1) times, once at the minimum and once more for
+  // each unit the tile gives above it; and the result is floored at 1 again, so the minimum holds
+  // even where the land's modifier is below 1 (that second clamp only ever lifts a loss, never a
+  // gain, because a tile at the minimum times a modifier above 1 is already above the minimum).
+  const ownFood = (b[0] + 1) * eraCrop(c) * denseFood(c) * ypMult(c, 0);
+  const ownProd =
+    (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1);
+  const ownMoney = (b[2] + 1) * moneyRatio(c);
+  y[0] += landYield(ownFood, agm);
+  y[1] += landYield(ownProd, agm);
+  y[2] += landYield(ownMoney, agm);
   // People earn: the same production figure the line above y[1] is built from, times the rate.
   // Read from that expression rather than recomputed, so the money and the production cannot
-  // drift apart when the era or ArchaeoGLOBE factors change.
-  const prod =
-    (b[1] + 1) * eraGraz(c) * (G.era === "modern" ? ypMult(c, 1) : 1) * agm;
+  // drift apart when the era or ArchaeoGLOBE factors change, and the compounding is applied once
+  // here (in the production figure) rather than again on top of it.
+  const prod = landYield(ownProd, agm);
   y[2] += (c.pop || 0) * PEOPLE_GOLD * prod;
   return y;
 }

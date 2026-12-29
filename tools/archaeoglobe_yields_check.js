@@ -49,7 +49,9 @@ function sample(c, years) {
  * @param {Array} res the rows sample() returned
  * @returns {{problems: string[], covered: number, uncovered: number, atFloor: number}}
  */
-function check(res) {
+function check(res, rule) {
+  const compound = (rule && rule.compound) || 0;
+  const peopleGold = (rule && rule.peopleGold) || 0;
   const problems = [];
   const fail = (what) => problems.push(what);
   let covered = 0,
@@ -98,9 +100,26 @@ function check(res) {
           );
         continue;
       }
-      // The clamp runs after the multiplier, so a multiplier below 1 can push a category back to the
-      // floor and the clamp lifts it there: the exact figure is the product, floored at 1.
-      const want = Math.max(1, off[k] * m);
+      // The modifier is applied 1 + LAND_COMPOUND x (own - 1) times, once at the minimum and once
+      // more for each unit the tile gives above it, where `own` is the tile's own figure floored at
+      // 1 - which is exactly what `off` reads with the layer off, since one application of a
+      // multiplier of 1 changes nothing. A loss is not compounded: `m > 1` is the condition, and
+      // land used less than its neighbours gives its own figure once (bendang #54, 29 December
+      // 2026: the design setting is 1, so a tile giving 2 takes the modifier twice and one giving
+      // 3 takes it three times).
+      //
+      // Money is the exception, because it is two figures: the tile's own money and what its
+      // people earn from the production figure. With one application the sum factored and `off[2]
+      // * m` was the answer; with more than one each part takes its own count, so the parts are
+      // separated first - `off[1]` is the production figure floored, and what is left of `off[2]`
+      // once the people's earning is taken out is the tile's own money.
+      const once = (own) =>
+        Math.max(1, own * Math.pow(m, m > 1 ? 1 + compound * (own - 1) : 1));
+      const want =
+        k === 2 && peopleGold > 0
+          ? once(Math.max(0, off[2] - peopleGold * off[1])) +
+            peopleGold * once(off[1])
+          : once(off[k]);
       if (Math.abs(on[k] - want) > 1e-9)
         fail(
           "hex " +
@@ -137,7 +156,11 @@ function main(o = {}) {
   const slices = JSON.parse(run("JSON.stringify(AG_SLICES.map((s) => s[1]))"));
   // A year between slices reads the nearer one, so 1200 and 1900 are checked too.
   const years = o.years || [...slices, 1200, 1900];
-  const r = check(o.rows || sample(c, years));
+  const rule = {
+    compound: Number(run("LAND_COMPOUND")),
+    peopleGold: Number(run("PEOPLE_GOLD")),
+  };
+  const r = check(o.rows || sample(c, years), rule);
   for (const p of r.problems.slice(0, 8)) console.log(p);
   console.log(
     r.problems.length

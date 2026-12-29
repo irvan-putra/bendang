@@ -109,7 +109,12 @@ const row = (m, on, off) => [1600, 7, m, on, off];
       yields.main({
         rows: [
           row(1, [5, 5, 5], [5, 5, 5]),
-          row(2, [20, 20, 20], [10, 10, 10]),
+          // The land's modifier is applied 1 + LAND_COMPOUND x (own - 1) times, so a tile giving
+          // 10 at a multiplier of 2 takes it ten times: 10 x 2^10 for food and production. Money
+          // is the tile's own money and the people's earning separately - the own part is
+          // 10 - 0.1 x 10 = 9, which takes it nine times, and the people's is a tenth of the
+          // production figure.
+          row(2, [10240, 10240, 5632], [10, 10, 10]),
         ],
         years: [1600],
       }),
