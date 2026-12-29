@@ -1663,8 +1663,15 @@ const OPENING_STEPS = [
       (g.cities[0] && g.cities[0].name ? g.cities[0].name : "the capital") +
       ". This is what it yields, and this is what it owes.",
     documented: "Keep the seat where the record puts it",
-    run: () =>
-      "The seat stands: the capital's fields, harbour and workshops are yours to spend.",
+    run: () => {
+      // The card says the capital's fields, harbour and workshops are yours to spend, so the first
+      // turn of the game pays something for them (bendang #103: a press that moves nothing teaches
+      // the player that pressing does nothing).
+      G.food += 2;
+      G.prod += 2;
+      G.gold += 2;
+      return "The seat stands: the capital's fields, harbour and workshops are yours to spend (+2 food, +2 production, +2 money).";
+    },
   },
   {
     text: () =>
@@ -1678,7 +1685,10 @@ const OPENING_STEPS = [
   {
     text: () => "The granary is finished.",
     documented: "Take the harvest",
-    run: () => "The granary holds: +2 food a turn, every turn.",
+    run: () => {
+      G.food += 4;
+      return "The granary holds: +2 food a turn, every turn, and this first harvest is in the stores (+4 food).";
+    },
   },
   {
     text: () =>
@@ -1686,7 +1696,10 @@ const OPENING_STEPS = [
       Math.max(1, 3 - G.turn) +
       " turns, growth in a few more.",
     documented: "Let it run",
-    run: () => "The clock runs; the next thing to finish is already in sight.",
+    run: () => {
+      G.prod += 2;
+      return "The clock runs; the next thing to finish is already in sight (+2 production this turn).";
+    },
   },
   {
     text: () =>
@@ -1701,17 +1714,26 @@ const OPENING_STEPS = [
     text: () =>
       "A second seat costs production, and the treasury pays for the rest.",
     documented: "Save for the second seat",
-    run: () => "The stores are kept back for a second seat.",
+    run: () => {
+      G.gold += 4;
+      return "The stores are kept back for a second seat (+4 money saved).";
+    },
   },
   {
     text: () => "A shore nearby knows your name and would take settlers.",
     documented: "Send word ahead",
-    run: () => "Word goes ahead; the shore expects you.",
+    run: () => {
+      G.tech += 1;
+      return "Word goes ahead; the shore expects you (+1 knowledge of the coast).";
+    },
   },
   {
     text: () => "The second seat can be paid for now.",
     documented: "Encourage settlers toward the near shore",
-    run: () => "Settlers are encouraged; the second seat is in reach.",
+    run: () => {
+      G.prod += 3;
+      return "Settlers are encouraged; the second seat is in reach (+3 production set aside for the move).";
+    },
   },
   {
     text: (g) =>
@@ -1719,13 +1741,19 @@ const OPENING_STEPS = [
         ? g.cities[1].name
         : "The second seat") + " is founded.",
     documented: "Take the new seat",
-    run: () => "The second seat stands: it pays back over the next ten turns.",
+    run: () => {
+      G.gold += 5;
+      return "The second seat stands: it pays back over the next ten turns (+5 money this turn).";
+    },
   },
   {
     text: () =>
       "Three clocks: a build finishes in a few turns, a new seat pays back in ten, the next era in forty.",
     documented: "Carry on",
-    run: () => "The opening is done; the loop is yours.",
+    run: () => {
+      G.prod += 2;
+      return "The opening is done; the loop is yours (+2 production as the realm settles into it).";
+    },
   },
 ];
 
