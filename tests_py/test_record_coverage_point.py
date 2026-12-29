@@ -76,6 +76,16 @@ def http_error(code: int, body: object) -> urllib.error.HTTPError:
     )
 
 
+def a_jobs_reply(conclusion: str = "success") -> dict[str, object]:
+    """The run's jobs, as the API lists them: the coverage report is the one asked about."""
+    return {
+        "jobs": [
+            {"name": "checks", "conclusion": "failure"},
+            {"name": "coverage-report", "conclusion": conclusion},
+        ]
+    }
+
+
 def run(monkeypatch: pytest.MonkeyPatch, api: Api, argv: list[str]) -> int:
     monkeypatch.setenv("GITHUB_TOKEN", "token")
     monkeypatch.setenv("GITHUB_REPOSITORY", REPO)
@@ -142,6 +152,7 @@ def test_a_first_point_creates_the_history(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     api = Api(
+        a_jobs_reply(),
         {"default_branch": "main"},
         http_error(404, {"message": "Not Found"}),
         {"sha": "x"},
@@ -154,7 +165,9 @@ def test_a_first_point_creates_the_history(
     ]
     assert run(monkeypatch, api, argv) == 0
     assert "wrote 1 point(s) for run 7 into" in capsys.readouterr().out
-    assert api.requests[0] == ("GET", f"{API}/repos/{REPO}", None)
+    # The first question is the run's own jobs, then the repository's default branch.
+    assert api.requests[0][1] == f"{API}/repos/{REPO}/actions/runs/7/jobs"
+    assert api.requests[1] == ("GET", f"{API}/repos/{REPO}", None)
     method, url, body = api.requests[-1]
     assert body is not None
     assert method == "PUT"
@@ -172,6 +185,7 @@ def test_an_existing_history_is_extended_with_the_sha_it_carries(
 ) -> None:
     existing = {"started": "2026-12-26", "points": [a_point(1, "2026-12-26T00:00:00Z")]}
     api = Api(
+        a_jobs_reply(),
         {
             "content": base64.b64encode(json.dumps(existing).encode("utf-8")).decode(
                 "ascii"
@@ -190,8 +204,8 @@ def test_an_existing_history_is_extended_with_the_sha_it_carries(
     ]
     assert run(monkeypatch, api, argv) == 0
     assert "wrote 1 point(s) for run 2 into" in capsys.readouterr().out
-    assert api.requests[0][1].startswith(f"{API}/repos/{REPO}/contents/")
-    assert api.requests[0][1].endswith("?ref=main")
+    assert api.requests[1][1].startswith(f"{API}/repos/{REPO}/contents/")
+    assert api.requests[1][1].endswith("?ref=main")
     body = api.requests[-1][2]
     assert body is not None
     assert body["sha"] == "abc123"
@@ -204,12 +218,13 @@ def test_a_run_already_in_the_history_records_nothing(
 ) -> None:
     existing = {"points": [a_point(9)]}
     api = Api(
+        a_jobs_reply(),
         {
             "content": base64.b64encode(json.dumps(existing).encode("utf-8")).decode(
                 "ascii"
             ),
             "sha": "abc123",
-        }
+        },
     )
     argv = [
         "--point",
@@ -221,13 +236,19 @@ def test_a_run_already_in_the_history_records_nothing(
     ]
     assert run(monkeypatch, api, argv) == 0
     assert "is already recorded" in capsys.readouterr().out
-    assert len(api.requests) == 1
+    # The jobs question, then the history read, and no PUT: nothing was written.
+    assert len(api.requests) == 2
+    assert all(method == "GET" for method, _, _ in api.requests)
 
 
 def test_an_http_failure_stops_the_run_with_the_status_and_the_body(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    api = Api({"default_branch": "main"}, http_error(500, {"message": "boom"}))
+    api = Api(
+        a_jobs_reply(),
+        {"default_branch": "main"},
+        http_error(500, {"message": "boom"}),
+    )
     argv = [
         "--point",
         point_file(tmp_path, [a_point(3)]),
@@ -292,3 +313,47 @@ def test_a_prettier_that_cannot_be_reached_keeps_the_plain_form(
     text = '{"run": 4}\n'
     assert recorder.through_prettier(text) == text
     assert "prettier unavailable" in capsys.readouterr().err
+
+
+def test_a_run_whose_coverage_report_failed_records_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Run 52425542818, 2026-12-29: the Python half recorded 100 while core-d died.
+
+    The point was honest about the Python files and a lie about the run. The job that refuses a
+    missing slice is the one that decides whether there is a point at all.
+    """
+    api = Api(
+        a_jobs_reply("failure"),
+        {"default_branch": "main"},
+        http_error(404, {"message": "Not Found"}),
+        {"sha": "x"},
+    )
+    argv = [
+        "--point",
+        point_file(tmp_path, [a_point(52425542818, "2026-12-29T01:35:09Z")]),
+        "--history",
+        str(tmp_path / "coverage-history.json"),
+    ]
+    assert run(monkeypatch, api, argv) == 1
+    err = capsys.readouterr().err
+    assert "coverage-report concluded failure in run 52425542818" in err
+    assert "nothing is recorded" in err
+    # Nothing was written: the last request is the question, not a PUT.
+    assert api.requests[-1][0] == "GET"
+    assert not (tmp_path / "coverage-history.json").exists()
+
+
+def test_a_run_with_no_coverage_report_job_records_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A run the report never reached cannot say whether it measured everything."""
+    api = Api({"jobs": [{"name": "checks", "conclusion": "success"}]})
+    argv = [
+        "--point",
+        point_file(tmp_path, [a_point(8, "2026-12-27T01:00:00Z")]),
+        "--history",
+        str(tmp_path / "coverage-history.json"),
+    ]
+    assert run(monkeypatch, api, argv) == 1
+    assert "has no coverage-report job" in capsys.readouterr().err

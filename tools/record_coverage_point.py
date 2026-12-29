@@ -87,12 +87,64 @@ def api(method: str, url: str, token: str, body: dict[str, Any] | None = None) -
         ) from None
 
 
+def measured_in_full(
+    api_url: str, repo: str, token: str, run_id: Any, job_name: str
+) -> bool:
+    """Whether the run's coverage report job succeeded, so the point is a whole run.
+
+    On 29 December 2026 run 52425542818 wrote a point that read 100 on every
+    measure from a run whose core-d shard stopped before its last line: the
+    Python half recorded itself in the checks job, the JavaScript half never
+    arrived, and the history kept a clean figure from a run that did not
+    measure everything. The job that knows is the one that refuses a missing
+    slice, so the point waits for it.
+    """
+    if not job_name:
+        return True
+    run = str(run_id or "").split(".")[0]
+    if not run:
+        print(
+            "record_coverage_point: the point names no run, so the job that "
+            "measured it cannot be checked",
+            file=sys.stderr,
+        )
+        return False
+    jobs = api("GET", f"{api_url}/repos/{repo}/actions/runs/{run}/jobs", token)
+    for job in jobs.get("jobs") or []:
+        if job.get("name") != job_name:
+            continue
+        if job.get("conclusion") == "success":
+            return True
+        print(
+            f"record_coverage_point: {job_name} concluded "
+            f"{job.get('conclusion')} in run {run}, so this run did not measure "
+            "everything and nothing is recorded",
+            file=sys.stderr,
+        )
+        return False
+    print(
+        f"record_coverage_point: run {run} has no {job_name} job, so nothing is recorded",
+        file=sys.stderr,
+    )
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="write this run's coverage point through the API"
     )
     ap.add_argument("--point", required=True, help="the artifact this run uploaded")
     ap.add_argument("--history", default=HISTORY)
+    ap.add_argument(
+        "--require-job",
+        default="coverage-report",
+        help=(
+            "the job in the run that has to have succeeded before a point is "
+            "written; the coverage report is the job that refuses a missing "
+            "slice, so a point written past it is a point from a run that did "
+            "not measure everything"
+        ),
+    )
     ap.add_argument(
         "--branch", default=None, help="defaults to the repository's default branch"
     )
@@ -132,6 +184,11 @@ def main(argv: list[str] | None = None) -> int:
             f"record_coverage_point: {args.point} carries no point, so nothing is recorded",
             file=sys.stderr,
         )
+        return 1
+
+    if not measured_in_full(
+        api_url, repo, token, points[0].get("run_id"), args.require_job
+    ):
         return 1
 
     branch = args.branch
