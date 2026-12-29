@@ -24,7 +24,9 @@ def page_for(cfg):
     if realm == "Short":
         return {"value": {"steps": [0, 1], "hash": STATE}}
     if realm == "Err":
-        return {"value": {"error": "no realm", "steps": [0, 1, "a1.000"], "hash": OTHER}}
+        return {
+            "value": {"error": "no realm", "steps": [0, 1, "a1.000"], "hash": OTHER}
+        }
     return {"value": NODE}
 
 
