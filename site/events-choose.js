@@ -29,7 +29,7 @@ function memoryCue(pend) {
     S + " took note.",
     S + " will carry this memory.",
   ];
-  G.cueN += 1;
+  G.cueN = (G.cueN || 0) + 1;
   return forms[G.cueN % forms.length];
 }
 // Options whose money size is an estimate, not a documented figure (Irvan's picks on the
@@ -243,14 +243,14 @@ function choose(i) {
     // that later: a card's options are drawn in a shuffled order, so option 0 of one serving is not
     // option 0 of the next. The label is kept for a dependency that names a specific option, and
     // `followed` for the common one that only needs the documented course.
-    G.picks[pend.cid] = i;
-    G.pickLabel[pend.cid] = o[0];
+    (G.picks = G.picks || {})[pend.cid] = i;
+    (G.pickLabel = G.pickLabel || {})[pend.cid] = o[0];
     // Only a card that has a documented option can be left or followed; one that has none says
     // nothing about the timeline either way.
     // hist is the documented option's index, and -1 is the sentinel for a card that has none: only
     // a card that names one can be followed or left.
     if (pend.hist != null && pend.hist >= 0) {
-      G.followed[pend.cid] = pend.hist === i;
+      (G.followed = G.followed || {})[pend.cid] = pend.hist === i;
       if (pend.hist !== i) G.deviated = true;
     }
   }
@@ -307,7 +307,7 @@ function choose(i) {
   // and the cooldown is recorded at the offer, so a decline carries the same one (Irvan, 10 Dec).
   if (!G.pending && fateDue()) {
     const nd = (KINGDOMS[G.k].notes || []).find(
-      (x) => x[0] <= G.t && !G.seen.includes(x[1]),
+      (x) => x[0] <= G.t && !(G.seen || []).includes(x[1]),
     );
     if (nd) G.pending = fateStirs(nd);
   }
