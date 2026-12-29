@@ -303,7 +303,7 @@
           "year": 1956.99,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1957.99,
@@ -459,7 +459,7 @@
           "year": 1998.11,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1998.24,
@@ -501,7 +501,7 @@
           "year": 2008.75,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2010.75,
@@ -525,7 +525,7 @@
           "year": 2018.75,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2019.75,
@@ -557,7 +557,7 @@
         "t": 2024.7,
         "cities": 2,
         "gold": 369,
-        "food": 62,
+        "food": 69,
         "prod": 524,
         "tech": 99,
         "str": 38,
@@ -866,7 +866,7 @@
           "year": 1956.99,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1957.99,
@@ -1022,7 +1022,7 @@
           "year": 1998.11,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1998.24,
@@ -1064,7 +1064,7 @@
           "year": 2008.75,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2010.75,
@@ -1088,7 +1088,7 @@
           "year": 2018.75,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2019.75,
@@ -1120,7 +1120,7 @@
         "t": 2024.7,
         "cities": 2,
         "gold": 369,
-        "food": 62,
+        "food": 69,
         "prod": 524,
         "tech": 99,
         "str": 38,
@@ -1471,7 +1471,7 @@
           "year": 1964.99,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1965.37,
@@ -1665,7 +1665,7 @@
         "t": 2024.7,
         "cities": 1,
         "gold": 545,
-        "food": 74,
+        "food": 76,
         "prod": 243,
         "tech": 96,
         "str": 32,
@@ -2687,7 +2687,7 @@
           "year": 2007.75,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2008.75,
@@ -2711,7 +2711,7 @@
           "year": 2017.75,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2019.75,
@@ -3274,7 +3274,7 @@
           "year": 1974.11,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1975.11,
@@ -3364,7 +3364,7 @@
           "year": 2013.75,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2014.75,
@@ -3729,7 +3729,7 @@
           "year": 1965.44,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1965.59,
@@ -3795,7 +3795,7 @@
           "year": 1975.81,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1976.81,
@@ -3819,7 +3819,7 @@
           "year": 1985.81,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1986.81,
@@ -3837,7 +3837,7 @@
           "year": 1995.81,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1996.81,
@@ -3879,7 +3879,7 @@
           "year": 2006.72,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2007.72,
@@ -3909,7 +3909,7 @@
           "year": 2016.72,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2019.72,
@@ -5005,7 +5005,7 @@
           "year": 1973.22,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 1975.22,
@@ -5101,7 +5101,7 @@
           "year": 2010.85,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2014.85,
@@ -5131,7 +5131,7 @@
           "year": 2020.85,
           "era": "modern",
           "card": "A ship could sail for the Antarctic coast, about two months each way, to settle a station on the ice. The settling price is 3 million work-years and Rp 60 trillion. While it stands, its coast gives +Rp 2 trillion and it reports every 5 years (+4 tech each). Every 10 years a winter check decides whether it holds.",
-          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy)"
+          "pick": "Leave the Antarctic for now, keep the stores at home (+1 happy, or +40,000 tonnes of food when happiness is full)"
         },
         {
           "year": 2021.85,
