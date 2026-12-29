@@ -17,8 +17,15 @@ const fs = require("fs"),
 
 const ROOT = path.join(__dirname, "..");
 const SOURCE = path.join(ROOT, "site", "data-rivers.json");
-const OUT =
-  process.env.BENDANG_BUILD_OUT || path.join(ROOT, "site", "data-rivers.js");
+/**
+ * Where a build writes: the file the page loads, unless BENDANG_BUILD_OUT names another one, which
+ * is how the drift check and the tests compare a build without touching the page's file. It is a
+ * function rather than a constant so the choice can be asked for with an environment handed in,
+ * and answered without running a build or writing a byte.
+ */
+function outPath(env = process.env) {
+  return env.BENDANG_BUILD_OUT || path.join(ROOT, "site", "data-rivers.js");
+}
 
 /** The file the page loads: the table as the JSON holds it, and the helper that unpacks it. */
 function build(rows) {
@@ -52,6 +59,13 @@ function build(rows) {
   );
 }
 
-const rows = JSON.parse(fs.readFileSync(SOURCE, "utf8"));
-fs.writeFileSync(OUT, build(rows));
-console.log("rivers: " + rows.length + " rows written to " + OUT);
+// The build itself, when this file is run: required as a module it only hands out what it can
+// build and where it would write, so a test can ask both without writing anything.
+if (require.main === module) {
+  const rows = JSON.parse(fs.readFileSync(SOURCE, "utf8"));
+  const out = outPath();
+  fs.writeFileSync(out, build(rows));
+  console.log("rivers: " + rows.length + " rows written to " + out);
+}
+
+module.exports = { build, outPath };

@@ -390,61 +390,45 @@ t("invented names: 2,289 rows, every one of them labelled invented", () => {
 });
 
 // The river build's own default is the file the page loads, and every caller in the estate names
-// another one (the drift check writes to a temp file, so do the tools' own tests), so the default
-// was the one path nothing ever took. It is run here in a copy of the two files it needs, so the
-// repository's own generated file is never rewritten by a test: what is under test is where the
-// build writes when nobody says, not what the committed table currently holds.
-t(
-  "the river build writes the page's own file when nothing names another",
-  () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bendang-rivers-"));
-    try {
-      fs.mkdirSync(path.join(dir, "tools"));
-      fs.mkdirSync(path.join(dir, "site"));
-      fs.copyFileSync(
-        path.join(__dirname, "build_rivers.js"),
-        path.join(dir, "tools", "build_rivers.js"),
-      );
-      fs.copyFileSync(
-        path.join(__dirname, "..", "site", "data-rivers.json"),
-        path.join(dir, "site", "data-rivers.json"),
-      );
-      const rows = JSON.parse(
-        fs.readFileSync(path.join(dir, "site", "data-rivers.json"), "utf8"),
-      );
-      const env = { ...process.env };
-      delete env.BENDANG_BUILD_OUT;
-      const r = cp.spawnSync(
-        process.execPath,
-        [path.join(dir, "tools", "build_rivers.js")],
-        { env, encoding: "utf8" },
-      );
-      assert.strictEqual(r.status, 0, "the build failed: " + r.stderr);
-      const wrote = path.join(dir, "site", "data-rivers.js");
-      assert.ok(
-        r.stdout.includes(wrote),
-        "the build did not say it wrote the page's file: " + r.stdout,
-      );
-      // and what it wrote is the table, not an empty file with the right name
-      // the page gives the helper ll2xy; here it only has to be a function, because what is
-      // counted is the rows that reached the file, not the projection they go through
-      const ctx2 = vm.createContext({ ll2xy: (lon, lat) => [lon, lat] });
-      const made = fs.readFileSync(wrote, "utf8");
-      new vm.Script(made, { filename: wrote }).runInContext(ctx2);
-      assert.strictEqual(
-        vm.runInContext("RIVERS.length", ctx2),
-        rows.length,
-        "the file the default path wrote does not carry the table's rows",
-      );
-      assert.ok(
-        vm.runInContext("RIVERPTS.length", ctx2) > 0,
-        "the file the default path wrote carries no river points",
-      );
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  },
-);
+// another one (the drift check and the tools' own tests write beside the tree), so the default was
+// the one path nothing ever took. The build answers where it would write when handed an
+// environment, so the answer can be asked for without writing anything, and the build itself is
+// still checked from the same module rather than by running it.
+t("the river build names the page's file when nothing else does", () => {
+  const rivers = require("./build_rivers.js");
+  const rows = JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, "..", "site", "data-rivers.json"),
+      "utf8",
+    ),
+  );
+  assert.strictEqual(
+    rivers.outPath({}),
+    path.join(__dirname, "..", "site", "data-rivers.js"),
+    "an empty environment did not name the file the page loads",
+  );
+  assert.strictEqual(
+    rivers.outPath({ BENDANG_BUILD_OUT: "/tmp/elsewhere.js" }),
+    "/tmp/elsewhere.js",
+    "a named output was not used",
+  );
+  // and what the build makes is the table, not an empty file with the right name
+  // the page gives the helper ll2xy; here it only has to be a function, because what is
+  // counted is the rows that reached the file, not the projection they go through
+  const ctx2 = vm.createContext({ ll2xy: (lon, lat) => [lon, lat] });
+  new vm.Script(rivers.build(rows), {
+    filename: "built-rivers.js",
+  }).runInContext(ctx2);
+  assert.strictEqual(
+    vm.runInContext("RIVERS.length", ctx2),
+    rows.length,
+    "the build does not carry the table's rows",
+  );
+  assert.ok(
+    vm.runInContext("RIVERPTS.length", ctx2) > 0,
+    "the build carries no river points",
+  );
+});
 
 console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
 // The start year the note gives each realm, quoted so an edit to the note fails here rather than
