@@ -5554,6 +5554,94 @@ async function bombadilTests() {
   });
 
   await t(
+    "bombadil_check fails a crawl when one page's own run breaks",
+    async () => {
+      const dir = tmp();
+      const trace = traceJson([
+        traceState(0, null, "http://127.0.0.1:4321/"),
+        traceState(1, { Click: {} }, "http://127.0.0.1:4321/notes/one/"),
+      ]);
+      // One page's browser exits 1 with a trace that records no property violation: the exit code
+      // itself is the finding, and the report has to name that page rather than call the crawl fine.
+      const r = await bombadil.main(
+        bombadilOpts(dir, {
+          pages: ["/", "/notes/one/"],
+          run: async ({ url }) => ({
+            code: url.endsWith("/notes/one/") ? 1 : 0,
+            output: "",
+            timedOut: false,
+          }),
+          readTrace: () => trace,
+        }),
+      );
+      assert.strictEqual(r.status, "violation");
+      assert.deepStrictEqual(r.violations, [
+        {
+          property: "bombadil exited 1",
+          url: "http://127.0.0.1:4321/notes/one/",
+        },
+      ]);
+      assert.deepStrictEqual(
+        r.pages.map((one) => one.page),
+        ["/", "/notes/one/"],
+      );
+      assert.strictEqual(r.seconds, 60);
+      assert.ok(r.trace.endsWith(bombadil.TRACE), r.trace);
+      assert.strictEqual(r.url, "http://127.0.0.1:4321/");
+    },
+  );
+
+  await t(
+    "bombadil_check reports every page it drove and the states it reached",
+    async () => {
+      const said = [];
+      const log = console.log;
+      console.log = (line) => said.push(line);
+      let code;
+      try {
+        code = bombadil.report({
+          status: "pages",
+          seconds: 8,
+          pages: [
+            { page: "/", states: 4 },
+            { page: "/notes/", states: 3 },
+          ],
+        });
+      } finally {
+        console.log = log;
+      }
+      assert.strictEqual(code, 0);
+      assert.strictEqual(
+        said.join("\n"),
+        "bombadil check: 2 page(s) driven, 7 states, in 8s per page: /, /notes/",
+      );
+    },
+  );
+
+  await t(
+    "bombadil_check names the pages it could not drive and fails the run",
+    async () => {
+      const said = [];
+      const log = console.log;
+      console.log = (line) => said.push(line);
+      let code;
+      try {
+        code = bombadil.report({
+          status: "unreached",
+          unreached: [{ page: "/notes/" }, { page: "/map/" }],
+        });
+      } finally {
+        console.log = log;
+      }
+      assert.strictEqual(code, 1);
+      assert.strictEqual(
+        said.join("\n"),
+        "bombadil check: 2 page(s) could not be driven, so nothing was measured on them: /notes/, /map/",
+      );
+    },
+  );
+
+  await t(
     "bombadil_check says a repository with no site has nothing to drive",
     async () => {
       const dir = tmp();
@@ -5901,6 +5989,83 @@ async function bombadilTests() {
         const opts = bombadilOpts(dir);
         fs.rmSync(path.join(dir, "site"), { recursive: true });
         assert.strictEqual(await bombadil.entry([], opts), 0);
+      } finally {
+        console.log = old;
+      }
+    },
+  );
+
+  await t(
+    "bombadil_check reports a list that named no pages, and no time",
+    async () => {
+      const said = [];
+      const log = console.log;
+      console.log = (line) => said.push(line);
+      let code;
+      try {
+        code = bombadil.report({ status: "pages" });
+      } finally {
+        console.log = log;
+      }
+      assert.strictEqual(code, 0);
+      assert.strictEqual(
+        said.join("\n"),
+        "bombadil check: 0 page(s) driven, 0 states, in 0s per page: ",
+      );
+    },
+  );
+
+  await t(
+    "bombadil_check names no page when the run reached none at all",
+    async () => {
+      const said = [];
+      const log = console.log;
+      console.log = (line) => said.push(line);
+      let code;
+      try {
+        code = bombadil.report({ status: "unreached" });
+      } finally {
+        console.log = log;
+      }
+      assert.strictEqual(code, 1);
+      assert.strictEqual(
+        said.join("\n"),
+        "bombadil check: 0 page(s) could not be driven, so nothing was measured on them: ",
+      );
+    },
+  );
+
+  await t(
+    "bombadil_check.entry drives the fixed list unless the run asks for one origin",
+    async () => {
+      const old = console.log;
+      console.log = () => undefined;
+      try {
+        const dir = tmp();
+        const seen = [];
+        const opts = bombadilOpts(dir, {
+          run: async ({ url }) => {
+            seen.push(url);
+            return { code: 0, output: "", timedOut: false };
+          },
+          readTrace: () => "",
+        });
+        fs.writeFileSync(path.join(dir, "site", "index.html"), "<html></html>");
+        fs.mkdirSync(path.join(dir, "site", "notes", "one"), {
+          recursive: true,
+        });
+        fs.writeFileSync(
+          path.join(dir, "site", "notes", "one", "index.html"),
+          "<html></html>",
+        );
+        await bombadil.entry([], opts);
+        assert.deepStrictEqual(seen, [
+          "http://127.0.0.1:4321/",
+          "http://127.0.0.1:4321/notes/one/",
+        ]);
+        seen.length = 0;
+        await bombadil.entry(["--origin", "--seconds", "1"], opts);
+        assert.deepStrictEqual(seen, ["http://127.0.0.1:4321/"]);
       } finally {
         console.log = old;
       }
