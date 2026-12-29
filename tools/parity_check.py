@@ -206,8 +206,6 @@ def main():
                     json.loads(page.get("hash") or "{}"),
                     json.loads(node.get("hash") or "{}"),
                 )
-                open("/tmp/pa.json", "w").write(json.dumps(pa, sort_keys=True))
-                open("/tmp/na.json", "w").write(json.dumps(na, sort_keys=True))
                 moved = [
                     k
                     for k in sorted(set(pa) | set(na))
