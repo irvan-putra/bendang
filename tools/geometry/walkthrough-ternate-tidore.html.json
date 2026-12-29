@@ -24,7 +24,7 @@
       "x": 0,
       "y": 28.1,
       "w": 411,
-      "h": 17705.6,
+      "h": 17786.9,
       "in": null
     },
     {
@@ -69,23 +69,23 @@
       "x": 16,
       "y": 1094.8,
       "w": 379,
-      "h": 1300,
+      "h": 1430.8,
       "in": "main@top"
     },
     {
       "k": "ol@follow-ternate-tidore/2",
       "tag": "ol",
       "x": 16,
-      "y": 2439.4,
+      "y": 2570.2,
       "w": 379,
-      "h": 5279,
+      "h": 5229.5,
       "in": "main@top"
     },
     {
       "k": "ol@follow-ternate-tidore/3",
       "tag": "ol",
       "x": 16,
-      "y": 7763,
+      "y": 7844.3,
       "w": 379,
       "h": 7679.8,
       "in": "main@top"
@@ -94,7 +94,7 @@
       "k": "h2@follow-ternate-tidore",
       "tag": "h2",
       "x": 16,
-      "y": 15482.8,
+      "y": 15564,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -103,7 +103,7 @@
       "k": "table@follow-ternate-tidore",
       "tag": "table",
       "x": 16,
-      "y": 15525.3,
+      "y": 15606.6,
       "w": 379,
       "h": 442.6,
       "in": "main@top"
@@ -112,7 +112,7 @@
       "k": "h2@follow-ternate-tidore/2",
       "tag": "h2",
       "x": 16,
-      "y": 16160.1,
+      "y": 16241.3,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -121,7 +121,7 @@
       "k": "table@follow-ternate-tidore/2",
       "tag": "table",
       "x": 16,
-      "y": 16202.7,
+      "y": 16283.9,
       "w": 379,
       "h": 561.1,
       "in": "main@top"
@@ -130,7 +130,7 @@
       "k": "h2@follow-ternate-tidore/3",
       "tag": "h2",
       "x": 16,
-      "y": 16821.8,
+      "y": 16903.1,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -139,7 +139,7 @@
       "k": "table@follow-ternate-tidore/3",
       "tag": "table",
       "x": 16,
-      "y": 16864.4,
+      "y": 16945.7,
       "w": 379,
       "h": 204.1,
       "in": "main@top"
@@ -148,7 +148,7 @@
       "k": "h2@follow-ternate-tidore/4",
       "tag": "h2",
       "x": 16,
-      "y": 17126.6,
+      "y": 17207.8,
       "w": 379,
       "h": 28.6,
       "in": "main@top"
@@ -157,7 +157,7 @@
       "k": "ul@follow-ternate-tidore",
       "tag": "ul",
       "x": 16,
-      "y": 17172.2,
+      "y": 17253.4,
       "w": 379,
       "h": 322.5,
       "in": "main@top"
@@ -166,7 +166,7 @@
       "k": "footer@follow-ternate-tidore",
       "tag": "footer",
       "x": 16,
-      "y": 17540.7,
+      "y": 17621.9,
       "w": 379,
       "h": 113,
       "in": "main@top"

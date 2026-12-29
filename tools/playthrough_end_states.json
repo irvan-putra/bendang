@@ -3,12 +3,12 @@
     "eras": "early>colonial>war>modern",
     "era": "modern",
     "t": 2024.7,
-    "cities": 1,
-    "gold": 276,
-    "food": 77,
-    "prod": 258,
-    "tech": 86,
-    "str": 26,
+    "cities": 2,
+    "gold": 396,
+    "food": 83,
+    "prod": 569,
+    "tech": 99,
+    "str": 39,
     "happy": 100
   },
   "Perlak": {
@@ -16,9 +16,9 @@
     "era": "modern",
     "t": 2024.7,
     "cities": 1,
-    "gold": 534,
+    "gold": 545,
     "food": 74,
-    "prod": 235,
+    "prod": 244,
     "tech": 96,
     "str": 32,
     "happy": 100
@@ -28,9 +28,9 @@
     "era": "modern",
     "t": 2024.4,
     "cities": 1,
-    "gold": 243,
+    "gold": 254,
     "food": 96,
-    "prod": 275,
+    "prod": 284,
     "tech": 69,
     "str": 18,
     "happy": 100
@@ -42,7 +42,7 @@
     "cities": 1,
     "gold": 434,
     "food": 15,
-    "prod": 416,
+    "prod": 425,
     "tech": 99,
     "str": 34,
     "happy": 100
@@ -50,14 +50,14 @@
   "Medang": {
     "eras": "early>colonial>modern",
     "era": "modern",
-    "t": 2024.7,
+    "t": 2023.7,
     "cities": 2,
-    "gold": 206,
-    "food": 131,
-    "prod": 307,
+    "gold": 200,
+    "food": 128,
+    "prod": 310,
     "tech": 99,
     "str": 39,
-    "happy": 97
+    "happy": 98
   },
   "Bali": {
     "eras": "early>colonial>war>modern",
@@ -66,7 +66,7 @@
     "cities": 1,
     "gold": 292,
     "food": 42,
-    "prod": 46,
+    "prod": 55,
     "tech": 99,
     "str": 33,
     "happy": 99
@@ -76,9 +76,9 @@
     "era": "modern",
     "t": 2024.7,
     "cities": 1,
-    "gold": 1814,
+    "gold": 1824,
     "food": 118,
-    "prod": 220,
+    "prod": 229,
     "tech": 78,
     "str": 25,
     "happy": 99
@@ -86,11 +86,11 @@
   "Ternate & Tidore": {
     "eras": "early>colonial>modern",
     "era": "modern",
-    "t": 2024.9,
+    "t": 2023.9,
     "cities": 2,
-    "gold": 180,
-    "food": 45,
-    "prod": 617,
+    "gold": 177,
+    "food": 44,
+    "prod": 615,
     "tech": 99,
     "str": 29,
     "happy": 100
@@ -102,7 +102,7 @@
     "cities": 1,
     "gold": 64,
     "food": 57,
-    "prod": 163,
+    "prod": 188,
     "tech": 64,
     "str": 16,
     "happy": 75
