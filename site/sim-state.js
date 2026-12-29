@@ -135,6 +135,13 @@ function normalizeG() {
   if (!Array.isArray(G.sailed)) G.sailed = [];
   if (!Array.isArray(G.seen)) G.seen = [];
   if (!Array.isArray(G.seenCards)) G.seenCards = [];
+  // What the player answered, and how (#108). A save written before these existed carries none of
+  // them, and the reads below treat them as present: repaired here, where every other field a
+  // saved game may be missing is repaired, rather than at each read.
+  if (!G.picks || typeof G.picks !== "object") G.picks = {};
+  if (!G.pickLabel || typeof G.pickLabel !== "object") G.pickLabel = {};
+  if (!G.followed || typeof G.followed !== "object") G.followed = {};
+  if (!Number.isInteger(G.cueN)) G.cueN = 0;
   if (!Array.isArray(G.dipDone)) G.dipDone = [];
   if (G.realmEnded === undefined) G.realmEnded = false;
   if (G.endDone === undefined) G.endDone = false;
