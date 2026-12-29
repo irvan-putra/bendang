@@ -32,16 +32,48 @@ PAGE_JS = r"""
   if (!link) return { error: "no realm" };
   link.click();
   await new Promise((r) => setTimeout(r, 200));
+  // The realm link opens the first view, and play begins at its own button (#108).
+  const go = document.getElementById("firstview-start");
+  if (go) {
+    go.click();
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  // The loop follows tools/turn_step.js step for step, which is what the core plays: answer a card,
+  // then let the turn settle (pressing Advance only when the clock did not move), then open the
+  // expedition card where the page offers one, then advance. Anything else is a second copy of the
+  // rules, and a second copy is what drifted (#108).
   const steps = [];
+  const findAdvance = () =>
+    [...document.querySelectorAll("button")].find((b) =>
+      /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent),
+    );
+  let answered = null;
   let guard = 0;
   while (guard++ < 12000) {
-    if (G.t >= cfg.until) break;
+    const t = G.t;
+    if (t >= cfg.until) break;
+    if (answered != null) {
+      // A card was answered on this clock: the turn settles here, and the clock only moves if
+      // nothing else opened. That press is not a step of its own.
+      if (!G.pending && !G.bOpen && G.t === answered) {
+        const adv = findAdvance();
+        if (adv) {
+          adv.click();
+          await new Promise((r) => setTimeout(r, 30));
+        }
+      }
+      answered = null;
+      continue;
+    }
     if (G.pending) {
       const opts = G.pending.opts,
-        bs = [...document.querySelectorAll("button.primary")],
+        rows = [...document.querySelectorAll("button.row")],
         open = [];
+      // A card's options are rows carrying the option's label in data-label (#108).
       opts.forEach((o, i) => {
-        const b = bs.find((x) => x.textContent.startsWith(realText(o[0])));
+        const b = rows.find((x) =>
+          (x.dataset.label || "").startsWith(realText(o[0])),
+        );
         if (b && !b.disabled) open.push([i, b]);
       });
       if (!open.length) break;
@@ -50,23 +82,28 @@ PAGE_JS = r"""
       else if (cfg.policy === "last") p = open[open.length - 1];
       else p = open[Math.floor(Math.random() * open.length)];
       p[1].click();
+      await new Promise((r) => setTimeout(r, 30));
       steps.push(p[0]);
+      answered = t;
       continue;
     }
-    if (G.era === "early" || G.era === "colonial") {
-      const ec = !expeditionState() && expeditionCard();
-      if (ec) {
-        G.pending = withReturn(ec.choice);
-        gameBar();
-        continue;
+    // The expedition card is opened before the clock advances, the order stepTurn takes for the
+    // core. The page's own button is what opens it: openExpedition() alone leaves the bar undrawn,
+    // so the card's rows are not there to answer (#108).
+    if (G.era === "early" || G.era === "colonial" || G.fic) {
+      const eb = [...document.querySelectorAll("button")].find((b) =>
+        /^Outfit an expedition/.test(b.textContent),
+      );
+      if (eb && !eb.disabled) {
+        eb.click();
+        await new Promise((r) => setTimeout(r, 30));
+        if (G.pending) continue;
       }
     }
-    const ob = [...document.querySelectorAll("button")].find((b) =>
-      /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent),
-    );
+    const ob = findAdvance();
     if (!ob) break;
-    const t0 = G.t;
     ob.click();
+    await new Promise((r) => setTimeout(r, 30));
     steps.push("a" + G.t.toFixed(3));
   }
   return {

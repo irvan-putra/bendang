@@ -86,6 +86,16 @@ PLAY_JS = r"""
   if (!link) return { error: "no realm " + cfg.realm };
   link.click();
   await new Promise((r) => setTimeout(r, 300));
+  // The realm link opens the first view: a picture of the realm at its peak, with its own button,
+  // and the rules held still while it is up. Play begins only when that button is pressed (#108).
+  // Without this the loop below found no card and no advance button, recorded the panel's state,
+  // and reported it as a played game.
+  const go = document.getElementById("firstview-start");
+  if (go) {
+    go.click();
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  const t0 = G.t;
   const snap = () => ({
     t: +G.t.toFixed(1),
     era: G.era,
@@ -112,20 +122,24 @@ PLAY_JS = r"""
     const t = G.t;
     for (const m of marks) if (t >= m && !out.snaps[m]) out.snaps[m] = snap();
     if (t >= cfg.until) break;
-    const bs = [...document.querySelectorAll("button.primary")];
     if (G.pending) {
       out.cards++;
       const opts = G.pending.opts;
       const open = [];
-      bs.forEach((b) => {
-        const i = opts.findIndex((o) => b.textContent.startsWith(realText(o[0])));
-        if (i < 0) return;
-        const key = opts[i][0].replace(/\s*\(.*$/, "");
-        if (opts[i][2] || /costs \d+ more money/.test(b.textContent)) {
+      // A card's options are rows (button.row) carrying the option's own label in data-label, which
+      // the page sets for exactly this: the row's words are split across two lines and a gated row
+      // adds its reason, so the visible text no longer starts with the option (#108).
+      const rows = [...document.querySelectorAll("button.row")];
+      opts.forEach((o, i) => {
+        const label = realText(o[0]);
+        const b = rows.find((x) => (x.dataset.label || "").startsWith(label));
+        if (!b) return;
+        const key = o[0].replace(/\s*\(.*$/, "");
+        if (o[2] || /costs \d+ more money/.test(b.dataset.label || "")) {
           const g = (out.gates[key] = out.gates[key] || { offered: 0, disabled: 0, soft: 0 });
           g.offered++;
           if (b.disabled) g.disabled++;
-          if (/costs \d+ more money/.test(b.textContent)) g.soft++;
+          if (/costs \d+ more money/.test(b.dataset.label || "")) g.soft++;
         }
         if (!b.disabled) open.push([i, b]);
       });
@@ -141,17 +155,30 @@ PLAY_JS = r"""
       await new Promise((r) => setTimeout(r, 3));
       continue;
     }
-    const ob = [...document.querySelectorAll("button")].find((b) =>
-      /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent),
-    );
+    const findAdvance = () =>
+      [...document.querySelectorAll("button")].find((b) =>
+        /Approve Budget|^Advance$|Advance in small|Advance a day/.test(b.textContent),
+      );
+    let ob = findAdvance();
     if (!ob) {
-      out.noadvance = snap();
-      break;
+      // The bar is drawn on the page's own frame, so a first miss is not an ending: wait for it.
+      // A game that never draws one was never played, and says so instead of writing its start
+      // state out as a result (#108).
+      for (let w = 0; w < 100 && !ob && !G.pending; w++) {
+        await new Promise((r) => setTimeout(r, 50));
+        ob = findAdvance();
+      }
+      if (!ob && !G.pending) {
+        out.stalled = snap();
+        break;
+      }
+      continue;
     }
     ob.click();
     await new Promise((r) => setTimeout(r, 3));
   }
   out.final = snap();
+  out.advanced = G.t > t0;
   return out;
 })(%s);
 """
@@ -302,6 +329,16 @@ def run(args):
     )
     names = json.loads(names) if isinstance(names, str) else names
     ch.close()
+    # The realm names are the picker's own, so a name that matches nothing is a mistake worth
+    # stopping for: it used to write a batch of 0 games and exit 0 (#108).
+    unknown = [n for n in (args.realm or []) if n not in names]
+    if unknown:
+        sys.exit(
+            "no realm named "
+            + ", ".join(unknown)
+            + "; the realms are "
+            + ", ".join(names)
+        )
     realms = [n for n in names if not args.realm or n in args.realm]
     policies = args.policy.split(",")
     jobs = [
@@ -315,6 +352,15 @@ def run(args):
     allres = [r for p in parts for r in p]
     json.dump(allres, open(args.out, "w"), indent=1)
     print(f"\n{len(allres)} games -> {args.out}")
+    # A batch in which no game played a turn is not a result: it is a harness that never entered
+    # play, which is what #108 was. The file is written first so the state it stopped in can be
+    # read, and the exit code is what a caller and CI see.
+    if not any(r.get("advanced") for r in allres):
+        print(
+            f"no game advanced: {len(allres)} game(s) written to {args.out}, "
+            "none of them played a turn"
+        )
+        sys.exit(1)
 
 
 def stuck_game(r):
