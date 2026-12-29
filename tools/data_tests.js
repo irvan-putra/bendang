@@ -7,8 +7,6 @@ const { source } = require("./module_host.js");
 const vm = require("vm"),
   fs = require("fs"),
   path = require("path"),
-  os = require("os"),
-  cp = require("child_process"),
   assert = require("assert");
 const ctx = strykerContext({});
 const load = (f) => {
