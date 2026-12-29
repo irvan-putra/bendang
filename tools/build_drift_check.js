@@ -16,8 +16,14 @@ const fs = require("fs"),
 
 const ROOT = path.join(__dirname, "..");
 
-const load = (file, expr) => {
-  const c = strykerContext({});
+/**
+ * A file's own expression, evaluated in a bare context plus whatever a case needs: the river
+ * script unpacks its course through the map's ll2xy, so its case hands that in (#86).
+ */
+const load = (file, expr, extra) => {
+  // A fresh copy each time: strykerContext writes into the object it is handed, so two loads
+  // sharing one case's extra would land in one context and redeclare the file's names.
+  const c = strykerContext(Object.assign({}, extra || {}));
   vm.runInContext(fs.readFileSync(file, "utf8") + ";this.out=" + expr, c);
   return c.out;
 };
@@ -50,6 +56,14 @@ const cases = [
     committed: "site/data-yieldprov.js",
     tool: "build_yieldprov.js",
     exprs: ["HEXYP", "JSON.stringify(YP_MEAN)", SAMPLE + "hexYP))"],
+  },
+  {
+    // The river table's source is site/data-rivers.json and the page loads what the build wraps
+    // it into (#86), so the committed script is compared with the JSON that produced it.
+    committed: "site/data-rivers.js",
+    tool: "build_rivers.js",
+    extra: { ll2xy: (lo, la) => [lo, la] },
+    exprs: ["JSON.stringify(RIVERS)", "JSON.stringify(RIVERPTS)"],
   },
   {
     committed: "site/data-world-tiles.js",
@@ -162,8 +176,8 @@ function check(opts) {
     }
     const diffs = [];
     for (const expr of c.exprs) {
-      const a = load(out, expr),
-        b = load(path.join(o.root, c.committed), expr);
+      const a = load(out, expr, c.extra),
+        b = load(path.join(o.root, c.committed), expr, c.extra);
       if (a !== b)
         diffs.push(
           expr.replace(/\s+/g, " ").slice(0, 60) +
