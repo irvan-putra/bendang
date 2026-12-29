@@ -542,5 +542,4 @@ module.exports = {
   readPages,
   COLLECTOR,
   wrongPage,
-  COLLECTOR,
 };
