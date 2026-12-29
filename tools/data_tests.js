@@ -396,7 +396,7 @@ const START_IN_NOTE = [
   { id: "perlak", sentence: "begins as Perlak in 840", year: 840 },
   { id: "bali", sentence: "runs from 914", year: 914 },
   { id: "kutai", sentence: "runs from about 400 to 1635", year: 400 },
-  { id: "pajajaran", sentence: "ran from 932 to about 1579", year: 932 },
+  { id: "pajajaran", sentence: "from 932 until about 1579", year: 932 },
   { id: "singhasari", sentence: "takes its place in 1222", year: 1222 },
   { id: "majapahit", sentence: "founded in 1293", year: 1293 },
   {
