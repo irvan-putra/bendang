@@ -26,7 +26,9 @@ const SKIP = new Set([
   "coverage",
   ".lighthouseci",
 ]);
-const TEXT = /\.(js|html)$/;
+// Python counts too: tools/balance_sim.py drives the page's own setPopCurve (#96), so a name a
+// script declares and only a tool's Python calls is used, not dead.
+const TEXT = /\.(js|html|py)$/;
 const SCRIPT = /\.js$/;
 
 /** Every file a name could be written in: scripts and pages, tests excluded. */
